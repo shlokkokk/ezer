@@ -39,7 +39,6 @@ import com.shlok.ezer.ui.components.StateCard
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
-import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -73,9 +72,9 @@ fun BackupScreen(onBack: () -> Unit) {
             status = null
             try {
                 withContext(Dispatchers.IO) {
-                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                    val input = context.contentResolver.openInputStream(uri)
                         ?: throw IOException("Could not open the backup file")
-                    engine.import(ByteArrayInputStream(bytes), mode)
+                    input.use { stream -> engine.import(stream, mode) }
                 }
             } catch (e: BackupReplaceRequiredException) {
                 pendingImport = uri to e.mode

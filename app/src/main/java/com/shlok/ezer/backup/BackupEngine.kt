@@ -496,22 +496,21 @@ class BackupEngine(
         return json.encodeToString(encrypted).toByteArray(Charsets.UTF_8)
     }
 
-    /** Read a whole backup into memory and validate it. Returns (manifest, payloads). */
+    /** Read a whole backup into memory within [MAX_BACKUP_BYTES] and validate it. Returns (manifest, payloads). */
     private fun readBackup(input: InputStream): Pair<BackupManifest, List<Pair<String, ByteArray>>> {
         val payloads = mutableListOf<Pair<String, ByteArray>>()
         var total = 0L
         var manifestBytes: ByteArray? = null
         try {
-            ZipInputStream(input).use { zip ->
+            ZipInputStream(input.buffered()).use { zip ->
                 while (true) {
                     val entry = zip.nextEntry ?: break
                     val name = entry.name
                     if (name.isBlank() || name.contains("..") || name.contains('\\') || name.startsWith("/") || name.endsWith("/")) {
                         throw BackupException("Backup has an unsafe entry name: $name")
                     }
-                    val bytes = ByteArrayOutputStream().also { out -> zip.copyTo(out) }.toByteArray()
+                    val bytes = readLimited(zip, MAX_BACKUP_BYTES - total, name)
                     total += bytes.size
-                    if (total > MAX_BACKUP_BYTES) throw BackupTooLargeException(MAX_BACKUP_BYTES, name)
                     if (name == MANIFEST_PATH) manifestBytes = bytes else payloads += name to bytes
                     zip.closeEntry()
                 }
@@ -563,5 +562,19 @@ class BackupEngine(
             if (path.startsWith("shared_prefs/")) BackupPrefs.validateXml(bytes)
         }
         return manifest to payloads
+    }
+
+    private fun readLimited(input: InputStream, remaining: Long, entryName: String): ByteArray {
+        val out = ByteArrayOutputStream()
+        val buf = ByteArray(8192)
+        var read = 0L
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) break
+            read += n
+            if (read > remaining) throw BackupTooLargeException(MAX_BACKUP_BYTES, entryName)
+            out.write(buf, 0, n)
+        }
+        return out.toByteArray()
     }
 }
