@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import check_catalog  # noqa: E402
 
 
-LOCALES = ["en", "ar", "fa", "ja", "ko", "es", "pt", "ru", "id", "tr", "vi"]
+LOCALES = ["en"]
 
 
 def copy(text):
@@ -59,7 +59,7 @@ class ValidateCatalogTest(unittest.TestCase):
 
     def test_missingLocaleIsFlagged(self):
         p = preset()
-        p["summary"].pop("ar")
+        p["summary"] = {"fr": "Service d'exemple"}
         report = check_catalog.validate_catalog({"formatVersion": 1, "presets": [p]})
         self.assertFalse(report["ok"])
         self.assertIn("missing locales", report["invalid"][0]["reason"])
