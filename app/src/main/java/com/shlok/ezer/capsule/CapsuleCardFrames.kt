@@ -88,7 +88,7 @@ internal fun CardFrame(height: Dp, fixed: Boolean = true, content: @Composable C
 internal fun Header(title: String, sub: String, actions: CardActions, handle: Modifier) {
     val c = EzerTheme.colors
     Row(handle.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        EzerLogo(28.dp, corner = 14.dp)
+        EzerLogo(28.dp, corner = 14.dp, defaultRes = R.drawable.ezer_capsule_bot)
         Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
             Text(title, style = Title, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(sub, style = Sub, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -104,7 +104,7 @@ internal fun IdleHeader(card: CardView.Chat, actions: CardActions, handle: Modif
     val c = EzerTheme.colors
     val continuing = !card.fresh && card.conversationId != null
     Row(handle.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        EzerLogo(28.dp, corner = 14.dp)
+        EzerLogo(28.dp, corner = 14.dp, defaultRes = R.drawable.ezer_capsule_bot)
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 if (continuing) tr(R.string.card_continuing, cardTitle(card.title)) else CardCopy.NEW_CHAT,
@@ -137,7 +137,7 @@ internal fun SavedCard(
     val c = EzerTheme.colors
     CardFrame(height, fixed = false) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            EzerLogo(28.dp, corner = 14.dp)
+            EzerLogo(28.dp, corner = 14.dp, defaultRes = R.drawable.ezer_capsule_bot)
             Text(tr(R.string.recommendations_title), Modifier.weight(1f), style = Title, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             IconButton(EzerIcons.Close, CardCopy.COLLAPSE, onClose)
         }
@@ -174,7 +174,7 @@ internal fun FillCard(
     val keyboard = LocalSoftwareKeyboardController.current
     CardFrame(height, fixed = false) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            EzerLogo(28.dp, corner = 14.dp)
+            EzerLogo(28.dp, corner = 14.dp, defaultRes = R.drawable.ezer_capsule_bot)
             Text(fill.task.title, Modifier.weight(1f), style = Title, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             IconButton(EzerIcons.Close, CardCopy.COLLAPSE, onClose)
         }
