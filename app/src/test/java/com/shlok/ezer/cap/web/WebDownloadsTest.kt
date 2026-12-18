@@ -34,7 +34,7 @@ class WebDownloadsTest {
     private val server = MockWebServer()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private lateinit var ws: File
-    private val cookieCalls = mutableListOf<String>()
+    private val cookieCalls = java.util.concurrent.CopyOnWriteArrayList<String>() // downloads run in parallel
 
     
     private fun allowServer(url: String): String? =
