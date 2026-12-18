@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/media/brand/ezer-logo.svg" alt="Ezer" width="96" height="96" />
+
 # Ezer
 
 **An AI agent that runs tasks on your Android phone in the background while you keep using it.**
