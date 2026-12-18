@@ -55,7 +55,7 @@ Repository root:
 | `plugins/` | Official plugins; `plugins/examples/` are examples for plugin authors |
 | `tools/` | Development-only scripts: translation checks, MCP catalog generation, logo resource generation, sandbox runtime builds, log pulling, offline voice pack publishing |
 | `eval/` | On-device evaluation tasks |
-| `docs/` | User docs; `docs/dev/` developer docs; `docs/design/` design notes |
+| `docs/` | User docs; `docs/dev/` developer docs |
 
 `:core` (`core/…`) is grouped by responsibility, with packages under each group:
 

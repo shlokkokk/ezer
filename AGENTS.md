@@ -10,7 +10,7 @@
 
 ## 2. Hard Rules (Every Agent Must Follow)
 1. **Zero Old Branding Before Push:** Do NOT push to GitHub until all old branding/package/resource traces are completely removed.
-2. **English-First, Extensible i18n:** Remove all Chinese comments, KDoc, logs, and hardcoded UI strings. Keep all UI text in `app/src/main/res/values/strings.xml` so future language packs drop in cleanly.
+2. **English-First, Extensible i18n:** Remove all Chinese comments, KDoc, logs, and hardcoded UI strings. Keep all UI text in `app/src/main/res/values/strings.xml` so future language packs drop in cleanly. English is the only shipped language for now: if a check expects other languages, fix the check, never restore old translations.
 3. **Architecture Boundaries:**
    - `:core` must remain **pure JVM Kotlin** (zero Android framework imports).
    - `:app` uses Kotlin + Jetpack Compose (Material 3) + `ViewModel`/`StateFlow`.
