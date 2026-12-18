@@ -120,6 +120,9 @@ func (g *gateway) asset(w http.ResponseWriter, r *http.Request) {
 	case "/console.js":
 		name = "web/console.js"
 		kind = "text/javascript; charset=utf-8"
+	case "/ezer-logo.svg":
+		name = "web/ezer-logo.svg"
+		kind = "image/svg+xml; charset=utf-8"
 	}
 	b, err := webFiles.ReadFile(name)
 	if err != nil {

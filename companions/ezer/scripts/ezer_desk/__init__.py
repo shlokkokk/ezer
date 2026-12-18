@@ -21,7 +21,8 @@ ASSETS = {
     "/desk.css": ("desk.css", "text/css"),
     "/desk.js": ("desk.js", "text/javascript"),
     "/notifications.js": ("notifications.js", "text/javascript"),
-    # 3× header rendition of Android's drawable-nodpi/ezer_launcher_art.png.
+    # Vector brand mark + high-resolution PNG rendition for browser/desktop notifications.
+    "/ezer-logo.svg": ("ezer-logo.svg", "image/svg+xml"),
     "/ezer-logo.png": ("ezer-logo.png", "image/png"),
 }
 WATCH_SECONDS = 4

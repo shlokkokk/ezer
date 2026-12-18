@@ -22,4 +22,4 @@ packages = ["ezer_desk"]
 package-dir = {"" = "scripts"}
 
 [tool.setuptools.package-data]
-ezer_desk = ["*.html", "*.css", "*.js", "ezer-logo.png"]
+ezer_desk = ["*.html", "*.css", "*.js", "*.svg", "ezer-logo.png"]

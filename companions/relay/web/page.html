@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{index .Copy "pageTitle"}}</title>
+  <link rel="icon" type="image/svg+xml" href="/ezer-logo.svg">
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <header class="topbar"><div class="topbar-inner"><span class="brand">Ezer</span><span>{{index .Copy "pageTitle"}}</span></div></header>
+  <header class="topbar"><div class="topbar-inner"><img class="brand-logo" src="/ezer-logo.svg" alt="" width="24" height="24"><span class="brand">Ezer</span><span>{{index .Copy "pageTitle"}}</span></div></header>
   <main>
     <div class="intro"><h1>{{index .Copy "heading"}}</h1><p>{{index .Copy "intro"}}</p></div>
     {{if .Message}}<section class="notice {{if .Bad}}notice-bad{{else}}notice-ok{{end}}" role="{{if .Bad}}alert{{else}}status{{end}}"><strong>{{index .Copy .Message}}</strong></section>{{end}}
