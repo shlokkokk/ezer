@@ -1,0 +1,5 @@
+---
+description: Core Ezer project rules synced with AGENTS.md
+alwaysApply: true
+---
+Follow all rules in `AGENTS.md` at the repository root.

@@ -1,0 +1,27 @@
+{
+  "id": "calc-sub-test",
+  "goal": "Use the phone's built-in Calculator to work out 52300 minus 8765 and tell me the result",
+  "apps": [
+    "{app:calculator}"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "app:calculator"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_regex",
+      "pattern": "43,?535(?!\\d)"
+    },
+    {
+      "type": "answer_grounded",
+      "minItems": 1
+    }
+  ],
+  "maxSteps": 20,
+  "timeoutSec": 420,
+  "note": "Built-in apps are not pinned to a package; at run time the standard Android intent finds the one on this phone",
+  "split": "test"
+}

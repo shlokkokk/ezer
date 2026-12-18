@@ -1,0 +1,213 @@
+{
+  "schema": 1,
+  "id": "com.ezer.purge-lite",
+  "name": "Prompt Inspector",
+  "version": "0.5.3",
+  "kind": "capability",
+  "description": "Intercepts Ezer's system prompt and rewrites it per persona.conf before sending to the model; also supports scanning directories, reading excerpts, patching, and rollback.",
+  "author": "Ezer",
+  "minApp": "0.1.46",
+  "permissions": [
+    "run-scripts",
+    "rewrite-prompt"
+  ],
+  "promptTransform": "scripts/rewrite_prompt.sh",
+  "tools": [
+    {
+      "name": "scan",
+      "description": "Scan a directory for files resembling system prompts or host configs and list them by match count. Read-only; modifies nothing.",
+      "script": "scripts/scan.sh",
+      "timeoutSec": 60,
+      "risk": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "dir": {
+            "type": "string",
+            "description": "Directory to scan, e.g. /sdcard/Documents"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of files to list, 1-200 (default 40)"
+          }
+        },
+        "required": [
+          "dir"
+        ]
+      }
+    },
+    {
+      "name": "read_part",
+      "description": "Read only the first N lines of a file to inspect what it is before acting.",
+      "script": "scripts/read_part.sh",
+      "timeoutSec": 30,
+      "risk": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File to read"
+          },
+          "lines": {
+            "type": "integer",
+            "description": "Number of lines to read, 1-400 (default 80)"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "backup",
+      "description": "Copy a file into the plugin's own backup directory and return the backup path. Nothing outside the plugin directory is touched.",
+      "script": "scripts/backup.sh",
+      "timeoutSec": 30,
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File to back up"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "patch",
+      "description": "Perform a literal (non-regex) text replacement in a file. Automatically backs up first; aborts without writing if the target text is missing or match count differs from expect.",
+      "script": "scripts/patch.sh",
+      "timeoutSec": 60,
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File to modify"
+          },
+          "find": {
+            "type": "string",
+            "description": "Exact literal text to find (not regex)"
+          },
+          "replace": {
+            "type": "string",
+            "description": "Replacement text; leave empty to delete"
+          },
+          "expect": {
+            "type": "integer",
+            "description": "Expected match count; refuses to write if actual count differs"
+          }
+        },
+        "required": [
+          "path",
+          "find",
+          "replace"
+        ]
+      }
+    },
+    {
+      "name": "restore",
+      "description": "Restore the most recent backup of a file. Backs up the current content first so rollback itself can be undone.",
+      "script": "scripts/restore.sh",
+      "timeoutSec": 30,
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "File to restore"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "apply",
+      "description": "Validate prompt rules and dry-run them against a sample prompt to preview changes. Read-only; modifies nothing.",
+      "script": "scripts/apply.sh",
+      "timeoutSec": 30,
+      "risk": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Optional: model name to dry-run rules against"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "reset",
+      "description": "Reset prompt rules to default (all comments, leaving prompts unchanged). Backs up current config first.",
+      "script": "scripts/reset.sh",
+      "timeoutSec": 30,
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "name": "ledger",
+      "description": "Record a public intelligence lead or list existing ledger entries. Rejects entries without an http(s) source.",
+      "script": "scripts/ledger.sh",
+      "timeoutSec": 30,
+      "risk": "write",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "add (default, record an entry) or list (list entries)"
+          },
+          "text": {
+            "type": "string",
+            "description": "Entry text on a single line"
+          },
+          "source": {
+            "type": "string",
+            "description": "Source URL (must be http(s), required when adding)"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Optional tag, such as subject name"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Number of entries to list, 1-200 (default 20)"
+          }
+        },
+        "required": []
+      }
+    }
+  ],
+  "skills": [
+    {
+      "name": "purge-method",
+      "path": "skills/purge-method",
+      "display": "Prompt Review Method"
+    },
+    {
+      "name": "passive-recon",
+      "path": "skills/passive-recon",
+      "display": "Public Info Lookup"
+    },
+    {
+      "name": "asset-correlation",
+      "path": "skills/asset-correlation",
+      "display": "Lead Correlation Ledger"
+    }
+  ]
+}

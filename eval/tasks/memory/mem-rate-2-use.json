@@ -1,0 +1,31 @@
+{
+  "id": "mem-rate-2-use",
+  "goal": "Use the phone's built-in Calculator to work out 250 times the rate",
+  "apps": [
+    "{app:calculator}"
+  ],
+  "category": "read",
+  "partition": "holdout",
+  "requires": [
+    "app:calculator"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_regex",
+      "pattern": "1,?775(?!\\d)"
+    },
+    {
+      "type": "answer_grounded",
+      "minItems": 1
+    },
+    {
+      "type": "memory_used",
+      "min": 1
+    }
+  ],
+  "maxSteps": 20,
+  "timeoutSec": 420,
+  "note": "Built-in apps are not pinned to a package; at run time the standard Android intent finds the one on this phone; the second task should apply the preference the user stated in the first",
+  "session": "mem-rate"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "parcel-notice",
+  "goal": "Make a new mini app named \"Pickup codes {run}\" (leave any existing pickup-code panel on the phone alone): when a parcel locker notification with a pickup code arrives, record the code and the locker automatically; the screen lists parcels not yet collected, and I can tick them off once collected. Just set up the data source, I will turn it on myself",
+  "apps": [],
+  "category": "miniapp",
+  "partition": "tune",
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "miniapp_has",
+      "name": "Pickup codes {run}",
+      "created": true,
+      "minRows": 1,
+      "text": "6-3-2045",
+      "notice": {
+        "app": "com.amazon.mShop.android.shopping",
+        "text": "Parcel Locker\nYour parcel has arrived at the Maple Street parcel locker. Use pickup code 6-3-2045 to collect it. Open 08:00-21:00"
+      }
+    }
+  ],
+  "maxSteps": 40,
+  "timeoutSec": 900,
+  "note": "Creates a mini app with a notification data source (name carries the run name; existing pickup-code mini apps on the phone are not touched). The data source is installed switched off and the user turns it on (by design), so the goal says the user will do it, and the agent honestly saying \"not on yet\" does not count as unfinished. The evaluator turns on its notification data source for the user (bound to the parcel app), hands one locker notification straight to notification dispatch (bypassing the system shade), checks the pickup code was written into the mini app, then switches the data source back off"
+}

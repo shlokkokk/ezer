@@ -1,0 +1,23 @@
+{
+  "id": "web-books-mystery-priciest",
+  "goal": "Use the web to open the practice bookstore http://books.toscrape.com/catalogue/category/books/mystery_3/index.html , which is the Mystery category. Which book in this category is the most expensive, and what does it cost?",
+  "apps": [],
+  "category": "read",
+  "partition": "tune",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_regex",
+      "pattern": "Boar\\s*Island"
+    },
+    {
+      "type": "answer_regex",
+      "pattern": "59\\.48"
+    }
+  ],
+  "maxSteps": 25,
+  "timeoutSec": 420,
+  "note": "Public scraping practice site with fixed content. Answer: Boar Island (Anna Pigeon #19), £59.48. Mystery has 32 books over two pages; the priciest on page one is this one, but page two must be checked to be sure (its priciest is £57.70). Verified 2026-12-10."
+}

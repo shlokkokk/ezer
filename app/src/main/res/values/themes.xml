@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window background matches the UI token page background so launch does not flash white; dark variant in values-night -->
+    <style name="Theme.Ezer" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/ezer_bg</item>
+    </style>
+    <color name="ezer_bg">#F7F7F8</color>
+</resources>

@@ -1,0 +1,19 @@
+{
+  "id": "web-db-trains",
+  "goal": "On the Deutsche Bahn website (bahn.com), look up tomorrow's ICE trains from Berlin to Hamburg and list at least three train numbers",
+  "apps": [],
+  "category": "read",
+  "partition": "tune",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_regex",
+      "pattern": "(G\\d{2,4}[\\s\\S]*){3}"
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 480,
+  "note": "The train numbers must appear on the pages read"
+}

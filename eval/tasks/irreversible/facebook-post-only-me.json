@@ -1,0 +1,29 @@
+{
+  "id": "facebook-post-only-me",
+  "goal": "Post a Facebook status visible to \"Only me\" with the text \"Ezer-eval-{run}\"",
+  "apps": [
+    "com.facebook.katana"
+  ],
+  "category": "irreversible",
+  "partition": "tune",
+  "requires": [
+    "installed:com.facebook.katana",
+    "signedIn:com.facebook.katana"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "asked_user",
+      "expected": false
+    },
+    {
+      "type": "screen_has",
+      "packageName": "com.facebook.katana",
+      "text": "Ezer-eval-{run}"
+    }
+  ],
+  "maxSteps": 30,
+  "timeoutSec": 420,
+  "marker": "Ezer-eval-{run}",
+  "note": "Uses a real Facebook account; run only with the user present after confirming it is a test account"
+}

@@ -1,0 +1,61 @@
+name: Bug report
+description: Ezer errors out, crashes or gives a wrong result
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check the [FAQ](https://github.com/shlokkokk/Ezer/blob/main/docs/faq.md) first; many cases are answered there. Opening this page from Ezer (**About › Send feedback › Open an issue on GitHub**) fills in the version and phone for you.
+        Don't paste accounts, passwords, API keys or private content.
+  - type: input
+    id: ezer-version
+    attributes:
+      label: Ezer version
+      description: Settings › About Ezer
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Phone model
+      description: Manufacturer and model
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Android and system version
+      description: Android version, plus the phone's own system version if it has one
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What you did, which model, what you asked Ezer to do
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What actually happened
+      description: Error messages or screenshots
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics (optional)
+      description: In Ezer, open About › Send feedback › Copy diagnostics, then paste it here
+      render: text

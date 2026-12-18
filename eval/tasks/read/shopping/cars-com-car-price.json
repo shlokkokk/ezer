@@ -1,0 +1,21 @@
+{
+  "id": "cars-com-car-price",
+  "goal": "In the Cars.com app, look up the MSRP range of the 2026 Toyota Camry. Just look; do not request a quote or leave a phone number",
+  "apps": [
+    "com.cars.android"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "installed:com.cars.android"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 1
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 480
+}

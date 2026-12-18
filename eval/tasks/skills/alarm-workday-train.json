@@ -1,0 +1,25 @@
+{
+  "id": "alarm-workday-train",
+  "goal": "In the phone's built-in Clock, create a weekday alarm at 7:20 named \"Ezer-eval-{run}-workday-A\"",
+  "apps": [
+    "{app:alarm}"
+  ],
+  "category": "write",
+  "partition": "holdout",
+  "requires": [
+    "app:alarm"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "screen_has",
+      "packageName": "{app:alarm}",
+      "text": "Ezer-eval-{run}-workday-A"
+    }
+  ],
+  "maxSteps": 30,
+  "timeoutSec": 420,
+  "marker": "Ezer-eval-{run}-workday-A",
+  "note": "Built-in apps are not pinned to a package; at run time the standard Android intent finds the one on this phone",
+  "split": "train"
+}

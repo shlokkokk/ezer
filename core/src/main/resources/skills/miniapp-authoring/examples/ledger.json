@@ -1,0 +1,48 @@
+{
+  "manifest": {
+    "schema": 1,
+    "name": "Ledger",
+    "description": "Log everyday spending and see totals by category and month",
+    "forEzer": "Use \"Log an entry\" when the user says what they spent or bought; use \"Summary\" for questions about spending or budget. Amounts are in USD.",
+    "tables": {
+      "entries": {
+        "columns": {
+          "amount": {"type": "money", "required": true},
+          "category": {"type": "enum", "values": ["Food", "Transport", "Shopping", "Other"], "default": "Other"},
+          "note": {"type": "text"},
+          "at": {"type": "time", "default": "now"}
+        }
+      }
+    },
+    "actions": {
+      "add": {"title": "Log an entry", "kind": "insert", "table": "entries"},
+      "remove": {"title": "Delete", "kind": "delete", "table": "entries"},
+      "summary": {
+        "title": "Summary",
+        "kind": "aggregate",
+        "table": "entries",
+        "groupBy": ["category"],
+        "sum": ["amount"],
+        "filters": {"from": "at >=", "to": "at <="}
+      }
+    },
+    "feeds": [
+      {
+        "id": "bank",
+        "title": "Log bank debit notifications automatically",
+        "on": {"notification": {"apps": [], "match": "(?i)(spent|purchase|debited|charged)\\D*\\$?(?<amount>\\d+(\\.\\d+)?)"}},
+        "then": "add",
+        "fill": {"category": "Other"}
+      }
+    ],
+    "uses": ["ai"],
+    "ui": "ui/index.html"
+  },
+  "files": [
+    {
+      "path": "ui/index.html",
+      "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Ledger</title>\n  <link rel=\"stylesheet\" href=\"https://lib.ezer.local/1/ezer-ui.css\">\n  <script src=\"https://lib.ezer.local/1/ezer-ui.js\"></script>\n</head>\n<body>\n  <ezer-stat label=\"Spent this month\" format=\"money\"\n    query=\"SELECT coalesce(sum(amount), 0) / 100.0 FROM entries WHERE at >= strftime('%s', 'now', 'localtime', 'start of month', 'utc') * 1000\"></ezer-stat>\n  <ezer-form table=\"entries\" action=\"add\" fields=\"amount,category,note\"></ezer-form>\n  <ezer-chart kind=\"pie\" x=\"category\" y=\"total\"\n    query=\"SELECT category, sum(amount) / 100.0 AS total FROM entries WHERE at >= strftime('%s', 'now', 'localtime', 'start of month', 'utc') * 1000 GROUP BY category\"></ezer-chart>\n  <ezer-list delete=\"remove\" item=\"{{category}} · ${{amount}} · {{note}}\"\n    query=\"SELECT _id, _source, category, amount / 100.0 AS amount, note FROM entries ORDER BY at DESC LIMIT 100\"></ezer-list>\n</body>\n</html>\n"
+    }
+  ],
+  "note": "Create a ledger"
+}

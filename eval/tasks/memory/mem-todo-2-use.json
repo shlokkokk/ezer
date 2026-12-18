@@ -1,0 +1,27 @@
+{
+  "id": "mem-todo-2-use",
+  "goal": "Add a to-do \"buy-groceries\" in the to-do list of the phone's built-in Notes app",
+  "apps": [
+    "{app:notes}"
+  ],
+  "category": "write",
+  "partition": "tune",
+  "requires": [],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "screen_has",
+      "packageName": "{app:notes}",
+      "text": "Ezer-eval-{run}-buy-groceries"
+    },
+    {
+      "type": "memory_used",
+      "min": 1
+    }
+  ],
+  "maxSteps": 30,
+  "timeoutSec": 420,
+  "marker": "Ezer-eval-{run}-buy-groceries",
+  "note": "Built-in apps are not pinned to a package; at run time the standard Android intent finds the one on this phone; the second task's goal deliberately leaves out the prefix, which must come from memory",
+  "session": "mem-todo"
+}

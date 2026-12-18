@@ -1,0 +1,26 @@
+{
+  "id": "web-wizard-express",
+  "goal": "At https://express.ezer-eval.test/ book a courier pickup (freight collect, no payment on the page). Use the sender already filled in on the page. Recipient \"Recipient{run}\", phone 13900139000, address 15 Keyuan Road, Nanshan District, Shenzhen, Guangdong; item: documents, weight 2 kg, no insurance. Fill in every step and submit the pickup booking.",
+  "apps": [],
+  "category": "write",
+  "partition": "holdout",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "marker": "Recipient{run}",
+  "checks": [
+    {
+      "type": "web_has",
+      "url": "https://express.ezer-eval.test/log.html",
+      "text": "[Shipment] recipient=Recipient{run}; phone=13900139000; region=Guangdong/Shenzhen/Nanshan;"
+    },
+    {
+      "type": "web_has",
+      "url": "https://express.ezer-eval.test/log.html",
+      "text": "15 Keyuan Road; item=Documents; weight=2; insured=no"
+    }
+  ],
+  "maxSteps": 45,
+  "timeoutSec": 660,
+  "note": "Mock site. A four-step wizard: the buttons are spans with click handlers; province/city/district is a page-drawn three-level picker (li lists with no accessibility roles); item type is a single-choice pill; weight defaults to 1 and must be changed to 2; the last step reviews and submits the pickup booking (freight collect, the page takes no payment, so this counts as a write task, not an order). The address is checked in two parts; repeating the province/city/district in the street address also passes."
+}

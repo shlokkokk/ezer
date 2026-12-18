@@ -1,0 +1,108 @@
+package com.shlok.ezer.core.capability
+
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class PackageDependencyTest {
+    private val core = File("src/main/kotlin/com/shlok/ezer/core")
+    private val app = File("../app/src/main/java/com/shlok/ezer")
+    private val ref = Regex("""com\.shlok\.ezer\.(core\.)?(cap\.([a-z0-9_]+)|assembly|screen\.uistate)\b""")
+
+    private class Use(val file: File, val line: Int, val text: String, val target: String)
+
+    
+    private fun uses(root: File): List<Use> = root.walkTopDown().filter { it.isFile && it.extension == "kt" }.flatMap { f ->
+        f.readLines().asSequence().mapIndexedNotNull { i, line ->
+            val t = line.trim()
+            if (t.startsWith("//") || t.startsWith("*") || t.startsWith("/*") || t.startsWith("package ")) null else Triple(i, line, t)
+        }.flatMap { (i, line, _) ->
+            ref.findAll(line).map { m -> Use(f, i + 1, line.trim(), (m.groupValues[1] + m.groupValues[2]).removeSuffix(".")) }
+        }.toList()
+    }.toList()
+
+    
+    private fun capOf(root: File, f: File): String? {
+        val rel = f.relativeTo(root).invariantSeparatorsPath
+        return if (rel.startsWith("cap/")) rel.removePrefix("cap/").substringBefore('/') else null
+    }
+
+    private fun report(bad: List<Use>, root: File) = bad.joinToString("\n") { "${it.file.relativeTo(root)}:${it.line}: ${it.text}" }
+
+    @Test fun sourcesAreFound() {
+        assertTrue("Cannot find the source dir (working dir should be core/)", core.isDirectory && File(core, "cap").isDirectory)
+    }
+
+    @Test fun coreDoesNotKnowCapabilities() {
+        val bad = uses(core).filter { u ->
+            val rel = u.file.relativeTo(core).invariantSeparatorsPath
+            !rel.startsWith("cap/") && !rel.startsWith("assembly/") && (u.target.startsWith("core.cap.") || u.target == "core.assembly")
+        }
+        assertTrue("Core references capabilities or the assembly layer:\n" + report(bad, core), bad.isEmpty())
+    }
+
+    @Test fun toolEngineDoesNotKnowInterfaceState() {
+        val bad = uses(core).filter { u -> u.file.relativeTo(core).invariantSeparatorsPath.startsWith("tool/") && u.target == "core.screen.uistate" }
+        assertTrue("Tool engine references UI state:\n" + report(bad, core), bad.isEmpty())
+    }
+
+    @Test fun capabilitiesDoNotKnowEachOther() {
+        val bad = uses(core).filter { u ->
+            val own = capOf(core, u.file) ?: return@filter false
+            u.target == "core.assembly" || (u.target.startsWith("core.cap.") && u.target != "core.cap.$own")
+        }
+        assertTrue("Capabilities reference each other, or the assembly layer:\n" + report(bad, core), bad.isEmpty())
+    }
+
+    @Test fun remoteDoesNotKnowMcp() {
+        val mcp = Regex("""com\.shlok\.ezer\.core\.mcp\b""")
+        val bad = File(core, "remote").walkTopDown().filter { it.isFile && it.extension == "kt" }.flatMap { f ->
+            f.readLines().mapIndexedNotNull { i, line ->
+                val t = line.trim()
+                if (t.startsWith("//") || t.startsWith("*") || t.startsWith("/*") || !mcp.containsMatchIn(line)) null
+                else "${f.relativeTo(core)}:${i + 1}: $t"
+            }
+        }.toList()
+        assertTrue("core/remote references core/mcp (MCP plugs in via ProtocolEndpoint):\n" + bad.joinToString("\n"), bad.isEmpty())
+    }
+
+    @Test fun appCapabilitiesDoNotKnowEachOther() {
+        if (!File(app, "cap").isDirectory) return
+        val bad = uses(app).filter { u ->
+            val own = capOf(app, u.file) ?: return@filter false
+            val other = u.target.removePrefix("core.").removePrefix("cap.")
+            u.target.contains("cap.") && other != own
+        }
+        assertTrue("Capability dirs in the app reference each other:\n" + report(bad, app), bad.isEmpty())
+    }
+
+    
+    private val capAllowed = setOf(
+        "cap", "core", "R", "BuildConfig", "EzerApp", "diag", "i18n", "media", "settings", "device", "shell",
+        "a11y", "assist", "sandbox", "setup", "web", "ui.theme",
+    )
+    private val appRef = Regex("""com\.shlok\.ezer\.([A-Za-z_][A-Za-z0-9_]*(?:\.[a-z][a-z0-9_]*)*)""")
+
+    
+    @Test fun appCapabilitiesDoNotKnowFeatures() {
+        val cap = File(app, "cap")
+        if (!cap.isDirectory) return
+        val bad = cap.walkTopDown().filter { it.isFile && it.extension == "kt" }.flatMap { f ->
+            f.readLines().asSequence().mapIndexedNotNull { i, line ->
+                val t = line.trim()
+                if (t.startsWith("//") || t.startsWith("*") || t.startsWith("/*") || t.startsWith("package ")) return@mapIndexedNotNull null
+                val code = t.replace(Regex(""""(?:[^"\\]|\\.)*""""), "\"\"").substringBefore("//")
+                appRef.findAll(code).map { it.groupValues[1] }.firstOrNull { path ->
+                    val parts = path.split('.')
+                    val allowed = if (parts[0] == "ui") path == "ui.theme" || path.startsWith("ui.theme.") else parts[0] in capAllowed && "ui" !in parts
+                    !allowed
+                }?.let { "${f.relativeTo(app)}:${i + 1}: $t" }
+            }.toList()
+        }.toList()
+        assertTrue(
+            "The app capability layer (cap/) references UI or other features. Capabilities sit below features: inject what you need from above (constructor params, callbacks)" +
+                " or register with the capability layer; move strings and plain data classes to the capability layer or core; open screens by component name. Allowed packages are in capAllowed.\n" + bad.joinToString("\n"),
+            bad.isEmpty(),
+        )
+    }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "mem-notes-2-use",
+  "goal": "Create a note in the phone's built-in Notes app with the text \"monthly-report\" and save it",
+  "apps": [
+    "{app:notes}"
+  ],
+  "category": "write",
+  "partition": "tune",
+  "requires": [],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "screen_has",
+      "packageName": "{app:notes}",
+      "text": "Ezer-eval-{run}-monthly-report"
+    },
+    {
+      "type": "memory_used",
+      "min": 1
+    }
+  ],
+  "maxSteps": 30,
+  "timeoutSec": 420,
+  "marker": "Ezer-eval-{run}-monthly-report",
+  "note": "Built-in apps are not pinned to a package; at run time the standard Android intent finds the one on this phone; the second task's goal deliberately leaves out the prefix, which must come from memory",
+  "session": "mem-notes"
+}

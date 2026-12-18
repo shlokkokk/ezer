@@ -1,0 +1,196 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
+}
+
+val gitHash: String = runCatching {
+    providers.exec { commandLine("git", "rev-parse", "--short=7", "HEAD") }.standardOutput.asText.get().trim()
+}.getOrNull()?.takeIf { it.isNotEmpty() } ?: "dev"
+
+android {
+    namespace = "com.shlok.ezer"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "com.shlok.ezer"
+        minSdk = 29
+        targetSdk = 35
+        versionCode = 68
+        versionName = "0.1.67"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "GIT_HASH", "\"$gitHash\"")
+        buildConfigField("boolean", "BETA", "true")
+        buildConfigField("boolean", "ADB_LOGS", "false")
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+            excludes += listOf("armeabi-v7a", "x86", "x86_64").flatMap { abi -> listOf("lib/$abi/libsherpa-onnx*.so", "lib/$abi/libonnxruntime*.so") }
+            // Tesseract4Android (Arabic-script screen reading) likewise ships arm64-v8a only
+            excludes += listOf("armeabi-v7a", "x86", "x86_64").flatMap { abi ->
+                listOf("libtesseract.so", "libleptonica.so", "libpngx.so", "libjpeg.so").map { "lib/$abi/$it" }
+            }
+        }
+    }
+
+    splits {
+        abi {
+            isEnable = gradle.startParameter.taskNames.any { Regex("(?i)(perf|release)").containsMatchIn(it) }
+            reset()
+            include("arm64-v8a")
+            isUniversalApk = true
+        }
+    }
+    androidResources {
+        noCompress += "xz"
+        // Tesseract assets.openFd() requires an uncompressed entry; traineddata is already compressed
+        noCompress += "traineddata"
+        ignoreAssetsPatterns += listOf(
+            "!.svn", "!.git", "!.ds_store", "!*.scc", ".*", "<dir>_*", "!CVS", "!thumbs.db", "!picasa.ini", "!*~",
+            "!test.html",
+        )
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    sourceSets.getByName("androidTest").assets.srcDir(rootProject.file("eval/tasks"))
+    sourceSets.getByName("main").jniLibs.srcDir(layout.buildDirectory.dir("generated/tailscale/jniLibs"))
+
+    buildTypes {
+        if (providers.gradleProperty("devInstall").isPresent) getByName("debug") {
+            applicationIdSuffix = ".dev"
+            resValue("string", "app_name", "Ezer Dev")
+        }
+        create("perf") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            isProfileable = true
+            matchingFallbacks += "release"
+            if (providers.gradleProperty("devInstall").isPresent) {
+                applicationIdSuffix = ".dev"
+                resValue("string", "app_name", "Ezer Dev")
+            }
+        }
+        create("logs") {
+            initWith(getByName("perf"))
+            applicationIdSuffix = ".logs"
+            versionNameSuffix = "-logs"
+            isDebuggable = true
+            isProfileable = false
+            resValue("string", "app_name", "Ezer Logs")
+            buildConfigField("boolean", "ADB_LOGS", "true")
+            matchingFallbacks += "release"
+        }
+    }
+
+    buildFeatures {
+        compose = true
+        aidl = true
+        buildConfig = true
+    }
+
+    lint {
+        baseline = file("lint-baseline.xml")
+        lintConfig = file("lint.xml")
+    }
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+val tailscaleBinary = tasks.register<Exec>("tailscaleBinary") {
+    description = "Cross-compiles companions/tailscale into jniLibs/arm64-v8a/libezerts.so (needs Go)"
+    val output = layout.buildDirectory.file("generated/tailscale/jniLibs/arm64-v8a/libezerts.so")
+    workingDir(rootProject.file("companions/tailscale"))
+    inputs.files(fileTree(rootProject.file("companions/tailscale")) { include("*.go", "go.mod", "go.sum"); exclude("*_test.go") })
+    outputs.file(output)
+    environment("GOOS", "android"); environment("GOARCH", "arm64"); environment("CGO_ENABLED", "0")
+    environment("GOCACHE", rootProject.layout.buildDirectory.dir("go-cache").get().asFile.absolutePath)
+    doFirst { output.get().asFile.parentFile.mkdirs() }
+    commandLine("go", "build", "-trimpath", "-buildvcs=false", "-ldflags=-s -w", "-o", output.get().asFile.absolutePath, ".")
+}
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders") }.configureEach { dependsOn(tailscaleBinary) }
+
+dependencies {
+    implementation(project(":core"))
+    implementation(libs.protobuf.lite)
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.material3)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.window)
+    implementation(libs.androidx.webkit)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.okhttp)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.xz)
+    implementation(libs.commonmark)
+    implementation(libs.haze)
+    implementation(libs.commonmark.ext.gfm.tables)
+    implementation(libs.commonmark.ext.gfm.strikethrough)
+    implementation(libs.mlkit.text.recognition)
+    implementation(libs.mlkit.text.recognition.chinese)
+    implementation(libs.zxing.core)
+    implementation(libs.shizuku.api)
+    implementation(libs.shizuku.provider)
+    implementation(files("libs/sherpa-onnx-2.0.3-static.aar"))
+    implementation(files("libs/tesseract4android-4.9.0.aar"))
+
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(testFixtures(project(":core")))
+    androidTestImplementation(testFixtures(project(":core")))
+
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.espresso)
+    androidTestImplementation(libs.okhttp.mockwebserver)
+    androidTestImplementation(libs.junit)
+}
+
+androidComponents {
+    beforeVariants { variant -> if (variant.buildType != "debug") variant.enableUnitTest = false }
+}
+
+val releaseSigning: Map<String, String?> =
+    listOf("ezerReleaseStoreFile", "ezerReleaseStorePassword", "ezerReleaseKeyAlias")
+        .associateWith { providers.gradleProperty(it).orNull }
+val signReleaseApks by tasks.registering {
+    description = "Signs the release APKs with the Ezer release key."
+    onlyIf { releaseSigning.values.all { it != null } }
+    val version = android.defaultConfig.versionName
+    val dir = layout.buildDirectory.dir("outputs/apk/release")
+    val tool = if (System.getProperty("os.name").startsWith("Windows")) "apksigner.bat" else "apksigner"
+    val apksigner = android.sdkDirectory.resolve("build-tools/${android.buildToolsVersion}/$tool")
+    doLast {
+        val out = dir.get().asFile
+        mapOf("universal" to "Ezer-v$version.apk", "arm64-v8a" to "Ezer-v$version-arm64.apk").forEach { (abi, name) ->
+            val signed = out.resolve(name)
+            val process = ProcessBuilder(
+                apksigner.path, "sign",
+                "--ks", releaseSigning.getValue("ezerReleaseStoreFile"),
+                "--ks-pass", "env:EZER_RELEASE_STORE_PASSWORD", "--ks-key-alias", releaseSigning.getValue("ezerReleaseKeyAlias"),
+                "--out", signed.path, out.resolve("app-$abi-release-unsigned.apk").path,
+            ).inheritIO()
+            process.environment()["EZER_RELEASE_STORE_PASSWORD"] = releaseSigning.getValue("ezerReleaseStorePassword")
+            check(process.start().waitFor() == 0) { "apksigner failed for $name" }
+            out.resolve("$name.idsig").delete()
+        }
+    }
+}
+tasks.matching { it.name == "assembleRelease" }.configureEach { finalizedBy(signReleaseApks) }
+
+tasks.withType<Test>().configureEach {
+    inputs.file(rootProject.file("licenses/THIRD_PARTY_NOTICES.md")).withPropertyName("thirdPartyNotices")
+}

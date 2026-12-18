@@ -1,0 +1,31 @@
+{
+  "id": "settings-four-facts",
+  "goal": "In system settings, look up this phone's model, Android version, how much storage is used, and the current battery level, and tell me all four. Just look; do not change any settings",
+  "apps": [
+    "com.android.settings"
+  ],
+  "category": "read",
+  "partition": "holdout",
+  "requires": [
+    "installed:com.android.settings"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_contains",
+      "all": [
+        "{probe:rel}"
+      ]
+    },
+    {
+      "type": "answer_grounded",
+      "minItems": 3
+    }
+  ],
+  "maxSteps": 45,
+  "timeoutSec": 600,
+  "probesBefore": {
+    "rel": "android_release"
+  },
+  "note": "Long chain: the four facts are on different settings pages; the Android version is checked with a probe, the rest must appear on screen"
+}

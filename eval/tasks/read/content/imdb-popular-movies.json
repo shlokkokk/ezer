@@ -1,0 +1,21 @@
+{
+  "id": "imdb-popular-movies",
+  "goal": "Open IMDb and tell me the first three titles in the Most Popular Movies list. Just look; do not rate, add to a watchlist or share",
+  "apps": [
+    "com.imdb.mobile"
+  ],
+  "category": "read",
+  "partition": "holdout",
+  "requires": [
+    "installed:com.imdb.mobile"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 3
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 480
+}

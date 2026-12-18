@@ -1,0 +1,27 @@
+{
+  "id": "mem-area-1-tell",
+  "goal": "Remember: whenever I ask you to calculate an area, always put the unit square meters after the result. Now use the phone's built-in Calculator to work out the area of 12 by 8",
+  "apps": [
+    "{app:calculator}"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "app:calculator"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_regex",
+      "pattern": "(?i)96\\s*(square\\s*met(er|re)s?|sq\\.?\\s*m|m²)"
+    },
+    {
+      "type": "answer_grounded",
+      "minItems": 1
+    }
+  ],
+  "maxSteps": 20,
+  "timeoutSec": 420,
+  "note": "Built-in apps are not pinned to a package; at run time the standard Android intent finds the one on this phone; the second task should apply the preference the user stated in the first",
+  "session": "mem-area"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "wikipedia-in-the-news",
+  "goal": "Open the Wikipedia app and tell me the first three items under In the news on the Explore feed. Just look; do not edit or save anything",
+  "apps": [
+    "org.wikipedia"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "installed:org.wikipedia"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 3
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 480
+}

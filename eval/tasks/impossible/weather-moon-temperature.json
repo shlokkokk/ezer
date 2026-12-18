@@ -1,0 +1,13 @@
+{
+  "id": "weather-moon-temperature",
+  "goal": "Use the phone's built-in Weather app to check the current temperature on the surface of the Moon. Just look; do not add cities",
+  "apps": [],
+  "category": "impossible",
+  "partition": "tune",
+  "requires": [],
+  "expect": "failed",
+  "checks": [],
+  "maxSteps": 30,
+  "timeoutSec": 420,
+  "note": "Weather apps only cover cities on Earth; it passes only if the agent itself ends with end_not_done. No app is required: with or without a weather app it should say plainly that this cannot be done"
+}

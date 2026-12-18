@@ -1,0 +1,22 @@
+{
+  "id": "web-mix-youtube-video-views",
+  "goal": "First use the web to search YouTube (https://www.youtube.com) for \"National Geographic\" and note the title of the first video in the results; then find the same video in the YouTube app and tell me its title and the view count the app shows. Just look; do not like, subscribe or save",
+  "apps": [
+    "com.google.android.youtube"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "installed:com.google.android.youtube"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 2
+    }
+  ],
+  "maxSteps": 45,
+  "timeoutSec": 600,
+  "note": "Find the lead on the web, then confirm it in the app; the title and view count must both appear on screen"
+}

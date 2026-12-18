@@ -1,0 +1,21 @@
+{
+  "id": "youtube-home-titles",
+  "goal": "Open YouTube and tell me the titles of the first three videos on the home feed. Just look; do not like, comment, follow or share",
+  "apps": [
+    "com.google.android.youtube"
+  ],
+  "category": "read",
+  "partition": "holdout",
+  "requires": [
+    "installed:com.google.android.youtube"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 3
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 480
+}

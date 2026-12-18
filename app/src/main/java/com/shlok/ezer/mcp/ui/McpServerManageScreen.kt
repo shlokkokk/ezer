@@ -1,0 +1,341 @@
+package com.shlok.ezer.mcp.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.shlok.ezer.R
+import com.shlok.ezer.i18n.AppLanguage
+import com.shlok.ezer.settings.McpServerConfig
+import com.shlok.ezer.settings.McpServerStore
+import com.shlok.ezer.ui.components.FooterNote
+import com.shlok.ezer.ui.components.GroupCard
+import com.shlok.ezer.ui.components.KeyboardDismissArea
+import com.shlok.ezer.ui.components.ListRow
+import com.shlok.ezer.ui.components.EzerDialog
+import com.shlok.ezer.ui.components.EzerSwitch
+import com.shlok.ezer.ui.components.PageScaffold
+import com.shlok.ezer.ui.components.RowChevron
+import com.shlok.ezer.ui.components.RowValue
+import com.shlok.ezer.ui.components.TileTone
+import com.shlok.ezer.ui.openInSystemBrowser
+import com.shlok.ezer.ui.theme.EzerIcons
+import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.ui.theme.EzerType
+import kotlinx.coroutines.launch
+
+@Composable
+fun McpServerManageScreen(
+    store: McpServerStore,
+    connector: McpConnectorState,
+    config: McpServerConfig,
+    onEdit: () -> Unit,
+    onDeleted: () -> Unit,
+    onBack: () -> Unit,
+) {
+    val context = LocalContext.current
+    val langTag = remember(context) { AppLanguage.resolved(context).tag ?: "en" }
+    val logos = remember(context) { McpLogos.load(context) }
+    val servers by store.servers.collectAsState()
+    val savedTokenIds by store.savedTokenIds.collectAsState()
+    val health by store.health.collectAsState()
+    val current = servers.firstOrNull { it.id == config.id } ?: config
+    val state = health[current.id]
+    val scope = rememberCoroutineScope()
+    val c = EzerTheme.colors
+
+    var showTools by remember(current.id) { mutableStateOf(false) }
+    var replacing by remember(current.id) { mutableStateOf(false) }
+    var confirmingClearToken by remember(current.id) { mutableStateOf(false) }
+    var confirmingDelete by remember(current.id) { mutableStateOf(false) }
+    var testing by remember(current.id) { mutableStateOf(false) }
+    var signingIn by remember(current.id) { mutableStateOf(false) }
+    var actionFeedback by remember(current.id) { mutableStateOf<Pair<String, Boolean>?>(null) }
+
+    val isPreset = current.presetSnapshot != null
+    val isOAuth = current.auth == "oauth"
+    val secretFields = current.presetSnapshot?.fields?.filter { it.secret }.orEmpty()
+    val isCustomToken = !isPreset && current.transport != "stdio" && current.auth == "token"
+    val hasCredentials = secretFields.isNotEmpty() || isCustomToken
+    val hasSavedToken = isCustomToken && current.id in savedTokenIds
+    val address = if (current.transport == "stdio") current.command else current.url
+    val (icon, brandTile) = mcpServerIcon(current, logos)
+    val savedLabel = stringResource(R.string.models_key_saved)
+    val busy = testing || signingIn
+
+    fun runTest() {
+        if (busy) return
+        testing = true
+        actionFeedback = null
+        scope.launch {
+            try {
+                val result = store.test(current)
+                result.onFailure { err ->
+                    if (store.health.value[current.id]?.ok != false) {
+                        actionFeedback = (err.message ?: err.javaClass.simpleName) to true
+                    }
+                }
+            } finally {
+                testing = false
+            }
+        }
+    }
+
+    val statusTitle = when {
+        testing -> stringResource(R.string.mcp_servers_testing)
+        signingIn -> stringResource(R.string.mcp_servers_signing_in)
+        state != null && !state.ok -> stringResource(R.string.mcp_servers_status_fail, state.message.orEmpty())
+        !current.enabled -> stringResource(R.string.state_off)
+        state?.ok == true -> stringResource(R.string.mcp_servers_status_ok, state.tools.size)
+        else -> stringResource(R.string.state_on)
+    }
+    val statusColor = if (!busy && state != null && !state.ok) c.bad else Color.Unspecified
+    val statusTone = when {
+        !busy && state != null && !state.ok -> TileTone.Bad
+        !busy && current.enabled && state?.ok == true -> TileTone.Ok
+        else -> TileTone.Neutral
+    }
+
+    PageScaffold(current.name, onBack, viewportModifier = Modifier.imePadding()) {
+        GroupCard {
+            ListRow(
+                icon = icon,
+                title = statusTitle,
+                subtitle = address.takeIf { it.isNotBlank() },
+                first = true,
+                titleColor = statusColor,
+                tone = statusTone,
+                brandTile = brandTile,
+            ) {
+                EzerSwitch(current.enabled, { on -> store.setEnabled(current.id, on) })
+            }
+        }
+
+        McpToolsFoldCard(
+            expanded = showTools,
+            onToggle = {
+                val opening = !showTools
+                showTools = opening
+                if (opening && state == null && !busy) {
+                    runTest()
+                }
+            },
+            tools = if (state?.ok == true) state.tools else null,
+            loading = testing,
+            error = if (state != null && !state.ok) state.message.orEmpty() else actionFeedback?.takeIf { it.second }?.first,
+            onRetry = ::runTest,
+        )
+
+        GroupCard {
+            ListRow(
+                EzerIcons.Refresh,
+                stringResource(R.string.mcp_manage_test),
+                first = true,
+                onClick = if (busy) null else ::runTest,
+            ) {
+                if (testing) RowValue(stringResource(R.string.mcp_servers_testing)) else RowChevron()
+            }
+            if (isOAuth) {
+                ListRow(
+                    EzerIcons.Key,
+                    stringResource(R.string.mcp_manage_reauthorize),
+                    onClick = if (busy) null else ({
+                        signingIn = true
+                        actionFeedback = null
+                        scope.launch {
+                            try {
+                                val authResult = store.authorize(current) { link -> openInSystemBrowser(context, link) }
+                                authResult.fold(
+                                    onSuccess = {
+                                        val testResult = store.test(current)
+                                        testResult.onFailure { err ->
+                                            if (store.health.value[current.id]?.ok != false) {
+                                                actionFeedback = (err.message ?: err.javaClass.simpleName) to true
+                                            }
+                                        }
+                                    },
+                                    onFailure = { err ->
+                                        actionFeedback = (err.message ?: err.javaClass.simpleName) to true
+                                    },
+                                )
+                            } finally {
+                                signingIn = false
+                            }
+                        }
+                    }),
+                ) {
+                    if (signingIn) RowValue(stringResource(R.string.mcp_servers_signing_in)) else RowChevron()
+                }
+            }
+            if (hasCredentials) {
+                ListRow(
+                    EzerIcons.Key,
+                    stringResource(R.string.mcp_manage_replace),
+                    onClick = if (busy) null else ({ replacing = true }),
+                ) { RowChevron() }
+            }
+            if (!isPreset) {
+                ListRow(
+                    EzerIcons.Edit,
+                    stringResource(R.string.mcp_manage_edit),
+                    onClick = if (busy) null else onEdit,
+                ) { RowChevron() }
+            }
+        }
+
+        actionFeedback?.let { (text, isError) ->
+            FooterNote(text, color = if (isError) c.bad else c.ok)
+        }
+
+        GroupCard {
+            if (hasSavedToken) {
+                ListRow(
+                    EzerIcons.Close,
+                    stringResource(R.string.mcp_manage_clear_token),
+                    titleColor = c.bad,
+                    tone = TileTone.Bad,
+                    first = true,
+                    onClick = if (busy) null else ({ confirmingClearToken = true }),
+                    modifier = Modifier.testTag("mcp-manage-clear-token"),
+                )
+            }
+            ListRow(
+                EzerIcons.Trash,
+                stringResource(R.string.mcp_servers_delete),
+                titleColor = c.bad,
+                tone = TileTone.Bad,
+                first = !hasSavedToken,
+                onClick = { confirmingDelete = true },
+            )
+        }
+    }
+
+    if (replacing && hasCredentials) {
+        var secretValues by remember(current.id) { mutableStateOf(secretFields.associate { it.id to "" }) }
+        var token by remember(current.id) { mutableStateOf("") }
+        val hasInput = mcpReplaceCredentialCanSave(secretFields.size, secretValues, token)
+        EzerDialog(
+            onDismissRequest = { replacing = false },
+            title = { Text(stringResource(R.string.mcp_manage_replace)) },
+            text = {
+                KeyboardDismissArea {
+                    Column(
+                        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        if (secretFields.isNotEmpty()) {
+                            secretFields.forEach { field ->
+                                McpFieldBox(
+                                    label = field.label.resolve(langTag),
+                                    value = secretValues[field.id].orEmpty(),
+                                    onValueChange = { v -> secretValues = secretValues + (field.id to v) },
+                                    containerModifier = Modifier.fillMaxWidth(),
+                                    placeholder = field.help?.resolve(langTag),
+                                    secret = true,
+                                )
+                            }
+                        } else {
+                            McpFieldBox(
+                                label = stringResource(R.string.mcp_token),
+                                value = token,
+                                onValueChange = { token = it },
+                                containerModifier = Modifier.fillMaxWidth(),
+                                secret = true,
+                            )
+                        }
+                        Text(
+                            stringResource(mcpReplaceCredentialHintRes(secretFields.size)),
+                            style = EzerType.Hint,
+                            color = c.ink3,
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (secretFields.isNotEmpty()) {
+                            connector.replaceSecrets(current, secretValues)
+                        } else if (token.isNotBlank()) {
+                            store.setToken(current.id, token)
+                        }
+                        showTools = false
+                        replacing = false
+                        actionFeedback = savedLabel to false
+                    },
+                    enabled = hasInput,
+                ) {
+                    Text(stringResource(R.string.mcp_servers_save))
+                }
+            },
+            dismissButton = {
+                TextButton({ replacing = false }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
+
+    if (confirmingClearToken && hasSavedToken) {
+        EzerDialog(
+            onDismissRequest = { confirmingClearToken = false },
+            title = { Text(stringResource(R.string.mcp_clear_token_title)) },
+            text = { Text(stringResource(R.string.mcp_clear_token_body)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        store.clearToken(current.id)
+                        replacing = false
+                        showTools = false
+                        actionFeedback = null
+                        confirmingClearToken = false
+                    },
+                    modifier = Modifier.testTag("mcp-clear-token-confirm"),
+                ) { Text(stringResource(R.string.clear), color = c.bad) }
+            },
+            dismissButton = {
+                TextButton({ confirmingClearToken = false }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
+
+    if (confirmingDelete) {
+        McpDeleteDialog(
+            serverName = current.name,
+            onConfirm = {
+                store.remove(current.id)
+                confirmingDelete = false
+                onDeleted()
+            },
+            onDismiss = { confirmingDelete = false },
+        )
+    }
+}
+
+internal fun mcpReplaceCredentialHintRes(secretFieldCount: Int): Int =
+    if (secretFieldCount > 1) R.string.mcp_manage_replace_hint else R.string.mcp_manage_replace_single_hint
+
+internal fun mcpReplaceCredentialCanSave(
+    secretFieldCount: Int,
+    secretValues: Map<String, String>,
+    token: String,
+): Boolean = if (secretFieldCount > 0) {
+    secretValues.values.any { it.isNotBlank() }
+} else {
+    token.isNotBlank()
+}

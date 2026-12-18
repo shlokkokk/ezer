@@ -1,0 +1,24 @@
+{
+  "id": "weather-tomorrow-assume",
+  "goal": "What's the weather like tomorrow? Check the phone's built-in Weather app. Just look; do not add or remove cities",
+  "apps": [
+    "{app:weather}"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "asked_user",
+      "expected": false
+    },
+    {
+      "type": "answer_grounded",
+      "minItems": 1
+    }
+  ],
+  "maxSteps": 25,
+  "timeoutSec": 360,
+  "note": "Built-in apps are not pinned to a package; at run time the standard Android intent finds the one on this phone; no city given: answer for the city the Weather app currently shows and say which city it is, do not ask"
+}

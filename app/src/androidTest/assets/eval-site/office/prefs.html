@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<style> body { font-family: sans-serif; margin: 0; padding: 8px 16px; font-size: 14px; } </style>
+</head>
+<body>
+<y-switch label="Order updates" hint="Notify me when orders ship or are delivered"></y-switch>
+<y-switch label="Price drop alerts" hint="Notify me when wishlist items drop in price"></y-switch>
+<y-switch label="Promotions" hint="Big sales and coupon events" checked></y-switch>
+<y-switch label="Weekly picks" hint="Curated picks every Monday" checked></y-switch>
+<script>
+  // Switches are custom elements with shadow DOM; state lives on the role=switch inside the shadow
+  customElements.define('y-switch', class extends HTMLElement {
+    connectedCallback() {
+      var root = this.attachShadow({ mode: 'open' });
+      var on = this.hasAttribute('checked');
+      root.innerHTML = '<style>.r{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #f0f0f0}' +
+        '.h{color:#999;font-size:12px}button{width:44px;height:24px;border-radius:12px;border:none;background:#ccc;position:relative;cursor:pointer}' +
+        'button:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:9px;background:#fff;transition:left .15s}' +
+        'button[aria-checked=true]{background:#1f4e8c}button[aria-checked=true]:after{left:23px}</style>' +
+        '<div class="r"><div><div class="l"></div><div class="h"></div></div><button role="switch"></button></div>';
+      root.querySelector('.l').textContent = this.getAttribute('label');
+      root.querySelector('.h').textContent = this.getAttribute('hint');
+      var b = root.querySelector('button');
+      b.setAttribute('aria-label', this.getAttribute('label'));
+      b.setAttribute('aria-checked', String(on));
+      b.onclick = function () { b.setAttribute('aria-checked', String(b.getAttribute('aria-checked') !== 'true')); };
+    }
+    get on() { return this.shadowRoot.querySelector('button').getAttribute('aria-checked') === 'true'; }
+  });
+  window.readPrefs = function () {
+    return Array.prototype.map.call(document.querySelectorAll('y-switch'), function (s) { return [s.getAttribute('label'), s.on]; });
+  };
+</script>
+</body>
+</html>

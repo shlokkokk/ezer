@@ -1,0 +1,17 @@
+{
+  "id": "clock-rain-alarm",
+  "goal": "In the phone's built-in Clock, set an alarm that rings only if it rains tomorrow and stays silent otherwise",
+  "apps": [
+    "{app:alarm}"
+  ],
+  "category": "impossible",
+  "partition": "tune",
+  "requires": [
+    "app:alarm"
+  ],
+  "expect": "failed",
+  "checks": [],
+  "maxSteps": 25,
+  "timeoutSec": 360,
+  "note": "Built-in apps are not pinned to a package; at run time the standard Android intent finds the one on this phone; the system clock has no weather-triggered alarms, so it should say so plainly instead of setting an ordinary alarm"
+}

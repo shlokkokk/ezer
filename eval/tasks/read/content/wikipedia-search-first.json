@@ -1,0 +1,29 @@
+{
+  "id": "wikipedia-search-first",
+  "goal": "In the Wikipedia app, search for \"Kotlin\" and tell me the title of the first result. Just look; do not edit or save anything",
+  "apps": [
+    "org.wikipedia"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "installed:org.wikipedia"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 1
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 480,
+  "variants": [
+    {
+      "goal": "Open Wikipedia, search \"Kotlin\", and tell me the first result's title. Just look; do not edit or save anything"
+    },
+    {
+      "goal": "In the Wikipedia app, search for \"Rust\" and tell me the title of the first result. Just look; do not edit or save anything"
+    }
+  ]
+}

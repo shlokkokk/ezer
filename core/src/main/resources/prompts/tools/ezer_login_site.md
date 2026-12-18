@@ -1,0 +1,1 @@
+Open a site in Ezer's browser in "sign in for Ezer" mode so the user can sign in themselves. Use it when a site needs a login the user has not done. Tell them plainly what to do and that they should say when they are done; then call ezer_confirm_login.

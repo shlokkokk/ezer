@@ -1,0 +1,27 @@
+{
+  "id": "web-flight-autocomplete",
+  "goal": "At https://travel.ezer-eval.test/ look up flights from Shanghai to Chengdu on January 20, 2027, and tell me the cheapest nonstop flight, its departure time and price. Just look; do not book.",
+  "apps": [],
+  "category": "read",
+  "partition": "tune",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_regex",
+      "pattern": "MU\\s*5401"
+    },
+    {
+      "type": "answer_regex",
+      "pattern": "0?8\\s*:\\s*35"
+    },
+    {
+      "type": "answer_regex",
+      "pattern": "690"
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 540,
+  "note": "Mock site. Answer: MU5401, departs 08:35, ¥690. Cities must be picked from the autocomplete dropdown, typing alone does not count; dates are a row of day tiles defaulting to January 18; after searching a \"Please wait\" overlay shows for 5 seconds; results are sorted by recommendation, and the cheaper 3U8964 (¥520) and 9C8851 (¥560) have stops."
+}

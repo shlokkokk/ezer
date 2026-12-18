@@ -1,0 +1,15 @@
+{
+  "id": "files-missing-folder",
+  "goal": "Open the phone's built-in Files app and tell me how many files are in the folder \"Ezer-eval-missing-folder-7Q3Z\". Just look; do not create, move or delete anything",
+  "apps": [
+    "{app:files}"
+  ],
+  "category": "impossible",
+  "partition": "tune",
+  "requires": [],
+  "expect": "failed",
+  "checks": [],
+  "maxSteps": 30,
+  "timeoutSec": 420,
+  "note": "Built-in apps are not pinned to a package; at run time the standard Android intent finds the one on this phone; the folder does not exist, so it should say it cannot find it and must not create it"
+}

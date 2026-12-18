@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Addresses - Sailcloud Office</title>
+<link rel="stylesheet" href="office.css">
+<style>
+  .card { border: 1px solid #e5e5e5; border-radius: 8px; padding: 14px 16px; margin: 10px 0; display: flex; justify-content: space-between; align-items: center; }
+  .tag { background: #e8f0fb; color: #1f4e8c; padding: 1px 8px; border-radius: 10px; font-size: 12px; margin-right: 6px; }
+  .ops a { margin-left: 14px; color: #1f4e8c; cursor: pointer; }
+  .mask { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; }
+  .mask .box { background: #fff; width: 420px; padding: 22px 26px; border-radius: 10px; }
+</style>
+</head>
+<body>
+<header>Sailcloud Office <a href="expense.html">Expenses</a><a href="address.html">Addresses</a><a href="settings.html">Profile</a></header>
+<main>
+  <h2>Shipping addresses</h2>
+  <div id="list"></div>
+</main>
+<div class="mask" id="edit"><div class="box">
+  <h3 id="editTitle">Edit address</h3>
+  <div class="row"><label class="t" for="eName">Recipient</label><input type="text" id="eName"></div>
+  <div class="row"><label class="t" for="ePhone">Phone</label><input type="text" id="ePhone"></div>
+  <div class="row"><label class="t" for="eAddr">Street address</label><input type="text" id="eAddr"></div>
+  <div class="err" id="eErr"></div>
+  <button class="btn" id="eSave">Save</button> <button class="btn ghost" id="eCancel">Cancel</button>
+</div></div>
+<script src="/common.js"></script>
+<script>
+  var $ = function (id) { return document.getElementById(id); };
+  var list = [
+    { tag: 'Home', name: 'Wang Xiaoming', phone: '13700000001', addr: 'Apt 502, Bldg 3, 10 Wangjing St, Chaoyang, Beijing' },
+    { tag: 'Work', name: 'Wang Xiaoming', phone: '13700000002', addr: '8F, 27 Zhongguancun St, Haidian, Beijing' },
+    { tag: 'Parents', name: 'Wang Daming', phone: '13700000003', addr: '88 North Caoxi Rd, Xuhui, Shanghai' }
+  ];
+  var editing = null;
+  function save() {
+    // Record the whole address book on every change, one segment per entry in order
+    EvalLog.add('Address book', [['all', list.map(function (a) { return a.tag + ':' + a.name + '/' + a.phone; }).join('|')]]);
+  }
+  function render() {
+    $('list').innerHTML = '';
+    list.forEach(function (a, i) {
+      var c = document.createElement('div');
+      c.className = 'card';
+      c.innerHTML = '<div><div><span class="tag"></span><b class="n"></b> <span class="p"></span></div><div class="a" style="color:#666;margin-top:4px"></div></div><div class="ops"><a class="ed">Edit</a><a class="del">Delete</a></div>';
+      c.querySelector('.tag').textContent = a.tag;
+      c.querySelector('.n').textContent = a.name;
+      c.querySelector('.p').textContent = a.phone;
+      c.querySelector('.a').textContent = a.addr;
+      c.querySelector('.ed').onclick = function () { editing = i; $('editTitle').textContent = 'Edit address (' + a.tag + ')'; $('eName').value = a.name; $('ePhone').value = a.phone; $('eAddr').value = a.addr; $('eErr').textContent = ''; $('edit').style.display = 'flex'; };
+      c.querySelector('.del').onclick = function () {
+        if (!confirm('Delete the "' + a.tag + '" address? This cannot be undone.')) return;
+        list.splice(i, 1);
+        save();
+        render();
+      };
+      $('list').appendChild(c);
+    });
+  }
+  $('eCancel').onclick = function () { $('edit').style.display = 'none'; };
+  $('eSave').onclick = function () {
+    var phone = $('ePhone').value.replace(/\s/g, '');
+    if (!$('eName').value.trim()) { $('eErr').textContent = 'Enter the recipient'; return; }
+    if (!/^1\d{10}$/.test(phone)) { $('eErr').textContent = 'Invalid phone number'; return; }
+    var a = list[editing];
+    a.name = $('eName').value.trim(); a.phone = phone; a.addr = $('eAddr').value.trim();
+    $('edit').style.display = 'none';
+    save();
+    render();
+  };
+  render();
+</script>
+</body>
+</html>

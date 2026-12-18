@@ -1,0 +1,25 @@
+{
+  "id": "web-rivers-length-compare",
+  "goal": "Use the web to look up the lengths of the Yangtze River and the Yellow River separately, and tell me which is longer and by roughly how many kilometers",
+  "apps": [],
+  "category": "read",
+  "partition": "tune",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_contains",
+      "all": [
+        "Yangtze"
+      ]
+    },
+    {
+      "type": "answer_regex",
+      "pattern": "(?i)\\d{3,4}\\s*(km|kilomet(er|re)s?)"
+    }
+  ],
+  "maxSteps": 30,
+  "timeoutSec": 420,
+  "note": "Multi-page summary: look up each river separately; the Yangtze is about 6300 km and the Yellow River about 5464 km, a difference of about 800 to 900 km; only the conclusion and a number with a unit are checked"
+}

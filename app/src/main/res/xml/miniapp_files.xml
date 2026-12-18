@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Files shared or opened by mini app pages: copied here from data/files before handing out; cleared with the system cache -->
+<paths>
+    <cache-path name="miniapp" path="miniapp-share/" />
+</paths>

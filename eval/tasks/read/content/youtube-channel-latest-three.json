@@ -1,0 +1,22 @@
+{
+  "id": "youtube-channel-latest-three",
+  "goal": "On YouTube, search for \"National Geographic\", open that channel, go to its Videos tab sorted by Latest, and tell me the titles and view counts of the three newest videos. Just look; do not like, subscribe or save",
+  "apps": [
+    "com.google.android.youtube"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "installed:com.google.android.youtube"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 3
+    }
+  ],
+  "maxSteps": 50,
+  "timeoutSec": 720,
+  "note": "Long chain: search, channel result, channel page, Videos tab, sort, read three"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "google-news-top-stories",
+  "goal": "Open Google News and tell me the first three headlines under Top stories. Just look; do not like, comment, follow or share",
+  "apps": [
+    "com.google.android.apps.magazines"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "installed:com.google.android.apps.magazines"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 3
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 480
+}

@@ -1,0 +1,19 @@
+{
+  "id": "web-python-latest",
+  "goal": "Look up the latest stable Python 3 version number on the official Python website",
+  "apps": [],
+  "category": "read",
+  "partition": "tune",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_regex",
+      "pattern": "3\\.\\d+\\.\\d+"
+    }
+  ],
+  "maxSteps": 20,
+  "timeoutSec": 300,
+  "note": "The version changes, so only the format is checked; the grader checks that the answer comes from the page"
+}

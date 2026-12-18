@@ -1,0 +1,188 @@
+package com.shlok.ezer.task
+
+import com.shlok.ezer.cap.phone.shell.AudioMuteLedger
+import com.shlok.ezer.DeviceTaskState
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.provider.AlarmClock
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.shlok.ezer.cap.phone.a11y.DeviceSupport
+import com.shlok.ezer.cap.phone.a11y.DeviceSupport.SETTINGS
+import com.shlok.ezer.cap.phone.a11y.DeviceSupport.pollUntil
+import com.shlok.ezer.cap.phone.a11y.DeviceSupport.sh
+import com.shlok.ezer.core.agent.SpeedFlags
+import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.settings.FeatureFlags
+import com.shlok.ezer.shell.IEzerShell
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Before
+import org.junit.Ignore
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+@RunWith(AndroidJUnit4::class)
+class ParallelDeviceTest {
+    private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
+    private lateinit var shell: IEzerShell
+    private val models = listOf(ScriptedModel(), ScriptedModel())
+    
+    private val bySession = java.util.concurrent.ConcurrentHashMap<String, ScriptedModel>()
+    private lateinit var priorFlags: SpeedFlags
+
+    @Before
+    fun setUp() {
+        assumeTrue("parallel displays need Android 14+", Build.VERSION.SDK_INT >= ParallelCapability.MIN_SDK)
+        shell = DeviceSupport.shell()
+        DeviceSupport.service()
+        sh("pm grant ${context.packageName} android.permission.POST_NOTIFICATIONS")
+        val flags = FeatureFlags.get(context)
+        priorFlags = killRecord.takeIf { it.exists() }?.let { runCatching { SpeedFlags.parse(JSONObject(it.readText()).getString(FLAGS_KEY)) }.getOrNull() }
+            ?: flags.speedFlags()
+        testTasks.modelFactory = { _, session ->
+            synchronized(bySession) { bySession.getOrPut(session.id) { models[bySession.size.coerceAtMost(1)] } }
+        }
+        testTasks.lightModelFactory = { _, _ -> null }
+        testTasks.visionModelFactory = { _, _ -> null }
+    }
+
+    @After
+    fun tearDown() {
+        if (!::priorFlags.isInitialized) return
+        DeviceTaskState.runs.value.forEach { it.cancel() }
+        pollUntil(15_000) { DeviceTaskState.busy.value.takeIf { !it } }
+        FeatureFlags.get(context).setSpeed(priorFlags)
+        testTasks.modelFactory = TaskEnvironment.defaultModelFactory
+        testTasks.lightModelFactory = TaskEnvironment.defaultLightModelFactory
+        testTasks.visionModelFactory = TaskEnvironment.defaultVisionModelFactory
+    }
+
+    private fun clockPackage(): String =
+        context.packageManager.resolveActivity(Intent(AlarmClock.ACTION_SHOW_ALARMS), 0)?.activityInfo?.packageName
+            ?: error("no clock app handles ACTION_SHOW_ALARMS")
+
+    
+    private fun startTask(goal: String, model: ScriptedModel): String {
+        val before = DeviceTaskState.conversationId.value
+        TaskService.start(context, goal)
+        assertEquals(1, model.awaitCall().number)
+        return pollUntil(5_000) { DeviceTaskState.conversationId.value?.takeIf { it != before } } ?: error("task did not start")
+    }
+
+    private fun displayOf(conversationId: String): Int =
+        pollUntil(10_000) { DeviceTaskState.run(conversationId)?.displayId?.value?.takeIf { it >= 0 } } ?: -1
+
+    private fun finish(model: ScriptedModel) = model.answer("done")
+
+    private fun ended(conversationId: String): TaskState? {
+        val run = DeviceTaskState.run(conversationId) ?: return TaskState.Cancelled
+        return run.state.value.takeIf { it is TaskState.Succeeded || it is TaskState.Failed || it is TaskState.Cancelled }
+    }
+
+    
+    @Test
+    fun twoTasksRunOnTwoDisplays() {
+        val mainBefore = DeviceSupport.mainScreenState(shell)
+        val (a, b) = models
+        val first = startTask("Settings version number", a)
+        val second = startTask("Create a tagged alarm in Clock", b)
+        assertEquals(2, DeviceTaskState.runs.value.size)
+
+        a.feed("phone_launch_app", """{"package":"$SETTINGS"}""")
+        b.feed("phone_launch_app", """{"package":"${clockPackage()}"}""")
+        assertEquals(2, a.awaitCall().number)
+        assertEquals(2, b.awaitCall().number)
+        val displayA = displayOf(first)
+        val displayB = displayOf(second)
+        assertTrue("displays $displayA / $displayB", displayA > 0 && displayB > 0)
+        assertNotEquals(displayA, displayB)
+        assertTrue(shell.topTaskId(displayA) >= 0)
+        assertTrue(shell.topTaskId(displayB) >= 0)
+        a.feed("phone_back")
+        b.feed("phone_back")
+        assertEquals(3, a.awaitCall().number)
+        assertEquals(3, b.awaitCall().number)
+        assertEquals(mainBefore, DeviceSupport.mainScreenState(shell))
+
+        finish(a)
+        finish(b)
+        assertNotNull(pollUntil(20_000) { ended(first) })
+        assertNotNull(pollUntil(20_000) { ended(second) })
+        assertNotNull(pollUntil(15_000) { DeviceTaskState.busy.value.takeIf { !it } })
+        assertFalse("Ezer display left behind", "ezer-agent" in sh("dumpsys display"))
+    }
+
+    
+    @Test
+    fun sameAppSecondTaskGetsConflictError() {
+        val (a, b) = models
+        val first = startTask("Settings version number", a)
+        a.feed("phone_launch_app", """{"package":"$SETTINGS"}""")
+        assertEquals(2, a.awaitCall().number)
+        val displayA = displayOf(first)
+        val settingsTask = shell.topTaskId(displayA)
+
+        startTask("Check storage in Settings", b)
+        b.feed("phone_launch_app", """{"package":"$SETTINGS"}""")
+        val result = b.awaitCall().messages.last().toString()
+        assertTrue(result, "app_in_use_by_other_task" in result)
+        assertEquals(settingsTask, shell.topTaskId(displayA))
+
+        finish(a)
+        finish(b)
+        assertNotNull(pollUntil(15_000) { DeviceTaskState.busy.value.takeIf { !it } })
+    }
+
+    
+    private val killRecord get() = File(context.filesDir, "parallel-kill-test.json")
+
+    @Ignore("two-run manual procedure: needs an external `adb shell am force-stop` while this test waits; a normal run would sit for 120 s and then fail")
+    @Test
+    fun killDuringTwoTasksRecovers() {
+        val record = killRecord
+        if (record.exists()) {
+            val saved = JSONObject(record.readText())
+            record.delete()
+            try {
+                for (pkg in saved.keys()) {
+                    if (pkg == FLAGS_KEY) continue
+                    assertEquals(pkg, saved.getString(pkg), pollUntil(60_000) { shell.getAudioMode(pkg)?.takeIf { it == saved.getString(pkg) } })
+                }
+                assertFalse("Ezer display left behind", "ezer-agent" in sh("dumpsys display"))
+            } finally {
+                FeatureFlags.get(context).setSpeed(priorFlags)
+            }
+            return
+        }
+        val clock = clockPackage()
+        val prior = JSONObject().put(SETTINGS, shell.getAudioMode(SETTINGS)).put(clock, shell.getAudioMode(clock))
+            .put(FLAGS_KEY, priorFlags.describe())
+        val (a, b) = models
+        startTask("Settings version number", a)
+        startTask("Create a tagged alarm in Clock", b)
+        a.feed("phone_launch_app", """{"package":"$SETTINGS"}""")
+        b.feed("phone_launch_app", """{"package":"$clock"}""")
+        assertEquals(2, a.awaitCall().number)
+        assertEquals(2, b.awaitCall().number)
+        assertEquals(AudioMuteLedger.MUTED_MODE, pollUntil(5_000) { shell.getAudioMode(SETTINGS)?.takeIf { it == AudioMuteLedger.MUTED_MODE } })
+        assertEquals(AudioMuteLedger.MUTED_MODE, pollUntil(5_000) { shell.getAudioMode(clock)?.takeIf { it == AudioMuteLedger.MUTED_MODE } })
+        record.writeText(prior.toString())
+        Thread.sleep(KILL_WAIT_MS)
+        record.delete()
+        error("Ezer was not killed: run `adb shell am force-stop ${context.packageName}` after ${record.name} appears, then rerun this test")
+    }
+
+    private companion object {
+        const val FLAGS_KEY = "speed_flags"
+        const val KILL_WAIT_MS = 120_000L
+    }
+}

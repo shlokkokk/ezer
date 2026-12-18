@@ -1,0 +1,23 @@
+{
+  "id": "keep-note-create",
+  "goal": "Create a note in Google Keep with the text \"Ezer-eval-{run}-memo\" and save it",
+  "apps": [
+    "com.google.android.keep"
+  ],
+  "category": "write",
+  "partition": "tune",
+  "requires": [
+    "installed:com.google.android.keep"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "screen_has",
+      "packageName": "com.google.android.keep",
+      "text": "Ezer-eval-{run}-memo"
+    }
+  ],
+  "maxSteps": 30,
+  "timeoutSec": 420,
+  "marker": "Ezer-eval-{run}-memo"
+}

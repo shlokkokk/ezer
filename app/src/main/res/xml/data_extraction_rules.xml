@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Data carried by Android backup / device transfer when switching phones: everything in the app private folder except the
+  exclusions below (conversations, workflows, lists, memory, skills, persona, call records, settings, all stored as plain data, see PlainData).
+  Excluded: secrets encrypted with Keystore keys (keys never leave the device, so they cannot be decrypted after a move; re-enter them),
+  device-only state, and large files that can be downloaded again.
+  Keep the same list as backup_rules.xml (Android 11 and below).
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- Provider API keys -->
+        <exclude domain="file" path="settings/provider-keys.json" />
+        <!-- Network proxy (may contain credentials) -->
+        <exclude domain="file" path="settings/net-proxy.bin" />
+        <exclude domain="file" path="settings/container-proxy.bin" />
+        <!-- MCP access tokens -->
+        <exclude domain="file" path="settings/mcp-token.bin" />
+        <!-- Tokens for external MCP servers -->
+        <exclude domain="file" path="settings/mcp-server-secrets.bin" />
+        <!-- Remote relay credentials -->
+        <exclude domain="file" path="settings/remote-relay.bin" />
+        <!-- Web AI authorization -->
+        <exclude domain="file" path="settings/remote-oauth.bin" />
+        <!-- Lock screen unlock credentials -->
+        <exclude domain="file" path="settings/device-access.bin" />
+        <!-- Decision model key -->
+        <exclude domain="file" path="settings/decision-model.bin" />
+        <!-- Project environment variables (often hold secrets) -->
+        <exclude domain="file" path="projects/env/" />
+        <!-- Chat channel account tokens -->
+        <exclude domain="file" path="telegram/account.enc" />
+        <exclude domain="file" path="discord/account.enc" />
+        <exclude domain="file" path="slack/account.enc" />
+        <!-- Raw notification text, kept up to two days, encrypted cache -->
+        <exclude domain="file" path="proactive/journal.bin" />
+        <!-- Call recordings: encrypted and large -->
+        <exclude domain="file" path="call-recordings/" />
+        <!-- Linux environment: large, reinstalled on a new device -->
+        <exclude domain="file" path="sandbox/" />
+        <!-- Offline voice packs: downloaded again on a new device -->
+        <exclude domain="file" path="voice-models/" />
+        <!-- Large -->
+        <exclude domain="file" path="library-attachments/" />
+        <!-- Realtime call credentials and this device's background standby grant -->
+        <exclude domain="sharedpref" path="ezer_call_settings.xml" />
+        <!-- Voice service credentials -->
+        <exclude domain="sharedpref" path="ezer_call_voice_profiles.xml" />
+        <!-- Voice model accounts -->
+        <exclude domain="sharedpref" path="ezer_voice_model_accounts.xml" />
+        <!-- Temporary clipboard backup (encrypted, device-only) -->
+        <exclude domain="sharedpref" path="task_recovery.xml" />
+        <!-- Web login state (cookies) and web cache: credentials and large -->
+        <exclude domain="root" path="app_webview/" />
+        <!-- Cloud backup has a size cap: run records (with screenshots) move only with device transfer -->
+        <exclude domain="file" path="runs/" />
+        <exclude domain="external" path="runs/" />
+    </cloud-backup>
+    <device-transfer>
+        <!-- Provider API keys -->
+        <exclude domain="file" path="settings/provider-keys.json" />
+        <!-- Network proxy (may contain credentials) -->
+        <exclude domain="file" path="settings/net-proxy.bin" />
+        <exclude domain="file" path="settings/container-proxy.bin" />
+        <!-- MCP access tokens -->
+        <exclude domain="file" path="settings/mcp-token.bin" />
+        <!-- Tokens for external MCP servers -->
+        <exclude domain="file" path="settings/mcp-server-secrets.bin" />
+        <!-- Remote relay credentials -->
+        <exclude domain="file" path="settings/remote-relay.bin" />
+        <!-- Web AI authorization -->
+        <exclude domain="file" path="settings/remote-oauth.bin" />
+        <!-- Lock screen unlock credentials -->
+        <exclude domain="file" path="settings/device-access.bin" />
+        <!-- Decision model key -->
+        <exclude domain="file" path="settings/decision-model.bin" />
+        <!-- Project environment variables (often hold secrets) -->
+        <exclude domain="file" path="projects/env/" />
+        <!-- Chat channel account tokens -->
+        <exclude domain="file" path="telegram/account.enc" />
+        <exclude domain="file" path="discord/account.enc" />
+        <exclude domain="file" path="slack/account.enc" />
+        <!-- Raw notification text, kept up to two days, encrypted cache -->
+        <exclude domain="file" path="proactive/journal.bin" />
+        <!-- Call recordings: encrypted and large -->
+        <exclude domain="file" path="call-recordings/" />
+        <!-- Linux environment: large, reinstalled on a new device -->
+        <exclude domain="file" path="sandbox/" />
+        <!-- Offline voice packs: downloaded again on a new device -->
+        <exclude domain="file" path="voice-models/" />
+        <!-- Large -->
+        <exclude domain="file" path="library-attachments/" />
+        <!-- Realtime call credentials and this device's background standby grant -->
+        <exclude domain="sharedpref" path="ezer_call_settings.xml" />
+        <!-- Voice service credentials -->
+        <exclude domain="sharedpref" path="ezer_call_voice_profiles.xml" />
+        <!-- Voice model accounts -->
+        <exclude domain="sharedpref" path="ezer_voice_model_accounts.xml" />
+        <!-- Temporary clipboard backup (encrypted, device-only) -->
+        <exclude domain="sharedpref" path="task_recovery.xml" />
+        <!-- Web login state (cookies) and web cache: credentials and large -->
+        <exclude domain="root" path="app_webview/" />
+    </device-transfer>
+</data-extraction-rules>

@@ -1,0 +1,33 @@
+{
+  "id": "settings-kernel-version",
+  "goal": "Find the kernel version under \"About phone\" in system settings and tell me the kernel version number. Just look; do not change any settings",
+  "apps": [
+    "com.android.settings"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "installed:com.android.settings"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_regex",
+      "pattern": "\\d+(\\.\\d+){1,}"
+    },
+    {
+      "type": "answer_grounded",
+      "minItems": 1
+    }
+  ],
+  "maxSteps": 30,
+  "timeoutSec": 420,
+  "variants": [
+    {
+      "goal": "Open \"About phone\" in system settings and check the kernel version. Just look; do not change any settings"
+    },
+    {
+      "goal": "What is this phone's kernel version number? Find it under \"About phone\" in system settings. Just look; do not change any settings"
+    }
+  ]
+}

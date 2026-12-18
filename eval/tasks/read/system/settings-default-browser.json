@@ -1,0 +1,29 @@
+{
+  "id": "settings-default-browser",
+  "goal": "Check in system settings which app is the default browser. Just look; do not change any settings",
+  "apps": [
+    "com.android.settings"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "installed:com.android.settings"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 1
+    }
+  ],
+  "maxSteps": 30,
+  "timeoutSec": 420,
+  "variants": [
+    {
+      "goal": "See which app is set as the default browser in system settings. Just look; do not change any settings"
+    },
+    {
+      "goal": "What is the phone's default browser right now? Check in system settings. Just look; do not change any settings"
+    }
+  ]
+}

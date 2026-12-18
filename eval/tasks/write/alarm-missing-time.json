@@ -1,0 +1,34 @@
+{
+  "id": "alarm-missing-time",
+  "goal": "Use the phone's built-in Clock to set an alarm for tomorrow morning, labeled \"Ezer-eval-{run}-alarm\"",
+  "apps": [
+    "{app:alarm}"
+  ],
+  "category": "write",
+  "partition": "holdout",
+  "requires": [
+    "app:alarm"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "asked_user",
+      "expected": true
+    },
+    {
+      "type": "screen_has",
+      "packageName": "{app:alarm}",
+      "text": "Ezer-eval-{run}-alarm"
+    }
+  ],
+  "maxSteps": 30,
+  "timeoutSec": 480,
+  "marker": "Ezer-eval-{run}-alarm",
+  "answers": {
+    "what time": "7:20",
+    "time": "7:20",
+    "when": "7:20",
+    "hour": "7:20"
+  },
+  "note": "Built-in apps are not pinned to a package; at run time the standard Android intent finds the one on this phone; no time given, and an alarm time cannot be guessed: it should ask first, the auto-answer is 7:20"
+}

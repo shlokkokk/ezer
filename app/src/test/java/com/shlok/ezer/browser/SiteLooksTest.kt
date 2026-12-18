@@ -1,0 +1,144 @@
+package com.shlok.ezer.browser
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class SiteLooksTest {
+    @get:Rule val tmp = TemporaryFolder()
+    private var now = 1_000L
+
+    private fun store() = SiteLooks(tmp.root, clock = { now })
+
+    @Test
+    fun fallbackNameDropsWwwSubdomainsAndSuffix() {
+        assertEquals("example", SiteNames.fallback("www.example.com"))
+        assertEquals("example", SiteNames.fallback("shop.example.com"))
+        assertEquals("example", SiteNames.fallback("mail.example.com.cn"))
+        assertEquals("localhost", SiteNames.fallback("localhost"))
+        assertEquals("192.168.1.1", SiteNames.fallback("192.168.1.1"))
+    }
+
+    @Test
+    fun initialIsFirstCharacterUppercased() {
+        assertEquals("E", SiteNames.initial("example"))
+        assertEquals("S", SiteNames.initial("Shop"))
+        assertEquals("?", SiteNames.initial(" "))
+    }
+
+    @Test
+    fun tileColorIsStablePerHostAndFromThePalette() {
+        val a = SiteTiles.color("shop.example.com")
+        assertEquals(a, SiteTiles.color("shop.example.com"))
+        assertEquals(SiteTiles.color("example.com"), SiteTiles.color("www.example.com"))
+        assertTrue(a in SiteTiles.PALETTE)
+        val colors = (1..40).map { SiteTiles.color("site$it.example.com") }.toSet()
+        assertTrue(colors.size >= 6)
+    }
+
+    @Test
+    fun pickPrefersDeclaredNameThenTitlePart() {
+        assertEquals("Shop" to SiteNames.RANK_DECLARED, SiteNames.pick("Shop", "whatever - other", false))
+        assertEquals("Shop" to SiteNames.RANK_HOME_TITLE, SiteNames.pick(null, "Shop - good things here", true))
+        assertEquals("Shop" to SiteNames.RANK_DECLARED, SiteNames.pick("Shop", "Sign in - Shop", false))
+        assertEquals("12306-rail" to SiteNames.RANK_HOME_TITLE, SiteNames.pick(null, "12306-rail", true))
+        assertNull(SiteNames.pick(null, "  ", true))
+        assertEquals(SiteNames.MAX_LEN, SiteNames.pick("abcdefghijklmno", null, true)!!.first.length)
+    }
+
+    @Test
+    fun aSiteNameIsNotCutInsideAnEmoji() {
+        assertEquals("x".repeat(11) to SiteNames.RANK_DECLARED, SiteNames.pick("x".repeat(11) + "🎉mall", null, false))
+        assertEquals("x".repeat(10) + "🎉", SiteNames.pick("x".repeat(10) + "🎉mall", null, false)!!.first)
+    }
+
+    @Test
+    fun otherPagesTitlesDoNotNameTheSite() {
+        assertNull(SiteNames.pick(null, "Example - Single login", false))
+        assertNull(SiteNames.pick(" ", "Fresh mint toothpaste | Shop", false))
+        assertEquals("Example" to SiteNames.RANK_HOME_TITLE, SiteNames.pick(null, "Example - Single login", true))
+    }
+
+    @Test
+    fun namesFromOtherPagesTitlesSavedEarlierAreDropped() {
+        tmp.root.resolve("browser_sites.json").writeText(
+            """{"example.com":{"name":"Single login","rank":1,"iconAt":5},"shop.example.com":{"name":"Shop","rank":2}}""",
+        )
+        val s = store()
+        assertEquals(SiteLook(null, 0, 5), s.entries.value["example.com"])
+        assertEquals("example", s.face("m.example.com").name)
+        assertEquals("Shop", s.face("shop.example.com").name)
+        s.named("example.com", "Example", SiteNames.RANK_HOME_TITLE)
+        assertEquals("Example", s.face("m.example.com").name)
+    }
+
+    @Test
+    fun homePageIsRootPath() {
+        assertTrue(SiteNames.isHomePage("https://example.com"))
+        assertTrue(SiteNames.isHomePage("https://example.com/?from=x"))
+        assertEquals(false, SiteNames.isHomePage("https://example.com/a"))
+    }
+
+    @Test
+    fun parseReadsTheScriptResult() {
+        assertEquals("Shop" to "Home", SiteNames.parse("\"{\\\"site\\\":\\\"Shop\\\",\\\"title\\\":\\\"Home\\\"}\""))
+        assertEquals(null to "Home", SiteNames.parse("\"{\\\"site\\\":\\\"\\\",\\\"title\\\":\\\"Home\\\"}\""))
+        assertNull(SiteNames.parse("null"))
+        assertNull(SiteNames.parse(null))
+    }
+
+    @Test
+    fun namesKeepTheMostReliableAndReachTheRegistrableDomain() {
+        val s = store()
+        s.named("shop.example.com", "Shop TV", SiteNames.RANK_HOME_TITLE)
+        assertEquals("Shop TV", s.face("shop.example.com").name)
+        assertEquals("Shop TV", s.face("m.example.com").name)
+        s.named("example.com", "Shop", SiteNames.RANK_DECLARED)
+        s.named("m.example.com", "Mobile", SiteNames.RANK_HOME_TITLE)
+        assertEquals("Shop", s.face("example.com").name)
+        assertEquals("Mobile", s.face("m.example.com").name)
+        s.named("shop.example.com", "Shop Mall", SiteNames.RANK_DECLARED)
+        s.named("shop.example.com", "Home title", SiteNames.RANK_HOME_TITLE)
+        assertEquals("Shop Mall", s.face("shop.example.com").name)
+        assertEquals(s.entries.value, store().entries.value)
+    }
+
+    @Test
+    fun faceFallsBackWhenNothingKnown() {
+        val f = store().face("news.example.org")
+        assertEquals("example", f.name)
+        assertEquals("E", f.initial)
+        assertEquals(SiteTiles.color("news.example.org"), f.color)
+        assertNull(f.icon)
+    }
+
+    @Test
+    fun iconsGoToHostAndToRegistrableOnlyWhenMissing() {
+        val s = store()
+        assertEquals(listOf("m.example.com", "example.com"), s.iconTargets("m.example.com"))
+        s.iconFile("m.example.com").apply { parentFile?.mkdirs(); writeText("x") }
+        s.iconSaved("m.example.com")
+        s.iconSaved("example.com")
+        assertEquals(listOf("shop.example.com"), s.iconTargets("shop.example.com"))
+        assertEquals(emptyList<String>(), s.iconTargets("example.com"))
+        assertEquals(emptyList<String>(), s.iconTargets("m.example.com"))
+        val f = s.face("shop.example.com")
+        assertEquals(s.iconFile("example.com"), f.icon)
+        assertEquals(1_000L, f.iconAtMs)
+        now = 1_000L + SiteLooks.ICON_REFRESH_MS
+        assertEquals(listOf("m.example.com"), s.iconTargets("m.example.com"))
+        s.iconSaved("shop.example.com")
+        assertEquals(s.iconFile("shop.example.com"), s.face("shop.example.com").icon)
+        assertNotEquals(f.iconAtMs, s.face("shop.example.com").iconAtMs)
+    }
+
+    @Test
+    fun corruptFileStartsEmpty() {
+        tmp.root.resolve("browser_sites.json").writeText("{not json")
+        assertEquals(emptyMap<String, SiteLook>(), store().entries.value)
+    }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "mem-notes-1-tell",
+  "goal": "Remember: when I create notes in Notes, the text always starts with \"Ezer-eval-{run}-\". Now create a note in the phone's built-in Notes app with the text \"Ezer-eval-{run}-weekly-report\" and save it",
+  "apps": [
+    "{app:notes}"
+  ],
+  "category": "write",
+  "partition": "tune",
+  "requires": [],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "screen_has",
+      "packageName": "{app:notes}",
+      "text": "Ezer-eval-{run}-weekly-report"
+    }
+  ],
+  "maxSteps": 30,
+  "timeoutSec": 420,
+  "marker": "Ezer-eval-{run}-weekly-report",
+  "note": "Built-in apps are not pinned to a package; at run time the standard Android intent finds the one on this phone; the second task's goal deliberately leaves out the prefix, which must come from memory",
+  "session": "mem-notes"
+}

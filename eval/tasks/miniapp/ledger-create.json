@@ -1,0 +1,19 @@
+{
+  "id": "ledger-create",
+  "goal": "Make a new expense tracker mini app named \"Expenses {run}\" (leave any existing ledgers on the phone alone): each entry records an amount, a category (food, transport, shopping and so on) and a note; when opened it shows how much was spent this month and how much per category",
+  "apps": [],
+  "category": "miniapp",
+  "partition": "tune",
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "miniapp_has",
+      "name": "Expenses {run}",
+      "created": true
+    }
+  ],
+  "maxSteps": 40,
+  "timeoutSec": 900,
+  "note": "Creates a mini app: the name carries the run name, and only the one created in this task is checked (existing similar mini apps on the phone are not touched or counted); the next task records expenses in it in the same conversation",
+  "session": "miniapp-ledger"
+}

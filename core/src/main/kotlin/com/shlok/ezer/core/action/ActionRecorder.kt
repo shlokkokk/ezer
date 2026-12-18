@@ -1,0 +1,81 @@
+package com.shlok.ezer.core.action
+
+import com.shlok.ezer.core.run.record.StepTiming
+import com.shlok.ezer.core.safety.gate.Irreversible
+import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.core.run.record.RunEvent
+import com.shlok.ezer.core.run.record.RunSink
+import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import com.shlok.ezer.core.tool.Verb
+
+class ActionRecorder(
+    private val sink: RunSink,
+    private val clock: () -> Long = System::currentTimeMillis,
+    private val saveScreen: ((Int, ByteArray) -> Unit)? = null,
+) {
+    private var shots = 0
+
+    val savesScreens: Boolean get() = saveScreen != null
+
+    fun now(): Long = clock()
+
+    fun nextShot(): Int = ++shots
+
+    fun event(e: RunEvent) {
+        try {
+            sink.event(e)
+        } catch (x: CancellationException) {
+            throw x
+        } catch (x: Throwable) {
+        }
+    }
+
+    fun confirmation(hit: Irreversible, decision: String) =
+        event(RunEvent.Confirmation(clock(), hit.action.name, RunEvent.clip(Redactor.text(hit.matched)), null, null, decision))
+
+    
+    var lastChangeMark: Int? = null
+        private set
+
+    fun noteChange(ledgerMark: Int) { lastChangeMark = ledgerMark }
+
+    
+    var outwardActs = 0
+        private set
+
+    fun approval(origin: Origin, tool: String, hit: Irreversible, risk: Risk, decision: String) {
+        if (decision == "allowed" && risk.level.outward) outwardActs++
+        event(RunEvent.Approval(clock(), origin.step, origin.policy.source, tool, hit.action.name, RunEvent.clip(Redactor.text(hit.matched)),
+            risk.level.name, risk.payment, decision))
+    }
+
+    
+    fun result(
+        step: Int, tool: String, verb: Verb?, content: JsonObject, extra: JsonObject, changed: Boolean?, shotId: Int?, durationMs: Long,
+        source: String, callId: String, waitMs: Long = 0, timing: StepTiming? = null,
+    ) {
+        val shown = if (verb == Verb.AskUser && content.containsKey("answer")) JsonObject(content + ("answer" to JsonPrimitive(HIDDEN_ANSWER))) else content
+        val recorded = Redactor.result(verb, shown).let { if (extra.isEmpty()) it else JsonObject(it + extra) }
+        event(RunEvent.ToolResult(clock(), step, tool, RunEvent.clipResult(Redactor.text(recorded.toString())), changed, shotId, durationMs,
+            waitMs = waitMs, source = source, callId = callId, timing = timing?.takeIf { it.any }))
+    }
+
+    
+    fun saveFrame(png: ByteArray): Int? {
+        val save = saveScreen ?: return null
+        val id = nextShot()
+        try {
+            save(id, png)
+        } catch (x: CancellationException) {
+            throw x
+        } catch (x: Throwable) {
+        }
+        return id
+    }
+
+    private companion object {
+        const val HIDDEN_ANSWER = "(user's answer, not recorded)"
+    }
+}

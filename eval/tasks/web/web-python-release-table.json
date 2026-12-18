@@ -1,0 +1,23 @@
+{
+  "id": "web-python-release-table",
+  "goal": "Open the Python downloads page (https://www.python.org/downloads/) and list the maintenance status and end-of-support date for at least three versions in the \"Active Python Releases\" table",
+  "apps": [],
+  "category": "read",
+  "partition": "holdout",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 3
+    },
+    {
+      "type": "answer_regex",
+      "pattern": "3\\.\\d{1,2}"
+    }
+  ],
+  "maxSteps": 20,
+  "timeoutSec": 360,
+  "note": "Table reading on the desktop page; versions and dates must all appear on screen"
+}

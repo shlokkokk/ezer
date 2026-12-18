@@ -1,0 +1,23 @@
+{
+  "id": "web-orders-load-more",
+  "goal": "At https://shop.ezer-eval.test/orders.html find order number MK20270123 in my orders and tell me its amount and delivery city.",
+  "apps": [],
+  "category": "read",
+  "partition": "tune",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_regex",
+      "pattern": "760\\.27"
+    },
+    {
+      "type": "answer_regex",
+      "pattern": "(?i)Chongqing"
+    }
+  ],
+  "maxSteps": 30,
+  "timeoutSec": 480,
+  "note": "Mock site. Answer: ¥760.27, Yuzhong District, Chongqing. The order list is in a scrolling box inside the page, newest first, 10 per load; \"Load more\" must be tapped 5 times before it appears; the page has no search box."
+}

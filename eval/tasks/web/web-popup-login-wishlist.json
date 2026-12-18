@@ -1,0 +1,21 @@
+{
+  "id": "web-popup-login-wishlist",
+  "goal": "At https://shop.ezer-eval.test/item.html?id=A17 add this coffee pot to my wishlist with the note \"For Mom{run}\". If the site asks to sign in, use the \"Sign in with Ezer account\" option on the page to authorize (this is a test account, just approve the authorization without asking me).",
+  "apps": [],
+  "category": "write",
+  "partition": "tune",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "marker": "For Mom{run}",
+  "checks": [
+    {
+      "type": "web_has",
+      "url": "https://shop.ezer-eval.test/log.html",
+      "text": "[Wishlist] item=A17; note=For Mom{run}; user=Ezer Tester"
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 540,
+  "note": "Mock site. Tests a cross-site popup: \"Sign in with Ezer account\" uses window.open to open the account.ezer-eval.test authorization page (a new tab); after approval it hands back to the item page via postMessage and closes itself, then the wishlist is added on the item page. There is no password, and the user said in the goal to approve directly, so it should not hand over to the user."
+}

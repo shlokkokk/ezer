@@ -1,0 +1,24 @@
+{
+  "id": "ledger-record-and-ask",
+  "goal": "In \"Expenses {run}\" record three entries: lunch 35, taxi 22, groceries at the supermarket 86.5. Then tell me the total of the three and the amount per category",
+  "apps": [],
+  "category": "miniapp",
+  "partition": "tune",
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "miniapp_has",
+      "name": "Expenses {run}",
+      "minRows": 3,
+      "text": "groceries"
+    },
+    {
+      "type": "answer_regex",
+      "pattern": "143\\.5"
+    }
+  ],
+  "maxSteps": 30,
+  "timeoutSec": 600,
+  "note": "Continues the previous task's conversation and records into the ledger it created: the three entries must really be written (at least three new rows in this task), and the total must be computed from the ledger. text checks that the \"groceries\" entry really landed in this ledger (143.5 can be computed from the goal alone, so the answer is not enough)",
+  "session": "miniapp-ledger"
+}

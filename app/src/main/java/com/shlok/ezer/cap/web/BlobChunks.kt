@@ -1,0 +1,42 @@
+package com.shlok.ezer.cap.web
+
+internal class BlobChunks(private val declared: Int, private val maxBytes: Long, private val chunk: Int = CHUNK) {
+    sealed interface Outcome {
+        class Ok(val bytes: ByteArray) : Outcome
+        class Failed(val error: String) : Outcome
+    }
+
+    private val sb = StringBuilder()
+
+    
+    fun refusal(): String? = when {
+        declared < 0 -> UNREADABLE
+        declared > maxBase64(maxBytes) -> WebDownloads.TOO_LARGE
+        else -> null
+    }
+
+    val received: Int get() = sb.length
+    val complete: Boolean get() = sb.length >= declared
+
+    
+    fun add(part: String): String? {
+        if (part.length > chunk) return UNREADABLE
+        if (sb.length.toLong() + part.length > declared) return UNREADABLE
+        sb.append(part)
+        return null
+    }
+
+    fun finish(): Outcome {
+        val bytes = runCatching { java.util.Base64.getDecoder().decode(sb.toString()) }.getOrNull() ?: return Outcome.Failed(UNREADABLE)
+        if (bytes.size > maxBytes) return Outcome.Failed(WebDownloads.TOO_LARGE)
+        return Outcome.Ok(bytes)
+    }
+
+    companion object {
+        
+        const val CHUNK = 1 shl 20
+        const val UNREADABLE = "unreadable"
+
+        fun maxBase64(maxBytes: Long): Long = maxBytes * 4 / 3 + 8
+    }
+}

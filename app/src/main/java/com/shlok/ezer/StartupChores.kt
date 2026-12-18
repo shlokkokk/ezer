@@ -1,0 +1,53 @@
+package com.shlok.ezer
+
+import com.shlok.ezer.cap.sandbox.SandboxDirs
+import com.shlok.ezer.cap.sandbox.ShareExporter
+import com.shlok.ezer.cap.web.WebFiles
+import com.shlok.ezer.diag.EzerLog
+import com.shlok.ezer.media.ChatMedia
+import java.io.File
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+
+internal class StartupChore(val dispatcher: CoroutineDispatcher, val run: suspend () -> Unit)
+
+internal fun runStartupChores(scope: CoroutineScope, chores: List<StartupChore>) {
+    for (chore in chores) scope.launch(chore.dispatcher) { runCatching { chore.run() } }
+}
+
+internal fun EzerApp.startupChores(): List<StartupChore> {
+    val io = Dispatchers.IO
+    val default = Dispatchers.Default
+    return listOf(
+        StartupChore(io) {
+            runCatching { sharedDrafts.cleanup() }
+            runCatching { com.shlok.ezer.chat.PersonalHistoryImport.run(filesDir, conversations, getString(R.string.personal_history_title)) }
+                .onFailure { EzerLog.w("EzerImport", "Could not import personal assistant history", it) }
+            runCatching { updateMirrors.ensureLoaded() }
+            runCatching { com.shlok.ezer.task.AndroidDeviceFiles.cleanupStaging(SandboxDirs(this)) }
+                .onFailure { EzerLog.w("EzerImport", "Could not clean device import staging", it) }
+            runCatching {
+                val voice = com.shlok.ezer.voice.model.VoiceModelEnvironment.get(this)
+                val packs = voice.voicePacks
+                if (packs != null) {
+                    val catalog = voice.voicePackCatalog!!()
+                    packs.cleanup(catalog)
+                    com.shlok.ezer.voice.ondevice.VoicePackInstaller.restoreInstalled(catalog, packs, voice.catalog)
+                }
+            }.onFailure { EzerLog.w("EzerVoice", "Could not clean voice packs", it) }
+        },
+        StartupChore(default) { ShareExporter(this).cleanPending() },
+        StartupChore(default) { com.shlok.ezer.cap.audio.AudioExporter(this).cleanPending() },
+        StartupChore(default) { com.shlok.ezer.media.AudioShareExporter(this).cleanPending() },
+        StartupChore(default) { com.shlok.ezer.cap.image.ImageExporter(this).cleanPending() },
+        StartupChore(default) { com.shlok.ezer.media.ShareFileExporter(this).cleanPending() },
+        StartupChore(default) { com.shlok.ezer.media.VideoExporter(this).cleanPending() },
+        StartupChore(default) { WebFiles.clearStale(this, SandboxDirs(this).gate) },
+        StartupChore(io) { File(cacheDir, ChatMedia.VIDEO_PLAY_DIR).deleteRecursively() },
+        StartupChore(io) { File(cacheDir, com.shlok.ezer.media.AndroidVideoGenerationPort.CACHE_DIR).deleteRecursively() },
+        StartupChore(io) { com.shlok.ezer.calls.CallRecordings.cleanupTemp(File(filesDir, "call-recordings")) },
+        StartupChore(io) { apkUpdater.dropInstalled() },
+    )
+}

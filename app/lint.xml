@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- Under Kotlin 2 (K2) this Compose check misses `value = ...` inside lambdas;
+         every reported site does assign a value. Re-enable once lint is fixed. -->
+    <issue id="ProduceStateDoesNotAssignValue" severity="ignore" />
+</lint>

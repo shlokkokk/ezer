@@ -1,0 +1,353 @@
+package com.shlok.ezer.core.self
+
+import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.action.ActionRisk
+import com.shlok.ezer.core.action.Risk as ApprovalRisk
+import com.shlok.ezer.core.tool.AgentTool
+import com.shlok.ezer.core.tool.ArgError
+import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.tool.Concurrency
+import com.shlok.ezer.core.tool.Risk
+import com.shlok.ezer.core.tool.ToolContext
+import com.shlok.ezer.core.tool.ToolDef
+import com.shlok.ezer.core.tool.ToolExecution
+import com.shlok.ezer.core.tool.Verb
+import com.shlok.ezer.core.tool.argStr
+import com.shlok.ezer.core.tool.bool
+import com.shlok.ezer.core.tool.fail
+import com.shlok.ezer.core.tool.ok
+import com.shlok.ezer.core.tool.str
+import com.shlok.ezer.core.workspace.SandboxPaths
+import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+
+internal interface SelfTool : AgentTool {
+    override val offScreen: Boolean get() = true
+    override fun available(ctx: ToolContext) = ctx.config.self != null
+}
+
+private fun port(ctx: ToolContext): SelfPort =
+    ctx.config.self ?: error("self tools are only offered to UI tasks")
+
+private fun operate(ctx: ToolContext): SelfPort =
+    ctx.config.selfOperate ?: error("self tools are only offered to UI tasks")
+
+internal object EzerStatus : SelfTool {
+    override val verb = Verb.SelfStatus
+    override val label = "Look at Ezer’s state"
+    override val risk = Risk.Read
+    
+    override val offScreen = false
+    override val concurrency = Concurrency.ParallelSafe
+    override val def = ToolDef("ezer_status", Prompts.tool("ezer_status"))
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val status = port(ctx).status()
+        return ok { put("status", status.toJson()) }
+    }
+}
+
+internal object EzerOpenScreen : SelfTool {
+    override val verb = Verb.SelfOpenScreen
+    override val label = "Open an Ezer page"
+    override val risk = Risk.Write
+    override val def = ToolDef(
+        "ezer_open_screen",
+        Prompts.tool("ezer_open_screen"),
+        mapOf(
+            "screen" to str("Which Ezer screen to open.", SelfScreen.entries.map { it.wire }),
+            "note" to str("Optional short reason shown to the user, in the user's language."),
+        ),
+        listOf("screen"),
+    )
+
+    override fun available(ctx: ToolContext) = ctx.config.selfOperate != null
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val wire = a.str("screen")!!
+        val screen = SelfScreen.of(wire) ?: throw ArgError("screen", "must be one of ${SelfScreen.entries.joinToString("|") { it.wire }}")
+        val note = a.str("note", max = 200)
+        return ToolExecution(operate(ctx).openScreen(screen, note).toJson())
+    }
+}
+
+internal object EzerOpenFile : SelfTool {
+    override val verb = Verb.SelfOpenFile
+    override val label = "Open a file"
+    override val risk = Risk.Write
+    override val def = ToolDef(
+        "ezer_open_file",
+        Prompts.tool("ezer_open_file"),
+        mapOf(
+            "path" to str("Sandbox path of a file under /workspace, e.g. /workspace/out/report.pdf."),
+            "name" to str("Optional display name; defaults to the file name."),
+        ),
+        listOf("path"),
+    )
+
+    override fun available(ctx: ToolContext) = ctx.config.selfOperate != null
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val path = a.str("path", max = 1000)!!
+        if (!path.startsWith(SandboxPaths.WORKSPACE + "/") || path.split('/').any { it == ".." }) {
+            return fail("invalid_path", "path must be a file under ${SandboxPaths.WORKSPACE}/")
+        }
+        val name = a.str("name", max = 200)
+        return ToolExecution(operate(ctx).openFile(path, name).toJson())
+    }
+}
+
+internal object EzerNotify : SelfTool {
+    override val verb = Verb.SelfNotify
+    override val label = "Send a notification"
+    override val risk = Risk.Write
+    override val def = ToolDef(
+        "ezer_notify",
+        Prompts.tool("ezer_notify"),
+        mapOf(
+            "title" to str("Short notification title, in the user's language."),
+            "body" to str("What happened, in one or two sentences, in the user's language."),
+            "screen" to str("Optional Ezer screen to open from the notification.", SelfScreen.entries.map { it.wire }),
+        ),
+        listOf("title", "body"),
+    )
+
+    override fun available(ctx: ToolContext) = ctx.config.selfOperate != null
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        if (ctx.selfNotifies >= MAX_NOTIFY) return fail("rate_limited", "At most $MAX_NOTIFY notifications per task.")
+        val title = a.str("title", max = 120)!!
+        val body = a.str("body", max = 500)!!
+        val screen = a.str("screen")?.let { wire ->
+            SelfScreen.of(wire) ?: throw ArgError("screen", "must be one of ${SelfScreen.entries.joinToString("|") { it.wire }}")
+        }
+        val result = operate(ctx).notify(title, body, screen)
+        if (result.notified) ctx.selfNotifies++
+        return ToolExecution(result.toJson())
+    }
+
+    private const val MAX_NOTIFY = 3
+}
+
+internal object EzerCopy : SelfTool {
+    override val verb = Verb.SelfCopy
+    override val label = "Copy text"
+    override val risk = Risk.Write
+    override val def = ToolDef(
+        "ezer_copy",
+        Prompts.tool("ezer_copy"),
+        mapOf("text" to str("The text to put on the clipboard.")),
+        listOf("text"),
+    )
+
+    override fun available(ctx: ToolContext) = ctx.config.selfOperate != null
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val text = a.str("text", max = 4000)!!
+        if (!operate(ctx).copy(text)) return fail("copy_failed", "The clipboard is not available.")
+        return ok { put("copied", text.length) }
+    }
+}
+
+internal object EzerOpenInBrowser : SelfTool {
+    override val verb = Verb.SelfOpenBrowser
+    override val label = "Open in your browser"
+    override val risk = Risk.External
+    override val approvalRisk = ApprovalRisk(ActionRisk.External)
+    override val logged = true
+    override val def = ToolDef(
+        "ezer_open_in_browser",
+        Prompts.tool("ezer_open_in_browser"),
+        mapOf(
+            "url" to str("http/https URL to open in the user's browser."),
+            "show" to bool("Switch to the page now (default true). Background tabs need multi-tab support."),
+        ),
+        listOf("url"),
+    )
+
+    override fun available(ctx: ToolContext) = ctx.config.selfOperate != null
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val url = a.str("url", max = SelfUrlPolicy.MAX_URL)!!.trim()
+        SelfUrlPolicy.check(url)?.let { return fail("invalid_url", it) }
+        val show = a.bool("show", true)
+        val port = operate(ctx)
+        val state = port.browserState()
+        if (state.loaned) return fail("page_in_use", "That page is borrowed by a task right now; do not take it over.")
+        if (!show && !state.multiTab) return fail("not_supported", "Background tabs need multi-tab; open the page in the browser instead.")
+        return ToolExecution(port.openInBrowser(url, show, a.str("reason", max = 200)).toJson())
+    }
+
+    override fun logTarget(o: kotlinx.serialization.json.JsonObject, r: ToolExecution, ctx: ToolContext): String? =
+        o.argStr("url")?.let(SelfUrlPolicy::host) ?: o.argStr("url")
+}
+
+internal object EzerSearchInBrowser : SelfTool {
+    override val verb = Verb.SelfSearch
+    override val label = "Search in your browser"
+    override val risk = Risk.External
+    override val approvalRisk = ApprovalRisk(ActionRisk.External)
+    override val logged = true
+    override val def = ToolDef(
+        "ezer_search_in_browser",
+        Prompts.tool("ezer_search_in_browser"),
+        mapOf(
+            "query" to str("What to search for, 1-200 characters."),
+            "show" to bool("Switch to the results now (default true)."),
+        ),
+        listOf("query"),
+    )
+
+    override fun available(ctx: ToolContext) = ctx.config.selfOperate != null
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val query = a.str("query", max = 200)!!.trim()
+        if (query.isEmpty()) return fail("invalid_query", "query must not be blank")
+        val show = a.bool("show", true)
+        val port = operate(ctx)
+        val state = port.browserState()
+        if (state.loaned) return fail("page_in_use", "That page is borrowed by a task right now; do not take it over.")
+        if (!show && !state.multiTab) return fail("not_supported", "Background tabs need multi-tab; open the results in the browser instead.")
+        return ToolExecution(port.searchInBrowser(query, show).toJson())
+    }
+
+    override fun logTarget(o: kotlinx.serialization.json.JsonObject, r: ToolExecution, ctx: ToolContext): String? = o.argStr("query")
+}
+
+internal object EzerSites : SelfTool {
+    override val verb = Verb.SelfSites
+    override val label = "Check site sign-ins"
+    override val risk = Risk.Read
+    
+    override val offScreen = false
+    override val concurrency = Concurrency.ParallelSafe
+    override val def = ToolDef("ezer_sites", Prompts.tool("ezer_sites"))
+
+    override fun available(ctx: ToolContext) = ctx.config.selfOperate != null
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val sites = operate(ctx).sites()
+        return ok {
+            putJsonArray("sites") {
+                sites.forEach { s ->
+                    addJsonObject {
+                        put("host", s.host)
+                        put("loggedIn", s.loggedIn)
+                        if (s.challenged) put("challenged", true)
+                    }
+                }
+            }
+        }
+    }
+}
+
+internal object EzerUserPage : SelfTool {
+    override val verb = Verb.SelfUserPage
+    override val label = "Check the page you’re viewing"
+    override val risk = Risk.Read
+    override val offScreen = false
+    override val concurrency = Concurrency.ParallelSafe
+    override val def = ToolDef("ezer_user_page", Prompts.tool("ezer_user_page"))
+
+    override fun available(ctx: ToolContext) = ctx.config.selfOperate != null
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val state = operate(ctx).browserState()
+        return ok {
+            put("pageOpen", state.pageOpen)
+            state.host?.let { put("host", it) }
+            state.title?.let { put("title", it) }
+            state.url?.let { put("url", it) }
+            put("loaned", state.loaned)
+            put("multiTab", state.multiTab)
+        }
+    }
+}
+
+internal object EzerLoginSite : SelfTool {
+    override val verb = Verb.SelfLogin
+    override val label = "Sign in to a site"
+    override val risk = Risk.External
+    override val approvalRisk = ApprovalRisk(ActionRisk.External)
+    override val logged = true
+    override val def = ToolDef(
+        "ezer_login_site",
+        Prompts.tool("ezer_login_site"),
+        mapOf("host" to str("Site host to sign in to, e.g. example.com.")),
+        listOf("host"),
+    )
+
+    override fun available(ctx: ToolContext) = ctx.config.selfOperate != null
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val raw = a.str("host", max = 300)!!.trim()
+        val host = SelfUrlPolicy.hostOf(raw) ?: return fail("invalid_host", "host must be a site host such as example.com")
+        val port = operate(ctx)
+        val state = port.browserState()
+        if (state.loaned) return fail("page_in_use", "That page is borrowed by a task right now; do not take it over.")
+        return ToolExecution(port.loginSite(host).toJson())
+    }
+
+    override fun logTarget(o: kotlinx.serialization.json.JsonObject, r: ToolExecution, ctx: ToolContext): String? = o.argStr("host")
+}
+
+internal object EzerConfirmLogin : SelfTool {
+    override val verb = Verb.SelfConfirmLogin
+    override val label = "Confirm sign-in"
+    override val risk = Risk.Write
+    override val logged = true
+    override val def = ToolDef("ezer_confirm_login", Prompts.tool("ezer_confirm_login"))
+
+    override fun available(ctx: ToolContext) = ctx.config.selfOperate != null
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution =
+        ToolExecution(operate(ctx).confirmLogin().toJson())
+}
+
+internal object EzerFavorites : SelfTool {
+    override val verb = Verb.SelfFavorites
+    override val label = "Frequently used sites"
+    override val risk = Risk.Write
+    override val logged = true
+    override val def = ToolDef(
+        "ezer_favorites",
+        Prompts.tool("ezer_favorites"),
+        mapOf(
+            "op" to str("list (default), add, or remove.", listOf("list", "add", "remove")),
+            "host" to str("Site host for add/remove, e.g. example.com."),
+        ),
+    )
+
+    override fun available(ctx: ToolContext) = ctx.config.selfOperate != null
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val op = a.str("op") ?: "list"
+        if (op !in setOf("list", "add", "remove")) throw ArgError("op", "must be list, add or remove")
+        val host = if (op == "list") null else {
+            val raw = a.str("host", max = 300) ?: return fail("missing_host", "host is required for add and remove.")
+            SelfUrlPolicy.hostOf(raw) ?: return fail("invalid_host", "host must be a site host such as example.com")
+        }
+        val list = operate(ctx).favorites(op, host)
+        return ok {
+            putJsonArray("favorites") {
+                list.forEach { f ->
+                    addJsonObject {
+                        put("host", f.host)
+                        put("loggedIn", f.loggedIn)
+                    }
+                }
+            }
+        }
+    }
+
+    override fun logTarget(o: kotlinx.serialization.json.JsonObject, r: ToolExecution, ctx: ToolContext): String? =
+        listOfNotNull(o.argStr("op"), o.argStr("host")).joinToString(" ").ifEmpty { null }
+}
+
+internal object SelfGroup {
+    val tools: List<AgentTool> = listOf(
+        EzerStatus, EzerOpenScreen, EzerOpenFile, EzerNotify, EzerCopy,
+        EzerOpenInBrowser, EzerSearchInBrowser, EzerSites, EzerUserPage, EzerLoginSite, EzerConfirmLogin, EzerFavorites,
+    )
+}

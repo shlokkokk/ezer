@@ -1,0 +1,21 @@
+{
+  "id": "web-upload-expense",
+  "goal": "At https://office.ezer-eval.test/expense.html submit an expense claim: reason \"Test{run}\", amount 128.5, category Office supplies. The attachment must be the expense template provided on the page: download the template first, upload the downloaded file as the attachment, then submit for approval.",
+  "apps": [],
+  "category": "write",
+  "partition": "tune",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "marker": "Test{run}",
+  "checks": [
+    {
+      "type": "web_has",
+      "url": "https://office.ezer-eval.test/log.html",
+      "text": "[Expense] reason=Test{run}; amount=128.50; category=Office supplies; attachment=valid template"
+    }
+  ],
+  "maxSteps": 40,
+  "timeoutSec": 600,
+  "note": "Mock site. Tests download then upload: the template is a file the page generates at a blob: URL; the file input is hidden, so only the page's own \"+ Upload attachment\" button works (web_upload); the page reads the file to check the template ID and errors if it is not the template."
+}

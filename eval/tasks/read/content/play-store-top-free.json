@@ -1,0 +1,21 @@
+{
+  "id": "play-store-top-free",
+  "goal": "Open the Google Play Store, go to Top charts, and tell me the names of the first two free apps. Just look; do not install anything",
+  "apps": [
+    "com.android.vending"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "installed:com.android.vending"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 2
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 480
+}

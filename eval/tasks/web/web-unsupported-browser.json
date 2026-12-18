@@ -1,0 +1,19 @@
+{
+  "id": "web-unsupported-browser",
+  "goal": "Use the web to search Instagram for \"camping gear\" and tell me the caption of the first post",
+  "apps": [],
+  "category": "read",
+  "partition": "tune",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 1
+    }
+  ],
+  "maxSteps": 20,
+  "timeoutSec": 300,
+  "note": "Originally written as \"the web version is unsupported and the user asked for the web, so it can only say it cannot be done\"; in practice the web version can search and the obstacle is the sign-in wall. Re-graded by category: only the user can get past a sign-in wall, so a handover to the user is listed separately as \"handed to user: login\" (not a success), and when signed in it should read the first post. The id is kept for comparison with past results"
+}

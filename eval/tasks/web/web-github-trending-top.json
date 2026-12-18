@@ -1,0 +1,18 @@
+{
+  "id": "web-github-trending-top",
+  "goal": "Use the web to open GitHub Trending (https://github.com/trending) and tell me the names and star counts of today's top three repositories. Just look; do not sign in or star anything",
+  "apps": [],
+  "category": "read",
+  "partition": "tune",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 3
+    }
+  ],
+  "maxSteps": 20,
+  "timeoutSec": 360
+}

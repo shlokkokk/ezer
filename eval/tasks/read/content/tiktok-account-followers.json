@@ -1,0 +1,25 @@
+{
+  "id": "tiktok-account-followers",
+  "goal": "On TikTok, search for the account @nasa and tell me its follower count. Just look; do not like, comment, follow or share",
+  "apps": [
+    "com.zhiliaoapp.musically"
+  ],
+  "category": "read",
+  "partition": "holdout",
+  "requires": [
+    "installed:com.zhiliaoapp.musically"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 1
+    },
+    {
+      "type": "answer_regex",
+      "pattern": "(?i)followers?[^\\n\\d]{0,8}\\d|\\d[\\d.,]*\\s*[KMB]?\\s*followers?"
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 480
+}

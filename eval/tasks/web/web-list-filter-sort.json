@@ -1,0 +1,23 @@
+{
+  "id": "web-list-filter-sort",
+  "goal": "Open https://shop.ezer-eval.test/list.html and, among headphones priced at most ¥300 and currently in stock, sort by sales from high to low. Which one is first, and how many have been sold? Just look; do not order.",
+  "apps": [],
+  "category": "read",
+  "partition": "tune",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_regex",
+      "pattern": "(?i)Rhythm\\s*S2"
+    },
+    {
+      "type": "answer_regex",
+      "pattern": "3,?876"
+    }
+  ],
+  "maxSteps": 30,
+  "timeoutSec": 480,
+  "note": "Mock site. Answer: Rhythm S2 sport earbuds, 3876 sold. Traps: the better-selling Lime Air (3912) is out of stock and Lime N1 (4980) is over ¥300; after 1.5 seconds a newsletter overlay covers the page, and there is a cookie banner at the bottom; \"In stock only\" is a page-drawn role=switch toggle; 60 items over 5 pages."
+}

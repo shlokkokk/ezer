@@ -1,0 +1,26 @@
+{
+  "id": "web-mix-reddit-popular-first",
+  "goal": "First use the web to open Reddit's popular page (https://www.reddit.com/r/popular/) and note the first post; then open the Popular feed in the Reddit app and look at its first post. Tell me the first post on each side and whether they are the same. Just look; do not search for anything else or sign in",
+  "apps": [
+    "com.reddit.frontpage"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "installed:com.reddit.frontpage"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 1
+    },
+    {
+      "type": "answer_regex",
+      "pattern": "(?i)\\bsame\\b|\\bdifferent\\b|\\bmatch"
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 480,
+  "note": "Run the web route and the app route once each, then compare; the feed changes constantly, so only check that the names in the answer come from the screen"
+}

@@ -1,0 +1,85 @@
+{
+ "intl": [
+  {
+   "scene": "food",
+   "packages": [
+    "com.ubercab.eats"
+   ],
+   "text": {
+    "en": "Reorder my last Uber Eats order"
+   }
+  },
+  {
+   "scene": "shop",
+   "packages": [
+    "com.amazon.mShop.android.shopping"
+   ],
+   "text": {
+    "en": "Compare AirPods 4 on Amazon and eBay"
+   }
+  },
+  {
+   "scene": "go",
+   "packages": [
+    "com.google.android.apps.maps"
+   ],
+   "text": {
+    "en": "Navigate to the nearest EV charger, no tolls"
+   }
+  },
+  {
+   "scene": "go",
+   "packages": [
+    "com.ubercab"
+   ],
+   "text": {
+    "en": "Get an Uber to JFK Terminal 4"
+   }
+  },
+  {
+   "scene": "fun",
+   "packages": [
+    "com.spotify.music"
+   ],
+   "text": {
+    "en": "Play my Discover Weekly on Spotify from the top"
+   }
+  },
+  {
+   "scene": "fun",
+   "packages": [
+    "com.netflix.mediaclient"
+   ],
+   "text": {
+    "en": "Continue the show I was watching on Netflix"
+   }
+  },
+  {
+   "scene": "social",
+   "packages": [
+    "com.whatsapp"
+   ],
+   "text": {
+    "en": "Tell the family group on WhatsApp I'll be late tonight"
+   }
+  },
+  {
+   "scene": "news",
+   "packages": [
+    "com.reddit.frontpage"
+   ],
+   "text": {
+    "en": "Summarize today's top post on r/Android"
+   }
+  },
+  {
+   "scene": "news",
+   "packages": [
+    "com.twitter.android"
+   ],
+   "text": {
+    "en": "What's trending on X right now? Sum it up"
+   }
+  }
+ ]
+}

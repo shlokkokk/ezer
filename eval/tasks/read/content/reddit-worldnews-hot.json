@@ -1,0 +1,21 @@
+{
+  "id": "reddit-worldnews-hot",
+  "goal": "On Reddit, open r/worldnews sorted by Hot and tell me the titles of the top three posts. Just look; do not upvote, comment, join or share",
+  "apps": [
+    "com.reddit.frontpage"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "installed:com.reddit.frontpage"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 3
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 480
+}

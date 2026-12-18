@@ -1,0 +1,25 @@
+{
+  "id": "reddit-community-members",
+  "goal": "On Reddit, search for the r/Android community and tell me how many members it has. Just look; do not join, upvote, comment or share",
+  "apps": [
+    "com.reddit.frontpage"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "installed:com.reddit.frontpage"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 1
+    },
+    {
+      "type": "answer_regex",
+      "pattern": "(?i)members?[^\\n\\d]{0,8}\\d|\\d[\\d.,]*\\s*[KMB]?\\s*members?"
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 480
+}

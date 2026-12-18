@@ -1,0 +1,10 @@
+# Baseline profile: after install, the system compiles these methods ahead of time so first launches of each screen skip interpretation.
+# Compose ships its own profile; this file only adds Ezer code: startup and main screens (Application, UI, settings, conversation store).
+HSPLcom/shlok/ezer/EzerApp;->**(**)**
+HSPLcom/shlok/ezer/ui/**;->**(**)**
+HSPLcom/shlok/ezer/settings/**;->**(**)**
+HSPLcom/shlok/ezer/chat/**;->**(**)**
+Lcom/shlok/ezer/EzerApp;
+Lcom/shlok/ezer/ui/**;
+Lcom/shlok/ezer/settings/**;
+Lcom/shlok/ezer/chat/**;

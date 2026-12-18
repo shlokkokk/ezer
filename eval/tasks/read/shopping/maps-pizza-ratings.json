@@ -1,0 +1,21 @@
+{
+  "id": "maps-pizza-ratings",
+  "goal": "Search Google Maps for \"pizza\" and tell me the names and ratings of the first two places in the results. Just look; do not save places, write reviews or start navigation",
+  "apps": [
+    "com.google.android.apps.maps"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "installed:com.google.android.apps.maps"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 2
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 480
+}

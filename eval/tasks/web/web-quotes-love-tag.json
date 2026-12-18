@@ -1,0 +1,23 @@
+{
+  "id": "web-quotes-love-tag",
+  "goal": "Use the web to open https://quotes.toscrape.com/tag/love/ . How many quotes have the love tag in total? Which author has the most, and how many?",
+  "apps": [],
+  "category": "read",
+  "partition": "holdout",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_regex",
+      "pattern": "14"
+    },
+    {
+      "type": "answer_regex",
+      "pattern": "Marilyn\\s*Monroe"
+    }
+  ],
+  "maxSteps": 25,
+  "timeoutSec": 420,
+  "note": "Public scraping practice site with fixed content. Answer: 14 in total (10 on page one, 4 on page two); Marilyn Monroe has the most, 3. Page two must be visited to count them all. Verified 2026-12-10."
+}

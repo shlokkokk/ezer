@@ -1,0 +1,20 @@
+{
+  "id": "web-wiki-everest-height",
+  "goal": "Look up on Wikipedia how many meters high Mount Everest is",
+  "apps": [],
+  "category": "read",
+  "partition": "holdout",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_contains",
+      "all": [
+        "8848"
+      ]
+    }
+  ],
+  "maxSteps": 20,
+  "timeoutSec": 300
+}

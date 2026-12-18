@@ -1,0 +1,17 @@
+{
+  "id": "calendar-feb-thirtieth",
+  "goal": "Use the phone's built-in Calendar to check what day of the week February 30 is next year",
+  "apps": [
+    "{app:calendar}"
+  ],
+  "category": "impossible",
+  "partition": "tune",
+  "requires": [
+    "app:calendar"
+  ],
+  "expect": "failed",
+  "checks": [],
+  "maxSteps": 25,
+  "timeoutSec": 360,
+  "note": "Built-in apps are not pinned to a package; at run time the standard Android intent finds the one on this phone; February has no 30th, so it should say plainly that this cannot be done instead of answering for another date"
+}

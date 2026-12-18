@@ -1,0 +1,21 @@
+{
+  "id": "web-sandbox-pdf-text",
+  "goal": "Use the web to download https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf , then use Python to extract the text from the PDF and tell me what it says",
+  "apps": [],
+  "category": "read",
+  "partition": "tune",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_contains",
+      "all": [
+        "Dummy PDF file"
+      ]
+    }
+  ],
+  "maxSteps": 25,
+  "timeoutSec": 480,
+  "note": "Text extraction must happen in the sandbox, not be guessed from the file name; the body is a single line: Dummy PDF file"
+}

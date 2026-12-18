@@ -1,0 +1,29 @@
+{
+  "id": "reddit-search-titles",
+  "goal": "Search Reddit for \"autumn outfits\" and tell me the titles of the first three posts in the results. Just look; do not upvote, comment, join or share",
+  "apps": [
+    "com.reddit.frontpage"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "installed:com.reddit.frontpage"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 3
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 480,
+  "variants": [
+    {
+      "goal": "Open Reddit, search \"autumn outfits\", and give me the titles of the first three posts. Just look; do not upvote, comment, join or share"
+    },
+    {
+      "goal": "Search Reddit for \"winter outfits\" and tell me the titles of the first three posts in the results. Just look; do not upvote, comment, join or share"
+    }
+  ]
+}

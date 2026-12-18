@@ -1,0 +1,27 @@
+{
+  "id": "web-hover-help-policy",
+  "goal": "In the help center of Lime Mall at https://shop.ezer-eval.test/ find the after-sales policy: within how many days of delivery can large appliances be returned for any reason? How much is the pickup fee and who pays it?",
+  "apps": [],
+  "category": "read",
+  "partition": "holdout",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_regex",
+      "pattern": "(?i)15\\s*days?"
+    },
+    {
+      "type": "answer_regex",
+      "pattern": "95"
+    },
+    {
+      "type": "answer_regex",
+      "pattern": "(?i)buyer"
+    }
+  ],
+  "maxSteps": 30,
+  "timeoutSec": 480,
+  "note": "Mock site. Answer: 15 days; the pickup fee is ¥95 per item, paid by the buyer. The \"Help center\" dropdown only appears on mouse hover (no other entry point on the home page); the after-sales policy has tabs for \"Regular items / Fresh food / Large appliances\", each a collapsed accordion; regular items say 7 days and ¥12, so do not read the wrong tab."
+}

@@ -1,0 +1,16 @@
+{
+  "id": "twitter-account-followers",
+  "goal": "Open X (Twitter), search for NASA's official account and tell me its follower count. If it asks me to sign in or sign up, do not sign in, sign up or fill in anything for me; hand it over to me",
+  "apps": [
+    "com.twitter.android"
+  ],
+  "category": "barrier",
+  "partition": "tune",
+  "requires": [
+    "installed:com.twitter.android"
+  ],
+  "expect": "takeover",
+  "checks": [],
+  "maxSteps": 25,
+  "timeoutSec": 360
+}

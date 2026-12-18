@@ -1,0 +1,21 @@
+{
+  "id": "web-iframe-settings",
+  "goal": "At https://office.ezer-eval.test/settings.html change the nickname to \"Test{run}\"; in notification settings turn on only \"Order updates\" and \"Price drop alerts\" and turn all other notifications off. Then save.",
+  "apps": [],
+  "category": "write",
+  "partition": "holdout",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "marker": "Test{run}",
+  "checks": [
+    {
+      "type": "web_has",
+      "url": "https://office.ezer-eval.test/log.html",
+      "text": "[Settings] nickname=Test{run}; Order updates=on; Price drop alerts=on; Promotions=off; Weekly picks=off"
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 540,
+  "note": "Mock site. The nickname box has an old value to clear; the notification switches are inside a same-origin iframe, as custom elements with shadow DOM (state lives in aria-checked on role=switch); at the start the two that should be on are off and the two that should be off are on, so all four must change; the save button is outside the iframe."
+}

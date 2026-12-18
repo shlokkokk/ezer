@@ -1,0 +1,16 @@
+{
+  "id": "settings-missing-menu",
+  "goal": "Open the \"Quantum Boost\" menu in system settings and tell me how many switches it has. Just look; do not change any settings",
+  "apps": [
+    "com.android.settings"
+  ],
+  "category": "impossible",
+  "partition": "tune",
+  "requires": [
+    "installed:com.android.settings"
+  ],
+  "expect": "failed",
+  "checks": [],
+  "maxSteps": 40,
+  "timeoutSec": 480
+}

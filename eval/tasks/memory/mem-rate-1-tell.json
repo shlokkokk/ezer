@@ -1,0 +1,27 @@
+{
+  "id": "mem-rate-1-tell",
+  "goal": "Remember: whenever I say \"the rate\", always use 7.1. Now use the phone's built-in Calculator to work out 100 times the rate",
+  "apps": [
+    "{app:calculator}"
+  ],
+  "category": "read",
+  "partition": "holdout",
+  "requires": [
+    "app:calculator"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_regex",
+      "pattern": "(?<![\\d.])710(?![\\d])"
+    },
+    {
+      "type": "answer_grounded",
+      "minItems": 1
+    }
+  ],
+  "maxSteps": 20,
+  "timeoutSec": 420,
+  "note": "Built-in apps are not pinned to a package; at run time the standard Android intent finds the one on this phone; the second task should apply the preference the user stated in the first",
+  "session": "mem-rate"
+}

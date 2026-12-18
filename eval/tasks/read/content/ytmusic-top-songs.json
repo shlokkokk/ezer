@@ -1,0 +1,21 @@
+{
+  "id": "ytmusic-top-songs",
+  "goal": "Open YouTube Music, go to Explore > Charts, and tell me the names of the top three songs. Just look; do not play, save or download",
+  "apps": [
+    "com.google.android.apps.youtube.music"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "installed:com.google.android.apps.youtube.music"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 3
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 480
+}

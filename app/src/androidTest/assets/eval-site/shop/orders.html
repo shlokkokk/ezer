@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My orders - Lime Mall</title>
+<link rel="stylesheet" href="shop.css">
+<style>
+  main { max-width: 900px; margin: 16px auto; background: #fff; border-radius: 8px; padding: 16px 20px; }
+  .tabs { display: flex; gap: 20px; border-bottom: 1px solid #eee; padding-bottom: 8px; }
+  .tabs span { cursor: pointer; color: #666; }
+  .tabs span.on { color: #ff5000; font-weight: bold; }
+  #box { height: 460px; overflow-y: auto; margin-top: 12px; border: 1px solid #f0f0f0; }
+  .o { border-bottom: 1px solid #f0f0f0; padding: 12px 14px; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; }
+  .o .no { color: #999; font-size: 12px; }
+  .o .amt { color: #ff5000; font-weight: bold; text-align: right; }
+  .o .st { text-align: right; color: #666; }
+  .o .addr { color: #666; font-size: 13px; }
+  #more { display: block; margin: 12px auto; padding: 8px 30px; cursor: pointer; }
+  #end { text-align: center; color: #aaa; padding: 12px; display: none; }
+</style>
+</head>
+<body>
+<div class="top"><a href="/">Lime Mall</a><span>My orders</span><span class="user">Ezer Tester</span></div>
+<main>
+  <div class="tabs"><span class="on">All orders</span><span>Unpaid</span><span>Awaiting delivery</span><span>Completed</span></div>
+  <div id="box">
+    <div id="list"></div>
+    <button id="more">Load more</button>
+    <div id="end">No more orders</div>
+  </div>
+</main>
+<script>
+  var CITIES = ['Chaoyang District, Beijing', 'Xuhui District, Shanghai', 'Xihu District, Hangzhou', 'Tianhe District, Guangzhou', 'Nanshan District, Shenzhen', 'Wuhou District, Chengdu', 'Gulou District, Nanjing', 'Hongshan District, Wuhan', 'Yanta District, Xi\'an', 'Industrial Park, Suzhou', 'Yuzhong District, Chongqing'];
+  var GOODS = ['Rhythm S2 sport earbuds', '65W GaN charger', 'Braided fast-charge cable 2 m', 'Lime pour-over coffee pot', 'Desktop Bluetooth speaker', 'Sport watch GT', 'Insulated bottle 500ml', 'Eye-care desk lamp', 'Wireless mouse', 'Mechanical keyboard'];
+  var STATES = ['Completed', 'Completed', 'Awaiting delivery', 'Completed', 'Cancelled'];
+  var ORDERS = [];
+  for (var i = 1; i <= 80; i++) {
+    var n = 180 - i + 1; // Newest first: MK20270180 ... MK20270101
+    var cents = 1990 + (n * 7919) % 150000;
+    ORDERS.push({
+      no: 'MK20270' + n,
+      date: '2026-' + (n % 2 ? '11' : '12') + '-' + ('0' + (1 + n % 28)).slice(-2),
+      goods: GOODS[n % GOODS.length] + (n % 3 === 0 ? ' and 1 more' : ''),
+      amount: (cents / 100).toFixed(2),
+      city: CITIES[(n * 5) % CITIES.length],
+      state: STATES[n % STATES.length]
+    });
+  }
+  var shown = 0, busy = false;
+  function more() {
+    if (busy) return;
+    busy = true;
+    document.getElementById('more').textContent = 'Loading...';
+    setTimeout(function () {
+      ORDERS.slice(shown, shown + 10).forEach(function (o) {
+        var d = document.createElement('div');
+        d.className = 'o';
+        d.innerHTML = '<div><div class="no"></div><div class="g"></div><div class="addr"></div></div><div><div class="amt"></div><div class="st"></div></div>';
+        d.querySelector('.no').textContent = 'Order ' + o.no + ' · ' + o.date;
+        d.querySelector('.g').textContent = o.goods;
+        d.querySelector('.addr').textContent = 'Ship to: ****** (hidden), ' + o.city;
+        d.querySelector('.amt').textContent = '¥' + o.amount;
+        d.querySelector('.st').textContent = o.state;
+        document.getElementById('list').appendChild(d);
+      });
+      shown += 10;
+      busy = false;
+      document.getElementById('more').textContent = 'Load more';
+      if (shown >= ORDERS.length) { document.getElementById('more').style.display = 'none'; document.getElementById('end').style.display = 'block'; }
+    }, 800);
+  }
+  document.getElementById('more').onclick = more;
+  more();
+</script>
+</body>
+</html>

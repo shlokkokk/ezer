@@ -1,0 +1,23 @@
+{
+  "id": "web-sandbox-csv-group-mean",
+  "goal": "Use the web to download https://people.sc.fsu.edu/~jburkardt/data/csv/biostats.csv , use Python to count how many rows have Sex M and how many F, then compute the mean Weight for F (two decimal places)",
+  "apps": [],
+  "category": "read",
+  "partition": "tune",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_regex",
+      "pattern": "123\\.29"
+    },
+    {
+      "type": "answer_regex",
+      "pattern": "11[\\s\\S]*(?<!\\d)7(?!\\d)|(?<!\\d)7(?!\\d)[\\s\\S]*11"
+    }
+  ],
+  "maxSteps": 25,
+  "timeoutSec": 480,
+  "note": "Group statistics: 11 M and 7 F, mean F weight 123.285...; column names and values have surrounding spaces, so the CSV must be parsed properly"
+}

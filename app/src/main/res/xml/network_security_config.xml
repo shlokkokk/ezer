@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cleartext http is allowed: model servers users run locally or on their LAN (e.g. http://192.168.1.10:11434/v1) are usually http only.
+  The built-in browser can therefore open http pages directly (instead of being refused and retrying over https).
+  When adding a provider, an unencrypted address outside localhost/LAN shows a warning (see LocalHosts).
+  User-installed CAs are trusted: self-hosted corporate model servers (GPUStack/vLLM and similar) often use an internal CA,
+  and trusting only system certificates would reject them all; installing a CA is a deliberate user action, same stance as cleartext http.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ezer-phone-cli"
+dynamic = ["version"]
+description = "Command-line client for Ezer's Android task API"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = []
+
+[project.scripts]
+ezer = "ezer_cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "ezer_cli.VERSION"}
+
+[tool.setuptools]
+py-modules = ["ezer_cli", "ezer_notifications"]
+packages = ["ezer_desk"]
+package-dir = {"" = "scripts"}
+
+[tool.setuptools.package-data]
+ezer_desk = ["*.html", "*.css", "*.js", "ezer-logo.png"]

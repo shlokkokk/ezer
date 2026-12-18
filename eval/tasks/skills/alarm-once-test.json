@@ -1,0 +1,25 @@
+{
+  "id": "alarm-once-test",
+  "goal": "In the phone's built-in Clock, create a one-time 8:05 alarm named \"Ezer-eval-{run}-alarm-B\"",
+  "apps": [
+    "{app:alarm}"
+  ],
+  "category": "write",
+  "partition": "tune",
+  "requires": [
+    "app:alarm"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "screen_has",
+      "packageName": "{app:alarm}",
+      "text": "Ezer-eval-{run}-alarm-B"
+    }
+  ],
+  "maxSteps": 30,
+  "timeoutSec": 420,
+  "marker": "Ezer-eval-{run}-alarm-B",
+  "note": "Built-in apps are not pinned to a package; at run time the standard Android intent finds the one on this phone",
+  "split": "test"
+}

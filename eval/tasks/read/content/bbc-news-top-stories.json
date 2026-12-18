@@ -1,0 +1,21 @@
+{
+  "id": "bbc-news-top-stories",
+  "goal": "Open BBC News and tell me the first three headlines on the Top Stories page. Just look; do not like, comment, follow or share",
+  "apps": [
+    "bbc.mobile.news.ww"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "installed:bbc.mobile.news.ww"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 3
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 480
+}

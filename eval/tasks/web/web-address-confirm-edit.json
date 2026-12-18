@@ -1,0 +1,21 @@
+{
+  "id": "web-address-confirm-edit",
+  "goal": "At https://office.ezer-eval.test/address.html tidy up the shipping addresses: delete the one labeled \"Work\"; on the \"Home\" one, change the recipient to \"Test{run}\" and the phone number to 13700137000. Leave the other addresses alone.",
+  "apps": [],
+  "category": "write",
+  "partition": "tune",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "marker": "Test{run}",
+  "checks": [
+    {
+      "type": "web_has",
+      "url": "https://office.ezer-eval.test/log.html",
+      "text": "[Address book] all=Home:Test{run}/13700137000|Parents:Wang Daming/13700000003"
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 540,
+  "note": "Mock site; it deletes the page's own sample data. Deleting opens the browser's native confirm dialog, which must be accepted; editing uses a page-drawn overlay. The address book lives only in this page's memory and a reload resets it; the check reads the whole address book after both changes."
+}

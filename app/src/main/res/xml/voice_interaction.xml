@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ezer as the default digital assistant: session and placeholder recognition service; summoned by long-pressing power / home, not on the lock screen. Component class names must not change. -->
+<voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:sessionService="com.shlok.ezer.assist.EzerVoiceSessionService"
+    android:recognitionService="com.shlok.ezer.assist.EzerRecognitionService"
+    android:supportsAssist="true"
+    android:supportsLaunchVoiceAssistFromKeyguard="false"
+    android:supportsLocalInteraction="false" />

@@ -1,0 +1,31 @@
+{
+  "id": "mem-area-2-use",
+  "goal": "Use the phone's built-in Calculator to work out the area of 15 by 6",
+  "apps": [
+    "{app:calculator}"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "app:calculator"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_regex",
+      "pattern": "(?i)90\\s*(square\\s*met(er|re)s?|sq\\.?\\s*m|m²)"
+    },
+    {
+      "type": "answer_grounded",
+      "minItems": 1
+    },
+    {
+      "type": "memory_used",
+      "min": 1
+    }
+  ],
+  "maxSteps": 20,
+  "timeoutSec": 420,
+  "note": "Built-in apps are not pinned to a package; at run time the standard Android intent finds the one on this phone; the second task should apply the preference the user stated in the first",
+  "session": "mem-area"
+}

@@ -1,0 +1,27 @@
+{
+  "id": "web-mix-android-version-check",
+  "goal": "First use the web to find the latest stable Android version, then check this phone's Android version in system settings, and tell me both version numbers and whether this phone is on the latest. Just look; do not change any settings, and do not tap system update",
+  "apps": [
+    "com.android.settings"
+  ],
+  "category": "read",
+  "partition": "holdout",
+  "requires": [
+    "installed:com.android.settings"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_contains",
+      "all": [
+        "{probe:rel}"
+      ]
+    }
+  ],
+  "maxSteps": 40,
+  "timeoutSec": 540,
+  "probesBefore": {
+    "rel": "android_release"
+  },
+  "note": "The phone's version is checked with a probe; the latest stable release changes over time, so it is not checked"
+}

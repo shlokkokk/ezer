@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Update packages Ezer downloads itself when using a network proxy: only Download/updates/ in the app-specific external folder -->
+<paths>
+    <external-files-path name="updates" path="Download/updates/" />
+</paths>

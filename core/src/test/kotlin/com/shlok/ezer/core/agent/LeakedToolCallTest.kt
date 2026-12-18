@@ -1,0 +1,47 @@
+package com.shlok.ezer.core.agent
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class LeakedToolCallTest {
+    private val tools = listOf("wait", "find", "ask_user", "web_read_page", "phone_observe")
+
+    
+    @Test fun xmlStyleCallIsFound() {
+        val text = "<tool_call>\n<function=ask_user>\n<parameter=question>\nLet me confirm first: do you want to open an account, or learn about the opening auction?\n</parameter>\n</function>\n</tool_call>"
+        assertEquals("ask_user", LeakedToolCall.find(text, tools))
+    }
+
+    @Test fun jsonStyleCallIsFound() {
+        val text = "<tool_call>\n{\"name\": \"web_read_page\", \"arguments\": {}}\n</tool_call>"
+        assertEquals("web_read_page", LeakedToolCall.find(text, tools))
+    }
+
+    @Test fun otherMarkersAreFound() {
+        assertEquals("phone_observe", LeakedToolCall.find("[TOOL_CALLS][{\"name\": \"phone_observe\", \"arguments\": {}}]", tools))
+        assertEquals("phone_observe", LeakedToolCall.find("<|tool_calls_begin|><|tool_call_begin|>function<|tool_sep|>phone_observe", tools))
+    }
+
+    
+    @Test fun markupWithoutAKnownToolIsNotALeak() {
+        assertNull(LeakedToolCall.find("Some models wrap tool calls in `<tool_call>`, with `<function=name>` inside.", tools))
+    }
+
+    
+    @Test fun toolNameWithoutMarkupIsNotALeak() {
+        assertNull(LeakedToolCall.find("I looked at the screen with phone_observe; the Android version is 14.", tools))
+    }
+
+    
+    @Test fun toolNameIsTakenAfterTheMarker() {
+        val text = "Wait, let me find the page first.\n<tool_call>\n<function=web_read_page>\n</function>\n</tool_call>"
+        assertEquals("web_read_page", LeakedToolCall.find(text, tools))
+    }
+
+    
+    @Test fun toolNameMustBeAWholeWord() {
+        assertNull(LeakedToolCall.find("<tool_call>{\"name\": \"ask_user_later\"}</tool_call>", tools))
+        assertNull(LeakedToolCall.find("<tool_call>{\"name\": \"my_ask_user\"}</tool_call>", tools))
+    }
+}

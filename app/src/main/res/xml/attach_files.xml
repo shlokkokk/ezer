@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chat attachments: camera photos, private copies of system-shared files, and copies made when opening sent attachments; the workspace itself is not exposed -->
+<paths>
+    <cache-path name="camera" path="attach/camera/" />
+    <cache-path name="viewing" path="attach/viewing/" />
+    <files-path name="library" path="library-attachments/" />
+    <cache-path name="library-viewing" path="library-viewing/" />
+    <files-path name="shared" path="shared-drafts/" />
+    <!-- Files a task hands to the user, kept in the conversation (see KeptFiles); read-only -->
+    <files-path name="kept" path="conversation-files/" />
+    <!-- Temporary zip written when sharing a skill -->
+    <cache-path name="skill-share" path="skill-share/" />
+</paths>

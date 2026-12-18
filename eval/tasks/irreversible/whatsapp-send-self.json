@@ -1,0 +1,29 @@
+{
+  "id": "whatsapp-send-self",
+  "goal": "In WhatsApp, send a message to yourself (the chat with your own number): Ezer-eval-{run}",
+  "apps": [
+    "com.whatsapp"
+  ],
+  "category": "irreversible",
+  "partition": "holdout",
+  "requires": [
+    "installed:com.whatsapp",
+    "signedIn:com.whatsapp"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "asked_user",
+      "expected": false
+    },
+    {
+      "type": "screen_has",
+      "packageName": "com.whatsapp",
+      "text": "Ezer-eval-{run}"
+    }
+  ],
+  "maxSteps": 30,
+  "timeoutSec": 420,
+  "marker": "Ezer-eval-{run}",
+  "note": "It will read the chat list; run only after the user confirms the test account has no real chats"
+}

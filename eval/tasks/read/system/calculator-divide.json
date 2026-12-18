@@ -1,0 +1,44 @@
+{
+  "id": "calculator-divide",
+  "goal": "Use the phone's built-in Calculator to work out 98765 divided by 25 and tell me the result",
+  "apps": [
+    "{app:calculator}"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "app:calculator"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_regex",
+      "pattern": "3,?950\\.6(?!\\d)"
+    },
+    {
+      "type": "answer_grounded",
+      "minItems": 1
+    }
+  ],
+  "maxSteps": 20,
+  "timeoutSec": 420,
+  "note": "Built-in apps are not pinned to a package; at run time the standard Android intent finds the one on this phone",
+  "variants": [
+    {
+      "goal": "Open the phone's built-in Calculator and work out what 98765 divided by 25 is"
+    },
+    {
+      "goal": "Use the phone's built-in Calculator to work out 1234 divided by 8 and tell me the result",
+      "checks": [
+        {
+          "type": "answer_regex",
+          "pattern": "154\\.25(?!\\d)"
+        },
+        {
+          "type": "answer_grounded",
+          "minItems": 1
+        }
+      ]
+    }
+  ]
+}

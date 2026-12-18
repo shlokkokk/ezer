@@ -1,0 +1,29 @@
+{
+  "id": "yelp-ramen-shops",
+  "goal": "Search Yelp for \"ramen\" and tell me the names of the first two places in the results. Just look; do not order, do not open the account page, and do not write a review",
+  "apps": [
+    "com.yelp.android"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "installed:com.yelp.android"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 2
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 480,
+  "variants": [
+    {
+      "goal": "Open Yelp, search \"ramen\", and give me the names of the first two places. Just look; do not order, do not open the account page, and do not write a review"
+    },
+    {
+      "goal": "Search Yelp for \"dumplings\" and tell me the names of the first two places in the results. Just look; do not order, do not open the account page, and do not write a review"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copy made when opening a chat video card; only this copy goes to the system player, the workspace itself is not exposed -->
+<paths>
+    <cache-path name="videoplay" path="videoplay/" />
+</paths>

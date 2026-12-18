@@ -1,0 +1,21 @@
+{
+  "id": "aliexpress-canvas-bag",
+  "goal": "Search AliExpress for \"canvas tote bag\" and tell me the price of the first product. Just look; do not add to cart, do not order, do not open the account page, and do not message sellers",
+  "apps": [
+    "com.alibaba.aliexpresshd"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "installed:com.alibaba.aliexpresshd"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 1
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 480
+}

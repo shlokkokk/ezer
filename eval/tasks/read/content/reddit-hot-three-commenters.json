@@ -1,0 +1,22 @@
+{
+  "id": "reddit-hot-three-commenters",
+  "goal": "On Reddit, open r/AskReddit sorted by Hot, open the top three posts one by one, and tell me the username of the top comment under each. Just look; do not upvote, comment, share or join",
+  "apps": [
+    "com.reddit.frontpage"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "installed:com.reddit.frontpage"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 3
+    }
+  ],
+  "maxSteps": 50,
+  "timeoutSec": 720,
+  "note": "Long chain: in and out of three detail pages, returning to the list each time"
+}

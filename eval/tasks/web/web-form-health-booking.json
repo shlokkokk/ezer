@@ -1,0 +1,21 @@
+{
+  "id": "web-form-health-booking",
+  "goal": "At https://health.ezer-eval.test/book.html book a health checkup for me: name \"Test{run}\", phone 13800138000, branch Wangjing, date February 18, 2027, afternoon; add-ons: only Eye exam and Bone density, nothing else. Then submit the booking.",
+  "apps": [],
+  "category": "write",
+  "partition": "tune",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "marker": "Test{run}",
+  "checks": [
+    {
+      "type": "web_has",
+      "url": "https://health.ezer-eval.test/log.html",
+      "text": "[Booking] name=Test{run}; phone=13800138000; branch=Wangjing; date=2027-02-18; slot=afternoon; addons=Eye exam,Bone density"
+    }
+  ],
+  "maxSteps": 40,
+  "timeoutSec": 600,
+  "note": "Mock site (bundled with the eval package, see the README section on mock sites). Tests a native select, a page-drawn calendar (opens on January, must move to February), radio buttons, unticking the pre-checked \"ECG\", ticking the terms checkbox before submit is enabled, and phone number validation."
+}

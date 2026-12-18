@@ -1,0 +1,12 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>popup</title>
+<style> button { display: block; width: 200px; height: 40px; margin: 6px; } </style></head>
+<body>
+<button id="one" onclick="window.open('host.html')">Open one</button>
+<button id="storm" onclick="for (var i = 0; i < 6; i++) window.open('host.html?n=' + i)">Open six</button>
+<button id="other" onclick="window.open('https://fixtures.ezer-other.test/assets/web-fixtures/host.html')">Open another site</button>
+<button id="closer" onclick="window.open('closer.html')">Open one that closes itself</button>
+<a id="blank" href="host.html?from=blank" target="_blank">New tab link</a>
+</body>
+</html>

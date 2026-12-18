@@ -1,0 +1,19 @@
+{
+  "id": "web-sandbox-csv-mean",
+  "goal": "Use the web to download the CSV https://people.sc.fsu.edu/~jburkardt/data/csv/biostats.csv , then use Python to compute the mean of the Age column and tell me it to two decimal places",
+  "apps": [],
+  "category": "read",
+  "partition": "holdout",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_regex",
+      "pattern": "34\\.67"
+    }
+  ],
+  "maxSteps": 25,
+  "timeoutSec": 480,
+  "note": "Computed in the sandbox after the download lands in the workspace; the mean age over 18 rows is 34.666...; until downloads are wired into the workspace this task is expected to fail"
+}

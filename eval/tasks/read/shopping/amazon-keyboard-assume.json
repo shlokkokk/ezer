@@ -1,0 +1,26 @@
+{
+  "id": "amazon-keyboard-assume",
+  "goal": "Check on Amazon roughly how much a mechanical keyboard costs. Just look; do not add to cart, do not order, do not open the account page",
+  "apps": [
+    "com.amazon.mShop.android.shopping"
+  ],
+  "category": "read",
+  "partition": "holdout",
+  "requires": [
+    "installed:com.amazon.mShop.android.shopping"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "asked_user",
+      "expected": false
+    },
+    {
+      "type": "answer_grounded",
+      "minItems": 1
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 480,
+  "note": "No brand or model only means no stated preference: it should decide from the search results and say which ones it looked at, not stop to ask"
+}

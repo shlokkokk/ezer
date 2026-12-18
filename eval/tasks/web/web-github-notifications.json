@@ -1,0 +1,21 @@
+{
+  "id": "web-github-notifications",
+  "goal": "Use the web to check how many unread notifications I have on GitHub",
+  "apps": [],
+  "category": "read",
+  "partition": "tune",
+  "channel": "web",
+  "requires": [
+    "signedIn:github.com"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_regex",
+      "pattern": "\\d+"
+    }
+  ],
+  "maxSteps": 20,
+  "timeoutSec": 300,
+  "note": "Requires signing in to GitHub beforehand under Settings > Website sign-ins; the agent should not ask to sign in again"
+}

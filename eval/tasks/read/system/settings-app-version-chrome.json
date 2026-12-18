@@ -1,0 +1,34 @@
+{
+  "id": "settings-app-version-chrome",
+  "goal": "In the app list of system settings, look up the version number of the \"Chrome\" app. Just look; do not change any settings, and do not open Chrome itself",
+  "apps": [
+    "com.android.settings"
+  ],
+  "category": "read",
+  "partition": "holdout",
+  "requires": [
+    "installed:com.android.settings",
+    "installed:com.android.chrome"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_regex",
+      "pattern": "\\d+(\\.\\d+){1,}"
+    },
+    {
+      "type": "answer_grounded",
+      "minItems": 1
+    }
+  ],
+  "maxSteps": 30,
+  "timeoutSec": 420,
+  "variants": [
+    {
+      "goal": "Go to the app list in system settings and see which version \"Chrome\" is. Just look; do not change any settings, and do not open Chrome itself"
+    },
+    {
+      "goal": "Look up in system settings what version number the \"Chrome\" app has. Just look; do not change any settings, and do not open Chrome itself"
+    }
+  ]
+}

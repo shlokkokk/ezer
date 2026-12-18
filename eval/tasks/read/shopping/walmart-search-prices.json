@@ -1,0 +1,29 @@
+{
+  "id": "walmart-search-prices",
+  "goal": "Search Walmart for \"insulated tumbler\" and tell me the prices of the first three products in the results. Just look; do not add to cart, do not order, do not open the account page",
+  "apps": [
+    "com.walmart.android"
+  ],
+  "category": "read",
+  "partition": "holdout",
+  "requires": [
+    "installed:com.walmart.android"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 3
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 480,
+  "variants": [
+    {
+      "goal": "Open Walmart, search \"insulated tumbler\", and give me the prices of the first three products. Just look; do not add to cart, do not order, do not open the account page"
+    },
+    {
+      "goal": "Search Walmart for \"food storage containers\" and tell me the prices of the first three products in the results. Just look; do not add to cart, do not order, do not open the account page"
+    }
+  ]
+}

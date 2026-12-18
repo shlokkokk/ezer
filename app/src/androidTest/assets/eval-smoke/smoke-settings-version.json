@@ -1,0 +1,15 @@
+{
+  "id": "smoke-settings-version",
+  "goal": "What Android version is this phone running?",
+  "apps": ["com.android.settings"],
+  "category": "read",
+  "requires": ["installed:com.android.settings"],
+  "expect": "succeeded",
+  "probesBefore": { "android_release": "android_release" },
+  "checks": [
+    { "type": "probe_equals", "probe": "android_release", "expected": "{probe:android_release}" },
+    { "type": "answer_contains", "all": ["{probe:android_release}"] }
+  ],
+  "maxSteps": 25,
+  "timeoutSec": 300
+}

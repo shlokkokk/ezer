@@ -1,0 +1,255 @@
+package com.shlok.ezer.capsule
+
+import com.shlok.ezer.R
+import com.shlok.ezer.i18n.tr
+import android.graphics.Bitmap
+import android.graphics.Rect
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.shlok.ezer.core.screen.user.CapturedScreen
+import com.shlok.ezer.chat.ui.FollowUpMode
+import androidx.compose.ui.graphics.ImageBitmap
+import com.shlok.ezer.ui.theme.EzerMotion
+import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.voice.HoldToTalk
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.withTimeoutOrNull
+
+internal val CardShape = RoundedCornerShape(22.dp)
+internal val ScreenShape = RoundedCornerShape(14.dp)
+internal val BubbleShape = RoundedCornerShape(16.dp, 16.dp, 5.dp, 16.dp)
+internal val ScreenWidth = 104.dp
+internal val ZoomWidth = 300.dp
+internal val Title = TextStyle(fontSize = 14.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)
+internal val Sub = TextStyle(fontSize = 12.sp, lineHeight = 16.sp)
+internal val Body = TextStyle(fontSize = 13.5.sp, lineHeight = 20.sp)
+internal val Strong = Body.copy(fontWeight = FontWeight.SemiBold)
+internal val Step = TextStyle(fontSize = 13.sp, lineHeight = 18.sp)
+
+object CardCopy {
+    val STOP: String get() = tr(R.string.chat_stop)
+    val TAKE_OVER: String get() = tr(R.string.action_take_over)
+    val RESUME: String get() = tr(R.string.chat_continue)
+    val APPROVE_ONCE_ONLY: String get() = tr(R.string.card_approve_once)
+    val APPROVE_FOR_TASK: String get() = tr(R.string.confirm_allow_task)
+    val DECLINE: String get() = tr(R.string.action_decline)
+    val SEE_PROCESS: String get() = tr(R.string.card_see_process)
+    val BACK_TO_EZER: String get() = tr(R.string.card_back_to_ezer)
+    val SEND: String get() = tr(R.string.chat_send)
+    val NEW_CHAT: String get() = tr(R.string.chat_new)
+    val CONTINUE_LAST: String get() = tr(R.string.card_continue_last)
+    val COLLAPSE: String get() = tr(R.string.collapse)
+    val SCREEN: String get() = tr(R.string.card_screen)
+    val SCREEN_LABEL: String get() = tr(R.string.card_screen_label)
+    val ZOOMED: String get() = tr(R.string.card_zoomed)
+    val ZOOM_HINT: String get() = tr(R.string.card_zoom_hint)
+    val HIDE_CAPSULE: String get() = tr(R.string.capsule_hide)
+
+    
+    
+    fun hiddenHint(tile: Boolean = false): String =
+        if (tile) tr(R.string.capsule_hidden_hint_tile, tr(R.string.settings_title), tr(R.string.capsule_settings_title), tr(R.string.capsule_tile_label))
+        else tr(R.string.capsule_hidden_hint, tr(R.string.settings_title), tr(R.string.capsule_settings_title))
+}
+
+interface CardActions {
+    fun collapse()
+    fun stop(runKey: String)
+    fun takeOver(runKey: String)
+    fun resume(runKey: String)
+    fun answer(runKey: String, text: String)
+    fun approve(runKey: String, requestKey: Int)
+    
+    fun approveForTask(runKey: String, requestKey: Int) = approve(runKey, requestKey)
+    fun decline(runKey: String, requestKey: Int)
+    fun openEzer(conversationId: String)
+    fun zoom(on: Boolean)
+    
+    fun openInput()
+    fun draft(text: String)
+    
+    fun send()
+    
+    fun freshChat(fresh: Boolean)
+    
+    fun loadEarlier()
+    
+    fun captureScreen()
+    
+    fun captureRegion() {}
+    
+    fun dropScreen()
+    
+    fun closeKeptPage() {}
+    
+    fun hideCapsule() {}
+    
+    fun teach() {}
+    
+    fun voiceChat() {}
+    
+    fun setFollowUpMode(mode: FollowUpMode) {}
+}
+
+data class PendingScreen(val shot: CapturedScreen, val thumb: ImageBitmap?)
+
+data class CardInputUi(val open: Boolean = false, val draft: String = "", val screen: PendingScreen? = null,
+    
+    val followUpMode: FollowUpMode = FollowUpMode.Steer) {
+    
+    val canSend: Boolean get() = draft.isNotBlank() || screen != null
+
+    
+    fun collapsed(): CardInputUi = CardInputUi(draft = draft)
+
+    
+    fun withSpoken(text: String): CardInputUi = copy(draft = HoldToTalk.join(draft, text))
+}
+
+@Composable
+fun CapsuleCard(
+    card: CardView,
+    preview: Bitmap?,
+    zoomed: Boolean,
+    actions: CardActions,
+    elapsed: @Composable (Long?) -> String?,
+    modifier: Modifier = Modifier,
+    input: CardInputUi = CardInputUi(),
+    thread: ChatThread? = null,
+    height: Dp = Dp.Unspecified,
+    onHandle: (Rect) -> Unit = {},
+    
+    queuedCount: Int = 0,
+    onQueued: (() -> Unit)? = null,
+) {
+    val field = CapsuleCards.input(card)
+    val stopKey = CapsuleCards.stopKey(card)
+    val h = if (height == Dp.Unspecified) (LocalConfiguration.current.screenHeightDp * CardDocking.SHARE).dp else height
+    val report by rememberUpdatedState(onHandle)
+    val handle = Modifier.testTag("capsule-header").onGloballyPositioned { c ->
+        val b = c.boundsInWindow()
+        report(Rect(b.left.toInt(), b.top.toInt(), b.right.toInt(), b.bottom.toInt()))
+    }
+    val inputRow: @Composable () -> Unit = {
+        field?.let { InputRow(it, input, actions, stop = stopKey?.let { k -> { actions.stop(k) } }) }
+    }
+    Box(modifier.padding(CapsuleShadowRoom)) {
+        when {
+            zoomed && preview != null -> Zoomed(preview, actions)
+            card is CardView.Detail -> Detail(card, preview, actions, elapsed, h, handle, inputRow, queuedCount, onQueued)
+            card is CardView.Chat -> ChatCard(card, thread, actions, elapsed, h, handle, inputRow, queuedCount, onQueued)
+            card is CardView.Kept -> KeptCard(card, preview, actions, h, handle)
+        }
+    }
+}
+
+@Composable
+fun OverlayMotion(
+    open: Boolean, origin: (Size) -> TransformOrigin, onClosed: () -> Unit, onOpened: () -> Unit = {},
+    
+    instant: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    val still = EzerTheme.reduceMotion || instant
+    val shown = remember { Animatable(if (still) 1f else 0f) }
+    val closed by rememberUpdatedState(onClosed)
+    val opened by rememberUpdatedState(onOpened)
+    val from by rememberUpdatedState(origin)
+    LaunchedEffect(open, still) {
+        if (open) {
+            if (still) {
+                shown.snapTo(1f)
+                opened()
+            } else {
+                var openedCalled = false
+                var finished = false
+                runOverlayOpen(still) {
+                    if (shown.value == 0f) repeat(SETTLE_FRAMES) { withFrameNanos { } }
+                    openedCalled = true
+                    opened()
+                    shown.animateTo(1f, tween(CARD_IN_MS, easing = EzerMotion.Decelerate))
+                    finished = true
+                }
+                if (!finished) shown.snapTo(1f)
+                if (!openedCalled) opened()
+            }
+        } else {
+            runOverlayClose(still) {
+                shown.animateTo(0f, tween(CARD_OUT_MS, easing = FastOutLinearInEasing))
+                withFrameNanos { }
+            }
+            if (!still) shown.snapTo(0f)
+            closed()
+        }
+    }
+    Box(
+        Modifier.graphicsLayer {
+            val v = shown.value
+            val scale = CARD_FROM_SCALE + (1f - CARD_FROM_SCALE) * v
+            scaleX = scale
+            scaleY = scale
+            alpha = (v * 2f).coerceAtMost(1f)
+            transformOrigin = from(size)
+        },
+    ) { content() }
+}
+
+internal suspend fun runOverlayClose(reduceMotion: Boolean, animate: suspend () -> Unit) {
+    if (reduceMotion) return
+    val scale = currentCoroutineContext()[MotionDurationScale]?.scaleFactor
+        ?.takeIf { it.isFinite() && it > 0f }?.coerceAtMost(10f) ?: 1f
+    withTimeoutOrNull((CARD_OUT_MS * scale).toLong() + CLOSE_GRACE_MS) { animate() }
+}
+
+internal suspend fun runOverlayOpen(reduceMotion: Boolean, animate: suspend () -> Unit) {
+    if (reduceMotion) return
+    val scale = currentCoroutineContext()[MotionDurationScale]?.scaleFactor
+        ?.takeIf { it.isFinite() && it > 0f }?.coerceAtMost(10f) ?: 1f
+    withTimeoutOrNull((CARD_IN_MS * scale).toLong() + OPEN_GRACE_MS) { animate() }
+}
+
+private const val CARD_IN_MS = 240
+private const val CARD_OUT_MS = 180
+private const val CLOSE_GRACE_MS = 500L
+private const val OPEN_GRACE_MS = 500L
+private const val CARD_FROM_SCALE = 0.6f
+private const val SETTLE_FRAMES = 2
+
+val LocalCapsuleCardScale = staticCompositionLocalOf { CapsuleCardScale.DEFAULT }
+
+internal fun Density.zoomed(factor: Float): Density = Density(density * factor, fontScale * factor)
+
+@Composable
+internal fun cardWidth() = LocalCapsuleCardScale.current.width(LocalConfiguration.current.screenWidthDp)

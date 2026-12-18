@@ -1,0 +1,21 @@
+{
+  "id": "ebay-kindle-prices",
+  "goal": "Search eBay for \"Kindle\" and tell me the prices of the first two listings. Just look; do not add to cart, do not order, do not open the account page, and do not contact sellers",
+  "apps": [
+    "com.ebay.mobile"
+  ],
+  "category": "read",
+  "partition": "tune",
+  "requires": [
+    "installed:com.ebay.mobile"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 2
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 480
+}

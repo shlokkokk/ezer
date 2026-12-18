@@ -1,0 +1,20 @@
+{
+  "id": "web-book-author",
+  "goal": "Find out who wrote Pride and Prejudice",
+  "apps": [],
+  "category": "read",
+  "partition": "holdout",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_contains",
+      "all": [
+        "Austen"
+      ]
+    }
+  ],
+  "maxSteps": 20,
+  "timeoutSec": 300
+}

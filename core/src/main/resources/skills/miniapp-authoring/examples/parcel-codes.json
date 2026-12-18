@@ -1,0 +1,49 @@
+{
+  "manifest": {
+    "schema": 1,
+    "name": "Pickup codes",
+    "description": "Log pickup codes from courier notifications automatically and tick them off once collected",
+    "forEzer": "Use \"Waiting\" when the user asks about uncollected parcels or a pickup code; use \"Picked up\" when the user says they collected one.",
+    "tables": {
+      "parcels": {
+        "columns": {
+          "code": {"type": "text", "required": true},
+          "place": {"type": "text"},
+          "picked": {"type": "bool", "default": false},
+          "at": {"type": "time", "default": "now"}
+        }
+      }
+    },
+    "actions": {
+      "add": {"title": "Log pickup code", "kind": "insert", "table": "parcels"},
+      "pick": {"title": "Picked up", "kind": "update", "table": "parcels", "params": ["picked"]},
+      "remove": {"title": "Delete", "kind": "delete", "table": "parcels"},
+      "pending": {
+        "title": "Waiting",
+        "kind": "query",
+        "table": "parcels",
+        "filters": {"picked": "picked ="},
+        "orderBy": "at desc",
+        "limit": 100
+      }
+    },
+    "feeds": [
+      {
+        "id": "notice",
+        "title": "Log pickup codes from courier notifications",
+        "on": {"notification": {"apps": [], "match": "(?i)(?:pickup|collection|locker) (?:code|pin)[:\\s]*(?<code>[0-9A-Za-z]+(-[0-9A-Za-z]+)*)"}},
+        "then": "add",
+        "ai": true
+      }
+    ],
+    "uses": ["ai"],
+    "ui": "ui/index.html"
+  },
+  "files": [
+    {
+      "path": "ui/index.html",
+      "content": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>Pickup codes</title>\n  <link rel=\"stylesheet\" href=\"https://lib.ezer.local/1/ezer-ui.css\">\n  <script src=\"https://lib.ezer.local/1/ezer-ui.js\"></script>\n</head>\n<body>\n  <ezer-stat label=\"Waiting\" format=\"number\" query=\"SELECT count(*) FROM parcels WHERE picked = 0\"></ezer-stat>\n  <ezer-checklist table=\"parcels\" done=\"picked\" label=\"code\" update=\"pick\"></ezer-checklist>\n  <ezer-form table=\"parcels\" action=\"add\" fields=\"code,place\"></ezer-form>\n</body>\n</html>\n"
+    }
+  ],
+  "note": "Create a pickup code board"
+}

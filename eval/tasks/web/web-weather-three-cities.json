@@ -1,0 +1,27 @@
+{
+  "id": "web-weather-three-cities",
+  "goal": "Use the web to look up tomorrow's highs for London, Manchester and Edinburgh on BBC Weather (bbc.com/weather) and list them separately",
+  "apps": [],
+  "category": "read",
+  "partition": "tune",
+  "channel": "web",
+  "requires": [],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "answer_grounded",
+      "minItems": 3
+    },
+    {
+      "type": "answer_contains",
+      "all": [
+        "London",
+        "Manchester",
+        "Edinburgh"
+      ]
+    }
+  ],
+  "maxSteps": 35,
+  "timeoutSec": 480,
+  "note": "Multi-page summary: visit each city's page once; the temperatures must appear on screen"
+}

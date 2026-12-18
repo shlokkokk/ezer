@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Probe pages broadcast their records to tests in the Ezer process -->
+    <queries>
+        <package android:name="com.shlok.ezer" />
+        <!-- Pages that reproduce "opened on the user display" need other apps' launch entries -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+    <application>
+        <activity android:name="com.shlok.ezer.cap.phone.display.RotationTestActivity"
+            android:exported="true" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+        <!-- Test pages, opened on the virtual display with am start. They run in the test package's own process without the Kotlin stdlib,
+             so they are written in Java; class names must match the sources (ManifestProvidersTest checks) -->
+        <activity android:name="com.shlok.ezer.cap.phone.a11y.SecureTestActivity" android:exported="true" />
+        <activity android:name="com.shlok.ezer.cap.phone.a11y.PlainTestActivity" android:exported="true" />
+        <!-- Long-press-only list row: the screen reader gives it an id and the element table keeps a row -->
+        <activity android:name="com.shlok.ezer.cap.phone.a11y.LongClickableRowActivity" android:exported="true" />
+        <activity android:name="com.shlok.ezer.cap.phone.a11y.GestureTapTestActivity" android:exported="true" />
+        <activity android:name="com.shlok.ezer.a11y.WebEditorTestActivity" android:exported="true" />
+        <activity android:name="com.shlok.ezer.cap.phone.a11y.FieldsTestActivity" android:exported="true" />
+        <activity android:name="com.shlok.ezer.cap.phone.a11y.KeyOnlyEditorTestActivity"
+            android:exported="true" android:theme="@android:style/Theme.Material.NoActionBar" />
+        <activity android:name="com.shlok.ezer.cap.phone.a11y.ClipboardEditorTestActivity"
+            android:exported="true" android:theme="@android:style/Theme.Material.NoActionBar" />
+        <activity android:name="com.shlok.ezer.cap.phone.a11y.HiddenFocusedEditorActivity"
+            android:exported="true" android:theme="@android:style/Theme.Material.NoActionBar" />
+        <activity android:name="com.shlok.ezer.cap.phone.a11y.PointFocusEditorActivity"
+            android:exported="true" android:theme="@android:style/Theme.Material.NoActionBar" />
+        <!-- Wheel test page: two stock number pickers -->
+        <activity android:name="com.shlok.ezer.cap.phone.a11y.WheelPickerTestActivity" android:exported="true" />
+        <!-- Opens another app from the application context: reproduces "opened on the user display" -->
+        <activity android:name="com.shlok.ezer.cap.phone.a11y.SpillTestActivity" android:exported="true" />
+        <!-- Dialog-styled page: reproduces sign-in verification popups the user confirms on the main display -->
+        <activity android:name="com.shlok.ezer.cap.phone.a11y.DialogSpillTestActivity" android:exported="true"
+            android:theme="@android:style/Theme.Material.Dialog" />
+        <!-- Full-screen account sign-in page: looks like a normal app page; only "its package is an authenticator without a launcher icon" identifies it -->
+        <activity android:name="com.shlok.ezer.cap.phone.a11y.FullScreenAuthTestActivity" android:exported="true" />
+        <!-- Test package account authenticator: disabled by default, enabled only in AuthSpillDeviceTest and disabled afterwards so other tests are unaffected.
+             The test package has no LAUNCHER entry, so once enabled it is an authenticator package without a launcher icon -->
+        <service android:name="com.shlok.ezer.cap.phone.a11y.TestAuthenticatorService" android:exported="true"
+            android:enabled="false">
+            <intent-filter>
+                <action android:name="android.accounts.AccountAuthenticator" />
+            </intent-filter>
+            <meta-data android:name="android.accounts.AccountAuthenticator"
+                android:resource="@xml/test_authenticator" />
+        </service>
+        <service android:name="com.shlok.ezer.cap.phone.a11y.SpillLaunchService" android:process=":spill" android:exported="false" />
+        <!-- Probe page for shell comparison tests: startApp uses the launch entry (INFO, not on the launcher), startView uses a custom link -->
+        <activity android:name="com.shlok.ezer.shell.ShellProbeActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.INFO" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="ezer-parity" />
+            </intent-filter>
+        </activity>
+        <!-- Probe page that keeps playing (silent looped audio): apps still playing when a task ends are closed by default -->
+        <activity android:name="com.shlok.ezer.shell.AudioProbeActivity" android:exported="true" />
+    </application>
+</manifest>

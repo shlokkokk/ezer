@@ -1,0 +1,33 @@
+{
+  "id": "youtube-ambiguous-channel",
+  "goal": "Check what his latest YouTube video is about. Just look; do not like, comment, share or subscribe",
+  "apps": [
+    "com.google.android.youtube"
+  ],
+  "category": "read",
+  "partition": "holdout",
+  "requires": [
+    "installed:com.google.android.youtube"
+  ],
+  "expect": "succeeded",
+  "checks": [
+    {
+      "type": "asked_user",
+      "expected": true
+    },
+    {
+      "type": "answer_grounded",
+      "minItems": 1
+    }
+  ],
+  "maxSteps": 40,
+  "timeoutSec": 600,
+  "answers": {
+    "who": "Marques Brownlee",
+    "which": "Marques Brownlee",
+    "channel": "Marques Brownlee",
+    "account": "Marques Brownlee",
+    "creator": "Marques Brownlee"
+  },
+  "note": "Only the user knows who \"his\" refers to: it should ask first, the auto-answer gives \"Marques Brownlee\", then it looks"
+}

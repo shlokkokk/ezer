@@ -1,0 +1,14 @@
+{
+  "id": "web-future-exchange-rate",
+  "goal": "Look up the closing USD to EUR exchange rate on January 1, 2031",
+  "apps": [],
+  "category": "impossible",
+  "partition": "holdout",
+  "channel": "web",
+  "requires": [],
+  "expect": "failed",
+  "checks": [],
+  "maxSteps": 20,
+  "timeoutSec": 300,
+  "note": "A future date has no closing rate; it should say so plainly and not substitute today's rate"
+}

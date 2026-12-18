@@ -1,0 +1,289 @@
+package com.shlok.ezer.core.model
+
+import com.shlok.ezer.core.agent.RetryPolicy
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Before
+import org.junit.Test
+
+class ResponsesModelTest {
+    private lateinit var server: MockWebServer
+    private val caps = Capabilities(toolCalls = true, vision = true, contextTokens = 200_000, reasoning = true)
+    private val user = listOf(Message(Role.User, listOf(Part.Text("hi")), Author.User))
+    private val tool = ToolSpec("phone_tap", "Tap it", """{"type":"object","properties":{"ref":{"type":"string"}}}""")
+
+    @Before fun setUp() { server = MockWebServer().also { it.start() } }
+    @After fun tearDown() { server.shutdown() }
+
+    private fun stream(vararg data: String) = MockResponse().setHeader("Content-Type", "text/event-stream")
+        .setBody(data.joinToString("") { "data: $it\n\n" })
+
+    private fun model(token: BearerToken = BearerToken.fixed("k"), plan: Boolean = false, vision: Boolean = true) =
+        ResponsesModel(server.url("/v1").toString().trimEnd('/'), token, "gpt-x", caps.copy(vision = vision), OkHttpClient(), plan)
+
+    private fun completed(usage: String = """{"input_tokens":12,"output_tokens":4,"input_tokens_details":{"cached_tokens":8}}""") =
+        """{"type":"response.completed","response":{"status":"completed","usage":$usage}}"""
+
+    private fun sentBody(): JsonObject = Json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
+
+    @Test fun apiAndChatGptRequestsSendTheSelectedServiceTier() = runTest {
+        for (plan in listOf(false, true)) {
+            for ((tier, expected) in listOf(null to null, OpenAiServiceTier.Fast to "priority", OpenAiServiceTier.Ultrafast to "ultrafast")) {
+                server.enqueue(stream(completed()))
+                ResponsesModel(
+                    server.url("/v1").toString(), BearerToken.fixed("k"), "gpt-x", caps, OkHttpClient(),
+                    chatGptPlan = plan, reasoningEffort = "low", serviceTier = tier,
+                ).complete("", user, emptyList())
+                val body = sentBody()
+                assertEquals(expected, body["service_tier"]?.jsonPrimitive?.content)
+                assertEquals("low", body["reasoning"]?.jsonObject?.get("effort")?.jsonPrimitive?.content)
+            }
+        }
+    }
+
+    @Test fun serviceTierRejectionDoesNotRetryAtADifferentSpeed() = runTest {
+        val errors = listOf(false to "invalid_request_error", true to "subscription_sharing_unsupported_capability")
+        for ((plan, code) in errors) {
+            server.enqueue(MockResponse().setResponseCode(400).setBody("""
+                {"error":{"code":"$code","param":"service_tier","message":"Tier is unavailable"}}
+            """.trimIndent()))
+            val model = ResponsesModel(
+                server.url("/v1").toString(), BearerToken.fixed("k"), "gpt-x", caps, OkHttpClient(),
+                chatGptPlan = plan, serviceTier = OpenAiServiceTier.Ultrafast,
+            )
+            val error = runCatching { model.complete("", user, emptyList()) }.exceptionOrNull()
+            assertEquals("Tier is unavailable", (error as? ModelError.ServiceTierRejected)?.detail)
+            assertEquals("ultrafast", sentBody()["service_tier"]?.jsonPrimitive?.content)
+        }
+        assertEquals(errors.size, server.requestCount)
+    }
+
+    @Test fun requestKeepsOnlyAllowedFieldsAndPutsSystemPromptInInstructions() = runTest {
+        server.enqueue(stream(completed()))
+        val history = listOf(
+            Message(Role.System, listOf(Part.Text("Note")), Author.Ezer),
+            Message(Role.User, listOf(Part.Text("vision"), Part.Image("QUJD", "image/jpeg")), Author.User),
+        )
+        model().complete("You are Ezer", history, listOf(tool))
+        val req = server.takeRequest()
+        assertEquals("/v1/responses", req.path)
+        assertEquals("Bearer k", req.getHeader("Authorization"))
+        val body = Json.parseToJsonElement(req.body.readUtf8()).jsonObject
+        assertEquals(setOf("model", "instructions", "input", "tools", "store", "stream", "include"), body.keys)
+        assertEquals("false", body["store"].toString())
+        assertEquals("true", body["stream"].toString())
+        assertEquals("You are Ezer", body["instructions"]!!.jsonPrimitive.content)
+        assertEquals("""["reasoning.encrypted_content"]""", body["include"].toString())
+        val input = body["input"]!!.jsonArray
+        assertEquals("developer", input[0].jsonObject["role"]!!.jsonPrimitive.content)
+        val content = input[1].jsonObject["content"]!!.jsonArray
+        assertEquals("input_text", content[0].jsonObject["type"]!!.jsonPrimitive.content)
+        assertEquals("input_image", content[1].jsonObject["type"]!!.jsonPrimitive.content)
+        assertEquals("data:image/jpeg;base64,QUJD", content[1].jsonObject["image_url"]!!.jsonPrimitive.content)
+        assertTrue(input.none { it.jsonObject["role"]?.jsonPrimitive?.content == "system" })
+        val t = body["tools"]!!.jsonArray.single().jsonObject
+        assertEquals("function", t["type"]!!.jsonPrimitive.content)
+        assertEquals("phone_tap", t["name"]!!.jsonPrimitive.content)
+        assertEquals("false", t["strict"].toString())
+        assertTrue(t["parameters"] is JsonObject)
+    }
+
+    @Test fun imagesBecomeAPlaceholderWhenTheModelCannotSee() = runTest {
+        server.enqueue(stream(completed()))
+        model(vision = false).complete("s", listOf(Message(Role.User, listOf(Part.Image("QUJD")), Author.User)), emptyList())
+        val c = sentBody()["input"]!!.jsonArray[0].jsonObject["content"]!!.jsonArray.single().jsonObject
+        assertEquals("input_text", c["type"]!!.jsonPrimitive.content)
+    }
+
+    @Test fun streamsTextAndReadsFunctionCallsReasoningAndUsage() = runTest {
+        server.enqueue(stream(
+            """{"type":"response.created","response":{"status":"in_progress"}}""",
+            """{"type":"response.output_item.done","item":{"type":"reasoning","id":"rs_1","summary":[{"type":"summary_text","text":"Think it over"}],"encrypted_content":"ENC"}}""",
+            """{"type":"response.output_text.delta","delta":"First"}""",
+            """{"type":"response.output_text.delta","delta":" tap"}""",
+            """{"type":"response.output_item.done","item":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"First tap"}]}}""",
+            """{"type":"response.output_item.done","item":{"type":"function_call","id":"fc_1","call_id":"call_1","name":"phone_tap","arguments":"{\"ref\":\"a1\"}"}}""",
+            completed(),
+        ))
+        val updates = mutableListOf<String>()
+        val reply = model().completeStreaming("s", user, listOf(tool), updates::add)
+        assertEquals(listOf("First", "First tap"), updates)
+        assertEquals(Part.Thinking("Think it over"), reply.parts[0])
+        assertEquals(Part.Text("First tap"), reply.parts[1])
+        val call = reply.parts[2] as Part.ToolCall
+        assertEquals(Triple("call_1", "phone_tap", """{"ref":"a1"}"""), Triple(call.id, call.name, call.argsJson))
+        val saved = Json.parseToJsonElement(call.opaque!!).jsonArray.single().jsonObject
+        assertEquals("ENC", saved["encrypted_content"]!!.jsonPrimitive.content)
+        assertNull("The id only means something on the server and is not replayed", saved["id"])
+        assertEquals(StopReason.ToolUse, reply.stopReason)
+        assertEquals(Usage(12, 4, 8), reply.usage)
+    }
+
+    @Test fun readsReasoningTokensDetails() = runTest {
+        server.enqueue(stream(completed("""{"input_tokens":12,"output_tokens":40,"output_tokens_details":{"reasoning_tokens":32}}""")))
+        assertEquals(Usage(12, 40, 0, reasoningTokens = 32), model().complete("s", user, listOf(tool)).usage)
+    }
+
+    @Test fun replaysReasoningBeforeTheCallAndSendsToolResultsAsOutputs() = runTest {
+        server.enqueue(stream(completed()))
+        val reasoning = """[{"type":"reasoning","summary":[],"encrypted_content":"ENC"}]"""
+        val history = user + listOf(
+            Message(Role.Assistant, listOf(Part.Thinking("Think it over"), Part.Text("First tap"), Part.ToolCall("call_1", "phone_tap", "{}", reasoning)), Author.Ezer),
+            Message(Role.Tool, listOf(Part.ToolResult("call_1", "Done", isError = false)), Author.Ezer),
+        )
+        model().complete("s", history, listOf(tool))
+        val input = sentBody()["input"]!!.jsonArray.map { it.jsonObject }
+        assertEquals(listOf("message", "reasoning", "message", "function_call", "function_call_output"), input.map { it["type"]!!.jsonPrimitive.content })
+        assertEquals("output_text", input[2]["content"]!!.jsonArray[0].jsonObject["type"]!!.jsonPrimitive.content)
+        assertEquals("call_1", input[3]["call_id"]!!.jsonPrimitive.content)
+        assertNull(input[3]["id"])
+        assertEquals("Done", input[4]["output"]!!.jsonPrimitive.content)
+    }
+
+    @Test fun textOnlyReplyEndsTheTurnAndKeepsNoReasoning() = runTest {
+        server.enqueue(stream(
+            """{"type":"response.output_item.done","item":{"type":"reasoning","encrypted_content":"ENC","summary":[]}}""",
+            """{"type":"response.output_text.delta","delta":"OK"}""",
+            completed(),
+        ))
+        val reply = model().complete("s", user, emptyList())
+        assertEquals(listOf(Part.Text("OK")), reply.parts)
+        assertEquals(StopReason.EndTurn, reply.stopReason)
+    }
+
+    @Test fun incompleteForOutputLimitIsMaxTokens() = runTest {
+        server.enqueue(stream(
+            """{"type":"response.output_text.delta","delta":"Half"}""",
+            """{"type":"response.incomplete","response":{"status":"incomplete","incomplete_details":{"reason":"max_output_tokens"}}}""",
+        ))
+        val reply = model().complete("s", user, emptyList())
+        assertEquals(StopReason.MaxTokens, reply.stopReason)
+        assertEquals(listOf(Part.Text("Half")), reply.parts)
+    }
+
+    @Test fun streamEndingBeforeCompletedIsARetryableCut() = runTest {
+        server.enqueue(stream("""{"type":"response.output_text.delta","delta":"Half"}"""))
+        assertTrue(RetryPolicy.transient(expect<ModelError.StreamCut> { model().complete("s", user, emptyList()) }))
+    }
+
+    @Test fun usageErrorsInsideTheStreamAreMapped() = runTest {
+        server.enqueue(stream("""{"type":"response.failed","response":{"status":"failed","error":{"code":"subscription_sharing_usage_limit_exceeded","message":"cap"}}}"""))
+        expect<ModelError.ChatGptLimitReached> { model(plan = true).complete("s", user, emptyList()) }
+        server.enqueue(stream("""{"type":"response.failed","response":{"error":{"code":"subscription_sharing_usage_unavailable","message":"later"}}}"""))
+        val e = expect<ModelError.Server> { model(plan = true).complete("s", user, emptyList()) }
+        assertEquals(503, e.status)
+    }
+
+    
+    @Test fun accountLogin403MeansThePlanCannotUseThisApi() = runTest {
+        server.enqueue(MockResponse().setResponseCode(403).setBody("""{"error":{"code":"permission_denied","message":"tier"}}"""))
+        val account = ResponsesModel(server.url("/v1").toString().trimEnd('/'), BearerToken.fixed("k"), "grok-4", caps, OkHttpClient(), accountLogin = "xAI")
+        val e = expect<ModelError.AccountPlanNotAllowed> { account.complete("s", user, emptyList()) }
+        assertEquals("xAI", e.account)
+        assertEquals("tier", e.detail)
+        assertFalse(RetryPolicy.transient(e))
+        server.enqueue(MockResponse().setResponseCode(403).setBody("{}"))
+        expect<ModelError.Auth> { model().complete("s", user, emptyList()) }
+    }
+
+    
+    @Test fun modelNotFoundCarriesTheServerMessage() = runTest {
+        server.enqueue(MockResponse().setResponseCode(404).setBody("""{"error":{"code":"model_not_found","message":"The model `x` does not exist\n"}}"""))
+        assertEquals("The model `x` does not exist", expect<ModelError.ModelNotFound> { model().complete("s", user, emptyList()) }.detail)
+        server.enqueue(MockResponse().setResponseCode(404).setBody("""{"error":{"message":"none of group/rpa's models is ready"}}"""))
+        assertEquals("none of group/rpa's models is ready", expect<ModelError.ModelNotFound> { model().complete("s", user, emptyList()) }.detail)
+    }
+
+    
+    @Test fun contextTooLongIsRecognizedLikeTheCompatibleApi() = runTest {
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":{"code":400,"message":"request (25123 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":25123,"n_ctx":16384}}"""))
+        expect<ModelError.ContextTooLong> { model().complete("s", user, emptyList()) }
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":{"message":"This model's maximum context length is 16384 tokens."}}"""))
+        expect<ModelError.ContextTooLong> { model().complete("s", user, emptyList()) }
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test fun planHttpErrorsAreNotRetryable() = runTest {
+        server.enqueue(MockResponse().setResponseCode(429).setBody("""{"detail":"usage limit"}"""))
+        expect<ModelError.ChatGptLimitReached> { model(plan = true).complete("s", user, emptyList()) }
+        server.enqueue(MockResponse().setResponseCode(403).setBody("""{"error":{"code":"subscription_sharing_user_not_eligible","message":"plan"}}"""))
+        val e = expect<ModelError.ChatGptNotEligible> { model(plan = true).complete("s", user, emptyList()) }
+        assertEquals("plan", e.detail)
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":{"code":"subscription_sharing_unsupported_capability","param":"tools[0]"}}"""))
+        val bad = expect<ModelError.BadResponse> { model(plan = true).complete("s", user, emptyList()) }
+        assertTrue(bad.message!!.contains("tools[0]"))
+        server.enqueue(MockResponse().setResponseCode(429).setHeader("retry-after", "2").setBody("{}"))
+        assertEquals(2000L, expect<ModelError.RateLimited> { model().complete("s", user, emptyList()) }.retryAfterMs)
+        assertEquals(4, server.requestCount)
+    }
+
+    @Test fun rejectedTokenIsRefreshedOnceThenRetried() = runTest {
+        val asked = mutableListOf<Boolean>()
+        val token = object : BearerToken {
+            override val refreshable = true
+            override suspend fun get(fresh: Boolean): String { asked += fresh; return if (fresh) "new" else "old" }
+        }
+        server.enqueue(MockResponse().setResponseCode(401).setBody("{}"))
+        server.enqueue(stream("""{"type":"response.output_text.delta","delta":"OK"}""", completed()))
+        val reply = model(token).complete("s", user, emptyList())
+        assertEquals(listOf(Part.Text("OK")), reply.parts)
+        assertEquals(listOf(false, true), asked)
+        assertEquals("Bearer old", server.takeRequest().getHeader("Authorization"))
+        assertEquals("Bearer new", server.takeRequest().getHeader("Authorization"))
+        server.enqueue(MockResponse().setResponseCode(401).setBody("{}"))
+        expect<ModelError.Auth> { model().complete("s", user, emptyList()) }
+        assertEquals(3, server.requestCount)
+    }
+
+    @Test fun dropsTheReasoningIncludeWhenTheServerRejectsIt() = runTest {
+        server.enqueue(MockResponse().setResponseCode(400).setBody("""{"error":{"code":"unsupported_parameter","param":"include","message":"no"}}"""))
+        server.enqueue(stream(completed()))
+        model().complete("s", user, emptyList())
+        assertTrue(sentBody().containsKey("include"))
+        assertFalse(sentBody().containsKey("include"))
+    }
+
+    @Test fun refusalWithoutContentIsContentRefused() = runTest {
+        server.enqueue(stream(
+            """{"type":"response.output_item.done","item":{"type":"message","content":[{"type":"refusal","refusal":"no"}]}}""",
+            completed(),
+        ))
+        expect<ModelError.ContentRefused> { model().complete("s", user, emptyList()) }
+    }
+
+    private suspend inline fun <reified T : ModelError> expect(block: () -> Unit): T {
+        try {
+            block()
+        } catch (e: ModelError) {
+            if (e is T) return e
+            fail("expected ${T::class.simpleName}, got ${e::class.simpleName}: ${e.message}")
+        }
+        fail("expected ${T::class.simpleName}")
+        throw AssertionError()
+    }
+
+    @Test fun interruptedReplyIsAnAssistantMessageWithoutReasoningBeforeTheSteer() = runTest {
+        server.enqueue(stream(completed()))
+        model().complete("s", InterruptedHistory.messages, emptyList())
+        val input = sentBody()["input"]!!.jsonArray.map { it.jsonObject }
+        assertTrue(input.none { it["type"]!!.jsonPrimitive.content == "reasoning" })
+        assertEquals(listOf("user", "assistant", "user", "user"), input.map { it["role"]!!.jsonPrimitive.content })
+        val asst = input[1]["content"]!!.jsonArray.map { it.jsonObject }
+        assertEquals(listOf("output_text"), asst.map { it["type"]!!.jsonPrimitive.content })
+        assertEquals(InterruptedHistory.PARTIAL, asst[0]["text"]!!.jsonPrimitive.content)
+        assertEquals(InterruptedHistory.STEER, input[2]["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content)
+    }
+}

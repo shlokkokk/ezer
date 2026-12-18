@@ -1,0 +1,71 @@
+package com.shlok.ezer.core.screen.uistate
+
+import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.model.Part
+import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.tool.FakeScreen
+import com.shlok.ezer.core.screen.vision.JvmTestImageOps
+import com.shlok.ezer.core.screen.vision.VisionService
+import com.shlok.ezer.core.screen.vision.says
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class OcrStatusTest {
+    private class Screen(
+        val ocr: suspend () -> List<VisibleTextLine>?,
+        val changing: Boolean = false,
+        val unreadableApp: String? = null,
+    ) : ScreenPort by FakeScreen() {
+        override suspend fun snapshot() = ScreenSnapshot("p1", "com.example", emptyList(), 1080, 2400,
+            changedDuringRead = changing, unreadableApp = unreadableApp)
+        override suspend fun peek() = snapshot()
+        override suspend fun readVisibleText() = ocr()
+        override suspend fun screenshotPng(): ByteArray = JvmTestImageOps.encode(108, 240) { _, _ -> 128 }
+    }
+
+    private fun JsonObject.s(k: String) = this[k]?.jsonPrimitive?.content
+
+    private suspend fun observe(screen: ScreenPort, vision: Boolean = false) =
+        toolDispatcher(screen, vision = if (vision) VisionService(says(), JvmTestImageOps) else null)
+            .executeRead(Part.ToolCall("o", "phone_observe", "{}")).content
+
+    @Test fun emptyOcrIsReportedWithFindVisuallyAdvice() = runTest {
+        val r = observe(Screen({ emptyList() }), vision = true)
+        assertEquals("unusable", r.s("treeQuality"))
+        assertEquals("empty", r.s("ocr"))
+        assertEquals(Feedback.format("tree_poor.no_text.visual", "ocr" to "empty"), r.s("hint"))
+        val plain = observe(Screen({ emptyList() }))
+        assertEquals(Feedback.format("tree_poor.no_text", "ocr" to "empty"), plain.s("hint"))
+    }
+
+    @Test fun unreadableWindowStillLeadsToVisualFallback() = runTest {
+        val r = observe(Screen({ emptyList() }, unreadableApp = "com.example"), vision = true)
+        assertEquals("false", r.s("readable"))
+        assertEquals("unusable", r.s("treeQuality"))
+        val visual = Feedback.format("tree_poor.no_text.visual", "ocr" to "empty")
+        assertEquals(Feedback.format("unreadable_window.fallback", "app" to "com.example", "fallback" to visual), r.s("hint"))
+        assertTrue(r.s("hint")!!.contains("do not launch it again"))
+        assertFalse(r.s("hint")!!.contains("press back"))
+    }
+
+    @Test fun eachReasonForNoTextIsNamed() = runTest {
+        assertEquals("unavailable", observe(Screen({ null })).s("ocr"))
+        assertEquals("failed", observe(Screen({ throw IllegalStateException("recognizer") })).s("ocr"))
+        assertEquals("illegible", observe(Screen({ listOf(VisibleTextLine("・・・", listOf(0, 0, 100, 40))) })).s("ocr"))
+        assertEquals("timeout", observe(Screen({ delay(60_000); emptyList() })).s("ocr"))
+    }
+
+    @Test fun textIsReadEvenWhenTheTreeChangedDuringTheRead() = runTest {
+        val r = observe(Screen({ listOf(VisibleTextLine("See you tomorrow", listOf(200, 150, 500, 190))) }, changing = true))
+        assertEquals(listOf("See you tomorrow"), r["visibleText"]!!.jsonArray.map { (it as JsonObject).s("text") })
+        assertFalse("ocr" in r)
+        assertTrue(r.s("hint")!!.startsWith(Feedback["tree_poor"]))
+    }
+}
