@@ -34,23 +34,29 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-fun EzerLogo(size: Dp, modifier: Modifier = Modifier, corner: Dp = size * 0.28f, shape: Shape = RoundedCornerShape(corner)) {
+fun EzerLogo(
+    size: Dp,
+    modifier: Modifier = Modifier,
+    corner: Dp = size * 0.28f,
+    shape: Shape = RoundedCornerShape(corner),
+    defaultRes: Int = R.drawable.ezer_launcher_art,
+) {
     Image(
-        rememberEzerLogoPainter(), contentDescription = null,
+        rememberEzerLogoPainter(defaultRes), contentDescription = null,
         modifier.size(size).clip(shape),
         contentScale = ContentScale.Crop,
     )
 }
 
 @Composable
-fun rememberEzerLogoPainter(): Painter {
+fun rememberEzerLogoPainter(defaultRes: Int = R.drawable.ezer_launcher_art): Painter {
     val context = LocalContext.current
     val flags = remember(context) { FeatureFlags.get(context) }
     val version by remember(flags) { flags.logoVersionChanges() }.collectAsState(flags.logoVersion())
     val image by produceState(LogoImage.cachedFor(version), version) {
         value = withContext(Dispatchers.IO) { LogoImage.load(context, version) }
     }
-    val fallback = painterResource(R.drawable.ezer_launcher_art)
+    val fallback = painterResource(defaultRes)
     val custom = image ?: return fallback
     return remember(custom) { BitmapPainter(custom) }
 }

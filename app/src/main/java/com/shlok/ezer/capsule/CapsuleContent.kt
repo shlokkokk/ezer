@@ -221,7 +221,7 @@ private fun DynamicIslandPill(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            EzerLogo(20.dp)
+            EzerLogo(20.dp, defaultRes = R.drawable.ezer_capsule_bot)
             if (active) Leading(view.kind)
             Text(
                 text = labelText,
@@ -551,7 +551,7 @@ private fun TakeoverBar(view: CapsuleView.Shown, onStop: () -> Unit, onHandBack:
 
 @Composable
 private fun CapsuleLogo() {
-    EzerLogo(LogoSize, corner = LogoSize / 2)
+    EzerLogo(LogoSize, corner = LogoSize / 2, defaultRes = R.drawable.ezer_capsule_bot)
 }
 
 internal fun Modifier.glass(c: EzerColors, shape: Shape, need: Boolean): Modifier =
