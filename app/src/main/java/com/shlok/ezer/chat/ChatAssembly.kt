@@ -16,7 +16,7 @@ import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.memory.AppLearningActions
-import com.shlok.ezer.task.ConfirmationNotifier
+import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.task.TaskService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -58,7 +58,7 @@ internal fun chatViewModel(app: EzerApp): ChatViewModel = with(app) {
             mainModels = com.shlok.ezer.chat.ui.ProviderMainModelCatalog(providers),
             ownerAnswer = { id, text -> ownerQuestions.answerIn(id, text) },
             followUps = followUpQueue.changes,
-            appLabel = { ConfirmationNotifier.appLabel(app, it) },
+            appLabel = { AppLabels.label(app, it) },
             screenOpen = tasks.previewOpen
                 .stateIn(appScope, SharingStarted.Eagerly, tasks.agentAppShown.value || tasks.webScreenOpen.value),
             endedRunId = taskState.endedRunId,

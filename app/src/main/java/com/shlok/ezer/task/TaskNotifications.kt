@@ -14,7 +14,7 @@ import android.os.SystemClock
 import android.util.Log
 import android.widget.Toast
 import com.shlok.ezer.R
-import com.shlok.ezer.task.ConfirmationNotifier
+import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
@@ -71,7 +71,7 @@ internal fun TaskService.progressNotification(run: TaskRun, state: TaskState): N
     val stage = run.chipStages.current
     val chip = if (Build.VERSION.SDK_INT >= 36) taskChip(run.provenance.origin, state, stage) else null
     val text = if (chip != null && state is TaskState.Running) chipDetail(state, stage)
-        else describe(state) { ConfirmationNotifier.appLabel(this, it) }.second
+        else describe(state) { AppLabels.label(this, it) }.second
     val warning = run.muteFailedFor?.let { "\n" + tr(R.string.task_may_make_sound) }.orEmpty() +
         (if (state is TaskState.WaitingTakeover && !takeoverFirst(run)) "\n$TAKEOVER_QUEUED" else "")
     val b = Notification.Builder(this, CHANNEL_PROGRESS)
