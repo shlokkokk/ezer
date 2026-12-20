@@ -16,7 +16,7 @@ import com.shlok.ezer.core.screen.user.AssistText
 import com.shlok.ezer.core.screen.user.CapturedScreen
 import com.shlok.ezer.core.screen.user.UserScreen
 import com.shlok.ezer.media.BitmapImageOps
-import com.shlok.ezer.task.ConfirmationNotifier
+import com.shlok.ezer.platform.AppLabels
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -35,7 +35,7 @@ internal object AssistScreen {
             ?: return@withContext null
         if (pkg == context.packageName) return@withContext null
         val sources = packages.ifEmpty { setOf(pkg) }
-        val label = ConfirmationNotifier.appLabel(context, pkg)
+        val label = AppLabels.label(context, pkg)
         val now = System.currentTimeMillis()
         fun blocked() = CapturedScreen(null, UserScreen("", now, pkg, label, blocked = true), sources)
         bitmap ?: return@withContext blocked()
