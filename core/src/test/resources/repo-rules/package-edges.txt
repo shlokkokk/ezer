@@ -109,7 +109,6 @@ chat -> voicecall
 device -> cap
 device -> settings
 device -> shell
-device -> ui
 discord -> cap
 discord -> channel
 discord -> diag

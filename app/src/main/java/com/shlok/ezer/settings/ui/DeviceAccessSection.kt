@@ -1,4 +1,4 @@
-package com.shlok.ezer.device.ui
+package com.shlok.ezer.settings.ui
 
 import android.app.KeyguardManager
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +29,6 @@ import androidx.compose.ui.window.SecureFlagPolicy
 import com.shlok.ezer.R
 import com.shlok.ezer.core.device.CredentialKind
 import com.shlok.ezer.core.device.DeviceCredential
-import com.shlok.ezer.device.CredentialUnlock
 import com.shlok.ezer.settings.DeviceAccessSettings
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
@@ -54,7 +53,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun DeviceAccessSection(settings: DeviceAccessSettings) {
+fun DeviceAccessSection(settings: DeviceAccessSettings, unlockSupported: Boolean = true) {
     val config by settings.config.collectAsState()
     val scope = rememberCoroutineScope()
     var editing by remember { mutableStateOf(false) }
@@ -79,7 +78,7 @@ fun DeviceAccessSection(settings: DeviceAccessSettings) {
 
     val on = config.enabled
     val deviceSecure = runCatching { context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure }.getOrNull() ?: true
-    val unsupported = deviceSecure && !CredentialUnlock.supported()
+    val unsupported = deviceSecure && !unlockSupported
     val blocked = config.localBlocked || config.blocked
     val missingRequiredCredential = on && deviceSecure && config.kind == null && !blocked && !unsupported
     fun openEditor() { if (!busy) { kind = config.kind ?: CredentialKind.Pin; editing = true } }
