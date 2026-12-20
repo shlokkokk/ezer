@@ -29,7 +29,7 @@ import com.shlok.ezer.capsule.LaunchSlot
 import com.shlok.ezer.capsule.launchIcon
 import com.shlok.ezer.chat.ui.ChatCopy
 import com.shlok.ezer.miniapp.MiniApps
-import com.shlok.ezer.settings.FeatureFlags
+import com.shlok.ezer.capsule.CapsulePrefs
 import com.shlok.ezer.settings.RecommendedTask
 import com.shlok.ezer.settings.ui.SettingsFocusKey
 import com.shlok.ezer.ui.components.ActionSheet
@@ -53,7 +53,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun CapsuleEntriesScreen(onBack: () -> Unit) {
     val context = LocalContext.current
-    val flags = remember { FeatureFlags.get(context) }
+    val flags = remember { CapsulePrefs.get(context) }
     val store = remember {
         (context.applicationContext as? EzerApp)?.recommendedTasks?.apply {
             ensureLoaded(seed = { ChatCopy.recommendationSeeds() }, retired = { ChatCopy.retiredRecommendationSeeds(context.applicationContext) })

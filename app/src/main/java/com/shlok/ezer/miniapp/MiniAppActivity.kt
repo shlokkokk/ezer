@@ -63,7 +63,7 @@ import com.shlok.ezer.miniapp.ui.MiniAppLogSheet
 import com.shlok.ezer.miniapp.ui.MiniAppMenuItem
 import com.shlok.ezer.miniapp.ui.MiniAppScaffold
 import com.shlok.ezer.miniapp.ui.MiniAppVersionsSheet
-import com.shlok.ezer.settings.FeatureFlags
+import com.shlok.ezer.capsule.CapsulePrefs
 import com.shlok.ezer.task.TaskService
 import com.shlok.ezer.ui.MainActivity
 import com.shlok.ezer.ui.components.ActionSheet
@@ -308,7 +308,7 @@ class MiniAppActivity : ComponentActivity() {
 
     
     private fun pinToCapsule(entry: MiniAppEntry) {
-        val flags = FeatureFlags.get(this)
+        val flags = CapsulePrefs.get(this)
         val mine = LaunchSlot(LaunchEntry.MiniApp, entry.id)
         val slots = flags.capsuleSlots()
         if (mine in slots) {

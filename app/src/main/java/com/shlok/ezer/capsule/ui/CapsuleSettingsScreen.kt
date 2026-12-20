@@ -11,7 +11,7 @@ import com.shlok.ezer.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import com.shlok.ezer.settings.FeatureFlags
+import com.shlok.ezer.capsule.CapsulePrefs
 import androidx.compose.foundation.layout.size
 import com.shlok.ezer.ui.components.EzerSwitch
 import androidx.compose.foundation.layout.Column
@@ -84,7 +84,7 @@ fun CapsuleScreen(
     onOpenEntries: () -> Unit = {},
 ) {
     val context = LocalContext.current
-    val flags = remember { FeatureFlags.get(context) }
+    val flags = remember { CapsulePrefs.get(context) }
     val hideAtEdge by remember(flags) { flags.capsuleHideAtEdgeChanges() }.collectAsState(flags.capsuleHideAtEdge())
     val hideFullscreen by remember(flags) { flags.capsuleHideFullscreenChanges() }.collectAsState(flags.capsuleHideFullscreen())
     val style by remember(flags) { flags.capsuleStyleChanges() }.collectAsState(flags.capsuleStyle())
