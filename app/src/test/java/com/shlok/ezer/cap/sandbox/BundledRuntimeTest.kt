@@ -21,8 +21,9 @@ import java.security.MessageDigest
 class BundledRuntimeTest {
     @get:Rule val texts = EnglishTexts()
 
-    private val asset = File("src/main/assets/${BundledRuntime.ASSET}")
-    private val manifest = Json.parseToJsonElement(File("src/main/assets/runtime/packages.json").readText()).jsonObject
+    private val sources = com.shlok.ezer.core.RepoSources()
+    private val asset = sources.findAsset(BundledRuntime.ASSET)
+    private val manifest = Json.parseToJsonElement(sources.findAsset("runtime/packages.json").readText()).jsonObject
 
     @Test
     fun assetMatchesGeneratedConstants() {

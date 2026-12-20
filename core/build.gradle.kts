@@ -92,6 +92,7 @@ val chatgptSignInCheck by tasks.registering(JavaExec::class) {
 val repoTestClasses = listOf(
     "**/core/DocsConsistencyTest*",
     "**/core/RepoRulesTest*",
+    "**/core/RepoSourcesTest*",
     "**/docs/ReadmeSectionsTest*",
     "**/docs/UiPagesDocumentedTest*",
     "**/capability/PackageDependencyTest*",
@@ -109,11 +110,12 @@ val repoTest by tasks.registering(Test::class) {
     classpath = sourceSets.main.get().output + sourceSets.test.get().runtimeClasspath
     include(repoTestClasses)
     inputs.dir(rootProject.file("eval")).withPropertyName("evalTasks")
-    inputs.files(rootProject.file("README.md"), rootProject.file("tools/sandbox/README.md")).withPropertyName("docsFiles")
+    inputs.files(rootProject.file("README.md"), rootProject.file("tools/sandbox/README.md"), rootProject.file("settings.gradle.kts")).withPropertyName("docsFiles")
     inputs.dir(rootProject.file("docs")).withPropertyName("docsDir")
-    inputs.dir(rootProject.file("app/src")).withPropertyName("appSources")
-    inputs.dir(file("src/main/kotlin")).withPropertyName("coreSources")
-    inputs.file(rootProject.file("app/build.gradle.kts")).withPropertyName("appBuildScript")
+    inputs.files(fileTree(rootProject.projectDir) {
+        include("*/src/**", "*/*/src/**", "*/build.gradle.kts", "*/*/build.gradle.kts")
+        exclude("**/build/**", "**/.gradle/**")
+    }).withPropertyName("moduleSources")
     inputs.dir(rootProject.file("licenses")).withPropertyName("licenses")
     inputs.files(fileTree(rootProject.projectDir) { include("companions/**", "tools/**", "plugins/**"); exclude("**/build/**", "**/node_modules/**", "**/__pycache__/**") })
         .withPropertyName("otherSources")

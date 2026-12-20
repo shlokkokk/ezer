@@ -10,7 +10,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 class NetworkSecurityConfigTest {
 
     private fun baseConfig(): Element {
-        val file = File("src/main/res/xml/network_security_config.xml")
+        val file = com.shlok.ezer.core.RepoSources().findResFile("xml/network_security_config.xml")
         assertTrue("network security config not found from ${File(".").absolutePath}", file.exists())
         val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
         val configs = doc.getElementsByTagName("base-config")

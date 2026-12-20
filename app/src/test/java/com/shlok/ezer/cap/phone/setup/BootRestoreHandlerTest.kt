@@ -14,10 +14,12 @@ class BootRestoreHandlerTest {
     }
 
     @Test fun manifestDeliversAppUpdateToTheBootReceiver() {
-        val manifest = listOf(File("src/main/AndroidManifest.xml"), File("app/src/main/AndroidManifest.xml"))
-            .first { it.isFile }.readText()
-        val receiver = Regex("""<receiver\s+android:name="\.setup\.BootRestoreReceiver".*?</receiver>""", RegexOption.DOT_MATCHES_ALL)
-            .find(manifest)!!.value
+        val manifests = com.shlok.ezer.core.RepoSources().allMainManifests()
+        assertTrue("No Android manifests discovered", manifests.isNotEmpty())
+        val receiver = manifests.firstNotNullOf { manifest ->
+            Regex("""<receiver\s+android:name="[^"]*BootRestoreReceiver".*?</receiver>""", RegexOption.DOT_MATCHES_ALL)
+                .find(manifest.readText())?.value
+        }
         assertTrue(receiver.contains("android.intent.action.BOOT_COMPLETED"))
         assertTrue(receiver.contains("android.intent.action.MY_PACKAGE_REPLACED"))
     }

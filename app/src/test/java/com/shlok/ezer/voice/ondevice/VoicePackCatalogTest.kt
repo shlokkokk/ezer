@@ -11,7 +11,7 @@ import java.io.File
 
 class VoicePackCatalogTest {
     
-    private val bundled = File("src/main/assets/voice-models/catalog.json").readText()
+    private val bundled = com.shlok.ezer.core.RepoSources().findAsset("voice-models/catalog.json").readText()
 
     private fun minimal(extraRoot: String = "", extraPack: String = "", extraFile: String = "") = """
         {

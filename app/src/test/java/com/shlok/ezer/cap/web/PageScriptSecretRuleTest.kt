@@ -6,7 +6,7 @@ import org.junit.Test
 import java.io.File
 
 class PageScriptSecretRuleTest {
-    private val pageJs = File("src/main/assets/web/page.js").readText()
+    private val pageJs = com.shlok.ezer.core.RepoSources().findAsset("web/page.js").readText()
 
     private fun tokens(name: String): Set<String> {
         val body = Regex("var $name = \\{([^}]*)\\}").find(pageJs)!!.groupValues[1]
