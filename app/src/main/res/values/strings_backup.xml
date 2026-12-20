@@ -8,6 +8,15 @@
     <string name="backup_export">Export backup</string>
     <string name="backup_export_sub">Not encrypted and includes your API keys. Don\'t share it.</string>
     <string name="backup_import">Import backup</string>
+    <string name="backup_exporting">Exporting backup…</string>
+    <string name="backup_importing">Importing backup…</string>
+    <string name="backup_working_sub">Keep Ezer open until this finishes.</string>
+    <string name="backup_exported_title">Backup saved</string>
+    <string name="backup_export_failed_title">Export failed</string>
+    <string name="backup_import_failed_title">Import failed</string>
+    <string name="backup_too_large_title">Backup too large</string>
+    <string name="backup_from_newer_app_title">Update Ezer first</string>
+    <string name="backup_dismiss">Dismiss</string>
     <string name="backup_exported">Backup saved: %1$d files.</string>
     <string name="backup_exported_skipped">Backup saved: %1$d files. %2$d keys could not be decrypted and were left out.</string>
     <string name="backup_export_failed">Could not save the backup.</string>

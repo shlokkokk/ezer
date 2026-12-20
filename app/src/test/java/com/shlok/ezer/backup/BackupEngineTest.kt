@@ -28,6 +28,8 @@ import java.io.RandomAccessFile
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.Base64
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import javax.crypto.KeyGenerator
 
 /**
@@ -319,6 +321,35 @@ class BackupEngineTest {
         }
         assertFalse("the destination must stay unopened when the backup is too large", opened)
         assertEquals(0, out.size())
+    }
+
+    @Test fun importRejectsOversizedZipEntryBeforeReadingItFully() {
+        val zipBytes = ByteArrayOutputStream().also { raw ->
+            ZipOutputStream(raw).use { zip ->
+                zip.putNextEntry(ZipEntry("files/conversations/bomb.json"))
+                val zeros = ByteArray(1024 * 1024)
+                val target = BackupEngine.MAX_BACKUP_BYTES + 16L * 1024 * 1024
+                var written = 0L
+                while (written < target) {
+                    val chunk = minOf(zeros.size.toLong(), target - written).toInt()
+                    zip.write(zeros, 0, chunk)
+                    written += chunk
+                }
+                zip.closeEntry()
+            }
+        }.toByteArray()
+
+        val dstFiles = tmp.newFolder("oversized-dst-files")
+        val dstPrefs = tmp.newFolder("oversized-dst-prefs")
+        try {
+            engine(dstFiles, dstPrefs, importCipher).import(ByteArrayInputStream(zipBytes), replace = true)
+            fail("an oversized zip entry must be refused while streaming")
+        } catch (e: BackupTooLargeException) {
+            assertEquals(BackupEngine.MAX_BACKUP_BYTES, e.limitBytes)
+            assertTrue(e.message!!.contains("files/conversations/bomb.json"))
+        }
+        assertTrue(dstFiles.listFiles().isNullOrEmpty())
+        assertTrue(dstPrefs.listFiles().isNullOrEmpty())
     }
 
     @Test fun corruptZipFailsAndChangesNothing() {
