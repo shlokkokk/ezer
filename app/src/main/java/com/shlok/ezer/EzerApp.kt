@@ -527,7 +527,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         }
         t.step("restore wish") {
             com.shlok.ezer.cap.phone.setup.RestoreWishSync(
-                phone.hub, flags.capsuleModeChanges().map { it == com.shlok.ezer.capsule.CapsuleMode.Always }, taskState.busy, phone.recoverySettings.consent,
+                phone.hub, com.shlok.ezer.capsule.CapsulePrefs.get(this).capsuleModeChanges().map { it == com.shlok.ezer.capsule.CapsuleMode.Always }, taskState.busy, phone.recoverySettings.consent,
                 phone.recovery.accessibility,
             ).start()
         }

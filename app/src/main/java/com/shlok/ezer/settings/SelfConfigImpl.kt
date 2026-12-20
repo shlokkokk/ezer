@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings
 
+import com.shlok.ezer.capsule.CapsulePrefs
 import com.shlok.ezer.core.cap.phone.OperatingPace
 import com.shlok.ezer.core.self.SelfConfig
 import com.shlok.ezer.ui.theme.ThemeAccent
@@ -7,12 +8,13 @@ import com.shlok.ezer.ui.theme.ThemeMode
 
 class SelfConfigImpl(
     private val flags: FeatureFlags,
+    private val capsule: CapsulePrefs = CapsulePrefs(flags.prefs),
 ) : SelfConfig {
     override fun options(): List<SelfConfig.Option> = listOf(
         SelfConfig.Option(KEY_PACE, "Operating pace", flags.operatingPace().name.lowercase(), listOf("fast", "standard", "human")),
         SelfConfig.Option(KEY_THEME, "Appearance", flags.themeMode().name.lowercase(), listOf("system", "light", "dark")),
         SelfConfig.Option(KEY_ACCENT, "Accent color", flags.themeAccent().name.lowercase(), ACCENTS),
-        SelfConfig.Option(KEY_CAPSULE, "Floating capsule", flags.capsuleMode().name.lowercase(), listOf("off", "duringtasks", "always")),
+        SelfConfig.Option(KEY_CAPSULE, "Floating capsule", capsule.capsuleMode().name.lowercase(), listOf("off", "duringtasks", "always")),
     )
 
     override fun set(key: String, value: String): String? {
@@ -39,7 +41,7 @@ class SelfConfigImpl(
             KEY_CAPSULE -> {
                 val mode = com.shlok.ezer.capsule.CapsuleMode.entries.firstOrNull { it.name.equals(v, true) }
                     ?: return "capsule is one of off, duringtasks, always"
-                flags.setCapsuleMode(mode)
+                capsule.setCapsuleMode(mode)
                 null
             }
             else -> "there is no such setting"
