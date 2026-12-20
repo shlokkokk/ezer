@@ -3,13 +3,12 @@ package com.shlok.ezer.browser.ui
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
 import android.Manifest
-import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.ContextWrapper
 import android.content.Intent
+import com.shlok.ezer.platform.findActivity
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.webkit.MimeTypeMap
@@ -482,10 +481,4 @@ private fun PageDialogBox(d: PageDialog, answer: (Boolean, String?) -> Unit) {
         },
         dismissButton = if (d.kind == PageDialog.ALERT) null else ({ TextButton({ answer(false, null) }) { Text(tr(R.string.cancel)) } }),
     )
-}
-
-internal tailrec fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
 }

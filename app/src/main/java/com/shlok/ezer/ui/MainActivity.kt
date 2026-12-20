@@ -66,7 +66,7 @@ import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.CurrentChat
 import com.shlok.ezer.chat.SharedDraft
 import com.shlok.ezer.chat.SharedDraftImporter
-import com.shlok.ezer.task.ConfirmationNotifier
+import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.core.learn.replay.restored
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.i18n.AppLanguage
@@ -214,33 +214,37 @@ class MainActivity : ComponentActivity() {
             val dark = appearance.isDark(androidx.compose.foundation.isSystemInDarkTheme())
             var showSplash by rememberSaveable { mutableStateOf(coldMainLaunch) }
             LaunchedEffect(dark) { systemBarsFor(dark) }
-            EzerTheme(appearance = appearance, dark = dark, reduceMotion = animationsOff(this)) {
-                Box(Modifier.fillMaxSize()) {
-                    KeyboardDismissArea(Modifier.fillMaxSize()) {
-                        EzerRoot(
-                            store, monitor, ::perform, requestedConversation, { requestedConversation = null },
-                            requestedCalls, requestedCallHistoryId, { requestedCalls = false; requestedCallHistoryId = null },
-                            voiceCallSignal,
-                            requestedSharedDraft,
-                            onSharedDraftOpened = { accepted, draft ->
-                                requestedSharedDraft = null
-                                shareHandled = true
-                                setIntent(Intent(this@MainActivity, MainActivity::class.java))
-                                if (!accepted) {
-                                    (application as EzerApp).sharedDrafts.discard(draft.attachments)
-                                    Toast.makeText(this@MainActivity, R.string.share_draft_failed, Toast.LENGTH_SHORT).show()
-                                }
-                            },
-                            openTeach = openTeach,
-                            onTeachOpened = { openTeach = false },
-                            requestedCallStandby = requestedCallStandby,
-                            onCallStandbyOpened = { requestedCallStandby = false },
-                            openCapsuleSettings = openCapsuleSettings,
-                            onCapsuleSettingsOpened = { openCapsuleSettings = false },
-                        )
-                    }
-                    if (showSplash) {
-                        SplashOverlay(onFinished = { showSplash = false })
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.shlok.ezer.ui.theme.LocalLogoVersion provides com.shlok.ezer.settings.rememberLogoVersion(),
+            ) {
+                EzerTheme(appearance = appearance, dark = dark, reduceMotion = animationsOff(this)) {
+                    Box(Modifier.fillMaxSize()) {
+                        KeyboardDismissArea(Modifier.fillMaxSize()) {
+                            EzerRoot(
+                                store, monitor, ::perform, requestedConversation, { requestedConversation = null },
+                                requestedCalls, requestedCallHistoryId, { requestedCalls = false; requestedCallHistoryId = null },
+                                voiceCallSignal,
+                                requestedSharedDraft,
+                                onSharedDraftOpened = { accepted, draft ->
+                                    requestedSharedDraft = null
+                                    shareHandled = true
+                                    setIntent(Intent(this@MainActivity, MainActivity::class.java))
+                                    if (!accepted) {
+                                        (application as EzerApp).sharedDrafts.discard(draft.attachments)
+                                        Toast.makeText(this@MainActivity, R.string.share_draft_failed, Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                                openTeach = openTeach,
+                                onTeachOpened = { openTeach = false },
+                                requestedCallStandby = requestedCallStandby,
+                                onCallStandbyOpened = { requestedCallStandby = false },
+                                openCapsuleSettings = openCapsuleSettings,
+                                onCapsuleSettingsOpened = { openCapsuleSettings = false },
+                            )
+                        }
+                        if (showSplash) {
+                            SplashOverlay(onFinished = { showSplash = false })
+                        }
                     }
                 }
             }
@@ -996,7 +1000,7 @@ private fun EzerRoot(
         }
         Route.Source -> {
             val vm = remember(sourceRunId, sourceLegacyText) {
-                SourceViewModel(app.runRecords, sourceRunId, sourceLegacyText) { ConfirmationNotifier.appLabel(context, it) }
+                SourceViewModel(app.runRecords, sourceRunId, sourceLegacyText) { AppLabels.label(context, it) }
             }
             SourceScreen(vm, back)
         }

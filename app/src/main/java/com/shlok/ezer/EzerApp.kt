@@ -28,7 +28,7 @@ import com.shlok.ezer.chat.SharedDraftStore
 import com.shlok.ezer.chat.WorkspaceResolver
 import com.shlok.ezer.chat.chatViewModel
 import com.shlok.ezer.frontdesk.DeskRegistry
-import com.shlok.ezer.task.ConfirmationNotifier
+import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.cap.sandbox.SandboxStatus
 import com.shlok.ezer.core.run.Outbox
@@ -265,7 +265,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             override fun delivered(key: String) = TriggerRuntime.delivered(app, key)
             override fun actionFailed(key: String, reason: String) = TriggerRuntime.actionFailed(app, key, reason)
         }, conversations, scope, records = runRecords.reader(), label = labels::label,
-            appLabel = { com.shlok.ezer.task.ConfirmationNotifier.appLabel(app, it) },
+            appLabel = { AppLabels.label(app, it) },
             languageTag = { com.shlok.ezer.i18n.AppLanguage.resolved(app).tag },
             clearStaleNotices = { TaskService.clearStaleAttention(app) })
     }

@@ -21,7 +21,7 @@ import com.shlok.ezer.cap.phone.a11y.LazyPhoneScreen
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.cap.phone.a11y.PhoneUnavailable
 import com.shlok.ezer.cap.phone.a11y.launchableApps
-import com.shlok.ezer.task.ConfirmationNotifier
+import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.EzerApp
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.core.agent.GateReason
@@ -193,7 +193,7 @@ internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.shlok.e
         reserveCopy = { pkg, user -> service.reservePackage(claimKey(pkg, user), key, stillUsed(pkg, user)) },
         appFree = { pkg, user -> service.packageFree(claimKey(pkg, user), key, stillUsed(pkg, user)) },
         awaitApp = { pkg, user, timeoutMs, free ->
-            phoneRuntime.waitingForApp(ConfirmationNotifier.appLabel(service, pkg)) { service.awaitPackage(claimKey(pkg, user), key, timeoutMs, free) }
+            phoneRuntime.waitingForApp(AppLabels.label(service, pkg, user)) { service.awaitPackage(claimKey(pkg, user), key, timeoutMs, free) }
         },
         clipSaved = { original, ours -> recovery.saveClip(original, ours) },
         handedOver = { handoverRef?.handedOver == true },

@@ -59,7 +59,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import com.shlok.ezer.browser.ui.findActivity
+import com.shlok.ezer.platform.findActivity
 import com.shlok.ezer.R
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.ui.AttachmentMessage

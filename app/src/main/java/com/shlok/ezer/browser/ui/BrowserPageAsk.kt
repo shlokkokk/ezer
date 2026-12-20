@@ -82,7 +82,7 @@ import com.shlok.ezer.capsule.Steps
 import com.shlok.ezer.capsule.StopKey
 import com.shlok.ezer.capsule.ThreadList
 import com.shlok.ezer.chat.ConversationStore
-import com.shlok.ezer.task.ConfirmationNotifier
+import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.core.model.takeWhole
@@ -336,7 +336,7 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
         }
     }
 
-    private fun appLabel(pkg: String): String = appLabels.getOrPut(pkg) { ConfirmationNotifier.appLabel(context, pkg) }
+    private fun appLabel(pkg: String): String = appLabels.getOrPut(pkg) { AppLabels.label(context, pkg) }
 
     
     val actions = object : CardActions {

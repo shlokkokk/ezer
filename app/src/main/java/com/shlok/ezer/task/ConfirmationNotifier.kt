@@ -7,7 +7,7 @@ import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
+import com.shlok.ezer.platform.AppLabels
 import android.net.Uri
 import android.os.Build
 import com.shlok.ezer.R
@@ -68,17 +68,6 @@ object ConfirmationNotifier {
     const val EXTRA_REQUEST = "confirmation_request"
 
     
-    fun appLabel(context: Context, packageName: String): String =
-        com.shlok.ezer.diag.traceSection("Ezer:AppLabel.load") {
-            if (packageName == ROOT_CONFIRM_APP) tr(R.string.confirm_root_where) else try {
-                val pm = context.packageManager
-                pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString().ifBlank { packageName }
-            } catch (_: PackageManager.NameNotFoundException) {
-                packageName
-            }
-        }
-
-    
     fun requestKey(state: TaskState.WaitingConfirmation): Int = System.identityHashCode(state)
 
     
@@ -98,7 +87,7 @@ object ConfirmationNotifier {
     ): Notification {
         val r = state.request
         val key = requestKey(state)
-        val app = appLabel(context, r.app)
+        val app = AppLabels.label(context, r.app)
         fun button(title: Int, action: String, approve: Boolean, code: Int, forTask: Boolean = false): Notification.Action {
             val pi = PendingIntent.getService(
                 context, code + codeOffset,

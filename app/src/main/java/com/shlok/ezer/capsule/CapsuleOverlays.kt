@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.task.ConfirmationNotifier
+import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.task.TaskService
 import com.shlok.ezer.chat.ui.ChatCopy
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -32,6 +32,7 @@ internal fun CapsuleController.CardOverlay() {
         CompositionLocalProvider(
             LocalDensity provides LocalDensity.current.zoomed(scale.factor),
             LocalCapsuleCardScale provides scale,
+            com.shlok.ezer.ui.theme.LocalLogoVersion provides com.shlok.ezer.settings.rememberLogoVersion(),
         ) {
             val height = if (cardHeight > 0) with(LocalDensity.current) { cardHeight.toDp() } else Dp.Unspecified
             OverlayMotion(open = !closing, origin = ::cardOrigin, onClosed = ::closed, onOpened = {
@@ -105,25 +106,29 @@ internal fun CapsuleController.CapsuleOverlay() {
         return
     }
     val talking = talk.active && !talk.released
-    EzerTheme(appearance = com.shlok.ezer.settings.rememberAppearance(), reduceMotion = animationsOff(context)) {
-        OverlayMotion(open = !tucking && !tuckPending, origin = { TransformOrigin(if (dock.side == DockSide.Right) 1f else 0f, 0.5f) },
-            onClosed = { finishTuck() }, instant = revealInstant) {
-            CapsuleContent(
-                v,
-                onTap = ::tapCapsule,
-                onSendScreen = ::previewScreen,
-                flash = flash,
-                onStop = { v.runKey?.let { TaskService.cancel(context, it) } },
-                onHandBack = { v.runKey?.let { TaskService.handBack(context, runKey = it) } },
-                side = dock.side,
-                island = style == CapsuleStyle.DynamicIsland,
-                tapLabel = CapsuleLauncher.tapLabel(v.kind, noteOpensEzer = n?.opensEzer == true),
-                onSwapSide = if (v.kind == CapsuleKind.HandedOver || style == CapsuleStyle.DynamicIsland) null else ::swapSide,
-                alpha = alpha,
-                holding = talking && talk.byTouch,
-                onTalk = if (canTalk()) ::toggleTalk else null,
-                talkLabel = tr(if (talking && !talk.byTouch) R.string.capsule_voice_send else R.string.capsule_voice_talk),
-            )
+    CompositionLocalProvider(
+        com.shlok.ezer.ui.theme.LocalLogoVersion provides com.shlok.ezer.settings.rememberLogoVersion(),
+    ) {
+        EzerTheme(appearance = com.shlok.ezer.settings.rememberAppearance(), reduceMotion = animationsOff(context)) {
+            OverlayMotion(open = !tucking && !tuckPending, origin = { TransformOrigin(if (dock.side == DockSide.Right) 1f else 0f, 0.5f) },
+                onClosed = { finishTuck() }, instant = revealInstant) {
+                CapsuleContent(
+                    v,
+                    onTap = ::tapCapsule,
+                    onSendScreen = ::previewScreen,
+                    flash = flash,
+                    onStop = { v.runKey?.let { TaskService.cancel(context, it) } },
+                    onHandBack = { v.runKey?.let { TaskService.handBack(context, runKey = it) } },
+                    side = dock.side,
+                    island = style == CapsuleStyle.DynamicIsland,
+                    tapLabel = CapsuleLauncher.tapLabel(v.kind, noteOpensEzer = n?.opensEzer == true),
+                    onSwapSide = if (v.kind == CapsuleKind.HandedOver || style == CapsuleStyle.DynamicIsland) null else ::swapSide,
+                    alpha = alpha,
+                    holding = talking && talk.byTouch,
+                    onTalk = if (canTalk()) ::toggleTalk else null,
+                    talkLabel = tr(if (talking && !talk.byTouch) R.string.capsule_voice_send else R.string.capsule_voice_talk),
+                )
+            }
         }
     }
 }
@@ -140,7 +145,7 @@ internal fun CapsuleController.elapsed(startedAt: Long?): String? {
     return ChatCopy.clock(now - startedAt)
 }
 
-internal fun CapsuleController.appLabel(pkg: String): String = appLabels.getOrPut(pkg) { ConfirmationNotifier.appLabel(context, pkg) }
+internal fun CapsuleController.appLabel(pkg: String): String = appLabels.getOrPut(pkg) { AppLabels.label(context, pkg) }
 
 internal fun CapsuleController.reasonLabel(reason: String): String? = when (reason) {
     "captcha" -> R.string.takeover_reason_captcha
