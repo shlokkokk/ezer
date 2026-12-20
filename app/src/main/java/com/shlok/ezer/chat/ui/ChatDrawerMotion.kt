@@ -77,7 +77,7 @@ internal class ChatDrawerState(initial: DrawerValue, density: Density) {
                 gestureStartOffset = currentOffset
                 block(object : DragScope {
                     override fun dragBy(pixels: Float) {
-                        anchoredScope.dragTo((currentOffset + pixels).coerceIn(anchors.minAnchor(), anchors.maxAnchor()))
+                        anchoredScope.dragTo((currentOffset + pixels).coerceIn(anchors.minPosition(), anchors.maxPosition()))
                     }
                 })
             }

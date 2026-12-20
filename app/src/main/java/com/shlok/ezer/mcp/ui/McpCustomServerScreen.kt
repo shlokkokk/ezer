@@ -247,6 +247,7 @@ fun McpCustomServerScreen(
                     }
 
                     if (oauth && transport != "stdio") {
+                        val resources = androidx.compose.ui.platform.LocalResources.current
                         EzerButton(
                             text = if (signingIn) stringResource(R.string.mcp_servers_signing_in) else signInLabel,
                             onClick = {
@@ -258,7 +259,7 @@ fun McpCustomServerScreen(
                                         result.fold(
                                             onSuccess = { feedback = signInOk to false },
                                             onFailure = { err ->
-                                                feedback = context.getString(
+                                                feedback = resources.getString(
                                                     R.string.mcp_servers_sign_in_failed,
                                                     err.message ?: err.javaClass.simpleName,
                                                 ) to true
@@ -435,7 +436,8 @@ fun McpCustomServerScreen(
                             Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            EzerButton(
+                            val resources = androidx.compose.ui.platform.LocalResources.current
+                        EzerButton(
                                 text = stringResource(if (testing) R.string.mcp_servers_testing else R.string.mcp_servers_save_test),
                                 onClick = {
                                     val saved = save() ?: return@EzerButton
@@ -445,7 +447,7 @@ fun McpCustomServerScreen(
                                             val result = store.test(saved)
                                             result.fold(
                                                 onSuccess = {
-                                                    val okSummary = context.getString(R.string.mcp_servers_status_ok, it.tools.size)
+                                                    val okSummary = resources.getString(R.string.mcp_servers_status_ok, it.tools.size)
                                                     val label = it.serverName?.takeIf { n -> n.isNotBlank() }
                                                         ?.let { n -> "$n · $okSummary" } ?: okSummary
                                                     feedback = label to false

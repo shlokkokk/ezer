@@ -247,7 +247,7 @@ internal fun CallHistorySection(
         onDismissRequest = { pendingDelete = null },
         title = { Text(stringResource(R.string.calls_history_delete)) },
         text = {
-            val locale = LocalContext.current.resources.configuration.locales[0]
+            val locale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
             val formatter = remember(locale) { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale) }
             val whenCalled = remember(toDelete.startedAtMs, formatter) { formatter.format(Date(toDelete.startedAtMs)) }
             val number = toDelete.number?.let { "\u2066$it\u2069" } ?: stringResource(R.string.calls_unknown_number)
@@ -279,7 +279,7 @@ private fun CallHistoryItem(
     var showTask by rememberSaveable(record.id) { mutableStateOf(false) }
     var showTranscript by rememberSaveable(record.id) { mutableStateOf(false) }
     val context = LocalContext.current
-    val locale = context.resources.configuration.locales[0]
+    val locale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
     val formatter = remember(locale) { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale) }
     val start = remember(record.startedAtMs, formatter) { formatter.format(Date(record.startedAtMs)) }
     val end = remember(record.endedAtMs, formatter) { formatter.format(Date(record.endedAtMs)) }

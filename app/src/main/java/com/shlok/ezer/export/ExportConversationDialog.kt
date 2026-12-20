@@ -151,6 +151,7 @@ internal fun ExportConversationDialog(
     var previewJob by remember { mutableStateOf<Job?>(null) }
     var previewResult by remember { mutableStateOf<ExportPreview?>(null) }
 
+    val resources = androidx.compose.ui.platform.LocalResources.current
     LaunchedEffect(conversationId) {
         val records = withContext(Dispatchers.IO) { ConversationStore.shared(context).records(conversationId) }
         var files = false
@@ -165,11 +166,11 @@ internal fun ExportConversationDialog(
         }
         val list = buildList {
             records.forEachIndexed { index, (turn, _) ->
-                add(ExportCandidate(ExportIds.user(index), context.getString(R.string.export_label_user), preview(turn.userText)))
+                add(ExportCandidate(ExportIds.user(index), resources.getString(R.string.export_label_user), preview(turn.userText)))
                 turn.steers.forEachIndexed { i, steer ->
-                    add(ExportCandidate(ExportIds.steer(index, i), context.getString(R.string.export_label_steer), preview(steer)))
+                    add(ExportCandidate(ExportIds.steer(index, i), resources.getString(R.string.export_label_steer), preview(steer)))
                 }
-                add(ExportCandidate(ExportIds.answer(index), context.getString(R.string.export_label_ezer), preview(turn.outcome)))
+                add(ExportCandidate(ExportIds.answer(index), resources.getString(R.string.export_label_ezer), preview(turn.outcome)))
             }
         }
         exportPreview = ExportSnapshot(ConversationExportSource(context, conversationId, records), list, files, screens)
@@ -267,7 +268,7 @@ internal fun ExportConversationDialog(
     val json = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json"), ::start)
     val html = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/html"), ::start)
     val zip = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip"), ::start)
-    val suggested = suggestedName(title, bundle, format, context.getString(R.string.export_filename_fallback), pii)
+    val suggested = suggestedName(title, bundle, format, stringResource(R.string.export_filename_fallback), pii)
     val c = EzerTheme.colors
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
     val maxBodyHeight = minOf(screenHeight * 0.56f, screenHeight - 320.dp).coerceIn(160.dp, 500.dp)

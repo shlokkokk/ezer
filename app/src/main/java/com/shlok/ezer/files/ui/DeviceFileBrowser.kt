@@ -251,11 +251,12 @@ internal fun DeviceFileBrowserScreen(
         if (trimmed.isNotEmpty() && !loading) navigateTo(location.copy(search = trimmed))
     }
 
+    val resources = androidx.compose.ui.platform.LocalResources.current
     fun toggleSelection(file: String) {
         when {
             file in selected -> selected = selected - file
             selected.size < selectionLimit -> selected = selected + file
-            else -> Toast.makeText(context, context.getString(R.string.attach_full, AttachTray.LIMIT), Toast.LENGTH_SHORT).show()
+            else -> Toast.makeText(context, resources.getString(R.string.attach_full, AttachTray.LIMIT), Toast.LENGTH_SHORT).show()
         }
     }
 

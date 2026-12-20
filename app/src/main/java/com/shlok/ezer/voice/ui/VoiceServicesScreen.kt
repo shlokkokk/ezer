@@ -144,17 +144,20 @@ fun VoiceServicesScreen(store: ProviderStore, onBack: () -> Unit, onOpenCustom: 
             is VoiceServicePage.Detail -> {
                 val service = snapshot.services.firstOrNull { it.id == page.serviceId }
                 if (service == null) { if (detail == page.serviceId) back() }
-                else VendorDetail(snapshot, service, voiceModels, back,
-                    onChangeKey = VoiceVendors.forService(service.id)?.takeIf { it.builds(service.id) }?.let { vendor -> { vendorForm = vendor.id } } ?: onOpenCustom,
-                    onDelete = {
-                        viewModel.deleteService(service.id) { deleted ->
-                            if (deleted) {
-                                Toast.makeText(context, context.getString(R.string.voice_service_deleted, service.name), Toast.LENGTH_SHORT).show()
-                                back()
+                else {
+                    val resources = androidx.compose.ui.platform.LocalResources.current
+                    VendorDetail(snapshot, service, voiceModels, back,
+                        onChangeKey = VoiceVendors.forService(service.id)?.takeIf { it.builds(service.id) }?.let { vendor -> { vendorForm = vendor.id } } ?: onOpenCustom,
+                        onDelete = {
+                            viewModel.deleteService(service.id) { deleted ->
+                                if (deleted) {
+                                    Toast.makeText(context, resources.getString(R.string.voice_service_deleted, service.name), Toast.LENGTH_SHORT).show()
+                                    back()
+                                }
                             }
-                        }
-                    },
-                    onTest = { saved = listOf(encodeRef(it)) })
+                        },
+                        onTest = { saved = listOf(encodeRef(it)) })
+                }
             }
             VoiceServicePage.Home -> ServiceList(
                 snapshot, providers, back,
