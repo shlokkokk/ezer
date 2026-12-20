@@ -251,7 +251,6 @@ slack -> diag
 slack -> i18n
 slack -> settings
 slack -> ui
-takeover -> task
 task -> about
 task -> browser
 task -> cap
