@@ -1,4 +1,4 @@
-package com.shlok.ezer.media
+package com.shlok.ezer.voice
 
 import android.content.ContextWrapper
 import com.shlok.ezer.core.cap.transcribe.TranscribeError

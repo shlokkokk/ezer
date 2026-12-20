@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.shlok.ezer.R
 import com.shlok.ezer.device.CredentialUnlock
-import com.shlok.ezer.device.ui.DeviceAccessSection
+import com.shlok.ezer.settings.ui.DeviceAccessSection
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.trPlural
 import com.shlok.ezer.settings.DeviceAccessSettings
@@ -52,7 +52,7 @@ internal fun ScreenOffGroup(settings: DeviceAccessSettings, onOpenPermission: (S
 
     GroupLabel(tr(R.string.plans_screen_off_title))
     GroupCard(note = tr(R.string.plans_screen_off_foot)) {
-        DeviceAccessSection(settings)
+        DeviceAccessSection(settings, unlockSupported = CredentialUnlock.supported())
         if (missing.isNotEmpty()) ListRow(
             EzerIcons.Exclaim, trPlural(R.plurals.perm_screen_off_hint, missing.size), tone = TileTone.Warn,
             onClick = { onOpenPermission(missing.first()) },

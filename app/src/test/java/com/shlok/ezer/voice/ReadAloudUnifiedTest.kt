@@ -1,4 +1,4 @@
-package com.shlok.ezer.media
+package com.shlok.ezer.voice
 
 import android.content.Context
 import android.content.ContextWrapper

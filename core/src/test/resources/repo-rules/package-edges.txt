@@ -109,7 +109,6 @@ chat -> voicecall
 device -> cap
 device -> settings
 device -> shell
-device -> ui
 discord -> cap
 discord -> channel
 discord -> diag
@@ -149,8 +148,6 @@ mcp -> task
 mcp -> ui
 media -> cap
 media -> chat
-media -> settings
-media -> voice
 memory -> backup
 memory -> cap
 memory -> chat
@@ -323,7 +320,6 @@ voice -> diag
 voice -> download
 voice -> frontdesk
 voice -> i18n
-voice -> media
 voice -> settings
 voice -> ui
 voicecall -> calls
