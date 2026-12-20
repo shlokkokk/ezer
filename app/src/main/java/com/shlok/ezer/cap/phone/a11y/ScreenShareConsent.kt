@@ -7,14 +7,18 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
 import com.shlok.ezer.settings.AppAccessStore
-import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
+
+/** Optional theme wrapper supplied by the app shell for accessibility overlay windows. */
+@Volatile
+var overlayThemeWrapper: @Composable (@Composable () -> Unit) -> Unit = { content -> content() }
 
 internal suspend fun requestScreenShare(service: ScreenAccessibility, store: AppAccessStore, pkg: String, label: String): Boolean =
     suspendCancellableCoroutine { continuation ->
@@ -28,7 +32,7 @@ internal suspend fun requestScreenShare(service: ScreenAccessibility, store: App
             continuation.resume(allowed)
         }
         window = service.overlays().open(OverlayPlacement(Gravity.CENTER), onOutside = { finish(0) }) {
-            EzerTheme {
+            overlayThemeWrapper {
                 Surface { Column(Modifier.widthIn(max = 340.dp).padding(20.dp)) {
                     Text(stringResource(R.string.appaccess_share_title, label))
                     Text(stringResource(R.string.appaccess_share_body))
