@@ -65,7 +65,6 @@ cap -> sandbox
 cap -> settings
 cap -> setup
 cap -> shell
-cap -> ui
 cap -> web
 capsule -> assistant
 capsule -> cap

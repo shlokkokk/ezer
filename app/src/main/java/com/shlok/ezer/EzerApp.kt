@@ -507,7 +507,13 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         UiText.source = ResourceTexts { AppLanguage.resources(this) }
         com.shlok.ezer.core.agent.FailureTexts.localized = { com.shlok.ezer.task.failureText(it) }
         com.shlok.ezer.cap.phone.a11y.ScreenAccessibility.splashSkipProvider = { FeatureFlags.get(it).splashSkip() }
-        com.shlok.ezer.cap.phone.a11y.overlayThemeWrapper = { content -> com.shlok.ezer.ui.theme.EzerTheme { content() } }
+        com.shlok.ezer.cap.phone.a11y.overlayThemeWrapper = { content ->
+            com.shlok.ezer.ui.theme.EzerTheme(
+                appearance = com.shlok.ezer.settings.rememberAppearance(),
+                reduceMotion = com.shlok.ezer.ui.theme.animationsOff(this@EzerApp),
+                content = content,
+            )
+        }
         com.shlok.ezer.i18n.ClockFormat.uses24Hour = { android.text.format.DateFormat.is24HourFormat(this) }
         t.step("teach recover") {
             teach = TeachRuntime(this, taskState)

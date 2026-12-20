@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
@@ -17,9 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
 import com.shlok.ezer.cap.phone.a11y.OverlayPlacement
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
-import com.shlok.ezer.ui.theme.EzerShapes
-import com.shlok.ezer.ui.theme.EzerTheme
-import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.cap.phone.a11y.overlayThemeWrapper
 import kotlin.math.roundToInt
 
 /** The setup hint follows the user-started navigation and never handles touches. */
@@ -28,12 +28,12 @@ internal class PhoneSetupProgress(service: ScreenAccessibility) {
     private val host = service.overlays()
     private val bottom = host.area().insetBottom + (12 * service.resources.displayMetrics.density).roundToInt()
     private val window = host.open(OverlayPlacement(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, y = bottom), touchable = false) {
-        EzerTheme {
-            val colors = EzerTheme.colors
+        overlayThemeWrapper {
+            val colors = MaterialTheme.colorScheme
             Surface(
-                shape = EzerShapes.Pill,
+                shape = CircleShape,
                 color = colors.surface,
-                border = BorderStroke(1.dp, colors.hair),
+                border = BorderStroke(1.dp, colors.outlineVariant),
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
@@ -41,12 +41,12 @@ internal class PhoneSetupProgress(service: ScreenAccessibility) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (!waiting.value) {
-                        CircularProgressIndicator(Modifier.size(14.dp), color = colors.accent, strokeWidth = 2.dp)
+                        CircularProgressIndicator(Modifier.size(14.dp), color = colors.primary, strokeWidth = 2.dp)
                     }
                     Text(
                         stringResource(if (waiting.value) R.string.phone_setup_confirm_prompt else R.string.phone_setup_ezer_working),
-                        color = colors.ink,
-                        style = EzerType.Label,
+                        color = colors.onSurface,
+                        style = MaterialTheme.typography.labelMedium,
                     )
                 }
             }
