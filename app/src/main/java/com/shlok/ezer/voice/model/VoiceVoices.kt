@@ -1,6 +1,6 @@
 package com.shlok.ezer.voice.model
 
-import com.shlok.ezer.calls.OpenAiCallProtocol
+import com.shlok.ezer.voice.OpenAiCallProtocol
 
 /**
  * Voices each protocol offers, so pages show a list instead of a free-text voice id.

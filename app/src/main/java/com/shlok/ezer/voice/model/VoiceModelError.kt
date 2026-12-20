@@ -1,6 +1,6 @@
 package com.shlok.ezer.voice.model
 
-import com.shlok.ezer.calls.LiveVoiceException
+import com.shlok.ezer.voice.LiveVoiceException
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.TtsError
 import com.shlok.ezer.voice.ondevice.OnDeviceSttException

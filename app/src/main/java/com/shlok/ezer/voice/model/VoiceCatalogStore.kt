@@ -1,6 +1,6 @@
 package com.shlok.ezer.voice.model
 
-import com.shlok.ezer.calls.OpenAiCallProtocol
+import com.shlok.ezer.voice.OpenAiCallProtocol
 import com.shlok.ezer.voice.model.adapters.defaultEndpoint
 import com.shlok.ezer.voice.ondevice.OnDeviceCatalog
 import com.shlok.ezer.voice.ondevice.VoicePackEntry

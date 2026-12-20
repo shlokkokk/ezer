@@ -1,7 +1,7 @@
 package com.shlok.ezer.calls.briefing
 
 import com.shlok.ezer.calls.CallTaskBrief
-import com.shlok.ezer.calls.LiveVoiceEvent
+import com.shlok.ezer.voice.LiveVoiceEvent
 import org.junit.Assert.*
 import org.junit.Test
 

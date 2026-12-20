@@ -1,6 +1,6 @@
-package com.shlok.ezer.calls
+package com.shlok.ezer.voice
 
-import com.shlok.ezer.calls.LiveVoiceProtocol.string
+import com.shlok.ezer.voice.LiveVoiceProtocol.string
 import com.shlok.ezer.core.assembly.DeskToolIndex
 import com.shlok.ezer.core.frontdesk.DeskPrompt
 import com.shlok.ezer.core.frontdesk.DeskToolSet
@@ -67,8 +67,9 @@ internal object OpenAiCallProtocol {
     
     fun url(endpoint: String, model: String): okhttp3.HttpUrl {
         val base = endpoint.trim().ifEmpty { ENDPOINT }
-        requireCall(base.startsWith("wss://")) { CallMsg.ENDPOINT_INVALID() }
-        val parsed = (("https://" + base.removePrefix("wss://")).toHttpUrlOrNull() ?: throw CallInvalid(CallMsg.ENDPOINT_INVALID()))
+        require(base.startsWith("wss://")) { "Invalid realtime voice endpoint" }
+        val parsed = (("https://" + base.removePrefix("wss://")).toHttpUrlOrNull()
+            ?: throw IllegalArgumentException("Invalid realtime voice endpoint"))
         return if (parsed.queryParameter("model") != null) parsed
         else parsed.newBuilder()
             .addQueryParameter("model", RetiredVoiceModels.current(parsed.host, VoiceCapability.REALTIME, model)).build()
