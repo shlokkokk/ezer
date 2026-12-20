@@ -18,7 +18,7 @@ class MarkdownPlainUserTextEscapeReproTest {
             ),
             assets = emptyList(),
         )
-        val root = createTempDir()
+        val root = kotlin.io.path.createTempDirectory().toFile()
         try {
             MarkdownExportBackend().render(document, Reader, DirectoryExportSink(root)) {}
             val text = File(root, "document.md").readText()

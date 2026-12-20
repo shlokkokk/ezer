@@ -291,7 +291,7 @@ class WebDownloads(
         true
     }
 
-    private fun done(entry: Entry) = synchronized(entry) {
+    private fun done(entry: Entry): Unit = synchronized(entry) {
         if (entry.status != RUNNING) return
         entry.status = DONE
         entry.gated?.close()
