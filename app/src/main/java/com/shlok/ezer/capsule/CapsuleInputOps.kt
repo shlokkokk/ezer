@@ -12,7 +12,7 @@ import com.shlok.ezer.EzerApp
 import com.shlok.ezer.cap.phone.a11y.MainScreenCapture
 import com.shlok.ezer.cap.phone.a11y.awaitOverlaysGone
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
-import com.shlok.ezer.task.ConfirmationNotifier
+import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.core.screen.user.CapturedScreen
 import com.shlok.ezer.core.screen.user.UserScreenMessage
 import com.shlok.ezer.task.TaskService
@@ -179,7 +179,7 @@ internal suspend fun CapsuleController.captureScreen(): CapturedScreen? {
         flash++
         wake()
         val area = fresh.area
-        val r = MainScreenCapture.build(service, fresh.shot, fresh.read, area.insetTop, area.insetBottom) { ConfirmationNotifier.appLabel(context, it) }
+        val r = MainScreenCapture.build(service, fresh.shot, fresh.read, area.insetTop, area.insetBottom) { AppLabels.label(context, it) }
         val store = (context.applicationContext as EzerApp).appAccess
         if (store.current().blocked.isNotEmpty() &&
             (fresh.sources.any { !store.current().canShare(it) } || MainScreenCapture.sourcePackages(service, true) != fresh.sources)) return null

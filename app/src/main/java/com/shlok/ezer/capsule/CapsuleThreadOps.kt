@@ -6,7 +6,7 @@ import androidx.compose.runtime.setValue
 import com.shlok.ezer.chat.ConversationStore
 import kotlinx.coroutines.withContext
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
-import com.shlok.ezer.task.ConfirmationNotifier
+import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.task.TaskService.Companion.isActive
 import com.shlok.ezer.chat.ui.ScreenCopy
@@ -87,7 +87,7 @@ internal fun CapsuleController.loadPast(id: String) {
 }
 
 internal fun CapsuleController.placesIn(runId: String): List<String> = runCatching {
-    CapsuleThreads.places(runRecords.events(runId).filterIsInstance<RunEvent.Activity>()) { ConfirmationNotifier.appLabel(context, it) }
+    CapsuleThreads.places(runRecords.events(runId).filterIsInstance<RunEvent.Activity>()) { AppLabels.label(context, it) }
 }.getOrDefault(emptyList())
 
 internal fun CapsuleController.loadEarlier() {
