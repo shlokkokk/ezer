@@ -804,7 +804,7 @@ private fun autoAnswerSummary(config: CallConfig, state: CallRuntimeState): Stri
         val until = config.autoAnswerPausedUntilMs
         if (until == null) stringResource(R.string.calls_auto_paused)
         else {
-            val locale = LocalContext.current.resources.configuration.locales[0]
+            val locale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
             val formatter = remember(locale) { DateFormat.getTimeInstance(DateFormat.SHORT, locale) }
             stringResource(R.string.calls_auto_paused_until, formatter.format(Date(until)))
         }

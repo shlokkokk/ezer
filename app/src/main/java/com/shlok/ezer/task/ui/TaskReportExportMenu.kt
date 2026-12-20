@@ -68,15 +68,16 @@ internal fun ReportExportMenu(runId: String, report: TaskReport?) {
             Toast.makeText(context, if (ok) R.string.report_saved else R.string.report_save_failed, Toast.LENGTH_LONG).show()
         }
     }
+    val resources = androidx.compose.ui.platform.LocalResources.current
     fun copy(text: String) {
         context.getSystemService(ClipboardManager::class.java)
-            ?.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.report_title), text))
+            ?.setPrimaryClip(ClipData.newPlainText(resources.getString(R.string.report_title), text))
         Toast.makeText(context, R.string.report_copied, Toast.LENGTH_SHORT).show()
     }
     fun shareText(text: String) {
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
         try {
-            context.startActivity(Intent.createChooser(send, context.getString(R.string.report_title)))
+            context.startActivity(Intent.createChooser(send, resources.getString(R.string.report_title)))
         } catch (_: TransactionTooLargeException) {
             Toast.makeText(context, R.string.report_share_too_long, Toast.LENGTH_LONG).show()
         } catch (_: Exception) {
@@ -106,7 +107,7 @@ internal fun ReportExportMenu(runId: String, report: TaskReport?) {
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             send.clipData = ClipData.newUri(context.contentResolver, "", uri)
             try {
-                context.startActivity(Intent.createChooser(send, context.getString(R.string.report_title)))
+                context.startActivity(Intent.createChooser(send, resources.getString(R.string.report_title)))
             } catch (_: Exception) {
                 Toast.makeText(context, R.string.report_share_failed, Toast.LENGTH_LONG).show()
             }

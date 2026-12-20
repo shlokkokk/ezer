@@ -102,7 +102,7 @@ fun EzerTheme(
         if (imageHue == null) base else SkinAccent.tone(imageHue, dark).let { (color, on) -> base.withAccent(color, on) }
     }
     val materialColors = remember(colors) { scheme(colors) }
-    val layoutDirection = if (LocalContext.current.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+    val layoutDirection = if (androidx.compose.ui.platform.LocalConfiguration.current.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
         LayoutDirection.Rtl
     } else {
         LayoutDirection.Ltr

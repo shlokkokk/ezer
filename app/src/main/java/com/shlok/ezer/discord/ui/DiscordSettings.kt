@@ -102,6 +102,7 @@ fun DiscordSettingsScreen(
     var confirmUnbind by remember { mutableStateOf(false) }
     var sendingTest by remember { mutableStateOf(false) }
 
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val confirmedMsg = stringResource(R.string.discord_pair_confirmed_reply)
 
     LaunchedEffect(pairing, verifiedBot) {
@@ -113,15 +114,15 @@ fun DiscordSettingsScreen(
             pairing = null
             verifiedBot = null
             rawToken = ""
-            Toast.makeText(context, context.getString(R.string.discord_pair_success), Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, resources.getString(R.string.discord_pair_success), Toast.LENGTH_SHORT).show()
         } catch (e: CancellationException) {
             throw e
         } catch (_: DiscordAuthException) {
             pairing = null
-            pairingError = context.getString(R.string.discord_error_invalid_token)
+            pairingError = resources.getString(R.string.discord_error_invalid_token)
         } catch (e: Exception) {
             pairing = null
-            pairingError = e.message ?: context.getString(R.string.discord_error_pairing_failed)
+            pairingError = e.message ?: resources.getString(R.string.discord_error_pairing_failed)
         }
     }
 
@@ -136,7 +137,7 @@ fun DiscordSettingsScreen(
         runCatching {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }.onFailure {
-            Toast.makeText(context, context.getString(R.string.discord_open_link_failed), Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, resources.getString(R.string.discord_open_link_failed), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -218,7 +219,7 @@ fun DiscordSettingsScreen(
                             onClick = {
                                 val cleaned = DiscordApi.sanitizeToken(rawToken)
                                 if (!DiscordApi.isValidTokenFormat(cleaned)) {
-                                    verifyError = context.getString(R.string.discord_error_token_format)
+                                    verifyError = resources.getString(R.string.discord_error_token_format)
                                     return@EzerButton
                                 }
                                 verifying = true
@@ -230,9 +231,9 @@ fun DiscordSettingsScreen(
                                         verifiedBot = identity
                                         pairing = runtime.generatePairingSession(identity)
                                     } catch (_: DiscordAuthException) {
-                                        verifyError = context.getString(R.string.discord_error_invalid_token)
+                                        verifyError = resources.getString(R.string.discord_error_invalid_token)
                                     } catch (e: Exception) {
-                                        verifyError = e.message ?: context.getString(R.string.discord_error_verify_failed)
+                                        verifyError = e.message ?: resources.getString(R.string.discord_error_verify_failed)
                                     } finally {
                                         verifying = false
                                     }
@@ -290,14 +291,14 @@ fun DiscordSettingsScreen(
                         subtitle = ChannelPairing.command(session.code),
                         onClick = {
                             clipboard.setText(AnnotatedString(ChannelPairing.command(session.code)))
-                            Toast.makeText(context, context.getString(R.string.discord_code_copied), Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, resources.getString(R.string.discord_code_copied), Toast.LENGTH_SHORT).show()
                         },
                     ) {
                         EzerButton(
                             stringResource(R.string.chat_copy),
                             onClick = {
                                 clipboard.setText(AnnotatedString(ChannelPairing.command(session.code)))
-                                Toast.makeText(context, context.getString(R.string.discord_code_copied), Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, resources.getString(R.string.discord_code_copied), Toast.LENGTH_SHORT).show()
                             },
                             kind = ButtonKind.Tonal,
                             size = ButtonSize.Small,
@@ -432,15 +433,15 @@ fun DiscordSettingsScreen(
                     first = true,
                     onClick = if (!sendingTest && bound.enabled) ({
                         sendingTest = true
-                        val testText = context.getString(R.string.discord_test_message)
+                        val testText = resources.getString(R.string.discord_test_message)
                         scope.launch {
                             try {
                                 runtime.sendTestMessage(testText)
-                                Toast.makeText(context, context.getString(R.string.discord_test_sent), Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, resources.getString(R.string.discord_test_sent), Toast.LENGTH_SHORT).show()
                             } catch (e: Exception) {
                                 Toast.makeText(
                                     context,
-                                    e.message ?: context.getString(R.string.discord_test_failed),
+                                    e.message ?: resources.getString(R.string.discord_test_failed),
                                     Toast.LENGTH_SHORT,
                                 ).show()
                             } finally {

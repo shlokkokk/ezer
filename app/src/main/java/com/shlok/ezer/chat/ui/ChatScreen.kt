@@ -362,6 +362,7 @@ fun ChatScreen(
     }
 
     val context = LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
 
     val c = EzerTheme.colors
     val backdrop = rememberGlassBackdrop()
@@ -527,7 +528,7 @@ fun ChatScreen(
             queued = ui.queued,
             onQueueActions = { queueActions = it },
             onCancelQueued = { id ->
-                if (!vm.cancelQueued(id)) Toast.makeText(context, context.getString(R.string.follow_up_already_started), Toast.LENGTH_SHORT).show()
+                if (!vm.cancelQueued(id)) Toast.makeText(context, resources.getString(R.string.follow_up_already_started), Toast.LENGTH_SHORT).show()
             },
             onEditQueued = { id -> vm.editQueued(id)?.let { editRequest++ } },
             onStartQueued = vm::startQueued,
@@ -622,7 +623,7 @@ fun ChatScreen(
                 onPaste = {
                     val pasted = readClipboardText(context)
                     if (pasted.isNullOrBlank()) {
-                        Toast.makeText(context, context.getString(R.string.plus_clipboard_empty), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, resources.getString(R.string.plus_clipboard_empty), Toast.LENGTH_SHORT).show()
                     } else {
                         showPlus = false
                         val now = vm.ui.value.input
@@ -638,7 +639,7 @@ fun ChatScreen(
                 onPickTask = { showPlus = false; pickTask(it) },
                 onPickSkill = { skill ->
                     showPlus = false
-                    val prefix = context.getString(R.string.plus_skill_directive, skill.display)
+                    val prefix = resources.getString(R.string.plus_skill_directive, skill.display)
                     vm.input(prefix + vm.ui.value.input)
                     editRequest++
                 },
@@ -681,7 +682,7 @@ fun ChatScreen(
                     deskPipClosed = deskPipClosed + deskPip.taskId
                     deskPipExpanded = null
                 } else vm.closePip()
-                Toast.makeText(context, context.getString(R.string.pip_closed_hint), Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, resources.getString(R.string.pip_closed_hint), Toast.LENGTH_SHORT).show()
             },
             onReopen = { if (deskPip != null) deskPipClosed = deskPipClosed - deskPip.taskId else vm.reopenPip() },
             onToggleSound = { if (deskPip != null) vm.togglePipSoundIn(deskPip.taskId) else vm.togglePipSound() },
@@ -708,7 +709,7 @@ fun ChatScreen(
                         vm.editQueued(item.id)?.let { editRequest++ }
                     })
                     add(SheetAction(stringResource(R.string.follow_up_cancel), destructive = true) {
-                        if (!vm.cancelQueued(item.id)) Toast.makeText(context, context.getString(R.string.follow_up_already_started), Toast.LENGTH_SHORT).show()
+                        if (!vm.cancelQueued(item.id)) Toast.makeText(context, resources.getString(R.string.follow_up_already_started), Toast.LENGTH_SHORT).show()
                     })
                 },
                 onDismiss = { queueActions = null },
@@ -731,7 +732,7 @@ fun ChatScreen(
                 onSelect = {
                     closeMenu {
                         selecting = m.key
-                        Toast.makeText(context, context.getString(R.string.chat_select_hint), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, resources.getString(R.string.chat_select_hint), Toast.LENGTH_SHORT).show()
                     }
                 },
                 onDismiss = { closeMenu() },
@@ -745,7 +746,7 @@ fun ChatScreen(
                                 copy?.truncated == true -> R.string.chat_branch_attachments_skipped
                                 else -> R.string.chat_branch_done
                             }
-                            Toast.makeText(context, context.getString(message), Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, resources.getString(message), Toast.LENGTH_SHORT).show()
                             vm.clearBranchCopy()
                         }
                     }
@@ -767,12 +768,12 @@ fun ChatScreen(
                                         com.shlok.ezer.chat.RetryAttachmentStatus.OVER_LIMIT -> R.string.chat_retry_limit
                                         else -> R.string.chat_retry_failed
                                     }
-                                    context.getString(reason, failure.path.substringAfterLast('/'))
+                                    resources.getString(reason, failure.path.substringAfterLast('/'))
                                 }
-                                val screenHint = if (result.screenNeedsReattach) "\n" + context.getString(R.string.chat_branch_attachments_readd) else ""
+                                val screenHint = if (result.screenNeedsReattach) "\n" + resources.getString(R.string.chat_branch_attachments_readd) else ""
                                 retryFailures = result.conversationId to (details + screenHint)
                             } else if (result == null || vm.ui.value.conversationId == result.conversationId) {
-                                Toast.makeText(context, context.getString(message), Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, resources.getString(message), Toast.LENGTH_SHORT).show()
                             }
                             vm.clearBranchCopy()
                         }
