@@ -1,12 +1,14 @@
 package com.shlok.ezer.core.capability
 
+import com.shlok.ezer.core.RepoSources
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
 class PackageDependencyTest {
-    private val core = File("src/main/kotlin/com/shlok/ezer/core")
-    private val app = File("../app/src/main/java/com/shlok/ezer")
+    private val sources = RepoSources()
+    private val core = File(sources.root, "core/src/main/kotlin/com/shlok/ezer/core")
+    private val appKtFiles by lazy { sources.allKtFiles(includeCore = false, includeAppAndFeatures = true) }
     private val ref = Regex("""com\.shlok\.ezer\.(core\.)?(cap\.([a-z0-9_]+)|assembly|screen\.uistate)\b""")
 
     private class Use(val file: File, val line: Int, val text: String, val target: String)
@@ -27,10 +29,31 @@ class PackageDependencyTest {
         return if (rel.startsWith("cap/")) rel.removePrefix("cap/").substringBefore('/') else null
     }
 
+    private fun appRelPath(f: File): String {
+        val p = f.invariantSeparatorsPath
+        val marker = "/com/shlok/ezer/"
+        val idx = p.indexOf(marker)
+        return if (idx >= 0) p.substring(idx + marker.length) else f.name
+    }
+
+    private fun appCapOf(f: File): String? {
+        val rel = appRelPath(f)
+        return if (rel.startsWith("cap/")) rel.removePrefix("cap/").substringBefore('/') else null
+    }
+
+    private fun usesIn(files: List<File>): List<Use> = files.flatMap { f ->
+        f.readLines().asSequence().mapIndexedNotNull { i, line ->
+            val t = line.trim()
+            if (t.startsWith("//") || t.startsWith("*") || t.startsWith("/*") || t.startsWith("package ")) null else Triple(i, line, t)
+        }.flatMap { (i, line, _) ->
+            ref.findAll(line).map { m -> Use(f, i + 1, line.trim(), (m.groupValues[1] + m.groupValues[2]).removeSuffix(".")) }
+        }.toList()
+    }
+
     private fun report(bad: List<Use>, root: File) = bad.joinToString("\n") { "${it.file.relativeTo(root)}:${it.line}: ${it.text}" }
 
     @Test fun sourcesAreFound() {
-        assertTrue("Cannot find the source dir (working dir should be core/)", core.isDirectory && File(core, "cap").isDirectory)
+        assertTrue("Cannot find core/app source dirs", core.isDirectory && File(core, "cap").isDirectory && appKtFiles.size >= 500)
     }
 
     @Test fun coreDoesNotKnowCapabilities() {
@@ -67,13 +90,12 @@ class PackageDependencyTest {
     }
 
     @Test fun appCapabilitiesDoNotKnowEachOther() {
-        if (!File(app, "cap").isDirectory) return
-        val bad = uses(app).filter { u ->
-            val own = capOf(app, u.file) ?: return@filter false
+        val bad = usesIn(appKtFiles).filter { u ->
+            val own = appCapOf(u.file) ?: return@filter false
             val other = u.target.removePrefix("core.").removePrefix("cap.")
             u.target.contains("cap.") && other != own
         }
-        assertTrue("Capability dirs in the app reference each other:\n" + report(bad, app), bad.isEmpty())
+        assertTrue("Capability dirs in the app reference each other:\n" + report(bad, sources.root), bad.isEmpty())
     }
 
     
@@ -85,9 +107,9 @@ class PackageDependencyTest {
 
     
     @Test fun appCapabilitiesDoNotKnowFeatures() {
-        val cap = File(app, "cap")
-        if (!cap.isDirectory) return
-        val bad = cap.walkTopDown().filter { it.isFile && it.extension == "kt" }.flatMap { f ->
+        val capFiles = appKtFiles.filter { appRelPath(it).startsWith("cap/") }
+        assertTrue("No cap/ files discovered", capFiles.size >= 50)
+        val bad = capFiles.flatMap { f ->
             f.readLines().asSequence().mapIndexedNotNull { i, line ->
                 val t = line.trim()
                 if (t.startsWith("//") || t.startsWith("*") || t.startsWith("/*") || t.startsWith("package ")) return@mapIndexedNotNull null
@@ -96,7 +118,7 @@ class PackageDependencyTest {
                     val parts = path.split('.')
                     val allowed = if (parts[0] == "ui") path == "ui.theme" || path.startsWith("ui.theme.") else parts[0] in capAllowed && "ui" !in parts
                     !allowed
-                }?.let { "${f.relativeTo(app)}:${i + 1}: $t" }
+                }?.let { "${appRelPath(f)}:${i + 1}: $t" }
             }.toList()
         }.toList()
         assertTrue(

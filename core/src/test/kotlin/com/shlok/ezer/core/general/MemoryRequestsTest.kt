@@ -571,13 +571,14 @@ class MemoryRequestsTest {
 
     
     @Test fun everyUiLanguageHasABlock() {
-        val res = File("../app/src/main/res")
-        assertTrue("Not found: ${res.canonicalPath}", res.isDirectory)
-        val ui = res.listFiles().orEmpty().map { it.name }.filter { it.startsWith("values-") }
-            .map { it.removePrefix("values-").removePrefix("b+").substringBefore('+').substringBefore("-r") }
-            .filter { it.length in 2..3 }
-            .map { if (it == "in") "id" else it }
-            .toSet() + "en"
+        val resDirs = com.shlok.ezer.core.RepoSources().allResDirs()
+        assertTrue("No Android res dirs discovered", resDirs.isNotEmpty())
+        val ui = resDirs.flatMap { res ->
+            res.listFiles().orEmpty().map { it.name }.filter { it.startsWith("values-") }
+                .map { it.removePrefix("values-").removePrefix("b+").substringBefore('+').substringBefore("-r") }
+                .filter { it.length in 2..3 }
+                .map { if (it == "in") "id" else it }
+        }.toSet() + "en"
         val missing = ui - MemoryRequests.languages.toSet()
         assertTrue("UI languages without a memory phrase block: $missing", missing.isEmpty())
     }

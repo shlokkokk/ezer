@@ -6,11 +6,18 @@ import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
 class RepoRulesTest {
-    private val root = File("..").canonicalFile
-    private val app = File(root, "app/src/main/java/com/shlok/ezer")
+    private val sources = RepoSources()
+    private val root = sources.root
     private val core = File(root, "core/src/main/kotlin/com/shlok/ezer/core")
+    private val appKtFiles by lazy { sources.allKtFiles(includeCore = false, includeAppAndFeatures = true) }
 
     private fun rel(f: File) = f.relativeTo(root).invariantSeparatorsPath
+    private fun appRel(f: File): String {
+        val p = f.invariantSeparatorsPath
+        val marker = "/com/shlok/ezer/"
+        val idx = p.indexOf(marker)
+        return if (idx >= 0) p.substring(idx + marker.length) else f.name
+    }
     private fun kt(dir: File) = dir.walkTopDown().filter { it.isFile && it.extension == "kt" }
     private fun resource(name: String) = File(root, "core/src/test/resources/repo-rules/$name").readLines().filter { it.isNotBlank() }.toSet()
 
@@ -20,7 +27,7 @@ class RepoRulesTest {
     }
 
     @Test fun sourcesAreFound() {
-        assertTrue("Cannot find the source dir (working dir should be core/)", app.isDirectory && core.isDirectory)
+        assertTrue("Cannot find core/app sources", sources.modules.size >= 2 && core.isDirectory && appKtFiles.size >= 500)
     }
 
     
@@ -51,11 +58,11 @@ class RepoRulesTest {
             "proactive/ProactiveScreen.kt",
         )
         val page = Regex("""fun\s+[A-Z]\w*Screen\s*\(""")
-        val bad = kt(app).filter { f ->
-            val r = f.relativeTo(app).invariantSeparatorsPath
+        val bad = appKtFiles.filter { f ->
+            val r = appRel(f)
             r !in baseline && "@Composable" in f.readText() && codeLines(f).any { page.containsMatchIn(it.value) } &&
                 !(r.contains("/ui/") || r.startsWith("ui/") && r.count { it == '/' } >= 2)
-        }.map { it.relativeTo(app).invariantSeparatorsPath }.toList()
+        }.map { appRel(it) }.toList()
         assertTrue("Screens belong in the ui/ subpackage of their feature package (e.g. settings/ui/, chat/ui/); the global ui/ root is for shared pieces only:\n" + bad.joinToString("\n"), bad.isEmpty())
     }
 
@@ -70,7 +77,7 @@ class RepoRulesTest {
     
     @Test fun modelNamesAreNotCutToFit() {
         val namedHere = Regex("""(setTitle|rename)\(|(arg|scalar|str|string)\("(title|name)"\)""")
-        val bad = (kt(app) + kt(core)).flatMap { f ->
+        val bad = (appKtFiles + kt(core)).flatMap { f ->
             codeLines(f).filter { (_, l) -> namedHere.containsMatchIn(l) && ".take(" in l }.map { (i, _) -> "${rel(f)}:${i + 1}" }
         }.toList()
         assertTrue("Model-chosen names are being truncated $bad: use ModelName.accept (rejects overlong), and fall back to the user's words or skip when rejected; see docs/dev/architecture.md \"Names the model gives\"", bad.isEmpty())
@@ -82,11 +89,11 @@ class RepoRulesTest {
             "calls/ui/CallDialPad.kt",
         )
         val raw = Regex("""(?<![\w.])(AlertDialog|ModalBottomSheet|OutlinedTextField|TextField|OutlinedButton|Button|FilledTonalButton|ElevatedButton)\(""")
-        val bad = kt(app).filter { f ->
-            val r = f.relativeTo(app).invariantSeparatorsPath
+        val bad = appKtFiles.filter { f ->
+            val r = appRel(f)
             !r.startsWith("ui/components/") && r !in baseline && "import androidx.compose.material3." in f.readText()
         }.flatMap { f ->
-            codeLines(f).filter { raw.containsMatchIn(it.value) }.map { "${it.index + 1}".let { n -> "${f.relativeTo(app).invariantSeparatorsPath}:$n" } }
+            codeLines(f).filter { raw.containsMatchIn(it.value) }.map { "${it.index + 1}".let { n -> "${appRel(f)}:$n" } }
         }.toList()
         assertTrue(
             "Screens use raw Material components; use the shared ui/components/ ones: AlertDialog -> EzerDialog, ModalBottomSheet -> EzerSheet (option lists use ActionSheet)," +
@@ -107,15 +114,22 @@ class RepoRulesTest {
     }
 
     private fun manifestComponents(): Set<String> {
-        val ns = Regex("""namespace\s*=\s*"([^"]+)"""").find(File(root, "app/build.gradle.kts").readText())!!.groupValues[1]
-        val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
-            .newDocumentBuilder().parse(File(root, "app/src/main/AndroidManifest.xml"))
         val android = "http://schemas.android.com/apk/res/android"
-        return listOf("activity", "activity-alias", "service", "receiver", "provider").flatMap { tag ->
-            val nodes = doc.getElementsByTagName(tag)
-            (0 until nodes.length).map { i ->
-                val name = (nodes.item(i) as org.w3c.dom.Element).getAttributeNS(android, "name")
-                "$tag\t" + if (name.startsWith(".")) ns + name else name
+        val factory = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+        val manifests = sources.allMainManifests()
+        assertTrue("No Android manifests discovered", manifests.isNotEmpty())
+        return manifests.flatMap { manifest ->
+            val moduleDir = manifest.parentFile.parentFile.parentFile
+            val gradleText = File(moduleDir, "build.gradle.kts").takeIf { it.isFile }?.readText().orEmpty()
+            val doc = factory.newDocumentBuilder().parse(manifest)
+            val ns = Regex("""namespace\s*=\s*"([^"]+)"""").find(gradleText)?.groupValues?.get(1)
+                ?: doc.documentElement.getAttribute("package")
+            listOf("activity", "activity-alias", "service", "receiver", "provider").flatMap { tag ->
+                val nodes = doc.getElementsByTagName(tag)
+                (0 until nodes.length).map { i ->
+                    val name = (nodes.item(i) as org.w3c.dom.Element).getAttributeNS(android, "name")
+                    "$tag\t" + if (name.startsWith(".")) ns + name else name
+                }
             }
         }.toSet()
     }
@@ -124,7 +138,7 @@ class RepoRulesTest {
     @Test fun vendorNamesOnlyInDeviceProfile() {
         val brand = Regex(""""(?i)(xiaomi|redmi|poco|oppo|oneplus|realme|vivo|iqoo|honor|huawei|samsung|nubia|redmagic|meizu|zte|motorola|lenovo|asus|tecno|infinix|transsion|hyperos|miui|coloros|oxygenos|magicos|originos|funtouch|harmonyos|emui|one ?ui|flyme)"""")
         val home = File(core, "device/DeviceProfile.kt").canonicalFile
-        val bad = (kt(app) + kt(core)).filter { it.canonicalFile != home }.flatMap { f ->
+        val bad = (appKtFiles + kt(core)).filter { it.canonicalFile != home }.flatMap { f ->
             codeLines(f).filter { brand.containsMatchIn(it.value) }.map { "${rel(f)}:${it.index + 1}: ${it.value.trim()}" }
         }.toList()
         assertTrue("Brand lists live only in core/device/DeviceProfile.kt (VendorFamily / SystemSkin); everything else queries DeviceProfile and keeps a generic path:\n" +
@@ -143,8 +157,8 @@ class RepoRulesTest {
         val allowed = setOf(
             "device/DeviceProfiles.kt", "cap/phone/shell/ShellCallAudio.kt",
             "ui/MainActivity.kt", "about/DiagnosticsCollector.kt", "selfcheck/AndroidSelfCheck.kt", "cap/phonedata/DeviceData.kt",
-        ).map { File(app, it).canonicalFile }.toSet()
-        val bad = (kt(app) + kt(core)).filter { it.canonicalFile !in allowed }.flatMap { f ->
+        )
+        val bad = (appKtFiles + kt(core)).filter { f -> appRel(f) !in allowed }.flatMap { f ->
             codeLines(f).filter { read.containsMatchIn(it.value) }.map { "${rel(f)}:${it.index + 1}: ${it.value.trim()}" }
         }.toList()
         assertTrue("Read Build.MANUFACTURER / Build.BRAND only in the device profile entry (app/.../device/DeviceProfiles.kt), the shell process (ShellCallAudio) and diagnostics;" +
@@ -157,7 +171,7 @@ class RepoRulesTest {
     /** New providers are reviewed first: mainstream and trusted, with real user demand, not a traffic funnel. Niche providers, third-party relays and aggregators are not accepted. */
     @Test fun providerPresetsAreReviewed() {
         val golden = resource("providers.txt")
-        val src = File(app, "settings/ProviderPresets.kt").readText()
+        val src = sources.findSourceFile("settings/ProviderPresets.kt").readText()
         val now = Regex("""ProviderPreset\(\s*"([^"]+)"\s*,\s*ProviderConfig\.Kind\.\w+\s*,\s*"([^"]+)"""")
             .findAll(src).map { "${it.groupValues[1]}\t${it.groupValues[2]}" }.toSet()
         assertTrue("Provider presets not found; ProviderPresets.kt changed shape, update this test", now.size > 5)
@@ -177,7 +191,8 @@ class RepoRulesTest {
         val origin = Regex("""(?i)(copyright(?!.*ezer authors)|(adapted|ported|derived|copied) from|\bportions\b)""")
         val comment = Regex("""^\s*(\*|//|#|/\*)""")
         val exts = setOf("kt", "java", "py", "go", "c", "h", "cpp", "js", "ts", "sh", "rs")
-        val bad = listOf("app/src", "core/src/main", "companions", "tools", "plugins").map { File(root, it) }.filter { it.isDirectory }
+        val scanRoots = sources.allMainSourceDirs() + listOf("companions", "tools", "plugins").map { File(root, it) }.filter { it.isDirectory }
+        val bad = scanRoots
             .flatMap { dir -> dir.walkTopDown().onEnter { it.name != "build" && it.name != "node_modules" }.filter { it.isFile && it.extension in exts }.toList() }
             .filter { f -> f.useLines { ls -> ls.take(25).any { comment.containsMatchIn(it) && origin.containsMatchIn(it) } } }
             .map { rel(it) }

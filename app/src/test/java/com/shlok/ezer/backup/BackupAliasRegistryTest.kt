@@ -1,5 +1,6 @@
 package com.shlok.ezer.backup
 
+import com.shlok.ezer.core.RepoSources
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -14,8 +15,9 @@ class BackupAliasRegistryTest {
         "ezer-call-recordings" to "call-recordings/ is an excluded folder (large size, serves this device only)",
     )
 
-    private val srcRoot = listOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory }
-    private val sources: List<File> = srcRoot.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
+    private val repoSources = RepoSources()
+    private val sources: List<File> = repoSources.allKtFiles(includeCore = false, includeAppAndFeatures = true)
+        .also { assertTrue("Too few Kotlin files discovered (${it.size})", it.size >= 500) }
 
     private val callRegex = Regex("""(?<!fun )\bKeystoreKeyCipher\(\s*([^()]*?)\s*\)""")
     private val defaultRegex = Regex("""fun\s+KeystoreKeyCipher\(\s*alias:\s*String\s*=\s*"([^"]+)"""")
@@ -112,7 +114,7 @@ class BackupAliasRegistryTest {
         assertTrue("BackupPrefs.encryptedKeys lists keys no store writes any more; remove them: $stale", stale.isEmpty())
     }
 
-    private val resDir = listOf(File("src/main/res/xml"), File("app/src/main/res/xml")).first { it.isDirectory }
+    private val resDir = repoSources.findResFile("xml/backup_rules.xml").parentFile
 
     private fun excludes(file: String, section: String?): List<String> {
         val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File(resDir, file))

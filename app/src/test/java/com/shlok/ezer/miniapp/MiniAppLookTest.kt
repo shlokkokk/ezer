@@ -12,7 +12,7 @@ class MiniAppLookTest {
     private val names: Map<Int, String> = R.string::class.java.fields.associate { it.getInt(null) to it.name }
 
     @Test fun ezerStringsCoverEveryFallbackKeyOfTheLibrary() {
-        val js = File("src/main/assets/miniapp-lib/1/ezer-ui.js").readText()
+        val js = com.shlok.ezer.core.RepoSources().findAsset("miniapp-lib/1/ezer-ui.js").readText()
         val block = Regex("""var FALLBACK = \{(.*?)\n  \};""", RegexOption.DOT_MATCHES_ALL).find(js)!!.groupValues[1]
         val keys = Regex("""^\s*(\w+):""", RegexOption.MULTILINE).findAll(block).map { it.groupValues[1] }.toSet()
         assertEquals(23, keys.size)
@@ -21,7 +21,7 @@ class MiniAppLookTest {
 
     
     @Test fun libraryRegistersExactlyTheContractTags() {
-        val js = File("src/main/assets/miniapp-lib/1/ezer-ui.js").readText()
+        val js = com.shlok.ezer.core.RepoSources().findAsset("miniapp-lib/1/ezer-ui.js").readText()
         val block = Regex("""var defs = \{(.*?)\n  \};""", RegexOption.DOT_MATCHES_ALL).find(js)!!.groupValues[1]
         val tags = Regex("""'(ezer-[a-z0-9-]+)':""").findAll(block).map { it.groupValues[1] }.toSet()
         assertTrue(tags.isNotEmpty())

@@ -9,7 +9,8 @@ import org.junit.Test
 import java.io.File
 
 class DocsConsistencyTest {
-    private val root = File("..").canonicalFile
+    private val sources = RepoSources()
+    private val root = sources.root
     private val skipDirs = setOf("build", ".gradle", ".git", ".kotlin", ".idea", "reference", "dist", ".claude", ".omc", "node_modules")
 
     private val repoFiles: List<String> by lazy {
@@ -23,8 +24,9 @@ class DocsConsistencyTest {
     }
 
     private val sourceFiles: List<File> by lazy {
-        listOf("core/src", "app/src").map { File(root, it) }.filter { it.isDirectory }
+        sources.modules.map { File(it.dir, "src") }.filter { it.isDirectory }
             .flatMap { d -> d.walkTopDown().filter { it.isFile && (it.extension == "kt" || it.extension == "java") }.toList() }
+            .also { check(it.size >= 1500) { "Too few source files discovered (${it.size}); check RepoSources" } }
     }
     private val sourceText: String by lazy { sourceFiles.joinToString("\n") { it.readText() } }
     private val sourceNames: Set<String> by lazy { sourceFiles.map { it.nameWithoutExtension }.toSet() }

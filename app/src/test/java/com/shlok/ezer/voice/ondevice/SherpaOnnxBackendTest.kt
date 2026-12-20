@@ -10,7 +10,7 @@ import org.junit.Test
 class SherpaOnnxBackendTest {
 
     private val catalog = VoicePackCatalog.parse(
-        File("src/main/assets/voice-models/catalog.json").readText(),
+        com.shlok.ezer.core.RepoSources().findAsset("voice-models/catalog.json").readText(),
     ) { _, _ -> true }
 
     private fun installed(id: String) = InstalledVoicePack(catalog.entry(id)!!, File("/packs/$id/1"))

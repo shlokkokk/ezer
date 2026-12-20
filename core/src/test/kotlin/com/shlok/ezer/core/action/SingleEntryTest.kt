@@ -1,12 +1,14 @@
 package com.shlok.ezer.core.action
 
+import com.shlok.ezer.core.RepoSources
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
 class SingleEntryTest {
-    private val action = File("src/main/kotlin/com/shlok/ezer/core/action").canonicalPath + File.separator
-    private val roots = listOf(File("src/main/kotlin"), File("../app/src/main/java"))
+    private val sources = RepoSources()
+    private val action = File(sources.root, "core/src/main/kotlin/com/shlok/ezer/core/action").canonicalPath + File.separator
+    private val roots = sources.allMainSourceDirs()
 
     
     private fun codeLines(): List<Triple<File, Int, String>> = roots.filter { it.isDirectory }.flatMap { root ->

@@ -77,7 +77,7 @@ class CtcScriptTest {
 
     @Test
     fun bundledOffsetsPointAtTheOutputBias() {
-        val catalog = VoicePackCatalog.parse(File("src/main/assets/voice-models/catalog.json").readText()) { _, _ -> true }
+        val catalog = VoicePackCatalog.parse(com.shlok.ezer.core.RepoSources().findAsset("voice-models/catalog.json").readText()) { _, _ -> true }
         val withBias = catalog.packs.filter { p -> p.files.any { it.vocabBias != null } }
         assertEquals(listOf("dolphin-base-ctc-int8", "dolphin-small-ctc-int8"), withBias.map { it.id })
         withBias.forEach { p ->

@@ -8,7 +8,7 @@ import org.junit.Test
 import java.io.File
 
 class McpCatalogAssetsTest {
-    private fun bundled(): McpCatalog = McpCatalogAssets.parse(File("src/main/assets/mcp/catalog.json").readText())
+    private fun bundled(): McpCatalog = McpCatalogAssets.parse(com.shlok.ezer.core.RepoSources().findAsset("mcp/catalog.json").readText())
 
     @Test fun bundledCatalogHasUniqueUsablePresets() {
         val catalog = bundled()

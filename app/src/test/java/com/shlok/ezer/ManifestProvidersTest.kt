@@ -170,7 +170,7 @@ class ManifestProvidersTest {
     }
 
     @Test fun capsuleTileRuntimeKeepsTheSameSystemSafeIcon() {
-        val service = File("src/main/java/com/shlok/ezer/capsule/CapsuleTileService.kt").readText()
+        val service = com.shlok.ezer.core.RepoSources().findSourceFile("capsule/CapsuleTileService.kt").readText()
         assertTrue(service.contains("Icon.createWithResource(this, R.drawable.ic_notification)"))
         assertTrue(!service.contains("Icon.createWithResource(this, R.mipmap.ic_launcher)"))
     }
