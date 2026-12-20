@@ -34,9 +34,13 @@ class FileViewerActivity : ComponentActivity() {
         setContent {
             val dark = com.shlok.ezer.ui.theme.appearanceDark()
             androidx.compose.runtime.LaunchedEffect(dark) { systemBarsFor(dark) }
-            EzerTheme(dark = dark, reduceMotion = animationsOff(this)) {
-                com.shlok.ezer.ui.AdaptiveWindow {
-                    FileViewerScreen(uri, name, kind, onBack = ::finish)
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.shlok.ezer.ui.theme.LocalLogoVersion provides com.shlok.ezer.settings.rememberLogoVersion(),
+            ) {
+                EzerTheme(dark = dark, reduceMotion = animationsOff(this)) {
+                    com.shlok.ezer.ui.AdaptiveWindow {
+                        FileViewerScreen(uri, name, kind, onBack = ::finish)
+                    }
                 }
             }
         }

@@ -32,6 +32,7 @@ internal fun CapsuleController.CardOverlay() {
         CompositionLocalProvider(
             LocalDensity provides LocalDensity.current.zoomed(scale.factor),
             LocalCapsuleCardScale provides scale,
+            com.shlok.ezer.ui.theme.LocalLogoVersion provides com.shlok.ezer.settings.rememberLogoVersion(),
         ) {
             val height = if (cardHeight > 0) with(LocalDensity.current) { cardHeight.toDp() } else Dp.Unspecified
             OverlayMotion(open = !closing, origin = ::cardOrigin, onClosed = ::closed, onOpened = {
@@ -105,25 +106,29 @@ internal fun CapsuleController.CapsuleOverlay() {
         return
     }
     val talking = talk.active && !talk.released
-    EzerTheme(reduceMotion = animationsOff(context)) {
-        OverlayMotion(open = !tucking && !tuckPending, origin = { TransformOrigin(if (dock.side == DockSide.Right) 1f else 0f, 0.5f) },
-            onClosed = { finishTuck() }, instant = revealInstant) {
-            CapsuleContent(
-                v,
-                onTap = ::tapCapsule,
-                onSendScreen = ::previewScreen,
-                flash = flash,
-                onStop = { v.runKey?.let { TaskService.cancel(context, it) } },
-                onHandBack = { v.runKey?.let { TaskService.handBack(context, runKey = it) } },
-                side = dock.side,
-                island = style == CapsuleStyle.DynamicIsland,
-                tapLabel = CapsuleLauncher.tapLabel(v.kind, noteOpensEzer = n?.opensEzer == true),
-                onSwapSide = if (v.kind == CapsuleKind.HandedOver || style == CapsuleStyle.DynamicIsland) null else ::swapSide,
-                alpha = alpha,
-                holding = talking && talk.byTouch,
-                onTalk = if (canTalk()) ::toggleTalk else null,
-                talkLabel = tr(if (talking && !talk.byTouch) R.string.capsule_voice_send else R.string.capsule_voice_talk),
-            )
+    CompositionLocalProvider(
+        com.shlok.ezer.ui.theme.LocalLogoVersion provides com.shlok.ezer.settings.rememberLogoVersion(),
+    ) {
+        EzerTheme(reduceMotion = animationsOff(context)) {
+            OverlayMotion(open = !tucking && !tuckPending, origin = { TransformOrigin(if (dock.side == DockSide.Right) 1f else 0f, 0.5f) },
+                onClosed = { finishTuck() }, instant = revealInstant) {
+                CapsuleContent(
+                    v,
+                    onTap = ::tapCapsule,
+                    onSendScreen = ::previewScreen,
+                    flash = flash,
+                    onStop = { v.runKey?.let { TaskService.cancel(context, it) } },
+                    onHandBack = { v.runKey?.let { TaskService.handBack(context, runKey = it) } },
+                    side = dock.side,
+                    island = style == CapsuleStyle.DynamicIsland,
+                    tapLabel = CapsuleLauncher.tapLabel(v.kind, noteOpensEzer = n?.opensEzer == true),
+                    onSwapSide = if (v.kind == CapsuleKind.HandedOver || style == CapsuleStyle.DynamicIsland) null else ::swapSide,
+                    alpha = alpha,
+                    holding = talking && talk.byTouch,
+                    onTalk = if (canTalk()) ::toggleTalk else null,
+                    talkLabel = tr(if (talking && !talk.byTouch) R.string.capsule_voice_send else R.string.capsule_voice_talk),
+                )
+            }
         }
     }
 }

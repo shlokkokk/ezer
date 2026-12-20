@@ -117,8 +117,12 @@ class MiniAppActivity : ComponentActivity() {
         setContent {
             val dark = appearanceDark()
             LaunchedEffect(dark) { systemBarsFor(dark) }
-            EzerTheme(dark = dark, reduceMotion = animationsOff(this)) {
-                Screen(entry, dark)
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.shlok.ezer.ui.theme.LocalLogoVersion provides com.shlok.ezer.settings.rememberLogoVersion(),
+            ) {
+                EzerTheme(dark = dark, reduceMotion = animationsOff(this)) {
+                    Screen(entry, dark)
+                }
             }
         }
     }

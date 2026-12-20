@@ -80,7 +80,9 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
     val logoVersion by remember(flags) { flags.logoVersionChanges() }.collectAsState(flags.logoVersion())
     val pickLogo = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch {
-            if (!LogoImage.import(context, uri)) Toast.makeText(context, R.string.skin_failed, Toast.LENGTH_SHORT).show()
+            val importedVersion = LogoImage.import(context, uri)
+            if (importedVersion == null) Toast.makeText(context, R.string.skin_failed, Toast.LENGTH_SHORT).show()
+            else flags.setLogoVersion(importedVersion)
         }
     }
     var languageOpen by rememberSaveable { mutableStateOf(false) }
@@ -134,7 +136,10 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
                     EzerLogo(28.dp)
                     RowChevron()
                 }
-                if (logoVersion != 0L) ListRow(null, stringResource(R.string.logo_reset), onClick = { LogoImage.clear(context) })
+                if (logoVersion != 0L) ListRow(null, stringResource(R.string.logo_reset), onClick = {
+                    LogoImage.clear(context)
+                    flags.setLogoVersion(0L)
+                })
             }
         }
         GroupLabel(stringResource(R.string.language_title))
