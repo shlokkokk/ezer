@@ -197,4 +197,5 @@
     <string name="star_go_github">Star on GitHub</string>
     <string name="star_done">I already starred it</string>
     <string name="star_later">Maybe later</string>
+    <string name="splash_tagline">Background AI Agent</string>
 </resources>

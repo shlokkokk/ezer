@@ -200,32 +200,48 @@ class MainActivity : ComponentActivity() {
         if (!shareHandled) takeDraftText(intent)
         monitor = SystemStatusMonitor(this, PhoneServices.of(this).shellControl)
         val store = ProviderStore.get(this)
+        val coldMainLaunch = savedInstanceState == null &&
+            !animationsOff(this) &&
+            requestedConversation == null &&
+            !requestedCalls &&
+            voiceCallSignal == 0 &&
+            !requestedCallStandby &&
+            !openTeach &&
+            !openCapsuleSettings &&
+            requestedSharedDraft == null &&
+            !isShareIntent(intent)
         setContent {
             val dark = appearanceDark()
+            var showSplash by rememberSaveable { mutableStateOf(coldMainLaunch) }
             LaunchedEffect(dark) { systemBarsFor(dark) }
             EzerTheme(dark = dark, reduceMotion = animationsOff(this)) {
-                KeyboardDismissArea(Modifier.fillMaxSize()) {
-                    EzerRoot(
-                        store, monitor, ::perform, requestedConversation, { requestedConversation = null },
-                        requestedCalls, requestedCallHistoryId, { requestedCalls = false; requestedCallHistoryId = null },
-                        voiceCallSignal,
-                        requestedSharedDraft,
-                        onSharedDraftOpened = { accepted, draft ->
-                            requestedSharedDraft = null
-                            shareHandled = true
-                            setIntent(Intent(this@MainActivity, MainActivity::class.java))
-                            if (!accepted) {
-                                (application as EzerApp).sharedDrafts.discard(draft.attachments)
-                                Toast.makeText(this@MainActivity, R.string.share_draft_failed, Toast.LENGTH_SHORT).show()
-                            }
-                        },
-                        openTeach = openTeach,
-                        onTeachOpened = { openTeach = false },
-                        requestedCallStandby = requestedCallStandby,
-                        onCallStandbyOpened = { requestedCallStandby = false },
-                        openCapsuleSettings = openCapsuleSettings,
-                        onCapsuleSettingsOpened = { openCapsuleSettings = false },
-                    )
+                Box(Modifier.fillMaxSize()) {
+                    KeyboardDismissArea(Modifier.fillMaxSize()) {
+                        EzerRoot(
+                            store, monitor, ::perform, requestedConversation, { requestedConversation = null },
+                            requestedCalls, requestedCallHistoryId, { requestedCalls = false; requestedCallHistoryId = null },
+                            voiceCallSignal,
+                            requestedSharedDraft,
+                            onSharedDraftOpened = { accepted, draft ->
+                                requestedSharedDraft = null
+                                shareHandled = true
+                                setIntent(Intent(this@MainActivity, MainActivity::class.java))
+                                if (!accepted) {
+                                    (application as EzerApp).sharedDrafts.discard(draft.attachments)
+                                    Toast.makeText(this@MainActivity, R.string.share_draft_failed, Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            openTeach = openTeach,
+                            onTeachOpened = { openTeach = false },
+                            requestedCallStandby = requestedCallStandby,
+                            onCallStandbyOpened = { requestedCallStandby = false },
+                            openCapsuleSettings = openCapsuleSettings,
+                            onCapsuleSettingsOpened = { openCapsuleSettings = false },
+                        )
+                    }
+                    if (showSplash) {
+                        SplashOverlay(onFinished = { showSplash = false })
+                    }
                 }
             }
         }
