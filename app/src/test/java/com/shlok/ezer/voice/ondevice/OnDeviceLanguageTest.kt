@@ -8,7 +8,7 @@ import java.io.File
 import java.util.Locale
 
 class OnDeviceLanguageTest {
-    private val catalog = VoicePackCatalog.parse(File("src/main/assets/voice-models/catalog.json").readText()) { _, _ -> true }
+    private val catalog = VoicePackCatalog.parse(com.shlok.ezer.core.RepoSources().findAsset("voice-models/catalog.json").readText()) { _, _ -> true }
 
     @Test
     fun scriptAndRegionTagsMapToLanguagePart() {

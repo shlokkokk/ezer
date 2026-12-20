@@ -54,7 +54,7 @@ class LicensesTest {
     
     @Test
     fun runtimePackagesListed() {
-        val manifest = File("src/main/assets/runtime/packages.json")
+        val manifest = com.shlok.ezer.core.RepoSources().findAsset("runtime/packages.json")
         val entries = Licenses.runtimePackages(manifest.readText())
         assertTrue(entries.size > 40)
         listOf("busybox", "musl", "python3", "nodejs", "py3-pillow", "py3-pypdf").forEach { n -> assertTrue(n, entries.any { it.name == n }) }

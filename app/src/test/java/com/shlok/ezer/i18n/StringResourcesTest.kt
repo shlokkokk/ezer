@@ -37,8 +37,10 @@ class StringResourcesTest {
     fun onlyLanguagesWithATextPackAreOffered() {
         assertEquals(listOf(AppLanguage.System, AppLanguage.English), filterLanguages(""))
         val packs = AppLanguage.entries.filter { it.hasUiPack && it.tag != null && it != AppLanguage.English }
-        val folders = File("src/main/res").listFiles { f -> f.isDirectory && f.name.startsWith("values-") && f.name != "values-night" }
-            .orEmpty().map { it.name }
+        val folders = com.shlok.ezer.core.RepoSources().allResDirs().flatMap { res ->
+            res.listFiles { f -> f.isDirectory && f.name.startsWith("values-") && f.name != "values-night" }
+                .orEmpty().map { it.name }
+        }.distinct()
         assertEquals("every locale folder needs a matching text pack", packs.size, folders.size)
     }
 

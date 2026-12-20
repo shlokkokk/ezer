@@ -43,7 +43,7 @@ class EmptyIdeasTest {
 
     
     @Test fun librarySetsCoverThreeScenes() {
-        val root = Json.parseToJsonElement(File("src/main/assets/chat/empty_ideas.json").readText()).jsonObject
+        val root = Json.parseToJsonElement(com.shlok.ezer.core.RepoSources().findAsset("chat/empty_ideas.json").readText()).jsonObject
         listOf("intl").forEach { set ->
             val scenes = root.getValue(set).jsonArray.map { it.jsonObject.getValue("scene").jsonPrimitive.content }
             assertTrue("$set fewer than three scenes", scenes.distinct().size >= 3)
