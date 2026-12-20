@@ -1,16 +1,24 @@
 package com.shlok.ezer.backup.ui
 
-import android.net.Uri
-import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,33 +27,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.R
-import com.shlok.ezer.backup.BackupEngine
-import com.shlok.ezer.backup.BackupException
-import com.shlok.ezer.backup.BackupFromNewerAppException
 import com.shlok.ezer.backup.BackupImportMode
 import com.shlok.ezer.backup.BackupManifest
-import com.shlok.ezer.backup.BackupReplaceRequiredException
-import com.shlok.ezer.backup.BackupTooLargeException
+import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.ListRow
-import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.StateCard
+import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
-import com.shlok.ezer.ui.theme.EzerType
-import java.io.ByteArrayInputStream
-import java.io.IOException
 import java.time.LocalDate
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import com.shlok.ezer.settings.ui.models.use
 
 /**
  * Backup & data: export everything to a plain ZIP file, or restore from one.
@@ -61,73 +59,18 @@ import com.shlok.ezer.settings.ui.models.use
 fun BackupScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val engine = remember { BackupEngine.create(context) }
-    var busy by remember { mutableStateOf(false) }
-    var status by remember { mutableStateOf<String?>(null) }
-    var pendingImport by remember { mutableStateOf<Pair<Uri, BackupImportMode>?>(null) }
+    val vm = remember(context.applicationContext, scope) {
+        BackupViewModel(AndroidBackupGateway(context.applicationContext), scope)
+    }
+    val ui by vm.state.collectAsState()
     var showContents by remember { mutableStateOf(false) }
 
-    fun runImport(uri: Uri, mode: BackupImportMode) {
-        scope.launch {
-            busy = true
-            status = null
-            try {
-                withContext(Dispatchers.IO) {
-                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                        ?: throw IOException("Could not open the backup file")
-                    engine.import(ByteArrayInputStream(bytes), mode)
-                }
-            } catch (e: BackupReplaceRequiredException) {
-                pendingImport = uri to e.mode
-            } catch (e: BackupException) {
-                status = backupErrorText(context, e)
-            } catch (_: Exception) {
-                status = context.getString(R.string.backup_import_failed)
-            } finally {
-                busy = false
-            }
-        }
-    }
-
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            busy = true
-            status = null
-            var destinationOpened = false
-            try {
-                val manifest = withContext(Dispatchers.IO) {
-                    engine.export {
-                        context.contentResolver.openOutputStream(uri)
-                            ?.also { destinationOpened = true }
-                            ?: throw IOException("Could not open the file")
-                    }
-                }
-                val skipped = manifest.skippedProviderKeys.size + manifest.skippedPrefs.values.sumOf { it.size }
-                status = if (skipped > 0) {
-                    context.getString(R.string.backup_exported_skipped, manifest.entries.size, skipped)
-                } else {
-                    context.getString(R.string.backup_exported, manifest.entries.size)
-                }
-            } catch (e: Exception) {
-                withContext(Dispatchers.IO) {
-                    if (destinationOpened || isEmptyDocument(context, uri)) {
-                        runCatching { context.contentResolver.delete(uri, null, null) }
-                    }
-                }
-                status = if (e is BackupTooLargeException) {
-                    context.getString(R.string.backup_export_too_large, e.limitBytes / (1024 * 1024))
-                } else {
-                    context.getString(R.string.backup_export_failed)
-                }
-            } finally {
-                busy = false
-            }
-        }
+        if (uri != null) vm.exportBackup(uri)
     }
 
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) runImport(uri, BackupImportMode.UNCONFIRMED)
+        if (uri != null) vm.importBackup(uri, BackupImportMode.UNCONFIRMED)
     }
 
     PageScaffold(stringResource(R.string.backup_title), onBack) {
@@ -135,7 +78,7 @@ fun BackupScreen(onBack: () -> Unit) {
             ListRow(
                 EzerIcons.Share, stringResource(R.string.backup_export), stringResource(R.string.backup_export_sub),
                 first = true, onClick = {
-                    if (!busy) {
+                    if (!ui.isBusy) {
                         val name = "ezer-backup-${BuildConfig.VERSION_NAME}-${LocalDate.now()}.zip"
                         exportLauncher.launch(name)
                     }
@@ -143,14 +86,38 @@ fun BackupScreen(onBack: () -> Unit) {
             ) { RowChevron() }
             ListRow(
                 EzerIcons.Download, stringResource(R.string.backup_import),
-                onClick = { if (!busy) importLauncher.launch(arrayOf("application/zip")) },
+                onClick = { if (!ui.isBusy) importLauncher.launch(arrayOf("application/zip")) },
             ) { RowChevron() }
             ListRow(EzerIcons.Info, stringResource(R.string.backup_included_label), onClick = { showContents = true }) { RowChevron() }
         }
 
-        status?.let {
-            Spacer(Modifier.height(12.dp))
-            Text(it, style = EzerType.Caption, color = EzerTheme.colors.ink2)
+        val sizeSpring = remember { spring<IntSize>(dampingRatio = 0.8f, stiffness = 380f) }
+        val alphaSpring = remember { spring<Float>(dampingRatio = 1f, stiffness = 1600f) }
+
+        AnimatedVisibility(
+            visible = ui.busyOperation != null,
+            enter = fadeIn(alphaSpring) + expandVertically(sizeSpring),
+            exit = fadeOut(alphaSpring) + shrinkVertically(sizeSpring),
+        ) {
+            ui.busyOperation?.let { op ->
+                Column {
+                    Spacer(Modifier.height(12.dp))
+                    BackupProgressCard(op)
+                }
+            }
+        }
+
+        AnimatedVisibility(
+            visible = ui.notice != null,
+            enter = fadeIn(alphaSpring) + expandVertically(sizeSpring),
+            exit = fadeOut(alphaSpring) + shrinkVertically(sizeSpring),
+        ) {
+            ui.notice?.let { notice ->
+                Column {
+                    Spacer(Modifier.height(12.dp))
+                    BackupNoticeCard(notice, onDismiss = vm::dismissNotice)
+                }
+            }
         }
 
         Spacer(Modifier.height(12.dp))
@@ -168,27 +135,92 @@ fun BackupScreen(onBack: () -> Unit) {
         )
     }
 
-    pendingImport?.let { (uri, mode) ->
-        val replaceAll = mode == BackupImportMode.REPLACE_ALL
+    ui.pendingImport?.let { pending ->
+        val replaceAll = pending.mode == BackupImportMode.REPLACE_ALL
         val title = if (replaceAll) R.string.backup_import_confirm_title else R.string.backup_overwrite_confirm_title
         val body = if (replaceAll) R.string.backup_import_confirm_body else R.string.backup_overwrite_confirm_body
         val action = if (replaceAll) R.string.backup_replace else R.string.backup_overwrite
         EzerDialog(
-            onDismissRequest = { pendingImport = null },
+            onDismissRequest = vm::dismissPendingImport,
             title = { Text(stringResource(title)) },
             text = { Text(stringResource(body)) },
             confirmButton = {
-                TextButton({
-                    pendingImport = null
-                    runImport(uri, mode)
-                }) { Text(stringResource(action)) }
+                TextButton(vm::confirmPendingImport) { Text(stringResource(action)) }
             },
             dismissButton = {
-                TextButton({ pendingImport = null }) {
+                TextButton(vm::dismissPendingImport) {
                     Text(stringResource(R.string.cancel))
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun BackupProgressCard(operation: BackupOperation) {
+    val title = stringResource(
+        if (operation == BackupOperation.EXPORT) R.string.backup_exporting else R.string.backup_importing,
+    )
+    StateCard(
+        icon = if (operation == BackupOperation.EXPORT) EzerIcons.Share else EzerIcons.Download,
+        title = title,
+        subtitle = stringResource(R.string.backup_working_sub),
+        tone = TileTone.Neutral,
+        trailing = {
+            CircularProgressIndicator(
+                modifier = Modifier.size(20.dp),
+                strokeWidth = 2.dp,
+                color = EzerTheme.colors.ink2,
+            )
+        },
+    )
+}
+
+@Composable
+private fun BackupNoticeCard(notice: BackupNotice, onDismiss: () -> Unit) {
+    val (title, subtitle) = noticeText(notice.kind)
+    StateCard(
+        icon = if (notice.isSuccess) EzerIcons.Check else EzerIcons.Info,
+        title = title,
+        subtitle = subtitle,
+        tone = if (notice.isSuccess) TileTone.Ok else TileTone.Bad,
+        trailing = {
+            IconButton(onClick = onDismiss) {
+                Icon(
+                    imageVector = EzerIcons.Close,
+                    contentDescription = stringResource(R.string.backup_dismiss),
+                    modifier = Modifier.size(18.dp),
+                    tint = EzerTheme.colors.ink3,
+                )
+            }
+        },
+    )
+}
+
+@Composable
+private fun noticeText(kind: BackupNoticeKind): Pair<String, String> = when (kind) {
+    is BackupNoticeKind.Exported -> {
+        val detail = if (kind.skipped > 0) {
+            stringResource(R.string.backup_exported_skipped, kind.count, kind.skipped)
+        } else {
+            stringResource(R.string.backup_exported, kind.count)
+        }
+        stringResource(R.string.backup_exported_title) to detail
+    }
+    is BackupNoticeKind.ExportTooLarge -> {
+        stringResource(R.string.backup_too_large_title) to stringResource(R.string.backup_export_too_large, kind.limitMb)
+    }
+    BackupNoticeKind.ExportFailed -> {
+        stringResource(R.string.backup_export_failed_title) to stringResource(R.string.backup_export_failed)
+    }
+    is BackupNoticeKind.ImportTooLarge -> {
+        stringResource(R.string.backup_too_large_title) to stringResource(R.string.backup_import_too_large, kind.limitMb)
+    }
+    BackupNoticeKind.ImportFromNewerApp -> {
+        stringResource(R.string.backup_from_newer_app_title) to stringResource(R.string.backup_from_newer_app)
+    }
+    is BackupNoticeKind.ImportFailed -> {
+        stringResource(R.string.backup_import_failed_title) to (kind.detail ?: stringResource(R.string.backup_import_failed))
     }
 }
 
@@ -218,16 +250,3 @@ fun BackupRestoredDialog(manifest: BackupManifest, onCloseApp: () -> Unit) {
         },
     )
 }
-
-private fun backupErrorText(context: android.content.Context, e: BackupException): String = when (e) {
-    is BackupFromNewerAppException -> context.getString(R.string.backup_from_newer_app)
-    is BackupTooLargeException -> context.getString(R.string.backup_import_too_large, e.limitBytes / (1024 * 1024))
-    else -> e.message ?: context.getString(R.string.backup_import_failed)
-}
-
-private fun isEmptyDocument(context: android.content.Context, uri: Uri): Boolean =
-    runCatching {
-        context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { c ->
-            c.moveToFirst() && !c.isNull(0) && c.getLong(0) == 0L
-        }
-    }.getOrNull() == true
