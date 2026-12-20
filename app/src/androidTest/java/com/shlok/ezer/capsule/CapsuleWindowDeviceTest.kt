@@ -16,7 +16,6 @@ import com.shlok.ezer.cap.phone.a11y.DeviceSupport.pollUntil
 import com.shlok.ezer.cap.phone.a11y.GestureTapTestActivity
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.settings.FeatureFlags
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -33,7 +32,7 @@ class CapsuleWindowDeviceTest {
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val app = instrumentation.targetContext.applicationContext as EzerApp
-    private val flags = FeatureFlags.get(app)
+    private val flags = CapsulePrefs.get(app)
 
     @Test fun closedCardLeavesNoPixelsBehind() {
         val service = DeviceSupport.service()

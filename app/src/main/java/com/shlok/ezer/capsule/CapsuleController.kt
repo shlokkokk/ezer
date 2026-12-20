@@ -28,7 +28,7 @@ import com.shlok.ezer.cap.phone.a11y.OverlayWindow
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.settings.FeatureFlags
+import com.shlok.ezer.capsule.CapsulePrefs
 import com.shlok.ezer.task.DeviceStateWatcher
 import com.shlok.ezer.task.TaskCenterState
 import com.shlok.ezer.task.TaskRun
@@ -65,7 +65,7 @@ class CapsuleController(
 ) {
     internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     internal val model = CapsuleModel(::reasonLabel)
-    internal val flags = FeatureFlags.get(context)
+    internal val flags = CapsulePrefs.get(context)
     
     internal val keeper get() = (context.applicationContext as EzerApp).pageKeeper
     internal val toolLabels by lazy { ToolLabels() }
