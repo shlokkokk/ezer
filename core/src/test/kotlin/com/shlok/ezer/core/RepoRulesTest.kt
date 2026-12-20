@@ -26,9 +26,9 @@ class RepoRulesTest {
     
     @Test fun repoRootHoldsOnlyKnownEntries() {
         val allowed = setOf(
-            ".cursor", ".gitattributes", ".github", ".gitignore", "AGENTS.md", "LICENSE", "NOTICE", "README.en.md", "README.md",
+            ".cursor", ".gitattributes", ".github", ".gitignore", "AGENTS.md", "LICENSE", "NOTICE", "README.md",
             "app", "build.gradle.kts", "companions", "core", "docs", "eval", "gradle", "gradle.properties",
-            "gradlew", "gradlew.bat", "licenses", "openspec", "plugins", "settings.gradle.kts", "tools",
+            "gradlew", "gradlew.bat", "licenses", "plugins", "settings.gradle.kts", "tools",
         )
         val tracked = gitFiles() ?: return
         val bad = tracked.map { it.substringBefore('/') }.toSet() - allowed
@@ -61,7 +61,7 @@ class RepoRulesTest {
 
     
     @Test fun coreHasNoTinyTopLevelPackages() {
-        val baseline = setOf("capability", "personal")
+        val baseline = setOf("capability")
         val bad = core.listFiles()!!.filter { it.isDirectory && it.name !in baseline }
             .map { it.name to kt(it).count() }.filter { it.second < 3 }
         assertTrue("Too few files in new core top-level package $bad: put them in an existing group first (agent, run, tool, cap, screen, safety, learn, model, device...)", bad.isEmpty())
