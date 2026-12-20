@@ -5,3 +5,32 @@ plugins {
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.kotlin.serialization) apply false
 }
+
+subprojects {
+    tasks.withType<Test>().configureEach {
+        addTestListener(
+            object : TestListener {
+                override fun beforeSuite(suite: TestDescriptor) {}
+
+                override fun beforeTest(testDescriptor: TestDescriptor) {}
+
+                override fun afterTest(testDescriptor: TestDescriptor, result: TestResult) {}
+
+                override fun afterSuite(suite: TestDescriptor, result: TestResult) {
+                    if (suite.parent != null && suite.className != null && result.testCount > 0) {
+                        val durationMs = result.endTime - result.startTime
+                        logger.lifecycle(
+                            "[{}] {} -> {} ({} tests, {} failed, {} ms)",
+                            path,
+                            suite.className,
+                            result.resultType,
+                            result.testCount,
+                            result.failedTestCount,
+                            durationMs,
+                        )
+                    }
+                }
+            },
+        )
+    }
+}
