@@ -10,7 +10,7 @@ import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.capsule.CapsuleController.Snapshot
 import com.shlok.ezer.capsule.CapsuleController.Companion.TAG
 
-internal fun CapsuleController.render(s: Snapshot) = com.shlok.ezer.diag.traceSection("Ezer:Capsule.render") {
+internal fun CapsuleController.render(s: Snapshot): Unit = com.shlok.ezer.diag.traceSection("Ezer:Capsule.render") {
     last = s
     val service = s.service
     if (windowOn != null && windowOn !== service) {
