@@ -94,6 +94,20 @@ class LazyWebPort(private val create: suspend () -> WebPort) : WebPort {
     override val canShareAudio: Boolean get() = port?.canShareAudio ?: false
     override suspend fun shareAudio(packageName: String, path: String, text: String?): ActionResult =
         port?.shareAudio(packageName, path, text) ?: ActionResult.Failed("unsupported")
+    override val canShareImage: Boolean get() = port?.canShareImage ?: false
+    override suspend fun shareImage(packageName: String, path: String, text: String?): ActionResult =
+        port?.shareImage(packageName, path, text) ?: ActionResult.Failed("unsupported")
+    override val canShareVideo: Boolean get() = port?.canShareVideo ?: false
+    override suspend fun shareVideo(packageName: String, path: String, text: String?): ActionResult =
+        port?.shareVideo(packageName, path, text) ?: ActionResult.Failed("unsupported")
+    override suspend fun takeUserApp(): ActionResult = port?.takeUserApp() ?: ActionResult.Failed("unsupported")
+    override suspend fun presentToUser(): ActionResult = port?.presentToUser() ?: ActionResult.Failed("nothing_to_present")
+    override suspend fun skipScan(thorough: Boolean, ids: List<String>) = port?.skipScan(thorough, ids)
+    override val splashMemory get() = port?.splashMemory ?: com.shlok.ezer.core.screen.uistate.SplashMemory.None
+    override suspend fun pageContent(cap: Int) = port?.pageContent(cap)
+    override suspend fun clickSkip(key: Int) = port?.clickSkip(key) ?: false
+    override suspend fun tapSkip(x: Int, y: Int) = port?.tapSkip(x, y) ?: false
+    override fun uiChanges() = port?.uiChanges() ?: kotlinx.coroutines.flow.emptyFlow()
     override suspend fun systemAction(action: SystemAction): SystemActionResult =
         port?.systemAction(action) ?: SystemActionResult(ActionResult.Failed("unsupported"))
     override suspend fun bulkCalendarInsert(events: List<SystemAction.AddCalendarEvent>): SystemActionResult =

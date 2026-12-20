@@ -7,6 +7,7 @@ import com.shlok.ezer.core.screen.uistate.ScreenPort
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.lang.reflect.Method
+import java.lang.reflect.Modifier
 
 class LazyPortForwardingTest {
     @Test fun lazyPhoneScreenDeclaresEveryScreenPortMember() {
@@ -24,7 +25,7 @@ class LazyPortForwardingTest {
             .toSet()
         val required = interfaces
             .flatMap { it.declaredMethods.asList() }
-            .filterNot { it.isSynthetic || it.isBridge }
+            .filterNot { Modifier.isStatic(it.modifiers) || it.isSynthetic || it.isBridge }
             .map(::signature)
             .distinct()
         val missing = required.filterNot { it in declared }
