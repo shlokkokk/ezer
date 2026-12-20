@@ -1,11 +1,11 @@
 package com.shlok.ezer.voice.model
 
-import com.shlok.ezer.calls.CallVoiceProfile
+import com.shlok.ezer.voice.CallVoiceProfile
 import com.shlok.ezer.calls.CallVoiceProfileBackend
 import com.shlok.ezer.calls.CallVoiceProfileStore
-import com.shlok.ezer.calls.CallVoiceProtocol
-import com.shlok.ezer.calls.OpenAiCallProtocol
-import com.shlok.ezer.calls.LiveVoiceCredentials
+import com.shlok.ezer.voice.CallVoiceProtocol
+import com.shlok.ezer.voice.OpenAiCallProtocol
+import com.shlok.ezer.voice.LiveVoiceCredentials
 import com.shlok.ezer.settings.FeatureFlagsCapsuleTest.MemoryPrefs
 import com.shlok.ezer.settings.KeyCipher
 import com.shlok.ezer.settings.VoiceChoice

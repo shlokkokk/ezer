@@ -1,7 +1,7 @@
 package com.shlok.ezer.voice.model
 
-import com.shlok.ezer.calls.CallVoiceProfile
-import com.shlok.ezer.calls.LiveVoiceCredentials
+import com.shlok.ezer.voice.CallVoiceProfile
+import com.shlok.ezer.voice.LiveVoiceCredentials
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -32,7 +32,7 @@ class RealtimeSelectionControllerTest {
                 "OpenAI profile",
                 realtime = RealtimeBinding(
                     RealtimeProtocol.OpenAiRealtime,
-                    endpoint = com.shlok.ezer.calls.OpenAiCallProtocol.ENDPOINT,
+                    endpoint = com.shlok.ezer.voice.OpenAiCallProtocol.ENDPOINT,
                     speaker = "alloy",
                 ),
             ),
@@ -65,15 +65,15 @@ class RealtimeSelectionControllerTest {
         val custom = controller.profile(customRef)
         assertEquals("custom-model", custom.id)
         assertEquals("Custom profile", custom.name)
-        assertEquals(com.shlok.ezer.calls.CallVoiceProtocol.OPENAI_REALTIME, custom.protocol)
+        assertEquals(com.shlok.ezer.voice.CallVoiceProtocol.OPENAI_REALTIME, custom.protocol)
         assertEquals("wss://voice.example/ws", custom.endpoint)
         assertEquals("custom-model", custom.model)
         assertEquals("speaker_a", custom.speaker)
         assertTrue(custom.credentialsConfigured)
 
         val openAi = controller.profile(openAiRef)
-        assertEquals(com.shlok.ezer.calls.CallVoiceProtocol.OPENAI_REALTIME, openAi.protocol)
-        assertEquals(com.shlok.ezer.calls.OpenAiCallProtocol.ENDPOINT, openAi.endpoint)
+        assertEquals(com.shlok.ezer.voice.CallVoiceProtocol.OPENAI_REALTIME, openAi.protocol)
+        assertEquals(com.shlok.ezer.voice.OpenAiCallProtocol.ENDPOINT, openAi.endpoint)
         assertEquals("gpt-realtime-test", openAi.model)
         assertEquals("alloy", openAi.speaker)
     }
@@ -88,8 +88,8 @@ class RealtimeSelectionControllerTest {
         val controller = voiceTestEnvironment(catalog).realtime
 
         val profile = controller.profile(VoiceModelRef("realtime:p", "m", VoiceCapability.REALTIME))
-        assertEquals(com.shlok.ezer.calls.OpenAiCallProtocol.ENDPOINT, profile.endpoint)
-        assertEquals(com.shlok.ezer.calls.OpenAiCallProtocol.VOICE, profile.speaker)
+        assertEquals(com.shlok.ezer.voice.OpenAiCallProtocol.ENDPOINT, profile.endpoint)
+        assertEquals(com.shlok.ezer.voice.OpenAiCallProtocol.VOICE, profile.speaker)
     }
 
     @Test

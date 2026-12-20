@@ -1,7 +1,7 @@
 package com.shlok.ezer.voicecall
 
 import com.shlok.ezer.frontdesk.AnyWords
-import com.shlok.ezer.calls.LiveVoiceProtocol
+import com.shlok.ezer.voice.LiveVoiceProtocol
 import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.frontdesk.DeskEvent

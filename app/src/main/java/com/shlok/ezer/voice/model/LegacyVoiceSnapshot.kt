@@ -1,6 +1,6 @@
 package com.shlok.ezer.voice.model
 
-import com.shlok.ezer.calls.CallVoiceProfile
+import com.shlok.ezer.voice.CallVoiceProfile
 import com.shlok.ezer.settings.VoiceSettingsState
 import com.shlok.ezer.voice.BailianRegion
 import com.shlok.ezer.voice.SpeechChoice

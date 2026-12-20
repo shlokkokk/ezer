@@ -317,7 +317,6 @@ ui -> terminal
 ui -> voice
 ui -> voicecall
 voice -> about
-voice -> calls
 voice -> chat
 voice -> device
 voice -> diag
