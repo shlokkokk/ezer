@@ -456,7 +456,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     }
 
     
-    val chatMedia by lazy { com.shlok.ezer.media.ChatMedia(this) }
+    val chatMedia by lazy { com.shlok.ezer.media.ChatMedia(this) { com.shlok.ezer.voice.speakReadAloud(this, it) } }
 
     
     lateinit var teach: TeachRuntime

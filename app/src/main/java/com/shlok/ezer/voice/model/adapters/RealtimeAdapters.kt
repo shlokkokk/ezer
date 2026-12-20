@@ -1,13 +1,13 @@
 package com.shlok.ezer.voice.model.adapters
 
-import com.shlok.ezer.calls.CallRealtimeProvider
-import com.shlok.ezer.calls.CallRealtimeSession
-import com.shlok.ezer.calls.CallVoiceProfile
-import com.shlok.ezer.calls.CallVoiceProtocol
-import com.shlok.ezer.calls.OpenAiCallProtocol
-import com.shlok.ezer.calls.ProfileRealtimeProvider
-import com.shlok.ezer.calls.LiveVoiceCredentials
-import com.shlok.ezer.calls.LiveVoiceEvent
+import com.shlok.ezer.voice.CallRealtimeProvider
+import com.shlok.ezer.voice.CallRealtimeSession
+import com.shlok.ezer.voice.CallVoiceProfile
+import com.shlok.ezer.voice.CallVoiceProtocol
+import com.shlok.ezer.voice.OpenAiCallProtocol
+import com.shlok.ezer.voice.ProfileRealtimeProvider
+import com.shlok.ezer.voice.LiveVoiceCredentials
+import com.shlok.ezer.voice.LiveVoiceEvent
 import com.shlok.ezer.voice.model.RealtimeBinding
 import com.shlok.ezer.voice.model.RealtimeProtocol
 import com.shlok.ezer.voice.model.ResolvedVoiceModel

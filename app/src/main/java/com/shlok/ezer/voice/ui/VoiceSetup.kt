@@ -63,10 +63,9 @@ import com.shlok.ezer.voice.model.VoiceModelEnvironment
 import com.shlok.ezer.voice.model.VoiceModelError
 import com.shlok.ezer.voice.model.VoiceModelProbe
 import com.shlok.ezer.voice.model.VoiceModelRef
+import com.shlok.ezer.voice.model.VoiceSelections
 import com.shlok.ezer.voice.model.VoiceVoices
 import com.shlok.ezer.core.model.TtsRequest
-import com.shlok.ezer.calls.ui.callModeLine
-import com.shlok.ezer.calls.ui.listenUnusableForCalls
 import com.shlok.ezer.settings.ui.models.ModelIdStyle
 import com.shlok.ezer.settings.ui.models.Page
 import com.shlok.ezer.settings.ui.models.listed
@@ -353,6 +352,31 @@ internal fun VoiceHubSection(
             RowChevron()
         }
     }
+}
+
+/**
+ * True when a call could not hear with this listen choice: device recognition only hears the microphone, and
+ * offline voice packs are too slow for a call (calls use cloud speech-to-text only).
+ */
+internal fun VoiceSelections.listenUnusableForCalls(): Boolean = when (val s = stt) {
+    is SttSelection.Model -> !s.ref.usableForCalls()
+    else -> true
+}
+
+/** A listen model a call can use: not the phone's own recognition, and an offline voice pack only when [com.shlok.ezer.voice.ondevice.OnDeviceCatalog.callCapable]. */
+internal fun VoiceModelRef.usableForCalls(): Boolean =
+    this != com.shlok.ezer.voice.model.SttSelectionController.SYSTEM_STT_REF &&
+        (!com.shlok.ezer.voice.ondevice.OnDeviceCatalog.isOnDevice(this) ||
+            com.shlok.ezer.voice.ondevice.OnDeviceCatalog.callCapable(this))
+
+/** One line for the hub row and the phone page: which engine calls use. */
+@Composable
+internal fun callModeLine(snapshot: VoiceCatalogSnapshot, engine: CallEngine): String = when (engine) {
+    CallEngine.Standard -> stringResource(R.string.voice_call_mode_standard_line)
+    CallEngine.Realtime -> stringResource(
+        R.string.voice_call_mode_realtime_line,
+        snapshot.nameOf(snapshot.selections.realtime) ?: stringResource(R.string.voice_hub_none),
+    )
 }
 
 @Composable

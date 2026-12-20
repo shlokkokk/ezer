@@ -1,6 +1,6 @@
 package com.shlok.ezer.voice.model
 
-import com.shlok.ezer.calls.OpenAiCallProtocol
+import com.shlok.ezer.voice.OpenAiCallProtocol
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

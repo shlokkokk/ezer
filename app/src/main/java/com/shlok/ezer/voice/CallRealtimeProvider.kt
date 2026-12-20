@@ -1,4 +1,4 @@
-package com.shlok.ezer.calls
+package com.shlok.ezer.voice
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.JsonObject
@@ -9,7 +9,7 @@ interface CallRealtimeSession : AutoCloseable {
     val inputSampleRate: Int get() = LiveVoiceClient.INPUT_SAMPLE_RATE
     val outputSampleRate: Int get() = LiveVoiceClient.OUTPUT_SAMPLE_RATE
     
-    val playbackBufferBytes: Int get() = CallPlaybackQueue.MAX_PENDING_BYTES
+    val playbackBufferBytes: Int get() = LiveVoiceClient.OUTPUT_SAMPLE_RATE * 2 * 20
     val inputChunkBytes: Int get() = LiveVoiceClient.INPUT_CHUNK_BYTES
     fun sendPcm16(bytes: ByteArray, byteCount: Int = bytes.size): Boolean
     fun sendGreeting(text: String): Boolean

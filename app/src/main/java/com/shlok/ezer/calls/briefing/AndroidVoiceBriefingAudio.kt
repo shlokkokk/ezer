@@ -16,7 +16,7 @@ import android.media.audiofx.AcousticEchoCanceler
 import android.os.SystemClock
 import com.shlok.ezer.calls.CallPlaybackQueue
 import com.shlok.ezer.calls.CallInputPacer
-import com.shlok.ezer.calls.LiveVoiceClient
+import com.shlok.ezer.voice.LiveVoiceClient
 import com.shlok.ezer.voice.pcm16MinBuffer
 import com.shlok.ezer.voice.pcm16Track
 import java.util.concurrent.atomic.AtomicBoolean

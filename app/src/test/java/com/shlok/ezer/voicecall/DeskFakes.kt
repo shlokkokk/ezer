@@ -1,7 +1,7 @@
 package com.shlok.ezer.voicecall
 
-import com.shlok.ezer.calls.CallRealtimeSession
-import com.shlok.ezer.calls.LiveVoiceEvent
+import com.shlok.ezer.voice.CallRealtimeSession
+import com.shlok.ezer.voice.LiveVoiceEvent
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.frontdesk.DeskReport
 import com.shlok.ezer.core.frontdesk.DeskSink
