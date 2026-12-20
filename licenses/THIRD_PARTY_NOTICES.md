@@ -178,6 +178,7 @@ The Apache Software Foundation (https://www.apache.org/).
     `ui-unit`, `ui-util`; `compose.foundation:foundation`, `foundation-layout`; `compose.animation:animation`, `animation-core`;
     `compose.material:material-icons-core`, `material-ripple` (each including its `-android` variant)
   - `compose.material3:material3:1.3.1`
+  - Navigation 3 1.2.2: `androidx.navigation3:navigation3-runtime`, `androidx.navigation3:navigation3-ui`
   - `activity:activity`, `activity-ktx`, `activity-compose`: 1.9.3
   - `window:window`, `window-core`: 1.3.0 (fold posture and hinge information)
   - `lifecycle:*` (common, common-java8, livedata-core, process, runtime, runtime-compose, runtime-ktx, viewmodel,
@@ -597,3 +598,4 @@ IN THE SOFTWARE.
 - Project: https://github.com/tesseract-ocr/tessdata_fast
 - Artifact: `uig.traineddata` (unmodified; placed in `app/src/main/assets/tessdata/`)
 - License: Apache-2.0
+
