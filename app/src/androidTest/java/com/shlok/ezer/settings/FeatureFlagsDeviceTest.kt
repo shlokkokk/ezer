@@ -2,6 +2,7 @@ package com.shlok.ezer.settings
 
 import android.content.Context
 import com.shlok.ezer.capsule.CapsuleMode
+import com.shlok.ezer.capsule.CapsulePrefs
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
@@ -34,10 +35,10 @@ class FeatureFlagsDeviceTest {
         val prefs = context.getSharedPreferences("feature_flags_capsule_test", Context.MODE_PRIVATE)
         try {
             prefs.edit().clear().commit()
-            val flags = FeatureFlags(prefs)
+            val flags = CapsulePrefs(prefs)
             assertEquals(CapsuleMode.Always, flags.capsuleMode())
             flags.setCapsuleMode(CapsuleMode.Off)
-            assertEquals(CapsuleMode.Off, FeatureFlags(prefs).capsuleMode())
+            assertEquals(CapsuleMode.Off, CapsulePrefs(prefs).capsuleMode())
         } finally {
             prefs.edit().clear().commit()
         }

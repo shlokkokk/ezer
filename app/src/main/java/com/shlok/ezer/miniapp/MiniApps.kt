@@ -33,7 +33,7 @@ import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.memory.MemoryRuntime
-import com.shlok.ezer.settings.FeatureFlags
+import com.shlok.ezer.capsule.CapsulePrefs
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.modelFor
 import com.shlok.ezer.voice.SpeechChoice
@@ -127,7 +127,7 @@ class MiniApps private constructor(context: Context) {
             removeFeeds = { MiniAppFeeds.removeAll(app, id) },
             disableShortcut = { MiniAppShortcuts.remove(app, id) },
             unpin = {
-                val flags = FeatureFlags.get(app)
+                val flags = CapsulePrefs.get(app)
                 val canTalk = (app as? EzerApp)?.speech?.choice?.value?.let { it != SpeechChoice.Off } ?: false
                 val slots = flags.capsuleSlots()
                 val next = CapsuleLauncher.unpin(slots, id, canTalk)
