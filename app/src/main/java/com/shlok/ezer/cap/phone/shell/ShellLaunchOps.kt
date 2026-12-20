@@ -62,23 +62,25 @@ internal fun ShellService.linkInUseOnMain(packages: List<String>): Boolean =
     ShellLinks.inUse(packages, tasksOn(Display.DEFAULT_DISPLAY).flatMap(::packagesOf).toSet())
 
 internal fun ShellService.start(displayId: Int, packageName: String, userId: Int): Int = synchronized(launchLock) {
-    if (!ownDisplay(displayId)) return START_ERROR
-    inUseCode(listOf(packageName), displayId, userId) { inUseOnMainScreen(packageName, userId) }?.let { return it }
-    if (resumeKept(displayId, packageName, userId)) return START_OK
-    val intent = launchIntent(packageName, userId) ?: return START_NOT_FOUND
-    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    val options = launchOptions(displayId).toBundle()
-    val component = intent.component
-    if (userId != myUser && component != null && startAsLauncher(component, userId, options)) return START_OK
-    val ok = try {
-        startAsShell(intent, null, options, if (userId == myUser) USER_CURRENT else userId, "$packageName, user $userId")
-    } catch (t: Throwable) {
-        EzerLog.w(TAG, "startActivityAsUser unavailable, falling back to am start", t)
-        val component = intent.component?.flattenToShortString() ?: return START_NOT_FOUND
-        val user = if (userId == myUser) emptyArray() else arrayOf("--user", "$userId")
-        exec("am", "start", *user, "--display", "$displayId", "-n", component) == 0
+    com.shlok.ezer.diag.traceSection("Ezer:Shell.launchStart") {
+        if (!ownDisplay(displayId)) return@traceSection START_ERROR
+        inUseCode(listOf(packageName), displayId, userId) { inUseOnMainScreen(packageName, userId) }?.let { return@traceSection it }
+        if (resumeKept(displayId, packageName, userId)) return@traceSection START_OK
+        val intent = launchIntent(packageName, userId) ?: return@traceSection START_NOT_FOUND
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val options = launchOptions(displayId).toBundle()
+        val component = intent.component
+        if (userId != myUser && component != null && startAsLauncher(component, userId, options)) return@traceSection START_OK
+        val ok = try {
+            startAsShell(intent, null, options, if (userId == myUser) USER_CURRENT else userId, "$packageName, user $userId")
+        } catch (t: Throwable) {
+            EzerLog.w(TAG, "startActivityAsUser unavailable, falling back to am start", t)
+            val component = intent.component?.flattenToShortString() ?: return@traceSection START_NOT_FOUND
+            val user = if (userId == myUser) emptyArray() else arrayOf("--user", "$userId")
+            exec("am", "start", *user, "--display", "$displayId", "-n", component) == 0
+        }
+        if (ok) START_OK else START_ERROR
     }
-    if (ok) START_OK else START_ERROR
 }
 
 internal fun ShellService.startAsLauncher(component: ComponentName, userId: Int, options: Bundle): Boolean = try {
@@ -122,25 +124,27 @@ internal fun ShellService.isCopy(task: Any, packageName: String, userId: Int?): 
     sameCopy(packagesOf(task), runCatching { TASK_INFO.getField("userId").getInt(task) }.getOrNull(), packageName, userId)
 
 internal fun ShellService.restart(displayId: Int, packageName: String, userId: Int): Int = synchronized(launchLock) {
-    if (!ownDisplay(displayId)) return START_ERROR
-    val decision = try {
-        if (onOtherOwnDisplay(listOf(packageName), displayId, userId)) return START_IN_USE_BY_OTHER
-        dropKept(packageName, userId)
-        val displayField = TASK_INFO.getField("displayId")
-        val taskDisplays = allTasks().filter { isCopy(it, packageName, userId) }.map { displayField.getInt(it) }
-        ColdStart.decide(taskDisplays, displayId, inUseOnMainScreen(packageName, userId))
-    } catch (t: Throwable) {
-        EzerLog.e(TAG, "cannot inspect tasks", t)
-        return START_ERROR
-    }
-    if (launchIntent(packageName, userId) == null) return START_NOT_FOUND
-    when (decision) {
-        ColdStart.IN_USE -> START_IN_USE_ON_MAIN
-        ColdStart.WARM -> start(displayId, packageName, userId).let { if (it == START_OK) START_OK_COLD_IGNORED else it }
-        ColdStart.RESTART -> {
-            val user = if (userId == myUser) "current" else "$userId"
-            if (exec("am", "force-stop", "--user", user, packageName) != 0) return START_ERROR
-            start(displayId, packageName, userId)
+    com.shlok.ezer.diag.traceSection("Ezer:Shell.launchRestart") {
+        if (!ownDisplay(displayId)) return@traceSection START_ERROR
+        val decision = try {
+            if (onOtherOwnDisplay(listOf(packageName), displayId, userId)) return@traceSection START_IN_USE_BY_OTHER
+            dropKept(packageName, userId)
+            val displayField = TASK_INFO.getField("displayId")
+            val taskDisplays = allTasks().filter { isCopy(it, packageName, userId) }.map { displayField.getInt(it) }
+            ColdStart.decide(taskDisplays, displayId, inUseOnMainScreen(packageName, userId))
+        } catch (t: Throwable) {
+            EzerLog.e(TAG, "cannot inspect tasks", t)
+            return@traceSection START_ERROR
+        }
+        if (launchIntent(packageName, userId) == null) return@traceSection START_NOT_FOUND
+        when (decision) {
+            ColdStart.IN_USE -> START_IN_USE_ON_MAIN
+            ColdStart.WARM -> start(displayId, packageName, userId).let { if (it == START_OK) START_OK_COLD_IGNORED else it }
+            ColdStart.RESTART -> {
+                val user = if (userId == myUser) "current" else "$userId"
+                if (exec("am", "force-stop", "--user", user, packageName) != 0) return@traceSection START_ERROR
+                start(displayId, packageName, userId)
+            }
         }
     }
 }
@@ -213,28 +217,30 @@ internal fun ShellService.packagesOf(task: Any): List<String> = listOf("baseActi
 }
 
 internal fun ShellService.launchView(displayId: Int, action: String?, uri: String?, packageName: String?): Int = synchronized(launchLock) {
-    if (!ownDisplay(displayId)) return START_ERROR
-    ShellLinks.refuse(action, uri, packageName)?.let { return it }
-    val intent = Intent(action ?: Intent.ACTION_VIEW).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    uri?.let { intent.data = Uri.parse(it) }
-    packageName?.let { intent.setPackage(it) }
-    if (action == null) intent.addCategory(Intent.CATEGORY_BROWSABLE)
-    val candidates = activitiesFor(intent, null) ?: return START_ERROR
-    if (candidates.isEmpty()) return START_UNRESOLVED
-    val handlers = candidates.map { it.first }.distinct()
-    inUseCode(handlers, displayId) { linkInUseOnMain(handlers) }?.let { return it }
-    candidates.singleOrNull()?.let { (pkg, cls) -> intent.component = ComponentName(pkg, cls) }
-    val options = launchOptions(displayId).toBundle()
-    val ok = try {
-        startAsShell(intent, null, options, USER_CURRENT, "link")
-    } catch (t: Throwable) {
-        EzerLog.w(TAG, "startActivityAsUser unavailable, falling back to am start", t)
-        val target = intent.component?.let { listOf("-n", it.flattenToShortString()) }
-            ?: (listOf("-a", intent.action!!) + listOfNotNull(uri?.let { "-d" }, uri) + listOfNotNull(packageName?.let { "-p" }, packageName) +
-                (if (action == null) listOf("-c", Intent.CATEGORY_BROWSABLE) else emptyList()))
-        exec("am", "start", "--display", "$displayId", *target.toTypedArray()) == 0
+    com.shlok.ezer.diag.traceSection("Ezer:Shell.launchView") {
+        if (!ownDisplay(displayId)) return@traceSection START_ERROR
+        ShellLinks.refuse(action, uri, packageName)?.let { return@traceSection it }
+        val intent = Intent(action ?: Intent.ACTION_VIEW).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        uri?.let { intent.data = Uri.parse(it) }
+        packageName?.let { intent.setPackage(it) }
+        if (action == null) intent.addCategory(Intent.CATEGORY_BROWSABLE)
+        val candidates = activitiesFor(intent, null) ?: return@traceSection START_ERROR
+        if (candidates.isEmpty()) return@traceSection START_UNRESOLVED
+        val handlers = candidates.map { it.first }.distinct()
+        inUseCode(handlers, displayId) { linkInUseOnMain(handlers) }?.let { return@traceSection it }
+        candidates.singleOrNull()?.let { (pkg, cls) -> intent.component = ComponentName(pkg, cls) }
+        val options = launchOptions(displayId).toBundle()
+        val ok = try {
+            startAsShell(intent, null, options, USER_CURRENT, "link")
+        } catch (t: Throwable) {
+            EzerLog.w(TAG, "startActivityAsUser unavailable, falling back to am start", t)
+            val target = intent.component?.let { listOf("-n", it.flattenToShortString()) }
+                ?: (listOf("-a", intent.action!!) + listOfNotNull(uri?.let { "-d" }, uri) + listOfNotNull(packageName?.let { "-p" }, packageName) +
+                    (if (action == null) listOf("-c", Intent.CATEGORY_BROWSABLE) else emptyList()))
+            exec("am", "start", "--display", "$displayId", *target.toTypedArray()) == 0
+        }
+        if (ok) START_OK else START_ERROR
     }
-    if (ok) START_OK else START_ERROR
 }
 
 internal fun ShellService.launchShare(displayId: Int, packageName: String, text: String): Int = synchronized(launchLock) {

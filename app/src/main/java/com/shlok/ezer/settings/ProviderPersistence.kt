@@ -45,7 +45,7 @@ internal fun ProviderStore.prune() {
     _configs.value = _configs.value.filter { it.id in used }
 }
 
-internal fun ProviderStore.load() {
+internal fun ProviderStore.load() = com.shlok.ezer.diag.traceSection("Ezer:ProviderStore.load") {
     if (configFile.isFile) runCatching {
         val root = json.parseToJsonElement(configFile.readText()).jsonObject
         _providers.value = root["services"]?.jsonArray?.mapNotNull { runCatching { providerOf(it.jsonObject) }.getOrNull() }.orEmpty()

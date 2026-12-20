@@ -149,7 +149,9 @@ class ConversationStore(
 
     
     fun list(includeArchived: Boolean = false): List<ConversationSummary> =
-        listPage(0, Int.MAX_VALUE, includeArchived = includeArchived)
+        com.shlok.ezer.diag.traceSection("Ezer:ConversationStore.list") {
+            listPage(0, Int.MAX_VALUE, includeArchived = includeArchived)
+        }
 
     
     val search: ConversationSearch = ConversationSearch(::file) { read(it)?.map { record -> record.first } }
@@ -160,7 +162,7 @@ class ConversationStore(
         limit: Int,
         pending: List<ConversationSummary> = emptyList(),
         includeArchived: Boolean = false,
-    ): List<ConversationSummary> {
+    ): List<ConversationSummary> = com.shlok.ezer.diag.traceSection("Ezer:ConversationStore.listPage") {
         ensureIndex()
         synchronized(this) {
             val idx = metas!!
@@ -178,7 +180,7 @@ class ConversationStore(
                     ConversationSummary(id, m.title ?: m.first!!, m.updatedAt, m.pinnedAt, m.page, m.branch, m.archivedAt, m.restoredAt, m.projectId,
                         via = m.firstVia)
                 }
-            return (unsaved + saved).drop(offset).take(limit).toList()
+            (unsaved + saved).drop(offset).take(limit).toList()
         }
     }
 
@@ -743,7 +745,8 @@ class ConversationStore(
 
     
     @Synchronized
-    fun turns(conversationId: String): List<Turn> = records(conversationId).map { it.first }
+    fun turns(conversationId: String): List<Turn> =
+        com.shlok.ezer.diag.traceSection("Ezer:ConversationStore.turns") { records(conversationId).map { it.first } }
 
     private fun callsFile(id: String) = File(dir, "${file(id).name}.calls")
     private val callsJson = Json { ignoreUnknownKeys = true }
@@ -824,25 +827,26 @@ class ConversationStore(
 
     
     @Synchronized
-    fun append(conversationId: String, turn: Turn, files: List<SharedFile> = emptyList(), runEpoch: Long? = null): Boolean {
-        if (runEpoch != null && runEpoch != readEpoch(conversationId)) return false
-        bumpArchiveVersion(conversationId)
-        deleted -= safe(conversationId)
-        archiveFile(conversationId).delete()
-        touch(conversationId) { it.copy(archivedAt = null) }
-        val f = file(conversationId)
-        val prior = if (f.isFile) read(f) else emptyList()
-        if (prior == null) {
-            AtomicFiles.quarantine(f, AtomicFiles.Quarantine.RenameCorrupt, dedupe = false)
+    fun append(conversationId: String, turn: Turn, files: List<SharedFile> = emptyList(), runEpoch: Long? = null): Boolean =
+        com.shlok.ezer.diag.traceSection("Ezer:ConversationStore.append") {
+            if (runEpoch != null && runEpoch != readEpoch(conversationId)) return@traceSection false
+            bumpArchiveVersion(conversationId)
+            deleted -= safe(conversationId)
+            archiveFile(conversationId).delete()
+            touch(conversationId) { it.copy(archivedAt = null) }
+            val f = file(conversationId)
+            val prior = if (f.isFile) read(f) else emptyList()
+            if (prior == null) {
+                AtomicFiles.quarantine(f, AtomicFiles.Quarantine.RenameCorrupt, dedupe = false)
+            }
+            val pendingEdit = pendingEditMetadata.remove(conversationId)
+            val withEdit = if (pendingEdit != null && pendingEdit.first == turn.userText && pendingEdit.second.isNotEmpty()) {
+                turn.copy(editHistory = pendingEdit.second.takeLast(MAX_EDIT_HISTORY))
+            } else turn
+            val stored = if (withEdit.atMs == null) withEdit.copy(atMs = clock()) else withEdit
+            write(conversationId, insertByTime(prior.orEmpty(), stored to files))
+            true
         }
-        val pendingEdit = pendingEditMetadata.remove(conversationId)
-        val withEdit = if (pendingEdit != null && pendingEdit.first == turn.userText && pendingEdit.second.isNotEmpty()) {
-            turn.copy(editHistory = pendingEdit.second.takeLast(MAX_EDIT_HISTORY))
-        } else turn
-        val stored = if (withEdit.atMs == null) withEdit.copy(atMs = clock()) else withEdit
-        write(conversationId, insertByTime(prior.orEmpty(), stored to files))
-        return true
-    }
 
     private val pendingEditMetadata = java.util.concurrent.ConcurrentHashMap<String, Pair<String, List<String>>>()
 

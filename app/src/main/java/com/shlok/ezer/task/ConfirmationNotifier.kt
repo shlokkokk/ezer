@@ -68,12 +68,15 @@ object ConfirmationNotifier {
     const val EXTRA_REQUEST = "confirmation_request"
 
     
-    fun appLabel(context: Context, packageName: String): String = if (packageName == ROOT_CONFIRM_APP) tr(R.string.confirm_root_where) else try {
-        val pm = context.packageManager
-        pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString().ifBlank { packageName }
-    } catch (_: PackageManager.NameNotFoundException) {
-        packageName
-    }
+    fun appLabel(context: Context, packageName: String): String =
+        com.shlok.ezer.diag.traceSection("Ezer:AppLabel.load") {
+            if (packageName == ROOT_CONFIRM_APP) tr(R.string.confirm_root_where) else try {
+                val pm = context.packageManager
+                pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString().ifBlank { packageName }
+            } catch (_: PackageManager.NameNotFoundException) {
+                packageName
+            }
+        }
 
     
     fun requestKey(state: TaskState.WaitingConfirmation): Int = System.identityHashCode(state)

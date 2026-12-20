@@ -12,17 +12,18 @@ import com.shlok.ezer.cap.phone.shell.ShellService.Companion.FLAG_OWN_DISPLAY_GR
 import com.shlok.ezer.cap.phone.shell.ShellService.Companion.displayFlags
 import com.shlok.ezer.cap.phone.shell.ShellService.Companion.IME_POLICY
 
-internal fun ShellService.createVirtualDisplay(surface: Surface, width: Int, height: Int, dpi: Int, trusted: Boolean): Int {
-    val flags = displayFlags(Build.VERSION.SDK_INT, trusted)
-    val vd = displayManager.createVirtualDisplay("ezer-agent", width, height, dpi, surface, flags)
-    val id = vd.display.displayId
-    synchronized(displays) { displays[id] = vd }
-    setFullscreenWindowingMode(id)
-    ensureOrientationWatch()
-    setImePolicy(id)
-    if (DisplayAwake.needed(flags, FLAG_OWN_DISPLAY_GROUP, displayGroup(id))) awake.start(id)
-    return id
-}
+internal fun ShellService.createVirtualDisplay(surface: Surface, width: Int, height: Int, dpi: Int, trusted: Boolean): Int =
+    com.shlok.ezer.diag.traceSection("Ezer:Shell.createVirtualDisplay") {
+        val flags = displayFlags(Build.VERSION.SDK_INT, trusted)
+        val vd = displayManager.createVirtualDisplay("ezer-agent", width, height, dpi, surface, flags)
+        val id = vd.display.displayId
+        synchronized(displays) { displays[id] = vd }
+        setFullscreenWindowingMode(id)
+        ensureOrientationWatch()
+        setImePolicy(id)
+        if (DisplayAwake.needed(flags, FLAG_OWN_DISPLAY_GROUP, displayGroup(id))) awake.start(id)
+        id
+    }
 
 internal fun ShellService.pokeDisplay(displayId: Int): Boolean {
     val (power, method) = userActivity ?: return false

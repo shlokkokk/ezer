@@ -43,11 +43,13 @@ private object AppIcons {
 
     fun cached(pkg: String, px: Int): ImageBitmap? = cache["$pkg@$px"]
 
-    fun load(pm: PackageManager, pkg: String, px: Int): ImageBitmap? = cache["$pkg@$px"] ?: runCatching {
-        val d = pm.getApplicationIcon(pkg)
-        val bmp = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
-        d.setBounds(0, 0, px, px)
-        d.draw(Canvas(bmp))
-        bmp.asImageBitmap()
-    }.getOrNull()?.also { cache["$pkg@$px"] = it }
+    fun load(pm: PackageManager, pkg: String, px: Int): ImageBitmap? = cache["$pkg@$px"] ?: com.shlok.ezer.diag.traceSection("Ezer:AppIcon.load") {
+        runCatching {
+            val d = pm.getApplicationIcon(pkg)
+            val bmp = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
+            d.setBounds(0, 0, px, px)
+            d.draw(Canvas(bmp))
+            bmp.asImageBitmap()
+        }.getOrNull()?.also { cache["$pkg@$px"] = it }
+    }
 }

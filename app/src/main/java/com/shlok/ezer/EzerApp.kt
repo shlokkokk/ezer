@@ -480,6 +480,16 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         val t = com.shlok.ezer.diag.StartupTimer()
         t.step("log init") { EzerLog.init(filesDir) }
         t.step("crash guard") { com.shlok.ezer.diag.CrashGuard.install(this) }
+        if (BuildConfig.DEBUG && android.app.Application.getProcessName() == packageName) {
+            android.os.StrictMode.setThreadPolicy(
+                android.os.StrictMode.ThreadPolicy.Builder()
+                    .detectDiskReads()
+                    .detectDiskWrites()
+                    .detectNetwork()
+                    .penaltyLog()
+                    .build(),
+            )
+        }
         com.shlok.ezer.core.screen.vision.ModelImage.installed = com.shlok.ezer.media.BitmapImageOps
         com.shlok.ezer.cap.phone.a11y.PhoneOcr.arabicScript = com.shlok.ezer.cap.phone.a11y.ArabicScriptOcr(this)
         scope.launch(Dispatchers.IO) {
