@@ -1,7 +1,6 @@
 package com.shlok.ezer.ui.theme
 
 import androidx.compose.ui.graphics.Color
-import com.shlok.ezer.settings.ThemeAccent
 import kotlin.math.pow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame

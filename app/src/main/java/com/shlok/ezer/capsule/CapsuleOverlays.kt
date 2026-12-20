@@ -27,7 +27,7 @@ import kotlinx.coroutines.delay
 @Composable
 internal fun CapsuleController.CardOverlay() {
     val c = card ?: return
-    EzerTheme(reduceMotion = animationsOff(context)) {
+    EzerTheme(appearance = com.shlok.ezer.settings.rememberAppearance(), reduceMotion = animationsOff(context)) {
         val scale = last?.cardScale ?: CapsuleCardScale.DEFAULT
         CompositionLocalProvider(
             LocalDensity provides LocalDensity.current.zoomed(scale.factor),
@@ -74,7 +74,7 @@ internal fun CapsuleController.VoicePanelOverlay() {
     val a = windowOn?.overlays()?.area()
     val top = placedY + room()
     val bottom = placedY + (window?.height ?: 0) - room()
-    EzerTheme(reduceMotion = animationsOff(context)) {
+    EzerTheme(appearance = com.shlok.ezer.settings.rememberAppearance(), reduceMotion = animationsOff(context)) {
         CapsuleVoicePanel(
             talk, top, bottom.coerceAtLeast(top), a?.insetTop ?: 0, a?.insetBottom ?: 0, tapSends = talkInto != null,
             onCancel = if (talkInto != null) ::cancelTalk else null,
@@ -92,7 +92,7 @@ internal fun CapsuleController.CapsuleOverlay() {
     val v = if (n == null || shown.kind == CapsuleKind.HandedOver) shown
         else shown.copy(kind = n.kind, text = n.text, detail = null, count = 0, needCount = 0, pill = true, widthEpoch = -n.id)
     if (edgeHidden && style != CapsuleStyle.DynamicIsland) {
-        EzerTheme(reduceMotion = animationsOff(context)) {
+        EzerTheme(appearance = com.shlok.ezer.settings.rememberAppearance(), reduceMotion = animationsOff(context)) {
             Box(
                 Modifier.size(CapsuleController.BALL_DP.dp),
                 contentAlignment = if (dock.side == DockSide.Right) Alignment.CenterStart else Alignment.CenterEnd,
@@ -109,7 +109,7 @@ internal fun CapsuleController.CapsuleOverlay() {
     CompositionLocalProvider(
         com.shlok.ezer.ui.theme.LocalLogoVersion provides com.shlok.ezer.settings.rememberLogoVersion(),
     ) {
-        EzerTheme(reduceMotion = animationsOff(context)) {
+        EzerTheme(appearance = com.shlok.ezer.settings.rememberAppearance(), reduceMotion = animationsOff(context)) {
             OverlayMotion(open = !tucking && !tuckPending, origin = { TransformOrigin(if (dock.side == DockSide.Right) 1f else 0f, 0.5f) },
                 onClosed = { finishTuck() }, instant = revealInstant) {
                 CapsuleContent(

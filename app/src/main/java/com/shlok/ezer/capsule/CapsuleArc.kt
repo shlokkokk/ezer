@@ -83,7 +83,7 @@ internal fun CapsuleController.ArcOverlay() {
     if (!arcOpen) return
     val frame = arcFrame ?: return
     val view = LocalView.current
-    EzerTheme(reduceMotion = animationsOff(context)) {
+    EzerTheme(appearance = com.shlok.ezer.settings.rememberAppearance(), reduceMotion = animationsOff(context)) {
         ArcContent(
             arcItems, frame, closing = arcClosing, onItem = ::onArcItem, onItemLong = ::onArcItemLong,
             onClose = { closeArc() }, onClosed = ::arcClosed, onShown = { focusFirstArcEntry(view) },

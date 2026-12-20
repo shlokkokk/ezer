@@ -1,4 +1,4 @@
-package com.shlok.ezer.settings
+package com.shlok.ezer.ui.theme
 
 enum class SkinBlur {
     Off, Light, Strong;
