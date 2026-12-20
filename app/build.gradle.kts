@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
@@ -59,8 +58,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    sourceSets.getByName("androidTest").assets.srcDir(rootProject.file("eval/tasks"))
-    sourceSets.getByName("main").jniLibs.srcDir(layout.buildDirectory.dir("generated/tailscale/jniLibs"))
+    sourceSets.getByName("androidTest").assets.directories.add(rootProject.file("eval/tasks").absolutePath)
+    sourceSets.getByName("main").jniLibs.directories.add(layout.buildDirectory.dir("generated/tailscale/jniLibs").get().asFile.absolutePath)
 
     buildTypes {
         if (providers.gradleProperty("devInstall").isPresent) getByName("debug") {
@@ -93,6 +92,7 @@ android {
         compose = true
         aidl = true
         buildConfig = true
+        resValues = true
     }
 
     lint {
@@ -161,20 +161,29 @@ dependencies {
 }
 
 androidComponents {
-    beforeVariants { variant -> if (variant.buildType != "debug") variant.enableUnitTest = false }
+    beforeVariants { variant ->
+        if (variant.buildType != "debug") {
+            (variant as? com.android.build.api.variant.HasHostTestsBuilder)
+                ?.hostTests
+                ?.get(com.android.build.api.variant.HostTestBuilder.UNIT_TEST_TYPE)
+                ?.enable = false
+        }
+    }
 }
 
 val releaseSigning: Map<String, String?> =
     listOf("ezerReleaseStoreFile", "ezerReleaseStorePassword", "ezerReleaseKeyAlias")
         .associateWith { providers.gradleProperty(it).orNull }
-val signReleaseApks by tasks.registering {
+val signReleaseApks = tasks.register("signReleaseApks") {
     description = "Signs the release APKs with the Ezer release key."
     onlyIf { releaseSigning.values.all { it != null } }
     val version = android.defaultConfig.versionName
+    val buildToolsVersion = android.buildToolsVersion
+    val sdkDir = androidComponents.sdkComponents.sdkDirectory
     val dir = layout.buildDirectory.dir("outputs/apk/release")
     val tool = if (System.getProperty("os.name").startsWith("Windows")) "apksigner.bat" else "apksigner"
-    val apksigner = android.sdkDirectory.resolve("build-tools/${android.buildToolsVersion}/$tool")
     doLast {
+        val apksigner = sdkDir.get().asFile.resolve("build-tools/$buildToolsVersion/$tool")
         val out = dir.get().asFile
         mapOf("universal" to "Ezer-v$version.apk", "arm64-v8a" to "Ezer-v$version-arm64.apk").forEach { (abi, name) ->
             val signed = out.resolve(name)

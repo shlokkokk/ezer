@@ -129,8 +129,10 @@ class PackageDependencyTest {
     }
 
     @Test fun appPackageEdgesAreTrackedAndOnlyShrink() {
-        val appRoot = app.takeIf { it.isDirectory } ?: return
-        val topPackages = appRoot.listFiles()?.filter { it.isDirectory }?.map { it.name }?.toSet().orEmpty()
+        val topPackages = appKtFiles.mapNotNull { f ->
+            val rel = appRelPath(f)
+            rel.substringBefore('/').takeIf { '/' in rel }
+        }.toSet()
         assertTrue("Too few top-level app packages (${topPackages.size})", topPackages.size >= 30)
 
         val pkgRef = Regex("""\bcom\.shlok\.ezer\.([a-z][a-z0-9_]*)\b""")
@@ -138,8 +140,9 @@ class PackageDependencyTest {
         val adj = mutableMapOf<String, MutableSet<String>>()
         topPackages.forEach { adj[it] = mutableSetOf() }
 
-        appRoot.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { f ->
-            val srcPkg = f.relativeTo(appRoot).invariantSeparatorsPath.substringBefore('/')
+        appKtFiles.forEach { f ->
+            val rel = appRelPath(f)
+            val srcPkg = rel.substringBefore('/').takeIf { '/' in rel } ?: return@forEach
             if (srcPkg !in topPackages) return@forEach
             f.readLines().forEach { line ->
                 val t = line.trim()
