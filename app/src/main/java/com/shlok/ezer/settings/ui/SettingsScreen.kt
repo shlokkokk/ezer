@@ -140,7 +140,31 @@ fun SettingsScreen(
     
     onOpenModelRoute: ((SettingsModelRoute) -> Unit)? = null,
     
+    navigator: SettingsNavigator? = null,
+    slots: SettingsSlots = SettingsSlots(),
 ) {
+    val effectiveNavigator = navigator ?: remember(
+        onOpenModels, onOpenMemory, onOpenSkills, onOpenFiles, onOpenPlans,
+        onOpenMiniApps, onOpenAbout, onOpenPersonas, onOpenConversation, onOpenModelRoute,
+    ) {
+        SettingsNavigator { route ->
+            when (route) {
+                SettingsRoute.Models -> onOpenModels()
+                SettingsRoute.Memory -> onOpenMemory?.invoke()
+                SettingsRoute.Skills -> onOpenSkills?.invoke()
+                SettingsRoute.Files -> onOpenFiles()
+                SettingsRoute.Plans -> onOpenPlans()
+                SettingsRoute.MiniApps -> onOpenMiniApps()
+                SettingsRoute.About -> onOpenAbout()
+                SettingsRoute.Personas -> onOpenPersonas?.invoke()
+                SettingsRoute.Voice -> onOpenModels()
+                SettingsRoute.Calls -> onOpenModels()
+                SettingsRoute.Capsule -> {}
+                is SettingsRoute.Conversation -> onOpenConversation?.invoke(route.conversationId)
+                is SettingsRoute.ModelRoute -> onOpenModelRoute?.invoke(route.route)
+            }
+        }
+    }
     val configs by store.configs.collectAsState()
     val roles by store.roles.collectAsState()
     val groups by store.groups.collectAsState()
@@ -371,8 +395,13 @@ fun SettingsScreen(
                 operatingPace = operatingPace, onOpenPace = { page = SettingsPage.AppPace },
                 pocketAvailable = remember { com.shlok.ezer.pocket.PocketGuardManager.sensorsAvailable(context) },
                 screenOff = {
-                    com.shlok.ezer.task.ui.ScreenOffGroup((context.applicationContext as com.shlok.ezer.EzerApp).deviceAccess.settings) {
-                        openPermission(SettingsPage.PhoneOps, it)
+                    val slot = slots.screenOff
+                    if (slot != null) {
+                        slot { openPermission(SettingsPage.PhoneOps, it) }
+                    } else {
+                        com.shlok.ezer.task.ui.ScreenOffGroup((context.applicationContext as com.shlok.ezer.EzerApp).deviceAccess.settings) {
+                            openPermission(SettingsPage.PhoneOps, it)
+                        }
                     }
                 },
                 scrollState = pageScrolls.of(SettingsPage.PhoneOps),
