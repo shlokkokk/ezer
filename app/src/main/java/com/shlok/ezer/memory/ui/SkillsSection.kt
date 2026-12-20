@@ -1,4 +1,4 @@
-package com.shlok.ezer.skills.ui
+package com.shlok.ezer.memory.ui
 
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
@@ -29,7 +29,7 @@ import com.shlok.ezer.core.learn.knowledge.FrontMatter
 import com.shlok.ezer.core.learn.skills.SkillImport
 import com.shlok.ezer.core.learn.skills.SkillMeta
 import com.shlok.ezer.chat.AttachFilesProvider
-import com.shlok.ezer.skills.SkillImportFlow
+import com.shlok.ezer.memory.SkillImportFlow
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.CancellationException

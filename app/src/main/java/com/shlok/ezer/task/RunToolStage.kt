@@ -199,7 +199,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         scheduleAdmin = if (allowed.scheduleAdmin) LocalScheduleAdmin(service) else null,
         childHost = childRunner,
         personalSkills = memoryRuntime.skills(),
-        skillFetch = com.shlok.ezer.skills.SkillSources.fetch,
+        skillFetch = com.shlok.ezer.memory.SkillSources.fetch,
         runRecords = (service.application as EzerApp).runRecords.reader(),
         notices = if (allowed.notices && !conditionCheck && FeatureFlags.get(service).proactive()) {
             (service.application as EzerApp).proactive.noticeSource()
