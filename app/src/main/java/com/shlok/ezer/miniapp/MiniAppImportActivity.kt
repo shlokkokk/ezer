@@ -41,10 +41,14 @@ class MiniAppImportActivity : ComponentActivity() {
             val appearance = com.shlok.ezer.settings.rememberAppearance()
             val dark = appearance.isDark(androidx.compose.foundation.isSystemInDarkTheme())
             LaunchedEffect(dark) { systemBarsFor(dark) }
-            EzerTheme(appearance = appearance, dark = dark, reduceMotion = animationsOff(this)) {
-                MiniAppImportScreen(origin, load, onBack = ::finish) { id ->
-                    MiniAppActivity.open(this, id)
-                    finish()
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.shlok.ezer.ui.theme.LocalLogoVersion provides com.shlok.ezer.settings.rememberLogoVersion(),
+            ) {
+                EzerTheme(appearance = appearance, dark = dark, reduceMotion = animationsOff(this)) {
+                    MiniAppImportScreen(origin, load, onBack = ::finish) { id ->
+                        MiniAppActivity.open(this, id)
+                        finish()
+                    }
                 }
             }
         }

@@ -5,14 +5,16 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.net.Uri
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import com.shlok.ezer.settings.FeatureFlags
 import java.io.File
 import java.io.IOException
 import kotlin.math.min
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+
+val LocalLogoVersion = staticCompositionLocalOf { 0L }
 
 data class LogoCrop(val left: Int, val top: Int, val side: Int)
 
@@ -29,7 +31,7 @@ object LogoImage {
     }
 
     
-    suspend fun import(context: Context, uri: Uri): Boolean = withContext(Dispatchers.IO) {
+    suspend fun import(context: Context, uri: Uri): Long? = withContext(Dispatchers.IO) {
         val decoded = try {
             ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { decoder, info, _ ->
                 val w = info.size.width
@@ -39,9 +41,9 @@ object LogoImage {
                 decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
             }
         } catch (e: IOException) {
-            return@withContext false
+            return@withContext null
         } catch (e: RuntimeException) {
-            return@withContext false
+            return@withContext null
         }
         val crop = squareCrop(decoded.width, decoded.height)
         val square = Bitmap.createBitmap(decoded, crop.left, crop.top, crop.side, crop.side)
@@ -58,16 +60,13 @@ object LogoImage {
         }
         if (!written || !tmp.renameTo(target)) {
             tmp.delete()
-            return@withContext false
+            return@withContext null
         }
         cached = null
-        FeatureFlags.get(context).setLogoVersion(System.currentTimeMillis())
-        true
+        System.currentTimeMillis()
     }
 
-    
     fun clear(context: Context) {
-        FeatureFlags.get(context).setLogoVersion(0L)
         file(context).delete()
         cached = null
     }
