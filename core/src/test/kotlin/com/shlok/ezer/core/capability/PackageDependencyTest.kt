@@ -105,4 +105,97 @@ class PackageDependencyTest {
             bad.isEmpty(),
         )
     }
+
+    @Test fun appPackageEdgesAreTrackedAndOnlyShrink() {
+        val appRoot = app.takeIf { it.isDirectory } ?: return
+        val topPackages = appRoot.listFiles()?.filter { it.isDirectory }?.map { it.name }?.toSet().orEmpty()
+        assertTrue("Too few top-level app packages (${topPackages.size})", topPackages.size >= 30)
+
+        val pkgRef = Regex("""\bcom\.shlok\.ezer\.([a-z][a-z0-9_]*)\b""")
+        val currentEdges = sortedSetOf<String>()
+        val adj = mutableMapOf<String, MutableSet<String>>()
+        topPackages.forEach { adj[it] = mutableSetOf() }
+
+        appRoot.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { f ->
+            val srcPkg = f.relativeTo(appRoot).invariantSeparatorsPath.substringBefore('/')
+            if (srcPkg !in topPackages) return@forEach
+            f.readLines().forEach { line ->
+                val t = line.trim()
+                if (t.startsWith("//") || t.startsWith("*") || t.startsWith("/*") || t.startsWith("package ")) return@forEach
+                val code = t.replace(Regex(""""(?:[^"\\]|\\.)*""""), "\"\"").substringBefore("//")
+                pkgRef.findAll(code).forEach { m ->
+                    val dstPkg = m.groupValues[1]
+                    if (dstPkg != srcPkg && dstPkg in topPackages) {
+                        currentEdges += "$srcPkg -> $dstPkg"
+                        adj.getValue(srcPkg) += dstPkg
+                    }
+                }
+            }
+        }
+
+        val sccs = tarjanSccs(topPackages, adj).filter { it.size > 1 }
+        val loopPackages = sccs.sumOf { it.size }
+        println("PackageDependencyTest: ${topPackages.size} app packages, ${currentEdges.size} edges, cycle loop size = $loopPackages packages (SCCs: ${sccs.map { it.size }})")
+
+        val goldenFile = File("../core/src/test/resources/repo-rules/package-edges.txt")
+        if (System.getProperty("ezer.updatePackageEdges") == "true") {
+            goldenFile.parentFile.mkdirs()
+            goldenFile.writeText(currentEdges.joinToString("\n") + "\n", Charsets.UTF_8)
+            return
+        }
+
+        assertTrue("Missing ${goldenFile.path}", goldenFile.isFile)
+        val goldenEdges = goldenFile.readLines().map { it.trim() }.filter { it.isNotBlank() }.toSet()
+        val added = currentEdges - goldenEdges
+        val removed = goldenEdges - currentEdges
+        assertTrue(
+            "New app package dependencies added (cut edges, never add new ones):\n" + added.joinToString("\n"),
+            added.isEmpty(),
+        )
+        assertTrue(
+            "Listed app package dependencies no longer exist — remove them from core/src/test/resources/repo-rules/package-edges.txt:\n" +
+                removed.joinToString("\n"),
+            removed.isEmpty(),
+        )
+    }
+
+    private fun tarjanSccs(nodes: Set<String>, adj: Map<String, Set<String>>): List<List<String>> {
+        var index = 0
+        val indices = mutableMapOf<String, Int>()
+        val lowlink = mutableMapOf<String, Int>()
+        val stack = ArrayDeque<String>()
+        val onStack = mutableSetOf<String>()
+        val out = mutableListOf<List<String>>()
+
+        fun strongConnect(v: String) {
+            indices[v] = index
+            lowlink[v] = index
+            index++
+            stack.addLast(v)
+            onStack += v
+
+            for (w in adj[v].orEmpty()) {
+                if (w !in indices) {
+                    strongConnect(w)
+                    lowlink[v] = minOf(lowlink.getValue(v), lowlink.getValue(w))
+                } else if (w in onStack) {
+                    lowlink[v] = minOf(lowlink.getValue(v), indices.getValue(w))
+                }
+            }
+
+            if (lowlink.getValue(v) == indices.getValue(v)) {
+                val comp = mutableListOf<String>()
+                while (true) {
+                    val w = stack.removeLast()
+                    onStack -= w
+                    comp += w
+                    if (w == v) break
+                }
+                out += comp
+            }
+        }
+
+        nodes.sorted().forEach { if (it !in indices) strongConnect(it) }
+        return out
+    }
 }
