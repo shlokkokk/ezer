@@ -16,7 +16,6 @@ import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.miniapp.ui.MiniAppImportScreen
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.animationsOff
-import com.shlok.ezer.ui.theme.appearanceDark
 import com.shlok.ezer.ui.theme.systemBarsFor
 
 class MiniAppImportActivity : ComponentActivity() {
@@ -39,9 +38,10 @@ class MiniAppImportActivity : ComponentActivity() {
             else -> { -> Result.failure(PackageException("nothing to import", PackageProblem.Empty)) }
         }
         setContent {
-            val dark = appearanceDark()
+            val appearance = com.shlok.ezer.settings.rememberAppearance()
+            val dark = appearance.isDark(androidx.compose.foundation.isSystemInDarkTheme())
             LaunchedEffect(dark) { systemBarsFor(dark) }
-            EzerTheme(dark = dark, reduceMotion = animationsOff(this)) {
+            EzerTheme(appearance = appearance, dark = dark, reduceMotion = animationsOff(this)) {
                 MiniAppImportScreen(origin, load, onBack = ::finish) { id ->
                     MiniAppActivity.open(this, id)
                     finish()

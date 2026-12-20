@@ -32,9 +32,10 @@ class FileViewerActivity : ComponentActivity() {
         val name = intent.getStringExtra(EXTRA_NAME) ?: uri.lastPathSegment.orEmpty()
         val kind = FileViewer.kindOf(this, uri, name)
         setContent {
-            val dark = com.shlok.ezer.ui.theme.appearanceDark()
+            val appearance = com.shlok.ezer.settings.rememberAppearance()
+            val dark = appearance.isDark(androidx.compose.foundation.isSystemInDarkTheme())
             androidx.compose.runtime.LaunchedEffect(dark) { systemBarsFor(dark) }
-            EzerTheme(dark = dark, reduceMotion = animationsOff(this)) {
+            EzerTheme(appearance = appearance, dark = dark, reduceMotion = animationsOff(this)) {
                 com.shlok.ezer.ui.AdaptiveWindow {
                     FileViewerScreen(uri, name, kind, onBack = ::finish)
                 }

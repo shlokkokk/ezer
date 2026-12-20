@@ -206,7 +206,7 @@ private suspend fun CapsuleController.editRegion(bitmap: Bitmap, insetTop: Int, 
             cont.resume(result)
         }
         val opened = host.open(OverlayPlacement(Gravity.TOP or Gravity.START), secure = true) {
-            EzerTheme(reduceMotion = animationsOff(context)) {
+            EzerTheme(appearance = com.shlok.ezer.settings.rememberAppearance(), reduceMotion = animationsOff(context)) {
                 RegionCaptureOverlay(
                     bitmap = bitmap,
                     insetTopPx = insetTop,

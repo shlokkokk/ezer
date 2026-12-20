@@ -20,8 +20,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import com.shlok.ezer.settings.FeatureFlags
-import com.shlok.ezer.settings.ThemeAccent
-import com.shlok.ezer.settings.ThemeMode
+import com.shlok.ezer.ui.theme.ThemeAccent
+import com.shlok.ezer.ui.theme.ThemeMode
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -74,7 +74,12 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
     val scope = rememberCoroutineScope()
     val pickSkin = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch {
-            if (!SkinImage.import(context, uri)) Toast.makeText(context, R.string.skin_failed, Toast.LENGTH_SHORT).show()
+            val imported = SkinImage.import(context, uri)
+            if (imported == null) {
+                Toast.makeText(context, R.string.skin_failed, Toast.LENGTH_SHORT).show()
+            } else {
+                flags.setSkin(flags.skin().copy(version = System.currentTimeMillis(), focus = 0f, hue = imported.hue))
+            }
         }
     }
     val logoVersion by remember(flags) { flags.logoVersionChanges() }.collectAsState(flags.logoVersion())
@@ -118,7 +123,10 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
                     RowChevron()
                 }
                 if (skin.active) {
-                    ListRow(null, stringResource(R.string.skin_clear), onClick = { SkinImage.clear(context) }, modifier = Modifier.testTag("skin-clear"))
+                    ListRow(null, stringResource(R.string.skin_clear), onClick = {
+                        SkinImage.clear(context)
+                        flags.setSkin(flags.skin().copy(version = 0L, hue = null))
+                    }, modifier = Modifier.testTag("skin-clear"))
                     SkinControls(skin, flags::setSkin)
                 }
             }

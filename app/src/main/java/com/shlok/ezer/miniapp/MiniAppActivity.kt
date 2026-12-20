@@ -74,7 +74,6 @@ import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.animationsOff
-import com.shlok.ezer.ui.theme.appearanceDark
 import com.shlok.ezer.ui.theme.systemBarsFor
 import com.shlok.ezer.ui.viewer.FileViewer
 import kotlinx.coroutines.CompletableDeferred
@@ -115,9 +114,10 @@ class MiniAppActivity : ComponentActivity() {
         setTaskDescription(ActivityManager.TaskDescription(entry.name))
         lifecycleScope.launch(Dispatchers.IO) { runCatching { mini.store.update(appId) { it.copy(usedMs = mini.store.clock()) } } }
         setContent {
-            val dark = appearanceDark()
+            val appearance = com.shlok.ezer.settings.rememberAppearance()
+            val dark = appearance.isDark(androidx.compose.foundation.isSystemInDarkTheme())
             LaunchedEffect(dark) { systemBarsFor(dark) }
-            EzerTheme(dark = dark, reduceMotion = animationsOff(this)) {
+            EzerTheme(appearance = appearance, dark = dark, reduceMotion = animationsOff(this)) {
                 Screen(entry, dark)
             }
         }

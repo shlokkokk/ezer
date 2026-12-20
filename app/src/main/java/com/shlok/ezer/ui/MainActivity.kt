@@ -82,7 +82,6 @@ import com.shlok.ezer.ui.components.glassSource
 import com.shlok.ezer.ui.components.rememberGlassBackdrop
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.animationsOff
-import com.shlok.ezer.ui.theme.appearanceDark
 import com.shlok.ezer.ui.theme.systemBarsFor
 import com.shlok.ezer.voicecall.ui.VoiceCallDeps
 import com.shlok.ezer.task.screenConversations
@@ -211,10 +210,11 @@ class MainActivity : ComponentActivity() {
             requestedSharedDraft == null &&
             !isShareIntent(intent)
         setContent {
-            val dark = appearanceDark()
+            val appearance = com.shlok.ezer.settings.rememberAppearance()
+            val dark = appearance.isDark(androidx.compose.foundation.isSystemInDarkTheme())
             var showSplash by rememberSaveable { mutableStateOf(coldMainLaunch) }
             LaunchedEffect(dark) { systemBarsFor(dark) }
-            EzerTheme(dark = dark, reduceMotion = animationsOff(this)) {
+            EzerTheme(appearance = appearance, dark = dark, reduceMotion = animationsOff(this)) {
                 Box(Modifier.fillMaxSize()) {
                     KeyboardDismissArea(Modifier.fillMaxSize()) {
                         EzerRoot(
