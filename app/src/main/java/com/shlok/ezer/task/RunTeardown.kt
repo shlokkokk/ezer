@@ -4,7 +4,7 @@ import com.shlok.ezer.diag.EzerLog
 import android.util.Log
 import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.chat.ConversationStore
-import com.shlok.ezer.task.ConfirmationNotifier
+import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.JudgedOutcome
 import com.shlok.ezer.core.agent.LearnGate
@@ -77,7 +77,7 @@ internal class RunTeardown(
         val lang = com.shlok.ezer.i18n.AppLanguage.resolved(service).tag
         val labels = ToolLabels()
         return StopSummary.plain(k?.agent?.taskText ?: goal, events, null, labels::label, {
-            ConfirmationNotifier.appLabel(service, it)
+            AppLabels.label(service, it)
         }, language = lang)
     }
 
@@ -92,7 +92,7 @@ internal class RunTeardown(
         val lang = com.shlok.ezer.i18n.AppLanguage.resolved(service).tag
         val labels = ToolLabels()
         return StopSummary(light ?: main, main, language = lang).summarize(k?.agent?.taskText ?: goal, events, draft, labels::label) {
-            ConfirmationNotifier.appLabel(service, it)
+            AppLabels.label(service, it)
         }
     }
 
@@ -156,7 +156,7 @@ internal class RunTeardown(
         val events = withContext(Dispatchers.IO) { runCatching { kit()?.runRecords?.events(runId) }.getOrNull() } ?: return
         val labels = ToolLabels()
         val recorded = TaskMemoryRecorder.record(goal, events, System.currentTimeMillis(), UUID.randomUUID().toString(), labels::label) {
-            ConfirmationNotifier.appLabel(service, it)
+            AppLabels.label(service, it)
         } ?: return
         val task = NoticeRuns.summary(recorded, events, noticeTurnInContext = noticeTainted())
         withContext(Dispatchers.IO) {

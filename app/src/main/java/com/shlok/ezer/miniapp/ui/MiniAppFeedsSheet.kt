@@ -36,7 +36,7 @@ import com.shlok.ezer.miniapp.MiniAppFeeds
 import com.shlok.ezer.miniapp.MiniApps
 import com.shlok.ezer.proactive.ListenerComponent
 import com.shlok.ezer.proactive.NoticeListenerService
-import com.shlok.ezer.task.ConfirmationNotifier
+import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.EmptyNote
@@ -84,7 +84,7 @@ fun MiniAppFeedsSheet(appId: String, onDismiss: () -> Unit) {
                 val states = mini.store.entry(appId)?.feeds.orEmpty()
                 val pkgs = feeds.flatMap { shownApps(states[it.id], it) }.distinct()
                 val authorized = listenerAccess(context)
-                FeedsView(feeds, states, authorized, pkgs.associateWith { ConfirmationNotifier.appLabel(context, it) })
+                FeedsView(feeds, states, authorized, pkgs.associateWith { AppLabels.label(context, it) })
             }.getOrNull()
         }
     }
@@ -251,6 +251,6 @@ private fun launcherApps(context: Context, chosen: List<String>): List<PickApp> 
     val launchable = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
         .map { it.activityInfo.packageName }
     return (launchable + chosen).distinct().filter { it != context.packageName }
-        .map { PickApp(it, ConfirmationNotifier.appLabel(context, it)) }
+        .map { PickApp(it, AppLabels.label(context, it)) }
         .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.label })
 }

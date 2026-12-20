@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import com.shlok.ezer.task.ConfirmationNotifier
+import com.shlok.ezer.platform.AppLabels
 
 internal object TeachApps {
     fun launchers(context: Context): Set<String> = runCatching {
@@ -19,5 +19,5 @@ internal object TeachApps {
     }.getOrDefault(emptySet())
 
     fun label(context: Context, packageName: String): String =
-        runCatching { ConfirmationNotifier.appLabel(context, packageName) }.getOrDefault(packageName)
+        runCatching { AppLabels.label(context, packageName) }.getOrDefault(packageName)
 }

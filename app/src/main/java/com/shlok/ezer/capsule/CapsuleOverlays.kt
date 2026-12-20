@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.task.ConfirmationNotifier
+import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.task.TaskService
 import com.shlok.ezer.chat.ui.ChatCopy
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -140,7 +140,7 @@ internal fun CapsuleController.elapsed(startedAt: Long?): String? {
     return ChatCopy.clock(now - startedAt)
 }
 
-internal fun CapsuleController.appLabel(pkg: String): String = appLabels.getOrPut(pkg) { ConfirmationNotifier.appLabel(context, pkg) }
+internal fun CapsuleController.appLabel(pkg: String): String = appLabels.getOrPut(pkg) { AppLabels.label(context, pkg) }
 
 internal fun CapsuleController.reasonLabel(reason: String): String? = when (reason) {
     "captcha" -> R.string.takeover_reason_captcha

@@ -121,7 +121,7 @@ class ProactiveRuntime(
         digest = { true },
         journalStore = NoticeJournalFile(app.filesDir, KeystoreKeyCipher(NoticeJournalFile.KEY_ALIAS)),
         digestStore = DigestFile(app.filesDir, PlainData.codec(DigestFile.KEY_ALIAS)),
-        appLabel = { com.shlok.ezer.task.ConfirmationNotifier.appLabel(app, it) },
+        appLabel = { com.shlok.ezer.platform.AppLabels.label(app, it) },
         contactStore = ContactPoolFile(app.filesDir, PlainData.codec(ContactPoolFile.KEY_ALIAS)),
         purges = prefs,
         log = { Log.i(TAG, it) },
@@ -257,7 +257,7 @@ class ProactiveRuntime(
         if (!(_enabled.value && FeatureFlags.get(app).proactive())) return null
         return object : NoticeSource {
             override val zone: java.time.ZoneId get() = java.time.ZoneId.systemDefault()
-            override fun appLabel(packageName: String) = com.shlok.ezer.task.ConfirmationNotifier.appLabel(app, packageName)
+            override fun appLabel(packageName: String) = com.shlok.ezer.platform.AppLabels.label(app, packageName)
             override suspend fun read(fromMs: Long, toMs: Long): NoticeView? =
                 kotlinx.coroutines.withTimeoutOrNull(NOTICES_WAIT_MS) {
                     scope.async { learn.notices(fromMs, toMs) }.await()
@@ -497,7 +497,7 @@ class ProactiveRuntime(
 
     
     private fun talkItem(h: com.shlok.ezer.core.proactive.NoticeHint, now: Long) = NoticeTalk.Item(
-        app = com.shlok.ezer.task.ConfirmationNotifier.appLabel(app, h.packageName),
+        app = com.shlok.ezer.platform.AppLabels.label(app, h.packageName),
         time = DateUtils.formatSameDayTime(h.postedAtMs, now, java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).toString(),
         title = h.title, text = h.text, reason = h.reason,
     )

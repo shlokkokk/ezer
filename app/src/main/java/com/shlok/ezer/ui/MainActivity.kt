@@ -66,7 +66,7 @@ import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.CurrentChat
 import com.shlok.ezer.chat.SharedDraft
 import com.shlok.ezer.chat.SharedDraftImporter
-import com.shlok.ezer.task.ConfirmationNotifier
+import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.core.learn.replay.restored
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.i18n.AppLanguage
@@ -996,7 +996,7 @@ private fun EzerRoot(
         }
         Route.Source -> {
             val vm = remember(sourceRunId, sourceLegacyText) {
-                SourceViewModel(app.runRecords, sourceRunId, sourceLegacyText) { ConfirmationNotifier.appLabel(context, it) }
+                SourceViewModel(app.runRecords, sourceRunId, sourceLegacyText) { AppLabels.label(context, it) }
             }
             SourceScreen(vm, back)
         }
