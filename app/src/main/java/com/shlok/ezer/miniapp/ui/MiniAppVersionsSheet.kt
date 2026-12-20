@@ -58,6 +58,7 @@ fun MiniAppVersionsSheet(appId: String, onDismiss: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var ask by remember { mutableStateOf<SnapshotAsk?>(null) }
 
+    val resources = androidx.compose.ui.platform.LocalResources.current
     fun use(version: Int, useSnapshot: Boolean) {
         if (busy) return
         busy = true
@@ -68,7 +69,7 @@ fun MiniAppVersionsSheet(appId: String, onDismiss: () -> Unit) {
             }
             busy = false
             when (result) {
-                RollbackResult.Done -> Toast.makeText(context, context.getString(R.string.miniapp_version_done, version), Toast.LENGTH_SHORT).show()
+                RollbackResult.Done -> Toast.makeText(context, resources.getString(R.string.miniapp_version_done, version), Toast.LENGTH_SHORT).show()
                 is RollbackResult.NeedsSnapshot -> ask = SnapshotAsk(version, result.atMs, result.newerRows)
                 RollbackResult.NoSnapshot -> Toast.makeText(context, R.string.miniapp_version_no_snapshot, Toast.LENGTH_LONG).show()
                 null -> Toast.makeText(context, R.string.miniapp_version_failed, Toast.LENGTH_SHORT).show()

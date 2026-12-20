@@ -183,7 +183,7 @@ internal fun LibraryDayHeader(label: String) {
 @Composable
 internal fun dayLabel(at: Long?): String {
     if (at == null) return stringResource(R.string.file_library_unknown_time)
-    val locale = Locale.getDefault()
+    val locale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
     val formatter = remember(locale) {
         DateTimeFormatter.ofPattern(AndroidDateFormat.getBestDateTimePattern(locale, "MMMd"), locale)
     }

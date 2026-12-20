@@ -71,6 +71,7 @@ internal fun MiniAppImportScreen(
                 Details(p, origin)
                 problem?.let { FooterNote(it, color = EzerTheme.colors.bad) }
                 RowActions {
+                    val resources = androidx.compose.ui.platform.LocalResources.current
                     EzerButton(stringResource(R.string.add), {
                         busy = true
                         problem = null
@@ -80,21 +81,21 @@ internal fun MiniAppImportScreen(
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (e: Exception) {
-                                problem = context.getString(R.string.miniapp_import_failed, e.message ?: e.javaClass.simpleName)
+                                problem = resources.getString(R.string.miniapp_import_failed, e.message ?: e.javaClass.simpleName)
                                 busy = false
                                 return@launch
                             }
                             when (val o = r.outcome) {
                                 is SaveOutcome.Saved -> {
                                     val name = o.entry.name
-                                    val text = r.dataError?.let { context.getString(R.string.miniapp_import_done_data_failed, name, context.getString(dataReason(it))) }
-                                        ?: context.getString(R.string.miniapp_import_done, name)
+                                    val text = r.dataError?.let { resources.getString(R.string.miniapp_import_done_data_failed, name, resources.getString(dataReason(it))) }
+                                        ?: resources.getString(R.string.miniapp_import_done, name)
                                     Toast.makeText(context, text, Toast.LENGTH_LONG).show()
                                     onAdded(o.entry.id)
                                 }
-                                is SaveOutcome.ProbeFailed -> problem = context.getString(R.string.miniapp_import_probe_failed, o.errors.joinToString("; "))
-                                is SaveOutcome.Invalid -> problem = context.getString(R.string.miniapp_import_failed, o.issues.joinToString("; "))
-                                else -> problem = context.getString(R.string.miniapp_import_failed, o.toString())
+                                is SaveOutcome.ProbeFailed -> problem = resources.getString(R.string.miniapp_import_probe_failed, o.errors.joinToString("; "))
+                                is SaveOutcome.Invalid -> problem = resources.getString(R.string.miniapp_import_failed, o.issues.joinToString("; "))
+                                else -> problem = resources.getString(R.string.miniapp_import_failed, o.toString())
                             }
                             busy = false
                         }
