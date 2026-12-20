@@ -79,7 +79,7 @@ class BundledScriptsManifestTest {
     
     @Test fun everyShippedScriptHasATest() {
         val catalog = GuideCatalog.loadBundled()
-        val tests = listOf("src/test", "../app/src/test", "../app/src/androidTest").map(::File)
+        val tests = com.shlok.ezer.core.RepoSources().allTestDirs()
             .flatMap { d -> d.walkTopDown().filter { it.isFile && it.extension == "kt" && it.name != "BundledScriptsManifestTest.kt" }.toList() }
             .map { it.readText() }
         assertTrue("no test sources found", tests.isNotEmpty())

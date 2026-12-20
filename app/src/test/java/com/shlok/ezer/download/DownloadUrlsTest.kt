@@ -46,7 +46,7 @@ class DownloadUrlsTest {
 
     
     @Test fun packAcceptsEveryBundledCatalogUrl() {
-        val catalog = VoicePackCatalog.parse(File("src/main/assets/voice-models/catalog.json").readText()) { _, _ -> true }
+        val catalog = VoicePackCatalog.parse(com.shlok.ezer.core.RepoSources().findAsset("voice-models/catalog.json").readText()) { _, _ -> true }
         for (entry in catalog.packs) for (f in entry.files) {
             val r = catalog.releaseUrl(entry, f)
             DownloadUrls.requireTrusted(r, r, mirrors, null)

@@ -58,7 +58,7 @@ class McpLogosTest {
     }
 
     @Test fun bundledAssetUsesCurrentFormatAndValidEntries() {
-        val text = java.io.File("src/main/assets/mcp/mcp-logos.json").readText()
+        val text = com.shlok.ezer.core.RepoSources().findAsset("mcp/mcp-logos.json").readText()
         val root = kotlinx.serialization.json.Json.parseToJsonElement(text) as kotlinx.serialization.json.JsonObject
         assertEquals("2", root["formatVersion"].toString())
         val logos = McpLogos.parse(text)

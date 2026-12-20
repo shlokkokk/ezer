@@ -57,10 +57,13 @@ class ResFileTexts(folder: String, private val locale: Locale) : UiTexts {
 
         /** Every language folder that ships UI text, so a new pack is covered without editing any test. */
         val languages: List<Pair<String, Locale>> by lazy {
-            (File("src/main/res").listFiles { f -> f.isDirectory && (f.name == "values" || f.name.startsWith("values-")) } ?: emptyArray())
-                .filter { it.name != "values-night" && resFiles(it.name).isNotEmpty() }
-                .sortedBy { it.name }
-                .map { it.name to localeOf(it.name) }
+            com.shlok.ezer.core.RepoSources().allResDirs()
+                .flatMap { res -> res.listFiles { f -> f.isDirectory && (f.name == "values" || f.name.startsWith("values-")) }?.toList().orEmpty() }
+                .map { it.name }
+                .distinct()
+                .filter { it != "values-night" && resFiles(it).isNotEmpty() }
+                .sorted()
+                .map { it to localeOf(it) }
         }
 
         private fun localeOf(folder: String): Locale = when {
@@ -70,7 +73,8 @@ class ResFileTexts(folder: String, private val locale: Locale) : UiTexts {
         }
 
         fun resFiles(folder: String): List<File> =
-            (File("src/main/res/$folder").listFiles { f -> f.name.startsWith("strings") && f.name.endsWith(".xml") } ?: emptyArray())
+            com.shlok.ezer.core.RepoSources().allResDirs()
+                .flatMap { res -> (File(res, folder).listFiles { f -> f.name.startsWith("strings") && f.name.endsWith(".xml") } ?: emptyArray()).toList() }
                 .sortedBy { it.name }
 
         private fun names(cls: Class<*>): Map<Int, String> = cls.fields.associate { it.getInt(null) to it.name }

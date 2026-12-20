@@ -126,6 +126,7 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.window)
+    implementation(libs.androidx.tracing.ktx)
     implementation(libs.androidx.webkit)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.okhttp)
@@ -203,3 +204,91 @@ tasks.matching { it.name == "assembleRelease" }.configureEach { finalizedBy(sign
 tasks.withType<Test>().configureEach {
     inputs.file(rootProject.file("licenses/THIRD_PARTY_NOTICES.md")).withPropertyName("thirdPartyNotices")
 }
+
+val checkMergedManifest by tasks.registering {
+    group = "verification"
+    description = "Checks merged debug manifest permissions, components, exported flags, authorities, and intent filters against golden file."
+    dependsOn("processDebugMainManifest")
+    val manifestFile = layout.buildDirectory.file("intermediates/merged_manifest/debug/processDebugMainManifest/AndroidManifest.xml")
+    val goldenFile = rootProject.file("core/src/test/resources/repo-rules/merged-manifest.txt")
+    val update = providers.gradleProperty("updateMergedManifest").isPresent
+    inputs.file(manifestFile).withPropertyName("mergedDebugManifest")
+    if (goldenFile.isFile) inputs.file(goldenFile).withPropertyName("mergedManifestGolden")
+    doLast {
+        val androidNs = "http://schemas.android.com/apk/res/android"
+        val doc = javax.xml.parsers.DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+            .newDocumentBuilder().parse(manifestFile.get().asFile)
+        val pkg = doc.documentElement.getAttribute("package")
+        val basePkg = pkg.removeSuffix(".dev").removeSuffix(".logs")
+        fun norm(v: String): String = if (pkg != basePkg) v.replace(pkg, basePkg) else v
+
+        val lines = mutableListOf<String>()
+        listOf("uses-permission", "uses-permission-sdk-23", "permission").forEach { tag ->
+            val nodes = doc.getElementsByTagName(tag)
+            val entries = (0 until nodes.length).map { i ->
+                val el = nodes.item(i) as org.w3c.dom.Element
+                "$tag\t${norm(el.getAttributeNS(androidNs, "name"))}"
+            }.sorted()
+            lines += entries
+        }
+
+        val compEntries = listOf("activity", "activity-alias", "service", "receiver", "provider").flatMap { tag ->
+            val nodes = doc.getElementsByTagName(tag)
+            (0 until nodes.length).map { i ->
+                val el = nodes.item(i) as org.w3c.dom.Element
+                val rawName = el.getAttributeNS(androidNs, "name")
+                val fullName = if (rawName.startsWith(".")) "$basePkg$rawName" else norm(rawName)
+                val exported = el.getAttributeNS(androidNs, "exported").ifEmpty { "<unset>" }
+                val perm = el.getAttributeNS(androidNs, "permission").takeIf { it.isNotEmpty() }?.let { " perm=${norm(it)}" }.orEmpty()
+                val auth = el.getAttributeNS(androidNs, "authorities").takeIf { it.isNotEmpty() }?.let { " auth=${norm(it)}" }.orEmpty()
+
+                val filterEls = el.getElementsByTagName("intent-filter")
+                val filters = (0 until filterEls.length).map { fi ->
+                    val fEl = filterEls.item(fi) as org.w3c.dom.Element
+                    fun attrs(childTag: String, attr: String): List<String> {
+                        val list = fEl.getElementsByTagName(childTag)
+                        return (0 until list.length).mapNotNull { ci ->
+                            (list.item(ci) as org.w3c.dom.Element).getAttributeNS(androidNs, attr).takeIf { it.isNotEmpty() }
+                        }.map(::norm).sorted()
+                    }
+                    val actions = attrs("action", "name")
+                    val cats = attrs("category", "name")
+                    val schemes = attrs("data", "scheme")
+                    val hosts = attrs("data", "host")
+                    buildList {
+                        if (actions.isNotEmpty()) add("a=${actions.joinToString(",")}")
+                        if (cats.isNotEmpty()) add("c=${cats.joinToString(",")}")
+                        if (schemes.isNotEmpty()) add("s=${schemes.joinToString(",")}")
+                        if (hosts.isNotEmpty()) add("h=${hosts.joinToString(",")}")
+                    }.joinToString(" ")
+                }.filter { it.isNotEmpty() }.sorted()
+                val filterPart = if (filters.isNotEmpty()) " filters=[${filters.joinToString(" | ")}]" else ""
+                "$tag\t$fullName\texported=$exported$perm$auth$filterPart"
+            }
+        }.sorted()
+        lines += compEntries
+
+        val rendered = lines.joinToString("\n") + "\n"
+        if (update) {
+            goldenFile.parentFile.mkdirs()
+            goldenFile.writeText(rendered, Charsets.UTF_8)
+            logger.lifecycle("Updated ${goldenFile.relativeTo(rootProject.projectDir)} (${lines.size} entries)")
+        } else {
+            check(goldenFile.isFile) { "Missing ${goldenFile.path}; run :app:checkMergedManifest -PupdateMergedManifest to create it." }
+            val expected = goldenFile.readText(Charsets.UTF_8).replace("\r\n", "\n")
+            if (expected != rendered) {
+                val expSet = expected.lines().filter { it.isNotBlank() }
+                val actSet = rendered.lines().filter { it.isNotBlank() }
+                val added = actSet - expSet.toSet()
+                val removed = expSet - actSet.toSet()
+                error(
+                    "Merged debug manifest changed!\n" +
+                        (if (added.isNotEmpty()) "Added:\n${added.joinToString("\n") { "  + $it" }}\n" else "") +
+                        (if (removed.isNotEmpty()) "Removed:\n${removed.joinToString("\n") { "  - $it" }}\n" else "") +
+                        "If intentional, run :app:checkMergedManifest -PupdateMergedManifest",
+                )
+            }
+        }
+    }
+}
+tasks.matching { it.name == "assembleDebug" }.configureEach { finalizedBy(checkMergedManifest) }

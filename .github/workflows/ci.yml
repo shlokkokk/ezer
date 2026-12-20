@@ -17,6 +17,43 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      android: ${{ steps.filter.outputs.android }}
+      cli: ${{ steps.filter.outputs.cli }}
+      relay: ${{ steps.filter.outputs.relay }}
+    steps:
+      - uses: actions/checkout@v7
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 0
+      - id: filter
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "android=true" >> "$GITHUB_OUTPUT"
+            echo "cli=true" >> "$GITHUB_OUTPUT"
+            echo "relay=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.sha }}")
+          if echo "$CHANGED" | grep -qE '^(app/|core/|companions/tailscale/|gradle/|build\.gradle\.kts|settings\.gradle\.kts|gradle\.properties|tools/check\.sh|\.github/workflows/ci\.yml)'; then
+            echo "android=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "android=false" >> "$GITHUB_OUTPUT"
+          fi
+          if echo "$CHANGED" | grep -qE '^(companions/ezer/|core/|tools/|plugins/|\.github/workflows/ci\.yml)'; then
+            echo "cli=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "cli=false" >> "$GITHUB_OUTPUT"
+          fi
+          if echo "$CHANGED" | grep -qE '^(companions/relay/|core/|tools/check\.sh|\.github/workflows/ci\.yml)'; then
+            echo "relay=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "relay=false" >> "$GITHUB_OUTPUT"
+          fi
+
   core:
     name: core (JVM)
     runs-on: ubuntu-latest
@@ -46,25 +83,34 @@ jobs:
 
   cli:
     name: cli (Python)
+    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Skip when no CLI or tool files changed
+        if: needs.changes.outputs.cli != 'true'
+        run: echo "No CLI, core, or tool files changed; skipping cli job."
       - uses: actions/checkout@v7
+        if: needs.changes.outputs.cli == 'true'
       - uses: actions/setup-java@v6
+        if: needs.changes.outputs.cli == 'true'
         with:
           distribution: temurin
           java-version: "17"
       - uses: actions/setup-python@v7
+        if: needs.changes.outputs.cli == 'true'
         with:
           python-version: "3.12"
       - uses: gradle/actions/setup-gradle@v6
+        if: needs.changes.outputs.cli == 'true'
         with:
           cache-provider: basic
       # Exact commands are in tools/check.sh (the same script used locally).
       - name: CLI contract and tool tests
+        if: needs.changes.outputs.cli == 'true'
         run: tools/check.sh cli
       - name: Upload test reports
-        if: failure()
+        if: failure() && needs.changes.outputs.cli == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: cli-test-results
@@ -76,32 +122,42 @@ jobs:
 
   app:
     name: app (Android)
+    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
+      - name: Skip when no Android or core files changed
+        if: needs.changes.outputs.android != 'true'
+        run: echo "No Android, core, or build files changed; skipping app job."
       - uses: actions/checkout@v7
+        if: needs.changes.outputs.android == 'true'
       - uses: actions/setup-java@v6
+        if: needs.changes.outputs.android == 'true'
         with:
           distribution: temurin
           java-version: "17"
       # compileSdk 36; build tools version follows the AGP 8.7.3 default. The action also accepts the SDK licenses.
       - uses: android-actions/setup-android@v4
+        if: needs.changes.outputs.android == 'true'
         with:
           packages: "platform-tools platforms;android-36 build-tools;35.0.0"
       # The debug build includes the "Use Tailscale" child process (companions/tailscale), compiled with Go at build time.
       - uses: actions/setup-go@v7
+        if: needs.changes.outputs.android == 'true'
         with:
           go-version-file: companions/tailscale/go.mod
           cache: true
           cache-dependency-path: companions/tailscale/go.sum
       - uses: gradle/actions/setup-gradle@v6
+        if: needs.changes.outputs.android == 'true'
         with:
           cache-provider: basic
       # Unit tests, debug build and device test compilation (not executed); lint runs in parallel in app-lint.
       - name: Unit tests, debug build and device test compilation
+        if: needs.changes.outputs.android == 'true'
         run: tools/check.sh app-build
       - name: Upload test reports
-        if: failure()
+        if: failure() && needs.changes.outputs.android == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: app-test-results
@@ -113,29 +169,39 @@ jobs:
 
   app-lint:
     name: app-lint (Android Lint)
+    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - name: Skip when no Android or core files changed
+        if: needs.changes.outputs.android != 'true'
+        run: echo "No Android, core, or build files changed; skipping app-lint job."
       - uses: actions/checkout@v7
+        if: needs.changes.outputs.android == 'true'
       - uses: actions/setup-java@v6
+        if: needs.changes.outputs.android == 'true'
         with:
           distribution: temurin
           java-version: "17"
       - uses: android-actions/setup-android@v4
+        if: needs.changes.outputs.android == 'true'
         with:
           packages: "platform-tools platforms;android-36 build-tools;35.0.0"
       - uses: actions/setup-go@v7
+        if: needs.changes.outputs.android == 'true'
         with:
           go-version-file: companions/tailscale/go.mod
           cache: true
           cache-dependency-path: companions/tailscale/go.sum
       - uses: gradle/actions/setup-gradle@v6
+        if: needs.changes.outputs.android == 'true'
         with:
           cache-provider: basic
       - name: Android Lint
+        if: needs.changes.outputs.android == 'true'
         run: tools/check.sh app-lint
       - name: Upload lint report
-        if: failure()
+        if: failure() && needs.changes.outputs.android == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: app-lint-results
@@ -145,27 +211,36 @@ jobs:
 
   relay:
     name: relay (Go)
+    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Skip when no relay or core files changed
+        if: needs.changes.outputs.relay != 'true'
+        run: echo "No relay or core files changed; skipping relay job."
       - uses: actions/checkout@v7
+        if: needs.changes.outputs.relay == 'true'
       - uses: actions/setup-java@v6
+        if: needs.changes.outputs.relay == 'true'
         with:
           distribution: temurin
           java-version: "17"
       - uses: actions/setup-go@v7
+        if: needs.changes.outputs.relay == 'true'
         with:
           go-version-file: companions/relay/go.mod
           cache: true
           cache-dependency-path: companions/relay/go.sum
       - uses: gradle/actions/setup-gradle@v6
+        if: needs.changes.outputs.relay == 'true'
         with:
           cache-provider: basic
       # Go unit tests and the full Kotlin → gateway → tunnel path; commands in tools/check.sh.
       - name: Relay unit and integration tests
+        if: needs.changes.outputs.relay == 'true'
         run: tools/check.sh relay
       - name: Upload test reports
-        if: failure()
+        if: failure() && needs.changes.outputs.relay == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: relay-test-results

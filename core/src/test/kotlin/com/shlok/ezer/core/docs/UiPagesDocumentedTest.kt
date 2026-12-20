@@ -1,11 +1,13 @@
 package com.shlok.ezer.core.docs
 
+import com.shlok.ezer.core.RepoSources
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
 class UiPagesDocumentedTest {
-    private val root = File("..").canonicalFile
+    private val sources = RepoSources()
+    private val root = sources.root
 
     
     private val docs by lazy {
@@ -14,14 +16,15 @@ class UiPagesDocumentedTest {
 
     
     private val routes by lazy {
-        val text = File(root, "app/src/main/java/com/shlok/ezer/ui/Navigation.kt").readText()
+        val text = sources.findSourceFile("ui/Navigation.kt").readText()
         ENUM.find(text)?.groupValues?.get(1).orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
     }
 
     
     private val activities by lazy {
-        val manifest = File(root, "app/src/main/AndroidManifest.xml").readText()
-        ACTIVITY.findAll(manifest).map { it.groupValues[1].substringAfterLast('.') }.toList()
+        sources.allMainManifests().flatMap { manifest ->
+            ACTIVITY.findAll(manifest.readText()).map { it.groupValues[1].substringAfterLast('.') }.toList()
+        }.distinct()
     }
 
     private val pages by lazy { routes + activities }

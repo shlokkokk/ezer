@@ -1,12 +1,14 @@
 package com.shlok.ezer.core.capability
 
+import com.shlok.ezer.core.RepoSources
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
 class PackageDependencyTest {
-    private val core = File("src/main/kotlin/com/shlok/ezer/core")
-    private val app = File("../app/src/main/java/com/shlok/ezer")
+    private val sources = RepoSources()
+    private val core = File(sources.root, "core/src/main/kotlin/com/shlok/ezer/core")
+    private val appKtFiles by lazy { sources.allKtFiles(includeCore = false, includeAppAndFeatures = true) }
     private val ref = Regex("""com\.shlok\.ezer\.(core\.)?(cap\.([a-z0-9_]+)|assembly|screen\.uistate)\b""")
 
     private class Use(val file: File, val line: Int, val text: String, val target: String)
@@ -27,10 +29,31 @@ class PackageDependencyTest {
         return if (rel.startsWith("cap/")) rel.removePrefix("cap/").substringBefore('/') else null
     }
 
+    private fun appRelPath(f: File): String {
+        val p = f.invariantSeparatorsPath
+        val marker = "/com/shlok/ezer/"
+        val idx = p.indexOf(marker)
+        return if (idx >= 0) p.substring(idx + marker.length) else f.name
+    }
+
+    private fun appCapOf(f: File): String? {
+        val rel = appRelPath(f)
+        return if (rel.startsWith("cap/")) rel.removePrefix("cap/").substringBefore('/') else null
+    }
+
+    private fun usesIn(files: List<File>): List<Use> = files.flatMap { f ->
+        f.readLines().asSequence().mapIndexedNotNull { i, line ->
+            val t = line.trim()
+            if (t.startsWith("//") || t.startsWith("*") || t.startsWith("/*") || t.startsWith("package ")) null else Triple(i, line, t)
+        }.flatMap { (i, line, _) ->
+            ref.findAll(line).map { m -> Use(f, i + 1, line.trim(), (m.groupValues[1] + m.groupValues[2]).removeSuffix(".")) }
+        }.toList()
+    }
+
     private fun report(bad: List<Use>, root: File) = bad.joinToString("\n") { "${it.file.relativeTo(root)}:${it.line}: ${it.text}" }
 
     @Test fun sourcesAreFound() {
-        assertTrue("Cannot find the source dir (working dir should be core/)", core.isDirectory && File(core, "cap").isDirectory)
+        assertTrue("Cannot find core/app source dirs", core.isDirectory && File(core, "cap").isDirectory && appKtFiles.size >= 500)
     }
 
     @Test fun coreDoesNotKnowCapabilities() {
@@ -67,13 +90,12 @@ class PackageDependencyTest {
     }
 
     @Test fun appCapabilitiesDoNotKnowEachOther() {
-        if (!File(app, "cap").isDirectory) return
-        val bad = uses(app).filter { u ->
-            val own = capOf(app, u.file) ?: return@filter false
+        val bad = usesIn(appKtFiles).filter { u ->
+            val own = appCapOf(u.file) ?: return@filter false
             val other = u.target.removePrefix("core.").removePrefix("cap.")
             u.target.contains("cap.") && other != own
         }
-        assertTrue("Capability dirs in the app reference each other:\n" + report(bad, app), bad.isEmpty())
+        assertTrue("Capability dirs in the app reference each other:\n" + report(bad, sources.root), bad.isEmpty())
     }
 
     
@@ -85,9 +107,9 @@ class PackageDependencyTest {
 
     
     @Test fun appCapabilitiesDoNotKnowFeatures() {
-        val cap = File(app, "cap")
-        if (!cap.isDirectory) return
-        val bad = cap.walkTopDown().filter { it.isFile && it.extension == "kt" }.flatMap { f ->
+        val capFiles = appKtFiles.filter { appRelPath(it).startsWith("cap/") }
+        assertTrue("No cap/ files discovered", capFiles.size >= 50)
+        val bad = capFiles.flatMap { f ->
             f.readLines().asSequence().mapIndexedNotNull { i, line ->
                 val t = line.trim()
                 if (t.startsWith("//") || t.startsWith("*") || t.startsWith("/*") || t.startsWith("package ")) return@mapIndexedNotNull null
@@ -96,7 +118,7 @@ class PackageDependencyTest {
                     val parts = path.split('.')
                     val allowed = if (parts[0] == "ui") path == "ui.theme" || path.startsWith("ui.theme.") else parts[0] in capAllowed && "ui" !in parts
                     !allowed
-                }?.let { "${f.relativeTo(app)}:${i + 1}: $t" }
+                }?.let { "${appRelPath(f)}:${i + 1}: $t" }
             }.toList()
         }.toList()
         assertTrue(
@@ -104,5 +126,98 @@ class PackageDependencyTest {
                 " or register with the capability layer; move strings and plain data classes to the capability layer or core; open screens by component name. Allowed packages are in capAllowed.\n" + bad.joinToString("\n"),
             bad.isEmpty(),
         )
+    }
+
+    @Test fun appPackageEdgesAreTrackedAndOnlyShrink() {
+        val appRoot = app.takeIf { it.isDirectory } ?: return
+        val topPackages = appRoot.listFiles()?.filter { it.isDirectory }?.map { it.name }?.toSet().orEmpty()
+        assertTrue("Too few top-level app packages (${topPackages.size})", topPackages.size >= 30)
+
+        val pkgRef = Regex("""\bcom\.shlok\.ezer\.([a-z][a-z0-9_]*)\b""")
+        val currentEdges = sortedSetOf<String>()
+        val adj = mutableMapOf<String, MutableSet<String>>()
+        topPackages.forEach { adj[it] = mutableSetOf() }
+
+        appRoot.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { f ->
+            val srcPkg = f.relativeTo(appRoot).invariantSeparatorsPath.substringBefore('/')
+            if (srcPkg !in topPackages) return@forEach
+            f.readLines().forEach { line ->
+                val t = line.trim()
+                if (t.startsWith("//") || t.startsWith("*") || t.startsWith("/*") || t.startsWith("package ")) return@forEach
+                val code = t.replace(Regex(""""(?:[^"\\]|\\.)*""""), "\"\"").substringBefore("//")
+                pkgRef.findAll(code).forEach { m ->
+                    val dstPkg = m.groupValues[1]
+                    if (dstPkg != srcPkg && dstPkg in topPackages) {
+                        currentEdges += "$srcPkg -> $dstPkg"
+                        adj.getValue(srcPkg) += dstPkg
+                    }
+                }
+            }
+        }
+
+        val sccs = tarjanSccs(topPackages, adj).filter { it.size > 1 }
+        val loopPackages = sccs.sumOf { it.size }
+        println("PackageDependencyTest: ${topPackages.size} app packages, ${currentEdges.size} edges, cycle loop size = $loopPackages packages (SCCs: ${sccs.map { it.size }})")
+
+        val goldenFile = File("../core/src/test/resources/repo-rules/package-edges.txt")
+        if (System.getProperty("ezer.updatePackageEdges") == "true") {
+            goldenFile.parentFile.mkdirs()
+            goldenFile.writeText(currentEdges.joinToString("\n") + "\n", Charsets.UTF_8)
+            return
+        }
+
+        assertTrue("Missing ${goldenFile.path}", goldenFile.isFile)
+        val goldenEdges = goldenFile.readLines().map { it.trim() }.filter { it.isNotBlank() }.toSet()
+        val added = currentEdges - goldenEdges
+        val removed = goldenEdges - currentEdges
+        assertTrue(
+            "New app package dependencies added (cut edges, never add new ones):\n" + added.joinToString("\n"),
+            added.isEmpty(),
+        )
+        assertTrue(
+            "Listed app package dependencies no longer exist — remove them from core/src/test/resources/repo-rules/package-edges.txt:\n" +
+                removed.joinToString("\n"),
+            removed.isEmpty(),
+        )
+    }
+
+    private fun tarjanSccs(nodes: Set<String>, adj: Map<String, Set<String>>): List<List<String>> {
+        var index = 0
+        val indices = mutableMapOf<String, Int>()
+        val lowlink = mutableMapOf<String, Int>()
+        val stack = ArrayDeque<String>()
+        val onStack = mutableSetOf<String>()
+        val out = mutableListOf<List<String>>()
+
+        fun strongConnect(v: String) {
+            indices[v] = index
+            lowlink[v] = index
+            index++
+            stack.addLast(v)
+            onStack += v
+
+            for (w in adj[v].orEmpty()) {
+                if (w !in indices) {
+                    strongConnect(w)
+                    lowlink[v] = minOf(lowlink.getValue(v), lowlink.getValue(w))
+                } else if (w in onStack) {
+                    lowlink[v] = minOf(lowlink.getValue(v), indices.getValue(w))
+                }
+            }
+
+            if (lowlink.getValue(v) == indices.getValue(v)) {
+                val comp = mutableListOf<String>()
+                while (true) {
+                    val w = stack.removeLast()
+                    onStack -= w
+                    comp += w
+                    if (w == v) break
+                }
+                out += comp
+            }
+        }
+
+        nodes.sorted().forEach { if (it !in indices) strongConnect(it) }
+        return out
     }
 }
