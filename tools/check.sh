@@ -25,12 +25,20 @@ cli() {
   "$PY" -m unittest discover -s tools/release -p 'test_*.py' -v
 }
 
-app() {
+app-build() {
   (cd companions/tailscale && go vet ./... && go test ./...)
   # assembleDebug covers packaging paths unit tests cannot reach; device tests are compiled, not run.
   ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:compileDebugAndroidTestKotlin --stacktrace
+}
+
+app-lint() {
   # Existing issues are frozen in app/lint-baseline.xml; only new error-level issues fail.
   ./gradlew :app:lintDebug --stacktrace
+}
+
+app() {
+  app-build
+  app-lint
 }
 
 relay() {
@@ -43,7 +51,7 @@ steps=("$@")
 [ ${#steps[@]} -eq 0 ] && steps=(core cli app relay)
 for s in "${steps[@]}"; do
   case "$s" in
-    core|cli|app|relay) echo "== $s"; "$s" ;;
-    *) echo "Unknown check section: $s (choose core, cli, app, relay)" >&2; exit 2 ;;
+    core|cli|app|app-build|app-lint|relay) echo "== $s"; "$s" ;;
+    *) echo "Unknown check section: $s (choose core, cli, app, app-build, app-lint, relay)" >&2; exit 2 ;;
   esac
 done
