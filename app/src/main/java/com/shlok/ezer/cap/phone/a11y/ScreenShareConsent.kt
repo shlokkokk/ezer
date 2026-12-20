@@ -13,6 +13,8 @@ import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
 import com.shlok.ezer.settings.AppAccessStore
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.ui.theme.animationsOff
+import com.shlok.ezer.ui.theme.rememberConfiguredAppearance
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
@@ -28,7 +30,10 @@ internal suspend fun requestScreenShare(service: ScreenAccessibility, store: App
             continuation.resume(allowed)
         }
         window = service.overlays().open(OverlayPlacement(Gravity.CENTER), onOutside = { finish(0) }) {
-            EzerTheme {
+            EzerTheme(
+                appearance = rememberConfiguredAppearance(),
+                reduceMotion = animationsOff(service),
+            ) {
                 Surface { Column(Modifier.widthIn(max = 340.dp).padding(20.dp)) {
                     Text(stringResource(R.string.appaccess_share_title, label))
                     Text(stringResource(R.string.appaccess_share_body))
