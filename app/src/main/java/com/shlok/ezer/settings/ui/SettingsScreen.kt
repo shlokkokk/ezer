@@ -187,11 +187,12 @@ fun SettingsScreen(
     val discord = remember { (context.applicationContext as com.shlok.ezer.EzerApp).discord }
     val slack = remember { (context.applicationContext as com.shlok.ezer.EzerApp).slack }
     val flags = remember { FeatureFlags.get(context) }
+    val capsulePrefs = remember { com.shlok.ezer.capsule.CapsulePrefs.get(context) }
     var splashSkip by remember { mutableStateOf(flags.splashSkip()) }
     var operatingPace by remember { mutableStateOf(flags.operatingPace()) }
-    val capsuleMode by remember(flags) { flags.capsuleModeChanges() }.collectAsState(flags.capsuleMode())
-    var capsuleIdleOpacity by remember { mutableStateOf(flags.capsuleIdleOpacity()) }
-    var capsuleCardScale by remember { mutableStateOf(flags.capsuleCardScale()) }
+    val capsuleMode by remember(capsulePrefs) { capsulePrefs.capsuleModeChanges() }.collectAsState(capsulePrefs.capsuleMode())
+    var capsuleIdleOpacity by remember { mutableStateOf(capsulePrefs.capsuleIdleOpacity()) }
+    var capsuleCardScale by remember { mutableStateOf(capsulePrefs.capsuleCardScale()) }
     val language = remember { AppLanguage.current(context) }
     var speed by remember { mutableStateOf(flags.speedFlags()) }
     val scope = rememberCoroutineScope()
@@ -383,13 +384,13 @@ fun SettingsScreen(
         SettingsPage.Recommendations -> RecommendedTasksScreen(recommendedTasks, onBack = back, onUse = onUseSavedTask)
         SettingsPage.Capsule -> CapsuleScreen(
             capsuleMode, onMode = {
-                flags.setCapsuleMode(it)
+                capsulePrefs.setCapsuleMode(it)
                 if (CapsuleSetup.needsAccessibility(it, ScreenAccessibility.instance.value != null)) onFix(Fix.OpenAccessibility)
             }, onBack = back,
             idleOpacity = capsuleIdleOpacity,
-            onIdleOpacity = { flags.setCapsuleIdleOpacity(it); capsuleIdleOpacity = it },
+            onIdleOpacity = { capsulePrefs.setCapsuleIdleOpacity(it); capsuleIdleOpacity = it },
             cardScale = capsuleCardScale,
-            onCardScale = { flags.setCapsuleCardScale(it); capsuleCardScale = it },
+            onCardScale = { capsulePrefs.setCapsuleCardScale(it); capsuleCardScale = it },
             onOpenEntries = { page = SettingsPage.CapsuleEntries },
         )
         SettingsPage.CapsuleEntries -> CapsuleEntriesScreen(onBack = back)

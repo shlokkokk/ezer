@@ -35,11 +35,12 @@ class UpgradeCompatibilityDeviceTest {
                 .commit()
 
             val flags = FeatureFlags(prefs)
+            val capsule = com.shlok.ezer.capsule.CapsulePrefs(prefs)
             assertEquals(ThemeMode.Dark, flags.themeMode())
             assertEquals(ThemeAccent.Teal, flags.themeAccent())
-            assertEquals(CapsuleStyle.DynamicIsland, flags.capsuleStyle())
-            assertEquals(CapsuleDock(DockSide.Left, 0.35f), flags.capsuleDock())
-            assertEquals(0.42f, flags.capsuleCardFraction(), 0.0001f)
+            assertEquals(CapsuleStyle.DynamicIsland, capsule.capsuleStyle())
+            assertEquals(CapsuleDock(DockSide.Left, 0.35f), capsule.capsuleDock())
+            assertEquals(0.42f, capsule.capsuleCardFraction(), 0.0001f)
         } finally {
             context.deleteSharedPreferences(prefsName)
         }

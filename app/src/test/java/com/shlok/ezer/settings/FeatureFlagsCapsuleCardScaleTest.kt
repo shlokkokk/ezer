@@ -1,6 +1,7 @@
 package com.shlok.ezer.settings
 
 import com.shlok.ezer.capsule.CapsuleCardScale
+import com.shlok.ezer.capsule.CapsulePrefs
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
@@ -11,7 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class FeatureFlagsCapsuleCardScaleTest {
-    private fun flags() = FeatureFlags(FeatureFlagsCapsuleTest.MemoryPrefs())
+    private fun flags() = CapsulePrefs(FeatureFlagsCapsuleTest.MemoryPrefs())
 
     @Test fun defaultsToNormal() {
         assertEquals(CapsuleCardScale.Normal, flags().capsuleCardScale())
@@ -19,9 +20,9 @@ class FeatureFlagsCapsuleCardScaleTest {
 
     @Test fun choiceIsKeptAndUnknownFallsBack() {
         val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
-        val flags = FeatureFlags(prefs)
+        val flags = CapsulePrefs(prefs)
         flags.setCapsuleCardScale(CapsuleCardScale.XLarge)
-        assertEquals(CapsuleCardScale.XLarge, FeatureFlags(prefs).capsuleCardScale())
+        assertEquals(CapsuleCardScale.XLarge, CapsulePrefs(prefs).capsuleCardScale())
         prefs.edit().putInt("capsule_card_scale", 101).commit()
         assertEquals(CapsuleCardScale.Normal, flags.capsuleCardScale())
     }
