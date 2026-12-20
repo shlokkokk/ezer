@@ -72,7 +72,7 @@ import com.shlok.ezer.ui.theme.EzerMotion
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
-import com.shlok.ezer.browser.ui.findActivity
+import com.shlok.ezer.platform.findActivity
 import com.shlok.ezer.ui.LocalAdaptiveLayout
 
 @Composable

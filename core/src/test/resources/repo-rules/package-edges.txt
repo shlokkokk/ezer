@@ -36,12 +36,12 @@ browser -> capsule
 browser -> chat
 browser -> diag
 browser -> i18n
+browser -> platform
 browser -> settings
 browser -> takeover
 browser -> task
 browser -> ui
 calls -> backup
-calls -> browser
 calls -> cap
 calls -> channel
 calls -> chat
@@ -50,6 +50,7 @@ calls -> diag
 calls -> frontdesk
 calls -> i18n
 calls -> memory
+calls -> platform
 calls -> settings
 calls -> shell
 calls -> task
@@ -96,6 +97,7 @@ chat -> frontdesk
 chat -> i18n
 chat -> memory
 chat -> miniapp
+chat -> platform
 chat -> record
 chat -> settings
 chat -> takeover
@@ -114,9 +116,9 @@ discord -> i18n
 discord -> settings
 discord -> ui
 download -> about
-export -> browser
 export -> cap
 export -> chat
+export -> platform
 export -> ui
 files -> cap
 files -> chat
@@ -297,6 +299,7 @@ ui -> frontdesk
 ui -> i18n
 ui -> memory
 ui -> miniapp
+ui -> platform
 ui -> self
 ui -> settings
 ui -> setup
