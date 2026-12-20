@@ -6,6 +6,7 @@ import com.shlok.ezer.core.device.access.AppAccessState
 import com.shlok.ezer.core.tool.FakeScreen
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Method
+import java.lang.reflect.Modifier
 import java.lang.reflect.Proxy
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
@@ -129,7 +130,9 @@ class AppAccessScreenPortTest {
         }
     }
 
-    private fun portMembers(): List<Method> = ScreenPort::class.java.methods.filter { it.name !in OWN }
+    private fun portMembers(): List<Method> = ScreenPort::class.java.methods.filter {
+        !Modifier.isStatic(it.modifiers) && !it.isSynthetic && it.name !in OWN
+    }
 
     
     private fun recordingPort(reached: MutableSet<String>): ScreenPort =
