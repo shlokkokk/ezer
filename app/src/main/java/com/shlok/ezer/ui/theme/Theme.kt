@@ -40,8 +40,14 @@ object EzerMotion {
     fun <T> switch(reduceMotion: Boolean): AnimationSpec<T> = if (reduceMotion) snap() else tween(SWITCH_MS, easing = Decelerate)
 }
 
-fun animationsOff(context: Context): Boolean =
-    (com.shlok.ezer.task.TaskRecovery.userAnimatorScale(context)
+@Volatile
+var animatorScaleProvider: ((Context) -> Float?)? = null
+
+fun animationsOff(
+    context: Context,
+    userAnimatorScale: () -> Float? = { animatorScaleProvider?.invoke(context) },
+): Boolean =
+    (userAnimatorScale()
         ?: Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)) == 0f
 
 val LocalReduceMotion = staticCompositionLocalOf { false }
