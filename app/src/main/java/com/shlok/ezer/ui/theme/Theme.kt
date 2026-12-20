@@ -18,21 +18,16 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
-import com.shlok.ezer.settings.FeatureFlags
-import com.shlok.ezer.settings.ThemeAccent
-import com.shlok.ezer.settings.ThemeMode
 
 object EzerMotion {
     const val PAGE_MS = 220
@@ -59,24 +54,17 @@ object EzerTheme {
         @Composable @ReadOnlyComposable get() = LocalReduceMotion.current
 }
 
-@Composable
-fun appearanceDark(): Boolean {
-    val context = LocalContext.current
-    val flags = remember(context) { FeatureFlags.get(context) }
-    val mode by remember(flags) { flags.themeModeChanges() }.collectAsState(flags.themeMode())
-    return when (mode) {
-        ThemeMode.System -> isSystemInDarkTheme()
+@Immutable
+data class Appearance(
+    val mode: ThemeMode = ThemeMode.System,
+    val accent: ThemeAccent = ThemeAccent.Blue,
+    val skin: SkinSpec = SkinSpec(),
+) {
+    fun isDark(systemDark: Boolean): Boolean = when (mode) {
+        ThemeMode.System -> systemDark
         ThemeMode.Light -> false
         ThemeMode.Dark -> true
     }
-}
-
-@Composable
-fun appearanceAccent(): ThemeAccent {
-    val context = LocalContext.current
-    val flags = remember(context) { FeatureFlags.get(context) }
-    val accent by remember(flags) { flags.themeAccentChanges() }.collectAsState(flags.themeAccent())
-    return accent
 }
 
 fun ComponentActivity.systemBarsFor(dark: Boolean) {
@@ -91,12 +79,27 @@ fun ComponentActivity.systemBarsFor(dark: Boolean) {
 
 @Composable
 fun EzerTheme(
-    dark: Boolean = appearanceDark(),
-    accent: ThemeAccent = appearanceAccent(),
+    appearance: Appearance,
+    dark: Boolean = appearance.isDark(isSystemInDarkTheme()),
+    reduceMotion: Boolean = false,
+    content: @Composable () -> Unit,
+) = EzerTheme(
+    dark = dark,
+    accent = appearance.accent,
+    skin = appearance.skin,
+    reduceMotion = reduceMotion,
+    content = content,
+)
+
+@Composable
+fun EzerTheme(
+    dark: Boolean = isSystemInDarkTheme(),
+    accent: ThemeAccent = ThemeAccent.Blue,
+    skin: SkinSpec = SkinSpec(),
     reduceMotion: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val imageHue = appearanceSkin().accentHue
+    val imageHue = skin.accentHue
     val colors = remember(dark, accent, imageHue) {
         val base = palette(dark, accent)
         if (imageHue == null) base else SkinAccent.tone(imageHue, dark).let { (color, on) -> base.withAccent(color, on) }
@@ -111,6 +114,7 @@ fun EzerTheme(
         LocalLayoutDirection provides layoutDirection,
         LocalEzerColors provides colors,
         LocalReduceMotion provides reduceMotion,
+        LocalSkinSpec provides skin,
     ) {
         MaterialTheme(colorScheme = materialColors, typography = EzerTypography) {
             CompositionLocalProvider(LocalContentColor provides colors.ink, content = content)

@@ -2,6 +2,8 @@ package com.shlok.ezer.settings
 
 import com.shlok.ezer.capsule.CapsuleMode
 import com.shlok.ezer.core.cap.phone.OperatingPace
+import com.shlok.ezer.ui.theme.ThemeAccent
+import com.shlok.ezer.ui.theme.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

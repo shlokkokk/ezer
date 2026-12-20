@@ -1,7 +1,6 @@
 package com.shlok.ezer.ui.theme
 
 import androidx.compose.ui.graphics.Color
-import com.shlok.ezer.settings.SkinSpec
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

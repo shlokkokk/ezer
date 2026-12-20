@@ -13,7 +13,6 @@ import com.shlok.ezer.cap.sandbox.WorkspaceKey
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.animationsOff
-import com.shlok.ezer.ui.theme.appearanceDark
 import com.shlok.ezer.ui.theme.systemBarsFor
 
 class TerminalActivity : ComponentActivity() {
@@ -30,9 +29,10 @@ class TerminalActivity : ComponentActivity() {
         val title = intent.getStringExtra(EXTRA_TITLE)
         val app = applicationContext as EzerApp
         setContent {
-            val dark = appearanceDark()
+            val appearance = com.shlok.ezer.settings.rememberAppearance()
+            val dark = appearance.isDark(androidx.compose.foundation.isSystemInDarkTheme())
             LaunchedEffect(dark) { systemBarsFor(dark) }
-            EzerTheme(dark = dark, reduceMotion = animationsOff(this)) {
+            EzerTheme(appearance = appearance, dark = dark, reduceMotion = animationsOff(this)) {
                 TerminalRoute(app, conversationId, workspaceKey, title, onDone = ::finish)
             }
         }

@@ -8,7 +8,6 @@ import android.net.Uri
 import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -25,9 +24,6 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import com.shlok.ezer.settings.FeatureFlags
-import com.shlok.ezer.settings.SkinBlur
-import com.shlok.ezer.settings.SkinSpec
 import java.io.File
 import java.io.IOException
 import kotlin.math.max
@@ -46,7 +42,9 @@ object SkinImage {
     private fun file(context: Context) = File(File(context.filesDir, DIR), FILE)
 
     
-    suspend fun import(context: Context, uri: Uri): Boolean = withContext(Dispatchers.IO) {
+    data class Imported(val hue: Float?)
+
+    suspend fun import(context: Context, uri: Uri): Imported? = withContext(Dispatchers.IO) {
         val metrics = context.resources.displayMetrics
         val maxSide = max(metrics.widthPixels, metrics.heightPixels)
         val bitmap = try {
@@ -58,9 +56,9 @@ object SkinImage {
                 decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
             }
         } catch (e: IOException) {
-            return@withContext false
+            return@withContext null
         } catch (e: RuntimeException) {
-            return@withContext false
+            return@withContext null
         }
         val hue = SkinAccent.hue(pixels(shrink(bitmap, 48)))
         val target = file(context)
@@ -75,17 +73,12 @@ object SkinImage {
         }
         if (!written || !tmp.renameTo(target)) {
             tmp.delete()
-            return@withContext false
+            return@withContext null
         }
-        val flags = FeatureFlags.get(context)
-        flags.setSkin(flags.skin().copy(version = System.currentTimeMillis(), focus = 0f, hue = hue))
-        true
+        Imported(hue)
     }
 
-    
     fun clear(context: Context) {
-        val flags = FeatureFlags.get(context)
-        flags.setSkin(flags.skin().copy(version = 0L, hue = null))
         file(context).delete()
         cached = null
     }
@@ -158,19 +151,11 @@ class SkinBackdrop(image: ImageBitmap) {
 }
 
 val LocalSkinBackdrop = staticCompositionLocalOf<SkinBackdrop?> { null }
+val LocalSkinSpec = staticCompositionLocalOf { SkinSpec() }
 
 @Composable
-fun appearanceSkin(): SkinSpec {
+fun rememberSkinBackdrop(spec: SkinSpec = LocalSkinSpec.current): SkinBackdrop? {
     val context = LocalContext.current
-    val flags = remember(context) { FeatureFlags.get(context) }
-    val spec by remember(flags) { flags.skinChanges() }.collectAsState(flags.skin())
-    return spec
-}
-
-@Composable
-fun rememberSkinBackdrop(): SkinBackdrop? {
-    val context = LocalContext.current
-    val spec = appearanceSkin()
     val image by produceState(SkinImage.cachedFor(spec.version, spec.blur), spec.version, spec.blur) {
         value = withContext(Dispatchers.IO) { SkinImage.load(context, spec.version, spec.blur) }
     }
