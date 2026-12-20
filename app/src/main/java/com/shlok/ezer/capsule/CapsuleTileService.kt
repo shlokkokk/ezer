@@ -12,7 +12,7 @@ import android.widget.Toast
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
-import com.shlok.ezer.settings.FeatureFlags
+import com.shlok.ezer.capsule.CapsulePrefs
 import com.shlok.ezer.task.TaskService
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.combine
@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.combine
 class CapsuleTileService : TileService() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var listening: Job? = null
-    private val flags get() = FeatureFlags.get(this)
+    private val flags get() = CapsulePrefs.get(this)
 
     override fun onStartListening() {
         super.onStartListening()

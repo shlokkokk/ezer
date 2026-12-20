@@ -1,6 +1,7 @@
 package com.shlok.ezer.settings
 
 import com.shlok.ezer.capsule.CapsuleMode
+import com.shlok.ezer.capsule.CapsulePrefs
 import com.shlok.ezer.core.cap.phone.OperatingPace
 import com.shlok.ezer.ui.theme.ThemeAccent
 import com.shlok.ezer.ui.theme.ThemeMode
@@ -34,7 +35,7 @@ class SelfConfigImplTest {
         assertNull(s.set("accent_color", "Purple"))
         assertEquals(ThemeAccent.Purple, f.themeAccent())
         assertNull(s.set("capsule", "off"))
-        assertEquals(CapsuleMode.Off, f.capsuleMode())
+        assertEquals(CapsuleMode.Off, CapsulePrefs(f.prefs).capsuleMode())
     }
 
     @Test fun badValuesAndUnknownKeysAreReported() {

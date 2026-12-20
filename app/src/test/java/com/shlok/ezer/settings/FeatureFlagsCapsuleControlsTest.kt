@@ -1,6 +1,7 @@
 package com.shlok.ezer.settings
 
 import com.shlok.ezer.capsule.CapsuleMode
+import com.shlok.ezer.capsule.CapsulePrefs
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -13,8 +14,8 @@ class FeatureFlagsCapsuleControlsTest {
     @Test fun tileRestoresEachExistingDisplayModeAcrossInstances() {
         for (mode in listOf(CapsuleMode.Always, CapsuleMode.DuringTasks)) {
             val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
-            val ui = FeatureFlags(prefs)
-            val tile = FeatureFlags(prefs)
+            val ui = CapsulePrefs(prefs)
+            val tile = CapsulePrefs(prefs)
             ui.setCapsuleMode(mode)
             tile.toggleCapsule()
             assertEquals(CapsuleMode.Off, ui.capsuleMode())
@@ -25,17 +26,17 @@ class FeatureFlagsCapsuleControlsTest {
 
     @Test fun automaticHidePreferencesDefaultOffAndPersist() {
         val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
-        val flags = FeatureFlags(prefs)
+        val flags = CapsulePrefs(prefs)
         assertFalse(flags.capsuleHideFullscreen())
         assertFalse(flags.capsuleHideAtEdge())
         flags.setCapsuleHideFullscreen(true)
         flags.setCapsuleHideAtEdge(true)
-        assertTrue(FeatureFlags(prefs).capsuleHideFullscreen())
-        assertTrue(FeatureFlags(prefs).capsuleHideAtEdge())
+        assertTrue(CapsulePrefs(prefs).capsuleHideFullscreen())
+        assertTrue(CapsulePrefs(prefs).capsuleHideAtEdge())
     }
 
     @Test fun fullscreenPreferenceEmitsLiveChanges() = runTest {
-        val flags = FeatureFlags(FeatureFlagsCapsuleTest.MemoryPrefs())
+        val flags = CapsulePrefs(FeatureFlagsCapsuleTest.MemoryPrefs())
         val values = mutableListOf<Boolean>()
         val job = launch { flags.capsuleHideFullscreenChanges().take(3).toList(values) }
         runCurrent()
@@ -48,7 +49,7 @@ class FeatureFlagsCapsuleControlsTest {
 
 
     @Test fun edgePreferenceEmitsLiveChanges() = runTest {
-        val flags = FeatureFlags(FeatureFlagsCapsuleTest.MemoryPrefs())
+        val flags = CapsulePrefs(FeatureFlagsCapsuleTest.MemoryPrefs())
         val values = mutableListOf<Boolean>()
         val job = launch { flags.capsuleHideAtEdgeChanges().take(3).toList(values) }
         runCurrent()
