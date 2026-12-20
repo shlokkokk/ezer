@@ -234,7 +234,7 @@ private fun Modifier.topDivider(color: Color): Modifier = drawBehind {
 
 @Composable
 internal fun languagesText(entry: VoicePackEntry): String {
-    val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
+    val locale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
     return if (entry.languages.size <= MAX_NAMED_LANGUAGES) {
         entry.languages.joinToString(if (locale.language == "ja") "\u3001" else ", ") { code ->
             Locale.forLanguageTag(code).getDisplayLanguage(locale).ifBlank { code }

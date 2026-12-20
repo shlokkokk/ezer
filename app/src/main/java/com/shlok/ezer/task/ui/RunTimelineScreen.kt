@@ -115,6 +115,7 @@ fun RunTimelineScreen(vm: RunTimelineViewModel, onBack: () -> Unit) {
         }
     }
     var sharing by remember { mutableStateOf(false) }
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val shareRecord: () -> Unit = {
         if (!sharing) {
             sharing = true
@@ -137,7 +138,8 @@ fun RunTimelineScreen(vm: RunTimelineViewModel, onBack: () -> Unit) {
                     val send = Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, uri)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     send.clipData = ClipData.newUri(context.contentResolver, "", uri)
-                    runCatching { context.startActivity(Intent.createChooser(send, context.getString(R.string.timeline_export_run))) }
+                    val chooserTitle = resources.getString(R.string.timeline_export_run)
+                    runCatching { context.startActivity(Intent.createChooser(send, chooserTitle)) }
                         .onFailure { Toast.makeText(context, R.string.timeline_export_run_failed, Toast.LENGTH_LONG).show() }
                 }
             }

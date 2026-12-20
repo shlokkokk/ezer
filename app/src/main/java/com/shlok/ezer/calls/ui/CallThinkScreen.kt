@@ -256,6 +256,7 @@ fun CallThinkScreen(
                     else -> TileTone.Neutral
                 },
             ) {
+                val resources = androidx.compose.ui.platform.LocalResources.current
                 EzerButton(
                     stringResource(if (isRunning) R.string.call_think_testing else R.string.call_think_test),
                     onClick = {
@@ -265,7 +266,7 @@ fun CallThinkScreen(
                             val start = System.currentTimeMillis()
                             val model = resolveDeskModel(store, s)
                             if (model == null) {
-                                testStatus = TestStatus.Failed(context.getString(R.string.call_think_not_configured))
+                                testStatus = TestStatus.Failed(resources.getString(R.string.call_think_not_configured))
                                 return@launch
                             }
                             val result = withContext(Dispatchers.IO) {
@@ -283,7 +284,7 @@ fun CallThinkScreen(
                                     TestStatus.Ok(model.name.ifBlank { ownCfg?.model ?: "OK" }, elapsed)
                                 },
                                 onFailure = { err ->
-                                    TestStatus.Failed(err.message ?: context.getString(R.string.op_failed))
+                                    TestStatus.Failed(err.message ?: resources.getString(R.string.op_failed))
                                 },
                             )
                         }

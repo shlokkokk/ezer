@@ -240,7 +240,7 @@ fun BackupRestoredDialog(manifest: BackupManifest, onCloseApp: () -> Unit) {
         title = { Text(stringResource(R.string.backup_imported_title)) },
         text = {
             Column {
-                Text(context.getString(R.string.backup_imported_body, manifest.entries.size))
+                Text(stringResource(R.string.backup_imported_body, manifest.entries.size))
                 Spacer(Modifier.height(8.dp))
                 Text(stringResource(R.string.backup_after_import_body))
             }

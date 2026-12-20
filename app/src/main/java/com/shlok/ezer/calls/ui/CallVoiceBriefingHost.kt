@@ -40,6 +40,7 @@ internal fun rememberCallVoiceBriefing(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val controller = remember(runtime, profile.endpoint) { VoiceBriefingController(context, scope, profile.endpoint) }
     val voice by controller.state.collectAsState()
     val currentAllowed by rememberUpdatedState(allowed)
@@ -50,13 +51,13 @@ internal fun rememberCallVoiceBriefing(
     var label by remember { mutableStateOf("") }
     var attempt by remember { mutableIntStateOf(0) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        detail = context.getString(if (granted) R.string.calls_voice_briefing_permission_granted else R.string.calls_voice_briefing_permission_denied)
+        detail = resources.getString(if (granted) R.string.calls_voice_briefing_permission_granted else R.string.calls_voice_briefing_permission_denied)
     }
     fun cancel() { attempt++; starting = false; controller.cancel() }
     DisposableEffect(lifecycle, controller) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
-                attempt++; starting = false; controller.cancel(CallText.raw(context.getString(R.string.calls_voice_briefing_left_foreground)))
+                attempt++; starting = false; controller.cancel(CallText.raw(resources.getString(R.string.calls_voice_briefing_left_foreground)))
             }
         }
         lifecycle.addObserver(observer)
@@ -124,7 +125,7 @@ internal fun rememberCallVoiceBriefing(
                     draft.scene).validatedSnapshot()
             }
             if (initial.isFailure) {
-                detail = context.getString(R.string.calls_voice_briefing_incomplete)
+                detail = resources.getString(R.string.calls_voice_briefing_incomplete)
             } else {
                 starting = true
                 scope.launch {
@@ -133,7 +134,7 @@ internal fun rememberCallVoiceBriefing(
                     catch (_: Exception) { null }
                     if (token == attempt) starting = false
                     if (valid()) {
-                        if (credentials == null) detail = context.getString(R.string.calls_voice_briefing_configure)
+                        if (credentials == null) detail = resources.getString(R.string.calls_voice_briefing_configure)
                         else controller.start(key, credentials,
                             LiveVoiceConfig(speaker = capturedProfile.speaker, model = capturedProfile.model), initial.getOrNull(), valid) { brief ->
                             if (valid()) {

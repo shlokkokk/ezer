@@ -108,6 +108,7 @@ fun SlackSettingsScreen(
     var confirmUnbind by remember { mutableStateOf(false) }
     var sendingTest by remember { mutableStateOf(false) }
 
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val confirmedMsg = stringResource(R.string.slack_pair_confirmed_reply)
 
     LaunchedEffect(pairing, verifiedBot) {
@@ -120,18 +121,18 @@ fun SlackSettingsScreen(
             verifiedBot = null
             rawBotToken = ""
             rawAppToken = ""
-            Toast.makeText(context, context.getString(R.string.slack_pair_success), Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, resources.getString(R.string.slack_pair_success), Toast.LENGTH_SHORT).show()
         } catch (e: CancellationException) {
             throw e
         } catch (_: SlackAuthException) {
             pairing = null
-            pairingError = context.getString(R.string.slack_error_invalid_tokens)
+            pairingError = resources.getString(R.string.slack_error_invalid_tokens)
         } catch (_: SlackSocketDisabledException) {
             pairing = null
-            pairingError = context.getString(R.string.slack_error_socket_disabled)
+            pairingError = resources.getString(R.string.slack_error_socket_disabled)
         } catch (e: Exception) {
             pairing = null
-            pairingError = e.message ?: context.getString(R.string.slack_error_pairing_failed)
+            pairingError = e.message ?: resources.getString(R.string.slack_error_pairing_failed)
         }
     }
 
@@ -146,7 +147,7 @@ fun SlackSettingsScreen(
         runCatching {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }.onFailure {
-            Toast.makeText(context, context.getString(R.string.slack_open_link_failed), Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, resources.getString(R.string.slack_open_link_failed), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -166,7 +167,7 @@ fun SlackSettingsScreen(
                 GroupCard {
                     val copyManifest = {
                         clipboard.setText(AnnotatedString(SlackApi.appManifestJson()))
-                        Toast.makeText(context, context.getString(R.string.slack_manifest_copied), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, resources.getString(R.string.slack_manifest_copied), Toast.LENGTH_SHORT).show()
                     }
                     ListRow(
                         icon = EzerIcons.Copy,
@@ -270,11 +271,11 @@ fun SlackSettingsScreen(
                                 val bot = SlackApi.sanitizeToken(rawBotToken)
                                 val app = SlackApi.sanitizeToken(rawAppToken)
                                 if (!SlackApi.isValidBotTokenFormat(bot)) {
-                                    verifyError = context.getString(R.string.slack_error_bot_token_format)
+                                    verifyError = resources.getString(R.string.slack_error_bot_token_format)
                                     return@EzerButton
                                 }
                                 if (!SlackApi.isValidAppTokenFormat(app)) {
-                                    verifyError = context.getString(R.string.slack_error_app_token_format)
+                                    verifyError = resources.getString(R.string.slack_error_app_token_format)
                                     return@EzerButton
                                 }
                                 verifying = true
@@ -286,9 +287,9 @@ fun SlackSettingsScreen(
                                         verifiedBot = identity
                                         pairing = runtime.generatePairingSession(identity)
                                     } catch (_: SlackAuthException) {
-                                        verifyError = context.getString(R.string.slack_error_invalid_tokens)
+                                        verifyError = resources.getString(R.string.slack_error_invalid_tokens)
                                     } catch (e: Exception) {
-                                        verifyError = e.message ?: context.getString(R.string.slack_error_verify_failed)
+                                        verifyError = e.message ?: resources.getString(R.string.slack_error_verify_failed)
                                     } finally {
                                         verifying = false
                                     }
@@ -328,7 +329,7 @@ fun SlackSettingsScreen(
                     Hairline(start = 16.dp)
                     val copyPair = {
                         clipboard.setText(AnnotatedString(ChannelPairing.command(session.code)))
-                        Toast.makeText(context, context.getString(R.string.slack_code_copied), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, resources.getString(R.string.slack_code_copied), Toast.LENGTH_SHORT).show()
                     }
                     ListRow(
                         icon = EzerIcons.Copy,
@@ -479,15 +480,15 @@ fun SlackSettingsScreen(
                     first = true,
                     onClick = if (!sendingTest && bound.enabled) ({
                         sendingTest = true
-                        val testText = context.getString(R.string.slack_test_message)
+                        val testText = resources.getString(R.string.slack_test_message)
                         scope.launch {
                             try {
                                 runtime.sendTestMessage(testText)
-                                Toast.makeText(context, context.getString(R.string.slack_test_sent), Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, resources.getString(R.string.slack_test_sent), Toast.LENGTH_SHORT).show()
                             } catch (e: Exception) {
                                 Toast.makeText(
                                     context,
-                                    e.message ?: context.getString(R.string.slack_test_failed),
+                                    e.message ?: resources.getString(R.string.slack_test_failed),
                                     Toast.LENGTH_SHORT,
                                 ).show()
                             } finally {
