@@ -8,7 +8,7 @@ class StartupTimer(private val nanoTime: () -> Long = System::nanoTime) {
     fun <T> step(name: String, block: () -> T): T {
         val start = nanoTime()
         try {
-            return block()
+            return traceSection("Ezer:$name", block)
         } finally {
             steps += StartupReport.Step(name, (nanoTime() - start) / 1_000_000)
         }

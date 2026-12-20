@@ -139,6 +139,11 @@ fun ChatScreen(
     
     openCallSettings: () -> Unit = {},
 ) {
+    val firstCompose = remember { arrayOf(true) }
+    if (firstCompose[0]) {
+        firstCompose[0] = false
+        com.shlok.ezer.diag.traceSection("Ezer:ChatScreen.firstCompose") {}
+    }
     val recommendationStore = recommendations
         ?: (LocalContext.current.applicationContext as? EzerApp)?.recommendedTasks
     val appContext = LocalContext.current.applicationContext

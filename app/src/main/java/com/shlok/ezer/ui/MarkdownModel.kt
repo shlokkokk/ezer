@@ -88,13 +88,16 @@ object MarkdownModel {
         .build()
 
     
-    fun parse(markdown: String, styles: Styles = Styles.Light): List<MdBlock> = try {
-        blocks(parser.parse(markdown), 0, styles)
-    } catch (e: Exception) {
-        plain(markdown)
-    } catch (e: StackOverflowError) {
-        plain(markdown)
-    }
+    fun parse(markdown: String, styles: Styles = Styles.Light): List<MdBlock> =
+        com.shlok.ezer.diag.traceSection("Ezer:Markdown.parse") {
+            try {
+                blocks(parser.parse(markdown), 0, styles)
+            } catch (e: Exception) {
+                plain(markdown)
+            } catch (e: StackOverflowError) {
+                plain(markdown)
+            }
+        }
 
     
     fun parseStreaming(markdown: String, styles: Styles = Styles.Light): List<MdBlock> = parse(StreamingMarkdown.preview(markdown), styles)
