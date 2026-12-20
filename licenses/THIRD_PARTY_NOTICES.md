@@ -599,3 +599,10 @@ IN THE SOFTWARE.
 - Artifact: `uig.traineddata` (unmodified; placed in `app/src/main/assets/tessdata/`)
 - License: Apache-2.0
 
+
+## Dagger / Hilt
+
+- Project: https://dagger.dev/hilt/
+- Artifacts: `com.google.dagger:hilt-android`, `com.google.dagger:hilt-compiler`
+- License: Apache-2.0
+- Usage: Used as a library dependency, unmodified, for compile-time dependency injection via KSP.
