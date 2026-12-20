@@ -5,7 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.core.app.ActivityCompat
-import com.shlok.ezer.browser.ui.findActivity
+import com.shlok.ezer.platform.findActivity
 
 internal class PermissionDenial(
     private val prefs: String,
