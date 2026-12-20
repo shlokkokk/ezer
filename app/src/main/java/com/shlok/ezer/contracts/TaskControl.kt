@@ -7,7 +7,7 @@ package com.shlok.ezer.contracts
 interface TaskControl {
     fun start(goal: String, conversationId: String)
     fun steer(conversationId: String, messageId: String, text: String)
-    fun enqueueFollowUp(conversationId: String, messageId: String, text: String, startIfIdle: Boolean)
+    fun enqueueFollowUp(conversationId: String, messageId: String, text: String, startIfIdle: Boolean): Boolean
     fun cancelFollowUp(conversationId: String, messageId: String): Boolean
     fun drainFollowUps(conversationId: String)
     fun withdrawSteer(conversationId: String, messageId: String): Boolean

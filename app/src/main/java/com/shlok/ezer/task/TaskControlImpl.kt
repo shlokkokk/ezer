@@ -20,9 +20,8 @@ class TaskControlImpl(
         TaskService.start(context, text, conversationId, messageId)
     }
 
-    override fun enqueueFollowUp(conversationId: String, messageId: String, text: String, startIfIdle: Boolean) {
+    override fun enqueueFollowUp(conversationId: String, messageId: String, text: String, startIfIdle: Boolean): Boolean =
         TaskService.enqueueFollowUp(context, conversationId, messageId, text, startIfIdle = startIfIdle)
-    }
 
     override fun cancelFollowUp(conversationId: String, messageId: String): Boolean =
         cancelFollowUpAction(messageId)
