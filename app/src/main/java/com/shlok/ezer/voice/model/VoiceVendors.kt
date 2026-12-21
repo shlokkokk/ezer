@@ -1,6 +1,6 @@
 package com.shlok.ezer.voice.model
 
-import com.shlok.ezer.calls.OpenAiCallProtocol
+import com.shlok.ezer.voice.OpenAiCallProtocol
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderConfig
 import com.shlok.ezer.voice.BailianProtocol

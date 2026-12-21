@@ -5,7 +5,7 @@ import com.shlok.ezer.calls.CallText
 import com.shlok.ezer.calls.CallTextError
 
 import com.shlok.ezer.calls.CallTaskBrief
-import com.shlok.ezer.calls.LiveVoiceEvent
+import com.shlok.ezer.voice.LiveVoiceEvent
 
 /** Control is recognized only from a complete current owner turn, never model text. */
 internal object VoiceBriefingAuthorization {

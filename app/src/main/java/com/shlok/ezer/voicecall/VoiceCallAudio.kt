@@ -6,7 +6,7 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.AudioTrack
-import com.shlok.ezer.calls.LiveVoiceClient
+import com.shlok.ezer.voice.LiveVoiceClient
 import com.shlok.ezer.voice.PcmRecorder
 import com.shlok.ezer.voice.pcm16MinBuffer
 import com.shlok.ezer.voice.pcm16Track

@@ -20,13 +20,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.shlok.ezer.ui.components.appDetailsIntent
 import com.shlok.ezer.R
-import com.shlok.ezer.calls.CallRealtimeSession
-import com.shlok.ezer.calls.CallVoiceProfile
-import com.shlok.ezer.calls.CallVoiceProtocol
-import com.shlok.ezer.calls.LiveVoiceClient
-import com.shlok.ezer.calls.LiveVoiceConfig
-import com.shlok.ezer.calls.LiveVoiceCredentials
-import com.shlok.ezer.calls.LiveVoiceException
+import com.shlok.ezer.voice.CallRealtimeSession
+import com.shlok.ezer.voice.CallVoiceProfile
+import com.shlok.ezer.voice.CallVoiceProtocol
+import com.shlok.ezer.voice.LiveVoiceClient
+import com.shlok.ezer.voice.LiveVoiceConfig
+import com.shlok.ezer.voice.LiveVoiceCredentials
+import com.shlok.ezer.voice.LiveVoiceException
 import com.shlok.ezer.core.agent.Turn as ChatTurn
 import com.shlok.ezer.core.assembly.DeskToolIndex
 import com.shlok.ezer.core.frontdesk.DeskPersona

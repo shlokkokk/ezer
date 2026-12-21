@@ -2,16 +2,16 @@ package com.shlok.ezer.voice.model
 
 import android.content.Context
 import android.content.ContextWrapper
-import com.shlok.ezer.calls.CallRealtimeProvider
-import com.shlok.ezer.calls.CallRealtimeSession
-import com.shlok.ezer.calls.CallVoiceProfile
-import com.shlok.ezer.calls.CallVoiceProtocol
-import com.shlok.ezer.calls.OpenAiCallProtocol
-import com.shlok.ezer.calls.LiveVoiceConfig
-import com.shlok.ezer.calls.LiveVoiceCredentials
-import com.shlok.ezer.calls.LiveVoiceEvent
-import com.shlok.ezer.calls.LiveVoiceException
-import com.shlok.ezer.calls.LiveVoiceProtocol
+import com.shlok.ezer.voice.CallRealtimeProvider
+import com.shlok.ezer.voice.CallRealtimeSession
+import com.shlok.ezer.voice.CallVoiceProfile
+import com.shlok.ezer.voice.CallVoiceProtocol
+import com.shlok.ezer.voice.OpenAiCallProtocol
+import com.shlok.ezer.voice.LiveVoiceConfig
+import com.shlok.ezer.voice.LiveVoiceCredentials
+import com.shlok.ezer.voice.LiveVoiceEvent
+import com.shlok.ezer.voice.LiveVoiceException
+import com.shlok.ezer.voice.LiveVoiceProtocol
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.ModelHttp
 import com.shlok.ezer.core.model.StreamingTtsModel

@@ -2,8 +2,10 @@ package com.shlok.ezer.calls
 
 import android.content.Context
 import com.shlok.ezer.settings.KeyCipher
-import java.util.Base64
 import com.shlok.ezer.settings.KeystoreKeyCipher
+import com.shlok.ezer.voice.CallVoiceProfile
+import com.shlok.ezer.voice.LiveVoiceCredentials
+import com.shlok.ezer.voice.OpenAiCallProtocol
 import com.shlok.ezer.voice.model.LegacyRealtimeProfileSnapshot
 import com.shlok.ezer.voice.model.LegacyRealtimeSnapshot
 import com.shlok.ezer.voice.model.VoiceCredentials
@@ -12,41 +14,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.util.Base64
 import java.util.UUID
-
-@Serializable
-enum class CallVoiceProtocol {
-    OPENAI_REALTIME,
-    ;
-
-    /** The in-app call needs a bidirectional realtime dialogue with tool calls. */
-    val supportsInAppCall: Boolean get() = when (this) {
-        OPENAI_REALTIME -> true
-    }
-}
-
-@Serializable
-data class CallVoiceProfile(
-    val id: String = "",
-    val name: String = "",
-    val protocol: CallVoiceProtocol = CallVoiceProtocol.OPENAI_REALTIME,
-    val endpoint: String = OpenAiCallProtocol.ENDPOINT,
-    val model: String = OpenAiCallProtocol.MODEL,
-    val speaker: String = OpenAiCallProtocol.VOICE,
-    val credentialsConfigured: Boolean = false,
-    val connectionTested: Boolean = false,
-    val audioVerifications: Set<String> = emptySet(),
-) {
-    override fun toString(): String = "CallVoiceProfile(id=$id, protocol=$protocol, model=$model, configured=$credentialsConfigured, tested=$connectionTested)"
-
-    companion object {
-        const val DEFAULT_ID = "default"
-        const val MAX_PROFILES = 20
-        const val MAX_NAME = 64
-        const val MAX_ENDPOINT = 2_048
-        const val MAX_MODEL = 128
-    }
-}
 
 @Serializable
 private data class StoredVoiceCredentials(val apiKey: String = "")
@@ -112,11 +81,19 @@ class CallVoiceProfileStore internal constructor(
         requireCall(existing == null || existing.protocol == profile.protocol) { CallMsg.NEW_PROFILE_FOR_PROVIDER() }
         requireCall(credentials == null || credentials.apiKey.isNotBlank()) { CallMsg.OPENAI_KEY_REQUIRED() }
         requireCall(credentials == null || credentials.valid) { CallMsg.CREDENTIALS_INCOMPLETE() }
-        val normalized = profile.copy(id = id, name = profile.name.trim(), endpoint = profile.endpoint.trim(),
-            model = profile.model.trim(), speaker = profile.speaker.trim().ifBlank { OpenAiCallProtocol.VOICE })
+        val normalized = profile.copy(
+            id = id,
+            name = profile.name.trim(),
+            endpoint = profile.endpoint.trim(),
+            model = profile.model.trim(),
+            speaker = profile.speaker.trim().ifBlank { OpenAiCallProtocol.VOICE },
+        )
         validate(normalized)
-        requireCall(stored.profiles.size < CallVoiceProfile.MAX_PROFILES || existing != null) { CallMsg.PROFILES_MAX(CallVoiceProfile.MAX_PROFILES) }
-        val serviceChanged = existing != null && (existing.protocol != normalized.protocol || existing.endpoint != normalized.endpoint || existing.model != normalized.model)
+        requireCall(stored.profiles.size < CallVoiceProfile.MAX_PROFILES || existing != null) {
+            CallMsg.PROFILES_MAX(CallVoiceProfile.MAX_PROFILES)
+        }
+        val serviceChanged = existing != null &&
+            (existing.protocol != normalized.protocol || existing.endpoint != normalized.endpoint || existing.model != normalized.model)
         val savedCredentials = credentials?.let {
             StoredVoiceCredentials(it.apiKey)
         } ?: stored.credentials[id]
@@ -210,12 +187,22 @@ class CallVoiceProfileStore internal constructor(
 
     private fun validate(profile: CallVoiceProfile) {
         requireCall(Regex("[A-Za-z0-9_-]{1,100}").matches(profile.id)) { CallMsg.PROFILE_ID_INVALID() }
-        requireCall(profile.name.isNotBlank() && profile.name.length <= CallVoiceProfile.MAX_NAME) { CallMsg.PROFILE_NAME_LENGTH(CallVoiceProfile.MAX_NAME) }
+        requireCall(profile.name.isNotBlank() && profile.name.length <= CallVoiceProfile.MAX_NAME) {
+            CallMsg.PROFILE_NAME_LENGTH(CallVoiceProfile.MAX_NAME)
+        }
         requireCall(profile.endpoint.length <= CallVoiceProfile.MAX_ENDPOINT) { CallMsg.ENDPOINT_TOO_LONG() }
         val uri = runCatching { java.net.URI(profile.endpoint) }.getOrNull()
-        requireCall(uri != null && uri.scheme == "wss" && !uri.host.isNullOrBlank() && uri.userInfo == null) { CallMsg.ENDPOINT_INVALID() }
-        requireCall(profile.model.isNotBlank() && profile.model.length <= CallVoiceProfile.MAX_MODEL && profile.model.all { it.code in 33..126 }) { CallMsg.MODEL_NAME_INVALID() }
-        requireCall(profile.speaker.length <= CallPolicy.MAX_SPEAKER_CHARS && profile.speaker.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in "_-" }) { CallMsg.SPEAKER_INVALID() }
+        requireCall(uri != null && uri.scheme == "wss" && !uri.host.isNullOrBlank() && uri.userInfo == null) {
+            CallMsg.ENDPOINT_INVALID()
+        }
+        requireCall(
+            profile.model.isNotBlank() && profile.model.length <= CallVoiceProfile.MAX_MODEL &&
+                profile.model.all { it.code in 33..126 },
+        ) { CallMsg.MODEL_NAME_INVALID() }
+        requireCall(
+            profile.speaker.length <= CallPolicy.MAX_SPEAKER_CHARS &&
+                profile.speaker.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in "_-" },
+        ) { CallMsg.SPEAKER_INVALID() }
     }
 
     companion object {

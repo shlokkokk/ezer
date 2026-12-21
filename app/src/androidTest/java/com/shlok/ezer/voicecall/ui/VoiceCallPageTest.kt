@@ -18,9 +18,9 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.EnglishUi
-import com.shlok.ezer.calls.CallRealtimeSession
-import com.shlok.ezer.calls.LiveVoiceEvent
-import com.shlok.ezer.calls.LiveVoiceException
+import com.shlok.ezer.voice.CallRealtimeSession
+import com.shlok.ezer.voice.LiveVoiceEvent
+import com.shlok.ezer.voice.LiveVoiceException
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.voicecall.EndReason
