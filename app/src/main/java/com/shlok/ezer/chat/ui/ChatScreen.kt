@@ -5,34 +5,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.gestures.scrollBy
 import com.shlok.ezer.export.ExportConversationDialog
 import com.shlok.ezer.core.agent.QuoteMessage
-import com.shlok.ezer.ui.components.GlassSurface
 import com.shlok.ezer.voicecall.ui.CallRecordsSheet
 import android.graphics.Bitmap
 import android.widget.Toast
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -46,8 +30,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -55,10 +37,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
 import com.shlok.ezer.core.frontdesk.DeskTaskPhase
 import com.shlok.ezer.core.frontdesk.DeskTaskView
@@ -68,18 +47,13 @@ import com.shlok.ezer.settings.TaskTemplate
 import com.shlok.ezer.settings.RecommendedTaskStore
 import com.shlok.ezer.ui.components.ActionSheet
 import com.shlok.ezer.ui.components.SheetAction
-import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.PageBackground
 import com.shlok.ezer.ui.components.ScrollToBottomButton
 import com.shlok.ezer.ui.components.glassSource
 import com.shlok.ezer.ui.components.rememberGlassBackdrop
 import com.shlok.ezer.ui.components.scrollListToBottom
-import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerMotion
-import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
-import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.ui.theme.WordmarkWeight
 import com.shlok.ezer.voice.HoldToTalk
 import com.shlok.ezer.voice.VoiceSource
 import kotlinx.coroutines.Job
@@ -457,62 +431,24 @@ fun ChatScreen(
             }
         }
 
-        val topFade = EzerTheme.colors.bg.let { bg -> remember(bg) { Brush.verticalGradient(0f to bg, 0.4f to bg, 1f to bg.copy(alpha = 0f)) } }
-        Column(Modifier.behindMenu(menuOpen) { lift.value }.background(topFade).onSizeChanged { topHeight = it.height }) {
-            Box(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)) {
-                Box(
-                    Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
-                ) {
-                    GlassSurface(backdrop = backdrop, modifier = Modifier.align(Alignment.CenterStart), shape = TopBarShape) {
-                        Row(Modifier.padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                            if (!adaptive.hasNavigation || screenDocked) {
-                                TopBarIcon(EzerIcons.Menu, stringResource(R.string.chat_menu), "chat-menu", badge = others.isNotEmpty(), onClick = onOpenDrawer)
-                            }
-                            TopBarIcon(EzerIcons.New, stringResource(R.string.chat_new), "chat-new") { vm.newConversation() }
-                        }
-                    }
-                    GlassSurface(backdrop = backdrop, modifier = Modifier.align(Alignment.Center), shape = TopBarShape) {
-                        Row(Modifier.clip(TopBarShape).clickable(role = Role.Button, onClickLabel = stringResource(R.string.chat_usage_title)) { showUsage = true }
-                            .testTag("chat-usage-title").height(EzerSize.IconButton + 4.dp).padding(horizontal = 16.dp),
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(ChatCopy.APP_TITLE, style = EzerType.Title.copy(fontWeight = WordmarkWeight), color = c.ink, maxLines = 1)
-                        }
-                    }
-                    GlassSurface(backdrop = backdrop, modifier = Modifier.align(Alignment.CenterEnd), shape = TopBarShape) {
-                        Row(Modifier.padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                            if (onVoiceCall != null) {
-                                TopBarIcon(EzerIcons.Wave, stringResource(R.string.voicecall_menu), "chat-call", onClick = onVoiceCall)
-                            }
-                            ChatMoreMenu(
-                                backdrop,
-                                onRecords = { showRecords = true },
-                                onTasks = { showTasks = true },
-                                onCallSettings = openCallSettings,
-                                onExport = { showExport = true }.takeIf { ui.conversationId != null && ui.exchanges.isNotEmpty() },
-                                bare = true,
-                            )
-                        }
-                    }
-                }
-                if (currentProject != null) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(bottom = 4.dp),
-                        horizontalArrangement = Arrangement.Center,
-                    ) {
-                        GlassSurface(backdrop = backdrop, modifier = Modifier.testTag("chat-project-pill")) {
-                            Row(
-                                Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                            ) {
-                                Icon(EzerIcons.Folder, stringResource(R.string.chat_project_shared), Modifier.size(12.dp), tint = c.ink2)
-                                Text(currentProject.name, style = EzerType.Hint, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        ChatTopBar(
+            backdrop = backdrop,
+            menuOpen = menuOpen,
+            liftProgress = { lift.value },
+            showMenuButton = !adaptive.hasNavigation || screenDocked,
+            othersRunning = others.isNotEmpty(),
+            currentProject = currentProject,
+            canExport = ui.conversationId != null && ui.exchanges.isNotEmpty(),
+            onHeightChanged = { topHeight = it },
+            onOpenDrawer = onOpenDrawer,
+            onNewChat = { vm.newConversation() },
+            onShowUsage = { showUsage = true },
+            onVoiceCall = onVoiceCall,
+            onRecords = { showRecords = true },
+            onTasks = { showTasks = true },
+            onCallSettings = openCallSettings,
+            onExport = { showExport = true },
+        )
 
         Composer(
             Modifier.align(Alignment.BottomCenter).behindMenu(menuOpen) { lift.value }.onSizeChanged { composerHeight = it.height },
@@ -793,66 +729,19 @@ fun ChatScreen(
         }
     }
 
-    retryFailures?.takeIf { it.first == ui.conversationId }?.let { (_, details) ->
-        EzerDialog(
-            onDismissRequest = { retryFailures = null },
-            title = { Text(stringResource(R.string.chat_branch_attachments_skipped)) },
-            text = { Text(details) },
-            confirmButton = { TextButton({ retryFailures = null }) { Text(stringResource(R.string.ok_got_it)) } },
-        )
-    }
-
-    if (confirmEditSave) ui.editing?.let { editing ->
-        EzerDialog(
-            onDismissRequest = { confirmEditSave = false },
-            title = { Text(stringResource(R.string.chat_edit_save_title)) },
-            text = {
-                Text(
-                    stringResource(
-                        if (editing.hasLaterTurns) R.string.chat_edit_resend_warning_later
-                        else R.string.chat_edit_resend_warning_reply,
-                    ),
-                )
-            },
-            confirmButton = {
-                TextButton({
-                    confirmEditSave = false
-                    vm.saveEditAndResend(check)
-                }) { Text(stringResource(R.string.chat_edit_save_and_resend)) }
-            },
-            dismissButton = {
-                TextButton({
-                    confirmEditSave = false
-                    vm.saveEditOnly()
-                }) { Text(stringResource(R.string.chat_edit_save_only)) }
-            },
-        )
-    }
-
-    confirmResendTurn?.let { turnIndex ->
-        val hasLater = turnIndex < ui.exchanges.lastIndex
-        EzerDialog(
-            onDismissRequest = { confirmResendTurn = null },
-            title = { Text(stringResource(R.string.chat_resend_edited_title)) },
-            text = {
-                Text(
-                    stringResource(
-                        if (hasLater) R.string.chat_edit_resend_warning_later
-                        else R.string.chat_edit_resend_warning_reply,
-                    ),
-                )
-            },
-            confirmButton = {
-                TextButton({
-                    confirmResendTurn = null
-                    vm.resendEditedTurn(turnIndex, check)
-                }) { Text(stringResource(R.string.chat_edited_resend)) }
-            },
-            dismissButton = {
-                TextButton({ confirmResendTurn = null }) { Text(stringResource(R.string.cancel)) }
-            },
-        )
-    }
+    ChatConfirmDialogs(
+        vm = vm,
+        ui = ui,
+        check = check,
+        retryFailures = retryFailures,
+        onDismissRetryFailures = { retryFailures = null },
+        confirmEditSave = confirmEditSave,
+        onDismissConfirmEditSave = { confirmEditSave = false },
+        confirmResendTurn = confirmResendTurn,
+        onDismissConfirmResendTurn = { confirmResendTurn = null },
+        pendingExample = pendingExample,
+        onDismissPendingExample = { pendingExample = null },
+    )
 
     saveTaskPrompt?.let { prompt ->
         recommendationStore?.let { store ->
@@ -865,45 +754,6 @@ fun ChatScreen(
             fillTaskPrompt = null
             fillDraft(filled)
         })
-    }
-
-    pendingExample?.let { example ->
-        EzerDialog(
-            onDismissRequest = { pendingExample = null },
-            title = { Text(stringResource(R.string.chat_example_replace_title)) },
-            text = { Text(stringResource(R.string.chat_example_replace_body)) },
-            confirmButton = {
-                TextButton(
-                    onClick = { vm.input(example); pendingExample = null },
-                    Modifier.testTag("confirm-replace-draft"),
-                ) { Text(stringResource(R.string.chat_example_replace_action)) }
-            },
-            dismissButton = { TextButton({ pendingExample = null }) { Text(stringResource(R.string.cancel)) } },
-        )
-    }
-
-    if (ui.pendingSharedDraft != null) {
-        EzerDialog(
-            onDismissRequest = vm::cancelPendingSharedDraft,
-            title = { Text(stringResource(R.string.chat_example_replace_title)) },
-            text = { Text(stringResource(R.string.share_draft_replace_body)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        if (!vm.confirmPendingSharedDraft()) {
-                            Toast.makeText(context, R.string.share_draft_failed, Toast.LENGTH_SHORT).show()
-                        }
-                    },
-                    Modifier.testTag("confirm-replace-shared-draft"),
-                ) { Text(stringResource(R.string.chat_example_replace_action)) }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = vm::cancelPendingSharedDraft,
-                    Modifier.testTag("cancel-replace-shared-draft"),
-                ) { Text(stringResource(R.string.cancel)) }
-            },
-        )
     }
 }
 
