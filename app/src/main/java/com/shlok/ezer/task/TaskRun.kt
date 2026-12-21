@@ -82,22 +82,6 @@ internal fun mutePipSound(takeover: Takeover?, mutePhone: () -> Unit) {
     if (takeover?.muteBack() != true) mutePhone()
 }
 
-/** Resolve file-transcription exposure when phone tools are assembled; a stale voice selection only removes this tool. */
-internal fun taskTranscribePort(
-    run: com.shlok.ezer.core.run.RunProvenance,
-    stt: com.shlok.ezer.voice.model.SttSelectionController,
-    legacyPort: () -> com.shlok.ezer.core.cap.transcribe.TranscribePort?,
-    migratedPort: () -> com.shlok.ezer.core.cap.transcribe.TranscribePort,
-): com.shlok.ezer.core.cap.transcribe.TranscribePort? {
-    if (!OriginCapabilities.of(run).media) return null
-    if (!stt.migrated) return legacyPort()
-    return try {
-        if (stt.batchModel() == null) null else migratedPort()
-    } catch (_: com.shlok.ezer.voice.model.VoiceModelError) {
-        null
-    }
-}
-
 private val priceBook by lazy { PriceBook(ProviderStore.modelHttp) }
 
 class TaskRun(
@@ -475,30 +459,6 @@ class TaskRun(
 
     internal val audioSettings by lazy { com.shlok.ezer.settings.VoiceSettings.get(service) }
 
-    
-    private suspend fun readWorkspaceAudio(path: String): ByteArray {
-        val prefix = com.shlok.ezer.core.workspace.SandboxPaths.WORKSPACE + "/"
-        val p = path.trim()
-        val rel = if (p.startsWith(prefix)) p.removePrefix(prefix) else ""
-        if (rel.isEmpty() || rel.split('/').any { it.isEmpty() || it == "." || it == ".." }) {
-            throw com.shlok.ezer.core.cap.transcribe.TranscribeError.Unsupported(
-                "the path must be under ${com.shlok.ezer.core.workspace.SandboxPaths.WORKSPACE}",
-            )
-        }
-        val dirs = SandboxDirs(service)
-        val workspace = dirs.workspace(workspaceKey)
-        return dirs.tree.shared {
-            withContext(Dispatchers.IO) {
-                dirs.gate.openRead(workspace, rel).use { g ->
-                    if (g.size > 25L * 1024 * 1024) {
-                        throw com.shlok.ezer.core.cap.transcribe.TranscribeError.TooLarge(g.size)
-                    }
-                    g.read(0, g.size.toInt())
-                }
-            }
-        }
-    }
-
     private val legacyTranscribePort by lazy {
         val voiceModels = com.shlok.ezer.voice.model.VoiceModelEnvironment.get(service)
         val choice = com.shlok.ezer.voice.SpeechSettings.get(service).choice.value as? com.shlok.ezer.voice.SpeechChoice.Provider
@@ -507,7 +467,6 @@ class TaskRun(
         com.shlok.ezer.voice.AndroidTranscribePort(service, conversationId, choice, voiceModels.stt, ::readWorkspaceAudio)
     }
 
-    
     internal val transcribePort: com.shlok.ezer.core.cap.transcribe.TranscribePort?
         get() {
             if (!OriginCapabilities.of(provenance).media) return null
@@ -522,10 +481,8 @@ class TaskRun(
             )
         }
 
-    
     internal val imageSettings by lazy { com.shlok.ezer.settings.ImageModelSettings.get(service) }
 
-    
     internal val imagePort by lazy {
         val state = imageSettings.state.value
         val choice = state.choice
@@ -537,45 +494,6 @@ class TaskRun(
         }
     }
 
-    
-    internal suspend fun shareWorkspaceImage(path: String): com.shlok.ezer.media.ShareableFile? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        val trimmed = path.trim()
-        val prefix = com.shlok.ezer.core.workspace.SandboxPaths.WORKSPACE + "/"
-        if (!trimmed.startsWith(prefix)) return@withContext null
-        val rel = trimmed.removePrefix(prefix)
-        if (rel.isEmpty() || rel.split('/').any { it.isEmpty() || it == "." || it == ".." }) return@withContext null
-        val dirs = com.shlok.ezer.cap.sandbox.SandboxDirs(service)
-        val bytes = dirs.tree.shared {
-            dirs.gate.openRead(dirs.workspace(com.shlok.ezer.chat.WorkspaceResolver.resolveFor(service, conversationId)), rel).use { g ->
-                if (g.size > 20L * 1024 * 1024) null else g.read(0, g.size.toInt())
-            }
-        } ?: return@withContext null
-        val opts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
-        val mime = opts.outMimeType?.takeIf { it.startsWith("image/") } ?: return@withContext null
-        com.shlok.ezer.media.ShareFileExporter(service).save(bytes, mime, trimmed.substringAfterLast('/'))
-    }
-
-    
-    internal suspend fun shareWorkspaceVideo(path: String): com.shlok.ezer.media.ShareableFile? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        val trimmed = path.trim()
-        val prefix = com.shlok.ezer.core.workspace.SandboxPaths.WORKSPACE + "/"
-        if (!trimmed.startsWith(prefix)) return@withContext null
-        val rel = trimmed.removePrefix(prefix)
-        if (rel.isEmpty() || rel.split('/').any { it.isEmpty() || it == "." || it == ".." }) return@withContext null
-        val mime = android.webkit.MimeTypeMap.getSingleton()
-            .getMimeTypeFromExtension(trimmed.substringAfterLast('.', "").lowercase())
-            ?.takeIf { it.startsWith("video/") } ?: return@withContext null
-        val dirs = com.shlok.ezer.cap.sandbox.SandboxDirs(service)
-        dirs.tree.shared {
-            dirs.gate.openRead(dirs.workspace(com.shlok.ezer.chat.WorkspaceResolver.resolveFor(service, conversationId)), rel).use { g ->
-                if (g.size > com.shlok.ezer.media.AndroidVideoPort.MAX_BYTES) null
-                else com.shlok.ezer.media.ShareFileExporter(service).save(g.input(), mime, trimmed.substringAfterLast('/'))
-            }
-        }
-    }
-
-    
     internal val videoPort by lazy {
         if (!OriginCapabilities.of(provenance).media) null
         else com.shlok.ezer.media.AndroidVideoPort(service, conversationId)
@@ -583,7 +501,6 @@ class TaskRun(
 
     internal val videoSettings by lazy { com.shlok.ezer.settings.VideoSettings.get(service) }
 
-    
     internal val videoGenerationPort by lazy {
         val state = videoSettings.state.value
         if (!state.active || !OriginCapabilities.of(provenance).media) null
@@ -605,44 +522,6 @@ class TaskRun(
             if (voiceModels.tts.migrated) migratedAudioPort(voiceModels, state) else legacyAudioPort(state)
         }
     }
-
-    private fun legacyAudioPort(state: com.shlok.ezer.settings.VoiceSettingsState): com.shlok.ezer.media.AndroidAudioPort? {
-        val choice = state.choice ?: return null
-        return audioSettings.capabilities()?.let { caps ->
-            com.shlok.ezer.settings.ProviderStore.get(service).ttsModel(choice, caps)?.let { model ->
-                buildAudioPort(model, caps, choice.voice, choice.speed)
-            }
-        }
-    }
-
-    private fun migratedAudioPort(
-        voiceModels: com.shlok.ezer.voice.model.VoiceModelEnvironment,
-        state: com.shlok.ezer.settings.VoiceSettingsState,
-    ): com.shlok.ezer.media.AndroidAudioPort? {
-        val ref = voiceModels.tts.current() ?: return null
-        return try {
-            val protocol = voiceModels.tts.requireModel(ref).model.tts?.protocol
-                ?.let { it.settingsProtocol() } ?: return null
-            val caps = audioSettings.capabilities(protocol)
-            val model = voiceModels.tts.createSpeaker(service, ref, caps)
-            buildAudioPort(model, caps, state.voice, state.speed)
-        } catch (_: com.shlok.ezer.voice.model.VoiceModelError) {
-            null
-        }
-    }
-
-    private fun buildAudioPort(
-        model: com.shlok.ezer.core.model.TtsModel,
-        caps: com.shlok.ezer.core.model.TtsCapabilities,
-        defaultVoice: String,
-        defaultSpeed: Float,
-    ): com.shlok.ezer.media.AndroidAudioPort =
-        com.shlok.ezer.media.AndroidAudioPort(
-            service, conversationId, model, caps, onSaved = ::addSavedAudio,
-            onGenerated = ::addAudio, defaultVoice = defaultVoice.ifBlank { null }, defaultSpeed = defaultSpeed,
-            onSpeak = { response -> com.shlok.ezer.voice.VoicePlayer.of(service).play(response.bytes, response.mime) },
-            resolveWorkspace = { workspaceKey },
-        )
 
     
     fun addShared(f: SharedFile) = runState.addShared(f)
@@ -805,13 +684,6 @@ class TaskRun(
 
     suspend fun learnAfter(end: TaskState, outcome: RunOutcome?, conversations: ConversationStore) = runTeardown.learnAfter(end, outcome, conversations)
 
-    private fun videoStageText(stage: com.shlok.ezer.core.model.VideoJobStage): Int = when (stage) {
-        com.shlok.ezer.core.model.VideoJobStage.Submitted -> R.string.task_video_submitted
-        com.shlok.ezer.core.model.VideoJobStage.Queued -> R.string.task_video_queued
-        com.shlok.ezer.core.model.VideoJobStage.Running -> R.string.task_video_running
-    }
-
-    
     private fun statusNote(text: String) {
         val s = state.value as? TaskState.Running ?: return
         publish(s.copy(note = text))
