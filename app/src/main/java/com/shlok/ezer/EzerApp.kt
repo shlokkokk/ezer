@@ -478,6 +478,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     override fun onCreate() {
         super.onCreate()
         com.shlok.ezer.ui.theme.animatorScaleProvider = com.shlok.ezer.task.TaskRecovery::userAnimatorScale
+        com.shlok.ezer.ui.theme.appearanceProvider = { com.shlok.ezer.settings.rememberAppearance() }
         val t = com.shlok.ezer.diag.StartupTimer()
         t.step("log init") { EzerLog.init(filesDir) }
         t.step("crash guard") { com.shlok.ezer.diag.CrashGuard.install(this) }

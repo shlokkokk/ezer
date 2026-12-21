@@ -46,5 +46,6 @@ fun rememberAppearance(): Appearance {
     val mode by remember(flags) { flags.themeModeChanges() }.collectAsState(flags.themeMode())
     val accent by remember(flags) { flags.themeAccentChanges() }.collectAsState(flags.themeAccent())
     val skin by remember(flags) { flags.skinChanges() }.collectAsState(flags.skin())
-    return Appearance(mode = mode, accent = accent, skin = skin)
+    val logoVersion = rememberLogoVersion()
+    return Appearance(mode = mode, accent = accent, skin = skin, logoVersion = logoVersion)
 }

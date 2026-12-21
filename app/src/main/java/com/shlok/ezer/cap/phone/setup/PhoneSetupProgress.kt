@@ -20,6 +20,8 @@ import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.ui.theme.animationsOff
+import com.shlok.ezer.ui.theme.rememberConfiguredAppearance
 import kotlin.math.roundToInt
 
 /** The setup hint follows the user-started navigation and never handles touches. */
@@ -28,7 +30,10 @@ internal class PhoneSetupProgress(service: ScreenAccessibility) {
     private val host = service.overlays()
     private val bottom = host.area().insetBottom + (12 * service.resources.displayMetrics.density).roundToInt()
     private val window = host.open(OverlayPlacement(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, y = bottom), touchable = false) {
-        EzerTheme {
+        EzerTheme(
+            appearance = rememberConfiguredAppearance(),
+            reduceMotion = animationsOff(service),
+        ) {
             val colors = EzerTheme.colors
             Surface(
                 shape = EzerShapes.Pill,
