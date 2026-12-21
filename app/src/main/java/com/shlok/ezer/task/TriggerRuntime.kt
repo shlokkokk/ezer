@@ -251,7 +251,7 @@ object TriggerRuntime {
     
     private fun startTrigger(context: Context, trigger: TriggerDefinition, key: String, checking: Boolean = true,
         goal: String = trigger.goal, threadId: String = trigger.threadId) {
-        (context.applicationContext as EzerApp).runStore.save(
+        RunStoreOwner.of(context).save(
             triggerHandoff(key, threadId, goal, ConversationStore.shared(context).epoch(threadId)))
         TaskService.startTrigger(context, goal, threadId, key,
             if (checking) trigger.conditionCheckGoal(ZoneId.systemDefault()) else null,
@@ -294,7 +294,7 @@ object TriggerRuntime {
     }
 
     private fun finishQueuedRuns(context: Context, key: String) {
-        val runs = (context.applicationContext as EzerApp).runStore
+        val runs = RunStoreOwner.of(context)
         runs.all().filter { it.triggerWindowKey == key && it.neverStartedScheduled }.forEach { queued ->
             runCatching { runs.save(queued.copy(phase = RunPhase.Ended)) }
                 .onFailure { error -> EzerLog.w("EzerTrigger", "could not close queued run", error) }
@@ -302,14 +302,14 @@ object TriggerRuntime {
     }
 
     private fun hasSavedResult(context: Context, key: String): Boolean =
-        (context.applicationContext as EzerApp).runStore.all().any {
+        RunStoreOwner.of(context).all().any {
             it.triggerWindowKey == key && it.reply != null
         }
 
     private fun reportUncertain(context: Context, trigger: TriggerDefinition, key: String) {
         val message = tr(R.string.trigger_interrupted_body)
         val conversations = ConversationStore.shared(context)
-        val runs = (context.applicationContext as EzerApp).runStore.all()
+        val runs = RunStoreOwner.of(context).all()
         writeUncertainTurn(runs, conversations, trigger.threadId, trigger.goal, message, key)
         notifyLocal(context, trigger.threadId, key, tr(R.string.trigger_unconfirmed), message)
     }

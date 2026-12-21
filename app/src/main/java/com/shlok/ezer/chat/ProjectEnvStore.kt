@@ -54,7 +54,14 @@ class ProjectEnvStore(private val dir: File, private val cipher: KeyCipher) {
 
     private fun file(projectId: String) = File(dir, "$projectId.bin")
 
+    interface Owner {
+        val projectEnv: ProjectEnvStore
+    }
+
     companion object {
+        fun of(context: android.content.Context): ProjectEnvStore = (context.applicationContext as? Owner)?.projectEnv
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement ProjectEnvStore.Owner")
+
         internal const val DIRECTORY = "projects/env"
         internal const val KEY_ALIAS = "ezer-project-env"
 

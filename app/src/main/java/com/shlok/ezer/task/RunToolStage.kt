@@ -122,7 +122,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
                 gate = gate?.let { g -> stepGate(ph, g) { childTools.surface } } ?: {}, selfPackage = service.packageName,
                 reviewFinalAnswer = false, flags = speed, outwardPacing = pace.outwardPacing(), personaLabel = personaLabel)
         },
-        store = (service.application as EzerApp).childRuns,
+        store = FileChildRunStore.of(service.application),
         ownerAlive = { job?.isActive == true },
     ).also { children = it } else null
     val selfPort = if (allowed.selfPort && !conditionCheck) {

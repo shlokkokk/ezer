@@ -55,14 +55,14 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val flags = remember { CapsulePrefs.get(context) }
     val store = remember {
-        (context.applicationContext as? EzerApp)?.recommendedTasks?.apply {
+        (context.applicationContext as? com.shlok.ezer.settings.RecommendedTaskStore.Owner)?.recommendedTasks?.apply {
             ensureLoaded(seed = { ChatCopy.recommendationSeeds() }, retired = { ChatCopy.retiredRecommendationSeeds(context.applicationContext) })
         }
     }
     val saved by remember(store) { store?.tasks ?: MutableStateFlow(emptyList()) }.collectAsState()
     val slots by remember(flags) { flags.capsuleSlotsChanges() }.collectAsState(flags.capsuleSlots())
     val holdToTalk by remember(flags) { flags.capsuleHoldToTalkChanges() }.collectAsState(flags.capsuleHoldToTalk())
-    val speech by remember { (context.applicationContext as? EzerApp)?.speech?.choice ?: MutableStateFlow(SpeechChoice.Off) }.collectAsState()
+    val speech by remember { (context.applicationContext as? com.shlok.ezer.voice.SpeechSettings.Owner)?.speech?.choice ?: MutableStateFlow(SpeechChoice.Off) }.collectAsState()
     val hasMiniApp = slots.any { it.entry == LaunchEntry.MiniApp }
     val miniApps by produceState<Map<String, String>?>(null, hasMiniApp) {
         value = if (!hasMiniApp) null else withContext(Dispatchers.IO) {

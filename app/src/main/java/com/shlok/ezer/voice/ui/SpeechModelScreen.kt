@@ -98,7 +98,7 @@ fun SpeechModelScreen(
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val settings = (context.applicationContext as? EzerApp)?.speech
+    val settings = (context.applicationContext as? com.shlok.ezer.voice.SpeechSettings.Owner)?.speech
     val voiceModels = remember { VoiceModelEnvironment.get(context) }
     fun funAsrSaved() = settings?.let { s ->
         FunAsrSaved(

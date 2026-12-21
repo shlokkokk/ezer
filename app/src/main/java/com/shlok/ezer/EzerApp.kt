@@ -98,7 +98,14 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     com.shlok.ezer.telegram.TelegramRuntime.Owner,
     com.shlok.ezer.discord.DiscordRuntime.Owner,
     com.shlok.ezer.slack.SlackRuntime.Owner,
-    ChatViewModel.Owner {
+    ChatViewModel.Owner,
+    ProjectEnvStore.Owner,
+    com.shlok.ezer.settings.ChatGptSignIns.Owner,
+    com.shlok.ezer.settings.RecommendedTaskStore.Owner,
+    FileChildRunStore.Owner,
+    com.shlok.ezer.voice.SpeechSettings.Owner,
+    com.shlok.ezer.task.OutboxOwner,
+    com.shlok.ezer.task.RunStoreOwner {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     
@@ -179,7 +186,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             history, callPort, remoteCompanion,
             com.shlok.ezer.settings.RelayOAuthStore(settingsDir, com.shlok.ezer.settings.KeystoreKeyCipher("ezer-remote-oauth")))
     }
-    val childRuns by lazy { FileChildRunStore(java.io.File(filesDir, "children-v3.json")) }
+    override val childRuns by lazy { FileChildRunStore(java.io.File(filesDir, "children-v3.json")) }
 
     
     override val mcpServers by lazy {
@@ -247,13 +254,13 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     }
 
     
-    val speech: com.shlok.ezer.voice.SpeechSettings by lazy { com.shlok.ezer.voice.SpeechSettings.get(this) }
+    override val speech: com.shlok.ezer.voice.SpeechSettings by lazy { com.shlok.ezer.voice.SpeechSettings.get(this) }
 
     
     override val voice: com.shlok.ezer.voice.VoiceInput by lazy { com.shlok.ezer.voice.VoiceInput(this, speech, providers) }
 
     
-    val chatGptSignIn by lazy {
+    override val chatGptSignIn by lazy {
         com.shlok.ezer.settings.ChatGptSignIns(scope,
             keepAlive = { com.shlok.ezer.settings.ChatGptSignInService.start(this) },
             log = { msg, e -> EzerLog.w("EzerChatGpt", msg, e) })
@@ -266,8 +273,8 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     override val taskRecovery: TaskRecovery by lazy { TaskRecovery(this, phone.sharedShell) }
 
     
-    val runStore: RunStore by lazy { FileRunStateStore(java.io.File(filesDir, "runs-v3.json")) }
-    val outbox: Outbox by lazy {
+    override val runStore: RunStore by lazy { FileRunStateStore(java.io.File(filesDir, "runs-v3.json")) }
+    override val outbox: Outbox by lazy {
         Outbox(FileOutboxStore(java.io.File(filesDir, "outbox-v3.json"), kept = { RunRecovery.receiptsToKeep(runStore.all()) }))
     }
 
@@ -328,7 +335,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     val projects: ProjectStore by lazy { ProjectStore(this) }
 
     
-    val projectEnv: ProjectEnvStore by lazy {
+    override val projectEnv: ProjectEnvStore by lazy {
         ProjectEnvStore(
             java.io.File(filesDir, ProjectEnvStore.DIRECTORY),
             com.shlok.ezer.settings.KeystoreKeyCipher(ProjectEnvStore.KEY_ALIAS),
@@ -440,7 +447,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     val proactiveCreated: Boolean get() = proactiveLazy.isInitialized()
 
     
-    val recommendedTasks: com.shlok.ezer.settings.RecommendedTaskStore by lazy {
+    override val recommendedTasks: com.shlok.ezer.settings.RecommendedTaskStore by lazy {
         com.shlok.ezer.settings.RecommendedTaskStore(java.io.File(filesDir, com.shlok.ezer.settings.RecommendedTaskStore.FILE))
     }
 

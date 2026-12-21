@@ -47,7 +47,7 @@ internal fun CapsuleController.CardOverlay() {
                         onFocus = ::openInput, onSend = ::sendFill, onClose = ::collapse, height = height,
                     )
                 } else if (savedList) {
-                    val tasks by (context.applicationContext as EzerApp).recommendedTasks.tasks.collectAsState()
+                    val tasks by com.shlok.ezer.settings.RecommendedTaskStore.of(context).tasks.collectAsState()
                     SavedCard(
                         tasks, onPick = { task -> pinned?.let { pickSaved(task, it) } },
                         onManage = {

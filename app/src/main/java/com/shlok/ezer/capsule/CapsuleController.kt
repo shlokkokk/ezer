@@ -67,7 +67,7 @@ class CapsuleController(
     internal val model = CapsuleModel(::reasonLabel)
     internal val flags = CapsulePrefs.get(context)
     
-    internal val keeper get() = (context.applicationContext as EzerApp).pageKeeper
+    internal val keeper get() = (context.applicationContext as com.shlok.ezer.cap.web.WebOwner).pageKeeper
     internal val toolLabels by lazy { ToolLabels() }
     
     internal val exchanges = HashMap<String, Exchange>()

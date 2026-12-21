@@ -237,7 +237,14 @@ class SpeechSettings(private val prefs: SharedPreferences, private val cipher: K
         else -> null
     }
 
+    interface Owner {
+        val speech: SpeechSettings
+    }
+
     companion object {
+        fun of(context: Context): SpeechSettings = (context.applicationContext as? Owner)?.speech
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement SpeechSettings.Owner")
+
         private const val KEY = "speech_choice"
         private const val FUNASR_URL = "speech_funasr_url"
         private const val LIVE_LAST = "speech_live_last"
