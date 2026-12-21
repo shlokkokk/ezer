@@ -23,7 +23,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.onStart
-import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,13 +32,6 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.buildJsonArray
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.put
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -287,8 +279,7 @@ class ConversationStore(
 
     
     @Synchronized
-    override fun title(conversationId: String): String? =
-        runCatching { titleFile(conversationId).takeIf { it.isFile }?.readText()?.trim() }.getOrNull()?.takeIf(String::isNotEmpty)
+    override fun title(conversationId: String): String? = ConversationMetadata.readText(titleFile(conversationId))
 
     
     private val deleted = mutableSetOf<String>()
@@ -306,8 +297,7 @@ class ConversationStore(
 
     private fun epochFile(id: String) = File(dir, "${safe(id)}.epoch")
 
-    private fun readEpoch(conversationId: String): Long =
-        runCatching { epochFile(conversationId).takeIf { it.isFile }?.readText()?.trim()?.toLongOrNull() }.getOrNull() ?: 0L
+    private fun readEpoch(conversationId: String): Long = ConversationMetadata.readLong(epochFile(conversationId)) ?: 0L
 
     
     private fun writeEpoch(conversationId: String, value: Long): Boolean {
@@ -383,8 +373,7 @@ class ConversationStore(
 
     
     @Synchronized
-    fun pinnedAt(conversationId: String): Long? =
-        runCatching { pinFile(conversationId).takeIf { it.isFile }?.readText()?.trim()?.toLongOrNull() }.getOrNull()
+    fun pinnedAt(conversationId: String): Long? = ConversationMetadata.readLong(pinFile(conversationId))
 
     
     @Synchronized
@@ -403,13 +392,10 @@ class ConversationStore(
 
     
     @Synchronized
-    fun archivedAt(conversationId: String): Long? =
-        runCatching { archiveFile(conversationId).takeIf { it.isFile }?.readText()?.trim()?.toLongOrNull() }.getOrNull()
+    fun archivedAt(conversationId: String): Long? = ConversationMetadata.readLong(archiveFile(conversationId))
 
-    
     @Synchronized
-    fun restoredAt(conversationId: String): Long? =
-        runCatching { restoreFile(conversationId).takeIf { it.isFile }?.readText()?.trim()?.toLongOrNull() }.getOrNull()
+    fun restoredAt(conversationId: String): Long? = ConversationMetadata.readLong(restoreFile(conversationId))
 
     
     @Synchronized
@@ -438,39 +424,21 @@ class ConversationStore(
 
     
     @Synchronized
-    fun pageOrigin(conversationId: String): PageOrigin? = runCatching {
-        val f = pageFile(conversationId).takeIf { it.isFile } ?: return@runCatching null
-        val o = Json.parseToJsonElement(f.readText()) as? JsonObject ?: return@runCatching null
-        PageOrigin(str(o, "url") ?: return@runCatching null, str(o, "host") ?: return@runCatching null, str(o, "title").orEmpty())
-    }.getOrNull()
+    fun pageOrigin(conversationId: String): PageOrigin? = ConversationMetadata.readPageOrigin(pageFile(conversationId))
 
-    
     @Synchronized
     fun setPageOrigin(conversationId: String, origin: PageOrigin): Boolean {
         if (safe(conversationId) in deleted) return false
         dir.mkdirs()
-        val json = buildJsonObject { put("url", origin.url); put("host", origin.host); put("title", origin.title) }
-        val ok = runCatching { pageFile(conversationId).writeText(json.toString()) }.isSuccess
+        val ok = ConversationMetadata.writePageOrigin(pageFile(conversationId), origin)
         touch(conversationId) { it.copy(page = pageOrigin(conversationId)) }
         if (ok) _changes.tryEmit(conversationId)
         return ok
     }
 
-    
     @Synchronized
-    fun persona(conversationId: String): PersonaBinding? = runCatching {
-        val f = personaFile(conversationId).takeIf { it.isFile } ?: return@runCatching null
-        val o = Json.parseToJsonElement(f.readText()) as? JsonObject ?: return@runCatching null
-        val current = str(o, "current")?.takeIf(PersonaStore::isValidId) ?: return@runCatching null
-        val history = objects(o, "history").mapNotNull { h ->
-            val to = str(h, "to")?.takeIf(PersonaStore::isValidId) ?: return@mapNotNull null
-            val at = (h["at"] as? JsonPrimitive)?.contentOrNull?.toLongOrNull() ?: return@mapNotNull null
-            PersonaSwitch(at, str(h, "from")?.takeIf(PersonaStore::isValidId), to)
-        }
-        PersonaBinding(current, history.takeLast(MAX_PERSONA_HISTORY))
-    }.getOrNull()
+    fun persona(conversationId: String): PersonaBinding? = ConversationMetadata.readPersona(personaFile(conversationId))
 
-    
     @Synchronized
     fun setPersona(conversationId: String, personaId: String?, at: Long = System.currentTimeMillis()): Boolean {
         if (safe(conversationId) in deleted) return false
@@ -482,35 +450,15 @@ class ConversationStore(
         }
         if (!PersonaStore.isValidId(personaId)) return false
         val previous = persona(conversationId)
-        val history = buildList {
-            addAll(previous?.history.orEmpty())
-            previous?.personaId?.takeIf { it != personaId }?.let { add(PersonaSwitch(at, it, personaId)) }
-        }.takeLast(MAX_PERSONA_HISTORY)
-        val json = buildJsonObject {
-            put("version", 1)
-            put("current", personaId)
-            put("history", buildJsonArray {
-                history.forEach { h ->
-                    add(buildJsonObject {
-                        put("at", h.at)
-                        h.from?.let { put("from", it) }
-                        put("to", h.to)
-                    })
-                }
-            })
-        }
         dir.mkdirs()
-        val ok = runCatching {
-            AtomicFiles.write(f, json.toString(), durable = false, move = AtomicFiles.Move.Rename, fallback = AtomicFiles.Fallback.WriteDirect)
-        }.isSuccess
+        val ok = ConversationMetadata.writePersona(f, personaId, previous, at)
         if (ok) _changes.tryEmit(conversationId)
         return ok
     }
 
     
     @Synchronized
-    override fun deskParent(id: String): String? =
-        runCatching { deskParentFile(id).takeIf { it.isFile }?.readText()?.trim() }.getOrNull()?.let(::safe)?.takeIf(String::isNotEmpty)
+    override fun deskParent(id: String): String? = ConversationMetadata.readText(deskParentFile(id))?.let(::safe)?.takeIf(String::isNotEmpty)
 
     
     fun deskChildren(parent: String): List<String> {
@@ -548,9 +496,7 @@ class ConversationStore(
 
     
     @Synchronized
-    fun projectId(conversationId: String): String? =
-        runCatching { projectFile(conversationId).takeIf { it.isFile }?.readText()?.trim() }
-            .getOrNull()?.takeIf(ProjectStore::isValidId)
+    fun projectId(conversationId: String): String? = ConversationMetadata.readText(projectFile(conversationId))?.takeIf(ProjectStore::isValidId)
 
     
     internal fun projectConversationIds(projectId: String, active: List<String>): List<String> {
@@ -636,46 +582,12 @@ class ConversationStore(
 
     
     @Synchronized
-    fun settings(conversationId: String): ConversationSettings = runCatching {
-        val f = settingsFile(conversationId).takeIf { it.isFile } ?: return@runCatching ConversationSettings()
-        val o = Json.parseToJsonElement(f.readText()) as? JsonObject ?: return@runCatching ConversationSettings()
-        val main = (o["main"] as? JsonObject)?.let { choice ->
-            val id = str(choice, "id")?.takeIf(String::isNotEmpty) ?: return@let null
-            when (str(choice, "kind")) {
-                "model" -> ModelChoice.Model(id)
-                "group" -> ModelChoice.Group(id)
-                else -> null
-            }
-        }
-        ConversationSettings(main, str(o, "effort")?.takeIf(String::isNotEmpty))
-    }.getOrDefault(ConversationSettings())
+    fun settings(conversationId: String): ConversationSettings = ConversationMetadata.readSettings(settingsFile(conversationId))
 
-    
     @Synchronized
     fun setSettings(conversationId: String, settings: ConversationSettings): Boolean {
         if (safe(conversationId) in deleted) return false
-        val f = settingsFile(conversationId)
-        val ok = runCatching {
-            if (settings == ConversationSettings()) {
-                !f.exists() || Files.deleteIfExists(f.toPath()).let { true }
-            } else {
-                dir.mkdirs()
-                val json = buildJsonObject {
-                    settings.main?.let { choice ->
-                        put("main", buildJsonObject {
-                            put("kind", if (choice is ModelChoice.Model) "model" else "group")
-                            put("id", when (choice) {
-                                is ModelChoice.Model -> choice.configId
-                                is ModelChoice.Group -> choice.groupId
-                            })
-                        })
-                    }
-                    settings.effort?.let { put("effort", it) }
-                }
-                AtomicFiles.write(f, json.toString(), durable = false)
-                true
-            }
-        }.getOrDefault(false)
+        val ok = ConversationMetadata.writeSettings(settingsFile(conversationId), settings) { dir.mkdirs() }
         touch(conversationId) { it.copy(mainConfigId = mainConfigId(conversationId)) }
         if (ok) _changes.tryEmit(conversationId)
         return ok
@@ -721,52 +633,28 @@ class ConversationStore(
 
     
     @Synchronized
-    fun branchOrigin(conversationId: String): BranchOrigin? = runCatching {
-        val f = branchFile(conversationId).takeIf { it.isFile } ?: return@runCatching null
-        val o = Json.parseToJsonElement(f.readText()) as? JsonObject ?: return@runCatching null
-        val parentId = str(o, "parent")?.takeIf(String::isNotEmpty) ?: return@runCatching null
-        val parentTurn = (o["turn"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull()?.takeIf { it >= 0 } ?: return@runCatching null
-        val afterTurn = (o["after"] as? JsonPrimitive)?.contentOrNull?.toBooleanStrictOrNull() ?: return@runCatching null
-        val at = (o["at"] as? JsonPrimitive)?.contentOrNull?.toLongOrNull() ?: return@runCatching null
-        BranchOrigin(parentId, parentTurn, afterTurn, at)
-    }.getOrNull()
+    fun branchOrigin(conversationId: String): BranchOrigin? = ConversationMetadata.readBranchOrigin(branchFile(conversationId))
 
-    
     private fun writeBranchOrigin(conversationId: String, origin: BranchOrigin) {
         dir.mkdirs()
-        val json = buildJsonObject {
-            put("parent", origin.parentId); put("turn", origin.parentTurn); put("after", origin.afterTurn); put("at", origin.at)
-        }
-        runCatching {
-            AtomicFiles.write(branchFile(conversationId), json.toString(), durable = false,
-                move = AtomicFiles.Move.Rename, fallback = AtomicFiles.Fallback.WriteDirect)
-        }
+        ConversationMetadata.writeBranchOrigin(branchFile(conversationId), origin)
         touch(conversationId) { it.copy(branch = branchOrigin(conversationId)) }
     }
 
-    
     @Synchronized
     override fun turns(conversationId: String): List<Turn> =
         com.shlok.ezer.diag.traceSection("Ezer:ConversationStore.turns") { records(conversationId).map { it.first } }
 
     private fun callsFile(id: String) = File(dir, "${file(id).name}.calls")
-    private val callsJson = Json { ignoreUnknownKeys = true }
 
-    
-    fun calls(conversationId: String): List<ConversationCall> = runCatching {
-        val f = callsFile(conversationId).takeIf { it.isFile } ?: return@runCatching emptyList()
-        callsJson.decodeFromString(ListSerializer(ConversationCall.serializer()), f.readText())
-    }.getOrDefault(emptyList())
+    fun calls(conversationId: String): List<ConversationCall> = ConversationMetadata.readCalls(callsFile(conversationId))
 
-    
     @Synchronized
     fun recordCall(conversationId: String, call: ConversationCall) {
         if (safe(conversationId) in deleted) return
         val next = calls(conversationId).upsert(call)
         dir.mkdirs()
-        val ok = runCatching {
-            AtomicFiles.write(callsFile(conversationId), callsJson.encodeToString(ListSerializer(ConversationCall.serializer()), next), durable = false)
-        }.isSuccess
+        val ok = ConversationMetadata.writeCalls(callsFile(conversationId), next)
         if (ok) _changes.tryEmit(conversationId)
     }
 
@@ -848,27 +736,17 @@ class ConversationStore(
                 turn.copy(editHistory = pendingEdit.second.takeLast(MAX_EDIT_HISTORY))
             } else turn
             val stored = if (withEdit.atMs == null) withEdit.copy(atMs = clock()) else withEdit
-            write(conversationId, insertByTime(prior.orEmpty(), stored to files))
+            write(conversationId, ConversationRecords.insertByTime(prior.orEmpty(), stored to files))
             true
         }
 
     private val pendingEditMetadata = java.util.concurrent.ConcurrentHashMap<String, Pair<String, List<String>>>()
 
-    
     fun carryEditHistory(conversationId: String, expectedUserText: String, history: List<String>) {
         if (history.isEmpty()) pendingEditMetadata.remove(conversationId)
         else pendingEditMetadata[conversationId] = expectedUserText to history.takeLast(MAX_EDIT_HISTORY)
     }
 
-    
-    private fun insertByTime(records: List<Pair<Turn, List<SharedFile>>>, record: Pair<Turn, List<SharedFile>>): List<Pair<Turn, List<SharedFile>>> {
-        val at = record.first.atMs ?: return records + record
-        val after = records.indexOfLast { (it.first.atMs ?: Long.MIN_VALUE) <= at }
-        if (after == records.lastIndex) return records + record
-        return records.take(after + 1) + record + records.drop(after + 1)
-    }
-
-    
     @Synchronized
     override fun updateTurn(conversationId: String, runId: String, transform: (Turn) -> Turn) {
         val f = file(conversationId)
@@ -888,12 +766,7 @@ class ConversationStore(
         val records = read(f) ?: return false
         if (turnIndex !in records.indices) return false
         if (records[turnIndex].first.userText == newUserText) return true
-        val updated = records.toMutableList()
-        updated[turnIndex] = updated[turnIndex].let { (t, fs) ->
-            val history = (t.editHistory + t.userText).takeLast(MAX_EDIT_HISTORY)
-            t.copy(userText = newUserText, edited = true, editHistory = history) to fs
-        }
-        write(conversationId, updated)
+        write(conversationId, ConversationRecords.editUserText(records, turnIndex, newUserText, MAX_EDIT_HISTORY))
         return true
     }
 
@@ -909,7 +782,6 @@ class ConversationStore(
         return true
     }
 
-    
     fun stripMemory(ids: Set<String>?) {
         ensureIndex()
         synchronized(this) {
@@ -919,8 +791,7 @@ class ConversationStore(
             }.map { it.first }
             targets.forEach { id ->
                 val records = read(file(id)) ?: return@forEach
-                fun keep(m: String) = ids != null && m !in ids
-                val stripped = records.map { (t, fs) -> t.copy(memoryNotes = t.memoryNotes.filter { keep(it.memoryId) }, usedMemory = t.usedMemory.filter(::keep)) to fs }
+                val stripped = ConversationRecords.stripMemoryIds(records, ids)
                 if (stripped != records) write(id, stripped)
             }
         }
@@ -936,9 +807,6 @@ class ConversationStore(
         _changes.tryEmit(conversationId)
     }
 
-    private fun objects(o: JsonObject, k: String) = (o[k] as? JsonArray)?.mapNotNull { it as? JsonObject } ?: emptyList()
-    private fun str(o: JsonObject, k: String) = (o[k] as? JsonPrimitive)?.contentOrNull
-
     interface Owner {
         val conversations: ConversationStore
     }
@@ -949,19 +817,13 @@ class ConversationStore(
         fun shared(context: Context): ConversationStore = (context.applicationContext as? Owner)?.conversations
             ?: error("the Application (${context.applicationContext.javaClass.name}) must implement ConversationStore.Owner")
 
-        
         private const val CURRENT_FRESH = "fresh"
-
-        
-        private const val MAX_PERSONA_HISTORY = 50
-        
         private const val SETTINGS_SUFFIX = ".settings.json"
         private const val DESK_PARENT_SUFFIX = ".desk_parent"
     }
 
     private fun file(id: String) = File(dir, "${safe(id)}.json")
     private fun titleFile(id: String) = File(dir, "${safe(id)}.title")
-    
     private fun autoTitleFile(id: String) = File(dir, "${safe(id)}.json.title_auto")
     private fun pinFile(id: String) = File(dir, "${safe(id)}.pin")
     private fun pageFile(id: String) = File(dir, "${safe(id)}.page")
@@ -973,48 +835,6 @@ class ConversationStore(
     private fun deskParentFile(id: String) = File(dir, "${safe(id)}$DESK_PARENT_SUFFIX")
     private fun settingsFile(id: String) = File(dir, "${safe(id)}$SETTINGS_SUFFIX")
 
-    
     private fun currentFile() = File(dir, "current")
     private fun safe(id: String) = id.filter { it.isLetterOrDigit() || it == '-' || it == '_' }
 }
-
-data class ConversationSummary(
-    val id: String,
-    val title: String,
-    val updatedAt: Long,
-    val pinnedAt: Long? = null,
-    val page: PageOrigin? = null,
-    val branchOf: BranchOrigin? = null,
-    val archivedAt: Long? = null,
-    
-    val restoredAt: Long? = null,
-    
-    val projectId: String? = null,
-    
-    val turnCount: Int = 0,
-    
-    val via: String? = null,
-) {
-    
-    val origin: Origin? get() = via?.takeIf { it.isNotBlank() }?.let { Origin.Via(it) }
-        ?: Origin.Computer.takeIf { com.shlok.ezer.core.remote.RemoteTaskService.isConversation(id) }
-
-    sealed interface Origin {
-        data class Via(val name: String) : Origin
-        data object Computer : Origin
-    }
-}
-
-data class PersonaBinding(val personaId: String, val history: List<PersonaSwitch> = emptyList())
-
-data class PersonaSwitch(val at: Long, val from: String?, val to: String)
-
-data class BranchOrigin(val parentId: String, val parentTurn: Int, val afterTurn: Boolean, val at: Long)
-
-sealed interface CurrentChat {
-    data object Fresh : CurrentChat
-
-    data class Open(val id: String) : CurrentChat
-}
-
-data class PageOrigin(val url: String, val host: String, val title: String = "")
