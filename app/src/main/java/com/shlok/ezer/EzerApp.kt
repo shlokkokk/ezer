@@ -54,7 +54,9 @@ import com.shlok.ezer.task.LocalChannel
 import com.shlok.ezer.task.RemoteTaskHub
 import com.shlok.ezer.task.ResourceScheduler
 import com.shlok.ezer.task.RunRecovery
+import com.shlok.ezer.contracts.TaskControl
 import com.shlok.ezer.task.TaskCenterState
+import com.shlok.ezer.task.TaskControlImpl
 import com.shlok.ezer.task.TaskEnvironment
 import com.shlok.ezer.task.TaskRecovery
 import com.shlok.ezer.task.TaskService
@@ -421,6 +423,10 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     
     val taskState: TaskCenterState by lazy {
         TaskCenterState(getSystemService(android.app.ActivityManager::class.java).isLowRamDevice)
+    }
+
+    val taskControl: TaskControl by lazy {
+        TaskControlImpl(this, taskState) { followUpQueue.cancel(it) != null }
     }
 
     
