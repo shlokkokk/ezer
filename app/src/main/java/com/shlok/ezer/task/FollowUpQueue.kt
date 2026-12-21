@@ -199,4 +199,13 @@ class FollowUpQueue(private val store: FollowUpQueueStore = MemoryFollowUpQueueS
             _changes.value = next
         }.isSuccess
     }
+
+    interface Owner {
+        val followUpQueue: FollowUpQueue
+    }
+
+    companion object {
+        fun of(context: android.content.Context): FollowUpQueue = (context.applicationContext as? Owner)?.followUpQueue
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement FollowUpQueue.Owner")
+    }
 }

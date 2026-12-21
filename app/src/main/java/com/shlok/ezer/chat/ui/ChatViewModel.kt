@@ -559,7 +559,14 @@ class ChatViewModel(
     fun restoreSkill(runId: String, note: SkillNote) = noting.restoreSkill(runId, note)
     fun deleteSkill(runId: String, note: SkillNote) = noting.deleteSkill(runId, note)
 
+    interface Owner {
+        val chat: ChatViewModel
+    }
+
     companion object {
+        fun of(context: android.content.Context): ChatViewModel = (context.applicationContext as? Owner)?.chat
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement ChatViewModel.Owner")
+
         const val DONE_LINGER_MS = 3_000L
 
         internal fun reduce(ex: Exchange, s: TaskState, appLabel: (String) -> String = { it }, toolLabel: (String) -> String = { it }): Exchange =

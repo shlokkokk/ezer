@@ -206,10 +206,10 @@ fun SettingsScreen(
     val root = remember { shellManager.root }
     val rootState by root.state.collectAsState()
     LaunchedEffect(Unit) { root.refresh() }
-    val telegram = remember { (context.applicationContext as com.shlok.ezer.EzerApp).telegram }
+    val telegram = remember { com.shlok.ezer.telegram.TelegramRuntime.of(context) }
     val telegramState by telegram.state.collectAsState()
-    val discord = remember { (context.applicationContext as com.shlok.ezer.EzerApp).discord }
-    val slack = remember { (context.applicationContext as com.shlok.ezer.EzerApp).slack }
+    val discord = remember { com.shlok.ezer.discord.DiscordRuntime.of(context) }
+    val slack = remember { com.shlok.ezer.slack.SlackRuntime.of(context) }
     val flags = remember { FeatureFlags.get(context) }
     val capsulePrefs = remember { com.shlok.ezer.capsule.CapsulePrefs.get(context) }
     var splashSkip by remember { mutableStateOf(flags.splashSkip()) }

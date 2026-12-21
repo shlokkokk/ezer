@@ -174,7 +174,14 @@ class SlackRuntime(
         api.postMessage(account.botToken, account.dmChannelId, text)
     }
 
+    interface Owner {
+        val slack: SlackRuntime
+    }
+
     companion object {
+        fun of(context: Context): SlackRuntime = (context.applicationContext as? Owner)?.slack
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement SlackRuntime.Owner")
+
         private const val TAG = "EzerSlack"
         private const val SESSION_RESTART_MS = 1_000L
         

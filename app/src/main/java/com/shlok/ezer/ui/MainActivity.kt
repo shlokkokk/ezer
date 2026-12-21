@@ -181,7 +181,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) {
-            (application as EzerApp).chat.cancelPendingSharedDraft()
+            com.shlok.ezer.chat.ui.ChatViewModel.of(application).cancelPendingSharedDraft()
         }
         requestedConversation = intent.getStringExtra(EXTRA_OPEN_CONVERSATION)
         requestedCalls = intent.getBooleanExtra(EXTRA_OPEN_CALLS, false)
@@ -373,7 +373,7 @@ class MainActivity : ComponentActivity() {
         requestedSharedDraft?.let { com.shlok.ezer.chat.SharedDraftStore.of(application).discard(it.draft.attachments) }
         requestedSharedDraft = null
         if (isFinishing) {
-            (application as EzerApp).chat.cancelPendingSharedDraft()
+            com.shlok.ezer.chat.ui.ChatViewModel.of(application).cancelPendingSharedDraft()
         }
         super.onDestroy()
     }
