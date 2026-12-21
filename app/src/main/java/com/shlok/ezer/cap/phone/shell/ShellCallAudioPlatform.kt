@@ -18,7 +18,7 @@ import java.lang.reflect.InvocationTargetException
 import kotlin.math.abs
 
 /** System APIs as declared by AOSP; unlike ordinary voice playback these tag the PSTN path. */
-@SuppressLint("PrivateApi", "DiscouragedPrivateApi")
+@SuppressLint("PrivateApi", "DiscouragedPrivateApi", "MissingPermission")
 internal class CallAudioRedirectApi {
     private val integer = Int::class.javaPrimitiveType!!
     private val pstn = AudioManager::class.java.getField("CALL_REDIRECT_PSTN").getInt(null)
