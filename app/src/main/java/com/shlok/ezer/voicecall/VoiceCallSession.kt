@@ -4,10 +4,10 @@ import com.shlok.ezer.core.model.Pcm16
 import android.media.MediaRecorder
 import com.shlok.ezer.calls.CallInputPacer
 import com.shlok.ezer.calls.CallPlaybackQueue
-import com.shlok.ezer.calls.CallRealtimeSession
-import com.shlok.ezer.calls.LiveVoiceEvent
-import com.shlok.ezer.calls.LiveVoiceException
-import com.shlok.ezer.calls.LiveVoiceProtocol
+import com.shlok.ezer.voice.CallRealtimeSession
+import com.shlok.ezer.voice.LiveVoiceEvent
+import com.shlok.ezer.voice.LiveVoiceException
+import com.shlok.ezer.voice.LiveVoiceProtocol
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

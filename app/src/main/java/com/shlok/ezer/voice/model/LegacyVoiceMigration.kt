@@ -1,6 +1,6 @@
 package com.shlok.ezer.voice.model
 
-import com.shlok.ezer.calls.CallVoiceProtocol
+import com.shlok.ezer.voice.CallVoiceProtocol
 import com.shlok.ezer.settings.VoiceChoice
 import com.shlok.ezer.voice.BailianProtocol
 import com.shlok.ezer.voice.BailianRegion
@@ -263,7 +263,7 @@ private fun SpeechChoice.toSttSelection(): SttSelection = when (this) {
 
 private fun VoiceChoice.ref() = VoiceModelRef(providerServiceId(providerId), model, VoiceCapability.TTS)
 
-private fun realtimeRef(profile: com.shlok.ezer.calls.CallVoiceProfile) =
+private fun realtimeRef(profile: com.shlok.ezer.voice.CallVoiceProfile) =
     VoiceModelRef(realtimeServiceId(profile.id), profile.model, VoiceCapability.REALTIME)
 
 private fun providerService(providerId: String) = VoiceService(

@@ -1,9 +1,9 @@
 package com.shlok.ezer.voice.vendors
 
-import com.shlok.ezer.calls.OpenAiCallProtocol
-import com.shlok.ezer.calls.LiveVoiceException
-import com.shlok.ezer.calls.LiveVoiceProtocol
-import com.shlok.ezer.calls.LiveVoiceProtocol.string
+import com.shlok.ezer.voice.OpenAiCallProtocol
+import com.shlok.ezer.voice.LiveVoiceException
+import com.shlok.ezer.voice.LiveVoiceProtocol
+import com.shlok.ezer.voice.LiveVoiceProtocol.string
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.StreamingTtsModel
 import com.shlok.ezer.core.model.TtsAudioPart

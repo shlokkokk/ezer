@@ -1,6 +1,6 @@
 package com.shlok.ezer.voice.cascade
 
-import com.shlok.ezer.calls.LiveVoiceEvent
+import com.shlok.ezer.voice.LiveVoiceEvent
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.frontdesk.DeskBrain
 import com.shlok.ezer.core.frontdesk.LlmBrain

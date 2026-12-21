@@ -1,4 +1,4 @@
-package com.shlok.ezer.skills.ui
+package com.shlok.ezer.memory.ui
 
 import android.content.Context
 import com.shlok.ezer.ui.components.LoadingNote
@@ -31,7 +31,7 @@ import com.shlok.ezer.core.learn.skills.ImportCandidate
 import com.shlok.ezer.core.learn.skills.SkillOrigin
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.memory.ui.MemoryViewModel
-import com.shlok.ezer.skills.SkillImportFlow
+import com.shlok.ezer.memory.SkillImportFlow
 import com.shlok.ezer.ui.MainActivity
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize

@@ -46,7 +46,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import com.shlok.ezer.settings.ui.models.Page
 import com.shlok.ezer.settings.ui.models.VendorDirectoryRequest
-import com.shlok.ezer.media.streamable
+import com.shlok.ezer.voice.streamable
 
 @Composable
 fun VoiceModelScreen(store: ProviderStore, onBack: () -> Unit, onAsk: (VendorDirectoryRequest.Ask) -> Unit = {}) {

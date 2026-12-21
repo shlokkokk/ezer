@@ -1,8 +1,8 @@
 package com.shlok.ezer.voice.model
 
-import com.shlok.ezer.calls.CallRealtimeProvider
-import com.shlok.ezer.calls.CallVoiceProfile
-import com.shlok.ezer.calls.LiveVoiceCredentials
+import com.shlok.ezer.voice.CallRealtimeProvider
+import com.shlok.ezer.voice.CallVoiceProfile
+import com.shlok.ezer.voice.LiveVoiceCredentials
 import com.shlok.ezer.voice.model.adapters.realtimeProfile
 
 /** Reads and writes only Realtime selection; resolution and connection work happen through the registry. */

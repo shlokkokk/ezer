@@ -25,6 +25,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
 import com.shlok.ezer.settings.VoiceSettings
+import com.shlok.ezer.voice.ui.callModeLine
+import com.shlok.ezer.voice.ui.listenUnusableForCalls
+import com.shlok.ezer.voice.ui.usableForCalls
 import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.GroupLabel
@@ -63,32 +66,9 @@ import com.shlok.ezer.settings.ui.models.Page
 import com.shlok.ezer.settings.ui.models.use
 import com.shlok.ezer.voice.ui.nameOf
 
-/**
- * True when a call could not hear with this listen choice: device recognition only hears the microphone, and
- * offline voice packs are too slow for a call (calls use cloud speech-to-text only).
- */
-internal fun VoiceSelections.listenUnusableForCalls(): Boolean = when (val s = stt) {
-    is SttSelection.Model -> !s.ref.usableForCalls()
-    else -> true
-}
-
-/** A listen model a call can use: not the phone's own recognition, and an offline voice pack only when [OnDeviceCatalog.callCapable]. */
-internal fun VoiceModelRef.usableForCalls(): Boolean =
-    this != SttSelectionController.SYSTEM_STT_REF && (!OnDeviceCatalog.isOnDevice(this) || OnDeviceCatalog.callCapable(this))
-
 /** The listen choices a call picker offers: cloud speech-to-text, plus offline packs that can keep up with a call. */
 internal fun callListenOptions(snapshot: VoiceCatalogSnapshot, providers: List<Provider>): List<VoiceOption> =
     voiceOptions(VoiceCapability.STT, snapshot, providers).filter { it.ref.usableForCalls() }
-
-/** One line for the hub row and the phone page: which engine calls use. */
-@Composable
-internal fun callModeLine(snapshot: VoiceCatalogSnapshot, engine: CallEngine): String = when (engine) {
-    CallEngine.Standard -> stringResource(R.string.voice_call_mode_standard_line)
-    CallEngine.Realtime -> stringResource(
-        R.string.voice_call_mode_realtime_line,
-        snapshot.nameOf(snapshot.selections.realtime) ?: stringResource(R.string.voice_hub_none),
-    )
-}
 
 internal fun thinkFallbackHint(think: ThinkModel): Int? = when (think) {
     ThinkModel.Light -> R.string.call_mode_think_light_note

@@ -1,4 +1,4 @@
-package com.shlok.ezer.calls
+package com.shlok.ezer.voice
 
 import com.shlok.ezer.core.frontdesk.DeskPersona
 import com.shlok.ezer.core.frontdesk.DeskToolSet

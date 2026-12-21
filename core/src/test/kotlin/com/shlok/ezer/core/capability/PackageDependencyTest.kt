@@ -184,6 +184,44 @@ class PackageDependencyTest {
         )
     }
 
+    @Test fun sharedUiDoesNotKnowShellOrFeatures() {
+        val sharedFiles = appKtFiles.filter { f ->
+            val rel = appRelPath(f)
+            rel.startsWith("ui/theme/") ||
+                rel.startsWith("ui/components/") ||
+                rel in setOf(
+                    "ui/MarkdownModel.kt",
+                    "ui/MarkdownText.kt",
+                    "ui/StreamingMarkdown.kt",
+                    "ui/QrCodeImage.kt",
+                    "ui/TextFind.kt",
+                    "ui/AdaptiveLayout.kt",
+                    "ui/ToolLabels.kt",
+                )
+        }
+        assertTrue("Too few shared UI files discovered (${sharedFiles.size})", sharedFiles.size >= 20)
+
+        val shellSymbols = Regex("""\b(MainActivity|EzerRoot|Navigation|SplashOverlay|DiagnosticsSheet|AdaptiveWindow|ReportFilesProvider)\b""")
+        val allowedRoots = setOf("ui", "platform", "i18n", "diag", "core", "R", "BuildConfig")
+        val bad = sharedFiles.flatMap { f ->
+            val rel = appRelPath(f)
+            f.readLines().asSequence().mapIndexedNotNull { i, line ->
+                val t = line.trim()
+                if (t.startsWith("//") || t.startsWith("*") || t.startsWith("/*") || t.startsWith("package ")) return@mapIndexedNotNull null
+                val code = t.replace(Regex(""""(?:[^"\\]|\\.)*""""), "\"\"").substringBefore("//")
+                val badRef = appRef.findAll(code).map { it.groupValues[1] }.firstOrNull { path ->
+                    val root = path.substringBefore('.')
+                    root !in allowedRoots || path.startsWith("ui.terminal") || path.startsWith("ui.viewer")
+                }
+                if (badRef != null || shellSymbols.containsMatchIn(code)) "$rel:${i + 1}: $t" else null
+            }.toList()
+        }
+        assertTrue(
+            "Shared UI references app shell or feature code:\n" + bad.joinToString("\n"),
+            bad.isEmpty(),
+        )
+    }
+
     private fun tarjanSccs(nodes: Set<String>, adj: Map<String, Set<String>>): List<List<String>> {
         var index = 0
         val indices = mutableMapOf<String, Int>()

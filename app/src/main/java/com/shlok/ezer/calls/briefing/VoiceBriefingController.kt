@@ -1,4 +1,5 @@
 package com.shlok.ezer.calls.briefing
+import com.shlok.ezer.voice.*
 
 import com.shlok.ezer.calls.CallMsg
 import com.shlok.ezer.calls.CallText
@@ -8,14 +9,14 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.telecom.TelecomManager
 import com.shlok.ezer.R
-import com.shlok.ezer.calls.CallPlaybackTruncation
+import com.shlok.ezer.voice.CallPlaybackTruncation
 import com.shlok.ezer.calls.CallTaskBrief
-import com.shlok.ezer.calls.LiveVoiceClient
-import com.shlok.ezer.calls.LiveVoiceConfig
-import com.shlok.ezer.calls.LiveVoiceCredentials
-import com.shlok.ezer.calls.LiveVoiceEvent
-import com.shlok.ezer.calls.LiveVoiceSession
-import com.shlok.ezer.calls.OpenAiCallProtocol
+import com.shlok.ezer.voice.LiveVoiceClient
+import com.shlok.ezer.voice.LiveVoiceConfig
+import com.shlok.ezer.voice.LiveVoiceCredentials
+import com.shlok.ezer.voice.LiveVoiceEvent
+import com.shlok.ezer.voice.LiveVoiceSession
+import com.shlok.ezer.voice.OpenAiCallProtocol
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.i18n.tr
 import java.util.concurrent.atomic.AtomicReference
