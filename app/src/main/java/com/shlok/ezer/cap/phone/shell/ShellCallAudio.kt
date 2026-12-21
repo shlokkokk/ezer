@@ -16,14 +16,10 @@ import android.os.IBinder
 import android.os.ParcelFileDescriptor
 import android.os.Process
 import android.os.SystemClock
-import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
 import android.system.StructPollfd
 import com.shlok.ezer.core.device.DeviceProfile
-import java.io.FileDescriptor
-import java.lang.reflect.InvocationTargetException
-import kotlin.math.abs
 
 /** Cellular audio only. Control stays on the authenticated helper Binder; PCM uses anonymous pipes. */
 @SuppressLint("PrivateApi", "DiscouragedPrivateApi", "MissingPermission")
@@ -258,208 +254,11 @@ internal class ShellCallAudio(private val context: Context) {
         active = null
     }
 
-    // Retain only scalar observations; the recording configuration may disappear after stop.
-    private data class RecordingDiagnostics(
-        val silenced: Boolean,
-        val source: Int,
-        val clientRate: Int,
-        val clientChannels: Int,
-        val clientEncoding: Int,
-        val deviceRate: Int,
-        val deviceChannels: Int,
-        val deviceEncoding: Int,
-    )
-
-    /** Counts only intervals corroborated by fresh, consecutive framework observations. */
-    internal class CaptureSilenceDiagnostics {
-        var maxMs = 0L
-            private set
-        private var firstSilencedAtMs = -1L
-        private var lastSilencedAtMs = -1L
-
-        fun observe(silenced: Boolean?, atMs: Long): Boolean {
-            if (silenced != true) {
-                firstSilencedAtMs = -1L
-                lastSilencedAtMs = -1L
-                return false
-            }
-            if (lastSilencedAtMs < 0L || atMs - lastSilencedAtMs !in 0L..MAX_CAPTURE_SILENCE_POLL_GAP_MS) {
-                firstSilencedAtMs = atMs
-            }
-            lastSilencedAtMs = atMs
-            val spanMs = atMs - firstSilencedAtMs
-            maxMs = maxOf(maxMs, spanMs)
-            return spanMs >= MAX_CAPTURE_SILENCED_MS
-        }
-    }
-
-    /** Scalar uplink observations only. Session serializes access under its I/O lock. */
-    internal class PlaybackDiagnostics {
-        var writeZeroCount = 0L
-            private set
-        var playbackHeadFrames = -1L
-            private set
-        var playbackEpoch = 0L
-            private set
-        var playbackEpochDataBytes = 0L
-            private set
-        var playbackPrimeFrames = 0L
-            private set
-        var flushMaxMs = 0L
-            private set
-        var rebuildCount = 0L
-            private set
-        var rebuildDroppedBytes = 0L
-            private set
-        private var zeroSinceMs = -1L
-        private var completedZeroMaxMs = 0L
-        private var lastWriteMs = -1L
-        private var stoppedAtMs = -1L
-        private var lastHeadFrames = -1L
-        private var lastHeadAdvanceMs = -1L
-
-        fun recordWrite(bytes: Int, atMs: Long) {
-            if (bytes == 0) {
-                writeZeroCount++
-                if (zeroSinceMs < 0L) zeroSinceMs = atMs
-            } else if (bytes > 0) {
-                endZeroStreak(atMs)
-                lastWriteMs = atMs
-                playbackEpochDataBytes += bytes.toLong()
-            }
-        }
-
-        fun endZeroStreak(atMs: Long) {
-            completedZeroMaxMs = zeroMaxMs(atMs)
-            zeroSinceMs = -1L
-        }
-
-        fun zeroMaxMs(nowMs: Long): Long = maxOf(completedZeroMaxMs, currentZeroStreakMs(nowMs))
-
-        fun zeroStreakMs(nowMs: Long): Long = currentZeroStreakMs(nowMs)
-
-        fun pendingWriteStalled(nowMs: Long): Boolean =
-            stoppedAtMs < 0L && currentZeroStreakMs(nowMs) >= MAX_UPLINK_WRITE_STALL_MS
-
-        fun lastWriteAgeMs(nowMs: Long): Long = if (lastWriteMs < 0L) -1L else observationTime(nowMs) - lastWriteMs
-
-        fun recordPlaybackHead(rawFrames: Int, atMs: Long) {
-            val frames = rawFrames.toLong() and 0xffff_ffffL
-            if (frames != lastHeadFrames) lastHeadAdvanceMs = atMs
-            lastHeadFrames = frames
-            playbackHeadFrames = frames
-        }
-
-        
-        fun headStalled(nowMs: Long): Boolean =
-            playbackHeadFrames >= 0L && lastHeadAdvanceMs >= 0L && nowMs - lastHeadAdvanceMs >= HEAD_STALL_MS &&
-                (nowMs - lastWriteMs <= HEAD_FLOW_MS || trackQueuedFrames() > 0L)
-
-        
-        fun trackQueuedFrames(): Long =
-            if (playbackHeadFrames < 0L) -1L
-            else (playbackEpochDataBytes / 2L + playbackPrimeFrames - playbackHeadFrames).coerceAtLeast(0L)
-
-        fun resetPlaybackHead() {
-            playbackHeadFrames = -1L
-            lastHeadFrames = -1L
-            lastHeadAdvanceMs = -1L
-        }
-
-        fun recordTrackFlush() {
-            playbackEpoch++
-            playbackEpochDataBytes = 0L
-            playbackPrimeFrames = 0L
-            resetPlaybackHead()
-        }
-
-        fun recordPrime(bytes: Int) { playbackPrimeFrames += bytes.toLong() / 2L }
-
-        fun recordFlush(durationMs: Long) { flushMaxMs = maxOf(flushMaxMs, durationMs) }
-
-        fun recordRebuild(droppedBytes: Long) {
-            rebuildCount++
-            rebuildDroppedBytes += droppedBytes
-        }
-
-        fun stop(atMs: Long) {
-            endZeroStreak(atMs)
-            stoppedAtMs = atMs
-        }
-
-        private fun observationTime(nowMs: Long) = stoppedAtMs.takeIf { it >= 0L } ?: nowMs
-
-        private fun currentZeroStreakMs(nowMs: Long): Long = if (zeroSinceMs < 0L) 0L
-            else observationTime(nowMs) - zeroSinceMs
-    }
-
-    
-    internal class PlaybackRebuildPolicy(
-        private val maxInWindow: Int = 3,
-        private val windowMs: Long = 15_000,
-        private val minIntervalMs: Long = 1_000,
-    ) {
-        private var lastRebuildAtMs = -1L
-        private val recent = ArrayDeque<Long>()
-
-        
-        @Synchronized fun throttled(nowMs: Long): Boolean =
-            lastRebuildAtMs >= 0L && nowMs - lastRebuildAtMs < minIntervalMs
-
-        
-        @Synchronized fun allow(nowMs: Long): Boolean {
-            while (recent.isNotEmpty() && nowMs - recent.first() > windowMs) recent.removeFirst()
-            if (recent.size >= maxInWindow) return false
-            recent.addLast(nowMs)
-            lastRebuildAtMs = nowMs
-            return true
-        }
-    }
-
-    
-    internal class CaptureLivenessPolicy(
-        private val loudPeak: Int = CAPTURE_LOUD_PEAK,
-        private val deadMs: Long = CAPTURE_DEAD_MS,
-        private val maxRebuilds: Int = MAX_CAPTURE_REBUILDS,
-        private val firstDeadMs: Long = CAPTURE_FIRST_DEAD_MS,
-    ) {
-        var rebuilds = 0
-            private set
-        
-        var quietPeak = 0
-            private set
-        private var quietSinceMs = -1L
-        private var awaitingAlive = false
-
-        
-        fun observe(peak: Int, atMs: Long): Boolean {
-            if (quietSinceMs < 0L) quietSinceMs = atMs
-            if (peak < loudPeak) {
-                quietPeak = maxOf(quietPeak, peak)
-                return false
-            }
-            quietSinceMs = atMs
-            quietPeak = 0
-            val first = awaitingAlive
-            awaitingAlive = false
-            return first
-        }
-
-        fun quietMs(nowMs: Long): Long = if (quietSinceMs < 0L) 0L else (nowMs - quietSinceMs).coerceAtLeast(0L)
-
-        
-        fun shouldRebuild(nowMs: Long): Boolean {
-            val window = if (rebuilds == 0) firstDeadMs else deadMs
-            if (rebuilds >= maxRebuilds || quietSinceMs < 0L || nowMs - quietSinceMs < window) return false
-            rebuilds++
-            quietSinceMs = nowMs
-            quietPeak = 0
-            awaitingAlive = true
-            return true
-        }
-    }
-
-    internal enum class UplinkFlushStage { NONE, DRAIN, PAUSE, FLUSH, PLAY, PRIME, DONE }
+    internal typealias CaptureSilenceDiagnostics = com.shlok.ezer.cap.phone.shell.CaptureSilenceDiagnostics
+    internal typealias PlaybackDiagnostics = com.shlok.ezer.cap.phone.shell.PlaybackDiagnostics
+    internal typealias PlaybackRebuildPolicy = com.shlok.ezer.cap.phone.shell.PlaybackRebuildPolicy
+    internal typealias CaptureLivenessPolicy = com.shlok.ezer.cap.phone.shell.CaptureLivenessPolicy
+    private typealias RedirectApi = CallAudioRedirectApi
 
     private inner class Session(
         val owner: IBinder,
@@ -860,34 +659,6 @@ internal class ShellCallAudio(private val context: Context) {
         setBufferSizeInBytes(maxOf(minimum, PLAY_RATE / 20 * 2))
     }
 
-    /** System APIs as declared by AOSP; unlike ordinary voice playback these tag the PSTN path. */
-    private class RedirectApi {
-        private val integer = Int::class.javaPrimitiveType!!
-        private val pstn = AudioManager::class.java.getField("CALL_REDIRECT_PSTN").getInt(null)
-        private val usage = AudioAttributes::class.java.getField("USAGE_CALL_ASSISTANT").getInt(null)
-        private val systemUsage = AudioAttributes.Builder::class.java.getMethod("setSystemUsage", integer)
-        private val capturePreset = AudioAttributes.Builder::class.java.getMethod("setInternalCapturePreset", integer)
-        private val recordAttributes = AudioRecord.Builder::class.java.getMethod("setAudioAttributes", AudioAttributes::class.java)
-        private val recordMode = AudioRecord.Builder::class.java.getMethod("setCallRedirectionMode", integer)
-        private val trackMode = AudioTrack.Builder::class.java.getMethod("setCallRedirectionMode", integer)
-
-        fun record(builder: AudioRecord.Builder): AudioRecord {
-            val attr = AudioAttributes.Builder()
-            capturePreset.invoke(attr, MediaRecorder.AudioSource.VOICE_DOWNLINK)
-            recordAttributes.invoke(builder, attr.build())
-            recordMode.invoke(builder, pstn)
-            return builder.build()
-        }
-
-        fun track(builder: (AudioAttributes) -> AudioTrack.Builder): AudioTrack {
-            val attr = AudioAttributes.Builder().setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-            systemUsage.invoke(attr, usage)
-            val playback = builder(attr.build())
-            trackMode.invoke(playback, pstn)
-            return playback.build()
-        }
-    }
-
     companion object {
         const val AUTO = 0
         const val DIRECT = 1
@@ -896,30 +667,26 @@ internal class ShellCallAudio(private val context: Context) {
         private const val PLAY_RATE = 24000
         private const val DEVICE_CHECK_MS = 100L
         private const val ROUTE_TIMEOUT_MS = 700L
-        
+
         private val MUTE_SILENCES_UPLINK: Boolean by lazy {
             DeviceProfile.family(Build.MANUFACTURER, Build.BRAND, Build.PRODUCT).callMuteSilencesInjectedUplink
         }
         private const val MAX_CAPTURE_STALL_MS = 500L
-        private const val MAX_CAPTURE_SILENCED_MS = 2_000L
-        
+        internal const val MAX_CAPTURE_SILENCED_MS = 2_000L
+
         internal const val CAPTURE_LOUD_PEAK = 24
-        
         internal const val CAPTURE_FIRST_DEAD_MS = 2_000L
-        
         internal const val CAPTURE_DEAD_MS = 5_000L
         internal const val MAX_CAPTURE_REBUILDS = 4
-        private const val MAX_CAPTURE_SILENCE_POLL_GAP_MS = DEVICE_CHECK_MS * 3
-        private const val MAX_UPLINK_WRITE_STALL_MS = 1_500L
+        internal const val MAX_CAPTURE_SILENCE_POLL_GAP_MS = DEVICE_CHECK_MS * 3
+        internal const val MAX_UPLINK_WRITE_STALL_MS = 1_500L
         private const val MAX_FLUSH_BYTES = 256 * 1024
-        
-        private const val HEAD_STALL_MS = 1_000L
-        private const val HEAD_FLOW_MS = 500L
-        
+
+        internal const val HEAD_STALL_MS = 1_000L
+        internal const val HEAD_FLOW_MS = 500L
+
         private const val MAX_TRACK_QUEUE_FRAMES = PLAY_RATE * 2L
-        
         private const val ZERO_REBUILD_MS = 600L
-        
         private const val MAX_REBUILD_DROP_BYTES = PLAY_RATE * 2L * 4L
         private val PIPE_CLOSED get() = OsConstants.POLLERR or OsConstants.POLLHUP or OsConstants.POLLNVAL
 
@@ -950,14 +717,8 @@ internal class ShellCallAudio(private val context: Context) {
             return accepted
         }
 
-        internal fun requireTelephonyRoutes(rxDevice: Int, txDevice: Int) {
-            check(rxDevice < 0 || rxDevice == AudioDeviceInfo.TYPE_TELEPHONY) {
-                "Downlink unexpectedly routed to device type $rxDevice."
-            }
-            check(txDevice < 0 || txDevice == AudioDeviceInfo.TYPE_TELEPHONY) {
-                "Uplink unexpectedly routed to device type $txDevice."
-            }
-        }
+        internal fun requireTelephonyRoutes(rxDevice: Int, txDevice: Int) =
+            ShellCallAudioUtil.requireTelephonyRoutes(rxDevice, txDevice)
 
         /** Startup only: private pipes and silence priming permit a bounded TX migration. */
         internal fun awaitStartupRoute(
@@ -988,15 +749,9 @@ internal class ShellCallAudio(private val context: Context) {
             } while (true)
         }
 
-        
-        internal fun routeDevice(type: Int?, name: CharSequence?, rates: IntArray?): String {
-            if (type == null) return "none"
-            val label = name?.toString()?.trim()?.take(32)?.takeIf { it.isNotEmpty() }?.let { " '$it'" }.orEmpty()
-            val supported = rates?.takeIf { it.isNotEmpty() }?.joinToString("/")?.let { " ${it}Hz" } ?: " any rate"
-            return "type $type$label$supported"
-        }
+        internal fun routeDevice(type: Int?, name: CharSequence?, rates: IntArray?): String =
+            ShellCallAudioUtil.routeDevice(type, name, rates)
 
-        
         internal fun candidates(mode: Int, direct: Boolean, redirect: Boolean): List<Int> {
             val order = when (mode) {
                 AUTO, DIRECT -> listOf(DIRECT, REDIRECT)
@@ -1006,40 +761,11 @@ internal class ShellCallAudio(private val context: Context) {
             return order.filter { if (it == DIRECT) direct else redirect }
         }
 
-        private fun format(rate: Int, mask: Int) = AudioFormat.Builder()
-            .setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(rate).setChannelMask(mask).build()
-
-        private fun nonBlocking(fd: FileDescriptor) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) error("Non-blocking pipes need Android 11+.")
-            val flags = Os.fcntlInt(fd, OsConstants.F_GETFL, 0)
-            Os.fcntlInt(fd, OsConstants.F_SETFL, flags or OsConstants.O_NONBLOCK)
-        }
-
-        private inline fun noWouldBlock(block: () -> Int): Int = try {
-            block()
-        } catch (e: ErrnoException) {
-            if (e.errno == OsConstants.EAGAIN || e.errno == OsConstants.EINTR) 0 else throw e
-        }
-
-        internal fun pcmPeak(bytes: ByteArray, length: Int): Int {
-            var max = 0
-            for (i in 0 until length - 1 step 2) {
-                val sample = (bytes[i].toInt() and 255) or (bytes[i + 1].toInt() shl 8)
-                max = maxOf(max, abs(sample))
-            }
-            return max
-        }
-
-        private fun failure(reason: String) = Bundle().apply {
-            putBoolean("ready", false)
-            putBoolean("verified", false)
-            putBoolean("active", false)
-            putString("reason", reason)
-        }
-
-        private fun describe(error: Throwable): String {
-            val cause = (error as? InvocationTargetException)?.targetException ?: error
-            return cause.message ?: cause.javaClass.simpleName
-        }
+        private fun format(rate: Int, mask: Int) = ShellCallAudioUtil.format(rate, mask)
+        private fun nonBlocking(fd: java.io.FileDescriptor) = ShellCallAudioUtil.nonBlocking(fd)
+        private inline fun noWouldBlock(block: () -> Int): Int = ShellCallAudioUtil.noWouldBlock(block)
+        internal fun pcmPeak(bytes: ByteArray, length: Int): Int = ShellCallAudioUtil.pcmPeak(bytes, length)
+        private fun failure(reason: String) = ShellCallAudioUtil.failure(reason)
+        private fun describe(error: Throwable): String = ShellCallAudioUtil.describe(error)
     }
 }
