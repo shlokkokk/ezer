@@ -173,7 +173,14 @@ class RecommendedTaskStore(private val file: File, private val ids: () -> String
         data class Invalid(val error: RecommendedTaskError) : Normalized
     }
 
+    interface Owner {
+        val recommendedTasks: RecommendedTaskStore
+    }
+
     companion object {
+        fun of(context: android.content.Context): RecommendedTaskStore = (context.applicationContext as? Owner)?.recommendedTasks
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement RecommendedTaskStore.Owner")
+
         const val FILE = "recommended-tasks-v2.json"
         const val TITLE_MAX = 500
         const val PROMPT_MAX = 8_000

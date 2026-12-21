@@ -68,7 +68,7 @@ class TaskService : Service() {
             TaskRun(c, g, this, scope, freeSlot())
         }
     }
-    internal val outbox get() = (application as com.shlok.ezer.EzerApp).outbox
+    internal val outbox get() = OutboxOwner.of(application)
     internal val localChannel by lazy { localDeliveryChannel() }
 
     

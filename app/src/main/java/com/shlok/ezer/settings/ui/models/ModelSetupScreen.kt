@@ -97,16 +97,16 @@ fun ModelSetupScreen(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val vm = remember {
-        val signIns = (context.applicationContext as? EzerApp)?.chatGptSignIn ?: ChatGptSignIns(scope)
+        val signIns = (context.applicationContext as? com.shlok.ezer.settings.ChatGptSignIns.Owner)?.chatGptSignIn ?: ChatGptSignIns(scope)
         val voiceModels = com.shlok.ezer.voice.model.VoiceModelEnvironment.get(context.applicationContext)
         val voiceAccounts = voiceModels.credentialStore?.let {
             com.shlok.ezer.voice.model.VoiceAccountManager(voiceModels.catalog, it)
         }
         ModelSetupViewModel(
             store, scope, browser = AndroidSignInBrowser(context.applicationContext), signIns = signIns,
-            speech = (context.applicationContext as? EzerApp)?.speech,
+            speech = (context.applicationContext as? com.shlok.ezer.voice.SpeechSettings.Owner)?.speech,
             systemSpeech = {
-                val silent = (context.applicationContext as? EzerApp)?.speech?.systemSilent?.value ?: false
+                val silent = (context.applicationContext as? com.shlok.ezer.voice.SpeechSettings.Owner)?.speech?.systemSilent?.value ?: false
                 SystemSpeech.capability(context.applicationContext, silent)
             },
             voiceAccounts = voiceAccounts,

@@ -201,7 +201,7 @@ fun SettingsScreen(
     }
 
     val context = LocalContext.current
-    val recommendedTasks = remember { (context.applicationContext as com.shlok.ezer.EzerApp).recommendedTasks }
+    val recommendedTasks = remember { com.shlok.ezer.settings.RecommendedTaskStore.of(context) }
     val shellManager = remember { com.shlok.ezer.cap.phone.PhoneServices.of(context).shellManager }
     val root = remember { shellManager.root }
     val rootState by root.state.collectAsState()
@@ -633,7 +633,7 @@ internal fun SettingsContent(
         CardGap()
         GroupCard {
             onOpenPersonas?.let { open ->
-                val personas = (LocalContext.current.applicationContext as? com.shlok.ezer.EzerApp)?.personas
+                val personas = (LocalContext.current.applicationContext as? com.shlok.ezer.settings.PersonaStore.Owner)?.personas
                 ListRow(EzerIcons.Person, stringResource(R.string.persona_title), first = true, onClick = open) {
                     if (personas != null) RowValue(personaSummaryValue(personas))
                     RowChevron()

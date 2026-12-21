@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 
 class ChatGptSignInService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private val signIns get() = (application as EzerApp).chatGptSignIn
+    private val signIns get() = ChatGptSignIns.of(application)
     private var watch: Job? = null
 
     override fun onBind(intent: Intent?): IBinder? = null

@@ -124,7 +124,14 @@ class ChatGptSignIns(
         lastAccountFailure = ChatGptSignInFailureRecord(now(), provider, code, detail)
     }
 
-    private companion object {
-        const val MAX_DETAIL = 160
+    interface Owner {
+        val chatGptSignIn: ChatGptSignIns
+    }
+
+    companion object {
+        fun of(context: android.content.Context): ChatGptSignIns = (context.applicationContext as? Owner)?.chatGptSignIn
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement ChatGptSignIns.Owner")
+
+        private const val MAX_DETAIL = 160
     }
 }

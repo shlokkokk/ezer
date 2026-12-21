@@ -17,7 +17,7 @@ import com.shlok.ezer.capsule.CapsuleController.Companion.NOTE_SHORT_MS
 import com.shlok.ezer.capsule.CapsuleController.Companion.NOTE_LONG_MS
 
 internal fun CapsuleController.canTalk(): Boolean = panelWindow != null && !isBar() && !edgeHidden &&
-    (context.applicationContext as EzerApp).speech.choice.value != SpeechChoice.Off
+    com.shlok.ezer.voice.SpeechSettings.of(context).choice.value != SpeechChoice.Off
 
 internal fun CapsuleController.talkCancellable(): Boolean = talk.active && !talk.byTouch && !talk.released && talkInto != null
 

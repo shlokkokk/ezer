@@ -38,4 +38,13 @@ class FileChildRunStore(
         val ok = AtomicFiles.write(file, Json.encodeToString(all), durable = true, move = AtomicFiles.Move.Rename)
         check(ok) { "child run store rename failed" }
     }
+
+    interface Owner {
+        val childRuns: FileChildRunStore
+    }
+
+    companion object {
+        fun of(context: android.content.Context): FileChildRunStore = (context.applicationContext as? Owner)?.childRuns
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement FileChildRunStore.Owner")
+    }
 }

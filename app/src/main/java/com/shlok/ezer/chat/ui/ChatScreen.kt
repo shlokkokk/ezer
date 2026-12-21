@@ -145,7 +145,7 @@ fun ChatScreen(
         com.shlok.ezer.diag.traceSection("Ezer:ChatScreen.firstCompose") {}
     }
     val recommendationStore = recommendations
-        ?: (LocalContext.current.applicationContext as? EzerApp)?.recommendedTasks
+        ?: (LocalContext.current.applicationContext as? com.shlok.ezer.settings.RecommendedTaskStore.Owner)?.recommendedTasks
     val appContext = LocalContext.current.applicationContext
     val recommendedTasksFlow = remember(recommendationStore) {
         recommendationStore?.also {

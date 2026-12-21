@@ -645,7 +645,7 @@ fun ChatWithDrawer(
         )
     }
     envProject?.let { project ->
-        (context.applicationContext as? com.shlok.ezer.EzerApp)?.projectEnv?.let { store ->
+        (context.applicationContext as? com.shlok.ezer.chat.ProjectEnvStore.Owner)?.projectEnv?.let { store ->
             ProjectEnvDialog(project, store, onDismiss = { envProject = null })
         }
     }
