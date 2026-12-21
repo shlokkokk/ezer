@@ -3,7 +3,7 @@ package com.shlok.ezer.task
 import com.shlok.ezer.core.model.takeWhole
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.chat.ConversationStore
+import com.shlok.ezer.contracts.ConversationAccess
 import com.shlok.ezer.core.agent.StopSummary
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.run.record.RunRecords
@@ -34,7 +34,7 @@ class RunRecovery(
     private val outbox: Outbox,
     private val channels: (String) -> Channel?,
     private val triggers: TriggerOutcomes,
-    private val conversations: ConversationStore,
+    private val conversations: ConversationAccess,
     private val scope: CoroutineScope,
     private val records: RunRecords? = null,
     private val label: (String) -> String = { it },

@@ -9,7 +9,6 @@ import com.shlok.ezer.core.workspace.GatedFile
 import com.shlok.ezer.core.workspace.WorkspaceFileGate
 import com.shlok.ezer.core.workspace.SandboxError
 import com.shlok.ezer.core.workspace.SandboxPaths
-import com.shlok.ezer.settings.NetProxyStore
 import com.shlok.ezer.core.cap.sandbox.SandboxPort
 import com.shlok.ezer.core.cap.sandbox.SandboxProcess
 import com.shlok.ezer.core.cap.sandbox.SandboxShell
@@ -135,7 +134,7 @@ class AndroidSandbox internal constructor(
         skillFiles = { SkillsSync.bundled },
         startPreparing = { RuntimePreparer.ensure(context, retryFailed = true) },
         allowNetwork = { state.networkAllowed },
-        proxy = { NetProxyStore.get(context).get() },
+        proxy = { sandboxProxyProvider(context) },
         clientScript = { context.assets.open("sandbox/ezer").use { it.readBytes() } },
         folderFiles = GrantedFolderFiles(context.applicationContext),
         workspaceEnv = { ws -> (context.applicationContext as? com.shlok.ezer.EzerApp)?.workspaceEnv(ws).orEmpty() },

@@ -140,7 +140,31 @@ fun SettingsScreen(
     
     onOpenModelRoute: ((SettingsModelRoute) -> Unit)? = null,
     
+    navigator: SettingsNavigator? = null,
+    slots: SettingsSlots = SettingsSlots(),
 ) {
+    val effectiveNavigator = navigator ?: remember(
+        onOpenModels, onOpenMemory, onOpenSkills, onOpenFiles, onOpenPlans,
+        onOpenMiniApps, onOpenAbout, onOpenPersonas, onOpenConversation, onOpenModelRoute,
+    ) {
+        SettingsNavigator { route ->
+            when (route) {
+                SettingsRoute.Models -> onOpenModels()
+                SettingsRoute.Memory -> onOpenMemory?.invoke()
+                SettingsRoute.Skills -> onOpenSkills?.invoke()
+                SettingsRoute.Files -> onOpenFiles()
+                SettingsRoute.Plans -> onOpenPlans()
+                SettingsRoute.MiniApps -> onOpenMiniApps()
+                SettingsRoute.About -> onOpenAbout()
+                SettingsRoute.Personas -> onOpenPersonas?.invoke()
+                SettingsRoute.Voice -> onOpenModels()
+                SettingsRoute.Calls -> onOpenModels()
+                SettingsRoute.Capsule -> {}
+                is SettingsRoute.Conversation -> onOpenConversation?.invoke(route.conversationId)
+                is SettingsRoute.ModelRoute -> onOpenModelRoute?.invoke(route.route)
+            }
+        }
+    }
     val configs by store.configs.collectAsState()
     val roles by store.roles.collectAsState()
     val groups by store.groups.collectAsState()
@@ -165,7 +189,7 @@ fun SettingsScreen(
     }
 
     fun fix(f: Fix) = when (f) {
-        Fix.AddModel -> onOpenModels()
+        Fix.AddModel -> effectiveNavigator.open(SettingsRoute.Models)
         Fix.OpenPhoneHelper -> { focusHost.request(SettingsFocusKey.SHIZUKU); page = SettingsPage.PhoneOps }
         else -> onFix(f)
     }
@@ -258,16 +282,16 @@ fun SettingsScreen(
                     page = d.page
                 }
             }
-            SettingsDestination.Models -> onOpenModels()
-            is SettingsDestination.ModelRoute -> onOpenModelRoute?.invoke(d.route)
-            SettingsDestination.Plans -> onOpenPlans()
-            SettingsDestination.Files -> onOpenFiles()
-            SettingsDestination.MiniApps -> onOpenMiniApps()
-            SettingsDestination.Personas -> onOpenPersonas?.invoke()
-            SettingsDestination.Memory -> onOpenMemory?.invoke()
-            SettingsDestination.Skills -> onOpenSkills?.invoke()
+            SettingsDestination.Models -> effectiveNavigator.open(SettingsRoute.Models)
+            is SettingsDestination.ModelRoute -> effectiveNavigator.open(SettingsRoute.ModelRoute(d.route))
+            SettingsDestination.Plans -> effectiveNavigator.open(SettingsRoute.Plans)
+            SettingsDestination.Files -> effectiveNavigator.open(SettingsRoute.Files)
+            SettingsDestination.MiniApps -> effectiveNavigator.open(SettingsRoute.MiniApps)
+            SettingsDestination.Personas -> effectiveNavigator.open(SettingsRoute.Personas)
+            SettingsDestination.Memory -> effectiveNavigator.open(SettingsRoute.Memory)
+            SettingsDestination.Skills -> effectiveNavigator.open(SettingsRoute.Skills)
             SettingsDestination.Proxy -> editingProxy = true
-            SettingsDestination.About -> onOpenAbout()
+            SettingsDestination.About -> effectiveNavigator.open(SettingsRoute.About)
         }
     }
 
@@ -283,7 +307,7 @@ fun SettingsScreen(
             status = status, androidRelease = androidRelease,
             mainModel = roles.main?.let { id -> configs.firstOrNull { it.id == id } }?.let(ProviderConnection::displayName)
                 ?: roles.mainGroup?.let { id -> groups.firstOrNull { it.id == id }?.name },
-            onBack = onBack, onProblem = onProblem, onOpenModels = onOpenModels,
+            onBack = onBack, onProblem = onProblem, onOpenModels = { effectiveNavigator.open(SettingsRoute.Models) },
             onOpenPhoneOps = { page = SettingsPage.PhoneOps },
             permissions = permissionsSummary(status), onOpenPermissions = { page = SettingsPage.Permissions },
             onOpenMessagingChannels = { page = SettingsPage.MessagingChannels },
@@ -295,13 +319,14 @@ fun SettingsScreen(
             computerAccess = mcpOn, connectedAis = mcpClients.size + mcpTokenClients.size, onOpenComputerAccess = { page = SettingsPage.ComputerAccess },
             mcpServersCount = mcpServerList?.size, onOpenMcpServers = { page = SettingsPage.McpServers },
             memorySummary = rememberMemorySummary(remember { MemoryRuntime.of(context) }).value,
-            onOpenMemory = onOpenMemory, onOpenSkills = onOpenSkills,
+            onOpenMemory = onOpenMemory?.let { { effectiveNavigator.open(SettingsRoute.Memory) } },
+            onOpenSkills = onOpenSkills?.let { { effectiveNavigator.open(SettingsRoute.Skills) } },
             capsuleMode = capsuleMode, onOpenCapsule = { page = SettingsPage.Capsule },
             language = language, onOpenLanguage = { page = SettingsPage.Language },
             onOpenBackup = { page = SettingsPage.Backup },
-            onOpenPersonas = onOpenPersonas,
+            onOpenPersonas = onOpenPersonas?.let { { effectiveNavigator.open(SettingsRoute.Personas) } },
             onOpenAdvanced = { page = SettingsPage.Advanced },
-            versionName = BuildConfig.VERSION_NAME, updateVersion = updateVersion, onOpenAbout = onOpenAbout,
+            versionName = BuildConfig.VERSION_NAME, updateVersion = updateVersion, onOpenAbout = { effectiveNavigator.open(SettingsRoute.About) },
             searchQuery = searchQuery, onSearchQuery = { searchQuery = it },
             searchAvailable = searchAvailable, onOpenSearchResult = openSearchResult,
             scrollState = pageScrolls.of(SettingsPage.Home),
@@ -371,9 +396,7 @@ fun SettingsScreen(
                 operatingPace = operatingPace, onOpenPace = { page = SettingsPage.AppPace },
                 pocketAvailable = remember { com.shlok.ezer.pocket.PocketGuardManager.sensorsAvailable(context) },
                 screenOff = {
-                    com.shlok.ezer.task.ui.ScreenOffGroup((context.applicationContext as com.shlok.ezer.EzerApp).deviceAccess.settings) {
-                        openPermission(SettingsPage.PhoneOps, it)
-                    }
+                    slots.screenOff?.invoke { openPermission(SettingsPage.PhoneOps, it) }
                 },
                 scrollState = pageScrolls.of(SettingsPage.PhoneOps),
             )
@@ -412,7 +435,11 @@ fun SettingsScreen(
         }
         SettingsPage.Sandbox -> SandboxScreen(onBack = back)
         SettingsPage.SelfCheck -> SelfCheckScreen(status, onBack = back)
-        SettingsPage.ComputerAccess -> McpScreen(mcp, onBack = back, onOpenConversation = onOpenConversation)
+        SettingsPage.ComputerAccess -> McpScreen(
+            mcp,
+            onBack = back,
+            onOpenConversation = onOpenConversation?.let { { id -> effectiveNavigator.open(SettingsRoute.Conversation(id)) } },
+        )
         SettingsPage.McpServers -> mcpServers?.let { McpServersScreen(it, onBack = back) }
         SettingsPage.Root -> RootScreen(helperRow = status.sdkInt >= Prerequisites.MIN_SDK, onBack = back)
         SettingsPage.Developer -> DeveloperOptionsScreen(

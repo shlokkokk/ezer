@@ -43,7 +43,7 @@ open class ScreenAccessibility : AccessibilityService() {
         _instance.value = this
         splash = MainSplashSkip(this) { pkg ->
             val app = application as? com.shlok.ezer.EzerApp
-            app != null && com.shlok.ezer.settings.FeatureFlags.get(this).splashSkip() &&
+            app != null && splashSkipProvider(this) &&
                 app.appAccess.current().denial(pkg) == null
         }
         Log.i(TAG, "accessibility service connected")
@@ -273,6 +273,8 @@ open class ScreenAccessibility : AccessibilityService() {
         )
 
         
+        @Volatile var splashSkipProvider: (android.content.Context) -> Boolean = { false }
+
         @Volatile var lastMainTapAt = 0L
             private set
         private val notifications = MutableSharedFlow<ScreenEvent>(

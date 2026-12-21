@@ -1,6 +1,7 @@
 package com.shlok.ezer.chat
 
 import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.contracts.ConversationAccess
 import android.content.Context
 import com.shlok.ezer.core.agent.NoticeTurn
 import com.shlok.ezer.core.run.record.RunMetricsStore
@@ -49,10 +50,10 @@ class ConversationStore(
     private val dir: File,
     private val clock: () -> Long = System::currentTimeMillis,
     private val readConversation: (File) -> String = { it.readText() },
-) {
+) : ConversationAccess {
     constructor(context: Context) : this(File(context.filesDir, "conversations"))
 
-    fun newConversation(): String = UUID.randomUUID().toString()
+    override fun newConversation(): String = UUID.randomUUID().toString()
 
     // Separate invalidation: model requests must not reload the transcript, reorder chats or reset auto-archive.
     private val usageRevision = MutableStateFlow(0L)
@@ -286,7 +287,7 @@ class ConversationStore(
 
     
     @Synchronized
-    fun title(conversationId: String): String? =
+    override fun title(conversationId: String): String? =
         runCatching { titleFile(conversationId).takeIf { it.isFile }?.readText()?.trim() }.getOrNull()?.takeIf(String::isNotEmpty)
 
     
@@ -301,7 +302,7 @@ class ConversationStore(
 
     
     @Synchronized
-    fun epoch(conversationId: String): Long = readEpoch(conversationId)
+    override fun epoch(conversationId: String): Long = readEpoch(conversationId)
 
     private fun epochFile(id: String) = File(dir, "${safe(id)}.epoch")
 
@@ -508,7 +509,7 @@ class ConversationStore(
 
     
     @Synchronized
-    fun deskParent(id: String): String? =
+    override fun deskParent(id: String): String? =
         runCatching { deskParentFile(id).takeIf { it.isFile }?.readText()?.trim() }.getOrNull()?.let(::safe)?.takeIf(String::isNotEmpty)
 
     
@@ -745,7 +746,7 @@ class ConversationStore(
 
     
     @Synchronized
-    fun turns(conversationId: String): List<Turn> =
+    override fun turns(conversationId: String): List<Turn> =
         com.shlok.ezer.diag.traceSection("Ezer:ConversationStore.turns") { records(conversationId).map { it.first } }
 
     private fun callsFile(id: String) = File(dir, "${file(id).name}.calls")
@@ -827,6 +828,9 @@ class ConversationStore(
 
     
     @Synchronized
+    override fun append(conversationId: String, turn: Turn, runEpoch: Long?): Boolean =
+        append(conversationId, turn, emptyList(), runEpoch)
+
     fun append(conversationId: String, turn: Turn, files: List<SharedFile> = emptyList(), runEpoch: Long? = null): Boolean =
         com.shlok.ezer.diag.traceSection("Ezer:ConversationStore.append") {
             if (runEpoch != null && runEpoch != readEpoch(conversationId)) return@traceSection false
@@ -866,7 +870,7 @@ class ConversationStore(
 
     
     @Synchronized
-    fun updateTurn(conversationId: String, runId: String, transform: (Turn) -> Turn) {
+    override fun updateTurn(conversationId: String, runId: String, transform: (Turn) -> Turn) {
         val f = file(conversationId)
         if (!f.isFile) return
         val records = read(f) ?: return

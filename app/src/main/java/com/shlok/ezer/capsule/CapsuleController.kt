@@ -69,7 +69,6 @@ class CapsuleController(
     
     internal val keeper get() = (context.applicationContext as EzerApp).pageKeeper
     internal val toolLabels by lazy { ToolLabels() }
-    internal val appLabels = HashMap<String, String>()
     
     internal val exchanges = HashMap<String, Exchange>()
 

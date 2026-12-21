@@ -3,7 +3,7 @@ package com.shlok.ezer.task
 import com.shlok.ezer.diag.EzerLog
 import android.util.Log
 import com.shlok.ezer.BuildConfig
-import com.shlok.ezer.chat.ConversationStore
+import com.shlok.ezer.contracts.ConversationAccess
 import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.JudgedOutcome
@@ -97,7 +97,7 @@ internal class RunTeardown(
     }
 
     
-    suspend fun settleOutcome(end: TaskState, conversations: ConversationStore): JudgedOutcome? {
+    suspend fun settleOutcome(end: TaskState, conversations: ConversationAccess): JudgedOutcome? {
         val k = kit() ?: return null
         if (end !is TaskState.Succeeded || !k.agent.handsOn) return null
         val judged = OutcomeJudge(k.light ?: k.model, k.model).judge(k.agent.taskText ?: goal, end.answer, k.priorTurns)
@@ -116,7 +116,7 @@ internal class RunTeardown(
     }
 
     
-    suspend fun learnAfter(end: TaskState, outcome: RunOutcome?, conversations: ConversationStore) {
+    suspend fun learnAfter(end: TaskState, outcome: RunOutcome?, conversations: ConversationAccess) {
         rememberTask()
         val k = kit() ?: return
         val runId = state._runId.value

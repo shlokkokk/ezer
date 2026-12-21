@@ -8,8 +8,9 @@ import com.shlok.ezer.cap.phone.setup.PhoneSetupPrompt
 import com.shlok.ezer.cap.phone.shell.BuiltinShellConnection
 import com.shlok.ezer.cap.phone.shell.HelperHub
 import com.shlok.ezer.cap.phone.shell.SharedShell
+import com.shlok.ezer.cap.phone.setup.RecoveryAccess
+import com.shlok.ezer.cap.phone.setup.recoveryAccessFactory
 import com.shlok.ezer.core.device.shell.BuiltinShellControl
-import com.shlok.ezer.settings.RecoverySettings
 
 class PhoneServices(context: Context) {
     private val app = context.applicationContext
@@ -24,7 +25,11 @@ class PhoneServices(context: Context) {
     val shellControl: BuiltinShellControl get() = shellManager.engine
 
     
-    val recoverySettings: RecoverySettings by lazy { RecoverySettings(RecoverySettings.prefs(app)) }
+    val recoverySettings: RecoveryAccess by lazy {
+        val factory = recoveryAccessFactory
+            ?: error("recoveryAccessFactory was not initialized in EzerApp.onCreate()")
+        factory(app)
+    }
 
     
     val recovery: BuiltinShellRecovery by lazy { BuiltinShellRecovery(app, shellManager.commandRunner, recoverySettings, shellControl) }

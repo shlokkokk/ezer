@@ -32,7 +32,7 @@ import com.shlok.ezer.cap.phone.shell.HelperHub
 import com.shlok.ezer.cap.sandbox.GrantedFolderFiles
 import com.shlok.ezer.core.cap.sandbox.FolderFiles
 import com.shlok.ezer.settings.DeviceDirectoryStore
-import com.shlok.ezer.settings.DeviceDirectoryStore.WriteAccess
+import com.shlok.ezer.cap.sandbox.FolderWriteAccess as WriteAccess
 import com.shlok.ezer.ui.components.*
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme

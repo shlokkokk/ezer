@@ -17,7 +17,6 @@ import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.memory.AppLearningActions
 import com.shlok.ezer.platform.AppLabels
-import com.shlok.ezer.task.TaskService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -31,27 +30,26 @@ internal fun chatViewModel(app: EzerApp): ChatViewModel = with(app) {
             taskState.state,
             taskState.takeoverStage,
             object : TaskActions {
-                override fun start(goal: String, conversationId: String) = TaskService.start(app, goal, conversationId)
-                override fun steer(conversationId: String, messageId: String, text: String) = TaskService.start(app, text, conversationId, messageId)
+                override fun start(goal: String, conversationId: String) = taskControl.start(goal, conversationId)
+                override fun steer(conversationId: String, messageId: String, text: String) = taskControl.steer(conversationId, messageId, text)
                 override fun enqueueFollowUp(conversationId: String, messageId: String, text: String, startIfIdle: Boolean) =
-                    TaskService.enqueueFollowUp(app, conversationId, messageId, text, startIfIdle = startIfIdle)
+                    taskControl.enqueueFollowUp(conversationId, messageId, text, startIfIdle)
                 override fun cancelFollowUp(conversationId: String, messageId: String): Boolean =
-                    app.followUpQueue.cancel(messageId) != null
-                override fun drainFollowUps(conversationId: String) = TaskService.drainFollowUps(app, conversationId)
-                override fun withdrawSteer(conversationId: String, messageId: String) = taskState.run(conversationId)?.withdrawSteer(messageId) ?: false
+                    taskControl.cancelFollowUp(conversationId, messageId)
+                override fun drainFollowUps(conversationId: String) = taskControl.drainFollowUps(conversationId)
+                override fun withdrawSteer(conversationId: String, messageId: String) = taskControl.withdrawSteer(conversationId, messageId)
                 override fun show(conversationId: String) = taskState.show(conversationId)
 
-                private fun key(conversationId: String) = taskState.run(conversationId)?.key
-                override fun cancelIn(conversationId: String) { key(conversationId)?.let { TaskService.cancel(app, it) } }
-                override fun resumeIn(conversationId: String) { key(conversationId)?.let { TaskService.resume(app, it) } }
-                override fun takeOverIn(conversationId: String) { key(conversationId)?.let { TaskService.takeOver(app, runKey = it) } }
-                override fun handBackIn(conversationId: String) { key(conversationId)?.let { TaskService.handBack(app, runKey = it) } }
-                override fun finishedMyselfIn(conversationId: String) { key(conversationId)?.let { TaskService.finishedMyself(app, runKey = it) } }
-                override fun skipIn(conversationId: String) { key(conversationId)?.let { TaskService.skip(app, runKey = it) } }
-                override fun answerIn(conversationId: String, text: String) { key(conversationId)?.let { TaskService.answer(app, text, it) } }
-                override fun approveIn(conversationId: String, key: Int) { key(conversationId)?.let { TaskService.approve(app, key, it) } }
-                override fun approveForTaskIn(conversationId: String, key: Int) { key(conversationId)?.let { TaskService.approveForTask(app, key, it) } }
-                override fun declineIn(conversationId: String, key: Int) { key(conversationId)?.let { TaskService.decline(app, key, it) } }
+                override fun cancelIn(conversationId: String) = taskControl.stop(conversationId)
+                override fun resumeIn(conversationId: String) = taskControl.resume(conversationId)
+                override fun takeOverIn(conversationId: String) = taskControl.takeOver(conversationId)
+                override fun handBackIn(conversationId: String) = taskControl.handBack(conversationId)
+                override fun finishedMyselfIn(conversationId: String) = taskControl.finishedMyself(conversationId)
+                override fun skipIn(conversationId: String) = taskControl.skip(conversationId)
+                override fun answerIn(conversationId: String, text: String) = taskControl.answer(conversationId, text)
+                override fun approveIn(conversationId: String, key: Int) = taskControl.approve(conversationId, key)
+                override fun approveForTaskIn(conversationId: String, key: Int) = taskControl.approveForTask(conversationId, key)
+                override fun declineIn(conversationId: String, key: Int) = taskControl.decline(conversationId, key)
                 override fun togglePipSoundIn(conversationId: String) { taskState.run(conversationId)?.togglePipSound() }
             },
             conversations,

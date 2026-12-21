@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.*
 
-class AppAccessStore(private val file: File) : AppAccessPolicy {
+class AppAccessStore(private val file: File) : AppAccessPolicy, com.shlok.ezer.cap.phone.a11y.ScreenShareAccess {
     private val mutable = MutableStateFlow(load())
     val state = mutable.asStateFlow()
     @Volatile var sensitiveUi: Boolean = false
@@ -17,7 +17,7 @@ class AppAccessStore(private val file: File) : AppAccessPolicy {
 
     override fun current(): AppAccessState = mutable.value
 
-    @Synchronized fun protectUi(): AutoCloseable {
+    @Synchronized override fun protectUi(): AutoCloseable {
         sensitiveCount++
         sensitiveUi = true
         var closed = false
@@ -26,11 +26,11 @@ class AppAccessStore(private val file: File) : AppAccessPolicy {
         } }
     }
 
-    @Synchronized fun setBlocked(pkg: String, blocked: Boolean) = update {
+    @Synchronized override fun setBlocked(pkg: String, blocked: Boolean) = update {
         it.copy(blocked = if (blocked) it.blocked + pkg else it.blocked - pkg, shareAllowed = it.shareAllowed - pkg)
     }
 
-    @Synchronized fun setShareAllowed(pkg: String, allowed: Boolean) = update {
+    @Synchronized override fun setShareAllowed(pkg: String, allowed: Boolean) = update {
         it.copy(shareAllowed = if (allowed) it.shareAllowed + pkg else it.shareAllowed - pkg)
     }
 

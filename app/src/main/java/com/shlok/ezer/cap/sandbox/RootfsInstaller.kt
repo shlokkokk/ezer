@@ -5,7 +5,6 @@ import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
 import android.content.Context
 import android.os.Build
-import com.shlok.ezer.settings.NetProxyStore
 import com.shlok.ezer.core.cap.sandbox.RootfsExtractor
 import com.shlok.ezer.core.cap.sandbox.SandboxStatus
 import com.shlok.ezer.core.workspace.AtomicFiles
@@ -315,7 +314,7 @@ class RootfsInstaller(
                 syncSkills = { SkillsSync.sync(dirs) },
                 runApk = { args ->
                     val network = SandboxState.get(app).networkAllowed
-                    launchApk(dirs, network, if (network) NetProxyStore.get(app).get() else "", args)
+                    launchApk(dirs, network, if (network) sandboxProxyProvider(app) else "", args)
                 },
             )
         }

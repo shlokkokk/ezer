@@ -148,7 +148,6 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
     private val store = ConversationStore.shared(context)
     private val model = CapsuleModel()
     private val toolLabels by lazy { ToolLabels() }
-    private val appLabels = HashMap<String, String>()
 
     var conversationId by mutableStateOf<String?>(null)
         private set
@@ -336,7 +335,7 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
         }
     }
 
-    private fun appLabel(pkg: String): String = appLabels.getOrPut(pkg) { AppLabels.label(context, pkg) }
+    private fun appLabel(pkg: String): String = AppLabels.label(context, pkg)
 
     
     val actions = object : CardActions {
