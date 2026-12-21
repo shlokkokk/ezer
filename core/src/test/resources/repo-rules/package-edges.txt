@@ -62,7 +62,6 @@ cap -> i18n
 cap -> media
 cap -> platform
 cap -> sandbox
-cap -> settings
 cap -> setup
 cap -> shell
 cap -> web

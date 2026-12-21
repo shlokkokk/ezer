@@ -15,8 +15,6 @@ import com.shlok.ezer.core.workspace.DeviceFileSearchResult
 import com.shlok.ezer.core.workspace.DeviceFilePage
 import com.shlok.ezer.core.cap.sandbox.FolderFiles
 import com.shlok.ezer.core.workspace.SandboxError
-import com.shlok.ezer.settings.DeviceDirectoryStore
-import com.shlok.ezer.settings.DeviceDirectoryStore.WriteAccess
 import java.io.IOException
 import java.io.InputStream
 import java.nio.ByteBuffer
@@ -53,17 +51,41 @@ internal fun folderPage(entries: Sequence<DeviceFileEntry?>, cursor: String?, li
     return DeviceFilePage(page.mapNotNull { it.value }, next, next != null || omitted || page.any { it.value == null })
 }
 
+/** Access level for a user-granted SAF folder root. */
+enum class FolderWriteAccess {
+    ProviderReadOnly, ReadOnly, ReadWrite;
+
+    val writable get() = this == ReadWrite
+
+    fun requireWritable() {
+        if (!writable) throw SandboxError("folder_access_denied", "This folder is read-only. Work on a workspace copy.", true)
+    }
+}
+
+/** Narrow store contract so `cap.sandbox` does not depend on `settings`. */
+interface GrantedFolderStore {
+    fun writeAccess(path: String, writeGranted: Boolean, supportsCreate: Boolean): FolderWriteAccess
+    fun setWriteEnabled(root: String, enabled: Boolean)
+    fun forgetFolder(root: String)
+}
+
+/** Supplied by the app shell in `Application.onCreate()`. */
+@Volatile
+var grantedFolderStoreFactory: ((Context) -> GrantedFolderStore)? = null
+
 /** SAF grants are the authority. Display locations are never used for access. */
 class GrantedFolderFiles(
     private val context: Context,
-    private val store: DeviceDirectoryStore = DeviceDirectoryStore.get(context),
+    private val store: GrantedFolderStore = requireNotNull(grantedFolderStoreFactory) {
+        "grantedFolderStoreFactory was not initialized in EzerApp.onCreate()"
+    }(context),
 ) : FolderFiles {
     private val resolver get() = context.contentResolver
-    data class Grant(val uri: Uri, val path: String, val name: String, val access: WriteAccess, val available: Boolean,
+    data class Grant(val uri: Uri, val path: String, val name: String, val access: FolderWriteAccess, val available: Boolean,
                      val displayLocation: String) {
         val writable get() = access.writable
     }
-    private data class Tree(val uri: Uri, val parts: List<String>, val root: Doc, val access: WriteAccess)
+    private data class Tree(val uri: Uri, val parts: List<String>, val root: Doc, val access: FolderWriteAccess)
     private data class Doc(val id: String, val name: String, val mime: String, val flags: Int, val size: Long?, val modified: Long?) {
         val directory get() = mime == Docs.Document.MIME_TYPE_DIR
         val writable get() = flags and (if (directory) Docs.Document.FLAG_DIR_SUPPORTS_CREATE else Docs.Document.FLAG_SUPPORTS_WRITE) != 0
@@ -91,7 +113,7 @@ class GrantedFolderFiles(
     /** Write policy changes and writes share the same process-wide lock, including across task instances. */
     fun setWriteEnabled(path: String, enabled: Boolean) = synchronized(lock) {
         val tree = guarded { resolveRoot(path) }
-        if (enabled && tree.access == WriteAccess.ProviderReadOnly)
+        if (enabled && tree.access == FolderWriteAccess.ProviderReadOnly)
             fail("folder_access_denied", "The provider only allows read access to this folder.")
         store.setWriteEnabled(path, enabled)
     }

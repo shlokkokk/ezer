@@ -478,6 +478,17 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     override fun onCreate() {
         super.onCreate()
         com.shlok.ezer.ui.theme.animatorScaleProvider = com.shlok.ezer.task.TaskRecovery::userAnimatorScale
+        com.shlok.ezer.cap.sandbox.sandboxProxyProvider = { com.shlok.ezer.settings.NetProxyStore.get(it).get() }
+        com.shlok.ezer.cap.phone.setup.recoveryAccessFactory = {
+            com.shlok.ezer.settings.RecoverySettings(com.shlok.ezer.settings.RecoverySettings.prefs(it))
+        }
+        com.shlok.ezer.cap.phone.shell.helperDownloadPolicyFactory = { ctx ->
+            com.shlok.ezer.cap.phone.shell.HelperDownloadPolicyAccess {
+                val p = com.shlok.ezer.settings.DeviceDirectoryStore.get(ctx).download()
+                com.shlok.ezer.cap.phone.shell.HelperDownloadPolicy(p.enabled, p.revision)
+            }
+        }
+        com.shlok.ezer.cap.sandbox.grantedFolderStoreFactory = { com.shlok.ezer.settings.DeviceDirectoryStore.get(it) }
         val t = com.shlok.ezer.diag.StartupTimer()
         t.step("log init") { EzerLog.init(filesDir) }
         t.step("crash guard") { com.shlok.ezer.diag.CrashGuard.install(this) }
