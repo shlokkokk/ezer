@@ -161,12 +161,16 @@ class BuiltinHelperDeviceTest {
         prefs.edit().clear().commit()
         try {
             val store = DeviceDirectoryStore(prefs)
+            val policy = HelperDownloadPolicyAccess {
+                val p = store.download()
+                HelperDownloadPolicy(p.enabled, p.revision)
+            }
             store.setDownload(true)
             val expectedRevision = store.download().revision
 
             // An older helper answers with protocol 1: never treat it as synced and never call listFiles.
             val oldCalls = mutableListOf<String>()
-            val older = HelperHub(context, store, fakeShell { name, _ ->
+            val older = HelperHub(context, policy, fakeShell { name, _ ->
                 oldCalls += name
                 if (name == "setDeviceFilePolicy") Bundle().apply { putString("status", "invalid"); putInt("protocol", 1) }
                 else error("unexpected call: $name")
@@ -175,12 +179,12 @@ class BuiltinHelperDeviceTest {
             assertEquals(listOf("setDeviceFilePolicy"), oldCalls)
 
             // A newer helper whose policy acknowledgement is stale or for another session is not synced.
-            val stale = HelperHub(context, store, fakeShell { name, _ ->
+            val stale = HelperHub(context, policy, fakeShell { name, _ ->
                 if (name == "setDeviceFilePolicy") Bundle().apply { putString("status", "stale_policy"); putInt("protocol", 2) }
                 else error("unexpected call: $name")
             })
             assertEquals("policy_unsynced", stale.listFiles(null, 10).getString("status"))
-            val wrongSession = HelperHub(context, store, fakeShell { name, _ ->
+            val wrongSession = HelperHub(context, policy, fakeShell { name, _ ->
                 if (name == "setDeviceFilePolicy") Bundle().apply {
                     putString("status", "ok"); putInt("protocol", 2); putString("session", "another-session")
                     putLong("revision", expectedRevision)
@@ -189,14 +193,14 @@ class BuiltinHelperDeviceTest {
             assertEquals("policy_unsynced", wrongSession.listFiles(null, 10).getString("status"))
 
             // An exception while the binder is still alive points at an incompatible helper implementation.
-            val broken = HelperHub(context, store, fakeShell { name, _ ->
+            val broken = HelperHub(context, policy, fakeShell { name, _ ->
                 if (name == "setDeviceFilePolicy") throw IllegalStateException("old binder transaction")
                 else error("unexpected call: $name")
             })
             assertEquals("helper_incompatible", broken.listFiles(null, 10).getString("status"))
 
             // A synced acknowledgement passes through to listFiles and returns the helper reply.
-            val success = HelperHub(context, store, fakeShell { name, args ->
+            val success = HelperHub(context, policy, fakeShell { name, args ->
                 when (name) {
                     "setDeviceFilePolicy" -> Bundle().apply {
                         putString("status", "ok"); putInt("protocol", 2)
@@ -216,7 +220,7 @@ class BuiltinHelperDeviceTest {
             // Turning Download off is rejected before touching the helper.
             store.setDownload(false)
             val disabledCalls = mutableListOf<String>()
-            val disabled = HelperHub(context, store, fakeShell { name, _ ->
+            val disabled = HelperHub(context, policy, fakeShell { name, _ ->
                 disabledCalls += name
                 error("unexpected call: $name")
             })
