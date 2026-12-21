@@ -315,14 +315,14 @@ class MainActivity : ComponentActivity() {
                 shareJob = lifecycleScope.launch {
                     if (content.uris.size == 1) {
                         val skill = withContext(Dispatchers.IO) {
-                            runCatching { com.shlok.ezer.skills.SkillImportFlow.readUri(this@MainActivity, content.uris[0]) }.getOrNull()
-                                ?.takeIf { (name, bytes) -> com.shlok.ezer.skills.SkillImportFlow.looksLikeSkill(name, bytes) }
+                            runCatching { com.shlok.ezer.memory.SkillImportFlow.readUri(this@MainActivity, content.uris[0]) }.getOrNull()
+                                ?.takeIf { (name, bytes) -> com.shlok.ezer.memory.SkillImportFlow.looksLikeSkill(name, bytes) }
                         }
                         if (skill != null) {
                             shareHandled = true
                             setIntent(Intent(this@MainActivity, MainActivity::class.java))
                             com.shlok.ezer.memory.MemoryRuntime.of(this@MainActivity).requestOpen(com.shlok.ezer.memory.MemoryOpen(
-                                import = com.shlok.ezer.skills.ui.SkillImportRequest(fileName = skill.first, bytes = skill.second)))
+                                import = com.shlok.ezer.memory.ui.SkillImportRequest(fileName = skill.first, bytes = skill.second)))
                             return@launch
                         }
                     }

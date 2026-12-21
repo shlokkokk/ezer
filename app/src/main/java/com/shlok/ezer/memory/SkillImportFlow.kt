@@ -1,4 +1,4 @@
-package com.shlok.ezer.skills
+package com.shlok.ezer.memory
 
 import android.content.Context
 import android.net.Uri

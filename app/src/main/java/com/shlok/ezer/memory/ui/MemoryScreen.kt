@@ -53,9 +53,9 @@ import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.shlok.ezer.skills.ui.SkillImportRequest
-import com.shlok.ezer.skills.ui.SkillImportScreen
-import com.shlok.ezer.skills.ui.SkillsSection
+import com.shlok.ezer.memory.ui.SkillImportRequest
+import com.shlok.ezer.memory.ui.SkillImportScreen
+import com.shlok.ezer.memory.ui.SkillsSection
 
 private val MEMORY_KINDS get() = listOf(MemoryKind.fact to tr(R.string.memory_about_you), MemoryKind.preference to tr(R.string.memory_preferences),
     MemoryKind.procedure to tr(R.string.memory_procedures))

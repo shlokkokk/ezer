@@ -155,7 +155,6 @@ memory -> diag
 memory -> i18n
 memory -> knowledge
 memory -> settings
-memory -> skills
 memory -> ui
 memory -> voice
 miniapp -> cap
@@ -238,10 +237,6 @@ setup -> settings
 setup -> task
 setup -> ui
 shell -> cap
-skills -> chat
-skills -> i18n
-skills -> memory
-skills -> ui
 slack -> cap
 slack -> channel
 slack -> diag
@@ -268,16 +263,15 @@ task -> record
 task -> self
 task -> settings
 task -> shell
-task -> skills
 task -> takeover
 task -> ui
 task -> voice
 teach -> cap
 teach -> chat
 teach -> i18n
+teach -> memory
 teach -> platform
 teach -> settings
-teach -> skills
 teach -> task
 teach -> ui
 telegram -> cap
@@ -306,7 +300,6 @@ ui -> platform
 ui -> self
 ui -> settings
 ui -> setup
-ui -> skills
 ui -> task
 ui -> teach
 ui -> terminal
