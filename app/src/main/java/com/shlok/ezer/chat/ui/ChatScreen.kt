@@ -368,7 +368,7 @@ fun ChatScreen(
     val backdrop = rememberGlassBackdrop()
     
     var menu by remember { mutableStateOf<MessageTarget?>(null) }
-    var queueActions by remember(ui.conversationId) { mutableStateOf<com.shlok.ezer.task.QueuedFollowUp?>(null) }
+    var queueActions by remember(ui.conversationId) { mutableStateOf<com.shlok.ezer.contracts.QueuedFollowUp?>(null) }
     
     var selecting by remember(ui.conversationId) { mutableStateOf<String?>(null) }
     
