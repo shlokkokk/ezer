@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.withContext
 
-internal class AutomaticUpdates(context: Context, private val updater: ApkUpdater) {
+class AutomaticUpdates(context: Context, private val updater: ApkUpdater) {
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
     private val prefs = context.getSharedPreferences("automatic-updates", Context.MODE_PRIVATE)
     private val _enabled = MutableStateFlow(prefs.getBoolean("enabled", true))
@@ -89,4 +89,13 @@ internal class AutomaticUpdates(context: Context, private val updater: ApkUpdate
 
     private fun NetworkCapabilities.isPhysicalWifi(): Boolean =
         hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+
+    interface Owner {
+        val automaticUpdates: AutomaticUpdates
+    }
+
+    companion object {
+        fun of(context: Context): AutomaticUpdates = (context.applicationContext as? Owner)?.automaticUpdates
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement AutomaticUpdates.Owner")
+    }
 }

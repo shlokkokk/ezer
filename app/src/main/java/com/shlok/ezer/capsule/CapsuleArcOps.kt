@@ -5,7 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.miniapp.MiniAppActivity
 import com.shlok.ezer.miniapp.MiniApps
 import com.shlok.ezer.chat.ui.ChatCopy
@@ -145,9 +144,8 @@ private fun CapsuleController.statusRun(v: CapsuleView.Shown): CardRun? {
 }
 
 internal fun CapsuleController.savedTasks(): List<RecommendedTask> {
-    val app = context.applicationContext as EzerApp
-    val store = app.recommendedTasks
-    store.ensureLoaded(seed = { ChatCopy.recommendationSeeds() }, retired = { ChatCopy.retiredRecommendationSeeds(app) })
+    val store = com.shlok.ezer.settings.RecommendedTaskStore.of(context)
+    store.ensureLoaded(seed = { ChatCopy.recommendationSeeds() }, retired = { ChatCopy.retiredRecommendationSeeds(context.applicationContext) })
     return store.tasks.value
 }
 

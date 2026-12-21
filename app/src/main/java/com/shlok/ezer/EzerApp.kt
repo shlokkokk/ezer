@@ -105,7 +105,17 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     FileChildRunStore.Owner,
     com.shlok.ezer.voice.SpeechSettings.Owner,
     com.shlok.ezer.task.OutboxOwner,
-    com.shlok.ezer.task.RunStoreOwner {
+    com.shlok.ezer.task.RunStoreOwner,
+    ProjectStore.Owner,
+    com.shlok.ezer.voice.VoicePlayer.Owner,
+    com.shlok.ezer.plugin.PluginRegistry.Owner,
+    com.shlok.ezer.about.UpdateMirrorStore.Owner,
+    com.shlok.ezer.about.ApkUpdater.Owner,
+    com.shlok.ezer.about.AutomaticUpdates.Owner,
+    com.shlok.ezer.calls.OwnerQuestions.Owner,
+    com.shlok.ezer.cap.phonedata.AndroidPhoneData.Owner,
+    com.shlok.ezer.device.AndroidDeviceAccess.Owner,
+    com.shlok.ezer.settings.UsageOwner {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     
@@ -133,7 +143,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     val callPort by lazy { com.shlok.ezer.calls.AndroidPhoneCallPort(calls) }
 
     
-    val phoneData by lazy {
+    override val phoneData by lazy {
         val phone = com.shlok.ezer.cap.phone.PhoneServices.of(this)
         com.shlok.ezer.cap.phonedata.AndroidPhoneData(this, { phone.shellManager.commandRunner }, { phone.hub.shell.value })
     }
@@ -167,7 +177,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     }
 
     
-    val deviceAccess by lazy { com.shlok.ezer.device.AndroidDeviceAccess(this) { phone.hub.shell.value } }
+    override val deviceAccess by lazy { com.shlok.ezer.device.AndroidDeviceAccess(this) { phone.hub.shell.value } }
 
     
     override val mcp by lazy {
@@ -207,7 +217,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         )
     }
     
-    val plugins by lazy {
+    override val plugins by lazy {
         com.shlok.ezer.plugin.PluginRegistry(filesDir, scope,
             log = { msg, e -> EzerLog.w("EzerPlugin", msg, e) })
     }
@@ -234,7 +244,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     override val memory: MemoryRuntime by lazy { MemoryRuntime(this) }
 
     
-    val usage: UsageLedger by lazy { UsageLedger(java.io.File(filesDir, "usage-v1.json")) }
+    override val usage: UsageLedger by lazy { UsageLedger(java.io.File(filesDir, "usage-v1.json")) }
 
     
     override val providers: ProviderStore by lazy {
@@ -319,7 +329,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     override val conversations: ConversationStore by lazy { ConversationStore(this) }
 
     
-    val ownerQuestions: com.shlok.ezer.calls.OwnerQuestions by lazy {
+    override val ownerQuestions: com.shlok.ezer.calls.OwnerQuestions by lazy {
         val io = kotlinx.coroutines.Dispatchers.IO.limitedParallelism(1)
         com.shlok.ezer.calls.OwnerQuestions(
             write = { id, turn -> scope.launch(io) { runCatching { conversations.append(id, turn) } } },
@@ -332,7 +342,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     }
 
     
-    val projects: ProjectStore by lazy { ProjectStore(this) }
+    override val projects: ProjectStore by lazy { ProjectStore(this) }
 
     
     override val projectEnv: ProjectEnvStore by lazy {
@@ -467,7 +477,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     override val selfUi = com.shlok.ezer.self.SelfUi()
 
     
-    val updateMirrors: com.shlok.ezer.about.UpdateMirrorStore by lazy {
+    override val updateMirrors: com.shlok.ezer.about.UpdateMirrorStore by lazy {
         com.shlok.ezer.about.UpdateMirrorStore(java.io.File(filesDir, com.shlok.ezer.about.UpdateMirrorStore.FILE))
     }
 
@@ -478,16 +488,16 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             deviceAbis = com.shlok.ezer.device.DeviceProfiles.identity.abis)
     }
 
-    internal val apkUpdater by lazy {
+    override val apkUpdater by lazy {
         com.shlok.ezer.about.ApkUpdater(this, mirrorSettings = updateMirrors::snapshot)
     }
-    internal val automaticUpdates by lazy { com.shlok.ezer.about.AutomaticUpdates(this, apkUpdater) }
+    override val automaticUpdates by lazy { com.shlok.ezer.about.AutomaticUpdates(this, apkUpdater) }
 
     
     val capsule: CapsuleController by lazy { CapsuleController(this, taskState, foreground, resources.takeoverQueue) }
 
     
-    val voicePlayer by lazy { com.shlok.ezer.voice.VoicePlayer(this) }
+    override val voicePlayer by lazy { com.shlok.ezer.voice.VoicePlayer(this) }
     override val voiceSettings by lazy {
         com.shlok.ezer.settings.VoiceSettings(getSharedPreferences(FeatureFlags.PREFS, MODE_PRIVATE))
     }
@@ -498,7 +508,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     
     override lateinit var teach: TeachRuntime
         private set
-    val teachReady: Boolean get() = ::teach.isInitialized
+    override val teachReady: Boolean get() = ::teach.isInitialized
 
     
     override val chat: ChatViewModel by lazy { chatViewModel(this) }

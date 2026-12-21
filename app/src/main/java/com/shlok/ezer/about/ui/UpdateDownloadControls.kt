@@ -35,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
 import com.shlok.ezer.about.ApkDownloadState
 import com.shlok.ezer.about.ApkRejected
@@ -54,8 +53,8 @@ import com.shlok.ezer.settings.ui.models.refresh
 @Composable
 internal fun UpdateDownloadControls(release: ReleaseInfo) {
     val context = LocalContext.current
-    val app = context.applicationContext as EzerApp
-    val updater = app.apkUpdater
+    val updater = com.shlok.ezer.about.ApkUpdater.of(context)
+    val automaticUpdates = com.shlok.ezer.about.AutomaticUpdates.of(context)
     val scope = rememberCoroutineScope()
     var state by remember(release.apkUrl) { mutableStateOf(ApkDownloadState()) }
     var busy by remember { mutableStateOf(false) }
@@ -72,7 +71,7 @@ internal fun UpdateDownloadControls(release: ReleaseInfo) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: ApkRejected) {
-                app.automaticUpdates.dismiss(release)
+                automaticUpdates.dismiss(release)
                 error = when (e.reason) {
                     ApkRejected.Reason.Corrupt -> R.string.about_update_bad_file
                     ApkRejected.Reason.NotNewer -> R.string.about_update_not_newer
@@ -110,14 +109,14 @@ internal fun UpdateDownloadControls(release: ReleaseInfo) {
         }
     }
 
-    val autoOn by app.automaticUpdates.enabled.collectAsState()
-    val autoOnWifi = remember(autoOn, state, refresh) { app.automaticUpdates.willFetch(release) }
+    val autoOn by automaticUpdates.enabled.collectAsState()
+    val autoOnWifi = remember(autoOn, state, refresh) { automaticUpdates.willFetch(release) }
     UpdateDownloadActions(state, busy, error, size = release.apkSize, autoOnWifi = autoOnWifi,
         onDownload = { run { withContext(Dispatchers.IO) { updater.download(release) } } },
         onCancel = {
             run {
                 withContext(Dispatchers.IO) { updater.cancel() }
-                app.automaticUpdates.dismiss(release)
+                automaticUpdates.dismiss(release)
             }
         },
         onInstall = {

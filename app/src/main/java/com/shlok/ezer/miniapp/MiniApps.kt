@@ -3,7 +3,6 @@ package com.shlok.ezer.miniapp
 import com.shlok.ezer.diag.EzerLog
 import android.content.Context
 import android.util.Log
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.capsule.CapsuleLauncher
 import com.shlok.ezer.core.agent.ContextBuilder
 import com.shlok.ezer.core.miniapp.AppOrigin
@@ -128,7 +127,7 @@ class MiniApps private constructor(context: Context) {
             disableShortcut = { MiniAppShortcuts.remove(app, id) },
             unpin = {
                 val flags = CapsulePrefs.get(app)
-                val canTalk = (app as? EzerApp)?.speech?.choice?.value?.let { it != SpeechChoice.Off } ?: false
+                val canTalk = (app as? com.shlok.ezer.voice.SpeechSettings.Owner)?.speech?.choice?.value?.let { it != SpeechChoice.Off } ?: false
                 val slots = flags.capsuleSlots()
                 val next = CapsuleLauncher.unpin(slots, id, canTalk)
                 if (next != slots) flags.setCapsuleSlots(next)

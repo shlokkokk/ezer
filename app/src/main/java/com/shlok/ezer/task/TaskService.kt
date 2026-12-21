@@ -422,9 +422,9 @@ class TaskService : Service() {
             source: QueuedSource = QueuedSource.Explicit, startIfIdle: Boolean = true): Boolean {
             val text = PageValues.plain(said)
             if (text.isBlank()) return false
-            val app = context.applicationContext as? com.shlok.ezer.EzerApp ?: return false
+            val queue = (context.applicationContext as? FollowUpQueue.Owner)?.followUpQueue ?: return false
             val item = QueuedFollowUp(messageId, conversationId, text, System.currentTimeMillis(), source)
-            if (!app.followUpQueue.add(item)) return false
+            if (!queue.add(item)) return false
             if (startIfIdle) runCatching {
                 context.startService(
                     Intent(context, TaskService::class.java).setAction(ACTION_ENQUEUE_FOLLOWUP)
@@ -437,8 +437,8 @@ class TaskService : Service() {
 
         
         fun drainFollowUps(context: Context, conversationId: String) {
-            val app = context.applicationContext as? com.shlok.ezer.EzerApp ?: return
-            if (!app.followUpQueue.contains(conversationId)) return
+            val queue = (context.applicationContext as? FollowUpQueue.Owner)?.followUpQueue ?: return
+            if (!queue.contains(conversationId)) return
             runCatching {
                 context.startService(
                     Intent(context, TaskService::class.java).setAction(ACTION_DRAIN_FOLLOWUPS)
@@ -498,9 +498,10 @@ class TaskService : Service() {
 
         
         fun stopChannelThread(context: Context, peer: ChannelPeer): Int {
-            val app = context.applicationContext as? com.shlok.ezer.EzerApp ?: return 0
-            val count = app.taskState.runs.value.count { it.channelPeer.sameThread(peer) } +
-                app.followUpQueue.pendingFor(peer.threadId).count { it.channelPeer.sameThread(peer) }
+            val taskState = (context.applicationContext as? TaskCenterState.Owner)?.taskState ?: return 0
+            val queue = (context.applicationContext as? FollowUpQueue.Owner)?.followUpQueue ?: return 0
+            val count = taskState.runs.value.count { it.channelPeer.sameThread(peer) } +
+                queue.pendingFor(peer.threadId).count { it.channelPeer.sameThread(peer) }
             if (count == 0) return 0
             runCatching {
                 context.startService(Intent(context, TaskService::class.java).setAction(ACTION_STOP_CHANNEL_THREAD)

@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
 import com.shlok.ezer.BuildConfig
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
 import com.shlok.ezer.capsule.CapsuleLauncher
 import com.shlok.ezer.capsule.LaunchEntry
@@ -329,9 +328,8 @@ class MiniAppActivity : ComponentActivity() {
 
     
     private fun slotLabels(slots: List<LaunchSlot>): List<String> {
-        val app = applicationContext as? EzerApp
         val saved = if (slots.none { it.entry == LaunchEntry.Saved }) emptyList()
-        else app?.recommendedTasks?.run {
+        else (applicationContext as? com.shlok.ezer.settings.RecommendedTaskStore.Owner)?.recommendedTasks?.run {
             ensureLoaded(seed = { ChatCopy.recommendationSeeds() }, retired = { ChatCopy.retiredRecommendationSeeds(applicationContext) })
             tasks.value
         }.orEmpty()

@@ -60,4 +60,13 @@ class OwnerQuestions(
         entry.handle.conversationId?.let { write(it, Turn(userText = reply, outcome = answeredLine(), status = DeskNotifier.STATUS)) }
         entry.onAnswer(reply)
     }
+
+    interface Owner {
+        val ownerQuestions: OwnerQuestions
+    }
+
+    companion object {
+        fun of(context: android.content.Context): OwnerQuestions = (context.applicationContext as? Owner)?.ownerQuestions
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement OwnerQuestions.Owner")
+    }
 }

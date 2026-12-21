@@ -363,8 +363,15 @@ class VoicePlayer(private val context: Context) {
         else -> "wav"
     }
 
-    private companion object {
-        const val PCM_LOOKAHEAD_CHUNKS = 24
-        const val SEGMENT_PAUSE_MS = 90
+    interface Owner {
+        val voicePlayer: VoicePlayer
+    }
+
+    companion object {
+        private const val PCM_LOOKAHEAD_CHUNKS = 24
+        private const val SEGMENT_PAUSE_MS = 90
+
+        fun of(context: Context): VoicePlayer = (context.applicationContext as? Owner)?.voicePlayer
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement VoicePlayer.Owner")
     }
 }

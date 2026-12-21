@@ -39,7 +39,6 @@ import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.focusHighlightTarget
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.sandbox.SandboxUsage
 import com.shlok.ezer.cap.sandbox.SandboxUsageReader
@@ -107,13 +106,12 @@ fun AdvancedSettings() {
     val state = remember { SandboxState.get(context) }
     val status by state.status.collectAsState()
     var network by remember { mutableStateOf(state.networkAllowed) }
-    val app = context.applicationContext as EzerApp
     val usageReader = remember {
         SandboxUsageReader(
             SandboxDirs(context),
-            { app.conversations.list(includeArchived = true).map { WorkspaceConversation(it.id, it.title, it.projectId) } },
-            { app.taskState.activeConversations.value },
-            { app.projects.projects.value.map { WorkspaceProject(it.id, it.name) } },
+            { com.shlok.ezer.chat.ConversationStore.shared(context).list(includeArchived = true).map { WorkspaceConversation(it.id, it.title, it.projectId) } },
+            { com.shlok.ezer.task.TaskCenterState.of(context).activeConversations.value },
+            { com.shlok.ezer.chat.ProjectStore.of(context).projects.value.map { WorkspaceProject(it.id, it.name) } },
             WorkspaceResolver.resolver(context),
         )
     }

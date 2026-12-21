@@ -2,7 +2,6 @@ package com.shlok.ezer.voice.ondevice
 
 import android.content.Context
 import android.net.ConnectivityManager
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.about.ApkIntegrity
 import com.shlok.ezer.about.MirrorSettings
 import com.shlok.ezer.about.UpdateMirrors
@@ -174,13 +173,13 @@ class VoicePackInstaller(
 
         private fun create(context: Context): VoicePackInstaller {
             val env = VoiceModelEnvironment.get(context)
-            val app = context as EzerApp
+            val mirrors = com.shlok.ezer.about.UpdateMirrorStore.of(context)
             val connectivity = context.getSystemService(ConnectivityManager::class.java)
             return VoicePackInstaller(
                 catalog = env.voicePackCatalog!!(),
                 store = env.voicePacks!!,
                 download = VerifiedDownload(NetProxy.shared.client(OkHttpClient.Builder().readTimeout(60, TimeUnit.SECONDS))),
-                mirrors = app.updateMirrors::snapshot,
+                mirrors = mirrors::snapshot,
                 metered = { connectivity?.isActiveNetworkMetered ?: true },
                 voiceCatalog = env.catalog,
                 engines = OnDeviceEngines.shared,

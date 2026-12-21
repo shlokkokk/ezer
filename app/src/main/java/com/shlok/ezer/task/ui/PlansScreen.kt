@@ -74,7 +74,7 @@ fun PlansScreen(
     var viewingHistory by remember { mutableStateOf<String?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     val deviceAccess = remember(context) {
-        (context.applicationContext as? com.shlok.ezer.EzerApp)?.deviceAccess?.settings
+        (context.applicationContext as? com.shlok.ezer.device.AndroidDeviceAccess.Owner)?.deviceAccess?.settings
     }
     LifecycleResumeEffect(Unit) {
         snapshot = TriggerRuntime.snapshot(context)

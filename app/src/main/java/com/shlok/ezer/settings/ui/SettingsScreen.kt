@@ -244,7 +244,7 @@ fun SettingsScreen(
     val mcpOn = mcpNetworkOn || mcpUsbOn || remember(relayConfig, tailscaleConfig) { mcp.remoteOn }
     val mcpClients by mcp.oauth.clients.collectAsState()
     val mcpTokenClients by mcp.tokenClients.clients.collectAsState()
-    val pluginRegistry = remember { (context.applicationContext as com.shlok.ezer.EzerApp).plugins }
+    val pluginRegistry = remember { com.shlok.ezer.plugin.PluginRegistry.of(context) }
     val pluginRecords by pluginRegistry.plugins.collectAsState()
     val showDeveloper = com.shlok.ezer.record.DetailedTraces.supportedBuild
     val back: () -> Unit = {

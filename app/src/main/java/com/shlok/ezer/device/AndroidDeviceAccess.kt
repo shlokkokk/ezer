@@ -30,6 +30,15 @@ import java.io.File
 class AndroidDeviceAccess(context: Context, helper: () -> IEzerShell?) {
     val settings = DeviceAccessSettings(File(context.filesDir, "settings"), KeystoreKeyCipher("ezer-device-access"))
     val access = DeviceAccess(AndroidDeviceAccessPort(context, helper), settings)
+
+    interface Owner {
+        val deviceAccess: AndroidDeviceAccess
+    }
+
+    companion object {
+        fun of(context: Context): AndroidDeviceAccess = (context.applicationContext as? Owner)?.deviceAccess
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement AndroidDeviceAccess.Owner")
+    }
 }
 
 object CredentialUnlock {

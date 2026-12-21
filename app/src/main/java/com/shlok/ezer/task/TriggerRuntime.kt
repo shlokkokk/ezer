@@ -12,7 +12,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.core.agent.Turn
@@ -210,14 +209,14 @@ object TriggerRuntime {
     }
 
     private fun recoverActive(context: Context, store: FileTriggerStore, reason: String) {
-        val app = context.applicationContext as EzerApp
-        val runs = app.runStore.all()
+        val runStore = RunStoreOwner.of(context)
+        val runs = runStore.all()
         val active = store.windows().filter { it.state in setOf(
             TriggerWindowState.Claimed, TriggerWindowState.Dispatched, TriggerWindowState.ActionDispatched,
         ) }
         val activeKeys = active.mapTo(mutableSetOf()) { it.key }
         runs.filter { it.neverStartedScheduled && it.triggerWindowKey !in activeKeys }
-            .forEach { run -> runCatching { app.runStore.save(run.copy(phase = RunPhase.Ended)) } }
+            .forEach { run -> runCatching { runStore.save(run.copy(phase = RunPhase.Ended)) } }
         active.forEach { window ->
             val trigger = store.get(window.triggerId)
             when {

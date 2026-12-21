@@ -109,4 +109,13 @@ class AndroidPhoneData(
 
     
     fun status(): Map<String, Boolean> = Access.entries.filter { it != Access.None }.associate { a -> a.name to shell.permissionsOf(a).all(shell::has) }
+
+    interface Owner {
+        val phoneData: AndroidPhoneData
+    }
+
+    companion object {
+        fun of(context: Context): AndroidPhoneData = (context.applicationContext as? Owner)?.phoneData
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement AndroidPhoneData.Owner")
+    }
 }

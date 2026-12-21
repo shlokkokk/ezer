@@ -2,7 +2,6 @@ package com.shlok.ezer.task
 
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.cap.sandbox.SandboxDirs
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.core.agent.SystemPrompt
 import com.shlok.ezer.core.prompt.PersonaPrompt
@@ -96,7 +95,7 @@ internal suspend fun TaskRun.assembleMemory(m: RunModels, ph: RunPhone): RunMemo
     val utterances = UserUtterances()
     val catalog = if (guest) skills else GuideCatalog.withPersonal(
         skills, memoryRuntime.skills(), legacyNames()::rewrite,
-        plugins = (service.application as EzerApp).plugins.skillsSnapshot(),
+        plugins = com.shlok.ezer.plugin.PluginRegistry.of(service.application).skillsSnapshot(),
     )
     return RunMemory(apps, speed, switches, memory, taskMemory, profileSnapshot, utterances, catalog)
 }
