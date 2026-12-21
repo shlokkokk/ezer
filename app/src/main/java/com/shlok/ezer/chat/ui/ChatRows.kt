@@ -3,8 +3,8 @@ package com.shlok.ezer.chat.ui
 import com.shlok.ezer.cap.phone.setup.PhoneSetupPrompt
 import com.shlok.ezer.cap.web.KeptPage
 import com.shlok.ezer.core.frontdesk.DeskTaskView
-import com.shlok.ezer.task.SteerNote
-import com.shlok.ezer.task.SteerState
+import com.shlok.ezer.contracts.SteerNote
+import com.shlok.ezer.contracts.SteerState
 
 internal fun phoneSetupRow(need: PhoneSetupPrompt.Need?, conversationId: String?, exchanges: List<Exchange>): Int? {
     if (need == null || exchanges.isEmpty()) return null

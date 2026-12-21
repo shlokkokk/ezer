@@ -13,9 +13,9 @@ import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.learn.skills.SkillNote
 import com.shlok.ezer.settings.Problem
 import com.shlok.ezer.takeover.Takeover
-import com.shlok.ezer.task.SteerNote
-import com.shlok.ezer.task.SteerState
-import com.shlok.ezer.task.QueuedFollowUp
+import com.shlok.ezer.contracts.SteerNote
+import com.shlok.ezer.contracts.SteerState
+import com.shlok.ezer.contracts.QueuedFollowUp
 import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.core.screen.user.UserScreenMessage
 
