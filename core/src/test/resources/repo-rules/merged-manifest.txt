@@ -60,24 +60,24 @@ activity	androidx.activity.ComponentActivity	exported=true
 activity	com.google.android.gms.common.api.GoogleApiActivity	exported=false
 activity	com.shlok.ezer.assist.EzerAssistActivity	exported=true filters=[a=android.intent.action.ASSIST c=android.intent.category.DEFAULT | a=android.intent.action.VOICE_COMMAND c=android.intent.category.DEFAULT]
 activity	com.shlok.ezer.miniapp.MiniAppActivity	exported=false
-activity	com.shlok.ezer.miniapp.MiniAppImportActivity	exported=true filters=[a=android.intent.action.SEND c=android.intent.category.DEFAULT | a=android.intent.action.VIEW c=android.intent.category.DEFAULT s=content h=*]
+activity	com.shlok.ezer.miniapp.MiniAppImportActivity	exported=true filters=[a=android.intent.action.SEND c=android.intent.category.DEFAULT m=application/octet-stream,application/zip | a=android.intent.action.VIEW c=android.intent.category.DEFAULT s=content h=* m=application/octet-stream,application/zip p=.*\\..*\\..*\\.ezerapp,.*\\..*\\.ezerapp,.*\\.ezerapp]
 activity	com.shlok.ezer.self.SelfNotificationActivity	exported=false
 activity	com.shlok.ezer.selfcheck.SelfCheckTargetActivity	exported=true perm=android.permission.INTERACT_ACROSS_USERS_FULL
 activity	com.shlok.ezer.takeover.TakeoverActivity	exported=false
-activity	com.shlok.ezer.ui.MainActivity	exported=true filters=[a=android.intent.action.MAIN c=android.intent.category.LAUNCHER | a=android.intent.action.SEND c=android.intent.category.DEFAULT | a=android.intent.action.SEND_MULTIPLE c=android.intent.category.DEFAULT | a=android.service.quicksettings.action.QS_TILE_PREFERENCES c=android.intent.category.DEFAULT]
+activity	com.shlok.ezer.ui.MainActivity	exported=true filters=[a=android.intent.action.MAIN c=android.intent.category.LAUNCHER | a=android.intent.action.SEND c=android.intent.category.DEFAULT m=*/* | a=android.intent.action.SEND_MULTIPLE c=android.intent.category.DEFAULT m=*/* | a=android.service.quicksettings.action.QS_TILE_PREFERENCES c=android.intent.category.DEFAULT]
 activity	com.shlok.ezer.ui.terminal.TerminalActivity	exported=false
 activity	com.shlok.ezer.ui.viewer.FileViewerActivity	exported=false
 activity	com.shlok.ezer.web.WebTakeoverActivity	exported=false
 activity-alias	com.shlok.ezer.HealthPermissionsRationale	exported=true perm=android.permission.START_VIEW_PERMISSION_USAGE filters=[a=android.intent.action.VIEW_PERMISSION_USAGE c=android.intent.category.HEALTH_PERMISSIONS]
-provider	androidx.startup.InitializationProvider	exported=false auth=com.shlok.ezer.androidx-startup
+provider	androidx.startup.InitializationProvider	exported=false auth=com.shlok.ezer.androidx-startup meta=[androidx.emoji2.text.EmojiCompatInitializer=androidx.startup,androidx.lifecycle.ProcessLifecycleInitializer=androidx.startup,androidx.profileinstaller.ProfileInstallerInitializer=androidx.startup]
 provider	com.google.mlkit.common.internal.MlKitInitProvider	exported=false auth=com.shlok.ezer.mlkitinitprovider
-provider	com.shlok.ezer.about.UpdateFilesProvider	exported=false auth=com.shlok.ezer.updatefiles
-provider	com.shlok.ezer.chat.AttachFilesProvider	exported=false auth=com.shlok.ezer.attachfiles
-provider	com.shlok.ezer.media.VideoPlaybackFilesProvider	exported=false auth=com.shlok.ezer.videoplay
-provider	com.shlok.ezer.miniapp.MiniAppFilesProvider	exported=false auth=com.shlok.ezer.miniappfiles
+provider	com.shlok.ezer.about.UpdateFilesProvider	exported=false auth=com.shlok.ezer.updatefiles meta=[android.support.FILE_PROVIDER_PATHS=@xml/update_files]
+provider	com.shlok.ezer.chat.AttachFilesProvider	exported=false auth=com.shlok.ezer.attachfiles meta=[android.support.FILE_PROVIDER_PATHS=@xml/attach_files]
+provider	com.shlok.ezer.media.VideoPlaybackFilesProvider	exported=false auth=com.shlok.ezer.videoplay meta=[android.support.FILE_PROVIDER_PATHS=@xml/video_playback_files]
+provider	com.shlok.ezer.miniapp.MiniAppFilesProvider	exported=false auth=com.shlok.ezer.miniappfiles meta=[android.support.FILE_PROVIDER_PATHS=@xml/miniapp_files]
 provider	com.shlok.ezer.shell.HelperHandoffProvider	exported=true perm=android.permission.INTERACT_ACROSS_USERS_FULL auth=com.shlok.ezer.helper
-provider	com.shlok.ezer.ui.ReportFilesProvider	exported=false auth=com.shlok.ezer.reportfiles
-provider	com.shlok.ezer.web.WebFilesProvider	exported=false auth=com.shlok.ezer.webfiles
+provider	com.shlok.ezer.ui.ReportFilesProvider	exported=false auth=com.shlok.ezer.reportfiles meta=[android.support.FILE_PROVIDER_PATHS=@xml/report_files]
+provider	com.shlok.ezer.web.WebFilesProvider	exported=false auth=com.shlok.ezer.webfiles meta=[android.support.FILE_PROVIDER_PATHS=@xml/web_files]
 provider	rikka.shizuku.ShizukuProvider	exported=true perm=android.permission.INTERACT_ACROSS_USERS_FULL auth=com.shlok.ezer.shizuku
 receiver	androidx.profileinstaller.ProfileInstallReceiver	exported=true perm=android.permission.DUMP filters=[a=androidx.profileinstaller.action.BENCHMARK_OPERATION | a=androidx.profileinstaller.action.INSTALL_PROFILE | a=androidx.profileinstaller.action.SAVE_PROFILE | a=androidx.profileinstaller.action.SKIP_FILE]
 receiver	com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver	exported=false
@@ -87,23 +87,23 @@ receiver	com.shlok.ezer.setup.BootRestoreReceiver	exported=true filters=[a=andro
 receiver	com.shlok.ezer.setup.PairingCodeReceiver	exported=false
 receiver	com.shlok.ezer.task.TriggerAlarmReceiver	exported=false
 receiver	com.shlok.ezer.teach.TeachReceiver	exported=false
-service	com.google.android.datatransport.runtime.backends.TransportBackendDiscovery	exported=false
+service	com.google.android.datatransport.runtime.backends.TransportBackendDiscovery	exported=false meta=[backend:com.google.android.datatransport.cct.CctBackendFactory=cct]
 service	com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService	exported=false perm=android.permission.BIND_JOB_SERVICE
-service	com.google.mlkit.common.internal.MlKitComponentDiscoveryService	exported=false
-service	com.shlok.ezer.a11y.EzerAccessibilityService	exported=true perm=android.permission.BIND_ACCESSIBILITY_SERVICE filters=[a=android.accessibilityservice.AccessibilityService]
-service	com.shlok.ezer.assist.EzerRecognitionService	exported=true filters=[a=android.speech.RecognitionService]
-service	com.shlok.ezer.assist.EzerVoiceInteractionService	exported=true perm=android.permission.BIND_VOICE_INTERACTION filters=[a=android.service.voice.VoiceInteractionService]
+service	com.google.mlkit.common.internal.MlKitComponentDiscoveryService	exported=false meta=[com.google.firebase.components:com.google.mlkit.common.internal.CommonComponentRegistrar=com.google.firebase.components.ComponentRegistrar,com.google.firebase.components:com.google.mlkit.vision.common.internal.VisionCommonRegistrar=com.google.firebase.components.ComponentRegistrar,com.google.firebase.components:com.google.mlkit.vision.text.internal.TextRegistrar=com.google.firebase.components.ComponentRegistrar]
+service	com.shlok.ezer.a11y.EzerAccessibilityService	exported=true perm=android.permission.BIND_ACCESSIBILITY_SERVICE meta=[android.accessibilityservice=@xml/accessibility_service] filters=[a=android.accessibilityservice.AccessibilityService]
+service	com.shlok.ezer.assist.EzerRecognitionService	exported=true meta=[android.speech=@xml/recognition_service] filters=[a=android.speech.RecognitionService]
+service	com.shlok.ezer.assist.EzerVoiceInteractionService	exported=true perm=android.permission.BIND_VOICE_INTERACTION meta=[android.voice_interaction=@xml/voice_interaction] filters=[a=android.service.voice.VoiceInteractionService]
 service	com.shlok.ezer.assist.EzerVoiceSessionService	exported=true perm=android.permission.BIND_VOICE_INTERACTION
 service	com.shlok.ezer.calls.CallStandbyRecoveryJob	exported=false perm=android.permission.BIND_JOB_SERVICE
-service	com.shlok.ezer.calls.CallStandbyService	exported=false
-service	com.shlok.ezer.calls.EzerInCallService	exported=true perm=android.permission.BIND_INCALL_SERVICE filters=[a=android.telecom.InCallService]
+service	com.shlok.ezer.calls.CallStandbyService	exported=false fgs=specialUse
+service	com.shlok.ezer.calls.EzerInCallService	exported=true perm=android.permission.BIND_INCALL_SERVICE meta=[android.telecom.IN_CALL_SERVICE_UI=false] filters=[a=android.telecom.InCallService]
 service	com.shlok.ezer.capsule.CapsuleTileService	exported=true perm=android.permission.BIND_QUICK_SETTINGS_TILE filters=[a=android.service.quicksettings.action.QS_TILE]
-service	com.shlok.ezer.discord.DiscordService	exported=false
-service	com.shlok.ezer.mcp.McpService	exported=true perm=android.permission.INTERACT_ACROSS_USERS_FULL
-service	com.shlok.ezer.proactive.NoticeListenerService	exported=false perm=android.permission.BIND_NOTIFICATION_LISTENER_SERVICE filters=[a=android.service.notification.NotificationListenerService]
-service	com.shlok.ezer.sandbox.SandboxService	exported=false
-service	com.shlok.ezer.settings.ChatGptSignInService	exported=false
-service	com.shlok.ezer.slack.SlackService	exported=false
-service	com.shlok.ezer.task.TaskService	exported=false
-service	com.shlok.ezer.telegram.TelegramService	exported=false
-service	com.shlok.ezer.voicecall.VoiceCallService	exported=false
+service	com.shlok.ezer.discord.DiscordService	exported=false fgs=specialUse
+service	com.shlok.ezer.mcp.McpService	exported=true perm=android.permission.INTERACT_ACROSS_USERS_FULL fgs=specialUse
+service	com.shlok.ezer.proactive.NoticeListenerService	exported=false perm=android.permission.BIND_NOTIFICATION_LISTENER_SERVICE meta=[android.service.notification.disabled_filter_types=ongoing] filters=[a=android.service.notification.NotificationListenerService]
+service	com.shlok.ezer.sandbox.SandboxService	exported=false fgs=dataSync
+service	com.shlok.ezer.settings.ChatGptSignInService	exported=false fgs=specialUse
+service	com.shlok.ezer.slack.SlackService	exported=false fgs=specialUse
+service	com.shlok.ezer.task.TaskService	exported=false fgs=specialUse
+service	com.shlok.ezer.telegram.TelegramService	exported=false fgs=specialUse
+service	com.shlok.ezer.voicecall.VoiceCallService	exported=false fgs=microphone

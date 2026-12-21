@@ -1,7 +1,7 @@
-package com.shlok.ezer.calls
+package com.shlok.ezer.voice
 
 import com.shlok.ezer.core.model.Pcm16
-import com.shlok.ezer.calls.LiveVoiceProtocol.string
+import com.shlok.ezer.voice.LiveVoiceProtocol.string
 import java.io.IOException
 import java.util.UUID
 import java.util.concurrent.TimeUnit

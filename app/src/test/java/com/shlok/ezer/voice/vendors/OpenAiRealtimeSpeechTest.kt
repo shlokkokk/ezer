@@ -1,6 +1,6 @@
 package com.shlok.ezer.voice.vendors
 
-import com.shlok.ezer.calls.OpenAiCallProtocol
+import com.shlok.ezer.voice.OpenAiCallProtocol
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.TtsCapabilities
 import com.shlok.ezer.core.model.TtsRequest

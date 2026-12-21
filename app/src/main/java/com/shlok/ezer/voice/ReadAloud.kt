@@ -1,13 +1,16 @@
-package com.shlok.ezer.media
+package com.shlok.ezer.voice
 
 import android.content.Context
+import com.shlok.ezer.EzerApp
 import com.shlok.ezer.core.model.TtsCapabilities
 import com.shlok.ezer.core.model.TtsModel
 import com.shlok.ezer.core.model.TtsRequest
+import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.VoiceChoice
 import com.shlok.ezer.settings.VoiceSettings
-import com.shlok.ezer.voice.splitForSpeech
+import com.shlok.ezer.settings.ttsModel
 import com.shlok.ezer.voice.model.TtsSelectionController
+import com.shlok.ezer.voice.model.VoiceModelEnvironment
 import com.shlok.ezer.voice.model.settingsProtocol
 
 /** Check the current master switch before resolving a provider or synthesizing speech. */
@@ -41,6 +44,26 @@ internal suspend fun readAloudMigrated(
     if (text.isBlank()) return
     val model = tts.createSpeaker(context, ref, caps)
     play(model, speechRequests(text, state.voice, state.speed), streamable(state.speed))
+}
+
+internal suspend fun speakReadAloud(app: EzerApp, text: String) {
+    val voiceModels = VoiceModelEnvironment.get(app)
+    if (voiceModels.tts.migrated) {
+        readAloudMigrated(
+            text,
+            app.voiceSettings,
+            app,
+            voiceModels.tts,
+            play = { model, requests, streaming -> app.voicePlayer.playRequests(model, requests, streaming) },
+        )
+    } else {
+        readAloud(
+            text,
+            app.voiceSettings,
+            model = { choice, caps -> ProviderStore.get(app).ttsModel(choice, caps) },
+            play = { model, requests, streaming -> app.voicePlayer.playRequests(model, requests, streaming) },
+        )
+    }
 }
 
 internal fun streamable(speed: Float): Boolean = speed == 1f

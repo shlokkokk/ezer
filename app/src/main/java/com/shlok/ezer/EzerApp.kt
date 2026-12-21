@@ -456,7 +456,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     }
 
     
-    val chatMedia by lazy { com.shlok.ezer.media.ChatMedia(this) }
+    val chatMedia by lazy { com.shlok.ezer.media.ChatMedia(this) { com.shlok.ezer.voice.speakReadAloud(this, it) } }
 
     
     lateinit var teach: TeachRuntime
@@ -478,6 +478,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     override fun onCreate() {
         super.onCreate()
         com.shlok.ezer.ui.theme.animatorScaleProvider = com.shlok.ezer.task.TaskRecovery::userAnimatorScale
+        com.shlok.ezer.ui.theme.appearanceProvider = { com.shlok.ezer.settings.rememberAppearance() }
         com.shlok.ezer.cap.sandbox.sandboxProxyProvider = { com.shlok.ezer.settings.NetProxyStore.get(it).get() }
         com.shlok.ezer.cap.phone.setup.recoveryAccessFactory = {
             com.shlok.ezer.settings.RecoverySettings(com.shlok.ezer.settings.RecoverySettings.prefs(it))
@@ -525,6 +526,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
                 content = content,
             )
         }
+        com.shlok.ezer.takeover.TakeoverHost.current = com.shlok.ezer.task.TaskTakeoverHost
         com.shlok.ezer.i18n.ClockFormat.uses24Hour = { android.text.format.DateFormat.is24HourFormat(this) }
         t.step("teach recover") {
             teach = TeachRuntime(this, taskState)

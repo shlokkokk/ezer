@@ -1,10 +1,10 @@
 package com.shlok.ezer.voice.cascade
 
-import com.shlok.ezer.calls.CallRealtimeProvider
-import com.shlok.ezer.calls.CallRealtimeSession
-import com.shlok.ezer.calls.CallVoiceProfile
-import com.shlok.ezer.calls.LiveVoiceCredentials
-import com.shlok.ezer.calls.LiveVoiceProtocol
+import com.shlok.ezer.voice.CallRealtimeProvider
+import com.shlok.ezer.voice.CallRealtimeSession
+import com.shlok.ezer.voice.CallVoiceProfile
+import com.shlok.ezer.voice.LiveVoiceCredentials
+import com.shlok.ezer.voice.LiveVoiceProtocol
 import com.shlok.ezer.core.frontdesk.DeskBackground
 import com.shlok.ezer.core.frontdesk.LlmBrain
 import com.shlok.ezer.core.model.usage.ConversationMeter

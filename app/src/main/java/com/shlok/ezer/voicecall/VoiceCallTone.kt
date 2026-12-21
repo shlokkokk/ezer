@@ -1,6 +1,6 @@
 package com.shlok.ezer.voicecall
 
-import com.shlok.ezer.calls.LiveVoiceClient
+import com.shlok.ezer.voice.LiveVoiceClient
 import kotlin.math.sin
 
 object VoiceCallTone {

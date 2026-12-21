@@ -38,12 +38,13 @@ jobs:
             exit 0
           fi
           CHANGED=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.sha }}")
-          if echo "$CHANGED" | grep -qE '^(app/|core/|companions/tailscale/|gradle/|build\.gradle\.kts|settings\.gradle\.kts|gradle\.properties|tools/check\.sh|\.github/workflows/ci\.yml)'; then
+          NON_DOCS=$(echo "$CHANGED" | grep -vE '^(docs/|.*\.md$|\.gitignore$|\.github/ISSUE_TEMPLATE/|\.github/PULL_REQUEST_TEMPLATE\.md$)' | grep -v '^$' || true)
+          if [ -n "$NON_DOCS" ]; then
             echo "android=true" >> "$GITHUB_OUTPUT"
           else
             echo "android=false" >> "$GITHUB_OUTPUT"
           fi
-          if echo "$CHANGED" | grep -qE '^(companions/ezer/|core/|tools/|plugins/|\.github/workflows/ci\.yml)'; then
+          if echo "$CHANGED" | grep -qE '^(app/|companions/ezer/|core/|tools/|plugins/|\.github/workflows/ci\.yml)'; then
             echo "cli=true" >> "$GITHUB_OUTPUT"
           else
             echo "cli=false" >> "$GITHUB_OUTPUT"

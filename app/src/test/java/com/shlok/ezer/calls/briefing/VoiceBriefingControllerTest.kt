@@ -2,9 +2,9 @@ package com.shlok.ezer.calls.briefing
 
 import com.shlok.ezer.calls.CallText
 import com.shlok.ezer.calls.CallTaskBrief
-import com.shlok.ezer.calls.LiveVoiceConfig
-import com.shlok.ezer.calls.LiveVoiceCredentials
-import com.shlok.ezer.calls.LiveVoiceEvent
+import com.shlok.ezer.voice.LiveVoiceConfig
+import com.shlok.ezer.voice.LiveVoiceCredentials
+import com.shlok.ezer.voice.LiveVoiceEvent
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
