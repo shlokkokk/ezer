@@ -83,7 +83,7 @@ internal suspend fun CapsuleController.runRegionCapture(snapshot: CardInputUi, i
                         val delivery = regionDelivery(edit)
                         if (delivery == RegionDelivery.Restore || edit == null || crop == null) {
                             confirmed = false
-                        } else if (fresh.sources.any { !(context.applicationContext as EzerApp).appAccess.current().canShare(it) }) {
+                        } else if (fresh.sources.any { !com.shlok.ezer.settings.AppAccessStore.of(context).current().canShare(it) }) {
                             Toast.makeText(context, tr(R.string.appaccess_share_expired), Toast.LENGTH_SHORT).show()
                             confirmed = false
                         } else {

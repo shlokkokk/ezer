@@ -72,7 +72,13 @@ import kotlinx.coroutines.launch
 
 class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, PhoneServices.Owner,
     MemoryRuntime.Owner, ProviderStore.Owner, FileRouteStore.Owner, TaskRecovery.Owner,
-    com.shlok.ezer.settings.VoiceSettings.Owner {
+    com.shlok.ezer.settings.VoiceSettings.Owner,
+    com.shlok.ezer.proactive.ProactiveRuntime.Owner,
+    RunRecordStore.Owner,
+    com.shlok.ezer.channel.RemoteChannels.Owner,
+    TaskCenterState.Owner,
+    com.shlok.ezer.settings.AppAccessStore.Owner,
+    RemoteTaskHub.Owner {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     
@@ -89,9 +95,9 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     val detailedTraces by lazy { DetailedTraces(this) }
 
     
-    val runRecords: RunRecordStore by lazy { RunRecordStore(this) }
+    override val runRecords: RunRecordStore by lazy { RunRecordStore(this) }
 
-    val remoteTasks by lazy { RemoteTaskHub(this) }
+    override val remoteTasks by lazy { RemoteTaskHub(this) }
 
     
     private val callRuntime = lazy { com.shlok.ezer.calls.CallRuntime(this) }
@@ -125,7 +131,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     val slack by lazy { com.shlok.ezer.slack.SlackRuntime(this) }
 
     
-    val channels by lazy {
+    override val channels by lazy {
         com.shlok.ezer.channel.RemoteChannels(listOf(
             com.shlok.ezer.channel.RemoteChannel(com.shlok.ezer.telegram.TelegramChannel.ID) { telegram },
             com.shlok.ezer.channel.RemoteChannel(com.shlok.ezer.discord.DiscordChannel.ID) { discord },
@@ -390,7 +396,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     val userScreens: com.shlok.ezer.chat.UserScreenFiles by lazy { com.shlok.ezer.chat.UserScreenFiles(this) }
 
     
-    val appAccess: com.shlok.ezer.settings.AppAccessStore by lazy {
+    override val appAccess: com.shlok.ezer.settings.AppAccessStore by lazy {
         com.shlok.ezer.settings.AppAccessStore(java.io.File(filesDir, "app-access.json"))
     }
 
@@ -408,7 +414,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     }
 
     
-    val proactive by proactiveLazy
+    override val proactive by proactiveLazy
 
     
     val proactiveCreated: Boolean get() = proactiveLazy.isInitialized()
@@ -419,7 +425,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     }
 
     
-    val taskState: TaskCenterState by lazy {
+    override val taskState: TaskCenterState by lazy {
         TaskCenterState(getSystemService(android.app.ActivityManager::class.java).isLowRamDevice)
     }
 

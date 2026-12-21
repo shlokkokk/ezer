@@ -60,7 +60,7 @@ internal suspend fun TaskRun.assemblePhone(a: RunAssembly): RunPhone {
     var watcher by a::watcher
     var afterTask by a::afterTask
     var accessGuard by a::accessGuard
-    val appAccess = (service.application as EzerApp).appAccess
+    val appAccess = com.shlok.ezer.settings.AppAccessStore.of(service.application)
     val metrics = phoneRuntime.mainScreenMetrics()
     val hooked = env.evalHooks.operatingPace
     val pace = AppPacePlan(hooked ?: FeatureFlags.get(service).operatingPace(), if (hooked == null) FeatureFlags.get(service).appPaceOverrides() else emptyMap())

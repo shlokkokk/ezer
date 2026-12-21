@@ -55,6 +55,15 @@ class RemoteChannels(val all: List<RemoteChannel>) {
         runCatching { it.runtime.stop() }
         runCatching { stopService(it.runtime.service) }
     }
+
+    interface Owner {
+        val channels: RemoteChannels
+    }
+
+    companion object {
+        fun of(context: android.content.Context): RemoteChannels = (context.applicationContext as? Owner)?.channels
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement RemoteChannels.Owner")
+    }
 }
 
 fun Context.startChannelService(service: Class<out Service>, onFailure: (Throwable) -> Unit) {

@@ -132,7 +132,7 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
     )
     loop = agent
     liveFeed = agent.events.subscribe(liveEvents)
-    mcpExternalId?.let { mcpEvents = (service.application as EzerApp).remoteTasks.attach(it, agent.events) }
+    mcpExternalId?.let { mcpEvents = RemoteTaskHub.of(service.application).attach(it, agent.events) }
     kit = LearnKit(switches, memory, utterances, tools, agent, catalog, knowledge,
         RetryingChatModel(listOf(model) + m.mainFallbacks), light?.let { RetryingChatModel(listOf(it) + lightFallbacks) },
         runRecords, agent.flags.replay, priorTurns)

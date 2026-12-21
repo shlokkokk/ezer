@@ -55,7 +55,7 @@ private const val HISTORY_SHOWN = 5
 @Composable
 fun ProactiveDiagScreen(onBack: () -> Unit) {
     val context = LocalContext.current
-    val runtime = (context.applicationContext as EzerApp).proactive
+    val runtime = com.shlok.ezer.proactive.ProactiveRuntime.of(context)
     val enabled by runtime.enabled.collectAsState()
     val connected by runtime.isConnected.collectAsState()
     val allowed by runtime.allowed.state.collectAsState()

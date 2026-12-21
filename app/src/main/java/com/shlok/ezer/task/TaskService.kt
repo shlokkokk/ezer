@@ -51,7 +51,7 @@ internal fun Notification.Builder.alertQuietly(): Notification.Builder =
 private const val QUIET_GROUP = "com.shlok.ezer.quiet"
 
 class TaskService : Service() {
-    internal val taskState: TaskCenterState get() = (application as com.shlok.ezer.EzerApp).taskState
+    internal val taskState: TaskCenterState get() = TaskCenterState.of(application)
     internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     
     internal val lowRam by lazy { getSystemService(ActivityManager::class.java).isLowRamDevice }
@@ -164,7 +164,7 @@ class TaskService : Service() {
                     channelPeer = triggerChannelPeer(intent))
             } finally { TriggerHandoffWake.release() }
             ACTION_START_MCP -> intent.getStringExtra(EXTRA_MCP_ID)?.let { id ->
-                if ((application as com.shlok.ezer.EzerApp).remoteTasks.claimStart(id)) {
+                if (RemoteTaskHub.of(application).claimStart(id)) {
                     begin(intent.getStringExtra(EXTRA_GOAL).orEmpty(), intent.getStringExtra(EXTRA_CONVERSATION),
                         provenance = RunProvenance(RunOrigin.Mcp,
                             Attendance.entries.firstOrNull { it.name == intent.getStringExtra(EXTRA_ATTENDANCE) } ?: Attendance.Unattended),
@@ -490,7 +490,7 @@ class TaskService : Service() {
         }
 
         fun cancelMcp(context: Context, externalId: String) {
-            val state = (context.applicationContext as com.shlok.ezer.EzerApp).taskState
+            val state = TaskCenterState.of(context)
             if (state.runs.value.none { it.mcpExternalId == externalId }) return
             context.startService(Intent(context, TaskService::class.java).setAction(ACTION_CANCEL_MCP)
                 .putExtra(EXTRA_MCP_ID, externalId))
@@ -558,7 +558,7 @@ class TaskService : Service() {
 
         
         internal fun stateFor(context: Context, runKey: String?): TaskState {
-            val state = (context.applicationContext as com.shlok.ezer.EzerApp).taskState
+            val state = TaskCenterState.of(context)
             return if (runKey == null) state.state.value else state.runs.value.firstOrNull { it.key == runKey }?.state?.value ?: TaskState.Idle
         }
 

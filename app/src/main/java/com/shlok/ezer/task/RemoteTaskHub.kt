@@ -30,7 +30,7 @@ import java.util.UUID
 
 class RemoteTaskHub(
     private val context: Context,
-    private val runs: () -> List<TaskRun> = { (context.applicationContext as com.shlok.ezer.EzerApp).taskState.runs.value },
+    private val runs: () -> List<TaskRun> = { TaskCenterState.of(context).runs.value },
     private val clock: () -> Long = System::currentTimeMillis,
 ) : McpTaskHost, RemoteTasks, RemoteRunIndex {
     private val receipts by lazy { RemoteTaskReceipts(context) }
@@ -222,7 +222,14 @@ class RemoteTaskHub(
         buses.remove(RunId(id))?.event(RunEvent.State(clock(), "mcp_task_ended", end::class.simpleName.orEmpty()))
     }
 
+    interface Owner {
+        val remoteTasks: RemoteTaskHub
+    }
+
     internal companion object {
+        fun of(context: Context): RemoteTaskHub = (context.applicationContext as? Owner)?.remoteTasks
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement RemoteTaskHub.Owner")
+
         private const val TAG = "EzerMcp"
         const val LOST_MS = 2 * 60_000L
     }

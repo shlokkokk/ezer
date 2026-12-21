@@ -80,8 +80,8 @@ internal fun PermissionsScreen(
         scope.launch {
             val done = when (p) {
                 SystemPermission.NotificationAccess -> {
-                    (context.applicationContext as EzerApp).proactive.grantViaHelper()
-                    (context.applicationContext as EzerApp).proactive.authorized()
+                    com.shlok.ezer.proactive.ProactiveRuntime.of(context).grantViaHelper()
+                    com.shlok.ezer.proactive.ProactiveRuntime.of(context).authorized()
                 }
                 else -> SystemPermissions.grantViaHelper(context, p)
             }

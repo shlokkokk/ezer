@@ -63,7 +63,7 @@ fun StorageSection() {
             runCatching {
                 when (item) {
                     StorageItem.WORKSPACES -> workspaces.clearAll()
-                    StorageItem.RUNS -> withContext(Dispatchers.IO) { (context.applicationContext as com.shlok.ezer.EzerApp).runRecords.clearScreens() }
+                    StorageItem.RUNS -> withContext(Dispatchers.IO) { com.shlok.ezer.record.RunRecordStore.of(context).clearScreens() }
                     StorageItem.WEBVIEW -> UserBrowser.of(context).clearBrowsingData(history = false, siteData = true, cache = true)
                     else -> Unit
                 }

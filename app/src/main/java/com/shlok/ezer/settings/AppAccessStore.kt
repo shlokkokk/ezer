@@ -61,4 +61,13 @@ class AppAccessStore(private val file: File) : AppAccessPolicy {
             AppAccessState(strings("blocked"), strings("shareAllowed"))
         }.getOrElse { AppAccessState(available = false) }
     }
+
+    interface Owner {
+        val appAccess: AppAccessStore
+    }
+
+    companion object {
+        fun of(context: android.content.Context): AppAccessStore = (context.applicationContext as? Owner)?.appAccess
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement AppAccessStore.Owner")
+    }
 }

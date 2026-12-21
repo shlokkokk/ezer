@@ -200,7 +200,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         childHost = childRunner,
         personalSkills = memoryRuntime.skills(),
         skillFetch = com.shlok.ezer.memory.SkillSources.fetch,
-        runRecords = (service.application as EzerApp).runRecords.reader(),
+        runRecords = com.shlok.ezer.record.RunRecordStore.of(service.application).reader(),
         notices = if (allowed.notices && !conditionCheck && FeatureFlags.get(service).proactive()) {
             (service.application as EzerApp).proactive.noticeSource()
         } else null,

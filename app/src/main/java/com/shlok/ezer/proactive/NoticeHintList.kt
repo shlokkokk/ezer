@@ -26,12 +26,12 @@ object NoticeHintList {
     
     @OptIn(ExperimentalCoroutinesApi::class)
     fun unseenCount(context: Context): Flow<Int> = FeatureFlags.get(context).proactiveChanges().flatMapLatest { on ->
-        if (on) (context.applicationContext as EzerApp).proactive.hints.map { it.unseen } else flowOf(0)
+        if (on) ProactiveRuntime.of(context).hints.map { it.unseen } else flowOf(0)
     }.distinctUntilChanged()
 
     
     suspend fun openTalk(context: Context): String? = try {
-        (context.applicationContext as EzerApp).proactive.openHintTalk()
+        ProactiveRuntime.of(context).openHintTalk()
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {

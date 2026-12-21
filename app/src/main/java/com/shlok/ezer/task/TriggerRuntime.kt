@@ -260,7 +260,7 @@ object TriggerRuntime {
     }
 
     private fun engine(context: Context, store: FileTriggerStore) = TriggerEngine(store,
-        { at -> arm(context, at) }, isIdle = { !((context.applicationContext as EzerApp).taskState.busy.value) }) { trigger, window ->
+        { at -> arm(context, at) }, isIdle = { !(TaskCenterState.of(context).busy.value) }) { trigger, window ->
             if (trigger.reminderText != null) deliverReminder(context, store, trigger, window.key)
             else try { startTrigger(context, trigger, window.key) }
                 catch (e: Exception) { reportStartFailure(context, store, trigger, window.key, e); throw e }

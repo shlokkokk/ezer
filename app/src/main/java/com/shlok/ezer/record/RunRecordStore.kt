@@ -218,7 +218,14 @@ class RunRecordStore internal constructor(
         synchronized(state.sizes) { evictable.filterNot(File::exists).forEach { state.sizes.remove(it.name) } }
     }
 
+    interface Owner {
+        val runRecords: RunRecordStore
+    }
+
     companion object {
+        fun of(context: android.content.Context): RunRecordStore = (context.applicationContext as? Owner)?.runRecords
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement RunRecordStore.Owner")
+
         internal const val RUN_JSON = "run.json"
         internal const val EVENTS = "events.jsonl"
         private val USAGE_FIELDS = mapOf(

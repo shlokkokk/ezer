@@ -61,13 +61,13 @@ internal suspend fun TaskRun.assembleRecord(a: RunAssembly): RunRecord {
     val traceTicket = a.traceTicket
     val sink: RunSink = withContext(Dispatchers.IO) {
         runCatching {
-            val runs = (service.application as com.shlok.ezer.EzerApp).runRecords.also { runRecords = it }
+            val runs = com.shlok.ezer.record.RunRecordStore.of(service.application).also { runRecords = it }
             runs.open(goal).also { opened ->
                 record = opened
                 runState._runId.value = opened.runId
                 service.rememberRecord(this@assembleRecord, opened.runId)
                 mcpExternalId?.let { ext ->
-                    (service.application as? com.shlok.ezer.EzerApp)?.remoteTasks?.rememberRun(ext, opened.runId)
+                    (service.application as? com.shlok.ezer.task.RemoteTaskHub.Owner)?.remoteTasks?.rememberRun(ext, opened.runId)
                 }
             }
         }.onFailure { EzerLog.w(TAG, "run record unavailable, running without it", it) }.getOrNull()
@@ -172,7 +172,7 @@ internal suspend fun TaskRun.assemblePrompt(a: RunAssembly, priorTurns: List<Tur
     val promptWithPersona = SystemPrompt.withPersona(SystemPrompt.identity(assistant), personaLayer)
     val groupPeer = channelPeer?.takeIf { it.group != null }
     val withGroup = groupPeer?.let { peer ->
-        val owner = (service.application as EzerApp).channels.runtimeFor(peer.channelId)?.isOwnerSender(peer) == true
+        val owner = com.shlok.ezer.channel.RemoteChannels.of(service.application).runtimeFor(peer.channelId)?.isOwnerSender(peer) == true
         SystemPrompt.inGroup(promptWithPersona, owner, peer.peerId)
     } ?: promptWithPersona
     val basePrompt = SystemPrompt.withLanguage(withGroup, appLang.tag)
