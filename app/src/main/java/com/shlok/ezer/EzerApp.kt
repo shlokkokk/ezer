@@ -88,7 +88,8 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     com.shlok.ezer.chat.UserScreenFiles.Owner,
     com.shlok.ezer.self.SelfUi.Owner,
     com.shlok.ezer.settings.McpServerStore.Owner,
-    TeachRuntime.Owner {
+    TeachRuntime.Owner,
+    WorkspaceResolver.Owner {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     
@@ -330,7 +331,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         (WorkspaceKey.parse(wire) as? WorkspaceKey.Project)?.let { projectEnv.get(it.id) }.orEmpty()
 
     
-    val workspaceResolver: WorkspaceResolver by lazy { WorkspaceResolver(conversations, projects) }
+    override val workspaceResolver: WorkspaceResolver by lazy { WorkspaceResolver(conversations, projects) }
 
     
     override val sharedDrafts: SharedDraftStore by lazy { SharedDraftStore(java.io.File(filesDir, "shared-drafts")) }
