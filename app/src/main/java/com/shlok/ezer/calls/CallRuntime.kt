@@ -510,7 +510,14 @@ class CallRuntime(internal val app: EzerApp) {
 
     internal class CallProblem(override val text: CallText) : Exception(text.model), CallTextError
 
+    interface Owner {
+        val calls: CallRuntime
+    }
+
     internal companion object {
+        fun of(context: android.content.Context): CallRuntime = (context.applicationContext as? Owner)?.calls
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement CallRuntime.Owner")
+
         const val STANDARD_PROFILE_ID = "standard"
         const val MAX_MEDIA_DIAGNOSTICS = 4
         const val STANDBY_START_MS = 5_000L

@@ -144,7 +144,7 @@ internal suspend fun CapsuleController.takeFreshShot(keepHidden: Boolean): Fresh
         closeInput()
         withTimeoutOrNull(IME_GONE_MS) { while (imeTop != null) delay(IME_POLL_MS) }
     }
-    val store = (context.applicationContext as EzerApp).appAccess
+    val store = com.shlok.ezer.settings.AppAccessStore.of(context)
     val strict = store.current().blocked.isNotEmpty()
     val sources = MainScreenCapture.sourcePackages(service, strict) ?: return null
     if (context.packageName in sources) return null
@@ -180,7 +180,7 @@ internal suspend fun CapsuleController.captureScreen(): CapturedScreen? {
         wake()
         val area = fresh.area
         val r = MainScreenCapture.build(service, fresh.shot, fresh.read, area.insetTop, area.insetBottom) { AppLabels.label(context, it) }
-        val store = (context.applicationContext as EzerApp).appAccess
+        val store = com.shlok.ezer.settings.AppAccessStore.of(context)
         if (store.current().blocked.isNotEmpty() &&
             (fresh.sources.any { !store.current().canShare(it) } || MainScreenCapture.sourcePackages(service, true) != fresh.sources)) return null
         val captured = (r as? MainScreenCapture.Result.Captured)?.shot ?: return null

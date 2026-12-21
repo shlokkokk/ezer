@@ -50,7 +50,7 @@ import kotlinx.coroutines.withContext
 fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((String) -> Unit)? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val conversationStore = remember { (context.applicationContext as com.shlok.ezer.EzerApp).conversations }
+    val conversationStore = remember { com.shlok.ezer.chat.ConversationStore.shared(context) }
     var conversations by remember { mutableStateOf<List<com.shlok.ezer.chat.ConversationSummary>>(emptyList()) }
     LaunchedEffect(Unit) {
         while (true) {

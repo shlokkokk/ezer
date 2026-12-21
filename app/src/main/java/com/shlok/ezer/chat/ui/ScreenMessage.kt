@@ -88,7 +88,7 @@ private class StoredScreenShots(private val context: Context) : ScreenShots {
     override suspend fun load(conversationId: String, id: String): ShownScreen? = withContext(Dispatchers.IO) {
         val key = "$conversationId/$id"
         cache.get(key)?.let { return@withContext it }
-        val files = (context.applicationContext as EzerApp).userScreens
+        val files = com.shlok.ezer.chat.UserScreenFiles.of(context)
         val screen = files.screen(conversationId, id) ?: return@withContext null
         val thumb = if (screen.blocked) null else files.image(conversationId, id)?.let(::screenThumbnail)
         ShownScreen(screen, thumb).also { cache.put(key, it) }

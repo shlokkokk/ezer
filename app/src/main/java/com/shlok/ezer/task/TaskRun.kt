@@ -737,11 +737,11 @@ class TaskRun(
     suspend fun execute(priorTurns: List<Turn>): TaskState {
         noticeTainted = NoticeTurn.tainted(priorTurns)
         guest = channelPeer?.let { peer ->
-            peer.group != null && (service.application as EzerApp).channels.runtimeFor(peer.channelId)?.allowsPhoneTasks(peer) != true
+            peer.group != null && com.shlok.ezer.channel.RemoteChannels.of(service.application).runtimeFor(peer.channelId)?.allowsPhoneTasks(peer) != true
         } ?: false
         phone = null
         val a = RunAssembly(
-            traces = (service.application as EzerApp).detailedTraces,
+            traces = com.shlok.ezer.record.DetailedTraces.of(service.application),
             side = CoroutineScope(
                 scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]) +
                     CoroutineExceptionHandler { _, e -> EzerLog.w(TAG, "task side job failed", e) },

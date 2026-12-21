@@ -125,7 +125,14 @@ class RunRecovery(
         }
     }
 
+    interface Owner {
+        val runRecovery: RunRecovery
+    }
+
     companion object {
+        fun of(context: android.content.Context): RunRecovery = (context.applicationContext as? Owner)?.runRecovery
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement RunRecovery.Owner")
+
         private const val RECOVERY_SUMMARY_CHARS = 2_400
 
         internal fun uncertainNotice(resultId: String) = "uncertain:$resultId"

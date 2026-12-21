@@ -230,7 +230,7 @@ class MainActivity : ComponentActivity() {
                                     shareHandled = true
                                     setIntent(Intent(this@MainActivity, MainActivity::class.java))
                                     if (!accepted) {
-                                        (application as EzerApp).sharedDrafts.discard(draft.attachments)
+                                        com.shlok.ezer.chat.SharedDraftStore.of(application).discard(draft.attachments)
                                         Toast.makeText(this@MainActivity, R.string.share_draft_failed, Toast.LENGTH_SHORT).show()
                                     }
                                 },
@@ -326,7 +326,7 @@ class MainActivity : ComponentActivity() {
                             return@launch
                         }
                     }
-                    val prepared = SharedDraftImporter(this@MainActivity, (application as EzerApp).sharedDrafts)
+                    val prepared = SharedDraftImporter(this@MainActivity, com.shlok.ezer.chat.SharedDraftStore.of(application))
                         .attachments(content.text, content.uris, content.type)
                     if (prepared == null) rejectShare()
                     else requestedSharedDraft = SharedDraftRequest(
@@ -370,7 +370,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         shareJob?.cancel()
-        requestedSharedDraft?.let { (application as EzerApp).sharedDrafts.discard(it.draft.attachments) }
+        requestedSharedDraft?.let { com.shlok.ezer.chat.SharedDraftStore.of(application).discard(it.draft.attachments) }
         requestedSharedDraft = null
         if (isFinishing) {
             (application as EzerApp).chat.cancelPendingSharedDraft()
@@ -438,7 +438,7 @@ class MainActivity : ComponentActivity() {
     private fun takeTeach(intent: Intent) {
         if (!intent.getBooleanExtra(EXTRA_OPEN_TEACH, false)) return
         openTeach = true
-        (application as EzerApp).teach.prefill(intent.getStringExtra(EXTRA_TEACH_GOAL))
+        com.shlok.ezer.teach.TeachRuntime.of(application).prefill(intent.getStringExtra(EXTRA_TEACH_GOAL))
         intent.removeExtra(EXTRA_OPEN_TEACH)
     }
 

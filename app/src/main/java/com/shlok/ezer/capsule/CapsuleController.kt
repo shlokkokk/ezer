@@ -133,7 +133,7 @@ class CapsuleController(
     internal var threadMark: Any? = null
     internal var threadJob: Job? = null
     internal val placesOf = HashMap<String, List<String>>()
-    internal val runRecords: RunRecordStore get() = (context.applicationContext as com.shlok.ezer.EzerApp).runRecords
+    internal val runRecords: RunRecordStore get() = RunRecordStore.of(context)
 
     
     internal var cardHeight by mutableIntStateOf(0)

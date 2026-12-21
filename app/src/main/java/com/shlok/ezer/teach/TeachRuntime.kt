@@ -410,7 +410,7 @@ class TeachRuntime(
         return store.modelFor(ModelRole.Light) ?: store.modelFor(ModelRole.Main)
     }
 
-    private fun skills(): PersonalSkills = (app.applicationContext as EzerApp).memory.skills()
+    private fun skills(): PersonalSkills = com.shlok.ezer.memory.MemoryRuntime.of(app).skills()
 
     private fun interrupt() = loseWatch()
 
@@ -465,4 +465,13 @@ class TeachRuntime(
     }
 
     private fun newId(): String = UUID.randomUUID().toString().replace("-", "")
+
+    interface Owner {
+        val teach: TeachRuntime
+    }
+
+    companion object {
+        fun of(context: Context): TeachRuntime = (context.applicationContext as? Owner)?.teach
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement TeachRuntime.Owner")
+    }
 }

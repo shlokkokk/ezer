@@ -23,7 +23,7 @@ class CallStandbyRecoveryJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         // Runs on the main thread like the runtime. The service request is asynchronous, so
         // nothing is left for this job to hold on to.
-        (application as EzerApp).calls.restoreAuthorizedStandbyFromSystem()
+        CallRuntime.of(application).restoreAuthorizedStandbyFromSystem()
         return false
     }
 

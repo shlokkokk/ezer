@@ -51,7 +51,7 @@ internal fun TaskService.finishRejectedStart(triggerKey: String?, mcpExternalId:
     val reason = tr(R.string.teach_blocked_task)
     triggerKey?.let { TriggerRuntime.actionFailed(this, it, reason) }
     mcpExternalId?.let {
-        (application as com.shlok.ezer.EzerApp).remoteTasks.ended(
+        RemoteTaskHub.of(application).ended(
             it, TaskState.Failed(reason, FailKind.Environment), emptyList(),
         )
     }
@@ -249,7 +249,7 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
         stopRunId?.let { id -> taskState._summarizing.update { it + id } }
         val failNote = end is TaskState.Failed && !run.conditionCheck && run.runId.value != null
         if (stopRunId != null || failNote) taskState._closing.update { it + run.conversationId }
-        run.mcpExternalId?.let { (application as com.shlok.ezer.EzerApp).remoteTasks.ended(it, end, run.steers.value, run.runId.value, run.sharedFiles.value) }
+        run.mcpExternalId?.let { RemoteTaskHub.of(service.application).ended(it, end, run.steers.value, run.runId.value, run.sharedFiles.value) }
         run.end(end)
         if (!run.conditionCheck) recordTurn(store, run, end, run.runId.value, run.sharedFiles.value, run.audios.value, run.photos.value, run.videos.value, run.joinedSteers(), run.usedGroups, run.joinedInterrupted(), run.joinedFinished())
         stopRunId?.let { summarizeStop(run, it, draft, store) }

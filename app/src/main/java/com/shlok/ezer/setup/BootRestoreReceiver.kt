@@ -17,7 +17,7 @@ class BootRestoreReceiver : BootRestoreHandler() {
         if (restart && !com.shlok.ezer.diag.CrashGuard.crashLoop) (context.applicationContext as com.shlok.ezer.EzerApp).mcp.ensureRunning()
         if (restart) {
             val access = com.shlok.ezer.calls.CallTelecomAccess(context.applicationContext)
-            if (access.preparedOnEarlierBoot() || access.ready()) (context.applicationContext as com.shlok.ezer.EzerApp).calls
+            if (access.preparedOnEarlierBoot() || access.ready()) com.shlok.ezer.calls.CallRuntime.of(context)
         }
     }
 }

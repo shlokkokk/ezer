@@ -939,11 +939,15 @@ class ConversationStore(
     private fun objects(o: JsonObject, k: String) = (o[k] as? JsonArray)?.mapNotNull { it as? JsonObject } ?: emptyList()
     private fun str(o: JsonObject, k: String) = (o[k] as? JsonPrimitive)?.contentOrNull
 
+    interface Owner {
+        val conversations: ConversationStore
+    }
+
     companion object {
-        
         const val MAX_EDIT_HISTORY = 10
-        
-        fun shared(context: Context): ConversationStore = (context.applicationContext as com.shlok.ezer.EzerApp).conversations
+
+        fun shared(context: Context): ConversationStore = (context.applicationContext as? Owner)?.conversations
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement ConversationStore.Owner")
 
         
         private const val CURRENT_FRESH = "fresh"

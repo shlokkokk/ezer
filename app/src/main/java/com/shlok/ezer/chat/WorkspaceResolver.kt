@@ -29,9 +29,13 @@ class WorkspaceResolver(
 
     override fun isShared(conversationId: String): Boolean = projectIdOf(conversationId) != null
 
+    interface Owner {
+        val workspaceResolver: WorkspaceResolver
+    }
+
     companion object {
         fun resolveFor(context: Context, conversationId: String): WorkspaceKey =
-            (context.applicationContext as? EzerApp)?.workspaceResolver?.resolve(conversationId)
+            (context.applicationContext as? Owner)?.workspaceResolver?.resolve(conversationId)
                 ?: WorkspaceKey.Conversation(conversationId)
 
         fun resolver(context: Context): (String) -> WorkspaceKey = { id -> resolveFor(context, id) }

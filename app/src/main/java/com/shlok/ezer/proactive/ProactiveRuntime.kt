@@ -516,8 +516,14 @@ class ProactiveRuntime(
         }
     }
 
+    interface Owner {
+        val proactive: ProactiveRuntime
+    }
+
     companion object {
-        
+        fun of(context: Context): ProactiveRuntime = (context.applicationContext as? Owner)?.proactive
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement ProactiveRuntime.Owner")
+
         private const val NOTICES_WAIT_MS = 5_000L
 
         private const val TAG = "EzerProactive"

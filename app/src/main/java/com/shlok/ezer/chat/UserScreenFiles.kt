@@ -49,9 +49,16 @@ class UserScreenFiles(
         }.getOrNull()
     }
 
-    private companion object {
-        const val DIR = "screens"
-        const val MAX_BYTES = 20L shl 20
-        val SAFE = Regex("^[A-Za-z0-9_-]{1,64}\\.(jpg|json)$")
+    interface Owner {
+        val userScreens: UserScreenFiles
+    }
+
+    companion object {
+        fun of(context: Context): UserScreenFiles = (context.applicationContext as? Owner)?.userScreens
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement UserScreenFiles.Owner")
+
+        private const val DIR = "screens"
+        private const val MAX_BYTES = 20L shl 20
+        private val SAFE = Regex("^[A-Za-z0-9_-]{1,64}\\.(jpg|json)$")
     }
 }

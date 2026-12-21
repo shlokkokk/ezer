@@ -290,7 +290,14 @@ class McpRuntime(
         }
     }
 
+    interface Owner {
+        val mcp: McpRuntime
+    }
+
     companion object {
+        fun of(context: Context): McpRuntime = (context.applicationContext as? Owner)?.mcp
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement McpRuntime.Owner")
+
         private const val TAG = "EzerMcp"
         private const val TOKEN_CLIENTS_FILE = "token-clients.json"
 

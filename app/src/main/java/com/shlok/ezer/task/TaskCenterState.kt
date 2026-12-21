@@ -118,6 +118,15 @@ class TaskCenterState(lowRam: Boolean) {
     
     val _pipSoundOn = MutableStateFlow(false)
     val pipSoundOn: StateFlow<Boolean> = _pipSoundOn.asStateFlow()
+
+    interface Owner {
+        val taskState: TaskCenterState
+    }
+
+    companion object {
+        fun of(context: android.content.Context): TaskCenterState = (context.applicationContext as? Owner)?.taskState
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement TaskCenterState.Owner")
+    }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

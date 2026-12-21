@@ -453,7 +453,7 @@ private fun RowScope.QuickButton(icon: ImageVector, label: String, tag: String, 
 }
 
 private fun loadSkills(context: Context): List<PlusSkill> {
-    val files = (context.applicationContext as? EzerApp)?.memory?.skills() ?: return emptyList()
+    val files = (context.applicationContext as? com.shlok.ezer.memory.MemoryRuntime.Owner)?.memory?.skills() ?: return emptyList()
     return files.list()
         .filter { it.status != SkillStatus.suspended }
         .map { s ->

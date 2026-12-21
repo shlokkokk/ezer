@@ -23,7 +23,7 @@ abstract class ChannelKeepAliveService : Service() {
     protected abstract val turnOffRes: Int
 
     private val runtime: ChannelRuntime
-        get() = checkNotNull((application as EzerApp).channels.runtimeFor(channelId)) { "Unregistered channel $channelId" }
+        get() = checkNotNull(RemoteChannels.of(application).runtimeFor(channelId)) { "Unregistered channel $channelId" }
 
     override fun onBind(intent: Intent?): IBinder? = null
 

@@ -235,7 +235,7 @@ fun SettingsScreen(
     val searchWrites = remember { Dispatchers.IO.limitedParallelism(1) }
     val deviceDirectories = remember { com.shlok.ezer.settings.DeviceDirectoryStore.get(context) }
     val envVars = remember { com.shlok.ezer.settings.EnvVarStore.get(context) }
-    val mcp = remember { (context.applicationContext as com.shlok.ezer.EzerApp).mcp }
+    val mcp = remember { com.shlok.ezer.mcp.McpRuntime.of(context) }
     val mcpServerList = mcpServers?.servers?.collectAsState()?.value
     val mcpNetworkOn by mcp.settings.enabled.collectAsState()
     val mcpUsbOn by mcp.usb.enabled.collectAsState()
@@ -315,7 +315,7 @@ fun SettingsScreen(
             discord = discord,
             slack = slack,
             onOpenProactive = { page = SettingsPage.Proactive },
-            readNotices = remember { (context.applicationContext as com.shlok.ezer.EzerApp).proactive.enabled }.collectAsState().value,
+            readNotices = remember { com.shlok.ezer.proactive.ProactiveRuntime.of(context).enabled }.collectAsState().value,
             computerAccess = mcpOn, connectedAis = mcpClients.size + mcpTokenClients.size, onOpenComputerAccess = { page = SettingsPage.ComputerAccess },
             mcpServersCount = mcpServerList?.size, onOpenMcpServers = { page = SettingsPage.McpServers },
             memorySummary = rememberMemorySummary(remember { MemoryRuntime.of(context) }).value,
@@ -391,7 +391,7 @@ fun SettingsScreen(
                 folders = folderRoots,
                 onOpenFolders = { page = SettingsPage.DeviceDirectories },
                 onOpenSelfCheck = { page = SettingsPage.SelfCheck },
-                blockedApps = remember { (context.applicationContext as com.shlok.ezer.EzerApp).appAccess.state }.collectAsState().value.blocked.size,
+                blockedApps = remember { com.shlok.ezer.settings.AppAccessStore.of(context).state }.collectAsState().value.blocked.size,
                 onOpenAppAccess = { page = SettingsPage.AppAccess },
                 operatingPace = operatingPace, onOpenPace = { page = SettingsPage.AppPace },
                 pocketAvailable = remember { com.shlok.ezer.pocket.PocketGuardManager.sensorsAvailable(context) },
@@ -461,7 +461,7 @@ fun SettingsScreen(
             remember { com.shlok.ezer.cap.phone.PhoneServices.of(context).hub },
             onBack = back,
         )
-        SettingsPage.RunStats -> RunStatsScreen(remember { (context.applicationContext as com.shlok.ezer.EzerApp).runRecords.metrics }, onBack = back)
+        SettingsPage.RunStats -> RunStatsScreen(remember { com.shlok.ezer.record.RunRecordStore.of(context).metrics }, onBack = back)
         SettingsPage.Proactive -> com.shlok.ezer.proactive.ProactiveScreen(onBack = back,
             onOpenPermission = { openPermission(SettingsPage.Proactive, it) })
         SettingsPage.ProactiveDiag -> com.shlok.ezer.proactive.ui.ProactiveDiagScreen(onBack = back)
