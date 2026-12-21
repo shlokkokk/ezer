@@ -609,8 +609,14 @@ class McpServerStore(
 
     private fun isLocalHost(host: String): Boolean = LocalHosts.isPrivateOrMesh(host)
 
+    interface Owner {
+        val mcpServers: McpServerStore
+    }
+
     companion object {
-        
+        fun of(context: android.content.Context): McpServerStore = (context.applicationContext as? Owner)?.mcpServers
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement McpServerStore.Owner")
+
         const val SETTINGS_WORKSPACE = "mcp-settings"
         
         const val CONNECT_BUDGET_MS = 15_000L

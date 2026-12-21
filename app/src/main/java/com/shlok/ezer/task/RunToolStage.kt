@@ -68,13 +68,13 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
     val personaLabel = pr.personaLabel
     val runSpec = pr.runSpec
     if (!conditionCheck && !guest) {
-        mcpConnections = (service.application as EzerApp).mcpServers.connectionsFor(
+        mcpConnections = com.shlok.ezer.settings.McpServerStore.of(service.application).connectionsFor(
             resources,
             com.shlok.ezer.mcp.ConversationMcpResultStore(SandboxDirs(service), workspaceKey),
             workspaceKey.wire,
         )
         mcpConnections?.failures?.takeIf { it.isNotEmpty() }?.let { failures ->
-            val store = (service.application as EzerApp).mcpServers
+            val store = com.shlok.ezer.settings.McpServerStore.of(service.application)
             val names = store.servers.value.associate { it.id to it.name }
             (runState._state.value as? TaskState.Running)?.let {
                 publish(it.copy(note = tr(R.string.mcp_servers_run_failed, failures.joinToString(", ") { f -> names[f.first] ?: f.first })))

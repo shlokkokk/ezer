@@ -43,6 +43,15 @@ class SelfUi {
     fun consumed(id: Long) {
         if (_request.value?.id == id) _request.value = null
     }
+
+    interface Owner {
+        val selfUi: SelfUi
+    }
+
+    companion object {
+        fun of(context: android.content.Context): SelfUi = (context.applicationContext as? Owner)?.selfUi
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement SelfUi.Owner")
+    }
 }
 
 internal object SelfIntents {

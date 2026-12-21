@@ -23,7 +23,7 @@ class SelfNotificationActivity : Activity() {
             val url = intent.getStringExtra(SelfIntents.EXTRA_URL)
             val loginHost = intent.getStringExtra(SelfIntents.EXTRA_LOGIN_HOST)
             if (screen != null || file != null || url != null || loginHost != null) {
-                (application as EzerApp).selfUi.requestOpen(
+                SelfUi.of(application).requestOpen(
                     screen = screen,
                     file = file,
                     url = url,

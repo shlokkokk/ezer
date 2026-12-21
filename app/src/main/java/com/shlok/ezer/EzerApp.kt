@@ -83,7 +83,12 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     com.shlok.ezer.mcp.McpRuntime.Owner,
     DetailedTraces.Owner,
     SharedDraftStore.Owner,
-    ConversationStore.Owner {
+    ConversationStore.Owner,
+    RunRecovery.Owner,
+    com.shlok.ezer.chat.UserScreenFiles.Owner,
+    com.shlok.ezer.self.SelfUi.Owner,
+    com.shlok.ezer.settings.McpServerStore.Owner,
+    TeachRuntime.Owner {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     
@@ -167,7 +172,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     val childRuns by lazy { FileChildRunStore(java.io.File(filesDir, "children-v3.json")) }
 
     
-    val mcpServers by lazy {
+    override val mcpServers by lazy {
         com.shlok.ezer.settings.McpServerStore(
             java.io.File(filesDir, "settings"),
             com.shlok.ezer.settings.KeystoreKeyCipher("ezer-mcp-servers"),
@@ -264,7 +269,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     }
 
     
-    val runRecovery: RunRecovery by lazy {
+    override val runRecovery: RunRecovery by lazy {
         val app = this
         val local = LocalChannel { _, delivery ->
             TaskService.ensureChannels(app)
@@ -398,7 +403,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     }
 
     
-    val userScreens: com.shlok.ezer.chat.UserScreenFiles by lazy { com.shlok.ezer.chat.UserScreenFiles(this) }
+    override val userScreens: com.shlok.ezer.chat.UserScreenFiles by lazy { com.shlok.ezer.chat.UserScreenFiles(this) }
 
     
     override val appAccess: com.shlok.ezer.settings.AppAccessStore by lazy {
@@ -438,7 +443,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     val foreground = AppForeground()
 
     
-    val selfUi = com.shlok.ezer.self.SelfUi()
+    override val selfUi = com.shlok.ezer.self.SelfUi()
 
     
     val updateMirrors: com.shlok.ezer.about.UpdateMirrorStore by lazy {
@@ -470,7 +475,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     val chatMedia by lazy { com.shlok.ezer.media.ChatMedia(this) { com.shlok.ezer.voice.speakReadAloud(this, it) } }
 
     
-    lateinit var teach: TeachRuntime
+    override lateinit var teach: TeachRuntime
         private set
     val teachReady: Boolean get() = ::teach.isInitialized
 

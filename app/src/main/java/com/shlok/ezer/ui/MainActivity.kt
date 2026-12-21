@@ -438,7 +438,7 @@ class MainActivity : ComponentActivity() {
     private fun takeTeach(intent: Intent) {
         if (!intent.getBooleanExtra(EXTRA_OPEN_TEACH, false)) return
         openTeach = true
-        (application as EzerApp).teach.prefill(intent.getStringExtra(EXTRA_TEACH_GOAL))
+        com.shlok.ezer.teach.TeachRuntime.of(application).prefill(intent.getStringExtra(EXTRA_TEACH_GOAL))
         intent.removeExtra(EXTRA_OPEN_TEACH)
     }
 

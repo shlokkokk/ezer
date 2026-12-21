@@ -131,7 +131,7 @@ class TaskService : Service() {
                 onKeptPage(p)
             }
         }
-        (application as com.shlok.ezer.EzerApp).runRecovery.recover(center.runs().map { RunId(it.key) }.toSet())
+        RunRecovery.of(application).recover(center.runs().map { RunId(it.key) }.toSet())
     }
 
     internal fun waitKeyOf(intent: Intent) = intent.getIntExtra(EXTRA_WAIT_KEY, -1).takeIf { it >= 0 }
@@ -233,7 +233,7 @@ class TaskService : Service() {
             center.store.interruptUnfinished()
             val app = application as com.shlok.ezer.EzerApp
             center.runs().forEach { r -> r.mcpExternalId?.let { app.remoteTasks.ended(it, TaskState.Failed(tr(R.string.task_interrupted), FailKind.Interrupted), r.steers.value, r.runId.value, r.sharedFiles.value) } }
-            (application as com.shlok.ezer.EzerApp).runRecovery.settleInterrupted()
+            RunRecovery.of(application).settleInterrupted()
             taskState._state.value = TaskState.Failed(tr(R.string.task_interrupted), FailKind.Interrupted)
             taskState._runs.value = emptyList()
             taskState._activeConversations.value = emptyList()
