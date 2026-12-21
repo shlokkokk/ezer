@@ -14,7 +14,7 @@ import com.shlok.ezer.core.learn.memory.ProfileStore
 import com.shlok.ezer.core.learn.memory.TaskMemoryStore
 import com.shlok.ezer.core.learn.skills.SkillNote
 import com.shlok.ezer.backup.PlainData
-import com.shlok.ezer.skills.PersonalSkillFiles
+import com.shlok.ezer.memory.PersonalSkillFiles
 import com.shlok.ezer.knowledge.AppKnowledgeFiles
 import com.shlok.ezer.knowledge.FileScreenMapStore
 import kotlinx.coroutines.CoroutineScope
@@ -37,7 +37,7 @@ data class RunNotes(
     val skillNotes: List<SkillNote> = emptyList(),
 )
 
-data class MemoryOpen(val draftId: String? = null, val import: com.shlok.ezer.skills.ui.SkillImportRequest? = null)
+data class MemoryOpen(val draftId: String? = null, val import: com.shlok.ezer.memory.ui.SkillImportRequest? = null)
 
 class MemoryRuntime(context: Context) {
     private val app = context.applicationContext

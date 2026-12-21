@@ -69,7 +69,7 @@ class VoicePresetsTest {
         assertEquals("marin2", plan.models.first { it.id == "live" }.realtime?.speaker)
         val bare = VoicePresets.plan(VoicePreset.OpenAiCompatible("", "https://api.example.com/v1", "k", ttsModel = "speak", realtimeModel = "live"))
         assertEquals("", bare.models.first { it.id == "speak" }.tts?.voice)
-        assertEquals(com.shlok.ezer.calls.OpenAiCallProtocol.VOICE, bare.models.first { it.id == "live" }.realtime?.speaker)
+        assertEquals(com.shlok.ezer.voice.OpenAiCallProtocol.VOICE, bare.models.first { it.id == "live" }.realtime?.speaker)
     }
 
     @Test fun `openai compatible rejects an address that is not http or has no host`() {

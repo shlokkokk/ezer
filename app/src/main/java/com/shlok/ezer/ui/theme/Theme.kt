@@ -43,6 +43,16 @@ object EzerMotion {
 @Volatile
 var animatorScaleProvider: ((Context) -> Float?)? = null
 
+@Volatile
+var appearanceProvider: (@Composable () -> Appearance)? = null
+
+@Composable
+fun rememberConfiguredAppearance(): Appearance {
+    val provider = appearanceProvider
+        ?: error("appearanceProvider was not initialized in EzerApp.onCreate()")
+    return provider()
+}
+
 fun animationsOff(
     context: Context,
     userAnimatorScale: () -> Float? = { animatorScaleProvider?.invoke(context) },
@@ -65,6 +75,7 @@ data class Appearance(
     val mode: ThemeMode = ThemeMode.System,
     val accent: ThemeAccent = ThemeAccent.Blue,
     val skin: SkinSpec = SkinSpec(),
+    val logoVersion: Long = 0L,
 ) {
     fun isDark(systemDark: Boolean): Boolean = when (mode) {
         ThemeMode.System -> systemDark
@@ -89,13 +100,15 @@ fun EzerTheme(
     dark: Boolean = appearance.isDark(isSystemInDarkTheme()),
     reduceMotion: Boolean = false,
     content: @Composable () -> Unit,
-) = EzerTheme(
-    dark = dark,
-    accent = appearance.accent,
-    skin = appearance.skin,
-    reduceMotion = reduceMotion,
-    content = content,
-)
+) = CompositionLocalProvider(LocalLogoVersion provides appearance.logoVersion) {
+    EzerTheme(
+        dark = dark,
+        accent = appearance.accent,
+        skin = appearance.skin,
+        reduceMotion = reduceMotion,
+        content = content,
+    )
+}
 
 @Composable
 fun EzerTheme(

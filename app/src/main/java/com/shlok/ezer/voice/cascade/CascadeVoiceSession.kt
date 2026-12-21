@@ -1,9 +1,9 @@
 package com.shlok.ezer.voice.cascade
 
 import com.shlok.ezer.voice.SentenceSplitter
-import com.shlok.ezer.calls.CallRealtimeSession
-import com.shlok.ezer.calls.LiveVoiceEvent
-import com.shlok.ezer.calls.LiveVoiceException
+import com.shlok.ezer.voice.CallRealtimeSession
+import com.shlok.ezer.voice.LiveVoiceEvent
+import com.shlok.ezer.voice.LiveVoiceException
 import com.shlok.ezer.core.frontdesk.DeskBrain
 import com.shlok.ezer.core.frontdesk.ReplyContext
 import com.shlok.ezer.core.model.usage.ConversationMeter

@@ -1,4 +1,4 @@
-package com.shlok.ezer.skills
+package com.shlok.ezer.memory
 
 import com.shlok.ezer.core.learn.knowledge.ScriptManifest
 import com.shlok.ezer.core.learn.skills.ImportedSkillNote

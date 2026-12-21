@@ -23,7 +23,7 @@ import androidx.compose.ui.unit.sp
 import com.shlok.ezer.R
 import com.shlok.ezer.core.model.TtsRequest
 import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.media.streamable
+import com.shlok.ezer.voice.streamable
 import com.shlok.ezer.settings.Ability
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.VoiceSettings

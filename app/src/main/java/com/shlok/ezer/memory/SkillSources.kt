@@ -1,4 +1,4 @@
-package com.shlok.ezer.skills
+package com.shlok.ezer.memory
 
 import com.shlok.ezer.core.learn.skills.SkillFetch
 import com.shlok.ezer.core.net.NetProxy

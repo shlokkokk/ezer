@@ -1,4 +1,4 @@
-package com.shlok.ezer.media
+package com.shlok.ezer.voice
 
 import com.shlok.ezer.core.model.StreamingTtsModel
 import com.shlok.ezer.core.model.TtsCapabilities

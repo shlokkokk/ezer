@@ -106,7 +106,10 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         setViewTreeSavedStateRegistryOwner(owners)
         setViewTreeViewModelStoreOwner(owners)
         setContent {
-            EzerTheme {
+            EzerTheme(
+                appearance = com.shlok.ezer.ui.theme.rememberConfiguredAppearance(),
+                reduceMotion = com.shlok.ezer.ui.theme.animationsOff(context),
+            ) {
                 AssistantPanel(
                     ui, talk,
                     onSend = { send(null) },

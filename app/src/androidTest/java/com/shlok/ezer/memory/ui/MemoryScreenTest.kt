@@ -22,7 +22,7 @@ import com.shlok.ezer.core.learn.memory.MemoryPersistence
 import com.shlok.ezer.core.learn.memory.MemorySource
 import com.shlok.ezer.core.learn.memory.MemoryStatus
 import com.shlok.ezer.core.learn.memory.MemoryStore
-import com.shlok.ezer.skills.PersonalSkillFiles
+import com.shlok.ezer.memory.PersonalSkillFiles
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

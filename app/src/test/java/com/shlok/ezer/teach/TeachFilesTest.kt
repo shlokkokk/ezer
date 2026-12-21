@@ -13,7 +13,7 @@ import com.shlok.ezer.core.learn.teach.TeachSession
 import com.shlok.ezer.core.learn.teach.TeachSkill
 import com.shlok.ezer.core.learn.teach.TeachTrace
 import com.shlok.ezer.i18n.ResFileTexts
-import com.shlok.ezer.skills.PersonalSkillFiles
+import com.shlok.ezer.memory.PersonalSkillFiles
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
