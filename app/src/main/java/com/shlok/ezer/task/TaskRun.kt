@@ -6,7 +6,6 @@ import android.os.IBinder
 import android.os.SystemClock
 import android.util.Log
 import com.shlok.ezer.BuildConfig
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
 import com.shlok.ezer.browser.UserBrowser
 import com.shlok.ezer.cap.phone.PhoneServices
@@ -641,7 +640,7 @@ class TaskRun(
         com.shlok.ezer.media.AndroidAudioPort(
             service, conversationId, model, caps, onSaved = ::addSavedAudio,
             onGenerated = ::addAudio, defaultVoice = defaultVoice.ifBlank { null }, defaultSpeed = defaultSpeed,
-            onSpeak = { response -> (service.application as com.shlok.ezer.EzerApp).voicePlayer.play(response.bytes, response.mime) },
+            onSpeak = { response -> com.shlok.ezer.voice.VoicePlayer.of(service).play(response.bytes, response.mime) },
             resolveWorkspace = { workspaceKey },
         )
 

@@ -166,13 +166,19 @@ class ApkUpdater(
         return info.signingCertificateHistory.orEmpty().map { ApkIntegrity.sha256(it.toByteArray()) }.toSet()
     }
 
-    private companion object {
-        
-        val proxied by lazy {
+    interface Owner {
+        val apkUpdater: ApkUpdater
+    }
+
+    companion object {
+        private val proxied by lazy {
             ProxiedApkDownload(NetProxy.shared.client(OkHttpClient.Builder().readTimeout(60, TimeUnit.SECONDS)))
         }
 
         @Suppress("DEPRECATION")
-        const val SIGNING_FLAGS = PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES
+        private const val SIGNING_FLAGS = PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES
+
+        fun of(context: Context): ApkUpdater = (context.applicationContext as? Owner)?.apkUpdater
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement ApkUpdater.Owner")
     }
 }

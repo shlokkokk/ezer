@@ -22,7 +22,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
 import com.shlok.ezer.proactive.ui.ProactiveAppsScreen
 import com.shlok.ezer.cap.phone.PhoneServices
@@ -55,8 +54,7 @@ fun ProactiveScreen(
     onOpenPermission: ((String) -> Unit)? = null,
 ) {
     val context = LocalContext.current
-    val app = context.applicationContext as EzerApp
-    val runtime = app.proactive
+    val runtime = ProactiveRuntime.of(context)
     val enabled by runtime.enabled.collectAsState()
     val connected by runtime.isConnected.collectAsState()
     val allowed by runtime.allowed.state.collectAsState()
@@ -108,7 +106,7 @@ fun ProactiveScreen(
     }
     LaunchedEffect(Unit) {
         apps = withContext(Dispatchers.IO) {
-            runCatching { launchableApps(app.packageManager, app.packageName) }.getOrDefault(emptyList())
+            runCatching { launchableApps(context.packageManager, context.packageName) }.getOrDefault(emptyList())
                 .filterNot { NoticeFilter.isSelf(it.first) }
         }
     }

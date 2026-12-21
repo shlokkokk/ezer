@@ -106,8 +106,15 @@ class ProjectStore(
         }
     }
 
+    interface Owner {
+        val projects: ProjectStore
+    }
+
     companion object {
         const val MAX_NAME = 80
         fun isValidId(id: String?): Boolean = WorkspaceKey.isValidProjectId(id)
+
+        fun of(context: Context): ProjectStore = (context.applicationContext as? Owner)?.projects
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement ProjectStore.Owner")
     }
 }

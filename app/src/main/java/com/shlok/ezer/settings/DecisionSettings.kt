@@ -1,7 +1,6 @@
 package com.shlok.ezer.settings
 
 import android.content.Context
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.core.model.decision.DecisionConfig
 import com.shlok.ezer.core.model.decision.DecisionModel
 import com.shlok.ezer.core.miniapp.PageValues
@@ -169,7 +168,7 @@ class DecisionSettings(
             instance ?: DecisionSettings(
                 File(app.filesDir, "settings"),
                 KeystoreKeyCipher("ezer-decision-key"),
-                (app as? EzerApp)?.usage ?: UsageSink { _, _ -> },
+                (app as? UsageOwner)?.usage ?: UsageSink { _, _ -> },
                 geminiKeyRotation = { ProviderStore.get(app).geminiDeveloperKeyRotation() },
                 geminiKeyProvider = { ProviderStore.get(app).geminiDeveloperApiKey() },
             ).also { instance = it }
@@ -183,4 +182,8 @@ class DecisionSettings(
                 apiKey.trim().all { it.code in 33..126 } &&
                 (!config.enabled || apiKey.isNotBlank())
     }
+}
+
+interface UsageOwner {
+    val usage: UsageSink
 }

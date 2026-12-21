@@ -12,7 +12,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
 import com.shlok.ezer.backup.StorageEntry
 import com.shlok.ezer.backup.StorageItem
@@ -39,14 +38,13 @@ import kotlinx.coroutines.withContext
 @Composable
 fun StorageSection() {
     val context = LocalContext.current
-    val app = context.applicationContext as EzerApp
     val scope = rememberCoroutineScope()
     val workspaces = remember {
         SandboxUsageReader(
             SandboxDirs(context),
-            { app.conversations.list(includeArchived = true).map { WorkspaceConversation(it.id, it.title, it.projectId) } },
-            { app.taskState.activeConversations.value },
-            { app.projects.projects.value.map { WorkspaceProject(it.id, it.name) } },
+            { com.shlok.ezer.chat.ConversationStore.shared(context).list(includeArchived = true).map { WorkspaceConversation(it.id, it.title, it.projectId) } },
+            { com.shlok.ezer.task.TaskCenterState.of(context).activeConversations.value },
+            { com.shlok.ezer.chat.ProjectStore.of(context).projects.value.map { WorkspaceProject(it.id, it.name) } },
             WorkspaceResolver.resolver(context),
         )
     }

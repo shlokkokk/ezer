@@ -84,9 +84,10 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
     val allowed = OriginCapabilities.of(provenance)
     val pluginRunner = com.shlok.ezer.plugin.PluginScriptRunner(
         envProvider = { com.shlok.ezer.settings.EnvVarStore.get(service).all() })
-    val pluginTools = (service.application as EzerApp).plugins.toolSpecs()
+    val plugins = com.shlok.ezer.plugin.PluginRegistry.of(service.application)
+    val pluginTools = plugins.toolSpecs()
     val promptHook = com.shlok.ezer.plugin.PluginPromptHook(
-        (service.application as EzerApp).plugins, pluginRunner, { model.name },
+        plugins, pluginRunner, { model.name },
         { com.shlok.ezer.settings.EnvVarStore.get(service).all() })
     val miniApps = runCatching {
         val apps = com.shlok.ezer.miniapp.MiniApps
@@ -137,11 +138,11 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         DeviceWorkspaceImports(SandboxDirs(service), sandbox::freeBytes, DeviceImportStore.get(service),
             resolveWorkspace = { workspaceKey }, conversationIdFor = { conversationId })
     } else null
+    val phoneData = com.shlok.ezer.cap.phonedata.AndroidPhoneData.of(service.application)
     val tools = toolDispatcher(accessedPhone, model.capabilities.vision, catalog, recordFrames = true,
         vision = visionService,
-        phoneData = (service.application as EzerApp).phoneData.takeIf { !conditionCheck },
+        phoneData = phoneData.takeIf { !conditionCheck },
         mediaImporter = mediaImports?.takeIf { !conditionCheck }?.let { imports ->
-            val phoneData = (service.application as EzerApp).phoneData
             com.shlok.ezer.core.cap.phonedata.MediaImporter { id, workspace ->
                 val (uri, name) = phoneData.mediaSource(id)
                 imports.fromMedia(uri.toString(), name, workspace) {

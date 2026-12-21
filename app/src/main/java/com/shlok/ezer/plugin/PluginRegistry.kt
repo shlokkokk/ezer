@@ -153,10 +153,17 @@ class PluginRegistry(
     @Serializable
     private data class RegistryFile(val schema: Int = 1, val plugins: List<PluginRecord> = emptyList())
 
-    private companion object {
-        const val REGISTRY = "registry.json"
-        const val STAGING = ".staging"
-        const val TRASH = ".trash"
+    interface Owner {
+        val plugins: PluginRegistry
+    }
+
+    companion object {
+        private const val REGISTRY = "registry.json"
+        private const val STAGING = ".staging"
+        private const val TRASH = ".trash"
+
+        fun of(context: android.content.Context): PluginRegistry = (context.applicationContext as? Owner)?.plugins
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement PluginRegistry.Owner")
     }
 }
 

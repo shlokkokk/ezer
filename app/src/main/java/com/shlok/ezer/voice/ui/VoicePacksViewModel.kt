@@ -1,7 +1,6 @@
 package com.shlok.ezer.voice.ui
 
 import android.content.Context
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.about.DownloadPhase
 import com.shlok.ezer.about.UpdateMirrorStore
 import com.shlok.ezer.download.DownloadProgress
@@ -194,7 +193,7 @@ internal class AppVoicePackOps(
     companion object {
         fun from(context: Context): AppVoicePackOps {
             val env = VoiceModelEnvironment.get(context)
-            val mirrors = (context.applicationContext as EzerApp).updateMirrors.also { it.ensureLoaded() }
+            val mirrors = com.shlok.ezer.about.UpdateMirrorStore.of(context).also { it.ensureLoaded() }
             return AppVoicePackOps(env.voicePackCatalogOrNull(), env.voicePacks, env, { VoicePackInstaller.get(context) }, mirrors)
         }
     }

@@ -8,7 +8,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
 import com.shlok.ezer.ui.MainActivity
 import kotlinx.coroutines.CoroutineScope
@@ -217,9 +216,9 @@ class CallNotificationAction : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action
         val uri = intent.data ?: return
-        val app = context.applicationContext as? EzerApp ?: return
+        val calls = (context.applicationContext as? CallRuntime.Owner)?.calls ?: return
         if (action == CallNotifications.ACTION_AUDIO_CHECK && uri.scheme == CallNotifications.AUDIO_CHECK_SCHEME) {
-            app.calls.answerAudioCheck(ok = uri.schemeSpecificPart == CallNotifications.AUDIO_OK)
+            calls.answerAudioCheck(ok = uri.schemeSpecificPart == CallNotifications.AUDIO_OK)
             return
         }
         if (!((action == CallNotifications.ACTION && uri.scheme == "ezer-call") ||
@@ -228,8 +227,8 @@ class CallNotificationAction : BroadcastReceiver() {
         val pending = goAsync()
         CoroutineScope(Dispatchers.Main).launch {
             try {
-                if (action == CallNotifications.ACTION_CANCEL_LOCKED_DIAL) app.calls.cancelLockedDial(id)
-                else app.calls.takeover(id)
+                if (action == CallNotifications.ACTION_CANCEL_LOCKED_DIAL) calls.cancelLockedDial(id)
+                else calls.takeover(id)
             } finally {
                 pending.finish()
             }

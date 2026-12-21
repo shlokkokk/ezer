@@ -34,7 +34,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
 import com.shlok.ezer.cap.phone.a11y.launchableApps
 import com.shlok.ezer.core.device.access.*
@@ -87,8 +86,7 @@ fun AppAccessScreen(
     store: AppAccessStore? = null,
 ) {
     val context = LocalContext.current
-    val app = context.applicationContext as EzerApp
-    val accessStore = store ?: app.appAccess
+    val accessStore = store ?: com.shlok.ezer.settings.AppAccessStore.of(context)
     val state by accessStore.state.collectAsState()
     val c = EzerTheme.colors
     var apps by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
@@ -104,7 +102,7 @@ fun AppAccessScreen(
     }
     LaunchedEffect(Unit) {
         try {
-            apps = withContext(Dispatchers.IO) { launchableApps(app.packageManager, app.packageName) }
+            apps = withContext(Dispatchers.IO) { launchableApps(context.packageManager, context.packageName) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

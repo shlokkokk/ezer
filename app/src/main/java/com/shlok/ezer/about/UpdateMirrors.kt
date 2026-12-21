@@ -201,10 +201,17 @@ class UpdateMirrorStore(
     @Serializable
     private data class Stored(val enabled: Boolean, val mirrors: List<UpdateMirror>, val defaultOnApplied: Boolean = true)
 
+    interface Owner {
+        val updateMirrors: UpdateMirrorStore
+    }
+
     companion object {
         const val FILE = "update-mirrors.json"
         private const val DEFAULT_ON_KEY = "defaultOnApplied"
         private val storageJson = Json { encodeDefaults = true }
+
+        fun of(context: android.content.Context): UpdateMirrorStore = (context.applicationContext as? Owner)?.updateMirrors
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement UpdateMirrorStore.Owner")
 
         private fun text(o: JsonObject, key: String) = (o[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
 

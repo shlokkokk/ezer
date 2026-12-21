@@ -8,7 +8,6 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.PowerManager
 import android.os.Process
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.core.device.shell.PermissionCommands
@@ -42,8 +41,9 @@ object SystemPermissions {
     val CONTACTS = listOf(Manifest.permission.READ_CONTACTS)
 
     fun read(context: Context, status: SystemStatus): List<PermissionRow> {
-        val app = context.applicationContext as EzerApp
-        val callsOn = app.calls.settings.state.value.enabled
+        val calls = com.shlok.ezer.calls.CallRuntime.of(context)
+        val proactive = com.shlok.ezer.proactive.ProactiveRuntime.of(context)
+        val callsOn = calls.settings.state.value.enabled
         val modern = status.sdkInt >= Prerequisites.MIN_SDK
         return SystemPermission.entries.map { p ->
             val level = when (p) {
@@ -51,13 +51,13 @@ object SystemPermissions {
                 SystemPermission.Notifications -> on(notificationsOn(context))
                 SystemPermission.Battery -> battery(context)
                 SystemPermission.ExactAlarm -> on(TriggerRuntime.canScheduleExactly(context))
-                SystemPermission.NotificationAccess -> on(app.proactive.authorized())
+                SystemPermission.NotificationAccess -> on(proactive.authorized())
                 SystemPermission.Phone -> on(granted(context, PHONE))
                 SystemPermission.Contacts -> on(granted(context, CONTACTS))
             }
             val used = when (p) {
                 SystemPermission.Accessibility -> modern
-                SystemPermission.NotificationAccess -> app.proactive.enabled.value
+                SystemPermission.NotificationAccess -> proactive.enabled.value
                 SystemPermission.Phone, SystemPermission.Contacts -> callsOn
                 else -> true
             }
