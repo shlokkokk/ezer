@@ -17,14 +17,11 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 
-enum class SteerState { Pending, Received, Joined, Next, Cancelled, Withdrawn }
+typealias SteerState = com.shlok.ezer.contracts.SteerState
 
 val SteerState.unconsumed: Boolean get() = this == SteerState.Pending || this == SteerState.Received
 
-data class SteerNote(
-    val id: String, val text: String, val state: SteerState, val interrupted: String? = null, val finished: String? = null,
-    val remote: Boolean = false,
-)
+typealias SteerNote = com.shlok.ezer.contracts.SteerNote
 
 internal fun remoteSteers(notes: List<SteerNote>, finished: Boolean = false): List<RemoteSteer> = notes.filter { it.remote }.map {
     RemoteSteer(it.id, when (it.state) {

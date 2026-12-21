@@ -7,9 +7,9 @@ import com.shlok.ezer.cap.sandbox.ImportResult
 import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.settings.Problem
-import com.shlok.ezer.task.SteerNote
-import com.shlok.ezer.task.SteerState
-import com.shlok.ezer.task.unconsumed
+import com.shlok.ezer.contracts.SteerNote
+import com.shlok.ezer.contracts.SteerState
+import com.shlok.ezer.contracts.unconsumed
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.map

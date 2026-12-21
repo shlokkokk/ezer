@@ -87,8 +87,8 @@ internal fun Composer(
     
     working: Boolean = false,
     
-    queued: List<com.shlok.ezer.task.QueuedFollowUp> = emptyList(),
-    onQueueActions: (com.shlok.ezer.task.QueuedFollowUp) -> Unit = {},
+    queued: List<com.shlok.ezer.contracts.QueuedFollowUp> = emptyList(),
+    onQueueActions: (com.shlok.ezer.contracts.QueuedFollowUp) -> Unit = {},
     onCancelQueued: (String) -> Unit = {},
     onEditQueued: (String) -> Unit = {},
     onStartQueued: () -> Unit = {},

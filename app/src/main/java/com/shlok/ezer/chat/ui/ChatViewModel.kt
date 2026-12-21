@@ -31,10 +31,10 @@ import com.shlok.ezer.memory.RunNotes
 import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.takeover.Takeover
-import com.shlok.ezer.task.SteerNote
-import com.shlok.ezer.task.SteerState
-import com.shlok.ezer.task.QueuedFollowUp
-import com.shlok.ezer.task.QueuedSource
+import com.shlok.ezer.contracts.SteerNote
+import com.shlok.ezer.contracts.SteerState
+import com.shlok.ezer.contracts.QueuedFollowUp
+import com.shlok.ezer.contracts.QueuedSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

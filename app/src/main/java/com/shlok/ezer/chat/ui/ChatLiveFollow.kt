@@ -2,9 +2,9 @@ package com.shlok.ezer.chat.ui
 import com.shlok.ezer.cap.sandbox.SharedFile
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.task.SteerNote
-import com.shlok.ezer.task.SteerState
-import com.shlok.ezer.task.unconsumed
+import com.shlok.ezer.contracts.SteerNote
+import com.shlok.ezer.contracts.SteerState
+import com.shlok.ezer.contracts.unconsumed
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
