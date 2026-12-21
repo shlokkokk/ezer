@@ -222,6 +222,43 @@ class PackageDependencyTest {
         )
     }
 
+    @Test fun ezerAppCastsCanOnlyShrink() {
+        val castRegex = Regex("""\bas\??\s+(?:com\.shlok\.ezer\.)?EzerApp\b""")
+        val goldenFile = File(sources.root, "core/src/test/resources/repo-rules/ezer-app-casts.txt")
+        assertTrue("Missing ${goldenFile.path}", goldenFile.isFile)
+        val golden = goldenFile.readLines()
+            .map { it.trim() }
+            .filter { it.isNotBlank() && !it.startsWith("#") }
+            .associate { line ->
+                val (path, count) = line.split("=", limit = 2)
+                path.trim() to count.trim().toInt()
+            }
+
+        val current = sortedMapOf<String, Int>()
+        appKtFiles.forEach { f ->
+            val rel = appRelPath(f)
+            val count = f.readLines().sumOf { line ->
+                val t = line.trim()
+                if (t.startsWith("//") || t.startsWith("*") || t.startsWith("/*")) 0
+                else castRegex.findAll(t.replace(Regex(""""(?:[^"\\]|\\.)*""""), "\"\"").substringBefore("//")).count()
+            }
+            if (count > 0) current[rel] = count
+        }
+
+        val increased = current.filter { (path, count) -> count > (golden[path] ?: 0) }
+        val decreased = golden.filter { (path, count) -> (current[path] ?: 0) < count }
+        assertTrue(
+            "New or increased casts to EzerApp (use narrow Owner interfaces or constructor injection):\n" +
+                increased.entries.joinToString("\n") { (p, c) -> "$p: ${golden[p] ?: 0} -> $c" },
+            increased.isEmpty(),
+        )
+        assertTrue(
+            "Casts to EzerApp decreased — update core/src/test/resources/repo-rules/ezer-app-casts.txt:\n" +
+                decreased.entries.joinToString("\n") { (p, c) -> "$p: $c -> ${current[p] ?: 0}" },
+            decreased.isEmpty(),
+        )
+    }
+
     private fun tarjanSccs(nodes: Set<String>, adj: Map<String, Set<String>>): List<List<String>> {
         var index = 0
         val indices = mutableMapOf<String, Int>()
