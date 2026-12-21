@@ -43,7 +43,7 @@ internal fun LazyListScope.directTurnHead(
             }
         }
     }
-    ex.steers.filterNot { it.state == com.shlok.ezer.task.SteerState.Withdrawn }.forEach { n ->
+    ex.steers.filterNot { it.state == com.shlok.ezer.contracts.SteerState.Withdrawn }.forEach { n ->
         item("m$index-${n.id}") {
             JumpHighlight(highlightKey == "m$index-${n.id}", reduceMotion) { SteerSupplement(n.text) }
         }

@@ -20,20 +20,9 @@ import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import java.io.File
 
-enum class QueuedSource { Explicit, Fallback }
+typealias QueuedSource = com.shlok.ezer.contracts.QueuedSource
 
-data class QueuedFollowUp(
-    val id: String,
-    val conversationId: String,
-    val text: String,
-    val createdAt: Long = 0L,
-    val source: QueuedSource = QueuedSource.Explicit,
-    val claimed: Boolean = false,
-    
-    val provenance: RunProvenance = RunProvenance(),
-    val channelPeer: ChannelPeer? = null,
-    val channelMessageId: String? = null,
-)
+typealias QueuedFollowUp = com.shlok.ezer.contracts.QueuedFollowUp
 
 interface FollowUpQueueStore {
     fun load(): List<QueuedFollowUp>
