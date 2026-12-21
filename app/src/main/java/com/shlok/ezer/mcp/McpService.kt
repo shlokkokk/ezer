@@ -13,7 +13,7 @@ import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.task.TaskService
 
 class McpService : Service() {
-    private val runtime get() = (application as EzerApp).mcp
+    private val runtime get() = McpRuntime.of(application)
 
     override fun onBind(intent: Intent?): IBinder? = null
 

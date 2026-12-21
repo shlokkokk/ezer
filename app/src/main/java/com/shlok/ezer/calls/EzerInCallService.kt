@@ -11,7 +11,7 @@ import com.shlok.ezer.EzerApp
 
 /** Non-UI companion service; the user's dialer owns the native call screens and ring tone. */
 class EzerInCallService : InCallService() {
-    private val runtime get() = (application as EzerApp).calls
+    private val runtime get() = CallRuntime.of(application)
     private val callback = object : Call.Callback() {
         override fun onStateChanged(call: Call, state: Int) = runtime.onCallChanged(this@EzerInCallService, call)
         override fun onDetailsChanged(call: Call, details: Call.Details) = runtime.onCallChanged(this@EzerInCallService, call)

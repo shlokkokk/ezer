@@ -265,7 +265,14 @@ class SharedDraftStore(private val dir: File) {
         }
     }
 
+    interface Owner {
+        val sharedDrafts: SharedDraftStore
+    }
+
     companion object {
+        fun of(context: android.content.Context): SharedDraftStore = (context.applicationContext as? Owner)?.sharedDrafts
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement SharedDraftStore.Owner")
+
         private const val MAX_ATTACHMENT_BYTES = 2048L shl 20
         const val MAX_TEXT_CHARS = 100_000
         const val MAX_ATTACHMENTS = 9

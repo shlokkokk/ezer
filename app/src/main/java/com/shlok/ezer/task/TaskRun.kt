@@ -741,7 +741,7 @@ class TaskRun(
         } ?: false
         phone = null
         val a = RunAssembly(
-            traces = (service.application as EzerApp).detailedTraces,
+            traces = com.shlok.ezer.record.DetailedTraces.of(service.application),
             side = CoroutineScope(
                 scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]) +
                     CoroutineExceptionHandler { _, e -> EzerLog.w(TAG, "task side job failed", e) },

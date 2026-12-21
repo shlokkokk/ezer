@@ -45,7 +45,7 @@ private const val TRACE_REFRESH_MS = 1_000L
 @Composable
 internal fun RunTraceSection(runId: String) {
     val context = LocalContext.current
-    val store = (context.applicationContext as EzerApp).detailedTraces.store
+    val store = com.shlok.ezer.record.DetailedTraces.of(context).store
     val loaded by produceState<Pair<TraceArchive, List<TraceRow>>?>(null, runId) {
         var archive: TraceArchive? = null
         while (true) {
@@ -157,7 +157,7 @@ private suspend fun saveTrace(archive: TraceArchive, includeBody: Boolean, open:
 
 @Composable
 internal fun TraceSettingsRows() {
-    val traces = (LocalContext.current.applicationContext as EzerApp).detailedTraces
+    val traces = com.shlok.ezer.record.DetailedTraces.of(LocalContext.current)
     val scope = LocalLifecycleOwner.current.lifecycleScope
     var traceEnabled by remember { mutableStateOf(traces.enabled) }
     var traceLimitMiB by remember { mutableIntStateOf(traces.limitMiB) }

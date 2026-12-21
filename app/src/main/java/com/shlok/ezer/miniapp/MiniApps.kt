@@ -87,7 +87,7 @@ class MiniApps private constructor(context: Context) {
 
     
     fun boundTo(conversationId: String): String? {
-        val conversations = (app as EzerApp).conversations
+        val conversations = com.shlok.ezer.chat.ConversationStore.shared(app)
         return boundInDesk(store.list(), conversationId, conversations::deskParent)
     }
 
@@ -97,7 +97,7 @@ class MiniApps private constructor(context: Context) {
 
     
     fun conversationFor(appId: String): String? {
-        val fresh = (app as EzerApp).conversations.newConversation()
+        val fresh = com.shlok.ezer.chat.ConversationStore.shared(app).newConversation()
         return try {
             store.update(appId) { e -> if (e.conversationId != null) e else e.copy(conversationId = fresh) }
             store.entry(appId)?.conversationId

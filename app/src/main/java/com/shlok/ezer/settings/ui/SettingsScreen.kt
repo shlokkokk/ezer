@@ -211,7 +211,7 @@ fun SettingsScreen(
     val searchWrites = remember { Dispatchers.IO.limitedParallelism(1) }
     val deviceDirectories = remember { com.shlok.ezer.settings.DeviceDirectoryStore.get(context) }
     val envVars = remember { com.shlok.ezer.settings.EnvVarStore.get(context) }
-    val mcp = remember { (context.applicationContext as com.shlok.ezer.EzerApp).mcp }
+    val mcp = remember { com.shlok.ezer.mcp.McpRuntime.of(context) }
     val mcpServerList = mcpServers?.servers?.collectAsState()?.value
     val mcpNetworkOn by mcp.settings.enabled.collectAsState()
     val mcpUsbOn by mcp.usb.enabled.collectAsState()

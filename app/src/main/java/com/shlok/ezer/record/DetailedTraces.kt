@@ -8,7 +8,15 @@ import java.io.File
 
 /** One switch for all runs; a ticket taken before setup cannot be reused after stop/re-enable. */
 class DetailedTraces(context: Context) {
-    companion object { val supportedBuild = BuildConfig.DEBUG || BuildConfig.BUILD_TYPE == "perf" }
+    interface Owner {
+        val detailedTraces: DetailedTraces
+    }
+
+    companion object {
+        val supportedBuild = BuildConfig.DEBUG || BuildConfig.BUILD_TYPE == "perf"
+        fun of(context: Context): DetailedTraces = (context.applicationContext as? Owner)?.detailedTraces
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement DetailedTraces.Owner")
+    }
 
     private val prefs = context.getSharedPreferences("trace_settings", Context.MODE_PRIVATE)
     val limitMiB: Int get() = prefs.getInt("limit_mib", TraceStore.DEFAULT_LIMIT_MIB)

@@ -78,7 +78,12 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     com.shlok.ezer.channel.RemoteChannels.Owner,
     TaskCenterState.Owner,
     com.shlok.ezer.settings.AppAccessStore.Owner,
-    RemoteTaskHub.Owner {
+    RemoteTaskHub.Owner,
+    com.shlok.ezer.calls.CallRuntime.Owner,
+    com.shlok.ezer.mcp.McpRuntime.Owner,
+    DetailedTraces.Owner,
+    SharedDraftStore.Owner,
+    ConversationStore.Owner {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     
@@ -92,7 +97,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
 
     
     val resources = ResourceScheduler()
-    val detailedTraces by lazy { DetailedTraces(this) }
+    override val detailedTraces by lazy { DetailedTraces(this) }
 
     
     override val runRecords: RunRecordStore by lazy { RunRecordStore(this) }
@@ -101,7 +106,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
 
     
     private val callRuntime = lazy { com.shlok.ezer.calls.CallRuntime(this) }
-    val calls by callRuntime
+    override val calls by callRuntime
     internal val runningCalls get() = if (callRuntime.isInitialized()) calls else null
     val callPort by lazy { com.shlok.ezer.calls.AndroidPhoneCallPort(calls) }
 
@@ -143,7 +148,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     val deviceAccess by lazy { com.shlok.ezer.device.AndroidDeviceAccess(this) { phone.hub.shell.value } }
 
     
-    val mcp by lazy {
+    override val mcp by lazy {
         val settingsDir = java.io.File(filesDir, "settings")
         val settings = com.shlok.ezer.settings.McpSettings(settingsDir, com.shlok.ezer.settings.KeystoreKeyCipher("ezer-mcp-token"),
             migrateTaskOwner = { remoteTasks.migrateOwner(it, com.shlok.ezer.core.remote.RemoteOwnership.NETWORK) })
@@ -289,7 +294,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     override val sandboxState: SandboxState by lazy { SandboxState(this) }
 
     
-    val conversations: ConversationStore by lazy { ConversationStore(this) }
+    override val conversations: ConversationStore by lazy { ConversationStore(this) }
 
     
     val ownerQuestions: com.shlok.ezer.calls.OwnerQuestions by lazy {
@@ -323,7 +328,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     val workspaceResolver: WorkspaceResolver by lazy { WorkspaceResolver(conversations, projects) }
 
     
-    val sharedDrafts: SharedDraftStore by lazy { SharedDraftStore(java.io.File(filesDir, "shared-drafts")) }
+    override val sharedDrafts: SharedDraftStore by lazy { SharedDraftStore(java.io.File(filesDir, "shared-drafts")) }
 
     
     val terminals: com.shlok.ezer.terminal.TerminalHub by lazy {
