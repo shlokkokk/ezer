@@ -255,6 +255,16 @@ val checkMergedManifest by tasks.registering {
                 val exported = el.getAttributeNS(androidNs, "exported").ifEmpty { "<unset>" }
                 val perm = el.getAttributeNS(androidNs, "permission").takeIf { it.isNotEmpty() }?.let { " perm=${norm(it)}" }.orEmpty()
                 val auth = el.getAttributeNS(androidNs, "authorities").takeIf { it.isNotEmpty() }?.let { " auth=${norm(it)}" }.orEmpty()
+                val fgs = el.getAttributeNS(androidNs, "foregroundServiceType").takeIf { it.isNotEmpty() }?.let { " fgs=$it" }.orEmpty()
+
+                val metaEls = el.getElementsByTagName("meta-data")
+                val metas = (0 until metaEls.length).mapNotNull { mi ->
+                    val mEl = metaEls.item(mi) as org.w3c.dom.Element
+                    val mName = mEl.getAttributeNS(androidNs, "name").takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+                    val mVal = mEl.getAttributeNS(androidNs, "resource").ifEmpty { mEl.getAttributeNS(androidNs, "value") }
+                    if (mVal.isNotEmpty()) "${norm(mName)}=${norm(mVal)}" else norm(mName)
+                }.sorted()
+                val metaPart = if (metas.isNotEmpty()) " meta=[${metas.joinToString(",")}]" else ""
 
                 val filterEls = el.getElementsByTagName("intent-filter")
                 val filters = (0 until filterEls.length).map { fi ->
@@ -269,15 +279,19 @@ val checkMergedManifest by tasks.registering {
                     val cats = attrs("category", "name")
                     val schemes = attrs("data", "scheme")
                     val hosts = attrs("data", "host")
+                    val mimes = attrs("data", "mimeType")
+                    val paths = (attrs("data", "path") + attrs("data", "pathPrefix") + attrs("data", "pathPattern")).sorted()
                     buildList {
                         if (actions.isNotEmpty()) add("a=${actions.joinToString(",")}")
                         if (cats.isNotEmpty()) add("c=${cats.joinToString(",")}")
                         if (schemes.isNotEmpty()) add("s=${schemes.joinToString(",")}")
                         if (hosts.isNotEmpty()) add("h=${hosts.joinToString(",")}")
+                        if (mimes.isNotEmpty()) add("m=${mimes.joinToString(",")}")
+                        if (paths.isNotEmpty()) add("p=${paths.joinToString(",")}")
                     }.joinToString(" ")
                 }.filter { it.isNotEmpty() }.sorted()
                 val filterPart = if (filters.isNotEmpty()) " filters=[${filters.joinToString(" | ")}]" else ""
-                "$tag\t$fullName\texported=$exported$perm$auth$filterPart"
+                "$tag\t$fullName\texported=$exported$perm$auth$fgs$metaPart$filterPart"
             }
         }.sorted()
         lines += compEntries

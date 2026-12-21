@@ -28,24 +28,30 @@ object AppLabels {
 
     private val packageReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == Intent.ACTION_LOCALE_CHANGED) {
+                clear()
+                return
+            }
             val pkg = intent?.data?.schemeSpecificPart
             if (pkg.isNullOrBlank()) clear() else invalidate(pkg)
         }
     }
 
-    /** Registers the package-change receiver on [context]'s application context once. */
+    /** Registers package-change and locale-change receivers on [context]'s application context once. */
     fun register(context: Context) {
         val app = context.applicationContext ?: return
         if (!registered.compareAndSet(false, true)) return
-        val filter = IntentFilter().apply {
+        val pkgFilter = IntentFilter().apply {
             addAction(Intent.ACTION_PACKAGE_ADDED)
             addAction(Intent.ACTION_PACKAGE_REMOVED)
             addAction(Intent.ACTION_PACKAGE_CHANGED)
             addAction(Intent.ACTION_PACKAGE_REPLACED)
             addDataScheme("package")
         }
+        val localeFilter = IntentFilter(Intent.ACTION_LOCALE_CHANGED)
         runCatching {
-            ContextCompat.registerReceiver(app, packageReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+            ContextCompat.registerReceiver(app, packageReceiver, pkgFilter, ContextCompat.RECEIVER_NOT_EXPORTED)
+            ContextCompat.registerReceiver(app, packageReceiver, localeFilter, ContextCompat.RECEIVER_NOT_EXPORTED)
         }.onFailure {
             registered.set(false)
         }
