@@ -165,7 +165,7 @@ internal suspend fun TaskRun.assemblePrompt(a: RunAssembly, priorTurns: List<Tur
     val userScreens = com.shlok.ezer.chat.UserScreenFiles.of(service.application).source(conversationId)
     val persona = if (conditionCheck || !FeatureFlags.get(service).persona() ||
         env.modelFactory !== TaskEnvironment.defaultModelFactory) null
-    else (service.application as EzerApp).personas.active()
+    else com.shlok.ezer.settings.PersonaStore.of(service.application).active()
     val assistant = PersonaPrompt.nickname(persona?.nickname)
     val personaLayer = persona?.let { PersonaPrompt.layer(it.name, it.prompt, it.style, assistant) }
     val appLang = AppLanguage.current(service)

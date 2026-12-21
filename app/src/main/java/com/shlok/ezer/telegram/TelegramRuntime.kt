@@ -141,7 +141,14 @@ class TelegramRuntime(
         api.sendMessage(account.botToken, account.ownerChatId, text)
     }
 
+    interface Owner {
+        val telegram: TelegramRuntime
+    }
+
     companion object {
+        fun of(context: Context): TelegramRuntime = (context.applicationContext as? Owner)?.telegram
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement TelegramRuntime.Owner")
+
         private const val TAG = "EzerTelegram"
     }
 }

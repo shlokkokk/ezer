@@ -97,7 +97,7 @@ class TaskService : Service() {
     }
 
     
-    internal val keeper get() = (application as com.shlok.ezer.EzerApp).pageKeeper
+    internal val keeper get() = (application as com.shlok.ezer.cap.web.WebOwner).pageKeeper
 
     internal fun otherRunHasDisplay(run: TaskRun) = center.running().any { it !== run && it.displayId.value >= 0 }
     internal fun hasActiveRuns() = center.running().isNotEmpty()

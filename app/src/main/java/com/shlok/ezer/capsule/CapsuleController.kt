@@ -114,7 +114,7 @@ class CapsuleController(
     internal var savedFill by mutableStateOf<SavedFill?>(null)
 
     
-    internal val talk = CapsuleTalk(context, { (context.applicationContext as EzerApp).voice }, scope, ::spoken)
+    internal val talk = CapsuleTalk(context, { com.shlok.ezer.voice.VoiceInput.of(context) }, scope, ::spoken)
     internal var talkIdle: Deferred<CardView.Chat>? = null
     
     internal var talkInto by mutableStateOf<CardView.Chat?>(null)
@@ -248,7 +248,7 @@ class CapsuleController(
         scope.launch { flags.capsuleSlotsChanges().collect { refreshMiniApps(); if (arcOpen && !arcClosing) layoutArc() } }
         scope.launch { com.shlok.ezer.miniapp.MiniApps.get(context).changes.collect { refreshMiniApps() } }
         scope.launch { snapshotFlow { talk.active to talkCancellable() }.collect { syncPanelWindow() } }
-        scope.launch { (context.applicationContext as EzerApp).followUpQueue.changes.collect { followUps = it } }
+        scope.launch { com.shlok.ezer.task.FollowUpQueue.of(context).changes.collect { followUps = it } }
         scope.launch { tasks.summarizing.collect { threadOf?.let(::loadPast) } }
         scope.launch { ConversationStore.shared(context).deletions.collect(::forget) }
         scope.launch {

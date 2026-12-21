@@ -158,7 +158,14 @@ class DiscordRuntime(
         api.sendMessage(account.botToken, account.dmChannelId, text)
     }
 
+    interface Owner {
+        val discord: DiscordRuntime
+    }
+
     companion object {
+        fun of(context: Context): DiscordRuntime = (context.applicationContext as? Owner)?.discord
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement DiscordRuntime.Owner")
+
         private const val TAG = "EzerDiscord"
         private const val SESSION_RESTART_MS = 1_000L
     }

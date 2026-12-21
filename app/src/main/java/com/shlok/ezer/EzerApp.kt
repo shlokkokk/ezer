@@ -91,7 +91,14 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     com.shlok.ezer.self.SelfUi.Owner,
     com.shlok.ezer.settings.McpServerStore.Owner,
     TeachRuntime.Owner,
-    WorkspaceResolver.Owner {
+    WorkspaceResolver.Owner,
+    com.shlok.ezer.task.FollowUpQueue.Owner,
+    com.shlok.ezer.voice.VoiceInput.Owner,
+    com.shlok.ezer.settings.PersonaStore.Owner,
+    com.shlok.ezer.telegram.TelegramRuntime.Owner,
+    com.shlok.ezer.discord.DiscordRuntime.Owner,
+    com.shlok.ezer.slack.SlackRuntime.Owner,
+    ChatViewModel.Owner {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     
@@ -131,17 +138,17 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
 
 
     /** Telegram Bot channel: encrypted token, long-polling monitor, and Channel adapter. */
-    val telegram by lazy {
+    override val telegram by lazy {
         com.shlok.ezer.telegram.TelegramRuntime(this,
             com.shlok.ezer.telegram.TelegramStore(java.io.File(filesDir, "telegram"),
                 com.shlok.ezer.settings.KeystoreKeyCipher("ezer-telegram-account")))
     }
 
     
-    val discord by lazy { com.shlok.ezer.discord.DiscordRuntime(this) }
+    override val discord by lazy { com.shlok.ezer.discord.DiscordRuntime(this) }
 
     
-    val slack by lazy { com.shlok.ezer.slack.SlackRuntime(this) }
+    override val slack by lazy { com.shlok.ezer.slack.SlackRuntime(this) }
 
     
     override val channels by lazy {
@@ -199,7 +206,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     }
 
     
-    val personas by lazy { com.shlok.ezer.settings.PersonaStore(java.io.File(filesDir, "settings")) }
+    override val personas by lazy { com.shlok.ezer.settings.PersonaStore(java.io.File(filesDir, "settings")) }
     override val tabBudget get() = resources.tabBudget
 
     
@@ -243,7 +250,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     val speech: com.shlok.ezer.voice.SpeechSettings by lazy { com.shlok.ezer.voice.SpeechSettings.get(this) }
 
     
-    val voice: com.shlok.ezer.voice.VoiceInput by lazy { com.shlok.ezer.voice.VoiceInput(this, speech, providers) }
+    override val voice: com.shlok.ezer.voice.VoiceInput by lazy { com.shlok.ezer.voice.VoiceInput(this, speech, providers) }
 
     
     val chatGptSignIn by lazy {
@@ -265,7 +272,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     }
 
     
-    val followUpQueue: com.shlok.ezer.task.FollowUpQueue by lazy {
+    override val followUpQueue: com.shlok.ezer.task.FollowUpQueue by lazy {
         com.shlok.ezer.task.FollowUpQueue(
             com.shlok.ezer.task.FileFollowUpQueueStore(java.io.File(filesDir, "followups-v1.json")),
         )
@@ -487,7 +494,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     val teachReady: Boolean get() = ::teach.isInitialized
 
     
-    val chat: ChatViewModel by lazy { chatViewModel(this) }
+    override val chat: ChatViewModel by lazy { chatViewModel(this) }
 
     
     override fun onTrimMemory(level: Int) {

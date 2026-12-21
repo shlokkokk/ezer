@@ -179,4 +179,13 @@ class VoiceInput(
                 FailedSession(SpeechFailure.Unavailable(SpeechEngineSpec.Why.SystemGone))
         }
     }
+
+    interface Owner {
+        val voice: VoiceInput
+    }
+
+    companion object {
+        fun of(context: Context): VoiceInput = (context.applicationContext as? Owner)?.voice
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement VoiceInput.Owner")
+    }
 }

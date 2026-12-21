@@ -183,7 +183,14 @@ class PersonaStore(private val dir: File) {
         }
     }
 
+    interface Owner {
+        val personas: PersonaStore
+    }
+
     companion object {
+        fun of(context: android.content.Context): PersonaStore = (context.applicationContext as? Owner)?.personas
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement PersonaStore.Owner")
+
         const val MAX_DESCRIPTION = 160
         
         const val MAX_PERSONAS = 20
