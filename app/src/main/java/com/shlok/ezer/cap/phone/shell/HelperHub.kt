@@ -29,9 +29,22 @@ import android.os.ParcelFileDescriptor
 import java.io.IOException
 import com.shlok.ezer.shell.IEzerShell
 
+data class HelperDownloadPolicy(val enabled: Boolean, val revision: Long)
+
+/** Narrow policy lookup so `cap.phone.shell` does not depend on `settings`. */
+fun interface HelperDownloadPolicyAccess {
+    fun download(): HelperDownloadPolicy
+}
+
+/** Supplied by the app shell in `Application.onCreate()`. */
+@Volatile
+var helperDownloadPolicyFactory: ((Context) -> HelperDownloadPolicyAccess)? = null
+
 class HelperHub internal constructor(
     context: Context,
-    private val directoryStore: com.shlok.ezer.settings.DeviceDirectoryStore = com.shlok.ezer.settings.DeviceDirectoryStore.get(context),
+    private val directoryStore: HelperDownloadPolicyAccess = requireNotNull(helperDownloadPolicyFactory) {
+        "helperDownloadPolicyFactory was not initialized in EzerApp.onCreate()"
+    }(context),
     initialShell: IEzerShell? = null,
 ) {
     private val app = context.applicationContext

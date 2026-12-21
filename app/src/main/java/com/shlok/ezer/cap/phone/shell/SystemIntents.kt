@@ -5,6 +5,7 @@ import android.net.Uri
 import android.provider.AlarmClock
 import android.provider.CalendarContract
 import com.shlok.ezer.core.screen.uistate.SystemAction
+import com.shlok.ezer.platform.AppLaunch
 
 object SystemIntents {
     
@@ -12,10 +13,10 @@ object SystemIntents {
     const val EVENTS_URI = "content://${CalendarContract.AUTHORITY}/events"
 
     
-    const val OWN_PAGE_CLASS = "com.shlok.ezer.selfcheck.SelfCheckTargetActivity"
+    const val OWN_PAGE_CLASS = AppLaunch.SELF_CHECK_PAGE_CLASS
 
     
-    const val MAIN_PAGE_CLASS = "com.shlok.ezer.ui.MainActivity"
+    const val MAIN_PAGE_CLASS = AppLaunch.MAIN_PAGE_CLASS
 
     
     data class Handler(val packageName: String, val className: String, val system: Boolean)

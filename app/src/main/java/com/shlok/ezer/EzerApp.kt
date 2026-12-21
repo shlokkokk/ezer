@@ -485,6 +485,17 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         super.onCreate()
         com.shlok.ezer.ui.theme.animatorScaleProvider = com.shlok.ezer.task.TaskRecovery::userAnimatorScale
         com.shlok.ezer.ui.theme.appearanceProvider = { com.shlok.ezer.settings.rememberAppearance() }
+        com.shlok.ezer.cap.sandbox.sandboxProxyProvider = { com.shlok.ezer.settings.NetProxyStore.get(it).get() }
+        com.shlok.ezer.cap.phone.setup.recoveryAccessFactory = {
+            com.shlok.ezer.settings.RecoverySettings(com.shlok.ezer.settings.RecoverySettings.prefs(it))
+        }
+        com.shlok.ezer.cap.phone.shell.helperDownloadPolicyFactory = { ctx ->
+            com.shlok.ezer.cap.phone.shell.HelperDownloadPolicyAccess {
+                val p = com.shlok.ezer.settings.DeviceDirectoryStore.get(ctx).download()
+                com.shlok.ezer.cap.phone.shell.HelperDownloadPolicy(p.enabled, p.revision)
+            }
+        }
+        com.shlok.ezer.cap.sandbox.grantedFolderStoreFactory = { com.shlok.ezer.settings.DeviceDirectoryStore.get(it) }
         val t = com.shlok.ezer.diag.StartupTimer()
         t.step("log init") { EzerLog.init(filesDir) }
         t.step("crash guard") { com.shlok.ezer.diag.CrashGuard.install(this) }
@@ -513,6 +524,14 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         t.step("app language") { AppLanguage.applyDefaultLocale(this) }
         UiText.source = ResourceTexts { AppLanguage.resources(this) }
         com.shlok.ezer.core.agent.FailureTexts.localized = { com.shlok.ezer.task.failureText(it) }
+        com.shlok.ezer.cap.phone.a11y.ScreenAccessibility.splashSkipProvider = { FeatureFlags.get(it).splashSkip() }
+        com.shlok.ezer.cap.phone.a11y.overlayThemeWrapper = { content ->
+            com.shlok.ezer.ui.theme.EzerTheme(
+                appearance = com.shlok.ezer.settings.rememberAppearance(),
+                reduceMotion = com.shlok.ezer.ui.theme.animationsOff(this@EzerApp),
+                content = content,
+            )
+        }
         com.shlok.ezer.takeover.TakeoverHost.current = com.shlok.ezer.task.TaskTakeoverHost
         com.shlok.ezer.i18n.ClockFormat.uses24Hour = { android.text.format.DateFormat.is24HourFormat(this) }
         t.step("teach recover") {

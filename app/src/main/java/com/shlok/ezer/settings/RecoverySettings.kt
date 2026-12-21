@@ -12,23 +12,23 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class RecoverySettings(private val prefs: SharedPreferences) : RecoveryConsentStore {
+class RecoverySettings(private val prefs: SharedPreferences) : RecoveryConsentStore, com.shlok.ezer.cap.phone.setup.RecoveryAccess {
     private val _consent = MutableStateFlow(read())
     override val consent: StateFlow<RecoveryConsent> = _consent.asStateFlow()
 
     private val _lastRestore = MutableStateFlow(readOutcome())
-    val lastRestore: StateFlow<RestoreOutcome?> = _lastRestore.asStateFlow()
+    override val lastRestore: StateFlow<RestoreOutcome?> = _lastRestore.asStateFlow()
 
     private val _lastA11yLoss = MutableStateFlow(readLoss())
     
-    val lastA11yLoss: StateFlow<A11yLossRecord?> = _lastA11yLoss.asStateFlow()
+    override val lastA11yLoss: StateFlow<A11yLossRecord?> = _lastA11yLoss.asStateFlow()
 
     
-    var accessibilitySeen: Boolean
+    override var accessibilitySeen: Boolean
         get() = prefs.getBoolean(A11Y_SEEN, false)
         set(v) { if (v != accessibilitySeen) prefs.edit().putBoolean(A11Y_SEEN, v).apply() }
 
-    fun recordA11yLoss(record: A11yLossRecord) {
+    override fun recordA11yLoss(record: A11yLossRecord) {
         prefs.edit().putString(A11Y_LOSS, record.loss.name).putLong(A11Y_LOSS_AT, record.atMs).apply()
         _lastA11yLoss.value = record
     }
@@ -52,7 +52,7 @@ class RecoverySettings(private val prefs: SharedPreferences) : RecoveryConsentSt
         if (restoreChanged) _lastRestore.value = null
     }
 
-    fun recordRestore(outcome: RestoreOutcome) {
+    override fun recordRestore(outcome: RestoreOutcome) {
         prefs.edit().putString(LAST_RESTORE, outcome.name).commit()
         _lastRestore.value = outcome
     }

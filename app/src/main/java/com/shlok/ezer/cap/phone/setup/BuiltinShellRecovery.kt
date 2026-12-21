@@ -30,7 +30,6 @@ import com.shlok.ezer.core.device.shell.RecoveryPermissions
 import com.shlok.ezer.core.device.shell.RecoveryPolicy
 import com.shlok.ezer.core.device.shell.RestoreOutcome
 import com.shlok.ezer.core.device.shell.ShellCommandRunner
-import com.shlok.ezer.settings.RecoverySettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -47,7 +46,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 class BuiltinShellRecovery(
     context: Context,
     private val runner: ShellCommandRunner,
-    private val settings: RecoverySettings,
+    private val settings: RecoveryAccess,
     private val control: BuiltinShellControl,
 ) {
     private val app = context.applicationContext
