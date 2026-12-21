@@ -477,12 +477,35 @@ class TaskRun(
     internal val audioSettings by lazy { com.shlok.ezer.settings.VoiceSettings.get(service) }
 
     
+    private suspend fun readWorkspaceAudio(path: String): ByteArray {
+        val prefix = com.shlok.ezer.core.workspace.SandboxPaths.WORKSPACE + "/"
+        val p = path.trim()
+        val rel = if (p.startsWith(prefix)) p.removePrefix(prefix) else ""
+        if (rel.isEmpty() || rel.split('/').any { it.isEmpty() || it == "." || it == ".." }) {
+            throw com.shlok.ezer.core.cap.transcribe.TranscribeError.Unsupported(
+                "the path must be under ${com.shlok.ezer.core.workspace.SandboxPaths.WORKSPACE}",
+            )
+        }
+        val dirs = SandboxDirs(service)
+        val workspace = dirs.workspace(workspaceKey)
+        return dirs.tree.shared {
+            withContext(Dispatchers.IO) {
+                dirs.gate.openRead(workspace, rel).use { g ->
+                    if (g.size > 25L * 1024 * 1024) {
+                        throw com.shlok.ezer.core.cap.transcribe.TranscribeError.TooLarge(g.size)
+                    }
+                    g.read(0, g.size.toInt())
+                }
+            }
+        }
+    }
+
     private val legacyTranscribePort by lazy {
         val voiceModels = com.shlok.ezer.voice.model.VoiceModelEnvironment.get(service)
         val choice = com.shlok.ezer.voice.SpeechSettings.get(service).choice.value as? com.shlok.ezer.voice.SpeechChoice.Provider
             ?: return@lazy null
         ProviderStore.get(service).provider(choice.providerId) ?: return@lazy null
-        com.shlok.ezer.media.AndroidTranscribePort(service, conversationId, choice, voiceModels.stt) { workspaceKey }
+        com.shlok.ezer.voice.AndroidTranscribePort(service, conversationId, choice, voiceModels.stt, ::readWorkspaceAudio)
     }
 
     
@@ -495,7 +518,7 @@ class TaskRun(
                 voiceModels.stt,
                 legacyPort = { legacyTranscribePort },
                 migratedPort = {
-                    com.shlok.ezer.media.AndroidTranscribePort(service, conversationId, null, voiceModels.stt) { workspaceKey }
+                    com.shlok.ezer.voice.AndroidTranscribePort(service, conversationId, null, voiceModels.stt, ::readWorkspaceAudio)
                 },
             )
         }

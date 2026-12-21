@@ -1,9 +1,9 @@
 package com.shlok.ezer.voicecall
 
 import android.media.MediaRecorder
-import com.shlok.ezer.calls.CallRealtimeSession
-import com.shlok.ezer.calls.LiveVoiceEvent
-import com.shlok.ezer.calls.LiveVoiceException
+import com.shlok.ezer.voice.CallRealtimeSession
+import com.shlok.ezer.voice.LiveVoiceEvent
+import com.shlok.ezer.voice.LiveVoiceException
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.frontdesk.DeskLedger
 import com.shlok.ezer.core.frontdesk.DeskToolExecutor

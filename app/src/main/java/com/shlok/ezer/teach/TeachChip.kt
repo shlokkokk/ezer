@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -26,6 +27,8 @@ import com.shlok.ezer.cap.phone.a11y.OverlayWindow
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.core.learn.teach.TeachPhase
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.ui.theme.animationsOff
+import com.shlok.ezer.ui.theme.rememberConfiguredAppearance
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerRadius
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -78,7 +81,11 @@ private fun TeachChipBar(
 ) {
     val current by phase.collectAsState()
     val recording = current == TeachPhase.Recording
-    EzerTheme {
+    val context = LocalContext.current
+    EzerTheme(
+        appearance = rememberConfiguredAppearance(),
+        reduceMotion = animationsOff(context),
+    ) {
         val c = EzerTheme.colors
         Row(
             Modifier.testTag("teach-chip").clip(RoundedCornerShape(EzerRadius.Bubble)).background(c.ink).padding(horizontal = 12.dp, vertical = 8.dp),

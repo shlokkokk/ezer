@@ -315,14 +315,14 @@ class MainActivity : ComponentActivity() {
                 shareJob = lifecycleScope.launch {
                     if (content.uris.size == 1) {
                         val skill = withContext(Dispatchers.IO) {
-                            runCatching { com.shlok.ezer.skills.SkillImportFlow.readUri(this@MainActivity, content.uris[0]) }.getOrNull()
-                                ?.takeIf { (name, bytes) -> com.shlok.ezer.skills.SkillImportFlow.looksLikeSkill(name, bytes) }
+                            runCatching { com.shlok.ezer.memory.SkillImportFlow.readUri(this@MainActivity, content.uris[0]) }.getOrNull()
+                                ?.takeIf { (name, bytes) -> com.shlok.ezer.memory.SkillImportFlow.looksLikeSkill(name, bytes) }
                         }
                         if (skill != null) {
                             shareHandled = true
                             setIntent(Intent(this@MainActivity, MainActivity::class.java))
                             com.shlok.ezer.memory.MemoryRuntime.of(this@MainActivity).requestOpen(com.shlok.ezer.memory.MemoryOpen(
-                                import = com.shlok.ezer.skills.ui.SkillImportRequest(fileName = skill.first, bytes = skill.second)))
+                                import = com.shlok.ezer.memory.ui.SkillImportRequest(fileName = skill.first, bytes = skill.second)))
                             return@launch
                         }
                     }
@@ -867,6 +867,47 @@ private fun EzerRoot(
                 }
         }
         Route.Settings -> {
+            val settingsNavigator = remember(nav, app, context) {
+                com.shlok.ezer.settings.ui.SettingsNavigator { route ->
+                    when (route) {
+                        com.shlok.ezer.settings.ui.SettingsRoute.Models -> nav.push(Route.Models)
+                        com.shlok.ezer.settings.ui.SettingsRoute.Memory -> nav.push(Route.Memory)
+                        com.shlok.ezer.settings.ui.SettingsRoute.Skills -> nav.push(Route.Skills)
+                        com.shlok.ezer.settings.ui.SettingsRoute.Files -> {
+                            filesFromDrawer = false
+                            filesConversation = app.chat.ui.value.conversationId
+                            nav.push(Route.Files)
+                        }
+                        com.shlok.ezer.settings.ui.SettingsRoute.Plans -> nav.push(Route.Plans)
+                        com.shlok.ezer.settings.ui.SettingsRoute.MiniApps -> nav.push(Route.MiniApps)
+                        com.shlok.ezer.settings.ui.SettingsRoute.About -> nav.push(Route.About)
+                        com.shlok.ezer.settings.ui.SettingsRoute.Personas -> nav.push(Route.Persona)
+                        com.shlok.ezer.settings.ui.SettingsRoute.Voice -> nav.push(Route.VoiceModel)
+                        com.shlok.ezer.settings.ui.SettingsRoute.Calls -> nav.push(Route.Calls)
+                        com.shlok.ezer.settings.ui.SettingsRoute.Capsule -> nav.push(Route.Settings)
+                        is com.shlok.ezer.settings.ui.SettingsRoute.Conversation -> {
+                            app.chat.openConversation(route.conversationId)
+                            nav.reset()
+                        }
+                        is com.shlok.ezer.settings.ui.SettingsRoute.ModelRoute -> nav.push(when (route.route) {
+                            SettingsModelRoute.Usage -> Route.Usage
+                            SettingsModelRoute.Speech -> Route.SpeechModel
+                            SettingsModelRoute.Voice -> Route.VoiceModel
+                            SettingsModelRoute.CallMode -> Route.CallMode
+                            SettingsModelRoute.VoiceServices -> Route.VoiceServices
+                            SettingsModelRoute.Image -> Route.ImageModel
+                            SettingsModelRoute.Video -> Route.VideoModel
+                        })
+                    }
+                }
+            }
+            val settingsSlots = remember(app) {
+                com.shlok.ezer.settings.ui.SettingsSlots(
+                    screenOff = { onOpenPermission ->
+                        com.shlok.ezer.task.ui.ScreenOffGroup(app.deviceAccess.settings, onOpenPermission)
+                    },
+                )
+            }
             SettingsScreen(store, status, release, onFix, onBack = back, onOpenMemory = { nav.push(Route.Memory) }, onOpenSkills = { nav.push(Route.Skills) },
                 onUseSavedTask = { prompt -> if (app.chat.openSharedDraft(SharedDraft("", prompt), inCurrentConversation = false)) nav.reset() },
                 onOpenConversation = { app.chat.openConversation(it); nav.reset() },
@@ -888,7 +929,10 @@ private fun EzerRoot(
                         SettingsModelRoute.Image -> Route.ImageModel
                         SettingsModelRoute.Video -> Route.VideoModel
                     })
-                })
+                },
+                navigator = settingsNavigator,
+                slots = settingsSlots,
+            )
         }
         Route.Models -> ModelsScreen(store, onBack = back, onOpenSpeech = { nav.push(Route.SpeechModel) }, onOpenVoice = { nav.push(Route.VoiceModel) }, onOpenImage = { nav.push(Route.ImageModel) }, onOpenVideo = { nav.push(Route.VideoModel) }, onOpenUsage = { nav.push(Route.Usage) }, onOpenVoiceCatalog = { nav.push(Route.VoiceServices) }, onOpenCallMode = { nav.push(Route.CallMode) },
             onOpenWebSearch = { settingsOpen = SettingsPage.WebSearch; nav.push(Route.Settings) })

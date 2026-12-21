@@ -8,14 +8,14 @@ import com.shlok.ezer.EzerApp
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.web.UploadStaging
 import com.shlok.ezer.core.workspace.SandboxPaths
-import com.shlok.ezer.settings.ProviderStore
-import com.shlok.ezer.settings.ttsModel
-import com.shlok.ezer.voice.model.VoiceModelEnvironment
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class ChatMedia(private val app: EzerApp) {
+class ChatMedia(
+    private val app: EzerApp,
+    private val synthesizeSpeech: suspend (String) -> Unit = {},
+) {
 
     
     suspend fun playWorkspaceAudio(conversationId: String, path: String) {
@@ -39,25 +39,7 @@ class ChatMedia(private val app: EzerApp) {
     
     suspend fun speak(
         text: String,
-        synthesize: suspend (String) -> Unit = { words ->
-            val voiceModels = VoiceModelEnvironment.get(app)
-            if (voiceModels.tts.migrated) {
-                readAloudMigrated(
-                    words,
-                    app.voiceSettings,
-                    app,
-                    voiceModels.tts,
-                    play = { model, requests, streaming -> app.voicePlayer.playRequests(model, requests, streaming) },
-                )
-            } else {
-                readAloud(
-                    words,
-                    app.voiceSettings,
-                    model = { choice, caps -> ProviderStore.get(app).ttsModel(choice, caps) },
-                    play = { model, requests, streaming -> app.voicePlayer.playRequests(model, requests, streaming) },
-                )
-            }
-        },
+        synthesize: suspend (String) -> Unit = synthesizeSpeech,
     ) = synthesize(text)
 
     

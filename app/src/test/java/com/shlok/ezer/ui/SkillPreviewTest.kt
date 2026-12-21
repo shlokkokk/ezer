@@ -2,8 +2,8 @@ package com.shlok.ezer.ui
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import com.shlok.ezer.skills.ui.readingSections
-import com.shlok.ezer.skills.ui.skillPreviewBody
+import com.shlok.ezer.memory.ui.readingSections
+import com.shlok.ezer.memory.ui.skillPreviewBody
 
 class SkillPreviewTest {
     @Test fun railSkillDisplaysItsMarkdownBodyWithoutTheFileHeader() {

@@ -14,7 +14,7 @@ import com.shlok.ezer.core.learn.memory.MemoryStore
 import com.shlok.ezer.core.learn.knowledge.FrontMatter
 import com.shlok.ezer.core.learn.skills.SkillDrafter
 import com.shlok.ezer.core.learn.skills.SkillMeta
-import com.shlok.ezer.skills.SkillImportFlow
+import com.shlok.ezer.memory.SkillImportFlow
 import com.shlok.ezer.core.assembly.knownToolNames
 import com.shlok.ezer.core.learn.skills.PersonalSkill
 import com.shlok.ezer.core.learn.skills.PersonalSkills

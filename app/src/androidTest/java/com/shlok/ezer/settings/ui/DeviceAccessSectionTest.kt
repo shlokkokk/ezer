@@ -1,4 +1,4 @@
-package com.shlok.ezer.device.ui
+package com.shlok.ezer.settings.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled

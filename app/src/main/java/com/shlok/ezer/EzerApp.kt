@@ -462,7 +462,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     }
 
     
-    val chatMedia by lazy { com.shlok.ezer.media.ChatMedia(this) }
+    val chatMedia by lazy { com.shlok.ezer.media.ChatMedia(this) { com.shlok.ezer.voice.speakReadAloud(this, it) } }
 
     
     lateinit var teach: TeachRuntime
@@ -484,6 +484,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     override fun onCreate() {
         super.onCreate()
         com.shlok.ezer.ui.theme.animatorScaleProvider = com.shlok.ezer.task.TaskRecovery::userAnimatorScale
+        com.shlok.ezer.ui.theme.appearanceProvider = { com.shlok.ezer.settings.rememberAppearance() }
         val t = com.shlok.ezer.diag.StartupTimer()
         t.step("log init") { EzerLog.init(filesDir) }
         t.step("crash guard") { com.shlok.ezer.diag.CrashGuard.install(this) }
@@ -512,6 +513,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         t.step("app language") { AppLanguage.applyDefaultLocale(this) }
         UiText.source = ResourceTexts { AppLanguage.resources(this) }
         com.shlok.ezer.core.agent.FailureTexts.localized = { com.shlok.ezer.task.failureText(it) }
+        com.shlok.ezer.takeover.TakeoverHost.current = com.shlok.ezer.task.TaskTakeoverHost
         com.shlok.ezer.i18n.ClockFormat.uses24Hour = { android.text.format.DateFormat.is24HourFormat(this) }
         t.step("teach recover") {
             teach = TeachRuntime(this, taskState)
