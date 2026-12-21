@@ -145,7 +145,7 @@ internal fun CapsuleController.elapsed(startedAt: Long?): String? {
     return ChatCopy.clock(now - startedAt)
 }
 
-internal fun CapsuleController.appLabel(pkg: String): String = appLabels.getOrPut(pkg) { AppLabels.label(context, pkg) }
+internal fun CapsuleController.appLabel(pkg: String): String = AppLabels.label(context, pkg)
 
 internal fun CapsuleController.reasonLabel(reason: String): String? = when (reason) {
     "captcha" -> R.string.takeover_reason_captcha
