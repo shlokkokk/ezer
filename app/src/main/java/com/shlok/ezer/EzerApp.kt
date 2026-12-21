@@ -506,6 +506,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         t.step("app language") { AppLanguage.applyDefaultLocale(this) }
         UiText.source = ResourceTexts { AppLanguage.resources(this) }
         com.shlok.ezer.core.agent.FailureTexts.localized = { com.shlok.ezer.task.failureText(it) }
+        com.shlok.ezer.takeover.TakeoverHost.current = com.shlok.ezer.task.TaskTakeoverHost
         com.shlok.ezer.i18n.ClockFormat.uses24Hour = { android.text.format.DateFormat.is24HourFormat(this) }
         t.step("teach recover") {
             teach = TeachRuntime(this, taskState)
