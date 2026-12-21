@@ -11,25 +11,40 @@ class ManifestProvidersTest {
 
     private val androidNs = "http://schemas.android.com/apk/res/android"
 
+    private fun allMainManifests(): List<File> {
+        val root = com.shlok.ezer.core.RepoSources().root
+        val found = mutableListOf<File>()
+        fun check(dir: File) {
+            val m = File(dir, "src/main/AndroidManifest.xml")
+            if (m.isFile) found += m
+        }
+        check(File(root, "app"))
+        listOf("platform", "design", "contracts", "data").forEach { check(File(root, it)) }
+        File(root, "feature").listFiles()?.filter { it.isDirectory }?.forEach(::check)
+        return found.ifEmpty { listOf(File("src/main/AndroidManifest.xml")) }
+    }
+
     @Test
     fun fileProvidersGrantUriPermissionsAndStayPrivate() {
-        val manifest = File("src/main/AndroidManifest.xml")
-        assertTrue("manifest not found from ${File(".").absolutePath}", manifest.exists())
-        val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
-            .newDocumentBuilder().parse(manifest)
-        val providers = doc.getElementsByTagName("provider")
+        val manifests = allMainManifests()
+        assertTrue("no manifests found", manifests.isNotEmpty())
         var fileProviders = 0
-        for (i in 0 until providers.length) {
-            val p = providers.item(i) as Element
-            val metas = p.getElementsByTagName("meta-data")
-            val isFileProvider = (0 until metas.length).any {
-                (metas.item(it) as Element).getAttributeNS(androidNs, "name") == "android.support.FILE_PROVIDER_PATHS"
+        for (manifest in manifests) {
+            val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+                .newDocumentBuilder().parse(manifest)
+            val providers = doc.getElementsByTagName("provider")
+            for (i in 0 until providers.length) {
+                val p = providers.item(i) as Element
+                val metas = p.getElementsByTagName("meta-data")
+                val isFileProvider = (0 until metas.length).any {
+                    (metas.item(it) as Element).getAttributeNS(androidNs, "name") == "android.support.FILE_PROVIDER_PATHS"
+                }
+                if (!isFileProvider) continue
+                fileProviders++
+                val name = p.getAttributeNS(androidNs, "name")
+                assertEquals("${manifest.path}: $name grantUriPermissions", "true", p.getAttributeNS(androidNs, "grantUriPermissions"))
+                assertEquals("${manifest.path}: $name exported", "false", p.getAttributeNS(androidNs, "exported"))
             }
-            if (!isFileProvider) continue
-            fileProviders++
-            val name = p.getAttributeNS(androidNs, "name")
-            assertEquals("$name grantUriPermissions", "true", p.getAttributeNS(androidNs, "grantUriPermissions"))
-            assertEquals("$name exported", "false", p.getAttributeNS(androidNs, "exported"))
         }
         assertTrue("expected at least one FileProvider", fileProviders > 0)
     }
@@ -74,17 +89,23 @@ class ManifestProvidersTest {
     
     @Test
     fun everyComponentClassExists() {
-        val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
-            .newDocumentBuilder().parse(File("src/main/AndroidManifest.xml"))
-        val names = listOf("application", "activity", "service", "receiver", "provider").flatMap { tag ->
-            val nodes = doc.getElementsByTagName(tag)
-            (0 until nodes.length).map { (nodes.item(it) as Element).getAttributeNS(androidNs, "name") }
+        val manifests = allMainManifests()
+        assertTrue("no manifests found", manifests.isNotEmpty())
+        var total = 0
+        for (manifest in manifests) {
+            val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+                .newDocumentBuilder().parse(manifest)
+            val names = listOf("application", "activity", "service", "receiver", "provider").flatMap { tag ->
+                val nodes = doc.getElementsByTagName(tag)
+                (0 until nodes.length).map { (nodes.item(it) as Element).getAttributeNS(androidNs, "name") }
+            }
+            total += names.size
+            for (n in names) {
+                val full = if (n.startsWith(".")) "com.shlok.ezer$n" else n
+                assertTrue("${manifest.path}: $full is not a class", runCatching { Class.forName(full, false, javaClass.classLoader) }.isSuccess)
+            }
         }
-        assertTrue(names.size > 5)
-        for (n in names) {
-            val full = if (n.startsWith(".")) "com.shlok.ezer$n" else n
-            assertTrue("$full is not a class", runCatching { Class.forName(full, false, javaClass.classLoader) }.isSuccess)
-        }
+        assertTrue(total > 5)
     }
 
     
