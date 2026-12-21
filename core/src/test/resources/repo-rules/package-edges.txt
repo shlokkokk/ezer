@@ -91,6 +91,7 @@ channel -> ui
 chat -> about
 chat -> browser
 chat -> cap
+chat -> contracts
 chat -> diag
 chat -> export
 chat -> files
@@ -248,6 +249,7 @@ task -> browser
 task -> cap
 task -> channel
 task -> chat
+task -> contracts
 task -> device
 task -> diag
 task -> i18n
