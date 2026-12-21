@@ -261,4 +261,31 @@ class PackageDependencyTest {
         nodes.sorted().forEach { if (it !in indices) strongConnect(it) }
         return out
     }
+
+    @Test fun appMainUsesAppearanceEzerTheme() {
+        val bareTheme = Regex("""\bEzerTheme\s*\{""")
+        val themeCall = Regex("""\bEzerTheme\s*\(""")
+        val bad = mutableListOf<String>()
+        appKtFiles.forEach { f ->
+            val rel = appRelPath(f)
+            if (rel == "ui/theme/Theme.kt") return@forEach
+            val lines = f.readLines()
+            lines.forEachIndexed { idx, raw ->
+                val t = raw.trim()
+                if (t.startsWith("//") || t.startsWith("*") || t.startsWith("/*")) return@forEachIndexed
+                if (bareTheme.containsMatchIn(t)) {
+                    bad += "$rel:${idx + 1}: bare EzerTheme { } ignores user appearance"
+                } else if (themeCall.containsMatchIn(t)) {
+                    val window = lines.subList(idx, minOf(idx + 5, lines.size)).joinToString(" ")
+                    if (!window.contains("appearance =") && !window.contains("appearance=")) {
+                        bad += "$rel:${idx + 1}: EzerTheme(...) must pass appearance ="
+                    }
+                }
+            }
+        }
+        assertTrue(
+            "Every production EzerTheme call must pass appearance = (never fall back to system/blue defaults):\n" + bad.joinToString("\n"),
+            bad.isEmpty(),
+        )
+    }
 }
