@@ -275,6 +275,19 @@ class PackageDependencyTest {
         )
     }
 
+    @Test fun settingsDoesNotKnowOtherFeatureScreens() {
+        val screens = Regex("""\bcom\.shlok\.ezer\.(calls|capsule|chat|task|voice|proactive)\.ui\b""")
+        val settingsFiles = appKtFiles.filter { appRelPath(it).startsWith("settings/") }
+        assertTrue("Too few settings files discovered (${settingsFiles.size})", settingsFiles.size >= 90)
+        val bad = settingsFiles.flatMap { f ->
+            f.readLines().mapIndexedNotNull { i, line -> if (screens.containsMatchIn(line)) "${appRelPath(f)}:${i + 1}: ${line.trim()}" else null }
+        }
+        assertTrue(
+            "Settings opens other features through SettingsNavigator, or shows them through a slot filled by the app shell:\n" + bad.joinToString("\n"),
+            bad.isEmpty(),
+        )
+    }
+
     @Test fun ezerAppCastsCanOnlyShrink() {
         val castRegex = Regex("""\bas\??\s+(?:com\.shlok\.ezer\.)?EzerApp\b""")
         val goldenFile = File(sources.root, "core/src/test/resources/repo-rules/ezer-app-casts.txt")

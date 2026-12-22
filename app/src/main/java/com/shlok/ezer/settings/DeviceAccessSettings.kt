@@ -29,6 +29,9 @@ class DeviceAccessSettings(private val dir: File, private val cipher: KeyCipher)
     companion object {
         fun ofOrNull(context: Context): DeviceAccessSettings? =
             (context.applicationContext as? Owner)?.deviceAccessSettings
+
+        fun of(context: Context): DeviceAccessSettings = ofOrNull(context)
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement DeviceAccessSettings.Owner")
     }
     private val file = File(dir, "device-access.bin")
     private val mutable = MutableStateFlow(runCatching { read()?.let(::configOf) ?: DeviceAccessConfig() }.getOrNull() ?: DeviceAccessConfig(enabled = false, virtualDisplayWhileLocked = false))

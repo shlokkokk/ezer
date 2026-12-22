@@ -57,7 +57,6 @@ feature:self -> feature:browser
 feature:settings -> app
 feature:settings -> feature:about
 feature:settings -> feature:browser
-feature:settings -> feature:chat
 feature:settings -> feature:mcp
 feature:settings -> feature:proactive
 feature:settings -> feature:setup
@@ -80,8 +79,5 @@ feature:voice -> feature:calls
 feature:voice -> feature:capsule
 feature:voice -> feature:chat
 feature:voice -> feature:settings
-task -> design
-task -> feature:browser
 task -> feature:memory
-task -> feature:miniapp
 task -> feature:voice

@@ -19,7 +19,9 @@ import sys
 import tempfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-ASSET = os.path.join(ROOT, "app", "src", "main", "assets", "mcp", "catalog.json")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from repo_paths import asset_path as _asset_path
+ASSET = _asset_path(ROOT, "mcp/catalog.json")
 
 # --- capability summaries (one line each), English only; add locales per entry ---------------------------
 SUMMARIES = {

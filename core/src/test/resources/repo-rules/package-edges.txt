@@ -241,7 +241,6 @@ slack -> diag
 slack -> i18n
 slack -> settings
 slack -> ui
-task -> browser
 task -> cap
 task -> contracts
 task -> device

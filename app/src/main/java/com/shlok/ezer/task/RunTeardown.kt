@@ -31,8 +31,8 @@ import com.shlok.ezer.core.tool.ToolIndex
 import com.shlok.ezer.memory.MemoryRuntime
 import com.shlok.ezer.knowledge.FileRouteStore
 import com.shlok.ezer.record.RunRecordStore
+import com.shlok.ezer.i18n.ToolLabels
 import com.shlok.ezer.settings.MemorySwitches
-import com.shlok.ezer.ui.ToolLabels
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first

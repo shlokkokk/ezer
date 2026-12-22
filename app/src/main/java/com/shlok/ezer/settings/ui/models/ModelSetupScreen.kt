@@ -70,12 +70,10 @@ import com.shlok.ezer.setup.ui.OnboardingStep
 import com.shlok.ezer.ui.NavSlide
 import com.shlok.ezer.ui.rememberPageStates
 import com.shlok.ezer.ui.openInBrowser
-import com.shlok.ezer.voice.ui.VoiceHubSection
-import com.shlok.ezer.voice.ui.voiceState
 
 @Composable
 fun ModelSetupScreen(
-    store: ProviderStore, onboarding: Boolean, onBack: () -> Unit, onDone: () -> Unit,
+    store: ProviderStore, onboarding: Boolean, voice: ModelVoiceSlots, onBack: () -> Unit, onDone: () -> Unit,
     
     onOpenSpeech: (() -> Unit)? = null,
     
@@ -334,17 +332,7 @@ fun ModelSetupScreen(
             BackHandler { fallbacksOpen = false }
             Page(stringResource(R.string.models_fallbacks), onBack = { fallbacksOpen = false }) {
                 for (r in ModelRole.entries) FallbackSection(ui, r, actions.pickRoleFallback, actions.clearFallback, actions.moveFallback)
-                (liveVoiceCatalog?.takeIf { it.legacyMigrationComplete } ?: ui.sttCatalog)?.let { voiceCatalog ->
-                    val voiceVm = com.shlok.ezer.voice.ui.rememberVoiceCatalogViewModel(
-                        remember { com.shlok.ezer.voice.model.VoiceModelEnvironment.get(context) },
-                    )
-                    com.shlok.ezer.voice.ui.VoiceFallbackSection(
-                        com.shlok.ezer.voice.model.VoiceCapability.STT, voiceCatalog, ui.providers, voiceVm,
-                    )
-                    com.shlok.ezer.voice.ui.VoiceFallbackSection(
-                        com.shlok.ezer.voice.model.VoiceCapability.TTS, voiceCatalog, ui.providers, voiceVm,
-                    )
-                }
+                (liveVoiceCatalog?.takeIf { it.legacyMigrationComplete } ?: ui.sttCatalog)?.let { voice.fallbacks(it, ui.providers) }
             }
         }
         is ModelSubPage.Groups -> {
@@ -431,7 +419,7 @@ fun ModelSetupScreen(
         is ModelSubPage.Main -> {
             if (ui.chatGptWelcome) ChatGptWelcome(vm::dismissChatGptWelcome)
             BackHandler(onBack = onBack)
-            ModelSetupContent(ui, onboarding, actions, voiceChoice = voiceChoice, readAloudOn = voiceState?.enabled ?: false,
+            ModelSetupContent(ui, onboarding, actions, voice, voiceChoice = voiceChoice, readAloudOn = voiceState?.enabled ?: false,
                 liveVoiceCatalog = liveVoiceCatalog, onBack = onBack)
         }
     }
@@ -547,7 +535,7 @@ class ModelSetupActions(
 
 @Composable
 fun ModelSetupContent(
-    ui: ModelSetupUi, onboarding: Boolean, actions: ModelSetupActions,
+    ui: ModelSetupUi, onboarding: Boolean, actions: ModelSetupActions, voice: ModelVoiceSlots,
     voiceChoice: VoiceChoice? = null, readAloudOn: Boolean = false,
     liveVoiceCatalog: VoiceCatalogSnapshot? = null, onBack: () -> Unit,
 ) {
@@ -592,10 +580,9 @@ fun ModelSetupContent(
                     if (voiceCatalog != null && hubOpen) {
                         RolesSection(ui, onPick)
                         GenerateSection(actions.openImage, actions.openVideo)
-                        VoiceHubSection(
+                        voice.hub(
                             voiceCatalog, ui.providers, readAloudOn,
-                            onStt = actions.openSpeech!!, onTts = actions.openVoice!!,
-                            onCallMode = actions.openCallMode!!,
+                            actions.openSpeech!!, actions.openVoice!!, actions.openCallMode!!,
                         )
                     } else {
                         RolesSection(ui, onPick, actions.openVoice, voiceChoice)

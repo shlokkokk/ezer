@@ -24,7 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
-import com.shlok.ezer.EzerApp
+import com.shlok.ezer.EzerRootHost
 import com.shlok.ezer.R
 import com.shlok.ezer.calls.CallStandbyRecoveryJob
 import com.shlok.ezer.cap.phone.PhoneServices
@@ -121,7 +121,7 @@ class MainActivity : ComponentActivity() {
                     Box(Modifier.fillMaxSize()) {
                         KeyboardDismissArea(Modifier.fillMaxSize()) {
                             EzerRoot(
-                                applicationContext as com.shlok.ezer.EzerApp, store, monitor, ::perform, requestedConversation, { requestedConversation = null },
+                                EzerRootHost.of(this@MainActivity), store, monitor, ::perform, requestedConversation, { requestedConversation = null },
                                 requestedCalls, requestedCallHistoryId, { requestedCalls = false; requestedCallHistoryId = null },
                                 voiceCallSignal,
                                 requestedSharedDraft,
