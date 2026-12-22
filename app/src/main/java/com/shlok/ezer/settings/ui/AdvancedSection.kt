@@ -54,7 +54,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
 import com.shlok.ezer.chat.ui.ChatCopy
-import com.shlok.ezer.memory.ui.Link
 
 object SandboxCopy {
     val NETWORK_TITLE: String get() = tr(R.string.sandbox_network)

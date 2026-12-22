@@ -33,10 +33,43 @@ fun interface SettingsNavigator {
     }
 }
 
+data class SettingsRowSummaries(
+    val connectedChannels: Int = 0,
+    val hasDiscord: Boolean = false,
+    val hasSlack: Boolean = false,
+    val telegramBadge: (@Composable () -> Unit)? = null,
+    val discordBadge: (@Composable () -> Unit)? = null,
+    val slackBadge: (@Composable () -> Unit)? = null,
+    val readNotices: Boolean = false,
+    val computerAccess: Boolean? = null,
+    val connectedAis: Int = 0,
+    val mcpServersCount: Int? = null,
+    val memoryCount: Int? = null,
+    val skillsCount: Int? = null,
+    val capsuleModeLabel: String = "",
+    val aboutTrailing: (@Composable androidx.compose.foundation.layout.RowScope.() -> Unit)? = null,
+)
+
 /**
  * Optional shell-supplied UI slots embedded inside settings pages so `settings`
  * can stay decoupled from concrete feature composables.
  */
 data class SettingsSlots(
     val screenOff: (@Composable (onOpenPermission: (String) -> Unit) -> Unit)? = null,
+    val recommendations: (@Composable (onBack: () -> Unit, onUse: (String) -> Unit) -> Unit)? = null,
+    val capsule: (@Composable (onBack: () -> Unit, onOpenEntries: () -> Unit) -> Unit)? = null,
+    val capsuleEntries: (@Composable (onBack: () -> Unit) -> Unit)? = null,
+    val proactive: (@Composable (onBack: () -> Unit, onOpenPermission: (String) -> Unit) -> Unit)? = null,
+    val proactiveDiag: (@Composable (onBack: () -> Unit) -> Unit)? = null,
+    val runStats: (@Composable (onBack: () -> Unit) -> Unit)? = null,
+    val computerAccess: (@Composable (onBack: () -> Unit, onOpenConversation: ((String) -> Unit)?) -> Unit)? = null,
+    val mcpServers: (@Composable (onBack: () -> Unit) -> Unit)? = null,
+    val telegram: (@Composable (onBack: () -> Unit) -> Unit)? = null,
+    val discord: (@Composable (onBack: () -> Unit) -> Unit)? = null,
+    val slack: (@Composable (onBack: () -> Unit) -> Unit)? = null,
+    val selfCheck: (@Composable (com.shlok.ezer.settings.SystemStatus, onBack: () -> Unit) -> Unit)? = null,
+    val developerTraceRows: (@Composable () -> Unit)? = null,
+    val rowSummaries: (@Composable (updateVersion: String?, versionName: String) -> SettingsRowSummaries)? = null,
+    val onMiniAppSelfTest: (suspend () -> List<String>)? = null,
+    val onOpenUrl: (String) -> Unit = {},
 )

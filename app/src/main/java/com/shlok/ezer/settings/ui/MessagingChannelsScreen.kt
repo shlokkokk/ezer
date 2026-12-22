@@ -4,20 +4,11 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.R
-import com.shlok.ezer.channel.ChannelConnectionState
-import com.shlok.ezer.discord.DiscordRuntime
-import com.shlok.ezer.discord.ui.DiscordEntryStatus
-import com.shlok.ezer.slack.SlackRuntime
-import com.shlok.ezer.slack.ui.SlackEntryStatus
-import com.shlok.ezer.telegram.ui.TelegramEntryStatus
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.ListRow
-import com.shlok.ezer.ui.components.StatusPill
 import com.shlok.ezer.ui.components.PageIntro
 import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.RowChevron
@@ -30,12 +21,13 @@ import com.shlok.ezer.ui.theme.EzerIcons
  */
 @Composable
 internal fun MessagingChannelsScreen(
-    telegramState: ChannelConnectionState,
-    telegramBound: Boolean,
+    telegramBadge: (@Composable () -> Unit)?,
     onOpenTelegram: () -> Unit,
-    discord: DiscordRuntime?,
+    hasDiscord: Boolean,
+    discordBadge: (@Composable () -> Unit)?,
     onOpenDiscord: () -> Unit,
-    slack: SlackRuntime?,
+    hasSlack: Boolean,
+    slackBadge: (@Composable () -> Unit)?,
     onOpenSlack: () -> Unit,
     onBack: () -> Unit,
     scrollState: ScrollState = rememberScrollState(),
@@ -56,28 +48,28 @@ internal fun MessagingChannelsScreen(
                 first = true,
                 onClick = onOpenTelegram,
             ) {
-                TelegramEntryStatus(telegramState, telegramBound)
+                telegramBadge?.invoke()
                 RowChevron()
             }
-            if (discord != null) {
+            if (hasDiscord) {
                 ListRow(
                     EzerIcons.Message,
                     stringResource(R.string.discord_title),
                     subtitle = stringResource(R.string.discord_entry_subtitle),
                     onClick = onOpenDiscord,
                 ) {
-                    StatusPill(DiscordEntryStatus(discord))
+                    discordBadge?.invoke()
                     RowChevron()
                 }
             }
-            if (slack != null) {
+            if (hasSlack) {
                 ListRow(
                     EzerIcons.Message,
                     stringResource(R.string.slack_title),
                     subtitle = stringResource(R.string.slack_entry_subtitle),
                     onClick = onOpenSlack,
                 ) {
-                    StatusPill(SlackEntryStatus(slack))
+                    slackBadge?.invoke()
                     RowChevron()
                 }
             }
@@ -87,18 +79,7 @@ internal fun MessagingChannelsScreen(
 
 /** Concise live status summary shown on the Settings Home "Messaging channels" row. */
 @Composable
-internal fun RowScope.MessagingChannelsSummary(
-    telegramState: ChannelConnectionState,
-    discord: DiscordRuntime?,
-    slack: SlackRuntime?,
-) {
-    val discordState = discord?.state?.collectAsState()?.value
-    val slackState = slack?.state?.collectAsState()?.value
-    val connectedCount = countConnectedChannels(
-        telegramConnected = telegramState is ChannelConnectionState.Connected,
-        discordConnected = discordState is ChannelConnectionState.Connected,
-        slackConnected = slackState is ChannelConnectionState.Connected,
-    )
+internal fun RowScope.MessagingChannelsSummary(connectedCount: Int) {
     RowValue(
         if (connectedCount > 0) stringResource(R.string.messaging_channels_connected_count, connectedCount)
         else stringResource(R.string.messaging_channels_none_connected),

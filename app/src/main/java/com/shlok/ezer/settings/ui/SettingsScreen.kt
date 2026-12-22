@@ -5,8 +5,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.shlok.ezer.core.agent.SpeedFlags
 import com.shlok.ezer.ui.components.focusHighlightTarget
-import com.shlok.ezer.telegram.ui.TelegramEntryStatus
 import androidx.activity.compose.BackHandler
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -28,8 +30,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.activity.compose.BackHandler
 import androidx.compose.ui.platform.testTag
-import com.shlok.ezer.ui.components.ValueTone
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.BuildConfig
@@ -37,8 +39,6 @@ import com.shlok.ezer.R
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.cap.sandbox.SandboxState
 import com.shlok.ezer.cap.web.WebProxy
-import com.shlok.ezer.capsule.CapsuleMode
-import com.shlok.ezer.capsule.CapsuleSetup
 import com.shlok.ezer.core.cap.sandbox.SandboxStatus
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
@@ -76,34 +76,17 @@ import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.components.StateCard
 import com.shlok.ezer.ui.components.StatusPill
 import com.shlok.ezer.ui.components.TileTone
+import com.shlok.ezer.ui.components.ValueTone
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
-import com.shlok.ezer.channel.ChannelConnectionState
-import com.shlok.ezer.telegram.ui.TelegramSettingsScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.shlok.ezer.about.ui.AboutCopy
-import com.shlok.ezer.about.ui.TrailingValue
 import com.shlok.ezer.backup.ui.BackupScreen
-import com.shlok.ezer.calls.ui.CallSettingsScreen
-import com.shlok.ezer.capsule.ui.CapsuleEntriesScreen
-import com.shlok.ezer.capsule.ui.CapsuleScreen
-import com.shlok.ezer.capsule.ui.CapsuleSettingsCopy
 import com.shlok.ezer.files.ui.DeviceDirectoriesScreen
-import com.shlok.ezer.mcp.ui.McpScreen
-import com.shlok.ezer.mcp.ui.McpServersScreen
-import com.shlok.ezer.memory.ui.Link
 import com.shlok.ezer.plugin.ui.PluginsScreen
-import com.shlok.ezer.selfcheck.ui.SelfCheckScreen
 import com.shlok.ezer.settings.ui.models.edit
 import com.shlok.ezer.settings.ui.models.refresh
-import com.shlok.ezer.task.ui.RecommendedTasksScreen
-import com.shlok.ezer.task.ui.RunStatsScreen
-import com.shlok.ezer.ui.openInBrowser
-import com.shlok.ezer.memory.MemoryRuntime
-import com.shlok.ezer.memory.ui.MemorySummary
-import com.shlok.ezer.memory.ui.rememberMemorySummary
 
 private const val SHIZUKU_SETUP_GUIDE_URL = "https://shizuku.rikka.app/guide/setup/"
 
@@ -143,6 +126,18 @@ fun SettingsScreen(
     navigator: SettingsNavigator? = null,
     slots: SettingsSlots = SettingsSlots(),
 ) {
+    val configs by store.configs.collectAsState()
+    val roles by store.roles.collectAsState()
+    val groups by store.groups.collectAsState()
+    val visionConfig = remember(configs, roles) { store.configFor(ModelRole.Vision) }
+    var page by rememberSaveable { mutableStateOf(openPage ?: SettingsPage.Home) }
+    var entry by rememberSaveable { mutableStateOf(openPage) }
+    var jumpFrom by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
+    var jumpTo by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
+    fun setJump(v: SettingsJump?) { jumpFrom = v?.from; jumpTo = v?.to }
+    val pageScrolls = rememberSaveable(saver = PageScrolls.Saver) { PageScrolls() }
+    val focusHost = remember { FocusTargetHost() }
+    var explaining by remember { mutableStateOf<Problem?>(null) }
     val effectiveNavigator = navigator ?: remember(
         onOpenModels, onOpenMemory, onOpenSkills, onOpenFiles, onOpenPlans,
         onOpenMiniApps, onOpenAbout, onOpenPersonas, onOpenConversation, onOpenModelRoute,
@@ -159,24 +154,12 @@ fun SettingsScreen(
                 SettingsRoute.Personas -> onOpenPersonas?.invoke()
                 SettingsRoute.Voice -> onOpenModels()
                 SettingsRoute.Calls -> onOpenModels()
-                SettingsRoute.Capsule -> {}
+                SettingsRoute.Capsule -> page = SettingsPage.Capsule
                 is SettingsRoute.Conversation -> onOpenConversation?.invoke(route.conversationId)
                 is SettingsRoute.ModelRoute -> onOpenModelRoute?.invoke(route.route)
             }
         }
     }
-    val configs by store.configs.collectAsState()
-    val roles by store.roles.collectAsState()
-    val groups by store.groups.collectAsState()
-    val visionConfig = remember(configs, roles) { store.configFor(ModelRole.Vision) }
-    var page by rememberSaveable { mutableStateOf(openPage ?: SettingsPage.Home) }
-    var entry by rememberSaveable { mutableStateOf(openPage) }
-    var jumpFrom by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
-    var jumpTo by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
-    fun setJump(v: SettingsJump?) { jumpFrom = v?.from; jumpTo = v?.to }
-    val pageScrolls = rememberSaveable(saver = PageScrolls.Saver) { PageScrolls() }
-    val focusHost = remember { FocusTargetHost() }
-    var explaining by remember { mutableStateOf<Problem?>(null) }
 
     LaunchedEffect(openPage) {
         if (openPage != null) {
@@ -206,19 +189,6 @@ fun SettingsScreen(
     val root = remember { shellManager.root }
     val rootState by root.state.collectAsState()
     LaunchedEffect(Unit) { root.refresh() }
-    val telegram = remember { com.shlok.ezer.telegram.TelegramRuntime.of(context) }
-    val telegramState by telegram.state.collectAsState()
-    val discord = remember { com.shlok.ezer.discord.DiscordRuntime.of(context) }
-    val slack = remember { com.shlok.ezer.slack.SlackRuntime.of(context) }
-    val flags = remember { FeatureFlags.get(context) }
-    val capsulePrefs = remember { com.shlok.ezer.capsule.CapsulePrefs.get(context) }
-    var splashSkip by remember { mutableStateOf(flags.splashSkip()) }
-    var operatingPace by remember { mutableStateOf(flags.operatingPace()) }
-    val capsuleMode by remember(capsulePrefs) { capsulePrefs.capsuleModeChanges() }.collectAsState(capsulePrefs.capsuleMode())
-    var capsuleIdleOpacity by remember { mutableStateOf(capsulePrefs.capsuleIdleOpacity()) }
-    var capsuleCardScale by remember { mutableStateOf(capsulePrefs.capsuleCardScale()) }
-    val language = remember { AppLanguage.current(context) }
-    var speed by remember { mutableStateOf(flags.speedFlags()) }
     val scope = rememberCoroutineScope()
     val sandboxStatus by remember { SandboxState.get(context) }.status.collectAsState()
     val proxies = remember { NetProxyStore.get(context) }
@@ -233,20 +203,19 @@ fun SettingsScreen(
     var webSearch by remember { mutableStateOf<WebSearchConfig?>(null) }
     LaunchedEffect(Unit) { webSearch = withContext(Dispatchers.IO) { searchSettings.get() } }
     val searchWrites = remember { Dispatchers.IO.limitedParallelism(1) }
+    val flags = remember { FeatureFlags.get(context) }
+    var splashSkip by remember { mutableStateOf(flags.splashSkip()) }
+    var operatingPace by remember { mutableStateOf(flags.operatingPace()) }
+    val language = remember { AppLanguage.current(context) }
+    var speed by remember { mutableStateOf(flags.speedFlags()) }
     val deviceDirectories = remember { com.shlok.ezer.settings.DeviceDirectoryStore.get(context) }
     val envVars = remember { com.shlok.ezer.settings.EnvVarStore.get(context) }
-    val mcp = remember { com.shlok.ezer.mcp.McpRuntime.of(context) }
-    val mcpServerList = mcpServers?.servers?.collectAsState()?.value
-    val mcpNetworkOn by mcp.settings.enabled.collectAsState()
-    val mcpUsbOn by mcp.usb.enabled.collectAsState()
-    val relayConfig by mcp.relaySettings.config.collectAsState()
-    val tailscaleConfig by mcp.tailscaleSettings.config.collectAsState()
-    val mcpOn = mcpNetworkOn || mcpUsbOn || remember(relayConfig, tailscaleConfig) { mcp.remoteOn }
-    val mcpClients by mcp.oauth.clients.collectAsState()
-    val mcpTokenClients by mcp.tokenClients.clients.collectAsState()
     val pluginRegistry = remember { com.shlok.ezer.plugin.PluginRegistry.of(context) }
     val pluginRecords by pluginRegistry.plugins.collectAsState()
     val showDeveloper = com.shlok.ezer.record.DetailedTraces.supportedBuild
+    val summaries = slots.rowSummaries?.invoke(updateVersion, BuildConfig.VERSION_NAME) ?: SettingsRowSummaries(
+        mcpServersCount = mcpServers?.servers?.collectAsState()?.value?.size,
+    )
     val back: () -> Unit = {
         focusHost.clear()
         val from = page
@@ -311,17 +280,13 @@ fun SettingsScreen(
             onOpenPhoneOps = { page = SettingsPage.PhoneOps },
             permissions = permissionsSummary(status), onOpenPermissions = { page = SettingsPage.Permissions },
             onOpenMessagingChannels = { page = SettingsPage.MessagingChannels },
-            telegramState = telegramState,
-            discord = discord,
-            slack = slack,
+            summaries = summaries,
             onOpenProactive = { page = SettingsPage.Proactive },
-            readNotices = remember { com.shlok.ezer.proactive.ProactiveRuntime.of(context).enabled }.collectAsState().value,
-            computerAccess = mcpOn, connectedAis = mcpClients.size + mcpTokenClients.size, onOpenComputerAccess = { page = SettingsPage.ComputerAccess },
-            mcpServersCount = mcpServerList?.size, onOpenMcpServers = { page = SettingsPage.McpServers },
-            memorySummary = rememberMemorySummary(remember { MemoryRuntime.of(context) }).value,
+            onOpenComputerAccess = { page = SettingsPage.ComputerAccess },
+            onOpenMcpServers = { page = SettingsPage.McpServers },
             onOpenMemory = onOpenMemory?.let { { effectiveNavigator.open(SettingsRoute.Memory) } },
             onOpenSkills = onOpenSkills?.let { { effectiveNavigator.open(SettingsRoute.Skills) } },
-            capsuleMode = capsuleMode, onOpenCapsule = { page = SettingsPage.Capsule },
+            onOpenCapsule = { page = SettingsPage.Capsule },
             language = language, onOpenLanguage = { page = SettingsPage.Language },
             onOpenBackup = { page = SettingsPage.Backup },
             onOpenPersonas = onOpenPersonas?.let { { effectiveNavigator.open(SettingsRoute.Personas) } },
@@ -342,19 +307,20 @@ fun SettingsScreen(
         )
         SettingsPage.AppAccess -> AppAccessScreen(onBack = back)
         SettingsPage.MessagingChannels -> MessagingChannelsScreen(
-            telegramState = telegramState,
-            telegramBound = telegram.store.account() != null,
+            telegramBadge = summaries.telegramBadge,
             onOpenTelegram = { page = SettingsPage.Telegram },
-            discord = discord,
+            hasDiscord = summaries.hasDiscord,
+            discordBadge = summaries.discordBadge,
             onOpenDiscord = { page = SettingsPage.Discord },
-            slack = slack,
+            hasSlack = summaries.hasSlack,
+            slackBadge = summaries.slackBadge,
             onOpenSlack = { page = SettingsPage.Slack },
             onBack = back,
             scrollState = pageScrolls.of(SettingsPage.MessagingChannels),
         )
-        SettingsPage.Telegram -> TelegramSettingsScreen(telegram, onBack = back)
-        SettingsPage.Discord -> com.shlok.ezer.discord.ui.DiscordSettingsScreen(discord, onBack = back)
-        SettingsPage.Slack -> com.shlok.ezer.slack.ui.SlackSettingsScreen(slack, onBack = back)
+        SettingsPage.Telegram -> slots.telegram?.invoke(back)
+        SettingsPage.Discord -> slots.discord?.invoke(back)
+        SettingsPage.Slack -> slots.slack?.invoke(back)
         SettingsPage.PhoneOps -> {
             LaunchedEffect(Unit) { shellManager.usbScript.refresh() }
             var folderRoots by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -381,10 +347,10 @@ fun SettingsScreen(
                 },
                 onGrantShizuku = {
                     if (!shellManager.shizuku.openGrantPermissionOrApp(context)) {
-                        openInBrowser(context, SHIZUKU_SETUP_GUIDE_URL)
+                        slots.onOpenUrl(SHIZUKU_SETUP_GUIDE_URL)
                     }
                 },
-                onOpenShizukuGuide = { openInBrowser(context, SHIZUKU_SETUP_GUIDE_URL) },
+                onOpenShizukuGuide = { slots.onOpenUrl(SHIZUKU_SETUP_GUIDE_URL) },
                 onOpenRoot = { setJump(SettingsJump(SettingsPage.PhoneOps, SettingsPage.Root)); page = SettingsPage.Root },
                 splashSkip = splashSkip,
                 onSplashSkip = { flags.setSplashSkip(it); splashSkip = it },
@@ -404,19 +370,9 @@ fun SettingsScreen(
         SettingsPage.Permissions -> PermissionsScreen(status, onBack = back, scrollState = pageScrolls.of(SettingsPage.Permissions), onFix = ::fix)
         SettingsPage.AppPace -> AppPaceScreen(operatingPace, onGlobal = { flags.setOperatingPace(it); operatingPace = it }, flags, onBack = back)
         SettingsPage.Language -> LanguageScreen(language, onLanguage = { AppLanguage.set(context, it) }, onBack = back)
-        SettingsPage.Recommendations -> RecommendedTasksScreen(recommendedTasks, onBack = back, onUse = onUseSavedTask)
-        SettingsPage.Capsule -> CapsuleScreen(
-            capsuleMode, onMode = {
-                capsulePrefs.setCapsuleMode(it)
-                if (CapsuleSetup.needsAccessibility(it, ScreenAccessibility.instance.value != null)) onFix(Fix.OpenAccessibility)
-            }, onBack = back,
-            idleOpacity = capsuleIdleOpacity,
-            onIdleOpacity = { capsulePrefs.setCapsuleIdleOpacity(it); capsuleIdleOpacity = it },
-            cardScale = capsuleCardScale,
-            onCardScale = { capsulePrefs.setCapsuleCardScale(it); capsuleCardScale = it },
-            onOpenEntries = { page = SettingsPage.CapsuleEntries },
-        )
-        SettingsPage.CapsuleEntries -> CapsuleEntriesScreen(onBack = back)
+        SettingsPage.Recommendations -> slots.recommendations?.invoke(back, onUseSavedTask)
+        SettingsPage.Capsule -> slots.capsule?.invoke(back) { page = SettingsPage.CapsuleEntries }
+        SettingsPage.CapsuleEntries -> slots.capsuleEntries?.invoke(back)
         SettingsPage.Plugins -> PluginsScreen(
             pluginRegistry, onBack = back,
             envVarCount = envVars.changes.collectAsState(envVars.all()).value.size,
@@ -434,13 +390,12 @@ fun SettingsScreen(
             )
         }
         SettingsPage.Sandbox -> SandboxScreen(onBack = back)
-        SettingsPage.SelfCheck -> SelfCheckScreen(status, onBack = back)
-        SettingsPage.ComputerAccess -> McpScreen(
-            mcp,
-            onBack = back,
-            onOpenConversation = onOpenConversation?.let { { id -> effectiveNavigator.open(SettingsRoute.Conversation(id)) } },
+        SettingsPage.SelfCheck -> slots.selfCheck?.invoke(status, back)
+        SettingsPage.ComputerAccess -> slots.computerAccess?.invoke(
+            back,
+            onOpenConversation?.let { { id -> effectiveNavigator.open(SettingsRoute.Conversation(id)) } },
         )
-        SettingsPage.McpServers -> mcpServers?.let { McpServersScreen(it, onBack = back) }
+        SettingsPage.McpServers -> slots.mcpServers?.invoke(back)
         SettingsPage.Root -> RootScreen(helperRow = status.sdkInt >= Prerequisites.MIN_SDK, onBack = back)
         SettingsPage.Developer -> DeveloperOptionsScreen(
             speed, onSpeed = { flags.setSpeed(it); speed = it }, onBack = back,
@@ -448,12 +403,8 @@ fun SettingsScreen(
             onGrounding = { verified -> scope.launch { withContext(Dispatchers.IO) { store.setVisionGroundingVerified(verified) } } },
             onOpenRunStats = { page = SettingsPage.RunStats },
             onOpenProactiveDiag = { page = SettingsPage.ProactiveDiag },
-            onMiniAppSelfTest = {
-                val miniApps = com.shlok.ezer.miniapp.MiniApps.get(context)
-                val fails = withContext(Dispatchers.IO) { miniApps.selfTest() } + miniApps.probeSelfTest()
-                android.util.Log.i("MiniApps", "self-test: ${if (fails.isEmpty()) "passed" else fails.joinToString(" | ")}")
-                fails
-            },
+            onMiniAppSelfTest = slots.onMiniAppSelfTest,
+            traceRows = slots.developerTraceRows,
             scrollState = pageScrolls.of(SettingsPage.Developer),
         )
         SettingsPage.DeviceDirectories -> DeviceDirectoriesScreen(
@@ -461,10 +412,9 @@ fun SettingsScreen(
             remember { com.shlok.ezer.cap.phone.PhoneServices.of(context).hub },
             onBack = back,
         )
-        SettingsPage.RunStats -> RunStatsScreen(remember { com.shlok.ezer.record.RunRecordStore.of(context).metrics }, onBack = back)
-        SettingsPage.Proactive -> com.shlok.ezer.proactive.ProactiveScreen(onBack = back,
-            onOpenPermission = { openPermission(SettingsPage.Proactive, it) })
-        SettingsPage.ProactiveDiag -> com.shlok.ezer.proactive.ui.ProactiveDiagScreen(onBack = back)
+        SettingsPage.RunStats -> slots.runStats?.invoke(back)
+        SettingsPage.Proactive -> slots.proactive?.invoke(back) { openPermission(SettingsPage.Proactive, it) }
+        SettingsPage.ProactiveDiag -> slots.proactiveDiag?.invoke(back)
         SettingsPage.Backup -> BackupScreen(onBack = back)
     }
     }
@@ -525,28 +475,12 @@ internal fun SettingsContent(
     permissions: Pair<String, ValueTone>? = null,
     onOpenPermissions: () -> Unit = {},
     onOpenMessagingChannels: () -> Unit = {},
-    telegramState: ChannelConnectionState = ChannelConnectionState.NeedsBinding,
-    discord: com.shlok.ezer.discord.DiscordRuntime? = null,
-    slack: com.shlok.ezer.slack.SlackRuntime? = null,
-    
+    summaries: SettingsRowSummaries = SettingsRowSummaries(),
     onOpenProactive: () -> Unit = {},
-    readNotices: Boolean = false,
-    
-    
-    computerAccess: Boolean? = null,
-    
-    connectedAis: Int = 0,
     onOpenComputerAccess: () -> Unit = {},
-    
-    mcpServersCount: Int? = null,
     onOpenMcpServers: () -> Unit = {},
-    
-    memorySummary: MemorySummary? = null,
-    
     onOpenMemory: (() -> Unit)? = null,
     onOpenSkills: (() -> Unit)? = null,
-    
-    capsuleMode: CapsuleMode = CapsuleMode.DEFAULT,
     onOpenCapsule: () -> Unit = {},
     
     language: AppLanguage = AppLanguage.System,
@@ -599,16 +533,16 @@ internal fun SettingsContent(
                 }
             }
             ListRow(EzerIcons.Ripple, stringResource(R.string.proactive_title), onClick = onOpenProactive) {
-                RowValue(stringResource(if (readNotices) R.string.state_on else R.string.state_off)); RowChevron()
+                RowValue(stringResource(if (summaries.readNotices) R.string.state_on else R.string.state_off)); RowChevron()
             }
-            mcpServersCount?.let { count ->
+            summaries.mcpServersCount?.let { count ->
                 ListRow(EzerIcons.Link, stringResource(R.string.mcp_servers_title), onClick = onOpenMcpServers) {
                     RowValue(stringResource(R.string.mcp_servers_count, count)); RowChevron()
                 }
             }
             onOpenSkills?.let { open ->
                 ListRow(EzerIcons.Wrench, stringResource(R.string.memory_skills), onClick = open, modifier = Modifier.testTag("settings-skills")) {
-                    memorySummary?.let { s -> RowValue(pluralStringResource(R.plurals.settings_skills_count, s.skills, s.skills)) }
+                    summaries.skillsCount?.let { count -> RowValue(pluralStringResource(R.plurals.settings_skills_count, count, count)) }
                     RowChevron()
                 }
             }
@@ -617,12 +551,12 @@ internal fun SettingsContent(
         CardGap()
         GroupCard {
             ListRow(EzerIcons.Chats, stringResource(R.string.messaging_channels_title), first = true, onClick = onOpenMessagingChannels) {
-                MessagingChannelsSummary(telegramState, discord, slack)
+                MessagingChannelsSummary(summaries.connectedChannels)
                 RowChevron()
             }
-            computerAccess?.let { on ->
+            summaries.computerAccess?.let { on ->
                 ListRow(EzerIcons.Link, stringResource(R.string.mcp_title), onClick = onOpenComputerAccess) {
-                    RowValue(if (on && connectedAis > 0) stringResource(R.string.connect_ais_in_use, connectedAis)
+                    RowValue(if (on && summaries.connectedAis > 0) stringResource(R.string.connect_ais_in_use, summaries.connectedAis)
                         else stringResource(if (on) R.string.state_on else R.string.state_off))
                     RowChevron()
                 }
@@ -644,7 +578,7 @@ internal fun SettingsContent(
                     EzerIcons.Book, stringResource(R.string.memory_memory), first = onOpenPersonas == null, onClick = open,
                     modifier = Modifier.testTag("settings-memory"),
                 ) {
-                    memorySummary?.let { RowValue(pluralStringResource(R.plurals.settings_memory_count, it.memories, it.memories)) }
+                    summaries.memoryCount?.let { count -> RowValue(pluralStringResource(R.plurals.settings_memory_count, count, count)) }
                     RowChevron()
                 }
             }
@@ -653,8 +587,8 @@ internal fun SettingsContent(
 
         CardGap()
         GroupCard {
-            ListRow(EzerIcons.Ring, CapsuleSettingsCopy.TITLE, first = true, onClick = onOpenCapsule) {
-                RowValue(if (capsuleMode == CapsuleMode.Off) stringResource(R.string.state_turned_off) else CapsuleSettingsCopy.label(capsuleMode))
+            ListRow(EzerIcons.Ring, stringResource(R.string.capsule_settings_title), first = true, onClick = onOpenCapsule) {
+                if (summaries.capsuleModeLabel.isNotEmpty()) RowValue(summaries.capsuleModeLabel)
                 RowChevron()
             }
             ListRow(EzerIcons.Globe, stringResource(R.string.settings_language_appearance), onClick = onOpenLanguage) {
@@ -674,7 +608,7 @@ internal fun SettingsContent(
         CardGap()
         GroupCard {
             ListRow(EzerIcons.Info, stringResource(R.string.settings_about), first = true, onClick = onOpenAbout) {
-                TrailingValue(AboutCopy.settingsValue(updateVersion, versionName))
+                summaries.aboutTrailing?.let { it() }
                 RowChevron()
             }
         }
