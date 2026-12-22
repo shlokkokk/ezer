@@ -21,8 +21,6 @@ import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.EzerSwitch
 import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.RowChevron
-import com.shlok.ezer.task.ui.RunMetricsCopy
-import com.shlok.ezer.task.ui.TraceSettingsRows
 
 data class DevSwitch(
     val id: String, val title: String, val subtitle: String, val checked: Boolean, val change: (Boolean) -> SpeedFlags,
@@ -55,6 +53,7 @@ fun DeveloperOptionsScreen(
     onOpenProactiveDiag: (() -> Unit)? = null,
     
     onMiniAppSelfTest: (suspend () -> List<String>)? = null,
+    traceRows: (@Composable () -> Unit)? = null,
     scrollState: ScrollState = rememberScrollState(),
 ) {
     val scope = rememberCoroutineScope()
@@ -75,9 +74,9 @@ fun DeveloperOptionsScreen(
         }
         GroupLabel(tr(R.string.dev_run_log))
         GroupCard {
-            TraceSettingsRows()
+            traceRows?.invoke()
             if (onOpenRunStats != null) {
-                ListRow(null, RunMetricsCopy.STATS_TITLE, onClick = onOpenRunStats) { RowChevron() }
+                ListRow(null, tr(R.string.metrics_title), onClick = onOpenRunStats) { RowChevron() }
             }
             if (onOpenProactiveDiag != null) {
                 ListRow(null, tr(R.string.proactive_diag_title), onClick = onOpenProactiveDiag, modifier = Modifier.testTag("dev-proactive-diag")) { RowChevron() }

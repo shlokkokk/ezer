@@ -69,16 +69,11 @@ feature:self -> feature:browser
 feature:settings -> app
 feature:settings -> feature:about
 feature:settings -> feature:browser
-feature:settings -> feature:calls
-feature:settings -> feature:capsule
-feature:settings -> feature:channels
 feature:settings -> feature:chat
 feature:settings -> feature:mcp
 feature:settings -> feature:memory
-feature:settings -> feature:miniapp
 feature:settings -> feature:proactive
 feature:settings -> feature:setup
-feature:settings -> feature:task
 feature:settings -> feature:tools
 feature:settings -> feature:voice
 feature:setup -> feature:calls

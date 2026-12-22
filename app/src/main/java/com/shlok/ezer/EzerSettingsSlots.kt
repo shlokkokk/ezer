@@ -1,0 +1,184 @@
+package com.shlok.ezer
+
+import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import com.shlok.ezer.about.ui.AboutCopy
+import com.shlok.ezer.about.ui.TrailingValue
+import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
+import com.shlok.ezer.capsule.CapsuleMode
+import com.shlok.ezer.capsule.CapsulePrefs
+import com.shlok.ezer.capsule.CapsuleSetup
+import com.shlok.ezer.capsule.ui.CapsuleEntriesScreen
+import com.shlok.ezer.capsule.ui.CapsuleScreen
+import com.shlok.ezer.channel.ChannelConnectionState
+import com.shlok.ezer.discord.DiscordRuntime
+import com.shlok.ezer.discord.ui.DiscordEntryStatus
+import com.shlok.ezer.discord.ui.DiscordSettingsScreen
+import com.shlok.ezer.mcp.McpRuntime
+import com.shlok.ezer.mcp.ui.McpScreen
+import com.shlok.ezer.mcp.ui.McpServersScreen
+import com.shlok.ezer.memory.MemoryRuntime
+import com.shlok.ezer.memory.ui.rememberMemorySummary
+import com.shlok.ezer.miniapp.MiniApps
+import com.shlok.ezer.proactive.ProactiveRuntime
+import com.shlok.ezer.proactive.ProactiveScreen
+import com.shlok.ezer.proactive.ui.ProactiveDiagScreen
+import com.shlok.ezer.record.RunRecordStore
+import com.shlok.ezer.selfcheck.ui.SelfCheckScreen
+import com.shlok.ezer.settings.RecommendedTaskStore
+import com.shlok.ezer.settings.ui.Fix
+import com.shlok.ezer.settings.ui.SettingsRowSummaries
+import com.shlok.ezer.settings.ui.SettingsSlots
+import com.shlok.ezer.settings.ui.countConnectedChannels
+import com.shlok.ezer.slack.SlackRuntime
+import com.shlok.ezer.slack.ui.SlackEntryStatus
+import com.shlok.ezer.slack.ui.SlackSettingsScreen
+import com.shlok.ezer.task.ui.RecommendedTasksScreen
+import com.shlok.ezer.task.ui.RunStatsScreen
+import com.shlok.ezer.task.ui.ScreenOffGroup
+import com.shlok.ezer.task.ui.TraceSettingsRows
+import com.shlok.ezer.telegram.TelegramRuntime
+import com.shlok.ezer.telegram.ui.TelegramEntryStatus
+import com.shlok.ezer.telegram.ui.TelegramSettingsScreen
+import com.shlok.ezer.ui.components.StatusPill
+import com.shlok.ezer.ui.openInBrowser
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+@Composable
+internal fun rememberEzerSettingsSlots(
+    app: EzerApp,
+    context: Context,
+    onFix: (Fix) -> Unit,
+): SettingsSlots = remember(app, context) {
+    SettingsSlots(
+        screenOff = { onOpenPermission ->
+            ScreenOffGroup(app.deviceAccessSettings, onOpenPermission)
+        },
+        recommendations = { onSlotBack, onUse ->
+            RecommendedTasksScreen(
+                remember { RecommendedTaskStore.of(context) },
+                onBack = onSlotBack,
+                onUse = onUse,
+            )
+        },
+        capsule = { onSlotBack, onOpenEntries ->
+            val prefs = remember { CapsulePrefs.get(context) }
+            val mode by remember(prefs) { prefs.capsuleModeChanges() }.collectAsState(prefs.capsuleMode())
+            var idleOpacity by remember { mutableStateOf(prefs.capsuleIdleOpacity()) }
+            var cardScale by remember { mutableStateOf(prefs.capsuleCardScale()) }
+            CapsuleScreen(
+                mode,
+                onMode = {
+                    prefs.setCapsuleMode(it)
+                    if (CapsuleSetup.needsAccessibility(
+                            it,
+                            ScreenAccessibility.instance.value != null,
+                        )
+                    ) onFix(Fix.OpenAccessibility)
+                },
+                onBack = onSlotBack,
+                idleOpacity = idleOpacity,
+                onIdleOpacity = { prefs.setCapsuleIdleOpacity(it); idleOpacity = it },
+                cardScale = cardScale,
+                onCardScale = { prefs.setCapsuleCardScale(it); cardScale = it },
+                onOpenEntries = onOpenEntries,
+            )
+        },
+        capsuleEntries = { onSlotBack ->
+            CapsuleEntriesScreen(onBack = onSlotBack)
+        },
+        proactive = { onSlotBack, onOpenPermission ->
+            ProactiveScreen(onBack = onSlotBack, onOpenPermission = onOpenPermission)
+        },
+        proactiveDiag = { onSlotBack ->
+            ProactiveDiagScreen(onBack = onSlotBack)
+        },
+        runStats = { onSlotBack ->
+            RunStatsScreen(remember { RunRecordStore.of(context).metrics }, onBack = onSlotBack)
+        },
+        computerAccess = { onSlotBack, onOpenConv ->
+            McpScreen(app.mcp, onBack = onSlotBack, onOpenConversation = onOpenConv)
+        },
+        mcpServers = { onSlotBack ->
+            McpServersScreen(app.mcpServers, onBack = onSlotBack)
+        },
+        telegram = { onSlotBack ->
+            TelegramSettingsScreen(app.telegram, onBack = onSlotBack)
+        },
+        discord = { onSlotBack ->
+            DiscordSettingsScreen(app.discord, onBack = onSlotBack)
+        },
+        slack = { onSlotBack ->
+            SlackSettingsScreen(app.slack, onBack = onSlotBack)
+        },
+        selfCheck = { status, onSlotBack ->
+            SelfCheckScreen(status, onBack = onSlotBack)
+        },
+        developerTraceRows = {
+            TraceSettingsRows()
+        },
+        rowSummaries = { updateVersion, versionName ->
+            val telegram = remember { TelegramRuntime.of(context) }
+            val telegramState by telegram.state.collectAsState()
+            val telegramBound = telegram.store.account() != null
+            val discord = remember { DiscordRuntime.of(context) }
+            val discordState by discord.state.collectAsState()
+            val slack = remember { SlackRuntime.of(context) }
+            val slackState by slack.state.collectAsState()
+            val connectedChannels = countConnectedChannels(
+                telegramConnected = telegramState is ChannelConnectionState.Connected,
+                discordConnected = discordState is ChannelConnectionState.Connected,
+                slackConnected = slackState is ChannelConnectionState.Connected,
+            )
+            val capsulePrefs = remember { CapsulePrefs.get(context) }
+            val capsuleMode by remember(capsulePrefs) { capsulePrefs.capsuleModeChanges() }
+                .collectAsState(capsulePrefs.capsuleMode())
+            val capsuleLabel = when (capsuleMode) {
+                CapsuleMode.Off -> stringResource(R.string.state_turned_off)
+                CapsuleMode.DuringTasks -> stringResource(R.string.capsule_mode_tasks)
+                CapsuleMode.Always -> stringResource(R.string.capsule_mode_always)
+            }
+            val mcp = remember { McpRuntime.of(context) }
+            val mcpNetworkOn by mcp.settings.enabled.collectAsState()
+            val mcpUsbOn by mcp.usb.enabled.collectAsState()
+            val relayConfig by mcp.relaySettings.config.collectAsState()
+            val tailscaleConfig by mcp.tailscaleSettings.config.collectAsState()
+            val mcpOn = mcpNetworkOn || mcpUsbOn || remember(relayConfig, tailscaleConfig) { mcp.remoteOn }
+            val mcpClients by mcp.oauth.clients.collectAsState()
+            val mcpTokenClients by mcp.tokenClients.clients.collectAsState()
+            val mcpServerList = app.mcpServers.servers.collectAsState().value
+            val readNotices by remember { ProactiveRuntime.of(context).enabled }.collectAsState()
+            val memSummary = rememberMemorySummary(remember { MemoryRuntime.of(context) }).value
+            SettingsRowSummaries(
+                connectedChannels = connectedChannels,
+                hasDiscord = true,
+                hasSlack = true,
+                telegramBadge = { TelegramEntryStatus(telegramState, telegramBound) },
+                discordBadge = { StatusPill(DiscordEntryStatus(discord)) },
+                slackBadge = { StatusPill(SlackEntryStatus(slack)) },
+                readNotices = readNotices,
+                computerAccess = mcpOn,
+                connectedAis = mcpClients.size + mcpTokenClients.size,
+                mcpServersCount = mcpServerList.size,
+                memoryCount = memSummary?.memories,
+                skillsCount = memSummary?.skills,
+                capsuleModeLabel = capsuleLabel,
+                aboutTrailing = { TrailingValue(AboutCopy.settingsValue(updateVersion, versionName)) },
+            )
+        },
+        onMiniAppSelfTest = {
+            val miniApps = MiniApps.get(context)
+            val fails = withContext(Dispatchers.IO) { miniApps.selfTest() } + miniApps.probeSelfTest()
+            android.util.Log.i("MiniApps", "self-test: ${if (fails.isEmpty()) "passed" else fails.joinToString(" | ")}")
+            fails
+        },
+        onOpenUrl = { url -> openInBrowser(context, url) },
+    )
+}

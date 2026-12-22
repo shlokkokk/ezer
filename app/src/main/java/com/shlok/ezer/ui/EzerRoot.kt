@@ -479,7 +479,10 @@ internal fun EzerRoot(
                         com.shlok.ezer.settings.ui.SettingsRoute.Personas -> nav.push(Route.Persona)
                         com.shlok.ezer.settings.ui.SettingsRoute.Voice -> nav.push(Route.VoiceModel)
                         com.shlok.ezer.settings.ui.SettingsRoute.Calls -> nav.push(Route.Calls)
-                        com.shlok.ezer.settings.ui.SettingsRoute.Capsule -> nav.push(Route.Settings)
+                        com.shlok.ezer.settings.ui.SettingsRoute.Capsule -> {
+                            settingsOpen = SettingsPage.Capsule
+                            if (nav.current != Route.Settings) nav.push(Route.Settings)
+                        }
                         is com.shlok.ezer.settings.ui.SettingsRoute.Conversation -> {
                             app.chat.openConversation(route.conversationId)
                             nav.reset()
@@ -496,13 +499,7 @@ internal fun EzerRoot(
                     }
                 }
             }
-            val settingsSlots = remember(app) {
-                com.shlok.ezer.settings.ui.SettingsSlots(
-                    screenOff = { onOpenPermission ->
-                        com.shlok.ezer.task.ui.ScreenOffGroup(app.deviceAccessSettings, onOpenPermission)
-                    },
-                )
-            }
+            val settingsSlots = com.shlok.ezer.rememberEzerSettingsSlots(app, context, onFix)
             SettingsScreen(store, status, release, onFix, onBack = back, onOpenMemory = { nav.push(Route.Memory) }, onOpenSkills = { nav.push(Route.Skills) },
                 onUseSavedTask = { prompt -> if (app.chat.openSharedDraft(SharedDraft("", prompt), inCurrentConversation = false)) nav.reset() },
                 onOpenConversation = { app.chat.openConversation(it); nav.reset() },
