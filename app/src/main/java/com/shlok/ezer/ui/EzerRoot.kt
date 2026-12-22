@@ -1,6 +1,7 @@
 package com.shlok.ezer.ui
 
 import android.os.Build
+import com.shlok.ezer.platform.InAppLinks
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
