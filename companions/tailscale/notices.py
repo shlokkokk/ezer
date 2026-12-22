@@ -29,7 +29,9 @@ stdlib = goroot if os.path.isfile(os.path.join(goroot, "LICENSE")) else os.path.
 parts = [f"Go standard library ({gover})\n\n" + license_text(stdlib)]
 for path, version in mods:
     parts.append(f"{path} {version}\n\n" + license_text(os.path.join(modcache, escape(path) + "@" + version)))
-out = os.path.join(root, "app/src/main/assets/licenses/Tailscale.txt")
+sys.path.insert(0, os.path.join(root, "tools"))
+from repo_paths import asset_path as _asset_path
+out = _asset_path(root, "licenses/Tailscale.txt")
 with open(out, "w", encoding="utf-8") as f:
     f.write("Licenses of the code linked into libezerts.so (companions/tailscale).\n\n")
     f.write(("\n\n" + "=" * 72 + "\n\n").join(parts) + "\n")
