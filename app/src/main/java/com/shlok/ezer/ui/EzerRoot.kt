@@ -64,6 +64,7 @@ import com.shlok.ezer.chat.ui.ChatWithDrawer
 import com.shlok.ezer.chat.ui.SourceScreen
 import com.shlok.ezer.chat.ui.SourceViewModel
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
+import com.shlok.ezer.ezerModelVoiceSlots
 import com.shlok.ezer.files.ui.FileLibraryScreen
 import com.shlok.ezer.memory.MemoryRuntime
 import com.shlok.ezer.memory.ui.MemoryDataScreen
@@ -77,8 +78,8 @@ import com.shlok.ezer.settings.SystemStatusMonitor
 import com.shlok.ezer.settings.ui.Fix
 import com.shlok.ezer.settings.ui.PersonaScreen
 import com.shlok.ezer.settings.ui.PhoneSetupScreen
-import com.shlok.ezer.settings.ui.SettingsModelRoute
 import com.shlok.ezer.settings.ui.SettingsPage
+import com.shlok.ezer.settings.ui.SettingsRoute
 import com.shlok.ezer.settings.ui.SettingsScreen
 import com.shlok.ezer.settings.ui.UsageScreen
 import com.shlok.ezer.settings.ui.models.ImageModelScreen
@@ -376,7 +377,7 @@ internal fun EzerRoot(
         Route.ModelSetup -> {
             val inOnboarding = onboarding == OnboardingStep.Model
             ModelSetupScreen(
-                store, onboarding = inOnboarding,
+                store, onboarding = inOnboarding, voice = ezerModelVoiceSlots,
                 onBack = { if (inOnboarding) goOnboarding(OnboardingStep.Welcome) else nav.back() },
                 onDone = {
                     if (inOnboarding) {
@@ -462,42 +463,13 @@ internal fun EzerRoot(
                 }
         }
         Route.Settings -> {
-            val settingsNavigator = remember(nav, app, context) {
-                com.shlok.ezer.settings.ui.SettingsNavigator { route ->
-                    when (route) {
-                        com.shlok.ezer.settings.ui.SettingsRoute.Models -> nav.push(Route.Models)
-                        com.shlok.ezer.settings.ui.SettingsRoute.Memory -> nav.push(Route.Memory)
-                        com.shlok.ezer.settings.ui.SettingsRoute.Skills -> nav.push(Route.Skills)
-                        com.shlok.ezer.settings.ui.SettingsRoute.Files -> {
-                            filesFromDrawer = false
-                            filesConversation = app.chat.ui.value.conversationId
-                            nav.push(Route.Files)
-                        }
-                        com.shlok.ezer.settings.ui.SettingsRoute.Plans -> nav.push(Route.Plans)
-                        com.shlok.ezer.settings.ui.SettingsRoute.MiniApps -> nav.push(Route.MiniApps)
-                        com.shlok.ezer.settings.ui.SettingsRoute.About -> nav.push(Route.About)
-                        com.shlok.ezer.settings.ui.SettingsRoute.Personas -> nav.push(Route.Persona)
-                        com.shlok.ezer.settings.ui.SettingsRoute.Voice -> nav.push(Route.VoiceModel)
-                        com.shlok.ezer.settings.ui.SettingsRoute.Calls -> nav.push(Route.Calls)
-                        com.shlok.ezer.settings.ui.SettingsRoute.Capsule -> {
-                            settingsOpen = SettingsPage.Capsule
-                            if (nav.current != Route.Settings) nav.push(Route.Settings)
-                        }
-                        is com.shlok.ezer.settings.ui.SettingsRoute.Conversation -> {
-                            app.chat.openConversation(route.conversationId)
-                            nav.reset()
-                        }
-                        is com.shlok.ezer.settings.ui.SettingsRoute.ModelRoute -> nav.push(when (route.route) {
-                            SettingsModelRoute.Usage -> Route.Usage
-                            SettingsModelRoute.Speech -> Route.SpeechModel
-                            SettingsModelRoute.Voice -> Route.VoiceModel
-                            SettingsModelRoute.CallMode -> Route.CallMode
-                            SettingsModelRoute.VoiceServices -> Route.VoiceServices
-                            SettingsModelRoute.Image -> Route.ImageModel
-                            SettingsModelRoute.Video -> Route.VideoModel
-                        })
-                    }
-                }
+            val settingsNavigator = remember(nav, app) {
+                ShellSettingsNavigator(
+                    nav,
+                    prepareFiles = { filesFromDrawer = false; filesConversation = app.chat.ui.value.conversationId },
+                    openConversation = { app.chat.openConversation(it) },
+                    showSettingsPage = { settingsOpen = it },
+                )
             }
             val settingsSlots = com.shlok.ezer.rememberEzerSettingsSlots(app, context, onFix)
             SettingsScreen(store, status, release, onFix, onBack = back, onOpenMemory = { nav.push(Route.Memory) }, onOpenSkills = { nav.push(Route.Skills) },
@@ -511,22 +483,12 @@ internal fun EzerRoot(
                 updateVersion = updateState.update?.version, onOpenAbout = { nav.push(Route.About) },
                 mcpServers = app.mcpServers,
                 openPage = settingsOpen, openFocus = settingsFocus, onPageOpened = { settingsOpen = null; settingsFocus = null },
-                onOpenModelRoute = { route ->
-                    nav.push(when (route) {
-                        SettingsModelRoute.Usage -> Route.Usage
-                        SettingsModelRoute.Speech -> Route.SpeechModel
-                        SettingsModelRoute.Voice -> Route.VoiceModel
-                        SettingsModelRoute.CallMode -> Route.CallMode
-                        SettingsModelRoute.VoiceServices -> Route.VoiceServices
-                        SettingsModelRoute.Image -> Route.ImageModel
-                        SettingsModelRoute.Video -> Route.VideoModel
-                    })
-                },
+                onOpenModelRoute = { settingsNavigator.open(SettingsRoute.ModelRoute(it)) },
                 navigator = settingsNavigator,
                 slots = settingsSlots,
             )
         }
-        Route.Models -> ModelsScreen(store, onBack = back, onOpenSpeech = { nav.push(Route.SpeechModel) }, onOpenVoice = { nav.push(Route.VoiceModel) }, onOpenImage = { nav.push(Route.ImageModel) }, onOpenVideo = { nav.push(Route.VideoModel) }, onOpenUsage = { nav.push(Route.Usage) }, onOpenVoiceCatalog = { nav.push(Route.VoiceServices) }, onOpenCallMode = { nav.push(Route.CallMode) },
+        Route.Models -> ModelsScreen(store, voice = ezerModelVoiceSlots, onBack = back, onOpenSpeech = { nav.push(Route.SpeechModel) }, onOpenVoice = { nav.push(Route.VoiceModel) }, onOpenImage = { nav.push(Route.ImageModel) }, onOpenVideo = { nav.push(Route.VideoModel) }, onOpenUsage = { nav.push(Route.Usage) }, onOpenVoiceCatalog = { nav.push(Route.VoiceServices) }, onOpenCallMode = { nav.push(Route.CallMode) },
             onOpenWebSearch = { settingsOpen = SettingsPage.WebSearch; nav.push(Route.Settings) })
         Route.VoiceModel -> VoiceModelScreen(store, onBack = back, onAsk = { ask ->
             com.shlok.ezer.settings.ui.models.VendorDirectoryRequest.pending.value = ask
@@ -728,15 +690,4 @@ internal fun EzerRoot(
         onStarred = { StarPromptState(context).markStarred(); starPrompt = false },
         onDismiss = { starPrompt = false },
     )
-}
-
-private fun com.shlok.ezer.core.self.SelfScreen.route(): Route = when (this) {
-    com.shlok.ezer.core.self.SelfScreen.Chat -> Route.Chat
-    com.shlok.ezer.core.self.SelfScreen.Settings -> Route.Settings
-    com.shlok.ezer.core.self.SelfScreen.Memory -> Route.Memory
-    com.shlok.ezer.core.self.SelfScreen.Plans -> Route.Plans
-    com.shlok.ezer.core.self.SelfScreen.Browser -> Route.Browser
-    com.shlok.ezer.core.self.SelfScreen.Models -> Route.Models
-    com.shlok.ezer.core.self.SelfScreen.Usage -> Route.Usage
-    com.shlok.ezer.core.self.SelfScreen.About -> Route.About
 }

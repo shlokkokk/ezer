@@ -62,7 +62,6 @@ feature:self -> feature:browser
 feature:settings -> app
 feature:settings -> feature:about
 feature:settings -> feature:browser
-feature:settings -> feature:chat
 feature:settings -> feature:mcp
 feature:settings -> feature:memory
 feature:settings -> feature:proactive

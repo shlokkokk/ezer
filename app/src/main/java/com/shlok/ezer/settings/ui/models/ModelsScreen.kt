@@ -47,7 +47,7 @@ import com.shlok.ezer.ui.theme.EzerType
 
 @Composable
 fun ModelsScreen(
-    store: ProviderStore, onBack: () -> Unit,
+    store: ProviderStore, voice: ModelVoiceSlots, onBack: () -> Unit,
     onOpenSpeech: (() -> Unit)? = null,
     onOpenVoice: (() -> Unit)? = null,
     onOpenImage: (() -> Unit)? = null,
@@ -57,7 +57,7 @@ fun ModelsScreen(
     onOpenCallMode: (() -> Unit)? = null,
     onOpenWebSearch: (() -> Unit)? = null,
 ) {
-    ModelSetupScreen(store, onboarding = false, onBack = onBack, onDone = onBack, onOpenSpeech = onOpenSpeech, onOpenVoice = onOpenVoice, onOpenImage = onOpenImage, onOpenVideo = onOpenVideo, onOpenUsage = onOpenUsage, onOpenVoiceCatalog = onOpenVoiceCatalog, onOpenCallMode = onOpenCallMode, onOpenWebSearch = onOpenWebSearch)
+    ModelSetupScreen(store, onboarding = false, voice = voice, onBack = onBack, onDone = onBack, onOpenSpeech = onOpenSpeech, onOpenVoice = onOpenVoice, onOpenImage = onOpenImage, onOpenVideo = onOpenVideo, onOpenUsage = onOpenUsage, onOpenVoiceCatalog = onOpenVoiceCatalog, onOpenCallMode = onOpenCallMode, onOpenWebSearch = onOpenWebSearch)
 }
 
 @Composable

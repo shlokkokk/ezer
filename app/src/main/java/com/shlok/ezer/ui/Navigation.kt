@@ -28,6 +28,17 @@ import com.shlok.ezer.ui.theme.EzerTheme
 
 enum class Route { Chat, Settings, Memory, Skills, Plans, Browser, Files, Run, Source, PhoneSetup, Models, Usage, SpeechModel, VoiceModel, ImageModel, Welcome, ModelSetup, About, License, UpdateMirrors, Teach, Calls, Report, Playback, Persona, VoiceCatalog, RealtimeVoice, VoiceServices, CallMode, CallThink, VoiceCall, VideoModel, VoicePacks, MiniApps }
 
+internal fun com.shlok.ezer.core.self.SelfScreen.route(): Route = when (this) {
+    com.shlok.ezer.core.self.SelfScreen.Chat -> Route.Chat
+    com.shlok.ezer.core.self.SelfScreen.Settings -> Route.Settings
+    com.shlok.ezer.core.self.SelfScreen.Memory -> Route.Memory
+    com.shlok.ezer.core.self.SelfScreen.Plans -> Route.Plans
+    com.shlok.ezer.core.self.SelfScreen.Browser -> Route.Browser
+    com.shlok.ezer.core.self.SelfScreen.Models -> Route.Models
+    com.shlok.ezer.core.self.SelfScreen.Usage -> Route.Usage
+    com.shlok.ezer.core.self.SelfScreen.About -> Route.About
+}
+
 enum class PageStyle {
     
     PlainList,

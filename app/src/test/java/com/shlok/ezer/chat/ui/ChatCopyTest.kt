@@ -321,7 +321,7 @@ class ChatCopyTest {
         val chatWs = com.shlok.ezer.cap.sandbox.WorkspaceUsage(
             dirName = "c-chat1", conversationId = "chat1", title = "casual chat", bytes = 512L, busy = false, projectId = null,
         )
-        assertEquals("Project · Ezer development", SandboxCopy.workspaceTitle(projectWs))
-        assertEquals("casual chat", SandboxCopy.workspaceTitle(chatWs))
+        assertEquals("Project · Ezer development", SandboxCopy.workspaceTitle(projectWs, ChatCopy::plainTitle))
+        assertEquals("casual chat", SandboxCopy.workspaceTitle(chatWs, ChatCopy::plainTitle))
     }
 }
