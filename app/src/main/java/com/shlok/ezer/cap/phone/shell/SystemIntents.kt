@@ -17,6 +17,7 @@ object SystemIntents {
 
     
     const val MAIN_PAGE_CLASS = AppLaunch.MAIN_PAGE_CLASS
+    const val PAIRING_CODE_RECEIVER_CLASS = "com.shlok.ezer.setup.PairingCodeReceiver"
 
     
     data class Handler(val packageName: String, val className: String, val system: Boolean)

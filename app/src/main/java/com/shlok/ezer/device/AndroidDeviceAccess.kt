@@ -16,19 +16,16 @@ import com.shlok.ezer.core.device.CredentialKind
 import com.shlok.ezer.core.device.CredentialProbe
 import com.shlok.ezer.core.device.DeviceAccess
 import com.shlok.ezer.core.device.DeviceAccessPort
+import com.shlok.ezer.core.device.DeviceAccessStore
 import com.shlok.ezer.core.device.DeviceCredential
 import com.shlok.ezer.core.device.DeviceState
 import com.shlok.ezer.core.device.shell.KeyInjection
-import com.shlok.ezer.settings.DeviceAccessSettings
-import com.shlok.ezer.settings.KeystoreKeyCipher
 import com.shlok.ezer.shell.IEzerShell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import java.io.File
 
-class AndroidDeviceAccess(context: Context, helper: () -> IEzerShell?) {
-    val settings = DeviceAccessSettings(File(context.filesDir, "settings"), KeystoreKeyCipher("ezer-device-access"))
+class AndroidDeviceAccess(context: Context, settings: DeviceAccessStore, helper: () -> IEzerShell?) {
     val access = DeviceAccess(AndroidDeviceAccessPort(context, helper), settings)
 
     interface Owner {

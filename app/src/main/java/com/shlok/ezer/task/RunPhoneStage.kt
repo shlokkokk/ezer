@@ -252,9 +252,9 @@ internal suspend fun TaskRun.assembleGate(ph: RunPhone): TaskGate {
     val states = ph.states
     val app = service.application as EzerApp
     val unlockAuthorized = taskUnlockAuthorization(provenance.origin, channelPeer,
-        unlockEnabled = { app.deviceAccess.settings.enabled }, channelUnlock = app.channels::unlockCheck)
+        unlockEnabled = { app.deviceAccessSettings.enabled }, channelUnlock = app.channels::unlockCheck)
     fun useLocalUnlock() = (provenance.origin == RunOrigin.Ui || provenance.origin == RunOrigin.Trigger) &&
-        app.deviceAccess.settings.enabled
+        app.deviceAccessSettings.enabled
     var unlockWasLocal = false
     val taskGate = TaskGate(states.locked, shellUp,
         refreshLocked = states::refresh,
@@ -291,14 +291,14 @@ internal suspend fun TaskRun.assembleGate(ph: RunPhone): TaskGate {
         onRecoveryFailure = { status -> service.notifyUnlockRecoveryNeeded(conversationId, status) },
         unlockFailureMessage = { status ->
             val local = provenance.origin == RunOrigin.Ui || unlockWasLocal
-            val config = app.deviceAccess.settings.config.value
+            val config = app.deviceAccessSettings.config.value
             when {
                 status == DeviceAccess.KEYS_REFUSED -> unlockKeysRefusedMessage()
                 else -> unlockFailureLine(paused = if (local) config.localBlocked else config.blocked)
             }
         },
         allowVirtualDisplayWhileLocked = {
-            app.deviceAccess.settings.config.value.virtualDisplayWhileLocked
+            app.deviceAccessSettings.config.value.virtualDisplayWhileLocked
         },
     ) {
         moveBackTarget(ph)

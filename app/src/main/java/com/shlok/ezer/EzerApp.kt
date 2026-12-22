@@ -115,6 +115,8 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     com.shlok.ezer.calls.OwnerQuestions.Owner,
     com.shlok.ezer.cap.phonedata.AndroidPhoneData.Owner,
     com.shlok.ezer.device.AndroidDeviceAccess.Owner,
+    com.shlok.ezer.settings.DeviceAccessSettings.Owner,
+    com.shlok.ezer.contracts.WorkspaceLookup.Owner,
     com.shlok.ezer.settings.UsageOwner {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -177,7 +179,13 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     }
 
     
-    override val deviceAccess by lazy { com.shlok.ezer.device.AndroidDeviceAccess(this) { phone.hub.shell.value } }
+    override val workspaceLookup: com.shlok.ezer.contracts.WorkspaceLookup get() = workspaceResolver
+
+    override val deviceAccessSettings by lazy {
+        com.shlok.ezer.settings.DeviceAccessSettings(java.io.File(filesDir, "settings"), com.shlok.ezer.settings.KeystoreKeyCipher("ezer-device-access"))
+    }
+
+    override val deviceAccess by lazy { com.shlok.ezer.device.AndroidDeviceAccess(this, deviceAccessSettings) { phone.hub.shell.value } }
 
     
     override val mcp by lazy {
@@ -503,7 +511,9 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     }
 
     
-    val chatMedia by lazy { com.shlok.ezer.media.ChatMedia(this) { com.shlok.ezer.voice.speakReadAloud(this, it) } }
+    val chatMedia by lazy {
+        com.shlok.ezer.media.ChatMedia(this, workspaceResolver, voicePlayer::play) { com.shlok.ezer.voice.speakReadAloud(this, it) }
+    }
 
     
     override lateinit var teach: TeachRuntime

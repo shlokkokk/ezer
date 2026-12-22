@@ -17,7 +17,6 @@ import com.shlok.ezer.core.device.shell.PairingChannelHealth
 import com.shlok.ezer.core.device.shell.PairingDiscovery
 import com.shlok.ezer.core.device.shell.PhoneSetupFlow
 import com.shlok.ezer.cap.phone.shell.SystemIntents
-import com.shlok.ezer.setup.PairingCodeReceiver
 
 sealed interface PairingNotice {
     
@@ -154,7 +153,7 @@ object PairingNotifier {
                 val input = RemoteInput.Builder(KEY_CODE).setLabel(PhoneSetupCopy.NOTIFY_INPUT_LABEL).setAllowFreeFormInput(true).build()
                 val reply = PendingIntent.getBroadcast(
                     context, 1,
-                    Intent(context, PairingCodeReceiver::class.java).apply { notice.port?.let { putExtra(EXTRA_PORT, it) } },
+                    Intent().setClassName(context, SystemIntents.PAIRING_CODE_RECEIVER_CLASS).apply { notice.port?.let { putExtra(EXTRA_PORT, it) } },
                     PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 )
                 val action = Notification.Action.Builder(null, PhoneSetupCopy.NOTIFY_ACTION, reply)

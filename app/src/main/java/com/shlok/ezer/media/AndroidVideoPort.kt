@@ -5,6 +5,8 @@ import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
 import android.webkit.MimeTypeMap
 import com.shlok.ezer.cap.sandbox.SandboxDirs
+import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.contracts.WorkspaceLookup
 import com.shlok.ezer.core.cap.video.SavedVideo
 import com.shlok.ezer.core.cap.video.VideoError
 import com.shlok.ezer.core.cap.video.VideoFrame
@@ -25,7 +27,7 @@ class AndroidVideoPort(
     private val conversationId: String,
 ) : VideoPort {
     private val dirs by lazy { SandboxDirs(context) }
-    private val workspace: File by lazy { dirs.workspace(com.shlok.ezer.chat.WorkspaceResolver.resolveFor(context, conversationId)) }
+    private val workspace: File by lazy { dirs.workspace(WorkspaceKey.parse(WorkspaceLookup.of(context).workspaceWireOf(conversationId))) }
 
     override suspend fun info(path: String): VideoInfo = probe(path) { g, r ->
         val m = VideoProbe.meta(r)
