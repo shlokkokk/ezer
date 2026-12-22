@@ -57,7 +57,7 @@ class McpRuntime(
     val state: StateFlow<McpServerState> = _state.asStateFlow()
     @Volatile private var host: RemoteHost? = null
     private var hostListen = McpModes.Listen.Off
-    private val records: RunExportSource? = (tasks as? RemoteTaskHub)?.let { hub -> RemoteRunExport(hub) { (context.applicationContext as com.shlok.ezer.EzerApp).runRecords } }
+    private val records: RunExportSource? = (tasks as? RemoteTaskHub)?.let { hub -> RemoteRunExport(hub) { com.shlok.ezer.record.RunRecordStore.of(context).let { it } } }
     
     val taskLog = RemoteTaskLog(File(context.filesDir, RemoteTaskLog.FILE))
     
@@ -74,7 +74,7 @@ class McpRuntime(
             com.shlok.ezer.miniapp.MiniAppTransfer.install(context, content, com.shlok.ezer.core.miniapp.AppOrigin.Imported)
         },
         protocol = McpEndpoint,
-        desk = com.shlok.ezer.frontdesk.ExternalDeskEntry(context.applicationContext as com.shlok.ezer.EzerApp, tasks.fileAccess?.uploads))
+        desk = com.shlok.ezer.frontdesk.ExternalDeskEntry.of(context, tasks.fileAccess?.uploads))
     
     val oauth = com.shlok.ezer.core.remote.RemoteOAuth(
         issuer = { publicBase() },

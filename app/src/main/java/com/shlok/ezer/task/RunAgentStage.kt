@@ -7,7 +7,6 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import android.view.Display
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.channel.ownerTargets
 import com.shlok.ezer.cap.web.LazyWebPort
 import com.shlok.ezer.cap.web.WebHandover
@@ -242,8 +241,11 @@ internal suspend fun TaskRun.assembleTakeover(a: RunAssembly, agent: AgentLoop, 
 }
 
 internal fun TaskRun.askPeer(): com.shlok.ezer.core.run.ChannelPeer? = channelPeer ?: if (provenance.origin == RunOrigin.Trigger) {
-    val app = service.application as EzerApp
-    runCatching { app.channels.ownerTargets(com.shlok.ezer.channel.ChannelActivity.lastActive(app)).firstOrNull() }.getOrNull()
+    runCatching {
+        com.shlok.ezer.channel.RemoteChannels.of(service.application)
+            .ownerTargets(com.shlok.ezer.channel.ChannelActivity.lastActive(service.application))
+            .firstOrNull()
+    }.getOrNull()
 } else null
 
 private fun webTakeoverActions(context: Context, waitKey: Int, runKey: String?): (WebHandover.Action) -> Unit = { action ->

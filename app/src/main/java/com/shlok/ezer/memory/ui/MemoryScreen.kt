@@ -1,7 +1,6 @@
 package com.shlok.ezer.memory.ui
 
 import androidx.compose.ui.platform.LocalContext
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
 import androidx.compose.ui.res.stringResource
@@ -63,7 +62,7 @@ private val MEMORY_KINDS get() = listOf(MemoryKind.fact to tr(R.string.memory_ab
 @Composable
 internal fun rememberMemoryViewModel(runtime: MemoryRuntime): State<MemoryViewModel?> {
     val scope = rememberCoroutineScope()
-    val app = LocalContext.current.applicationContext as EzerApp
+    val appContext = LocalContext.current.applicationContext
     return produceState<MemoryViewModel?>(null, runtime) {
         value = withContext(Dispatchers.IO) {
             val bundled = GuideCatalog.loadBundled()
@@ -72,7 +71,7 @@ internal fun rememberMemoryViewModel(runtime: MemoryRuntime): State<MemoryViewMo
                 onForgotten = { id -> runtime.scope.launch(Dispatchers.IO) { runtime.stripMemory(setOf(id)) } },
                 runnableScripts = bundled.runnableScripts(),
                 builtinSkillNames = bundled.items.map { it.name }.toSet(),
-                onSkillRetired = { app.teach.forget(it) },
+                onSkillRetired = { com.shlok.ezer.teach.TeachRuntime.orNull(appContext)?.forget(it) },
             )
         }
     }

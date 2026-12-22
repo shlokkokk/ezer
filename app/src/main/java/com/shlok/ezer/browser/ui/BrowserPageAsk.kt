@@ -144,7 +144,6 @@ internal fun pageAskTitle(raw: String?): String = ChatCopy.plainTitle(AttachedPa
 
 @Stable
 class PageChat(private val context: Context, private val browser: UserBrowser, private val scope: CoroutineScope) {
-    private val app = context.applicationContext as EzerApp
     private val store = ConversationStore.shared(context)
     private val model = CapsuleModel()
     private val toolLabels by lazy { ToolLabels() }
@@ -270,7 +269,7 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private suspend fun watch(id: String) {
-        app.taskState.runs.map { runs -> runs.firstOrNull { it.conversationId == id } }.flatMapLatest { r ->
+        com.shlok.ezer.task.TaskCenterState.of(context).runs.map { runs -> runs.firstOrNull { it.conversationId == id } }.flatMapLatest { r ->
             if (r == null) flowOf(null)
             else combine(r.state, r.takeoverStage, r.activities, r.steers) { s, st, acts, steers ->
                 r to CapsuleRun(r.key, r.conversationId, s, st, r.shownGoal, exchangeOf(r, s, acts), runId = r.runId.value, onScreen = true, steers = steers)
@@ -330,7 +329,7 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
         val id = conversationId ?: return
         val p = past ?: return
         val live = listOfNotNull(card).let { CapsuleThreads.liveTail(it, id, p.mapNotNull { t -> t.turn.runId }.toSet()) }
-        thread = CapsuleThreads.build(p, shown, live, app.taskState.summarizing.value) { r ->
+        thread = CapsuleThreads.build(p, shown, live, com.shlok.ezer.task.TaskCenterState.of(context).summarizing.value) { r ->
             CapsuleThreads.places(r.run.exchange?.activities.orEmpty(), ::appLabel)
         }
     }

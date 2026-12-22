@@ -1,7 +1,7 @@
 package com.shlok.ezer.frontdesk
 
+import android.content.Context
 import android.net.Uri
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.sandbox.SharedFile
@@ -44,18 +44,67 @@ import java.security.MessageDigest
 import java.util.UUID
 
 class ExternalDeskEntry(
-    private val app: EzerApp,
-    
+    private val context: Context,
+    private val conversations: ConversationStore,
+    private val desks: DeskRegistry,
+    private val deskTurns: DeskTurns,
+    private val buildTextDeskBrain: (conversationId: String, mainOverride: com.shlok.ezer.settings.ModelChoice?, via: String?) -> com.shlok.ezer.core.frontdesk.DeskBrain?,
     override val uploads: RemoteUploads?,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 ) : ExternalDesk {
-    private val conversations: ConversationStore get() = app.conversations
-    private val latest = LatestConversations(File(app.filesDir, "external-desk/latest.json"))
+    private val latest = LatestConversations(File(context.filesDir, "external-desk/latest.json"))
     private val pending = PendingDeskReplies(conversations)
 
     
-    private val holds = ClientHolds(File(app.filesDir, "external-desk/holds.json"))
+    private val holds = ClientHolds(File(context.filesDir, "external-desk/holds.json"))
     private val writes = DeskWriteFailures()
+
+    interface Owner {
+        fun externalDesk(uploads: RemoteUploads?): ExternalDeskEntry
+    }
+
+    companion object {
+        fun of(context: Context, uploads: RemoteUploads?): ExternalDeskEntry =
+            (context.applicationContext as? Owner)?.externalDesk(uploads)
+                ?: error("Application (${context.applicationContext.javaClass.name}) must implement ExternalDeskEntry.Owner")
+
+        private const val TAG = "EzerExternalDesk"
+        private const val INBOX = "inbox"
+        private const val CHUNK = 128 * 1024
+        private const val LIST_SIZE = 20
+
+        
+        const val DESK_RECHECK_MS = 100L
+
+        fun chunk(input: java.io.InputStream, offset: Long): ByteArray {
+            var skip = offset
+            while (skip > 0) {
+                val n = input.skip(skip)
+                if (n <= 0) { if (input.read() < 0) return ByteArray(0); skip-- } else skip -= n
+            }
+            val out = java.io.ByteArrayOutputStream()
+            val buf = ByteArray(16 * 1024)
+            while (out.size() < CHUNK) {
+                val n = input.read(buf, 0, minOf(buf.size, CHUNK - out.size()))
+                if (n < 0) break
+                out.write(buf, 0, n)
+            }
+            return out.toByteArray()
+        }
+
+        fun idOf(prefix: String, key: String): String =
+            prefix + MessageDigest.getInstance("SHA-256").digest(key.toByteArray()).take(6).joinToString("") { "%02x".format(it) }
+
+        fun kindOf(name: String): String = when {
+            mimeOf(name).startsWith("image/") -> "image"
+            mimeOf(name).startsWith("video/") -> "video"
+            mimeOf(name).startsWith("audio/") -> "audio"
+            else -> "file"
+        }
+
+        fun mimeOf(name: String): String =
+            android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"
+    }
 
     private fun saveFailed(): Nothing = throw ExternalDesk.Refused(tr(R.string.external_save_failed))
 
@@ -80,7 +129,7 @@ class ExternalDeskEntry(
         val note = target.note
         val before = target.before
         val brain = if (attachments.isEmpty()) {
-            textDeskBrain(app, id, conversations.runMainChoice(id), via = caller.label)
+            buildTextDeskBrain(id, conversations.runMainChoice(id), caller.label)
                 ?: throw ExternalDesk.Refused(tr(R.string.external_no_model))
         } else null
         latest.remember(caller.key, id)
@@ -132,8 +181,8 @@ class ExternalDeskEntry(
             while (true) {
                 if (desk == null) {
                     desk = withContext(Dispatchers.IO) {
-                        app.desks.existing(conversation)
-                            ?: if (conversations.exists(conversation)) app.desks.desk(conversation) else null
+                        desks.existing(conversation)
+                            ?: if (conversations.exists(conversation)) desks.desk(conversation) else null
                     }
                 }
                 val currentDesk = desk
@@ -165,7 +214,7 @@ class ExternalDeskEntry(
             val turns = runCatching { conversations.turns(s.id) }.getOrDefault(emptyList())
             ExternalDesk.Line(
                 s.id, s.title, turns.firstOrNull()?.via, s.updatedAt,
-                app.desks.existing(s.id)?.active?.value?.let(DeskTranscript::active),
+                desks.existing(s.id)?.active?.value?.let(DeskTranscript::active),
             )
         }
 
@@ -197,7 +246,7 @@ class ExternalDeskEntry(
     private fun existingLine(id: String): DeskLine? {
         val epoch = conversations.epoch(id)
         if (!pending.available(id)) return null
-        val line = app.deskTurns.line(id)
+        val line = deskTurns.line(id)
         return line.takeIf { it.epoch == epoch && conversations.epoch(id) == epoch }
     }
 
@@ -209,7 +258,7 @@ class ExternalDeskEntry(
     }
 
     private fun freshTarget(caller: ExternalDesk.Caller, note: String?): Target {
-        val line = app.deskTurns.line(fresh(caller))
+        val line = deskTurns.line(fresh(caller))
         return Target(line, note, snapshot(line.conversationId))
     }
 
@@ -224,7 +273,7 @@ class ExternalDeskEntry(
         val rows = items(conversation, records).groupBy { it.turn }.let { byTurn ->
             records.mapIndexed { i, (turn, _) -> DeskTranscript.Row(turn, byTurn[i].orEmpty().map { it.item }) }
         }
-        val views = app.desks.existing(conversation)?.active?.value.orEmpty()
+        val views = desks.existing(conversation)?.active?.value.orEmpty()
         return Snapshot(rows, views)
     }
 
@@ -253,7 +302,7 @@ class ExternalDeskEntry(
             uri?.let { u ->
                 val size = item.size ?: 0
                 val bytes = runCatching {
-                    app.contentResolver.openInputStream(Uri.parse(u))?.use { input ->
+                    context.contentResolver.openInputStream(Uri.parse(u))?.use { input ->
                         if (whole) input.readBytes() else chunk(input, offset)
                     }
                 }.getOrNull() ?: throw ExternalDesk.Refused(tr(R.string.external_file_gone))
@@ -261,11 +310,11 @@ class ExternalDeskEntry(
                 val next = (from + bytes.size).takeIf { !whole && it < size }
                 return ExternalDesk.FileChunk(item.name, mime, size, null, from, bytes, next)
             }
-            val dirs = SandboxDirs(app)
+            val dirs = SandboxDirs(context)
             val rel = path!!.removePrefix("/workspace/")
             workspaces.forEach { ws ->
                 val read = runCatching {
-                    dirs.gate.openRead(dirs.workspace(WorkspaceResolver.resolveFor(app, ws)), rel).use { f ->
+                    dirs.gate.openRead(dirs.workspace(WorkspaceResolver.resolveFor(context, ws)), rel).use { f ->
                         val from = if (whole) 0 else offset
                         val len = if (whole) f.size else minOf(CHUNK.toLong(), (f.size - from).coerceAtLeast(0))
                         val bytes = f.read(from, len.toInt())
@@ -280,8 +329,8 @@ class ExternalDeskEntry(
 
     
     private fun importUploads(conversation: String, ids: List<String>): List<Pair<String, Long>> {
-        val dirs = SandboxDirs(app)
-        val root = dirs.workspace(WorkspaceResolver.resolveFor(app, conversation))
+        val dirs = SandboxDirs(context)
+        val root = dirs.workspace(WorkspaceResolver.resolveFor(context, conversation))
         return uploadsOrRefuse().consume(ids) { list: List<Upload> ->
             kotlinx.coroutines.runBlocking {
                 dirs.tree.shared {
@@ -299,7 +348,7 @@ class ExternalDeskEntry(
     
     private suspend fun copyInto(parent: String, child: String, files: List<Pair<String, Long>>): List<Pair<String, Long>>? {
         val maxBytes = maxOf(BranchWorkspace.DEFAULT_MAX_BYTES, files.sumOf { it.second })
-        val copied = AndroidBranchWorkspace(app).copyInboxForRetry(parent, child, files.map { it.first }, maxBytes)
+        val copied = AndroidBranchWorkspace(context).copyInboxForRetry(parent, child, files.map { it.first }, maxBytes)
         if (copied.size != files.size || copied.any { it.status != RetryAttachmentStatus.COPIED || it.sizeBytes == null }) return null
         return copied.map { it.path to it.sizeBytes!! }
     }
@@ -313,46 +362,6 @@ class ExternalDeskEntry(
             runCatching { rows.record(conversation, report) }.onFailure { EzerLog.w(TAG, "could not write a report row", it) }
             return true
         }
-    }
-
-    private companion object {
-        const val TAG = "EzerExternalDesk"
-        const val INBOX = "inbox"
-        const val CHUNK = 128 * 1024
-        const val LIST_SIZE = 20
-
-        
-        const val DESK_RECHECK_MS = 100L
-
-        
-        fun chunk(input: java.io.InputStream, offset: Long): ByteArray {
-            var skip = offset
-            while (skip > 0) {
-                val n = input.skip(skip)
-                if (n <= 0) { if (input.read() < 0) return ByteArray(0); skip-- } else skip -= n
-            }
-            val out = java.io.ByteArrayOutputStream()
-            val buf = ByteArray(16 * 1024)
-            while (out.size() < CHUNK) {
-                val n = input.read(buf, 0, minOf(buf.size, CHUNK - out.size()))
-                if (n < 0) break
-                out.write(buf, 0, n)
-            }
-            return out.toByteArray()
-        }
-
-        fun idOf(prefix: String, key: String): String =
-            prefix + MessageDigest.getInstance("SHA-256").digest(key.toByteArray()).take(6).joinToString("") { "%02x".format(it) }
-
-        fun kindOf(name: String): String = when {
-            mimeOf(name).startsWith("image/") -> "image"
-            mimeOf(name).startsWith("video/") -> "video"
-            mimeOf(name).startsWith("audio/") -> "audio"
-            else -> "file"
-        }
-
-        fun mimeOf(name: String): String =
-            android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"
     }
 }
 

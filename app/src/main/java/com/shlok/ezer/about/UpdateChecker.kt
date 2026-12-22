@@ -1,5 +1,6 @@
 package com.shlok.ezer.about
 
+import android.content.Context
 import com.shlok.ezer.core.workspace.AtomicFiles
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -229,7 +230,14 @@ class UpdateChecker(
         }
     }
 
+    interface Owner {
+        val updates: UpdateChecker
+    }
+
     companion object {
+        fun of(context: Context): UpdateChecker =
+            (context.applicationContext as? Owner)?.updates
+                ?: error("Application (${context.applicationContext.javaClass.name}) must implement UpdateChecker.Owner")
         
         private const val PROBE_TIMEOUT_MS = 12_000L
 

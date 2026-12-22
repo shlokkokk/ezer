@@ -42,9 +42,8 @@ open class ScreenAccessibility : AccessibilityService() {
         }
         _instance.value = this
         splash = MainSplashSkip(this) { pkg ->
-            val app = application as? com.shlok.ezer.EzerApp
-            app != null && splashSkipProvider(this) &&
-                app.appAccess.current().denial(pkg) == null
+            val accessControl = com.shlok.ezer.contracts.AppAccessControl.ofOrNull(this)
+            accessControl != null && splashSkipProvider(this) && !accessControl.isDenied(pkg)
         }
         Log.i(TAG, "accessibility service connected")
     }
@@ -96,11 +95,10 @@ open class ScreenAccessibility : AccessibilityService() {
             windowGeneration.incrementAndGet()
         }
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && splash != null && displayOf(event) == Display.DEFAULT_DISPLAY) splash?.onWindowState()
-        val app = application as? com.shlok.ezer.EzerApp
+        val accessControl = com.shlok.ezer.contracts.AppAccessControl.ofOrNull(this)
         // Do not copy local consent fields into teaching/observers.
-        if (app != null && app.appAccess.sensitiveUi && event.packageName?.toString() == app.packageName) return
-        val access = app?.appAccess?.current()
-        if (access != null && access.denial(event.packageName?.toString()) != null) return
+        if (accessControl != null && accessControl.sensitiveUi && event.packageName?.toString() == packageName) return
+        if (accessControl != null && accessControl.isDenied(event.packageName?.toString())) return
         for (l in listeners) l.onEvent(this, event)
         if (event.eventType == AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED && notifications.subscriptionCount.value > 0) {
             val notification = event.parcelableData as? Notification

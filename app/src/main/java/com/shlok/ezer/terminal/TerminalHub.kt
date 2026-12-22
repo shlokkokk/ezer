@@ -136,8 +136,16 @@ class TerminalHub internal constructor(
         _sessions.update { current -> current.filterValues { it !in existing } }
     }
 
+    interface Owner {
+        val terminals: TerminalHub
+    }
+
     companion object {
         const val MAX_SESSIONS = 2
         private const val PREPARE_WAIT_MS = 120_000L
+
+        fun of(context: Context): TerminalHub =
+            (context.applicationContext as? Owner)?.terminals
+                ?: error("Application (${context.applicationContext.javaClass.name}) must implement TerminalHub.Owner")
     }
 }

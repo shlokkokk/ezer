@@ -9,7 +9,6 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import com.shlok.ezer.BuildConfig
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.cap.phone.a11y.AppCopyReader
 import com.shlok.ezer.cap.phone.a11y.launchableApps
@@ -60,7 +59,7 @@ object DiagnosticsCollector {
     private const val RECENT_LOG = 20
 
     fun collect(context: Context, status: SystemStatus, setup: SetupInputs? = null): DiagnosticsSnapshot {
-        val app = context.applicationContext as EzerApp
+        val app = context.applicationContext
         val phone = PhoneServices.of(app)
         val inputs = setup ?: status.setupInputs(phone.shellControl.pairingDiscovery.value, phone.pairing.repairing.value)
         return DiagnosticsSnapshot(
@@ -106,7 +105,7 @@ object DiagnosticsCollector {
             ),
             models = models(app),
             runs = runs(app),
-            update = app.updates.state.value.let { u ->
+            update = UpdateChecker.of(app).state.value.let { u ->
                 DiagnosticsSnapshot.Update(u.status.name, u.latest?.version, u.update?.version)
             },
             speech = speech(app),
@@ -118,7 +117,7 @@ object DiagnosticsCollector {
     }
 
     
-    private fun appCopies(app: EzerApp, phone: PhoneServices): String? = runCatching {
+    private fun appCopies(app: Context, phone: PhoneServices): String? = runCatching {
         val shell = phone.hub.shell.value ?: return null
         val summary = shell.appCopyUsers()?.getString(ShellService.KEY_COPY_SUMMARY) ?: return null
         val copies = AppCopyReader.read(shell, launchableApps(app.packageManager, app.packageName))
@@ -161,24 +160,25 @@ object DiagnosticsCollector {
         cm.allNetworks.any { cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true }
     }.getOrNull()
 
-    private fun models(app: EzerApp): DiagnosticsSnapshot.Models {
-        val store = app.providers
+    private fun models(app: Context): DiagnosticsSnapshot.Models {
+        val store = com.shlok.ezer.settings.ProviderStore.get(app)
         fun role(r: ModelRole) = store.configFor(r)?.let { DiagnosticsSnapshot.RoleModel(it.model, it.baseUrl) }
         val chatGpt = store.chatGptProvider()
+        val signIn = com.shlok.ezer.settings.ChatGptSignIns.of(app)
         return DiagnosticsSnapshot.Models(
             providers = store.providers.value.map { DiagnosticsSnapshot.Provider(it.kind.name, it.baseUrl, it.models?.size) },
             main = role(ModelRole.Main),
             vision = role(ModelRole.Vision),
             light = role(ModelRole.Light),
             chatGptSignedIn = chatGpt != null && store.hasKey(chatGpt.id),
-            chatGptLastFailure = app.chatGptSignIn.lastFailure,
-            accountLastFailure = app.chatGptSignIn.lastAccountFailure,
+            chatGptLastFailure = signIn.lastFailure,
+            accountLastFailure = signIn.lastAccountFailure,
         )
     }
 
     
-    private fun speech(app: EzerApp): DiagnosticsSnapshot.Speech? = runCatching {
-        val settings = app.speech
+    private fun speech(app: Context): DiagnosticsSnapshot.Speech? = runCatching {
+        val settings = com.shlok.ezer.voice.SpeechSettings.of(app)
         val cap = SystemSpeech.capability(app, settings.systemSilent.value)
         val choice = when (val c = settings.choice.value) {
             SpeechChoice.Auto -> "auto"
@@ -186,7 +186,7 @@ object DiagnosticsCollector {
             SpeechChoice.Off -> "off"
             is SpeechChoice.FunAsr -> "funasr-ws @ ${Diagnostics.host(c.url)}"
             is SpeechChoice.Bailian -> "bailian-asr / ${c.model} / ${c.region.name}" + if (c.workspace.isNotEmpty()) " / workspace" else ""
-            is SpeechChoice.Provider -> c.model + (app.providers.providers.value.firstOrNull { it.id == c.providerId }?.let { " @ ${Diagnostics.host(it.baseUrl)}" } ?: " (provider removed)")
+            is SpeechChoice.Provider -> c.model + (com.shlok.ezer.settings.ProviderStore.get(app).providers.value.firstOrNull { it.id == c.providerId }?.let { " @ ${Diagnostics.host(it.baseUrl)}" } ?: " (provider removed)")
         }
         DiagnosticsSnapshot.Speech(
             choice = choice,
@@ -208,15 +208,15 @@ object DiagnosticsCollector {
     }.getOrNull()
 
     
-    private fun crashes(app: EzerApp): List<DiagnosticsSnapshot.Crash> = runCatching {
-        com.shlok.ezer.diag.CrashGuard.records(app).list().take(RECENT_CRASHES).map {
+    private fun crashes(app: Context): List<DiagnosticsSnapshot.Crash> = runCatching {
+        com.shlok.ezer.diag.CrashGuard.records(app.applicationContext as android.app.Application).list().take(RECENT_CRASHES).map {
             DiagnosticsSnapshot.Crash(it.atMs, it.kind.id, it.process, it.headline)
         }
     }.getOrDefault(emptyList())
 
     
-    private fun runs(app: EzerApp): List<DiagnosticsSnapshot.Run> = runCatching {
-        val store = app.runRecords
+    private fun runs(app: Context): List<DiagnosticsSnapshot.Run> = runCatching {
+        val store = com.shlok.ezer.record.RunRecordStore.of(app)
         val models = store.list().take(RECENT_RUNS * 2).associate { it.id to it.model }
         store.metrics.recent(RECENT_RUNS).reversed().map { m ->
             DiagnosticsSnapshot.Run(m.startedAtMs, m.outcome, m.failKind, m.judged, m.steps, models[m.runId])

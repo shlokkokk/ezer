@@ -150,7 +150,7 @@ class TeachRuntime(
         }
         _ui.value = _ui.value.copy(hint = null)
         TeachNotifier.tryShow(app, TeachPhase.Recording)
-        (app.applicationContext as? EzerApp)?.capsule?.yieldToTeaching()
+        com.shlok.ezer.contracts.CapsuleControlOwner.ofOrNull(app)?.yieldCapsuleToTeaching()
         return null
     }
 

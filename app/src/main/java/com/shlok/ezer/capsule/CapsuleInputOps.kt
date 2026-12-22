@@ -67,8 +67,7 @@ internal fun CapsuleController.send() {
 }
 
 internal fun CapsuleController.sendBlocked(): Boolean {
-    val app = context.applicationContext as? com.shlok.ezer.EzerApp
-    if (app != null && app.teachReady && app.teach.blocksTasks()) {
+    if (com.shlok.ezer.contracts.TeachBlockOwner.ofOrNull(context)?.teachingBlocksTasks() == true) {
         android.widget.Toast.makeText(context, com.shlok.ezer.i18n.tr(com.shlok.ezer.R.string.teach_blocked_task), android.widget.Toast.LENGTH_LONG).show()
         return true
     }

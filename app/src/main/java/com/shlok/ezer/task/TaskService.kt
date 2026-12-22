@@ -55,11 +55,10 @@ class TaskService : Service() {
     
     internal val lowRam by lazy { getSystemService(ActivityManager::class.java).isLowRamDevice }
     internal val center by lazy {
-        val app = application as com.shlok.ezer.EzerApp
-        val wsOf: (String) -> String = { id -> com.shlok.ezer.contracts.WorkspaceLookup.of(app).workspaceWireOf(id) }
+        val wsOf: (String) -> String = { id -> com.shlok.ezer.contracts.WorkspaceLookup.of(application).workspaceWireOf(id) }
         TaskCenter<TaskRun>(
-            ::limit, { it.conversationId }, { it.key }, app.runStore,
-            app.resources, app.followUpQueue,
+            ::limit, { it.conversationId }, { it.key }, RunStoreOwner.of(application),
+            ResourceScheduler.of(application), FollowUpQueue.of(application),
             workspaceOf = { wsOf(it.conversationId) },
             resolveWorkspace = wsOf,
             seatCount = { seatLimit().max },
@@ -230,8 +229,8 @@ class TaskService : Service() {
         if (center.runs().isNotEmpty()) {
             clearStaleAttention(this)
             center.store.interruptUnfinished()
-            val app = application as com.shlok.ezer.EzerApp
-            center.runs().forEach { r -> r.mcpExternalId?.let { app.remoteTasks.ended(it, TaskState.Failed(tr(R.string.task_interrupted), FailKind.Interrupted), r.steers.value, r.runId.value, r.sharedFiles.value) } }
+            val remote = RemoteTaskHub.of(application)
+            center.runs().forEach { r -> r.mcpExternalId?.let { remote.ended(it, TaskState.Failed(tr(R.string.task_interrupted), FailKind.Interrupted), r.steers.value, r.runId.value, r.sharedFiles.value) } }
             RunRecovery.of(application).settleInterrupted()
             taskState._state.value = TaskState.Failed(tr(R.string.task_interrupted), FailKind.Interrupted)
             taskState._runs.value = emptyList()

@@ -41,10 +41,8 @@ import com.shlok.ezer.task.TaskService.Companion.cancel
 import com.shlok.ezer.task.TaskService.Companion.answer
 import com.shlok.ezer.task.TaskService.Companion.describe
 
-internal fun TaskService.teachingBlocks(): Boolean {
-    val app = application as? com.shlok.ezer.EzerApp ?: return false
-    return app.teachReady && app.teach.blocksTasks()
-}
+internal fun TaskService.teachingBlocks(): Boolean =
+    com.shlok.ezer.contracts.TeachBlockOwner.ofOrNull(application)?.teachingBlocksTasks() == true
 
 /** A start rejected before a TaskRun exists still has to close its external owners. */
 internal fun TaskService.finishRejectedStart(triggerKey: String?, mcpExternalId: String?) {

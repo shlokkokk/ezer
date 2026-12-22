@@ -99,7 +99,6 @@ class MainActivity : ComponentActivity() {
         if (!shareHandled) takeDraftText(intent)
         monitor = SystemStatusMonitor(this, PhoneServices.of(this).shellControl)
         val store = ProviderStore.get(this)
-        val app = application as EzerApp
         val coldMainLaunch = savedInstanceState == null &&
             !animationsOff(this) &&
             requestedConversation == null &&
@@ -122,7 +121,7 @@ class MainActivity : ComponentActivity() {
                     Box(Modifier.fillMaxSize()) {
                         KeyboardDismissArea(Modifier.fillMaxSize()) {
                             EzerRoot(
-                                app, store, monitor, ::perform, requestedConversation, { requestedConversation = null },
+                                applicationContext as com.shlok.ezer.EzerApp, store, monitor, ::perform, requestedConversation, { requestedConversation = null },
                                 requestedCalls, requestedCallHistoryId, { requestedCalls = false; requestedCallHistoryId = null },
                                 voiceCallSignal,
                                 requestedSharedDraft,
@@ -159,19 +158,18 @@ class MainActivity : ComponentActivity() {
         } else {
             setIntent(intent)
         }
-        val app = application as EzerApp
         shareJob?.cancel()
         requestedConversation = intent.getStringExtra(EXTRA_OPEN_CONVERSATION)
         requestedCalls = intent.getBooleanExtra(EXTRA_OPEN_CALLS, false)
         requestedCallHistoryId = intent.getStringExtra(EXTRA_CALL_HISTORY_ID)
         if (requestedConversation != null || intent.getBooleanExtra(EXTRA_OPEN_TEACH, false)) {
-            app.chat.cancelPendingSharedDraft()
+            com.shlok.ezer.chat.ui.ChatViewModel.of(this).cancelPendingSharedDraft()
         }
         takeVoiceCall(intent)
         takeCallStandby(intent)
         takeTeach(intent)
         takeCapsuleSettings(intent)
-        requestedSharedDraft?.let { app.sharedDrafts.discard(it.draft.attachments) }
+        requestedSharedDraft?.let { com.shlok.ezer.chat.SharedDraftStore.of(this).discard(it.draft.attachments) }
         requestedSharedDraft = null
         shareInCurrent = true
         shareHandled = false
@@ -242,17 +240,19 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        CallStandbyRecoveryJob.onOwnerOpenedApp(application as EzerApp)
+        CallStandbyRecoveryJob.onOwnerOpenedApp(this)
         monitor.start()
-        val app = application as EzerApp
-        val check = app.updates.autoCheckInBackground()
+        val updates = com.shlok.ezer.about.UpdateChecker.of(this)
+        val automaticUpdates = com.shlok.ezer.about.AutomaticUpdates.of(this)
+        val check = updates.autoCheckInBackground()
         updateWatch = lifecycleScope.launch {
             check.join()
-            app.automaticUpdates.watch(app.updates.state)
+            automaticUpdates.watch(updates.state)
         }
-        (application as EzerApp).mcp.ensureRunning()
-        (application as EzerApp).channels.ensureRunning()
-        (application as EzerApp).resumeSkippedAutoStart()
+        val startup = com.shlok.ezer.contracts.AppStartupOwner.of(this)
+        startup.ensureMcpRunning()
+        startup.ensureChannelsRunning()
+        startup.resumeSkippedAutoStart()
     }
 
     override fun onResume() {

@@ -84,8 +84,15 @@ class ResourceScheduler(
         return false
     }
 
-    private companion object {
-        
+    interface Owner {
+        val resources: ResourceScheduler
+    }
+
+    companion object {
+        fun of(context: android.content.Context): ResourceScheduler =
+            (context.applicationContext as? Owner)?.resources
+                ?: error("Application (${context.applicationContext.javaClass.name}) must implement ResourceScheduler.Owner")
+
         const val POLL_MS = 1_000L
     }
 }

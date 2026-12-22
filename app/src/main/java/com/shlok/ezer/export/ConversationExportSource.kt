@@ -28,7 +28,7 @@ class ConversationExportSource(
     internal val records: List<Pair<Turn, List<SharedFile>>>,
 ) : ExportSource, ExportAssetReader {
     private val app = context.applicationContext
-    private val runs = (app as com.shlok.ezer.EzerApp).runRecords
+    private val runs = com.shlok.ezer.record.RunRecordStore.of(app)
     private val dirs = SandboxDirs(app)
 
     override suspend fun turns(conversationId: String): List<ExportTurnRecord> {

@@ -53,10 +53,10 @@ class CallStandbyRecoveryJob : JobService() {
         }
 
         /** The owner opened Ezer (and any full exit was lifted): the schedule follows the stored grant again. */
-        internal fun onOwnerOpenedApp(app: EzerApp) {
+        internal fun onOwnerOpenedApp(context: Context) {
             // Only bring the call runtime up for owners who granted standby at some point.
-            if (CallSettings.hasStoredStandbyAuthorization(app)) app.calls.refreshStandbyRecovery()
-            else reconcile(app, authorized = false)
+            if (CallSettings.hasStoredStandbyAuthorization(context)) CallRuntime.of(context).refreshStandbyRecovery()
+            else reconcile(context, authorized = false)
         }
 
         internal fun systemAllowsScheduledStart(context: Context): Boolean = runCatching {

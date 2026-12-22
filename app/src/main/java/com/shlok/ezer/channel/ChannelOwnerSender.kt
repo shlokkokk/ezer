@@ -1,8 +1,9 @@
 package com.shlok.ezer.channel
 
 import android.content.Context
-import com.shlok.ezer.EzerApp
+import com.shlok.ezer.contracts.AppScopeOwner
 import com.shlok.ezer.core.cap.channel.ChannelOwnerPort
+import com.shlok.ezer.task.OutboxOwner
 import com.shlok.ezer.core.cap.channel.ChannelOwnerResult
 import com.shlok.ezer.core.run.Channel
 import com.shlok.ezer.core.run.ChannelPeer
@@ -36,8 +37,11 @@ class AndroidChannelOwnerPort internal constructor(
     private val outbox: Outbox,
     private val runKey: String,
 ) : ChannelOwnerPort {
-    constructor(app: EzerApp, runKey: String) : this(
-        { app.channels.ownerTargets(ChannelActivity.lastActive(app)) }, app.channels::channelFor, app.outbox, runKey,
+    constructor(context: Context, runKey: String) : this(
+        { RemoteChannels.of(context).ownerTargets(ChannelActivity.lastActive(context)) },
+        RemoteChannels.of(context)::channelFor,
+        OutboxOwner.of(context),
+        runKey,
     )
 
     private val expected: List<ChannelPeer> = targets()
@@ -69,14 +73,15 @@ class AndroidChannelOwnerPort internal constructor(
 }
 
 fun pushToOwnerChannel(context: Context, key: String, text: String, preferred: ChannelPeer? = null) {
-    val app = context.applicationContext as EzerApp
-    app.appScope.launch {
+    val channels = RemoteChannels.of(context)
+    val outbox = OutboxOwner.of(context)
+    AppScopeOwner.of(context).launch {
         runCatching {
-            val targets = app.channels.ownerTargets(ChannelActivity.lastActive(app))
+            val targets = channels.ownerTargets(ChannelActivity.lastActive(context))
             val peer = preferred?.let { p -> targets.firstOrNull { it.channelId == p.channelId } } ?: targets.firstOrNull()
                 ?: return@launch
-            val channel = app.channels.channelFor(peer.channelId) ?: return@launch
-            app.outbox.deliver(channel, peer, Delivery.Notice("owner-push:$key:${peer.channelId}", peer.threadId, text))
+            val channel = channels.channelFor(peer.channelId) ?: return@launch
+            outbox.deliver(channel, peer, Delivery.Notice("owner-push:$key:${peer.channelId}", peer.threadId, text))
         }
     }
 }

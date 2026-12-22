@@ -36,7 +36,6 @@ class ChannelBackoff(private val initialMs: Long = 1_000L, private val maxMs: Lo
 abstract class ChannelLinkRuntime(protected val context: Context) : ChannelRuntime {
     protected val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     protected val owners = MemoryOwnerIdentity()
-    protected val app get() = context.applicationContext as EzerApp
     
     private val identity = object : OwnerIdentity {
         override fun isOwner(peer: ChannelPeer) =
@@ -94,11 +93,12 @@ abstract class ChannelLinkRuntime(protected val context: Context) : ChannelRunti
     protected open fun onMonitorStart() {}
 
     
-    protected fun activeAsk(threadId: String): Delivery.Ask? = app.taskState.asking(threadId)?.activeAsk
+    protected fun activeAsk(threadId: String): Delivery.Ask? =
+        com.shlok.ezer.task.TaskCenterState.of(context).asking(threadId)?.activeAsk
 
     
     protected suspend fun reportNotice(peer: ChannelPeer, notice: Delivery.Notice) {
-        app.outbox.deliver(channel, peer, notice)
+        com.shlok.ezer.task.OutboxOwner.of(context).deliver(channel, peer, notice)
     }
 
     protected fun setState(value: ChannelConnectionState) { mutableState.value = value }
