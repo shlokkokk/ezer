@@ -137,7 +137,7 @@ class AndroidSandbox internal constructor(
         proxy = { sandboxProxyProvider(context) },
         clientScript = { context.assets.open("sandbox/ezer").use { it.readBytes() } },
         folderFiles = GrantedFolderFiles(context.applicationContext),
-        workspaceEnv = { ws -> (context.applicationContext as? com.shlok.ezer.EzerApp)?.workspaceEnv(ws).orEmpty() },
+        workspaceEnv = { ws -> com.shlok.ezer.contracts.WorkspaceEnvOwner.ofOrNull(context)?.workspaceEnv(ws).orEmpty() },
     )
 
     override fun workspaceMaxBytes(): Long =

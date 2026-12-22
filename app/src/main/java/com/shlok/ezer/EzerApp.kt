@@ -118,6 +118,17 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     com.shlok.ezer.settings.DeviceAccessSettings.Owner,
     com.shlok.ezer.contracts.WorkspaceLookup.Owner,
     com.shlok.ezer.contracts.ConversationOps.Owner,
+    com.shlok.ezer.contracts.AppAccessControl.Owner,
+    com.shlok.ezer.contracts.ActiveNotificationsOwner,
+    com.shlok.ezer.contracts.WorkspaceEnvOwner,
+    com.shlok.ezer.terminal.TerminalHub.Owner,
+    com.shlok.ezer.contracts.SelfPortOwner,
+    com.shlok.ezer.contracts.CapsuleShowingOwner,
+    com.shlok.ezer.contracts.DeskReportingOwner,
+    com.shlok.ezer.contracts.PhoneCallPortOwner,
+    com.shlok.ezer.contracts.ProactiveNoticeOwner,
+    com.shlok.ezer.contracts.TeachBlockOwner,
+    com.shlok.ezer.task.ResourceScheduler.Owner,
     com.shlok.ezer.settings.UsageOwner {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -131,7 +142,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     override val webDevtools: WebDevtools by lazy { WebDevtools(phone.hub::openDevtoolsSocket) }
 
     
-    val resources = ResourceScheduler()
+    override val resources = ResourceScheduler()
     override val detailedTraces by lazy { DetailedTraces(this) }
 
     
@@ -144,6 +155,15 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     override val calls by callRuntime
     internal val runningCalls get() = if (callRuntime.isInitialized()) calls else null
     val callPort by lazy { com.shlok.ezer.calls.AndroidPhoneCallPort(calls) }
+
+    override fun activeCallPortOrNull(): com.shlok.ezer.core.calls.PhoneCallPort? =
+        if (calls.settings.state.value.enabled) callPort else null
+
+    override fun noticeSource(): com.shlok.ezer.core.proactive.NoticeSource? =
+        proactive.noticeSource()
+
+    override fun teachingBlocksTasks(): Boolean =
+        teachReady && teach.blocksTasks()
 
     
     override val phoneData by lazy {
@@ -369,8 +389,16 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     }
 
     
-    fun workspaceEnv(wire: String): Map<String, String> =
+    override fun workspaceEnv(wire: String): Map<String, String> =
         (WorkspaceKey.parse(wire) as? WorkspaceKey.Project)?.let { projectEnv.get(it.id) }.orEmpty()
+
+    override val appAccessControl: com.shlok.ezer.contracts.AppAccessControl = object : com.shlok.ezer.contracts.AppAccessControl {
+        override val sensitiveUi: Boolean get() = appAccess.sensitiveUi
+        override fun isDenied(packageName: String?): Boolean = appAccess.current().denial(packageName) != null
+    }
+
+    override fun activeNotifications(): Array<android.service.notification.StatusBarNotification>? =
+        proactive.activeNotifications()
 
     
     override val workspaceResolver: WorkspaceResolver by lazy { WorkspaceResolver(conversations, projects) }
@@ -379,7 +407,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     override val sharedDrafts: SharedDraftStore by lazy { SharedDraftStore(java.io.File(filesDir, "shared-drafts")) }
 
     
-    val terminals: com.shlok.ezer.terminal.TerminalHub by lazy {
+    override val terminals: com.shlok.ezer.terminal.TerminalHub by lazy {
         com.shlok.ezer.terminal.TerminalHub(this, conversations, projects)
     }
 
@@ -421,7 +449,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     }
 
     
-    val deskReportsEnding: (runKey: String, end: TaskState) -> Boolean =
+    override val deskReportsEnding: (runKey: String, end: TaskState) -> Boolean =
         { runKey, end -> deskRegistry.isInitialized() && desks.reportsEnding(runKey, end) }
 
     
@@ -511,6 +539,10 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
 
     
     val capsule: CapsuleController by lazy { CapsuleController(this, taskState, foreground, resources.takeoverQueue) }
+    override val capsuleShowing get() = capsule.showing
+
+    override fun selfPort(conversationId: String, runKey: String): com.shlok.ezer.core.self.SelfPort =
+        com.shlok.ezer.self.AndroidSelfPort(this, conversationId, runKey)
 
     
     override val voicePlayer by lazy { com.shlok.ezer.voice.VoicePlayer(this) }

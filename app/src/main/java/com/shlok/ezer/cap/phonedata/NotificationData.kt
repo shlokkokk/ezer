@@ -2,7 +2,7 @@ package com.shlok.ezer.cap.phonedata
 
 import android.app.Notification
 import android.content.Context
-import com.shlok.ezer.EzerApp
+import com.shlok.ezer.contracts.ActiveNotificationsOwner
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -13,7 +13,7 @@ internal class NotificationData(private val context: Context, private val shell:
         val q = args.s("query")
         val pkg = args.s("key")
         val limit = args.limit(50)
-        val active = runCatching { (context.applicationContext as EzerApp).proactive.activeNotifications() }.getOrNull()
+        val active = runCatching { ActiveNotificationsOwner.ofOrNull(context)?.activeNotifications() }.getOrNull()
         if (active != null) {
             val items = active.asSequence()
                 .filter { pkg == null || it.packageName == pkg }

@@ -19,7 +19,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
 import com.shlok.ezer.core.run.trace.TraceArchive
 import com.shlok.ezer.core.run.trace.TraceRow

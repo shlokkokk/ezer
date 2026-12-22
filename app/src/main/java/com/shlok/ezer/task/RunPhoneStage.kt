@@ -22,7 +22,6 @@ import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.cap.phone.a11y.PhoneUnavailable
 import com.shlok.ezer.cap.phone.a11y.launchableApps
 import com.shlok.ezer.platform.AppLabels
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.core.agent.GateReason
 import com.shlok.ezer.core.agent.TaskState
@@ -250,11 +249,13 @@ internal fun unlockFailureLine(paused: Boolean): String =
 internal suspend fun TaskRun.assembleGate(ph: RunPhone): TaskGate {
     val shellUp = ph.shellUp
     val states = ph.states
-    val app = service.application as EzerApp
+    val deviceSettings = com.shlok.ezer.settings.DeviceAccessSettings.ofOrNull(service.application)
+    val deviceAccess = com.shlok.ezer.device.AndroidDeviceAccess.of(service.application)
+    val channels = com.shlok.ezer.channel.RemoteChannels.of(service.application)
     val unlockAuthorized = taskUnlockAuthorization(provenance.origin, channelPeer,
-        unlockEnabled = { app.deviceAccessSettings.enabled }, channelUnlock = app.channels::unlockCheck)
+        unlockEnabled = { deviceSettings?.enabled == true }, channelUnlock = channels::unlockCheck)
     fun useLocalUnlock() = (provenance.origin == RunOrigin.Ui || provenance.origin == RunOrigin.Trigger) &&
-        app.deviceAccessSettings.enabled
+        deviceSettings?.enabled == true
     var unlockWasLocal = false
     val taskGate = TaskGate(states.locked, shellUp,
         refreshLocked = states::refresh,
@@ -271,8 +272,8 @@ internal suspend fun TaskRun.assembleGate(ph: RunPhone): TaskGate {
                 } else {
                     unlockWasLocal = useLocalUnlock()
                     val result = try {
-                        if (unlockWasLocal) app.deviceAccess.access.unlockLocal(authorized)
-                        else app.deviceAccess.access.unlock(authorized)
+                        if (unlockWasLocal) deviceAccess.access.unlockLocal(authorized)
+                        else deviceAccess.access.unlock(authorized)
                     } catch (e: CancellationException) {
                         service.notifyRelockFailed()
                         throw e
@@ -291,14 +292,14 @@ internal suspend fun TaskRun.assembleGate(ph: RunPhone): TaskGate {
         onRecoveryFailure = { status -> service.notifyUnlockRecoveryNeeded(conversationId, status) },
         unlockFailureMessage = { status ->
             val local = provenance.origin == RunOrigin.Ui || unlockWasLocal
-            val config = app.deviceAccessSettings.config.value
+            val config = deviceSettings?.config?.value
             when {
                 status == DeviceAccess.KEYS_REFUSED -> unlockKeysRefusedMessage()
-                else -> unlockFailureLine(paused = if (local) config.localBlocked else config.blocked)
+                else -> unlockFailureLine(paused = if (local) config?.localBlocked == true else config?.blocked == true)
             }
         },
         allowVirtualDisplayWhileLocked = {
-            app.deviceAccessSettings.config.value.virtualDisplayWhileLocked
+            deviceSettings?.config?.value?.virtualDisplayWhileLocked == true
         },
     ) {
         moveBackTarget(ph)

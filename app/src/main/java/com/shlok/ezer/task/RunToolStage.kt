@@ -13,7 +13,6 @@ import com.shlok.ezer.core.cap.sandbox.SandboxStatus
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.phone.setup.RootShell
 import com.shlok.ezer.cap.root.RootCommands
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.agent.TaskState
@@ -127,7 +126,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         ownerAlive = { job?.isActive == true },
     ).also { children = it } else null
     val selfPort = if (allowed.selfPort && !conditionCheck) {
-        (service.application as? EzerApp)?.let { app -> com.shlok.ezer.self.AndroidSelfPort(app, conversationId, key) }
+        com.shlok.ezer.contracts.SelfPortOwner.ofOrNull(service.application)?.selfPort(conversationId, key)
     } else null
     val deviceImports = if (allowed.deviceImports && !runSpec.readOnly) {
         DeviceWorkspaceImports(SandboxDirs(service), sandbox::freeBytes, DeviceImportStore.get(service),
@@ -150,9 +149,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
                 }
             }
         },
-        phoneCalls = (service.application as EzerApp).callPort.takeIf {
-            !conditionCheck && (service.application as EzerApp).calls.settings.state.value.enabled
-        },
+        phoneCalls = if (!conditionCheck) com.shlok.ezer.contracts.PhoneCallPortOwner.ofOrNull(service.application)?.activeCallPortOrNull() else null,
         selfConfig = com.shlok.ezer.settings.SelfConfigImpl(FeatureFlags.get(service)),
         stableRefs = speed.inlineScreen, inlineScreen = speed.inlineScreen,
         adaptiveVision = speed.adaptiveVision,
@@ -203,10 +200,10 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         skillFetch = com.shlok.ezer.memory.SkillSources.fetch,
         runRecords = com.shlok.ezer.record.RunRecordStore.of(service.application).reader(),
         notices = if (allowed.notices && !conditionCheck && FeatureFlags.get(service).proactive()) {
-            (service.application as EzerApp).proactive.noticeSource()
+            com.shlok.ezer.contracts.ProactiveNoticeOwner.ofOrNull(service.application)?.noticeSource()
         } else null,
         channelOwner = if (allowed.channelOwner && !conditionCheck) {
-            AndroidChannelOwnerPort(service.application as EzerApp, key).takeIf { it.channels().isNotEmpty() }
+            AndroidChannelOwnerPort(service.application, key).takeIf { it.channels().isNotEmpty() }
         } else null,
         mcpServers = mcpEndpoints(),
         webSearch = searchSettings.service(),

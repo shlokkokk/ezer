@@ -8,7 +8,6 @@ data -> feature:memory
 data -> feature:proactive
 data -> feature:settings
 data -> task
-device -> app
 feature:about -> app
 feature:about -> feature:memory
 feature:about -> feature:settings
@@ -110,7 +109,6 @@ task -> feature:channels
 task -> feature:mcp
 task -> feature:memory
 task -> feature:miniapp
-task -> feature:self
 task -> feature:settings
 task -> feature:tools
 task -> feature:voice

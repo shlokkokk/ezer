@@ -3,6 +3,7 @@ package com.shlok.ezer.channel
 import android.content.Context
 import com.shlok.ezer.EzerApp
 import com.shlok.ezer.core.cap.channel.ChannelOwnerPort
+import com.shlok.ezer.task.OutboxOwner
 import com.shlok.ezer.core.cap.channel.ChannelOwnerResult
 import com.shlok.ezer.core.run.Channel
 import com.shlok.ezer.core.run.ChannelPeer
@@ -36,8 +37,11 @@ class AndroidChannelOwnerPort internal constructor(
     private val outbox: Outbox,
     private val runKey: String,
 ) : ChannelOwnerPort {
-    constructor(app: EzerApp, runKey: String) : this(
-        { app.channels.ownerTargets(ChannelActivity.lastActive(app)) }, app.channels::channelFor, app.outbox, runKey,
+    constructor(context: Context, runKey: String) : this(
+        { RemoteChannels.of(context).ownerTargets(ChannelActivity.lastActive(context)) },
+        RemoteChannels.of(context)::channelFor,
+        OutboxOwner.of(context),
+        runKey,
     )
 
     private val expected: List<ChannelPeer> = targets()

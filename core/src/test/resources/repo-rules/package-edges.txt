@@ -56,6 +56,7 @@ calls -> shell
 calls -> task
 calls -> ui
 calls -> voice
+cap -> contracts
 cap -> device
 cap -> diag
 cap -> i18n
@@ -259,7 +260,6 @@ task -> platform
 task -> plugin
 task -> pocket
 task -> record
-task -> self
 task -> settings
 task -> shell
 task -> takeover
@@ -288,6 +288,7 @@ ui -> browser
 ui -> calls
 ui -> cap
 ui -> chat
+ui -> contracts
 ui -> device
 ui -> diag
 ui -> files

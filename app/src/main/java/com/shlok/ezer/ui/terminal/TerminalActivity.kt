@@ -8,7 +8,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.cap.sandbox.WorkspaceKey
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -27,7 +26,6 @@ class TerminalActivity : ComponentActivity() {
         val workspaceKey = intent.getStringExtra(EXTRA_WORKSPACE)?.let(WorkspaceKey::parse)
         if (conversationId == null && workspaceKey == null) { finish(); return }
         val title = intent.getStringExtra(EXTRA_TITLE)
-        val app = applicationContext as EzerApp
         setContent {
             val appearance = com.shlok.ezer.settings.rememberAppearance()
             val dark = appearance.isDark(androidx.compose.foundation.isSystemInDarkTheme())
@@ -36,7 +34,7 @@ class TerminalActivity : ComponentActivity() {
                 com.shlok.ezer.ui.theme.LocalLogoVersion provides com.shlok.ezer.settings.rememberLogoVersion(),
             ) {
                 EzerTheme(appearance = appearance, dark = dark, reduceMotion = animationsOff(this)) {
-                    TerminalRoute(app, conversationId, workspaceKey, title, onDone = ::finish)
+                    TerminalRoute(conversationId, workspaceKey, title, onDone = ::finish)
                 }
             }
         }

@@ -66,12 +66,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
+import com.shlok.ezer.cap.sandbox.SandboxState
 import com.shlok.ezer.cap.sandbox.WorkspaceKey
-import com.shlok.ezer.chat.WorkspaceResolver
+import com.shlok.ezer.contracts.WorkspaceLookup
 import com.shlok.ezer.core.workspace.SandboxError
 import com.shlok.ezer.i18n.tr
+import com.shlok.ezer.task.TaskCenterState
+import com.shlok.ezer.terminal.TerminalHub
 import com.shlok.ezer.terminal.TerminalSession
 import com.shlok.ezer.ui.components.BarIconButton
 import com.shlok.ezer.ui.components.EzerDialog
@@ -88,18 +90,20 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun TerminalRoute(
-    app: EzerApp,
     conversationId: String?,
     workspaceKey: WorkspaceKey?,
     title: String?,
     onDone: () -> Unit,
 ) {
-    val targetKey = workspaceKey ?: WorkspaceResolver.resolveFor(app, requireNotNull(conversationId))
+    val context = LocalContext.current
+    val terminals = remember(context) { TerminalHub.of(context) }
+    val workspaceLookup = remember(context) { WorkspaceLookup.of(context) }
+    val targetKey = workspaceKey ?: WorkspaceKey.parse(workspaceLookup.workspaceWireOf(requireNotNull(conversationId)))
     var attempt by remember { mutableIntStateOf(0) }
     var session by remember {
         mutableStateOf(
-            (if (workspaceKey != null) app.terminals.sessionForWorkspace(workspaceKey)
-            else app.terminals.session(requireNotNull(conversationId)))
+            (if (workspaceKey != null) terminals.sessionForWorkspace(workspaceKey)
+            else terminals.session(requireNotNull(conversationId)))
                 ?.takeIf { it.phase.value == TerminalSession.Phase.Running },
         )
     }
@@ -111,8 +115,8 @@ internal fun TerminalRoute(
         opening = true
         error = null
         try {
-            session = if (workspaceKey != null) app.terminals.openWorkspace(workspaceKey, title)
-            else app.terminals.open(requireNotNull(conversationId), title)
+            session = if (workspaceKey != null) terminals.openWorkspace(workspaceKey, title)
+            else terminals.open(requireNotNull(conversationId), title)
         } catch (e: SandboxError) {
             error = e
         } catch (e: Exception) {
@@ -126,8 +130,10 @@ internal fun TerminalRoute(
     val noExit = remember { MutableStateFlow<Int?>(null) }
     val phase by (session?.phase ?: closed).collectAsState()
     val exitCode by (session?.exitCode ?: noExit).collectAsState()
-    val network = session?.network ?: app.sandboxState.networkAllowed
-    val running = app.taskState.activeConversations.collectAsState().value.any { WorkspaceResolver.resolveFor(app, it) == targetKey }
+    val network = session?.network ?: SandboxState.get(context).networkAllowed
+    val running = TaskCenterState.of(context).activeConversations.collectAsState().value.any {
+        WorkspaceKey.parse(workspaceLookup.workspaceWireOf(it)) == targetKey
+    }
 
     TerminalScreen(
         session = session,
@@ -140,15 +146,15 @@ internal fun TerminalRoute(
         exitCode = exitCode,
         onRetry = {
             session?.let {
-                if (workspaceKey != null) app.terminals.closeWorkspace(workspaceKey)
-                else app.terminals.close(requireNotNull(conversationId))
+                if (workspaceKey != null) terminals.closeWorkspace(workspaceKey)
+                else terminals.close(requireNotNull(conversationId))
             }
             session = null
             attempt++
         },
         onClose = {
-            if (workspaceKey != null) app.terminals.closeWorkspace(workspaceKey)
-            else app.terminals.close(requireNotNull(conversationId))
+            if (workspaceKey != null) terminals.closeWorkspace(workspaceKey)
+            else terminals.close(requireNotNull(conversationId))
             onDone()
         },
         onBack = onDone,

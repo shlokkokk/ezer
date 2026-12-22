@@ -1,7 +1,6 @@
 package com.shlok.ezer.task
 
 import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.i18n.tr
 import android.os.Build
 import com.shlok.ezer.R
@@ -28,7 +27,8 @@ internal fun TaskService.localDeliveryChannel() = LocalChannel { _, delivery ->
         val run = center.byConversation(delivery.threadId)
         val resultId = nextResultId()
         val own = delivery !is Delivery.Result ||
-            ownResultNotice(delivery, run?.key, run?.state?.value ?: TaskState.Idle, (application as EzerApp).deskReportsEnding)
+            ownResultNotice(delivery, run?.key, run?.state?.value ?: TaskState.Idle,
+                com.shlok.ezer.contracts.DeskReportingOwner.of(application).deskReportsEnding)
         notifyDelivery(this, delivery, resultId, ownResult = own)
     }
 }

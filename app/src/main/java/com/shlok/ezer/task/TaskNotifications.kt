@@ -121,7 +121,7 @@ internal fun TaskService.answerTooLate() = Handler(Looper.getMainLooper()).post 
 
 internal fun TaskService.attentionNotification(run: TaskRun, state: TaskState): Notification? {
     if (!awaitingUser(run, state)) return null
-    val quiet = (application as com.shlok.ezer.EzerApp).capsule.showing.value
+    val quiet = com.shlok.ezer.contracts.CapsuleShowingOwner.ofOrNull(application)?.capsuleShowing?.value == true
     if (state is TaskState.WaitingConfirmation) {
         return ConfirmationNotifier.build(
             this, CHANNEL_ATTENTION, state, TaskService::class.java, ACTION_APPROVE, ACTION_DECLINE, openApp(run.conversationId),
