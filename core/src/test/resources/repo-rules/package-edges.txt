@@ -253,7 +253,6 @@ slack -> diag
 slack -> i18n
 slack -> settings
 slack -> ui
-task -> about
 task -> browser
 task -> cap
 task -> channel
@@ -262,7 +261,6 @@ task -> device
 task -> diag
 task -> i18n
 task -> knowledge
-task -> mcp
 task -> media
 task -> memory
 task -> miniapp

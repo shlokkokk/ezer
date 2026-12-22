@@ -15,7 +15,6 @@ import android.provider.Settings
 import com.shlok.ezer.R
 import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.ui.MainActivity
 import com.shlok.ezer.core.trigger.Scheduled
 import com.shlok.ezer.core.trigger.TriggerDefinition
 import com.shlok.ezer.core.trigger.TriggerEngine
@@ -317,9 +316,7 @@ object TriggerRuntime {
         val notifications = context.getSystemService(NotificationManager::class.java)
         TaskService.ensureChannels(context)
         val open = PendingIntent.getActivity(context, key.hashCode(),
-            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or
-                Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                .putExtra(MainActivity.EXTRA_OPEN_CONVERSATION, threadId),
+            TaskService.openAppIntent(context, threadId),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         if (notifications.areNotificationsEnabled()) {
             runCatching { notifications.notify(key.hashCode(), Notification.Builder(context, TaskService.CHANNEL_RESULT)

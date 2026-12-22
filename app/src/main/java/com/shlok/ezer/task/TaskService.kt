@@ -30,8 +30,8 @@ import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.Attendance
 import com.shlok.ezer.takeover.Takeover
-import com.shlok.ezer.ui.MainActivity
-import com.shlok.ezer.settings.ui.StatusCopy
+import com.shlok.ezer.contracts.AppLaunchPort
+import com.shlok.ezer.i18n.TaskStatusCopy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -268,9 +268,10 @@ class TaskService : Service() {
         )
 
         
-        internal fun openAppIntent(context: Context, threadId: String? = null): Intent = Intent(context, MainActivity::class.java)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            .apply { if (threadId != null) setIdentifier(threadId).putExtra(MainActivity.EXTRA_OPEN_CONVERSATION, threadId) }
+        internal fun openAppIntent(context: Context, threadId: String? = null): Intent =
+            (context.applicationContext as? AppLaunchPort.Owner)?.appLaunchPort?.openConversationIntent(threadId)
+                ?: (context.packageManager.getLaunchIntentForPackage(context.packageName) ?: Intent())
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
         
         internal fun nextResultId() = ID_RESULT_FIRST + resultCount.getAndIncrement() % RESULT_IDS
@@ -278,8 +279,9 @@ class TaskService : Service() {
         
         internal fun notifyDelivery(context: Context, delivery: Delivery, resultId: Int, ownResult: Boolean = true): SendOutcome {
             val nm = context.getSystemService(NotificationManager::class.java)
+            val foreground = (context.applicationContext as? AppLaunchPort.Owner)?.appLaunchPort?.isForeground == true
             when (delivery) {
-                is Delivery.Result -> if (!MainActivity.foreground && ownResult) nm.notify(resultId, Notification.Builder(context, CHANNEL_RESULT)
+                is Delivery.Result -> if (!foreground && ownResult) nm.notify(resultId, Notification.Builder(context, CHANNEL_RESULT)
                     .setSmallIcon(R.drawable.ic_notification)
                     .setContentTitle(delivery.title)
                     .setContentText(delivery.text)
@@ -587,7 +589,7 @@ class TaskService : Service() {
         
         internal fun describe(state: TaskState, appLabel: (String) -> String = { it }): Pair<String, String> = when (state) {
             TaskState.Idle -> "Ezer" to ""
-            is TaskState.Running -> tr(R.string.task_running) to (state.progress?.let(StatusCopy::progress) ?: when {
+            is TaskState.Running -> tr(R.string.task_running) to (state.progress?.let(TaskStatusCopy::progress) ?: when {
                 state.step == 0 -> state.note
                 else -> tr(R.string.task_step_note, state.step, state.note).trimEnd(':', ' ')
             })

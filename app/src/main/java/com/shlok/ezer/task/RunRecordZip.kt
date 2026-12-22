@@ -1,6 +1,6 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.about.Diagnostics
+import com.shlok.ezer.diag.LogRedaction
 import com.shlok.ezer.core.remote.RunExportRecord
 import com.shlok.ezer.core.remote.RunRecordExport
 import com.shlok.ezer.core.run.record.RunEvent
@@ -29,8 +29,8 @@ object RunRecordZip {
             val payload = RunRecordExport.of(RunExportRecord(null, null, summary?.let { runId }, summary, events))
             ZipOutputStream(out).use { zip ->
                 zip.text(RECORD, payload.jsonl)
-                logs.filter { it.isFile }.forEach { zip.text("logs/${it.name}", Diagnostics.sanitize(it.readText())) }
-                crashes.filter { it.isFile }.forEach { zip.text("crash/${it.name}", Diagnostics.sanitize(it.readText())) }
+                logs.filter { it.isFile }.forEach { zip.text("logs/${it.name}", LogRedaction.sanitize(it.readText())) }
+                crashes.filter { it.isFile }.forEach { zip.text("crash/${it.name}", LogRedaction.sanitize(it.readText())) }
             }
         } finally {
             staging.deleteRecursively()
