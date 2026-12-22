@@ -130,7 +130,6 @@ files -> memory
 files -> settings
 files -> task
 files -> ui
-files -> voice
 frontdesk -> cap
 frontdesk -> chat
 frontdesk -> diag
@@ -163,7 +162,6 @@ memory -> knowledge
 memory -> settings
 memory -> teach
 memory -> ui
-memory -> voice
 miniapp -> cap
 miniapp -> capsule
 miniapp -> chat
@@ -221,7 +219,6 @@ settings -> diag
 settings -> files
 settings -> i18n
 settings -> mcp
-settings -> memory
 settings -> plugin
 settings -> pocket
 settings -> proactive
@@ -235,7 +232,6 @@ setup -> cap
 setup -> contracts
 setup -> diag
 setup -> i18n
-setup -> settings
 setup -> task
 setup -> ui
 shell -> cap

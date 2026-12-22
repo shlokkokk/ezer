@@ -29,7 +29,7 @@ import com.shlok.ezer.settings.ui.DeviceAccessSection
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.trPlural
 import com.shlok.ezer.settings.DeviceAccessSettings
-import com.shlok.ezer.settings.ui.SettingsFocusKey
+import com.shlok.ezer.contracts.SettingsFocusKey
 import com.shlok.ezer.task.TriggerRuntime
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.GroupLabel

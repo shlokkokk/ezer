@@ -25,7 +25,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
 import com.shlok.ezer.settings.VoiceSettings
-import com.shlok.ezer.voice.ui.callModeLine
 import com.shlok.ezer.voice.ui.listenUnusableForCalls
 import com.shlok.ezer.voice.ui.usableForCalls
 import com.shlok.ezer.ui.components.FooterNote
@@ -44,15 +43,12 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.voice.model.CallEngine
 import com.shlok.ezer.voice.model.SttSelection
-import com.shlok.ezer.voice.model.SttSelectionController
 import com.shlok.ezer.voice.model.ThinkModel
 import com.shlok.ezer.voice.model.VoiceCatalogSnapshot
 import com.shlok.ezer.voice.model.VoiceModelEnvironment
 import com.shlok.ezer.voice.model.VoiceSelections
 import com.shlok.ezer.voice.model.VoiceVoices
 import com.shlok.ezer.voice.model.VoiceCapability
-import com.shlok.ezer.voice.model.VoiceModelRef
-import com.shlok.ezer.voice.ondevice.OnDeviceCatalog
 import com.shlok.ezer.voice.ui.VoiceOption
 import com.shlok.ezer.voice.ui.voiceOptions
 import com.shlok.ezer.settings.Provider
@@ -63,7 +59,6 @@ import com.shlok.ezer.core.model.ModelRole
 import java.util.Locale
 import kotlin.math.roundToInt
 import com.shlok.ezer.settings.ui.models.Page
-import com.shlok.ezer.settings.ui.models.use
 import com.shlok.ezer.voice.ui.nameOf
 
 /** The listen choices a call picker offers: cloud speech-to-text, plus offline packs that can keep up with a call. */

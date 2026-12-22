@@ -115,7 +115,6 @@ import kotlinx.coroutines.launch
 import com.shlok.ezer.chat.ui.ChatCopy
 import com.shlok.ezer.chat.ui.ComposerMode
 import com.shlok.ezer.chat.ui.Spinner
-import com.shlok.ezer.settings.ui.models.edit
 
 private const val HOLD_MS = 300L
 

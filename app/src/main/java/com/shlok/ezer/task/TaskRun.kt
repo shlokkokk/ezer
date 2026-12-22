@@ -55,7 +55,6 @@ import com.shlok.ezer.settings.imageModel
 import com.shlok.ezer.settings.ttsModel
 import com.shlok.ezer.settings.videoModel
 import com.shlok.ezer.takeover.Takeover
-import com.shlok.ezer.voice.model.settingsProtocol
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler

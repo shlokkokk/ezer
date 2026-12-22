@@ -86,7 +86,7 @@ fun ProactiveScreen(
         Unit
     }
     val grant: () -> Unit = {
-        if (onOpenPermission != null) onOpenPermission(com.shlok.ezer.settings.ui.SettingsFocusKey.PERM_NOTIFICATION_ACCESS)
+        if (onOpenPermission != null) onOpenPermission(com.shlok.ezer.contracts.SettingsFocusKey.PERM_NOTIFICATION_ACCESS)
         else if (!helperUsable) openSystemAccess()
         else {
             granting = true

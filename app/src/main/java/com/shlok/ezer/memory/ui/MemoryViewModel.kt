@@ -1,7 +1,6 @@
 package com.shlok.ezer.memory.ui
 
 import java.util.Locale
-import com.shlok.ezer.settings.ui.models.edit
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.learn.memory.MemoryIndex
@@ -31,7 +30,6 @@ import java.util.Date
 import com.shlok.ezer.i18n.uiLocale
 import com.shlok.ezer.core.assembly.knownTools
 import com.shlok.ezer.core.tool.Verb
-import com.shlok.ezer.voice.ui.nameOf
 
 data class Row(
     val id: String, val kind: MemoryKind, val content: String, val keywords: List<String>, val source: String,
