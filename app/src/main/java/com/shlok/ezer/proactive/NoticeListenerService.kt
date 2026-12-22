@@ -2,7 +2,7 @@ package com.shlok.ezer.proactive
 
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
-import com.shlok.ezer.EzerApp
+import com.shlok.ezer.contracts.AppScopeOwner
 import com.shlok.ezer.miniapp.NoticeFeedDispatcher
 import com.shlok.ezer.miniapp.NoticeFeedListener
 import com.shlok.ezer.settings.FeatureFlags
@@ -10,11 +10,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class NoticeListenerService : NotificationListenerService() {
-    private val app get() = application as EzerApp
-
-    
     private fun runtimeOrNull(): ProactiveRuntime? =
-        if (app.proactiveCreated || FeatureFlags.get(app).proactive()) app.proactive else null
+        ProactiveRuntime.orNull(this) ?: if (FeatureFlags.get(this).proactive()) ProactiveRuntime.of(this) else null
 
     override fun onListenerConnected() {
         current = this
@@ -23,8 +20,8 @@ class NoticeListenerService : NotificationListenerService() {
             runtime.onConnected(this)
             return
         }
-        app.appScope.launch(Dispatchers.IO) {
-            if (current === this@NoticeListenerService && !NoticeFeedListener.keepBound(app)) unbindQuietly()
+        AppScopeOwner.of(this).launch(Dispatchers.IO) {
+            if (current === this@NoticeListenerService && !NoticeFeedListener.keepBound(this@NoticeListenerService)) unbindQuietly()
         }
     }
 

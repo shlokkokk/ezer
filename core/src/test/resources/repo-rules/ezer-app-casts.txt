@@ -1,15 +1,1 @@
-about/DiagnosticsCollector.kt=1
-assistant/AssistantSession.kt=1
-browser/ui/BrowserPageAsk.kt=1
-capsule/CapsuleInputOps.kt=1
-channel/ChannelLinkRuntime.kt=1
-channel/ChannelOwnerSender.kt=1
-export/ConversationExportSource.kt=1
-EzerRestart.kt=1
-mcp/McpRuntime.kt=2
-memory/ui/MemoryScreen.kt=1
-proactive/NoticeListenerService.kt=1
-selfcheck/ui/SelfCheckScreen.kt=1
-setup/BootRestoreReceiver.kt=1
-teach/TeachRuntime.kt=1
-ui/MainActivity.kt=7
+ui/MainActivity.kt=1

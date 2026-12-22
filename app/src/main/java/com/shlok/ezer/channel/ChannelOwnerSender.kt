@@ -1,7 +1,7 @@
 package com.shlok.ezer.channel
 
 import android.content.Context
-import com.shlok.ezer.EzerApp
+import com.shlok.ezer.contracts.AppScopeOwner
 import com.shlok.ezer.core.cap.channel.ChannelOwnerPort
 import com.shlok.ezer.task.OutboxOwner
 import com.shlok.ezer.core.cap.channel.ChannelOwnerResult
@@ -73,14 +73,15 @@ class AndroidChannelOwnerPort internal constructor(
 }
 
 fun pushToOwnerChannel(context: Context, key: String, text: String, preferred: ChannelPeer? = null) {
-    val app = context.applicationContext as EzerApp
-    app.appScope.launch {
+    val channels = RemoteChannels.of(context)
+    val outbox = OutboxOwner.of(context)
+    AppScopeOwner.of(context).launch {
         runCatching {
-            val targets = app.channels.ownerTargets(ChannelActivity.lastActive(app))
+            val targets = channels.ownerTargets(ChannelActivity.lastActive(context))
             val peer = preferred?.let { p -> targets.firstOrNull { it.channelId == p.channelId } } ?: targets.firstOrNull()
                 ?: return@launch
-            val channel = app.channels.channelFor(peer.channelId) ?: return@launch
-            app.outbox.deliver(channel, peer, Delivery.Notice("owner-push:$key:${peer.channelId}", peer.threadId, text))
+            val channel = channels.channelFor(peer.channelId) ?: return@launch
+            outbox.deliver(channel, peer, Delivery.Notice("owner-push:$key:${peer.channelId}", peer.threadId, text))
         }
     }
 }

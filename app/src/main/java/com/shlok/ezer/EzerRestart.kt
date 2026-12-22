@@ -10,9 +10,14 @@ import android.os.Looper
 import android.os.Process
 import com.shlok.ezer.calls.CallStandbyRecoveryJob
 import com.shlok.ezer.cap.sandbox.RuntimePreparer
+import com.shlok.ezer.channel.RemoteChannels
+import com.shlok.ezer.contracts.CapsuleControlOwner
+import com.shlok.ezer.mcp.McpRuntime
 import com.shlok.ezer.mcp.McpService
 import com.shlok.ezer.miniapp.NoticeFeedListener
+import com.shlok.ezer.proactive.ProactiveRuntime
 import com.shlok.ezer.sandbox.SandboxService
+import com.shlok.ezer.settings.ChatGptSignIns
 import com.shlok.ezer.settings.ChatGptSignInService
 import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.task.TaskService
@@ -22,7 +27,7 @@ object EzerRestart {
 
     
     fun closeForRestore(context: Context) {
-        val app = context.applicationContext as EzerApp
+        val app = context.applicationContext
         stopAll(app)
         (context as? Activity)?.finishAndRemoveTask()
         runCatching { closeAllTasks(app.getSystemService(ActivityManager::class.java).appTasks) { it.finishAndRemoveTask() } }
@@ -33,15 +38,15 @@ object EzerRestart {
         }, EXIT_DELAY_MS)
     }
 
-    private fun stopAll(app: EzerApp) {
-        runCatching { app.capsule.stopNow() }
+    private fun stopAll(app: Context) {
+        runCatching { CapsuleControlOwner.ofOrNull(app)?.stopCapsuleNow() }
         CallStandbyRecoveryJob.reconcile(app, authorized = false)
         runCatching { RuntimePreparer.stop(app) }
-        runCatching { app.channels.stopAll { app.stopService(Intent(app, it)) } }
-        runCatching { if (FeatureFlags.get(app).proactive()) app.proactive.pause() }
+        runCatching { RemoteChannels.of(app).stopAll { app.stopService(Intent(app, it)) } }
+        runCatching { if (FeatureFlags.get(app).proactive()) ProactiveRuntime.of(app).pause() }
         runCatching { NoticeFeedListener.release(app) }
-        runCatching { app.mcp.stopServer() }
-        runCatching { app.chatGptSignIn.cancel() }
+        runCatching { McpRuntime.of(app).stopServer() }
+        runCatching { ChatGptSignIns.of(app).cancel() }
         runCatching { app.stopService(Intent(app, TaskService::class.java)) }
         runCatching { app.stopService(Intent(app, McpService::class.java)) }
         runCatching { app.stopService(Intent(app, SandboxService::class.java)) }

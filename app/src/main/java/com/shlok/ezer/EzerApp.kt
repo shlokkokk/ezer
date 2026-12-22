@@ -1,6 +1,7 @@
 package com.shlok.ezer
 
 import com.shlok.ezer.diag.EzerLog
+import com.shlok.ezer.capsule.handIn
 import android.app.Application
 import android.content.ComponentCallbacks2
 import android.util.Log
@@ -128,12 +129,17 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     com.shlok.ezer.contracts.PhoneCallPortOwner,
     com.shlok.ezer.contracts.ProactiveNoticeOwner,
     com.shlok.ezer.contracts.TeachBlockOwner,
+    com.shlok.ezer.contracts.CapsuleControlOwner,
+    com.shlok.ezer.contracts.AppScopeOwner,
+    com.shlok.ezer.contracts.AppStartupOwner,
+    com.shlok.ezer.about.UpdateChecker.Owner,
+    com.shlok.ezer.frontdesk.ExternalDeskEntry.Owner,
     com.shlok.ezer.task.ResourceScheduler.Owner,
     com.shlok.ezer.settings.UsageOwner {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     
-    val appScope: CoroutineScope get() = scope
+    override val appScope: CoroutineScope get() = scope
 
     
     override val phone: PhoneServices by lazy { PhoneServices(this) }
@@ -498,7 +504,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     override val proactive by proactiveLazy
 
     
-    val proactiveCreated: Boolean get() = proactiveLazy.isInitialized()
+    override val proactiveCreated: Boolean get() = proactiveLazy.isInitialized()
 
     
     override val recommendedTasks: com.shlok.ezer.settings.RecommendedTaskStore by lazy {
@@ -526,7 +532,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     }
 
     
-    val updates: com.shlok.ezer.about.UpdateChecker by lazy {
+    override val updates: com.shlok.ezer.about.UpdateChecker by lazy {
         com.shlok.ezer.about.UpdateChecker(java.io.File(filesDir, "update-v1.json"), BuildConfig.VERSION_NAME,
             mirrorSettings = updateMirrors::snapshot,
             deviceAbis = com.shlok.ezer.device.DeviceProfiles.identity.abis)
@@ -689,11 +695,37 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     @Volatile private var skippedAutoStart = false
 
     
-    fun resumeSkippedAutoStart() {
+    override fun stopCapsuleNow() {
+        capsule.stopNow()
+    }
+
+    override fun yieldCapsuleToTeaching() {
+        capsule.yieldToTeaching()
+    }
+
+    override fun handInToCapsule(shot: com.shlok.ezer.core.screen.user.CapturedScreen?, words: String, onSentLabel: (String) -> Unit): Boolean =
+        capsule.handIn(shot, words) { kind -> onSentLabel(kind.name) }
+
+    override fun externalDesk(uploads: com.shlok.ezer.core.remote.RemoteUploads?): com.shlok.ezer.frontdesk.ExternalDeskEntry =
+        com.shlok.ezer.frontdesk.ExternalDeskEntry(
+            this, conversations, desks, deskTurns,
+            buildTextDeskBrain = { id, choice, via -> com.shlok.ezer.frontdesk.textDeskBrain(this, id, choice, via) },
+            uploads = uploads,
+        )
+
+    override fun resumeSkippedAutoStart() {
         if (!skippedAutoStart) return
         skippedAutoStart = false
         val flags = FeatureFlags.get(this)
         if (flags.proactive()) proactive.start()
+    }
+
+    override fun ensureMcpRunning() {
+        mcp.ensureRunning()
+    }
+
+    override fun ensureChannelsRunning() {
+        channels.ensureRunning()
     }
 }
 

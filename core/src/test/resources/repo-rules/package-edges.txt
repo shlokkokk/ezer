@@ -5,6 +5,7 @@ about -> diag
 about -> download
 about -> i18n
 about -> memory
+about -> record
 about -> settings
 about -> task
 about -> ui
@@ -14,10 +15,12 @@ assist -> ui
 assistant -> cap
 assistant -> capsule
 assistant -> chat
+assistant -> contracts
 assistant -> diag
 assistant -> i18n
 assistant -> media
 assistant -> platform
+assistant -> settings
 assistant -> ui
 assistant -> voice
 backup -> browser
@@ -68,6 +71,7 @@ cap -> web
 capsule -> assistant
 capsule -> cap
 capsule -> chat
+capsule -> contracts
 capsule -> diag
 capsule -> i18n
 capsule -> media
@@ -82,6 +86,7 @@ capsule -> ui
 capsule -> voice
 channel -> cap
 channel -> chat
+channel -> contracts
 channel -> diag
 channel -> i18n
 channel -> settings
@@ -117,6 +122,7 @@ download -> about
 export -> cap
 export -> chat
 export -> platform
+export -> record
 export -> ui
 files -> cap
 files -> chat
@@ -142,6 +148,7 @@ mcp -> diag
 mcp -> frontdesk
 mcp -> i18n
 mcp -> miniapp
+mcp -> record
 mcp -> settings
 mcp -> task
 mcp -> ui
@@ -154,6 +161,7 @@ memory -> diag
 memory -> i18n
 memory -> knowledge
 memory -> settings
+memory -> teach
 memory -> ui
 memory -> voice
 miniapp -> cap
@@ -201,6 +209,7 @@ selfcheck -> device
 selfcheck -> i18n
 selfcheck -> settings
 selfcheck -> shell
+selfcheck -> task
 selfcheck -> ui
 settings -> a11y
 settings -> about
@@ -231,6 +240,7 @@ settings -> ui
 settings -> voice
 setup -> calls
 setup -> cap
+setup -> contracts
 setup -> diag
 setup -> i18n
 setup -> settings
@@ -267,6 +277,7 @@ task -> ui
 task -> voice
 teach -> cap
 teach -> chat
+teach -> contracts
 teach -> i18n
 teach -> memory
 teach -> platform

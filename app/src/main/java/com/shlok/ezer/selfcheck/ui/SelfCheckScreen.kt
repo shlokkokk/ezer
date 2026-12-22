@@ -158,9 +158,9 @@ object SelfCheckCopy {
 @Composable
 fun SelfCheckScreen(status: SystemStatus, onBack: () -> Unit) {
     val context = LocalContext.current
-    val app = context.applicationContext as EzerApp
+    val taskState = remember(context) { com.shlok.ezer.task.TaskCenterState.of(context) }
     val current = rememberUpdatedState(status)
-    val taskBusy by app.taskState.busy.collectAsState()
+    val taskBusy by taskState.busy.collectAsState()
     val scope = rememberCoroutineScope()
     var runner by remember { mutableStateOf<SelfCheckRunner?>(null) }
     var job by remember { mutableStateOf<Job?>(null) }
@@ -199,7 +199,7 @@ fun SelfCheckScreen(status: SystemStatus, onBack: () -> Unit) {
                             screenOffJob = scope.launch {
                                 try {
                                     withContext(Dispatchers.Default) {
-                                        AndroidSelfCheck(context) { current.value }.checkScreenOff({ app.taskState.busy.value }) { stage, result ->
+                                        AndroidSelfCheck(context) { current.value }.checkScreenOff({ taskState.busy.value }) { stage, result ->
                                             screenOffResults.update { it + (stage to result) }
                                         }
                                     }

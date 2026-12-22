@@ -73,11 +73,10 @@ internal class AssistantUi {
 }
 
 class AssistantSession(context: Context) : VoiceInteractionSession(context) {
-    private val app get() = context.applicationContext as EzerApp
     private val owners = OverlayOwners()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     internal val ui = AssistantUi()
-    internal val talk by lazy { CapsuleTalk(context, { app.voice }, scope, ::spoken) }
+    internal val talk by lazy { CapsuleTalk(context, { com.shlok.ezer.voice.VoiceInput.of(context) }, scope, ::spoken) }
     
     private var tapMode = false
 
@@ -175,7 +174,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
             shot ?: return@async
             val thumb = withContext(Dispatchers.Default) { shot.jpeg?.let(::screenThumbnail) }
             ui.screen = AssistantUi.Screen(shot, thumb)
-            val access = app.appAccess.current()
+            val access = com.shlok.ezer.settings.AppAccessStore.of(context).current()
             shot.sourcePackages.firstOrNull { !access.canShare(it) }?.let { pkg ->
                 ui.shareBlocked = pkg to (shot.screen.appLabel ?: pkg)
             }
@@ -185,7 +184,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
     
     private fun allowShare(choice: Int) {
         val (pkg, _) = ui.shareBlocked ?: return
-        if (runCatching { applyShareChoice(choice, pkg, app.appAccess) }.getOrDefault(false)) ui.shareBlocked = null
+        if (runCatching { applyShareChoice(choice, pkg, com.shlok.ezer.settings.AppAccessStore.of(context)) }.getOrDefault(false)) ui.shareBlocked = null
     }
 
     
@@ -197,9 +196,9 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
             val shot = ui.screen?.shot?.takeIf { ui.attach && ui.shareBlocked == null }
             if (words.isEmpty() && shot == null) return@launch
             val label = words.ifEmpty { tr(R.string.assistant_this_screen) }
-            val ok = app.capsule.handIn(shot, words) { kind ->
-                Toast.makeText(context, CapsuleVoice.sent(kind, label), Toast.LENGTH_SHORT).show()
-            }
+            val ok = com.shlok.ezer.contracts.CapsuleControlOwner.ofOrNull(context)?.handInToCapsule(shot, words) { kind ->
+                Toast.makeText(context, CapsuleVoice.sent(com.shlok.ezer.capsule.CardInputKind.valueOf(kind), label), Toast.LENGTH_SHORT).show()
+            } == true
             if (ok) {
                 ui.draft = ""
                 hide()
