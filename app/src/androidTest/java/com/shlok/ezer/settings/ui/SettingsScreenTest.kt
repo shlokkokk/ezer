@@ -65,11 +65,18 @@ class SettingsScreenTest {
                 status = status, androidRelease = "14", mainModel = mainModel, onBack = {}, onProblem = onProblem,
                 onOpenModels = { opened += "models" }, onOpenPhoneOps = { opened += "phone" },
                 onOpenMessagingChannels = { opened += "messaging" }, onOpenProactive = { opened += "proactive" },
-                capsuleMode = CapsuleMode.DuringTasks, onOpenCapsule = { opened += "capsule" },
+                summaries = SettingsRowSummaries(
+                    capsuleModeLabel = "During tasks",
+                    computerAccess = false,
+                    mcpServersCount = 0,
+                    memoryCount = 12,
+                    skillsCount = 3,
+                    aboutTrailing = { androidx.compose.material3.Text("0.1.0") },
+                ),
+                onOpenCapsule = { opened += "capsule" },
                 onOpenLanguage = { opened += "language" },
-                computerAccess = false, onOpenComputerAccess = { opened += "computer" },
-                mcpServersCount = 0, onOpenMcpServers = { opened += "mcp" },
-                memorySummary = com.shlok.ezer.memory.ui.MemorySummary(memories = 12, skills = 3),
+                onOpenComputerAccess = { opened += "computer" },
+                onOpenMcpServers = { opened += "mcp" },
                 onOpenMemory = { opened += "memory" }, onOpenSkills = { opened += "skills" },
                 onOpenAdvanced = { opened += "advanced" },
                 versionName = "0.1.0", onOpenAbout = { opened += "about" },
@@ -104,7 +111,7 @@ class SettingsScreenTest {
             SettingsContent(
                 status = ready, androidRelease = "14", mainModel = "DeepSeek", onBack = {}, onProblem = {}, onOpenModels = {},
                 onOpenMessagingChannels = {}, onOpenProactive = {},
-                capsuleMode = CapsuleMode.Always, onOpenCapsule = {},
+                summaries = SettingsRowSummaries(capsuleModeLabel = "Always"), onOpenCapsule = {},
                 onOpenBackup = {}, onOpenPersonas = {}, onOpenAdvanced = {},
                 versionName = "0.1.0", onOpenAbout = {},
             )
@@ -216,7 +223,7 @@ class SettingsScreenTest {
     @Test
     fun capsuleRowShowsCurrentChoice() {
         compose.setContent {
-            SettingsContent(status = ready, androidRelease = "14", mainModel = "m", onBack = {}, onProblem = {}, onOpenModels = {}, capsuleMode = CapsuleMode.Always)
+            SettingsContent(status = ready, androidRelease = "14", mainModel = "m", onBack = {}, onProblem = {}, onOpenModels = {}, summaries = SettingsRowSummaries(capsuleModeLabel = "Always"))
         }
         compose.awaitOne("Always").assertIsDisplayed()
     }
