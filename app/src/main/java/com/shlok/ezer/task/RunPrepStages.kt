@@ -22,8 +22,7 @@ import com.shlok.ezer.cap.web.LazyWebPort
 import com.shlok.ezer.cap.web.WebStack
 import com.shlok.ezer.cap.web.KeptOrigin
 import com.shlok.ezer.cap.web.WebTab
-import com.shlok.ezer.browser.PageLoans
-import com.shlok.ezer.browser.UserBrowser
+import com.shlok.ezer.contracts.BrowserLoanAccess
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -35,7 +34,11 @@ import com.shlok.ezer.task.TaskRun.Companion.TAG
 
 internal suspend fun TaskRun.assembleModels(snapshot: TaskModelSnapshot): RunModels? {
     val model = snapshot.main ?: return null
-    val pageLoan = if (provenance.origin == RunOrigin.Ui) withContext(Dispatchers.Main) { UserBrowser.existing()?.claim(conversationId, key) } else null
+    val pageLoan = if (provenance.origin == RunOrigin.Ui) {
+        withContext(Dispatchers.Main) {
+            (service.applicationContext as? BrowserLoanAccess.Owner)?.browserLoans?.claim(conversationId, key)
+        }
+    } else null
     val light = snapshot.light
     val decision = env.decisionModel(service)
     val routedLight = light?.takeIf { snapshot.routeLightSeparately }
@@ -148,7 +151,7 @@ internal suspend fun TaskRun.lendPage(a: RunAssembly, m: RunModels, ph: RunPhone
     if (pageLoan != null && web != null && web.prepare()) webStack?.let { stack ->
         withContext(Dispatchers.Main) {
             stack.borrowedTouches = { pageLoan.touches }
-            UserBrowser.existing()?.loans?.bind(pageLoan, object : PageLoans.Borrower<WebTab> {
+            (service.applicationContext as? BrowserLoanAccess.Owner)?.browserLoans?.bind(pageLoan, object : BrowserLoanAccess.Borrower<WebTab> {
                 override fun take(tab: WebTab) = stack.borrow(tab)
                 override fun giveBack(tab: WebTab) = stack.giveBack(tab)
                 override fun swap(prev: WebTab, next: WebTab) = stack.swapBorrowed(prev, next)
