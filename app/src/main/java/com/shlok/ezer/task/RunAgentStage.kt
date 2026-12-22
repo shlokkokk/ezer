@@ -75,9 +75,10 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
     val promptTransform = t.promptTransform
     val tools = t.tools
 
-    val miniAppIndex = if (com.shlok.ezer.miniapp.MiniApps.indexWanted(provenance.origin, runSpec.miniappScope, conditionCheck)) {
+    val miniApps = (service.applicationContext as? com.shlok.ezer.contracts.MiniAppsAccess.Owner)?.miniAppsAccess
+    val miniAppIndex = if (miniApps?.indexWanted(provenance.origin, runSpec.miniappScope, conditionCheck) == true) {
         withContext(Dispatchers.IO) {
-            runCatching { com.shlok.ezer.miniapp.MiniApps.get(service).index(goal, conversationId, runSpec.miniappScope) }
+            runCatching { miniApps.index(goal, conversationId, runSpec.miniappScope) }
                 .onFailure { EzerLog.w(TAG, "could not build the mini app index", it) }.getOrNull()
         }
     } else null
