@@ -149,7 +149,10 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
             }
         },
         phoneCalls = if (!conditionCheck) com.shlok.ezer.contracts.PhoneCallPortOwner.ofOrNull(service.application)?.activeCallPortOrNull() else null,
-        selfConfig = com.shlok.ezer.settings.SelfConfigImpl(FeatureFlags.get(service)),
+        selfConfig = com.shlok.ezer.settings.SelfConfigImpl(
+            FeatureFlags.get(service),
+            (service.applicationContext as com.shlok.ezer.contracts.CapsuleModeAccess.Owner).capsuleModeAccess,
+        ),
         stableRefs = speed.inlineScreen, inlineScreen = speed.inlineScreen,
         adaptiveVision = speed.adaptiveVision,
         deepLinks = speed.deepLinks, memory = memory, profile = if (memory != null) memoryRuntime.profile() else null,

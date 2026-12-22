@@ -9,13 +9,13 @@ import android.os.Build
 import android.os.PowerManager
 import android.os.Process
 import com.shlok.ezer.cap.phone.PhoneServices
+import com.shlok.ezer.contracts.SettingsFocusKey
+import com.shlok.ezer.contracts.SystemPermissionAccess
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.core.device.shell.PermissionCommands
 import com.shlok.ezer.settings.AccessibilityState
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.settings.SystemStatus
-import com.shlok.ezer.settings.ui.SettingsFocusKey
-import com.shlok.ezer.task.TriggerRuntime
 
 enum class SystemPermission(val focusKey: String) {
     Accessibility(SettingsFocusKey.ACCESSIBILITY),
@@ -41,23 +41,25 @@ object SystemPermissions {
     val CONTACTS = listOf(Manifest.permission.READ_CONTACTS)
 
     fun read(context: Context, status: SystemStatus): List<PermissionRow> {
-        val calls = com.shlok.ezer.calls.CallRuntime.of(context)
-        val proactive = com.shlok.ezer.proactive.ProactiveRuntime.of(context)
-        val callsOn = calls.settings.state.value.enabled
+        val access = (context.applicationContext as? SystemPermissionAccess.Owner)?.systemPermissionAccess
+        val callsOn = access?.callsEnabled() ?: false
+        val proactiveEnabled = access?.proactiveEnabled() ?: false
+        val proactiveAuthorized = access?.proactiveAuthorized() ?: false
+        val exactAlarm = access?.canScheduleExactAlarms() ?: true
         val modern = status.sdkInt >= Prerequisites.MIN_SDK
         return SystemPermission.entries.map { p ->
             val level = when (p) {
                 SystemPermission.Accessibility -> on(status.accessibility == AccessibilityState.On)
                 SystemPermission.Notifications -> on(notificationsOn(context))
                 SystemPermission.Battery -> battery(context)
-                SystemPermission.ExactAlarm -> on(TriggerRuntime.canScheduleExactly(context))
-                SystemPermission.NotificationAccess -> on(proactive.authorized())
+                SystemPermission.ExactAlarm -> on(exactAlarm)
+                SystemPermission.NotificationAccess -> on(proactiveAuthorized)
                 SystemPermission.Phone -> on(granted(context, PHONE))
                 SystemPermission.Contacts -> on(granted(context, CONTACTS))
             }
             val used = when (p) {
                 SystemPermission.Accessibility -> modern
-                SystemPermission.NotificationAccess -> proactive.enabled.value
+                SystemPermission.NotificationAccess -> proactiveEnabled
                 SystemPermission.Phone, SystemPermission.Contacts -> callsOn
                 else -> true
             }

@@ -1,12 +1,12 @@
-package com.shlok.ezer.chat
+package com.shlok.ezer
 
 import android.net.Uri
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
 import com.shlok.ezer.cap.sandbox.AndroidSandbox
 import com.shlok.ezer.cap.sandbox.Attachments
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.sandbox.SandboxState
+import com.shlok.ezer.chat.*
 import com.shlok.ezer.chat.ui.AttachFiles
 import com.shlok.ezer.chat.ui.ChatCopy
 import com.shlok.ezer.chat.ui.ChatViewModel

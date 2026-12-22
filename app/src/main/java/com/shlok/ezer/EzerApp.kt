@@ -28,7 +28,6 @@ import com.shlok.ezer.chat.ProjectStore
 import com.shlok.ezer.chat.SharedDraftStore
 import com.shlok.ezer.channel.ownerTargets
 import com.shlok.ezer.chat.WorkspaceResolver
-import com.shlok.ezer.chat.chatViewModel
 import com.shlok.ezer.frontdesk.DeskRegistry
 import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.core.agent.TaskState
@@ -140,7 +139,10 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     com.shlok.ezer.contracts.AppLaunchPort.Owner,
     com.shlok.ezer.contracts.McpResultStoreFactory.Owner,
     com.shlok.ezer.contracts.PluginTaskAccess.Owner,
-    com.shlok.ezer.contracts.ChannelTaskAccess.Owner {
+    com.shlok.ezer.contracts.ChannelTaskAccess.Owner,
+    com.shlok.ezer.contracts.CapsuleModeAccess.Owner,
+    com.shlok.ezer.contracts.SystemPermissionAccess.Owner,
+    com.shlok.ezer.contracts.TaskNotificationChannels.Owner {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override val channelTaskAccess: com.shlok.ezer.contracts.ChannelTaskAccess by lazy {
@@ -219,6 +221,20 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
                     com.shlok.ezer.cap.sandbox.SandboxDirs(this@EzerApp),
                     com.shlok.ezer.cap.sandbox.WorkspaceKey.parse(workspaceKeyWire),
                 )
+        }
+    }
+
+    override fun ensureTaskChannels() = com.shlok.ezer.task.TaskService.ensureChannels(this)
+
+    override val capsuleModeAccess: com.shlok.ezer.contracts.CapsuleModeAccess
+        get() = com.shlok.ezer.capsule.CapsulePrefs.get(this)
+
+    override val systemPermissionAccess: com.shlok.ezer.contracts.SystemPermissionAccess by lazy {
+        object : com.shlok.ezer.contracts.SystemPermissionAccess {
+            override fun callsEnabled(): Boolean = com.shlok.ezer.calls.CallRuntime.of(this@EzerApp).settings.state.value.enabled
+            override fun proactiveEnabled(): Boolean = com.shlok.ezer.proactive.ProactiveRuntime.of(this@EzerApp).enabled.value
+            override fun proactiveAuthorized(): Boolean = com.shlok.ezer.proactive.ProactiveRuntime.of(this@EzerApp).authorized()
+            override fun canScheduleExactAlarms(): Boolean = com.shlok.ezer.task.TriggerRuntime.canScheduleExactly(this@EzerApp)
         }
     }
 
