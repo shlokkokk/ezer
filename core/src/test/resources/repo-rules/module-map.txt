@@ -1,0 +1,88 @@
+# Planned module map for R16 / R17 (longest prefix wins; exact file prefixes like ui.MarkdownModel match the file).
+# Layers: app > feature:* > task / data / device > design / contracts / platform
+
+# Platform
+diag                 platform
+i18n                 platform
+platform             platform
+
+# Contracts
+contracts            contracts
+
+# Design (shared UI)
+ui.theme             design
+ui.components        design
+ui.MarkdownModel     design
+ui.MarkdownText      design
+ui.StreamingMarkdown design
+ui.QrCodeImage       design
+ui.TextFind          design
+ui.AdaptiveLayout    design
+ui.ToolLabels        design
+
+# Tools & Viewer under ui/
+ui.terminal          feature:tools
+ui.viewer            feature:tools
+
+# App shell
+ui.MainActivity      app
+ui.MainLinks         app
+ui.EzerRoot          app
+ui.Navigation        app
+ui.SplashOverlay     app
+ui.DiagnosticsSheet  app
+ui.AdaptiveWindow    app
+ui.ReportFilesProvider app
+ui                   app
+
+# Data stores
+chat.ui              feature:chat
+chat                 data
+settings.ui          feature:settings
+settings             data
+knowledge            data
+record               data
+
+# Device / capabilities
+cap                  device
+a11y                 device
+device               device
+media                device
+pocket               device
+sandbox              device
+shell                device
+web                  device
+
+# Task services & screens
+task.ui              feature:task
+task                 task
+takeover             task
+
+# Features (3F waves)
+about                feature:about
+download             feature:about
+terminal             feature:tools
+export               feature:tools
+selfcheck            feature:tools
+plugin               feature:tools
+backup               feature:tools
+memory               feature:memory
+teach                feature:memory
+channel              feature:channels
+telegram             feature:channels
+discord              feature:channels
+slack                feature:channels
+mcp                  feature:mcp
+miniapp              feature:miniapp
+browser              feature:browser
+files                feature:browser
+voice                feature:voice
+voicecall            feature:voice
+assistant            feature:voice
+assist               feature:voice
+calls                feature:calls
+frontdesk            feature:calls
+proactive            feature:proactive
+capsule              feature:capsule
+setup                feature:setup
+self                 feature:self
