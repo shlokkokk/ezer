@@ -33,7 +33,7 @@ class TriggerRuntimeTest {
         beforeRestart.delete(thread)
 
         val restarted = ConversationStore(dir)
-        writeUncertainTurn(listOf(storedRun(thread, epoch)), restarted, thread, "look at the weather", message, key)
+        writeUncertainTurn(listOf(storedRun(thread, epoch)), com.shlok.ezer.chat.ConversationAccessAdapter(restarted), thread, "look at the weather", message, key)
 
         assertFalse(restarted.exists(thread))
         assertTrue(restarted.turns(thread).isEmpty())
@@ -43,7 +43,7 @@ class TriggerRuntimeTest {
         val liveThread = "thread-live"
         beforeRestart.append(liveThread, Turn("look at the weather", "sunny", "succeeded"))
         val liveEpoch = beforeRestart.epoch(liveThread)
-        writeUncertainTurn(listOf(storedRun(liveThread, liveEpoch)), restarted, liveThread, "look at the weather", message, key)
+        writeUncertainTurn(listOf(storedRun(liveThread, liveEpoch)), com.shlok.ezer.chat.ConversationAccessAdapter(restarted), liveThread, "look at the weather", message, key)
 
         val written = restarted.turns(liveThread).single { it.runId == runId }
         assertEquals("unverified", written.status)

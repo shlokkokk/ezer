@@ -16,8 +16,8 @@ import kotlin.coroutines.CoroutineContext
 /** Bridges [ConversationStore], [UserScreenFiles], and [KeptFiles] to [ConversationAccess] without leaking `chat` internals. */
 class ConversationAccessAdapter(
     private val store: ConversationStore,
-    private val context: Context,
-    private val userScreens: UserScreenFiles,
+    private val context: Context? = null,
+    private val userScreens: UserScreenFiles? = null,
 ) : ConversationOps {
     override fun newConversation(): String = store.newConversation()
     override fun title(conversationId: String): String? = store.title(conversationId)
@@ -65,10 +65,11 @@ class ConversationAccessAdapter(
         includeArchived = includeArchived,
     ).map { ConversationBrief(it.id, it.title, it.updatedAt, it.archivedAt) }
 
-    override fun userScreenSource(conversationId: String): UserScreenSource = userScreens.source(conversationId)
+    override fun userScreenSource(conversationId: String): UserScreenSource =
+        requireNotNull(userScreens) { "userScreens not provided" }.source(conversationId)
 
     override suspend fun keepSharedFile(conversationId: String, file: GatedFile, name: String): SharedAttachment {
-        val kept = KeptFiles.keep(context, conversationId, file, name)
+        val kept = KeptFiles.keep(requireNotNull(context) { "context not provided" }, conversationId, file, name)
         return SharedAttachment(kept.name, kept.size, kept.savedAs, kept.uri, kept.sha256)
     }
 }
