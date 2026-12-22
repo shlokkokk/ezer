@@ -29,7 +29,7 @@ class FeatureFlagsThemeTest {
         runCurrent()
         flags.setThemeMode(ThemeMode.Dark)
         runCurrent()
-        SelfConfigImpl(flags).set("appearance", "light")
+        SelfConfigImpl(flags, com.shlok.ezer.capsule.CapsulePrefs(flags.prefs)).set("appearance", "light")
         job.join()
         assertEquals(listOf(ThemeMode.System, ThemeMode.Dark, ThemeMode.Light), seen)
     }
@@ -48,7 +48,7 @@ class FeatureFlagsThemeTest {
         runCurrent()
         flags.setThemeAccent(ThemeAccent.Teal)
         runCurrent()
-        SelfConfigImpl(flags).set("accent_color", "graphite")
+        SelfConfigImpl(flags, com.shlok.ezer.capsule.CapsulePrefs(flags.prefs)).set("accent_color", "graphite")
         job.join()
         assertEquals(listOf(ThemeAccent.Blue, ThemeAccent.Teal, ThemeAccent.Graphite), seen)
     }
