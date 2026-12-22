@@ -88,8 +88,8 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
     val pluginTools = pluginAccess?.toolSpecs().orEmpty()
     val promptTransform: suspend (String) -> String = pluginAccess?.promptTransform { model.name } ?: { it }
     val miniApps = runCatching {
-        val apps = com.shlok.ezer.miniapp.MiniApps
-        if (apps.toolsWanted(conditionCheck)) apps.get(service).taskPort(this::addMiniApp) else null
+        val apps = (service.applicationContext as? com.shlok.ezer.contracts.MiniAppsAccess.Owner)?.miniAppsAccess
+        if (apps?.toolsWanted(conditionCheck) == true) apps.taskPort(this::addMiniApp) else null
     }.onFailure { EzerLog.w(TaskRun.TAG, "mini apps unavailable for this task", it) }.getOrNull()
     val searchSettings = com.shlok.ezer.settings.WebSearchSettings.get(service)
     val visionService = vision?.let {
@@ -149,7 +149,10 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
             }
         },
         phoneCalls = if (!conditionCheck) com.shlok.ezer.contracts.PhoneCallPortOwner.ofOrNull(service.application)?.activeCallPortOrNull() else null,
-        selfConfig = com.shlok.ezer.settings.SelfConfigImpl(FeatureFlags.get(service)),
+        selfConfig = com.shlok.ezer.settings.SelfConfigImpl(
+            FeatureFlags.get(service),
+            (service.applicationContext as com.shlok.ezer.contracts.CapsuleModeAccess.Owner).capsuleModeAccess,
+        ),
         stableRefs = speed.inlineScreen, inlineScreen = speed.inlineScreen,
         adaptiveVision = speed.adaptiveVision,
         deepLinks = speed.deepLinks, memory = memory, profile = if (memory != null) memoryRuntime.profile() else null,

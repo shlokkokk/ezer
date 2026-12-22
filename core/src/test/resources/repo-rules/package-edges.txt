@@ -214,9 +214,7 @@ selfcheck -> ui
 settings -> a11y
 settings -> about
 settings -> backup
-settings -> calls
 settings -> cap
-settings -> capsule
 settings -> chat
 settings -> contracts
 settings -> diag
@@ -247,7 +245,6 @@ slack -> diag
 slack -> i18n
 slack -> settings
 slack -> ui
-task -> browser
 task -> cap
 task -> contracts
 task -> device

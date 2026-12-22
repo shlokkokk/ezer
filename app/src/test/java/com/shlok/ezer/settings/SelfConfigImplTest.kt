@@ -13,21 +13,22 @@ import org.junit.Test
 
 class SelfConfigImplTest {
     private fun flags() = FeatureFlags(FeatureFlagsCapsuleTest.MemoryPrefs())
+    private fun config(f: FeatureFlags = flags()) = SelfConfigImpl(f, CapsulePrefs(f.prefs))
 
     @Test fun offersOnlyPreferencesAvailableToday() {
-        val keys = SelfConfigImpl(flags()).options().map { it.key }.toSet()
+        val keys = config().options().map { it.key }.toSet()
         assertEquals(setOf("operating_pace", "appearance", "accent_color", "capsule"), keys)
     }
 
     @Test fun modelsKeysAndAnythingThatDeletesDataAreNotOffered() {
-        val keys = SelfConfigImpl(flags()).options().map { it.key }
+        val keys = config().options().map { it.key }
         assertTrue(keys.none { k -> listOf("model", "key", "delete", "reset", "clear").any { it in k } })
         assertTrue("container_network" !in keys)
     }
 
     @Test fun changingAPreferenceTakesEffect() {
         val f = flags()
-        val s = SelfConfigImpl(f)
+        val s = config(f)
         assertNull(s.set("operating_pace", "fast"))
         assertEquals(OperatingPace.FAST, f.operatingPace())
         assertNull(s.set("appearance", "dark"))
@@ -39,7 +40,7 @@ class SelfConfigImplTest {
     }
 
     @Test fun badValuesAndUnknownKeysAreReported() {
-        val s = SelfConfigImpl(flags())
+        val s = config()
         assertNotNull(s.set("operating_pace", "turbo"))
         assertNotNull(s.set("appearance", "sepia"))
         assertNotNull(s.set("accent_color", "green"))

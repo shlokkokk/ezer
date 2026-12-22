@@ -2,7 +2,7 @@ package com.shlok.ezer.settings
 
 import android.app.AppOpsManager
 import android.app.NotificationManager
-import com.shlok.ezer.task.TaskService
+import com.shlok.ezer.contracts.TaskNotificationChannels
 import android.content.ComponentName
 import android.content.Context
 import android.database.ContentObserver
@@ -78,8 +78,8 @@ class SystemStatusMonitor(context: Context, private val shell: BuiltinShellContr
             accessibility = accessibilityState(),
             userLocked = userLocked(),
             notificationsAllowed = app.getSystemService(NotificationManager::class.java).areNotificationsEnabled(),
-            attentionLowered = channelLowered(TaskService.CHANNEL_ATTENTION),
-            resultLowered = channelLowered(TaskService.CHANNEL_RESULT),
+            attentionLowered = channelLowered(TaskNotificationChannels.CHANNEL_ATTENTION),
+            resultLowered = channelLowered(TaskNotificationChannels.CHANNEL_RESULT),
             pairingChannel = PairingNotifier.ensureChannel(app).health,
             developerOptions = DeveloperSettings.developerOptions(app.contentResolver),
             wirelessDebugging = DeveloperSettings.wirelessDebugging(app.contentResolver),
