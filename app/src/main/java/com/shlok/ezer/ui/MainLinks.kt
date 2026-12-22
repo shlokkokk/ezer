@@ -8,15 +8,12 @@ import android.widget.Toast
 import com.shlok.ezer.about.ui.AboutCopy
 import com.shlok.ezer.cap.sandbox.AttachmentFailure
 import com.shlok.ezer.chat.SharedDraft
+import com.shlok.ezer.platform.InAppLinks
 
 internal fun openInBrowser(context: Context, url: String) {
     val web = url.startsWith("https://", ignoreCase = true) || url.startsWith("http://", ignoreCase = true)
     if (web && InAppLinks.open?.invoke(url) == true) return
     openInSystemBrowser(context, url)
-}
-
-internal object InAppLinks {
-    @Volatile var open: ((String) -> Boolean)? = null
 }
 
 internal fun openInSystemBrowser(context: Context, url: String) {

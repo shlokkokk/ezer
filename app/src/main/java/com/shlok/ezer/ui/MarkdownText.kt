@@ -2,6 +2,7 @@ package com.shlok.ezer.ui
 
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
+import com.shlok.ezer.platform.InAppLinks
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager

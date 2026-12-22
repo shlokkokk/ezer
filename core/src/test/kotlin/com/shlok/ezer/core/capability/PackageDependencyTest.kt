@@ -184,40 +184,93 @@ class PackageDependencyTest {
         )
     }
 
+    private fun loadModuleMap(): List<Pair<String, String>> {
+        val mapFile = File(sources.root, "core/src/test/resources/repo-rules/module-map.txt")
+        assertTrue("Missing ${mapFile.path}", mapFile.isFile)
+        return mapFile.readLines()
+            .map { it.substringBefore('#').trim() }
+            .filter { it.isNotBlank() }
+            .map { line ->
+                val parts = line.split(Regex("""\s+"""), limit = 2)
+                require(parts.size == 2) { "Bad module-map line: $line" }
+                parts[0] to parts[1]
+            }
+            .sortedByDescending { it.first.length }
+    }
+
+    private fun lookupModule(moduleMap: List<Pair<String, String>>, key: String): String? =
+        moduleMap.firstOrNull { (prefix, _) -> key == prefix || key.startsWith("$prefix.") }?.second
+
+    private val refRegex = Regex("""\bcom\.shlok\.ezer\.([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)""")
+
+    private fun buildUiSymbolToFileKey(): Map<String, String> {
+        val topDeclRegex = Regex("""^(?:(?:public|internal|sealed|open|abstract|data|value|inline|expect|actual|suspend)\s+)*(?:class|interface|object|enum\s+class|fun|val|var|typealias)\s+([A-Za-z_][A-Za-z0-9_]*)(?!\.)""")
+        val uiRootFiles = appKtFiles.filter { '/' in appRelPath(it) && appRelPath(it).substringBefore('/') == "ui" && appRelPath(it).count { c -> c == '/' } == 1 }
+        val map = mutableMapOf<String, String>()
+        uiRootFiles.forEach { f ->
+            val fileKey = "ui." + f.nameWithoutExtension
+            map[f.nameWithoutExtension] = fileKey
+            f.readLines().forEach { raw ->
+                if (raw.isNotEmpty() && !raw[0].isWhitespace()) {
+                    topDeclRegex.find(raw.trim())?.let { m ->
+                        map.putIfAbsent(m.groupValues[1], fileKey)
+                    }
+                }
+            }
+        }
+        return map
+    }
+
+    private fun resolveTargetModule(
+        path: String,
+        moduleMap: List<Pair<String, String>>,
+        uiSymbolToFileKey: Map<String, String>,
+    ): String? {
+        val first = path.substringBefore('.')
+        if (first == "core" || first == "R" || first == "BuildConfig") return null
+        if (first[0].isUpperCase()) return "app"
+        if (first == "ui") {
+            val rest = path.removePrefix("ui.")
+            val second = rest.substringBefore('.')
+            if (rest != path && second.isNotEmpty()) {
+                if (second[0].isLowerCase()) return lookupModule(moduleMap, "ui.$second")
+                uiSymbolToFileKey[second]?.let { return lookupModule(moduleMap, it) }
+            }
+            return "app"
+        }
+        return lookupModule(moduleMap, path)
+    }
+
     @Test fun sharedUiDoesNotKnowShellOrFeatures() {
+        val moduleMap = loadModuleMap()
+        val uiSymbolToFileKey = buildUiSymbolToFileKey()
         val sharedFiles = appKtFiles.filter { f ->
             val rel = appRelPath(f)
-            rel.startsWith("ui/theme/") ||
-                rel.startsWith("ui/components/") ||
-                rel in setOf(
-                    "ui/MarkdownModel.kt",
-                    "ui/MarkdownText.kt",
-                    "ui/StreamingMarkdown.kt",
-                    "ui/QrCodeImage.kt",
-                    "ui/TextFind.kt",
-                    "ui/AdaptiveLayout.kt",
-                    "ui/ToolLabels.kt",
-                )
+            '/' in rel && lookupModule(moduleMap, rel.removeSuffix(".kt").replace('/', '.')) == "design"
         }
-        assertTrue("Too few shared UI files discovered (${sharedFiles.size})", sharedFiles.size >= 20)
+        assertTrue("Too few design files discovered (${sharedFiles.size})", sharedFiles.size >= 20)
 
-        val shellSymbols = Regex("""\b(MainActivity|EzerRoot|Navigation|SplashOverlay|DiagnosticsSheet|AdaptiveWindow|ReportFilesProvider)\b""")
-        val allowedRoots = setOf("ui", "platform", "i18n", "diag", "core", "R", "BuildConfig")
+        val nonDesignUiSymbols = uiSymbolToFileKey.entries
+            .filter { (_, fileKey) -> lookupModule(moduleMap, fileKey) != "design" }
+            .map { it.key }
+        val shellSymbols = Regex("""(?<!\b(?:val|var|fun|class|interface|object)\s)\b(""" + nonDesignUiSymbols.joinToString("|") + """)\b""")
+        val allowedModules = setOf("design", "platform", "contracts")
         val bad = sharedFiles.flatMap { f ->
             val rel = appRelPath(f)
             f.readLines().asSequence().mapIndexedNotNull { i, line ->
                 val t = line.trim()
                 if (t.startsWith("//") || t.startsWith("*") || t.startsWith("/*") || t.startsWith("package ")) return@mapIndexedNotNull null
                 val code = t.replace(Regex(""""(?:[^"\\]|\\.)*""""), "\"\"").substringBefore("//")
-                val badRef = appRef.findAll(code).map { it.groupValues[1] }.firstOrNull { path ->
-                    val root = path.substringBefore('.')
-                    root !in allowedRoots || path.startsWith("ui.terminal") || path.startsWith("ui.viewer")
+                val badRef = refRegex.findAll(code).map { it.groupValues[1] }.firstOrNull { path ->
+                    val targetMod = resolveTargetModule(path, moduleMap, uiSymbolToFileKey)
+                    targetMod != null && targetMod !in allowedModules
                 }
-                if (badRef != null || shellSymbols.containsMatchIn(code)) "$rel:${i + 1}: $t" else null
+                val hasShellSym = nonDesignUiSymbols.isNotEmpty() && shellSymbols.containsMatchIn(code)
+                if (badRef != null || hasShellSym) "$rel:${i + 1}: $t" else null
             }.toList()
         }
         assertTrue(
-            "Shared UI references app shell or feature code:\n" + bad.joinToString("\n"),
+            "Design module references non-design UI, app shell, or features:\n" + bad.joinToString("\n"),
             bad.isEmpty(),
         )
     }
@@ -327,36 +380,8 @@ class PackageDependencyTest {
     }
 
     @Test fun plannedModuleGraphAndLayerRulesAreTracked() {
-        val mapFile = File(sources.root, "core/src/test/resources/repo-rules/module-map.txt")
-        assertTrue("Missing ${mapFile.path}", mapFile.isFile)
-        val moduleMap = mapFile.readLines()
-            .map { it.substringBefore('#').trim() }
-            .filter { it.isNotBlank() }
-            .map { line ->
-                val parts = line.split(Regex("""\s+"""), limit = 2)
-                require(parts.size == 2) { "Bad module-map line: $line" }
-                parts[0] to parts[1]
-            }
-            .sortedByDescending { it.first.length }
-
-        fun lookupModule(key: String): String? =
-            moduleMap.firstOrNull { (prefix, _) -> key == prefix || key.startsWith("$prefix.") }?.second
-
-        // Map top-level declarations in mixed packages (e.g. ui/) to their declaring file key (e.g. ui.MainLinks)
-        val topDeclRegex = Regex("""^(?:(?:public|internal|private|sealed|open|abstract|data|value|inline|expect|actual|suspend)\s+)*(?:class|interface|object|enum\s+class|fun|val|var|typealias)\s+([A-Za-z_][A-Za-z0-9_]*)""")
-        val uiRootFiles = appKtFiles.filter { '/' in appRelPath(it) && appRelPath(it).substringBefore('/') == "ui" && appRelPath(it).count { c -> c == '/' } == 1 }
-        val uiSymbolToFileKey = mutableMapOf<String, String>()
-        uiRootFiles.forEach { f ->
-            val fileKey = "ui." + f.nameWithoutExtension
-            uiSymbolToFileKey[f.nameWithoutExtension] = fileKey
-            f.readLines().forEach { raw ->
-                if (raw.isNotEmpty() && !raw[0].isWhitespace()) {
-                    topDeclRegex.find(raw.trim())?.let { m ->
-                        uiSymbolToFileKey.putIfAbsent(m.groupValues[1], fileKey)
-                    }
-                }
-            }
-        }
+        val moduleMap = loadModuleMap()
+        val uiSymbolToFileKey = buildUiSymbolToFileKey()
 
         val unmapped = mutableListOf<String>()
         val fileModule = mutableMapOf<File, String>()
@@ -366,7 +391,7 @@ class PackageDependencyTest {
                 "app"
             } else {
                 val fileKey = rel.removeSuffix(".kt").replace('/', '.')
-                lookupModule(fileKey)
+                lookupModule(moduleMap, fileKey)
             }
             if (mod == null) unmapped += rel else fileModule[f] = mod
         }
@@ -377,22 +402,6 @@ class PackageDependencyTest {
         val moduleEdges = sortedSetOf<String>()
         val adj = mutableMapOf<String, MutableSet<String>>()
         allModules.forEach { adj[it] = mutableSetOf() }
-
-        fun resolveTargetModule(path: String): String? {
-            val first = path.substringBefore('.')
-            if (first == "core" || first == "R" || first == "BuildConfig") return null
-            if (first[0].isUpperCase()) return "app"
-            if (first == "ui") {
-                val rest = path.removePrefix("ui.")
-                val second = rest.substringBefore('.')
-                if (rest != path && second.isNotEmpty()) {
-                    if (second[0].isLowerCase()) return lookupModule("ui.$second")
-                    uiSymbolToFileKey[second]?.let { return lookupModule(it) }
-                }
-                return "app"
-            }
-            return lookupModule(path)
-        }
 
         fun layerViolation(src: String, dst: String): Boolean {
             if (src == dst || dst == "core" || dst == "contracts") return false
@@ -417,7 +426,7 @@ class PackageDependencyTest {
                 if (t.startsWith("//") || t.startsWith("*") || t.startsWith("/*") || t.startsWith("package ")) return@forEach
                 val code = t.replace(Regex(""""(?:[^"\\]|\\.)*""""), "\"\"").substringBefore("//")
                 refRegex.findAll(code).forEach { m ->
-                    val dstMod = resolveTargetModule(m.groupValues[1]) ?: return@forEach
+                    val dstMod = resolveTargetModule(m.groupValues[1], moduleMap, uiSymbolToFileKey) ?: return@forEach
                     if (dstMod != srcMod) {
                         val edge = "$srcMod -> $dstMod"
                         moduleEdges += edge
