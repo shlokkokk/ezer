@@ -69,7 +69,7 @@ object ScreenCopy {
     fun detail(screen: UserScreen): String = "${screen.app} · ${clock(screen.takenAt)}"
 
     
-    fun plain(raw: String): String = com.shlok.ezer.i18n.TaskUiCopy.plainGoal(raw, TAG)
+    fun plain(raw: String): String = com.shlok.ezer.i18n.TaskUiCopy.plainGoal(raw) { TAG }
 }
 
 class ShownScreen(val screen: UserScreen, val thumb: ImageBitmap?)

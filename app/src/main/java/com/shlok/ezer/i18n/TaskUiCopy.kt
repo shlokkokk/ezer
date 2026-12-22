@@ -20,10 +20,10 @@ import java.util.Locale
 
 /** Shared task/run formatting and recommendation seed copy used across `task` and `chat`. */
 object TaskUiCopy {
-    fun plainGoal(raw: String, screenFallback: String = tr(R.string.screen_tag)): String {
+    fun plainGoal(raw: String, screenFallback: () -> String = { tr(R.string.screen_tag) }): String {
         val text = QuoteMessage.words(AttachedPage.words(PageValues.plain(raw)))
         val p = UserScreenMessage.parse(text)
-        return if (!p.hasScreen) text else p.words.ifEmpty { screenFallback }
+        return if (!p.hasScreen) text else p.words.ifEmpty { screenFallback() }
     }
 
     fun recommendationSeeds(): List<Pair<String, String>> = listOf(
