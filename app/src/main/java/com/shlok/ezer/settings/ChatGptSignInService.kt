@@ -7,11 +7,10 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.os.IBinder
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
 import com.shlok.ezer.enterForeground
 import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.task.TaskService
+import com.shlok.ezer.contracts.TaskNotificationChannels
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -28,7 +27,7 @@ class ChatGptSignInService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        TaskService.ensureChannels(this)
+        (applicationContext as? TaskNotificationChannels.Owner)?.ensureTaskChannels()
         val foreground = enterForeground(
             NOTIFICATION_ID,
             onFailure = { EzerLog.w(TAG, "sign-in service could not enter the foreground", it) },
@@ -55,13 +54,17 @@ class ChatGptSignInService : Service() {
     private fun notification(): Notification {
         val cancel = PendingIntent.getService(this, 1, Intent(this, ChatGptSignInService::class.java).setAction(ACTION_CANCEL),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        return Notification.Builder(this, TaskService.CHANNEL_PROGRESS)
+        return Notification.Builder(this, TaskNotificationChannels.CHANNEL_PROGRESS)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(signIns.noticeTitle ?: tr(R.string.chatgpt_signin_notif_title))
             .setContentText(signIns.noticeBody ?: tr(R.string.chatgpt_signin_notif_body))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setContentIntent(TaskService.openApp(this))
+            .setContentIntent(
+                packageManager.getLaunchIntentForPackage(packageName)?.let { launch ->
+                    PendingIntent.getActivity(this, 0, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+                },
+            )
             .addAction(Notification.Action.Builder(null, tr(R.string.cancel), cancel).build())
             .build()
     }

@@ -2,12 +2,21 @@ package com.shlok.ezer.capsule
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.shlok.ezer.contracts.CapsuleModeAccess
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 
-class CapsulePrefs(private val prefs: SharedPreferences) {
+class CapsulePrefs(private val prefs: SharedPreferences) : CapsuleModeAccess {
+    override fun currentModeName(): String = capsuleMode().name.lowercase()
+
+    override fun setModeByName(name: String): String? {
+        val mode = CapsuleMode.entries.firstOrNull { it.name.equals(name, true) }
+            ?: return "capsule is one of off, duringtasks, always"
+        setCapsuleMode(mode)
+        return null
+    }
     fun capsuleMode(): CapsuleMode = CapsuleMode.parse(prefs.getString(CAPSULE_MODE, null))
 
     fun capsuleStyle(): CapsuleStyle = CapsuleStyle.parse(prefs.getString(CAPSULE_STYLE, null))
