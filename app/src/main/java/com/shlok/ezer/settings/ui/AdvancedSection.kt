@@ -53,7 +53,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
-import com.shlok.ezer.chat.ui.ChatCopy
+import com.shlok.ezer.contracts.ConversationOps
 
 object SandboxCopy {
     val NETWORK_TITLE: String get() = tr(R.string.sandbox_network)
@@ -64,11 +64,12 @@ object SandboxCopy {
     val CLEAR_ALL_TITLE: String get() = tr(R.string.sandbox_usage_clear_all_title)
     val CLEAR_ALL_BODY: String get() = tr(R.string.sandbox_usage_clear_all_body)
 
-    fun clearBody(w: WorkspaceUsage): String = tr(R.string.sandbox_usage_clear_body, workspaceTitle(w))
+    fun clearBody(w: WorkspaceUsage, plainTitle: (String) -> String): String =
+        tr(R.string.sandbox_usage_clear_body, workspaceTitle(w, plainTitle))
 
     
-    fun workspaceTitle(w: WorkspaceUsage): String {
-        val name = w.title?.let(ChatCopy::plainTitle)?.takeIf(String::isNotBlank) ?: tr(R.string.sandbox_usage_deleted_chat)
+    fun workspaceTitle(w: WorkspaceUsage, plainTitle: (String) -> String): String {
+        val name = w.title?.let(plainTitle)?.takeIf(String::isNotBlank) ?: tr(R.string.sandbox_usage_deleted_chat)
         return if (w.projectId != null) "${tr(R.string.chat_project_shared)} · $name" else name
     }
 
@@ -105,6 +106,7 @@ fun AdvancedSettings() {
     val state = remember { SandboxState.get(context) }
     val status by state.status.collectAsState()
     var network by remember { mutableStateOf(state.networkAllowed) }
+    val conversations = remember { ConversationOps.of(context) }
     val usageReader = remember {
         SandboxUsageReader(
             SandboxDirs(context),
@@ -128,6 +130,7 @@ fun AdvancedSettings() {
     }
     AdvancedSection(
         status = status, networkAllowed = network, isolationIssue = state.isolationIssue != null,
+        plainTitle = conversations::plainTitle,
         onNetworkChange = {
             state.networkAllowed = it
             network = it
@@ -157,6 +160,7 @@ fun AdvancedSection(
     status: SandboxStatus,
     networkAllowed: Boolean,
     isolationIssue: Boolean,
+    plainTitle: (String) -> String,
     onNetworkChange: (Boolean) -> Unit,
     onReset: () -> Unit,
     
@@ -180,7 +184,7 @@ fun AdvancedSection(
         if (isolationIssue) Note(SandboxCopy.ISOLATION_UNAVAILABLE, EzerTheme.colors.bad)
     }
 
-    usage?.let { u -> UsageGroup(u, onClear = { clearing = it }, onClearAll = { clearingAll = true }) }
+    usage?.let { u -> UsageGroup(u, plainTitle, onClear = { clearing = it }, onClearAll = { clearingAll = true }) }
 
     GroupCard(Modifier.padding(top = 12.dp)) {
         ListRow(
@@ -194,8 +198,8 @@ fun AdvancedSection(
     clearing?.let { w ->
         EzerDialog(
             onDismissRequest = { clearing = null },
-            title = { Text(SandboxCopy.workspaceTitle(w)) },
-            text = { Text(if (w.busy) tr(R.string.sandbox_usage_busy) else SandboxCopy.clearBody(w)) },
+            title = { Text(SandboxCopy.workspaceTitle(w, plainTitle)) },
+            text = { Text(if (w.busy) tr(R.string.sandbox_usage_busy) else SandboxCopy.clearBody(w, plainTitle)) },
             confirmButton = {
                 Row {
                     if (w.conversationId != null || w.projectId != null) {
@@ -238,6 +242,7 @@ private fun Note(text: String, color: Color) {
 @Composable
 private fun UsageGroup(
     u: SandboxUsage,
+    plainTitle: (String) -> String,
     onClear: (WorkspaceUsage) -> Unit,
     onClearAll: () -> Unit,
 ) {
@@ -258,7 +263,7 @@ private fun UsageGroup(
         GroupCard {
             u.workspaces.forEachIndexed { i, w ->
                 ListRow(
-                    null, SandboxCopy.workspaceTitle(w), if (w.busy) tr(R.string.sandbox_usage_busy) else null, first = i == 0,
+                    null, SandboxCopy.workspaceTitle(w, plainTitle), if (w.busy) tr(R.string.sandbox_usage_busy) else null, first = i == 0,
                     onClick = { onClear(w) },
                 ) {
                     RowValue(SandboxCopy.size(w.bytes)); RowChevron()

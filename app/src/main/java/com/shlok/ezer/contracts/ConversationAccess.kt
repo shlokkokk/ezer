@@ -48,6 +48,8 @@ interface ConversationOps : ConversationAccess {
     suspend fun ensureTitle(conversationId: String, first: String, models: () -> List<ChatModel>, language: String? = null)
     fun appendWithFiles(conversationId: String, turn: Turn, files: List<SharedAttachment> = emptyList(), runEpoch: Long? = null): Boolean
     fun listBriefPage(offset: Int, limit: Int, pending: List<ConversationBrief>, includeArchived: Boolean): List<ConversationBrief>
+    /** One readable line for a stored title, which can hold attachment, page or screen markers. */
+    fun plainTitle(title: String): String
     fun userScreenSource(conversationId: String): UserScreenSource
     suspend fun keepSharedFile(conversationId: String, file: GatedFile, name: String): SharedAttachment
 
