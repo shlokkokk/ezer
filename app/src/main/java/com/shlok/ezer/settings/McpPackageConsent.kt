@@ -1,4 +1,4 @@
-package com.shlok.ezer.mcp
+package com.shlok.ezer.settings
 
 import com.shlok.ezer.core.cap.mcp.McpPackageSpec
 import com.shlok.ezer.core.workspace.AtomicFiles

@@ -1,7 +1,7 @@
 package com.shlok.ezer.about
 
 import com.shlok.ezer.core.device.adb.ConnectCandidates
-import com.shlok.ezer.core.run.record.Redactor
+import com.shlok.ezer.diag.LogRedaction
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.core.device.shell.PairingDiscovery
 import com.shlok.ezer.core.device.shell.PhoneSetupFlow
@@ -350,20 +350,5 @@ object Diagnostics {
     private const val MAX_ERROR = 200
     private const val MAX_LOG_LINE = 600
 
-    private val IP = Regex("""\b\d{1,3}(\.\d{1,3}){3}\b(:\d{1,5})?""")
-    
-    private val IPV6 = Regex("""\[?(?:\b(?:[0-9A-Fa-f]{1,4}:){4,7}[0-9A-Fa-f]{1,4}\b|[0-9A-Fa-f]{0,4}::[0-9A-Fa-f:]*[0-9A-Fa-f])(?:%\w+)?\]?(:\d{1,5})?""")
-    private val PORT = Regex("""(?i)\bport\s*[=:]?\s*\d{2,5}\b""")
-    private val EMAIL = Regex("""[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}""")
-    private val SECRET_PAIR = Regex("""(?i)\b(api[_-]?key|key|token|secret|password|passwd|authorization|cookie)\b(\s*[=:]\s*)\S+""")
-
-    
-    fun sanitize(text: String): String {
-        var out = IP.replace(text, "<ip>")
-        out = IPV6.replace(out, "<ip>")
-        out = PORT.replace(out, "port <n>")
-        out = EMAIL.replace(out, "<email>")
-        out = SECRET_PAIR.replace(out) { m -> m.groupValues[1] + m.groupValues[2] + Redactor.MASK }
-        return Redactor.pageData(out)
-    }
+    fun sanitize(text: String): String = LogRedaction.sanitize(text)
 }

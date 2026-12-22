@@ -136,6 +136,7 @@ frontdesk -> ui
 frontdesk -> voice
 mcp -> cap
 mcp -> chat
+mcp -> contracts
 mcp -> device
 mcp -> diag
 mcp -> frontdesk
@@ -209,6 +210,7 @@ settings -> cap
 settings -> capsule
 settings -> channel
 settings -> chat
+settings -> contracts
 settings -> diag
 settings -> discord
 settings -> files
