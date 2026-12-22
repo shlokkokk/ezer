@@ -1,7 +1,6 @@
 package com.shlok.ezer.calls.ui
 
 import com.shlok.ezer.calls.CallPolicy
-import com.shlok.ezer.settings.ui.models.edit
 
 /** Both tabs edit the same text, including unfinished manual entries. */
 internal class CallNumberDraft(private val text: String) {

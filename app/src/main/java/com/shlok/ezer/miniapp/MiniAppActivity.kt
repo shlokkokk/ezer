@@ -51,7 +51,7 @@ import com.shlok.ezer.capsule.CapsuleLauncher
 import com.shlok.ezer.capsule.LaunchEntry
 import com.shlok.ezer.capsule.LaunchSlot
 import com.shlok.ezer.capsule.launchIcon
-import com.shlok.ezer.chat.ui.ChatCopy
+import com.shlok.ezer.i18n.TaskUiCopy
 import com.shlok.ezer.core.miniapp.MiniAppEntry
 import com.shlok.ezer.core.miniapp.MiniAppManifest
 import com.shlok.ezer.core.miniapp.MiniAppStore
@@ -330,7 +330,7 @@ class MiniAppActivity : ComponentActivity() {
     private fun slotLabels(slots: List<LaunchSlot>): List<String> {
         val saved = if (slots.none { it.entry == LaunchEntry.Saved }) emptyList()
         else (applicationContext as? com.shlok.ezer.settings.RecommendedTaskStore.Owner)?.recommendedTasks?.run {
-            ensureLoaded(seed = { ChatCopy.recommendationSeeds() }, retired = { ChatCopy.retiredRecommendationSeeds(applicationContext) })
+            ensureLoaded(seed = { TaskUiCopy.recommendationSeeds() }, retired = { TaskUiCopy.retiredRecommendationSeeds(applicationContext) })
             tasks.value
         }.orEmpty()
         val names = if (slots.none { it.entry == LaunchEntry.MiniApp }) emptyMap()

@@ -25,7 +25,6 @@ import com.shlok.ezer.cap.phone.a11y.OverlayOwners
 import com.shlok.ezer.cap.phone.a11y.applyShareChoice
 import com.shlok.ezer.capsule.CapsuleTalk
 import com.shlok.ezer.capsule.CapsuleVoice
-import com.shlok.ezer.capsule.handIn
 import com.shlok.ezer.chat.ui.screenThumbnail
 import com.shlok.ezer.core.screen.user.CapturedScreen
 import com.shlok.ezer.i18n.AppLanguage

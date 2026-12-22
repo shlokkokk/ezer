@@ -69,7 +69,6 @@ import com.shlok.ezer.setup.ui.Onboarding
 import com.shlok.ezer.setup.ui.OnboardingStep
 import com.shlok.ezer.ui.NavSlide
 import com.shlok.ezer.ui.rememberPageStates
-import com.shlok.ezer.ui.Route
 import com.shlok.ezer.ui.openInBrowser
 
 @Composable

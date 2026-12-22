@@ -27,11 +27,11 @@ import com.shlok.ezer.capsule.CapsuleLauncher
 import com.shlok.ezer.capsule.LaunchEntry
 import com.shlok.ezer.capsule.LaunchSlot
 import com.shlok.ezer.capsule.launchIcon
-import com.shlok.ezer.chat.ui.ChatCopy
+import com.shlok.ezer.i18n.TaskUiCopy
 import com.shlok.ezer.miniapp.MiniApps
 import com.shlok.ezer.capsule.CapsulePrefs
 import com.shlok.ezer.settings.RecommendedTask
-import com.shlok.ezer.settings.ui.SettingsFocusKey
+import com.shlok.ezer.contracts.SettingsFocusKey
 import com.shlok.ezer.ui.components.ActionSheet
 import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.GroupCard
@@ -56,7 +56,7 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
     val flags = remember { CapsulePrefs.get(context) }
     val store = remember {
         (context.applicationContext as? com.shlok.ezer.settings.RecommendedTaskStore.Owner)?.recommendedTasks?.apply {
-            ensureLoaded(seed = { ChatCopy.recommendationSeeds() }, retired = { ChatCopy.retiredRecommendationSeeds(context.applicationContext) })
+            ensureLoaded(seed = { TaskUiCopy.recommendationSeeds() }, retired = { TaskUiCopy.retiredRecommendationSeeds(context.applicationContext) })
         }
     }
     val saved by remember(store) { store?.tasks ?: MutableStateFlow(emptyList()) }.collectAsState()

@@ -7,7 +7,7 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import com.shlok.ezer.miniapp.MiniAppActivity
 import com.shlok.ezer.miniapp.MiniApps
-import com.shlok.ezer.chat.ui.ChatCopy
+import com.shlok.ezer.i18n.TaskUiCopy
 import com.shlok.ezer.settings.RecommendedTask
 import com.shlok.ezer.cap.phone.a11y.OverlayPlacement
 import com.shlok.ezer.capsule.CapsuleController.Companion.BALL_DP
@@ -145,7 +145,7 @@ private fun CapsuleController.statusRun(v: CapsuleView.Shown): CardRun? {
 
 internal fun CapsuleController.savedTasks(): List<RecommendedTask> {
     val store = com.shlok.ezer.settings.RecommendedTaskStore.of(context)
-    store.ensureLoaded(seed = { ChatCopy.recommendationSeeds() }, retired = { ChatCopy.retiredRecommendationSeeds(context.applicationContext) })
+    store.ensureLoaded(seed = { TaskUiCopy.recommendationSeeds() }, retired = { TaskUiCopy.retiredRecommendationSeeds(context.applicationContext) })
     return store.tasks.value
 }
 

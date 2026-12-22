@@ -77,7 +77,6 @@ import com.shlok.ezer.voice.model.VoiceVendor
 import com.shlok.ezer.voice.model.VoiceVendors
 import com.shlok.ezer.settings.ui.models.ModelsCopy
 import com.shlok.ezer.settings.ui.models.Page
-import com.shlok.ezer.settings.ui.models.pick
 import com.shlok.ezer.settings.ui.models.refresh
 import com.shlok.ezer.settings.ui.models.use
 import com.shlok.ezer.ui.NavSlide

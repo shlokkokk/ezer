@@ -53,7 +53,6 @@ import com.shlok.ezer.knowledge.FileRouteStore
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.ttsModel
 import com.shlok.ezer.takeover.Takeover
-import com.shlok.ezer.voice.model.settingsProtocol
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
