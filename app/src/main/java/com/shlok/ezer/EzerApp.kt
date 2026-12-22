@@ -5,10 +5,8 @@ import com.shlok.ezer.capsule.handIn
 import android.app.Application
 import android.content.ComponentCallbacks2
 import android.util.Log
-import com.shlok.ezer.R
 import com.shlok.ezer.voice.ondevice.OnDeviceEngines
 import com.shlok.ezer.cap.phone.PhoneServices
-import com.shlok.ezer.cap.sandbox.AndroidSandbox
 import com.shlok.ezer.cap.sandbox.RuntimePreparer
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.sandbox.SandboxOwner
@@ -26,10 +24,8 @@ import com.shlok.ezer.chat.ProjectDeleter
 import com.shlok.ezer.chat.ProjectEnvStore
 import com.shlok.ezer.chat.ProjectStore
 import com.shlok.ezer.chat.SharedDraftStore
-import com.shlok.ezer.channel.ownerTargets
 import com.shlok.ezer.chat.WorkspaceResolver
 import com.shlok.ezer.frontdesk.DeskRegistry
-import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.cap.sandbox.SandboxStatus
 import com.shlok.ezer.core.run.Outbox
@@ -39,19 +35,15 @@ import com.shlok.ezer.core.workspace.SandboxTree
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.i18n.ResourceTexts
 import com.shlok.ezer.i18n.UiText
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.memory.MemoryRuntime
 import com.shlok.ezer.record.DetailedTraces
 import com.shlok.ezer.record.RunRecordStore
 import com.shlok.ezer.knowledge.FileRouteStore
 import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.settings.ProviderStore
-import com.shlok.ezer.settings.proactiveTarget
-import com.shlok.ezer.settings.proactiveTargeted
 import com.shlok.ezer.task.FileChildRunStore
 import com.shlok.ezer.task.FileOutboxStore
 import com.shlok.ezer.task.FileRunStateStore
-import com.shlok.ezer.task.LocalChannel
 import com.shlok.ezer.task.RemoteTaskHub
 import com.shlok.ezer.task.ResourceScheduler
 import com.shlok.ezer.task.RunRecovery
@@ -61,14 +53,12 @@ import com.shlok.ezer.task.TaskControlImpl
 import com.shlok.ezer.task.TaskEnvironment
 import com.shlok.ezer.task.TaskRecovery
 import com.shlok.ezer.task.TaskService
-import com.shlok.ezer.task.TriggerOutcomes
 import com.shlok.ezer.task.TriggerRuntime
 import com.shlok.ezer.teach.TeachRuntime
 import com.shlok.ezer.chat.ui.ChatViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -148,98 +138,20 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     com.shlok.ezer.contracts.MiniAppsAccess.Owner {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    override val channelTaskAccess: com.shlok.ezer.contracts.ChannelTaskAccess by lazy {
-        object : com.shlok.ezer.contracts.ChannelTaskAccess {
-            private val channels get() = com.shlok.ezer.channel.RemoteChannels.of(this@EzerApp)
+    override val channelTaskAccess: com.shlok.ezer.contracts.ChannelTaskAccess by lazy { AppChannelTaskAccess(this) }
 
-            override fun firstOwnerTarget() =
-                channels.ownerTargets(
-                    com.shlok.ezer.channel.ChannelActivity.lastActive(this@EzerApp),
-                ).firstOrNull()
+    override val pluginTaskAccess: com.shlok.ezer.contracts.PluginTaskAccess by lazy { AppPluginTaskAccess(this) }
 
-            override fun unlockCheck(channelId: String) = channels.unlockCheck(channelId)
+    override val appLaunchPort: com.shlok.ezer.contracts.AppLaunchPort by lazy { AppLaunchPortImpl(this) }
 
-            override fun isOwnerSender(peer: com.shlok.ezer.core.run.ChannelPeer) =
-                channels.runtimeFor(peer.channelId)?.isOwnerSender(peer) == true
-
-            override fun allowsPhoneTasks(peer: com.shlok.ezer.core.run.ChannelPeer) =
-                channels.runtimeFor(peer.channelId)?.allowsPhoneTasks(peer) == true
-
-            override fun channelFor(channelId: String) = channels.channelFor(channelId)
-
-            override fun ownerPort(runKey: String) =
-                com.shlok.ezer.channel.AndroidChannelOwnerPort(this@EzerApp, runKey).takeIf { it.channels().isNotEmpty() }
-
-            override fun pushToOwnerChannel(
-                context: android.content.Context,
-                key: String,
-                text: String,
-                peer: com.shlok.ezer.core.run.ChannelPeer?,
-            ) {
-                com.shlok.ezer.channel.pushToOwnerChannel(context, key, text, peer)
-            }
-        }
-    }
-
-    override val pluginTaskAccess: com.shlok.ezer.contracts.PluginTaskAccess by lazy {
-        object : com.shlok.ezer.contracts.PluginTaskAccess {
-            private val plugins get() = com.shlok.ezer.plugin.PluginRegistry.of(this@EzerApp)
-            private val env get() = com.shlok.ezer.settings.EnvVarStore.get(this@EzerApp)
-
-            override fun skillsSnapshot() = plugins.skillsSnapshot()
-
-            override fun toolSpecs() = plugins.toolSpecs()
-
-            override fun scriptRunner() = com.shlok.ezer.plugin.PluginScriptRunner(envProvider = { env.all() })
-
-            override fun promptTransform(modelName: () -> String): suspend (String) -> String {
-                val hook = com.shlok.ezer.plugin.PluginPromptHook(plugins, scriptRunner(), modelName, { env.all() })
-                return { hook.transform(it) }
-            }
-        }
-    }
-
-    override val appLaunchPort: com.shlok.ezer.contracts.AppLaunchPort by lazy {
-        object : com.shlok.ezer.contracts.AppLaunchPort {
-            override val isForeground: Boolean get() = com.shlok.ezer.ui.MainActivity.foreground
-            override fun openConversationIntent(threadId: String?): android.content.Intent =
-                android.content.Intent(this@EzerApp, com.shlok.ezer.ui.MainActivity::class.java)
-                    .addFlags(
-                        android.content.Intent.FLAG_ACTIVITY_NEW_TASK or
-                            android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                            android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP,
-                    )
-                    .apply {
-                        if (threadId != null) {
-                            setIdentifier(threadId).putExtra(com.shlok.ezer.ui.MainActivity.EXTRA_OPEN_CONVERSATION, threadId)
-                        }
-                    }
-        }
-    }
-
-    override val mcpResultStoreFactory: com.shlok.ezer.contracts.McpResultStoreFactory by lazy {
-        object : com.shlok.ezer.contracts.McpResultStoreFactory {
-            override fun open(workspaceKeyWire: String): com.shlok.ezer.core.cap.mcp.McpResultStore =
-                com.shlok.ezer.mcp.ConversationMcpResultStore(
-                    com.shlok.ezer.cap.sandbox.SandboxDirs(this@EzerApp),
-                    com.shlok.ezer.cap.sandbox.WorkspaceKey.parse(workspaceKeyWire),
-                )
-        }
-    }
+    override val mcpResultStoreFactory: com.shlok.ezer.contracts.McpResultStoreFactory by lazy { AppMcpResultStoreFactory(this) }
 
     override fun ensureTaskChannels() = com.shlok.ezer.task.TaskService.ensureChannels(this)
 
     override val capsuleModeAccess: com.shlok.ezer.contracts.CapsuleModeAccess
         get() = com.shlok.ezer.capsule.CapsulePrefs.get(this)
 
-    override val systemPermissionAccess: com.shlok.ezer.contracts.SystemPermissionAccess by lazy {
-        object : com.shlok.ezer.contracts.SystemPermissionAccess {
-            override fun callsEnabled(): Boolean = com.shlok.ezer.calls.CallRuntime.of(this@EzerApp).settings.state.value.enabled
-            override fun proactiveEnabled(): Boolean = com.shlok.ezer.proactive.ProactiveRuntime.of(this@EzerApp).enabled.value
-            override fun proactiveAuthorized(): Boolean = com.shlok.ezer.proactive.ProactiveRuntime.of(this@EzerApp).authorized()
-            override fun canScheduleExactAlarms(): Boolean = com.shlok.ezer.task.TriggerRuntime.canScheduleExactly(this@EzerApp)
-        }
-    }
+    override val systemPermissionAccess: com.shlok.ezer.contracts.SystemPermissionAccess by lazy { AppSystemPermissionAccess(this) }
 
     override val browserLoans: com.shlok.ezer.contracts.BrowserLoanAccess by lazy {
         object : com.shlok.ezer.contracts.BrowserLoanAccess {
@@ -375,42 +287,11 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     override val deviceAccess by lazy { com.shlok.ezer.device.AndroidDeviceAccess(this, deviceAccessSettings) { phone.hub.shell.value } }
 
     
-    override val mcp by lazy {
-        val settingsDir = java.io.File(filesDir, "settings")
-        val settings = com.shlok.ezer.settings.McpSettings(settingsDir, com.shlok.ezer.settings.KeystoreKeyCipher("ezer-mcp-token"),
-            migrateTaskOwner = { remoteTasks.migrateOwner(it, com.shlok.ezer.core.remote.RemoteOwnership.NETWORK) })
-        val history = com.shlok.ezer.task.PhoneHistory(conversationAccess, runRecords, detailedTraces.store,
-            live = { remoteTasks.list(100) })
-        com.shlok.ezer.mcp.McpRuntime(this, settings,
-            com.shlok.ezer.settings.McpUsbSettings(settingsDir,
-                bootId = { android.provider.Settings.Global.getString(contentResolver, android.provider.Settings.Global.BOOT_COUNT) ?: "null" },
-                infoFile = { getExternalFilesDir(null)?.let { java.io.File(it, com.shlok.ezer.core.mcp.McpUsb.INFO_FILE) } },
-                migrateTaskOwner = { remoteTasks.migrateOwner(it, com.shlok.ezer.core.remote.RemoteOwnership.USB) }),
-            remoteTasks, deviceAccess,
-            com.shlok.ezer.settings.RelaySettings(settingsDir, com.shlok.ezer.settings.KeystoreKeyCipher("ezer-remote-relay")),
-            history, callPort, remoteCompanion,
-            com.shlok.ezer.settings.RelayOAuthStore(settingsDir, com.shlok.ezer.settings.KeystoreKeyCipher("ezer-remote-oauth")))
-    }
+    override val mcp by lazy { mcpRuntime(this) }
     override val childRuns by lazy { FileChildRunStore(java.io.File(filesDir, "children-v3.json")) }
 
     
-    override val mcpServers by lazy {
-        com.shlok.ezer.settings.McpServerStore(
-            java.io.File(filesDir, "settings"),
-            com.shlok.ezer.settings.KeystoreKeyCipher("ezer-mcp-servers"),
-            stdio = com.shlok.ezer.core.cap.mcp.McpStdioLauncher { workspace, argv, environment ->
-                val process = AndroidSandbox(this, SandboxState.get(this)).openProcess(workspace, argv, null, environment)
-                object : com.shlok.ezer.core.cap.mcp.McpStdioProcess {
-                    override val stdin get() = process.stdin
-                    override val stdout get() = process.stdout
-                    override val stderr get() = process.stderr
-                    override fun close() = process.close()
-                }
-            },
-            catalog = com.shlok.ezer.settings.McpCatalogAssets.load(this),
-            packageProvisioner = com.shlok.ezer.mcp.McpPackageManager(AndroidSandbox(this, SandboxState.get(this))),
-        )
-    }
+    override val mcpServers by lazy { mcpServerStore(this) }
     
     override val plugins by lazy {
         com.shlok.ezer.plugin.PluginRegistry(filesDir, scope,
@@ -491,22 +372,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     }
 
     
-    override val runRecovery: RunRecovery by lazy {
-        val app = this
-        val local = LocalChannel { _, delivery ->
-            TaskService.ensureChannels(app)
-            TaskService.notifyDelivery(app, delivery, TaskService.nextResultId())
-        }
-        val labels = com.shlok.ezer.ui.ToolLabels()
-        RunRecovery(runStore, outbox, { id -> if (id == LocalChannel.ID) local else channels.channelFor(id) }, object : TriggerOutcomes {
-            override fun interrupted(key: String, reason: String) = TriggerRuntime.interrupted(app, key, reason)
-            override fun delivered(key: String) = TriggerRuntime.delivered(app, key)
-            override fun actionFailed(key: String, reason: String) = TriggerRuntime.actionFailed(app, key, reason)
-        }, conversations, scope, records = runRecords.reader(), label = labels::label,
-            appLabel = { AppLabels.label(app, it) },
-            languageTag = { com.shlok.ezer.i18n.AppLanguage.resolved(app).tag },
-            clearStaleNotices = { TaskService.clearStaleAttention(app) })
-    }
+    override val runRecovery: RunRecovery by lazy { runRecovery(this) }
 
     
     override val webSites: SiteRegistry by lazy { SiteRegistry(java.io.File(filesDir, "web")) }
@@ -527,17 +393,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     }
 
     
-    override val ownerQuestions: com.shlok.ezer.calls.OwnerQuestions by lazy {
-        val io = kotlinx.coroutines.Dispatchers.IO.limitedParallelism(1)
-        com.shlok.ezer.calls.OwnerQuestions(
-            write = { id, turn -> scope.launch(io) { runCatching { conversations.append(id, turn) } } },
-            askedLine = { question, notified ->
-                tr(R.string.calls_owner_ask_line, question) + if (notified) "" else "\n" + tr(R.string.calls_owner_ask_notify_off)
-            },
-            answeredLine = { tr(R.string.calls_owner_ask_answered) },
-            withdrawnLine = { tr(R.string.calls_owner_ask_withdrawn) },
-        )
-    }
+    override val ownerQuestions: com.shlok.ezer.calls.OwnerQuestions by lazy { ownerQuestions(this) }
 
     
     override val projects: ProjectStore by lazy { ProjectStore(this) }
@@ -574,24 +430,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     }
 
     
-    val projectDeleter: ProjectDeleter by lazy {
-        val app = this
-        ProjectDeleter(
-            projects, conversations, taskState.activeConversations,
-            cancelTasks = { id -> taskState.runs.value.filter { it.conversationId == id }.forEach { TaskService.cancel(app, it.key) } },
-            schedulesOf = { id -> TriggerRuntime.list(app).filter { it.threadId == id }.map { it.id } },
-            deleteProjectWorkspace = { pid -> SandboxDirs(app).deleteWorkspace(WorkspaceKey.Project(pid)) },
-            forgetRemoteTasks = { id ->
-                if (com.shlok.ezer.core.remote.RemoteTaskService.isConversation(id)) remoteTasks.forget(id)
-            },
-            onDeleted = { pid, ids ->
-                val imports = com.shlok.ezer.task.DeviceImportStore.get(app)
-                imports.removeWorkspace(WorkspaceKey.Project(pid).wire)
-                ids.forEach(imports::removeConversation)
-                projectEnv.delete(pid)
-            },
-        )
-    }
+    val projectDeleter: ProjectDeleter by lazy { projectDeleter(this) }
 
     private val deskRegistry = lazy { DeskRegistry(this) }
 
@@ -599,41 +438,14 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     override val desks: DeskRegistry by deskRegistry
 
     
-    val deskTurns: com.shlok.ezer.frontdesk.DeskTurns by lazy {
-        val app = this
-        com.shlok.ezer.frontdesk.DeskTurns(
-            conversations,
-            { id, words -> desks.executor(id, words) },
-            { id, first -> com.shlok.ezer.frontdesk.titleDeskConversation(app, id, first) },
-            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default),
-            kotlinx.coroutines.Dispatchers.IO,
-        )
-    }
+    val deskTurns: com.shlok.ezer.frontdesk.DeskTurns by lazy { deskTurns(this) }
 
     
     override val deskReportsEnding: (runKey: String, end: TaskState) -> Boolean =
         { runKey, end -> deskRegistry.isInitialized() && desks.reportsEnding(runKey, end) }
 
     
-    val conversationDeleter: ConversationDeleter by lazy {
-        val app = this
-        ConversationDeleter(
-            conversations, taskState.activeConversations,
-            forgetRemoteTasks = { id ->
-                if (com.shlok.ezer.core.remote.RemoteTaskService.isConversation(id)) remoteTasks.forget(id)
-            },
-            cancelTasks = { id -> taskState.runs.value.filter { it.conversationId == id }.forEach { TaskService.cancel(app, it.key) } },
-            schedulesOf = { id -> TriggerRuntime.list(app).filter { it.threadId == id }.map { it.id } },
-            deleteWorkspace = { id ->
-                SandboxDirs(app).deleteWorkspace(WorkspaceKey.Conversation(id))
-            },
-            isSharedWorkspace = { id -> workspaceResolver.isShared(id) },
-            onDeleted = { id ->
-                com.shlok.ezer.task.DeviceImportStore.get(app).removeConversation(id)
-                com.shlok.ezer.chat.KeptFiles.deleteFor(app, id)
-            },
-        )
-    }
+    val conversationDeleter: ConversationDeleter by lazy { conversationDeleter(this) }
 
     
     override val userScreens: com.shlok.ezer.chat.UserScreenFiles by lazy { com.shlok.ezer.chat.UserScreenFiles(this) }
@@ -643,18 +455,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         com.shlok.ezer.settings.AppAccessStore(java.io.File(filesDir, "app-access.json"))
     }
 
-    private val proactiveLazy = lazy {
-        com.shlok.ezer.proactive.ProactiveRuntime.create(this,
-            { com.shlok.ezer.proactive.AppGate.of(appAccess.current()) },
-            appAccess.state.map { com.shlok.ezer.proactive.AppGate.of(it) }.distinctUntilChanged(),
-            com.shlok.ezer.proactive.TriageHooks(
-            target = { providers.proactiveTarget() }, model = { call -> providers.proactiveTargeted(call) },
-            tokensToday = { usage.proactiveTokensToday() }, callsToday = { usage.proactiveCallsToday() },
-            usageVersion = { usage.version }, busy = taskState.busy,
-        ),
-            keepBound = { com.shlok.ezer.miniapp.NoticeFeedListener.keepBound(this) },
-        ) { phone.shellManager.commandRunner }
-    }
+    private val proactiveLazy = lazy { proactiveRuntime(this) }
 
     
     override val proactive by proactiveLazy
@@ -771,7 +572,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             }
         }
         // One-time legacy voice migration before any migrated consumer is initialized; a failure retains legacy behavior.
-        t.step("legacy voice migration") { runCatching { migrateLegacyVoice() } }
+        t.step("legacy voice migration") { runCatching { migrateLegacyVoice(this) } }
         t.step("plain data migration") { runCatching { com.shlok.ezer.backup.PlainData.migrate(this) } }
         runStartupChores(scope, startupChores())
         t.step("app language") { AppLanguage.applyDefaultLocale(this) }
@@ -832,20 +633,6 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         com.shlok.ezer.diag.StartupReport.last = t.finish(sinceProcessStart).also { android.util.Log.i("EzerStartup", it.summary()) }
     }
 
-    /** One-time legacy voice migration; builds the read-only snapshot without initializing [calls]. */
-    private fun migrateLegacyVoice() {
-        val environment = com.shlok.ezer.voice.model.VoiceModelEnvironment.get(this)
-        val source = com.shlok.ezer.voice.model.LegacyVoiceSnapshotSource {
-            val profileStore = com.shlok.ezer.calls.CallVoiceProfileStore.create(this)
-            val activeProfileId = com.shlok.ezer.calls.CallSettings.create(this).state.value.activeVoiceProfileId
-            com.shlok.ezer.voice.model.LegacyVoiceSnapshot(
-                speech = speech.legacySnapshot(),
-                tts = voiceSettings.legacySnapshot(),
-                realtime = profileStore.legacySnapshot(activeProfileId),
-            )
-        }
-        environment.migrateLegacy(source)
-    }
 
     
     @Volatile private var skippedAutoStart = false
