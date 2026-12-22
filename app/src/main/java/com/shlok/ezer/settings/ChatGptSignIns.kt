@@ -1,6 +1,6 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.about.Diagnostics
+import com.shlok.ezer.diag.LogRedaction
 import com.shlok.ezer.core.model.chatgpt.SignInException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -114,13 +114,13 @@ class ChatGptSignIns(
     }
 
     fun recordFailure(e: SignInException) {
-        val detail = Diagnostics.sanitize(e.message.orEmpty()).take(MAX_DETAIL)
+        val detail = LogRedaction.sanitize(e.message.orEmpty()).take(MAX_DETAIL)
         lastFailure = ChatGptSignInFailureRecord(now(), e.reason.name, e.code, detail)
     }
 
     
     fun recordAccountFailure(provider: String, reason: String, code: String?) {
-        val detail = Diagnostics.sanitize(listOfNotNull(reason, code).joinToString(": ")).take(MAX_DETAIL)
+        val detail = LogRedaction.sanitize(listOfNotNull(reason, code).joinToString(": ")).take(MAX_DETAIL)
         lastAccountFailure = ChatGptSignInFailureRecord(now(), provider, code, detail)
     }
 

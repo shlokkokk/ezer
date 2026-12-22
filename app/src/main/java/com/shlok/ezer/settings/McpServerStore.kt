@@ -27,8 +27,7 @@ import com.shlok.ezer.core.run.ResourceScope
 import com.shlok.ezer.core.workspace.AtomicFiles
 import com.shlok.ezer.core.workspace.SandboxError
 import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.mcp.McpPackageConsent
-import com.shlok.ezer.mcp.McpPackageProvisioner
+import com.shlok.ezer.contracts.McpPackageProvisioner
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.CancellationException

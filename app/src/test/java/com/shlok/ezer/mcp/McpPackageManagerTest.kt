@@ -1,5 +1,7 @@
 package com.shlok.ezer.mcp
 
+import com.shlok.ezer.settings.McpPackageConsent
+
 import com.shlok.ezer.core.cap.mcp.McpCatalog
 import com.shlok.ezer.core.cap.mcp.McpCopy
 import com.shlok.ezer.core.cap.mcp.McpPackageSpec

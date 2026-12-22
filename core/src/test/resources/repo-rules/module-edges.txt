@@ -1,15 +1,12 @@
 data -> app
 data -> design
 data -> device
-data -> feature:about
 data -> feature:calls
 data -> feature:capsule
 data -> feature:chat
-data -> feature:mcp
 data -> feature:memory
 data -> feature:proactive
 data -> feature:settings
-data -> feature:voice
 data -> task
 device -> app
 feature:about -> app
