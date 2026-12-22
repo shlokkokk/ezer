@@ -29,8 +29,8 @@ import urllib.request
 from pathlib import Path
 
 ROOT = None  # set in main()
-ASSET = "app/src/main/assets/mcp/mcp-logos.json"
-CATALOG = "app/src/main/assets/mcp/catalog.json"
+ASSET = "mcp/mcp-logos.json"
+CATALOG = "mcp/catalog.json"
 
 # Merged, pinned versions of the icon set (newer first; older supplements brands removed in newer).
 ICON_VERSIONS = [
@@ -211,12 +211,14 @@ def generate(catalog_json: str, out_path: str) -> dict:
 def main():
     global ROOT
     ROOT = __import__("os").path.abspath(__import__("os").path.join(__import__("os").path.dirname(__file__), "..", ".."))
+    sys.path.insert(0, __import__("os").path.join(ROOT, "tools"))
+    from repo_paths import asset_path as _asset_path
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
 
-    asset = __import__("os").path.join(ROOT, ASSET)
-    catalog = __import__("os").path.join(ROOT, CATALOG)
+    asset = _asset_path(ROOT, ASSET)
+    catalog = _asset_path(ROOT, CATALOG)
     with open(catalog, encoding="utf-8") as f:
         catalog_json = f.read()
 
