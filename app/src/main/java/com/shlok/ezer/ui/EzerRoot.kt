@@ -493,7 +493,7 @@ internal fun EzerRoot(
             val settingsSlots = remember(app) {
                 com.shlok.ezer.settings.ui.SettingsSlots(
                     screenOff = { onOpenPermission ->
-                        com.shlok.ezer.task.ui.ScreenOffGroup(app.deviceAccess.settings, onOpenPermission)
+                        com.shlok.ezer.task.ui.ScreenOffGroup(app.deviceAccessSettings, onOpenPermission)
                     },
                 )
             }

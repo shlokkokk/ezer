@@ -62,7 +62,6 @@ cap -> i18n
 cap -> media
 cap -> platform
 cap -> sandbox
-cap -> setup
 cap -> shell
 cap -> web
 capsule -> assistant
@@ -107,7 +106,6 @@ chat -> ui
 chat -> voice
 chat -> voicecall
 device -> cap
-device -> settings
 device -> shell
 discord -> cap
 discord -> channel
@@ -147,7 +145,7 @@ mcp -> settings
 mcp -> task
 mcp -> ui
 media -> cap
-media -> chat
+media -> contracts
 memory -> backup
 memory -> cap
 memory -> chat

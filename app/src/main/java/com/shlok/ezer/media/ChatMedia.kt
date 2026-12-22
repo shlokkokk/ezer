@@ -1,19 +1,23 @@
 package com.shlok.ezer.media
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.cap.sandbox.SandboxDirs
+import com.shlok.ezer.cap.sandbox.WorkspaceKey
 import com.shlok.ezer.cap.web.UploadStaging
+import com.shlok.ezer.contracts.WorkspaceLookup
 import com.shlok.ezer.core.workspace.SandboxPaths
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class ChatMedia(
-    private val app: EzerApp,
+    private val context: Context,
+    private val workspace: WorkspaceLookup? = null,
+    private val playAudio: suspend (ByteArray, String) -> Unit = { _, _ -> },
     private val synthesizeSpeech: suspend (String) -> Unit = {},
 ) {
 
@@ -23,8 +27,8 @@ class ChatMedia(
         if (!path.startsWith(prefix)) return
         val rel = path.removePrefix(prefix)
         if (rel.isEmpty() || rel.split('/').any { it.isEmpty() || it == "." || it == ".." }) return
-        val dirs = SandboxDirs(app)
-        val key = app.workspaceResolver.resolve(conversationId)
+        val dirs = SandboxDirs(context)
+        val key = WorkspaceKey.parse((workspace ?: WorkspaceLookup.of(context)).workspaceWireOf(conversationId))
         val bytes = dirs.tree.shared {
             dirs.gate.openRead(dirs.workspace(key), rel).use { g ->
                 if (g.size > 20L * 1024 * 1024) null else g.read(0, g.size.toInt())
@@ -33,7 +37,7 @@ class ChatMedia(
         val mime = MimeTypeMap.getSingleton()
             .getMimeTypeFromExtension(path.substringAfterLast('.', "").lowercase())
             ?.takeIf { it.startsWith("audio/") } ?: "audio/wav"
-        app.voicePlayer.play(bytes, mime)
+        playAudio(bytes, mime)
     }
 
     
@@ -44,8 +48,8 @@ class ChatMedia(
 
     
     suspend fun playWorkspaceVideo(conversationId: String, path: String) {
-        val dirs = SandboxDirs(app)
-        val root = File(app.cacheDir, VIDEO_PLAY_DIR)
+        val dirs = SandboxDirs(context)
+        val root = File(context.cacheDir, VIDEO_PLAY_DIR)
         val staging = UploadStaging(
             root,
             dirs.gate,
@@ -55,20 +59,20 @@ class ChatMedia(
         val staged = dirs.tree.shared {
             withContext(Dispatchers.IO) {
                 root.listFiles()?.forEach { it.deleteRecursively() }
-                staging.stage(dirs.workspace(app.workspaceResolver.resolve(conversationId)), listOf(path))
+                staging.stage(dirs.workspace(WorkspaceKey.parse((workspace ?: WorkspaceLookup.of(context)).workspaceWireOf(conversationId))), listOf(path))
             }
         }
         val file = (staged as? UploadStaging.Result.Ok)?.staged?.files?.firstOrNull() ?: return
-        val uri = FileProvider.getUriForFile(app, "${app.packageName}.videoplay", file)
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.videoplay", file)
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, "video/*")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-        runCatching { app.startActivity(intent) }
+        runCatching { context.startActivity(intent) }
     }
 
     
     suspend fun videoPoster(conversationId: String, path: String): Bitmap? =
-        AndroidVideoPort(app, conversationId).poster(path, maxSide = 320)
+        AndroidVideoPort(context, conversationId).poster(path, maxSide = 320)
 
     companion object {
         

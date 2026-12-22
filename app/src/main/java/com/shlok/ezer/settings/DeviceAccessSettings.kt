@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings
 
+import android.content.Context
 import com.shlok.ezer.core.device.CredentialKind
 import com.shlok.ezer.core.device.DeviceAccessStore
 import com.shlok.ezer.core.device.DeviceCredential
@@ -21,6 +22,14 @@ data class DeviceAccessConfig(val enabled: Boolean = true,
     val revision: String = "")
 
 class DeviceAccessSettings(private val dir: File, private val cipher: KeyCipher) : DeviceAccessStore {
+    interface Owner {
+        val deviceAccessSettings: DeviceAccessSettings
+    }
+
+    companion object {
+        fun ofOrNull(context: Context): DeviceAccessSettings? =
+            (context.applicationContext as? Owner)?.deviceAccessSettings
+    }
     private val file = File(dir, "device-access.bin")
     private val mutable = MutableStateFlow(runCatching { read()?.let(::configOf) ?: DeviceAccessConfig() }.getOrNull() ?: DeviceAccessConfig(enabled = false, virtualDisplayWhileLocked = false))
     val config = mutable.asStateFlow()

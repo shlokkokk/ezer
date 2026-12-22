@@ -12,8 +12,6 @@ data -> feature:settings
 data -> feature:voice
 data -> task
 device -> app
-device -> data
-device -> feature:setup
 feature:about -> app
 feature:about -> feature:memory
 feature:about -> feature:settings

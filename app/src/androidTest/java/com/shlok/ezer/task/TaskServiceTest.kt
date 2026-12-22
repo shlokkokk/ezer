@@ -297,13 +297,13 @@ class TaskServiceTest {
 
     @Test
     fun scheduledTaskFailsAndNotifiesWhenUnlockIsNotAllowed() {
-        val access = (context.applicationContext as EzerApp).deviceAccess
-        val wasEnabled = access.settings.config.value.enabled
+        val accessSettings = (context.applicationContext as EzerApp).deviceAccessSettings
+        val wasEnabled = accessSettings.config.value.enabled
         val power = context.getSystemService(PowerManager::class.java)
         val notifications = context.getSystemService(NotificationManager::class.java)
         val before = notifications.activeNotifications.map { it.key }.toSet()
         val conversation = "test-scheduled-unlock-${System.nanoTime()}"
-        access.settings.setEnabled(false)
+        accessSettings.setEnabled(false)
         try {
             TaskService.startTrigger(context, "Test scheduled task", conversation, conversation, null)
             assertEquals(1, model.awaitCall().number)
@@ -324,7 +324,7 @@ class TaskServiceTest {
             }
             assertNotNull("missing scheduled-task failure notification", posted)
         } finally {
-            access.settings.setEnabled(wasEnabled)
+            accessSettings.setEnabled(wasEnabled)
             sh("input keyevent KEYCODE_WAKEUP")
         }
     }
