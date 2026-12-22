@@ -92,6 +92,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     com.shlok.ezer.self.SelfUi.Owner,
     com.shlok.ezer.settings.McpServerStore.Owner,
     TeachRuntime.Owner,
+    EzerRootHost,
     WorkspaceResolver.Owner,
     com.shlok.ezer.task.FollowUpQueue.Owner,
     com.shlok.ezer.voice.VoiceInput.Owner,
@@ -142,7 +143,9 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     com.shlok.ezer.contracts.ChannelTaskAccess.Owner,
     com.shlok.ezer.contracts.CapsuleModeAccess.Owner,
     com.shlok.ezer.contracts.SystemPermissionAccess.Owner,
-    com.shlok.ezer.contracts.TaskNotificationChannels.Owner {
+    com.shlok.ezer.contracts.TaskNotificationChannels.Owner,
+    com.shlok.ezer.contracts.BrowserLoanAccess.Owner,
+    com.shlok.ezer.contracts.MiniAppsAccess.Owner {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override val channelTaskAccess: com.shlok.ezer.contracts.ChannelTaskAccess by lazy {
@@ -235,6 +238,59 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             override fun proactiveEnabled(): Boolean = com.shlok.ezer.proactive.ProactiveRuntime.of(this@EzerApp).enabled.value
             override fun proactiveAuthorized(): Boolean = com.shlok.ezer.proactive.ProactiveRuntime.of(this@EzerApp).authorized()
             override fun canScheduleExactAlarms(): Boolean = com.shlok.ezer.task.TriggerRuntime.canScheduleExactly(this@EzerApp)
+        }
+    }
+
+    override val browserLoans: com.shlok.ezer.contracts.BrowserLoanAccess by lazy {
+        object : com.shlok.ezer.contracts.BrowserLoanAccess {
+            private val loans = java.util.WeakHashMap<com.shlok.ezer.contracts.BrowserLoanAccess.LoanHandle, com.shlok.ezer.browser.PageLoans.Loan<com.shlok.ezer.cap.web.WebTab>>()
+
+            override fun claim(conversationId: String, key: String): com.shlok.ezer.contracts.BrowserLoanAccess.LoanHandle? {
+                val loan = com.shlok.ezer.browser.UserBrowser.existing()?.claim(conversationId, key) ?: return null
+                val handle = object : com.shlok.ezer.contracts.BrowserLoanAccess.LoanHandle {
+                    override val touches: Int get() = loan.touches
+                }
+                loans[handle] = loan
+                return handle
+            }
+
+            @Suppress("UNCHECKED_CAST")
+            override fun <T> bind(loan: com.shlok.ezer.contracts.BrowserLoanAccess.LoanHandle, borrower: com.shlok.ezer.contracts.BrowserLoanAccess.Borrower<T>) {
+                val real = loans[loan] ?: return
+                com.shlok.ezer.browser.UserBrowser.existing()?.loans?.bind(
+                    real,
+                    object : com.shlok.ezer.browser.PageLoans.Borrower<com.shlok.ezer.cap.web.WebTab> {
+                        override fun take(tab: com.shlok.ezer.cap.web.WebTab) = borrower.take(tab as T)
+                        override fun giveBack(tab: com.shlok.ezer.cap.web.WebTab) = borrower.giveBack(tab as T)
+                        override fun swap(prev: com.shlok.ezer.cap.web.WebTab, next: com.shlok.ezer.cap.web.WebTab) = borrower.swap(prev as T, next as T)
+                        override fun adopt(tab: com.shlok.ezer.cap.web.WebTab) = borrower.adopt(tab as T)
+                        override fun touched() = borrower.touched()
+                    },
+                )
+            }
+
+            override fun end(key: String) {
+                com.shlok.ezer.browser.UserBrowser.existing()?.loans?.end(key)
+            }
+        }
+    }
+
+    override val miniAppsAccess: com.shlok.ezer.contracts.MiniAppsAccess by lazy {
+        object : com.shlok.ezer.contracts.MiniAppsAccess {
+            override fun indexWanted(origin: com.shlok.ezer.core.run.RunOrigin, scope: String?, conditionCheck: Boolean): Boolean =
+                com.shlok.ezer.miniapp.MiniApps.indexWanted(origin, scope, conditionCheck)
+
+            override fun index(task: String, conversationId: String, scope: String?): String? =
+                com.shlok.ezer.miniapp.MiniApps.get(this@EzerApp).index(task, conversationId, scope)
+
+            override fun toolsWanted(conditionCheck: Boolean): Boolean =
+                com.shlok.ezer.miniapp.MiniApps.toolsWanted(conditionCheck)
+
+            override fun taskPort(onMark: (com.shlok.ezer.core.miniapp.MiniAppMark) -> Unit): com.shlok.ezer.core.miniapp.MiniAppPort =
+                com.shlok.ezer.miniapp.MiniApps.get(this@EzerApp).taskPort(onMark)
+
+            override fun feedRunTitle(appId: String, goal: String): String? =
+                com.shlok.ezer.miniapp.MiniApps.get(this@EzerApp).feedRunTitle(appId, goal)
         }
     }
 
@@ -540,7 +596,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     private val deskRegistry = lazy { DeskRegistry(this) }
 
     
-    val desks: DeskRegistry by deskRegistry
+    override val desks: DeskRegistry by deskRegistry
 
     
     val deskTurns: com.shlok.ezer.frontdesk.DeskTurns by lazy {

@@ -87,8 +87,5 @@ feature:voice -> feature:calls
 feature:voice -> feature:capsule
 feature:voice -> feature:chat
 feature:voice -> feature:settings
-task -> design
-task -> feature:browser
 task -> feature:memory
-task -> feature:miniapp
 task -> feature:voice

@@ -1,5 +1,6 @@
 package com.shlok.ezer.task
 
+import com.shlok.ezer.contracts.TaskNotificationChannels
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.core.miniapp.PageValues
 import com.shlok.ezer.i18n.tr
@@ -356,11 +357,11 @@ class TaskService : Service() {
         
         const val CONFIRM_TIMEOUT_MS = 15 * 60_000L
         internal const val KEY_REPLY = "reply"
-        const val CHANNEL_ATTENTION = "task_attention"
-        const val CHANNEL_PROGRESS = "task_progress"
+        const val CHANNEL_ATTENTION = TaskNotificationChannels.CHANNEL_ATTENTION
+        const val CHANNEL_PROGRESS = TaskNotificationChannels.CHANNEL_PROGRESS
         
-        const val CHANNEL_COMPUTER = "computer_link"
-        const val CHANNEL_RESULT = "task_result_v2"
+        const val CHANNEL_COMPUTER = TaskNotificationChannels.CHANNEL_COMPUTER
+        const val CHANNEL_RESULT = TaskNotificationChannels.CHANNEL_RESULT
         internal const val OLD_CHANNEL_RESULT = "task_result"
         
         internal val CHANNEL_IMPORTANCE = mapOf(

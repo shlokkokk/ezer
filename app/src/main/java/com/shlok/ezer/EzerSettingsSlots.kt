@@ -31,6 +31,8 @@ import com.shlok.ezer.proactive.ProactiveScreen
 import com.shlok.ezer.proactive.ui.ProactiveDiagScreen
 import com.shlok.ezer.record.RunRecordStore
 import com.shlok.ezer.selfcheck.ui.SelfCheckScreen
+import com.shlok.ezer.settings.DeviceAccessSettings
+import com.shlok.ezer.settings.McpServerStore
 import com.shlok.ezer.settings.RecommendedTaskStore
 import com.shlok.ezer.settings.ui.Fix
 import com.shlok.ezer.settings.ui.SettingsRowSummaries
@@ -53,13 +55,12 @@ import kotlinx.coroutines.withContext
 
 @Composable
 internal fun rememberEzerSettingsSlots(
-    app: EzerApp,
     context: Context,
     onFix: (Fix) -> Unit,
-): SettingsSlots = remember(app, context) {
+): SettingsSlots = remember(context) {
     SettingsSlots(
         screenOff = { onOpenPermission ->
-            ScreenOffGroup(app.deviceAccessSettings, onOpenPermission)
+            ScreenOffGroup(DeviceAccessSettings.of(context), onOpenPermission)
         },
         recommendations = { onSlotBack, onUse ->
             RecommendedTasksScreen(
@@ -104,19 +105,19 @@ internal fun rememberEzerSettingsSlots(
             RunStatsScreen(remember { RunRecordStore.of(context).metrics }, onBack = onSlotBack)
         },
         computerAccess = { onSlotBack, onOpenConv ->
-            McpScreen(app.mcp, onBack = onSlotBack, onOpenConversation = onOpenConv)
+            McpScreen(McpRuntime.of(context), onBack = onSlotBack, onOpenConversation = onOpenConv)
         },
         mcpServers = { onSlotBack ->
-            McpServersScreen(app.mcpServers, onBack = onSlotBack)
+            McpServersScreen(McpServerStore.of(context), onBack = onSlotBack)
         },
         telegram = { onSlotBack ->
-            TelegramSettingsScreen(app.telegram, onBack = onSlotBack)
+            TelegramSettingsScreen(TelegramRuntime.of(context), onBack = onSlotBack)
         },
         discord = { onSlotBack ->
-            DiscordSettingsScreen(app.discord, onBack = onSlotBack)
+            DiscordSettingsScreen(DiscordRuntime.of(context), onBack = onSlotBack)
         },
         slack = { onSlotBack ->
-            SlackSettingsScreen(app.slack, onBack = onSlotBack)
+            SlackSettingsScreen(SlackRuntime.of(context), onBack = onSlotBack)
         },
         selfCheck = { status, onSlotBack ->
             SelfCheckScreen(status, onBack = onSlotBack)
@@ -153,7 +154,7 @@ internal fun rememberEzerSettingsSlots(
             val mcpOn = mcpNetworkOn || mcpUsbOn || remember(relayConfig, tailscaleConfig) { mcp.remoteOn }
             val mcpClients by mcp.oauth.clients.collectAsState()
             val mcpTokenClients by mcp.tokenClients.clients.collectAsState()
-            val mcpServerList = app.mcpServers.servers.collectAsState().value
+            val mcpServerList = McpServerStore.of(context).servers.collectAsState().value
             val readNotices by remember { ProactiveRuntime.of(context).enabled }.collectAsState()
             val memSummary = rememberMemorySummary(remember { MemoryRuntime.of(context) }).value
             SettingsRowSummaries(

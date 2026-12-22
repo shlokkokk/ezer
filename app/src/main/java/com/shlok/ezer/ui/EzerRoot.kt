@@ -34,7 +34,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.shlok.ezer.BuildConfig
-import com.shlok.ezer.EzerApp
+import com.shlok.ezer.EzerRootHost
 import com.shlok.ezer.R
 import com.shlok.ezer.about.Diagnostics
 import com.shlok.ezer.about.DiagnosticsCollector
@@ -121,7 +121,7 @@ import kotlinx.coroutines.withContext
 
 @Composable
 internal fun EzerRoot(
-    app: EzerApp,
+    app: EzerRootHost,
     store: ProviderStore,
     monitor: SystemStatusMonitor,
     activityFix: (Fix) -> Unit,
@@ -208,7 +208,7 @@ internal fun EzerRoot(
             appendTurn = { id, turn -> withContext(Dispatchers.IO) { ConversationStore.shared(context).append(id, turn) } },
             recordCall = { id, call -> withContext(Dispatchers.IO) { ConversationStore.shared(context).recordCall(id, call) } },
             attachService = { VoiceCallService.attach(context, it) },
-            persona = { com.shlok.ezer.frontdesk.deskPersona(app) },
+            persona = { com.shlok.ezer.frontdesk.deskPersona(context, app.personas) },
             openConversation = { id ->
                 app.chat.openConversation(id)
                 nav.reset()
@@ -471,7 +471,7 @@ internal fun EzerRoot(
                     showSettingsPage = { settingsOpen = it },
                 )
             }
-            val settingsSlots = com.shlok.ezer.rememberEzerSettingsSlots(app, context, onFix)
+            val settingsSlots = com.shlok.ezer.rememberEzerSettingsSlots(context, onFix)
             SettingsScreen(store, status, release, onFix, onBack = back, onOpenMemory = { nav.push(Route.Memory) }, onOpenSkills = { nav.push(Route.Skills) },
                 onUseSavedTask = { prompt -> if (app.chat.openSharedDraft(SharedDraft("", prompt), inCurrentConversation = false)) nav.reset() },
                 onOpenConversation = { app.chat.openConversation(it); nav.reset() },
