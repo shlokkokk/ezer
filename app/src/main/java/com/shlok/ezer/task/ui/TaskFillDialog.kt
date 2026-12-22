@@ -19,7 +19,6 @@ import com.shlok.ezer.R
 import com.shlok.ezer.settings.TaskTemplate
 import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.theme.EzerTheme
-import com.shlok.ezer.chat.ui.draft
 
 /** Filling a task is local draft editing. The stored template and execution service stay untouched. */
 @Composable

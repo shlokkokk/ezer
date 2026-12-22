@@ -5,7 +5,7 @@ import com.shlok.ezer.EzerApp
 import com.shlok.ezer.i18n.tr
 import android.os.Build
 import com.shlok.ezer.R
-import com.shlok.ezer.chat.ConversationStore
+import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.core.agent.Conversation
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.run.ChannelPeer
@@ -114,7 +114,7 @@ internal fun TaskService.cancelQueued(run: TaskRun) {
         TriggerRuntime.actionFailed(this, key, Conversation.CANCELLED_OUTCOME)
     }
     run.end(TaskState.Cancelled)
-    recordTurn(ConversationStore.shared(this), run, TaskState.Cancelled, null, audios = run.audios.value, videos = run.videos.value)
+    recordTurn(ConversationOps.of(this), run, TaskState.Cancelled, null, audios = run.audios.value, videos = run.videos.value)
     run.mcpExternalId = null
     publishRuns()
     tellChannelCancelledWhileQueued(run)

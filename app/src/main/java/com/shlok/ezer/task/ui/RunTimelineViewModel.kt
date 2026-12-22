@@ -15,7 +15,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import java.io.File
 import com.shlok.ezer.ui.components.TileTone
-import com.shlok.ezer.chat.ui.ChatCopy
+import com.shlok.ezer.i18n.TaskUiCopy
 import com.shlok.ezer.settings.ui.StatusCopy
 import com.shlok.ezer.ui.ToolLabels
 
@@ -273,7 +273,7 @@ class RunTimelineViewModel(
             // A write declined by policy and marked as not counting as failure (memory writes) is not an error: report the decline and reason only.
             // The same error code from other tools (saving skills, editing profile) still counts as a failure.
             NOT_OK.containsMatchIn(json) -> ERROR.find(json)?.groupValues?.get(1).let { code ->
-                ChatCopy.declinedLabel(code)?.takeIf { NOT_COUNTED.containsMatchIn(json) }
+                TaskUiCopy.declinedLabel(code)?.takeIf { NOT_COUNTED.containsMatchIn(json) }
                     ?: ERROR_LABELS[code]?.let { tr(R.string.result_error_detail, it) } ?: tr(R.string.result_error)
             }
             changed == true -> tr(R.string.result_effective)

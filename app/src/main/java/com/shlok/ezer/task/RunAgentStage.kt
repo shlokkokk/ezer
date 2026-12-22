@@ -105,7 +105,7 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
         confirmations = ConfirmationGate(),
         deskNote = brief,
         deskWords = withContext(Dispatchers.IO) {
-            val store = com.shlok.ezer.chat.ConversationStore.shared(service)
+            val store = com.shlok.ezer.contracts.ConversationOps.of(service)
             store.deskParent(conversationId)?.let { parent ->
                 store.turns(parent).filterNot(com.shlok.ezer.core.agent.NoticeTurn::isNotice).map { it.userText }
             }.orEmpty()

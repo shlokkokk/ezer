@@ -3,14 +3,13 @@ package com.shlok.ezer.chat.ui
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.uiLocale
-import com.shlok.ezer.task.ConfirmationCopy
-import com.shlok.ezer.task.ConfirmationNotifier
+import com.shlok.ezer.i18n.ConfirmationUiCopy
+import com.shlok.ezer.i18n.TaskUiCopy
 import com.shlok.ezer.core.agent.AttachmentLines
 import com.shlok.ezer.core.agent.Conversation
 import com.shlok.ezer.core.agent.RunProgress
 import com.shlok.ezer.core.agent.StopSummary
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.task.TaskGate
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.agent.DeskTurn
@@ -43,10 +42,10 @@ internal object ChatReduce {
     internal fun needStatus(s: TaskState, appLabel: (String) -> String): ExchangeStatus? = when (s) {
         is TaskState.WaitingTakeover -> ExchangeStatus.NeedsTakeover(s.reason, s.message, s.item, s.amount, s.address)
         is TaskState.WaitingConfirmation -> ExchangeStatus.NeedsConfirmation(
-            ConfirmationCopy.title(s.request), ConfirmationCopy.detail(s.request, appLabel(s.request.app)),
-            ConfirmationNotifier.requestKey(s), s.taskWide,
+            ConfirmationUiCopy.title(s.request), ConfirmationUiCopy.detail(s.request, appLabel(s.request.app)),
+            System.identityHashCode(s), s.taskWide,
         )
-        is TaskState.Held -> if (s.reason == TaskGate.LOCKED || s.reason.queued || s.reason.waitingSeat) null else ExchangeStatus.Paused(s.reason.why, s.reason.resumable)
+        is TaskState.Held -> if (s.reason == TaskUiCopy.LOCKED_GATE_REASON || s.reason.queued || s.reason.waitingSeat) null else ExchangeStatus.Paused(s.reason.why, s.reason.resumable)
         else -> null
     }
 
@@ -70,7 +69,7 @@ internal object ChatReduce {
             ex.copy(status = ExchangeStatus.Working, waitingForModel = false, draft = null, line = s.reason.why, seatHolder = s.reason.ref)
         } else ex.copy(
             status = when {
-                s.reason == TaskGate.LOCKED -> ExchangeStatus.WaitingUnlock
+                s.reason == TaskUiCopy.LOCKED_GATE_REASON -> ExchangeStatus.WaitingUnlock
                 s.reason.queued -> ExchangeStatus.Queued(s.reason.why)
                 else -> ExchangeStatus.Paused(s.reason.why, s.reason.resumable)
             },
@@ -83,8 +82,8 @@ internal object ChatReduce {
             waitingForModel = false,
             draft = null,
             status = ExchangeStatus.NeedsConfirmation(
-                ConfirmationCopy.title(s.request), ConfirmationCopy.detail(s.request, appLabel(s.request.app)),
-                ConfirmationNotifier.requestKey(s), s.taskWide,
+                ConfirmationUiCopy.title(s.request), ConfirmationUiCopy.detail(s.request, appLabel(s.request.app)),
+                System.identityHashCode(s), s.taskWide,
             ),
         )
         is TaskState.Succeeded -> ex.copy(status = ExchangeStatus.Done(s.answer.trim(), null, s.verified, s.note, s.unconfirmed, s.reviewed),

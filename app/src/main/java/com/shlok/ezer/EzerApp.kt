@@ -117,6 +117,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     com.shlok.ezer.device.AndroidDeviceAccess.Owner,
     com.shlok.ezer.settings.DeviceAccessSettings.Owner,
     com.shlok.ezer.contracts.WorkspaceLookup.Owner,
+    com.shlok.ezer.contracts.ConversationOps.Owner,
     com.shlok.ezer.settings.UsageOwner {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -152,7 +153,11 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
 
     
     val remoteCompanion by lazy {
-        com.shlok.ezer.chat.RemoteConversationReader(conversations) { taskState.runs.value }
+        com.shlok.ezer.chat.RemoteConversationReader(conversations) {
+            taskState.runs.value.map {
+                com.shlok.ezer.core.remote.RemoteRunningView.of(it.conversationId, it.shownGoal, it.state.value, it.runId.value)
+            }
+        }
     }
 
 
@@ -192,7 +197,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         val settingsDir = java.io.File(filesDir, "settings")
         val settings = com.shlok.ezer.settings.McpSettings(settingsDir, com.shlok.ezer.settings.KeystoreKeyCipher("ezer-mcp-token"),
             migrateTaskOwner = { remoteTasks.migrateOwner(it, com.shlok.ezer.core.remote.RemoteOwnership.NETWORK) })
-        val history = com.shlok.ezer.task.PhoneHistory(conversations, runRecords, detailedTraces.store,
+        val history = com.shlok.ezer.task.PhoneHistory(conversationAccess, runRecords, detailedTraces.store,
             live = { remoteTasks.list(100) })
         com.shlok.ezer.mcp.McpRuntime(this, settings,
             com.shlok.ezer.settings.McpUsbSettings(settingsDir,
@@ -335,6 +340,9 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
 
     
     override val conversations: ConversationStore by lazy { ConversationStore(this) }
+    override val conversationAccess: com.shlok.ezer.contracts.ConversationOps by lazy {
+        com.shlok.ezer.chat.ConversationAccessAdapter(conversations, this, userScreens)
+    }
 
     
     override val ownerQuestions: com.shlok.ezer.calls.OwnerQuestions by lazy {

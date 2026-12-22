@@ -21,7 +21,7 @@ import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.DeliveryState
 import com.shlok.ezer.takeover.Takeover
 import com.shlok.ezer.takeover.TakeoverActivity
-import com.shlok.ezer.chat.ui.ScreenCopy
+import com.shlok.ezer.i18n.TaskUiCopy
 import com.shlok.ezer.settings.ui.StatusCopy
 import kotlinx.coroutines.cancel
 import com.shlok.ezer.task.TaskService.Companion.openApp
@@ -76,7 +76,7 @@ internal fun TaskService.progressNotification(run: TaskRun, state: TaskState): N
         (if (state is TaskState.WaitingTakeover && !takeoverFirst(run)) "\n$TAKEOVER_QUEUED" else "")
     val b = Notification.Builder(this, CHANNEL_PROGRESS)
         .setSmallIcon(R.drawable.ic_notification)
-        .setContentTitle(tr(R.string.task_notif_title, ScreenCopy.plain(run.shownGoal)))
+        .setContentTitle(tr(R.string.task_notif_title, TaskUiCopy.plainGoal(run.shownGoal)))
         .setContentText(text + warning)
         .setStyle(Notification.BigTextStyle().bigText(text + warning))
         .setOngoing(true)

@@ -161,7 +161,7 @@ internal suspend fun TaskRun.lendPage(a: RunAssembly, m: RunModels, ph: RunPhone
 }
 
 internal suspend fun TaskRun.assemblePrompt(a: RunAssembly, priorTurns: List<Turn>): RunPrompt {
-    val userScreens = com.shlok.ezer.chat.UserScreenFiles.of(service.application).source(conversationId)
+    val userScreens = com.shlok.ezer.contracts.ConversationOps.of(service.application).userScreenSource(conversationId)
     val persona = if (conditionCheck || !FeatureFlags.get(service).persona() ||
         env.modelFactory !== TaskEnvironment.defaultModelFactory) null
     else com.shlok.ezer.settings.PersonaStore.of(service.application).active()

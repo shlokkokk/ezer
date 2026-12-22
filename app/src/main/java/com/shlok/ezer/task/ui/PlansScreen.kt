@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import com.shlok.ezer.chat.ConversationStore
+import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.ui.components.EzerDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -55,7 +55,6 @@ import com.shlok.ezer.ui.theme.EzerType
 import java.time.Instant
 import com.shlok.ezer.i18n.uiLocale
 import java.time.ZoneId
-import com.shlok.ezer.chat.ui.draft
 import com.shlok.ezer.settings.ui.models.refresh
 
 @Composable
@@ -104,7 +103,7 @@ fun PlansScreen(
         tr(R.string.drawer_plans), onBack,
         right = {
             BarIconButton(EzerIcons.Plus, tr(R.string.plans_add), {
-                creating = ConversationStore.shared(context).newConversation()
+                creating = ConversationOps.of(context).newConversation()
             })
         },
     ) {

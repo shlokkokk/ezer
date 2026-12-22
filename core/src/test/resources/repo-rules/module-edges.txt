@@ -42,7 +42,6 @@ feature:chat -> feature:calls
 feature:chat -> feature:memory
 feature:chat -> feature:miniapp
 feature:chat -> feature:settings
-feature:chat -> feature:task
 feature:chat -> feature:tools
 feature:chat -> feature:voice
 feature:mcp -> app
@@ -87,7 +86,6 @@ feature:setup -> app
 feature:setup -> feature:calls
 feature:setup -> feature:settings
 feature:task -> app
-feature:task -> feature:chat
 feature:task -> feature:memory
 feature:task -> feature:miniapp
 feature:task -> feature:settings
@@ -109,7 +107,6 @@ task -> design
 task -> feature:about
 task -> feature:browser
 task -> feature:channels
-task -> feature:chat
 task -> feature:mcp
 task -> feature:memory
 task -> feature:miniapp

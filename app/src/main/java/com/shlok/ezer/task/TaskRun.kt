@@ -17,9 +17,9 @@ import com.shlok.ezer.cap.sandbox.AndroidSandbox
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.sandbox.SandboxState
 import com.shlok.ezer.cap.sandbox.WorkspaceKey
-import com.shlok.ezer.chat.ConversationStore
+import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.cap.sandbox.SharedFile
-import com.shlok.ezer.chat.WorkspaceResolver
+import com.shlok.ezer.contracts.WorkspaceLookup
 import com.shlok.ezer.core.action.ConfirmChoice
 import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.FailKind
@@ -250,7 +250,7 @@ class TaskRun(
         mcpConnections?.let { addAll(it.connections) }
     }
     
-    internal val workspaceKey: WorkspaceKey by lazy { WorkspaceResolver.resolveFor(service, conversationId) }
+    internal val workspaceKey: WorkspaceKey by lazy { WorkspaceKey.parse(WorkspaceLookup.of(service).workspaceWireOf(conversationId)) }
 
     
     
@@ -455,7 +455,13 @@ class TaskRun(
     fun dequeue() = runControl.dequeue()
 
     
-    internal val sandbox by lazy { AndroidSandbox(service, SandboxState.get(service), onShared = ::addShared, keeper = { g, n -> com.shlok.ezer.chat.KeptFiles.keep(service, conversationId, g, n) }) }
+    internal val sandbox by lazy {
+        val conversations = ConversationOps.of(service)
+        AndroidSandbox(service, SandboxState.get(service), onShared = ::addShared, keeper = { g, n ->
+            val kept = conversations.keepSharedFile(conversationId, g, n)
+            SharedFile(kept.name, kept.size, kept.savedAs, kept.uri, kept.sha256)
+        })
+    }
 
     internal val audioSettings by lazy { com.shlok.ezer.settings.VoiceSettings.get(service) }
 
@@ -632,8 +638,11 @@ class TaskRun(
             wakeHandoff = null
             val (choice, effort) = withContext(Dispatchers.IO) {
                 runCatching {
-                    val conversations = ConversationStore.shared(service)
-                    conversations.runMainChoice(conversationId) to conversations.runReasoningEffort(conversationId)
+                    val conversations = ConversationOps.of(service)
+                    val choice = conversations.runMainChoice(conversationId)?.let {
+                        if (it.isGroup) com.shlok.ezer.settings.ModelChoice.Group(it.id) else com.shlok.ezer.settings.ModelChoice.Model(it.id)
+                    }
+                    choice to conversations.runReasoningEffort(conversationId)
                 }.getOrDefault(null to null)
             }
             val snapshot = env.modelSnapshot(service, session, choice, effort).also { modelSnapshot = it }
@@ -676,13 +685,13 @@ class TaskRun(
     suspend fun stopSummary(draft: String?): String? = runTeardown.stopSummary(draft)
 
     
-    suspend fun settleOutcome(end: TaskState, conversations: ConversationStore): JudgedOutcome? = runTeardown.settleOutcome(end, conversations)
+    suspend fun settleOutcome(end: TaskState, conversations: ConversationOps): JudgedOutcome? = runTeardown.settleOutcome(end, conversations)
 
     
     
     @Volatile internal var noticeTainted = false
 
-    suspend fun learnAfter(end: TaskState, outcome: RunOutcome?, conversations: ConversationStore) = runTeardown.learnAfter(end, outcome, conversations)
+    suspend fun learnAfter(end: TaskState, outcome: RunOutcome?, conversations: ConversationOps) = runTeardown.learnAfter(end, outcome, conversations)
 
     private fun statusNote(text: String) {
         val s = state.value as? TaskState.Running ?: return

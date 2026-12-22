@@ -8,7 +8,8 @@ import com.shlok.ezer.cap.sandbox.Attachments
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.sandbox.SandboxState
 import com.shlok.ezer.cap.sandbox.SharedFile
-import com.shlok.ezer.chat.WorkspaceResolver
+import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.contracts.WorkspaceLookup
 import com.shlok.ezer.core.agent.AttachmentLines
 import com.shlok.ezer.core.remote.PendingUploads
 import com.shlok.ezer.core.remote.RemoteTask
@@ -33,7 +34,7 @@ internal class PhoneTaskFiles(private val context: Context, private val exported
     override fun start(conversation: String, goal: String, files: List<Upload>, launch: (String) -> RemoteTask): RemoteTask {
         val dirs = SandboxDirs(context)
         val sandbox = AndroidSandbox(context, SandboxState.get(context))
-        val key = WorkspaceResolver.resolveFor(context, conversation)
+        val key = WorkspaceKey.parse(WorkspaceLookup.of(context).workspaceWireOf(conversation))
         val bytes = files.sumOf { it.size }
         if (!sandbox.hasRoom(key, bytes))
             throw IOException("Not enough space for attachments")

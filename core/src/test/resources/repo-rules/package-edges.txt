@@ -101,7 +101,6 @@ chat -> platform
 chat -> record
 chat -> settings
 chat -> takeover
-chat -> task
 chat -> ui
 chat -> voice
 chat -> voicecall
@@ -178,7 +177,7 @@ pocket -> diag
 pocket -> i18n
 proactive -> backup
 proactive -> cap
-proactive -> chat
+proactive -> contracts
 proactive -> device
 proactive -> diag
 proactive -> i18n
@@ -247,7 +246,6 @@ task -> about
 task -> browser
 task -> cap
 task -> channel
-task -> chat
 task -> contracts
 task -> device
 task -> diag
