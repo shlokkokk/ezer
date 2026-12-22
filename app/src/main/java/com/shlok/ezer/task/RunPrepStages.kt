@@ -95,7 +95,8 @@ internal suspend fun TaskRun.assembleMemory(m: RunModels, ph: RunPhone): RunMemo
     val utterances = UserUtterances()
     val catalog = if (guest) skills else GuideCatalog.withPersonal(
         skills, memoryRuntime.skills(), legacyNames()::rewrite,
-        plugins = com.shlok.ezer.plugin.PluginRegistry.of(service.application).skillsSnapshot(),
+        plugins = (service.applicationContext as? com.shlok.ezer.contracts.PluginTaskAccess.Owner)
+            ?.pluginTaskAccess?.skillsSnapshot(),
     )
     return RunMemory(apps, speed, switches, memory, taskMemory, profileSnapshot, utterances, catalog)
 }
@@ -171,7 +172,8 @@ internal suspend fun TaskRun.assemblePrompt(a: RunAssembly, priorTurns: List<Tur
     val promptWithPersona = SystemPrompt.withPersona(SystemPrompt.identity(assistant), personaLayer)
     val groupPeer = channelPeer?.takeIf { it.group != null }
     val withGroup = groupPeer?.let { peer ->
-        val owner = com.shlok.ezer.channel.RemoteChannels.of(service.application).runtimeFor(peer.channelId)?.isOwnerSender(peer) == true
+        val owner = (service.applicationContext as? com.shlok.ezer.contracts.ChannelTaskAccess.Owner)
+            ?.channelTaskAccess?.isOwnerSender(peer) == true
         SystemPrompt.inGroup(promptWithPersona, owner, peer.peerId)
     } ?: promptWithPersona
     val basePrompt = SystemPrompt.withLanguage(withGroup, appLang.tag)

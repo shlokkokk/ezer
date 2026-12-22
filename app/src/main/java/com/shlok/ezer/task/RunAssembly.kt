@@ -103,4 +103,4 @@ internal class RunMemory(
 
 internal class RunPrompt(val userScreens: UserScreenSource, val basePrompt: String, val personaLabel: String?, val runSpec: RunSpec)
 
-internal class RunTools(val promptHook: com.shlok.ezer.plugin.PluginPromptHook, val tools: ToolDispatcher)
+internal class RunTools(val promptTransform: suspend (String) -> String, val tools: ToolDispatcher)

@@ -18,7 +18,7 @@ import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunSpec
-import com.shlok.ezer.channel.AndroidChannelOwnerPort
+import com.shlok.ezer.contracts.ChannelTaskAccess
 import com.shlok.ezer.core.run.ChildAgentRunner
 import com.shlok.ezer.core.screen.vision.VisionService
 import com.shlok.ezer.settings.FeatureFlags
@@ -83,13 +83,10 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         }
     }
     val allowed = OriginCapabilities.of(provenance)
-    val pluginRunner = com.shlok.ezer.plugin.PluginScriptRunner(
-        envProvider = { com.shlok.ezer.settings.EnvVarStore.get(service).all() })
-    val plugins = com.shlok.ezer.plugin.PluginRegistry.of(service.application)
-    val pluginTools = plugins.toolSpecs()
-    val promptHook = com.shlok.ezer.plugin.PluginPromptHook(
-        plugins, pluginRunner, { model.name },
-        { com.shlok.ezer.settings.EnvVarStore.get(service).all() })
+    val pluginAccess = (service.applicationContext as? com.shlok.ezer.contracts.PluginTaskAccess.Owner)?.pluginTaskAccess
+    val pluginRunner = pluginAccess?.scriptRunner()
+    val pluginTools = pluginAccess?.toolSpecs().orEmpty()
+    val promptTransform: suspend (String) -> String = pluginAccess?.promptTransform { model.name } ?: { it }
     val miniApps = runCatching {
         val apps = com.shlok.ezer.miniapp.MiniApps
         if (apps.toolsWanted(conditionCheck)) apps.get(service).taskPort(this::addMiniApp) else null
@@ -120,7 +117,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
             childTools.manualControl = manualControl
             AgentLoop(model, childTools, basePrompt, maxSteps = childSpec.stepBudget ?: AgentLoop.UNLIMITED_STEPS,
                 confirmations = ConfirmationGate(),
-                promptTransform = { promptHook.transform(it) },
+                promptTransform = promptTransform,
                 gate = gate?.let { g -> stepGate(ph, g) { childTools.surface } } ?: {}, selfPackage = service.packageName,
                 reviewFinalAnswer = false, flags = speed, outwardPacing = pace.outwardPacing(), personaLabel = personaLabel)
         },
@@ -205,7 +202,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
             com.shlok.ezer.contracts.ProactiveNoticeOwner.ofOrNull(service.application)?.noticeSource()
         } else null,
         channelOwner = if (allowed.channelOwner && !conditionCheck) {
-            AndroidChannelOwnerPort(service.application, key).takeIf { it.channels().isNotEmpty() }
+            (service.applicationContext as? ChannelTaskAccess.Owner)?.channelTaskAccess?.ownerPort(key)
         } else null,
         mcpServers = mcpEndpoints(),
         webSearch = searchSettings.service(),
@@ -235,5 +232,5 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         }
     }
     side.launch { manualControl.state.collect { loop?.state?.value?.let(::publish) } }
-    return RunTools(promptHook, tools)
+    return RunTools(promptTransform, tools)
 }

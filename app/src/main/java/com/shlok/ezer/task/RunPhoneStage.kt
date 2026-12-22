@@ -251,9 +251,9 @@ internal suspend fun TaskRun.assembleGate(ph: RunPhone): TaskGate {
     val states = ph.states
     val deviceSettings = com.shlok.ezer.settings.DeviceAccessSettings.ofOrNull(service.application)
     val deviceAccess = com.shlok.ezer.device.AndroidDeviceAccess.of(service.application)
-    val channels = com.shlok.ezer.channel.RemoteChannels.of(service.application)
+    val channels = (service.applicationContext as? com.shlok.ezer.contracts.ChannelTaskAccess.Owner)?.channelTaskAccess
     val unlockAuthorized = taskUnlockAuthorization(provenance.origin, channelPeer,
-        unlockEnabled = { deviceSettings?.enabled == true }, channelUnlock = channels::unlockCheck)
+        unlockEnabled = { deviceSettings?.enabled == true }, channelUnlock = { id -> channels?.unlockCheck(id) })
     fun useLocalUnlock() = (provenance.origin == RunOrigin.Ui || provenance.origin == RunOrigin.Trigger) &&
         deviceSettings?.enabled == true
     var unlockWasLocal = false

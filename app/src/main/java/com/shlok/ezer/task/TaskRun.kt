@@ -621,7 +621,9 @@ class TaskRun(
     suspend fun execute(priorTurns: List<Turn>): TaskState {
         noticeTainted = NoticeTurn.tainted(priorTurns)
         guest = channelPeer?.let { peer ->
-            peer.group != null && com.shlok.ezer.channel.RemoteChannels.of(service.application).runtimeFor(peer.channelId)?.allowsPhoneTasks(peer) != true
+            peer.group != null &&
+                (service.applicationContext as? com.shlok.ezer.contracts.ChannelTaskAccess.Owner)
+                    ?.channelTaskAccess?.allowsPhoneTasks(peer) != true
         } ?: false
         phone = null
         val a = RunAssembly(

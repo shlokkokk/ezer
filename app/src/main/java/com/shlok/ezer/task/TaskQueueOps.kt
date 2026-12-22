@@ -81,7 +81,9 @@ internal fun TaskService.startFollowUp(item: QueuedFollowUp) {
 
 internal fun TaskService.channelFor(peer: ChannelPeer): Channel = when (peer.channelId) {
     LocalChannel.ID -> localChannel
-    else -> checkNotNull(com.shlok.ezer.channel.RemoteChannels.of(application).channelFor(peer.channelId)) {
+    else -> checkNotNull(
+        (applicationContext as? com.shlok.ezer.contracts.ChannelTaskAccess.Owner)?.channelTaskAccess?.channelFor(peer.channelId),
+    ) {
         "unknown channel ${peer.channelId}"
     }
 }
@@ -90,7 +92,8 @@ internal fun TaskService.triggerChannelPeer(intent: android.content.Intent): Cha
     val id = intent.getStringExtra(TaskService.EXTRA_CHANNEL_ID) ?: return null
     val peer = ChannelPeer(id, intent.getStringExtra(TaskService.EXTRA_PEER_ID).orEmpty(),
         intent.getStringExtra(TaskService.EXTRA_TRIGGER_CHANNEL_THREAD).orEmpty(), intent.getStringExtra(TaskService.EXTRA_PEER_GROUP))
-    val channel = com.shlok.ezer.channel.RemoteChannels.of(application).channelFor(id) ?: return null
+    val channel = (applicationContext as? com.shlok.ezer.contracts.ChannelTaskAccess.Owner)
+        ?.channelTaskAccess?.channelFor(id) ?: return null
     return peer.takeIf { runCatching { channel.isAlive(it) }.getOrDefault(false) }
 }
 
