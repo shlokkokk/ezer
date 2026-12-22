@@ -135,8 +135,38 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     com.shlok.ezer.about.UpdateChecker.Owner,
     com.shlok.ezer.frontdesk.ExternalDeskEntry.Owner,
     com.shlok.ezer.task.ResourceScheduler.Owner,
-    com.shlok.ezer.settings.UsageOwner {
+    com.shlok.ezer.settings.UsageOwner,
+    com.shlok.ezer.contracts.AppLaunchPort.Owner,
+    com.shlok.ezer.contracts.McpResultStoreFactory.Owner {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    override val appLaunchPort: com.shlok.ezer.contracts.AppLaunchPort by lazy {
+        object : com.shlok.ezer.contracts.AppLaunchPort {
+            override val isForeground: Boolean get() = com.shlok.ezer.ui.MainActivity.foreground
+            override fun openConversationIntent(threadId: String?): android.content.Intent =
+                android.content.Intent(this@EzerApp, com.shlok.ezer.ui.MainActivity::class.java)
+                    .addFlags(
+                        android.content.Intent.FLAG_ACTIVITY_NEW_TASK or
+                            android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                            android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP,
+                    )
+                    .apply {
+                        if (threadId != null) {
+                            setIdentifier(threadId).putExtra(com.shlok.ezer.ui.MainActivity.EXTRA_OPEN_CONVERSATION, threadId)
+                        }
+                    }
+        }
+    }
+
+    override val mcpResultStoreFactory: com.shlok.ezer.contracts.McpResultStoreFactory by lazy {
+        object : com.shlok.ezer.contracts.McpResultStoreFactory {
+            override fun open(workspaceKeyWire: String): com.shlok.ezer.core.cap.mcp.McpResultStore =
+                com.shlok.ezer.mcp.ConversationMcpResultStore(
+                    com.shlok.ezer.cap.sandbox.SandboxDirs(this@EzerApp),
+                    com.shlok.ezer.cap.sandbox.WorkspaceKey.parse(workspaceKeyWire),
+                )
+        }
+    }
 
     
     override val appScope: CoroutineScope get() = scope

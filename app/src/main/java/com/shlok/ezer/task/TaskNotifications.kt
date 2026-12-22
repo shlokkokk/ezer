@@ -22,7 +22,7 @@ import com.shlok.ezer.core.run.DeliveryState
 import com.shlok.ezer.takeover.Takeover
 import com.shlok.ezer.takeover.TakeoverActivity
 import com.shlok.ezer.i18n.TaskUiCopy
-import com.shlok.ezer.settings.ui.StatusCopy
+import com.shlok.ezer.i18n.TaskStatusCopy
 import kotlinx.coroutines.cancel
 import com.shlok.ezer.task.TaskService.Companion.openApp
 import com.shlok.ezer.task.TaskService.Companion.INPUT_TIMEOUT_MINUTES
@@ -137,7 +137,7 @@ internal fun TaskService.attentionNotification(run: TaskRun, state: TaskState): 
                 Takeover.Problem.MoveBackFailed -> getString(R.string.takeover_move_back_failed)
                 null -> if (run.takeoverStage.value == Takeover.Stage.HandedOver) getString(R.string.takeover_handed_over_hint) else null
             }
-            val payment = StatusCopy.paymentLines(state.item, state.amount, state.address)
+            val payment = TaskStatusCopy.paymentLines(state.item, state.amount, state.address)
             val behind = run.takeover?.let(takeoverQueue::behind) ?: 0
             val waiting = if (behind > 0) trPlural(R.plurals.task_behind, behind) else null
             takeoverTitle(state.reason) to listOfNotNull(state.message, payment, extra, waiting).joinToString("\n")

@@ -7,7 +7,7 @@ import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.screen.uistate.IdleScroll
 import com.shlok.ezer.core.screen.uistate.PlacePace
 import kotlin.random.Random
-import com.shlok.ezer.settings.ui.StatusCopy
+import com.shlok.ezer.i18n.TaskStatusCopy
 import com.shlok.ezer.cap.sandbox.GrantedFolderFiles
 import com.shlok.ezer.core.cap.sandbox.SandboxStatus
 import com.shlok.ezer.cap.sandbox.SandboxDirs
@@ -67,9 +67,11 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
     val personaLabel = pr.personaLabel
     val runSpec = pr.runSpec
     if (!conditionCheck && !guest) {
+        val resultStore = (service.applicationContext as com.shlok.ezer.contracts.McpResultStoreFactory.Owner)
+            .mcpResultStoreFactory.open(workspaceKey.wire)
         mcpConnections = com.shlok.ezer.settings.McpServerStore.of(service.application).connectionsFor(
             resources,
-            com.shlok.ezer.mcp.ConversationMcpResultStore(SandboxDirs(service), workspaceKey),
+            resultStore,
             workspaceKey.wire,
         )
         mcpConnections?.failures?.takeIf { it.isNotEmpty() }?.let { failures ->
@@ -183,10 +185,10 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         audioSaveEnabled = true,
         audioAskBeforeSave = false,
         audioSpeakTool = audioSettings.state.value.speakTool,
-        onSandboxCommand = { phoneRuntime.sandboxNote(StatusCopy.sandboxCommand(it, phoneRuntime.sandboxOnline())) },
-        onSandboxProgress = { phoneRuntime.sandboxNote(StatusCopy.sandboxProgress(it, phoneRuntime.sandboxOnline())) },
-        onSandboxPreparing = { phoneRuntime.sandboxNote(StatusCopy.RUNTIME_PREPARING) },
-        onSandboxScript = { phoneRuntime.sandboxNote(StatusCopy.sandboxScript(phoneRuntime.sandboxOnline())) },
+        onSandboxCommand = { phoneRuntime.sandboxNote(TaskStatusCopy.sandboxCommand(it, phoneRuntime.sandboxOnline(), com.shlok.ezer.cap.sandbox.BridgeProtocol::cleanProgress)) },
+        onSandboxProgress = { phoneRuntime.sandboxNote(TaskStatusCopy.sandboxProgress(it, phoneRuntime.sandboxOnline(), com.shlok.ezer.cap.sandbox.BridgeProtocol::cleanProgress)) },
+        onSandboxPreparing = { phoneRuntime.sandboxNote(TaskStatusCopy.RUNTIME_PREPARING) },
+        onSandboxScript = { phoneRuntime.sandboxNote(TaskStatusCopy.sandboxScript(phoneRuntime.sandboxOnline())) },
         imageOps = BitmapImageOps, runSpec = runSpec,
         userScreens = userScreens,
         scheduleTrigger = when {

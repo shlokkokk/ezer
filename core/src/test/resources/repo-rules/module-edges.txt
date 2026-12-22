@@ -95,14 +95,10 @@ feature:voice -> feature:calls
 feature:voice -> feature:capsule
 feature:voice -> feature:chat
 feature:voice -> feature:settings
-task -> app
 task -> design
-task -> feature:about
 task -> feature:browser
 task -> feature:channels
-task -> feature:mcp
 task -> feature:memory
 task -> feature:miniapp
-task -> feature:settings
 task -> feature:tools
 task -> feature:voice

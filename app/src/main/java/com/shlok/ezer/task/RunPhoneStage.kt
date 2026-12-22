@@ -6,7 +6,7 @@ import com.shlok.ezer.core.device.DeviceAccess
 import com.shlok.ezer.core.cap.phone.AppPacePlan
 import com.shlok.ezer.core.device.shell.AccessibilityRepair
 import com.shlok.ezer.core.device.shell.HelperRestart
-import com.shlok.ezer.settings.ui.StatusCopy
+import com.shlok.ezer.i18n.TaskStatusCopy
 import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.DeadObjectException
@@ -127,7 +127,7 @@ internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.shlok.e
             )
         }
     val a11y = AccessibilityRepair.awaitService(ScreenAccessibility.instance, phoneServices.recovery.accessibilityRepair.phase, A11Y_WAIT_MS)
-        ?: throw PhoneUnavailable(StatusCopy.accessibilityUnavailable(phoneServices.recovery.accessibility.value.enabled))
+        ?: throw PhoneUnavailable(TaskStatusCopy.accessibilityUnavailable(phoneServices.recovery.accessibility.value.enabled))
     recovery.beginRun(shell, key)
     shellDeath = IBinder.DeathRecipient {
         shellDied = true
