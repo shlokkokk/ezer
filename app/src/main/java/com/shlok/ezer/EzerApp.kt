@@ -92,6 +92,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     com.shlok.ezer.self.SelfUi.Owner,
     com.shlok.ezer.settings.McpServerStore.Owner,
     TeachRuntime.Owner,
+    EzerRootHost,
     WorkspaceResolver.Owner,
     com.shlok.ezer.task.FollowUpQueue.Owner,
     com.shlok.ezer.voice.VoiceInput.Owner,
@@ -540,7 +541,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     private val deskRegistry = lazy { DeskRegistry(this) }
 
     
-    val desks: DeskRegistry by deskRegistry
+    override val desks: DeskRegistry by deskRegistry
 
     
     val deskTurns: com.shlok.ezer.frontdesk.DeskTurns by lazy {
