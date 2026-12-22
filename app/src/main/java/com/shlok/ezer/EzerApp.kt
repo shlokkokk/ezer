@@ -226,7 +226,6 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         }
     }
 
-<<<<<<< HEAD
     override fun ensureTaskChannels() = com.shlok.ezer.task.TaskService.ensureChannels(this)
 
     override val capsuleModeAccess: com.shlok.ezer.contracts.CapsuleModeAccess
@@ -238,7 +237,9 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             override fun proactiveEnabled(): Boolean = com.shlok.ezer.proactive.ProactiveRuntime.of(this@EzerApp).enabled.value
             override fun proactiveAuthorized(): Boolean = com.shlok.ezer.proactive.ProactiveRuntime.of(this@EzerApp).authorized()
             override fun canScheduleExactAlarms(): Boolean = com.shlok.ezer.task.TriggerRuntime.canScheduleExactly(this@EzerApp)
-=======
+        }
+    }
+
     override val browserLoans: com.shlok.ezer.contracts.BrowserLoanAccess by lazy {
         object : com.shlok.ezer.contracts.BrowserLoanAccess {
             private val loans = java.util.WeakHashMap<com.shlok.ezer.contracts.BrowserLoanAccess.LoanHandle, com.shlok.ezer.browser.PageLoans.Loan<com.shlok.ezer.cap.web.WebTab>>()
@@ -289,7 +290,6 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
 
             override fun feedRunTitle(appId: String, goal: String): String? =
                 com.shlok.ezer.miniapp.MiniApps.get(this@EzerApp).feedRunTitle(appId, goal)
->>>>>>> 01cc734 (refactor(r17.5): cut task -> design, feature:browser, and feature:miniapp)
         }
     }
 
