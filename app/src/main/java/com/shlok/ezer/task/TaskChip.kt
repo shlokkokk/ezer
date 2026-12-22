@@ -6,7 +6,7 @@ import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.assembly.knownTools
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.ui.ToolLabels
+import com.shlok.ezer.i18n.ToolLabels
 
 private val tools by lazy { knownTools() }
 private val labels by lazy { ToolLabels(tools) }

@@ -94,7 +94,9 @@ internal fun TaskService.begin(newGoal: String, requestedConversation: String?,
 private fun RunProvenance.inChat(peer: ChannelPeer?): RunProvenance = if (peer?.group != null) copy(groupChat = true) else this
 
 private fun TaskService.feedTitle(scope: String?, goal: String): String? = scope?.let {
-    runCatching { com.shlok.ezer.miniapp.MiniApps.get(this).feedRunTitle(it, goal) }.getOrNull()
+    runCatching {
+        (applicationContext as? com.shlok.ezer.contracts.MiniAppsAccess.Owner)?.miniAppsAccess?.feedRunTitle(it, goal)
+    }.getOrNull()
 }
 
 internal fun TaskService.startNew(newGoal: String, requestedConversation: String?,
