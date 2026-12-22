@@ -325,4 +325,136 @@ class PackageDependencyTest {
             bad.isEmpty(),
         )
     }
+
+    @Test fun plannedModuleGraphAndLayerRulesAreTracked() {
+        val mapFile = File(sources.root, "core/src/test/resources/repo-rules/module-map.txt")
+        assertTrue("Missing ${mapFile.path}", mapFile.isFile)
+        val moduleMap = mapFile.readLines()
+            .map { it.substringBefore('#').trim() }
+            .filter { it.isNotBlank() }
+            .map { line ->
+                val parts = line.split(Regex("""\s+"""), limit = 2)
+                require(parts.size == 2) { "Bad module-map line: $line" }
+                parts[0] to parts[1]
+            }
+            .sortedByDescending { it.first.length }
+
+        fun lookupModule(key: String): String? =
+            moduleMap.firstOrNull { (prefix, _) -> key == prefix || key.startsWith("$prefix.") }?.second
+
+        // Map top-level declarations in mixed packages (e.g. ui/) to their declaring file key (e.g. ui.MainLinks)
+        val topDeclRegex = Regex("""^(?:(?:public|internal|private|sealed|open|abstract|data|value|inline|expect|actual|suspend)\s+)*(?:class|interface|object|enum\s+class|fun|val|var|typealias)\s+([A-Za-z_][A-Za-z0-9_]*)""")
+        val uiRootFiles = appKtFiles.filter { '/' in appRelPath(it) && appRelPath(it).substringBefore('/') == "ui" && appRelPath(it).count { c -> c == '/' } == 1 }
+        val uiSymbolToFileKey = mutableMapOf<String, String>()
+        uiRootFiles.forEach { f ->
+            val fileKey = "ui." + f.nameWithoutExtension
+            uiSymbolToFileKey[f.nameWithoutExtension] = fileKey
+            f.readLines().forEach { raw ->
+                if (raw.isNotEmpty() && !raw[0].isWhitespace()) {
+                    topDeclRegex.find(raw.trim())?.let { m ->
+                        uiSymbolToFileKey.putIfAbsent(m.groupValues[1], fileKey)
+                    }
+                }
+            }
+        }
+
+        val unmapped = mutableListOf<String>()
+        val fileModule = mutableMapOf<File, String>()
+        appKtFiles.forEach { f ->
+            val rel = appRelPath(f)
+            val mod = if ('/' !in rel) {
+                "app"
+            } else {
+                val fileKey = rel.removeSuffix(".kt").replace('/', '.')
+                lookupModule(fileKey)
+            }
+            if (mod == null) unmapped += rel else fileModule[f] = mod
+        }
+        assertTrue("Unmapped app files in module-map.txt:\n" + unmapped.joinToString("\n"), unmapped.isEmpty())
+
+        val allModules = (moduleMap.map { it.second } + "app").toSortedSet()
+        val refRegex = Regex("""\bcom\.shlok\.ezer\.([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)""")
+        val moduleEdges = sortedSetOf<String>()
+        val adj = mutableMapOf<String, MutableSet<String>>()
+        allModules.forEach { adj[it] = mutableSetOf() }
+
+        fun resolveTargetModule(path: String): String? {
+            val first = path.substringBefore('.')
+            if (first == "core" || first == "R" || first == "BuildConfig") return null
+            if (first[0].isUpperCase()) return "app"
+            if (first == "ui") {
+                val rest = path.removePrefix("ui.")
+                val second = rest.substringBefore('.')
+                if (rest != path && second.isNotEmpty()) {
+                    if (second[0].isLowerCase()) return lookupModule("ui.$second")
+                    uiSymbolToFileKey[second]?.let { return lookupModule(it) }
+                }
+                return "app"
+            }
+            return lookupModule(path)
+        }
+
+        fun layerViolation(src: String, dst: String): Boolean {
+            if (src == dst || dst == "core" || dst == "contracts") return false
+            return when {
+                src == "app" -> false
+                src.startsWith("feature:") -> dst == "app" || (dst.startsWith("feature:") && dst != src)
+                src == "task" -> dst == "app" || dst.startsWith("feature:") || dst == "design"
+                src == "data" -> dst == "app" || dst.startsWith("feature:") || dst == "task" || dst == "design" || dst == "device"
+                src == "device" -> dst == "app" || dst.startsWith("feature:") || dst == "task" || dst == "data" || dst == "design"
+                src == "design" -> dst != "platform"
+                src == "contracts" -> true
+                src == "platform" -> true
+                else -> true
+            }
+        }
+
+        val violations = sortedSetOf<String>()
+        appKtFiles.forEach { f ->
+            val srcMod = fileModule.getValue(f)
+            f.readLines().forEach { line ->
+                val t = line.trim()
+                if (t.startsWith("//") || t.startsWith("*") || t.startsWith("/*") || t.startsWith("package ")) return@forEach
+                val code = t.replace(Regex(""""(?:[^"\\]|\\.)*""""), "\"\"").substringBefore("//")
+                refRegex.findAll(code).forEach { m ->
+                    val dstMod = resolveTargetModule(m.groupValues[1]) ?: return@forEach
+                    if (dstMod != srcMod) {
+                        val edge = "$srcMod -> $dstMod"
+                        moduleEdges += edge
+                        adj.getValue(srcMod) += dstMod
+                        if (layerViolation(srcMod, dstMod)) violations += edge
+                    }
+                }
+            }
+        }
+
+        val sccs = tarjanSccs(allModules, adj).filter { it.size > 1 }
+        println("ModuleGraph: ${allModules.size} modules, ${moduleEdges.size} edges, loop modules = ${sccs.sumOf { it.size }} (SCCs: ${sccs.map { it.size }})")
+        if (sccs.isNotEmpty()) {
+            sccs.forEach { comp -> println("  Module SCC (${comp.size}): ${comp.joinToString(", ")}") }
+        }
+        println("Layer violations (${violations.size}):")
+        violations.forEach { println("  VIOLATION: $it") }
+
+        val goldenFile = File(sources.root, "core/src/test/resources/repo-rules/module-edges.txt")
+        if (System.getProperty("ezer.updateModuleEdges") == "true") {
+            goldenFile.parentFile.mkdirs()
+            goldenFile.writeText(violations.joinToString("\n") + "\n", Charsets.UTF_8)
+            return
+        }
+
+        assertTrue("Missing ${goldenFile.path}", goldenFile.isFile)
+        val golden = goldenFile.readLines().map { it.trim() }.filter { it.isNotBlank() && !it.startsWith("#") }.toSet()
+        val added = violations - golden
+        val removed = golden - violations
+        assertTrue(
+            "New module layer violations added (never add new ones):\n" + added.joinToString("\n"),
+            added.isEmpty(),
+        )
+        assertTrue(
+            "Listed module layer violations no longer exist — remove them from core/src/test/resources/repo-rules/module-edges.txt:\n" +
+                removed.joinToString("\n"),
+            removed.isEmpty(),
+        )
+    }
 }
