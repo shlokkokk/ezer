@@ -293,7 +293,7 @@ class SettingsScreenTest {
         compose.setContent {
             Column {
                 AdvancedSection(
-                    status = status, networkAllowed = network, isolationIssue = isolationIssue,
+                    status = status, networkAllowed = network, isolationIssue = isolationIssue, plainTitle = { it },
                     onNetworkChange = { c.network += it }, onReset = { c.reset++ },
                 )
             }
@@ -359,7 +359,7 @@ class SettingsScreenTest {
         compose.setContent {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 AdvancedSection(
-                    status = SandboxStatus.Ready(network = false), networkAllowed = false, isolationIssue = false,
+                    status = SandboxStatus.Ready(network = false), networkAllowed = false, isolationIssue = false, plainTitle = { it },
                     onNetworkChange = {}, onReset = {}, usage = usage,
                     onClearWorkspace = { cleared += it.dirName }, onClearAll = { all++ },
                 )
@@ -372,7 +372,7 @@ class SettingsScreenTest {
         compose.onAllNodesWithText(SandboxCopy.CLEAR).assertCountEquals(0)
         compose.onNodeWithText("Cancel").performClick()
         compose.onNodeWithText("Tidy spreadsheets").performScrollTo().performClick()
-        compose.onNodeWithText(SandboxCopy.clearBody(usage.workspaces[1])).assertIsDisplayed()
+        compose.onNodeWithText(SandboxCopy.clearBody(usage.workspaces[1]) { it }).assertIsDisplayed()
         assertEquals(emptyList<String>(), cleared)
         compose.onNodeWithText(SandboxCopy.CLEAR).performClick()
         assertEquals(listOf("c-b"), cleared)

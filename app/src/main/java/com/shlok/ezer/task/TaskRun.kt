@@ -7,7 +7,7 @@ import android.os.SystemClock
 import android.util.Log
 import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.R
-import com.shlok.ezer.browser.UserBrowser
+import com.shlok.ezer.contracts.BrowserLoanAccess
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.cap.phone.display.AgentDisplay
 import com.shlok.ezer.cap.phone.display.PhoneViewport
@@ -523,7 +523,9 @@ class TaskRun(
         takeover = null
         handoverRef = null
         sideScope = null
-        withContext(Dispatchers.Main + NonCancellable) { runCatching { UserBrowser.existing()?.loans?.end(key) } }
+        withContext(Dispatchers.Main + NonCancellable) {
+            runCatching { (service.applicationContext as? BrowserLoanAccess.Owner)?.browserLoans?.end(key) }
+        }
         withContext(Dispatchers.IO + NonCancellable) {
             try {
                 val apps = phone?.takeIf { !shellDied }?.let { p ->

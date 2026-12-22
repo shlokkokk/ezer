@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui.models
 
+import com.shlok.ezer.ezerModelVoiceSlots
 import com.shlok.ezer.core.agent.ContextLimits
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -93,7 +94,7 @@ class ModelSetupScreenTest {
     )
 
     private fun show(ui: ModelSetupUi, onboarding: Boolean = true) =
-        compose.setContent { EzerTheme { ModelSetupContent(ui, onboarding = onboarding, actions = actions, onBack = {}) } }
+        compose.setContent { EzerTheme { ModelSetupContent(ui, onboarding = onboarding, voice = ezerModelVoiceSlots, actions = actions, onBack = {}) } }
 
     @Test fun welcomeStarts() {
         compose.setContent { EzerTheme { WelcomeScreen { calls += "start" } } }
@@ -162,7 +163,7 @@ class ModelSetupScreenTest {
         compose.setContent {
             EzerTheme {
                 ModelSetupContent(
-                    ui, onboarding = false, actions = ModelSetupActions(openVoice = { calls += "voice" }),
+                    ui, onboarding = false, voice = ezerModelVoiceSlots, actions = ModelSetupActions(openVoice = { calls += "voice" }),
                     voiceChoice = VoiceChoice(provider.id, "tts-a", TtsProtocol.OpenAiSpeech), onBack = {},
                 )
             }
@@ -181,7 +182,7 @@ class ModelSetupScreenTest {
         compose.setContent {
             EzerTheme {
                 ModelSetupContent(
-                    connected(), onboarding = false,
+                    connected(), onboarding = false, voice = ezerModelVoiceSlots,
                     actions = ModelSetupActions(
                         openSpeech = {}, openVoice = {}, openCallMode = {}, openVoiceCatalog = {},
                     ),
@@ -204,7 +205,7 @@ class ModelSetupScreenTest {
         compose.setContent {
             EzerTheme {
                 ModelSetupContent(
-                    ui, onboarding = false,
+                    ui, onboarding = false, voice = ezerModelVoiceSlots,
                     actions = ModelSetupActions(
                         openSpeech = { calls += "stt" }, openVoice = { calls += "tts" },
                         openCallMode = { calls += "callMode" }, openVoiceCatalog = { calls += "services" },
@@ -245,7 +246,7 @@ class ModelSetupScreenTest {
 
     @Test fun settingsPageOpensTokenUsageButOnboardingDoesNotShowIt() {
         var onboarding by mutableStateOf(false)
-        compose.setContent { EzerTheme { ModelSetupContent(connected(), onboarding = onboarding, actions = actions, onBack = {}) } }
+        compose.setContent { EzerTheme { ModelSetupContent(connected(), onboarding = onboarding, voice = ezerModelVoiceSlots, actions = actions, onBack = {}) } }
         compose.onNodeWithText(UsageCopy.TITLE).performScrollTo().performClick()
         assertEquals(listOf("usage"), calls)
         onboarding = true
@@ -281,7 +282,7 @@ class ModelSetupScreenTest {
         val id = "local-model"
         val p = store.connect("Local", deepseek.kind, "https://local.test/v1", null, listOf(ListedModel(id)))
         assertTrue(store.use(ModelRole.Main, p.id, id, caps))
-        compose.setContent { EzerTheme { ModelSetupScreen(store, onboarding = false, onBack = {}, onDone = {}) } }
+        compose.setContent { EzerTheme { ModelSetupScreen(store, onboarding = false, voice = ezerModelVoiceSlots, onBack = {}, onDone = {}) } }
         for (role in ModelRole.entries) {
             val viaAdvanced = role !in PAGE_ROLES
             if (viaAdvanced) compose.onNodeWithTag("models-advanced").performScrollTo().performClick()
@@ -297,7 +298,7 @@ class ModelSetupScreenTest {
         val id = "local-model"
         val p = store.connect("Local", deepseek.kind, "https://local.test/v1", null, listOf(ListedModel(id)))
         for (role in ModelRole.entries) assertTrue(store.use(role, p.id, id, caps))
-        compose.setContent { EzerTheme { ModelSetupScreen(store, onboarding = false, onBack = {}, onDone = {}) } }
+        compose.setContent { EzerTheme { ModelSetupScreen(store, onboarding = false, voice = ezerModelVoiceSlots, onBack = {}, onDone = {}) } }
         compose.onNodeWithTag("models-advanced").performScrollTo().performClick()
         for (role in ModelRole.entries) {
             compose.onNodeWithTag("models-fallbacks").performScrollTo().performClick()
@@ -314,7 +315,7 @@ class ModelSetupScreenTest {
         val store = ProviderStore(tmp.root, AesGcmKeyCipher { error("Fixture has no API key") })
         val provider = store.connect("Test", deepseek.kind, "https://example.test/v1", null, listOf(ListedModel("m")))
         store.use(ModelRole.Main, provider.id, "m", caps.copy(contextTokens = 32_000))
-        compose.setContent { EzerTheme { ModelSetupScreen(store, onboarding = false, onBack = {}, onDone = {}) } }
+        compose.setContent { EzerTheme { ModelSetupScreen(store, onboarding = false, voice = ezerModelVoiceSlots, onBack = {}, onDone = {}) } }
         compose.onNodeWithTag("models-advanced").performScrollTo().performClick()
         val open = compose.onNodeWithTag("context-main")
         val window = compose.onNodeWithTag("context-window")
@@ -566,7 +567,7 @@ class ModelSetupScreenTest {
     @Test fun addedVendorInDirectoryOpensItsDetail() {
         val store = navStore()
         store.connect("DeepSeek", deepseek.kind, deepseek.baseUrl, null, listOf(ListedModel("deepseek-chat")))
-        compose.setContent { EzerTheme { ModelSetupScreen(store, onboarding = false, onBack = {}, onDone = {}) } }
+        compose.setContent { EzerTheme { ModelSetupScreen(store, onboarding = false, voice = ezerModelVoiceSlots, onBack = {}, onDone = {}) } }
         compose.onNodeWithText(ModelsCopy.PROVIDERS).performScrollTo().performClick()
         compose.onNodeWithTag("provider-DeepSeek").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("vendor-add").assertDoesNotExist()

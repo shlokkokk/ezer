@@ -2,7 +2,7 @@ package com.shlok.ezer.task
 
 import android.os.IBinder
 import android.util.DisplayMetrics
-import com.shlok.ezer.browser.PageLoans
+import com.shlok.ezer.contracts.BrowserLoanAccess
 import com.shlok.ezer.cap.phone.a11y.LazyPhoneScreen
 import com.shlok.ezer.cap.web.WebStack
 import com.shlok.ezer.cap.web.WebTab
@@ -66,7 +66,7 @@ internal class RunAssembly(
 
 internal class RunModels(
     val model: ChatModel,
-    val pageLoan: PageLoans.Loan<WebTab>?,
+    val pageLoan: BrowserLoanAccess.LoanHandle?,
     val light: ChatModel?,
     val decision: DecisionModel?,
     val routedLight: ChatModel?,

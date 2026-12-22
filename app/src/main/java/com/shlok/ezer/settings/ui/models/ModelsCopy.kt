@@ -25,7 +25,6 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.voice.SpeechChoice
 import com.shlok.ezer.voice.SpeechOptions
 import com.shlok.ezer.voice.model.VoiceModelRef
-import com.shlok.ezer.chat.ui.Exchange
 
 object ModelsCopy {
     val TITLE: String get() = tr(R.string.settings_model)
