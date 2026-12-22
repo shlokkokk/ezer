@@ -473,7 +473,7 @@ class ProactiveRuntime(
     
     val hints: StateFlow<NoticeHints.State> = hintBoard.state
 
-    private val talks = NoticeTalks(com.shlok.ezer.chat.ConversationStore.shared(app), prefs)
+    private val talks = NoticeTalks(com.shlok.ezer.contracts.ConversationOps.of(app), prefs)
 
     
     suspend fun openHintTalk(): String? {

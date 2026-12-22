@@ -19,6 +19,18 @@ object ConversationTitler {
 
     
     suspend fun ensure(
+        store: com.shlok.ezer.contracts.ConversationOps,
+        id: String,
+        first: String,
+        models: () -> List<ChatModel>,
+        language: String? = null,
+    ) {
+        if (store.title(id) != null || store.turns(id).isNotEmpty()) return
+        val title = generate(models(), first, language = language) ?: return
+        store.setTitle(id, title)
+    }
+
+    suspend fun ensure(
         store: ConversationStore,
         id: String,
         first: String,

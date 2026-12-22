@@ -1,7 +1,6 @@
 package com.shlok.ezer.proactive
 
-import com.shlok.ezer.chat.ConversationStore
-import com.shlok.ezer.chat.CurrentChat
+import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.core.agent.NoticeTurn
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.proactive.NoticeHint
@@ -16,7 +15,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 class NoticeTalks(
-    private val store: ConversationStore,
+    private val store: ConversationOps,
     private val prefs: ProactivePrefs,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
     private val newId: () -> String = { UUID.randomUUID().toString() },
@@ -50,7 +49,7 @@ class NoticeTalks(
             store.setTitle(id, title)
             prefs.hintTalk = id to dayOf(nowMs)
         }
-        store.setCurrent(CurrentChat.Open(id))
+        store.openConversation(id)
         return id
     }
 

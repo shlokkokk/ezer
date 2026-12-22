@@ -1,8 +1,8 @@
 package com.shlok.ezer.task
 
 import com.shlok.ezer.core.miniapp.PageValues
-import com.shlok.ezer.chat.ConversationStore
-import com.shlok.ezer.chat.ConversationSummary
+import com.shlok.ezer.contracts.ConversationBrief
+import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.core.agent.Conversation
 import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.NoticeTurn
@@ -20,16 +20,16 @@ import kotlinx.serialization.json.*
 
 /** Reads the same stores as the phone UI. Viewing history never registers a remotely controllable task. */
 class PhoneHistory(
-    private val conversations: ConversationStore,
+    private val conversations: ConversationOps,
     private val runs: RunRecordStore,
     private val traces: TraceStore,
     private val live: () -> List<RemoteTask> = { emptyList() },
 ) : RemoteHistory {
     override fun conversations(offset: Int, limit: Int): JsonObject {
         val pending = live().distinctBy { it.conversation }.asReversed().map {
-            ConversationSummary(it.conversation, PageValues.plain(it.goal), it.createdAtMs)
+            ConversationBrief(it.conversation, PageValues.plain(it.goal), it.createdAtMs)
         }
-        val page = conversations.listPage(offset, limit + 1, pending, includeArchived = true)
+        val page = conversations.listBriefPage(offset, limit + 1, pending, includeArchived = true)
         return buildJsonObject {
             putJsonArray("conversations") {
                 for (c in page.take(limit)) addJsonObject {

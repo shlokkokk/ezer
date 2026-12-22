@@ -4,14 +4,12 @@ import com.shlok.ezer.core.remote.RemoteCompanion
 import com.shlok.ezer.core.remote.RemoteConversation
 import com.shlok.ezer.core.remote.RemoteConversationPage
 import com.shlok.ezer.core.remote.RemoteRunning
-import com.shlok.ezer.core.remote.RemoteRunningView
 import com.shlok.ezer.core.remote.RemoteText
 import com.shlok.ezer.core.remote.RemoteTurn
-import com.shlok.ezer.task.TaskRun
 
 class RemoteConversationReader(
     private val store: ConversationStore,
-    private val runs: () -> List<TaskRun>,
+    private val runs: () -> List<RemoteRunning>,
 ) : RemoteCompanion {
 
     override fun conversations(limit: Int): List<RemoteConversation> =
@@ -49,9 +47,7 @@ class RemoteConversationReader(
         return RemoteConversationPage(id, RemoteText.clip(title, RemoteCompanion.MAX_TITLE).text, all.size, start, turns)
     }
 
-    override fun running(): List<RemoteRunning> = runs().take(RemoteCompanion.MAX_RUNNING).map { run ->
-        RemoteRunningView.of(run.conversationId, run.shownGoal, run.state.value, run.runId.value)
-    }
+    override fun running(): List<RemoteRunning> = runs().take(RemoteCompanion.MAX_RUNNING)
 
     private fun clip(text: String, max: Int): String = RemoteText.clip(text, max).text
 }

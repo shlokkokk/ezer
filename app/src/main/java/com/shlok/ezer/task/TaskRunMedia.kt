@@ -2,7 +2,6 @@ package com.shlok.ezer.task
 
 import com.shlok.ezer.R
 import com.shlok.ezer.cap.sandbox.SandboxDirs
-import com.shlok.ezer.chat.WorkspaceResolver
 import com.shlok.ezer.core.cap.transcribe.TranscribeError
 import com.shlok.ezer.core.cap.transcribe.TranscribePort
 import com.shlok.ezer.core.model.TtsCapabilities
@@ -70,7 +69,7 @@ internal suspend fun TaskRun.shareWorkspaceImage(path: String): ShareableFile? =
     if (rel.isEmpty() || rel.split('/').any { it.isEmpty() || it == "." || it == ".." }) return@withContext null
     val dirs = SandboxDirs(service)
     val bytes = dirs.tree.shared {
-        dirs.gate.openRead(dirs.workspace(WorkspaceResolver.resolveFor(service, conversationId)), rel).use { g ->
+        dirs.gate.openRead(dirs.workspace(workspaceKey), rel).use { g ->
             if (g.size > 20L * 1024 * 1024) null else g.read(0, g.size.toInt())
         }
     } ?: return@withContext null
@@ -91,7 +90,7 @@ internal suspend fun TaskRun.shareWorkspaceVideo(path: String): ShareableFile? =
         ?.takeIf { it.startsWith("video/") } ?: return@withContext null
     val dirs = SandboxDirs(service)
     dirs.tree.shared {
-        dirs.gate.openRead(dirs.workspace(WorkspaceResolver.resolveFor(service, conversationId)), rel).use { g ->
+        dirs.gate.openRead(dirs.workspace(workspaceKey), rel).use { g ->
             if (g.size > AndroidVideoPort.MAX_BYTES) null
             else ShareFileExporter(service).save(g.input(), mime, trimmed.substringAfterLast('/'))
         }

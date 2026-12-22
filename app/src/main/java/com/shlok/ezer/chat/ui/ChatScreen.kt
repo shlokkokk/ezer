@@ -64,8 +64,6 @@ import kotlinx.coroutines.launch
 import com.shlok.ezer.files.ui.DeviceFileBrowser
 import com.shlok.ezer.settings.ui.PhoneSetupLine
 import com.shlok.ezer.settings.ui.StatusCopy
-import com.shlok.ezer.task.ui.RecommendedTaskDialog
-import com.shlok.ezer.task.ui.TaskFillDialog
 import com.shlok.ezer.ui.LocalAdaptiveLayout
 import com.shlok.ezer.voice.ui.voiceDim
 
@@ -112,6 +110,8 @@ fun ChatScreen(
     openDeskRun: (taskId: String, phase: com.shlok.ezer.core.frontdesk.DeskTaskPhase) -> Unit = { _, _ -> },
     
     openCallSettings: () -> Unit = {},
+    saveTaskDialog: @Composable (store: RecommendedTaskStore, prompt: String, onDismiss: () -> Unit) -> Unit = { _, _, _ -> },
+    fillTaskDialog: @Composable (title: String, prompt: String, onDismiss: () -> Unit, onFill: (String) -> Unit) -> Unit = { _, _, _, _ -> },
 ) {
     val firstCompose = remember { arrayOf(true) }
     if (firstCompose[0]) {
@@ -745,15 +745,15 @@ fun ChatScreen(
 
     saveTaskPrompt?.let { prompt ->
         recommendationStore?.let { store ->
-            RecommendedTaskDialog(store, initial = null, onDismiss = { saveTaskPrompt = null }, seedPrompt = prompt)
+            saveTaskDialog(store, prompt) { saveTaskPrompt = null }
         }
     }
 
     fillTaskPrompt?.let { prompt ->
-        TaskFillDialog(fillTaskTitle, prompt, onDismiss = { fillTaskPrompt = null }, onFill = { filled ->
+        fillTaskDialog(fillTaskTitle, prompt, { fillTaskPrompt = null }) { filled ->
             fillTaskPrompt = null
             fillDraft(filled)
-        })
+        }
     }
 }
 

@@ -23,7 +23,7 @@ import com.shlok.ezer.cap.phone.a11y.PhoneUnavailable
 import com.shlok.ezer.cap.phone.a11y.launchableApps
 import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.EzerApp
-import com.shlok.ezer.chat.ConversationStore
+import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.core.agent.GateReason
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.device.access.AppAccessDenied
@@ -97,7 +97,7 @@ private suspend fun TaskRun.takePhoneSeat() {
     var waiting: TaskState? = null
     service.center.seats.take(key) { holders ->
         val holderConv = holders.firstOrNull()?.let { service.center.byKey(it) }?.conversationId
-        val title = holderConv?.let { ConversationStore.shared(service).title(it) }
+        val title = holderConv?.let { ConversationOps.of(service).title(it) }
         val held = TaskState.Held(GateReason.waitingSeat(seatWaitCopy(title), holderConv))
         waiting = held
         publish(held)

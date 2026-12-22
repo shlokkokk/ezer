@@ -80,8 +80,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.shlok.ezer.chat.ui.ChatCopy
-import com.shlok.ezer.chat.ui.ChatTokensCopy
+import com.shlok.ezer.i18n.TaskUiCopy
 import com.shlok.ezer.settings.ui.UsageCopy
 import com.shlok.ezer.settings.ui.models.use
 import com.shlok.ezer.ui.MarkdownModel
@@ -211,7 +210,7 @@ private fun HeaderGroup(h: TimelineHeader, stepCount: Int, onShareRecord: () -> 
         }
         if (more) {
             h.metrics?.let { RunMetricsSummary(it) }
-            h.metrics?.cost?.let(ChatTokensCopy::cost)?.let { cost ->
+            h.metrics?.cost?.let(TaskUiCopy::costEstimate)?.let { cost ->
                 ListRow(null, stringResource(R.string.timeline_cost)) { RowValue(cost) }
             }
             h.stepLimit?.let { limit ->
@@ -338,7 +337,7 @@ private fun TimelineRow(s: TimelineStep, first: Boolean, last: Boolean, vm: RunT
                 }
                 s.activities.forEach { a ->
                     val action = if (a.count > 1) trPlural(R.plurals.timeline_viewed_times, a.count) else a.label
-                    val effect = ChatCopy.effectLabel(a.effect)
+                    val effect = TaskUiCopy.effectLabel(a.effect)
                     Text(
                         listOfNotNull(action, a.target?.takeIf(String::isNotBlank), effect.takeIf(String::isNotBlank)).joinToString(" · "),
                         Modifier.padding(top = 3.dp), style = EzerType.Caption, color = c.ink2,

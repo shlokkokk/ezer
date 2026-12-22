@@ -56,20 +56,8 @@ object ChatCopy {
     fun recommendationSeeds(): List<Pair<String, String>> = examples.map { it.title to it.prompt }
 
     
-    fun retiredRecommendationSeeds(context: android.content.Context): List<Pair<String, String>> {
-        val ids = listOf(
-            R.string.chat_example_pdf_title to R.string.chat_example_pdf,
-            R.string.chat_example_github_star_title to R.string.chat_example_github_star,
-            R.string.chat_example_follow_title to R.string.chat_example_follow,
-            R.string.chat_example_group_summary_title to R.string.chat_example_group_summary,
-        )
-        return com.shlok.ezer.i18n.AppLanguage.entries.mapNotNull { it.tag }.flatMap { tag ->
-            val config = android.content.res.Configuration(context.resources.configuration)
-            config.setLocale(java.util.Locale.forLanguageTag(tag))
-            val res = context.createConfigurationContext(config).resources
-            ids.mapNotNull { (t, p) -> runCatching { res.getString(t) to res.getString(p) }.getOrNull() }
-        }.distinct()
-    }
+    fun retiredRecommendationSeeds(context: android.content.Context): List<Pair<String, String>> =
+        com.shlok.ezer.i18n.TaskUiCopy.retiredRecommendationSeeds(context)
 
     
     const val APP_TITLE = "Ezer"
@@ -120,23 +108,10 @@ object ChatCopy {
     }
 
     
-    fun effectLabel(effect: String?): String = when (effect) {
-        "changed", "done", "place_changed" -> tr(R.string.result_effective)
-        "small_change" -> tr(R.string.effect_small_change)
-        "unchanged", "no_effect" -> tr(R.string.result_unchanged)
-        "completed" -> tr(R.string.result_completed)
-        null, "" -> ""
-        else -> declinedLabel(effect) ?: tr(R.string.step_failed)
-    }
+    fun effectLabel(effect: String?): String = com.shlok.ezer.i18n.TaskUiCopy.effectLabel(effect)
 
     
-    fun declinedLabel(code: String?): String? = when (code) {
-        "quote_not_from_user", "content_not_from_user" -> tr(R.string.step_declined_not_said)
-        "inference_not_requested" -> tr(R.string.step_declined_not_requested)
-        "sensitive" -> tr(R.string.step_declined_sensitive)
-        "edit_not_requested" -> tr(R.string.step_declined_not_asked)
-        else -> null
-    }
+    fun declinedLabel(code: String?): String? = com.shlok.ezer.i18n.TaskUiCopy.declinedLabel(code)
 
     fun placeholder(mode: ComposerMode, hasHistory: Boolean): String = when (mode) {
         ComposerMode.Busy -> tr(R.string.chat_placeholder_busy)

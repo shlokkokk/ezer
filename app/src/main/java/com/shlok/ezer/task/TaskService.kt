@@ -15,7 +15,6 @@ import android.content.Intent
 import android.os.IBinder
 import com.shlok.ezer.core.action.ConfirmChoice
 import com.shlok.ezer.R
-import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.task.ConfirmationCopy
 import com.shlok.ezer.task.ConfirmationNotifier
 import com.shlok.ezer.core.agent.AgentLoop
@@ -57,7 +56,7 @@ class TaskService : Service() {
     internal val lowRam by lazy { getSystemService(ActivityManager::class.java).isLowRamDevice }
     internal val center by lazy {
         val app = application as com.shlok.ezer.EzerApp
-        val wsOf: (String) -> String = { id -> com.shlok.ezer.chat.WorkspaceResolver.resolveFor(app, id).wire }
+        val wsOf: (String) -> String = { id -> com.shlok.ezer.contracts.WorkspaceLookup.of(app).workspaceWireOf(id) }
         TaskCenter<TaskRun>(
             ::limit, { it.conversationId }, { it.key }, app.runStore,
             app.resources, app.followUpQueue,

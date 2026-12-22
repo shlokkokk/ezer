@@ -105,7 +105,7 @@ fun ChatWithDrawer(
     reopen: Boolean = false,
     onReopened: () -> Unit = {},
     frames: StateFlow<Bitmap?>? = null,
-    operationRun: (String) -> com.shlok.ezer.task.TaskRun? = { null },
+    operationRun: (String) -> com.shlok.ezer.contracts.ScreenControl? = { null },
     chatActive: Boolean = true,
     onRegularChat: () -> Unit = {},
     
@@ -505,7 +505,7 @@ fun ChatWithDrawer(
             },
             sideContent = if (screenDocked) ({
                 val run = ui.conversationId?.let(operationRun)
-                val liveFrame by (run?.frames ?: frames!!).collectAsState()
+                val liveFrame by frames!!.collectAsState()
                 var lastFrame by remember(ui.conversationId, runId) { mutableStateOf<Bitmap?>(null) }
                 LaunchedEffect(liveFrame) { liveFrame?.let { lastFrame = it } }
                 val previewFrame = liveFrame ?: lastFrame.takeIf { ui.pip.mode == PipMode.Done }

@@ -433,6 +433,12 @@ internal fun EzerRoot(
                                 }
                             },
                             openCallSettings = { nav.push(Route.CallMode) },
+                            saveTaskDialog = { store, prompt, onDismiss ->
+                                com.shlok.ezer.task.ui.RecommendedTaskDialog(store, initial = null, onDismiss = onDismiss, seedPrompt = prompt)
+                            },
+                            fillTaskDialog = { title, prompt, onDismiss, onFill ->
+                                com.shlok.ezer.task.ui.TaskFillDialog(title, prompt, onDismiss = onDismiss, onFill = onFill)
+                            },
                         )
                     }
                     var installUpdate by remember { mutableStateOf<ReleaseInfo?>(null) }

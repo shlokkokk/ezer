@@ -431,7 +431,7 @@ private fun PlusReusePage(
         } else {
             EzerCard {
                 tasks.forEachIndexed { i, task ->
-                    PlusRow(EzerIcons.Star, task.title, com.shlok.ezer.task.ui.promptPreview(task.prompt), first = i == 0, onClick = { onPick(task) })
+                    PlusRow(EzerIcons.Star, task.title, com.shlok.ezer.i18n.TaskUiCopy.promptPreview(task.prompt), first = i == 0, onClick = { onPick(task) })
                 }
             }
         }

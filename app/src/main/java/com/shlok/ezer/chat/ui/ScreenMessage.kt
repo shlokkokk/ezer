@@ -69,11 +69,7 @@ object ScreenCopy {
     fun detail(screen: UserScreen): String = "${screen.app} · ${clock(screen.takenAt)}"
 
     
-    fun plain(raw: String): String {
-        val text = QuoteMessage.words(AttachedPage.words(PageValues.plain(raw)))
-        val p = UserScreenMessage.parse(text)
-        return if (!p.hasScreen) text else p.words.ifEmpty { TAG }
-    }
+    fun plain(raw: String): String = com.shlok.ezer.i18n.TaskUiCopy.plainGoal(raw) { TAG }
 }
 
 class ShownScreen(val screen: UserScreen, val thumb: ImageBitmap?)

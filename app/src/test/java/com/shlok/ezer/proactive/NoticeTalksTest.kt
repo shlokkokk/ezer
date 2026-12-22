@@ -39,7 +39,7 @@ class NoticeTalksTest {
     private val store by lazy { ConversationStore(tmp.newFolder("c")) }
     private var n = 0
     private fun talks(io: kotlinx.coroutines.CoroutineDispatcher = kotlinx.coroutines.Dispatchers.Unconfined) =
-        NoticeTalks(store, ProactivePrefs(raw), { ZoneOffset.UTC }, { "id${++n}" }, io)
+        NoticeTalks(com.shlok.ezer.chat.ConversationAccessAdapter(store), ProactivePrefs(raw), { ZoneOffset.UTC }, { "id${++n}" }, io)
 
     @Test fun firstOpenStartsAConversationWithNoUserWords() {
         val t = talks()
@@ -151,7 +151,7 @@ class NoticeTalksTest {
 
     @Test fun hintsThatDidNotFitInTheMessageStayUnseen() = runTest {
         val store = ConversationStore(tmp.newFolder("conversations-fit"))
-        val talks = NoticeTalks(store, ProactivePrefs(FeatureFlagsCapsuleTest.MemoryPrefs()), { ZoneOffset.UTC }, io = Dispatchers.Unconfined)
+        val talks = NoticeTalks(com.shlok.ezer.chat.ConversationAccessAdapter(store), ProactivePrefs(FeatureFlagsCapsuleTest.MemoryPrefs()), { ZoneOffset.UTC }, io = Dispatchers.Unconfined)
         val records = (1..7).map { NoticeRecord("k$it", "com.chat", it.toLong(), "title$it", "unique-private-text-$it") }
         val board = NoticeHints().also { h ->
             h.sync(records, records.associate { it.key to TriageMark.Done(it.postedAtMs, TriageVerdict(TriageDecision.Surface, "why")) }, true)

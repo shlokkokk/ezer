@@ -13,7 +13,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import com.shlok.ezer.R
-import com.shlok.ezer.chat.ConversationStore
+import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.ui.MainActivity
 import com.shlok.ezer.core.trigger.Scheduled
@@ -251,7 +251,7 @@ object TriggerRuntime {
     private fun startTrigger(context: Context, trigger: TriggerDefinition, key: String, checking: Boolean = true,
         goal: String = trigger.goal, threadId: String = trigger.threadId) {
         RunStoreOwner.of(context).save(
-            triggerHandoff(key, threadId, goal, ConversationStore.shared(context).epoch(threadId)))
+            triggerHandoff(key, threadId, goal, ConversationOps.of(context).epoch(threadId)))
         TaskService.startTrigger(context, goal, threadId, key,
             if (checking) trigger.conditionCheckGoal(ZoneId.systemDefault()) else null,
             if (checking) trigger.conditionGoal else null,
@@ -267,7 +267,7 @@ object TriggerRuntime {
 
     private fun deliverReminder(context: Context, store: FileTriggerStore, trigger: TriggerDefinition, key: String) {
         val text = trigger.reminderText ?: return
-        val conversations = ConversationStore.shared(context)
+        val conversations = ConversationOps.of(context)
         val runId = "reminder:$key"
         if (conversations.turns(trigger.threadId).none { it.runId == runId }) {
             conversations.append(trigger.threadId, Turn(trigger.goal, text, "succeeded", runId = runId))
@@ -284,7 +284,7 @@ object TriggerRuntime {
         EzerLog.w("EzerTrigger", "scheduled task could not start", error)
         if (store.mark(key, TriggerWindowState.Failed, tr(R.string.trigger_start_failed))) finishQueuedRuns(context, key)
         if (before != null) store.get(trigger.id)?.let { store.upsert(it.revertFire(before)) }
-        val conversations = ConversationStore.shared(context)
+        val conversations = ConversationOps.of(context)
         val runId = "schedule-failed:$key"
         if (conversations.turns(trigger.threadId).none { it.runId == runId }) {
             conversations.append(trigger.threadId, Turn(trigger.goal, message, "failed", runId = runId))
@@ -307,7 +307,7 @@ object TriggerRuntime {
 
     private fun reportUncertain(context: Context, trigger: TriggerDefinition, key: String) {
         val message = tr(R.string.trigger_interrupted_body)
-        val conversations = ConversationStore.shared(context)
+        val conversations = ConversationOps.of(context)
         val runs = RunStoreOwner.of(context).all()
         writeUncertainTurn(runs, conversations, trigger.threadId, trigger.goal, message, key)
         notifyLocal(context, trigger.threadId, key, tr(R.string.trigger_unconfirmed), message)
@@ -356,7 +356,7 @@ internal fun neverStartedScheduledRun(runs: List<StoredRun>, windowKey: String):
 
 internal fun writeUncertainTurn(
     runs: List<StoredRun>,
-    conversations: ConversationStore,
+    conversations: ConversationOps,
     threadId: String,
     goal: String,
     message: String,

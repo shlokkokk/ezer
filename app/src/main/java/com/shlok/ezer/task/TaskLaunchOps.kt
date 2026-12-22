@@ -8,8 +8,8 @@ import android.os.RemoteException
 import android.util.Log
 import android.widget.Toast
 import com.shlok.ezer.R
-import com.shlok.ezer.chat.ConversationStore
-import com.shlok.ezer.chat.ConversationTitler
+import com.shlok.ezer.contracts.ConversationOps
+import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.memory.MemoryRuntime
 import com.shlok.ezer.core.model.ModelSession
 import com.shlok.ezer.core.agent.FailKind
@@ -113,7 +113,7 @@ internal fun TaskService.startNew(newGoal: String, requestedConversation: String
         }
         return
     }
-    val store = ConversationStore.shared(this)
+    val store = ConversationOps.of(this)
     val conversationId = requestedConversation ?: store.newConversation()
     val epoch = store.epoch(conversationId)
     val queueHere = provenance.origin == RunOrigin.Trigger || provenance.origin == RunOrigin.Mcp || provenance.origin == RunOrigin.Channel
@@ -182,14 +182,15 @@ internal fun TaskService.startNew(newGoal: String, requestedConversation: String
     }
 }
 
-internal fun TaskService.nameConversation(store: ConversationStore, id: String, first: String, provenance: RunProvenance) {
+internal fun TaskService.nameConversation(store: ConversationOps, id: String, first: String, provenance: RunProvenance) {
     if (provenance.origin != RunOrigin.Ui && provenance.origin != RunOrigin.Mcp && provenance.origin != RunOrigin.Channel) return
     scope.launch(Dispatchers.IO + store.meter(id)) {
         runCatching {
             val env = TaskEnvironment.of(this@nameConversation)
             val session = ModelSession.of(id)
-            ConversationTitler.ensure(store, id, first, {
-                val models = env.modelSnapshot(this@nameConversation, session, store.settings(id).main)
+            store.ensureTitle(id, first, {
+                val choice = store.mainChoice(id)?.let { if (it.isGroup) ModelChoice.Group(it.id) else ModelChoice.Model(it.id) }
+                val models = env.modelSnapshot(this@nameConversation, session, choice)
                 listOfNotNull(models.oneShotLight, models.oneShotMain)
             }, language = AppLanguage.resolved(this@nameConversation).tag)
         }.onFailure { if (it is CancellationException) throw it }
@@ -202,7 +203,7 @@ internal fun TaskService.keepForeground() {
     else startInForeground(null, preparingNotification())
 }
 
-internal fun TaskService.launch(run: TaskRun, store: ConversationStore) {
+internal fun TaskService.launch(run: TaskRun, store: ConversationOps) {
     val service = this
     val cpu = KeepAwake(cpuWake.lease(), scope, keepThroughEnd = true).also { it.onState(run.state.value) }
     val waitingLockWatcher = scope.launch {

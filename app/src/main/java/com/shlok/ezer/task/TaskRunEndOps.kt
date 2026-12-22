@@ -10,7 +10,8 @@ import android.app.PendingIntent
 import android.content.Intent
 import android.util.Log
 import com.shlok.ezer.R
-import com.shlok.ezer.chat.ConversationStore
+import com.shlok.ezer.contracts.ConversationOps
+import com.shlok.ezer.contracts.SharedAttachment
 import com.shlok.ezer.memory.MemoryRuntime
 import com.shlok.ezer.cap.sandbox.SharedFile
 import com.shlok.ezer.core.agent.Conversation
@@ -33,7 +34,7 @@ import com.shlok.ezer.task.TaskService.Companion.TAG
 import com.shlok.ezer.task.TaskService.Companion.cancel
 import com.shlok.ezer.task.TaskService.Companion.answer
 
-internal fun TaskService.summarizeStop(run: TaskRun, runId: String, draft: String?, store: ConversationStore) {
+internal fun TaskService.summarizeStop(run: TaskRun, runId: String, draft: String?, store: ConversationOps) {
     MemoryRuntime.of(this).scope.launch(store.meter(run.conversationId)) {
         try {
             val text = runCatching { run.stopSummary(draft) }.onFailure { EzerLog.w(TAG, "stop summary failed", it) }.getOrNull()
@@ -48,7 +49,7 @@ internal fun TaskService.summarizeStop(run: TaskRun, runId: String, draft: Strin
     }
 }
 
-internal fun TaskService.summarizeFailure(run: TaskRun, runId: String, reason: String, store: ConversationStore) {
+internal fun TaskService.summarizeFailure(run: TaskRun, runId: String, reason: String, store: ConversationOps) {
     MemoryRuntime.of(this).scope.launch {
         try {
             val text = runCatching { run.checkpointSummary() }
@@ -63,7 +64,7 @@ internal fun TaskService.summarizeFailure(run: TaskRun, runId: String, reason: S
     }
 }
 
-internal fun TaskService.onRunEnded(run: TaskRun, store: ConversationStore) {
+internal fun TaskService.onRunEnded(run: TaskRun, store: ConversationOps) {
     val wasShown = taskState.shownRun === run
     val started = center.onEnded(run)
     run.wakeHandoff?.let { lease ->
@@ -145,7 +146,7 @@ internal fun TaskService.keptNotification(page: com.shlok.ezer.cap.web.KeptPage)
 internal fun TaskService.withKeptState(t: Turn): Turn =
     if (t.keptPage != null && t.keptPageClosed == null && keeper.page.value?.runId != t.runId) t.copy(keptPageClosed = KeptPageClose.AppExit.wire) else t
 
-internal fun TaskService.recordTurn(store: ConversationStore, run: TaskRun, end: TaskState, runId: String?, files: List<SharedFile> = emptyList(),
+internal fun TaskService.recordTurn(store: ConversationOps, run: TaskRun, end: TaskState, runId: String?, files: List<SharedFile> = emptyList(),
     audios: List<com.shlok.ezer.core.agent.GeneratedAudio> = emptyList(),
     photos: List<com.shlok.ezer.core.agent.GeneratedPhoto> = emptyList(),
     videos: List<com.shlok.ezer.core.agent.GeneratedVideo> = emptyList(),
@@ -161,6 +162,9 @@ internal fun TaskService.recordTurn(store: ConversationStore, run: TaskRun, end:
     }.copy(runId = runId, remoteTaskId = run.mcpExternalId, steers = steers, groups = groups, interruptedReplies = interrupted, finishedReplies = finished,
         audios = audios, photos = photos, videos = videos, miniapps = run.miniapps.value)
         .let { t -> keeper.recordFor(runId)?.let { (host, closed) -> t.copy(keptPage = host, keptPageClosed = closed) } ?: t }
-    runCatching { store.append(run.conversationId, turn, files, runEpoch = run.conversationEpoch) }
+    runCatching {
+        val attachments = files.map { SharedAttachment(it.name, it.size, it.savedAs, it.uri, it.sha256) }
+        store.appendWithFiles(run.conversationId, turn, attachments, runEpoch = run.conversationEpoch)
+    }
         .onFailure { EzerLog.w(TAG, "could not save conversation turn", it) }
 }
