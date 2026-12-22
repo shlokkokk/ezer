@@ -249,7 +249,6 @@ slack -> settings
 slack -> ui
 task -> browser
 task -> cap
-task -> channel
 task -> contracts
 task -> device
 task -> diag
@@ -259,7 +258,6 @@ task -> media
 task -> memory
 task -> miniapp
 task -> platform
-task -> plugin
 task -> pocket
 task -> record
 task -> settings

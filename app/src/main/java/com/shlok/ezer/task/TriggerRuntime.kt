@@ -272,7 +272,8 @@ object TriggerRuntime {
             conversations.append(trigger.threadId, Turn(trigger.goal, text, "succeeded", runId = runId))
         }
         notifyLocal(context, trigger.threadId, key, tr(R.string.trigger_reminder), text)
-        com.shlok.ezer.channel.pushToOwnerChannel(context, "reminder:$key", text, trigger.channelPeer)
+        (context.applicationContext as? com.shlok.ezer.contracts.ChannelTaskAccess.Owner)
+            ?.channelTaskAccess?.pushToOwnerChannel(context, "reminder:$key", text, trigger.channelPeer)
         store.mark(key, TriggerWindowState.Delivered)
         store.retireDeliveredOneShots()
     }

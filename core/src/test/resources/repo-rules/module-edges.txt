@@ -97,8 +97,6 @@ feature:voice -> feature:chat
 feature:voice -> feature:settings
 task -> design
 task -> feature:browser
-task -> feature:channels
 task -> feature:memory
 task -> feature:miniapp
-task -> feature:tools
 task -> feature:voice

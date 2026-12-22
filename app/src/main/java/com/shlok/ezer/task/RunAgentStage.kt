@@ -7,7 +7,7 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import android.view.Display
-import com.shlok.ezer.channel.ownerTargets
+import com.shlok.ezer.contracts.ChannelTaskAccess
 import com.shlok.ezer.cap.web.LazyWebPort
 import com.shlok.ezer.cap.web.WebHandover
 import com.shlok.ezer.cap.web.WebSites
@@ -72,7 +72,7 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
     val basePrompt = pr.basePrompt
     val personaLabel = pr.personaLabel
     val runSpec = pr.runSpec
-    val promptHook = t.promptHook
+    val promptTransform = t.promptTransform
     val tools = t.tools
 
     val miniAppIndex = if (com.shlok.ezer.miniapp.MiniApps.indexWanted(provenance.origin, runSpec.miniappScope, conditionCheck)) {
@@ -86,7 +86,7 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
     val agent = AgentLoop(
         model, tools,
         basePrompt,
-        promptTransform = { promptHook.transform(it) },
+        promptTransform = promptTransform,
         gate = stepGate(ph, taskGate) { dispatcher?.surface }, knowledge = knowledge, screenMaps = memoryRuntime.screenMaps(), sink = sink, trace = trace, installedApps = { apps },
         appKinds = com.shlok.ezer.cap.phone.SystemAppKinds(service),
         channelFacts = if (guest) null else suspend {
@@ -242,9 +242,7 @@ internal suspend fun TaskRun.assembleTakeover(a: RunAssembly, agent: AgentLoop, 
 
 internal fun TaskRun.askPeer(): com.shlok.ezer.core.run.ChannelPeer? = channelPeer ?: if (provenance.origin == RunOrigin.Trigger) {
     runCatching {
-        com.shlok.ezer.channel.RemoteChannels.of(service.application)
-            .ownerTargets(com.shlok.ezer.channel.ChannelActivity.lastActive(service.application))
-            .firstOrNull()
+        (service.applicationContext as? ChannelTaskAccess.Owner)?.channelTaskAccess?.firstOwnerTarget()
     }.getOrNull()
 } else null
 
