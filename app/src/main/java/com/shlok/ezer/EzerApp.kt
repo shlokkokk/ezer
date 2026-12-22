@@ -26,6 +26,7 @@ import com.shlok.ezer.chat.ProjectDeleter
 import com.shlok.ezer.chat.ProjectEnvStore
 import com.shlok.ezer.chat.ProjectStore
 import com.shlok.ezer.chat.SharedDraftStore
+import com.shlok.ezer.channel.ownerTargets
 import com.shlok.ezer.chat.WorkspaceResolver
 import com.shlok.ezer.chat.chatViewModel
 import com.shlok.ezer.frontdesk.DeskRegistry
@@ -137,8 +138,61 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     com.shlok.ezer.task.ResourceScheduler.Owner,
     com.shlok.ezer.settings.UsageOwner,
     com.shlok.ezer.contracts.AppLaunchPort.Owner,
-    com.shlok.ezer.contracts.McpResultStoreFactory.Owner {
+    com.shlok.ezer.contracts.McpResultStoreFactory.Owner,
+    com.shlok.ezer.contracts.PluginTaskAccess.Owner,
+    com.shlok.ezer.contracts.ChannelTaskAccess.Owner {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    override val channelTaskAccess: com.shlok.ezer.contracts.ChannelTaskAccess by lazy {
+        object : com.shlok.ezer.contracts.ChannelTaskAccess {
+            private val channels get() = com.shlok.ezer.channel.RemoteChannels.of(this@EzerApp)
+
+            override fun firstOwnerTarget() =
+                channels.ownerTargets(
+                    com.shlok.ezer.channel.ChannelActivity.lastActive(this@EzerApp),
+                ).firstOrNull()
+
+            override fun unlockCheck(channelId: String) = channels.unlockCheck(channelId)
+
+            override fun isOwnerSender(peer: com.shlok.ezer.core.run.ChannelPeer) =
+                channels.runtimeFor(peer.channelId)?.isOwnerSender(peer) == true
+
+            override fun allowsPhoneTasks(peer: com.shlok.ezer.core.run.ChannelPeer) =
+                channels.runtimeFor(peer.channelId)?.allowsPhoneTasks(peer) == true
+
+            override fun channelFor(channelId: String) = channels.channelFor(channelId)
+
+            override fun ownerPort(runKey: String) =
+                com.shlok.ezer.channel.AndroidChannelOwnerPort(this@EzerApp, runKey).takeIf { it.channels().isNotEmpty() }
+
+            override fun pushToOwnerChannel(
+                context: android.content.Context,
+                key: String,
+                text: String,
+                peer: com.shlok.ezer.core.run.ChannelPeer?,
+            ) {
+                com.shlok.ezer.channel.pushToOwnerChannel(context, key, text, peer)
+            }
+        }
+    }
+
+    override val pluginTaskAccess: com.shlok.ezer.contracts.PluginTaskAccess by lazy {
+        object : com.shlok.ezer.contracts.PluginTaskAccess {
+            private val plugins get() = com.shlok.ezer.plugin.PluginRegistry.of(this@EzerApp)
+            private val env get() = com.shlok.ezer.settings.EnvVarStore.get(this@EzerApp)
+
+            override fun skillsSnapshot() = plugins.skillsSnapshot()
+
+            override fun toolSpecs() = plugins.toolSpecs()
+
+            override fun scriptRunner() = com.shlok.ezer.plugin.PluginScriptRunner(envProvider = { env.all() })
+
+            override fun promptTransform(modelName: () -> String): suspend (String) -> String {
+                val hook = com.shlok.ezer.plugin.PluginPromptHook(plugins, scriptRunner(), modelName, { env.all() })
+                return { hook.transform(it) }
+            }
+        }
+    }
 
     override val appLaunchPort: com.shlok.ezer.contracts.AppLaunchPort by lazy {
         object : com.shlok.ezer.contracts.AppLaunchPort {
