@@ -3,9 +3,9 @@ package com.shlok.ezer.media
 import android.content.Context
 import android.graphics.BitmapFactory
 import com.shlok.ezer.cap.image.ImageExporter
-import com.shlok.ezer.cap.sandbox.Attachments
 import com.shlok.ezer.cap.sandbox.SandboxDirs
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.contracts.WorkspaceKey
+import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.contracts.WorkspaceLookup
 import com.shlok.ezer.core.cap.image.ImagePort
 import com.shlok.ezer.core.cap.image.SavedImage
@@ -101,7 +101,7 @@ class AndroidImagePort(
     
     private fun baseName(hint: String?, prompt: String, mime: String): String {
         val raw = hint?.takeIf { it.isNotBlank() } ?: prompt.lineSequence().firstOrNull().orEmpty().take(24)
-        val safe = Attachments.safeName(raw).ifBlank { "image" }
+        val safe = AttachmentRules.safeName(raw).ifBlank { "image" }
         return if (safe.substringAfterLast('.', "").isEmpty()) "$safe.${extensionOf(mime)}" else safe
     }
 

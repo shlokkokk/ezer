@@ -1,8 +1,8 @@
 package com.shlok.ezer.chat.ui
 import com.shlok.ezer.chat.SharedDraft
 import com.shlok.ezer.chat.SharedDraftAttachment
-import com.shlok.ezer.cap.sandbox.AttachmentFailure
-import com.shlok.ezer.cap.sandbox.AttachmentFailureReason
+import com.shlok.ezer.contracts.AttachmentFailure
+import com.shlok.ezer.contracts.AttachmentFailureReason
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch

@@ -7,7 +7,7 @@ import kotlinx.coroutines.runBlocking
 import com.shlok.ezer.cap.sandbox.ShareExporter
 import com.shlok.ezer.cap.sandbox.SandboxState
 import com.shlok.ezer.cap.sandbox.SandboxDirs
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.core.cap.sandbox.SandboxStatus
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message

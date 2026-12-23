@@ -1,7 +1,7 @@
 package com.shlok.ezer.task
 
 import android.graphics.Bitmap
-import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.remote.RemoteSteer

@@ -1,7 +1,7 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.cap.sandbox.AttachmentFailure
-import com.shlok.ezer.cap.sandbox.AttachmentFailureReason
+import com.shlok.ezer.contracts.AttachmentFailure
+import com.shlok.ezer.contracts.AttachmentFailureReason
 import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.ui.components.keepsKeyboard
 import com.shlok.ezer.ui.components.pageBackground
@@ -55,6 +55,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.ui.components.GlassBackdrop
 import com.shlok.ezer.ui.components.GlassBar
 import com.shlok.ezer.ui.theme.EzerIcons
@@ -198,7 +199,7 @@ internal fun Composer(
                     if (importing) Text(AttachCopy.IMPORTING, style = EzerType.Caption, color = c.ink3)
                     if (rejected.isNotEmpty() || overLimit > 0) {
                         val attachmentLimitLabel = trPlural(R.plurals.settings_attachment_file_limit_mb_n,
-                            (com.shlok.ezer.cap.sandbox.Attachments.MAX_BYTES shr 20).toInt())
+                            (com.shlok.ezer.cap.sandbox.AttachmentRules.MAX_BYTES shr 20).toInt())
                         val why = listOfNotNull(
                             rejected.takeIf { it.isNotEmpty() }?.map { failure ->
                                 when (failure.reason) {

@@ -1,6 +1,6 @@
 package com.shlok.ezer.chat
 
-import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.agent.AttachmentLines
 import com.shlok.ezer.core.agent.Turn
 import org.junit.Assert.assertEquals

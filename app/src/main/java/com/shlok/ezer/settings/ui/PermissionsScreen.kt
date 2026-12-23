@@ -23,6 +23,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.shlok.ezer.R
+import com.shlok.ezer.cap.phone.setup.runViaHelper
 import com.shlok.ezer.settings.PermissionLevel
 import com.shlok.ezer.settings.PermissionRow
 import com.shlok.ezer.settings.SystemPermission
@@ -80,7 +81,7 @@ internal fun PermissionsScreen(
         scope.launch {
             val done = when (p) {
                 SystemPermission.NotificationAccess -> grantNoticeAccess()
-                else -> SystemPermissions.grantViaHelper(context, p)
+                else -> runViaHelper(context, SystemPermissions.grantCommands(context, p))
             }
             busy = null
             reads++

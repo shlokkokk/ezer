@@ -7,8 +7,9 @@ import com.shlok.ezer.cap.sandbox.AndroidSandbox
 import com.shlok.ezer.cap.sandbox.Attachments
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.sandbox.SandboxState
-import com.shlok.ezer.cap.sandbox.SharedFile
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.contracts.SharedFile
+import com.shlok.ezer.contracts.WorkspaceKey
+import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.contracts.WorkspaceLookup
 import com.shlok.ezer.core.agent.AttachmentLines
 import com.shlok.ezer.core.remote.PendingUploads
@@ -29,7 +30,7 @@ internal fun SharedFile.remoteFile() = TaskFile(UUID.nameUUIDFromBytes(uri.toByt
 
 /** Incoming files use the chat inbox gate. Outgoing reads resolve the task's exported MediaStore items only. */
 internal class PhoneTaskFiles(private val context: Context, private val exported: (String) -> List<SharedFile>) : RemoteTaskFiles {
-    override val uploads by lazy { PendingUploads(File(context.cacheDir, "remote-uploads"), Attachments.MIN_FREE) }
+    override val uploads by lazy { PendingUploads(File(context.cacheDir, "remote-uploads"), AttachmentRules.MIN_FREE) }
 
     override fun start(conversation: String, goal: String, files: List<Upload>, launch: (String) -> RemoteTask): RemoteTask {
         val dirs = SandboxDirs(context)

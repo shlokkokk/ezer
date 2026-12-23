@@ -4,22 +4,23 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.shlok.ezer.contracts.AttachmentRules
 
 class AttachmentsNamingTest {
     @Test fun stripsSeparatorsKeepsChinese() {
-        assertEquals("\u62a5\u8868 (1).csv", Attachments.safeName("\u62a5\u8868 (1).csv"))
-        assertEquals("etcpasswd", Attachments.safeName("../etc/passwd"))
-        assertEquals("ab.txt", Attachments.safeName("a\\b.txt"))
-        assertEquals("ab.txt", Attachments.safeName("a\u0000\u0007\nb.txt"))
-        assertEquals("invoicefdp.exe", Attachments.safeName("invoice‮fdp.exe"))
-        assertEquals("ab", Attachments.safeName("a​ b"))
-        assertEquals("attachment", Attachments.safeName("/../\u0001"))
-        assertEquals("hidden", Attachments.safeName(".hidden"))
-        val long = Attachments.safeName("\u957f".repeat(300) + ".txt")
+        assertEquals("\u62a5\u8868 (1).csv", AttachmentRules.safeName("\u62a5\u8868 (1).csv"))
+        assertEquals("etcpasswd", AttachmentRules.safeName("../etc/passwd"))
+        assertEquals("ab.txt", AttachmentRules.safeName("a\\b.txt"))
+        assertEquals("ab.txt", AttachmentRules.safeName("a\u0000\u0007\nb.txt"))
+        assertEquals("invoicefdp.exe", AttachmentRules.safeName("invoice‮fdp.exe"))
+        assertEquals("ab", AttachmentRules.safeName("a​ b"))
+        assertEquals("attachment", AttachmentRules.safeName("/../\u0001"))
+        assertEquals("hidden", AttachmentRules.safeName(".hidden"))
+        val long = AttachmentRules.safeName("\u957f".repeat(300) + ".txt")
         assertTrue(long.toByteArray().size <= 240)
         assertTrue(long.endsWith(".txt"))
-        assertEquals(120, Attachments.safeName("a".repeat(300)).length)
-        val emoji = Attachments.safeName("😀".repeat(200))
+        assertEquals(120, AttachmentRules.safeName("a".repeat(300)).length)
+        val emoji = AttachmentRules.safeName("😀".repeat(200))
         assertFalse(emoji.last().isHighSurrogate())
     }
 
@@ -32,7 +33,7 @@ class AttachmentsNamingTest {
 
     @Test fun nameWithoutExtensionGetsOneFromItsType() {
         assertEquals("IMG_1234.jpg", Attachments.withExtension("IMG_1234", "jpg"))
-        assertEquals("attachment.pdf", Attachments.withExtension(Attachments.safeName(""), "pdf"))
+        assertEquals("attachment.pdf", Attachments.withExtension(AttachmentRules.safeName(""), "pdf"))
         assertEquals("a.png", Attachments.withExtension("a.png", "jpg"))
         assertEquals("README", Attachments.withExtension("README", null))
         assertEquals("README", Attachments.withExtension("README", ""))

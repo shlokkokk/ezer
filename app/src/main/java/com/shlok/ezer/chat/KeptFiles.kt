@@ -3,8 +3,8 @@ package com.shlok.ezer.chat
 import android.content.Context
 import android.net.Uri
 import androidx.core.content.FileProvider
-import com.shlok.ezer.cap.sandbox.FileTooLarge
-import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.contracts.FileTooLarge
+import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.cap.sandbox.ShareRules
 import com.shlok.ezer.core.workspace.GatedFile
 import kotlinx.coroutines.Dispatchers

@@ -7,7 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.EzerApp
 import com.shlok.ezer.cap.sandbox.SandboxDirs
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.core.agent.AttachmentLines
 import com.shlok.ezer.core.remote.PendingUploads
 import com.shlok.ezer.core.remote.RemoteTask

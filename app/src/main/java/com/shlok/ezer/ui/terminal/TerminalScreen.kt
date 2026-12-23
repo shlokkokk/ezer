@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.shlok.ezer.R
 import com.shlok.ezer.cap.sandbox.SandboxState
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.contracts.WorkspaceLookup
 import com.shlok.ezer.core.workspace.SandboxError
 import com.shlok.ezer.i18n.tr

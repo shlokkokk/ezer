@@ -2,7 +2,7 @@ package com.shlok.ezer.chat.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.core.miniapp.MiniAppMark
 import com.shlok.ezer.settings.Problem
 

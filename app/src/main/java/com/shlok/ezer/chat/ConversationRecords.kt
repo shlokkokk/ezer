@@ -1,6 +1,6 @@
 package com.shlok.ezer.chat
 
-import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.agent.Turn
 
 /** Pure record-list transforms used by [ConversationStore] under its single monitor lock. */

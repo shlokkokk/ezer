@@ -3,7 +3,7 @@ package com.shlok.ezer.terminal
 import android.content.Context
 import com.shlok.ezer.cap.sandbox.AndroidSandbox
 import com.shlok.ezer.cap.sandbox.SandboxState
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.ProjectStore
 import com.shlok.ezer.cap.sandbox.workspaceKeyOf

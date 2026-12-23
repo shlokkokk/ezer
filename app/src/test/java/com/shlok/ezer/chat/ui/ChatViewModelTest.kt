@@ -5,8 +5,8 @@ import com.shlok.ezer.chat.ChatTarget
 import com.shlok.ezer.i18n.EnglishTexts
 import com.shlok.ezer.task.TaskGate
 
-import com.shlok.ezer.cap.sandbox.AttachmentFailure
-import com.shlok.ezer.cap.sandbox.AttachmentFailureReason
+import com.shlok.ezer.contracts.AttachmentFailure
+import com.shlok.ezer.contracts.AttachmentFailureReason
 import com.shlok.ezer.cap.sandbox.AttachmentLimits
 import com.shlok.ezer.cap.sandbox.Attachments
 import com.shlok.ezer.cap.sandbox.ImportResult
@@ -52,6 +52,7 @@ import com.shlok.ezer.task.SteerState
 import com.shlok.ezer.task.QueuedFollowUp
 import com.shlok.ezer.task.QueuedSource
 import com.shlok.ezer.chat.ui.PipPhysics.Corner
+import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.core.screen.user.UserScreenMessage
 import java.io.File
@@ -1544,8 +1545,8 @@ class ChatViewModelTest {
         val a = SharedDraftAttachment("a.jpg", "a.jpg", 2, photo = true)
         val b = SharedDraftAttachment("b.pdf", "b.pdf", 3, photo = false)
         val c = SharedDraftAttachment("c.png", "c.png", 1, photo = true)
-        val failure = com.shlok.ezer.cap.sandbox.AttachmentFailure(
-            "huge.zip", com.shlok.ezer.cap.sandbox.AttachmentFailureReason.TOO_LARGE,
+        val failure = com.shlok.ezer.contracts.AttachmentFailure(
+            "huge.zip", com.shlok.ezer.contracts.AttachmentFailureReason.TOO_LARGE,
         )
         assertTrue(vm.openSharedDraft(SharedDraft("", "look together", listOf(a, b, c)), rejected = listOf(failure), overLimit = 2))
         assertEquals(listOf("a.jpg", "b.pdf", "c.png"), vm.ui.value.attachments.map { it.name })
@@ -1592,8 +1593,8 @@ class ChatViewModelTest {
 
         val p1 = SharedDraftAttachment("p1.jpg", "p1.jpg", 1, photo = true)
         val p2 = SharedDraftAttachment("p2.pdf", "p2.pdf", 1, photo = false)
-        val failure = com.shlok.ezer.cap.sandbox.AttachmentFailure(
-            "bad.bin", com.shlok.ezer.cap.sandbox.AttachmentFailureReason.IO_ERROR,
+        val failure = com.shlok.ezer.contracts.AttachmentFailure(
+            "bad.bin", com.shlok.ezer.contracts.AttachmentFailureReason.IO_ERROR,
         )
         assertTrue(vm.openSharedDraft(SharedDraft("", "new images", listOf(p1, p2)), inCurrentConversation = true, rejected = listOf(failure), overLimit = 1))
         assertNotNull(vm.ui.value.pendingSharedDraft)
@@ -1831,7 +1832,7 @@ class ChatViewModelTest {
                         val (name, bytes) = data.getValue(uri)
                         name to { bytes.inputStream() }
                     },
-                    freeBytes = { Attachments.MIN_FREE }, workspaceBytes = { 0 }, limits = limits,
+                    freeBytes = { AttachmentRules.MIN_FREE }, workspaceBytes = { 0 }, limits = limits,
                 )
             },
             describeAttachments = { uris ->
@@ -1937,7 +1938,7 @@ class ChatViewModelTest {
             importAttachments = { _, uris ->
                 val r = Attachments.importBatch(
                     workspace, JVM_GATE, uris.asSequence().map { "report sheet.csv" to { "new".toByteArray().inputStream() } },
-                    freeBytes = { Attachments.MIN_FREE }, workspaceBytes = { 0 }, limits = AttachmentLimits(),
+                    freeBytes = { AttachmentRules.MIN_FREE }, workspaceBytes = { 0 }, limits = AttachmentLimits(),
                 )
                 release.await()
                 r
@@ -2051,12 +2052,12 @@ class ChatViewModelTest {
     }
 
     @Test fun sharedFilesShowOnTheLiveExchangeAndAreRestored() = runTest {
-        val files = MutableStateFlow<List<com.shlok.ezer.cap.sandbox.SharedFile>>(emptyList())
+        val files = MutableStateFlow<List<com.shlok.ezer.contracts.SharedFile>>(emptyList())
         val store = ConversationStore(tmp.newFolder())
         val vm = ChatViewModel(backgroundScope, state, stage, actions, store, sharedFiles = files, shownTask = shown, activeConversations = active).also { runCurrent() }
         vm.send("export sheet", ok)
         emit(TaskState.Running(1, "tidy"))
-        val f = com.shlok.ezer.cap.sandbox.SharedFile("table.xlsx", 5000, "Download/Ezer/table.xlsx", "content://media/1")
+        val f = com.shlok.ezer.contracts.SharedFile("table.xlsx", 5000, "Download/Ezer/table.xlsx", "content://media/1")
         files.value = listOf(f)
         runCurrent()
         assertEquals(listOf(f), vm.ui.value.exchanges.last().files)
@@ -2080,7 +2081,7 @@ class ChatViewModelTest {
 
     private fun TestScope.parallelVm(
         store: ConversationStore,
-        files: MutableStateFlow<List<com.shlok.ezer.cap.sandbox.SharedFile>> = MutableStateFlow(emptyList()),
+        files: MutableStateFlow<List<com.shlok.ezer.contracts.SharedFile>> = MutableStateFlow(emptyList()),
         sandbox: MutableStateFlow<Boolean> = MutableStateFlow(false),
     ) = ChatViewModel(
         backgroundScope, state, stage, actions, store,
@@ -2421,17 +2422,17 @@ class ChatViewModelTest {
     }
 
     @Test fun sharedFilesFollowScreenConversation() = runTest {
-        val files = MutableStateFlow<List<com.shlok.ezer.cap.sandbox.SharedFile>>(emptyList())
+        val files = MutableStateFlow<List<com.shlok.ezer.contracts.SharedFile>>(emptyList())
         val vm = parallelVm(ConversationStore(tmp.newFolder()), files)
         active.value = listOf("a", "b")
         vm.switchTo("a")
         show("a", TaskState.Running(1, "tidy"))
-        val mine = com.shlok.ezer.cap.sandbox.SharedFile("a.csv", 1, "Download/Ezer/a.csv", "content://media/1")
+        val mine = com.shlok.ezer.contracts.SharedFile("a.csv", 1, "Download/Ezer/a.csv", "content://media/1")
         files.value = listOf(mine)
         runCurrent()
         assertEquals(listOf(mine), vm.ui.value.exchanges.last().files)
         show("b", TaskState.Running(1, "track the parcel"))
-        files.value = listOf(com.shlok.ezer.cap.sandbox.SharedFile("b.csv", 1, "Download/Ezer/b.csv", "content://media/2"))
+        files.value = listOf(com.shlok.ezer.contracts.SharedFile("b.csv", 1, "Download/Ezer/b.csv", "content://media/2"))
         runCurrent()
         assertEquals(listOf(mine), vm.ui.value.exchanges.last().files)
     }
@@ -2517,10 +2518,10 @@ class ChatViewModelTest {
 
     @Test fun switchingBackRestoresTheRunningExchange() = runTest {
         val runStates = mapOf("a" to MutableStateFlow<TaskState>(TaskState.Running(0, "")), "b" to MutableStateFlow<TaskState>(TaskState.Running(0, "")))
-        val fileA = com.shlok.ezer.cap.sandbox.SharedFile("a.csv", 1, "Download/Ezer/a.csv", "content://media/1")
+        val fileA = com.shlok.ezer.contracts.SharedFile("a.csv", 1, "Download/Ezer/a.csv", "content://media/1")
         val runFiles = mapOf("a" to listOf(fileA), "b" to emptyList())
         val goals = mapOf("a" to "the first task", "b" to "the second task")
-        val files = MutableStateFlow<List<com.shlok.ezer.cap.sandbox.SharedFile>>(emptyList())
+        val files = MutableStateFlow<List<com.shlok.ezer.contracts.SharedFile>>(emptyList())
         val immediate = object : TaskActions by actions {
             override fun show(conversationId: String) {
                 files.value = runFiles.getValue(conversationId)
@@ -3707,7 +3708,7 @@ class ChatViewModelTest {
         assertEquals(p1.id, vm.ui.value.projectId)
         vm.input("make a draft first")
         val draftId = vm.ui.value.conversationId!!
-        assertEquals(com.shlok.ezer.cap.sandbox.WorkspaceKey.Project(p1.id), resolver.resolve(draftId))
+        assertEquals(com.shlok.ezer.contracts.WorkspaceKey.Project(p1.id), resolver.resolve(draftId))
         assertTrue(vm.send("make a draft first", ok))
         assertEquals(p1.id, conversations.projectId(draftId))
 

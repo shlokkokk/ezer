@@ -8,7 +8,7 @@ import com.shlok.ezer.cap.phone.setup.PhoneSetupPrompt
 import com.shlok.ezer.cap.phone.shell.BuiltinShellConnection
 import com.shlok.ezer.cap.phone.shell.HelperHub
 import com.shlok.ezer.cap.phone.shell.SharedShell
-import com.shlok.ezer.cap.phone.setup.RecoveryAccess
+import com.shlok.ezer.contracts.RecoveryAccess
 import com.shlok.ezer.cap.phone.setup.recoveryAccessFactory
 import com.shlok.ezer.core.device.shell.BuiltinShellControl
 

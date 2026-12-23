@@ -9,16 +9,16 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.callbackFlow
 
 /** Only the system owns tree grants. Legacy path-based settings are deliberately ignored. */
-class DeviceDirectoryStore(private val prefs: SharedPreferences) : com.shlok.ezer.cap.sandbox.GrantedFolderStore {
+class DeviceDirectoryStore(private val prefs: SharedPreferences) : com.shlok.ezer.contracts.GrantedFolderStore {
     data class DownloadPolicy(val enabled: Boolean, val revision: Long)
 
     // Only persist restrictions. The live system grant and directory flags always set the upper bound.
-    override fun writeAccess(path: String, writeGranted: Boolean, supportsCreate: Boolean): com.shlok.ezer.cap.sandbox.FolderWriteAccess = synchronized(lock) {
+    override fun writeAccess(path: String, writeGranted: Boolean, supportsCreate: Boolean): com.shlok.ezer.contracts.FolderWriteAccess = synchronized(lock) {
         val root = "/folders/${FolderFiles.parts(path).first()}"
         when {
-            root == FolderFiles.DOWNLOAD || !writeGranted || !supportsCreate -> com.shlok.ezer.cap.sandbox.FolderWriteAccess.ProviderReadOnly
-            prefs in failed || prefs.contains("$root/readOnly") -> com.shlok.ezer.cap.sandbox.FolderWriteAccess.ReadOnly
-            else -> com.shlok.ezer.cap.sandbox.FolderWriteAccess.ReadWrite
+            root == FolderFiles.DOWNLOAD || !writeGranted || !supportsCreate -> com.shlok.ezer.contracts.FolderWriteAccess.ProviderReadOnly
+            prefs in failed || prefs.contains("$root/readOnly") -> com.shlok.ezer.contracts.FolderWriteAccess.ReadOnly
+            else -> com.shlok.ezer.contracts.FolderWriteAccess.ReadWrite
         }
     }
 

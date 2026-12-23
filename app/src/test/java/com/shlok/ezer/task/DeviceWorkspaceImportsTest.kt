@@ -1,10 +1,10 @@
 package com.shlok.ezer.task
 
 import android.content.SharedPreferences
-import com.shlok.ezer.cap.sandbox.Attachments
 import com.shlok.ezer.cap.sandbox.JVM_GATE
 import com.shlok.ezer.cap.sandbox.SandboxDirs
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.contracts.WorkspaceKey
+import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.core.cap.sandbox.SANDBOX_WORKSPACE_MAX_BYTES
 import com.shlok.ezer.core.workspace.SandboxError
 import com.shlok.ezer.core.workspace.SandboxTree
@@ -26,7 +26,7 @@ class DeviceWorkspaceImportsTest {
     private val workspace = WorkspaceKey.Project("test-project")
     private val path = "/folders/abc123/report.pdf"
 
-    private fun importer(history: DeviceImportStore = store) = DeviceWorkspaceImports(dirs, { Attachments.MIN_FREE }, history,
+    private fun importer(history: DeviceImportStore = store) = DeviceWorkspaceImports(dirs, { AttachmentRules.MIN_FREE }, history,
         resolveWorkspace = WorkspaceKey::parse, conversationIdFor = { "chat" })
 
     private fun requireUnixGate() = assumeTrue("The JVM workspace gate uses Unix file attributes",
@@ -83,7 +83,7 @@ class DeviceWorkspaceImportsTest {
     @Test fun tieredLimitsApplyPerImportAndRereadEachTime() = runBlocking {
         requireUnixGate()
         var maxFileBytes = 2L
-        val imports = DeviceWorkspaceImports(dirs, { Attachments.MIN_FREE }, store,
+        val imports = DeviceWorkspaceImports(dirs, { AttachmentRules.MIN_FREE }, store,
             resolveWorkspace = WorkspaceKey::parse, conversationIdFor = { "chat" },
             limits = { com.shlok.ezer.cap.sandbox.AttachmentLimits(maxFileBytes, SANDBOX_WORKSPACE_MAX_BYTES) })
         val denied = runCatching {

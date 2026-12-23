@@ -1,8 +1,6 @@
 package com.shlok.ezer.chat
 
 import android.content.Context
-import com.shlok.ezer.cap.sandbox.SandboxDirs
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
 import com.shlok.ezer.core.screen.user.CapturedScreen
 import com.shlok.ezer.core.screen.user.UserScreen
 import com.shlok.ezer.core.screen.user.UserScreenJson
@@ -10,22 +8,18 @@ import com.shlok.ezer.core.screen.user.UserScreenSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.UUID
+import com.shlok.ezer.contracts.WorkspaceFiles
 
-class UserScreenFiles(
-    private val dirs: SandboxDirs,
-    private val resolveWorkspace: (String) -> WorkspaceKey = WorkspaceKey::Conversation,
-) {
-    constructor(context: Context) : this(SandboxDirs(context), WorkspaceResolver.resolver(context))
-
+class UserScreenFiles(private val files: WorkspaceFiles) {
     
-    suspend fun save(conversationId: String, shot: CapturedScreen): UserScreen = dirs.tree.shared {
+    suspend fun save(conversationId: String, shot: CapturedScreen): UserScreen = files.tree.shared {
         withContext(Dispatchers.IO) {
             val id = "s" + UUID.randomUUID().toString().replace("-", "").take(12)
             val screen = shot.screen.copy(id = id)
-            val ws = dirs.workspace(resolveWorkspace(conversationId))
+            val ws = files.dirOf(conversationId)
             ws.mkdirs()
-            shot.jpeg?.let { dirs.gate.replace(ws, "$DIR/$id.jpg", it) }
-            dirs.gate.replace(ws, "$DIR/$id.json", UserScreenJson.encode(screen).toByteArray())
+            shot.jpeg?.let { files.gate.replace(ws, "$DIR/$id.jpg", it) }
+            files.gate.replace(ws, "$DIR/$id.json", UserScreenJson.encode(screen).toByteArray())
             screen
         }
     }
@@ -43,7 +37,7 @@ class UserScreenFiles(
     private suspend fun read(conversationId: String, name: String): ByteArray? = withContext(Dispatchers.IO) {
         if (!SAFE.matches(name)) return@withContext null
         runCatching {
-            dirs.gate.openRead(dirs.workspace(resolveWorkspace(conversationId)), "$DIR/$name").use { f ->
+            files.gate.openRead(files.dirOf(conversationId), "$DIR/$name").use { f ->
                 if (f.size > MAX_BYTES) null else f.read(0, f.size.toInt())
             }
         }.getOrNull()

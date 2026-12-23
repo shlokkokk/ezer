@@ -8,7 +8,7 @@ import androidx.core.content.FileProvider
 import com.shlok.ezer.R
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.chat.AttachFilesProvider
-import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.chat.SharedDraftCopy
 import com.shlok.ezer.cap.sandbox.workspaceKeyOf
 import com.shlok.ezer.core.cap.sandbox.ShareRules

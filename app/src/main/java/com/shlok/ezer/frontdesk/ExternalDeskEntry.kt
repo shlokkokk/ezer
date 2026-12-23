@@ -4,7 +4,7 @@ import android.content.Context
 import android.net.Uri
 import com.shlok.ezer.R
 import com.shlok.ezer.cap.sandbox.SandboxDirs
-import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.chat.AndroidBranchWorkspace
 import com.shlok.ezer.chat.BranchWorkspace
 import com.shlok.ezer.chat.ConversationStore

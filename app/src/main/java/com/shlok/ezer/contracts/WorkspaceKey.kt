@@ -1,4 +1,4 @@
-package com.shlok.ezer.cap.sandbox
+package com.shlok.ezer.contracts
 
 sealed interface WorkspaceKey {
     val wire: String

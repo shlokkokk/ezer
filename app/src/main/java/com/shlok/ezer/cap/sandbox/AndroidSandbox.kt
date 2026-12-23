@@ -4,6 +4,10 @@ import com.shlok.ezer.diag.EzerLog
 import android.content.Context
 import android.net.ConnectivityManager
 import com.shlok.ezer.cap.OutputCollector
+import com.shlok.ezer.contracts.AttachmentRules
+import com.shlok.ezer.contracts.FileTooLarge
+import com.shlok.ezer.contracts.SharedFile
+import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.core.cap.sandbox.CommandResult
 import com.shlok.ezer.core.workspace.GatedFile
 import com.shlok.ezer.core.workspace.WorkspaceFileGate
@@ -395,7 +399,7 @@ class AndroidSandbox internal constructor(
 
     
     fun hasRoom(key: WorkspaceKey, incoming: Long = 0): Boolean =
-        freeBytes() - incoming >= Attachments.MIN_FREE && workspaceBytes(key) + incoming <= workspaceMaxBytes()
+        freeBytes() - incoming >= AttachmentRules.MIN_FREE && workspaceBytes(key) + incoming <= workspaceMaxBytes()
 
     
     override fun workspaceBytes(workspace: String): Long {

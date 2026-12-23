@@ -3,9 +3,9 @@ package com.shlok.ezer.media
 import android.content.Context
 import android.webkit.MimeTypeMap
 import com.shlok.ezer.cap.audio.AudioExporter
-import com.shlok.ezer.cap.sandbox.Attachments
 import com.shlok.ezer.cap.sandbox.SandboxDirs
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.contracts.WorkspaceKey
+import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.core.cap.audio.AudioPort
 import com.shlok.ezer.core.model.SavedAudio
 import com.shlok.ezer.core.model.StoredAudio
@@ -86,7 +86,7 @@ class AndroidAudioPort(
 
     private fun baseName(hint: String?, text: String, mime: String): String {
         val raw = hint?.takeIf { it.isNotBlank() } ?: text.lineSequence().firstOrNull().orEmpty().take(24)
-        val safe = Attachments.safeName(raw).ifBlank { "audio" }
+        val safe = AttachmentRules.safeName(raw).ifBlank { "audio" }
         return if (safe.substringAfterLast('.', "").isEmpty()) "$safe.${extensionOf(mime)}" else safe
     }
 

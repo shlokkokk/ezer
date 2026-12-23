@@ -10,7 +10,6 @@ import com.shlok.ezer.core.workspace.GatedFile
 import com.shlok.ezer.core.workspace.SandboxPaths
 import com.shlok.ezer.core.workspace.WorkspaceFileGate
 import com.shlok.ezer.core.cap.sandbox.SANDBOX_WORKSPACE_MAX_BYTES
-import com.shlok.ezer.core.cap.sandbox.ShareRules
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -19,6 +18,9 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import com.shlok.ezer.contracts.AttachmentRules
+import com.shlok.ezer.contracts.AttachmentFailure
+import com.shlok.ezer.contracts.AttachmentFailureReason
 
 data class ImportResult(
     val added: List<Pair<String, Long>>,
@@ -27,39 +29,17 @@ data class ImportResult(
     val discard: suspend () -> Unit = {},
 )
 
-data class AttachmentFailure(val name: String, val reason: AttachmentFailureReason)
-
-enum class AttachmentFailureReason { TOO_LARGE, LOW_DEVICE_SPACE, WORKSPACE_LIMIT, IO_ERROR }
-
 data class AttachmentLimits(
-    val maxFileBytes: Long = Attachments.MAX_BYTES,
+    val maxFileBytes: Long = AttachmentRules.MAX_BYTES,
     val workspaceMaxBytes: Long = SANDBOX_WORKSPACE_MAX_BYTES,
 ) {
     companion object { val DEFAULT = AttachmentLimits() }
 }
 
 object Attachments {
-    const val MAX_BYTES = 200L shl 20
-    const val MIN_FREE = 500L shl 20
     private const val CHECK_EVERY = 16L shl 20
-    private const val MAX_NAME = 120
     private const val TAG = "EzerAttachments"
 
-    
-    fun safeName(display: String): String {
-        val sb = StringBuilder()
-        var i = 0
-        while (i < display.length) {
-            val cp = display.codePointAt(i)
-            i += Character.charCount(cp)
-            if (cp == '/'.code || cp == '\\'.code || ShareRules.hiddenChar(cp)) continue
-            sb.appendCodePoint(cp)
-        }
-        val name = sb.toString().trim().trimStart('.')
-        return ShareRules.fitName(name.ifEmpty { "attachment" }, maxChars = MAX_NAME)
-    }
-
-    
     fun withExtension(name: String, ext: String?): String = if ('.' in name || ext.isNullOrBlank()) name else "$name.$ext"
 
     
@@ -81,7 +61,7 @@ object Attachments {
     ): ImportResult = tree.shared { withContext(Dispatchers.IO) {
         val sources = uris.asSequence().map { uri ->
             val display = displayName(context, uri) ?: uri.lastPathSegment ?: "attachment"
-            val base = withExtension(safeName(display), typeExtension(context, uri))
+            val base = withExtension(AttachmentRules.safeName(display), typeExtension(context, uri))
             base to {
                 context.contentResolver.openInputStream(uri) ?: throw IOException("Cannot open attachment")
             }
@@ -93,7 +73,7 @@ object Attachments {
     } }
 
     private fun roomFailure(freeBytes: () -> Long, workspaceBytes: () -> Long, limits: AttachmentLimits): AttachmentFailureReason? = when {
-        freeBytes() < MIN_FREE -> AttachmentFailureReason.LOW_DEVICE_SPACE
+        freeBytes() < AttachmentRules.MIN_FREE -> AttachmentFailureReason.LOW_DEVICE_SPACE
         workspaceBytes() > limits.workspaceMaxBytes -> AttachmentFailureReason.WORKSPACE_LIMIT
         else -> null
     }
@@ -165,7 +145,7 @@ object Attachments {
         try {
             for ((name, source) in sources) {
                 if (!room()) throw IOException("Not enough space for task attachments")
-                created += copyOne(workspace, gate, safeName(name), { if (room()) null else AttachmentFailureReason.IO_ERROR }, { source.inputStream() }, limits.maxFileBytes)
+                created += copyOne(workspace, gate, AttachmentRules.safeName(name), { if (room()) null else AttachmentFailureReason.IO_ERROR }, { source.inputStream() }, limits.maxFileBytes)
             }
             launch(created.map { it.entry() })
         } catch (e: Throwable) {
@@ -176,7 +156,7 @@ object Attachments {
 
     private suspend fun copyOne(
         workspace: File, gate: WorkspaceFileGate, base: String, room: () -> AttachmentFailureReason?,
-        open: () -> InputStream, maxFileBytes: Long = MAX_BYTES, logCleanupFailure: (Exception) -> Unit = {},
+        open: () -> InputStream, maxFileBytes: Long = AttachmentRules.MAX_BYTES, logCleanupFailure: (Exception) -> Unit = {},
     ): GatedFile {
         val (_, g) = gate.createNumbered(workspace, INBOX, base, max = 1000)
         var size = 0L

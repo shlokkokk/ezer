@@ -6,6 +6,7 @@ import android.content.ContextWrapper
 import com.shlok.ezer.contracts.WorkspaceLookup
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.shlok.ezer.contracts.WorkspaceKey
 
 class ConversationWorkspaceTest {
     private class App(private val projects: Map<String, String>) : Application(), WorkspaceLookup, WorkspaceLookup.Owner {

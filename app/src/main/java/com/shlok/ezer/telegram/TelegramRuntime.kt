@@ -12,7 +12,7 @@ import com.shlok.ezer.core.run.ChannelPairing
 import com.shlok.ezer.core.net.NetProxy
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.cap.sandbox.Attachments
+import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.task.TaskService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -43,7 +43,7 @@ class TelegramRuntime(
         store,
         api,
         activeAsk = ::activeAsk,
-        imageFiles = androidTelegramImages(context, api) { Attachments.MAX_BYTES },
+        imageFiles = androidTelegramImages(context, api) { AttachmentRules.MAX_BYTES },
         imageFailureText = { tr(R.string.telegram_image_receive_failed) },
         reportImageFailure = ::reportNotice,
     )

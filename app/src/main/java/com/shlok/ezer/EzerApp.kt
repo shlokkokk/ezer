@@ -12,7 +12,7 @@ import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.sandbox.SandboxOwner
 import com.shlok.ezer.cap.sandbox.SandboxState
 import com.shlok.ezer.cap.sandbox.SkillsSync
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.cap.web.SiteRegistry
 import com.shlok.ezer.cap.web.WebOwner
 import com.shlok.ezer.cap.web.cdp.WebDevtools
@@ -82,6 +82,8 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     ConversationStore.Owner,
     RunRecovery.Owner,
     com.shlok.ezer.chat.UserScreenFiles.Owner,
+    com.shlok.ezer.contracts.WorkspaceFiles.Owner,
+    com.shlok.ezer.contracts.WebProxyOwner,
     com.shlok.ezer.ui.components.ScreenShots.Owner,
     com.shlok.ezer.self.SelfUi.Owner,
     com.shlok.ezer.settings.McpServerStore.Owner,
@@ -444,8 +446,12 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     val conversationDeleter: ConversationDeleter by lazy { conversationDeleter(this) }
 
     
+    override val workspaceFiles: com.shlok.ezer.contracts.WorkspaceFiles by lazy {
+        com.shlok.ezer.cap.sandbox.SandboxWorkspaceFiles(com.shlok.ezer.cap.sandbox.SandboxDirs(this), WorkspaceResolver.resolver(this))
+    }
+    override fun applyWebProxy() = com.shlok.ezer.cap.web.WebProxy.apply(this)
     override val screenShots: com.shlok.ezer.ui.components.ScreenShots by lazy { StoredScreenShots(this) }
-    override val userScreens: com.shlok.ezer.chat.UserScreenFiles by lazy { com.shlok.ezer.chat.UserScreenFiles(this) }
+    override val userScreens: com.shlok.ezer.chat.UserScreenFiles by lazy { com.shlok.ezer.chat.UserScreenFiles(workspaceFiles) }
 
     
     override val appAccess: com.shlok.ezer.settings.AppAccessStore by lazy {

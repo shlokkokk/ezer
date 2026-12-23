@@ -17,9 +17,9 @@ import com.shlok.ezer.chat.ProjectStore
 import com.shlok.ezer.chat.SharedDraft
 import com.shlok.ezer.chat.SharedDraftAttachment
 import com.shlok.ezer.chat.SharedDraftStore
-import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.chat.WorkspaceResolver
-import com.shlok.ezer.cap.sandbox.AttachmentFailure
+import com.shlok.ezer.contracts.AttachmentFailure
 import com.shlok.ezer.cap.sandbox.ImportResult
 import com.shlok.ezer.chat.ChatReduce
 import com.shlok.ezer.chat.Exchange

@@ -1,7 +1,7 @@
 package com.shlok.ezer.files.ui
 
 import com.shlok.ezer.chat.FileSource
-import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.contracts.SharedFile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
