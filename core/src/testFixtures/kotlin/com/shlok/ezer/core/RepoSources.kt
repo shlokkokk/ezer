@@ -36,6 +36,11 @@ class RepoSources(val root: File = findRepoRoot()) {
 
     fun module(gradlePath: String): Module? = modules.firstOrNull { it.gradlePath == gradlePath }
 
+    /** Android namespaces from the build files. Each one owns an `R` class. */
+    fun namespaces(): List<String> = modules.mapNotNull { m ->
+        File(m.dir, "build.gradle.kts").takeIf { it.isFile }?.let { namespace.find(it.readText())?.groupValues?.get(1) }
+    }
+
     fun allMainSourceDirs(): List<File> = modules.flatMap { it.mainSourceDirs }
 
     fun allTestDirs(): List<File> = modules.flatMap { it.testDirs }
@@ -77,6 +82,8 @@ class RepoSources(val root: File = findRepoRoot()) {
     }
 
     companion object {
+        private val namespace = Regex("""\bnamespace\s*=\s*"([\w.]+)"""")
+
         fun findRepoRoot(start: File = File(".")): File {
             var dir: File? = start.canonicalFile
             while (dir != null) {
