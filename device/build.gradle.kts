@@ -28,6 +28,9 @@ dependencies {
     implementation(libs.shizuku.api)
     // A library cannot pack a local AAR. The app adds the same file, so the APK holds it exactly once.
     compileOnly(files("../app/libs/tesseract4android-4.9.0.aar"))
+    testFixturesImplementation(project(":core"))
+    testFixturesImplementation(platform(libs.compose.bom))
+    testFixturesImplementation(libs.compose.ui)
     testImplementation(testFixtures(project(":platform")))
     testImplementation(libs.okhttp.mockwebserver)
 }
