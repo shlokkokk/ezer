@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.core.frontdesk.DeskTaskPhase
 import com.shlok.ezer.core.frontdesk.DeskTaskView
 import com.shlok.ezer.settings.Prerequisites

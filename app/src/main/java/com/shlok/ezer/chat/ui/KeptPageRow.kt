@@ -28,6 +28,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
 import com.shlok.ezer.cap.web.KeptPage
+import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.i18n.KeptPageCopy
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType

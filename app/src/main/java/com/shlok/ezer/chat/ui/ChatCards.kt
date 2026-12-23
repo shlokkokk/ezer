@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
 import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.i18n.ConfirmationUiCopy
 import com.shlok.ezer.takeover.Takeover
 import com.shlok.ezer.ui.components.ButtonKind

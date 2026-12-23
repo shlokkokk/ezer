@@ -28,16 +28,16 @@ import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.capsule.CapsulePrefs
+import com.shlok.ezer.chat.ChatReduce
 import com.shlok.ezer.task.DeviceStateWatcher
 import com.shlok.ezer.task.TaskCenterState
 import com.shlok.ezer.task.TaskRun
 import com.shlok.ezer.task.TaskService
 import com.shlok.ezer.task.TaskService.Companion.isActive
 import com.shlok.ezer.takeover.TakeoverQueue
-import com.shlok.ezer.chat.ui.FollowUpMode
-import com.shlok.ezer.chat.ui.ChatViewModel
-import com.shlok.ezer.chat.ui.Exchange
-import com.shlok.ezer.chat.ui.ExchangeStatus
+import com.shlok.ezer.chat.FollowUpMode
+import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.ui.ToolLabels
 import com.shlok.ezer.voice.HoldTalk
 import com.shlok.ezer.voice.TalkDrop
@@ -335,7 +335,7 @@ class CapsuleController(
 
     internal fun exchange(r: TaskRun, s: TaskState, acts: List<RunEvent.Activity>): Exchange {
         val before = exchanges[r.key] ?: Exchange(r.shownGoal, emptyList(), ExchangeStatus.Working, live = true)
-        return ChatViewModel.reduce(before.copy(activities = acts), s, ::appLabel, toolLabels::label).also { exchanges[r.key] = it }
+        return ChatReduce.reduce(before.copy(activities = acts), s, ::appLabel, toolLabels::label).also { exchanges[r.key] = it }
     }
 
     

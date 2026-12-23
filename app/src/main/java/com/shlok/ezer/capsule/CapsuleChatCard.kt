@@ -48,8 +48,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.ui.MarkdownText
-import com.shlok.ezer.chat.ui.ScreenCopy
-import com.shlok.ezer.chat.ui.UserMessage
+import com.shlok.ezer.i18n.ScreenCopy
+import com.shlok.ezer.ui.components.UserMessage
 import com.shlok.ezer.task.jumpTarget
 import com.shlok.ezer.ui.components.ScrollToBottomButton
 import com.shlok.ezer.ui.components.glassSource

@@ -9,8 +9,8 @@ import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.task.SteerNote
 import com.shlok.ezer.task.SteerState
-import com.shlok.ezer.chat.ui.Exchange
-import com.shlok.ezer.chat.ui.ExchangeStatus
+import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.chat.ExchangeStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -5,7 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.shlok.ezer.chat.ui.AttachmentMessage
 import com.shlok.ezer.chat.ui.ChatSlots
-import com.shlok.ezer.chat.ui.ScreenCopy
+import com.shlok.ezer.i18n.ScreenCopy
 import com.shlok.ezer.export.ExportConversationDialog
 import com.shlok.ezer.miniapp.ui.MiniAppCards
 import com.shlok.ezer.platform.findActivity

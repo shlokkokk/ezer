@@ -4,7 +4,7 @@ import kotlinx.coroutines.delay
 
 import androidx.compose.runtime.produceState
 
-import com.shlok.ezer.chat.ui.KeptPageCopy
+import com.shlok.ezer.i18n.KeptPageCopy
 
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
@@ -53,7 +53,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.task.ConfirmationCopy
 import com.shlok.ezer.task.jumpTarget
-import com.shlok.ezer.chat.ui.ScreenCopy
+import com.shlok.ezer.i18n.ScreenCopy
 import com.shlok.ezer.settings.RecommendedTask
 import com.shlok.ezer.core.model.takeWhole
 import com.shlok.ezer.settings.TaskTemplate

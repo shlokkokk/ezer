@@ -7,8 +7,8 @@ import com.shlok.ezer.i18n.trPlural
 import com.shlok.ezer.task.ConfirmationCopy
 import com.shlok.ezer.task.ConfirmationNotifier
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.chat.ui.Exchange
-import com.shlok.ezer.chat.ui.ExchangeStatus
+import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.i18n.TaskStatusCopy
 
 data class CardRun(

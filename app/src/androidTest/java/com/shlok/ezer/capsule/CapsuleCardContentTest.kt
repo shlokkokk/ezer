@@ -71,7 +71,7 @@ class CapsuleCardContentTest {
         override fun captureScreen() { calls += "capture" }
         override fun dropScreen() { calls += "drop" }
         override fun hideCapsule() { calls += "hide" }
-        override fun setFollowUpMode(mode: com.shlok.ezer.chat.ui.FollowUpMode) { calls += "mode:$mode" }
+        override fun setFollowUpMode(mode: com.shlok.ezer.chat.FollowUpMode) { calls += "mode:$mode" }
         override fun teach() { calls += "teach" }
         override fun voiceChat() { calls += "voiceChat" }
     }
@@ -84,7 +84,7 @@ class CapsuleCardContentTest {
     private fun show(card: CardView, preview: Bitmap? = null, zoomed: Boolean = false, thread: ChatThread? = null, input: CardInputUi = CardInputUi()) {
         compose.setContent {
             EzerTheme(dark = false, reduceMotion = true) {
-                androidx.compose.runtime.CompositionLocalProvider(com.shlok.ezer.chat.ui.LocalScreenShots provides shots) {
+                androidx.compose.runtime.CompositionLocalProvider(com.shlok.ezer.ui.components.LocalScreenShots provides shots) {
                     CapsuleCard(card, preview, zoomed, actions, { if (it == null) null else "0:23" }, thread = thread, height = 420.dp, input = input)
                 }
             }
@@ -93,11 +93,11 @@ class CapsuleCardContentTest {
 
     
     private val at = java.time.LocalDateTime.of(2026, 10, 28, 19, 42).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
-    private val shots = com.shlok.ezer.chat.ui.ScreenShots { _, id ->
+    private val shots = com.shlok.ezer.ui.components.ScreenShots { _, id ->
         when (id) {
-            "s1" -> com.shlok.ezer.chat.ui.ShownScreen(com.shlok.ezer.core.screen.user.UserScreen("s1", at, "com.android.settings", "Settings"),
+            "s1" -> com.shlok.ezer.ui.components.ShownScreen(com.shlok.ezer.core.screen.user.UserScreen("s1", at, "com.android.settings", "Settings"),
                 Bitmap.createBitmap(90, 200, Bitmap.Config.ARGB_8888).asImageBitmap())
-            "s2" -> com.shlok.ezer.chat.ui.ShownScreen(com.shlok.ezer.core.screen.user.UserScreen("s2", at, "com.example.bank", "Bank", blocked = true), null)
+            "s2" -> com.shlok.ezer.ui.components.ShownScreen(com.shlok.ezer.core.screen.user.UserScreen("s2", at, "com.example.bank", "Bank", blocked = true), null)
             else -> null
         }
     }
@@ -186,7 +186,7 @@ class CapsuleCardContentTest {
         compose.waitUntil(5_000) { compose.onAllNodesWithText(tag, useUnmergedTree = true).fetchSemanticsNodes().size == 1 }
         compose.onAllNodesWithTag("screen-thumb", useUnmergedTree = true).assertCountEquals(1)
         compose.onNodeWithText("Any catch in item three?", useUnmergedTree = true).assertIsDisplayed()
-        compose.onNodeWithText(com.shlok.ezer.chat.ui.ScreenCopy.BLOCKED, useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText(com.shlok.ezer.i18n.ScreenCopy.BLOCKED, useUnmergedTree = true).assertIsDisplayed()
         compose.onAllNodesWithText("[[screen:", substring = true, useUnmergedTree = true).assertCountEquals(0)
         compose.onNodeWithTag("capsule-thread").performScrollToIndex(0)
         compose.waitUntil(5_000) { compose.onAllNodesWithText(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty() }
@@ -209,7 +209,7 @@ class CapsuleCardContentTest {
             Bitmap.createBitmap(90, 200, Bitmap.Config.ARGB_8888).asImageBitmap())
         show(CardView.Chat("c1", title = "t"), thread = idleThread(), input = CardInputUi(screen = pending))
         compose.onNodeWithTag("capsule-attachment").assertIsDisplayed()
-        compose.onNodeWithText(com.shlok.ezer.chat.ui.ScreenCopy.TAG, useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText(com.shlok.ezer.i18n.ScreenCopy.TAG, useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithText("Settings · 19:42", useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithTag("capsule-send").performClick()
         compose.onNodeWithTag("capsule-attachment-remove").performClick()
@@ -220,7 +220,7 @@ class CapsuleCardContentTest {
         val screen = com.shlok.ezer.core.screen.user.UserScreen("", at, "com.example.bank", "Bank", blocked = true)
         show(CardView.Chat("c1", title = "t"), thread = idleThread(),
             input = CardInputUi(screen = PendingScreen(com.shlok.ezer.core.screen.user.CapturedScreen(null, screen), null)))
-        compose.onNodeWithText(com.shlok.ezer.chat.ui.ScreenCopy.BLOCKED, useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText(com.shlok.ezer.i18n.ScreenCopy.BLOCKED, useUnmergedTree = true).assertIsDisplayed()
     }
 
     private fun chat(r: CardRun) = CardView.Chat(r.run.conversationId, r, CapsuleCards.content(r))

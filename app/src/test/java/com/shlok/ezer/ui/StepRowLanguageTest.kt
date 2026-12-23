@@ -8,8 +8,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import com.shlok.ezer.chat.ui.StepRow
-import com.shlok.ezer.chat.ui.StepState
+import com.shlok.ezer.chat.StepRow
+import com.shlok.ezer.chat.StepState
 
 class StepRowLanguageTest {
 

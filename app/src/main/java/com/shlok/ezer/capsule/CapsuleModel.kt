@@ -10,7 +10,7 @@ import com.shlok.ezer.core.agent.RunProgress
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.takeover.Takeover
 import com.shlok.ezer.task.SteerNote
-import com.shlok.ezer.chat.ui.Exchange
+import com.shlok.ezer.chat.Exchange
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 

@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.core.frontdesk.DeskTaskView
 import com.shlok.ezer.ui.components.GlassBackdrop
 import com.shlok.ezer.ui.components.GlassSurface

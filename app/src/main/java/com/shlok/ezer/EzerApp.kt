@@ -82,6 +82,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     ConversationStore.Owner,
     RunRecovery.Owner,
     com.shlok.ezer.chat.UserScreenFiles.Owner,
+    com.shlok.ezer.ui.components.ScreenShots.Owner,
     com.shlok.ezer.self.SelfUi.Owner,
     com.shlok.ezer.settings.McpServerStore.Owner,
     TeachRuntime.Owner,
@@ -443,6 +444,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     val conversationDeleter: ConversationDeleter by lazy { conversationDeleter(this) }
 
     
+    override val screenShots: com.shlok.ezer.ui.components.ScreenShots by lazy { StoredScreenShots(this) }
     override val userScreens: com.shlok.ezer.chat.UserScreenFiles by lazy { com.shlok.ezer.chat.UserScreenFiles(this) }
 
     

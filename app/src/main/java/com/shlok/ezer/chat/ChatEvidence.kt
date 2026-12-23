@@ -1,4 +1,4 @@
-package com.shlok.ezer.chat.ui
+package com.shlok.ezer.chat
 
 fun answerParts(answer: String, evidence: String? = null): Pair<String, String?> =
     evidence?.trim()?.takeIf { it.isNotEmpty() }?.let { answer.trim() to it } ?: splitEvidence(answer)

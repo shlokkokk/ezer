@@ -3,7 +3,7 @@ package com.shlok.ezer.capsule
 import org.junit.Rule
 import com.shlok.ezer.i18n.EnglishTexts
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.chat.ui.ScreenCopy
+import com.shlok.ezer.i18n.ScreenCopy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

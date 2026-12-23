@@ -153,7 +153,7 @@ class LiveRunTest {
             compose.mainClock.advanceTimeBy(250)
             DeviceTaskState.runs.value.firstOrNull { it !in before }
                 ?: chat.ui.value.exchanges.lastOrNull { it.goal == goal.trim() }
-                    ?.takeIf { it.status != com.shlok.ezer.chat.ui.ExchangeStatus.Working && it.deskTasks.isEmpty() }
+                    ?.takeIf { it.status != com.shlok.ezer.chat.ExchangeStatus.Working && it.deskTasks.isEmpty() }
                     ?.let { it.deskReply.orEmpty() }
         }
         val task = dispatched as? TaskRun

@@ -12,9 +12,9 @@ import com.shlok.ezer.settings.AccessibilityState
 import com.shlok.ezer.settings.Problem
 import org.junit.Test
 import com.shlok.ezer.chat.ui.ChatViewModel
-import com.shlok.ezer.chat.ui.Exchange
-import com.shlok.ezer.chat.ui.ExchangeStatus
-import com.shlok.ezer.chat.ui.StepRow
+import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.chat.ExchangeStatus
+import com.shlok.ezer.chat.StepRow
 import com.shlok.ezer.ui.firstThatStarts
 
 class StatusCopyTest {

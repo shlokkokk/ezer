@@ -21,6 +21,8 @@ import com.shlok.ezer.cap.sandbox.SharedFile
 import com.shlok.ezer.chat.WorkspaceResolver
 import com.shlok.ezer.cap.sandbox.AttachmentFailure
 import com.shlok.ezer.cap.sandbox.ImportResult
+import com.shlok.ezer.chat.ChatReduce
+import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.learn.memory.MemoryItem
@@ -50,11 +52,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.coroutines.CoroutineContext
-import com.shlok.ezer.chat.ui.ChatReduce.active
-import com.shlok.ezer.chat.ui.ChatReduce.reduce
-import com.shlok.ezer.chat.ui.ChatReduce.sizeLabel
-import com.shlok.ezer.chat.ui.ChatReduce.where
-import com.shlok.ezer.chat.ui.ChatReduce.withAttachments
+import com.shlok.ezer.chat.ChatReduce.active
+import com.shlok.ezer.chat.ChatReduce.reduce
+import com.shlok.ezer.chat.ChatReduce.sizeLabel
+import com.shlok.ezer.chat.ChatReduce.where
+import com.shlok.ezer.chat.ChatReduce.withAttachments
 import com.shlok.ezer.files.ui.LibraryAddPlan
 import com.shlok.ezer.files.ui.LibraryAttachmentResult
 import com.shlok.ezer.files.ui.LibraryFileHandle

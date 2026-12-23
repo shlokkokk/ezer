@@ -6,6 +6,8 @@ import com.shlok.ezer.chat.DeleteBatch
 import com.shlok.ezer.chat.SharedDraft
 import com.shlok.ezer.chat.SharedDraftAttachment
 import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.contracts.TaskRunNotes
 import kotlinx.coroutines.Job
@@ -13,7 +15,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-import com.shlok.ezer.chat.ui.ChatReduce.fromTurn
+import com.shlok.ezer.chat.ChatReduce.fromTurn
 import com.shlok.ezer.files.ui.LibraryFileHandle
 
 internal class ChatSession(private val vm: ChatViewModel) {

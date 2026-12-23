@@ -3,6 +3,8 @@ package com.shlok.ezer.chat.ui
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.shlok.ezer.chat.ExchangeStatus
+import com.shlok.ezer.chat.Exchange
 
 class TurnGapTest {
     private fun desk(goal: String, reply: String) =

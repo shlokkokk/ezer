@@ -1,5 +1,7 @@
 package com.shlok.ezer.chat.ui
 import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.contracts.SteerNote
@@ -10,11 +12,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import com.shlok.ezer.chat.ui.ChatReduce.active
-import com.shlok.ezer.chat.ui.ChatReduce.needsUser
-import com.shlok.ezer.chat.ui.ChatReduce.reduce
-import com.shlok.ezer.chat.ui.ChatReduce.rows
-import com.shlok.ezer.chat.ui.ChatReduce.state
+import com.shlok.ezer.chat.ChatReduce.active
+import com.shlok.ezer.chat.ChatReduce.needsUser
+import com.shlok.ezer.chat.ChatReduce.reduce
+import com.shlok.ezer.chat.ChatReduce.rows
+import com.shlok.ezer.chat.ChatReduce.state
 
 internal class ChatLiveFollow(private val vm: ChatViewModel, private val session: ChatSession) {
     private var autoReadKey by session::autoReadKey

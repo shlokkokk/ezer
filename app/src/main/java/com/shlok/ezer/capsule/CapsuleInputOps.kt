@@ -15,8 +15,8 @@ import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.core.screen.user.CapturedScreen
 import com.shlok.ezer.core.screen.user.UserScreenMessage
 import com.shlok.ezer.task.TaskService
-import com.shlok.ezer.chat.ui.FollowUpMode
-import com.shlok.ezer.chat.ui.ScreenCopy
+import com.shlok.ezer.chat.FollowUpMode
+import com.shlok.ezer.i18n.ScreenCopy
 import com.shlok.ezer.ui.components.screenThumbnail
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay

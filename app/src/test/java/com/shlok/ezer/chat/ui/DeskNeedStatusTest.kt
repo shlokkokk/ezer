@@ -6,6 +6,9 @@ import com.shlok.ezer.task.TaskGate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.shlok.ezer.chat.ExchangeStatus
+import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.chat.ChatReduce
 
 class DeskNeedStatusTest {
     @Test fun takeoverKeepsReasonMessageAndPaymentLines() {

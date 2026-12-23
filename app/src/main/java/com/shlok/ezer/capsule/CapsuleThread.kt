@@ -9,10 +9,10 @@ import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.tool.PACKAGE_NAME_RE
 import com.shlok.ezer.i18n.TaskStatusCopy
-import com.shlok.ezer.chat.ui.answerParts
+import com.shlok.ezer.chat.answerParts
 import com.shlok.ezer.task.SteerNote
-import com.shlok.ezer.chat.ui.steerLabel
-import com.shlok.ezer.chat.ui.steersAroundDraft
+import com.shlok.ezer.chat.steerLabel
+import com.shlok.ezer.chat.steersAroundDraft
 
 sealed interface ThreadItem {
     val key: String

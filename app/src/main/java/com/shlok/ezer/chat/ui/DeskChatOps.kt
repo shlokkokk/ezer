@@ -4,6 +4,7 @@ import com.shlok.ezer.R
 import com.shlok.ezer.chat.BranchWorkspace
 import com.shlok.ezer.chat.RetryAttachmentStatus
 import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.chat.ChatReduce
 import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.frontdesk.DeskBrain
@@ -22,6 +23,8 @@ import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.settings.Problem
 import com.shlok.ezer.chat.DeskReports
+import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.chat.ExchangeStatus
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
