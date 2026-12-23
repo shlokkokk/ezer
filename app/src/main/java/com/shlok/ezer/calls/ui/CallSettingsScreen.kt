@@ -50,8 +50,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
-import com.shlok.ezer.chat.ui.readiness
-import com.shlok.ezer.memory.ui.Row
 import com.shlok.ezer.settings.ui.models.Page
 
 /** The current call and receiving controls come first; the rest expands without changing pages. */

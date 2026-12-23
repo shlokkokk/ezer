@@ -36,7 +36,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
-import com.shlok.ezer.settings.ui.models.Page
 
 private const val TRACE_REFRESH_MS = 1_000L
 

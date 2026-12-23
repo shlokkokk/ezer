@@ -4,7 +4,6 @@ import com.shlok.ezer.diag.EzerLog
 import android.graphics.Bitmap
 import android.view.Gravity
 import android.widget.Toast
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
 import com.shlok.ezer.cap.phone.a11y.MainScreenCapture
 import com.shlok.ezer.cap.phone.a11y.OverlayConceal

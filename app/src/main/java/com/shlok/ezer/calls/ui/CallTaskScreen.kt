@@ -49,8 +49,6 @@ import com.shlok.ezer.core.calls.PhoneCallScene
 import com.shlok.ezer.ui.components.*
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
-import com.shlok.ezer.chat.ui.draft
-import com.shlok.ezer.memory.ui.Row
 
 /** A private draft in the workspace, never a saved call profile or background request. */
 @Stable

@@ -63,7 +63,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.browser.PageAskMode
 import com.shlok.ezer.browser.PageAskModel
 import com.shlok.ezer.browser.PageConversations
@@ -117,10 +116,6 @@ import com.shlok.ezer.chat.ui.ChatViewModel
 import com.shlok.ezer.chat.ui.Exchange
 import com.shlok.ezer.chat.ui.ExchangeStatus
 import com.shlok.ezer.chat.ui.SITE_PREFIX
-import com.shlok.ezer.chat.ui.draft
-import com.shlok.ezer.chat.ui.exchange
-import com.shlok.ezer.settings.ui.models.Page
-import com.shlok.ezer.settings.ui.models.pick
 import com.shlok.ezer.ui.ToolLabels
 
 object PageAskCopy {

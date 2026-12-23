@@ -22,7 +22,6 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerShapes
-import com.shlok.ezer.memory.ui.Row
 import com.shlok.ezer.ui.MarkdownBlocks
 import com.shlok.ezer.ui.MarkdownDocument
 import com.shlok.ezer.ui.MdBlock

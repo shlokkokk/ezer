@@ -20,7 +20,6 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import com.shlok.ezer.memory.ui.Row
 
 @Composable
 internal fun CallVoiceProfilesScreen(runtime: CallRuntime, onBack: () -> Unit) {

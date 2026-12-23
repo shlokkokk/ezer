@@ -49,7 +49,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import com.shlok.ezer.settings.ui.models.KeyPoolSection
 import com.shlok.ezer.settings.ui.models.choose
 import com.shlok.ezer.settings.ui.models.edit
-import com.shlok.ezer.ui.Route
 
 enum class JevPreset(val endpoint: String?, val model: String?, val protocol: DecisionProtocol?) {
     Google(DecisionConfig.GOOGLE_ENDPOINT, DecisionConfig.GOOGLE_MODEL, DecisionProtocol.Google),

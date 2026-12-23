@@ -4,7 +4,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.voice.ui.VoiceCopy
 import com.shlok.ezer.voice.HoldToTalk
 import com.shlok.ezer.voice.SpeechChoice

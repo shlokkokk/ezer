@@ -39,18 +39,15 @@ browser -> chat
 browser -> diag
 browser -> i18n
 browser -> platform
-browser -> settings
 browser -> takeover
 browser -> task
 browser -> ui
 calls -> cap
 calls -> channel
-calls -> chat
 calls -> device
 calls -> diag
 calls -> frontdesk
 calls -> i18n
-calls -> memory
 calls -> platform
 calls -> settings
 calls -> shell
@@ -125,7 +122,6 @@ export -> record
 export -> ui
 files -> cap
 files -> chat
-files -> memory
 files -> settings
 files -> task
 files -> ui
@@ -197,7 +193,6 @@ sandbox -> cap
 self -> contracts
 selfcheck -> about
 selfcheck -> cap
-selfcheck -> chat
 selfcheck -> device
 selfcheck -> i18n
 selfcheck -> settings
