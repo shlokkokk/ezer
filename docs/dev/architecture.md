@@ -39,7 +39,7 @@ Build rules shared by the modules (SDK levels, Java level, lint, unit test setup
 There is also an optional standalone Go gateway, `companions/relay/`, for single-user, single-device public remote CLI / MCP. It is not part of the APK; the phone connects to it over outbound WSS. Deployment and phone authentication are in [remote-mcp.md](remote-mcp.md).
 
 ```
- Chat page (app/chat/ui DeskChatOps)   Voice calls (VoiceDeskBridge)
+ Chat page (chat/ui/DeskChatOps.kt)    Voice calls (VoiceDeskBridge)
           └──────────┬──────────┘
           FrontDesk (core/frontdesk, one per chat, managed by DeskRegistry): talks with the user, dispatches, adds, relays answers, cancels
                      │ DeskTaskPort (feature/calls/frontdesk/AppDeskTaskPort.kt)
