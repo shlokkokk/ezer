@@ -10,7 +10,7 @@ import android.telecom.TelecomManager
 import com.shlok.ezer.shell.IEzerShell
 
 /** Manages Ezer's own Telecom registration and ongoing-call permission. */
-internal class CallTelecomAccess(private val context: Context) {
+class CallTelecomAccess(private val context: Context) {
     private val telecom get() = context.getSystemService(TelecomManager::class.java)
     private val journal = context.getSharedPreferences("ezer_call_access", Context.MODE_PRIVATE)
     private val pkg = context.packageName.also { check(it.matches(Regex("[A-Za-z0-9_.]+"))) }

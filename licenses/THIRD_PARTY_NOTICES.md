@@ -6,9 +6,10 @@
 - License: Apache-2.0
 - Usage: The calls feature (dialing, answering, hanging up, AI answering, human takeover, PCM audio bridge, realtime voice client) is incorporated under the upstream
   Apache-2.0 license, covering:
-  - `app/src/main/java/com/shlok/ezer/calls/`
+  - `feature/calls/src/main/java/com/shlok/ezer/calls/`
   - `device/src/main/java/com/shlok/ezer/cap/phone/shell/ShellCallAudio.kt`
   - `core/src/main/kotlin/com/shlok/ezer/core/calls/`
+  - `feature/calls/src/test/java/com/shlok/ezer/calls/`
   - `app/src/test/java/com/shlok/ezer/calls/`
   - `device/src/test/java/com/shlok/ezer/cap/phone/shell/ShellCallAudioTest.kt`
   - `core/src/test/kotlin/com/shlok/ezer/core/mcp/McpCallToolsTest.kt`

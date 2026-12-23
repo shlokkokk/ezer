@@ -205,10 +205,10 @@ class MiniApps private constructor(context: Context) {
     }
 
     
-    internal fun selfTest(): List<String> = SqlDbChecks.run(AndroidSqlOpener, File(app.cacheDir, SELF_TEST_DIR))
+    fun selfTest(): List<String> = SqlDbChecks.run(AndroidSqlOpener, File(app.cacheDir, SELF_TEST_DIR))
 
     
-    internal suspend fun probeSelfTest(): List<String> {
+    suspend fun probeSelfTest(): List<String> {
         val m = MiniAppManifest(
             name = "Probe self-test",
             tables = mapOf("entries" to TableDecl(mapOf("note" to ColumnDecl(ColType.text)))),

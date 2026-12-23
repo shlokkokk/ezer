@@ -174,6 +174,7 @@ In `:feature:memory` (`feature/memory/…`):
 
 | Package | Contents |
 |---|---|
+| `memory/` | Pages for memory and personal skills |
 | `teach/` | Teach Ezer (§11) |
 
 In `:feature:channels` (`feature/channels/…`):
