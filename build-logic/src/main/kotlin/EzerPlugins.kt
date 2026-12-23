@@ -10,7 +10,10 @@ import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.getByType
 import org.gradle.kotlin.dsl.project
+import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.dsl.KotlinBaseExtension
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import java.io.File
 
 private const val MIN_SDK = 29
 private const val JVM = 17
@@ -29,6 +32,19 @@ private fun Project.android(extension: CommonExtension) {
     extension.lint.lintConfig = rootProject.file("app/lint.xml")
     file("lint-baseline.xml").takeIf { it.isFile }?.let { extension.lint.baseline = it }
     extensions.configure<KotlinBaseExtension> { jvmToolchain(JVM) }
+    testsSeeInternals()
+}
+
+/**
+ * Tests may use `internal` names of the Android modules they are built on, so nothing has to become public for a test.
+ * App and feature code may not. `:core` stays closed, as it always was.
+ */
+private fun Project.testsSeeInternals() {
+    val root = rootDir.path + File.separator
+    val core = rootDir.resolve("core").path + File.separator
+    tasks.withType<KotlinCompile>().matching { it.name.endsWith("TestKotlin") }.configureEach {
+        friendPaths.from(libraries.filter { it.path.startsWith(root) && !it.path.startsWith(core) })
+    }
 }
 
 private fun Project.unitTests() = dependencies {
