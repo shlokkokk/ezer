@@ -93,7 +93,7 @@ cd companions/relay
 go test -race ./...
 go vet ./...
 cd ../..
-./gradlew :core:test :app:testDebugUnitTest :core:cliTest :core:relayTest
+./gradlew :core:test testDebugUnitTest :core:cliTest :core:relayTest
 ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest -PdevInstall
 ```
 
