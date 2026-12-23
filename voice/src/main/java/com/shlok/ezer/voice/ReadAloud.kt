@@ -45,7 +45,7 @@ internal suspend fun readAloudMigrated(
     play(model, speechRequests(text, state.voice, state.speed), streamable(state.speed))
 }
 
-internal suspend fun speakReadAloud(context: Context, voiceSettings: VoiceSettings, player: VoicePlayer, text: String) {
+suspend fun speakReadAloud(context: Context, voiceSettings: VoiceSettings, player: VoicePlayer, text: String) {
     val voiceModels = VoiceModelEnvironment.get(context)
     if (voiceModels.tts.migrated) {
         readAloudMigrated(
@@ -65,7 +65,7 @@ internal suspend fun speakReadAloud(context: Context, voiceSettings: VoiceSettin
     }
 }
 
-internal fun streamable(speed: Float): Boolean = speed == 1f
+fun streamable(speed: Float): Boolean = speed == 1f
 
 private fun speechRequests(text: String, voice: String, speed: Float): List<TtsRequest> =
     splitForSpeech(text).map { segment -> TtsRequest(segment, voice.ifBlank { null }, speed, "wav") }

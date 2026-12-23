@@ -7,7 +7,7 @@ import com.shlok.ezer.voice.model.adapters.realtimeProfile
 
 /** Reads and writes only Realtime selection; resolution and connection work happen through the registry. */
 class RealtimeSelectionController(private val environment: VoiceModelEnvironment) {
-    internal val catalog: VoiceCatalogStore get() = environment.catalog
+    val catalog: VoiceCatalogStore get() = environment.catalog
     val migrated: Boolean get() = environment.catalog.state.value.legacyMigrationComplete
 
     fun current(): VoiceModelRef? = environment.catalog.state.value.selections.realtime

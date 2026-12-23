@@ -36,7 +36,7 @@ data class LiveVoiceConfig(
 }
 
 /** The realtime dialogue API uses JSON WebSocket text frames with Base64 PCM. */
-internal object LiveVoiceProtocol {
+object LiveVoiceProtocol {
     const val INPUT_RATE = 16_000
     const val OUTPUT_RATE = 24_000
     const val CHUNK_BYTES = 640 // 20 ms of 16 kHz mono s16le.

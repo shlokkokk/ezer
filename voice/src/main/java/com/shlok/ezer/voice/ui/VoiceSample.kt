@@ -12,7 +12,7 @@ internal fun hasUiTranslation(locale: Locale): Boolean {
     return code.isNotEmpty() && AppLanguage.entries.any { it.language == code }
 }
 
-internal fun voiceSample(context: Context, voiceLocale: Locale? = null): String {
+fun voiceSample(context: Context, voiceLocale: Locale? = null): String {
     val locale = voiceLocale?.takeIf(::hasUiTranslation) ?: return tr(R.string.voice_try_sample)
     val config = Configuration(context.resources.configuration).apply { setLocale(locale) }
     return context.createConfigurationContext(config).getString(R.string.voice_try_sample)

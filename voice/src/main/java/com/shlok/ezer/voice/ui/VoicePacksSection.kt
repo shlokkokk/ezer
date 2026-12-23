@@ -234,7 +234,7 @@ private fun Modifier.topDivider(color: Color): Modifier = drawBehind {
 }
 
 @Composable
-internal fun languagesText(entry: VoicePackEntry): String {
+fun languagesText(entry: VoicePackEntry): String {
     val locale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
     return if (entry.languages.size <= MAX_NAMED_LANGUAGES) {
         entry.languages.joinToString(if (locale.language == "ja") "\u3001" else ", ") { code ->
@@ -258,7 +258,7 @@ private fun noticeText(n: VoicePackNotice): String {
 }
 
 @Composable
-internal fun rememberResumeCount(): Int {
+fun rememberResumeCount(): Int {
     var count by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) {
         count++
@@ -268,7 +268,7 @@ internal fun rememberResumeCount(): Int {
 }
 
 @Composable
-internal fun voicePackBadge(environment: VoiceModelEnvironment, snapshot: VoiceCatalogSnapshot, resumed: Int): (VoiceOption) -> String? {
+fun voicePackBadge(environment: VoiceModelEnvironment, snapshot: VoiceCatalogSnapshot, resumed: Int): (VoiceOption) -> String? {
     val label = stringResource(R.string.voice_pack_needs_download)
     val missing = remember(snapshot, resumed) {
         snapshot.models.filter { it.serviceId == OnDeviceCatalog.SERVICE_ID }

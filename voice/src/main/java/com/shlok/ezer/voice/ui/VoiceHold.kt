@@ -136,7 +136,7 @@ internal fun voiceAim(finger: Offset, card: Rect, upPx: Float, cancelLiftPx: Flo
     else -> VoiceAim.Fill
 }
 
-internal sealed interface VoiceSheet {
+sealed interface VoiceSheet {
     data object Permission : VoiceSheet
     
     data object MicBlocked : VoiceSheet
@@ -146,7 +146,7 @@ internal sealed interface VoiceSheet {
 }
 
 @Composable
-internal fun HeardText(stable: String, tail: String, style: androidx.compose.ui.text.TextStyle, maxLines: Int, modifier: Modifier = Modifier) {
+fun HeardText(stable: String, tail: String, style: androidx.compose.ui.text.TextStyle, maxLines: Int, modifier: Modifier = Modifier) {
     val c = EzerTheme.colors
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
@@ -175,7 +175,7 @@ internal fun onDeviceFailureText(error: VoiceModelError.OnDeviceFailed): Int {
     return if (corrupt) R.string.voice_pack_corrupt_error else R.string.voice_on_device_failed
 }
 
-internal object VoiceCopy {
+object VoiceCopy {
     
     private val sentenceEnd = setOf('\u3002', '\uff01', '\uff1f', '\uff1b', '!', '?', ';', '.', '…', '\n')
 
@@ -254,11 +254,11 @@ internal object VoiceCopy {
 }
 
 @Stable
-internal class VoiceHold(private val voice: VoiceSource, private val scope: CoroutineScope) {
+class VoiceHold(private val voice: VoiceSource, private val scope: CoroutineScope) {
     val hold = HoldToTalk(clock = SystemClock::elapsedRealtime, maxMs = MAX_MS, minMs = MIN_TOTAL_MS - HOLD_MS)
 
     
-    internal val engineUsable: Boolean get() = voice.spec() !is SpeechEngineSpec.Unavailable
+    val engineUsable: Boolean get() = voice.spec() !is SpeechEngineSpec.Unavailable
 
     
     fun explainUnavailable() {
@@ -330,7 +330,7 @@ internal class VoiceHold(private val voice: VoiceSource, private val scope: Coro
 private val IdleState = MutableStateFlow<HoldToTalk.State>(HoldToTalk.State.Idle)
 
 @Composable
-internal fun rememberVoiceHold(voice: VoiceSource?, onText: (String) -> Unit, onSend: ((String) -> Unit)? = null): VoiceHold? {
+fun rememberVoiceHold(voice: VoiceSource?, onText: (String) -> Unit, onSend: ((String) -> Unit)? = null): VoiceHold? {
     val off = remember(voice) {
         val spec = voice?.spec()
         voice == null || (spec is SpeechEngineSpec.Unavailable && spec.why == SpeechEngineSpec.Why.Off)
@@ -389,10 +389,10 @@ internal fun rememberVoiceHold(voice: VoiceSource?, onText: (String) -> Unit, on
 }
 
 @Composable
-internal fun voiceState(vh: VoiceHold?): HoldToTalk.State = (vh?.hold?.state ?: IdleState).collectAsState().value
+fun voiceState(vh: VoiceHold?): HoldToTalk.State = (vh?.hold?.state ?: IdleState).collectAsState().value
 
 @Composable
-internal fun Modifier.holdToTalk(vh: VoiceHold, onTap: () -> Unit): Modifier {
+fun Modifier.holdToTalk(vh: VoiceHold, onTap: () -> Unit): Modifier {
     val density = LocalDensity.current
     val cancelLift = with(density) { CancelLift.toPx() }
     val sendLift = with(density) { SendLift.toPx() }
@@ -453,7 +453,7 @@ internal fun Modifier.holdToTalk(vh: VoiceHold, onTap: () -> Unit): Modifier {
 }
 
 @Composable
-internal fun VoiceBarCover(vh: VoiceHold, state: HoldToTalk.State, reduceMotion: Boolean, modifier: Modifier = Modifier) {
+fun VoiceBarCover(vh: VoiceHold, state: HoldToTalk.State, reduceMotion: Boolean, modifier: Modifier = Modifier) {
     val s = state as? HoldToTalk.State.Listening
     if (!vh.holding || s == null) return
     val c = EzerTheme.colors
@@ -474,7 +474,7 @@ internal fun VoiceBarCover(vh: VoiceHold, state: HoldToTalk.State, reduceMotion:
 }
 
 @Composable
-internal fun VoiceWave(level: Float, flat: Boolean, reduceMotion: Boolean, color: Color) {
+fun VoiceWave(level: Float, flat: Boolean, reduceMotion: Boolean, color: Color) {
     val loud by animateFloatAsState(if (flat) 0f else level.coerceIn(0f, 1f), if (reduceMotion) snap() else tween(120), label = "wave-level")
     val phase = if (reduceMotion || flat) 0f else rememberInfiniteTransition(label = "wave").animateFloat(
         0f, (2 * Math.PI).toFloat(), infiniteRepeatable(tween(1000, easing = LinearEasing), RepeatMode.Restart), label = "wave-phase",
@@ -492,7 +492,7 @@ internal fun VoiceWave(level: Float, flat: Boolean, reduceMotion: Boolean, color
 private const val WAVE_BARS = 14
 
 @Composable
-internal fun VoiceFloat(vh: VoiceHold, state: HoldToTalk.State, title: String, backdrop: GlassBackdrop?, reduceMotion: Boolean) {
+fun VoiceFloat(vh: VoiceHold, state: HoldToTalk.State, title: String, backdrop: GlassBackdrop?, reduceMotion: Boolean) {
     val gap = with(LocalDensity.current) { 12.dp.roundToPx() }
     val listening = state as? HoldToTalk.State.Listening
     val last = remember { arrayOfNulls<HoldToTalk.State.Listening>(1) }
@@ -623,7 +623,7 @@ private fun VoiceToast(text: String) {
 }
 
 @Composable
-internal fun VoiceConverting(modifier: Modifier = Modifier) {
+fun VoiceConverting(modifier: Modifier = Modifier) {
     val c = EzerTheme.colors
     Row(modifier.testTag("voice-converting"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Spinner(Modifier.size(13.dp), spinning = !EzerTheme.reduceMotion, track = c.accentSoft, head = c.accent)
@@ -632,7 +632,7 @@ internal fun VoiceConverting(modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun VoicePlaceholder(text: String, modifier: Modifier = Modifier) {
+fun VoicePlaceholder(text: String, modifier: Modifier = Modifier) {
     val c = EzerTheme.colors
     Row(modifier.fillMaxWidth()) {
         Text(text, style = EzerType.Body, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -640,7 +640,7 @@ internal fun VoicePlaceholder(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun Modifier.voiceDim(on: Boolean, reduceMotion: Boolean): Modifier {
+fun Modifier.voiceDim(on: Boolean, reduceMotion: Boolean): Modifier {
     val p by animateFloatAsState(if (on) 1f else 0f, if (reduceMotion) snap() else tween(250), label = "voice-dim")
     if (p == 0f) return this
     return graphicsLayer {
@@ -654,7 +654,7 @@ internal fun Modifier.voiceDim(on: Boolean, reduceMotion: Boolean): Modifier {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun VoiceSheetHost(
+fun VoiceSheetHost(
     vh: VoiceHold,
     onPickSpeech: () -> Unit,
     onOpenVoicePacks: () -> Unit = {},

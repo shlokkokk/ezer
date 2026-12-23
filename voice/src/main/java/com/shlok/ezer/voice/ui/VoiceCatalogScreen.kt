@@ -102,7 +102,7 @@ internal fun systemModelDisplayNameRes(model: VoiceModel): Int? = when {
 
 /** Display name for a catalog model; the built-in system models render a localized resource. */
 @Composable
-internal fun voiceModelDisplayName(model: VoiceModel): String =
+fun voiceModelDisplayName(model: VoiceModel): String =
     systemModelDisplayNameRes(model)?.let { stringResource(it) } ?: model.displayName
 
 @Composable

@@ -9,7 +9,7 @@ class CallPlaybackTruncation internal constructor(
 ) {
     private data class Part(val itemId: String, val index: Int, var frames: Long = 0, var complete: Boolean = false)
     private val parts = mutableListOf<Part>()
-    internal val hasAudio get() = parts.isNotEmpty()
+    val hasAudio get() = parts.isNotEmpty()
 
     internal fun observe(event: LiveVoiceEvent) {
         when (event) {
@@ -25,7 +25,7 @@ class CallPlaybackTruncation internal constructor(
         }
     }
 
-    internal fun interrupt(playedFrames: Long): Boolean {
+    fun interrupt(playedFrames: Long): Boolean {
         var remaining = playedFrames.coerceAtLeast(0L)
         val sent = parts.all { part ->
             val heard = minOf(remaining, part.frames)

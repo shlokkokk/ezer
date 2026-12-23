@@ -66,7 +66,7 @@ class SpeechSettings(private val prefs: SharedPreferences, private val cipher: K
     fun hasBailianKey(region: BailianRegion): Boolean = prefs.contains(bailianKeyName(region))
 
     
-    internal fun saveBailian(apiKey: String, choice: SpeechChoice.Bailian) {
+    fun saveBailian(apiKey: String, choice: SpeechChoice.Bailian) {
         require(BailianProtocol.validModel(choice.model) && BailianProtocol.workspace(choice.workspace) == choice.workspace)
         val edit = prefs.edit()
         if (apiKey.isNotBlank()) {
@@ -91,7 +91,7 @@ class SpeechSettings(private val prefs: SharedPreferences, private val cipher: K
     fun bailianWorkspace(region: BailianRegion): String =
         prefs.getString(bailianWorkspaceName(region), null)?.let(BailianProtocol::workspace).orEmpty()
 
-    internal fun bailianKey(region: BailianRegion): String? = runCatching {
+    fun bailianKey(region: BailianRegion): String? = runCatching {
         val encrypted = prefs.getString(bailianKeyName(region), null) ?: return null
         String(cipher.decrypt(Base64.getDecoder().decode(encrypted)), Charsets.UTF_8).takeIf(String::isNotBlank)
     }.getOrNull()
@@ -116,7 +116,7 @@ class SpeechSettings(private val prefs: SharedPreferences, private val cipher: K
     val hasLive: Boolean get() = lastLive != null
 
     /** Reads all still-addressable legacy choices without changing the rollback store. */
-    internal fun legacySnapshot(): LegacySpeechSnapshot {
+    fun legacySnapshot(): LegacySpeechSnapshot {
         val selected = _choice.value
         val bailianCredentials = mutableMapOf<BailianRegion, VoiceCredentials>()
         val bailianChoices = BailianRegion.entries.mapNotNull { region ->

@@ -54,7 +54,7 @@ import com.shlok.ezer.ui.components.Page
 data class LiveProbeUi(val testing: Boolean = false, val error: String? = null)
 
 @Composable
-internal fun LiveServiceRow(
+fun LiveServiceRow(
     title: String, subtitle: String, selected: Boolean, configured: Boolean, first: Boolean, tag: String,
     onPick: () -> Unit, onOpen: () -> Unit,
 ) {
@@ -92,7 +92,7 @@ enum class FunAsrTab { Local, Singapore;
     }
 }
 
-internal fun funAsrTabName(tab: FunAsrTab): String = when (tab) {
+fun funAsrTabName(tab: FunAsrTab): String = when (tab) {
     FunAsrTab.Local -> tr(R.string.speech_funasr_tab_local)
     FunAsrTab.Singapore -> tr(R.string.speech_bailian_tab, tr(R.string.speech_bailian_singapore))
 }

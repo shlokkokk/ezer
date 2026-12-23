@@ -8,7 +8,7 @@ import com.shlok.ezer.core.model.TtsModel
  * Maps a catalog TTS protocol to the settings protocol family used for capability hints. Vendor protocols
  * deliver WAV/PCM only, the same output family as the device engine.
  */
-internal fun TtsProtocol.settingsProtocol(): com.shlok.ezer.settings.TtsProtocol = when (this) {
+fun TtsProtocol.settingsProtocol(): com.shlok.ezer.settings.TtsProtocol = when (this) {
     TtsProtocol.OpenAiSpeech -> com.shlok.ezer.settings.TtsProtocol.OpenAiSpeech
     TtsProtocol.GeminiTts -> com.shlok.ezer.settings.TtsProtocol.GeminiTts
     else -> com.shlok.ezer.settings.TtsProtocol.AndroidSystem
@@ -16,7 +16,7 @@ internal fun TtsProtocol.settingsProtocol(): com.shlok.ezer.settings.TtsProtocol
 
 /** Reads and writes only TTS selection; resolution and protocol work happen when speech is actually used. */
 class TtsSelectionController(private val environment: VoiceModelEnvironment) {
-    internal val catalog: VoiceCatalogStore get() = environment.catalog
+    val catalog: VoiceCatalogStore get() = environment.catalog
     val migrated: Boolean get() = environment.catalog.state.value.legacyMigrationComplete
 
     fun current(): VoiceModelRef? = environment.catalog.state.value.selections.tts

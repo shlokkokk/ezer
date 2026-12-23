@@ -47,7 +47,7 @@ internal class VoiceWait(private val scope: CoroutineScope, private val onTimeou
     }
 }
 
-internal class HoldTalk(
+class HoldTalk(
     private val context: Context,
     private val voice: () -> VoiceSource,
     private val scope: CoroutineScope,

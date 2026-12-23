@@ -11,7 +11,7 @@ import kotlinx.serialization.json.*
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /** OpenAI GA Realtime WebSocket messages. The phone audio bridge supplies 16 kHz PCM. */
-internal object OpenAiCallProtocol {
+object OpenAiCallProtocol {
     const val ENDPOINT = "wss://api.openai.com/v1/realtime"
     const val MODEL = "gpt-realtime-2.1"
     

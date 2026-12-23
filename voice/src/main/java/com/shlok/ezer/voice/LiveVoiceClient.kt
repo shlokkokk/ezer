@@ -33,7 +33,7 @@ import okhttp3.WebSocketListener
 import okio.ByteString
 
 class LiveVoiceCredentials(apiKey: String = "") {
-    internal val apiKey = apiKey.trim()
+    val apiKey = apiKey.trim()
 
     /** Safe to send as an HTTP header value. */
     val valid: Boolean get() = apiKey.isNotEmpty() && apiKey.length <= 1024 && apiKey.all { it in '!'..'~' }

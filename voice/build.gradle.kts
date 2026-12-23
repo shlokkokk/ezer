@@ -22,6 +22,7 @@ dependencies {
     implementation(libs.okhttp)
     // Only to compile: the app packs the speech engine, so it is in the APK once.
     compileOnly(files("../app/libs/sherpa-onnx-2.0.3-static.aar"))
+    testImplementation(files("../app/libs/sherpa-onnx-2.0.3-static.aar"))
     testImplementation(testFixtures(project(":platform")))
     testImplementation(testFixtures(project(":device")))
     testImplementation(libs.okhttp.mockwebserver)

@@ -11,7 +11,7 @@ import kotlinx.coroutines.withTimeout
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
-internal interface LiveAsrProtocol {
+interface LiveAsrProtocol {
     
     fun opening(): List<String>
 
@@ -25,7 +25,7 @@ internal interface LiveAsrProtocol {
     fun read(message: String): LiveAsrUpdate
 }
 
-internal sealed interface LiveAsrUpdate {
+sealed interface LiveAsrUpdate {
     
     data object Started : LiveAsrUpdate
 
@@ -41,7 +41,7 @@ internal sealed interface LiveAsrUpdate {
 
 internal class LiveAsrError(val code: String, val auth: Boolean = false) : IOException("ASR error $code")
 
-internal interface LiveAsrSocket {
+interface LiveAsrSocket {
     
     val incoming: ReceiveChannel<String>
     fun sendText(text: String)
@@ -49,7 +49,7 @@ internal interface LiveAsrSocket {
     fun close()
 }
 
-internal class LiveAsrTransport(private val client: OkHttpClient = streamingAsrHttp) {
+class LiveAsrTransport(private val client: OkHttpClient = streamingAsrHttp) {
     suspend fun connect(url: String, headers: Map<String, String> = emptyMap()): LiveAsrSocket {
         val request = Request.Builder().url(url).apply { headers.forEach { (k, v) -> header(k, v) } }.build()
         val socket = openAsrWebSocket(client, request, 64, fromText = { it }, fromBytes = { it.utf8() }, size = String::length)
@@ -145,7 +145,7 @@ private class LiveAsrStream(
     override fun close() { socket?.close() }
 }
 
-internal suspend fun probeLiveAsr(protocol: LiveAsrProtocol, connect: suspend () -> LiveAsrSocket, timeoutMs: Long = 8_000) {
+suspend fun probeLiveAsr(protocol: LiveAsrProtocol, connect: suspend () -> LiveAsrSocket, timeoutMs: Long = 8_000) {
     withTimeout(timeoutMs) {
         val socket = connect()
         try {

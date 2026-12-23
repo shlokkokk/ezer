@@ -72,7 +72,7 @@ import com.shlok.ezer.ui.components.Page
 
 /** Catalog state, probes and account actions shared by the voice pages; one per page, players stop with it. */
 @Composable
-internal fun rememberVoiceCatalogViewModel(voiceModels: VoiceModelEnvironment): VoiceCatalogViewModel {
+fun rememberVoiceCatalogViewModel(voiceModels: VoiceModelEnvironment): VoiceCatalogViewModel {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val player = remember { VoicePlayer(context) }
@@ -103,21 +103,21 @@ internal fun rememberVoiceCatalogViewModel(voiceModels: VoiceModelEnvironment): 
     return viewModel
 }
 
-internal fun selectReadAloud(voiceModels: VoiceModelEnvironment, settings: VoiceSettings, ref: VoiceModelRef) {
+fun selectReadAloud(voiceModels: VoiceModelEnvironment, settings: VoiceSettings, ref: VoiceModelRef) {
     val switching = voiceModels.tts.migrated && voiceModels.tts.current() != ref
     voiceModels.tts.select(ref)
     if (switching) settings.setVoice("")
 }
 
 /** Writes a chat-account offer into the catalog the first time it is picked or tested. */
-internal fun VoiceCatalogViewModel.ensureInCatalog(choice: VoiceOption): VoiceModelRef {
+fun VoiceCatalogViewModel.ensureInCatalog(choice: VoiceOption): VoiceModelRef {
     val provider = choice.provider ?: return choice.ref
     val offer = choice.offer ?: return choice.ref
     return ProviderVoiceOffers.adopt(catalog, provider, offer, choice.ref.capability)
 }
 
 /** Runs the capability's own test: a real sentence for speech input, a played sample for reading, a connection for calls. */
-internal fun VoiceCatalogViewModel.tryChoice(choice: VoiceOption, sample: String, ttsRequest: TtsRequest = TtsRequest(sample)) {
+fun VoiceCatalogViewModel.tryChoice(choice: VoiceOption, sample: String, ttsRequest: TtsRequest = TtsRequest(sample)) {
     val ref = ensureInCatalog(choice)
     when (ref.capability) {
         VoiceCapability.STT -> verifyStt(ref)
@@ -127,7 +127,7 @@ internal fun VoiceCatalogViewModel.tryChoice(choice: VoiceOption, sample: String
 }
 
 @Composable
-internal fun voiceSourceLabel(source: VoiceSource): String = when (source) {
+fun voiceSourceLabel(source: VoiceSource): String = when (source) {
     VoiceSource.Device -> stringResource(R.string.voice_source_device)
     VoiceSource.OnDevice -> stringResource(R.string.voice_engine_on_device)
     is VoiceSource.ChatAccount -> stringResource(R.string.voice_source_account, source.name)
@@ -153,7 +153,7 @@ private fun voiceTraitLabel(trait: VoiceTrait): String = stringResource(
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun VoiceOptionList(
+fun VoiceOptionList(
     choices: List<VoiceOption>,
     selected: VoiceModelRef?,
     testLabel: String,
@@ -223,7 +223,7 @@ internal fun VoiceOptionList(
 }
 
 @Composable
-internal fun SttListeningPanel(probe: VoiceProbeUi.Listening, onFinish: () -> Unit) {
+fun SttListeningPanel(probe: VoiceProbeUi.Listening, onFinish: () -> Unit) {
     val c = EzerTheme.colors
     if (probe.converting) {
         Text(stringResource(R.string.voice_catalog_testing), Modifier.padding(top = 4.dp), style = EzerType.Hint, color = c.ink3)
@@ -254,7 +254,7 @@ internal fun SttListeningPanel(probe: VoiceProbeUi.Listening, onFinish: () -> Un
  * stops it when the sheet goes away.
  */
 @Composable
-internal fun VoicePickerSheet(
+fun VoicePickerSheet(
     voices: List<String>,
     onPick: (String) -> Unit,
     onDismiss: () -> Unit,
@@ -291,7 +291,7 @@ internal fun VoicePickerSheet(
 }
 
 @Composable
-internal fun voiceErrorText(error: VoiceModelError): String = when (error) {
+fun voiceErrorText(error: VoiceModelError): String = when (error) {
     is VoiceModelError.PackMissing -> stringResource(R.string.voice_pack_needs_download)
     is VoiceModelError.OnDeviceFailed -> stringResource(onDeviceFailureText(error))
     is VoiceModelError.NoSpeechDetected -> stringResource(R.string.voice_catalog_no_speech)
@@ -300,7 +300,7 @@ internal fun voiceErrorText(error: VoiceModelError): String = when (error) {
 
 /** Shown under each use page: where to connect more services. */
 @Composable
-internal fun VoiceMoreServices(onOpenServices: () -> Unit) {
+fun VoiceMoreServices(onOpenServices: () -> Unit) {
     GroupLabel(stringResource(R.string.voice_more_label))
     GroupCard {
         ListRow(EzerIcons.Plus, stringResource(R.string.voice_more_services), first = true, onClick = onOpenServices) { RowChevron() }
@@ -308,15 +308,15 @@ internal fun VoiceMoreServices(onOpenServices: () -> Unit) {
 }
 
 /** The model a reference points to, or null when it no longer resolves. */
-internal fun VoiceCatalogSnapshot.modelOf(ref: VoiceModelRef?): VoiceModel? =
+fun VoiceCatalogSnapshot.modelOf(ref: VoiceModelRef?): VoiceModel? =
     ref?.let { r -> models.firstOrNull { it.serviceId == r.serviceId && it.id == r.modelId } }
 
 /** The display name of a selected model, or null when the reference no longer resolves. */
 @Composable
-internal fun VoiceCatalogSnapshot.nameOf(ref: VoiceModelRef?): String? = modelOf(ref)?.let { voiceModelDisplayName(it) }
+fun VoiceCatalogSnapshot.nameOf(ref: VoiceModelRef?): String? = modelOf(ref)?.let { voiceModelDisplayName(it) }
 
 @Composable
-internal fun VoiceHubSection(
+fun VoiceHubSection(
     snapshot: VoiceCatalogSnapshot,
     providers: List<Provider>,
     readAloudOn: Boolean,
@@ -356,20 +356,20 @@ internal fun VoiceHubSection(
  * True when a call could not hear with this listen choice: device recognition only hears the microphone, and
  * offline voice packs are too slow for a call (calls use cloud speech-to-text only).
  */
-internal fun VoiceSelections.listenUnusableForCalls(): Boolean = when (val s = stt) {
+fun VoiceSelections.listenUnusableForCalls(): Boolean = when (val s = stt) {
     is SttSelection.Model -> !s.ref.usableForCalls()
     else -> true
 }
 
 /** A listen model a call can use: not the phone's own recognition, and an offline voice pack only when [com.shlok.ezer.voice.ondevice.OnDeviceCatalog.callCapable]. */
-internal fun VoiceModelRef.usableForCalls(): Boolean =
+fun VoiceModelRef.usableForCalls(): Boolean =
     this != com.shlok.ezer.voice.model.SttSelectionController.SYSTEM_STT_REF &&
         (!com.shlok.ezer.voice.ondevice.OnDeviceCatalog.isOnDevice(this) ||
             com.shlok.ezer.voice.ondevice.OnDeviceCatalog.callCapable(this))
 
 /** One line for the hub row and the phone page: which engine calls use. */
 @Composable
-internal fun callModeLine(snapshot: VoiceCatalogSnapshot, engine: CallEngine): String = when (engine) {
+fun callModeLine(snapshot: VoiceCatalogSnapshot, engine: CallEngine): String = when (engine) {
     CallEngine.Standard -> stringResource(R.string.voice_call_mode_standard_line)
     CallEngine.Realtime -> stringResource(
         R.string.voice_call_mode_realtime_line,

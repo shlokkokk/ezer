@@ -45,7 +45,7 @@ internal fun engineLabels(engines: List<SystemTtsEngineInfo>): Map<String, Strin
 }
 
 @Composable
-internal fun SystemTtsRows(
+fun SystemTtsRows(
     voiceModels: VoiceModelEnvironment,
     settings: VoiceSettings,
     onChanged: () -> Unit,
