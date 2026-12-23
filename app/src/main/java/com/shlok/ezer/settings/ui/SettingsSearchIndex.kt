@@ -65,9 +65,9 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry("proactive_apps", Page(SettingsPage.Proactive), R.string.proactive_apps_title, listOf(R.string.proactive_title)),
         SettingsSearchEntry("proactive_diag", Page(SettingsPage.ProactiveDiag), R.string.proactive_diag_title, listOf(ADVANCED, R.string.settings_developer), SettingsRequirement.Developer),
         SettingsSearchEntry("messaging_channels", Page(SettingsPage.MessagingChannels), R.string.messaging_channels_title, emptyList()),
-        SettingsSearchEntry("telegram", Page(SettingsPage.Telegram), R.string.telegram_title, listOf(R.string.messaging_channels_title)),
-        SettingsSearchEntry("discord", Page(SettingsPage.Discord), R.string.discord_title, listOf(R.string.messaging_channels_title)),
-        SettingsSearchEntry("slack", Page(SettingsPage.Slack), R.string.slack_title, listOf(R.string.messaging_channels_title)),
+        SettingsSearchEntry("telegram", Page(SettingsPage.Telegram), DesignR.string.telegram_title, listOf(R.string.messaging_channels_title)),
+        SettingsSearchEntry("discord", Page(SettingsPage.Discord), DesignR.string.discord_title, listOf(R.string.messaging_channels_title)),
+        SettingsSearchEntry("slack", Page(SettingsPage.Slack), DesignR.string.slack_title, listOf(R.string.messaging_channels_title)),
 
         pageItem(SettingsPage.PhoneOps, SettingsFocusKey.OPERATING_PACE, R.string.settings_pace, listOf(DeviceR.string.settings_phone_ops, R.string.phone_ops_group_work)),
         SettingsSearchEntry("app_pace", Page(SettingsPage.AppPace), R.string.settings_pace_per_app, listOf(DeviceR.string.settings_phone_ops, R.string.settings_pace)),

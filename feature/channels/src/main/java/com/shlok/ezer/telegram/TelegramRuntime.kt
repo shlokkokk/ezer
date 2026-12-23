@@ -1,7 +1,8 @@
 package com.shlok.ezer.telegram
 
+import com.shlok.ezer.design.R as DesignR
 import android.content.Context
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.channels.R
 import com.shlok.ezer.channel.ChannelLinkRuntime
 import com.shlok.ezer.core.cap.telegram.TelegramAccount
 import com.shlok.ezer.core.cap.telegram.TelegramApi
@@ -50,7 +51,7 @@ class TelegramRuntime(
 
     override val service = TelegramService::class.java
     override val remoteUnlock = true
-    override val titleRes = R.string.telegram_title
+    override val titleRes = DesignR.string.telegram_title
     override fun canUnlock(peer: ChannelPeer) = store.canUnlock(peer)
     override val groups get() = store.groups
     fun acknowledge(messageId: String) = store.acknowledge(messageId)

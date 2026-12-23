@@ -32,7 +32,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.channels.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.channel.ui.ChannelDetails
 import com.shlok.ezer.channel.ui.ChannelGroupMentionSection
@@ -190,7 +190,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
 
     val bound = account != null
 
-    PageScaffold(stringResource(R.string.telegram_title), onBack, Modifier.imePadding()) {
+    PageScaffold(stringResource(DesignR.string.telegram_title), onBack, Modifier.imePadding()) {
 
         val (statusTitle, statusSub, statusIcon, statusTone) = when (val s = state) {
             ChannelConnectionState.Connected -> Quad(

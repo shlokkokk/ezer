@@ -1,8 +1,9 @@
 package com.shlok.ezer.discord
 
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.diag.EzerLog
 import android.content.Context
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.channels.R
 import com.shlok.ezer.channel.ChannelLinkRuntime
 import com.shlok.ezer.core.cap.discord.DiscordApi
 import com.shlok.ezer.core.cap.discord.DiscordAuthException
@@ -62,7 +63,7 @@ class DiscordRuntime(
 
     override val service = DiscordService::class.java
     override val remoteUnlock = true
-    override val titleRes = R.string.discord_title
+    override val titleRes = DesignR.string.discord_title
     override fun canUnlock(peer: ChannelPeer) = store.canUnlock(peer)
     override val groups get() = store.groups
 

@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.rememberScrollState
@@ -43,7 +44,7 @@ internal fun MessagingChannelsScreen(
         GroupCard {
             ListRow(
                 EzerIcons.Message,
-                stringResource(R.string.telegram_title),
+                stringResource(DesignR.string.telegram_title),
                 subtitle = stringResource(R.string.messaging_telegram_subtitle),
                 first = true,
                 onClick = onOpenTelegram,
@@ -54,7 +55,7 @@ internal fun MessagingChannelsScreen(
             if (hasDiscord) {
                 ListRow(
                     EzerIcons.Message,
-                    stringResource(R.string.discord_title),
+                    stringResource(DesignR.string.discord_title),
                     subtitle = stringResource(R.string.discord_entry_subtitle),
                     onClick = onOpenDiscord,
                 ) {
@@ -65,7 +66,7 @@ internal fun MessagingChannelsScreen(
             if (hasSlack) {
                 ListRow(
                     EzerIcons.Message,
-                    stringResource(R.string.slack_title),
+                    stringResource(DesignR.string.slack_title),
                     subtitle = stringResource(R.string.slack_entry_subtitle),
                     onClick = onOpenSlack,
                 ) {

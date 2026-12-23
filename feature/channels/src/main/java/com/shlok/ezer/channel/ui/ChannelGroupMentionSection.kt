@@ -12,7 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.channels.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.channel.ChannelGroupPolicy
 import com.shlok.ezer.ui.components.DetailNote

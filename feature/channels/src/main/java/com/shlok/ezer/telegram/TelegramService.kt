@@ -1,6 +1,6 @@
 package com.shlok.ezer.telegram
 
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.channels.R
 import com.shlok.ezer.channel.ChannelKeepAliveService
 
 /** Keeps Telegram Bot API long-polling alive in the foreground; tasks run in TaskService. Lifecycle rules live in [ChannelKeepAliveService]. */
