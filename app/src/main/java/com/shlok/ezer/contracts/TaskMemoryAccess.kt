@@ -1,0 +1,43 @@
+package com.shlok.ezer.contracts
+
+import android.content.Context
+import com.shlok.ezer.core.learn.knowledge.AppKnowledgeDraftStore
+import com.shlok.ezer.core.learn.memory.MemoryNote
+import com.shlok.ezer.core.learn.memory.MemoryStore
+import com.shlok.ezer.core.learn.memory.ProfileStore
+import com.shlok.ezer.core.learn.memory.TaskMemoryStore
+import com.shlok.ezer.core.learn.skills.PersonalSkills
+import com.shlok.ezer.core.learn.skills.SkillFetch
+import com.shlok.ezer.core.learn.skills.SkillNote
+import com.shlok.ezer.core.screen.map.ScreenMapStore
+import kotlinx.coroutines.CoroutineScope
+
+data class TaskRunNotes(
+    val conversationId: String,
+    val runId: String,
+    val memoryNotes: List<MemoryNote> = emptyList(),
+    val usedMemory: List<String> = emptyList(),
+    val skillNotes: List<SkillNote> = emptyList(),
+)
+
+interface TaskMemoryAccess {
+    val scope: CoroutineScope
+    val skillFetch: SkillFetch
+    fun store(): MemoryStore
+    fun skills(): PersonalSkills
+    fun profile(): ProfileStore
+    fun appKnowledge(): AppKnowledgeDraftStore
+    fun screenMaps(): ScreenMapStore
+    fun taskMemory(): TaskMemoryStore
+    fun publish(notes: TaskRunNotes)
+
+    interface Owner {
+        val taskMemoryAccess: TaskMemoryAccess
+    }
+
+    companion object {
+        fun of(context: Context): TaskMemoryAccess =
+            (context.applicationContext as? Owner)?.taskMemoryAccess
+                ?: error("the Application (${context.applicationContext.javaClass.name}) must implement TaskMemoryAccess.Owner")
+    }
+}

@@ -35,7 +35,7 @@ import com.shlok.ezer.core.learn.skills.SkillStatus
 import com.shlok.ezer.core.screen.map.ScreenMapBuilder
 import com.shlok.ezer.core.screen.map.ScreenMapGrower
 import com.shlok.ezer.core.screen.map.ScreenMapStore
-import com.shlok.ezer.memory.RunNotes
+import com.shlok.ezer.contracts.TaskRunNotes
 import com.shlok.ezer.settings.MemorySwitches
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -85,7 +85,7 @@ class RunLearning(
     
     private val routes: RouteStore? = null,
 ) {
-    suspend fun learn(a: RunAftermath): RunNotes {
+    suspend fun learn(a: RunAftermath): TaskRunNotes {
         yieldToForeground()
         val events = guarded(emptyList()) { a.events() }
         growGraphs(a, events)
@@ -116,7 +116,7 @@ class RunLearning(
         val done = learnable && LearnGate.done(a.end, a.outcome)
         if (done) draft(a, events, followed.toList())?.let(skillNotes::add)
         if (a.origin == RunOrigin.Ui) draftApps(a, events)
-        return RunNotes(a.conversationId, a.runId.orEmpty(), MemoryExtractor.notes(changes), a.usedMemory, skillNotes)
+        return TaskRunNotes(a.conversationId, a.runId.orEmpty(), MemoryExtractor.notes(changes), a.usedMemory, skillNotes)
     }
 
     

@@ -1,6 +1,7 @@
 package com.shlok.ezer
 
 import com.shlok.ezer.channel.ownerTargets
+import com.shlok.ezer.voice.model.settingsProtocol
 
 internal class AppChannelTaskAccess(private val app: EzerApp) : com.shlok.ezer.contracts.ChannelTaskAccess {
     private val channels get() = com.shlok.ezer.channel.RemoteChannels.of(app)
@@ -78,4 +79,84 @@ internal class AppSystemPermissionAccess(private val app: EzerApp) : com.shlok.e
     override fun proactiveEnabled(): Boolean = com.shlok.ezer.proactive.ProactiveRuntime.of(app).enabled.value
     override fun proactiveAuthorized(): Boolean = com.shlok.ezer.proactive.ProactiveRuntime.of(app).authorized()
     override fun canScheduleExactAlarms(): Boolean = com.shlok.ezer.task.TriggerRuntime.canScheduleExactly(app)
+}
+
+internal class AppTaskMemoryAccess(private val app: EzerApp) : com.shlok.ezer.contracts.TaskMemoryAccess {
+    private val runtime get() = com.shlok.ezer.memory.MemoryRuntime.of(app)
+    override val scope get() = runtime.scope
+    override val skillFetch get() = com.shlok.ezer.memory.SkillSources.fetch
+    override fun store() = runtime.store()
+    override fun skills() = runtime.skills()
+    override fun profile() = runtime.profile()
+    override fun appKnowledge() = runtime.appKnowledge()
+    override fun screenMaps() = runtime.screenMaps()
+    override fun taskMemory() = runtime.taskMemory()
+    override fun publish(notes: com.shlok.ezer.contracts.TaskRunNotes) {
+        runtime.publish(
+            com.shlok.ezer.memory.RunNotes(
+                conversationId = notes.conversationId,
+                runId = notes.runId,
+                memoryNotes = notes.memoryNotes,
+                usedMemory = notes.usedMemory,
+                skillNotes = notes.skillNotes,
+            ),
+        )
+    }
+}
+
+internal class AppTaskVoiceAccess : com.shlok.ezer.contracts.TaskVoiceAccess {
+    override fun isSttMigrated(context: android.content.Context): Boolean =
+        com.shlok.ezer.voice.model.VoiceModelEnvironment.get(context).stt.migrated
+
+    override fun hasBatchSttModel(context: android.content.Context): Boolean =
+        try {
+            com.shlok.ezer.voice.model.VoiceModelEnvironment.get(context).stt.batchModel() != null
+        } catch (_: com.shlok.ezer.voice.model.VoiceModelError) {
+            false
+        }
+
+    override fun legacyTranscribePort(
+        context: android.content.Context,
+        conversationId: String,
+        readAudio: suspend (String) -> ByteArray,
+    ): com.shlok.ezer.core.cap.transcribe.TranscribePort? {
+        val voiceModels = com.shlok.ezer.voice.model.VoiceModelEnvironment.get(context)
+        val choice = com.shlok.ezer.voice.SpeechSettings.get(context).choice.value as? com.shlok.ezer.voice.SpeechChoice.Provider
+            ?: return null
+        com.shlok.ezer.settings.ProviderStore.get(context).provider(choice.providerId) ?: return null
+        return com.shlok.ezer.voice.AndroidTranscribePort(context, conversationId, choice, voiceModels.stt, readAudio)
+    }
+
+    override fun migratedTranscribePort(
+        context: android.content.Context,
+        conversationId: String,
+        readAudio: suspend (String) -> ByteArray,
+    ): com.shlok.ezer.core.cap.transcribe.TranscribePort {
+        val voiceModels = com.shlok.ezer.voice.model.VoiceModelEnvironment.get(context)
+        return com.shlok.ezer.voice.AndroidTranscribePort(context, conversationId, null, voiceModels.stt, readAudio)
+    }
+
+    override fun isTtsMigrated(context: android.content.Context): Boolean =
+        com.shlok.ezer.voice.model.VoiceModelEnvironment.get(context).tts.migrated
+
+    override fun migratedTtsModel(
+        context: android.content.Context,
+        capabilitiesForProtocolName: (String) -> com.shlok.ezer.core.model.TtsCapabilities,
+    ): Pair<com.shlok.ezer.core.model.TtsModel, com.shlok.ezer.core.model.TtsCapabilities>? {
+        val voiceModels = com.shlok.ezer.voice.model.VoiceModelEnvironment.get(context)
+        val ref = voiceModels.tts.current() ?: return null
+        return try {
+            val protocol = voiceModels.tts.requireModel(ref).model.tts?.protocol
+                ?.settingsProtocol()?.name ?: return null
+            val caps = capabilitiesForProtocolName(protocol)
+            val model = voiceModels.tts.createSpeaker(context, ref, caps)
+            model to caps
+        } catch (_: com.shlok.ezer.voice.model.VoiceModelError) {
+            null
+        }
+    }
+
+    override suspend fun playTtsResponse(context: android.content.Context, bytes: ByteArray, mime: String) {
+        com.shlok.ezer.voice.VoicePlayer.of(context).play(bytes, mime)
+    }
 }
