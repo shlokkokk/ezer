@@ -26,7 +26,6 @@ import com.shlok.ezer.memory.ui.Row
 import com.shlok.ezer.ui.MarkdownBlocks
 import com.shlok.ezer.ui.MarkdownDocument
 import com.shlok.ezer.ui.MdBlock
-import com.shlok.ezer.ui.Route
 
 internal data class ReadingSection(val title: MdBlock.Heading?, val blocks: List<MdBlock>)
 

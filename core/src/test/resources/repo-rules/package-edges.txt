@@ -159,6 +159,7 @@ media -> contracts
 memory -> backup
 memory -> cap
 memory -> chat
+memory -> contracts
 memory -> diag
 memory -> i18n
 memory -> knowledge
@@ -261,7 +262,6 @@ task -> shell
 task -> takeover
 task -> ui
 teach -> cap
-teach -> chat
 teach -> contracts
 teach -> i18n
 teach -> memory

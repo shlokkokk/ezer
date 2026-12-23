@@ -72,7 +72,7 @@ internal fun CapsuleController.open(conversationId: String?) {
 }
 
 internal fun CapsuleController.openTeach(hint: String? = null) {
-    val intent = TaskService.openAppIntent(context).putExtra(com.shlok.ezer.ui.MainActivity.EXTRA_OPEN_TEACH, true)
+    val intent = TaskService.openAppIntent(context).putExtra(com.shlok.ezer.contracts.AppIntentExtras.EXTRA_OPEN_TEACH, true)
     if (hint != null) intent.putExtra(com.shlok.ezer.ui.MainActivity.EXTRA_TEACH_GOAL, hint)
     runCatching { context.startActivity(intent) }.onFailure { EzerLog.w(TAG, "could not open teaching from capsule", it) }
 }
