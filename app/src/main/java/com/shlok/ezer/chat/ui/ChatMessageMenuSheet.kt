@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import com.shlok.ezer.R
+import com.shlok.ezer.chat.ChatTarget
 import com.shlok.ezer.chat.ConversationCall
 import com.shlok.ezer.chat.RetryAttachmentStatus
 import com.shlok.ezer.contracts.QueuedFollowUp
