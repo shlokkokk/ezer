@@ -12,7 +12,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.shlok.ezer.EzerApp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.calls.R as CallsR
 import com.shlok.ezer.calls.CallActionResult
 import com.shlok.ezer.calls.CallDirection
 import com.shlok.ezer.calls.CallRecord
@@ -37,7 +37,7 @@ class CallHistoryClearDeviceTest {
         showHistory(listOf(record)) { calls++; CallActionResult(true, "ok") }
         compose.onNodeWithTag("call-history-clear").performScrollTo().performClick()
         compose.onNodeWithTag("call-history-clear-confirm").assertExists()
-        compose.onNodeWithText(app.getString(R.string.calls_cancel)).performClick()
+        compose.onNodeWithText(app.getString(CallsR.string.calls_cancel)).performClick()
         compose.onNodeWithTag("call-history-clear-confirm").assertDoesNotExist()
         row.assertExists()
         compose.runOnIdle { assertEquals(0, calls) }
@@ -62,8 +62,8 @@ class CallHistoryClearDeviceTest {
         compose.onNodeWithTag("call-history-clear").performScrollTo().performClick()
         compose.runOnIdle { assertEquals(0, calls) }
         compose.onNodeWithTag("call-history-clear-confirm").performClick()
-        compose.onNodeWithText(app.getString(R.string.calls_history_empty)).assertExists()
-        compose.onNodeWithText(app.getString(R.string.calls_history_cleared)).assertExists()
+        compose.onNodeWithText(app.getString(CallsR.string.calls_history_empty)).assertExists()
+        compose.onNodeWithText(app.getString(CallsR.string.calls_history_cleared)).assertExists()
         row.assertDoesNotExist()
         compose.runOnIdle { assertEquals(1, calls) }
     }
@@ -73,7 +73,7 @@ class CallHistoryClearDeviceTest {
         showHistory(listOf(record)) { calls++; CallActionResult(false, "clear failed fixture") }
         compose.onNodeWithTag("call-history-clear").performScrollTo().performClick()
         compose.onNodeWithTag("call-history-clear-confirm").performClick()
-        compose.onNodeWithText(app.getString(R.string.calls_history_clear_failed)).assertExists()
+        compose.onNodeWithText(app.getString(CallsR.string.calls_history_clear_failed)).assertExists()
         row.assertExists()
         compose.runOnIdle { assertEquals(1, calls) }
     }
@@ -82,7 +82,7 @@ class CallHistoryClearDeviceTest {
         var calls = 0
         showHistory(listOf(record)) { calls++; CallActionResult(true, "ok") }
         compose.onNodeWithTag("call-history-search").performScrollTo().performTextInput("no matching call")
-        compose.onNodeWithText(app.getString(R.string.calls_history_no_match)).assertExists()
+        compose.onNodeWithText(app.getString(CallsR.string.calls_history_no_match)).assertExists()
         compose.onNodeWithTag("call-history-clear").performScrollTo().performClick()
         compose.onNodeWithTag("call-history-clear-confirm").performClick()
         compose.runOnIdle { assertEquals(1, calls) }

@@ -25,4 +25,6 @@
     <string name="chat_new">New chat</string>
     <string name="settings_title">Settings</string>
     <string name="follow_up_count">Queued · %1$d</string>
+
+    <string name="drawer_selected_count">%1$d selected</string>
 </resources>

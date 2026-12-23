@@ -115,7 +115,7 @@ internal fun SelectBar(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(
-            tr(R.string.drawer_selected_count, selectedCount), Modifier.weight(1f),
+            tr(DesignR.string.drawer_selected_count, selectedCount), Modifier.weight(1f),
             style = EzerType.Label, color = c.ink2, maxLines = 1, softWrap = false,
         )
         TextButton(onClick = onSelectAll, modifier = Modifier.testTag("drawer-select-all")) {
@@ -171,7 +171,7 @@ internal fun ArchiveUndoBar(undo: ArchiveUndo, onUndo: () -> Unit) {
             style = EzerType.Hint, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         TextButton(onClick = onUndo, modifier = Modifier.testTag("drawer-archive-undo-action")) {
-            Text(stringResource(R.string.undo), style = EzerType.Label, color = c.accent)
+            Text(stringResource(DesignR.string.undo), style = EzerType.Label, color = c.accent)
         }
     }
 }

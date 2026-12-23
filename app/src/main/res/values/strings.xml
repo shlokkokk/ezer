@@ -1,22 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="calls_completed_notification_channel">AI call notifications</string>
-    <string name="calls_completed_notification_title">AI answered a call</string>
-    <string name="calls_completed_notification_title_outgoing">AI call completed</string>
-    <string name="calls_completed_notification_text">Tap to view call details</string>
-    <string name="calls_summary_enable">Generate call summaries, tasks and message drafts</string>
-    <string name="calls_summary_cloud_consent">When enabled, the transcript is sent to your selected AI model service for summarization. The original transcript remains encrypted on this device. No transcript is sent while this is off.</string>
-    <string name="calls_summary_failed">Could not generate a summary. You can retry from this call\'s details.</string>
-    <string name="calls_summary_generating">Generating summary…</string>
-    <string name="calls_summary_retry">Retry summary</string>
-    <string name="calls_summary_purpose">Call purpose</string>
-    <string name="calls_summary_highlights">Highlights</string>
-    <string name="calls_summary_conclusion">Conclusion</string>
-    <string name="calls_summary_uncertainties">Unconfirmed details</string>
-    <string name="calls_summary_actions">Follow-ups and status</string>
-    <string name="calls_summary_pending">Pending</string>
-    <string name="calls_summary_done">Done</string>
-    <string name="calls_summary_unknown">Unknown</string>
     <string name="a11y_service_description">This system permission lets Ezer read and operate what\'s on any screen. Ezer uses it only on its own virtual screen to do the tasks you give it, and acts on your main screen only when you hand it a task there.</string>
     <string name="sentence_sep">" "</string>
     <string name="model_reasoning_title">Thinking effort · %1$s</string>
@@ -44,7 +27,6 @@
     <string name="drawer_project_env_hint">One NAME=value per line. Every command run in this project, including tasks and subtasks started from its chats, gets them. Stored encrypted on this phone.</string>
     <string name="drawer_project_env_invalid">Line %1$s is not valid: use NAME=value; names use letters, digits and _ and cannot be PATH, HOME, proxy or other built-in names.</string>
     <string name="chat_project_shared">Project</string>
-    <string name="desk_task_not_started">The task never started. Open Ezer and try again.</string>
     <string name="drawer_project_new_short">New</string>
     <string name="drawer_project_new_desc">Chats in a project share one set of files: what one chat downloads or creates, the next can pick up right away. Good for things you finish over several sittings.</string>
     <string name="drawer_project_name_example">Project name, e.g. \"Home budget\"</string>

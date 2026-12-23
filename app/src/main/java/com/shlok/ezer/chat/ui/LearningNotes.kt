@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.R
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.chat.Exchange
@@ -26,7 +27,7 @@ internal fun LazyListScope.learningNotes(index: Int, ex: Exchange, vm: ChatViewM
         Column(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 8.dp).testTag("learning-notes")) {
             ex.memoryNotes.forEach { n ->
                 NoteLine(vm.noteText(n)) {
-                    if (n.undoToken != null) Link(stringResource(R.string.undo)) { vm.undoNote(runId, n) }
+                    if (n.undoToken != null) Link(stringResource(DesignR.string.undo)) { vm.undoNote(runId, n) }
                 }
             }
             ex.skillNotes.forEach { n ->

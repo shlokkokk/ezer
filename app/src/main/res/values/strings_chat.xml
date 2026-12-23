@@ -46,7 +46,6 @@
         <item quantity="other">%1$d chats it opened to work on tasks will be kept and will show up in the sidebar.</item>
     </plurals>
     <string name="drawer_select">Select</string>
-    <string name="drawer_selected_count">%1$d selected</string>
     <string name="drawer_select_all">Select all</string>
     <string name="drawer_select_none">Clear</string>
     <string name="drawer_delete_many_title">Delete selected chats?</string>

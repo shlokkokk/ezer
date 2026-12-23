@@ -7,4 +7,6 @@
     <string name="memory_skills">Skills</string>
     <string name="unpin">Unpin</string>
     <string name="pin">Pin</string>
+
+    <string name="undo">Undo</string>
 </resources>

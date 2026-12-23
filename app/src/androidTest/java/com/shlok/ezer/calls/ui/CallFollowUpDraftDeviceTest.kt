@@ -15,7 +15,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.EzerApp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.calls.R as CallsR
 import com.shlok.ezer.calls.*
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.runBlocking
@@ -75,7 +75,7 @@ class CallFollowUpDraftDeviceTest {
         if (draft == null) compose.onNodeWithTag("call-draft-save").assertIsNotEnabled()
         compose.onNodeWithTag("call-draft-input").performTextReplacement(edited)
         compose.onNodeWithTag("call-draft-save").performClick()
-        compose.onNodeWithText(app.getString(R.string.calls_draft_save_failed)).assertExists()
+        compose.onNodeWithText(app.getString(CallsR.string.calls_draft_save_failed)).assertExists()
         compose.onNodeWithTag("call-draft-input").assertTextContains(edited)
         compose.runOnIdle { assertEquals(draft, stored.single().summary!!.followUpDraft); failWrite = false }
         snapshot(app, "edit")
