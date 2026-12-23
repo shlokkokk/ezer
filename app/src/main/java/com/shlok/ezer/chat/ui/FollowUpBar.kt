@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -48,7 +49,7 @@ fun FollowUpTray(
         if (!active) {
             Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    tr(R.string.follow_up_count, items.size) + " · " + tr(R.string.follow_up_idle_hint),
+                    tr(DesignR.string.follow_up_count, items.size) + " · " + tr(R.string.follow_up_idle_hint),
                     Modifier.weight(1f), style = EzerType.Hint, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 Text(

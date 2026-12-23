@@ -222,7 +222,7 @@ internal fun Composer(
                 }
             }
             if (vh != null) {
-                val title = if (busy && !steerTarget.isNullOrBlank()) stringResource(R.string.voice_steer_to, steerTarget)
+                val title = if (busy && !steerTarget.isNullOrBlank()) stringResource(DesignR.string.voice_steer_to, steerTarget)
                 else stringResource(DesignR.string.voice_listening)
                 VoiceFloat(vh, vState, title, backdrop, reduceMotion)
             }

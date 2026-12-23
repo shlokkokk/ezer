@@ -1,5 +1,5 @@
 package com.shlok.ezer.chat.ui
-import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.chat.BranchOrigin
 import com.shlok.ezer.chat.RetryAttachmentResult
@@ -90,7 +90,7 @@ internal class ChatBranchOps(private val vm: ChatViewModel, private val session:
         if (!allowed(ui.exchanges, turn, branchBlocked())) return null
         val targetId = store.newConversation()
         val base = withContext(io) { store.title(sourceId) }?.takeIf { it.isNotBlank() }
-            ?: ChatCopy.title(ui.exchanges).ifBlank { tr(R.string.chat_new) }
+            ?: ChatCopy.title(ui.exchanges).ifBlank { tr(DesignR.string.chat_new) }
         val origin = BranchOrigin(sourceId, turn, afterTurn, at = clock())
         val created = withContext(io) {
             if (afterTurn) store.branch(sourceId, targetId, turn, branchTitle(base), origin)

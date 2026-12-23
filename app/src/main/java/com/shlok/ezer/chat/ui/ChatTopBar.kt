@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -66,7 +67,7 @@ internal fun ChatTopBar(
                         if (showMenuButton) {
                             TopBarIcon(EzerIcons.Menu, stringResource(R.string.chat_menu), "chat-menu", badge = othersRunning, onClick = onOpenDrawer)
                         }
-                        TopBarIcon(EzerIcons.New, stringResource(R.string.chat_new), "chat-new", onClick = onNewChat)
+                        TopBarIcon(EzerIcons.New, stringResource(DesignR.string.chat_new), "chat-new", onClick = onNewChat)
                     }
                 }
                 GlassSurface(backdrop = backdrop, modifier = Modifier.align(Alignment.Center), shape = TopBarShape) {
@@ -82,7 +83,7 @@ internal fun ChatTopBar(
                 GlassSurface(backdrop = backdrop, modifier = Modifier.align(Alignment.CenterEnd), shape = TopBarShape) {
                     Row(Modifier.padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (onVoiceCall != null) {
-                            TopBarIcon(EzerIcons.Wave, stringResource(R.string.voicecall_menu), "chat-call", onClick = onVoiceCall)
+                            TopBarIcon(EzerIcons.Wave, stringResource(DesignR.string.voicecall_menu), "chat-call", onClick = onVoiceCall)
                         }
                         ChatMoreMenu(
                             backdrop,

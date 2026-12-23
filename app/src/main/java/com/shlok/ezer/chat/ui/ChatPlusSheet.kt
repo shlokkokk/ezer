@@ -191,7 +191,7 @@ internal fun ChatPlusSheet(
                                 }
                             }
                             onTeach?.let { teach ->
-                                PlusRow(EzerIcons.Hand, stringResource(R.string.teach_menu), stringResource(R.string.plus_sub_teach), first = first, onClick = teach, tag = "plus-teach")
+                                PlusRow(EzerIcons.Hand, stringResource(DesignR.string.teach_menu), stringResource(R.string.plus_sub_teach), first = first, onClick = teach, tag = "plus-teach")
                                 first = false
                             }
                             PlusRow(EzerIcons.Book, stringResource(DesignR.string.memory_skills), null, first = first, onClick = { view = PlusView.Skills }, tag = "plus-skills", trailing = { RowChevron() })

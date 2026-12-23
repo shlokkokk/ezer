@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.R
@@ -38,7 +39,7 @@ object ChatCopy {
         }
     }
 
-    val EMPTY_PROMPT get() = tr(R.string.chat_empty_prompt)
+    val EMPTY_PROMPT get() = tr(DesignR.string.chat_empty_prompt)
 
     
     enum class ExampleKind { Web, Follow, GroupChat, Share, Alarm, Schedule }
@@ -112,7 +113,7 @@ object ChatCopy {
     fun declinedLabel(code: String?): String? = com.shlok.ezer.i18n.TaskUiCopy.declinedLabel(code)
 
     fun placeholder(mode: ComposerMode, hasHistory: Boolean): String = when (mode) {
-        ComposerMode.Busy -> tr(R.string.chat_placeholder_busy)
+        ComposerMode.Busy -> tr(DesignR.string.chat_placeholder_busy)
         ComposerMode.Answer -> tr(R.string.chat_placeholder_answer)
         ComposerMode.Idle -> if (hasHistory) tr(R.string.chat_placeholder_more) else EMPTY_PROMPT
     }

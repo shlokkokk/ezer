@@ -1,6 +1,6 @@
 package com.shlok.ezer.settings.ui
 
-import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.ResFileTexts
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -15,7 +15,7 @@ class SettingsPathTextsTest {
             val pageTitles = SettingsSearchIndex.entries.map { it.title }.toSet()
             val routes = SettingsSearchIndex.entries.map { e -> (e.path.filter { it in pageTitles } + e.title).map(label) }.toSet()
             val known = routes.flatten().toSet().sortedByDescending { it.length }
-            val root = label(R.string.settings_title) + SEP
+            val root = label(DesignR.string.settings_title) + SEP
             val spaced = folder !in GLUED_LANGUAGES
             for ((name, text) in texts.strings) {
                 if (name in SYSTEM_SETTINGS_PATHS) continue

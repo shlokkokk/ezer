@@ -284,7 +284,7 @@ class AndroidSelfPort(
 
     private fun screenLabel(screen: SelfScreen): String = when (screen) {
         SelfScreen.Chat -> app.getString(DesignR.string.app_name)
-        SelfScreen.Settings -> app.getString(R.string.settings_title)
+        SelfScreen.Settings -> app.getString(DesignR.string.settings_title)
         SelfScreen.Memory -> app.getString(DesignR.string.memory_memory)
         SelfScreen.Plans -> app.getString(DesignR.string.drawer_plans)
         SelfScreen.Browser -> app.getString(DesignR.string.drawer_browser)

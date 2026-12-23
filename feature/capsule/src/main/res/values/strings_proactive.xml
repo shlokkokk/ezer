@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notice_hint_title">Worth a look</string>
+    <string name="notice_hint_capsule_desc">Ezer, %1$d notifications worth a look</string>
+</resources>

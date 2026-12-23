@@ -72,14 +72,14 @@ internal object SettingsSearchIndex {
         pageItem(SettingsPage.PhoneOps, SettingsFocusKey.OPERATING_PACE, R.string.settings_pace, listOf(DeviceR.string.settings_phone_ops, R.string.phone_ops_group_work)),
         SettingsSearchEntry("app_pace", Page(SettingsPage.AppPace), R.string.settings_pace_per_app, listOf(DeviceR.string.settings_phone_ops, R.string.settings_pace)),
 
-        SettingsSearchEntry("capsule", Page(SettingsPage.Capsule), R.string.capsule_settings_title, emptyList()),
-        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_IDLE_OPACITY, R.string.capsule_idle_opacity, listOf(R.string.capsule_settings_title)),
-        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_CARD_SIZE, R.string.capsule_card_size, listOf(R.string.capsule_settings_title)),
-        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_HIDE_AT_EDGE, R.string.capsule_hide_at_edge, listOf(R.string.capsule_settings_title)),
-        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_HIDE_FULLSCREEN, R.string.capsule_hide_fullscreen, listOf(R.string.capsule_settings_title)),
-        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_QUICK_SETTINGS, R.string.capsule_tile_enabled, listOf(R.string.capsule_settings_title)),
-        SettingsSearchEntry("capsule_entries", Page(SettingsPage.CapsuleEntries), R.string.capsule_entries_title, listOf(R.string.capsule_settings_title)),
-        pageItem(SettingsPage.CapsuleEntries, SettingsFocusKey.CAPSULE_HOLD_TO_TALK, R.string.capsule_entries_hold_to_talk, listOf(R.string.capsule_settings_title, R.string.capsule_entries_title)),
+        SettingsSearchEntry("capsule", Page(SettingsPage.Capsule), DesignR.string.capsule_settings_title, emptyList()),
+        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_IDLE_OPACITY, DesignR.string.capsule_idle_opacity, listOf(DesignR.string.capsule_settings_title)),
+        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_CARD_SIZE, DesignR.string.capsule_card_size, listOf(DesignR.string.capsule_settings_title)),
+        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_HIDE_AT_EDGE, DesignR.string.capsule_hide_at_edge, listOf(DesignR.string.capsule_settings_title)),
+        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_HIDE_FULLSCREEN, DesignR.string.capsule_hide_fullscreen, listOf(DesignR.string.capsule_settings_title)),
+        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_QUICK_SETTINGS, DesignR.string.capsule_tile_enabled, listOf(DesignR.string.capsule_settings_title)),
+        SettingsSearchEntry("capsule_entries", Page(SettingsPage.CapsuleEntries), DesignR.string.capsule_entries_title, listOf(DesignR.string.capsule_settings_title)),
+        pageItem(SettingsPage.CapsuleEntries, SettingsFocusKey.CAPSULE_HOLD_TO_TALK, DesignR.string.capsule_entries_hold_to_talk, listOf(DesignR.string.capsule_settings_title, DesignR.string.capsule_entries_title)),
 
         SettingsSearchEntry("language", Page(SettingsPage.Language), R.string.settings_language_appearance, emptyList()),
         pageItem(

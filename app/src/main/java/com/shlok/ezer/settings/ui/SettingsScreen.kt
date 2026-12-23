@@ -494,7 +494,7 @@ internal fun SettingsContent(
 ) {
     val check = Prerequisites.check(status, hasMainModel = mainModel != null)
     if (searchQuery.isNotEmpty()) BackHandler { onSearchQuery("") }
-    PageScaffold(stringResource(R.string.settings_title), onBack, scrollState = scrollState, viewportModifier = Modifier.imePadding()) {
+    PageScaffold(stringResource(DesignR.string.settings_title), onBack, scrollState = scrollState, viewportModifier = Modifier.imePadding()) {
         SettingsSearchBar(searchQuery, onSearchQuery)
         Spacer(Modifier.height(12.dp))
         if (searchQuery.isNotBlank()) {
@@ -577,7 +577,7 @@ internal fun SettingsContent(
 
         CardGap()
         GroupCard {
-            ListRow(EzerIcons.Ring, stringResource(R.string.capsule_settings_title), first = true, onClick = onOpenCapsule) {
+            ListRow(EzerIcons.Ring, stringResource(DesignR.string.capsule_settings_title), first = true, onClick = onOpenCapsule) {
                 if (summaries.capsuleModeLabel.isNotEmpty()) RowValue(summaries.capsuleModeLabel)
                 RowChevron()
             }

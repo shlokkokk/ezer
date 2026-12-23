@@ -5,9 +5,4 @@
     <string name="kept_row_title">This page keeps running in the background</string>
     <string name="kept_row_close">Close</string>
     <string name="kept_chat_sub">1 web page running in the background</string>
-    <string name="kept_capsule">Background page running</string>
-    <string name="kept_card_title">Background page</string>
-    <string name="kept_card_left">%1$s left</string>
-    <string name="kept_card_from">From the chat “%1$s”</string>
-    <string name="kept_card_live">Live view</string>
 </resources>

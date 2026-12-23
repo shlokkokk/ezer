@@ -4,4 +4,6 @@
     <string name="capsule_voice_need_mic">Tap to allow the mic in Ezer</string>
     <string name="capsule_voice_not_ready">Voice input isn’t ready · tap</string>
     <string name="capsule_voice_service_need_mic">Speech recognition can’t record yet · tap</string>
+
+    <string name="voice_steer_to">Telling “%1$s”</string>
 </resources>

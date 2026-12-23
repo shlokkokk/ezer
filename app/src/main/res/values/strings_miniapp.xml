@@ -9,7 +9,6 @@
     <!-- Mini app screen. miniapp_ui_* go to the page as window.ezerStrings (keys in ezer-ui.js FALLBACK). -->
     <!-- Mini apps: entry points (list page, chat cards, home-screen shortcut, capsule slot). -->
     <string name="miniapp_new_draft">"Build me a mini app: "</string>
-    <string name="miniapp_capsule_deleted">Deleted mini app</string>
     <!-- Mini app management: data sources, versions, change log and delete. -->
     <!-- Export, import and the mini app directory. -->
     <string name="miniapp_import_card">Import as mini app</string>

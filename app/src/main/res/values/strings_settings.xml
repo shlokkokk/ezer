@@ -48,20 +48,6 @@
     <string name="settings_pace_per_app_others">Other apps · follow global (%1$s)</string>
     <string name="settings_pace_follow_global">Follow global</string>
     <string name="settings_pace_follow_global_now">Follow global (%1$s)</string>
-    <string name="capsule_settings_title">Floating capsule</string>
-    <string name="capsule_settings_background">Some phones close apps in the background. If the capsule disappears, allow Ezer to run in the background and to start automatically in your phone’s system settings.</string>
-    <string name="capsule_mode_off">Off</string>
-    <string name="capsule_mode_tasks">During tasks</string>
-    <string name="capsule_mode_always">Always</string>
-    <string name="capsule_mode_off_detail">Notifications only</string>
-    <string name="capsule_mode_tasks_detail">Appears while a task runs or waits for you, and goes away a few seconds after</string>
-    <string name="capsule_mode_always_detail">Keeps an Ezer icon on screen even with no tasks</string>
-    <string name="capsule_idle_opacity">Idle opacity</string>
-    <string name="capsule_card_size">Card size</string>
-    <string name="capsule_card_size_small">Small</string>
-    <string name="capsule_card_size_normal">Standard</string>
-    <string name="capsule_card_size_large">Large</string>
-    <string name="capsule_card_size_xlarge">Extra large</string>
     <string name="net_proxy">Network proxy</string>
     <string name="net_proxy_hint">Used for Ezer’s model requests (chat, model lists, account sign-in), in-app update downloads, the in-app browser, and commands in Files &amp; computing environment while network access is on there. Addresses on this phone or your local network (localhost, 192.168.x.x, 10.x.x.x, names ending in .local) always connect directly, so local models keep working. It may include user:password@, stored encrypted on this phone. Leave empty for a direct connection.</string>
     <string name="net_proxy_summary">Model requests, updates, the in-app browser and file-environment commands go through this proxy.</string>
@@ -133,9 +119,4 @@
     <string name="appearance_images_group">Images</string>
     <string name="settings_sandbox_sub">Where Ezer handles files and runs scripts</string>
     <string name="settings_sandbox_aliases">sandbox computing environment</string>
-    <string name="capsule_style">Capsule style</string>
-    <string name="capsule_style_classic">Classic</string>
-    <string name="capsule_style_classic_detail">Side-docked floating ball that can tuck at the screen edge</string>
-    <string name="capsule_style_island">Dynamic Island</string>
-    <string name="capsule_style_island_detail">Sleek centered pill anchored near the top of the screen</string>
 </resources>

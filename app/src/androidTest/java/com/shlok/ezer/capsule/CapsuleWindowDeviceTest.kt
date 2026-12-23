@@ -11,7 +11,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.EnglishUi
 import com.shlok.ezer.EzerApp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.capsule.R as CapsuleR
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport.pollUntil
 import com.shlok.ezer.cap.phone.a11y.GestureTapTestActivity
@@ -91,7 +91,7 @@ class CapsuleWindowDeviceTest {
             DeviceSupport.startTestActivity(Display.DEFAULT_DISPLAY, GestureTapTestActivity::class.java)
             assertNotNull("test page did not open", pollUntil(5_000) { findText(service, "taps:0") })
             assertNotNull("idle capsule did not appear", pollUntil(15_000) { find(service, CapsuleCopy.IDLE) })
-            openCardFromArc(service, tr(R.string.capsule_arc_ask_screen))
+            openCardFromArc(service, tr(CapsuleR.string.capsule_arc_ask_screen))
 
             val screen = windowBounds(service) { it.text?.toString() == "taps:0" } ?: error("test page window not found")
             val card = pollUntil(5_000) { windowBounds(service) { it.contentDescription?.toString() == CardCopy.COLLAPSE } }
@@ -120,7 +120,7 @@ class CapsuleWindowDeviceTest {
         val oldHideAtEdge = flags.capsuleHideAtEdge()
         val oldOpacity = flags.capsuleIdleOpacity()
         val power = app.getSystemService(Context.POWER_SERVICE) as PowerManager
-        val revealLabel = tr(R.string.capsule_edge_reveal)
+        val revealLabel = tr(CapsuleR.string.capsule_edge_reveal)
         fun readTuckState(): Pair<Boolean, Float> {
             var hidden = false
             var currentAlpha = 1f

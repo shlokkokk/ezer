@@ -120,6 +120,7 @@ dependencies {
     implementation(project(":feature:self"))
     implementation(project(":feature:voice"))
     implementation(project(":feature:task"))
+    implementation(project(":feature:capsule"))
     implementation(libs.protobuf.lite)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.window)

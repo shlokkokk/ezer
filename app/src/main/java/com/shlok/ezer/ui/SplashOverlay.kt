@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import com.shlok.ezer.R
+import com.shlok.ezer.feature.capsule.R as CapsuleR
 import com.shlok.ezer.design.R as DesignR
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -231,7 +232,7 @@ fun SplashOverlay(
                 ) {
                     val m = morph.value
                     Image(
-                        painter = painterResource(R.drawable.ezer_capsule_bot),
+                        painter = painterResource(CapsuleR.drawable.ezer_capsule_bot),
                         contentDescription = null,
                         contentScale = ContentScale.Fit,
                         modifier = Modifier

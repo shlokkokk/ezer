@@ -4,25 +4,7 @@
     <string name="voice_placeholder_idle">Type, or hold to talk</string>
     <string name="voice_placeholder_busy">Type to the task, or hold to talk</string>
     <string name="voice_placeholder_answer">Type your answer, or hold to talk</string>
-    <string name="voice_steer_to">Telling “%1$s”</string>
     <string name="voice_hold_to_talk">Hold to talk</string>
     <!-- Floating capsule: long press to talk -->
-    <string name="capsule_voice_talk">Talk</string>
-    <string name="capsule_voice_send">Send</string>
-    <string name="capsule_voice_answer_title">Answering Ezer</string>
-    <string name="capsule_voice_continue_title">Continuing “%1$s”</string>
-    <string name="capsule_voice_cancel">Cancel</string>
-    <string name="capsule_voice_edit">Edit</string>
-    <string name="capsule_voice_foot_send_up">Let go to send · drag up to cancel or edit</string>
-    <string name="capsule_voice_foot_send_down">Let go to send · drag down to cancel or edit</string>
-    <string name="capsule_voice_foot_convert_up">Let go to convert and send · drag up to cancel or edit</string>
-    <string name="capsule_voice_foot_convert_down">Let go to convert and send · drag down to cancel or edit</string>
-    <string name="capsule_voice_foot_edit">Let go · the card opens with the words in the box</string>
-    <string name="capsule_voice_foot_cancel">Let go · discard this</string>
-    <string name="capsule_voice_foot_a11y">When you’re done, choose “Send” in the capsule’s actions</string>
-    <string name="capsule_voice_steered">Told the task: %1$s</string>
-    <string name="capsule_voice_answered">Answered: %1$s</string>
-    <string name="capsule_voice_sent">Sent: %1$s</string>
-    <string name="capsule_voice_open">Open Ezer</string>
     <string name="voice_tts_shut_down">%1$s has been shut down by the provider. Read-aloud now uses the system voice; pick another model below if you prefer.</string>
 </resources>

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="voicecall_menu">Voice chat</string>
     <string name="voicecall_log_start">Voice call · %1$s</string>
     <string name="voicecall_log_end">Call ended · %1$s</string>
     <string name="voicecall_log_end_idle">Call ended · %1$s · went quiet</string>

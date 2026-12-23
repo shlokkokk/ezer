@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="teach_shelf_expand">Show Teach Ezer</string>
+    <string name="teach_shelf_collapse">Hide Teach Ezer</string>
+</resources>

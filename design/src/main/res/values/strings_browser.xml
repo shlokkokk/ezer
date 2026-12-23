@@ -5,4 +5,6 @@
     <string name="more">More</string>
 
     <string name="browser_find_no_matches">No matches</string>
+
+    <string name="browser_ask_web">Web</string>
 </resources>

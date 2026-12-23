@@ -1,6 +1,6 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.cap.web.KeptPage
 import com.shlok.ezer.i18n.tr
@@ -339,7 +339,7 @@ class ChatViewModel(
         all.filterValues { it.hasContent }.map { (id, draft) ->
             ConversationSummary(id,
                 ChatCopy.plainTitle(draft.input).takeIf { it.isNotBlank() }
-                    ?: draft.attachments.firstOrNull()?.name ?: tr(R.string.chat_new), 0L,
+                    ?: draft.attachments.firstOrNull()?.name ?: tr(DesignR.string.chat_new), 0L,
                 projectId = session.projectFor(id) ?: draft.projectId)
         }
     }.stateIn(scope, SharingStarted.Eagerly, emptyList())

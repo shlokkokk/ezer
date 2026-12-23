@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.remember
 import dev.chrisbanes.haze.HazeState
@@ -241,7 +242,7 @@ internal fun UpdateButton(onClick: () -> Unit) {
 @Composable
 internal fun SettingsButton(haze: HazeState, dot: Boolean, onClick: () -> Unit) {
     val c = EzerTheme.colors
-    val label = stringResource(R.string.settings_title)
+    val label = stringResource(DesignR.string.settings_title)
     val source = remember { MutableInteractionSource() }
     Box(contentAlignment = Alignment.Center) {
         Box(
@@ -265,7 +266,7 @@ internal fun SettingsButton(haze: HazeState, dot: Boolean, onClick: () -> Unit) 
 @Composable
 internal fun NewChatButton(haze: HazeState, onClick: () -> Unit) {
     val c = EzerTheme.colors
-    val label = stringResource(R.string.chat_new)
+    val label = stringResource(DesignR.string.chat_new)
     val source = remember { MutableInteractionSource() }
     Box(
         Modifier.size(DrawerBottomHeight).glass(haze, CircleShape, source)
