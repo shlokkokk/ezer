@@ -10,8 +10,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, Tuple
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO_ROOT / "tools"))
+from repo_paths import module_path  # noqa: E402
 
-DEFAULT_RES_DIR = Path(__file__).resolve().parents[2] / "app" / "src" / "main" / "res"
+DEFAULT_RES_DIR = Path(module_path(str(REPO_ROOT), "src/main/res/values/strings.xml")).parents[1]
 RESOURCE_TYPES = {"string", "plurals", "string-array"}
 QUANTITIES = ("zero", "one", "two", "few", "many", "other")
 LANGUAGE_DIRECTORY = re.compile(

@@ -208,14 +208,8 @@ internal class ShellCallAudio(private val context: Context) {
     private class StartFailure(message: String, val route: String, cause: Throwable) : Exception(message, cause)
 
     
-    private fun routeSummary(record: AudioRecord?, track: AudioTrack?): String = runCatching {
-        val rx = record?.routedDevice
-        val tx = track?.routedDevice
-        val pstnTx = if (tx?.type == AudioDeviceInfo.TYPE_TELEPHONY) "" else
-            telephonyDevice(AudioManager.GET_DEVICES_OUTPUTS).let { ", telephony tx " + routeDevice(it?.type, it?.productName, it?.sampleRates) }
-        "rx " + routeDevice(rx?.type, rx?.productName, rx?.sampleRates) + " stream ${record?.sampleRate ?: -1}Hz, " +
-            "tx " + routeDevice(tx?.type, tx?.productName, tx?.sampleRates) + " stream ${track?.sampleRate ?: -1}Hz" + pstnTx
-    }.getOrElse { "route unreadable (${it.javaClass.simpleName})" }
+    private fun routeSummary(record: AudioRecord?, track: AudioTrack?): String =
+        ShellCallAudioRouting.routeSummary(record, track) { telephonyDevice(AudioManager.GET_DEVICES_OUTPUTS) }
 
     @Synchronized
     fun stop(owner: IBinder, reason: String = "Stopped.") {
@@ -641,23 +635,9 @@ internal class ShellCallAudio(private val context: Context) {
     private fun granted(name: String) =
         context.checkSelfPermission("android.permission.$name") == PackageManager.PERMISSION_GRANTED
 
-    private fun recordBuilder() = AudioRecord.Builder().apply {
-        if (Build.VERSION.SDK_INT >= 31) setContext(context)
-        setAudioFormat(format(CAPTURE_RATE, AudioFormat.CHANNEL_IN_MONO))
-        val minimum = AudioRecord.getMinBufferSize(CAPTURE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-        check(minimum > 0) { "16 kHz downlink PCM format is unavailable." }
-        setBufferSizeInBytes(maxOf(minimum, CAPTURE_RATE / 10 * 2))
-    }
+    private fun recordBuilder() = ShellCallAudioRouting.recordBuilder(context)
 
-    private fun trackBuilder(attributes: AudioAttributes) = AudioTrack.Builder().apply {
-        if (Build.VERSION.SDK_INT >= 34) setContext(context)
-        setAudioAttributes(attributes)
-        setAudioFormat(format(PLAY_RATE, AudioFormat.CHANNEL_OUT_MONO))
-        setTransferMode(AudioTrack.MODE_STREAM)
-        val minimum = AudioTrack.getMinBufferSize(PLAY_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
-        check(minimum > 0) { "24 kHz uplink PCM format is unavailable." }
-        setBufferSizeInBytes(maxOf(minimum, PLAY_RATE / 20 * 2))
-    }
+    private fun trackBuilder(attributes: AudioAttributes) = ShellCallAudioRouting.trackBuilder(context, attributes)
 
     companion object {
         const val AUTO = 0
@@ -690,76 +670,20 @@ internal class ShellCallAudio(private val context: Context) {
         private const val MAX_REBUILD_DROP_BYTES = PLAY_RATE * 2L * 4L
         private val PIPE_CLOSED get() = OsConstants.POLLERR or OsConstants.POLLHUP or OsConstants.POLLNVAL
 
-        internal fun writePlaybackPrime(
-            bytes: Int,
-            nowMs: () -> Long,
-            awaitRetry: (Long) -> Unit,
-            ensureActive: () -> Unit,
-            write: (Int, Int) -> Int,
-        ): Int {
-            require(bytes > 0 && bytes % 2 == 0)
-            val deadline = nowMs() + 100L
-            var accepted = 0
-            while (accepted < bytes) {
-                ensureActive()
-                val count = write(accepted, bytes - accepted)
-                check(count >= 0) { "Uplink prime write failed ($count)." }
-                check(count <= bytes - accepted && count % 2 == 0) { "Uplink prime returned an invalid byte count ($count)." }
-                accepted += count
-                if (accepted == bytes) return accepted
-                // Zero and short transfers are valid for WRITE_NON_BLOCKING. Queue the full
-                // silence threshold before waiting for the telephony route, without turning
-                // a single temporary zero into a failed interruption or waiting indefinitely.
-                val remaining = deadline - nowMs()
-                check(remaining > 0L) { "Uplink track did not accept its initial silence within 100 ms." }
-                if (count == 0) awaitRetry(minOf(5L, remaining))
-            }
-            return accepted
-        }
+        internal fun writePlaybackPrime(bytes: Int, nowMs: () -> Long, awaitRetry: (Long) -> Unit, ensureActive: () -> Unit, write: (Int, Int) -> Int): Int =
+            ShellCallAudioRouting.writePlaybackPrime(bytes, nowMs, awaitRetry, ensureActive, write)
 
         internal fun requireTelephonyRoutes(rxDevice: Int, txDevice: Int) =
             ShellCallAudioUtil.requireTelephonyRoutes(rxDevice, txDevice)
 
-        /** Startup only: private pipes and silence priming permit a bounded TX migration. */
-        internal fun awaitStartupRoute(
-            backend: Int,
-            nowMs: () -> Long,
-            awaitRetry: (Long) -> Unit,
-            ensureActive: () -> Unit,
-            sampleRoutes: () -> Pair<Int, Int>,
-            primeSilence: (() -> Unit) -> Unit,
-        ) {
-            fun guardedSample(): Pair<Int, Int> {
-                ensureActive()
-                return sampleRoutes().also { (rx, _) ->
-                    // Capture already runs and can buffer frames before the pipes are exposed.
-                    // Never tolerate a known wrong RX; those frames could otherwise leak later.
-                    requireTelephonyRoutes(rx, -1)
-                }
-            }
-            primeSilence { guardedSample() }
-            val deadline = nowMs() + ROUTE_TIMEOUT_MS
-            do {
-                val (_, tx) = guardedSample()
-                // A redirection track may hide its physical sink; a known speaker is never ready.
-                if (tx == AudioDeviceInfo.TYPE_TELEPHONY || backend == REDIRECT && tx < 0) return
-                val remaining = deadline - nowMs()
-                check(remaining > 0L) { "Uplink telephony route was not confirmed." }
-                awaitRetry(minOf(20L, remaining))
-            } while (true)
-        }
+        internal fun awaitStartupRoute(backend: Int, nowMs: () -> Long, awaitRetry: (Long) -> Unit, ensureActive: () -> Unit, sampleRoutes: () -> Pair<Int, Int>, primeSilence: (() -> Unit) -> Unit) =
+            ShellCallAudioRouting.awaitStartupRoute(backend, nowMs, awaitRetry, ensureActive, sampleRoutes, primeSilence)
 
         internal fun routeDevice(type: Int?, name: CharSequence?, rates: IntArray?): String =
             ShellCallAudioUtil.routeDevice(type, name, rates)
 
-        internal fun candidates(mode: Int, direct: Boolean, redirect: Boolean): List<Int> {
-            val order = when (mode) {
-                AUTO, DIRECT -> listOf(DIRECT, REDIRECT)
-                REDIRECT -> listOf(REDIRECT, DIRECT)
-                else -> return emptyList()
-            }
-            return order.filter { if (it == DIRECT) direct else redirect }
-        }
+        internal fun candidates(mode: Int, direct: Boolean, redirect: Boolean): List<Int> =
+            ShellCallAudioRouting.candidates(mode, direct, redirect)
 
         private fun format(rate: Int, mask: Int) = ShellCallAudioUtil.format(rate, mask)
         private fun nonBlocking(fd: java.io.FileDescriptor) = ShellCallAudioUtil.nonBlocking(fd)

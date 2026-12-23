@@ -13,6 +13,10 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import check_catalog  # noqa: E402
 
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+sys.path.insert(0, os.path.join(REPO_ROOT, "tools"))
+from repo_paths import asset_path  # noqa: E402
+
 
 LOCALES = ["en"]
 
@@ -169,10 +173,7 @@ class BundledCatalogTest(unittest.TestCase):
     fallback in the app.
     """
 
-    ASSET = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))),
-        "app", "src", "main", "assets", "mcp", "catalog.json",
-    )
+    ASSET = asset_path(REPO_ROOT, "mcp/catalog.json")
 
     def bundled(self):
         with open(self.ASSET, encoding="utf-8") as fh:
