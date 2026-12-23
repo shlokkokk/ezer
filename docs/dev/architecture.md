@@ -6,7 +6,7 @@ Path abbreviations: `core/…` = `core/src/main/kotlin/com/shlok/ezer/core/`, `a
 
 ## 1. Modules and layers
 
-The repository has seventeen Gradle modules:
+The repository has eighteen Gradle modules:
 
 - `:core`: pure Kotlin (JVM), with no Android dependency. The main loop, tools, platform-independent parts of capabilities, context, verification, memory, knowledge, triggers and run records live here, and can run on a computer with unit tests and fake models. Prompts and built-in knowledge and skills are its resources (`core/src/main/resources/`).
 - `:platform`: small Android helpers every feature may use: logs and crash records (`diag/`), UI language and text (`i18n/`), downloads (`download/`), and helpers for contexts, links and file viewing (`platform/`). It depends only on `:core`. Texts these packages need live in its own `res/values/`; code in another module imports its `R` class under the name PlatformR.
@@ -24,6 +24,7 @@ The repository has seventeen Gradle modules:
 - `:feature:miniapp`: mini apps on the phone: their window, data sources, export and import (`miniapp/`).
 - `:feature:browser`: the user's own browser (`browser/`).
 - `:feature:proactive`: learning from notifications (`proactive/`).
+- `:feature:setup`: phone control pairing and restoring it after a restart (`setup/`).
 - `:app`: the Android host. UI, foreground services, and what is not yet its own module.
 
 Build rules shared by the modules (SDK levels, Java level, lint, unit test setup, Compose, Hilt) live in `build-logic/`, an included build. A module applies `ezer.android.library`, `ezer.android.feature` or `ezer.jvm.library` and only adds its namespace and dependencies.
@@ -521,7 +522,7 @@ Routes are only recorded from accomplished runs (`LearnGate`, taken from persist
   Before handing to the task service, a handoff record is left in the run ledger (`triggerHandoff`: queued, carrying this occurrence's slot ID); due runs, run now, redispatch after restart, and actions after a condition passes all go through the single exit `TriggerRuntime.startTrigger`; the task service replaces it in the same write when registering this run (the takeover convention of `RunStore.save`). If the process is killed between dispatch and registration, the ledger holds either the handoff record or the new run; handoff records and new runs still queued are redispatched as queued, and those already started are marked result unknown.
   Plans whose current window has already been recorded are not claimed again, and `rearm` does not set an alarm for them (the condition matches the ledger check at claim time, see `slotTaken`): scheduling by an expired due time would fire immediately, fail to claim, and spin forever.
   Exact alarms are used when possible; without permission, a notification the first time guides the user to turn it on in system settings, and the `schedule_task` result also tells the model "may not be on time"; the plans page shows a hint.
-  Rescheduling happens on boot, time changes, time zone changes and exact alarm permission changes (`app/setup/BootRestoreReceiver.kt`), and also at app start.
+  Rescheduling happens on boot, time changes, time zone changes and exact alarm permission changes (`feature/setup/setup/BootRestoreReceiver.kt`), and also at app start.
   The device time zone is recorded in `triggers` (`TriggerRuntime.syncTimeZone`): on time zone changes and at app start (catching changes made while closed; the first time it only records the current one) it compares with the recorded one, and if changed, local-time plans following the old device time zone are recomputed in the new zone (`TriggerEngine.rezone`), while those explicitly pinned to another zone are left alone.
 - **Mini app data sources**: scheduled and web condition data sources schedule an ordinary plan when turned on (`MiniAppFeeds`), with `miniappId` and `miniappFeed` in `TriggerDefinition` recording which data source of which mini app; turning the data source off, deleting the mini app, or changing versions withdraws or reschedules by these two. Notification data sources schedule no plan and are written into the mini app by notification dispatch. Plan files and the mini app registry are in the same backup, so IDs still match after restore.
 - **Results go back to the original chat**: due tasks run in the chat that created them, results, reminders and failure notes are written back to that chat, and tapping the notification opens it.

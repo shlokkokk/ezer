@@ -342,11 +342,6 @@
                 android:resource="@xml/report_files" />
         </provider>
 
-        
-        <receiver
-            android:name=".setup.PairingCodeReceiver"
-            android:exported="false" />
-
 
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
@@ -355,19 +350,6 @@
             android:exported="true"
             android:multiprocess="false"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
-
-        
-        <receiver
-            android:name=".setup.BootRestoreReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-                <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
-            </intent-filter>
-        </receiver>
     </application>
 
 </manifest>

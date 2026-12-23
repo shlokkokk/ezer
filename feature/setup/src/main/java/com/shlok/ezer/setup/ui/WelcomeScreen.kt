@@ -30,7 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.setup.R
 import com.shlok.ezer.contracts.Onboarding
 import com.shlok.ezer.contracts.OnboardingStep
 import com.shlok.ezer.ui.components.GroupCard
