@@ -201,7 +201,7 @@ The Apache Software Foundation (https://www.apache.org/).
 - Version: 5.4.0
 - SHA-256 (source archive): 29248aac2a7ce10c3bd5ee5602742ec33b2532310ff9cf73b79f3c133e5a5f68
 - Usage: Standalone executable. Compiled from the source above by `tools/sandbox/build-native.sh` into
-  `app/src/main/jniLibs/arm64-v8a/libproot.so` and its loader `libproot_loader.so`, shipped with the APK;
+  `device/src/main/jniLibs/arm64-v8a/libproot.so` and its loader `libproot_loader.so`, shipped with the APK;
   Ezer only runs it as a child process and does not link it. The source URL, version and checksum are also recorded in `tools/sandbox/sources.lock`.
   `libproot.so` does not embed the loader (only an empty placeholder); at runtime it uses `libproot_loader.so` through `PROOT_LOADER`.
 - Modifications: Four patches, also released under GPL-2.0-or-later:

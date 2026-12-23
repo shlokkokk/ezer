@@ -1,13 +1,13 @@
 # Sandbox native binaries: sources, licenses and source releases
 
-The Ezer sandbox ships three executables in `app/src/main/jniLibs/arm64-v8a/`, installed with the APK into `nativeLibraryDir`.
+The Ezer sandbox ships three executables in `device/src/main/jniLibs/arm64-v8a/`, installed with the APK into `nativeLibraryDir`.
 Ezer only runs them as child processes; it never links against them.
 
 | File | What it is | Source | Version | License |
 |---|---|---|---|---|
 | `libproot.so` | PRoot itself, statically linked with talloc | PRoot: the `proot` tarball in `sources.lock` plus `patches/proot-*.patch`; talloc: the `talloc` tarball in `sources.lock`, only `talloc.c`, unmodified | PRoot 5.4.0, talloc 2.4.3 | GPL-2.0-or-later (PRoot), LGPL-3.0-or-later (talloc) |
 | `libproot_loader.so` | PRoot loader (static, `-nostdlib`) | Same PRoot tarball | 5.4.0 | GPL-2.0-or-later |
-| `libezerrun.so` | Ezer sandbox launcher (timeouts, network isolation, cleanup, pseudo-terminal) | `app/src/main/cpp/ezerrun/ezerrun.c` | Ships with Ezer | Apache-2.0 |
+| `libezerrun.so` | Ezer sandbox launcher (timeouts, network isolation, cleanup, pseudo-terminal) | `device/src/main/cpp/ezerrun/ezerrun.c` | Ships with Ezer | Apache-2.0 |
 
 Full license texts and copyright notices (`licenses/THIRD_PARTY_NOTICES.md`) live in `licenses/` at the repo root.
 
@@ -64,7 +64,7 @@ next command follows.
 
 ```bash
 export ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358
-tools/sandbox/build-native.sh           # builds and overwrites the binaries in app/src/main/jniLibs/arm64-v8a/
+tools/sandbox/build-native.sh           # builds and overwrites the binaries in device/src/main/jniLibs/arm64-v8a/
 tools/sandbox/build-native.sh --check   # rebuilds and compares SHA-256 with the committed binaries; exits 1 on mismatch
 ```
 
