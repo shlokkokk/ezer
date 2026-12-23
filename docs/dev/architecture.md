@@ -14,8 +14,8 @@ The repository has twenty-five Gradle modules:
 - `:design`: how Ezer looks: colors, type, motion and icons (`ui/theme/`), shared components (`ui/components/`), Markdown and page layout (`ui/`). No settings, storage or navigation; the app hands it the appearance to draw.
 - `:data`: everything that owns files on the phone: chats and projects (`chat/`), settings, model services and keys (`settings/`), run records (`record/`) and app knowledge files (`knowledge/`). No screens. Pages of these packages are still in `:app`.
 - `:device`: everything that touches the phone itself: screen reading and taps, the built-in phone helper, the web engine, the Linux sandbox (`cap/`), accessibility (`a11y/`), device profiles (`device/`), media ports (`media/`) and pocket mode (`pocket/`). It knows no chat, task or page. The native binaries and assets it loads are still in `:app`.
-- `:task`: the task service and everything a running task needs: task center, phone seats, triggers and learning after a run (`task/`), and handing the phone to the user (`takeover/`). It knows no page. The result and playback pages in `task/ui/` are still in `:app`.
-- `:voice`: speech recognition, read aloud, voice models and accounts, and hold to talk (`voice/`). The voice settings pages in `voice/ui/` are still in `:app`.
+- `:task`: the task service and everything a running task needs: task center, phone seats, triggers and learning after a run (`task/`), and handing the phone to the user (`takeover/`). It knows no page.
+- `:voice`: speech recognition, read aloud, voice models and accounts, and hold to talk (`voice/`).
 - `:feature:about`: the About page, app updates and the diagnostics text (`about/`). The app collects the diagnostics values, because they come from every part of it.
 - `:feature:tools`: pages that stand on their own: backup, chat export, plugins, phone check, terminal and the file viewer.
 - `:feature:memory`: memory, personal skills (`memory/`) and Teach Ezer (`teach/`).
@@ -32,7 +32,7 @@ The repository has twenty-five Gradle modules:
 - `:feature:calls`: AI phone calls (`calls/`) and the front desk that takes work from calls and chats (`frontdesk/`).
 - `:feature:settings`: settings pages, model setup and the voice settings pages (`settings/ui/`, `voice/ui/`).
 - `:feature:chat`: the chat page, its composer and cards (`chat/ui/`), and file pages (`files/`).
-- `:app`: the Android host. UI, foreground services, and what is not yet its own module.
+- `:app`: the Android host. It creates the long-lived objects and connects the modules (`EzerApp`), holds the page stack (`EzerRoot`), and packs the assets and native binaries.
 
 Build rules shared by the modules (SDK levels, Java level, lint, unit test setup, Compose, Hilt) live in `build-logic/`, an included build. A module applies `ezer.android.library`, `ezer.android.feature` or `ezer.jvm.library` and only adds its namespace and dependencies.
 
@@ -75,7 +75,7 @@ Repository root:
 
 | Directory | Contents |
 |---|---|
-| `app/`, `core/` | The two Gradle modules |
+| `app/`, `feature/`, `task/`, `voice/`, `data/`, `device/`, `design/`, `contracts/`, `platform/`, `core/` | The Gradle modules (see above) |
 | `companions/` | Companion programs published separately to users, not in the APK: `ezer` (computer CLI and agent skill) and `relay` (Go remote gateway) |
 | `plugins/` | Official plugins; `plugins/examples/` are examples for plugin authors |
 | `tools/` | Development-only scripts: translation checks, MCP catalog generation, logo resource generation, sandbox runtime builds, log pulling, offline voice pack publishing |
@@ -108,17 +108,14 @@ Repository root:
 | `workspace/` | Sandbox workspace paths and file reading and writing |
 | `eval/` | Evaluation checks and scoring |
 
-In `:app` (`app/…`) each top-level package is a feature, with its pages in its own `ui/` subpackage (such as `chat/ui/`, `settings/ui/models/`):
+In `:app` (`app/…`), only the shell that puts the modules together:
 
 | Package | Contents |
 |---|---|
-| `chat/` | The chat page connects to the front desk (`chat/ui/DeskChatOps.kt`) |
-| `frontdesk/` | The Android side of the front desk: one front desk per chat (`DeskRegistry`), dispatch port, related memory, fallback notifications (§18) |
-| `calls/`, `voicecall/` | AI phone calls; in-app voice calls (§19) |
-| `capsule/`, `assistant/` | Floating capsule and fan launcher; the panel summoned when Ezer is the default digital assistant |
-| `memory/`, `skills/` | Storage and pages for memory and personal skills |
-| `settings/` | Settings pages |
-| `files/` | File pages |
+| root | `EzerApp` creates the long-lived objects; the assembly and slot files (`EzerAppAssembly.kt`, `EzerChatSlots.kt`, `EzerSettingsSlots.kt`) connect features that may not know each other |
+| `ui/` | `MainActivity`, `EzerRoot` with the page stack, splash |
+
+Pages of a feature are in its own `ui/` subpackage (such as `chat/ui/`, `settings/ui/models/`).
 
 In `:data` (`data/…`):
 
@@ -128,6 +125,40 @@ In `:data` (`data/…`):
 | `settings/` | Providers and keys, `FeatureFlags`, and the stores behind the settings pages |
 | `record/` | Run record storage and trace export |
 | `knowledge/` | File storage for app knowledge, experience routes and screen maps |
+
+In `:feature:chat` (`feature/chat/…`):
+
+| Package | Contents |
+|---|---|
+| `chat/` | The chat page connects to the front desk (`chat/ui/DeskChatOps.kt`) |
+| `files/` | File pages |
+
+In `:feature:settings` (`feature/settings/…`):
+
+| Package | Contents |
+|---|---|
+| `settings/ui/` | Settings pages and model setup (`settings/ui/models/`) |
+| `voice/ui/` | Speech input, speech model and read aloud settings |
+
+In `:feature:calls` (`feature/calls/…`):
+
+| Package | Contents |
+|---|---|
+| `calls/` | AI phone calls (§19) |
+| `frontdesk/` | The Android side of the front desk: one front desk per chat (`DeskRegistry`), dispatch port, related memory, fallback notifications (§18) |
+
+In `:feature:capsule` (`feature/capsule/…`):
+
+| Package | Contents |
+|---|---|
+| `capsule/` | Floating capsule and fan launcher |
+
+In `:feature:voice` (`feature/voice/…`):
+
+| Package | Contents |
+|---|---|
+| `voicecall/` | In-app voice calls (§19) |
+| `assistant/`, `assist/` | The panel summoned when Ezer is the default digital assistant, and the services Android starts for it |
 
 In `:feature:tools` (`feature/tools/…`):
 
