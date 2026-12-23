@@ -14,7 +14,6 @@ feature:chat -> feature:settings
 feature:chat -> feature:tools
 feature:chat -> feature:voice
 feature:settings -> feature:voice
-feature:task -> feature:settings
 feature:tools -> feature:chat
 feature:voice -> feature:capsule
 feature:voice -> feature:settings
