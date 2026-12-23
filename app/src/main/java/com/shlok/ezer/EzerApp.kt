@@ -138,7 +138,8 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     com.shlok.ezer.contracts.SystemPermissionAccess.Owner,
     com.shlok.ezer.contracts.TaskNotificationChannels.Owner,
     com.shlok.ezer.contracts.BrowserLoanAccess.Owner,
-    com.shlok.ezer.contracts.MiniAppsAccess.Owner {
+    com.shlok.ezer.contracts.MiniAppsAccess.Owner,
+    com.shlok.ezer.contracts.NoticeFeedAccess.Owner {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override val channelTaskAccess: com.shlok.ezer.contracts.ChannelTaskAccess by lazy { AppChannelTaskAccess(this) }
@@ -206,6 +207,24 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
 
             override fun feedRunTitle(appId: String, goal: String): String? =
                 com.shlok.ezer.miniapp.MiniApps.get(this@EzerApp).feedRunTitle(appId, goal)
+
+            override fun namesById(): Map<String, String> =
+                runCatching { com.shlok.ezer.miniapp.MiniApps.get(this@EzerApp).store.list().associate { it.id to it.name } }
+                    .getOrDefault(emptyMap())
+
+            override fun manifestOf(appId: String): com.shlok.ezer.core.miniapp.MiniAppManifest? =
+                runCatching { com.shlok.ezer.miniapp.MiniApps.get(this@EzerApp).store.manifest(appId) }.getOrNull()
+        }
+    }
+
+    override val noticeFeedAccess: com.shlok.ezer.contracts.NoticeFeedAccess by lazy {
+        object : com.shlok.ezer.contracts.NoticeFeedAccess {
+            override fun keepBound(context: android.content.Context): Boolean =
+                com.shlok.ezer.miniapp.NoticeFeedListener.keepBound(context)
+
+            override fun post(context: android.content.Context, sbn: android.service.notification.StatusBarNotification) {
+                com.shlok.ezer.miniapp.NoticeFeedDispatcher.post(context, sbn)
+            }
         }
     }
 
@@ -576,7 +595,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         }
         // One-time legacy voice migration before any migrated consumer is initialized; a failure retains legacy behavior.
         t.step("legacy voice migration") { runCatching { migrateLegacyVoice(this) } }
-        t.step("plain data migration") { runCatching { com.shlok.ezer.backup.PlainData.migrate(this) } }
+        t.step("plain data migration") { runCatching { com.shlok.ezer.settings.PlainData.migrate(this) } }
         runStartupChores(scope, startupChores())
         t.step("app language") { AppLanguage.applyDefaultLocale(this) }
         UiText.source = ResourceTexts { AppLanguage.resources(this) }

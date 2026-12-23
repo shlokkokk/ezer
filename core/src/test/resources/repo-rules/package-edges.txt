@@ -44,7 +44,6 @@ browser -> settings
 browser -> takeover
 browser -> task
 browser -> ui
-calls -> backup
 calls -> cap
 calls -> channel
 calls -> chat
@@ -156,7 +155,6 @@ mcp -> task
 mcp -> ui
 media -> cap
 media -> contracts
-memory -> backup
 memory -> cap
 memory -> chat
 memory -> contracts
@@ -186,13 +184,11 @@ pocket -> cap
 pocket -> device
 pocket -> diag
 pocket -> i18n
-proactive -> backup
 proactive -> cap
 proactive -> contracts
 proactive -> device
 proactive -> diag
 proactive -> i18n
-proactive -> miniapp
 proactive -> platform
 proactive -> settings
 proactive -> task
@@ -253,7 +249,6 @@ task -> i18n
 task -> knowledge
 task -> media
 task -> memory
-task -> miniapp
 task -> platform
 task -> pocket
 task -> record

@@ -307,15 +307,16 @@ internal fun formatPlanTime(ms: Long, use24Hour: Boolean): String {
 
 private fun miniAppNames(context: Context, plans: List<TriggerDefinition>): Map<String, String> {
     if (plans.none { it.miniappId != null }) return emptyMap()
-    return runCatching { com.shlok.ezer.miniapp.MiniApps.get(context).store.list().associate { it.id to it.name } }
-        .getOrDefault(emptyMap())
+    return (context.applicationContext as? com.shlok.ezer.contracts.MiniAppsAccess.Owner)
+        ?.miniAppsAccess?.namesById().orEmpty()
 }
 
 private fun feedPlanTitles(context: Context, plans: List<TriggerDefinition>): Map<String, String> {
     val feedPlans = plans.filter { it.miniappId != null && it.miniappFeed != null }
     if (feedPlans.isEmpty()) return emptyMap()
-    val store = runCatching { com.shlok.ezer.miniapp.MiniApps.get(context).store }.getOrNull() ?: return emptyMap()
-    val manifests = feedPlans.mapNotNull { it.miniappId }.distinct().associateWith { id -> runCatching { store.manifest(id) }.getOrNull() }
+    val access = (context.applicationContext as? com.shlok.ezer.contracts.MiniAppsAccess.Owner)
+        ?.miniAppsAccess ?: return emptyMap()
+    val manifests = feedPlans.mapNotNull { it.miniappId }.distinct().associateWith { id -> access.manifestOf(id) }
     return feedPlans.mapNotNull { plan ->
         com.shlok.ezer.core.miniapp.Feeds.planTitle(plan, manifests[plan.miniappId])?.let { plan.id to it }
     }.toMap()
