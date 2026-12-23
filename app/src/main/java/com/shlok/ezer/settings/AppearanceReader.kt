@@ -6,10 +6,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import com.shlok.ezer.ui.theme.Appearance
-import com.shlok.ezer.ui.theme.SkinSpec
-import com.shlok.ezer.ui.theme.ThemeAccent
-import com.shlok.ezer.ui.theme.ThemeMode
+import com.shlok.ezer.contracts.Appearance
+import com.shlok.ezer.contracts.SkinSpec
+import com.shlok.ezer.contracts.ThemeAccent
+import com.shlok.ezer.contracts.ThemeMode
 
 @Composable
 fun appearanceDark(): Boolean {

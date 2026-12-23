@@ -1,4 +1,3 @@
-data -> design
 data -> device
 feature:about -> feature:voice
 feature:browser -> app
@@ -40,9 +39,6 @@ feature:miniapp -> feature:memory
 feature:miniapp -> feature:proactive
 feature:miniapp -> feature:tools
 feature:miniapp -> feature:voice
-feature:proactive -> app
-feature:self -> app
-feature:self -> feature:browser
 feature:settings -> app
 feature:settings -> feature:about
 feature:settings -> feature:browser
@@ -51,7 +47,6 @@ feature:settings -> feature:proactive
 feature:settings -> feature:setup
 feature:settings -> feature:tools
 feature:settings -> feature:voice
-feature:task -> feature:memory
 feature:task -> feature:settings
 feature:tools -> app
 feature:tools -> feature:about

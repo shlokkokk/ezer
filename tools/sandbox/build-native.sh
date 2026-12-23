@@ -15,7 +15,16 @@ API=30
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SANDBOX_DIR="$ROOT/tools/sandbox"
-OUT_DIR="$ROOT/app/src/main/jniLibs/arm64-v8a"
+# The module that has the path, :app first. The sandbox may move out of :app.
+module_path() {
+	local p
+	for p in "$ROOT/app/$1" "$ROOT"/*/"$1" "$ROOT"/*/*/"$1"; do
+		[ -e "$p" ] && { echo "$p"; return; }
+	done
+	echo "$ROOT/app/$1"
+}
+OUT_DIR="$(module_path src/main/jniLibs/arm64-v8a)"
+EZERRUN_C="$(module_path src/main/cpp/ezerrun/ezerrun.c)"
 WORK="$ROOT/build/sandbox-native"
 
 CHECK=0
@@ -203,7 +212,7 @@ PROOT_OBJECTS+=("$PO/loader/loader-wrapped.o")
 # ---- 6. Launcher ----
 mkdir -p "$WORK/obj/ezerrun"
 "$CC" "${COMMON_CFLAGS[@]}" -Wall -Wextra -Werror "${EXE_LDFLAGS[@]}" \
-	-o "$WORK/obj/ezerrun/ezerrun" "$ROOT/app/src/main/cpp/ezerrun/ezerrun.c"
+	-o "$WORK/obj/ezerrun/ezerrun" "$EZERRUN_C"
 "$STRIP" -o "$WORK/out/libezerrun.so" "$WORK/obj/ezerrun/ezerrun"
 
 # ---- 7. Install or compare ----

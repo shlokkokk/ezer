@@ -6,11 +6,11 @@ import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
-import com.shlok.ezer.ui.theme.ThemeAccent
-import com.shlok.ezer.ui.theme.ThemeMode
+import com.shlok.ezer.contracts.ThemeAccent
+import com.shlok.ezer.contracts.ThemeMode
 import com.shlok.ezer.ui.components.SegmentedControl
-import com.shlok.ezer.ui.theme.SkinBlur
-import com.shlok.ezer.ui.theme.SkinSpec
+import com.shlok.ezer.contracts.SkinBlur
+import com.shlok.ezer.contracts.SkinSpec
 import com.shlok.ezer.ui.components.EzerSwitch
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Slider
