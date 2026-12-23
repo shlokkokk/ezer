@@ -26,7 +26,10 @@ import urllib.request
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = HERE.parent.parent
 PACKS_FILE = HERE / "packs.json"
-CATALOG_FILE = REPO_ROOT / "app" / "src" / "main" / "assets" / "voice-models" / "catalog.json"
+sys.path.insert(0, str(REPO_ROOT / "tools"))
+from repo_paths import asset_path  # noqa: E402
+
+CATALOG_FILE = Path(asset_path(str(REPO_ROOT), "voice-models/catalog.json"))
 DEFAULT_CACHE = Path.home() / ".cache" / "ezer-voice-models"
 
 SCHEMA = 1
