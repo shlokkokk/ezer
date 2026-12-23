@@ -65,6 +65,7 @@ activity	com.shlok.ezer.self.SelfNotificationActivity	exported=false
 activity	com.shlok.ezer.selfcheck.SelfCheckTargetActivity	exported=true perm=android.permission.INTERACT_ACROSS_USERS_FULL
 activity	com.shlok.ezer.takeover.TakeoverActivity	exported=false
 activity	com.shlok.ezer.ui.MainActivity	exported=true filters=[a=android.intent.action.MAIN c=android.intent.category.LAUNCHER | a=android.intent.action.SEND c=android.intent.category.DEFAULT m=*/* | a=android.intent.action.SEND_MULTIPLE c=android.intent.category.DEFAULT m=*/* | a=android.service.quicksettings.action.QS_TILE_PREFERENCES c=android.intent.category.DEFAULT]
+activity	com.shlok.ezer.ui.gallery.GalleryActivity	exported=false
 activity	com.shlok.ezer.ui.terminal.TerminalActivity	exported=false
 activity	com.shlok.ezer.ui.viewer.FileViewerActivity	exported=false
 activity	com.shlok.ezer.web.WebTakeoverActivity	exported=false
