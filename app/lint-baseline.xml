@@ -948,17 +948,6 @@
     </issue>
 
     <issue
-        id="WrongConstant"
-        message="Must be one of: AudioSource.DEFAULT, AudioSource.MIC, AudioSource.VOICE_UPLINK, AudioSource.VOICE_DOWNLINK, AudioSource.VOICE_CALL, AudioSource.CAMCORDER, AudioSource.VOICE_RECOGNITION, AudioSource.VOICE_COMMUNICATION, AudioSource.UNPROCESSED, AudioSource.VOICE_PERFORMANCE"
-        errorLine1="        setAudioSource(MediaRecorder.AudioSource.REMOTE_SUBMIX); setAudioFormat(format()); setBufferSizeInBytes(bufferSize())"
-        errorLine2="                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/shlok/ezer/cap/phone/shell/ShellSystemAudio.kt"
-            line="107"
-            column="24"/>
-    </issue>
-
-    <issue
         id="AppBundleLocaleChanges"
         message="Found dynamic locale changes, but did not find corresponding Play Core library calls for downloading languages and splitting by language is not disabled in the `bundle` configuration"
         errorLine1="            config.setLocale(java.util.Locale.forLanguageTag(tag))"
