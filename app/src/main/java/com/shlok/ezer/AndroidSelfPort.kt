@@ -286,7 +286,7 @@ class AndroidSelfPort(
         SelfScreen.Chat -> app.getString(DesignR.string.app_name)
         SelfScreen.Settings -> app.getString(R.string.settings_title)
         SelfScreen.Memory -> app.getString(DesignR.string.memory_memory)
-        SelfScreen.Plans -> app.getString(R.string.drawer_plans)
+        SelfScreen.Plans -> app.getString(DesignR.string.drawer_plans)
         SelfScreen.Browser -> app.getString(DesignR.string.drawer_browser)
         SelfScreen.Models -> app.getString(R.string.settings_model)
         SelfScreen.Usage -> app.getString(R.string.usage_title)

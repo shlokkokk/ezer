@@ -558,7 +558,7 @@ internal fun SettingsContent(
         GroupCard {
             onOpenPersonas?.let { open ->
                 val personas = (LocalContext.current.applicationContext as? com.shlok.ezer.settings.PersonaStore.Owner)?.personas
-                ListRow(EzerIcons.Person, stringResource(R.string.persona_title), first = true, onClick = open) {
+                ListRow(EzerIcons.Person, stringResource(DesignR.string.persona_title), first = true, onClick = open) {
                     if (personas != null) RowValue(personaSummaryValue(personas))
                     RowChevron()
                 }

@@ -1,5 +1,6 @@
 package com.shlok.ezer.capsule
 
+import com.shlok.ezer.design.R as DesignR
 import android.app.UiAutomation
 import android.content.Context
 import android.graphics.Bitmap
@@ -51,7 +52,7 @@ class CapsuleWindowDeviceTest {
             Thread.sleep(3_500)
             val baseline = screenshot()
 
-            openCardFromArc(service, tr(R.string.recommendations_title))
+            openCardFromArc(service, tr(DesignR.string.recommendations_title))
             val opened = pollUntil(5_000) { changedFraction(baseline, screenshot()).takeIf { it > 0.002f } }
             assertNotNull("card did not visibly change the page", opened)
 

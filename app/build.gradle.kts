@@ -119,6 +119,7 @@ dependencies {
     implementation(project(":feature:setup"))
     implementation(project(":feature:self"))
     implementation(project(":feature:voice"))
+    implementation(project(":feature:task"))
     implementation(libs.protobuf.lite)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.window)

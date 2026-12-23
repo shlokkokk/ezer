@@ -217,12 +217,12 @@ object CapsuleLauncher {
         LaunchEntry.AskScreen -> tr(R.string.capsule_arc_ask_screen)
         LaunchEntry.Talk -> tr(R.string.capsule_arc_talk)
         LaunchEntry.Type -> tr(R.string.capsule_arc_type)
-        LaunchEntry.Favorites -> tr(R.string.recommendations_title)
+        LaunchEntry.Favorites -> tr(DesignR.string.recommendations_title)
         LaunchEntry.NewChat -> tr(R.string.capsule_arc_new_chat)
         LaunchEntry.VoiceCall -> tr(R.string.capsule_arc_voice_call)
         LaunchEntry.Teach -> tr(R.string.capsule_arc_teach)
         LaunchEntry.OpenEzer -> tr(R.string.capsule_arc_open_ezer)
-        LaunchEntry.Saved -> tr(R.string.recommendations_title)
+        LaunchEntry.Saved -> tr(DesignR.string.recommendations_title)
         LaunchEntry.MiniApp -> tr(DesignR.string.miniapp_flag_title)
     }
 }

@@ -81,7 +81,7 @@ fun DeveloperOptionsScreen(
         GroupCard {
             traceRows?.invoke()
             if (onOpenRunStats != null) {
-                ListRow(null, tr(R.string.metrics_title), onClick = onOpenRunStats) { RowChevron() }
+                ListRow(null, tr(DesignR.string.metrics_title), onClick = onOpenRunStats) { RowChevron() }
             }
             if (onOpenProactiveDiag != null) {
                 ListRow(null, tr(DesignR.string.proactive_diag_title), onClick = onOpenProactiveDiag, modifier = Modifier.testTag("dev-proactive-diag")) { RowChevron() }

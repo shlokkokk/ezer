@@ -287,7 +287,7 @@ fun CallThinkScreen(
                                     TestStatus.Ok(model.name.ifBlank { ownCfg?.model ?: "OK" }, elapsed)
                                 },
                                 onFailure = { err ->
-                                    TestStatus.Failed(err.message ?: resources.getString(R.string.op_failed))
+                                    TestStatus.Failed(err.message ?: resources.getString(DesignR.string.op_failed))
                                 },
                             )
                         }

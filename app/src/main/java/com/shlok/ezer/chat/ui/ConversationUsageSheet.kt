@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.design.R as DesignR
 import androidx.activity.compose.BackHandler
 import com.shlok.ezer.ui.components.EzerSheet
 import androidx.compose.foundation.background
@@ -92,7 +93,7 @@ internal fun ConversationUsageContent(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.chat_usage_title), Modifier.weight(1f), style = EzerType.Title, color = c.ink)
             IconButton(onClick = onDismiss, modifier = Modifier.testTag("close-conversation-usage")) {
-                Icon(EzerIcons.Close, stringResource(R.string.report_close), tint = c.ink2)
+                Icon(EzerIcons.Close, stringResource(DesignR.string.report_close), tint = c.ink2)
             }
         }
         val usage = result?.getOrNull()
@@ -115,9 +116,9 @@ private fun ConversationTokens(usage: ConversationUsage) {
     val total = "${TokenFormat.compactTokens(usage.input + usage.output)} ${TokenFormat.UNIT}"
     Text(stringResource(if (usage.partial) R.string.chat_conversation_tokens_partial else R.string.chat_conversation_tokens, total),
         Modifier.padding(top = 16.dp), style = EzerType.BodyStrong, color = c.ink)
-    CountRow(stringResource(R.string.metrics_input_tokens), TokenFormat.compactTokens(usage.input))
-    CountRow(stringResource(R.string.metrics_output_tokens), TokenFormat.compactTokens(usage.output))
-    CountRow(stringResource(R.string.chat_cache_rate), usage.cacheRate?.let(TokenFormat::percent) ?: stringResource(R.string.trace_unknown))
+    CountRow(stringResource(DesignR.string.metrics_input_tokens), TokenFormat.compactTokens(usage.input))
+    CountRow(stringResource(DesignR.string.metrics_output_tokens), TokenFormat.compactTokens(usage.output))
+    CountRow(stringResource(R.string.chat_cache_rate), usage.cacheRate?.let(TokenFormat::percent) ?: stringResource(DesignR.string.trace_unknown))
     if (usage.cacheRate != null) Text(stringResource(R.string.chat_cache_coverage, TokenFormat.compactTokens(usage.cached),
         TokenFormat.compactTokens(usage.cacheReportedInput)), style = EzerType.Hint, color = c.ink2)
 }

@@ -131,7 +131,7 @@ object UsageCopy {
     val BY_PROVIDER: String get() = tr(R.string.usage_by_provider)
     val BY_PROVIDER_HINT: String get() = tr(R.string.usage_by_provider_hint)
     val BY_MODEL: String get() = tr(R.string.usage_by_model)
-    val ALL: String get() = tr(R.string.usage_all)
+    val ALL: String get() = tr(DesignR.string.usage_all)
     val ALL_PROVIDERS: String get() = tr(R.string.usage_all_providers)
     val OTHERS: String get() = tr(R.string.usage_others)
     val DELETED: String get() = tr(R.string.usage_deleted)
@@ -150,7 +150,7 @@ object UsageCopy {
     
     fun settingsValue(weekTokens: Long): String = if (weekTokens <= 0) NONE else tr(R.string.usage_last_7d, tokens(weekTokens))
 
-    fun calls(n: Long) = trPlural(R.plurals.times, n.toInt())
+    fun calls(n: Long) = trPlural(DesignR.plurals.times, n.toInt())
 
     fun missing(n: Long) = trPlural(R.plurals.usage_missing, n.toInt())
 
@@ -359,7 +359,7 @@ private fun TotalsCard(t: UsageTotals) {
             Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Stat(tr(R.string.usage_input), UsageCopy.tokens(t.input), Modifier.weight(1f))
                 Stat(tr(R.string.usage_output), UsageCopy.tokens(t.output), Modifier.weight(1f))
-                Stat(tr(R.string.usage_cached), UsageCopy.tokens(t.cached), Modifier.weight(1f))
+                Stat(tr(DesignR.string.usage_cached), UsageCopy.tokens(t.cached), Modifier.weight(1f))
                 Stat(tr(R.string.usage_calls), UsageCopy.calls(t.calls), Modifier.weight(1f))
             }
         }

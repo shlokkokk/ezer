@@ -75,7 +75,7 @@ fun SourceScreen(vm: SourceViewModel, onBack: () -> Unit) {
                             GroupCard {
                                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
                                     Text(
-                                        listOfNotNull(stringResource(R.string.step_number, entry.step), entry.place, entry.title).joinToString(" · "),
+                                        listOfNotNull(stringResource(DesignR.string.step_number, entry.step), entry.place, entry.title).joinToString(" · "),
                                         style = EzerType.BodyStrong, color = c.ink,
                                     )
                                     if (entry.screenshots.isEmpty()) {

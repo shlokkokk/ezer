@@ -1,5 +1,6 @@
 package com.shlok.ezer.capsule
 
+import com.shlok.ezer.design.R as DesignR
 import kotlinx.coroutines.delay
 
 import androidx.compose.runtime.produceState
@@ -139,7 +140,7 @@ internal fun SavedCard(
     CardFrame(height, fixed = false) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             EzerLogo(28.dp, corner = 14.dp, defaultRes = R.drawable.ezer_capsule_bot)
-            Text(tr(R.string.recommendations_title), Modifier.weight(1f), style = Title, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(tr(DesignR.string.recommendations_title), Modifier.weight(1f), style = Title, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             IconButton(EzerIcons.Close, CardCopy.COLLAPSE, onClose)
         }
         if (tasks.isEmpty()) {
@@ -193,7 +194,7 @@ internal fun FillCard(
                 )
             }
             if (fill.tooMany) Text(
-                tr(R.string.task_fields_too_many, TaskTemplate.MAX_FIELDS), Modifier.padding(top = 8.dp), style = Sub, color = c.bad,
+                tr(DesignR.string.task_fields_too_many, TaskTemplate.MAX_FIELDS), Modifier.padding(top = 8.dp), style = Sub, color = c.bad,
             )
         }
         EzerButton(

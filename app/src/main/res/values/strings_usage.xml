@@ -15,7 +15,6 @@
     <string name="usage_by_provider">By provider</string>
     <string name="usage_by_provider_hint">Tap one to see its models</string>
     <string name="usage_by_model">By model</string>
-    <string name="usage_all">All</string>
     <string name="usage_all_providers">All providers</string>
     <string name="usage_others">Other</string>
     <string name="usage_deleted">" (deleted)"</string>

@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.design.R as DesignR
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.shlok.ezer.ui.components.SegmentedControl
@@ -67,7 +68,7 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
     val latestPersist by rememberUpdatedState(::persist)
     LifecycleResumeEffect(Unit) { onPauseOrDispose { latestPersist() } }
 
-    PageScaffold(stringResource(R.string.persona_title), onBack) {
+    PageScaffold(stringResource(DesignR.string.persona_title), onBack) {
         GroupCard(
             note = if (nicknameOk) stringResource(R.string.persona_nickname_about)
             else stringResource(R.string.persona_nickname_invalid, PersonaPrompt.MAX_NICKNAME),

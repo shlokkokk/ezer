@@ -49,8 +49,8 @@ internal object SettingsSearchIndex {
         ),
         pageItem(SettingsPage.PhoneOps, SettingsFocusKey.SHIZUKU, R.string.phone_shizuku_group, listOf(DeviceR.string.settings_phone_ops, R.string.phone_connection), SettingsRequirement.Recovery),
         pageItem(SettingsPage.PhoneOps, SettingsFocusKey.SPLASH_SKIP, R.string.settings_splash_skip, listOf(DeviceR.string.settings_phone_ops)),
-        pageItem(SettingsPage.PhoneOps, SettingsFocusKey.LOCK_SCREEN_TASKS, R.string.device_local_title, listOf(DeviceR.string.settings_phone_ops, R.string.plans_screen_off_title)),
-        pageItem(SettingsPage.PhoneOps, SettingsFocusKey.LOCK_SCREEN_CREDENTIAL, R.string.device_access_credential, listOf(DeviceR.string.settings_phone_ops, R.string.plans_screen_off_title)),
+        pageItem(SettingsPage.PhoneOps, SettingsFocusKey.LOCK_SCREEN_TASKS, DesignR.string.device_local_title, listOf(DeviceR.string.settings_phone_ops, DesignR.string.plans_screen_off_title)),
+        pageItem(SettingsPage.PhoneOps, SettingsFocusKey.LOCK_SCREEN_CREDENTIAL, DesignR.string.device_access_credential, listOf(DeviceR.string.settings_phone_ops, DesignR.string.plans_screen_off_title)),
         SettingsSearchEntry("permissions", Page(SettingsPage.Permissions), R.string.settings_permissions, emptyList()),
         pageItem(SettingsPage.Permissions, SettingsFocusKey.ACCESSIBILITY, R.string.settings_a11y, listOf(PERMISSIONS)),
         pageItem(SettingsPage.Permissions, SettingsFocusKey.PERM_NOTIFICATIONS, R.string.perm_notifications, listOf(PERMISSIONS)),
@@ -94,7 +94,7 @@ internal object SettingsSearchIndex {
         pageItem(SettingsPage.Language, SettingsFocusKey.CUSTOM_LOGO, R.string.logo_group, listOf(R.string.settings_language_appearance)),
         pageItem(SettingsPage.Language, SettingsFocusKey.APP_LANGUAGE, R.string.language_title, listOf(R.string.settings_language_appearance)),
 
-        SettingsSearchEntry("personas", SettingsDestination.Personas, R.string.persona_title, emptyList(), SettingsRequirement.Personas),
+        SettingsSearchEntry("personas", SettingsDestination.Personas, DesignR.string.persona_title, emptyList(), SettingsRequirement.Personas),
 
         SettingsSearchEntry("backup", Page(SettingsPage.Backup), DesignR.string.backup_title, emptyList()),
 
@@ -116,14 +116,14 @@ internal object SettingsSearchIndex {
         pageItem(SettingsPage.Sandbox, SettingsFocusKey.SANDBOX_RESET, R.string.sandbox_reset, listOf(ADVANCED, R.string.settings_sandbox), SettingsRequirement.Sandbox),
         SettingsSearchEntry("self_check", Page(SettingsPage.SelfCheck), DesignR.string.selfcheck_title, listOf(DeviceR.string.settings_phone_ops), SettingsRequirement.Recovery),
         SettingsSearchEntry("developer", Page(SettingsPage.Developer), R.string.settings_developer, listOf(ADVANCED, R.string.settings_advanced_other), SettingsRequirement.Developer),
-        SettingsSearchEntry("run_stats", Page(SettingsPage.RunStats), R.string.metrics_title, listOf(ADVANCED, R.string.settings_developer), SettingsRequirement.Developer),
+        SettingsSearchEntry("run_stats", Page(SettingsPage.RunStats), DesignR.string.metrics_title, listOf(ADVANCED, R.string.settings_developer), SettingsRequirement.Developer),
 
         SettingsSearchEntry("about", SettingsDestination.About, DesignR.string.settings_about, emptyList()),
 
-        SettingsSearchEntry("plans", SettingsDestination.Plans, R.string.drawer_plans, listOf(SIDEBAR)),
+        SettingsSearchEntry("plans", SettingsDestination.Plans, DesignR.string.drawer_plans, listOf(SIDEBAR)),
         SettingsSearchEntry("miniapps", SettingsDestination.MiniApps, DesignR.string.miniapp_flag_title, listOf(SIDEBAR)),
         SettingsSearchEntry("files", SettingsDestination.Files, R.string.file_library_title, listOf(SIDEBAR)),
-        SettingsSearchEntry("recommendations", Page(SettingsPage.Recommendations), R.string.recommendations_title, listOf(SIDEBAR)),
+        SettingsSearchEntry("recommendations", Page(SettingsPage.Recommendations), DesignR.string.recommendations_title, listOf(SIDEBAR)),
     )
 
     

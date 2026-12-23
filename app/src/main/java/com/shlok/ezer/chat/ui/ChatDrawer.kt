@@ -168,8 +168,8 @@ fun ChatDrawer(
         val entries = listOf(
             DrawerEntry("connect", EzerIcons.Link, stringResource(DesignR.string.mcp_title), "drawer-connect-ai", onConnectAi),
             DrawerEntry("channels", EzerIcons.Chats, stringResource(R.string.messaging_channels_title), "drawer-channels", onChannels),
-            DrawerEntry("saved", EzerIcons.Star, stringResource(R.string.recommendations_title), "drawer-saved-tasks", onSavedTasks),
-            DrawerEntry("plans", EzerIcons.Clock, stringResource(R.string.drawer_plans), "drawer-plans", onPlans),
+            DrawerEntry("saved", EzerIcons.Star, stringResource(DesignR.string.recommendations_title), "drawer-saved-tasks", onSavedTasks),
+            DrawerEntry("plans", EzerIcons.Clock, stringResource(DesignR.string.drawer_plans), "drawer-plans", onPlans),
             DrawerEntry("files", EzerIcons.Doc, stringResource(R.string.file_library_title), "drawer-files", onFiles),
             DrawerEntry("browser", EzerIcons.Globe, stringResource(DesignR.string.drawer_browser), "drawer-browser", onBrowser),
             DrawerEntry("mini", EzerIcons.Cube, stringResource(DesignR.string.miniapp_flag_title), "drawer-miniapps", onMiniApps),
@@ -252,7 +252,7 @@ fun ChatDrawer(
                             }
                         }
                         if (sections.running.isNotEmpty()) {
-                            item("h-running") { SectionLabel(stringResource(R.string.drawer_running)) }
+                            item("h-running") { SectionLabel(stringResource(DesignR.string.drawer_running)) }
                             items(sections.running, key = { "r-${it.id}" }) {
                                 ConversationEntry(it, onOpen, onActions, selecting = selecting, selected = it.id in selected, onToggleSelect = onToggleSelect, showProjectMark = true)
                             }

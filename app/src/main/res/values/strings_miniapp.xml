@@ -10,7 +10,6 @@
     <!-- Mini apps: entry points (list page, chat cards, home-screen shortcut, capsule slot). -->
     <string name="miniapp_new_draft">"Build me a mini app: "</string>
     <string name="miniapp_capsule_deleted">Deleted mini app</string>
-    <string name="miniapp_plan_belongs">Part of %1$s</string>
     <!-- Mini app management: data sources, versions, change log and delete. -->
     <!-- Export, import and the mini app directory. -->
     <string name="miniapp_import_card">Import as mini app</string>
