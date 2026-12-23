@@ -508,7 +508,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     override val capsuleShowing get() = capsule.showing
 
     override fun selfPort(conversationId: String, runKey: String): com.shlok.ezer.core.self.SelfPort =
-        com.shlok.ezer.self.AndroidSelfPort(this, conversationId, runKey)
+        AndroidSelfPort(this, conversationId, runKey)
 
     
     override val voicePlayer by lazy { com.shlok.ezer.voice.VoicePlayer(this) }

@@ -198,11 +198,7 @@ proactive -> task
 proactive -> ui
 record -> diag
 sandbox -> cap
-self -> browser
-self -> cap
 self -> contracts
-self -> settings
-self -> task
 selfcheck -> about
 selfcheck -> cap
 selfcheck -> chat
@@ -251,7 +247,6 @@ task -> diag
 task -> i18n
 task -> knowledge
 task -> media
-task -> memory
 task -> miniapp
 task -> platform
 task -> pocket

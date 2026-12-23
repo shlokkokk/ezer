@@ -27,7 +27,6 @@ import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerShapes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import com.shlok.ezer.memory.ui.Row
 import com.shlok.ezer.ui.MarkdownText
 
 @Composable
