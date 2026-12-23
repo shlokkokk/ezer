@@ -132,6 +132,7 @@ dependencies {
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.hilt.android.testing)
     kspTest(libs.hilt.compiler)
+    testImplementation(testFixtures(project(":platform")))
     androidTestImplementation(testFixtures(project(":core")))
 
     androidTestImplementation(platform(libs.compose.bom))

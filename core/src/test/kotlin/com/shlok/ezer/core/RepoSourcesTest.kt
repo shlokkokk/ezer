@@ -21,6 +21,9 @@ class RepoSourcesTest {
         assertTrue(sources.allMainManifests().isNotEmpty())
         assertTrue(sources.allResDirs().isNotEmpty())
         assertTrue(sources.allAssetsDirs().isNotEmpty())
+        val androidModules = sources.modules.filter { File(it.dir, "build.gradle.kts").readText().contains("ezer.android.") }
+        assertEquals("every Android module has its own namespace", androidModules.size, sources.namespaces().distinct().size)
+        assertTrue("com.shlok.ezer" in sources.namespaces())
     }
 
     @Test
@@ -47,5 +50,9 @@ class RepoSourcesTest {
         assertEquals(3, sources.allMainSourceDirs().size)
         assertEquals(1, sources.allMainManifests().size)
         assertEquals(1, sources.allResDirs().size)
+
+        assertTrue(sources.namespaces().isEmpty())
+        File(fakeRoot, "feature/chat/build.gradle.kts").writeText("android {\n    namespace = \"com.shlok.ezer.feature.chat\"\n}\n")
+        assertEquals(listOf("com.shlok.ezer.feature.chat"), sources.namespaces())
     }
 }

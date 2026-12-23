@@ -1,8 +1,5 @@
 package com.shlok.ezer.i18n
 
-import com.shlok.ezer.R
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.platform.R as PlatformR
 import org.junit.rules.ExternalResource
 import org.w3c.dom.Element
 import java.io.File
@@ -79,9 +76,15 @@ class ResFileTexts(folder: String, private val locale: Locale) : UiTexts {
                 .flatMap { res -> (File(res, folder).listFiles { f -> f.name.startsWith("strings") && f.name.endsWith(".xml") } ?: emptyArray()).toList() }
                 .sortedBy { it.name }
 
-        private fun names(cls: Class<*>): Map<Int, String> = cls.fields.associate { it.getInt(null) to it.name }
-        private val stringNames by lazy { names(R.string::class.java) + names(PlatformR.string::class.java) + names(DesignR.string::class.java) }
-        private val pluralNames by lazy { names(R.plurals::class.java) + names(PlatformR.plurals::class.java) }
+        private val stringNames by lazy { names("string") }
+        private val pluralNames by lazy { names("plurals") }
+
+        /** Ids of every module on the classpath of the running test. A module it does not depend on is left out. */
+        private fun names(type: String): Map<Int, String> {
+            val classes = com.shlok.ezer.core.RepoSources().namespaces().mapNotNull { runCatching { Class.forName("$it.R\$$type") }.getOrNull() }
+            check(classes.isNotEmpty()) { "no R.$type class on the test classpath" }
+            return classes.flatMap { c -> c.fields.map { it.getInt(null) to it.name } }.toMap()
+        }
 
         
         fun unescape(raw: String): String {
