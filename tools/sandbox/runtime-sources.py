@@ -32,7 +32,10 @@ import urllib.error
 import urllib.request
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-MANIFEST = os.path.join(ROOT, "app", "src", "main", "assets", "runtime", "packages.json")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from repo_paths import asset_path  # noqa: E402
+
+MANIFEST = asset_path(ROOT, "runtime/packages.json")
 PIP_LOCK = os.path.join(ROOT, "tools", "sandbox", "runtime", "pip-requires.lock")
 RECIPES = "https://raw.githubusercontent.com/alpinelinux/aports"
 PYPI = "https://pypi.org/pypi"
