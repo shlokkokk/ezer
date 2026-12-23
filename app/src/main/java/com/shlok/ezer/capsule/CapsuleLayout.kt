@@ -14,6 +14,7 @@ import com.shlok.ezer.capsule.CapsuleController.Companion.BALL_DP
 import com.shlok.ezer.capsule.CapsuleController.Companion.SLIVER_DP
 import com.shlok.ezer.capsule.CapsuleController.Companion.BAR_DP
 import com.shlok.ezer.capsule.CapsuleController.Companion.SNAP_MS
+import com.shlok.ezer.voice.HoldTalk
 
 internal fun CapsuleController.area(ime: Boolean = true, at: Int? = imeTop): DockArea? = windowOn?.overlays()?.area()?.let {
     val room = room()
@@ -77,7 +78,7 @@ internal fun CapsuleController.applyDrag() {
         CapsuleLongPress.Ignore -> ignoreHold
         CapsuleLongPress.Tap -> null
     }
-    window?.holdable(hold, CapsuleTalk.HOLD_MS)
+    window?.holdable(hold, HoldTalk.HOLD_MS)
     cardWindow?.draggable(cardDrag, cardHandle.takeIf { !zoomed } ?: Rect())
 }
 

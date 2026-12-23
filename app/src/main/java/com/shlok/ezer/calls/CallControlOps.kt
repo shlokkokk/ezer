@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.map
 import com.shlok.ezer.calls.CallRuntime.Tracked
 import com.shlok.ezer.calls.CallRuntime.Work
 import com.shlok.ezer.calls.CallRuntime.Companion.CALL_CHANGED
+import com.shlok.ezer.contracts.ConversationOps
+import com.shlok.ezer.task.TaskCenterState
 
 suspend fun CallRuntime.dial(
     number: String,
@@ -39,8 +41,8 @@ suspend fun CallRuntime.dial(
             else -> CallMsg.PICK_SIM()
         })
     val sim = sims.single { it.info.id == picked.id }
-    val ownerTask = ownerConversationId?.let { app.taskState.run(it)?.state }
-    val ownerConversation = ownerConversationId?.let { app.conversations.availableDeskParent(it) ?: it }
+    val ownerTask = ownerConversationId?.let { TaskCenterState.of(app).run(it)?.state }
+    val ownerConversation = ownerConversationId?.let { ConversationOps.of(app).availableDeskParent(it) ?: it }
     val attempt = Work(CallDirection.OUTGOING, config, requestedNumber = normalized, sim = sim, task = taskSnapshot,
         ownerTask = ownerTask, ownerConversationId = ownerConversation)
     startWork(attempt)

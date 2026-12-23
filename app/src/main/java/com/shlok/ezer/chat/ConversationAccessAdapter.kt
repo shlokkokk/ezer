@@ -27,6 +27,7 @@ class ConversationAccessAdapter(
     override fun deskParent(id: String): String? = store.deskParent(id)
     override fun turns(conversationId: String): List<Turn> = store.turns(conversationId)
     override fun meter(conversationId: String): CoroutineContext = store.meter(conversationId)
+    override fun availableDeskParent(id: String): String? = store.availableDeskParent(id)
     override fun mainChoice(conversationId: String): MainModelRef? = store.settings(conversationId).main?.toRef()
     override fun runMainChoice(conversationId: String): MainModelRef? = store.runMainChoice(conversationId)?.toRef()
     override fun runReasoningEffort(conversationId: String): String? = store.runReasoningEffort(conversationId)

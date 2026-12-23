@@ -41,6 +41,8 @@ interface ConversationAccess {
 interface ConversationOps : ConversationAccess {
     fun setTitle(conversationId: String, title: String): Boolean
     fun openConversation(conversationId: String)
+    /** The chat a desk task belongs to, or null when that chat is gone. */
+    fun availableDeskParent(id: String): String?
     fun meter(conversationId: String): CoroutineContext
     fun mainChoice(conversationId: String): MainModelRef?
     fun runMainChoice(conversationId: String): MainModelRef?

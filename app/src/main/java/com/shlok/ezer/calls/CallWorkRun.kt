@@ -32,6 +32,7 @@ import com.shlok.ezer.calls.CallRuntime.Work
 import com.shlok.ezer.calls.CallRuntime.Companion.MAX_MEDIA_DIAGNOSTICS
 import com.shlok.ezer.calls.CallRuntime.Companion.FAREWELL_ENDING
 import com.shlok.ezer.calls.CallRuntime.Companion.TOKEN
+import com.shlok.ezer.contracts.ConversationOps
 
 internal fun CallRuntime.startWork(attempt: Work) {
     check(work == null)
@@ -104,7 +105,7 @@ internal suspend fun CallRuntime.runWork(w: Work) {
         w.planner = planner
         planner?.start()
         val provider = if (standard) CascadeCallProvider(cascade, CallUse.Phone, background = ownerBackground,
-            meter = w.ownerConversationId?.let(app.conversations::meter), planner = planner,
+            meter = w.ownerConversationId?.let(ConversationOps.of(app)::meter), planner = planner,
             ignoreMarks = if (persona != null) PersonaPrompt.IGNORE_MARKS else emptyList()) else if (migrated) {
             try {
                 realtimeController.callProvider()

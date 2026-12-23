@@ -220,7 +220,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     override val remoteTasks by lazy { RemoteTaskHub(this) }
 
     
-    private val callRuntime = lazy { com.shlok.ezer.calls.CallRuntime(this) }
+    private val callRuntime = lazy { com.shlok.ezer.calls.CallRuntime(this, foreground.visible) }
     override val calls by callRuntime
     internal val runningCalls get() = if (callRuntime.isInitialized()) calls else null
     val callPort by lazy { com.shlok.ezer.calls.AndroidPhoneCallPort(calls) }
@@ -641,13 +641,13 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         capsule.yieldToTeaching()
     }
 
-    override fun handInToCapsule(shot: com.shlok.ezer.core.screen.user.CapturedScreen?, words: String, onSentLabel: (String) -> Unit): Boolean =
-        capsule.handIn(shot, words) { kind -> onSentLabel(kind.name) }
+    override fun handInToCapsule(shot: com.shlok.ezer.core.screen.user.CapturedScreen?, words: String, onSent: (line: (String) -> String) -> Unit): Boolean =
+        capsule.handIn(shot, words) { kind -> onSent { com.shlok.ezer.capsule.CapsuleVoice.sent(kind, it) } }
 
     override fun externalDesk(uploads: com.shlok.ezer.core.remote.RemoteUploads?): com.shlok.ezer.frontdesk.ExternalDeskEntry =
         com.shlok.ezer.frontdesk.ExternalDeskEntry(
             this, conversations, desks, deskTurns,
-            buildTextDeskBrain = { id, choice, via -> com.shlok.ezer.frontdesk.textDeskBrain(this, id, choice, via) },
+            buildTextDeskBrain = { id, choice, via -> com.shlok.ezer.frontdesk.textDeskBrain(this, { desks.background(it) }, id, choice, via) },
             uploads = uploads,
         )
 

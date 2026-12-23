@@ -1,7 +1,5 @@
 data -> device
 feature:browser -> feature:capsule
 feature:browser -> feature:chat
-feature:calls -> app
 feature:capsule -> feature:chat
 feature:chat -> feature:browser
-feature:voice -> feature:capsule

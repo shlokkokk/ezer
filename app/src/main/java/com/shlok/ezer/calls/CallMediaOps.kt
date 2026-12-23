@@ -115,7 +115,7 @@ internal suspend fun CallRuntime.runAudio(w: Work, helper: IEzerShell, session: 
     w.mediaStage = MediaStage.PCM_BRIDGE
     val desk = PhoneDesk(
         ownerTask = { w.ownerTask },
-        ask = OwnerAskNotifier(app, app.ownerQuestions, w.ownerConversationId),
+        ask = OwnerAskNotifier(app, OwnerQuestions.of(app), w.ownerConversationId),
         cue = { text, ended -> session.sendCue(text, ended) },
         unrelayed = { reply -> scope.launch { appendTranscript(w.transcript, CallTranscriptLine.OWNER_UNRELAYED, reply) } },
         context = { text -> session.sendContext(text) },

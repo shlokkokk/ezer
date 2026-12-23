@@ -172,7 +172,7 @@ internal fun CallRuntime.userUnlocked(): Boolean =
 
 internal fun CallRuntime.interactiveForeground(): Boolean = runCatching {
     CallStandbyPolicy.interactiveForeground(
-        visible = app.foreground.visible.value,
+        visible = appVisible.value,
         interactive = MainScreen(app).on,
         keyguardShowing = app.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked != false,
     )

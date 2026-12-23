@@ -12,8 +12,6 @@ import com.shlok.ezer.chat.ui.ChatCopy
 import com.shlok.ezer.chat.ui.ChatViewModel
 import com.shlok.ezer.chat.ui.TaskActions
 import com.shlok.ezer.core.cap.sandbox.SandboxStatus
-import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.AppLearningActions
 import com.shlok.ezer.platform.AppLabels
@@ -133,7 +131,7 @@ internal fun chatViewModel(app: EzerApp): ChatViewModel = with(app) {
             desk = com.shlok.ezer.chat.ui.DeskChatDeps(
                 desk = { id -> desks.desk(id) },
                 executor = { id, words -> desks.executor(id, words) },
-                brain = { id, mainOverride -> com.shlok.ezer.frontdesk.textDeskBrain(app, id, mainOverride) },
+                brain = { id, mainOverride -> com.shlok.ezer.frontdesk.textDeskBrain(app, { app.desks.background(it) }, id, mainOverride) },
                 title = { id, first -> com.shlok.ezer.frontdesk.titleDeskConversation(app, id, first) },
                 turns = deskTurns,
             ),

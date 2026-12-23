@@ -39,6 +39,8 @@ import com.shlok.ezer.chat.ui.ChatViewModel
 import com.shlok.ezer.chat.ui.Exchange
 import com.shlok.ezer.chat.ui.ExchangeStatus
 import com.shlok.ezer.ui.ToolLabels
+import com.shlok.ezer.voice.HoldTalk
+import com.shlok.ezer.voice.TalkDrop
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -113,7 +115,7 @@ class CapsuleController(
     internal var savedFill by mutableStateOf<SavedFill?>(null)
 
     
-    internal val talk = CapsuleTalk(context, { com.shlok.ezer.voice.VoiceInput.of(context) }, scope, ::spoken)
+    internal val talk = HoldTalk(context, { com.shlok.ezer.voice.VoiceInput.of(context) }, scope, ::spoken)
     internal var talkIdle: Deferred<CardView.Chat>? = null
     
     internal var talkInto by mutableStateOf<CardView.Chat?>(null)
@@ -430,7 +432,7 @@ class CapsuleController(
 
         override fun end(rawX: Float, rawY: Float) {
             if (!talk.byTouch) return
-            talk.finish(CapsuleVoice.drop(rawX, rawY, talk.cancelAt, talk.editAt, dp(TARGET_SLOP_DP)))
+            talk.finish(TalkDrop.at(rawX, rawY, talk.cancelAt, talk.editAt, dp(TARGET_SLOP_DP)))
         }
 
         override fun cancel() {

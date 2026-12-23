@@ -22,15 +22,15 @@ import com.shlok.ezer.R
 import com.shlok.ezer.assistant.ui.AssistantPanel
 import com.shlok.ezer.cap.phone.a11y.OverlayOwners
 import com.shlok.ezer.cap.phone.a11y.applyShareChoice
-import com.shlok.ezer.capsule.CapsuleTalk
-import com.shlok.ezer.capsule.CapsuleVoice
 import com.shlok.ezer.ui.components.screenThumbnail
 import com.shlok.ezer.core.screen.user.CapturedScreen
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.voice.HoldTalk
 import com.shlok.ezer.voice.HoldToTalk
 import com.shlok.ezer.voice.SpeechFailure
+import com.shlok.ezer.voice.TalkDrop
 import com.shlok.ezer.voice.ui.VoiceCopy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -74,7 +74,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
     private val owners = OverlayOwners()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     internal val ui = AssistantUi()
-    internal val talk by lazy { CapsuleTalk(context, { com.shlok.ezer.voice.VoiceInput.of(context) }, scope, ::spoken) }
+    internal val talk by lazy { HoldTalk(context, { com.shlok.ezer.voice.VoiceInput.of(context) }, scope, ::spoken) }
     
     private var tapMode = false
 
@@ -113,7 +113,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
                     onDismiss = ::hide,
                     onMicTap = ::micTap,
                     onHoldStart = { begin(byTouch = true) },
-                    onHoldEnd = { talk.finish(CapsuleVoice.Drop.Send) },
+                    onHoldEnd = { talk.finish(TalkDrop.Send) },
                     onShareChoice = ::allowShare,
                     onOpenEzer = ::openEzer,
                 )
@@ -194,8 +194,8 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
             val shot = ui.screen?.shot?.takeIf { ui.attach && ui.shareBlocked == null }
             if (words.isEmpty() && shot == null) return@launch
             val label = words.ifEmpty { tr(R.string.assistant_this_screen) }
-            val ok = com.shlok.ezer.contracts.CapsuleControlOwner.ofOrNull(context)?.handInToCapsule(shot, words) { kind ->
-                Toast.makeText(context, CapsuleVoice.sent(com.shlok.ezer.capsule.CardInputKind.valueOf(kind), label), Toast.LENGTH_SHORT).show()
+            val ok = com.shlok.ezer.contracts.CapsuleControlOwner.ofOrNull(context)?.handInToCapsule(shot, words) { line ->
+                Toast.makeText(context, line(label), Toast.LENGTH_SHORT).show()
             } == true
             if (ok) {
                 ui.draft = ""
@@ -206,7 +206,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
 
     private fun micTap() {
         if (talk.active && !talk.released) {
-            talk.finish(CapsuleVoice.Drop.Edit)
+            talk.finish(TalkDrop.Edit)
             return
         }
         begin(byTouch = false)
@@ -217,20 +217,20 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         tapMode = false
         ui.note = null
         when (talk.begin("", byTouch)) {
-            CapsuleTalk.Begin.Started -> Unit
-            CapsuleTalk.Begin.NoPermission -> note(tr(R.string.capsule_voice_need_mic), opensEzer = true)
-            is CapsuleTalk.Begin.Unavailable -> note(tr(R.string.capsule_voice_not_ready), opensEzer = true)
+            HoldTalk.Begin.Started -> Unit
+            HoldTalk.Begin.NoPermission -> note(tr(R.string.capsule_voice_need_mic), opensEzer = true)
+            is HoldTalk.Begin.Unavailable -> note(tr(R.string.capsule_voice_not_ready), opensEzer = true)
         }
     }
 
     
-    private fun spoken(drop: CapsuleVoice.Drop, state: HoldToTalk.State) {
+    private fun spoken(drop: TalkDrop, state: HoldToTalk.State) {
         val tapped = tapMode
         tapMode = false
         when (state) {
             is HoldToTalk.State.Done -> {
                 val text = HoldToTalk.join(ui.draft.trim(), state.text)
-                if (tapped || drop == CapsuleVoice.Drop.Edit) ui.draft = text else send(text)
+                if (tapped || drop == TalkDrop.Edit) ui.draft = text else send(text)
             }
             is HoldToTalk.State.Problem -> when (val why = state.why) {
                 null -> note(VoiceCopy.NO_MATCH, opensEzer = false)

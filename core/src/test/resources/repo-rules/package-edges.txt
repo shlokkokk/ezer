@@ -12,7 +12,6 @@ about -> ui
 assist -> assistant
 assist -> platform
 assistant -> cap
-assistant -> capsule
 assistant -> contracts
 assistant -> diag
 assistant -> i18n

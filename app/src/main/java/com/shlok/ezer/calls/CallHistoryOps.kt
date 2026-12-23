@@ -1,6 +1,7 @@
 package com.shlok.ezer.calls
 
 import com.shlok.ezer.R
+import com.shlok.ezer.contracts.ChannelTaskAccess
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.settings.modelFor
 import kotlinx.coroutines.CancellationException
@@ -65,7 +66,7 @@ internal suspend fun CallRuntime.summarizeCall(id: String, transcript: List<Call
         if (saved) records.state.value.firstOrNull { it.id == id }?.let {
             notifications.updateCompletedSummary(id, it.number, it.direction, summary, failed = false)
             callSummaryText(app, summary)?.let { text ->
-                app.channelTaskAccess.pushToOwnerChannel(app, "call-summary:$id",
+                ChannelTaskAccess.of(app).pushToOwnerChannel(app, "call-summary:$id",
                     "${callCompletedTitle(app, it.number, it.direction)}\n$text", null)
             }
         }
