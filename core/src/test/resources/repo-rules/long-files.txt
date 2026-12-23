@@ -1,0 +1,19 @@
+# Production files over 700 lines, checked by FileLengthTest. Numbers may only go down. Do not add a file: split it.
+browser/UserBrowser.kt = 922
+calls/ui/CallSettingsScreen.kt = 897
+cap/phone/shell/ShellService.kt = 745
+cap/web/WebScreen.kt = 906
+capsule/region/RegionEdit.kt = 895
+chat/ui/ChatWithDrawer.kt = 703
+core/agent/AgentLoop.kt = 838
+core/cap/sandbox/SandboxTools.kt = 776
+export/ExportConversationDialog.kt = 763
+files/ui/DeviceFileBrowser.kt = 776
+selfcheck/AndroidSelfCheck.kt = 859
+settings/ui/PhoneSetupScreen.kt = 1045
+settings/ui/SettingsScreen.kt = 704
+voice/LiveVoiceClient.kt = 744
+voice/ui/VoiceCatalogScreen.kt = 955
+voice/ui/VoiceHold.kt = 740
+voice/ui/VoiceServicesScreen.kt = 714
+voicecall/ui/VoiceCallPage.kt = 794

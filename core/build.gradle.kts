@@ -88,6 +88,7 @@ val repoTestClasses = listOf(
     "**/core/DocsConsistencyTest*",
     "**/core/RepoRulesTest*",
     "**/core/RepoSourcesTest*",
+    "**/core/FileLengthTest*",
     "**/docs/ReadmeSectionsTest*",
     "**/docs/UiPagesDocumentedTest*",
     "**/capability/PackageDependencyTest*",
