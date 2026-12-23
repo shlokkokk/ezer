@@ -132,6 +132,7 @@ files -> task
 files -> ui
 frontdesk -> cap
 frontdesk -> chat
+frontdesk -> contracts
 frontdesk -> diag
 frontdesk -> i18n
 frontdesk -> miniapp
@@ -300,17 +301,16 @@ ui -> voice
 ui -> voicecall
 voice -> about
 voice -> chat
+voice -> contracts
 voice -> device
 voice -> diag
 voice -> download
-voice -> frontdesk
 voice -> i18n
 voice -> settings
 voice -> ui
-voicecall -> calls
 voicecall -> capsule
 voicecall -> chat
-voicecall -> frontdesk
+voicecall -> contracts
 voicecall -> i18n
 voicecall -> ui
 voicecall -> voice

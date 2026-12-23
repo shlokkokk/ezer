@@ -17,7 +17,9 @@ import com.shlok.ezer.core.frontdesk.DeskReport
 import com.shlok.ezer.core.frontdesk.DeskSink
 import com.shlok.ezer.core.frontdesk.ReportPolicy
 import com.shlok.ezer.core.miniapp.MiniAppMark
+import com.shlok.ezer.i18n.deskEventLine
 import com.shlok.ezer.i18n.tr
+import com.shlok.ezer.i18n.deskEventLine
 import com.shlok.ezer.i18n.trPlural
 import com.shlok.ezer.task.TaskService
 import com.shlok.ezer.ui.MarkdownModel
@@ -74,20 +76,7 @@ class DeskNotifier(
                 ?.let { (turn, files) -> TaskOutput(files, turn.miniapps, turn.photos, turn.videos) } ?: TaskOutput()
 
         
-        fun line(event: DeskEvent): String = when (event) {
-            is DeskEvent.Started -> tr(R.string.desk_report_started)
-            is DeskEvent.Queued -> trPlural(R.plurals.queue_ahead, event.position)
-            is DeskEvent.Progress -> event.line
-            is DeskEvent.NeedsAnswer -> tr(R.string.desk_report_needs_answer, event.prompt)
-            is DeskEvent.NeedsAction -> tr(when (event.kind) {
-                ActionKind.Confirm -> R.string.desk_report_needs_confirm
-                ActionKind.Takeover -> R.string.desk_report_needs_takeover
-                ActionKind.Prerequisite -> R.string.desk_report_needs_prerequisite
-            })
-            is DeskEvent.Succeeded -> tr(R.string.desk_report_succeeded, event.answer)
-            is DeskEvent.Failed -> tr(R.string.desk_report_failed, event.reason)
-            is DeskEvent.Cancelled -> tr(R.string.desk_report_cancelled)
-        }
+        fun line(event: DeskEvent): String = deskEventLine(event)
 
         
         fun post(context: Context, notice: DeskNotice) {

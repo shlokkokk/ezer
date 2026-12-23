@@ -75,7 +75,6 @@ feature:tools -> feature:settings
 feature:tools -> feature:voice
 feature:voice -> app
 feature:voice -> feature:about
-feature:voice -> feature:calls
 feature:voice -> feature:capsule
 feature:voice -> feature:chat
 feature:voice -> feature:settings
