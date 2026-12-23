@@ -1,16 +1,14 @@
-package com.shlok.ezer.backup
+package com.shlok.ezer.settings
 
 import android.content.Context
 import com.shlok.ezer.core.workspace.AtomicFiles
-import com.shlok.ezer.settings.KeyCipher
-import com.shlok.ezer.settings.KeystoreKeyCipher
 import java.io.File
 import java.security.KeyStore
 import java.util.Base64
 import javax.crypto.AEADBadTagException
 
 object PlainData {
-    
+
     val FILES: Map<String, String> = mapOf(
         "memory/memory.bin" to "ezer-memory",
         "memory/profile.bin" to "ezer-memory",
@@ -21,7 +19,6 @@ object PlainData {
         "call-history-v2.enc" to "ezer-call-history",
     )
 
-    
     val PREFS: Map<String, Pair<String, String>> = mapOf(
         "ezer_call_persona" to ("encrypted_persona_v1" to "ezer-call-persona"),
         "ezer_call_templates" to ("encrypted_templates_v1" to "ezer-call-templates"),
@@ -34,19 +31,16 @@ object PlainData {
     private const val STATE = "plain_data"
     private const val MIGRATED = "migrated_v1"
 
-    
     fun codec(alias: String): KeyCipher = Codec { legacy(alias) }
 
-    
     fun cipher(alias: String): KeyCipher = if (alias in ALIASES) codec(alias) else KeystoreKeyCipher(alias)
 
-    internal class Codec(private val legacy: () -> KeyCipher?) : KeyCipher {
+    class Codec(private val legacy: () -> KeyCipher?) : KeyCipher {
         override fun encrypt(plain: ByteArray): ByteArray = plain.copyOf()
         override fun decrypt(data: ByteArray): ByteArray = legacy()?.let { plainOf(data, it) } ?: data.copyOf()
     }
 
-    
-    internal fun plainOf(data: ByteArray, legacy: KeyCipher): ByteArray? {
+    fun plainOf(data: ByteArray, legacy: KeyCipher): ByteArray? {
         if (data.size < 12 + 16) return null
         return try {
             legacy.decrypt(data)
@@ -60,7 +54,6 @@ object PlainData {
 
     private fun keyStore() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
 
-    
     fun migrate(context: Context) {
         val state = context.getSharedPreferences(STATE, Context.MODE_PRIVATE)
         if (state.getBoolean(MIGRATED, false)) return
@@ -74,8 +67,7 @@ object PlainData {
         if (done) state.edit().putBoolean(MIGRATED, true).apply()
     }
 
-    
-    internal fun migrateAlias(context: Context, alias: String, legacy: KeyCipher): Boolean {
+    fun migrateAlias(context: Context, alias: String, legacy: KeyCipher): Boolean {
         for ((path, a) in FILES) if (a == alias) {
             if (!migrateFile(File(context.filesDir, path), legacy)) return false
         }
@@ -88,8 +80,7 @@ object PlainData {
         return true
     }
 
-    
-    internal fun migrateFile(file: File, legacy: KeyCipher): Boolean {
+    fun migrateFile(file: File, legacy: KeyCipher): Boolean {
         if (!file.isFile) return true
         val plain = plainOf(file.readBytes(), legacy) ?: return true
         return AtomicFiles.write(file, plain, durable = true, temp = File(file.parentFile, "${file.name}.plain-tmp"))

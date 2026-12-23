@@ -1,5 +1,7 @@
 package com.shlok.ezer.backup
 
+import com.shlok.ezer.settings.PlainData
+
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.chat.ProjectEnvStore
 import com.shlok.ezer.core.workspace.AtomicFiles
