@@ -83,7 +83,6 @@ capsule -> task
 capsule -> ui
 capsule -> voice
 channel -> cap
-channel -> chat
 channel -> contracts
 channel -> diag
 channel -> i18n
@@ -260,7 +259,6 @@ teach -> task
 teach -> ui
 telegram -> cap
 telegram -> channel
-telegram -> chat
 telegram -> i18n
 telegram -> settings
 telegram -> task
