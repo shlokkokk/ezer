@@ -82,7 +82,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.shlok.ezer.i18n.TaskUiCopy
 import com.shlok.ezer.settings.ui.UsageCopy
-import com.shlok.ezer.settings.ui.models.use
 import com.shlok.ezer.ui.MarkdownModel
 import com.shlok.ezer.ui.MarkdownText
 

@@ -4,7 +4,6 @@ about -> device
 about -> diag
 about -> download
 about -> i18n
-about -> memory
 about -> record
 about -> settings
 about -> task

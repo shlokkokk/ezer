@@ -92,7 +92,6 @@ import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerRadius
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import com.shlok.ezer.settings.ui.models.refresh
 
 val BROWSER_DESKTOP_TAG: String get() = tr(R.string.browser_desktop)
 val BROWSER_LOGIN_DONE: String get() = tr(R.string.browser_login_done)

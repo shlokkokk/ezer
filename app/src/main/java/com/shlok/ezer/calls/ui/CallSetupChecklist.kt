@@ -35,7 +35,6 @@ import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.chat.ui.readiness
-import com.shlok.ezer.memory.ui.Link
 import com.shlok.ezer.settings.ui.models.Page
 
 /** What an AI phone call needs on this phone, in the order a person sets it up. */

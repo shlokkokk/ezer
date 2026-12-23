@@ -55,7 +55,6 @@ import com.shlok.ezer.ui.theme.EzerType
 import java.time.Instant
 import com.shlok.ezer.i18n.uiLocale
 import java.time.ZoneId
-import com.shlok.ezer.settings.ui.models.refresh
 
 @Composable
 fun PlansScreen(
