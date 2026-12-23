@@ -17,7 +17,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.EnglishUi
-import com.shlok.ezer.browser.PageAskMode
+import com.shlok.ezer.capsule.PageAskMode
 import com.shlok.ezer.browser.UserBrowser
 import com.shlok.ezer.capsule.CapsuleModel
 import com.shlok.ezer.capsule.CapsuleRun
@@ -30,10 +30,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import com.shlok.ezer.browser.ui.PageAskBar
-import com.shlok.ezer.browser.ui.PageAskCopy
-import com.shlok.ezer.browser.ui.PageAskOverlay
-import com.shlok.ezer.browser.ui.PageChat
+import com.shlok.ezer.capsule.ui.PageAskBar
+import com.shlok.ezer.capsule.ui.PageAskCopy
+import com.shlok.ezer.capsule.ui.PageAskOverlay
+import com.shlok.ezer.capsule.ui.PageChat
 import com.shlok.ezer.chat.ui.ConversationRowContent
 import com.shlok.ezer.chat.ui.DrawerConversation
 

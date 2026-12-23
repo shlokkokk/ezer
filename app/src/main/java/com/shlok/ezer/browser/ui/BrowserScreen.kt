@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.runtime.rememberCoroutineScope
-import com.shlok.ezer.browser.PageAskMode
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import com.shlok.ezer.ui.components.EzerDialog
@@ -70,12 +69,13 @@ import com.shlok.ezer.core.cap.web.WebUrlPolicy
 import com.shlok.ezer.core.screen.uistate.PageDialog
 import com.shlok.ezer.ui.components.PageBackground
 import com.shlok.ezer.ui.theme.EzerType
+import kotlinx.coroutines.CoroutineScope
 
 @Composable
 fun BrowserScreen(
     browser: UserBrowser,
     onBack: () -> Unit,
-    
+    newPageAsk: (Context, CoroutineScope) -> PageAskSlot,
     returnOnClose: Boolean = false,
 ) {
     val context = LocalContext.current
@@ -133,9 +133,9 @@ fun BrowserScreen(
     val recent = remember(allRecent) { allRecent.take(RecentPages.START_LIMIT) }
     val toast: (String) -> Unit = { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
     val scope = rememberCoroutineScope()
-    val chat = remember(browser) { PageChat(context.applicationContext, browser, scope) }
+    val ask = remember(browser) { newPageAsk(context, scope) }
     val pageUrl = page?.url
-    LaunchedEffect(pageUrl) { chat.onPage(pageUrl) }
+    LaunchedEffect(pageUrl) { ask.onPage(pageUrl) }
     LaunchedEffect(filePick, filePickerId) {
         val request = filePick ?: return@LaunchedEffect
         if (filePickerId != null || request.started || browser.filePick.value?.id != request.id) return@LaunchedEffect
@@ -215,23 +215,23 @@ fun BrowserScreen(
                     )
                 }
                 if (loginBanner) LoginBanner(desktop = p.desktop, onDone = browser::confirmLogin)
-                val mode = chat.mode
+                val barOnly = ask.barOnly
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     AndroidView(
                         factory = { ctx ->
-                            PageFrame(ctx, onTouch = chat::touched, onAsk = { done ->
+                            PageFrame(ctx, onTouch = ask::touched, onAsk = { done ->
                                 browser.readSelection { text ->
                                     done()
-                                    text?.let(chat::askAbout)
+                                    text?.let(ask::askAbout)
                                 }
                             }).also { browser.setContainer(place, it) }
                         },
                         modifier = Modifier.fillMaxSize().testTag("browser-page"),
                         onRelease = { browser.setContainer(place, null) },
                     )
-                    PageAskOverlay(chat, site = host?.let { face(it).name } ?: p.url, pageTitle = p.title)
+                    with(ask) { Overlay(site = host?.let { face(it).name } ?: p.url, pageTitle = p.title) }
                 }
-                if (mode == PageAskMode.Bar && p.loginFor == null) PageAskBar(chat, Modifier.imePadding())
+                if (barOnly && p.loginFor == null) ask.Bar(Modifier.imePadding())
                 BrowserToolbar(
                     p, onBackPage = browser::back, onForward = browser::forward, onHome = browser::closeActiveTab,
                     onShare = { share(context, p.url, p.title)?.let(toast) },

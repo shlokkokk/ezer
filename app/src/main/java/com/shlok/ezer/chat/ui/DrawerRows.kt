@@ -59,7 +59,6 @@ import androidx.compose.ui.text.input.TextFieldValue
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerRadius
-import com.shlok.ezer.browser.ui.PageAskCopy
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -151,7 +150,7 @@ internal fun ConversationRowContent(
             Text(title, Modifier.weight(1f, fill = item.site == null), style = if (item.current) ConversationTitleCurrent else ConversationTitle, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (item.site != null) {
                 Text(
-                    PageAskCopy.WEB, Modifier.background(c.accentSoft, RoundedCornerShape(EzerRadius.BubbleTail)).padding(horizontal = 6.dp).testTag("conversation-web"),
+                    webPageLabel, Modifier.background(c.accentSoft, RoundedCornerShape(EzerRadius.BubbleTail)).padding(horizontal = 6.dp).testTag("conversation-web"),
                     style = ConversationTag, color = c.accent, maxLines = 1,
                 )
                 Box(Modifier.weight(1f))

@@ -1,5 +1,2 @@
 data -> device
-feature:browser -> feature:capsule
-feature:browser -> feature:chat
 feature:capsule -> feature:chat
-feature:chat -> feature:browser

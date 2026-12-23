@@ -30,13 +30,10 @@ backup -> settings
 backup -> task
 backup -> ui
 browser -> cap
-browser -> capsule
-browser -> chat
+browser -> contracts
 browser -> diag
 browser -> i18n
 browser -> platform
-browser -> takeover
-browser -> task
 browser -> ui
 calls -> cap
 calls -> contracts
@@ -80,7 +77,6 @@ channel -> platform
 channel -> settings
 channel -> task
 channel -> ui
-chat -> browser
 chat -> cap
 chat -> contracts
 chat -> diag
