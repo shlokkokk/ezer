@@ -3,7 +3,7 @@ package com.shlok.ezer
 import android.content.Context
 import com.shlok.ezer.about.AutomaticUpdates
 import com.shlok.ezer.about.UpdateChecker
-import com.shlok.ezer.about.UpdateMirrorStore
+import com.shlok.ezer.download.UpdateMirrorStore
 import com.shlok.ezer.calls.CallRuntime
 import com.shlok.ezer.chat.ui.ChatViewModel
 import com.shlok.ezer.contracts.AppScopeOwner

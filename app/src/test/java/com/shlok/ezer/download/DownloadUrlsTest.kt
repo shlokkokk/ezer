@@ -1,6 +1,6 @@
 package com.shlok.ezer.download
 
-import com.shlok.ezer.about.UpdateMirror
+import com.shlok.ezer.download.UpdateMirror
 import com.shlok.ezer.voice.ondevice.VoicePackCatalog
 import org.junit.Assert.fail
 import org.junit.Test

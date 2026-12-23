@@ -1,6 +1,6 @@
 package com.shlok.ezer.voice.ui
 
-import com.shlok.ezer.about.DownloadPhase
+import com.shlok.ezer.download.DownloadPhase
 import com.shlok.ezer.download.DownloadProgress
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.i18n.ResFileTexts

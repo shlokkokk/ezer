@@ -47,11 +47,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
 import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.R
-import com.shlok.ezer.capsule.CapsuleLauncher
-import com.shlok.ezer.capsule.LaunchEntry
-import com.shlok.ezer.capsule.LaunchSlot
-import com.shlok.ezer.capsule.launchIcon
-import com.shlok.ezer.i18n.TaskUiCopy
 import com.shlok.ezer.core.miniapp.MiniAppEntry
 import com.shlok.ezer.core.miniapp.MiniAppManifest
 import com.shlok.ezer.core.miniapp.MiniAppStore
@@ -62,9 +57,9 @@ import com.shlok.ezer.miniapp.ui.MiniAppLogSheet
 import com.shlok.ezer.miniapp.ui.MiniAppMenuItem
 import com.shlok.ezer.miniapp.ui.MiniAppScaffold
 import com.shlok.ezer.miniapp.ui.MiniAppVersionsSheet
-import com.shlok.ezer.capsule.CapsulePrefs
 import com.shlok.ezer.task.TaskService
 import com.shlok.ezer.contracts.AppIntentExtras
+import com.shlok.ezer.contracts.CapsulePins
 import com.shlok.ezer.platform.AppLaunch
 import com.shlok.ezer.ui.components.ActionSheet
 import com.shlok.ezer.ui.components.EzerDialog
@@ -308,44 +303,22 @@ class MiniAppActivity : ComponentActivity() {
 
     
     private fun pinToCapsule(entry: MiniAppEntry) {
-        val flags = CapsulePrefs.get(this)
-        val mine = LaunchSlot(LaunchEntry.MiniApp, entry.id)
-        val slots = flags.capsuleSlots()
-        if (mine in slots) {
+        val pins = CapsulePins.of(this)
+        if (pins.isPinned(entry.id)) {
             Toast.makeText(this, R.string.miniapp_capsule_already, Toast.LENGTH_SHORT).show()
             return
         }
         lifecycleScope.launch {
-            val labels = withContext(Dispatchers.IO) { slotLabels(slots) }
-            capsulePick = CapsulePick(slots.mapIndexed { index, slot ->
-                SheetAction(labels[index], launchIcon(slot.entry)) {
-                    val now = flags.capsuleSlots()
-                    if (mine !in now) flags.setCapsuleSlots(CapsuleLauncher.replace(now, index, mine))
+            val places = withContext(Dispatchers.IO) { pins.places { mini.store.list().associate { it.id to it.name } } }
+            capsulePick = CapsulePick(places.mapIndexed { index, place ->
+                SheetAction(place.label, place.icon) {
+                    pins.pin(index, entry.id)
                     Toast.makeText(this@MiniAppActivity, R.string.miniapp_capsule_pinned, Toast.LENGTH_SHORT).show()
                 }
             })
         }
     }
 
-    
-    private fun slotLabels(slots: List<LaunchSlot>): List<String> {
-        val saved = if (slots.none { it.entry == LaunchEntry.Saved }) emptyList()
-        else (applicationContext as? com.shlok.ezer.settings.RecommendedTaskStore.Owner)?.recommendedTasks?.run {
-            ensureLoaded(seed = { TaskUiCopy.recommendationSeeds() }, retired = { TaskUiCopy.retiredRecommendationSeeds(applicationContext) })
-            tasks.value
-        }.orEmpty()
-        val names = if (slots.none { it.entry == LaunchEntry.MiniApp }) emptyMap()
-        else runCatching { mini.store.list().associate { it.id to it.name } }.getOrDefault(emptyMap())
-        return slots.map { slot ->
-            when (slot.entry) {
-                LaunchEntry.Saved -> saved.firstOrNull { it.id == slot.taskId }?.title
-                LaunchEntry.MiniApp -> names[slot.taskId]
-                else -> null
-            } ?: CapsuleLauncher.label(slot.entry)
-        }
-    }
-
-    
     @Composable
     private fun look(): MiniAppWebSetup.Look {
         val c = EzerTheme.colors

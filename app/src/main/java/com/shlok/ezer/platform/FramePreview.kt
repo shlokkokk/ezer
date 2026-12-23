@@ -1,4 +1,4 @@
-package com.shlok.ezer.capsule
+package com.shlok.ezer.platform
 
 import android.graphics.Bitmap
 import kotlinx.coroutines.delay

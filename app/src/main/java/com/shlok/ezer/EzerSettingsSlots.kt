@@ -64,8 +64,6 @@ import com.shlok.ezer.ui.terminal.TerminalLauncher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.platform.LocalContext
-import com.shlok.ezer.about.Diagnostics
-import com.shlok.ezer.about.DiagnosticsCollector
 import com.shlok.ezer.about.ui.DiagnosticsSheet
 
 @Composable
@@ -225,5 +223,5 @@ internal fun rememberEzerSettingsSlots(
 @Composable
 internal fun PhoneSetupDiagnostics(status: SystemStatus, inputs: SetupInputs, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    DiagnosticsSheet(load = { Diagnostics.render(DiagnosticsCollector.collect(context, status, inputs)) }, onDismiss = onDismiss)
+    DiagnosticsSheet(load = { renderDiagnostics(context, status, inputs) }, onDismiss = onDismiss)
 }

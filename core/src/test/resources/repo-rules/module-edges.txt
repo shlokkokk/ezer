@@ -1,5 +1,4 @@
 data -> device
-feature:about -> feature:voice
 feature:browser -> feature:capsule
 feature:browser -> feature:chat
 feature:calls -> app
@@ -14,12 +13,8 @@ feature:chat -> feature:miniapp
 feature:chat -> feature:settings
 feature:chat -> feature:tools
 feature:chat -> feature:voice
-feature:miniapp -> feature:capsule
-feature:miniapp -> feature:proactive
-feature:miniapp -> feature:voice
 feature:settings -> feature:voice
 feature:task -> feature:settings
 feature:tools -> feature:chat
-feature:voice -> feature:about
 feature:voice -> feature:capsule
 feature:voice -> feature:settings

@@ -215,3 +215,10 @@ internal class AppNoticeHintAccess(private val app: EzerApp) : com.shlok.ezer.co
 
     override suspend fun openTalk() = com.shlok.ezer.proactive.NoticeHintList.openTalk(app)
 }
+
+internal class AppNoticeListenerAccess : com.shlok.ezer.contracts.NoticeListenerAccess {
+    override fun unbindIfConnected() = com.shlok.ezer.proactive.NoticeListenerService.current?.unbindQuietly() == true
+}
+
+internal fun appCapsulePins(app: EzerApp): com.shlok.ezer.contracts.CapsulePins =
+    com.shlok.ezer.capsule.CapsuleMiniAppPins(app) { app.speech.choice.value != com.shlok.ezer.voice.SpeechChoice.Off }

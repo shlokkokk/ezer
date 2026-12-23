@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.shlok.ezer.R
 import com.shlok.ezer.device.CredentialUnlock
-import com.shlok.ezer.settings.ui.DeviceAccessSection
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.trPlural
 import com.shlok.ezer.settings.DeviceAccessSettings

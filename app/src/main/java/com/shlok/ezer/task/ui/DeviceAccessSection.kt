@@ -1,4 +1,4 @@
-package com.shlok.ezer.settings.ui
+package com.shlok.ezer.task.ui
 
 import android.app.KeyguardManager
 import androidx.compose.foundation.layout.Arrangement
@@ -42,7 +42,7 @@ import com.shlok.ezer.ui.components.EzerSwitch
 import com.shlok.ezer.ui.components.EzerTextField
 import com.shlok.ezer.ui.components.RowActions
 import com.shlok.ezer.ui.components.SegmentedControl
-import com.shlok.ezer.settings.ui.SettingsFocusKey
+import com.shlok.ezer.contracts.SettingsFocusKey
 import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.components.focusHighlightTarget
 import com.shlok.ezer.ui.theme.EzerIcons

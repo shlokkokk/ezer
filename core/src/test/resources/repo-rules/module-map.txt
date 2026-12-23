@@ -5,6 +5,7 @@
 diag                 platform
 i18n                 platform
 platform             platform
+download             platform
 
 # Contracts
 contracts            contracts
@@ -61,7 +62,6 @@ takeover             task
 
 # Features (3F waves)
 about                feature:about
-download             feature:about
 terminal             feature:tools
 export               feature:tools
 selfcheck            feature:tools

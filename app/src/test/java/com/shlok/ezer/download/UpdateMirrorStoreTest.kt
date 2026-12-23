@@ -1,4 +1,4 @@
-package com.shlok.ezer.about
+package com.shlok.ezer.download
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -8,6 +8,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import com.shlok.ezer.download.UpdateMirror
+import com.shlok.ezer.download.MirrorSettings
+import com.shlok.ezer.download.UpdateMirrorError
+import com.shlok.ezer.download.UpdateMirrorStore
+import com.shlok.ezer.download.UpdateMirrors
 
 class UpdateMirrorStoreTest {
     @get:Rule val tmp = TemporaryFolder()

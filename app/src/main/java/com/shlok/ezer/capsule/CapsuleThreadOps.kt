@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import com.shlok.ezer.capsule.CapsuleController.Companion.IME_SHRINK_JUMP_DP
+import com.shlok.ezer.platform.sameFrame
 
 internal fun CapsuleController.openIdle(): Job =
     scope.launch {

@@ -34,10 +34,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.shlok.ezer.R
-import com.shlok.ezer.about.UpdateMirror
-import com.shlok.ezer.about.UpdateMirrorError
-import com.shlok.ezer.about.UpdateMirrorStore
-import com.shlok.ezer.about.UpdateMirrors
+import com.shlok.ezer.download.UpdateMirror
+import com.shlok.ezer.download.UpdateMirrorError
+import com.shlok.ezer.download.UpdateMirrorStore
+import com.shlok.ezer.download.UpdateMirrors
 import com.shlok.ezer.about.UpdateProbe
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.FooterNote

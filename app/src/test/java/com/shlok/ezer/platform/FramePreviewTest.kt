@@ -1,4 +1,4 @@
-package com.shlok.ezer.capsule
+package com.shlok.ezer.platform
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -10,7 +10,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class CapsulePreviewTest {
+class FramePreviewTest {
     private class Frame(val pixels: String)
 
     @Test fun atMostOneFramePerIntervalKeepingTheLatest() = runTest {

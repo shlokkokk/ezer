@@ -1,7 +1,6 @@
 package com.shlok.ezer.download
 
 import com.shlok.ezer.platform.EzerLinks
-import com.shlok.ezer.about.UpdateMirror
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 

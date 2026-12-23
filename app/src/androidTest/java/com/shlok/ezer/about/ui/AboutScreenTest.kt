@@ -192,7 +192,7 @@ class AboutScreenTest {
         compose.setContent {
             EzerTheme {
                 androidx.compose.foundation.layout.Column {
-                    UpdateDownloadActions(com.shlok.ezer.about.ApkDownloadState(com.shlok.ezer.about.DownloadPhase.Ready),
+                    UpdateDownloadActions(com.shlok.ezer.about.ApkDownloadState(com.shlok.ezer.download.DownloadPhase.Ready),
                         false, null, {}, { installs++ }, {})
                 }
             }
@@ -209,7 +209,7 @@ class AboutScreenTest {
         compose.setContent {
             EzerTheme {
                 androidx.compose.foundation.layout.Column {
-                    UpdateDownloadActions(com.shlok.ezer.about.ApkDownloadState(com.shlok.ezer.about.DownloadPhase.Idle),
+                    UpdateDownloadActions(com.shlok.ezer.about.ApkDownloadState(com.shlok.ezer.download.DownloadPhase.Idle),
                         false, null, { downloads++ }, {}, {}, size = 38L * 1000 * 1000, autoOnWifi = true)
                 }
             }
@@ -225,7 +225,7 @@ class AboutScreenTest {
         compose.setContent {
             EzerTheme {
                 androidx.compose.foundation.layout.Column {
-                    UpdateDownloadActions(com.shlok.ezer.about.ApkDownloadState(com.shlok.ezer.about.DownloadPhase.Downloading, 50, 100),
+                    UpdateDownloadActions(com.shlok.ezer.about.ApkDownloadState(com.shlok.ezer.download.DownloadPhase.Downloading, 50, 100),
                         false, null, {}, {}, { deletes++ })
                 }
             }
@@ -242,7 +242,7 @@ class AboutScreenTest {
         compose.setContent {
             EzerTheme {
                 androidx.compose.foundation.layout.Column {
-                    UpdateDownloadActions(com.shlok.ezer.about.ApkDownloadState(com.shlok.ezer.about.DownloadPhase.Failed),
+                    UpdateDownloadActions(com.shlok.ezer.about.ApkDownloadState(com.shlok.ezer.download.DownloadPhase.Failed),
                         false, null, { retries++ }, {}, {})
                 }
             }

@@ -1,6 +1,6 @@
 package com.shlok.ezer.download
 
-import com.shlok.ezer.about.DownloadPhase
+import com.shlok.ezer.download.DownloadPhase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
