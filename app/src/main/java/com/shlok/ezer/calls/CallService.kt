@@ -9,7 +9,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import com.shlok.ezer.R
-import com.shlok.ezer.ui.MainActivity
+import com.shlok.ezer.contracts.AppIntentExtras
+import com.shlok.ezer.platform.AppLaunch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -69,9 +70,9 @@ internal class CallNotifications(private val context: Context) {
         val takeOverIntent = Intent(context, CallNotificationAction::class.java)
             .setAction(ACTION).setData(Uri.fromParts("ezer-call", callId, null))
         val takeOver = PendingIntent.getBroadcast(context, 0, takeOverIntent, PendingIntent.FLAG_IMMUTABLE)
-        val openCalls = PendingIntent.getActivity(context, ID, Intent(context, MainActivity::class.java)
+        val openCalls = PendingIntent.getActivity(context, ID, AppLaunch.mainPage(context)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            .putExtra(MainActivity.EXTRA_OPEN_CALLS, true), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            .putExtra(AppIntentExtras.EXTRA_OPEN_CALLS, true), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val builder = Notification.Builder(context, CHANNEL)
             .setContentTitle(context.getString(R.string.app_name)).setContentText(message)
             .setSmallIcon(android.R.drawable.sym_action_call)
@@ -115,10 +116,10 @@ internal class CallNotifications(private val context: Context) {
             notificationManager.getNotificationChannel(COMPLETED_CHANNEL)?.importance == NotificationManager.IMPORTANCE_NONE) return@runCatching
         val notificationId = completedId(callId)
         if (onlyIfActive && notificationManager.activeNotifications.none { it.id == notificationId }) return@runCatching
-        val openDetail = Intent(context, MainActivity::class.java)
+        val openDetail = AppLaunch.mainPage(context)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            .putExtra(MainActivity.EXTRA_OPEN_CALLS, true)
-            .putExtra(MainActivity.EXTRA_CALL_HISTORY_ID, callId)
+            .putExtra(AppIntentExtras.EXTRA_OPEN_CALLS, true)
+            .putExtra(AppIntentExtras.EXTRA_CALL_HISTORY_ID, callId)
         val pending = PendingIntent.getActivity(context, callId.hashCode(), openDetail,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val title = callCompletedTitle(context, number, direction)
@@ -159,10 +160,10 @@ internal class CallNotifications(private val context: Context) {
                 return Notification.Action.Builder(null,
                     context.getString(if (ok) R.string.calls_audio_check_ok else R.string.calls_audio_check_bad), pending).build()
             }
-            val openRecord = PendingIntent.getActivity(context, AUDIO_CHECK_ID, Intent(context, MainActivity::class.java)
+            val openRecord = PendingIntent.getActivity(context, AUDIO_CHECK_ID, AppLaunch.mainPage(context)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                .putExtra(MainActivity.EXTRA_OPEN_CALLS, true)
-                .putExtra(MainActivity.EXTRA_CALL_HISTORY_ID, callId),
+                .putExtra(AppIntentExtras.EXTRA_OPEN_CALLS, true)
+                .putExtra(AppIntentExtras.EXTRA_CALL_HISTORY_ID, callId),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             val text = context.getString(R.string.calls_audio_check_text)
             notificationManager.notify(AUDIO_CHECK_ID, Notification.Builder(context, COMPLETED_CHANNEL)

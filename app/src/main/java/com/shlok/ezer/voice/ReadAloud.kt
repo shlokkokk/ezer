@@ -1,7 +1,6 @@
 package com.shlok.ezer.voice
 
 import android.content.Context
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.core.model.TtsCapabilities
 import com.shlok.ezer.core.model.TtsModel
 import com.shlok.ezer.core.model.TtsRequest
@@ -46,22 +45,22 @@ internal suspend fun readAloudMigrated(
     play(model, speechRequests(text, state.voice, state.speed), streamable(state.speed))
 }
 
-internal suspend fun speakReadAloud(app: EzerApp, text: String) {
-    val voiceModels = VoiceModelEnvironment.get(app)
+internal suspend fun speakReadAloud(context: Context, voiceSettings: VoiceSettings, player: VoicePlayer, text: String) {
+    val voiceModels = VoiceModelEnvironment.get(context)
     if (voiceModels.tts.migrated) {
         readAloudMigrated(
             text,
-            app.voiceSettings,
-            app,
+            voiceSettings,
+            context,
             voiceModels.tts,
-            play = { model, requests, streaming -> app.voicePlayer.playRequests(model, requests, streaming) },
+            play = { model, requests, streaming -> player.playRequests(model, requests, streaming) },
         )
     } else {
         readAloud(
             text,
-            app.voiceSettings,
-            model = { choice, caps -> ProviderStore.get(app).ttsModel(choice, caps) },
-            play = { model, requests, streaming -> app.voicePlayer.playRequests(model, requests, streaming) },
+            voiceSettings,
+            model = { choice, caps -> ProviderStore.get(context).ttsModel(choice, caps) },
+            play = { model, requests, streaming -> player.playRequests(model, requests, streaming) },
         )
     }
 }

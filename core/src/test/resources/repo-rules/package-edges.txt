@@ -10,7 +10,7 @@ about -> task
 about -> ui
 about -> voice
 assist -> assistant
-assist -> ui
+assist -> platform
 assistant -> cap
 assistant -> capsule
 assistant -> chat
@@ -44,6 +44,7 @@ browser -> task
 browser -> ui
 calls -> cap
 calls -> channel
+calls -> contracts
 calls -> device
 calls -> diag
 calls -> frontdesk
@@ -161,6 +162,7 @@ memory -> ui
 miniapp -> cap
 miniapp -> capsule
 miniapp -> chat
+miniapp -> contracts
 miniapp -> diag
 miniapp -> i18n
 miniapp -> memory

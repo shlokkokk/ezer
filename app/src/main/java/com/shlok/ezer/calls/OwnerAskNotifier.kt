@@ -9,7 +9,8 @@ import android.content.Intent
 import android.os.Build
 import com.shlok.ezer.R
 import com.shlok.ezer.task.TaskService
-import com.shlok.ezer.ui.MainActivity
+import com.shlok.ezer.contracts.AppIntentExtras
+import com.shlok.ezer.platform.AppLaunch
 
 internal class OwnerAskNotifier(
     private val context: Context,
@@ -76,9 +77,9 @@ internal class OwnerAskNotifier(
                 .setSemanticAction(Notification.Action.SEMANTIC_ACTION_REPLY)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) action.setAuthenticationRequired(false)
             val open = if (conversationId != null) TaskService.openApp(context, conversationId)
-            else PendingIntent.getActivity(context, NOTIFICATION_ID, Intent(context, MainActivity::class.java)
+            else PendingIntent.getActivity(context, NOTIFICATION_ID, AppLaunch.mainPage(context)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                .putExtra(MainActivity.EXTRA_OPEN_CALLS, true), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+                .putExtra(AppIntentExtras.EXTRA_OPEN_CALLS, true), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             val notification = Notification.Builder(context, CallNotifications.OWNER_ASK_CHANNEL)
                 .setSmallIcon(android.R.drawable.sym_action_call)
                 .setContentTitle(context.getString(R.string.calls_owner_ask_title))

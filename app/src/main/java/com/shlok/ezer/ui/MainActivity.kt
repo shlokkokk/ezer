@@ -359,15 +359,15 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        const val EXTRA_OPEN_CONVERSATION = "open_conversation"
-        const val EXTRA_DRAFT_TEXT = "draft_text"
-        const val EXTRA_OPEN_CALLS = "open_calls"
-        const val EXTRA_CALL_HISTORY_ID = "call_history_id"
-        const val EXTRA_OPEN_CALL_STANDBY = "open_call_standby"
+        const val EXTRA_OPEN_CONVERSATION = com.shlok.ezer.contracts.AppIntentExtras.EXTRA_OPEN_CONVERSATION
+        const val EXTRA_DRAFT_TEXT = com.shlok.ezer.contracts.AppIntentExtras.EXTRA_DRAFT_TEXT
+        const val EXTRA_OPEN_CALLS = com.shlok.ezer.contracts.AppIntentExtras.EXTRA_OPEN_CALLS
+        const val EXTRA_CALL_HISTORY_ID = com.shlok.ezer.contracts.AppIntentExtras.EXTRA_CALL_HISTORY_ID
+        const val EXTRA_OPEN_CALL_STANDBY = com.shlok.ezer.contracts.AppIntentExtras.EXTRA_OPEN_CALL_STANDBY
         const val EXTRA_OPEN_TEACH = com.shlok.ezer.contracts.AppIntentExtras.EXTRA_OPEN_TEACH
-        const val EXTRA_TEACH_GOAL = "teach_goal"
-        const val EXTRA_OPEN_VOICE_CALL = "open_voice_call"
-        const val EXTRA_OPEN_CAPSULE_SETTINGS = "open_capsule_settings"
+        const val EXTRA_TEACH_GOAL = com.shlok.ezer.contracts.AppIntentExtras.EXTRA_TEACH_GOAL
+        const val EXTRA_OPEN_VOICE_CALL = com.shlok.ezer.contracts.AppIntentExtras.EXTRA_OPEN_VOICE_CALL
+        const val EXTRA_OPEN_CAPSULE_SETTINGS = com.shlok.ezer.contracts.AppIntentExtras.EXTRA_OPEN_CAPSULE_SETTINGS
         private const val STATE_SHARE_IN_CURRENT = "share_in_current"
         private const val STATE_SHARE_HANDLED = "share_handled"
         private const val STATE_VERIFIED_SHARE_URIS = "verified_share_uris"
