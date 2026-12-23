@@ -1,7 +1,7 @@
 package com.shlok.ezer.calls.persona
 
 import android.content.Context
-import com.shlok.ezer.backup.PlainData
+import com.shlok.ezer.settings.PlainData
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.encodeToString

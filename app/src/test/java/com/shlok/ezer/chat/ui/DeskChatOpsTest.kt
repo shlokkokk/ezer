@@ -1,5 +1,7 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.chat.ChatTarget
+
 import com.shlok.ezer.cap.sandbox.ImportResult
 import com.shlok.ezer.chat.BranchCopyResult
 import com.shlok.ezer.chat.BranchWorkspace

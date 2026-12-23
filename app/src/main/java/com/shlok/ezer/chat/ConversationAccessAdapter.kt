@@ -65,7 +65,7 @@ class ConversationAccessAdapter(
         includeArchived = includeArchived,
     ).map { ConversationBrief(it.id, it.title, it.updatedAt, it.archivedAt) }
 
-    override fun plainTitle(title: String): String = com.shlok.ezer.chat.ui.ChatCopy.plainTitle(title)
+    override fun plainTitle(title: String): String = ChatTitleFormat.plainTitle(title)
 
     override fun userScreenSource(conversationId: String): UserScreenSource =
         requireNotNull(userScreens) { "userScreens not provided" }.source(conversationId)

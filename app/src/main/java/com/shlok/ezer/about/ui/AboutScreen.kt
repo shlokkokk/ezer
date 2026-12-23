@@ -69,8 +69,7 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerShapes
-import com.shlok.ezer.memory.ui.Link
-import com.shlok.ezer.ui.DiagnosticsSheet
+import com.shlok.ezer.about.ui.DiagnosticsSheet
 import com.shlok.ezer.ui.MarkdownText
 
 private enum class AboutSheet { Update, Changelog, Feedback, Diagnostics }

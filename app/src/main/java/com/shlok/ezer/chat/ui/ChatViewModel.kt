@@ -60,7 +60,6 @@ import com.shlok.ezer.files.ui.LibraryAttachmentResult
 import com.shlok.ezer.files.ui.LibraryFileHandle
 import com.shlok.ezer.files.ui.LibraryMergeResult
 import com.shlok.ezer.files.ui.LibraryStaged
-import com.shlok.ezer.settings.ui.models.refresh
 import com.shlok.ezer.ui.ToolLabels
 
 class ChatViewModel(

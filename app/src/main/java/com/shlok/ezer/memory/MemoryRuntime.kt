@@ -13,7 +13,7 @@ import com.shlok.ezer.core.learn.memory.MemoryStore
 import com.shlok.ezer.core.learn.memory.ProfileStore
 import com.shlok.ezer.core.learn.memory.TaskMemoryStore
 import com.shlok.ezer.core.learn.skills.SkillNote
-import com.shlok.ezer.backup.PlainData
+import com.shlok.ezer.settings.PlainData
 import com.shlok.ezer.memory.PersonalSkillFiles
 import com.shlok.ezer.knowledge.AppKnowledgeFiles
 import com.shlok.ezer.knowledge.FileScreenMapStore

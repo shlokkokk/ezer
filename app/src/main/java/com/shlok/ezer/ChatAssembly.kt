@@ -15,7 +15,7 @@ import com.shlok.ezer.core.cap.sandbox.SandboxStatus
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.memory.AppLearningActions
+import com.shlok.ezer.AppLearningActions
 import com.shlok.ezer.platform.AppLabels
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

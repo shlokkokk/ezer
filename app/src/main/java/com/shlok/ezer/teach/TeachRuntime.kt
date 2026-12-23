@@ -2,7 +2,7 @@ package com.shlok.ezer.teach
 
 import android.content.Context
 import android.view.Display
-import com.shlok.ezer.EzerApp
+import com.shlok.ezer.contracts.AppIntentExtras
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.core.assembly.knownToolNames
 import com.shlok.ezer.core.assembly.knownTools
@@ -431,7 +431,7 @@ class TeachRuntime(
 
     private fun openReview() {
         val intent = com.shlok.ezer.task.TaskService.openAppIntent(app)
-            .putExtra(com.shlok.ezer.ui.MainActivity.EXTRA_OPEN_TEACH, true)
+            .putExtra(AppIntentExtras.EXTRA_OPEN_TEACH, true)
         runCatching { app.startActivity(intent) }
     }
 

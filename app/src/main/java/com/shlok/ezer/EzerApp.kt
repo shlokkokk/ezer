@@ -138,7 +138,8 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     com.shlok.ezer.contracts.SystemPermissionAccess.Owner,
     com.shlok.ezer.contracts.TaskNotificationChannels.Owner,
     com.shlok.ezer.contracts.BrowserLoanAccess.Owner,
-    com.shlok.ezer.contracts.MiniAppsAccess.Owner {
+    com.shlok.ezer.contracts.MiniAppsAccess.Owner,
+    com.shlok.ezer.contracts.NoticeFeedAccess.Owner {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override val channelTaskAccess: com.shlok.ezer.contracts.ChannelTaskAccess by lazy { AppChannelTaskAccess(this) }
@@ -190,24 +191,9 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         }
     }
 
-    override val miniAppsAccess: com.shlok.ezer.contracts.MiniAppsAccess by lazy {
-        object : com.shlok.ezer.contracts.MiniAppsAccess {
-            override fun indexWanted(origin: com.shlok.ezer.core.run.RunOrigin, scope: String?, conditionCheck: Boolean): Boolean =
-                com.shlok.ezer.miniapp.MiniApps.indexWanted(origin, scope, conditionCheck)
+    override val miniAppsAccess: com.shlok.ezer.contracts.MiniAppsAccess by lazy { AppMiniAppsAccess(this) }
 
-            override fun index(task: String, conversationId: String, scope: String?): String? =
-                com.shlok.ezer.miniapp.MiniApps.get(this@EzerApp).index(task, conversationId, scope)
-
-            override fun toolsWanted(conditionCheck: Boolean): Boolean =
-                com.shlok.ezer.miniapp.MiniApps.toolsWanted(conditionCheck)
-
-            override fun taskPort(onMark: (com.shlok.ezer.core.miniapp.MiniAppMark) -> Unit): com.shlok.ezer.core.miniapp.MiniAppPort =
-                com.shlok.ezer.miniapp.MiniApps.get(this@EzerApp).taskPort(onMark)
-
-            override fun feedRunTitle(appId: String, goal: String): String? =
-                com.shlok.ezer.miniapp.MiniApps.get(this@EzerApp).feedRunTitle(appId, goal)
-        }
-    }
+    override val noticeFeedAccess: com.shlok.ezer.contracts.NoticeFeedAccess by lazy { AppNoticeFeedAccess() }
 
     
     override val appScope: CoroutineScope get() = scope
@@ -508,7 +494,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     override val capsuleShowing get() = capsule.showing
 
     override fun selfPort(conversationId: String, runKey: String): com.shlok.ezer.core.self.SelfPort =
-        com.shlok.ezer.self.AndroidSelfPort(this, conversationId, runKey)
+        AndroidSelfPort(this, conversationId, runKey)
 
     
     override val voicePlayer by lazy { com.shlok.ezer.voice.VoicePlayer(this) }
@@ -576,7 +562,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         }
         // One-time legacy voice migration before any migrated consumer is initialized; a failure retains legacy behavior.
         t.step("legacy voice migration") { runCatching { migrateLegacyVoice(this) } }
-        t.step("plain data migration") { runCatching { com.shlok.ezer.backup.PlainData.migrate(this) } }
+        t.step("plain data migration") { runCatching { com.shlok.ezer.settings.PlainData.migrate(this) } }
         runStartupChores(scope, startupChores())
         t.step("app language") { AppLanguage.applyDefaultLocale(this) }
         UiText.source = ResourceTexts { AppLanguage.resources(this) }
@@ -681,6 +667,10 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             com.shlok.ezer.frontdesk.deskModel(context, effortCap = effortCap)
 
         override val phoneEffortCap: (String?) -> String? = com.shlok.ezer.frontdesk.phoneEffortCap
+    }
+    override fun ensureCallsIfReady() {
+        val access = com.shlok.ezer.calls.CallTelecomAccess(this)
+        if (access.preparedOnEarlierBoot() || access.ready()) com.shlok.ezer.calls.CallRuntime.of(this)
     }
 }
 
