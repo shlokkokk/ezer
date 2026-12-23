@@ -13,7 +13,7 @@ import org.junit.Test
 
 class SelfConfigImplTest {
     private fun flags() = FeatureFlags(com.shlok.ezer.platform.MemoryPrefs())
-    private fun config(f: FeatureFlags = flags()) = SelfConfigImpl(f, CapsulePrefs(SettingsStoreForTest.prefs(f)))
+    private fun config(f: FeatureFlags = flags()) = SelfConfigImpl(f, CapsulePrefs(f.prefs))
 
     @Test fun offersOnlyPreferencesAvailableToday() {
         val keys = config().options().map { it.key }.toSet()
@@ -36,7 +36,7 @@ class SelfConfigImplTest {
         assertNull(s.set("accent_color", "Purple"))
         assertEquals(ThemeAccent.Purple, f.themeAccent())
         assertNull(s.set("capsule", "off"))
-        assertEquals(CapsuleMode.Off, CapsulePrefs(SettingsStoreForTest.prefs(f)).capsuleMode())
+        assertEquals(CapsuleMode.Off, CapsulePrefs(f.prefs).capsuleMode())
     }
 
     @Test fun badValuesAndUnknownKeysAreReported() {

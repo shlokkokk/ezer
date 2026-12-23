@@ -1,6 +1,5 @@
 package com.shlok.ezer.settings.ui.models
 
-import com.shlok.ezer.settings.SettingsStoreForTest
 import com.shlok.ezer.core.model.ApiKeyText
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
@@ -1075,7 +1074,7 @@ class ModelSetupViewModelTest {
         assertTrue(vm.state.value.listing[p.id] is ListState.Failed)
         assertEquals(
             ProviderConfig.Kind.OpenAiCompat to "http://192.168.1.20:8080/v1",
-            SettingsStoreForTest.adapterFor(s.configFor(ModelRole.Main)!!, updatedModel.endpoint),
+            ProviderStore.adapterFor(s.configFor(ModelRole.Main)!!, updatedModel.endpoint),
         )
     }
 

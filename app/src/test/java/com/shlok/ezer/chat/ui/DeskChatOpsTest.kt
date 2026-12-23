@@ -1,6 +1,5 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.chat.ChatStoreForTest
 import com.shlok.ezer.chat.ChatTarget
 
 import com.shlok.ezer.cap.sandbox.ImportResult
@@ -1419,7 +1418,7 @@ class DeskChatOpsTest {
 
         assertTrue(h.vm.send("book a ticket for me", ok))
         runCurrent()
-        val afterReply = ChatStoreForTest.usage(h.store, "c")
+        val afterReply = h.store.usageSnapshot("c")
         assertEquals(220L, afterReply.input)
         assertEquals(22L, afterReply.output)
         assertEquals(180L, afterReply.cached)
@@ -1432,7 +1431,7 @@ class DeskChatOpsTest {
 
         h.port.states.getValue("child-1").value = TaskState.Failed("missing time", com.shlok.ezer.core.agent.FailKind.GaveUp)
         runCurrent()
-        val afterNotice = ChatStoreForTest.usage(h.store, "c")
+        val afterNotice = h.store.usageSnapshot("c")
         assertEquals(300L, afterNotice.input)
         assertEquals(30L, afterNotice.output)
         assertEquals(200L, afterNotice.cached)

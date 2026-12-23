@@ -1,6 +1,5 @@
 package com.shlok.ezer.ui
 
-import com.shlok.ezer.record.runRecordStoreForTest
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.ui.test.*
@@ -34,7 +33,7 @@ class OtlpSendDeviceTest {
     @Test fun confirmedSendSurvivesCollapseAndActivityRecreation() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val dir = Files.createTempDirectory(context.cacheDir.toPath(), "test-otlp").toFile()
-        val runs = runRecordStoreForTest(dir, keep = 1, clock = System::currentTimeMillis)
+        val runs = RunRecordStore(dir, { null }, keep = 1, clock = System::currentTimeMillis) { it }
         val runId = runs.open("OTLP test").use { it.runId }
         val store = (context.applicationContext as EzerApp).detailedTraces.store
         try {

@@ -1,6 +1,5 @@
 package com.shlok.ezer.ui
 
-import com.shlok.ezer.chat.ChatStoreForTest
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.UiText
 import com.shlok.ezer.i18n.UiTexts
@@ -26,27 +25,27 @@ class StepRowLanguageTest {
 
     @Test
     fun testShouldHideChineseReason() {
-        assertTrue(ChatStoreForTest.hidesRawReason("\u70b9\u51fb\u641c\u7d22\u6309\u94ae\u67e5\u627e\u8054\u7cfb\u4eba Ved"))
-        assertTrue(ChatStoreForTest.hidesRawReason("\u5728\u641c\u7d22\u6846\u8f93\u5165“ved”"))
+        assertTrue(StepRow.shouldHideRawReason("\u70b9\u51fb\u641c\u7d22\u6309\u94ae\u67e5\u627e\u8054\u7cfb\u4eba Ved"))
+        assertTrue(StepRow.shouldHideRawReason("\u5728\u641c\u7d22\u6846\u8f93\u5165“ved”"))
     }
 
     @Test
     fun testShouldKeepEnglishReason() {
-        assertFalse(ChatStoreForTest.hidesRawReason("Tap search button to find Ved"))
-        assertFalse(ChatStoreForTest.hidesRawReason("Type \"ved\" in search box"))
-        assertFalse(ChatStoreForTest.hidesRawReason(""))
+        assertFalse(StepRow.shouldHideRawReason("Tap search button to find Ved"))
+        assertFalse(StepRow.shouldHideRawReason("Type \"ved\" in search box"))
+        assertFalse(StepRow.shouldHideRawReason(""))
     }
 
     @Test
     fun testShouldKeepJapaneseReason() {
-        assertFalse(ChatStoreForTest.hidesRawReason("\u691c\u7d22ボタンをタップして\u9023\u7d61\u5148を\u63a2す"))
-        assertFalse(ChatStoreForTest.hidesRawReason("\u300c\u5fae\u4fe1\u300dアプリを\u958bく"))
-        assertFalse(ChatStoreForTest.hidesRawReason("\u8a2d\u5b9aを\u958bいてBluetoothを\u78ba\u8a8dする"))
+        assertFalse(StepRow.shouldHideRawReason("\u691c\u7d22ボタンをタップして\u9023\u7d61\u5148を\u63a2す"))
+        assertFalse(StepRow.shouldHideRawReason("\u300c\u5fae\u4fe1\u300dアプリを\u958bく"))
+        assertFalse(StepRow.shouldHideRawReason("\u8a2d\u5b9aを\u958bいてBluetoothを\u78ba\u8a8dする"))
     }
 
     @Test
     fun testShouldHideKanjiOnlyReason() {
-        assertTrue(ChatStoreForTest.hidesRawReason("\u8a2d\u5b9a\u78ba\u8a8d"))
+        assertTrue(StepRow.shouldHideRawReason("\u8a2d\u5b9a\u78ba\u8a8d"))
     }
 
     @Test
