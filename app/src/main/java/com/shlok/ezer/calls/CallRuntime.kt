@@ -14,11 +14,11 @@ import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.calls.instructions.CallInstructionStore
 import com.shlok.ezer.calls.templates.CallTemplateStore
+import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.shell.IEzerShell
 import com.shlok.ezer.voice.cascade.CallUse
@@ -47,6 +47,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.UUID
+import android.app.Application
 
 data class CallActionResult(val ok: Boolean, val text: CallText) {
     constructor(ok: Boolean, message: String) : this(ok, CallText.raw(message))
@@ -102,7 +103,7 @@ data class CallRuntimeState(
 /** Owns one AI attempt at a time; the default dialer continues to own all carrier calls. */
 @SuppressLint("MissingPermission")
 @Suppress("DEPRECATION")
-class CallRuntime(internal val app: EzerApp) {
+class CallRuntime(internal val app: Application, internal val appVisible: StateFlow<Boolean>) {
     val settings = CallSettings.create(app)
     val voiceProfiles = CallVoiceProfileStore.create(app)
     val instructions = CallInstructionStore.create(app)
@@ -191,7 +192,7 @@ class CallRuntime(internal val app: EzerApp) {
             }
         }
         scope.launch {
-            app.phone.hub.shell.collect { current ->
+            PhoneServices.of(app).hub.shell.collect { current ->
                 if (shell != null && shell !== current) {
                     lockedDial?.let { finishLockedDial(it, CallMsg.LOCKED_HELPER_DISCONNECTED()) }
                     cancelWork(CallMsg.HELPER_DISCONNECTED())
@@ -258,7 +259,7 @@ class CallRuntime(internal val app: EzerApp) {
             val pause = settings.state.map { config ->
                 config.autoAnswerPausedUntilMs.takeIf { config.enabled && config.autoAnswer }
             }.distinctUntilChanged()
-            combine(pause, app.foreground.visible, standbyRunning) { until, visible, running -> Triple(until, visible, running) }
+            combine(pause, appVisible, standbyRunning) { until, visible, running -> Triple(until, visible, running) }
                 .collectLatest { (until, visible, running) ->
                     cancelPendingIfStandbyLost()
                     publish()
@@ -292,7 +293,7 @@ class CallRuntime(internal val app: EzerApp) {
             val resume = CallStandbyResumeGate()
             // The app can reopen before the on-device audio helper finishes reconnecting.
             // Reevaluate when readiness changes; Android only permits this start while visible.
-            combine(app.foreground.visible, state) { visible, _ -> visible }.collect { visible ->
+            combine(appVisible, state) { visible, _ -> visible }.collect { visible ->
                 val eligible = visible && mayRequestIncomingStandby(StandbyTrigger.Visible)
                 if (resume.take(visible, eligible)) requestCallForegroundService(incoming = true)
             }

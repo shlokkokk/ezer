@@ -1,12 +1,14 @@
 package com.shlok.ezer.frontdesk
 
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
 import com.shlok.ezer.chat.AndroidBranchWorkspace
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.RetryAttachmentStatus
+import com.shlok.ezer.contracts.MiniAppsAccess
+import com.shlok.ezer.contracts.TaskMemoryAccess
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.contracts.VoiceDeskAccess
+import com.shlok.ezer.contracts.WorkspaceLookup
 import com.shlok.ezer.core.frontdesk.DeskBackground
 import com.shlok.ezer.core.frontdesk.DeskLedger
 import com.shlok.ezer.core.frontdesk.DeskSink
@@ -20,6 +22,7 @@ import com.shlok.ezer.core.frontdesk.deskBackground
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.task.SteerNote
 import com.shlok.ezer.task.SteerState
+import com.shlok.ezer.task.TaskCenterState
 import com.shlok.ezer.task.TaskRun
 import com.shlok.ezer.task.TaskService
 import kotlinx.coroutines.CoroutineScope
@@ -33,6 +36,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import java.util.UUID
 import kotlin.coroutines.CoroutineContext
+import android.content.Context
 
 internal suspend fun carryInboxFiles(workspace: AndroidBranchWorkspace, parent: String, child: String): List<Pair<String, Long>> =
     workspace.copyWholeInbox(parent, child)
@@ -49,30 +53,30 @@ class DeskRegistry(
     private val clock: () -> Long = System::currentTimeMillis,
     context: CoroutineContext = Dispatchers.Default,
 ) : VoiceDeskAccess {
-    constructor(app: EzerApp) : this(app, CoroutineScope(SupervisorJob() + Dispatchers.Default))
+    constructor(app: Context) : this(app, CoroutineScope(SupervisorJob() + Dispatchers.Default))
 
-    private constructor(app: EzerApp, scope: CoroutineScope) : this(
-        app.conversations,
+    private constructor(app: Context, scope: CoroutineScope) : this(
+        ConversationStore.shared(app),
         AppDeskTaskPort(
-            app.conversations,
-            app.taskState.runs.map { list -> list.map { TaskRunDesk(app, it) } },
-            { app.taskState.runs.value.map { TaskRunDesk(app, it) } },
+            ConversationStore.shared(app),
+            TaskCenterState.of(app).runs.map { list -> list.map { TaskRunDesk(app, it) } },
+            { TaskCenterState.of(app).runs.value.map { TaskRunDesk(app, it) } },
             { words, child, brief -> TaskService.start(app, words, child, brief = brief) },
-            { app.taskState.parallelLimit.value.max },
+            { TaskCenterState.of(app).parallelLimit.value.max },
             scope,
             { tr(R.string.desk_task_not_started) },
             { tr(R.string.task_interrupted) },
             carryFiles = { parent, child -> runBlocking { carryInboxFiles(AndroidBranchWorkspace(app), parent, child) } },
-            carryResult = { source, child -> runBlocking { DeskResultFiles.carry(app, app.conversations, source, child) } },
-            documentsOf = { id -> DeskResultFiles.documents(app, app.conversations, id) },
-            projectOf = app.workspaceLookup::projectIdOf,
-            closing = app.taskState.closing,
+            carryResult = { source, child -> runBlocking { DeskResultFiles.carry(app, ConversationStore.shared(app), source, child) } },
+            documentsOf = { id -> DeskResultFiles.documents(app, ConversationStore.shared(app), id) },
+            projectOf = WorkspaceLookup.of(app)::projectIdOf,
+            closing = TaskCenterState.of(app).closing,
         ),
-        DeskNotifier(app.conversations) { DeskNotifier.post(app, it) },
+        DeskNotifier(ConversationStore.shared(app)) { DeskNotifier.post(app, it) },
         AppDeskMemory(
-            { app.memory.store().let { it.reloadIfNeeded(); it.items.value } },
+            { TaskMemoryAccess.of(app).store().let { it.reloadIfNeeded(); it.items.value } },
         )::recall,
-        miniApps = { said -> withContext(Dispatchers.IO) { app.miniAppsAccess.deskIndex(said) } },
+        miniApps = { said -> withContext(Dispatchers.IO) { MiniAppsAccess.of(app).deskIndex(said) } },
     )
 
     private val root = SupervisorJob()
@@ -152,7 +156,7 @@ internal fun steerLocally(words: String, steer: (text: String, messageId: String
     }
 }
 
-private class TaskRunDesk(private val app: EzerApp, private val run: TaskRun) : DeskRun {
+private class TaskRunDesk(private val app: Context, private val run: TaskRun) : DeskRun {
     override val conversationId: String get() = run.conversationId
     override val key: String get() = run.key
     override val state: StateFlow<TaskState> get() = run.state

@@ -1,9 +1,5 @@
 package com.shlok.ezer.capsule
 
-import android.Manifest
-import android.content.Context
-import android.content.pm.PackageManager
-import android.os.SystemClock
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -61,36 +57,16 @@ import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.ui.components.Spinner
 import com.shlok.ezer.core.model.takeWhole
 import com.shlok.ezer.i18n.elapsedClock
-import com.shlok.ezer.voice.ui.VoiceCopy
 import com.shlok.ezer.voice.ui.VoiceWave
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.voice.HoldTalk
 import com.shlok.ezer.voice.HoldToTalk
-import com.shlok.ezer.voice.SpeechEndDetector
-import com.shlok.ezer.voice.SpeechEngineSpec
-import com.shlok.ezer.voice.SpeechEvent
-import com.shlok.ezer.voice.VoiceSource
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import com.shlok.ezer.voice.TalkDrop
 
 object CapsuleVoice {
     
-    enum class Drop { Send, Edit, Cancel }
-
-    
     private const val SENT_CHARS = 12
-
-    
-    fun drop(x: Float, y: Float, cancel: Rect, edit: Rect, slopPx: Int): Drop {
-        fun Rect.hit() = !isEmpty && x >= left - slopPx && x <= right + slopPx && y >= top - slopPx && y <= bottom + slopPx
-        return when {
-            cancel.hit() -> Drop.Cancel
-            edit.hit() -> Drop.Edit
-            else -> Drop.Send
-        }
-    }
 
     
     fun sent(kind: CardInputKind, text: String): String {
@@ -118,187 +94,6 @@ object CapsuleVoice {
     }
 }
 
-internal class VoiceWait(private val scope: CoroutineScope, private val onTimeout: () -> Unit) {
-    private var job: Job? = null
-
-    fun arm(ms: Long) {
-        cancel()
-        job = scope.launch {
-            delay(ms)
-            onTimeout()
-        }
-    }
-
-    fun cancel() {
-        job?.cancel()
-        job = null
-    }
-}
-
-internal class CapsuleTalk(
-    private val context: Context,
-    private val voice: () -> VoiceSource,
-    private val scope: CoroutineScope,
-    private val onResult: (CapsuleVoice.Drop, HoldToTalk.State) -> Unit,
-    
-    private val micGranted: () -> Boolean = { context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED },
-) {
-    
-    sealed interface Begin {
-        data object Started : Begin
-        data object NoPermission : Begin
-        data class Unavailable(val why: SpeechEngineSpec.Why) : Begin
-    }
-
-    val hold = HoldToTalk(clock = SystemClock::elapsedRealtime, maxMs = MAX_MS, minMs = MIN_TOTAL_MS - HOLD_MS)
-
-    
-    var active by mutableStateOf(false)
-        private set
-    
-    var released by mutableStateOf(false)
-        private set
-    var byTouch by mutableStateOf(true)
-        private set
-    var aim by mutableStateOf(CapsuleVoice.Drop.Send)
-        private set
-    var title by mutableStateOf("")
-    var engine by mutableStateOf("")
-        private set
-
-    
-    var cancelAt = Rect.Zero
-    var editAt = Rect.Zero
-
-    private var drop: CapsuleVoice.Drop? = null
-    private var collector: Job? = null
-    private var ticker: Job? = null
-    private var watcher: Job? = null
-    
-    private val watchdog = VoiceWait(scope) {
-        if (!active || !released) return@VoiceWait
-        val at = drop ?: aim
-        abort()
-        onResult(at, HoldToTalk.State.Problem(null))
-    }
-    private var waitMs = WAIT_PROVIDER_MS
-    private var startedAt = 0L
-
-    
-    fun begin(title: String, byTouch: Boolean): Begin {
-        if (active && !released) return Begin.Started
-        val source = voice()
-        val spec = source.spec()
-        if (spec is SpeechEngineSpec.Unavailable) return Begin.Unavailable(spec.why)
-        if (!micGranted()) return Begin.NoPermission
-        if (active) stop()
-        hold.reset()
-        val session = source.start()
-        this.title = title
-        this.byTouch = byTouch
-        engine = VoiceCopy.engine(spec)
-        waitMs = when (spec) {
-            is SpeechEngineSpec.System -> WAIT_SYSTEM_MS
-            is SpeechEngineSpec.Provider -> WAIT_PROVIDER_MS
-            else -> WAIT_STREAM_MS
-        }
-        aim = CapsuleVoice.Drop.Send
-        drop = null
-        released = false
-        cancelAt = Rect.Zero
-        editAt = Rect.Zero
-        startedAt = SystemClock.elapsedRealtime()
-        hold.press(session)
-        active = true
-        val endOf = if (!byTouch && spec !is SpeechEngineSpec.System) SpeechEndDetector() else null
-        collector = scope.launch {
-            session.events.collect {
-                hold.onEvent(it)
-                if (it is SpeechEvent.Level && endOf?.onLevel(it.value, SystemClock.elapsedRealtime()) == true) finish(CapsuleVoice.Drop.Send)
-            }
-        }
-        watcher = scope.launch {
-            hold.state.collect { s ->
-                if (s is HoldToTalk.State.Listening && s.ended && !this@CapsuleTalk.byTouch) finish(CapsuleVoice.Drop.Send)
-                if (s is HoldToTalk.State.Done || s is HoldToTalk.State.Problem) {
-                    val d = drop ?: aim
-                    stop()
-                    hold.reset()
-                    onResult(d, s)
-                }
-            }
-        }
-        ticker = scope.launch {
-            while (active && !released) {
-                delay(TICK_MS)
-                val unlimited = (hold.state.value as? HoldToTalk.State.Listening)?.unlimited == true
-                if (!unlimited && SystemClock.elapsedRealtime() - startedAt >= MAX_MS) finish(aim) else hold.tick()
-            }
-        }
-        return Begin.Started
-    }
-
-    
-    fun move(x: Float, y: Float, slopPx: Int) {
-        if (!active || released || !byTouch) return
-        aim = CapsuleVoice.drop(x, y, cancelAt, editAt, slopPx)
-        hold.armCancel(aim == CapsuleVoice.Drop.Cancel)
-    }
-
-    
-    fun finish(at: CapsuleVoice.Drop) {
-        if (!active || released) return
-        if (at == CapsuleVoice.Drop.Cancel) {
-            abort()
-            return
-        }
-        aim = at
-        drop = at
-        released = true
-        hold.armCancel(false)
-        hold.release()
-        armWatchdog()
-    }
-
-    
-    private fun armWatchdog() {
-        if (!active || !released) return
-        watchdog.arm(waitMs)
-    }
-
-    
-    fun abort() {
-        stop()
-        hold.dispose()
-    }
-
-    private fun stop() {
-        active = false
-        released = false
-        drop = null
-        ticker?.cancel()
-        ticker = null
-        watcher?.cancel()
-        watcher = null
-        collector?.cancel()
-        collector = null
-        watchdog.cancel()
-    }
-
-    companion object {
-        
-        const val HOLD_MS = 400L
-        
-        const val MIN_TOTAL_MS = 500L
-        const val MAX_MS = 60_000L
-        private const val TICK_MS = 100L
-        
-        private const val WAIT_SYSTEM_MS = 8_000L
-        private const val WAIT_STREAM_MS = 25_000L
-        private const val WAIT_PROVIDER_MS = 35_000L
-    }
-}
-
 private val PanelGap = 16.dp
 private val TargetsGap = 18.dp
 private val TargetSize = 62.dp
@@ -317,7 +112,7 @@ private const val DIM = 0.28f
 
 @Composable
 internal fun CapsuleVoicePanel(
-    talk: CapsuleTalk, anchorTop: Int, anchorBottom: Int, insetTop: Int, insetBottom: Int, tapSends: Boolean = false,
+    talk: HoldTalk, anchorTop: Int, anchorBottom: Int, insetTop: Int, insetBottom: Int, tapSends: Boolean = false,
     onCancel: (() -> Unit)? = null,
 ) {
     if (!talk.active) return
@@ -366,21 +161,21 @@ internal fun CapsuleVoicePanel(
 }
 
 @Composable
-private fun Targets(talk: CapsuleTalk, show: Boolean, onCancel: (() -> Unit)?, onPlaced: (Rect, Rect) -> Unit) {
+private fun Targets(talk: HoldTalk, show: Boolean, onCancel: (() -> Unit)?, onPlaced: (Rect, Rect) -> Unit) {
     val at = remember { arrayOf(Rect.Zero, Rect.Zero) }
     Row(
         Modifier.alpha(if (show) 1f else 0f),
         horizontalArrangement = Arrangement.spacedBy(56.dp),
     ) {
         Target(
-            EzerIcons.Close, stringResource(R.string.capsule_voice_cancel), hot = show && talk.aim == CapsuleVoice.Drop.Cancel, bad = true,
+            EzerIcons.Close, stringResource(R.string.capsule_voice_cancel), hot = show && talk.aim == TalkDrop.Cancel, bad = true,
             onClick = onCancel?.takeIf { show },
         ) {
             at[0] = it
             if (!at[1].isEmpty) onPlaced(at[0], at[1])
         }
         Target(
-            EzerIcons.Edit, stringResource(R.string.capsule_voice_edit), hot = show && talk.aim == CapsuleVoice.Drop.Edit, bad = false,
+            EzerIcons.Edit, stringResource(R.string.capsule_voice_edit), hot = show && talk.aim == TalkDrop.Edit, bad = false,
             modifier = if (onCancel != null) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier,
         ) {
             at[1] = it
@@ -421,13 +216,13 @@ private fun Target(
 }
 
 @Composable
-private fun Panel(talk: CapsuleTalk, state: HoldToTalk.State, below: Boolean, tapSends: Boolean) {
+private fun Panel(talk: HoldTalk, state: HoldToTalk.State, below: Boolean, tapSends: Boolean) {
     val c = EzerTheme.colors
     val listening = state as? HoldToTalk.State.Listening
     val converting = talk.released || state is HoldToTalk.State.Converting
-    val aim = if (converting) CapsuleVoice.Drop.Send else talk.aim
-    val cancel = aim == CapsuleVoice.Drop.Cancel
-    val edit = aim == CapsuleVoice.Drop.Edit
+    val aim = if (converting) TalkDrop.Send else talk.aim
+    val cancel = aim == TalkDrop.Cancel
+    val edit = aim == TalkDrop.Edit
     Column(
         Modifier.padding(horizontal = 14.dp).widthIn(max = 520.dp).fillMaxWidth()
             .glass(c, PanelShape, need = false)

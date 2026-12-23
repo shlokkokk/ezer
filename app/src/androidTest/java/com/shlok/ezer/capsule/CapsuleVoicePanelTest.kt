@@ -13,10 +13,12 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.shlok.ezer.EnglishUi
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.voice.HoldTalk
 import com.shlok.ezer.voice.HoldToTalk
 import com.shlok.ezer.voice.SpeechEngineSpec
 import com.shlok.ezer.voice.SpeechEvent
 import com.shlok.ezer.voice.SpeechSession
+import com.shlok.ezer.voice.TalkDrop
 import com.shlok.ezer.voice.VoiceSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -55,8 +57,8 @@ class CapsuleVoicePanelTest {
         override fun start(language: String?): SpeechSession = FakeSession().also { sessions += it }
     }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val results = mutableListOf<Pair<CapsuleVoice.Drop, HoldToTalk.State>>()
-    private lateinit var talk: CapsuleTalk
+    private val results = mutableListOf<Pair<TalkDrop, HoldToTalk.State>>()
+    private lateinit var talk: HoldTalk
 
     @After fun tearDown() {
         compose.runOnUiThread { talk.abort() }
@@ -66,8 +68,8 @@ class CapsuleVoicePanelTest {
     
     private fun show(byTouch: Boolean, onCancel: (() -> Unit)?) {
         compose.runOnUiThread {
-            talk = CapsuleTalk(compose.activity, { voice }, scope, onResult = { d, s -> results += d to s }, micGranted = { true })
-            assertEquals(CapsuleTalk.Begin.Started, talk.begin("Listening", byTouch))
+            talk = HoldTalk(compose.activity, { voice }, scope, onResult = { d, s -> results += d to s }, micGranted = { true })
+            assertEquals(HoldTalk.Begin.Started, talk.begin("Listening", byTouch))
         }
         compose.setContent {
             EzerTheme(dark = false, reduceMotion = true) {
@@ -81,7 +83,7 @@ class CapsuleVoicePanelTest {
         var cancels = 0
         show(byTouch = false) {
             cancels++
-            talk.finish(CapsuleVoice.Drop.Cancel)
+            talk.finish(TalkDrop.Cancel)
         }
         compose.onNodeWithTag("capsule-voice-cancel", useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithText("Edit").assertDoesNotExist()

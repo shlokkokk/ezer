@@ -3,9 +3,9 @@ package com.shlok.ezer.contracts
 import android.content.Context
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.model.ChatModel
+import com.shlok.ezer.core.model.usage.ConversationMeter
 import com.shlok.ezer.core.screen.user.UserScreenSource
 import com.shlok.ezer.core.workspace.GatedFile
-import kotlin.coroutines.CoroutineContext
 
 data class ConversationBrief(
     val id: String,
@@ -41,7 +41,9 @@ interface ConversationAccess {
 interface ConversationOps : ConversationAccess {
     fun setTitle(conversationId: String, title: String): Boolean
     fun openConversation(conversationId: String)
-    fun meter(conversationId: String): CoroutineContext
+    /** The chat a desk task belongs to, or null when that chat is gone. */
+    fun availableDeskParent(id: String): String?
+    fun meter(conversationId: String): ConversationMeter
     fun mainChoice(conversationId: String): MainModelRef?
     fun runMainChoice(conversationId: String): MainModelRef?
     fun runReasoningEffort(conversationId: String): String?

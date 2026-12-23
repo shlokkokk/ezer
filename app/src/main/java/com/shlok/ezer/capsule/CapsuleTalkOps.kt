@@ -14,6 +14,8 @@ import kotlinx.coroutines.launch
 import com.shlok.ezer.capsule.CapsuleController.Companion.NOTE_SENT_MS
 import com.shlok.ezer.capsule.CapsuleController.Companion.NOTE_SHORT_MS
 import com.shlok.ezer.capsule.CapsuleController.Companion.NOTE_LONG_MS
+import com.shlok.ezer.voice.HoldTalk
+import com.shlok.ezer.voice.TalkDrop
 
 internal fun CapsuleController.canTalk(): Boolean = panelWindow != null && !isBar() && !edgeHidden &&
     com.shlok.ezer.voice.SpeechSettings.of(context).choice.value != SpeechChoice.Off
@@ -22,14 +24,14 @@ internal fun CapsuleController.talkCancellable(): Boolean = talk.active && !talk
 
 internal fun CapsuleController.cancelTalk() {
     if (!talkCancellable()) return
-    talk.finish(CapsuleVoice.Drop.Cancel)
+    talk.finish(TalkDrop.Cancel)
     talkIdle?.cancel()
     talkIdle = null
     talkInto = null
 }
 
 internal fun CapsuleController.toggleTalk() {
-    if (talk.active && !talk.byTouch && !talk.released) talk.finish(CapsuleVoice.Drop.Send)
+    if (talk.active && !talk.byTouch && !talk.released) talk.finish(TalkDrop.Send)
     else beginTalk(byTouch = false)
 }
 
@@ -40,7 +42,7 @@ internal fun CapsuleController.beginTalk(byTouch: Boolean, into: CardView.Chat? 
     clearNote()
     val loading = if (into == null && (v.kind == CapsuleKind.Idle || v.kind == CapsuleKind.Notice)) scope.async { loadIdle() } else null
     when (val b = talk.begin(CapsuleVoice.title(into ?: CapsuleCards.of(model.cardRuns(), follow, idle)), byTouch)) {
-        CapsuleTalk.Begin.Started -> {
+        HoldTalk.Begin.Started -> {
             talkInto = into
             talkIdle?.cancel()
             talkIdle = loading
@@ -51,18 +53,18 @@ internal fun CapsuleController.beginTalk(byTouch: Boolean, into: CardView.Chat? 
                 }
             }
         }
-        CapsuleTalk.Begin.NoPermission -> {
+        HoldTalk.Begin.NoPermission -> {
             loading?.cancel()
             showNote(tr(R.string.capsule_voice_need_mic), CapsuleKind.Failed, opensEzer = true, NOTE_LONG_MS)
         }
-        is CapsuleTalk.Begin.Unavailable -> {
+        is HoldTalk.Begin.Unavailable -> {
             loading?.cancel()
             showNote(tr(R.string.capsule_voice_not_ready), CapsuleKind.Failed, opensEzer = true, NOTE_LONG_MS)
         }
     }
 }
 
-internal fun CapsuleController.spoken(drop: CapsuleVoice.Drop, state: HoldToTalk.State) {
+internal fun CapsuleController.spoken(drop: TalkDrop, state: HoldToTalk.State) {
     val idleJob = talkIdle
     talkIdle = null
     val into = talkInto
@@ -70,7 +72,7 @@ internal fun CapsuleController.spoken(drop: CapsuleVoice.Drop, state: HoldToTalk
     when (state) {
         is HoldToTalk.State.Done -> scope.launch {
             idleJob?.let { idle = it.await() }
-            if (drop == CapsuleVoice.Drop.Edit) editSpoken(state.text, into) else sendSpoken(state.text, into)
+            if (drop == TalkDrop.Edit) editSpoken(state.text, into) else sendSpoken(state.text, into)
         }
         is HoldToTalk.State.Problem -> {
             idleJob?.cancel()

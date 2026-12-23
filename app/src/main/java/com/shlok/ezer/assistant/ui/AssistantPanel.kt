@@ -45,11 +45,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
 import com.shlok.ezer.assistant.AssistantUi
-import com.shlok.ezer.capsule.CapsuleTalk
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.voice.HoldTalk
 import com.shlok.ezer.voice.HoldToTalk
 
 private const val HOLD_MS = 300L
@@ -57,7 +57,7 @@ private const val HOLD_MS = 300L
 @Composable
 internal fun AssistantPanel(
     ui: AssistantUi,
-    talk: CapsuleTalk,
+    talk: HoldTalk,
     onSend: () -> Unit,
     onDismiss: () -> Unit,
     onMicTap: () -> Unit,
@@ -162,7 +162,7 @@ private fun ScreenRow(ui: AssistantUi, onShareChoice: (Int) -> Unit) {
 }
 
 @Composable
-private fun Heard(ui: AssistantUi, talk: CapsuleTalk, onOpenEzer: () -> Unit) {
+private fun Heard(ui: AssistantUi, talk: HoldTalk, onOpenEzer: () -> Unit) {
     val colors = EzerTheme.colors
     val state by talk.hold.state.collectAsState()
     when (val s = state) {
@@ -181,7 +181,7 @@ private fun Heard(ui: AssistantUi, talk: CapsuleTalk, onOpenEzer: () -> Unit) {
 }
 
 @Composable
-private fun MicButton(talk: CapsuleTalk, onTap: () -> Unit, onHoldStart: () -> Unit, onHoldEnd: () -> Unit) {
+private fun MicButton(talk: HoldTalk, onTap: () -> Unit, onHoldStart: () -> Unit, onHoldEnd: () -> Unit) {
     val colors = EzerTheme.colors
     val listening = talk.active && !talk.released
     val desc = stringResource(R.string.assistant_mic)

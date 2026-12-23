@@ -17,4 +17,10 @@ interface ChannelTaskAccess {
     interface Owner {
         val channelTaskAccess: ChannelTaskAccess
     }
+
+    companion object {
+        fun of(context: Context): ChannelTaskAccess =
+            (context.applicationContext as? Owner)?.channelTaskAccess
+                ?: error("the Application (${context.applicationContext.javaClass.name}) must implement ChannelTaskAccess.Owner")
+    }
 }
