@@ -2,7 +2,7 @@ package com.shlok.ezer.voice.ui
 
 import android.content.Context
 import android.content.res.Configuration
-import com.shlok.ezer.R
+import com.shlok.ezer.voice.R
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.i18n.tr
 import java.util.Locale

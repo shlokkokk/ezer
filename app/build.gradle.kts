@@ -106,6 +106,7 @@ dependencies {
     implementation(project(":design"))
     implementation(project(":data"))
     implementation(project(":device"))
+    implementation(project(":voice"))
     implementation(project(":task"))
     implementation(project(":feature:about"))
     implementation(project(":feature:tools"))

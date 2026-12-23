@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.voice.R as VoiceR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.core.model.Author
@@ -178,7 +179,7 @@ fun CallThinkScreen(
                         onClick = { pickerMode = PickerMode.OwnPrimary },
                         modifier = Modifier.testTag("call-think-own-primary"),
                     ) {
-                        if (ownCfg == null) StatusPill(stringResource(R.string.voice_hub_setup), PillTone.Warn)
+                        if (ownCfg == null) StatusPill(stringResource(VoiceR.string.voice_hub_setup), PillTone.Warn)
                         RowChevron()
                     }
                 }

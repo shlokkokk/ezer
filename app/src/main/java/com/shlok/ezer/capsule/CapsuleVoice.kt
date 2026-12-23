@@ -53,6 +53,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shlok.ezer.R
+import com.shlok.ezer.voice.R as VoiceR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.ui.components.Spinner
 import com.shlok.ezer.core.model.takeWhole
@@ -250,8 +251,8 @@ private fun Panel(talk: HoldTalk, state: HoldToTalk.State, below: Boolean, tapSe
         val heard = listening?.let { it.stable + it.tail }.orEmpty()
         val ghost = when {
             converting -> ""
-            listening?.live == true -> stringResource(R.string.voice_say_now)
-            else -> stringResource(R.string.voice_recording)
+            listening?.live == true -> stringResource(VoiceR.string.voice_say_now)
+            else -> stringResource(VoiceR.string.voice_recording)
         }
         if (converting && heard.isEmpty()) {
             Row(
@@ -259,7 +260,7 @@ private fun Panel(talk: HoldTalk, state: HoldToTalk.State, below: Boolean, tapSe
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             ) {
                 Spinner(Modifier.size(15.dp), spinning = !EzerTheme.reduceMotion, track = c.accentSoft, head = c.accent)
-                Text(stringResource(R.string.voice_converting), style = SaidText, color = c.ink2, maxLines = 1)
+                Text(stringResource(VoiceR.string.voice_converting), style = SaidText, color = c.ink2, maxLines = 1)
             }
         } else {
             val style = if (cancel) SaidText.copy(textDecoration = TextDecoration.LineThrough) else SaidText

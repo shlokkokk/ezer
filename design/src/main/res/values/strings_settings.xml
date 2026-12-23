@@ -5,4 +5,6 @@
     <string name="details">Details</string>
 
     <string name="settings_about">About Ezer</string>
+
+    <string name="settings_not_set">Not set</string>
 </resources>

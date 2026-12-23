@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
 import com.shlok.ezer.ui.components.EzerSwitch
 import androidx.compose.ui.semantics.semantics
@@ -145,7 +146,7 @@ private fun WorkRows(
                 EzerIcons.Folder, stringResource(R.string.device_dirs_entry), first = takeFirst(),
                 onClick = onOpenFolders, modifier = Modifier.testTag("phone-folders"),
             ) {
-                RowValue(if (count == 0) stringResource(R.string.settings_not_set) else pluralStringResource(R.plurals.device_dirs_count, count, count))
+                RowValue(if (count == 0) stringResource(DesignR.string.settings_not_set) else pluralStringResource(R.plurals.device_dirs_count, count, count))
                 RowChevron()
             }
         }

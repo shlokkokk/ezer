@@ -1,6 +1,7 @@
 package com.shlok.ezer.voice
 
-import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
+import com.shlok.ezer.voice.R
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.Provider
@@ -19,10 +20,10 @@ object SpeechOptions {
     data class Summary(val title: String, val sub: String?, val subOk: Boolean)
 
     fun summary(choice: SpeechChoice, system: SystemCapability, providers: List<Provider>): Summary {
-        val unset = Summary(tr(R.string.settings_not_set), null, false)
+        val unset = Summary(tr(DesignR.string.settings_not_set), null, false)
         val silent = Summary(tr(R.string.speech_system), tr(R.string.speech_system_silent), false)
         return when (choice) {
-            SpeechChoice.Off -> Summary(tr(R.string.models_off), null, false)
+            SpeechChoice.Off -> Summary(tr(DesignR.string.models_off), null, false)
             is SpeechChoice.FunAsr -> Summary(tr(R.string.speech_funasr_model), FunAsrProtocol.hostOf(choice.url), false)
             is SpeechChoice.Bailian -> Summary(
                 choice.model,

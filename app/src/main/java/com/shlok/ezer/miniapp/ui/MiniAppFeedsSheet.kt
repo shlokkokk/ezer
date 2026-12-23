@@ -1,5 +1,6 @@
 package com.shlok.ezer.miniapp.ui
 
+import com.shlok.ezer.design.R as DesignR
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
@@ -220,7 +221,7 @@ private fun AppPickerSheet(chosen: List<String>, onDismiss: () -> Unit, onDone: 
     MiniAppSheet(stringResource(R.string.miniapp_feed_apps_title), "miniapp-feed-apps", onDismiss) {
         val c = EzerTheme.colors
         Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            SearchField(query, { query = it }, stringResource(R.string.search), onClear = { query = "" })
+            SearchField(query, { query = it }, stringResource(DesignR.string.search), onClear = { query = "" })
         }
         ListRow(
             null, stringResource(R.string.miniapp_feed_apps_any), first = true,

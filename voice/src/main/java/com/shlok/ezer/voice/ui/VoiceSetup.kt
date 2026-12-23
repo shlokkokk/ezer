@@ -1,5 +1,6 @@
 package com.shlok.ezer.voice.ui
 
+import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -23,7 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.voice.R
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.VoiceSettings
@@ -209,7 +210,7 @@ internal fun VoiceOptionList(
                 },
                 trailing = {
                     EzerButton(
-                        if (probe.isActive) stringResource(R.string.chat_audio_stop) else testLabel,
+                        if (probe.isActive) stringResource(DesignR.string.chat_audio_stop) else testLabel,
                         onClick = { if (probe.isActive) viewModel.stopProbe(choice.ref) else onTest(choice) },
                         kind = if (probe.isActive) ButtonKind.Secondary else ButtonKind.Tonal,
                         size = ButtonSize.Small,
@@ -278,7 +279,7 @@ internal fun VoicePickerSheet(
                 trailing = onAudition?.let { play ->
                     SheetTrailing(
                         if (playing) EzerIcons.Stop else EzerIcons.Sound,
-                        if (playing) stringResource(R.string.chat_audio_stop) else stringResource(R.string.voice_audition, label),
+                        if (playing) stringResource(DesignR.string.chat_audio_stop) else stringResource(R.string.voice_audition, label),
                     ) { play(voice) }
                 },
             ) {
@@ -286,7 +287,7 @@ internal fun VoicePickerSheet(
             }
         } +
         SheetAction(stringResource(R.string.voice_enter_voice_id), EzerIcons.Edit, searchable = false) { typing = true }
-    ActionSheet(stringResource(R.string.voice_voice), actions, searchHint = stringResource(R.string.search)) { if (!typing) onDismiss() }
+    ActionSheet(stringResource(R.string.voice_voice), actions, searchHint = stringResource(DesignR.string.search)) { if (!typing) onDismiss() }
 }
 
 @Composable

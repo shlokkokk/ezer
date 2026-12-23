@@ -6,7 +6,7 @@ Path abbreviations: `core/…` = `core/src/main/kotlin/com/shlok/ezer/core/`, `a
 
 ## 1. Modules and layers
 
-The repository has ten Gradle modules:
+The repository has eleven Gradle modules:
 
 - `:core`: pure Kotlin (JVM), with no Android dependency. The main loop, tools, platform-independent parts of capabilities, context, verification, memory, knowledge, triggers and run records live here, and can run on a computer with unit tests and fake models. Prompts and built-in knowledge and skills are its resources (`core/src/main/resources/`).
 - `:platform`: small Android helpers every feature may use: logs and crash records (`diag/`), UI language and text (`i18n/`), downloads (`download/`), and helpers for contexts, links and file viewing (`platform/`). It depends only on `:core`. Texts these packages need live in its own `res/values/`; code in another module imports its `R` class under the name PlatformR.
@@ -15,6 +15,7 @@ The repository has ten Gradle modules:
 - `:data`: everything that owns files on the phone: chats and projects (`chat/`), settings, model services and keys (`settings/`), run records (`record/`) and app knowledge files (`knowledge/`). No screens. Pages of these packages are still in `:app`.
 - `:device`: everything that touches the phone itself: screen reading and taps, the built-in phone helper, the web engine, the Linux sandbox (`cap/`), accessibility (`a11y/`), device profiles (`device/`), media ports (`media/`) and pocket mode (`pocket/`). It knows no chat, task or page. The native binaries and assets it loads are still in `:app`.
 - `:task`: the task service and everything a running task needs: task center, phone seats, triggers and learning after a run (`task/`), and handing the phone to the user (`takeover/`). It knows no page. The result and playback pages in `task/ui/` are still in `:app`.
+- `:voice`: speech recognition, read aloud, voice models and accounts, and hold to talk (`voice/`). The voice settings pages in `voice/ui/` are still in `:app`.
 - `:feature:about`: the About page, app updates and the diagnostics text (`about/`). The app collects the diagnostics values, because they come from every part of it.
 - `:feature:tools`: pages that stand on their own: backup, chat export, plugins, phone check, terminal and the file viewer.
 - `:app`: the Android host. UI, foreground services, and what is not yet its own module.
@@ -101,7 +102,6 @@ In `:app` (`app/…`) each top-level package is a feature, with its pages in its
 | `frontdesk/` | The Android side of the front desk: one front desk per chat (`DeskRegistry`), dispatch port, related memory, fallback notifications (§18) |
 | `task/ui/` | Pages for results, run timeline, playback and plans |
 | `calls/`, `voicecall/` | AI phone calls; in-app voice calls (§19) |
-| `voice/` | Voice: voice catalog, recognition and read aloud, hold to talk, and how text to be spoken is segmented (`SpeechSplit.kt`: split while receiving in calls, by length for reading whole answers); `voice/ondevice/` is on-device offline recognition (§16) |
 | `channel/` | The remote channel registry `RemoteChannels`, the channel runtime interface `ChannelRuntime`, and the keep-alive service, task routing, inbox rules and network switching shared by channels (§2 "Delivery") |
 | `telegram/`, `discord/`, `slack/` | Telegram bot, Discord bot and Slack app channels (private messages only by default; with the group switch on, messages mentioning it in groups too) (§2 "Delivery", "Group @mentions") |
 | `proactive/` | Listening, judging and summarizing for proactive notification learning (§21) |
@@ -133,6 +133,12 @@ In `:feature:tools` (`feature/tools/…`):
 | `terminal/` | Session management for the user terminal (`TerminalHub`, opening shells per workspace, bypassing the model); pages in `ui/terminal/` |
 | `selfcheck/` | Phone check: tries the app's own phone control on a test page |
 | `ui/viewer/` | File viewer |
+
+In `:voice` (`voice/…`):
+
+| Package | Contents |
+|---|---|
+| `voice/` | Voice: voice catalog, recognition and read aloud, hold to talk, and how text to be spoken is segmented (`SpeechSplit.kt`: split while receiving in calls, by length for reading whole answers); `voice/ondevice/` is on-device offline recognition (§16) |
 
 In `:task` (`task/…`):
 

@@ -86,7 +86,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.shlok.ezer.ui.components.appDetailsIntent
-import com.shlok.ezer.R
+import com.shlok.ezer.voice.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.ui.components.ButtonKind

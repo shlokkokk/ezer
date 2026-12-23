@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.selection.selectable
@@ -121,7 +122,7 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
                     null, stringResource(R.string.skin_group), first = true,
                     onClick = { pickSkin.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                 ) {
-                    RowValue(stringResource(if (skin.active) R.string.skin_change else R.string.settings_not_set))
+                    RowValue(stringResource(if (skin.active) R.string.skin_change else DesignR.string.settings_not_set))
                     RowChevron()
                 }
                 if (skin.active) {

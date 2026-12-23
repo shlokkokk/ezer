@@ -1,5 +1,6 @@
 package com.shlok.ezer.voice.ui
 
+import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.clickable
 import com.shlok.ezer.ui.components.ActionSheet
 import com.shlok.ezer.ui.components.ListRow
@@ -24,7 +25,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.R
+import com.shlok.ezer.voice.R
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.GroupCard
@@ -72,7 +73,7 @@ internal fun LiveServiceRow(
                     RowChevron()
                 }
             } else {
-                StatusPill(tr(R.string.settings_not_set), PillTone.Neutral)
+                StatusPill(tr(DesignR.string.settings_not_set), PillTone.Neutral)
                 RowChevron()
             }
         },

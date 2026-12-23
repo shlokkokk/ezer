@@ -37,7 +37,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.shlok.ezer.R
+import com.shlok.ezer.voice.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.download.DownloadPhase
 import com.shlok.ezer.download.DownloadProgress

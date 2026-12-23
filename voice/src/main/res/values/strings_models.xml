@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="speech_system">Built into the phone</string>
+    <string name="speech_system_offline">Works offline</string>
+    <string name="speech_system_online">Needs internet</string>
+    <string name="speech_system_gone">Not on this phone</string>
+    <string name="speech_system_silent">Not responding</string>
+    <string name="voice_playing">Speaking…</string>
+</resources>

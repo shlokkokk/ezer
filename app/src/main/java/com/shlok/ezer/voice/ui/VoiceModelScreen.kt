@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.voice.R as VoiceR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.model.TtsRequest
 import com.shlok.ezer.i18n.tr
@@ -135,7 +136,7 @@ internal fun VoiceModelContent(store: ProviderStore, settings: VoiceSettings, on
 
         val isPlaying = playback is VoicePlayback.Loading || playback is VoicePlayback.Playing
         EzerButton(
-            if (isPlaying) tr(R.string.chat_audio_stop) else tr(R.string.voice_test),
+            if (isPlaying) tr(DesignR.string.chat_audio_stop) else tr(R.string.voice_test),
             onClick = {
                 if (isPlaying) {
                     player.stop()
@@ -171,7 +172,7 @@ internal fun VoiceModelContent(store: ProviderStore, settings: VoiceSettings, on
         )
         playback.let { p ->
             val line = when (p) {
-                VoicePlayback.Playing -> tr(R.string.voice_playing)
+                VoicePlayback.Playing -> tr(VoiceR.string.voice_playing)
                 VoicePlayback.Loading -> tr(R.string.voice_loading)
                 is VoicePlayback.Error -> tr(R.string.voice_play_failed, p.message)
                 VoicePlayback.Idle -> null
@@ -221,7 +222,7 @@ internal fun NumericSettingRow(
                     },
                     enabled = parseValid(draft),
                 ) {
-                    Text(tr(R.string.voice_result_done))
+                    Text(tr(VoiceR.string.voice_result_done))
                 }
             },
             dismissButton = {

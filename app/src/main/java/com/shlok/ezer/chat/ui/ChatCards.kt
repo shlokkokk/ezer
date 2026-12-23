@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.DirectionalIcon
 import android.content.Context
 import android.net.Uri
@@ -184,7 +185,7 @@ internal fun GeneratedAudioCards(audios: List<com.shlok.ezer.core.agent.Generate
                     Text(
                         listOfNotNull(
                             a.durationMs?.let { secondsLabel(it) },
-                            stringResource(if (playing) R.string.chat_audio_stop else R.string.chat_audio_play),
+                            stringResource(if (playing) DesignR.string.chat_audio_stop else R.string.chat_audio_play),
                         ).joinToString(" · "),
                         style = FileMeta, color = if (playing) c.accent else c.ink3, maxLines = 1,
                     )

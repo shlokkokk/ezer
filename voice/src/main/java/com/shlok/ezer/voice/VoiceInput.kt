@@ -3,7 +3,7 @@ package com.shlok.ezer.voice
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
-import com.shlok.ezer.R
+import com.shlok.ezer.voice.R
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.withKeyRotationOnFailure
 import com.shlok.ezer.i18n.AppLanguage

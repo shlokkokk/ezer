@@ -135,7 +135,7 @@ internal fun SkillImportScreen(
             p != null && l != null -> Preview(flow, l.origin, p, onAdd = { add(listOf(p)) }, onRewrite = { rewrite(context, p); onBack() }, onCancel = back)
             l != null -> {
                 GroupLabel(stringResource(R.string.skill_import_found, l.candidates.size))
-                if (l.candidates.size > 8) SearchField(query, { query = it }, stringResource(R.string.search))
+                if (l.candidates.size > 8) SearchField(query, { query = it }, stringResource(DesignR.string.search))
                 val q = query.trim()
                 val matches = l.candidates.filter { q.isEmpty() || it.display.contains(q, true) || it.name.contains(q, true) || it.meta.description.contains(q, true) }
                 GroupCard {

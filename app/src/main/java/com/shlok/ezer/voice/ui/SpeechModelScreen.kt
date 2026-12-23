@@ -1,5 +1,6 @@
 package com.shlok.ezer.voice.ui
 
+import com.shlok.ezer.design.R as DesignR
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
@@ -32,6 +33,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shlok.ezer.R
+import com.shlok.ezer.voice.R as VoiceR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.providerLabel
@@ -169,7 +171,7 @@ fun SpeechModelScreen(
                 },
                 onSaveBailian = { input ->
                     val usable = input.key.ifBlank { settings?.bailianKey(input.region).orEmpty() }
-                    if (usable.isBlank()) liveProbe = LiveProbeUi(error = tr(R.string.speech_live_auth))
+                    if (usable.isBlank()) liveProbe = LiveProbeUi(error = tr(VoiceR.string.speech_live_auth))
                     else probeThen(BailianProtocol(input.model, input.language), input.region.endpoint(input.workspace), mapOf("Authorization" to "Bearer $usable")) {
                         checkNotNull(settings).saveBailian(input.key, SpeechChoice.Bailian(input.model, input.region, input.workspace, input.language))
                         funAsrDone(); funAsrOpen = false
@@ -197,7 +199,7 @@ fun SpeechModelContent(
         PageIntro(tr(R.string.speech_hint))
         GroupCard {
             RadioRow(
-                tr(R.string.speech_system), selected = systemSelected, enabled = system.available,
+                tr(VoiceR.string.speech_system), selected = systemSelected, enabled = system.available,
                 onClick = { actions.pick(SpeechChoice.System) }, first = true,
                 subtitle = tr(
                     when {
@@ -216,7 +218,7 @@ fun SpeechModelContent(
                 },
             )
             RadioRow(
-                tr(R.string.models_off), selected = choice == SpeechChoice.Off, onClick = { actions.pick(SpeechChoice.Off) },
+                tr(DesignR.string.models_off), selected = choice == SpeechChoice.Off, onClick = { actions.pick(SpeechChoice.Off) },
                 note = tr(R.string.speech_off_note),
             )
         }
@@ -264,7 +266,7 @@ private fun LiveRows(choice: SpeechChoice, funAsr: Boolean, actions: SpeechPickA
             else -> null
         }
         LiveServiceRow(
-            tr(R.string.speech_funasr_service), using ?: tr(R.string.speech_funasr_choose_note),
+            tr(VoiceR.string.speech_funasr_service), using ?: tr(R.string.speech_funasr_choose_note),
             selected = using != null, configured = funAsr, first = true, tag = "speech-funasr-edit",
             onPick = actions.useFunAsr, onOpen = actions.openFunAsr,
         )

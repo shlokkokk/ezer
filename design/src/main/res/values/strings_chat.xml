@@ -8,4 +8,6 @@
     <string name="no_app_for_link">No app can open this link</string>
     <string name="chat_copy">Copy</string>
     <string name="chat_copied">Copied</string>
+
+    <string name="chat_audio_stop">Stop</string>
 </resources>

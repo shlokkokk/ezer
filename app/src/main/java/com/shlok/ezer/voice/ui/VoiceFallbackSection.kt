@@ -1,5 +1,6 @@
 package com.shlok.ezer.voice.ui
 
+import com.shlok.ezer.design.R as DesignR
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -7,6 +8,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.R
+import com.shlok.ezer.voice.R as VoiceR
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ui.models.ModelsCopy
 import com.shlok.ezer.ui.components.ActionSheet
@@ -37,7 +39,7 @@ internal fun VoiceFallbackSection(
     if (!VoiceFallbacks.eligible(primaryModel, capability)) return
 
     val options = voiceOptions(capability, snapshot, providers)
-    val label = stringResource(if (capability == VoiceCapability.STT) R.string.voice_hub_stt else R.string.voice_hub_tts)
+    val label = stringResource(if (capability == VoiceCapability.STT) VoiceR.string.voice_hub_stt else VoiceR.string.voice_hub_tts)
     var picking by rememberSaveable(capability.name) { mutableStateOf<Int?>(null) }
 
     @Composable
@@ -82,7 +84,7 @@ internal fun VoiceFallbackSection(
     ActionSheet(
         title = stringResource(R.string.voice_fallback_pick_title, label),
         actions = actions,
-        searchHint = stringResource(R.string.search),
+        searchHint = stringResource(DesignR.string.search),
         onDismiss = { picking = null },
     )
 }

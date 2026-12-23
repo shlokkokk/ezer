@@ -1,6 +1,7 @@
 package com.shlok.ezer.settings.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.voice.R as VoiceR
 import com.shlok.ezer.feature.tools.R as ToolsR
 import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
@@ -33,10 +34,10 @@ internal object SettingsSearchIndex {
     val entries: List<SettingsSearchEntry> = listOf(
         SettingsSearchEntry("models", SettingsDestination.Models, MODEL),
         modelRoute("usage", SettingsModelRoute.Usage, R.string.usage_title),
-        modelRoute("voice_stt", SettingsModelRoute.Speech, R.string.voice_hub_stt, listOf(MODEL, R.string.voice_hub_group)),
-        modelRoute("voice_tts", SettingsModelRoute.Voice, R.string.voice_hub_tts, listOf(MODEL, R.string.voice_hub_group)),
-        modelRoute("call_mode", SettingsModelRoute.CallMode, R.string.voice_hub_call_mode, listOf(MODEL, R.string.voice_hub_group)),
-        modelRoute("voice_services", SettingsModelRoute.VoiceServices, R.string.voice_hub_services, listOf(MODEL, R.string.models_providers)),
+        modelRoute("voice_stt", SettingsModelRoute.Speech, VoiceR.string.voice_hub_stt, listOf(MODEL, VoiceR.string.voice_hub_group)),
+        modelRoute("voice_tts", SettingsModelRoute.Voice, VoiceR.string.voice_hub_tts, listOf(MODEL, VoiceR.string.voice_hub_group)),
+        modelRoute("call_mode", SettingsModelRoute.CallMode, VoiceR.string.voice_hub_call_mode, listOf(MODEL, VoiceR.string.voice_hub_group)),
+        modelRoute("voice_services", SettingsModelRoute.VoiceServices, VoiceR.string.voice_hub_services, listOf(MODEL, R.string.models_providers)),
         modelRoute("image_model", SettingsModelRoute.Image, R.string.role_image),
         modelRoute("video_model", SettingsModelRoute.Video, R.string.role_video),
         SettingsSearchEntry("web_search", Page(SettingsPage.WebSearch), R.string.web_search_title, listOf(MODEL)),

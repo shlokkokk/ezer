@@ -88,6 +88,7 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.shlok.ezer.R
+import com.shlok.ezer.voice.R as VoiceR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.ui.MarkdownModel
 import com.shlok.ezer.ui.MarkdownText
@@ -687,7 +688,7 @@ fun VoiceCallGate(
                 VoiceCallGateStage.PermissionDenied -> {
                     title = stringResource(R.string.voicecall_mic_needed_title)
                     body = stringResource(R.string.voicecall_mic_denied_body)
-                    action = stringResource(R.string.voice_permission_open)
+                    action = stringResource(VoiceR.string.voice_permission_open)
                     go = onOpenSettings
                 }
                 VoiceCallGateStage.NeedCredentials -> {

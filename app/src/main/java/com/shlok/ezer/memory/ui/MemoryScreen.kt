@@ -100,13 +100,13 @@ fun MemoryScreen(vm: MemoryViewModel, onBack: () -> Unit) {
     var searching by rememberSaveable { mutableStateOf(false) }
     SubPage(
         stringResource(R.string.memory_memory), onBack,
-        right = { BarIconButton(EzerIcons.Search, stringResource(R.string.search), { searching = !searching; if (!searching) vm.search("") }) },
+        right = { BarIconButton(EzerIcons.Search, stringResource(DesignR.string.search), { searching = !searching; if (!searching) vm.search("") }) },
     ) {
         ui.brokenNotice?.let {
             GroupCard { Text(stringResource(R.string.memory_unreadable), Modifier.padding(16.dp), style = EzerType.Caption, color = EzerTheme.colors.warn) }
         }
         if (searching || ui.query.isNotEmpty()) {
-            SearchField(ui.query, vm::search, stringResource(R.string.search), Modifier.testTag("memory-search"))
+            SearchField(ui.query, vm::search, stringResource(DesignR.string.search), Modifier.testTag("memory-search"))
         }
         MemoryEntries(vm, ui, MEMORY_KINDS)
     }

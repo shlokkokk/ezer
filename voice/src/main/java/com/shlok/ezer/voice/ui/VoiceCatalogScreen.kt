@@ -46,7 +46,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.voice.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.model.TtsCapabilities
 import com.shlok.ezer.core.model.TtsRequest
@@ -429,7 +429,7 @@ private fun CapabilityRow(
                 }
             }
             EzerButton(
-                text = if (ui.isActive) stringResource(R.string.chat_audio_stop) else testLabel,
+                text = if (ui.isActive) stringResource(DesignR.string.chat_audio_stop) else testLabel,
                 onClick = if (ui.isActive) onStop else onTest,
                 kind = if (ui.isActive) ButtonKind.Secondary else ButtonKind.Tonal,
                 size = ButtonSize.Small,

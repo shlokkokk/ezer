@@ -36,7 +36,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.voice.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderStore
@@ -644,7 +644,7 @@ private fun PresetResult(
                         }
                         EzerButton(
                             stringResource(
-                                if (probe.isActive) R.string.chat_audio_stop
+                                if (probe.isActive) DesignR.string.chat_audio_stop
                                 else when (ref.capability) {
                                     VoiceCapability.STT -> R.string.voice_try_stt
                                     VoiceCapability.TTS -> R.string.voice_try_tts

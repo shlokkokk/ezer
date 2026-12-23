@@ -1,5 +1,6 @@
 package com.shlok.ezer.voice.ui
 
+import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -15,6 +16,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shlok.ezer.R
+import com.shlok.ezer.voice.R as VoiceR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.Ability
 import com.shlok.ezer.settings.ui.models.MediaAddProvider
@@ -70,11 +72,11 @@ internal fun SpeechInputPage(
         .groupBy { (it.source as? VoiceSource.ChatAccount)?.name ?: (it.source as VoiceSource.Service).name }
     val entries = packCards.associateBy { it.entry.id }
 
-    Page(tr(R.string.voice_hub_stt), onBack) {
+    Page(tr(VoiceR.string.voice_hub_stt), onBack) {
         PageIntro(tr(R.string.speech_hint))
         GroupCard {
             RadioRow(
-                tr(R.string.models_off), selected = selection == SttSelection.Off, first = true,
+                tr(DesignR.string.models_off), selected = selection == SttSelection.Off, first = true,
                 onClick = { actions.pick(SpeechChoice.Off) }, subtitle = tr(R.string.speech_off_note),
                 modifier = Modifier.testTag("speech-off"),
             )
@@ -85,9 +87,9 @@ internal fun SpeechInputPage(
                 !system.available -> tr(R.string.speech_system_none_note)
                 !system.responsive -> tr(R.string.speech_system_silent_note)
                 else -> listOf(
-                    tr(R.string.voice_trait_live),
-                    tr(if (system.onDevice) R.string.speech_system_offline else R.string.speech_system_online),
-                    tr(R.string.voice_trait_free),
+                    tr(VoiceR.string.voice_trait_live),
+                    tr(if (system.onDevice) VoiceR.string.speech_system_offline else VoiceR.string.speech_system_online),
+                    tr(VoiceR.string.voice_trait_free),
                 ).joinToString(" · ")
             }
             SttRow(
@@ -97,7 +99,7 @@ internal fun SpeechInputPage(
             )
             packs.forEach { option ->
                 val entry = entries[option.ref.modelId]?.entry
-                val note = listOf(tr(R.string.voice_trait_after), tr(R.string.voice_trait_offline), tr(R.string.voice_trait_free)).joinToString(" · ") +
+                val note = listOf(tr(VoiceR.string.voice_trait_after), tr(R.string.voice_trait_offline), tr(VoiceR.string.voice_trait_free)).joinToString(" · ") +
                     (entry?.let { "\n" + languagesText(it) } ?: "")
                 SttRow(
                     voiceModelDisplayName(option.model), note, option.ref == selectedRef, option = option, viewModel = voiceVm,
@@ -109,7 +111,7 @@ internal fun SpeechInputPage(
                 val installed = packCards.count { it.status != VoicePackStatus.NotInstalled }
                 val left = packCards.size - installed
                 ListRow(
-                    EzerIcons.Download, tr(R.string.voice_packs_title),
+                    EzerIcons.Download, tr(VoiceR.string.voice_packs_title),
                     subtitle = when {
                         installed == 0 -> tr(R.string.voice_packs_entry_sub)
                         left == 0 -> tr(R.string.voice_packs_entry_manage)
@@ -141,8 +143,8 @@ internal fun SpeechInputPage(
 
 @Composable
 private fun traitText(trait: VoiceTrait): String? = when (trait) {
-    VoiceTrait.Live -> tr(R.string.voice_trait_live)
-    VoiceTrait.AfterSpeech -> tr(R.string.voice_trait_after)
+    VoiceTrait.Live -> tr(VoiceR.string.voice_trait_live)
+    VoiceTrait.AfterSpeech -> tr(VoiceR.string.voice_trait_after)
     else -> null
 }
 
@@ -188,7 +190,7 @@ private fun SttRow(
                 else -> MediaTest.Running
             }
             MediaTryPill(
-                test, tr(R.string.voice_try_stt), tr(R.string.voice_try_listening),
+                test, tr(VoiceR.string.voice_try_stt), tr(R.string.voice_try_listening),
                 onTest = { if (probe.isActive) viewModel.stopProbe(option.ref) else viewModel.tryChoice(option, "") },
                 stoppable = true, tag = "speech-try",
             )

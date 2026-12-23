@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import com.shlok.ezer.R
+import com.shlok.ezer.voice.R as VoiceR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.contracts.AppIntentExtras
 import com.shlok.ezer.platform.AppLaunch
@@ -37,7 +38,7 @@ internal class CallNotifications(private val context: Context) {
     fun ready(): Boolean = runCatching {
         val notificationManager = manager ?: return false
         notificationManager.createNotificationChannel(
-            NotificationChannel(CHANNEL, context.getString(R.string.calls_title), NotificationManager.IMPORTANCE_DEFAULT).apply {
+            NotificationChannel(CHANNEL, context.getString(VoiceR.string.calls_title), NotificationManager.IMPORTANCE_DEFAULT).apply {
                 setSound(null, null)
                 enableVibration(false)
                 setShowBadge(false)

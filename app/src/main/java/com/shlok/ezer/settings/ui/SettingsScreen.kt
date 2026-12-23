@@ -508,7 +508,7 @@ internal fun SettingsContent(
 
         GroupCard {
             ListRow(EzerIcons.Spark, stringResource(R.string.settings_model), first = true, onClick = onOpenModels) {
-                RowValue(mainModel ?: stringResource(R.string.settings_not_set))
+                RowValue(mainModel ?: stringResource(DesignR.string.settings_not_set))
                 RowChevron()
             }
         }

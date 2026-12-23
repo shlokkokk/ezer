@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.voice.R as VoiceR
 import com.shlok.ezer.calls.CallActionResult
 import com.shlok.ezer.calls.CallText
 import com.shlok.ezer.calls.callText
@@ -79,7 +80,7 @@ internal fun CallVoiceScreen(runtime: CallRuntime, onBack: () -> Unit, onOpenSer
     val providers by remember { ProviderStore.get(context) }.providers.collectAsState()
     val scope = rememberCoroutineScope()
     val failureText = stringResource(R.string.calls_action_failed)
-    val sample = stringResource(R.string.voice_try_sample)
+    val sample = stringResource(VoiceR.string.voice_try_sample)
     var busy by remember { mutableStateOf(false) }
     var feedback by remember { mutableStateOf<CallActionResult?>(null) }
     var voicesOpen by rememberSaveable { mutableStateOf(false) }
@@ -142,7 +143,7 @@ internal fun CallVoiceScreen(runtime: CallRuntime, onBack: () -> Unit, onOpenSer
                 GroupLabel(stringResource(R.string.call_mode_listen))
                 VoiceOptionList(
                     callListenOptions(snapshot, providers),
-                    listen, stringResource(R.string.voice_try_stt), viewModel,
+                    listen, stringResource(VoiceR.string.voice_try_stt), viewModel,
                     onPick = { option -> run { runtime.selectPhoneVoice(CallEngine.Standard, viewModel.ensureInCatalog(option), s.callTts, s.callTtsVoice) } },
                     onTest = { option -> viewModel.tryChoice(option, sample) },
                     pickable = { !busy },
@@ -151,7 +152,7 @@ internal fun CallVoiceScreen(runtime: CallRuntime, onBack: () -> Unit, onOpenSer
                 GroupLabel(stringResource(R.string.call_mode_speak))
                 VoiceOptionList(
                     voiceOptions(VoiceCapability.TTS, snapshot, providers).filter { it.ref != TtsSelectionController.SYSTEM_TTS_REF },
-                    speak, stringResource(R.string.voice_try_tts), viewModel,
+                    speak, stringResource(VoiceR.string.voice_try_tts), viewModel,
                     onPick = { option -> run { runtime.selectPhoneVoice(CallEngine.Standard, s.callStt, viewModel.ensureInCatalog(option), "") } },
                     onTest = { option -> viewModel.tryChoice(option, sample) },
                     pickable = { !busy },
@@ -160,9 +161,9 @@ internal fun CallVoiceScreen(runtime: CallRuntime, onBack: () -> Unit, onOpenSer
                 val model = snapshot.modelOf(own)
                 if (own != null && model != null) {
                     GroupCard(Modifier.padding(top = 8.dp)) {
-                        ListRow(null, stringResource(R.string.voice_voice), first = true, onClick = { voicesOpen = true },
+                        ListRow(null, stringResource(VoiceR.string.voice_voice), first = true, onClick = { voicesOpen = true },
                             modifier = Modifier.testTag("call-voice-tts-voice")) {
-                            RowValue(if (s.callTtsVoice.isBlank()) stringResource(R.string.voice_voice_default) else VoiceVoices.label(model, s.callTtsVoice))
+                            RowValue(if (s.callTtsVoice.isBlank()) stringResource(VoiceR.string.voice_voice_default) else VoiceVoices.label(model, s.callTtsVoice))
                             RowChevron()
                         }
                     }
@@ -186,10 +187,10 @@ internal fun CallVoiceScreen(runtime: CallRuntime, onBack: () -> Unit, onOpenSer
 @Composable
 private fun followLine(snapshot: VoiceCatalogSnapshot): String {
     val s = snapshot.selections
-    val none = stringResource(R.string.voice_hub_none)
+    val none = stringResource(VoiceR.string.voice_hub_none)
     return when (s.resolvedEngine) {
         CallEngine.Standard -> {
-            val listen = (s.stt as? SttSelection.Model)?.let { snapshot.nameOf(it.ref) } ?: stringResource(R.string.voice_source_device)
+            val listen = (s.stt as? SttSelection.Model)?.let { snapshot.nameOf(it.ref) } ?: stringResource(VoiceR.string.voice_source_device)
             stringResource(R.string.calls_voice_listen_speak, listen, snapshot.nameOf(s.tts) ?: none)
         }
         CallEngine.Realtime -> callModeLine(snapshot, CallEngine.Realtime)
@@ -208,7 +209,7 @@ private fun RealtimeForCalls(
     val effective = own ?: s.realtime
     GroupLabel(stringResource(R.string.call_mode_realtime_model))
     VoiceOptionList(
-        voiceOptions(VoiceCapability.REALTIME, snapshot, providers), effective, stringResource(R.string.voice_try_realtime), viewModel,
+        voiceOptions(VoiceCapability.REALTIME, snapshot, providers), effective, stringResource(VoiceR.string.voice_try_realtime), viewModel,
         onPick = { option -> run { runtime.selectCallVoice(viewModel.ensureInCatalog(option)) } },
         onTest = { option -> viewModel.tryChoice(option, "") },
         pickable = { !busy },
@@ -221,9 +222,9 @@ private fun RealtimeForCalls(
             Modifier.padding(top = 8.dp),
             note = if (own == null) stringResource(R.string.calls_voice_shared_note) else null,
         ) {
-            ListRow(null, stringResource(R.string.voice_voice), first = true, onClick = { setVoicesOpen(true) },
+            ListRow(null, stringResource(VoiceR.string.voice_voice), first = true, onClick = { setVoicesOpen(true) },
                 modifier = Modifier.testTag("call-voice-speaker")) {
-                RowValue(if (voice.isBlank()) stringResource(R.string.voice_voice_default) else VoiceVoices.label(voice))
+                RowValue(if (voice.isBlank()) stringResource(VoiceR.string.voice_voice_default) else VoiceVoices.label(voice))
                 RowChevron()
             }
         }
@@ -247,7 +248,7 @@ internal fun callVoiceSummary(runtime: CallRuntime): String {
     val s = snapshot.selections
     val follows = s.callEngine == null && s.callStt == null && s.callTts == null && s.callRealtime == null
     if (follows) return stringResource(R.string.calls_voice_follow_settings) + " · " + followLine(snapshot)
-    val none = stringResource(R.string.voice_hub_none)
+    val none = stringResource(VoiceR.string.voice_hub_none)
     return stringResource(R.string.calls_voice_own_settings) + " · " + when (s.resolvedCallEngine) {
         CallEngine.Standard -> stringResource(
             R.string.calls_voice_listen_speak,

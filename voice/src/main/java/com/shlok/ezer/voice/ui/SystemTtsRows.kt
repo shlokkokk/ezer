@@ -1,5 +1,6 @@
 package com.shlok.ezer.voice.ui
 
+import com.shlok.ezer.design.R as DesignR
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -10,7 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import com.shlok.ezer.R
+import com.shlok.ezer.voice.R
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.VoiceSettings
@@ -101,7 +102,7 @@ internal fun SystemTtsRows(
                 trailing = onAudition?.let { play ->
                     SheetTrailing(
                         if (playing) EzerIcons.Stop else EzerIcons.Sound,
-                        if (playing) tr(R.string.chat_audio_stop) else tr(R.string.voice_audition, voice.displayName),
+                        if (playing) tr(DesignR.string.chat_audio_stop) else tr(R.string.voice_audition, voice.displayName),
                     ) { play(voice) }
                 },
             ) {
@@ -109,7 +110,7 @@ internal fun SystemTtsRows(
                 onChanged()
             }
         }
-        ActionSheet(tr(R.string.voice_voice), actions, searchHint = tr(R.string.search)) {
+        ActionSheet(tr(R.string.voice_voice), actions, searchHint = tr(DesignR.string.search)) {
             voicesOpen = false
             onVoicesClosed()
         }

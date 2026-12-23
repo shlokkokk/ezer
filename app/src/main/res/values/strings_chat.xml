@@ -228,7 +228,6 @@
     <string name="task_fill_apply">Fill input</string>
     <string name="chat_audio">Audio</string>
     <string name="chat_audio_play">Play</string>
-    <string name="chat_audio_stop">Stop</string>
     <string name="plus_clipboard">Clipboard</string>
     <string name="plus_sub_teach">Show it once and Ezer learns</string>
     <string name="plus_skills_empty">No personal skills yet. Skills Ezer learns from finished tasks appear here.</string>
