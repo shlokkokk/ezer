@@ -264,7 +264,7 @@ The Apache Software Foundation (https://www.apache.org/).
 - Artifacts: `org.commonmark:commonmark:0.30.1`, `commonmark-ext-gfm-tables:0.30.1`, `commonmark-ext-gfm-strikethrough:0.30.1`
 - License: BSD-2-Clause
 - Usage: Used as a library dependency, unmodified; parses the Markdown of answers in chats into a syntax tree, which Ezer's own UI code then renders
-  (`app/src/main/java/com/shlok/ezer/ui/MarkdownModel.kt`).
+  (`design/src/main/java/com/shlok/ezer/ui/MarkdownModel.kt`).
 - License text:
 
 ```

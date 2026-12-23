@@ -67,8 +67,9 @@ internal fun SkillReadingView(markdown: String) {
                         Text(title.text, Modifier.semantics { heading() }, style = EzerType.BodyStrong, color = c.ink)
                     }
                     for (block in contents) {
-                        if (block is MdBlock.ListBlock && block.start != null && label.startsWith(SkillDrafter.SECTIONS[1])) {
-                            StepList(block, block.start, body)
+                        val start = (block as? MdBlock.ListBlock)?.start
+                        if (block is MdBlock.ListBlock && start != null && label.startsWith(SkillDrafter.SECTIONS[1])) {
+                            StepList(block, start, body)
                         } else {
                             MarkdownBlocks(listOf(block), body)
                         }

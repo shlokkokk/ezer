@@ -99,8 +99,9 @@ class PackageDependencyTest {
     }
 
     
+    // `design` is only the resource class of `:design`; its Kotlin packages are `ui.*`, which are checked on their own below.
     private val capAllowed = setOf(
-        "cap", "contracts", "core", "R", "BuildConfig", "EzerApp", "diag", "i18n", "media", "platform", "device", "shell",
+        "cap", "contracts", "core", "design", "R", "BuildConfig", "EzerApp", "diag", "i18n", "media", "platform", "device", "shell",
         "a11y", "assist", "sandbox", "setup", "web",
     )
     private val appRef = Regex("""com\.shlok\.ezer\.([A-Za-z_][A-Za-z0-9_]*(?:\.[a-z][a-z0-9_]*)*)""")

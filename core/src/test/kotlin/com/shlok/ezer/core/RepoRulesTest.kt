@@ -202,7 +202,7 @@ class RepoRulesTest {
 
     @Test fun noticesPointAtRealFiles() {
         val notices = File(root, "licenses/THIRD_PARTY_NOTICES.md").readText()
-        val roots = listOf("app/", "core/", "companions/", "tools/", "plugins/", "licenses/", "docs/")
+        val roots = sources.modules.map { "${rel(it.dir)}/" } + listOf("companions/", "tools/", "plugins/", "licenses/", "docs/")
         val bad = Regex("`([^`\\s]+)`").findAll(notices).map { it.groupValues[1] }
             .filter { p -> roots.any { p.startsWith(it) } }.filterNot { File(root, it).exists() }.toList()
         assertTrue("Paths in THIRD_PARTY_NOTICES.md do not exist (file moved?):\n" + bad.joinToString("\n"), bad.isEmpty())

@@ -41,7 +41,7 @@ fun LazyPage(title: String, onBack: () -> Unit, state: LazyListState, content: L
     }
 }
 
-internal class CardRows {
+class CardRows {
     class Entry(val key: String?, val isRow: Boolean, val content: @Composable (first: Boolean) -> Unit)
 
     val entries = ArrayList<Entry>()

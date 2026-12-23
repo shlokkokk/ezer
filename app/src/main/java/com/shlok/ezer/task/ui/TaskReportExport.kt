@@ -110,7 +110,7 @@ object TaskReportExport {
             is MdBlock.Code -> paragraph(AnnotatedString(b.code), depth = depth, code = true)
             is MdBlock.Quote -> blocksXml(b.blocks, depth + 1)
             is MdBlock.ListBlock -> b.items.mapIndexed { i, item ->
-                val marker = if (b.start == null) "• " else "${b.start + i}. "
+                val marker = b.start?.let { "${it + i}. " } ?: "• "
                 val first = item.firstOrNull()
                 if (first is MdBlock.Para) paragraph(AnnotatedString(marker) + first.text, depth = depth + 1) + blocksXml(item.drop(1), depth + 1)
                 else paragraph(AnnotatedString(marker), depth = depth + 1) + blocksXml(item, depth + 1)
