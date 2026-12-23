@@ -7,6 +7,7 @@ interface AppStartupOwner {
     fun resumeSkippedAutoStart()
     fun ensureMcpRunning()
     fun ensureChannelsRunning()
+    fun ensureCallsIfReady()
 
     companion object {
         fun of(context: Context): AppStartupOwner =

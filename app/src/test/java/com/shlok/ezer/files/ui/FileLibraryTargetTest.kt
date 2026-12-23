@@ -3,7 +3,7 @@ package com.shlok.ezer.files.ui
 import com.shlok.ezer.chat.FileSource
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import com.shlok.ezer.chat.ui.ChatTarget
+import com.shlok.ezer.chat.ChatTarget
 
 class FileLibraryTargetTest {
     private val source = FileSource("a", turnIndex = 3, runId = "run", atMs = 10L)

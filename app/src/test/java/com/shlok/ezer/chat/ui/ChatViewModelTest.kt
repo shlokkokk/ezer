@@ -1,5 +1,7 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.chat.ChatTarget
+
 import com.shlok.ezer.i18n.EnglishTexts
 import com.shlok.ezer.task.TaskGate
 

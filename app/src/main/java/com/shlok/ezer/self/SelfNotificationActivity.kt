@@ -3,9 +3,8 @@ package com.shlok.ezer.self
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
-import com.shlok.ezer.EzerApp
+import com.shlok.ezer.contracts.AppLaunchPort
 import com.shlok.ezer.core.self.SelfScreen
-import com.shlok.ezer.ui.MainActivity
 
 /** Receives the app's immutable notification PendingIntent. */
 class SelfNotificationActivity : Activity() {
@@ -33,7 +32,7 @@ class SelfNotificationActivity : Activity() {
                 )
             }
         }
-        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        startActivity((applicationContext as AppLaunchPort.Owner).appLaunchPort.openConversationIntent(null))
         finish()
     }
 }

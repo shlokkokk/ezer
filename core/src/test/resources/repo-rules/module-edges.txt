@@ -1,6 +1,5 @@
 data -> design
 data -> device
-data -> feature:chat
 feature:about -> app
 feature:about -> feature:memory
 feature:about -> feature:settings
@@ -25,7 +24,6 @@ feature:capsule -> feature:miniapp
 feature:capsule -> feature:proactive
 feature:capsule -> feature:settings
 feature:capsule -> feature:voice
-feature:channels -> app
 feature:chat -> app
 feature:chat -> feature:about
 feature:chat -> feature:browser
@@ -62,7 +60,6 @@ feature:settings -> feature:proactive
 feature:settings -> feature:setup
 feature:settings -> feature:tools
 feature:settings -> feature:voice
-feature:setup -> feature:calls
 feature:task -> feature:memory
 feature:task -> feature:miniapp
 feature:task -> feature:settings

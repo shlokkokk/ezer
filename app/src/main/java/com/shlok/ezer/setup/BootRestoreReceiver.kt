@@ -15,9 +15,6 @@ class BootRestoreReceiver : BootRestoreHandler() {
             intent.action == Intent.ACTION_TIMEZONE_CHANGED) TriggerRuntime.rearm(context)
         if (intent.action == Intent.ACTION_TIMEZONE_CHANGED) TriggerRuntime.syncTimeZone(context)
         if (restart && !com.shlok.ezer.diag.CrashGuard.crashLoop) com.shlok.ezer.contracts.AppStartupOwner.of(context).ensureMcpRunning()
-        if (restart) {
-            val access = com.shlok.ezer.calls.CallTelecomAccess(context.applicationContext)
-            if (access.preparedOnEarlierBoot() || access.ready()) com.shlok.ezer.calls.CallRuntime.of(context)
-        }
+        if (restart) com.shlok.ezer.contracts.AppStartupOwner.of(context).ensureCallsIfReady()
     }
 }
