@@ -57,7 +57,6 @@ import com.shlok.ezer.ui.components.TopBar
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.chat.ui.draft
 import com.shlok.ezer.memory.ui.SkillReadingView
 import com.shlok.ezer.memory.ui.skillPreviewBody
 

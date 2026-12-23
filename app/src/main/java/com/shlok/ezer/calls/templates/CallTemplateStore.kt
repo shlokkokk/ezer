@@ -3,7 +3,7 @@ package com.shlok.ezer.calls.templates
 import android.content.Context
 import com.shlok.ezer.core.calls.PhoneCallScene
 import com.shlok.ezer.core.calls.PhoneCallTemplate
-import com.shlok.ezer.backup.PlainData
+import com.shlok.ezer.settings.PlainData
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
