@@ -1,4 +1,4 @@
-package com.shlok.ezer.ui.viewer
+package com.shlok.ezer.platform
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

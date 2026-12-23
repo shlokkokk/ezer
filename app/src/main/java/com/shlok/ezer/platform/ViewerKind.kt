@@ -1,4 +1,4 @@
-package com.shlok.ezer.ui.viewer
+package com.shlok.ezer.platform
 
 enum class ViewerKind { Html, Markdown, Pdf, Image, Text }
 

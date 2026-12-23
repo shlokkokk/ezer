@@ -2,7 +2,6 @@ data -> device
 feature:about -> feature:voice
 feature:browser -> feature:capsule
 feature:browser -> feature:chat
-feature:browser -> feature:tools
 feature:calls -> app
 feature:calls -> feature:voice
 feature:capsule -> feature:chat
@@ -22,7 +21,6 @@ feature:mcp -> feature:settings
 feature:miniapp -> feature:capsule
 feature:miniapp -> feature:memory
 feature:miniapp -> feature:proactive
-feature:miniapp -> feature:tools
 feature:miniapp -> feature:voice
 feature:settings -> feature:mcp
 feature:settings -> feature:voice

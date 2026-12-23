@@ -52,7 +52,7 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
-import com.shlok.ezer.ui.viewer.FileViewer
+import com.shlok.ezer.platform.FileViewer
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.voice.VoicePlayback
 import kotlinx.coroutines.launch

@@ -97,6 +97,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.shlok.ezer.R
+import com.shlok.ezer.i18n.tr
+import com.shlok.ezer.platform.FileViewer
+import com.shlok.ezer.platform.ViewerKind
 import com.shlok.ezer.ui.FindHighlight
 import com.shlok.ezer.ui.LocalFindHighlight
 import com.shlok.ezer.ui.MarkdownBlock
@@ -171,7 +174,7 @@ fun FileViewerScreen(uri: Uri, name: String, kind: ViewerKind?, onBack: () -> Un
                     BarIconButton(EzerIcons.Copy, stringResource(R.string.viewer_copy), { copyText(context, name, text, truncated) })
                 }
                 if (com.shlok.ezer.chat.KeptFiles.isKept(context, uri)) {
-                    BarIconButton(EzerIcons.Download, stringResource(R.string.viewer_save_to_phone), { FileViewer.saveToPhone(context, uri, name) })
+                    BarIconButton(EzerIcons.Download, stringResource(R.string.viewer_save_to_phone), { saveToPhone(context, uri, name) })
                 }
                 BarIconButton(EzerIcons.Share, stringResource(R.string.share), { FileViewer.share(context, uri, name) })
                 BarIconButton(EzerIcons.External, stringResource(R.string.viewer_open_elsewhere), openElsewhere)
@@ -578,4 +581,12 @@ private fun Failure(message: String, openElsewhere: () -> Unit, modifier: Modifi
 @Composable
 private fun TruncatedNote(modifier: Modifier = Modifier) {
     Text(stringResource(R.string.viewer_truncated), modifier, style = EzerType.Caption, color = EzerTheme.colors.ink3)
+}
+
+private fun saveToPhone(context: Context, uri: Uri, name: String) {
+    val app = context.applicationContext
+    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main).launch {
+        val ok = runCatching { com.shlok.ezer.cap.sandbox.ShareExporter(app).exportUri(uri, name) }.isSuccess
+        Toast.makeText(app, tr(if (ok) R.string.viewer_saved_to_phone else R.string.viewer_save_failed), Toast.LENGTH_SHORT).show()
+    }
 }

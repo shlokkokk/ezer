@@ -4,8 +4,8 @@ import com.shlok.ezer.R
 import com.shlok.ezer.core.agent.AttachmentLines
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.trPlural
-import com.shlok.ezer.ui.viewer.ViewerKind
-import com.shlok.ezer.ui.viewer.ViewerKinds
+import com.shlok.ezer.platform.ViewerKind
+import com.shlok.ezer.platform.ViewerKinds
 
 object AttachmentMessage {
     

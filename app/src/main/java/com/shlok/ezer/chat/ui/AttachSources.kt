@@ -29,7 +29,7 @@ import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.chat.AttachFilesProvider
 import com.shlok.ezer.chat.WorkspaceResolver
 import com.shlok.ezer.core.workspace.SandboxPaths
-import com.shlok.ezer.ui.viewer.FileViewer
+import com.shlok.ezer.platform.FileViewer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
