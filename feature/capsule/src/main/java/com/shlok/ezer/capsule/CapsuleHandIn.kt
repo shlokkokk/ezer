@@ -4,7 +4,7 @@ import com.shlok.ezer.chat.UserScreenSend
 import com.shlok.ezer.core.screen.user.CapturedScreen
 import kotlinx.coroutines.launch
 
-internal fun CapsuleController.handIn(shot: CapturedScreen?, words: String, sent: (CardInputKind) -> Unit): Boolean {
+fun CapsuleController.handIn(shot: CapturedScreen?, words: String, sent: (CardInputKind) -> Unit): Boolean {
     if (sendBlocked()) return false
     scope.launch {
         val chat = loadIdle()
