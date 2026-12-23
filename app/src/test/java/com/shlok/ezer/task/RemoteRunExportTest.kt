@@ -1,5 +1,6 @@
 package com.shlok.ezer.task
 
+import com.shlok.ezer.record.runRecordStoreForTest
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSummary
@@ -35,7 +36,7 @@ class RemoteRunExportTest {
 
     private val export by lazy {
         val files = tmp.root.resolve("files")
-        RemoteRunExport(index) { RunRecordStore(files, { null }, 30, { 1L }) { it } }
+        RemoteRunExport(index) { runRecordStoreForTest(files) { 1L } }
     }
 
     @Test fun taskMapsToItsRunAndScreenshotBytesStayOnDisk() {

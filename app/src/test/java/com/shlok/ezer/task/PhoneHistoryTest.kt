@@ -1,5 +1,6 @@
 package com.shlok.ezer.task
 
+import com.shlok.ezer.record.runRecordStoreForTest
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.TaskState
@@ -26,7 +27,7 @@ import org.junit.rules.TemporaryFolder
 
 class PhoneHistoryTest {
     @get:Rule val tmp = TemporaryFolder()
-    private fun runs() = RunRecordStore(tmp.root, { null }, 30, { 1_780_000_000_000L }) { it }
+    private fun runs() = runRecordStoreForTest(tmp.root) { 1_780_000_000_000L }
     private fun conversations() = ConversationStore(tmp.root.resolve("conversations"))
     private fun traces() = TraceStore(tmp.root.resolve("traces"))
     private fun history() = PhoneHistory(com.shlok.ezer.chat.ConversationAccessAdapter(conversations()), runs(), traces())

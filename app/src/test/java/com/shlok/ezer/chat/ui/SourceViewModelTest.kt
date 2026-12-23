@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.record.runRecordStoreForTest
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.safety.verify.AnswerSource
 import com.shlok.ezer.record.RunRecordStore
@@ -12,7 +13,7 @@ import org.junit.rules.TemporaryFolder
 
 class SourceViewModelTest {
     @get:Rule val tmp = TemporaryFolder()
-    private val store by lazy { RunRecordStore(tmp.root.resolve("files"), { null }, 30, { 1L }) { it } }
+    private val store by lazy { runRecordStoreForTest(tmp.root.resolve("files")) { 1L } }
 
     @Test fun mapsSavedSourceToObservedTextAndScreenshot() {
         val run = store.open("look at the page")

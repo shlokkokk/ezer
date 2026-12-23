@@ -1,5 +1,6 @@
 package com.shlok.ezer.task.ui
 
+import com.shlok.ezer.record.runRecordStoreForTest
 import android.content.ClipboardManager
 import android.graphics.Bitmap
 import androidx.compose.runtime.getValue
@@ -35,7 +36,7 @@ class TaskReportScreenTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val dir = java.io.File(context.cacheDir, "report-test-${java.util.UUID.randomUUID()}")
         dirs += dir
-        val store = RunRecordStore(dir, { null }, 30, System::currentTimeMillis) { it }
+        val store = runRecordStoreForTest(dir, clock = System::currentTimeMillis)
         val h = store.open("Report screen test")
         val bitmap = Bitmap.createBitmap(180, 320, Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.LTGRAY) }
         val bytes = ByteArrayOutputStream().use { out -> bitmap.compress(Bitmap.CompressFormat.PNG, 100, out); out.toByteArray() }

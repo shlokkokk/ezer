@@ -30,7 +30,7 @@ class ConversationBrancherTest {
         File(source, "out/result.txt").writeText("Task output")
         File(source, "note.txt").writeText("inbox outer")
 
-        assertEquals(BranchCopyResult(copied = 2), copyInboxTree(source, target, maxBytes = 1024))
+        assertEquals(BranchCopyResult(copied = 2), ChatStoreForTest.copyInboxTree(source, target, maxBytes = 1024))
 
         assertEquals("A", File(target, "inbox/a.txt").readText())
         assertEquals("BB", File(target, "inbox/nested/b.txt").readText())
@@ -48,7 +48,7 @@ class ConversationBrancherTest {
         val created = runCatching { Files.createSymbolicLink(link, outside.toPath()) }.isSuccess
         assumeTrue("platform cannot create symbolic links", created)
 
-        val result = copyInboxTree(source, target, maxBytes = 1024)!!
+        val result = ChatStoreForTest.copyInboxTree(source, target, maxBytes = 1024)!!
 
         assertEquals(1, result.copied)
         assertTrue(result.skipped >= 1)
@@ -63,7 +63,7 @@ class ConversationBrancherTest {
         File(source, "inbox/a.txt").writeBytes(ByteArray(600) { 'a'.code.toByte() })
         File(source, "inbox/b.txt").writeBytes(ByteArray(600) { 'b'.code.toByte() })
 
-        val result = copyInboxTree(source, target, maxBytes = 1000)!!
+        val result = ChatStoreForTest.copyInboxTree(source, target, maxBytes = 1000)!!
 
         assertEquals(BranchCopyResult(copied = 0, truncated = true), result)
         assertFalse(File(target, "inbox").exists())
@@ -73,8 +73,8 @@ class ConversationBrancherTest {
     @Test fun missingSourceInboxReturnsNull() {
         val source = tmp.newFolder("source")
         val target = tmp.newFolder("target")
-        assertNull(copyInboxTree(source, target, maxBytes = 1024))
-        assertNull(copyInboxTree(tmp.newFolder("no-workspace"), target, maxBytes = 1024))
+        assertNull(ChatStoreForTest.copyInboxTree(source, target, maxBytes = 1024))
+        assertNull(ChatStoreForTest.copyInboxTree(tmp.newFolder("no-workspace"), target, maxBytes = 1024))
     }
 
     @Test fun keepsAnExistingTargetInbox() {
@@ -85,7 +85,7 @@ class ConversationBrancherTest {
         File(target, "inbox").mkdirs()
         File(target, "inbox/a.txt").writeText("old one")
 
-        assertEquals(BranchCopyResult(copied = 0, skipped = 1), copyInboxTree(source, target, maxBytes = 1024))
+        assertEquals(BranchCopyResult(copied = 0, skipped = 1), ChatStoreForTest.copyInboxTree(source, target, maxBytes = 1024))
         assertEquals("old one", File(target, "inbox/a.txt").readText())
     }
 
@@ -103,13 +103,13 @@ class ConversationBrancherTest {
             RetryAttachmentResult(paths[0], RetryAttachmentStatus.COPIED, 3),
             RetryAttachmentResult(paths[1], RetryAttachmentStatus.OVER_LIMIT),
             RetryAttachmentResult(paths[2], RetryAttachmentStatus.MISSING),
-        ), copyRetryAttachments(source, target, paths, 5, JVM_GATE))
+        ), ChatStoreForTest.copyRetryAttachments(source, target, paths, 5, JVM_GATE))
         assertEquals("HH", File(target, "inbox/a-history").readText())
         assertFalse(File(target, "inbox/b-large").exists())
         assertEquals(listOf(
             RetryAttachmentResult(paths[0], RetryAttachmentStatus.COPIED, 3),
             RetryAttachmentResult(paths[1], RetryAttachmentStatus.MISSING),
-        ), checkRetryAttachments(target, paths.take(2), JVM_GATE))
+        ), ChatStoreForTest.checkRetryAttachments(target, paths.take(2), JVM_GATE))
     }
 
     @Test fun retryDoesNotAcceptExistingSameNameOrUnsafePaths() {
@@ -122,9 +122,9 @@ class ConversationBrancherTest {
         File(target, "inbox/a").writeText("old")
         val paths = listOf("/workspace/inbox/a", "/workspace/inbox/../secret")
         assertEquals(paths.map { RetryAttachmentResult(it, RetryAttachmentStatus.FAILED) },
-            copyRetryAttachments(source, target, paths, 100, JVM_GATE))
+            ChatStoreForTest.copyRetryAttachments(source, target, paths, 100, JVM_GATE))
         assertEquals("old", File(target, "inbox/a").readText())
-        assertEquals(RetryAttachmentStatus.FAILED, checkRetryAttachments(target, paths, JVM_GATE)[1].status)
+        assertEquals(RetryAttachmentStatus.FAILED, ChatStoreForTest.checkRetryAttachments(target, paths, JVM_GATE)[1].status)
     }
 
     @Test fun retryRejectsSymlinksInSourceAndTarget() {
@@ -141,8 +141,8 @@ class ConversationBrancherTest {
             Files.createSymbolicLink(targetLink, outside.toPath())
         }.isSuccess)
         val paths = listOf("/workspace/inbox/link")
-        assertTrue(copyRetryAttachments(source, target, paths, 100, JVM_GATE).single().status != RetryAttachmentStatus.COPIED)
-        assertTrue(checkRetryAttachments(target, paths, JVM_GATE).single().status != RetryAttachmentStatus.COPIED)
+        assertTrue(ChatStoreForTest.copyRetryAttachments(source, target, paths, 100, JVM_GATE).single().status != RetryAttachmentStatus.COPIED)
+        assertTrue(ChatStoreForTest.checkRetryAttachments(target, paths, JVM_GATE).single().status != RetryAttachmentStatus.COPIED)
         assertEquals("secret", outside.readText())
     }
 
@@ -150,7 +150,7 @@ class ConversationBrancherTest {
         val source = tmp.newFolder("source")
         val target = tmp.newFolder("target")
         File(source, "inbox").mkdirs()
-        assertEquals(BranchCopyResult(copied = 0), copyInboxTree(source, target, maxBytes = 1024))
+        assertEquals(BranchCopyResult(copied = 0), ChatStoreForTest.copyInboxTree(source, target, maxBytes = 1024))
         assertTrue(File(target, "inbox").isDirectory)
     }
 
@@ -252,7 +252,7 @@ class ConversationBrancherTest {
         File(source, "out/audio").mkdirs()
         File(source, "out/audio/line.wav").writeText("AUD")
 
-        assertEquals(BranchCopyResult(copied = 1), copyGeneratedAudioTree(source, target, maxBytes = 1024))
+        assertEquals(BranchCopyResult(copied = 1), ChatStoreForTest.copyGeneratedAudioTree(source, target, maxBytes = 1024))
         assertEquals("AUD", File(target, "out/audio/line.wav").readText())
     }
 

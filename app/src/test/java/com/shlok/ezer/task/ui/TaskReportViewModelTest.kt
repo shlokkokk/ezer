@@ -1,5 +1,6 @@
 package com.shlok.ezer.task.ui
 
+import com.shlok.ezer.record.runRecordStoreForTest
 import com.shlok.ezer.core.run.record.PlaybackMark
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.i18n.EnglishTexts
@@ -12,7 +13,7 @@ import org.junit.rules.TemporaryFolder
 class TaskReportViewModelTest {
     @get:Rule val texts = EnglishTexts()
     @get:Rule val tmp = TemporaryFolder()
-    private val store by lazy { RunRecordStore(tmp.root, { null }, 30, { 1_760_000_000_000L }) { it } }
+    private val store by lazy { runRecordStoreForTest(tmp.root) { 1_760_000_000_000L } }
 
     @Test fun reportPreservesFullMarkdownAndOutcome() {
         val answer = "## result\n" + "full answer".repeat(200) + "\n| train number | fare |\n| --- | --- |\n| G6042 | 302 |"

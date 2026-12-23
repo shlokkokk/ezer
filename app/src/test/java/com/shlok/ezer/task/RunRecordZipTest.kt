@@ -1,5 +1,6 @@
 package com.shlok.ezer.task
 
+import com.shlok.ezer.record.runRecordStoreForTest
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSummary
 import com.shlok.ezer.record.RunRecordStore
@@ -37,7 +38,7 @@ class RunRecordZipTest {
         val staging = tmp.root.resolve("staging")
 
         val out = ByteArrayOutputStream()
-        RunRecordZip.write(RunRecordStore(files, { null }, 30, { 1L }) { it }, runId, staging, out, listOf(log), listOf(crash))
+        RunRecordZip.write(runRecordStoreForTest(files) { 1L }, runId, staging, out, listOf(log), listOf(crash))
 
         val entries = unzip(out.toByteArray())
         assertEquals(setOf(RunRecordZip.RECORD, "logs/recent.log", "crash/1790000000000-crash.txt"), entries.keys)
@@ -49,7 +50,7 @@ class RunRecordZipTest {
 
     @Test(expected = IOException::class)
     fun missingRunFails() {
-        RunRecordZip.write(RunRecordStore(tmp.root.resolve("files"), { null }, 30, { 1L }) { it }, runId, tmp.root.resolve("s"), ByteArrayOutputStream())
+        RunRecordZip.write(runRecordStoreForTest(tmp.root.resolve("files")) { 1L }, runId, tmp.root.resolve("s"), ByteArrayOutputStream())
     }
 
     private fun unzip(bytes: ByteArray): Map<String, String> {
