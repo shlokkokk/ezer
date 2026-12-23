@@ -596,7 +596,6 @@ class ConversationStore(
         val hasReadFailures: Boolean,
     )
 
-    
     @Synchronized
     internal fun allRecords(): RecordsSnapshot = allRecordsImpl(SETTINGS_SUFFIX)
 
@@ -618,6 +617,7 @@ class ConversationStore(
     override fun append(conversationId: String, turn: Turn, runEpoch: Long?): Boolean =
         append(conversationId, turn, emptyList(), runEpoch)
 
+    @Synchronized
     fun append(conversationId: String, turn: Turn, files: List<SharedFile> = emptyList(), runEpoch: Long? = null): Boolean =
         appendImpl(conversationId, turn, files, runEpoch)
 
