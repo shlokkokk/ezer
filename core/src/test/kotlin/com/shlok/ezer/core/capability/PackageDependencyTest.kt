@@ -135,7 +135,9 @@ class PackageDependencyTest {
         }.toSet()
         assertTrue("Too few top-level app packages (${topPackages.size})", topPackages.size >= 30)
 
-        val pkgRef = Regex("""\bcom\.shlok\.ezer\.([a-z][a-z0-9_]*)\b""")
+        // `com.shlok.ezer.<module>.R` is the resource class of a module, not code of the package with that name.
+        // Gradle already checks which module may use which.
+        val pkgRef = Regex("""\bcom\.shlok\.ezer\.([a-z][a-z0-9_]*)\b(?!\.R\b)""")
         val currentEdges = sortedSetOf<String>()
         val adj = mutableMapOf<String, MutableSet<String>>()
         topPackages.forEach { adj[it] = mutableSetOf() }
