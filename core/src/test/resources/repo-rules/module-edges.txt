@@ -1,8 +1,4 @@
-data -> design
 data -> device
-feature:about -> app
-feature:about -> feature:memory
-feature:about -> feature:settings
 feature:about -> feature:voice
 feature:browser -> app
 feature:browser -> feature:capsule
@@ -16,7 +12,6 @@ feature:calls -> feature:chat
 feature:calls -> feature:memory
 feature:calls -> feature:miniapp
 feature:calls -> feature:settings
-feature:calls -> feature:tools
 feature:calls -> feature:voice
 feature:capsule -> app
 feature:capsule -> feature:chat
@@ -38,18 +33,12 @@ feature:mcp -> feature:calls
 feature:mcp -> feature:chat
 feature:mcp -> feature:miniapp
 feature:mcp -> feature:settings
-feature:memory -> feature:tools
 feature:miniapp -> app
 feature:miniapp -> feature:capsule
 feature:miniapp -> feature:memory
 feature:miniapp -> feature:proactive
 feature:miniapp -> feature:tools
 feature:miniapp -> feature:voice
-feature:proactive -> app
-feature:proactive -> feature:miniapp
-feature:proactive -> feature:tools
-feature:self -> app
-feature:self -> feature:browser
 feature:settings -> app
 feature:settings -> feature:about
 feature:settings -> feature:browser
@@ -58,8 +47,6 @@ feature:settings -> feature:proactive
 feature:settings -> feature:setup
 feature:settings -> feature:tools
 feature:settings -> feature:voice
-feature:task -> feature:memory
-feature:task -> feature:miniapp
 feature:task -> feature:settings
 feature:tools -> app
 feature:tools -> feature:about

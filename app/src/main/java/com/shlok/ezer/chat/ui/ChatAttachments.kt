@@ -84,7 +84,6 @@ import com.shlok.ezer.miniapp.MiniAppTransfer
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.EzerButton
-import com.shlok.ezer.settings.ui.models.refresh
 
 object AttachCopy {
     val ADD: String get() = tr(R.string.attach_add)

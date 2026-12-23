@@ -2,10 +2,10 @@ package com.shlok.ezer.settings
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.shlok.ezer.ui.theme.SkinBlur
-import com.shlok.ezer.ui.theme.SkinSpec
-import com.shlok.ezer.ui.theme.ThemeAccent
-import com.shlok.ezer.ui.theme.ThemeMode
+import com.shlok.ezer.contracts.SkinBlur
+import com.shlok.ezer.contracts.SkinSpec
+import com.shlok.ezer.contracts.ThemeAccent
+import com.shlok.ezer.contracts.ThemeMode
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow

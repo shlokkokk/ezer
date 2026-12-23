@@ -1,5 +1,8 @@
 package com.shlok.ezer.ui.theme
 
+import com.shlok.ezer.contracts.SkinBlur
+import com.shlok.ezer.contracts.SkinSpec
+
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory

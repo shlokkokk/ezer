@@ -3,8 +3,7 @@ package com.shlok.ezer.proactive
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import com.shlok.ezer.contracts.AppScopeOwner
-import com.shlok.ezer.miniapp.NoticeFeedDispatcher
-import com.shlok.ezer.miniapp.NoticeFeedListener
+import com.shlok.ezer.contracts.NoticeFeedAccess
 import com.shlok.ezer.settings.FeatureFlags
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -21,7 +20,8 @@ class NoticeListenerService : NotificationListenerService() {
             return
         }
         AppScopeOwner.of(this).launch(Dispatchers.IO) {
-            if (current === this@NoticeListenerService && !NoticeFeedListener.keepBound(this@NoticeListenerService)) unbindQuietly()
+            val keep = (applicationContext as? NoticeFeedAccess.Owner)?.noticeFeedAccess?.keepBound(this@NoticeListenerService) == true
+            if (current === this@NoticeListenerService && !keep) unbindQuietly()
         }
     }
 
@@ -31,7 +31,9 @@ class NoticeListenerService : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?, rankingMap: RankingMap?) {
-        if (sbn != null) runCatching { NoticeFeedDispatcher.post(this, sbn) }
+        if (sbn != null) runCatching {
+            (applicationContext as? NoticeFeedAccess.Owner)?.noticeFeedAccess?.post(this, sbn)
+        }
         if (sbn != null) runtimeOrNull()?.onPosted(sbn)
     }
 

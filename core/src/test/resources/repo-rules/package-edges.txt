@@ -4,7 +4,6 @@ about -> device
 about -> diag
 about -> download
 about -> i18n
-about -> memory
 about -> record
 about -> settings
 about -> task
@@ -44,7 +43,6 @@ browser -> settings
 browser -> takeover
 browser -> task
 browser -> ui
-calls -> backup
 calls -> cap
 calls -> channel
 calls -> chat
@@ -156,7 +154,6 @@ mcp -> task
 mcp -> ui
 media -> cap
 media -> contracts
-memory -> backup
 memory -> cap
 memory -> chat
 memory -> contracts
@@ -186,24 +183,18 @@ pocket -> cap
 pocket -> device
 pocket -> diag
 pocket -> i18n
-proactive -> backup
 proactive -> cap
 proactive -> contracts
 proactive -> device
 proactive -> diag
 proactive -> i18n
-proactive -> miniapp
 proactive -> platform
 proactive -> settings
 proactive -> task
 proactive -> ui
 record -> diag
 sandbox -> cap
-self -> browser
-self -> cap
 self -> contracts
-self -> settings
-self -> task
 selfcheck -> about
 selfcheck -> cap
 selfcheck -> chat
@@ -252,8 +243,6 @@ task -> diag
 task -> i18n
 task -> knowledge
 task -> media
-task -> memory
-task -> miniapp
 task -> platform
 task -> pocket
 task -> record
