@@ -215,7 +215,7 @@ Only `offset` and `limit` query parameters are accepted. Pages default to 20 ite
 ## Development checks
 
 ```bash
-./gradlew :core:test :core:cliTest :app:testDebugUnitTest :app:assembleDebug
+./gradlew :core:test :core:cliTest testDebugUnitTest :app:assembleDebug
 # Python tests alone; use -PezerPython=/path/to/python3 to select an interpreter
 python3 -m unittest discover -s companions/ezer/tests -v
 ```
