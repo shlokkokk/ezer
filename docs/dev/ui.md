@@ -246,7 +246,7 @@ Every page a user can open (`Route` enum entries, activities in the manifest) mu
   System settings are opened only through the ordinary `openApp`, checking that it opened on Ezer's screen and not the main screen, then going back once to leave, without tapping anything inside.
   The staying alive item watches the test page for 15 seconds: if the virtual screen's live picture does not change for 3 seconds, or the changing number in the view tree does not change for 3 seconds, it counts as stopped.
   The main screen item compares the topmost task on the main screen at start and at each checkpoint.
-  The built-in browser item creates a separate web display and tab pool (no site list, and visits are not recorded in website sign-ins), opens the local page bundled with the app `app/src/main/assets/selfcheck/page.html` (through WebViewAssetLoader, offline), and uses `WebScreen` page reading and tapping by reference, then verifies.
+  The built-in browser item creates a separate web display and tab pool (no site list, and visits are not recorded in website sign-ins), opens the local page bundled with the app `feature/tools/src/main/assets/selfcheck/page.html` (through WebViewAssetLoader, offline), and uses `WebScreen` page reading and tapping by reference, then verifies.
   The sandbox item runs `echo ok` and one line of Python only on arm64; an environment that is not ready counts as partially working, and nothing is installed for the self-check.
   App clones only counts how many usable clone users there are (`appCopyUsers`, private space excluded), without listing apps.
   Leaving the page cancels it, releasing the virtual screen, test page, web tabs and helper connection immediately; it cannot start while a task is running.

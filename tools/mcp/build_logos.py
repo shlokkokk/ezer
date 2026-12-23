@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Ezer authors
-"""Generate app/src/main/assets/mcp/mcp-logos.json — service brand logos (path + brand color).
+"""Generate feature/mcp/src/main/assets/mcp/mcp-logos.json — service brand logos (path + brand color).
 
 The catalog is secret-free connection data; logos are presentation data, kept in a separate asset.
 Each entry maps a catalog preset id to a monochrome brand mark (SVG path `d` + 6-digit hex brand color)
@@ -15,7 +15,7 @@ Colors are the source's brand color, darkened just enough to keep >= 3:1 contras
 brand colors too bright for that become the tile color instead, with a near-black mark.
 
 Usage:
-  build_logos.py            write app/src/main/assets/mcp/mcp-logos.json
+  build_logos.py            write feature/mcp/src/main/assets/mcp/mcp-logos.json
   build_logos.py --check    regenerate to a temp file and compare with the committed asset (exit 1 on mismatch)
 """
 

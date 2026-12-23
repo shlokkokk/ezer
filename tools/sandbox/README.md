@@ -14,7 +14,7 @@ Full license texts and copyright notices (`licenses/THIRD_PARTY_NOTICES.md`) liv
 ## Bundled runtime
 
 The runtime (Alpine 3.22 minimal root filesystem plus Python, Node and other packages) ships inside the APK at
-`app/src/main/assets/runtime/rootfs.tar.xz`. On first launch Ezer unpacks it in the background into `files/sandbox/rootfs`, offline.
+`device/src/main/assets/runtime/rootfs.tar.xz`. On first launch Ezer unpacks it in the background into `files/sandbox/rootfs`, offline.
 
 - `runtime/sources.lock`: URL and SHA-256 of the minimal root filesystem, plus each package's repository, version, APKINDEX checksum and `.apk` SHA-256.
 - `runtime/pip-requires.lock`: wheels baked into `site-packages` (name, version, filename, URL, SHA-256, license). The build checks every SHA-256
@@ -31,7 +31,7 @@ The runtime (Alpine 3.22 minimal root filesystem plus Python, Node and other pac
   and triggers that would run on the phone must each be listed in `SCRIPTS_NOT_RUN` (pinned by content SHA-256, with a reason why skipping
   them is correct), or the build fails.
   It also generates `device/src/main/java/com/shlok/ezer/cap/sandbox/BundledRuntime.kt` (version, SHA-256, size) and
-  `app/src/main/assets/runtime/packages.json` (all packages, versions and licenses; the open-source licenses page is generated from it).
+  `device/src/main/assets/runtime/packages.json` (all packages, versions and licenses; the open-source licenses page is generated from it).
 - Outputs are byte-for-byte reproducible:
 
 ```bash
