@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.util.Log
-import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.R
 import com.shlok.ezer.shell.IEzerShell
 import kotlinx.coroutines.Dispatchers
@@ -403,10 +402,10 @@ internal suspend fun CallRuntime.restoreShellAudio(w: Work): Boolean = withConte
 }
 
 internal fun CallRuntime.debugMediaException(w: Work, error: Throwable) {
-    if (!BuildConfig.DEBUG || w.mediaDiagnosticCount >= MAX_MEDIA_DIAGNOSTICS) return
+    if (!com.shlok.ezer.platform.AppInfo.of(app).debug || w.mediaDiagnosticCount >= MAX_MEDIA_DIAGNOSTICS) return
     w.mediaDiagnosticCount++
     val type = error.javaClass.simpleName.take(64).ifBlank { "Exception" }
-    if (BuildConfig.DEBUG) Log.d("EzerCallMedia", "stage=${w.mediaStage.name} exception=$type")
+    Log.d("EzerCallMedia", "stage=${w.mediaStage.name} exception=$type")
 }
 
 /** Never spend the outgoing ringing interval with an unattended cloud session. */

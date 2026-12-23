@@ -6,7 +6,6 @@ import android.telecom.Call
 import android.telecom.CallAudioState
 import android.telecom.InCallService
 import android.util.Log
-import com.shlok.ezer.BuildConfig
 
 /** Non-UI companion service; the user's dialer owns the native call screens and ring tone. */
 class EzerInCallService : InCallService() {
@@ -56,9 +55,9 @@ class EzerInCallService : InCallService() {
     }
 
     private fun debugMute(source: String, muted: Boolean) {
-        if (BuildConfig.DEBUG && muteDebugEvents < 24) {
+        if (com.shlok.ezer.platform.AppInfo.of(this).debug && muteDebugEvents < 24) {
             muteDebugEvents++
-            if (BuildConfig.DEBUG) Log.d("EzerCallMute", "source=$source muted=$muted")
+            Log.d("EzerCallMute", "source=$source muted=$muted")
         }
     }
 

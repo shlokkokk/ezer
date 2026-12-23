@@ -34,7 +34,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.R
 import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
@@ -210,7 +209,7 @@ fun SettingsScreen(
     val deviceDirectories = remember { com.shlok.ezer.settings.DeviceDirectoryStore.get(context) }
     val envVars = remember { com.shlok.ezer.settings.EnvVarStore.get(context) }
     val showDeveloper = com.shlok.ezer.platform.AppInfo.of(context).detailedTraces
-    val summaries = slots.rowSummaries?.invoke(updateVersion, BuildConfig.VERSION_NAME) ?: SettingsRowSummaries(
+    val summaries = slots.rowSummaries?.invoke(updateVersion, com.shlok.ezer.platform.AppInfo.of(context).versionName) ?: SettingsRowSummaries(
         mcpServersCount = mcpServers?.servers?.collectAsState()?.value?.size,
     )
     val back: () -> Unit = {
@@ -288,7 +287,7 @@ fun SettingsScreen(
             onOpenBackup = { page = SettingsPage.Backup },
             onOpenPersonas = onOpenPersonas?.let { { effectiveNavigator.open(SettingsRoute.Personas) } },
             onOpenAdvanced = { page = SettingsPage.Advanced },
-            versionName = BuildConfig.VERSION_NAME, updateVersion = updateVersion, onOpenAbout = { effectiveNavigator.open(SettingsRoute.About) },
+            versionName = com.shlok.ezer.platform.AppInfo.of(context).versionName, updateVersion = updateVersion, onOpenAbout = { effectiveNavigator.open(SettingsRoute.About) },
             searchQuery = searchQuery, onSearchQuery = { searchQuery = it },
             searchAvailable = searchAvailable, onOpenSearchResult = openSearchResult,
             scrollState = pageScrolls.of(SettingsPage.Home),

@@ -10,7 +10,6 @@ import android.telecom.PhoneAccount
 import android.telecom.TelecomManager
 import android.telecom.VideoProfile
 import android.util.Log
-import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.R
 import com.shlok.ezer.voice.cascade.CallUse
 import com.shlok.ezer.voice.cascade.CascadeCallProvider
@@ -257,7 +256,7 @@ internal suspend fun CallRuntime.runWork(w: Work) {
         runAudio(w, helper, session, pushOwnerTask = !standard, canCue = PhoneDesk.canCue(standard, profile.protocol))
     } catch (e: CancellationException) {
         // Coroutine cancellation may carry a secondary descriptor-close exception.
-        if (BuildConfig.DEBUG) e.suppressed.take(MAX_MEDIA_DIAGNOSTICS).forEach { debugMediaException(w, it) }
+        if (com.shlok.ezer.platform.AppInfo.of(app).debug) e.suppressed.take(MAX_MEDIA_DIAGNOSTICS).forEach { debugMediaException(w, it) }
         throw e
     } catch (e: CallProblem) {
         debugMediaException(w, e)
@@ -303,7 +302,7 @@ internal suspend fun CallRuntime.runWork(w: Work) {
                     else CallMsg.FAREWELL_UNCONFIRMED())
             }
             val reason = w.stopReason.value ?: CallMsg.AI_EXITED()
-            if (BuildConfig.DEBUG) w.mediaCounters.playbackDiagnostic()?.let { Log.d("EzerCallMedia", "playback $it") }
+            if (com.shlok.ezer.platform.AppInfo.of(app).debug) w.mediaCounters.playbackDiagnostic()?.let { Log.d("EzerCallMedia", "playback $it") }
             w.track?.let {
                 if (w.telecomActionIssued) {
                     val answeredByAi = w.aiActive && w.direction == CallDirection.INCOMING

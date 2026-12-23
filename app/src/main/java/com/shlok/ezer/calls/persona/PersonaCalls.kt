@@ -2,7 +2,6 @@ package com.shlok.ezer.calls.persona
 
 import android.content.Context
 import android.util.Log
-import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.calls.CallScenes
 import com.shlok.ezer.calls.CallTaskBrief
 import com.shlok.ezer.core.model.Author
@@ -35,7 +34,7 @@ internal object PersonaCalls {
                 choice.choice to choice.probability
             },
             threshold = DecisionPolicy.MIN_PROBABILITY,
-            log = { if (BuildConfig.DEBUG) Log.d("EzerPersona", it) },
+            log = { if (com.shlok.ezer.platform.AppInfo.of(app).debug) Log.d("EzerPersona", it) },
         )
     }
 }
