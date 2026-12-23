@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="backup_title">Backup &amp; data</string>
     <string name="backup_included_label">What is included</string>
     <string name="backup_included_body">Providers and keys, chats, personas, skills, memory, workflows, task runs, mini apps and their data, and settings.</string>
     <string name="backup_excluded_body">Not included: wireless-debugging pairing (re-pair after import), the accessibility service setting (turn it back on in Android Settings), the sandbox workspace, and file library attachments. Offline voice packs are large and are not backed up; download them again after restoring. Call recordings on this phone are not included. Screenshots saved with task runs and personal-mode replay frames are not included either.</string>

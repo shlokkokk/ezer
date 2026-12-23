@@ -73,7 +73,7 @@ fun BackupScreen(onBack: () -> Unit, clearWebData: suspend () -> Unit) {
         if (uri != null) vm.importBackup(uri, BackupImportMode.UNCONFIRMED)
     }
 
-    PageScaffold(stringResource(R.string.backup_title), onBack) {
+    PageScaffold(stringResource(DesignR.string.backup_title), onBack) {
         GroupCard(note = stringResource(R.string.backup_restart_note)) {
             ListRow(
                 EzerIcons.Share, stringResource(R.string.backup_export), stringResource(R.string.backup_export_sub),

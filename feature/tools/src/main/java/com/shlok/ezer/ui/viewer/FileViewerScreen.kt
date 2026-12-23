@@ -177,7 +177,7 @@ fun FileViewerScreen(uri: Uri, name: String, kind: ViewerKind?, onBack: () -> Un
                 if (com.shlok.ezer.chat.KeptFiles.isKept(context, uri)) {
                     BarIconButton(EzerIcons.Download, stringResource(R.string.viewer_save_to_phone), { saveToPhone(context, uri, name) })
                 }
-                BarIconButton(EzerIcons.Share, stringResource(R.string.share), { FileViewer.share(context, uri, name) })
+                BarIconButton(EzerIcons.Share, stringResource(DesignR.string.share), { FileViewer.share(context, uri, name) })
                 BarIconButton(EzerIcons.External, stringResource(R.string.viewer_open_elsewhere), openElsewhere)
             })
             if (find.active && text != null) {

@@ -7,4 +7,7 @@
     <string name="settings_about">About Ezer</string>
 
     <string name="settings_not_set">Not set</string>
+    <string name="sandbox_usage_clear">Clear</string>
+    <string name="sandbox_usage_clear_all_title">Clear every chat’s workspace?</string>
+    <string name="sandbox_usage_clear_all_body">Files in every chat’s workspace will be deleted: attachments, shared screens and files tasks wrote. Chats stay. Chats with a running task are skipped.</string>
 </resources>

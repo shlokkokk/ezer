@@ -1,5 +1,6 @@
 package com.shlok.ezer.files.ui
 
+import com.shlok.ezer.design.R as DesignR
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -28,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.shlok.ezer.R
-import com.shlok.ezer.feature.tools.R as ToolsR
 import com.shlok.ezer.cap.phone.shell.HelperHub
 import com.shlok.ezer.cap.sandbox.GrantedFolderFiles
 import com.shlok.ezer.core.cap.sandbox.FolderFiles
@@ -150,7 +150,7 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
                 onClick = if (busy) null else ({ pick() }),
             )
         }
-        GroupLabel(stringResource(ToolsR.string.selfcheck_check_helper))
+        GroupLabel(stringResource(DesignR.string.selfcheck_check_helper))
         GroupCard(note = stringResource(R.string.device_dirs_download_note)) {
             val change: (Boolean) -> Unit = { enabled ->
                 refresh(reloadGrants = false) {

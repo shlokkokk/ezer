@@ -30,7 +30,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.shlok.ezer.R
-import com.shlok.ezer.feature.tools.R as ToolsR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.settings.EnvVarStore
@@ -106,7 +105,7 @@ fun EnvVarSettingsScreen(store: EnvVarStore, onBack: () -> Unit) {
     var deletingKey by remember { mutableStateOf<String?>(null) }
     var revealedKeys by remember { mutableStateOf(emptySet<String>()) }
 
-    PageScaffold(stringResource(ToolsR.string.env_vars_title), onBack) {
+    PageScaffold(stringResource(DesignR.string.env_vars_title), onBack) {
         if (entries.isEmpty()) {
             StateCard(
                 icon = EzerIcons.Code,
@@ -124,7 +123,7 @@ fun EnvVarSettingsScreen(store: EnvVarStore, onBack: () -> Unit) {
                 size = ButtonSize.Medium,
             )
         } else {
-            GroupLabel("${stringResource(ToolsR.string.env_vars_title)} · ${entries.size}")
+            GroupLabel("${stringResource(DesignR.string.env_vars_title)} · ${entries.size}")
             GroupCard {
                 entries.forEachIndexed { index, (name, value) ->
                     EnvVarRow(

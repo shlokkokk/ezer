@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selfcheck_title">Compatibility self-check</string>
+    <string name="selfcheck_check_helper">Built-in helper</string>
+</resources>

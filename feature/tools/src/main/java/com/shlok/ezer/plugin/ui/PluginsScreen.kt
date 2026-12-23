@@ -26,7 +26,6 @@ import com.shlok.ezer.plugin.DEFAULT_PERSONA_CONF
 import com.shlok.ezer.plugin.PluginDisclosure
 import com.shlok.ezer.plugin.PluginErrors
 import com.shlok.ezer.plugin.PluginInstallException
-import com.shlok.ezer.plugin.PluginInstaller
 import com.shlok.ezer.plugin.PluginManifest
 import com.shlok.ezer.plugin.PluginRecord
 import com.shlok.ezer.plugin.PluginRegistry
@@ -56,7 +55,7 @@ fun PluginsScreen(
     val plugins by registry.plugins.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val installer = remember { PluginInstaller(context.filesDir, com.shlok.ezer.platform.AppInfo.of(context).versionName) }
+    val installer = remember { registry.installer() }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     var installing by remember { mutableStateOf(false) }
     var failure by remember { mutableStateOf<Throwable?>(null) }
@@ -89,7 +88,7 @@ fun PluginsScreen(
             onRemoved = { selectedId = null },
         )
     } else {
-        PageScaffold(stringResource(R.string.plugins_title), onBack) {
+        PageScaffold(stringResource(DesignR.string.plugins_title), onBack) {
             GroupCard(note = stringResource(R.string.plugins_trust)) {
                 ListRow(
                     EzerIcons.Plus,
@@ -99,7 +98,7 @@ fun PluginsScreen(
                     onClick = if (installing) null else ({ launcher.launch(arrayOf("application/zip")) }),
                 ) { if (!installing) RowChevron() }
                 envVarCount?.let { n ->
-                    ListRow(EzerIcons.Code, stringResource(R.string.env_vars_title), stringResource(R.string.env_vars_sub), onClick = onOpenEnvVars) {
+                    ListRow(EzerIcons.Code, stringResource(DesignR.string.env_vars_title), stringResource(R.string.env_vars_sub), onClick = onOpenEnvVars) {
                         RowValue(n.toString()); RowChevron()
                     }
                 }
@@ -128,7 +127,7 @@ fun PluginsScreen(
     failure?.let { e ->
         EzerDialog(
             onDismissRequest = { failure = null },
-            title = { Text(stringResource(R.string.plugins_title)) },
+            title = { Text(stringResource(DesignR.string.plugins_title)) },
             text = { Text(installErrorText(e)) },
             confirmButton = { TextButton({ failure = null }) { Text(stringResource(DeviceR.string.done)) } },
         )

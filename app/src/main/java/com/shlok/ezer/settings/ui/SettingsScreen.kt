@@ -36,7 +36,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.R
-import com.shlok.ezer.feature.tools.R as ToolsR
 import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
@@ -592,7 +591,7 @@ internal fun SettingsContent(
         CardGap()
         GroupCard {
             onOpenBackup?.let {
-                ListRow(EzerIcons.Data, stringResource(ToolsR.string.backup_title), first = true, onClick = it) { RowChevron() }
+                ListRow(EzerIcons.Data, stringResource(DesignR.string.backup_title), first = true, onClick = it) { RowChevron() }
             }
             ListRow(EzerIcons.Sliders, stringResource(R.string.settings_advanced), first = onOpenBackup == null, onClick = onOpenAdvanced) { RowChevron() }
         }
@@ -635,7 +634,7 @@ fun AdvancedSettingsContent(
                 var first = true
                 fun take(): Boolean = first.also { first = false }
                 pluginsCount?.let {
-                    ListRow(EzerIcons.Cube, stringResource(ToolsR.string.plugins_title), first = take(), onClick = onOpenPlugins) {
+                    ListRow(EzerIcons.Cube, stringResource(DesignR.string.plugins_title), first = take(), onClick = onOpenPlugins) {
                         RowValue(trPlural(R.plurals.plugins_count, it)); RowChevron()
                     }
                 }
