@@ -47,7 +47,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
 import kotlin.math.roundToLong
-import com.shlok.ezer.settings.ui.UsageCopy
+import com.shlok.ezer.i18n.TokenFormat
 
 object RunMetricsCopy {
     val MODEL: String get() = tr(R.string.metrics_model)
@@ -81,13 +81,13 @@ object RunMetricsCopy {
     fun summaryLine(m: RunMetrics): String = listOfNotNull(
         tr(R.string.metrics_total, duration(m.totalMs)),
         trPlural(R.plurals.metrics_round_trips, m.modelCalls),
-        "${UsageCopy.tokens(m.tokens)} ${UsageCopy.UNIT}",
+        "${TokenFormat.tokens(m.tokens)} ${TokenFormat.UNIT}",
         m.firstFeedbackMs?.let { tr(R.string.metrics_first_feedback_at, duration(it)) },
     ).joinToString(" · ")
 
     
     fun share(ms: Long, totalMs: Long): String =
-        if (totalMs <= 0) duration(ms) else "${duration(ms)} · ${UsageCopy.percent(ms.toDouble() / totalMs)}"
+        if (totalMs <= 0) duration(ms) else "${duration(ms)} · ${TokenFormat.percent(ms.toDouble() / totalMs)}"
 
     
     fun breakdown(m: RunMetrics): List<Pair<String, String>> = buildList {
@@ -96,9 +96,9 @@ object RunMetricsCopy {
         add(ACT to share(m.actMs, m.totalMs))
         add(OTHER to share(m.otherMs, m.totalMs))
         if (m.retryWaitMs > 0) add(tr(R.string.metrics_retry_wait) to duration(m.retryWaitMs))
-        add(tr(R.string.metrics_input_tokens) to UsageCopy.tokens(m.inputTokens))
-        add(tr(R.string.metrics_output_tokens) to UsageCopy.tokens(m.outputTokens))
-        add(tr(R.string.usage_cached) to UsageCopy.tokens(m.cachedTokens))
+        add(tr(R.string.metrics_input_tokens) to TokenFormat.tokens(m.inputTokens))
+        add(tr(R.string.metrics_output_tokens) to TokenFormat.tokens(m.outputTokens))
+        add(tr(R.string.usage_cached) to TokenFormat.tokens(m.cachedTokens))
         if (m.callsWithoutUsage > 0) add(tr(R.string.metrics_no_usage) to trPlural(R.plurals.times, m.callsWithoutUsage))
         m.allCalls?.let { add(tr(R.string.metrics_all_calls) to trPlural(R.plurals.metrics_all_calls_value, it)) }
         m.allHttpCalls?.let { add(tr(R.string.metrics_all_http_calls) to trPlural(R.plurals.times, it)) }
@@ -109,19 +109,19 @@ object RunMetricsCopy {
     
     fun statsRows(s: RunStats): List<Pair<String, String>> = listOf(
         tr(R.string.metrics_counted) to trPlural(R.plurals.metrics_n_runs, s.runs),
-        tr(R.string.metrics_success_rate) to tr(R.string.metrics_success_value, UsageCopy.percent(s.successRate), s.succeeded, s.runs),
+        tr(R.string.metrics_success_rate) to tr(R.string.metrics_success_value, TokenFormat.percent(s.successRate), s.succeeded, s.runs),
         tr(R.string.metrics_median_time) to duration(s.medianTotalMs),
         tr(R.string.metrics_median_feedback) to (s.medianFirstFeedbackMs?.let(::duration) ?: "—"),
         tr(R.string.metrics_avg_round_trips) to tr(R.string.metrics_avg_round_trips_value, String.format(Locale.ROOT, "%.1f", s.avgModelCalls)),
-        tr(R.string.metrics_avg_tokens) to UsageCopy.tokens(s.avgTokens.roundToLong()),
+        tr(R.string.metrics_avg_tokens) to TokenFormat.tokens(s.avgTokens.roundToLong()),
     )
 
     
     fun splitRows(s: RunStats): List<Pair<String, String>> = listOf(
-        MODEL to UsageCopy.percent(ratio(s.modelMs, s.totalMs)),
-        OBSERVE to UsageCopy.percent(ratio(s.observeMs, s.totalMs)),
-        ACT to UsageCopy.percent(ratio(s.actMs, s.totalMs)),
-        OTHER to UsageCopy.percent(ratio(s.otherMs, s.totalMs)),
+        MODEL to TokenFormat.percent(ratio(s.modelMs, s.totalMs)),
+        OBSERVE to TokenFormat.percent(ratio(s.observeMs, s.totalMs)),
+        ACT to TokenFormat.percent(ratio(s.actMs, s.totalMs)),
+        OTHER to TokenFormat.percent(ratio(s.otherMs, s.totalMs)),
     )
 
     fun copied(n: Int) = trPlural(R.plurals.metrics_copied, n)

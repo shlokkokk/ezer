@@ -25,7 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
-import com.shlok.ezer.chat.ui.ChatCopy
+import com.shlok.ezer.i18n.elapsedClock
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
@@ -46,7 +46,7 @@ fun VoiceCallBar(call: VoiceCallHolder, onClick: () -> Unit) {
     val clock by produceState("", startedAt) {
         if (startedAt == null) return@produceState
         while (true) {
-            value = ChatCopy.clock(System.currentTimeMillis() - startedAt)
+            value = elapsedClock(System.currentTimeMillis() - startedAt)
             kotlinx.coroutines.delay(500)
         }
     }

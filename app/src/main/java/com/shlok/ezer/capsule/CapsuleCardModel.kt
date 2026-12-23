@@ -9,7 +9,7 @@ import com.shlok.ezer.task.ConfirmationNotifier
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.chat.ui.Exchange
 import com.shlok.ezer.chat.ui.ExchangeStatus
-import com.shlok.ezer.settings.ui.StatusCopy
+import com.shlok.ezer.i18n.TaskStatusCopy
 
 data class CardRun(
     val run: CapsuleRun,
@@ -131,7 +131,7 @@ object CapsuleCards {
         return when (val s = r.run.state) {
             is TaskState.WaitingTakeover -> CardContent.Takeover(
                 need = r.line,
-                body = listOfNotNull(s.message.trim().ifEmpty { null }, StatusCopy.paymentLines(s.item, s.amount, s.address)).joinToString("\n"),
+                body = listOfNotNull(s.message.trim().ifEmpty { null }, TaskStatusCopy.paymentLines(s.item, s.amount, s.address)).joinToString("\n"),
                 queueLine = when {
                     r.ahead > 0 -> QUEUED_AHEAD
                     r.behind > 0 -> trPlural(R.plurals.capsule_behind, r.behind)

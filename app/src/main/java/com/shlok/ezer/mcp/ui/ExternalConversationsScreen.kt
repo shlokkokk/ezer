@@ -6,10 +6,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.R
+import com.shlok.ezer.chat.ChatTitleFormat
 import com.shlok.ezer.chat.ConversationSummary
-import com.shlok.ezer.chat.ui.ChatCopy
-import com.shlok.ezer.chat.ui.conversationTime
-import com.shlok.ezer.chat.ui.originLabel
+import com.shlok.ezer.i18n.conversationTime
+import com.shlok.ezer.chat.originLabel
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.PageScaffold
@@ -28,7 +28,7 @@ internal fun ExternalConversationsScreen(
             conversations.forEachIndexed { i, s ->
                 val sub = listOfNotNull(originLabel(s.origin), s.updatedAt.takeIf { it != 0L }?.let { conversationTime(it, now) }).joinToString(" · ")
                 ListRow(
-                    null, ChatCopy.plainTitle(s.title), sub, first = i == 0, titleMaxLines = 1,
+                    null, ChatTitleFormat.plainTitle(s.title), sub, first = i == 0, titleMaxLines = 1,
                     onClick = onOpen?.let { open -> { open(s.id) } },
                     modifier = Modifier.testTag("external-conversation-$i"),
                 )

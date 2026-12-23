@@ -12,7 +12,6 @@ feature:calls -> feature:voice
 feature:capsule -> feature:chat
 feature:capsule -> feature:miniapp
 feature:capsule -> feature:proactive
-feature:capsule -> feature:settings
 feature:capsule -> feature:voice
 feature:chat -> feature:about
 feature:chat -> feature:browser
@@ -23,7 +22,6 @@ feature:chat -> feature:settings
 feature:chat -> feature:tools
 feature:chat -> feature:voice
 feature:mcp -> feature:calls
-feature:mcp -> feature:chat
 feature:mcp -> feature:miniapp
 feature:mcp -> feature:settings
 feature:miniapp -> feature:capsule

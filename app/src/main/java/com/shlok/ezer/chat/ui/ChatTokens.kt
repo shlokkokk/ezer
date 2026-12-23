@@ -7,11 +7,11 @@ import com.shlok.ezer.core.model.usage.TaskCost
 import java.math.RoundingMode
 import java.text.NumberFormat
 import java.util.Currency
-import com.shlok.ezer.settings.ui.UsageCopy
+import com.shlok.ezer.i18n.TokenFormat
 
 object ChatTokensCopy {
     
-    fun amount(n: Long): String = "${UsageCopy.tokens(n)} ${UsageCopy.UNIT}"
+    fun amount(n: Long): String = "${TokenFormat.tokens(n)} ${TokenFormat.UNIT}"
 
     
     fun cost(estimate: TaskCost): String? = com.shlok.ezer.i18n.TaskUiCopy.costEstimate(estimate)

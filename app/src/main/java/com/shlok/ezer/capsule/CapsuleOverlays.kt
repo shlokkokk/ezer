@@ -18,7 +18,7 @@ import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.task.TaskService
-import com.shlok.ezer.chat.ui.ChatCopy
+import com.shlok.ezer.i18n.elapsedClock
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.animationsOff
 import kotlinx.coroutines.delay
@@ -141,7 +141,7 @@ internal fun CapsuleController.elapsed(startedAt: Long?): String? {
             delay(1_000L - value % 1_000L)
         }
     }
-    return ChatCopy.clock(now - startedAt)
+    return elapsedClock(now - startedAt)
 }
 
 internal fun CapsuleController.appLabel(pkg: String): String = AppLabels.label(context, pkg)

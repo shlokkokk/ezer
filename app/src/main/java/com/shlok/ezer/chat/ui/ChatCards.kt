@@ -56,7 +56,7 @@ import com.shlok.ezer.ui.viewer.FileViewer
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.voice.VoicePlayback
 import kotlinx.coroutines.launch
-import com.shlok.ezer.settings.ui.StatusCopy
+import com.shlok.ezer.i18n.TaskStatusCopy
 import com.shlok.ezer.ui.MarkdownText
 
 internal class NeedOps(
@@ -78,7 +78,7 @@ internal fun NeedStatusCard(status: ExchangeStatus, stage: Takeover.Stage, ops: 
             val heading = title ?: if (label != null) stringResource(R.string.takeover_title_reason, stringResource(label)) else stringResource(R.string.takeover_title)
             val handedOver = stage == Takeover.Stage.HandedOver
             val text = if (handedOver) stringResource(R.string.takeover_handed_over_hint) else status.message
-            val body = listOfNotNull(text, StatusCopy.paymentLines(status.item, status.amount, status.address)).joinToString("\n")
+            val body = listOfNotNull(text, TaskStatusCopy.paymentLines(status.item, status.amount, status.address)).joinToString("\n")
             NeedCard(heading, body, footer = { TextLink(stringResource(R.string.action_cancel_task), ops.cancel) }) {
                 if (handedOver) {
                     CardButton(stringResource(R.string.action_finished_myself), onClick = ops.finishedMyself)
@@ -128,7 +128,7 @@ internal fun TurnReply(
     }
     if (status is ExchangeStatus.Cancelled && status.summarizing && text == null) {
         Text(
-            StatusCopy.STOP_SUMMARIZING, Modifier.padding(start = 2.dp, bottom = ReplyGap),
+            TaskStatusCopy.STOP_SUMMARIZING, Modifier.padding(start = 2.dp, bottom = ReplyGap),
             style = EzerType.Caption, color = EzerTheme.colors.ink3,
         )
         return

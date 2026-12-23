@@ -16,7 +16,7 @@ import kotlinx.serialization.json.contentOrNull
 import java.io.File
 import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.i18n.TaskUiCopy
-import com.shlok.ezer.settings.ui.StatusCopy
+import com.shlok.ezer.i18n.TaskStatusCopy
 import com.shlok.ezer.ui.ToolLabels
 
 enum class TagTone { Ok, Warn, Bad }
@@ -185,7 +185,7 @@ class RunTimelineViewModel(
                 }
                 is RunEvent.Activity -> {
                     val row = at(e.step)
-                    val mcp = e.mcpConnector?.let(StatusCopy::calledMcp)
+                    val mcp = e.mcpConnector?.let(TaskStatusCopy::calledMcp)
                     val next = TimelineActivity(if (mcp != null) "mcp" else e.kind, mcp ?: toolLabel(e.label), e.target, e.effect, obsIds = e.obsIds)
                     val last = row.activities.lastOrNull()
                     val activities = if (next.kind == "observe" && last?.kind == "observe" && last.target == e.target) {

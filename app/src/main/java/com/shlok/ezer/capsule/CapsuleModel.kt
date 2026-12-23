@@ -5,7 +5,7 @@ import com.shlok.ezer.cap.web.KeptPage
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.trPlural
 import com.shlok.ezer.task.ConfirmationCopy
-import com.shlok.ezer.settings.ui.StatusCopy
+import com.shlok.ezer.i18n.TaskStatusCopy
 import com.shlok.ezer.core.agent.RunProgress
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.takeover.Takeover
@@ -373,7 +373,7 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
 
         
         fun runningText(s: TaskState.Running): String {
-            s.mcpConnector?.let { return StatusCopy.callingMcp(it) }
+            s.mcpConnector?.let { return TaskStatusCopy.callingMcp(it) }
             s.progress?.let { return progressText(it) }
             val said = listOfNotNull(s.narration, s.reason).map(::oneLine).firstOrNull { it.isNotEmpty() }
             return said ?: if (s.step == 0) PREPARING else THINKING
@@ -382,7 +382,7 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
         fun progressText(p: RunProgress): String = when (p) {
             is RunProgress.Replay -> tr(R.string.capsule_replay, p.step, p.total)
             is RunProgress.Batch -> trPlural(R.plurals.capsule_batch, p.steps)
-            is RunProgress.Task -> StatusCopy.progress(p)
+            is RunProgress.Task -> TaskStatusCopy.progress(p)
             is RunProgress.WaitingForApp -> tr(R.string.progress_waiting_app, p.app)
         }
 

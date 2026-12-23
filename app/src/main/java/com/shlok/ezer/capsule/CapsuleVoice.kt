@@ -58,9 +58,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.chat.ui.ChatCopy
 import com.shlok.ezer.chat.ui.Spinner
 import com.shlok.ezer.core.model.takeWhole
+import com.shlok.ezer.i18n.elapsedClock
 import com.shlok.ezer.voice.ui.VoiceCopy
 import com.shlok.ezer.voice.ui.VoiceWave
 import com.shlok.ezer.ui.theme.EzerIcons
@@ -450,7 +450,7 @@ private fun Panel(talk: CapsuleTalk, state: HoldToTalk.State, below: Boolean, ta
                 )
             }
             Spacer(Modifier.weight(1f))
-            listening?.let { Text(ChatCopy.clock(it.elapsedMs), style = TimeText, color = c.ink3) }
+            listening?.let { Text(elapsedClock(it.elapsedMs), style = TimeText, color = c.ink3) }
         }
         val heard = listening?.let { it.stable + it.tail }.orEmpty()
         val ghost = when {

@@ -4,6 +4,7 @@ import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.R
 import com.shlok.ezer.core.miniapp.PageValues
+import com.shlok.ezer.i18n.elapsedClock
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.trPlural
 
@@ -98,13 +99,7 @@ object ChatCopy {
     }
 
     
-    fun clock(ms: Long): String {
-        val s = (ms / 1000).coerceAtLeast(0)
-        val h = s / 3600
-        val m = s % 3600 / 60
-        val sec = s % 60
-        return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
-    }
+    fun clock(ms: Long): String = elapsedClock(ms)
 
     
     fun effectLabel(effect: String?): String = com.shlok.ezer.i18n.TaskUiCopy.effectLabel(effect)
