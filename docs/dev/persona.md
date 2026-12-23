@@ -89,7 +89,7 @@ A persona can carry a name (`Persona.nickname`): what the assistant calls itself
 
 ```bash
 ./gradlew :core:test --tests "*PersonaPromptTest*" --tests "*PromptSurfaceTest*"
-./gradlew :app:testDebugUnitTest --tests "*PersonaStoreTest*" --tests "*ConversationStoreTest*" --tests "*StringResourcesTest*"
+./gradlew :data:testDebugUnitTest --tests "*PersonaStoreTest*" --tests "*ConversationStoreTest*" :app:testDebugUnitTest --tests "*StringResourcesTest*"
 ./gradlew :app:compileDebugKotlin
 ```
 
