@@ -54,7 +54,7 @@ class SelfUi {
     }
 }
 
-internal object SelfIntents {
+object SelfIntents {
     const val EXTRA_SCREEN = "ezer_self_screen"
     const val EXTRA_FILE = "ezer_self_file"
     const val EXTRA_FILE_CONVERSATION = "ezer_self_file_conversation"
