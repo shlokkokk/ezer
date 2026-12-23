@@ -42,7 +42,7 @@ class LiveVoiceCredentials(apiKey: String = "") {
 }
 
 /** The error text intentionally excludes credentials, response bodies, and transcripts. */
-class LiveVoiceException internal constructor(val kind: Kind, val code: Long? = null) :
+class LiveVoiceException(val kind: Kind, val code: Long? = null) :
     IOException("Realtime voice: ${kind.name.lowercase()}${code?.let { " ($it)" }.orEmpty()}") {
     enum class Kind { AUTH, RATE_LIMITED, TIMEOUT, NETWORK, PROTOCOL, PROVIDER, BACKPRESSURE }
 }
@@ -80,7 +80,7 @@ sealed interface LiveVoiceEvent {
 }
 
 /** Opens one session and never retries it automatically. */
-class LiveVoiceClient internal constructor(
+class LiveVoiceClient(
     http: OkHttpClient,
     private val endpoint: String,
     private val connectTimeoutMs: Long = 10_000,
@@ -131,7 +131,7 @@ class LiveVoiceClient internal constructor(
     }
 }
 
-class LiveVoiceSession internal constructor(
+class LiveVoiceSession(
     private val config: LiveVoiceConfig,
     private val closeTimeoutMs: Long,
     private val noticeMatchTimeoutMs: Long = 15_000,
