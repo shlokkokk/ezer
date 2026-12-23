@@ -1,6 +1,5 @@
 package com.shlok.ezer.ui
 
-import com.shlok.ezer.record.runRecordStoreForTest
 import com.shlok.ezer.core.run.record.PlaybackMark
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.i18n.EnglishTexts
@@ -18,7 +17,7 @@ class TaskPlaybackActionsTest {
     @get:Rule val texts = EnglishTexts()
 
     @get:Rule val tmp = TemporaryFolder()
-    private val store by lazy { runRecordStoreForTest(tmp.root) { 1_760_000_000_000L } }
+    private val store by lazy { RunRecordStore(tmp.root, { null }, 30, { 1_760_000_000_000L }) { it } }
 
     private fun report(events: List<RunEvent>, images: Map<Int, String>): TaskReport {
         val h = store.open("look up posts")
