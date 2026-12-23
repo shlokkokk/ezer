@@ -6,9 +6,10 @@ Path abbreviations: `core/…` = `core/src/main/kotlin/com/shlok/ezer/core/`, `a
 
 ## 1. Modules and layers
 
-The repository has two Gradle modules:
+The repository has three Gradle modules:
 
 - `:core`: pure Kotlin (JVM), with no Android dependency. The main loop, tools, platform-independent parts of capabilities, context, verification, memory, knowledge, triggers and run records live here, and can run on a computer with unit tests and fake models. Prompts and built-in knowledge and skills are its resources (`core/src/main/resources/`).
+- `:platform`: small Android helpers every feature may use: logs and crash records (`diag/`), UI language and text (`i18n/`), downloads (`download/`), and helpers for contexts, links and file viewing (`platform/`). It depends only on `:core`. Texts these packages need live in its own `res/values/`; code in another module reads them as `PlatformR`.
 - `:app`: the Android host. UI, foreground services, virtual screens, accessibility, the built-in phone helper, WebView, the sandbox, file storage, and Android implementations of the interfaces in `:core`.
 
 Build rules shared by the modules (SDK levels, Java level, lint, unit test setup, Compose, Hilt) live in `build-logic/`, an included build. A module applies `ezer.android.library`, `ezer.android.feature` or `ezer.jvm.library` and only adds its namespace and dependencies.
@@ -112,7 +113,15 @@ In `:app` (`app/…`) each top-level package is a feature, with its pages in its
 | `takeover/`, `device/` | Takeover; lock screen recognition and unlocking, device profiles (`DeviceProfiles`), system component package name constants (`SystemPackages`) |
 | `self/`, `selfcheck/` | Android implementation of self tools; compatibility self-check |
 | `record/` | Run record storage and trace export |
-| `about/`, `download/` | About and app updates; the generic verified downloader (`VerifiedDownload`) and download address allowlist (`DownloadUrls`), shared by app updates and offline voice packs |
+| `about/` | About and app updates |
+
+In `:platform` (`platform/…`):
+
+| Package | Contents |
+|---|---|
+| `platform/` | Context, link, app launch and file viewer helpers |
+| `diag/` | Logs, crash records and startup times |
+| `download/` | The generic verified downloader (`VerifiedDownload`) and download address allowlist (`DownloadUrls`), shared by app updates and offline voice packs |
 | `i18n/` | UI language and text |
 
 `ui/` holds only globally shared pieces: `MainActivity`, `Navigation`, `components/`, `theme/`, `viewer/`, `terminal/` (terminal page) and Markdown rendering.
@@ -689,7 +698,7 @@ While a task runs, the chat page shows "Run process" under the steps: the ID is 
 
 "Export this record" in "View process" (`app/task/RunRecordZip.kt`): first takes a snapshot with `RunRecordStore.copyTo` (never reading a half-written directory even while the task runs), then redacts it into `run.jsonl` the same way computers pull run records (`RunRecordExport`), zipping it with Ezer's own logs (`logs/`) and crash records (`crash/`, redacted the diagnostics way), and hands it to the system share sheet (the same exit as sharing task reports); screenshots are not included.
 
-Crash records and recent logs (`app/diag/`):
+Crash records and recent logs (`platform/diag/`):
 - `CrashGuard` is installed as soon as the process starts: uncaught exceptions are written to crash records and then passed to the original handler; from Android 11 it reads the last exit reasons the system recorded, adding ANRs, native crashes and low-memory kills to the same records.
 - `CrashRecords`: one file per crash under `files/crash/`, keeping at most 20; 3 crashes within 10 minutes count as a crash loop, and startup then does not automatically start background work such as channels and proactive features.
 - `EzerLog`: an in-process ring log keeping the last 300 warnings and errors; flushed to `files/logs/recent.log` periodically, on crashes, and when collecting diagnostics or exporting records, with the previous one renamed to `previous.log` when the process starts. Warnings and errors in the app's main code always go through `EzerLog.w` / `EzerLog.e` (still reaching logcat) instead of calling `android.util.Log.w/e` directly, so they all come along with diagnostics; `Log.i/d` only reach logcat.
