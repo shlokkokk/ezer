@@ -163,7 +163,7 @@ class ConversationStore(
     }
 
     
-    private data class Meta(
+    internal data class Meta(
         val saved: Boolean = false,
         
         val bodyKnown: Boolean = false,
@@ -189,7 +189,7 @@ class ConversationStore(
     
     private var touchedWhileLoading: MutableSet<String>? = null
 
-    private fun Meta.withRecords(records: List<Pair<Turn, List<SharedFile>>>?, modified: Long) = copy(
+    internal fun Meta.withRecords(records: List<Pair<Turn, List<SharedFile>>>?, modified: Long) = copy(
         saved = true, bodyKnown = true, first = records?.firstOrNull()?.first?.userText, firstVia = records?.firstOrNull()?.first?.via,
         turnCount = records?.size ?: 0, updatedAt = modified,
         memoryIds = records.orEmpty().flatMapTo(mutableSetOf()) { (t, _) -> t.memoryNotes.map { it.memoryId } + t.usedMemory },
@@ -263,7 +263,7 @@ class ConversationStore(
     
     internal val deleted = mutableSetOf<String>()
     private val archiveVersions = mutableMapOf<String, Long>()
-    private data class MessageTime(val modified: Long, val size: Long, val time: Long?)
+    internal data class MessageTime(val modified: Long, val size: Long, val time: Long?)
     internal val messageTimes = mutableMapOf<String, MessageTime>()
     internal fun bumpArchiveVersion(id: String) {
         val key = safe(id)
