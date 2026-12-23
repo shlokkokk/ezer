@@ -1,4 +1,4 @@
-package com.shlok.ezer.about
+package com.shlok.ezer.download
 
 import com.shlok.ezer.core.workspace.AtomicFiles
 import kotlinx.coroutines.flow.MutableStateFlow

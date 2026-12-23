@@ -1,4 +1,4 @@
-package com.shlok.ezer.settings.ui
+package com.shlok.ezer.task.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -22,6 +22,7 @@ import org.junit.Test
 import java.io.File
 import javax.crypto.KeyGenerator
 import com.shlok.ezer.settings.ui.models.use
+import com.shlok.ezer.task.ui.DeviceAccessSection
 
 class DeviceAccessSectionTest {
     @get:Rule(order = Int.MIN_VALUE) val english = EnglishUi()

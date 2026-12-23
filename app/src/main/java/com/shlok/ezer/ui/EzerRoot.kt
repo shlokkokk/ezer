@@ -36,8 +36,6 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.EzerRootHost
 import com.shlok.ezer.R
-import com.shlok.ezer.about.Diagnostics
-import com.shlok.ezer.about.DiagnosticsCollector
 import com.shlok.ezer.platform.EzerLinks
 import com.shlok.ezer.about.ReleaseInfo
 import com.shlok.ezer.about.StarPromptPolicy
@@ -542,7 +540,7 @@ internal fun EzerRoot(
             onOpenLicense = { nav.push(Route.License) },
             onBack = back,
             diagnostics = {
-                Diagnostics.render(DiagnosticsCollector.collect(context, status))
+                com.shlok.ezer.renderDiagnostics(context, status)
             },
         )
         Route.UpdateMirrors -> UpdateMirrorsScreen(app.updateMirrors, onBack = back)

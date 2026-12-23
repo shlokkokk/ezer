@@ -5,6 +5,8 @@ import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import com.shlok.ezer.download.UpdateMirror
+import com.shlok.ezer.download.ApkRejected
 
 class ApkIntegrityTest {
     @get:Rule val temp = TemporaryFolder()

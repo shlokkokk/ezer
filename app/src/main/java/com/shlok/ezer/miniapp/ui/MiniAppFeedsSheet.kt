@@ -1,7 +1,6 @@
 package com.shlok.ezer.miniapp.ui
 
 import android.app.NotificationManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
@@ -34,8 +33,7 @@ import com.shlok.ezer.core.miniapp.FeedState
 import com.shlok.ezer.i18n.uiLocale
 import com.shlok.ezer.miniapp.MiniAppFeeds
 import com.shlok.ezer.miniapp.MiniApps
-import com.shlok.ezer.proactive.ListenerComponent
-import com.shlok.ezer.proactive.NoticeListenerService
+import com.shlok.ezer.platform.ListenerComponent
 import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
@@ -198,7 +196,7 @@ private fun days(weekdays: List<Int>): String = weekdays.filter { it in 1..7 }.d
 
 private fun listenerAccess(context: Context): Boolean = runCatching {
     context.getSystemService(NotificationManager::class.java)
-        .isNotificationListenerAccessGranted(ComponentName(context, NoticeListenerService::class.java))
+        .isNotificationListenerAccessGranted(ListenerComponent.of(context))
 }.getOrDefault(false)
 
 private fun openListenerSettings(context: Context) {

@@ -11,3 +11,13 @@ interface NoticeFeedAccess {
         val noticeFeedAccess: NoticeFeedAccess
     }
 }
+
+/** The connected notification listener, for features that keep it alive without owning it. */
+interface NoticeListenerAccess {
+    /** Lets the listener go if it is connected. False when it was not connected or would not let go. */
+    fun unbindIfConnected(): Boolean
+
+    interface Owner {
+        val noticeListenerAccess: NoticeListenerAccess
+    }
+}

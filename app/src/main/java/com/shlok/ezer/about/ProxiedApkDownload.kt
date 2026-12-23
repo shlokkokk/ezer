@@ -2,6 +2,7 @@ package com.shlok.ezer.about
 
 import android.net.Network
 import com.shlok.ezer.download.DownloadFile
+import com.shlok.ezer.download.DownloadPhase
 import com.shlok.ezer.download.VerifiedDownload
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

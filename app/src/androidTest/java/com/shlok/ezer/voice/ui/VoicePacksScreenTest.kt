@@ -22,7 +22,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.EnglishUi
-import com.shlok.ezer.about.DownloadPhase
+import com.shlok.ezer.download.DownloadPhase
 import com.shlok.ezer.download.DownloadProgress
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.ui.theme.EzerTheme

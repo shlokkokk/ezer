@@ -2,9 +2,9 @@ package com.shlok.ezer.voice.ondevice
 
 import android.content.Context
 import android.net.ConnectivityManager
-import com.shlok.ezer.about.ApkIntegrity
-import com.shlok.ezer.about.MirrorSettings
-import com.shlok.ezer.about.UpdateMirrors
+import com.shlok.ezer.download.FileIntegrity
+import com.shlok.ezer.download.MirrorSettings
+import com.shlok.ezer.download.UpdateMirrors
 import com.shlok.ezer.core.net.NetProxy
 import com.shlok.ezer.download.DownloadFile
 import com.shlok.ezer.download.DownloadProgress
@@ -143,7 +143,7 @@ class VoicePackInstaller(
         engines.release(entry.id)
     }
 
-    private fun verify(file: File, manifest: VoicePackFile) = ApkIntegrity.verify(file, manifest.size, "sha256:" + manifest.sha256)
+    private fun verify(file: File, manifest: VoicePackFile) = FileIntegrity.verify(file, manifest.size, "sha256:" + manifest.sha256)
 
     private fun supported(entry: VoicePackEntry): Boolean =
         backends.find(entry.backend)?.let { it.supports(entry.family) && it.abiSupported() } == true
@@ -173,7 +173,7 @@ class VoicePackInstaller(
 
         private fun create(context: Context): VoicePackInstaller {
             val env = VoiceModelEnvironment.get(context)
-            val mirrors = com.shlok.ezer.about.UpdateMirrorStore.of(context)
+            val mirrors = com.shlok.ezer.download.UpdateMirrorStore.of(context)
             val connectivity = context.getSystemService(ConnectivityManager::class.java)
             return VoicePackInstaller(
                 catalog = env.voicePackCatalog!!(),

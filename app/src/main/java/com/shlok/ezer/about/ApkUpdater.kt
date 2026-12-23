@@ -10,12 +10,14 @@ import android.net.Uri
 import android.os.Environment
 import androidx.core.content.FileProvider
 import com.shlok.ezer.core.net.NetProxy
+import com.shlok.ezer.download.ApkRejected
+import com.shlok.ezer.download.DownloadPhase
+import com.shlok.ezer.download.MirrorSettings
+import com.shlok.ezer.download.UpdateMirrors
 import okhttp3.OkHttpClient
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.TimeUnit
-
-enum class DownloadPhase { Idle, Downloading, Paused, Ready, Failed }
 
 data class ApkDownloadState(
     val phase: DownloadPhase = DownloadPhase.Idle,

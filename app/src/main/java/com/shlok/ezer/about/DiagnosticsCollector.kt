@@ -29,15 +29,13 @@ import com.shlok.ezer.settings.configFor
 import com.shlok.ezer.settings.hasKey
 import com.shlok.ezer.settings.setupInputs
 import com.shlok.ezer.task.TaskService
-import com.shlok.ezer.voice.SpeechChoice
-import com.shlok.ezer.voice.SystemSpeech
 
 object DiagnosticsCollector {
     private const val RECENT_RUNS = 3
     private const val RECENT_CRASHES = 5
     private const val RECENT_LOG = 20
 
-    fun collect(context: Context, status: SystemStatus, setup: SetupInputs? = null): DiagnosticsSnapshot {
+    fun collect(context: Context, status: SystemStatus, speech: DiagnosticsSnapshot.Speech?, setup: SetupInputs? = null): DiagnosticsSnapshot {
         val app = context.applicationContext
         val phone = PhoneServices.of(app)
         val inputs = setup ?: status.setupInputs(phone.shellControl.pairingDiscovery.value, phone.pairing.repairing.value)
@@ -87,7 +85,7 @@ object DiagnosticsCollector {
             update = UpdateChecker.of(app).state.value.let { u ->
                 DiagnosticsSnapshot.Update(u.status.name, u.latest?.version, u.update?.version)
             },
-            speech = speech(app),
+            speech = speech,
             crashes = crashes(app),
             crashLoop = com.shlok.ezer.diag.CrashGuard.crashLoop,
             recentLog = com.shlok.ezer.diag.EzerLog.recent().takeLast(RECENT_LOG).also { com.shlok.ezer.diag.EzerLog.flush() },
@@ -154,37 +152,6 @@ object DiagnosticsCollector {
             accountLastFailure = signIn.lastAccountFailure,
         )
     }
-
-    
-    private fun speech(app: Context): DiagnosticsSnapshot.Speech? = runCatching {
-        val settings = com.shlok.ezer.voice.SpeechSettings.of(app)
-        val cap = SystemSpeech.capability(app, settings.systemSilent.value)
-        val choice = when (val c = settings.choice.value) {
-            SpeechChoice.Auto -> "auto"
-            SpeechChoice.System -> "system"
-            SpeechChoice.Off -> "off"
-            is SpeechChoice.FunAsr -> "funasr-ws @ ${Diagnostics.host(c.url)}"
-            is SpeechChoice.Bailian -> "bailian-asr / ${c.model} / ${c.region.name}" + if (c.workspace.isNotEmpty()) " / workspace" else ""
-            is SpeechChoice.Provider -> c.model + (com.shlok.ezer.settings.ProviderStore.get(app).providers.value.firstOrNull { it.id == c.providerId }?.let { " @ ${Diagnostics.host(it.baseUrl)}" } ?: " (provider removed)")
-        }
-        DiagnosticsSnapshot.Speech(
-            choice = choice,
-            systemAvailable = cap.available,
-            onDevice = cap.onDevice,
-            silent = settings.systemSilent.value,
-            remembered = settings.systemService,
-            services = SystemSpeech.services(app).map { svc ->
-                val mic = when (com.shlok.ezer.voice.SpeechServiceMic.state(app, svc.component.substringBefore('/'))) {
-                    com.shlok.ezer.voice.ServiceMic.Granted -> "granted"
-                    com.shlok.ezer.voice.ServiceMic.Missing -> "NOT granted"
-                    com.shlok.ezer.voice.ServiceMic.NotRequested -> "not requested"
-                    com.shlok.ezer.voice.ServiceMic.Unknown -> "unknown"
-                }
-                svc.component + (if (svc.open) "" else " (not exported)") + (svc.permission?.let { " needs $it" } ?: "") + ", its own mic permission: $mic"
-            },
-            defaultService = com.shlok.ezer.voice.SpeechServiceMic.defaultService(app)?.flattenToShortString(),
-        )
-    }.getOrNull()
 
     
     private fun crashes(app: Context): List<DiagnosticsSnapshot.Crash> = runCatching {

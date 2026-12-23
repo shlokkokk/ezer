@@ -1,6 +1,5 @@
 package com.shlok.ezer.download
 
-import com.shlok.ezer.about.DownloadPhase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart

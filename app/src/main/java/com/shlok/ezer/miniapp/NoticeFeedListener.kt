@@ -6,9 +6,9 @@ import android.os.Build
 import android.service.notification.NotificationListenerService
 import android.util.Log
 import com.shlok.ezer.core.miniapp.MiniAppStore
-import com.shlok.ezer.proactive.ListenerComponent
-import com.shlok.ezer.proactive.NoticeListenerService
+import com.shlok.ezer.platform.ListenerComponent
 import com.shlok.ezer.settings.FeatureFlags
+import com.shlok.ezer.contracts.NoticeListenerAccess
 
 object NoticeFeedListener {
     private const val TAG = "MiniAppNotice"
@@ -50,7 +50,7 @@ object NoticeFeedListener {
         val app = context.applicationContext
         runCatching {
             if (FeatureFlags.get(app).proactive()) return
-            if (NoticeListenerService.current?.unbindQuietly() == true) return
+            if ((app as? NoticeListenerAccess.Owner)?.noticeListenerAccess?.unbindIfConnected() == true) return
             if (wanted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 runCatching { NotificationListenerService.requestUnbind(ListenerComponent.of(app)) }
                     .onFailure { Log.i(TAG, "unbind refused: ${it.javaClass.simpleName}") }

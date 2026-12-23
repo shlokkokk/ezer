@@ -9,7 +9,6 @@ about -> record
 about -> settings
 about -> task
 about -> ui
-about -> voice
 assist -> assistant
 assist -> platform
 assistant -> cap
@@ -109,7 +108,6 @@ discord -> diag
 discord -> i18n
 discord -> settings
 discord -> ui
-download -> about
 download -> platform
 export -> cap
 export -> chat
@@ -154,17 +152,14 @@ memory -> settings
 memory -> teach
 memory -> ui
 miniapp -> cap
-miniapp -> capsule
 miniapp -> chat
 miniapp -> contracts
 miniapp -> diag
 miniapp -> i18n
 miniapp -> platform
-miniapp -> proactive
 miniapp -> settings
 miniapp -> task
 miniapp -> ui
-miniapp -> voice
 platform -> diag
 platform -> i18n
 plugin -> i18n
@@ -272,7 +267,6 @@ ui -> teach
 ui -> terminal
 ui -> voice
 ui -> voicecall
-voice -> about
 voice -> contracts
 voice -> device
 voice -> diag
@@ -280,7 +274,6 @@ voice -> download
 voice -> i18n
 voice -> settings
 voice -> ui
-voicecall -> capsule
 voicecall -> chat
 voicecall -> contracts
 voicecall -> i18n

@@ -9,8 +9,8 @@ import android.view.WindowManager
 import androidx.compose.animation.animateContentSize
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.delay
-import com.shlok.ezer.capsule.sameFrame
-import com.shlok.ezer.capsule.previewFrames
+import com.shlok.ezer.platform.sameFrame
+import com.shlok.ezer.platform.previewFrames
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.ContentScale

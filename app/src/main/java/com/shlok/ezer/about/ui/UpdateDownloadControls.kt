@@ -37,8 +37,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
 import com.shlok.ezer.about.ApkDownloadState
-import com.shlok.ezer.about.ApkRejected
-import com.shlok.ezer.about.DownloadPhase
+import com.shlok.ezer.download.ApkRejected
+import com.shlok.ezer.download.DownloadPhase
 import com.shlok.ezer.about.ReleaseInfo
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.theme.EzerTheme

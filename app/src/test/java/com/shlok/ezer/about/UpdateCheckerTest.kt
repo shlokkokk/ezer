@@ -21,6 +21,8 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import com.shlok.ezer.download.UpdateMirror
+import com.shlok.ezer.download.MirrorSettings
 
 class UpdateCheckerTest {
     @get:Rule val tmp = TemporaryFolder()

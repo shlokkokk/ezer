@@ -3,7 +3,6 @@ package com.shlok.ezer.miniapp
 import com.shlok.ezer.diag.EzerLog
 import android.content.Context
 import android.util.Log
-import com.shlok.ezer.capsule.CapsuleLauncher
 import com.shlok.ezer.core.agent.ContextBuilder
 import com.shlok.ezer.core.miniapp.AppOrigin
 import com.shlok.ezer.core.miniapp.ColType
@@ -31,11 +30,10 @@ import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.run.RunOrigin
-import com.shlok.ezer.capsule.CapsulePrefs
+import com.shlok.ezer.contracts.CapsulePins
 import com.shlok.ezer.contracts.TaskMemoryAccess
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.modelFor
-import com.shlok.ezer.voice.SpeechChoice
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -125,13 +123,7 @@ class MiniApps private constructor(context: Context) {
         deleteSteps(
             removeFeeds = { MiniAppFeeds.removeAll(app, id) },
             disableShortcut = { MiniAppShortcuts.remove(app, id) },
-            unpin = {
-                val flags = CapsulePrefs.get(app)
-                val canTalk = (app as? com.shlok.ezer.voice.SpeechSettings.Owner)?.speech?.choice?.value?.let { it != SpeechChoice.Off } ?: false
-                val slots = flags.capsuleSlots()
-                val next = CapsuleLauncher.unpin(slots, id, canTalk)
-                if (next != slots) flags.setCapsuleSlots(next)
-            },
+            unpin = { CapsulePins.of(app).unpin(id) },
             deleteStore = { store.delete(id) },
         )?.let { EzerLog.w(TAG, "unpin $id from the capsule", it) }
     }

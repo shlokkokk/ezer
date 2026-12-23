@@ -1,8 +1,8 @@
 package com.shlok.ezer.voice.ondevice
 
-import com.shlok.ezer.about.DownloadPhase
-import com.shlok.ezer.about.MirrorSettings
-import com.shlok.ezer.about.UpdateMirror
+import com.shlok.ezer.download.DownloadPhase
+import com.shlok.ezer.download.MirrorSettings
+import com.shlok.ezer.download.UpdateMirror
 import com.shlok.ezer.download.VerifiedDownload
 import com.shlok.ezer.voice.model.VoiceCatalogBackend
 import com.shlok.ezer.voice.model.VoiceCatalogStore

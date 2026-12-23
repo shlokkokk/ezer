@@ -104,7 +104,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     ProjectStore.Owner,
     com.shlok.ezer.voice.VoicePlayer.Owner,
     com.shlok.ezer.plugin.PluginRegistry.Owner,
-    com.shlok.ezer.about.UpdateMirrorStore.Owner,
+    com.shlok.ezer.download.UpdateMirrorStore.Owner,
     com.shlok.ezer.about.ApkUpdater.Owner,
     com.shlok.ezer.about.AutomaticUpdates.Owner,
     com.shlok.ezer.calls.OwnerQuestions.Owner,
@@ -140,6 +140,8 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     com.shlok.ezer.contracts.BrowserLoanAccess.Owner,
     com.shlok.ezer.contracts.MiniAppsAccess.Owner,
     com.shlok.ezer.contracts.NoticeHintAccess.Owner,
+    com.shlok.ezer.contracts.NoticeListenerAccess.Owner,
+    com.shlok.ezer.contracts.CapsulePins.Owner,
     com.shlok.ezer.contracts.NoticeFeedAccess.Owner {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -194,6 +196,8 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
 
     override val miniAppsAccess: com.shlok.ezer.contracts.MiniAppsAccess by lazy { AppMiniAppsAccess(this) }
     override val noticeHintAccess: com.shlok.ezer.contracts.NoticeHintAccess by lazy { AppNoticeHintAccess(this) }
+    override val noticeListenerAccess: com.shlok.ezer.contracts.NoticeListenerAccess by lazy { AppNoticeListenerAccess() }
+    override val capsulePins: com.shlok.ezer.contracts.CapsulePins by lazy { appCapsulePins(this) }
 
     override val noticeFeedAccess: com.shlok.ezer.contracts.NoticeFeedAccess by lazy { AppNoticeFeedAccess() }
 
@@ -475,8 +479,8 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     override val selfUi = com.shlok.ezer.self.SelfUi()
 
     
-    override val updateMirrors: com.shlok.ezer.about.UpdateMirrorStore by lazy {
-        com.shlok.ezer.about.UpdateMirrorStore(java.io.File(filesDir, com.shlok.ezer.about.UpdateMirrorStore.FILE))
+    override val updateMirrors: com.shlok.ezer.download.UpdateMirrorStore by lazy {
+        com.shlok.ezer.download.UpdateMirrorStore(java.io.File(filesDir, com.shlok.ezer.download.UpdateMirrorStore.FILE))
     }
 
     

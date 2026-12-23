@@ -1,4 +1,4 @@
-package com.shlok.ezer.proactive
+package com.shlok.ezer.platform
 
 import com.shlok.ezer.diag.EzerLog
 import android.content.ComponentName
@@ -8,7 +8,9 @@ import android.content.pm.PackageManager
 object ListenerComponent {
     private const val TAG = "EzerProactive"
 
-    fun of(context: Context): ComponentName = ComponentName(context.applicationContext, NoticeListenerService::class.java)
+    private const val SERVICE_CLASS = "com.shlok.ezer.proactive.NoticeListenerService"
+
+    fun of(context: Context): ComponentName = ComponentName(context.applicationContext, SERVICE_CLASS)
 
     
     fun enable(context: Context) {

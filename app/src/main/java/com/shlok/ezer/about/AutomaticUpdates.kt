@@ -1,6 +1,7 @@
 package com.shlok.ezer.about
 
 import com.shlok.ezer.diag.EzerLog
+import com.shlok.ezer.download.DownloadPhase
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
