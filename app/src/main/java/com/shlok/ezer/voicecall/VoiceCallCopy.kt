@@ -2,7 +2,7 @@ package com.shlok.ezer.voicecall
 
 import com.shlok.ezer.R
 import com.shlok.ezer.core.frontdesk.DeskReport
-import com.shlok.ezer.frontdesk.DeskNotifier
+import com.shlok.ezer.i18n.deskEventLine
 import com.shlok.ezer.i18n.tr
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -44,7 +44,7 @@ fun voiceCallStatusText(state: VoiceCallState): String = when (state) {
 private const val VOICE_REPORT_MAX_CHARS = 1_800
 
 fun deskReportSpeech(report: DeskReport): String =
-    tr(R.string.voicecall_desk_report, report.title, DeskNotifier.line(report.event).take(VOICE_REPORT_MAX_CHARS))
+    tr(R.string.voicecall_desk_report, report.title, deskEventLine(report.event).take(VOICE_REPORT_MAX_CHARS))
 
 fun typedDeskResult(result: JsonObject): String =
     when ((result["status"] as? JsonPrimitive)?.content) {

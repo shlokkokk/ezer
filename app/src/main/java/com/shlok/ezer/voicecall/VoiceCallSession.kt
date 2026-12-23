@@ -2,8 +2,8 @@ package com.shlok.ezer.voicecall
 
 import com.shlok.ezer.core.model.Pcm16
 import android.media.MediaRecorder
-import com.shlok.ezer.calls.CallInputPacer
-import com.shlok.ezer.calls.CallPlaybackQueue
+import com.shlok.ezer.voice.CallInputPacer
+import com.shlok.ezer.voice.CallPlaybackQueue
 import com.shlok.ezer.voice.CallRealtimeSession
 import com.shlok.ezer.voice.LiveVoiceEvent
 import com.shlok.ezer.voice.LiveVoiceException

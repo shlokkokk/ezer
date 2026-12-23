@@ -67,8 +67,7 @@ object ChatCopy {
         exchanges.firstOrNull { it.goal.isNotBlank() }?.goal?.let(::plainTitle).orEmpty()
 
     
-    fun plainTitle(text: String): String =
-        ScreenCopy.plain(AttachmentMessage.plain(QuoteMessage.words(AttachedPage.words(PageValues.plain(text))))).lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty()
+    fun plainTitle(text: String): String = com.shlok.ezer.chat.ChatTitleFormat.plainTitle(text)
 
     
     fun branchTitle(base: String, suffix: String, max: Int = 24): String {

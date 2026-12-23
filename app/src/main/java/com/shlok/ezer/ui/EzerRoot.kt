@@ -219,7 +219,7 @@ internal fun EzerRoot(
             },
             calls = { ConversationStore.shared(context).observeCalls(it) },
             openCallRecord = { id, callId ->
-                app.chat.openConversationAt(id, com.shlok.ezer.chat.ui.ChatTarget.Call(callId))
+                app.chat.openConversationAt(id, com.shlok.ezer.chat.ChatTarget.Call(callId))
                 nav.reset()
             },
             liveRun = { id -> app.taskState.run(id)?.runId?.value },

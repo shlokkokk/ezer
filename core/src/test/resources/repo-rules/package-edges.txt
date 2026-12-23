@@ -89,6 +89,7 @@ channel -> chat
 channel -> contracts
 channel -> diag
 channel -> i18n
+channel -> platform
 channel -> settings
 channel -> task
 channel -> ui
@@ -132,6 +133,7 @@ files -> task
 files -> ui
 frontdesk -> cap
 frontdesk -> chat
+frontdesk -> contracts
 frontdesk -> diag
 frontdesk -> i18n
 frontdesk -> miniapp
@@ -147,6 +149,7 @@ mcp -> diag
 mcp -> frontdesk
 mcp -> i18n
 mcp -> miniapp
+mcp -> platform
 mcp -> record
 mcp -> settings
 mcp -> task
@@ -198,9 +201,9 @@ record -> diag
 sandbox -> cap
 self -> browser
 self -> cap
+self -> contracts
 self -> settings
 self -> task
-self -> ui
 selfcheck -> about
 selfcheck -> cap
 selfcheck -> chat
@@ -220,6 +223,7 @@ settings -> diag
 settings -> files
 settings -> i18n
 settings -> mcp
+settings -> platform
 settings -> plugin
 settings -> pocket
 settings -> proactive
@@ -228,7 +232,6 @@ settings -> setup
 settings -> task
 settings -> ui
 settings -> voice
-setup -> calls
 setup -> cap
 setup -> contracts
 setup -> diag
@@ -300,18 +303,18 @@ ui -> voice
 ui -> voicecall
 voice -> about
 voice -> chat
+voice -> contracts
 voice -> device
 voice -> diag
 voice -> download
-voice -> frontdesk
 voice -> i18n
 voice -> settings
 voice -> ui
-voicecall -> calls
 voicecall -> capsule
 voicecall -> chat
-voicecall -> frontdesk
+voicecall -> contracts
 voicecall -> i18n
+voicecall -> platform
 voicecall -> ui
 voicecall -> voice
 web -> cap

@@ -36,7 +36,7 @@ import com.shlok.ezer.core.frontdesk.DeskToolSet
 import com.shlok.ezer.core.frontdesk.DeskTools
 import com.shlok.ezer.core.frontdesk.LlmBrain
 import com.shlok.ezer.core.frontdesk.opening
-import com.shlok.ezer.frontdesk.DeskRegistry
+import com.shlok.ezer.contracts.VoiceDeskAccess
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.voice.cascade.CallUse
 import com.shlok.ezer.voice.cascade.CascadeEngine
@@ -396,7 +396,7 @@ class VoiceCallDeps(
     val credentials: (String) -> LiveVoiceCredentials?,
     val foregroundResumed: StateFlow<Boolean>,
     
-    val desks: DeskRegistry,
+    val desks: VoiceDeskAccess,
     val conversationId: () -> String?,
     
     val newConversation: () -> String,

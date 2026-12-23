@@ -13,8 +13,7 @@ import com.shlok.ezer.core.model.TtsAudioPart
 import com.shlok.ezer.core.model.TtsCapabilities
 import com.shlok.ezer.core.model.TtsRequest
 import com.shlok.ezer.core.model.usage.ConversationMeter
-import com.shlok.ezer.frontdesk.deskModel
-import com.shlok.ezer.frontdesk.phoneEffortCap
+import com.shlok.ezer.contracts.DeskModelAccess
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.VoiceSettings
 import com.shlok.ezer.settings.modelFor
@@ -85,7 +84,9 @@ class CascadeEngine(private val context: Context, private val environment: Voice
             ?: VoiceSettings.get(context).state.value.voice.takeIf { it.isNotBlank() && !(use == CallUse.Phone && selections.callTts != null) }
 
     
-    private fun thinkModel(): ChatModel? = deskModel(context)
+    private val deskModels: DeskModelAccess by lazy { (context.applicationContext as DeskModelAccess.Owner).deskModelAccess }
+
+    private fun thinkModel(): ChatModel? = deskModels.model(context)
 
     
     private fun judgeModel(): ChatModel? = ProviderStore.get(context).modelFor(ModelRole.Light)
@@ -140,7 +141,7 @@ class CascadeEngine(private val context: Context, private val environment: Voice
         blocker(use)?.let { throw VoiceModelError.IncompleteConfig("Standard call is not ready: $it") }
         val listen = listenRef(use)!!
         val speakRef = speakRef(use)!!
-        val think = (if (use == CallUse.Phone) deskModel(context, effortCap = phoneEffortCap) else thinkModel())
+        val think = (if (use == CallUse.Phone) deskModels.model(context, effortCap = deskModels.phoneEffortCap) else thinkModel())
             ?: throw VoiceModelError.IncompleteConfig("No chat model")
         val tts = environment.tts.createSpeaker(context, speakRef, TtsCapabilities())
         val listenBackups = listenBackups(listen)
