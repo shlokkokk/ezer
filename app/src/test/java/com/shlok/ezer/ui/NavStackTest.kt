@@ -1,5 +1,6 @@
 package com.shlok.ezer.ui
 
+import androidx.compose.runtime.saveable.SaverScope
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -91,4 +92,68 @@ class NavStackTest {
         nav.leave(Route.VoiceCall)
         assertEquals(listOf(Route.Chat, Route.CallMode), nav.stack)
     }
+
+    @Test fun savedStackComesBackWithItsDrawerMark() {
+        val nav = NavStack()
+        nav.pushFromDrawer(Route.Settings)
+        nav.push(Route.Memory)
+        val back = restore(save(nav))
+        assertEquals(nav.stack, back.stack)
+        back.back()
+        back.back()
+        assertTrue("the page came from the drawer before the process ended", back.reopenDrawer)
+    }
+
+    @Test fun pageNamesFromAnotherVersionAreDropped() {
+        assertEquals(listOf(Route.Chat, Route.Memory), restore(arrayListOf("Chat", "PageOfAnotherVersion", "Memory")).stack)
+        assertEquals(listOf(Route.Chat), restore(arrayListOf("PageOfAnotherVersion")).stack)
+        assertEquals(listOf(Route.Chat), restore(arrayListOf()).stack)
+    }
+
+    @Test fun drawerMarkWithoutAPageIsIgnored() {
+        val nav = restore(arrayListOf("Chat", "fromDrawer"))
+        nav.push(Route.Settings)
+        nav.back()
+        assertFalse(nav.reopenDrawer)
+    }
+
+    @Test fun showReplacesEverythingAboveChat() {
+        val nav = NavStack()
+        nav.pushFromDrawer(Route.Settings)
+        nav.push(Route.Memory)
+        nav.show(Route.Welcome)
+        assertEquals(listOf(Route.Chat, Route.Welcome), nav.stack)
+        nav.back()
+        assertFalse("the drawer page is gone, so its drawer stays closed", nav.reopenDrawer)
+        nav.show(Route.Chat)
+        assertEquals(listOf(Route.Chat), nav.stack)
+    }
+
+    @Test fun bringToTopCutsEverythingAboveThePage() {
+        val nav = NavStack()
+        nav.push(Route.Settings)
+        nav.push(Route.Models)
+        nav.push(Route.Usage)
+        nav.bringToTop(Route.Settings)
+        assertEquals(listOf(Route.Chat, Route.Settings), nav.stack)
+        val resets = nav.resetSerial
+        nav.bringToTop(Route.Chat)
+        assertEquals(listOf(Route.Chat), nav.stack)
+        assertEquals(resets + 1, nav.resetSerial)
+    }
+
+    @Test fun leavingTheShownDrawerPageReopensTheDrawer() {
+        val nav = NavStack()
+        nav.pushFromDrawer(Route.VoiceCall)
+        nav.leave(Route.VoiceCall)
+        assertEquals(listOf(Route.Chat), nav.stack)
+        assertTrue(nav.reopenDrawer)
+        nav.leave(Route.Chat)
+        assertEquals("Chat is the root and cannot be left", listOf(Route.Chat), nav.stack)
+    }
+
+    private fun save(nav: NavStack): ArrayList<String> =
+        checkNotNull(with(NavStack.Saver) { SaverScope { true }.save(nav) })
+
+    private fun restore(names: ArrayList<String>): NavStack = checkNotNull(NavStack.Saver.restore(names))
 }
