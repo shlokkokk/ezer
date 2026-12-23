@@ -6,6 +6,7 @@ import com.shlok.ezer.chat.AndroidBranchWorkspace
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.RetryAttachmentStatus
 import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.contracts.VoiceDeskAccess
 import com.shlok.ezer.core.frontdesk.DeskBackground
 import com.shlok.ezer.core.frontdesk.DeskLedger
 import com.shlok.ezer.core.frontdesk.DeskSink
@@ -48,7 +49,7 @@ class DeskRegistry(
     private val miniApps: suspend (String) -> String? = { null },
     private val clock: () -> Long = System::currentTimeMillis,
     context: CoroutineContext = Dispatchers.Default,
-) {
+) : VoiceDeskAccess {
     constructor(app: EzerApp) : this(app, CoroutineScope(SupervisorJob() + Dispatchers.Default))
 
     private constructor(app: EzerApp, scope: CoroutineScope) : this(
@@ -87,19 +88,19 @@ class DeskRegistry(
     }
 
     
-    fun desk(conversationId: String): FrontDesk = entry(conversationId).desk
+    override fun desk(conversationId: String): FrontDesk = entry(conversationId).desk
 
     
     fun existing(conversationId: String): FrontDesk? = synchronized(desks) { desks[conversationId]?.desk }
 
     
-    fun executor(conversationId: String, words: DeskWords): DeskToolExecutor {
+    override fun executor(conversationId: String, words: DeskWords): DeskToolExecutor {
         val entry = entry(conversationId)
         return DeskToolExecutor(tasks, entry.ledger, words, clock, conversationId) { entry.desk.track(it.taskId, it.title) }
     }
 
     
-    fun background(conversationId: String): DeskBackground =
+    override fun background(conversationId: String): DeskBackground =
         deskBackground({ desk(conversationId).active.value }, memory, miniApps)
 
     

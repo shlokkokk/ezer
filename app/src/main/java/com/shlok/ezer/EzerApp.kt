@@ -66,6 +66,7 @@ import kotlinx.coroutines.launch
 class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, PhoneServices.Owner,
     com.shlok.ezer.contracts.TaskMemoryAccess.Owner,
     com.shlok.ezer.contracts.TaskVoiceAccess.Owner,
+    com.shlok.ezer.contracts.DeskModelAccess.Owner,
     MemoryRuntime.Owner, ProviderStore.Owner, FileRouteStore.Owner, TaskRecovery.Owner,
     com.shlok.ezer.settings.VoiceSettings.Owner,
     com.shlok.ezer.proactive.ProactiveRuntime.Owner,
@@ -675,6 +676,12 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
 
     override val taskMemoryAccess: com.shlok.ezer.contracts.TaskMemoryAccess by lazy { AppTaskMemoryAccess(this) }
     override val taskVoiceAccess: com.shlok.ezer.contracts.TaskVoiceAccess by lazy { AppTaskVoiceAccess() }
+    override val deskModelAccess: com.shlok.ezer.contracts.DeskModelAccess = object : com.shlok.ezer.contracts.DeskModelAccess {
+        override fun model(context: android.content.Context, effortCap: ((String?) -> String?)?) =
+            com.shlok.ezer.frontdesk.deskModel(context, effortCap = effortCap)
+
+        override val phoneEffortCap: (String?) -> String? = com.shlok.ezer.frontdesk.phoneEffortCap
+    }
 }
 
 private const val LOG_FLUSH_MS = 5 * 60_000L
