@@ -492,6 +492,7 @@ class CapsuleController(
         override fun voiceChat() {
             val intent = com.shlok.ezer.task.TaskService.openAppIntent(context)
                 .putExtra(com.shlok.ezer.contracts.AppIntentExtras.EXTRA_OPEN_VOICE_CALL, true)
+                .putExtra(com.shlok.ezer.contracts.AppIntentExtras.EXTRA_VOICE_CALL_PASS, com.shlok.ezer.contracts.OwnVoiceCallTap.newPass())
             runCatching { context.startActivity(intent) }
             collapse()
         }
