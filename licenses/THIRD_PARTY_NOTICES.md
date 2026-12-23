@@ -10,7 +10,7 @@
   - `device/src/main/java/com/shlok/ezer/cap/phone/shell/ShellCallAudio.kt`
   - `core/src/main/kotlin/com/shlok/ezer/core/calls/`
   - `app/src/test/java/com/shlok/ezer/calls/`
-  - `app/src/test/java/com/shlok/ezer/cap/phone/shell/ShellCallAudioTest.kt`
+  - `device/src/test/java/com/shlok/ezer/cap/phone/shell/ShellCallAudioTest.kt`
   - `core/src/test/kotlin/com/shlok/ezer/core/mcp/McpCallToolsTest.kt`
 - Modifications: Product copy such as the default greeting was adapted for Ezer ("Ezer AI phone assistant"), with the related test assertions updated accordingly.
 - Additional port: FlashPhone v1.1.6–v1.1.12 (through `8bcd8d89a20141f47d4d24c61debc42dabaa2676`):
