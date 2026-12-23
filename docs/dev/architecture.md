@@ -6,15 +6,16 @@ Path abbreviations: `core/…` = `core/src/main/kotlin/com/shlok/ezer/core/`, `a
 
 ## 1. Modules and layers
 
-The repository has seven Gradle modules:
+The repository has eight Gradle modules:
 
 - `:core`: pure Kotlin (JVM), with no Android dependency. The main loop, tools, platform-independent parts of capabilities, context, verification, memory, knowledge, triggers and run records live here, and can run on a computer with unit tests and fake models. Prompts and built-in knowledge and skills are its resources (`core/src/main/resources/`).
 - `:platform`: small Android helpers every feature may use: logs and crash records (`diag/`), UI language and text (`i18n/`), downloads (`download/`), and helpers for contexts, links and file viewing (`platform/`). It depends only on `:core`. Texts these packages need live in its own `res/values/`; code in another module imports its `R` class under the name PlatformR.
 - `:contracts`: interfaces and plain types that let one part of the app use another without knowing it (`contracts/`), such as `TaskControl` or `Appearance`. No logic, no texts, no storage. It depends only on `:core`.
 - `:design`: how Ezer looks: colors, type, motion and icons (`ui/theme/`), shared components (`ui/components/`), Markdown and page layout (`ui/`). No settings, storage or navigation; the app hands it the appearance to draw.
 - `:data`: everything that owns files on the phone: chats and projects (`chat/`), settings, model services and keys (`settings/`), run records (`record/`) and app knowledge files (`knowledge/`). No screens. Pages of these packages are still in `:app`.
+- `:device`: everything that touches the phone itself: screen reading and taps, the built-in phone helper, the web engine, the Linux sandbox (`cap/`), accessibility (`a11y/`), device profiles (`device/`), media ports (`media/`) and pocket mode (`pocket/`). It knows no chat, task or page. The native binaries and assets it loads are still in `:app`.
 - `:feature:about`: the About page, app updates and the diagnostics text (`about/`). The app collects the diagnostics values, because they come from every part of it.
-- `:app`: the Android host. UI, foreground services, virtual screens, accessibility, the built-in phone helper, WebView, the sandbox, and Android implementations of the interfaces in `:core`.
+- `:app`: the Android host. UI, foreground services, tasks, and what is not yet its own module.
 
 Build rules shared by the modules (SDK levels, Java level, lint, unit test setup, Compose, Hilt) live in `build-logic/`, an included build. A module applies `ezer.android.library`, `ezer.android.feature` or `ezer.jvm.library` and only adds its namespace and dependencies.
 
@@ -48,7 +49,7 @@ Dependency directions between packages in `:core` (checked by `PackageDependency
 - The tool engine (`core/tool/`: `ToolDispatcher`, `ToolContext`, `AgentTool` and so on) does not reference UI state (`core/screen/uistate/`). The engine reaches the UI layer only through `SurfaceLayer` (`core/tool/SurfaceLayer.kt`), whose interface has only screen IDs, tools, arguments and results; the implementation is `Interfaces`, built by the assembly layer at the start and placed in the tool context, and UI tools take screen reading state from the context through extensions in `core/screen/uistate/ScreenContext.kt`.
 
 Adaptations per brand and system skin (developer options guidance, debugging security switch hints, call audio hints, system recognition compatibility…) all consult the device profile `DeviceProfile` (`core/device/DeviceProfile.kt`):
-the vendor family `VendorFamily` is recognized by `Build.MANUFACTURER`, then `Build.BRAND` if unrecognized, and the system skin `SystemSkin` and its version by system properties; inputs are public information only, read by the app and passed in (`app/device/DeviceProfiles.kt`).
+the vendor family `VendorFamily` is recognized by `Build.MANUFACTURER`, then `Build.BRAND` if unrecognized, and the system skin `SystemSkin` and its version by system properties; inputs are public information only, read by the app and passed in (`device/device/DeviceProfiles.kt`).
 An unrecognized skin falls back to the vendor family, and an unrecognized family is `VendorFamily.Generic`, using the generic (AOSP) approach; adding a brand only means adding it to the right family's list, never maintaining brand lists in scattered places.
 
 ### Directories
@@ -104,17 +105,15 @@ In `:app` (`app/…`) each top-level package is a feature, with its pages in its
 | `proactive/` | Listening, judging and summarizing for proactive notification learning (§21) |
 | `teach/` | Teach Ezer (§11) |
 | `capsule/`, `assistant/` | Floating capsule and fan launcher; the panel summoned when Ezer is the default digital assistant |
-| `pocket/` | Pocket mode: while a task runs and the phone is covered in a dark environment, a layer is added to prevent accidental touches, and if still covered after stopping, the screen locks (always on, no switch; inactive on phones without proximity or light sensors) |
-| `browser/`, `web/` | The user's browser; web takeover and web files |
-| `cap/` | Android implementations of capabilities (`phone`, `web`, `sandbox`, `phonedata`, `audio`, `image`, `root`) |
+| `browser/` | The user's browser |
 | `mcp/` | Runtime and pages for Use Ezer from other AIs (MCP server) and MCP servers (client) |
 | `miniapp/` | The Android side of mini apps (see below) |
 | `memory/`, `skills/` | Storage and pages for memory and personal skills |
 | `settings/` | Settings pages |
-| `media/`, `export/`, `files/`, `backup/` | Image, audio and video ports and read aloud; chat export (HTML backend in `export/html/`, PDF saved through system printing); file pages; backup |
+| `export/`, `files/`, `backup/` | Chat export (HTML backend in `export/html/`, PDF saved through system printing); file pages; backup |
 | `plugin/` | Plugin installation, registration and pages |
 | `terminal/` | Session management for the user terminal (`TerminalHub`, opening shells per workspace, bypassing the model); pages in `ui/terminal/` |
-| `takeover/`, `device/` | Takeover; lock screen recognition and unlocking, device profiles (`DeviceProfiles`), system component package name constants (`SystemPackages`) |
+| `takeover/` | Takeover |
 | `self/`, `selfcheck/` | Android implementation of self tools; compatibility self-check |
 
 In `:data` (`data/…`):
@@ -125,6 +124,16 @@ In `:data` (`data/…`):
 | `settings/` | Providers and keys, `FeatureFlags`, and the stores behind the settings pages |
 | `record/` | Run record storage and trace export |
 | `knowledge/` | File storage for app knowledge, experience routes and screen maps |
+
+In `:device` (`device/…`):
+
+| Package | Contents |
+|---|---|
+| `pocket/` | Pocket mode: while a task runs and the phone is covered in a dark environment, a layer is added to prevent accidental touches, and if still covered after stopping, the screen locks (always on, no switch; inactive on phones without proximity or light sensors) |
+| `cap/` | Android implementations of capabilities (`phone`, `web`, `sandbox`, `phonedata`, `audio`, `image`, `root`) |
+| `a11y/`, `sandbox/`, `shell/`, `web/` | The classes Android or the phone helper start by name; web takeover and web files |
+| `media/` | Image, audio and video ports and read aloud |
+| `device/` | Lock screen recognition and unlocking, device profiles (`DeviceProfiles`), system component package name constants (`SystemPackages`) |
 
 In `:platform` (`platform/…`):
 
@@ -475,7 +484,7 @@ Routes are only recorded from accomplished runs (`LearnGate`, taken from persist
 - **Built in** (`core/src/main/resources/`): app knowledge (`knowledge/apps/<id>/APP.md`), site knowledge (`knowledge/sites/<domain>/SITE.md`) and skills (`skills/<id>/SKILL.md`), one directory each, so adding one means adding a directory; see these directories or the build-generated index `knowledge/index.json` for what exists, and the list in the README is generated from the same index by `./gradlew updateReadme`.
   The format is in [`knowledge-format.md`](knowledge-format.md).
   At build time `KnowledgeIndex` scans headers, validates and generates the index; validation failures fail the build.
-- **Which app the message means** (`core/learn/knowledge/AppCandidates.kt`, phone side `app/cap/phone/SystemAppKinds.kt`): at the start, it finds installed apps on this phone that the user's words might mean, and gives them to the model in the same section as "available channels", saving the round of listing all apps first.
+- **Which app the message means** (`core/learn/knowledge/AppCandidates.kt`, phone side `device/cap/phone/SystemAppKinds.kt`): at the start, it finds installed apps on this phone that the user's words might mean, and gives them to the model in the same section as "available channels", saving the round of listing all apps first.
   Both layers share one rule for "does this text mean an app": the message contains the full display name of an installed app; or it contains a phrase for a kind (`AppKind`: calculator, notes, camera, alarm…, recording only the kind and how people say it, never any vendor's package name), with apps of that kind answered by the system (standard app categories and apps that handle that kind of action, `queryIntentActivities`), plus apps whose display name is itself a phrase for that kind (saying "memo" when the phone calls it "Notes").
   Longer names win (the shorter name inside a longer app name does not count), a name directly following another app name does not count, English needs word boundaries, and generic display names such as "Settings" or "Camera" do not count by name ("set an alarm").
   More than 3 of a kind gives none, packages already given by app knowledge are not repeated, and when the system cannot be queried it matches by display name only.
@@ -776,7 +785,7 @@ Limits by package name which apps the standard phone tools can read and operate;
 - **Overhead**: with an empty list nothing extra is done (no window queries, and no app access section in the system prompt). With a non-empty list, screen reads check directly against the window ownership in the screen just read, without querying windows again; other reads' and actions' check results are reused for at most 1 second while windows are unchanged (the accessibility window change counter is unchanged) and the list is unchanged, so screenshots right after a screen read and task preview frames need not query windows each time.
 - **Prompt**: app access rules are in `prompts/capabilities/app-access.md`, appended after the phone section only when the list is non-empty (or the setting cannot be read); for apps blocked only while a task is running, the explanation in the refusal result still tells the model what to do next.
 - **Storage and UI** (`data/settings/AppAccessStore.kt`, `app/settings/ui/AppAccessScreen.kt`): shared across the process with atomic writes; opening the settings page only reads local apps and sends nothing to the model; the page has only search and a switch per app, with blocked apps at the top. The page and sharing text follow the UI language.
-- **Active sharing** (`app/cap/phone/a11y/ScreenShareConsent.kt`, `ShareChoice.kt`): the user can allow sharing the screen only, allow this app, or cancel; a separate sharing permission does not lift the automatic operation restriction, and the source and permission are rechecked before and after capture. Sensitive authorization screens can only be operated by the user.
+- **Active sharing** (`device/cap/phone/a11y/ScreenShareConsent.kt`, `ShareChoice.kt`): the user can allow sharing the screen only, allow this app, or cancel; a separate sharing permission does not lift the automatic operation restriction, and the source and permission are rechecked before and after capture. Sensitive authorization screens can only be operated by the user.
 - **Boundaries**: shell commands, the sandbox and computer access (MCP) are not limited by this gate; standard phone tools called from scripts are still checked. When the model meets a restricted app it should reassess its route, and if really needed, point to where to allow it in "Settings › Phone control › App access".
 
 ## 18. Front desk
