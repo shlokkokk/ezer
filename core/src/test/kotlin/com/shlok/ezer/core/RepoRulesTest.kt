@@ -1,5 +1,6 @@
 package com.shlok.ezer.core
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -34,7 +35,7 @@ class RepoRulesTest {
     @Test fun repoRootHoldsOnlyKnownEntries() {
         val allowed = setOf(
             ".cursor", ".gitattributes", ".github", ".gitignore", "AGENTS.md", "LICENSE", "NOTICE", "README.md",
-            "app", "build.gradle.kts", "companions", "core", "docs", "eval", "gradle", "gradle.properties",
+            "app", "build-logic", "build.gradle.kts", "companions", "core", "docs", "eval", "gradle", "gradle.properties",
             "gradlew", "gradlew.bat", "licenses", "plugins", "settings.gradle.kts", "tools",
         )
         val tracked = gitFiles() ?: return
@@ -101,6 +102,31 @@ class RepoRulesTest {
             bad.isEmpty(),
         )
     }
+
+    
+    /** When two modules use one resource name, the build silently keeps only one of them. */
+    @Test fun resourceNamesAreUniqueAcrossModules() {
+        val owners = sources.modules.flatMap { module -> module.resDirs.flatMap(::resourceNames).distinct().map { it to module.gradlePath } }
+        assertTrue("Too few resources found (${owners.size})", owners.size > 1000)
+        val bad = duplicateOwners(owners)
+        assertTrue("The same resource name exists in more than one module. Keep it in the lowest module that needs it:\n" + bad.joinToString("\n"), bad.isEmpty())
+    }
+
+    @Test fun duplicateResourceNamesAreReported() {
+        val owners = listOf("string/a" to ":app", "string/b" to ":app", "string/a" to ":design", "drawable/a" to ":design")
+        assertEquals(listOf("string/a in :app, :design"), duplicateOwners(owners))
+    }
+
+    private fun duplicateOwners(owners: List<Pair<String, String>>): List<String> =
+        owners.groupBy({ it.first }, { it.second }).filterValues { it.size > 1 }.map { (name, modules) -> "$name in ${modules.joinToString()}" }.sorted()
+
+    private fun resourceNames(res: File): List<String> = res.walkTopDown().filter { it.isFile }.flatMap { file ->
+        val type = file.parentFile.name.substringBefore('-')
+        if (type != "values") return@flatMap listOf("$type/${file.nameWithoutExtension}")
+        val nodes = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file).documentElement.childNodes
+        (0 until nodes.length).mapNotNull { nodes.item(it) as? org.w3c.dom.Element }
+            .map { "${it.tagName}/${it.getAttribute("name")}" }
+    }.toList()
 
     
     @Test fun manifestComponentsKeepTheirNames() {

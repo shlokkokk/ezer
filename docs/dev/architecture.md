@@ -11,6 +11,8 @@ The repository has two Gradle modules:
 - `:core`: pure Kotlin (JVM), with no Android dependency. The main loop, tools, platform-independent parts of capabilities, context, verification, memory, knowledge, triggers and run records live here, and can run on a computer with unit tests and fake models. Prompts and built-in knowledge and skills are its resources (`core/src/main/resources/`).
 - `:app`: the Android host. UI, foreground services, virtual screens, accessibility, the built-in phone helper, WebView, the sandbox, file storage, and Android implementations of the interfaces in `:core`.
 
+Build rules shared by the modules (SDK levels, Java level, lint, unit test setup, Compose, Hilt) live in `build-logic/`, an included build. A module applies `ezer.android.library`, `ezer.android.feature` or `ezer.jvm.library` and only adds its namespace and dependencies.
+
 There is also an optional standalone Go gateway, `companions/relay/`, for single-user, single-device public remote CLI / MCP. It is not part of the APK; the phone connects to it over outbound WSS. Deployment and phone authentication are in [remote-mcp.md](remote-mcp.md).
 
 ```

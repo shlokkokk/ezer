@@ -1,9 +1,8 @@
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.compose)
+    id("ezer.android.application")
+    id("ezer.compose")
+    id("ezer.hilt")
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.devtools.ksp)
-    alias(libs.plugins.hilt.android)
 }
 
 val gitHash: String = runCatching {
@@ -12,19 +11,11 @@ val gitHash: String = runCatching {
 
 android {
     namespace = "com.shlok.ezer"
-    compileSdk {
-        version = release(37) {
-            minorApiLevel = 1
-        }
-    }
 
     defaultConfig {
         applicationId = "com.shlok.ezer"
-        minSdk = 29
-        targetSdk = 35
         versionCode = 68
         versionName = "0.1.67"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GIT_HASH", "\"$gitHash\"")
         buildConfigField("boolean", "BETA", "true")
         buildConfigField("boolean", "ADB_LOGS", "false")
@@ -59,11 +50,6 @@ android {
         )
     }
 
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-
     sourceSets.getByName("androidTest").assets.directories.add(rootProject.file("eval/tasks").absolutePath)
     sourceSets.getByName("main").jniLibs.directories.add(layout.buildDirectory.dir("generated/tailscale/jniLibs").get().asFile.absolutePath)
 
@@ -95,20 +81,10 @@ android {
     }
 
     buildFeatures {
-        compose = true
         aidl = true
         buildConfig = true
         resValues = true
     }
-
-    lint {
-        baseline = file("lint-baseline.xml")
-        lintConfig = file("lint.xml")
-    }
-}
-
-kotlin {
-    jvmToolchain(17)
 }
 
 val tailscaleBinary = tasks.register<Exec>("tailscaleBinary") {
@@ -127,9 +103,6 @@ tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders"
 dependencies {
     implementation(project(":core"))
     implementation(libs.protobuf.lite)
-    implementation(platform(libs.compose.bom))
-    implementation(libs.compose.ui)
-    implementation(libs.compose.material3)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.window)
     implementation(libs.androidx.tracing.ktx)
@@ -144,8 +117,6 @@ dependencies {
     implementation(libs.commonmark.ext.gfm.strikethrough)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
-    implementation(libs.hilt.android)
-    ksp(libs.hilt.compiler)
     implementation(libs.mlkit.text.recognition)
     implementation(libs.mlkit.text.recognition.chinese)
     implementation(libs.zxing.core)
@@ -154,12 +125,9 @@ dependencies {
     implementation(files("libs/sherpa-onnx-2.0.3-static.aar"))
     implementation(files("libs/tesseract4android-4.9.0.aar"))
 
-    testImplementation(libs.junit)
-    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.hilt.android.testing)
     kspTest(libs.hilt.compiler)
-    testImplementation(testFixtures(project(":core")))
     androidTestImplementation(testFixtures(project(":core")))
 
     androidTestImplementation(platform(libs.compose.bom))

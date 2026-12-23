@@ -1,0 +1,96 @@
+import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.dsl.CommonExtension
+import com.android.build.api.dsl.LibraryExtension
+import org.gradle.api.JavaVersion
+import org.gradle.api.Plugin
+import org.gradle.api.Project
+import org.gradle.api.artifacts.VersionCatalog
+import org.gradle.api.artifacts.VersionCatalogsExtension
+import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.dependencies
+import org.gradle.kotlin.dsl.getByType
+import org.gradle.kotlin.dsl.project
+import org.jetbrains.kotlin.gradle.dsl.KotlinBaseExtension
+
+private const val MIN_SDK = 29
+private const val JVM = 17
+
+private val Project.libs: VersionCatalog get() = extensions.getByType<VersionCatalogsExtension>().named("libs")
+private fun Project.lib(name: String) = libs.findLibrary(name).get()
+
+/** SDK levels, Java level and lint rules shared by every Android module. */
+private fun Project.android(extension: CommonExtension) {
+    extension.compileSdk { version = release(37) { minorApiLevel = 1 } }
+    extension.defaultConfig.minSdk = MIN_SDK
+    extension.defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    extension.compileOptions.sourceCompatibility = JavaVersion.VERSION_17
+    extension.compileOptions.targetCompatibility = JavaVersion.VERSION_17
+    // One rule file for all modules. A baseline exists only where old issues were frozen.
+    extension.lint.lintConfig = rootProject.file("app/lint.xml")
+    file("lint-baseline.xml").takeIf { it.isFile }?.let { extension.lint.baseline = it }
+    extensions.configure<KotlinBaseExtension> { jvmToolchain(JVM) }
+}
+
+private fun Project.unitTests() = dependencies {
+    add("testImplementation", lib("junit"))
+    add("testImplementation", lib("kotlinx-coroutines-test"))
+    add("testImplementation", testFixtures(project(":core")))
+}
+
+class AndroidApplicationPlugin : Plugin<Project> {
+    override fun apply(target: Project) = with(target) {
+        pluginManager.apply("com.android.application")
+        extensions.configure<ApplicationExtension> {
+            android(this)
+            defaultConfig.targetSdk = 35
+        }
+        unitTests()
+    }
+}
+
+/** A module below the app. The app's `perf` and `logs` builds use its `release` variant through `matchingFallbacks`. */
+class AndroidLibraryPlugin : Plugin<Project> {
+    override fun apply(target: Project) = with(target) {
+        pluginManager.apply("com.android.library")
+        extensions.configure<LibraryExtension> { android(this) }
+        unitTests()
+    }
+}
+
+/** A library with screens and injected objects. */
+class AndroidFeaturePlugin : Plugin<Project> {
+    override fun apply(target: Project) = with(target) {
+        listOf("ezer.android.library", "ezer.compose", "ezer.hilt").forEach(pluginManager::apply)
+        dependencies { add("implementation", project(":core")) }
+    }
+}
+
+class ComposePlugin : Plugin<Project> {
+    override fun apply(target: Project) = with(target) {
+        pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
+        extensions.getByType<CommonExtension>().buildFeatures.compose = true
+        dependencies {
+            add("implementation", platform(lib("compose-bom")))
+            add("implementation", lib("compose-ui"))
+            add("implementation", lib("compose-material3"))
+        }
+    }
+}
+
+class HiltPlugin : Plugin<Project> {
+    override fun apply(target: Project) = with(target) {
+        listOf("com.google.devtools.ksp", "com.google.dagger.hilt.android").forEach(pluginManager::apply)
+        dependencies {
+            add("implementation", lib("hilt-android"))
+            add("ksp", lib("hilt-compiler"))
+        }
+    }
+}
+
+class JvmLibraryPlugin : Plugin<Project> {
+    override fun apply(target: Project) = with(target) {
+        pluginManager.apply("org.jetbrains.kotlin.jvm")
+        extensions.configure<KotlinBaseExtension> { jvmToolchain(JVM) }
+        dependencies { add("testImplementation", lib("junit")) }
+    }
+}
