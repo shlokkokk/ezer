@@ -20,8 +20,8 @@ import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.sandbox.SandboxUsageReader
 import com.shlok.ezer.cap.sandbox.WorkspaceConversation
 import com.shlok.ezer.cap.sandbox.WorkspaceProject
-import com.shlok.ezer.chat.WorkspaceResolver
 import com.shlok.ezer.i18n.byteSize
+import com.shlok.ezer.cap.sandbox.workspaceKeyOf
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.ListRow
@@ -44,7 +44,7 @@ fun StorageSection(clearWebData: suspend () -> Unit) {
             { com.shlok.ezer.chat.ConversationStore.shared(context).list(includeArchived = true).map { WorkspaceConversation(it.id, it.title, it.projectId) } },
             { com.shlok.ezer.task.TaskCenterState.of(context).activeConversations.value },
             { com.shlok.ezer.chat.ProjectStore.of(context).projects.value.map { WorkspaceProject(it.id, it.name) } },
-            WorkspaceResolver.resolver(context),
+            { id -> workspaceKeyOf(context, id) },
         )
     }
     var entries by remember { mutableStateOf<List<StorageEntry>?>(null) }
