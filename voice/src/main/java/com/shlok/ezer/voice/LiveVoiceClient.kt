@@ -80,7 +80,7 @@ sealed interface LiveVoiceEvent {
 }
 
 /** Opens one session and never retries it automatically. */
-class LiveVoiceClient(
+class LiveVoiceClient internal constructor(
     http: OkHttpClient,
     private val endpoint: String,
     private val connectTimeoutMs: Long = 10_000,
@@ -131,7 +131,7 @@ class LiveVoiceClient(
     }
 }
 
-class LiveVoiceSession(
+class LiveVoiceSession internal constructor(
     private val config: LiveVoiceConfig,
     private val closeTimeoutMs: Long,
     private val noticeMatchTimeoutMs: Long = 15_000,

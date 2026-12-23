@@ -134,6 +134,7 @@ dependencies {
     testImplementation(libs.hilt.android.testing)
     kspTest(libs.hilt.compiler)
     testImplementation(testFixtures(project(":platform")))
+    testImplementation(testFixtures(project(":voice")))
     testImplementation(testFixtures(project(":device")))
     testImplementation(testFixtures(project(":task")))
     androidTestImplementation(testFixtures(project(":core")))
