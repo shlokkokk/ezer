@@ -48,7 +48,7 @@ internal fun ThinkingLevelDialog(ui: MainModelUi, onPick: (String?) -> Unit, onD
                     }
                 }
                 if (ui.effort != null && ui.effort !in ui.efforts) {
-                    Text(stringResource(R.string.model_reasoning_unavailable), style = EzerType.Hint, color = c.warn)
+                    Text(stringResource(DesignR.string.model_reasoning_unavailable), style = EzerType.Hint, color = c.warn)
                 }
                 Text(stringResource(R.string.chat_thinking_note), style = EzerType.Hint, color = c.ink3)
             }

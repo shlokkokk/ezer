@@ -1,5 +1,6 @@
 package com.shlok.ezer
 
+import com.shlok.ezer.feature.settings.R as SettingsR
 import com.shlok.ezer.feature.capsule.R as CapsuleR
 import android.content.Context
 import androidx.compose.runtime.Composable
@@ -158,7 +159,7 @@ internal fun rememberEzerSettingsSlots(
             val capsuleMode by remember(capsulePrefs) { capsulePrefs.capsuleModeChanges() }
                 .collectAsState(capsulePrefs.capsuleMode())
             val capsuleLabel = when (capsuleMode) {
-                CapsuleMode.Off -> stringResource(R.string.state_turned_off)
+                CapsuleMode.Off -> stringResource(SettingsR.string.state_turned_off)
                 CapsuleMode.DuringTasks -> stringResource(CapsuleR.string.capsule_mode_tasks)
                 CapsuleMode.Always -> stringResource(CapsuleR.string.capsule_mode_always)
             }

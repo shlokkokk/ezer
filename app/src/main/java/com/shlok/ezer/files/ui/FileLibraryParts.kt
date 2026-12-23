@@ -48,7 +48,7 @@ internal fun LibraryTopBar(canSelect: Boolean, working: Boolean, onBack: () -> U
     val enabled = canSelect && !working
     Box(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).height(60.dp)) {
         Text(
-            stringResource(R.string.file_library_title), Modifier.align(Alignment.Center).padding(horizontal = 92.dp),
+            stringResource(DesignR.string.file_library_title), Modifier.align(Alignment.Center).padding(horizontal = 92.dp),
             style = EzerType.Title, color = c.ink, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         Row(

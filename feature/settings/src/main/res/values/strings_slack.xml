@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slack_entry_subtitle">Control Ezer via private Slack DMs using Socket Mode</string>
+</resources>

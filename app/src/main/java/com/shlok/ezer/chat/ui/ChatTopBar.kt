@@ -107,7 +107,7 @@ internal fun ChatTopBar(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
-                            Icon(EzerIcons.Folder, stringResource(R.string.chat_project_shared), Modifier.size(12.dp), tint = c.ink2)
+                            Icon(EzerIcons.Folder, stringResource(DesignR.string.chat_project_shared), Modifier.size(12.dp), tint = c.ink2)
                             Text(currentProject.name, style = EzerType.Hint, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }

@@ -6,5 +6,4 @@
     <string name="voice_placeholder_answer">Type your answer, or hold to talk</string>
     <string name="voice_hold_to_talk">Hold to talk</string>
     <!-- Floating capsule: long press to talk -->
-    <string name="voice_tts_shut_down">%1$s has been shut down by the provider. Read-aloud now uses the system voice; pick another model below if you prefer.</string>
 </resources>

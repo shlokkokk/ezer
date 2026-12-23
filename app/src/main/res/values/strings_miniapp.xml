@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Mini apps: the Settings row and the developer-menu self-test. -->
-    <string name="dev_miniapp_selftest">Mini app self-test</string>
-    <string name="dev_miniapp_selftest_sub">Database and UI trial run</string>
-    <string name="dev_miniapp_selftest_running">Checking…</string>
-    <string name="dev_miniapp_selftest_passed">All checks passed</string>
-    <string name="dev_miniapp_selftest_failed">%1$d failed: %2$s</string>
     <!-- Mini app screen. miniapp_ui_* go to the page as window.ezerStrings (keys in ezer-ui.js FALLBACK). -->
     <!-- Mini apps: entry points (list page, chat cards, home-screen shortcut, capsule slot). -->
     <string name="miniapp_new_draft">"Build me a mini app: "</string>

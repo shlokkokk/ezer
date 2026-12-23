@@ -17,6 +17,7 @@ import androidx.webkit.WebViewCompat
 import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
+import com.shlok.ezer.feature.settings.R as SettingsR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.browser.AddressInput
 import com.shlok.ezer.browser.BrowserFavorites
@@ -288,8 +289,8 @@ class AndroidSelfPort(
         SelfScreen.Memory -> app.getString(DesignR.string.memory_memory)
         SelfScreen.Plans -> app.getString(DesignR.string.drawer_plans)
         SelfScreen.Browser -> app.getString(DesignR.string.drawer_browser)
-        SelfScreen.Models -> app.getString(R.string.settings_model)
-        SelfScreen.Usage -> app.getString(R.string.usage_title)
+        SelfScreen.Models -> app.getString(SettingsR.string.settings_model)
+        SelfScreen.Usage -> app.getString(SettingsR.string.usage_title)
         SelfScreen.About -> app.getString(DesignR.string.settings_about)
     }
 
