@@ -26,7 +26,6 @@ import com.shlok.ezer.plugin.DEFAULT_PERSONA_CONF
 import com.shlok.ezer.plugin.PluginDisclosure
 import com.shlok.ezer.plugin.PluginErrors
 import com.shlok.ezer.plugin.PluginInstallException
-import com.shlok.ezer.plugin.PluginInstaller
 import com.shlok.ezer.plugin.PluginManifest
 import com.shlok.ezer.plugin.PluginRecord
 import com.shlok.ezer.plugin.PluginRegistry
@@ -56,7 +55,7 @@ fun PluginsScreen(
     val plugins by registry.plugins.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val installer = remember { PluginInstaller(context.filesDir, com.shlok.ezer.platform.AppInfo.of(context).versionName) }
+    val installer = remember { registry.installer() }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     var installing by remember { mutableStateOf(false) }
     var failure by remember { mutableStateOf<Throwable?>(null) }

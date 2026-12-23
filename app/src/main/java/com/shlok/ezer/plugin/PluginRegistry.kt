@@ -28,6 +28,8 @@ class PluginRegistry(
 
     val plugins: StateFlow<List<PluginRecord>> = _plugins.asStateFlow()
 
+    fun installer() = PluginInstaller(filesDir, appVersion)
+
     private val skills = PluginSkillsProvider({ _plugins.value }, root, log)
 
     
