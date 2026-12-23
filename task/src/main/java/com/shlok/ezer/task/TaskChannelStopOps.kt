@@ -22,7 +22,7 @@ internal fun TaskService.stopChannelThread(channelId: String, threadId: String) 
 internal fun ChannelPeer?.sameThread(peer: ChannelPeer) =
     this != null && channelId == peer.channelId && threadId == peer.threadId
 
-internal suspend fun replyStopped(outbox: Outbox, channel: Channel, peer: ChannelPeer, messageId: String, stopped: Int) {
+suspend fun replyStopped(outbox: Outbox, channel: Channel, peer: ChannelPeer, messageId: String, stopped: Int) {
     val text = if (stopped > 0) tr(R.string.channel_stop_reply, stopped) else tr(R.string.channel_stop_none)
     try {
         outbox.deliver(channel, peer, Delivery.Notice("stopped:${peer.channelId}:$messageId", peer.threadId, text))

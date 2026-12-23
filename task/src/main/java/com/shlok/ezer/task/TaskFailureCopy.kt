@@ -6,7 +6,7 @@ import com.shlok.ezer.core.agent.GuardWhy
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.i18n.tr
 
-internal fun failureText(code: FailureCode): String = when (code) {
+fun failureText(code: FailureCode): String = when (code) {
     is FailureCode.StepLimit -> tr(R.string.task_fail_step_limit, code.maxSteps)
     FailureCode.CloseoutNoResult -> tr(R.string.task_fail_closeout_no_result)
     is FailureCode.NoNewData -> tr(R.string.task_fail_no_new_data, code.limit)

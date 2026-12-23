@@ -207,7 +207,7 @@ class TaskRun(
             EzerLog.w(TAG, "could not refresh stage notification", e)
         }
     }
-    internal var provenance = RunProvenance()
+    var provenance = RunProvenance()
     
     @Volatile internal var conversationEpoch: Long = 0L
     internal var triggerWindowKey: String? = null
@@ -222,7 +222,7 @@ class TaskRun(
     
     internal var feedTitle: String? = null
     
-    internal val shownGoal: String get() = triggerCondition ?: feedTitle ?: PageValues.plain(goal)
+    val shownGoal: String get() = triggerCondition ?: feedTitle ?: PageValues.plain(goal)
     internal var triggerThreadId: String? = null
     internal var mcpExternalId: String? = null
     

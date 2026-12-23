@@ -250,7 +250,7 @@ class TaskService : Service() {
 
     companion object {
         
-        internal fun ensureChannels(context: Context) {
+        fun ensureChannels(context: Context) {
             val nm = context.getSystemService(NotificationManager::class.java)
             val names = mapOf(CHANNEL_PROGRESS to tr(R.string.channel_progress), CHANNEL_RESULT to tr(R.string.channel_result), CHANNEL_ATTENTION to tr(R.string.channel_attention), CHANNEL_COMPUTER to tr(R.string.channel_computer))
             nm.deleteNotificationChannel(OLD_CHANNEL_RESULT)
@@ -258,7 +258,7 @@ class TaskService : Service() {
         }
 
         
-        internal fun clearStaleAttention(context: Context) = runCatching {
+        fun clearStaleAttention(context: Context) = runCatching {
             val nm = context.getSystemService(NotificationManager::class.java)
             nm.activeNotifications.filter { staleAttention(it.notification.channelId, it.notification.actions?.isNotEmpty() == true) }
                 .forEach { nm.cancel(it.tag, it.id) }
@@ -267,22 +267,22 @@ class TaskService : Service() {
         
         internal fun staleAttention(channel: String?, hasActions: Boolean) = channel == CHANNEL_ATTENTION && hasActions
 
-        internal fun openApp(context: Context, threadId: String? = null): PendingIntent = PendingIntent.getActivity(
+        fun openApp(context: Context, threadId: String? = null): PendingIntent = PendingIntent.getActivity(
             context, threadId?.hashCode() ?: 0, openAppIntent(context, threadId),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
         
-        internal fun openAppIntent(context: Context, threadId: String? = null): Intent =
+        fun openAppIntent(context: Context, threadId: String? = null): Intent =
             (context.applicationContext as? AppLaunchPort.Owner)?.appLaunchPort?.openConversationIntent(threadId)
                 ?: (context.packageManager.getLaunchIntentForPackage(context.packageName) ?: Intent())
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
         
-        internal fun nextResultId() = ID_RESULT_FIRST + resultCount.getAndIncrement() % RESULT_IDS
+        fun nextResultId() = ID_RESULT_FIRST + resultCount.getAndIncrement() % RESULT_IDS
 
         
-        internal fun notifyDelivery(context: Context, delivery: Delivery, resultId: Int, ownResult: Boolean = true): SendOutcome {
+        fun notifyDelivery(context: Context, delivery: Delivery, resultId: Int, ownResult: Boolean = true): SendOutcome {
             val nm = context.getSystemService(NotificationManager::class.java)
             val foreground = (context.applicationContext as? AppLaunchPort.Owner)?.appLaunchPort?.isForeground == true
             when (delivery) {
@@ -579,7 +579,7 @@ class TaskService : Service() {
             )
         }
 
-        internal fun TaskState.isActive() = when (this) {
+        fun TaskState.isActive() = when (this) {
             TaskState.Idle, is TaskState.Succeeded, is TaskState.Failed, TaskState.Cancelled -> false
             else -> true
         }

@@ -127,7 +127,7 @@ internal fun helperStatusMessage(status: String): String = when (status) {
     else -> "Could not access the device file ($status)."
 }
 
-internal class AndroidDeviceFiles(
+class AndroidDeviceFiles(
     private val hub: HelperHub,
     private val directoryStore: DeviceDirectoryStore,
     private val copies: DeviceWorkspaceImports,

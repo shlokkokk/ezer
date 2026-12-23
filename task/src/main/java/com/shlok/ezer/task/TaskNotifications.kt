@@ -255,4 +255,4 @@ internal fun TaskService.action(run: TaskRun, title: String, action: String, cod
     return Notification.Action.Builder(null, title, pi).build()
 }
 
-internal fun TaskService.openApp(threadId: String? = null) = openApp(this, threadId)
+fun TaskService.openApp(threadId: String? = null) = openApp(this, threadId)

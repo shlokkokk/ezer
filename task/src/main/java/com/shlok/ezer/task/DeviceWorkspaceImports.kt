@@ -19,7 +19,7 @@ import java.io.InputStream
 import java.util.UUID
 
 /** Import both kinds of device grants into the same inbox and history. */
-internal class DeviceWorkspaceImports(
+class DeviceWorkspaceImports(
     private val dirs: SandboxDirs,
     private val freeBytes: () -> Long,
     private val imports: DeviceImportStore,

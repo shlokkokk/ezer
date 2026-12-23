@@ -5,7 +5,7 @@ import com.shlok.ezer.cap.phone.shell.AppsAfterTask
 import com.shlok.ezer.core.screen.uistate.AfterTaskMarks
 import com.shlok.ezer.shell.IEzerShell
 
-internal object AppsAfterTaskEnd {
+object AppsAfterTaskEnd {
     private const val TAG = "AppsAfterTask"
 
     
