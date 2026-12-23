@@ -7,11 +7,6 @@
     <string name="dev_miniapp_selftest_running">Checking…</string>
     <string name="dev_miniapp_selftest_passed">All checks passed</string>
     <string name="dev_miniapp_selftest_failed">%1$d failed: %2$s</string>
-    <string name="tool_miniapp_open">Open mini app</string>
-    <string name="tool_miniapp_query">Query mini app</string>
-    <string name="tool_miniapp_run">Use mini app</string>
-    <string name="tool_miniapp_undo">Undo mini app change</string>
-    <string name="tool_miniapp_save">Save mini app</string>
     <!-- Mini app screen. miniapp_ui_* go to the page as window.ezerStrings (keys in ezer-ui.js FALLBACK). -->
     <string name="miniapp_ui_submit">Submit</string>
     <string name="miniapp_ui_saved">Saved</string>

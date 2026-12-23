@@ -107,7 +107,7 @@ Run Settings › Phone control › **Compatibility self-check** to test a device
 
 ## Languages
 
-Ezer is English-first. All UI text lives in Android string resources (`app/src/main/res/values/`), so additional languages can be added as drop-in resource folders without code changes.
+Ezer is English-first. All UI text lives in Android string resources (`res/values/` of each module), so additional languages can be added as drop-in resource folders without code changes.
 
 ## How it works
 

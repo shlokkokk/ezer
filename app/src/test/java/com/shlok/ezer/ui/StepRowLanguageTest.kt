@@ -1,6 +1,6 @@
 package com.shlok.ezer.ui
 
-import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.UiText
 import com.shlok.ezer.i18n.UiTexts
 import org.junit.Assert.assertEquals
@@ -17,7 +17,7 @@ class StepRowLanguageTest {
     fun setUp() {
         UiText.source = object : UiTexts {
             override fun string(id: Int, args: Array<out Any?>): String =
-                if (id == R.string.ui_locale) "en" else ""
+                if (id == PlatformR.string.ui_locale) "en" else ""
 
             override fun plural(id: Int, count: Int, args: Array<out Any?>): String = ""
         }
@@ -73,7 +73,7 @@ class StepRowLanguageTest {
     fun testStepRowTextShowsJapaneseReasonUnderJapaneseUi() {
         UiText.source = object : UiTexts {
             override fun string(id: Int, args: Array<out Any?>): String =
-                if (id == R.string.ui_locale) "ja" else ""
+                if (id == PlatformR.string.ui_locale) "ja" else ""
 
             override fun plural(id: Int, count: Int, args: Array<out Any?>): String = ""
         }

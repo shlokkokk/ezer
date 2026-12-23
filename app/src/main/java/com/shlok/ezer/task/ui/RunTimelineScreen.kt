@@ -1,6 +1,7 @@
 package com.shlok.ezer.task.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.trPlural
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -192,7 +193,7 @@ private fun HeaderGroup(h: TimelineHeader, stepCount: Int, onShareRecord: () -> 
             Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 13.dp, bottom = 13.dp)) {
                 val ids = h.confirmedIds
                 Text(if (ids == null) stringResource(R.string.timeline_criteria) else
-                    stringResource(R.string.chat_confirmed_goals, ids.size, h.criteria.size), style = EzerType.Label, color = c.ink3)
+                    stringResource(PlatformR.string.chat_confirmed_goals, ids.size, h.criteria.size), style = EzerType.Label, color = c.ink3)
                 h.criteria.forEachIndexed { i, text ->
                     Text(
                         if (ids != null) "${if (i + 1 in ids) "✓" else "○"}  $text" else if (h.criteria.size > 1) "${i + 1}. $text" else text, Modifier.padding(top = 4.dp),
@@ -319,7 +320,7 @@ private fun TimelineRow(s: TimelineStep, first: Boolean, last: Boolean, vm: RunT
                 if (showResult) s.result?.let { result ->
                     val (bg, fg) = when {
                         failed -> c.badSoft to c.bad
-                        result == stringResource(R.string.result_effective) -> c.okSoft to c.ok
+                        result == stringResource(PlatformR.string.result_effective) -> c.okSoft to c.ok
                         else -> c.neutralSoft to c.ink2
                     }
                     Text(

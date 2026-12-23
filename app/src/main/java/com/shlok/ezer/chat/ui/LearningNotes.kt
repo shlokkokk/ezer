@@ -1,6 +1,7 @@
 package com.shlok.ezer.chat.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.chat.Exchange
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Column
@@ -33,7 +34,7 @@ internal fun LazyListScope.learningNotes(index: Int, ex: Exchange, vm: ChatViewM
                     if (n.draftId != null) Link(stringResource(R.string.take_a_look)) { vm.viewSkill(n) }
                     if (n.suspended != null) {
                         Link(stringResource(R.string.restore)) { vm.restoreSkill(runId, n) }
-                        Link(stringResource(R.string.confirm_delete)) { vm.deleteSkill(runId, n) }
+                        Link(stringResource(PlatformR.string.confirm_delete)) { vm.deleteSkill(runId, n) }
                     }
                 }
             }

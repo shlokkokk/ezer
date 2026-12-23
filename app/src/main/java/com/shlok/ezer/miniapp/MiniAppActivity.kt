@@ -47,6 +47,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
 import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.core.miniapp.MiniAppEntry
 import com.shlok.ezer.core.miniapp.MiniAppManifest
 import com.shlok.ezer.core.miniapp.MiniAppStore
@@ -491,7 +492,7 @@ class MiniAppActivity : ComponentActivity() {
             try {
                 startActivity(Intent.createChooser(send, null))
             } catch (_: ActivityNotFoundException) {
-                Toast.makeText(this@MiniAppActivity, R.string.viewer_no_share_app, Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@MiniAppActivity, PlatformR.string.viewer_no_share_app, Toast.LENGTH_SHORT).show()
             }
         }
 

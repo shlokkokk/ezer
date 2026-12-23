@@ -1,6 +1,6 @@
 package com.shlok.ezer.i18n
 
-import com.shlok.ezer.R
+import com.shlok.ezer.platform.R
 import com.shlok.ezer.core.frontdesk.ActionKind
 import com.shlok.ezer.core.frontdesk.DeskEvent
 

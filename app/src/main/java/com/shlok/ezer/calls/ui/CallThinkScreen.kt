@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelRole
@@ -316,7 +317,7 @@ fun CallThinkScreen(
                         if (fromRaw >= 0 && toRaw >= 0) catalog.moveThinkFallback(fromRaw, toRaw)
                     })
                 }
-                add(SheetAction(stringResource(R.string.confirm_delete), destructive = true) {
+                add(SheetAction(stringResource(PlatformR.string.confirm_delete), destructive = true) {
                     // Find actual index in s.thinkOwnFallbacks in case stale IDs were filtered
                     val rawIndex = s.thinkOwnFallbacks.indexOf(cfg.id)
                     if (rawIndex >= 0) catalog.removeThinkFallback(rawIndex)

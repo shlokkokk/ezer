@@ -1,6 +1,7 @@
 package com.shlok.ezer.settings.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Alignment
@@ -87,7 +88,7 @@ object SandboxCopy {
 
     
     fun resetSubtitle(s: SandboxStatus): String = when (s) {
-        is SandboxStatus.Installing -> tr(R.string.runtime_preparing)
+        is SandboxStatus.Installing -> tr(PlatformR.string.runtime_preparing)
         is SandboxStatus.Broken -> tr(R.string.sandbox_broken, s.reason)
         else -> tr(R.string.sandbox_reset_sub)
     }

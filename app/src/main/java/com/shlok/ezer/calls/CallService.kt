@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.contracts.AppIntentExtras
 import com.shlok.ezer.platform.AppLaunch
 import kotlinx.coroutines.CoroutineScope
@@ -79,7 +80,7 @@ internal class CallNotifications(private val context: Context) {
             .setOnlyAlertOnce(true).setOngoing(true).setVisibility(Notification.VISIBILITY_PRIVATE)
             .setContentIntent(openCalls)
             .addAction(Notification.Action.Builder(null,
-                context.getString(if (ringing) R.string.calls_cancel_ai_answer else R.string.calls_takeover), takeOver).build())
+                context.getString(if (ringing) R.string.calls_cancel_ai_answer else PlatformR.string.calls_takeover), takeOver).build())
         manager?.notify(ID, builder.build()) ?: return false
         true
     }.getOrDefault(false)

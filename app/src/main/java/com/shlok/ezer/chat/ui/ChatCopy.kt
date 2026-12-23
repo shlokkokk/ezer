@@ -3,6 +3,7 @@ package com.shlok.ezer.chat.ui
 import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.core.miniapp.PageValues
@@ -44,16 +45,16 @@ object ChatCopy {
 
     
     val promos get() = listOf(
-        Example(ExampleKind.Web, tr(R.string.chat_example_github_star_title), tr(R.string.chat_example_github_star)),
-        Example(ExampleKind.Follow, tr(R.string.chat_example_follow_title), tr(R.string.chat_example_follow)),
-        Example(ExampleKind.GroupChat, tr(R.string.chat_example_group_summary_title), tr(R.string.chat_example_group_summary)),
+        Example(ExampleKind.Web, tr(PlatformR.string.chat_example_github_star_title), tr(PlatformR.string.chat_example_github_star)),
+        Example(ExampleKind.Follow, tr(PlatformR.string.chat_example_follow_title), tr(PlatformR.string.chat_example_follow)),
+        Example(ExampleKind.GroupChat, tr(PlatformR.string.chat_example_group_summary_title), tr(PlatformR.string.chat_example_group_summary)),
         Example(ExampleKind.Share, tr(R.string.chat_example_share_title), tr(R.string.chat_example_share)),
     )
 
     
     val examples get() = listOf(
-        Example(ExampleKind.Alarm, tr(R.string.chat_example_alarms_title), tr(R.string.chat_example_alarms)),
-        Example(ExampleKind.Schedule, tr(R.string.chat_example_schedule_title), tr(R.string.chat_example_schedule)),
+        Example(ExampleKind.Alarm, tr(PlatformR.string.chat_example_alarms_title), tr(PlatformR.string.chat_example_alarms)),
+        Example(ExampleKind.Schedule, tr(PlatformR.string.chat_example_schedule_title), tr(PlatformR.string.chat_example_schedule)),
     )
 
     fun recommendationSeeds(): List<Pair<String, String>> = examples.map { it.title to it.prompt }

@@ -2,6 +2,7 @@ package com.shlok.ezer.settings.ui
 
 import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.agent.GoalChecklist
 import com.shlok.ezer.core.agent.RunProgress
@@ -46,7 +47,7 @@ object StatusCopy {
 
     
     fun accessibilityUnavailable(enabled: Boolean): String =
-        tr(if (enabled) R.string.task_a11y_not_running else R.string.task_no_a11y)
+        tr(if (enabled) PlatformR.string.task_a11y_not_running else PlatformR.string.task_no_a11y)
 
     
     fun directFix(p: Problem): Fix? = when (p) {
@@ -182,18 +183,18 @@ object StatusCopy {
     }
 
     
-    fun sandboxCommand(command: String, network: Boolean): String = sandboxLine(tr(R.string.sandbox_command_prefix), command, 40, network)
+    fun sandboxCommand(command: String, network: Boolean): String = sandboxLine(tr(PlatformR.string.sandbox_command_prefix), command, 40, network)
 
     
-    fun sandboxScript(network: Boolean): String = tr(R.string.sandbox_script) + if (network) " · $SANDBOX_ONLINE" else ""
+    fun sandboxScript(network: Boolean): String = tr(PlatformR.string.sandbox_script) + if (network) " · $SANDBOX_ONLINE" else ""
 
     
     fun sandboxProgress(text: String, network: Boolean): String = sandboxLine("", text, 60, network)
 
-    val SANDBOX_ONLINE: String get() = tr(R.string.sandbox_online)
+    val SANDBOX_ONLINE: String get() = tr(PlatformR.string.sandbox_online)
 
     
-    val RUNTIME_PREPARING: String get() = tr(R.string.runtime_preparing)
+    val RUNTIME_PREPARING: String get() = tr(PlatformR.string.runtime_preparing)
 
     private fun sandboxLine(prefix: String, text: String, max: Int, network: Boolean): String {
         val one = com.shlok.ezer.cap.sandbox.BridgeProtocol.cleanProgress(text.replace(Regex("\\s+"), " "))

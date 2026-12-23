@@ -1,6 +1,7 @@
 package com.shlok.ezer.settings.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.trPlural
 import androidx.compose.foundation.Canvas
@@ -162,8 +163,8 @@ object UsageCopy {
 
     
     fun date(d: LocalDate, today: LocalDate): String =
-        if (d.year == today.year) tr(R.string.date_month_day, d.monthValue, d.month.getDisplayName(java.time.format.TextStyle.SHORT, uiLocale()), d.dayOfMonth)
-        else tr(R.string.date_year_month_day, d.year, d.monthValue, d.month.getDisplayName(java.time.format.TextStyle.SHORT, uiLocale()), d.dayOfMonth)
+        if (d.year == today.year) tr(PlatformR.string.date_month_day, d.monthValue, d.month.getDisplayName(java.time.format.TextStyle.SHORT, uiLocale()), d.dayOfMonth)
+        else tr(PlatformR.string.date_year_month_day, d.year, d.monthValue, d.month.getDisplayName(java.time.format.TextStyle.SHORT, uiLocale()), d.dayOfMonth)
 
     
     fun rangeText(range: UsageRange, today: LocalDate): String = when (range) {

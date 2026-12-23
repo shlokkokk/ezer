@@ -2,7 +2,7 @@ package com.shlok.ezer.i18n
 
 import android.content.Context
 import android.content.res.Configuration
-import com.shlok.ezer.R
+import com.shlok.ezer.platform.R
 import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.core.agent.GateReason
 import com.shlok.ezer.core.agent.QuoteMessage

@@ -44,11 +44,8 @@
     <string name="confirmation_locked_hint">Unlock to see the recipient and content</string>
     <string name="action_reply">Reply</string>
     <string name="reply_hint">Type your answer</string>
-    <string name="ui_locale">en</string>
     <string name="list_sep">", "</string>
     <string name="sentence_sep">" "</string>
-    <string name="date_month_day">%2$s %3$d</string>
-    <string name="date_year_month_day">%3$s %4$d, %1$d</string>
     <string name="ok_got_it">Got it</string>
     <string name="cancel">Cancel</string>
     <string name="model_reasoning_title">Thinking effort · %1$s</string>
@@ -170,14 +167,6 @@
     <string name="drawer_project_env_invalid">Line %1$s is not valid: use NAME=value; names use letters, digits and _ and cannot be PATH, HOME, proxy or other built-in names.</string>
     <string name="chat_project_shared">Project</string>
     <string name="desk_report_line">%1$s: %2$s</string>
-    <string name="desk_report_started">Started</string>
-    <string name="desk_report_needs_answer">Asking you: %1$s</string>
-    <string name="desk_report_needs_confirm">Needs your OK on the phone</string>
-    <string name="desk_report_needs_takeover">Needs you to take over on the phone</string>
-    <string name="desk_report_needs_prerequisite">Needs you to sort something out on the phone first</string>
-    <string name="desk_report_succeeded">Done: %1$s</string>
-    <string name="desk_report_failed">Didn\'t work out: %1$s</string>
-    <string name="desk_report_cancelled">Cancelled</string>
     <string name="desk_task_not_started">The task never started. Open Ezer and try again.</string>
     <string name="sheet_no_matches">No matches</string>
     <string name="drawer_project_new_short">New</string>

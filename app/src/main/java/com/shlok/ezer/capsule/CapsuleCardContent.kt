@@ -1,6 +1,7 @@
 package com.shlok.ezer.capsule
 
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import android.graphics.Bitmap
 import android.graphics.Rect
@@ -67,7 +68,7 @@ object CardCopy {
     val DECLINE: String get() = tr(R.string.action_decline)
     val SEE_PROCESS: String get() = tr(R.string.card_see_process)
     val BACK_TO_EZER: String get() = tr(R.string.card_back_to_ezer)
-    val SEND: String get() = tr(R.string.chat_send)
+    val SEND: String get() = tr(PlatformR.string.chat_send)
     val NEW_CHAT: String get() = tr(R.string.chat_new)
     val CONTINUE_LAST: String get() = tr(R.string.card_continue_last)
     val COLLAPSE: String get() = tr(R.string.collapse)

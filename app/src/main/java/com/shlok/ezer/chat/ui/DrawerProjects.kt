@@ -1,6 +1,7 @@
 package com.shlok.ezer.chat.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.rotate
 import androidx.compose.foundation.clickable
@@ -226,7 +227,7 @@ internal fun DeleteProjectDialog(
         text = { Text(body, Modifier.testTag("delete-project-body")) },
         confirmButton = {
             TextButton(onClick = onConfirm, Modifier.testTag("confirm-delete-project")) {
-                Text(stringResource(R.string.confirm_delete), color = EzerTheme.colors.bad)
+                Text(stringResource(PlatformR.string.confirm_delete), color = EzerTheme.colors.bad)
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },

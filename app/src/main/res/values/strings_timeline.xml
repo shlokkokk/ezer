@@ -16,9 +16,6 @@
     <string name="result_error_detail">Error: %1$s</string>
     <string name="result_error">Error</string>
     <string name="result_error_prefix">Error</string>
-    <string name="result_effective">Worked</string>
-    <string name="result_unchanged">No change</string>
-    <string name="result_completed">Done</string>
     <string name="guard_stop">Guard stopped</string>
     <string name="guard_warn">Guard warning</string>
     <string name="guard_with_what">%1$s: %2$s</string>
@@ -81,7 +78,6 @@
         <item quantity="one">Viewed %1$d time</item>
         <item quantity="other">Viewed %1$d times</item>
     </plurals>
-    <string name="effect_small_change">Changed a little</string>
     <string name="timeline_step_screen">Screen at step %1$d</string>
     <string name="timeline_export">Export usage records</string>
     <string name="timeline_export_hint">Save the token usage of each model reply and context compaction events as JSONL.</string>

@@ -1,6 +1,7 @@
 package com.shlok.ezer.chat
 
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.uiLocale
 import com.shlok.ezer.i18n.ConfirmationUiCopy
@@ -93,7 +94,7 @@ internal object ChatReduce {
 
     
     
-    internal fun failedLabel(a: RunEvent.Activity) = TaskUiCopy.declinedLabel(a.effect) ?: tr(R.string.step_failed)
+    internal fun failedLabel(a: RunEvent.Activity) = TaskUiCopy.declinedLabel(a.effect) ?: tr(PlatformR.string.step_failed)
 
     internal fun rows(ex: Exchange, toolLabel: (String) -> String, appLabel: (String) -> String): List<StepRow> {
         val out = mutableListOf<StepRow>()

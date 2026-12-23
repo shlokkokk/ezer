@@ -2,6 +2,7 @@ package com.shlok.ezer.task.ui
 
 import com.shlok.ezer.core.safety.guard.GuardCode
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunMetrics
@@ -276,9 +277,9 @@ class RunTimelineViewModel(
                 TaskUiCopy.declinedLabel(code)?.takeIf { NOT_COUNTED.containsMatchIn(json) }
                     ?: ERROR_LABELS[code]?.let { tr(R.string.result_error_detail, it) } ?: tr(R.string.result_error)
             }
-            changed == true -> tr(R.string.result_effective)
-            changed == false -> tr(R.string.result_unchanged)
-            else -> tr(R.string.result_completed)
+            changed == true -> tr(PlatformR.string.result_effective)
+            changed == false -> tr(PlatformR.string.result_unchanged)
+            else -> tr(PlatformR.string.result_completed)
         }
 
         private fun guardTags(json: String): List<Tag> = guardObjects(json).mapNotNull { o ->

@@ -1,6 +1,6 @@
 package com.shlok.ezer.i18n
 
-import com.shlok.ezer.R
+import com.shlok.ezer.platform.R
 import com.shlok.ezer.core.cap.web.KeptPageClose
 import com.shlok.ezer.i18n.tr
 

@@ -1,7 +1,7 @@
 package com.shlok.ezer.i18n
 
 import android.content.res.Resources
-import com.shlok.ezer.R
+import com.shlok.ezer.platform.R
 import java.util.Locale
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes

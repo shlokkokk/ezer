@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="queue_ahead">
+        <item quantity="one">Queued: %1$d task ahead</item>
+        <item quantity="other">Queued: %1$d tasks ahead</item>
+    </plurals>
+    <string name="task_no_a11y">Ezer’s accessibility service is off. Turn on Ezer under Accessibility in system settings.</string>
+    <string name="task_a11y_not_running">Ezer’s accessibility service is enabled, but Android hasn’t connected it. Turn Ezer off and on again under Accessibility in system settings. If Android blocks it, allow restricted settings in Ezer’s app info first.</string>
+</resources>

@@ -4,6 +4,7 @@ import com.shlok.ezer.i18n.ClockFormat
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.trPlural
 import android.content.Context
@@ -141,7 +142,7 @@ fun PlansScreen(
                 },
                 SheetAction(tr(R.string.plans_edit_time)) { editing = plan },
                 SheetAction(tr(R.string.plans_copy)) { copying = plan },
-                SheetAction(tr(R.string.confirm_delete), destructive = true) { deleting = plan },
+                SheetAction(tr(PlatformR.string.confirm_delete), destructive = true) { deleting = plan },
             ),
             onDismiss = { acting = null },
         )
@@ -192,7 +193,7 @@ fun PlansScreen(
         EzerDialog(onDismissRequest = { deleting = null }, title = { Text(tr(R.string.plans_delete_title)) },
             text = { Text(feedTitles[plan.id] ?: plan.goal) },
             confirmButton = { TextButton(onClick = { act { TriggerRuntime.remove(context, plan.id) }; deleting = null }) {
-                Text(tr(R.string.confirm_delete), color = EzerTheme.colors.bad)
+                Text(tr(PlatformR.string.confirm_delete), color = EzerTheme.colors.bad)
             } }, dismissButton = { TextButton(onClick = { deleting = null }) { Text(tr(R.string.cancel)) } })
     }
 }
@@ -232,7 +233,7 @@ private fun PlanRow(plan: TriggerDefinition, title: String, last: TriggerWindow?
         PlanRowStatus.RunningNow -> tr(R.string.plans_running_now)
         PlanRowStatus.Done -> tr(R.string.plans_done)
         PlanRowStatus.Checked -> tr(R.string.plans_checked)
-        PlanRowStatus.Failed -> tr(R.string.step_failed)
+        PlanRowStatus.Failed -> tr(PlatformR.string.step_failed)
         PlanRowStatus.ResultPending -> tr(R.string.plans_result_pending)
         PlanRowStatus.Paused -> tr(R.string.chat_paused)
     }
@@ -350,7 +351,7 @@ private fun windowLabel(w: TriggerWindow): String = when (w.state) {
         CONDITION_PLAN_DISABLED -> tr(R.string.trace_cancelled)
         else -> tr(R.string.plans_unchanged)
     }
-    TriggerWindowState.Failed -> failedReason(w)?.let { tr(R.string.plans_failed_reason, it) } ?: tr(R.string.step_failed)
+    TriggerWindowState.Failed -> failedReason(w)?.let { tr(R.string.plans_failed_reason, it) } ?: tr(PlatformR.string.step_failed)
     TriggerWindowState.Unknown -> tr(R.string.plans_result_pending)
     TriggerWindowState.Claimed, TriggerWindowState.Dispatched, TriggerWindowState.ActionDispatched -> tr(R.string.plans_running_now)
 }

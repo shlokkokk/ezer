@@ -2,6 +2,7 @@ package com.shlok.ezer.cap.sandbox
 
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import android.content.Context
 import android.os.Build
@@ -47,7 +48,7 @@ internal val InstallStep.label: String get() = when (this) {
     InstallStep.Extract -> tr(R.string.install_extract)
     InstallStep.Configure -> tr(R.string.install_configure)
     InstallStep.Skills -> tr(R.string.install_skills)
-    InstallStep.Done -> tr(R.string.result_completed)
+    InstallStep.Done -> tr(PlatformR.string.result_completed)
 }
 
 private val TRANSIENT_APK_ERRORS = listOf(

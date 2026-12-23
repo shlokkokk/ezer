@@ -2,6 +2,7 @@ package com.shlok.ezer.memory.ui
 
 import androidx.compose.ui.platform.LocalContext
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.ui.components.keepsKeyboard
@@ -168,7 +169,7 @@ internal fun MemoryEntries(
             listOf(
                 SheetAction(stringResource(R.string.edit_it)) { editing = r },
                 SheetAction(if (r.pinned) stringResource(R.string.unpin) else stringResource(R.string.pin)) { vm.setPinned(r.id, !r.pinned) },
-                SheetAction(stringResource(R.string.confirm_delete), destructive = true) { vm.delete(r.id) },
+                SheetAction(stringResource(PlatformR.string.confirm_delete), destructive = true) { vm.delete(r.id) },
             ),
             onDismiss = { acting = null },
         )

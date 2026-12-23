@@ -4,6 +4,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.remember
 import dev.chrisbanes.haze.HazeState
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.ui.components.DirectionalIcon
 import androidx.compose.ui.res.stringResource
@@ -129,7 +130,7 @@ internal fun SelectBar(
             }
         }
         TextButton(onClick = onDelete, enabled = selectedCount > 0, modifier = Modifier.testTag("drawer-delete-selected")) {
-            Text(stringResource(R.string.confirm_delete), style = EzerType.Label, color = if (selectedCount > 0) c.bad else c.ink3)
+            Text(stringResource(PlatformR.string.confirm_delete), style = EzerType.Label, color = if (selectedCount > 0) c.bad else c.ink3)
         }
     }
 }

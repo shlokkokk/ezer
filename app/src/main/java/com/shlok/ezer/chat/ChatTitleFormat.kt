@@ -1,6 +1,7 @@
 package com.shlok.ezer.chat
 
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.core.agent.AttachmentLines
 import com.shlok.ezer.core.agent.QuoteMessage
@@ -10,7 +11,7 @@ import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.trPlural
 
 object ChatTitleFormat {
-    private val TAG: String get() = tr(R.string.screen_tag)
+    private val TAG: String get() = tr(PlatformR.string.screen_tag)
     private val imageExtensions = setOf("png", "jpg", "jpeg", "webp", "gif", "bmp", "heic", "heif")
 
     fun isPhotoFileName(name: String): Boolean =

@@ -223,24 +223,15 @@
     <string name="voice_test_ok">Playing the test line.</string>
     <string name="voice_test_failed">The test failed: %1$s</string>
     <string name="voice_footer">Answers are sent to the speech service when you read them. Auto-read and speaking on its own are off by default.</string>
-    <string name="tool_speak">Speak</string>
     <string name="voice_playing">Speaking…</string>
     <string name="voice_loading">Preparing the voice…</string>
     <string name="voice_play_failed">Could not play the voice: %1$s</string>
-    <string name="tool_audio_generate">Generate speech</string>
-    <string name="tool_audio_save">Save audio</string>
-    <string name="tool_share_audio">Share audio to app</string>
-    <string name="tool_audio_transcribe">Transcribe audio</string>
     <string name="role_image">Image model</string>
     <string name="image_hint">Pick a model that can make pictures, and Ezer can create images in the conversation. Images stay in that conversation’s workspace.</string>
     <string name="image_none">Don’t use</string>
     <string name="image_none_sub">Ezer won’t make pictures</string>
     <string name="image_service_delete">Delete this image service</string>
     <string name="image_test_failed">The test failed: %1$s</string>
-    <string name="tool_image_generate">Generate image</string>
-    <string name="tool_image_edit">Edit image</string>
-    <string name="tool_image_save">Save image</string>
-    <string name="tool_share_image">Share image to app</string>
 
     <!-- Model groups -->
     <string name="models_groups">Model groups</string>
@@ -282,10 +273,6 @@
     <string name="models_group_used_by">Used as %1$s</string>
     <string name="models_group_member_context">Context</string>
     <string name="model_not_chat_capable">Ezer can’t use this model for chat. You can still mark it as speech-only below.</string>
-    <string name="tool_video_frames">Look at video</string>
-    <string name="tool_video_info">Video info</string>
-    <string name="tool_video_save">Save video</string>
-    <string name="tool_share_video">Share video to app</string>
     <string name="role_video">Video model</string>
     <string name="video_hint">Pick a model that can make videos, and Ezer can turn your description into a short video. Say the length and aspect ratio in the chat; each video is billed by the provider.</string>
     <string name="video_none">Don’t use</string>
@@ -295,7 +282,6 @@
     <string name="video_test_no_key">no usable API Key</string>
     <string name="video_test_note">Makes one shortest video for real; the service bills it and it can take a few minutes.</string>
     <string name="video_choice_stale">The service you chose before can no longer generate videos (it was removed or its address changed). Pick one below; until then Ezer won’t generate videos.</string>
-    <string name="tool_video_generate">Generate video</string>
     <string name="provider_nickname_label">Account nickname</string>
     <string name="provider_rename_title">Rename account</string>
     <string name="provider_nickname_hint">Optional, e.g. Work or Personal</string>

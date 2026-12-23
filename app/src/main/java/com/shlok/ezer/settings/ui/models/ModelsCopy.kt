@@ -1,6 +1,7 @@
 package com.shlok.ezer.settings.ui.models
 
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.core.model.oauth.AccountSignInException
 import com.shlok.ezer.core.model.oauth.AccountSignInFailure
 import com.shlok.ezer.i18n.tr
@@ -132,7 +133,7 @@ object ModelsCopy {
     val REFRESH: String get() = tr(R.string.refresh)
     val IN_USE: String get() = tr(R.string.models_in_use)
     val DELETE: String get() = tr(R.string.models_delete)
-    val DELETE_CONFIRM: String get() = tr(R.string.confirm_delete)
+    val DELETE_CONFIRM: String get() = tr(PlatformR.string.confirm_delete)
     val CHATGPT_TITLE: String get() = tr(R.string.chatgpt_use_plan_title)
     val CHATGPT_BODY: String get() = tr(R.string.chatgpt_use_plan_body)
     val CHATGPT_CONTINUE: String get() = tr(R.string.chatgpt_continue)

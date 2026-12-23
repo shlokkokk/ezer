@@ -2,6 +2,7 @@ package com.shlok.ezer.capsule.ui
 
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import android.content.Context
 import androidx.compose.foundation.background
@@ -491,7 +492,7 @@ private fun AskField(chat: PageChat, hint: String, stop: (() -> Unit)?) {
             Box(
                 Modifier.testTag("page-ask-send").size(32.dp).clip(EzerShapes.Pill).background(if (canSend) c.ink else c.ink3.copy(alpha = 0.3f))
                     .clickable(enabled = canSend, role = Role.Button, onClick = chat::send)
-                    .semantics { contentDescription = tr(R.string.chat_send) },
+                    .semantics { contentDescription = tr(PlatformR.string.chat_send) },
                 contentAlignment = Alignment.Center,
             ) { Icon(EzerIcons.Up, null, Modifier.size(16.dp), tint = c.bg) }
         }
