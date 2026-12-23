@@ -32,7 +32,6 @@ import com.shlok.ezer.core.learn.skills.SkillOrigin
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.memory.ui.MemoryViewModel
 import com.shlok.ezer.memory.SkillImportFlow
-import com.shlok.ezer.ui.MainActivity
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.EmptyNote

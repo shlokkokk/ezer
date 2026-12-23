@@ -40,8 +40,6 @@ feature:mcp -> feature:calls
 feature:mcp -> feature:chat
 feature:mcp -> feature:miniapp
 feature:mcp -> feature:settings
-feature:memory -> app
-feature:memory -> feature:chat
 feature:memory -> feature:tools
 feature:miniapp -> app
 feature:miniapp -> feature:capsule

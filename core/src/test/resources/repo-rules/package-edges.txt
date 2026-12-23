@@ -258,7 +258,6 @@ task -> shell
 task -> takeover
 task -> ui
 teach -> cap
-teach -> chat
 teach -> contracts
 teach -> i18n
 teach -> memory
