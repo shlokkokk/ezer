@@ -240,7 +240,7 @@ internal class ChatLiveFollow(private val vm: ChatViewModel, private val session
                 val mine = tracked.lastOrNull { if (s.runId != null) it.runId == s.runId else it.runId == null && it.goal == s.goal }
                     ?: return@map s
                 tracked.remove(mine)
-                val m = if (mine.status is ExchangeStatus.Cancelled && s.status is ExchangeStatus.Cancelled && s.status.summary != null) mine.copy(status = s.status) else mine
+                val m = if (mine.status is ExchangeStatus.Cancelled && (s.status as? ExchangeStatus.Cancelled)?.summary != null) mine.copy(status = s.status) else mine
                 val k = if (s.keptPage != null) m.copy(keptPage = s.keptPage, keptPageClosed = s.keptPageClosed) else m
                 if (k.goal.isEmpty()) k.copy(goal = s.goal) else k
             }.asReversed()

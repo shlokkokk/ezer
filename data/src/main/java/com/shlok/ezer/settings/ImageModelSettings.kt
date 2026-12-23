@@ -148,7 +148,7 @@ class ImageModelSettings(private val prefs: SharedPreferences, private val ciphe
     companion object {
         private const val KEY = "image_settings"
         
-        internal const val KEYS_KEY = "image_service_keys"
+        const val KEYS_KEY = "image_service_keys"
 
         fun get(context: Context) = ImageModelSettings(
             context.applicationContext.getSharedPreferences(FeatureFlags.PREFS, Context.MODE_PRIVATE),

@@ -431,7 +431,7 @@ class ConversationStore(
 
     
     @Synchronized
-    internal fun availableDeskParent(id: String): String? =
+    fun availableDeskParent(id: String): String? =
         deskParent(id)?.takeIf { parent -> isDeskParentAvailable(parent) { exists(parent) } }
 
     private inline fun isDeskParentAvailable(parent: String, saved: () -> Boolean): Boolean =
@@ -442,7 +442,7 @@ class ConversationStore(
     fun projectId(conversationId: String): String? = ConversationMetadata.readText(projectFile(conversationId))?.takeIf(ProjectStore::isValidId)
 
     
-    internal fun projectConversationIds(projectId: String, active: List<String>): List<String> {
+    fun projectConversationIds(projectId: String, active: List<String>): List<String> {
         ensureIndex()
         return synchronized(this) {
             val saved = metas!!.filter { (id, meta) -> meta.saved && meta.projectId == projectId && id !in deleted }.keys
@@ -475,14 +475,14 @@ class ConversationStore(
     
     private val pendingSettings = mutableMapOf<String?, ConversationSettings>()
 
-    @Synchronized internal fun hasPendingMainChoice(id: String?): Boolean = pendingSettings.containsKey(id)
+    @Synchronized fun hasPendingMainChoice(id: String?): Boolean = pendingSettings.containsKey(id)
 
-    @Synchronized internal fun pendingMainChoice(id: String?): ModelChoice? = pendingSettings[id]?.main
+    @Synchronized fun pendingMainChoice(id: String?): ModelChoice? = pendingSettings[id]?.main
 
     
-    @Synchronized internal fun pendingSettings(id: String?): ConversationSettings? = pendingSettings[id]
+    @Synchronized fun pendingSettings(id: String?): ConversationSettings? = pendingSettings[id]
 
-    @Synchronized internal fun setPendingSettings(id: String?, settings: ConversationSettings) {
+    @Synchronized fun setPendingSettings(id: String?, settings: ConversationSettings) {
         pendingSettings[id] = settings
     }
 
@@ -490,17 +490,17 @@ class ConversationStore(
         pendingSettings[id] = (pendingSettings[id] ?: ConversationSettings()).copy(main = choice)
     }
 
-    @Synchronized internal fun clearPendingMainChoice(id: String?) {
+    @Synchronized fun clearPendingMainChoice(id: String?) {
         pendingSettings.remove(id)
     }
 
-    @Synchronized internal fun movePendingMainChoice(from: String?, to: String?) {
+    @Synchronized fun movePendingMainChoice(from: String?, to: String?) {
         val settings = pendingSettings.remove(from) ?: return
         pendingSettings[to] = settings
     }
 
     
-    internal fun referencedModelConfigIds(): Set<String> {
+    fun referencedModelConfigIds(): Set<String> {
         ensureIndex()
         return synchronized(this) {
             val saved = metas!!.values.mapNotNull { it.mainConfigId }

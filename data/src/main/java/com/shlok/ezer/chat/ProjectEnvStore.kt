@@ -62,10 +62,10 @@ class ProjectEnvStore(private val dir: File, private val cipher: KeyCipher) {
         fun of(context: android.content.Context): ProjectEnvStore = (context.applicationContext as? Owner)?.projectEnv
             ?: error("the Application (${context.applicationContext.javaClass.name}) must implement ProjectEnvStore.Owner")
 
-        internal const val DIRECTORY = "projects/env"
-        internal const val KEY_ALIAS = "ezer-project-env"
+        const val DIRECTORY = "projects/env"
+        const val KEY_ALIAS = "ezer-project-env"
 
-        internal fun isEnvironmentFile(relativePath: String): Boolean =
+        fun isEnvironmentFile(relativePath: String): Boolean =
             relativePath.startsWith("$DIRECTORY/") && relativePath.endsWith(".bin") &&
                 ProjectStore.isValidId(relativePath.removePrefix("$DIRECTORY/").removeSuffix(".bin"))
 

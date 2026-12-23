@@ -4,7 +4,7 @@ import com.shlok.ezer.core.net.LocalHosts
 import com.shlok.ezer.core.model.usage.AllowanceSource
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
-internal data class AllowanceRoute(
+data class AllowanceRoute(
     val source: AllowanceSource? = null,
     val selfHosted: Boolean = false,
 ) {

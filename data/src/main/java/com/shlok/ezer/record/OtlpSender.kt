@@ -26,14 +26,14 @@ import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-internal sealed interface OtlpReceipt {
+sealed interface OtlpReceipt {
     data object Accepted : OtlpReceipt
     data object AcceptedWithWarning : OtlpReceipt
     data class Rejected(val spans: Long) : OtlpReceipt
     data class HttpError(val code: Int) : OtlpReceipt
 }
 
-internal object OtlpSender {
+object OtlpSender {
     private val protobuf = "application/x-protobuf".toMediaType()
     private val client = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
         .retryOnConnectionFailure(false).callTimeout(15, TimeUnit.SECONDS).build()

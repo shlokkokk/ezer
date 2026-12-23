@@ -226,8 +226,8 @@ class RunRecordStore internal constructor(
         fun of(context: android.content.Context): RunRecordStore = (context.applicationContext as? Owner)?.runRecords
             ?: error("the Application (${context.applicationContext.javaClass.name}) must implement RunRecordStore.Owner")
 
-        internal const val RUN_JSON = "run.json"
-        internal const val EVENTS = "events.jsonl"
+        const val RUN_JSON = "run.json"
+        const val EVENTS = "events.jsonl"
         private val USAGE_FIELDS = mapOf(
             "task_started" to setOf("model"),
             "model_reply" to setOf("step", "model", "role", "tool", "inputTokens", "cachedTokens",

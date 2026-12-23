@@ -247,7 +247,7 @@ suspend fun ProviderStore.probe(
     }
 }
 
-internal fun ProviderStore.listedOf(cfg: ProviderConfig): ListedModel? =
+fun ProviderStore.listedOf(cfg: ProviderConfig): ListedModel? =
     provider(cfg.providerId)?.models?.firstOrNull { it.id == cfg.model }
 
 suspend fun ProviderStore.listModels(kind: ProviderConfig.Kind, baseUrl: String, apiKey: String?, sessionHeader: String? = null): ModelListResult {

@@ -30,7 +30,7 @@ import com.shlok.ezer.settings.ProviderStore.Companion.get
 
 fun ProviderStore.configFor(role: ModelRole): ProviderConfig? = configFor(role, _roles.value)
 
-internal fun ProviderStore.configFor(role: ModelRole, choices: RoleChoices): ProviderConfig? {
+fun ProviderStore.configFor(role: ModelRole, choices: RoleChoices): ProviderConfig? {
     val id = choices.resolveConfig(role)
         ?: choices.resolveGroup(role)?.let(::group)?.enabledMembers?.firstOrNull()?.configId ?: return null
     val cfg = _configs.value.firstOrNull { it.id == id } ?: return null
@@ -47,7 +47,7 @@ fun ProviderStore.usableMainChoice(choice: ModelChoice?): ModelChoice? = when (c
     null -> null
 }
 
-internal fun ProviderStore.effectiveRoles(
+fun ProviderStore.effectiveRoles(
     mainOverride: ModelChoice? = null,
     mainEffort: String? = null,
     effortCap: ((String?) -> String?)? = null,

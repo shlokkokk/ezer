@@ -156,7 +156,7 @@ class SharedDraftImporter(private val context: Context, private val store: Share
 
 internal class SharedDraftCopyException(val reason: AttachmentFailureReason, message: String) : IllegalStateException(message)
 
-internal object SharedDraftCopy {
+object SharedDraftCopy {
     suspend fun copy(
         input: InputStream,
         tmp: File,

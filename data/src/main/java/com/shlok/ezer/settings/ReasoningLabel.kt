@@ -5,7 +5,7 @@ import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.data.R
 
 @Composable
-internal fun reasoningLabel(effort: String?): String = when (effort) {
+fun reasoningLabel(effort: String?): String = when (effort) {
     null -> stringResource(R.string.model_reasoning_default)
     "none" -> stringResource(R.string.model_reasoning_none)
     "minimal" -> stringResource(R.string.model_reasoning_minimal)

@@ -75,7 +75,7 @@ class ProviderStore(
     val providers: StateFlow<List<Provider>> = _providers.asStateFlow()
 
     internal val _providerKeyRevisions = MutableStateFlow<Map<String, Long>>(emptyMap())
-    internal val providerKeyRevisions = _providerKeyRevisions.asStateFlow()
+    val providerKeyRevisions = _providerKeyRevisions.asStateFlow()
 
     internal val _configs = MutableStateFlow<List<ProviderConfig>>(emptyList())
     val configs: StateFlow<List<ProviderConfig>> = _configs.asStateFlow()

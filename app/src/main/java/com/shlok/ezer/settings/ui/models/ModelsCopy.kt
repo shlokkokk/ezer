@@ -405,10 +405,13 @@ object ModelsCopy {
     fun shortUrl(url: String) = url.removePrefix("https://").removePrefix("http://")
 
     
-    fun modelCount(p: Provider): String? = when {
-        p.models == null -> null
-        p.models.isEmpty() -> tr(R.string.models_no_list)
-        else -> trPlural(R.plurals.models_count, p.models.count { it.usable })
+    fun modelCount(p: Provider): String? {
+        val models = p.models
+        return when {
+            models == null -> null
+            models.isEmpty() -> tr(R.string.models_no_list)
+            else -> trPlural(R.plurals.models_count, models.count { it.usable })
+        }
     }
 
     

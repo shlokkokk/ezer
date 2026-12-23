@@ -86,7 +86,7 @@ fun ProviderStore.setFallback(role: ModelRole, slot: Int, configId: String?): Bo
     }
 }
 
-internal fun <T> movedFallbacks(chain: List<T>, from: Int, to: Int): List<T>? {
+fun <T> movedFallbacks(chain: List<T>, from: Int, to: Int): List<T>? {
     if (from !in chain.indices || to !in chain.indices) return null
     if (from == to) return chain
     return chain.toMutableList().apply { add(to, removeAt(from)) }

@@ -31,7 +31,7 @@ enum class TtsProtocol(val wire: String) {
     }
 }
 
-internal fun normalizeVoiceSpeed(value: Float): Float =
+fun normalizeVoiceSpeed(value: Float): Float =
     if (value.isFinite()) value.coerceIn(0.25f, 4f) else 1f
 
 data class VoiceChoice(
@@ -61,10 +61,10 @@ class VoiceSettings(private val prefs: SharedPreferences) {
     val state: StateFlow<VoiceSettingsState> = _state.asStateFlow()
 
     /** Usage preferences remain in this store; migration reads but never rewrites them. */
-    internal fun legacySnapshot(): VoiceSettingsState = state.value
+    fun legacySnapshot(): VoiceSettingsState = state.value
 
     
-    internal fun reconcileTtsChoice(store: ProviderStore) {
+    fun reconcileTtsChoice(store: ProviderStore) {
         val choice = state.value.choice
         if (!prefs.getBoolean(KEY_TTS_ROLE_MIGRATED, false)) {
             if (choice != null && store.provider(choice.providerId) != null) {

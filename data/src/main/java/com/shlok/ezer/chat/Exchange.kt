@@ -127,7 +127,7 @@ fun steerLabel(state: SteerState, paused: Boolean = false): String? = when (stat
     SteerState.Cancelled -> tr(R.string.steer_cancelled)
 }
 
-internal fun steersAroundDraft(steers: List<SteerNote>): Pair<List<SteerNote>, List<SteerNote>> {
+fun steersAroundDraft(steers: List<SteerNote>): Pair<List<SteerNote>, List<SteerNote>> {
     val visible = steers.filterNot { it.state == SteerState.Withdrawn }
     val first = visible.indexOfFirst { it.state.unconsumed }.let { if (it < 0) visible.size else it }
     return visible.take(first) to visible.drop(first)

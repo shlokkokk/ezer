@@ -112,7 +112,7 @@ class VideoSettings(private val prefs: SharedPreferences, cipher: KeyCipher? = n
     companion object {
         private const val KEY = "video_settings"
         
-        internal const val KEYS_KEY = "video_service_keys"
+        const val KEYS_KEY = "video_service_keys"
 
         fun get(context: Context) = VideoSettings(
             context.applicationContext.getSharedPreferences(FeatureFlags.PREFS, Context.MODE_PRIVATE),

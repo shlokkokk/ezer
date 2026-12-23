@@ -3,7 +3,7 @@ package com.shlok.ezer.chat
 fun answerParts(answer: String, evidence: String? = null): Pair<String, String?> =
     evidence?.trim()?.takeIf { it.isNotEmpty() }?.let { answer.trim() to it } ?: splitEvidence(answer)
 
-internal const val SITE_PREFIX = "Site "
+const val SITE_PREFIX = "Site "
 
 fun splitEvidence(answer: String): Pair<String, String?> {
     val m = EVIDENCE.find(answer) ?: return answer.trim() to null

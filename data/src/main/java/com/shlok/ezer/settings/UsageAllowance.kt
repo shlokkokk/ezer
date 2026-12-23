@@ -22,13 +22,13 @@ import kotlinx.coroutines.withContext
 
 private val allowanceClient by lazy { ProviderAllowanceClient(ProviderStore.modelHttp) }
 
-internal class AllowanceQuery internal constructor(source: AllowanceSource?) {
+class AllowanceQuery internal constructor(source: AllowanceSource?) {
     var value: ProviderAllowance? by mutableStateOf(null)
     var loading: Boolean by mutableStateOf(source != null)
 }
 
 @Composable
-internal fun rememberAllowanceQuery(
+fun rememberAllowanceQuery(
     provider: Provider, source: AllowanceSource?, store: ProviderStore, revision: Long,
 ): AllowanceQuery {
     val query = remember(provider.baseUrl, source, revision) { AllowanceQuery(source) }
@@ -54,7 +54,7 @@ internal fun rememberAllowanceQuery(
     return query
 }
 
-internal fun allowanceText(value: ProviderAllowance): String = when (value) {
+fun allowanceText(value: ProviderAllowance): String = when (value) {
     is ProviderAllowance.Balance -> tr(R.string.usage_allowance_balance, value.amounts.joinToString(" · ", transform = ::formatAmount))
     is ProviderAllowance.KeyLimit -> {
         val remaining = value.remaining

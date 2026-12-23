@@ -18,28 +18,28 @@ import com.shlok.ezer.contracts.SteerNote
 import com.shlok.ezer.contracts.SteerState
 import com.shlok.ezer.i18n.TaskStatusCopy
 
-internal object ChatReduce {
-    internal fun TaskState.active() = when (this) {
+object ChatReduce {
+    fun TaskState.active() = when (this) {
         TaskState.Idle, is TaskState.Succeeded, is TaskState.Failed, TaskState.Cancelled -> false
         else -> true
     }
 
-    internal fun ExchangeStatus.active() = when (this) {
+    fun ExchangeStatus.active() = when (this) {
         is ExchangeStatus.Done, is ExchangeStatus.Failed, is ExchangeStatus.Cancelled -> false
         else -> true
     }
 
-    internal fun ExchangeStatus.needsUser() =
+    fun ExchangeStatus.needsUser() =
         this is ExchangeStatus.NeedsTakeover || this is ExchangeStatus.NeedsInput || this is ExchangeStatus.Paused ||
             this is ExchangeStatus.NeedsConfirmation
 
-    internal fun reduce(ex: Exchange, s: TaskState, appLabel: (String) -> String = { it }, toolLabel: (String) -> String = { it }): Exchange =
+    fun reduce(ex: Exchange, s: TaskState, appLabel: (String) -> String = { it }, toolLabel: (String) -> String = { it }): Exchange =
         state(ex, s, appLabel).let {
             it.copy(steps = rows(it, toolLabel, appLabel))
         }
 
     
-    internal fun needStatus(s: TaskState, appLabel: (String) -> String): ExchangeStatus? = when (s) {
+    fun needStatus(s: TaskState, appLabel: (String) -> String): ExchangeStatus? = when (s) {
         is TaskState.WaitingTakeover -> ExchangeStatus.NeedsTakeover(s.reason, s.message, s.item, s.amount, s.address)
         is TaskState.WaitingConfirmation -> ExchangeStatus.NeedsConfirmation(
             ConfirmationUiCopy.title(s.request), ConfirmationUiCopy.detail(s.request, s.copyName ?: appLabel(s.request.app)),
@@ -49,7 +49,7 @@ internal object ChatReduce {
         else -> null
     }
 
-    internal fun state(ex: Exchange, s: TaskState, appLabel: (String) -> String): Exchange =
+    fun state(ex: Exchange, s: TaskState, appLabel: (String) -> String): Exchange =
         stateOf(ex, s, appLabel).let { if (s is TaskState.Held && s.reason.waitingSeat) it else it.copy(seatHolder = null) }
 
     private fun stateOf(ex: Exchange, s: TaskState, appLabel: (String) -> String): Exchange = when (s) {
@@ -96,7 +96,7 @@ internal object ChatReduce {
     
     internal fun failedLabel(a: RunEvent.Activity) = TaskUiCopy.declinedLabel(a.effect) ?: tr(PlatformR.string.step_failed)
 
-    internal fun rows(ex: Exchange, toolLabel: (String) -> String, appLabel: (String) -> String): List<StepRow> {
+    fun rows(ex: Exchange, toolLabel: (String) -> String, appLabel: (String) -> String): List<StepRow> {
         val out = mutableListOf<StepRow>()
         val said = mutableSetOf<Int>()
         for (a in ex.activities) {
@@ -129,14 +129,14 @@ internal object ChatReduce {
     }
 
     
-    internal fun where(target: String, appLabel: (String) -> String): String? = when {
+    fun where(target: String, appLabel: (String) -> String): String? = when {
         target.isBlank() -> null
         target.startsWith(SITE_PREFIX) -> target.removePrefix(SITE_PREFIX)
         com.shlok.ezer.core.tool.PACKAGE_NAME_RE.matches(target) -> appLabel(target)
         else -> target
     }
 
-    internal fun fromTurn(t: Turn): Exchange {
+    fun fromTurn(t: Turn): Exchange {
         if (DeskTurn.isDesk(t)) {
             val status = DeskTurn.failure(t)?.let { ExchangeStatus.Failed(it) } ?: ExchangeStatus.Done(t.outcome, null)
             return Exchange(t.userText, emptyList(), status, live = false, runId = t.runId, deskReply = t.outcome, deskTasks = t.deskTasks,
@@ -169,7 +169,7 @@ internal object ChatReduce {
     }
 
     
-    internal fun withAttachments(text: String, files: List<Pair<String, Long>>): String =
+    fun withAttachments(text: String, files: List<Pair<String, Long>>): String =
         AttachmentLines.composeBytes(text, files)
 
     fun sizeLabel(bytes: Long): String = AttachmentLines.sizeLabel(bytes)

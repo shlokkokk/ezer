@@ -119,11 +119,11 @@ data class Provider(
 
 enum class BaseUrlUpdate { Updated, Unchanged, Invalid, Unsupported, Duplicate, SaveFailed }
 
-internal val MODEL_READ_TIMEOUT_SECONDS = 1..(Int.MAX_VALUE / 1_000)
+val MODEL_READ_TIMEOUT_SECONDS = 1..(Int.MAX_VALUE / 1_000)
 
 internal const val DEFAULT_MODEL_READ_TIMEOUT_SECONDS = 120
 
-internal const val MAX_FALLBACKS = 8
+const val MAX_FALLBACKS = 8
 
 internal const val TEMP_COMPACTION_EVERY_ROUNDS = 16
 
