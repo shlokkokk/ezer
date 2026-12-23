@@ -60,7 +60,7 @@ private val MEMORY_KINDS get() = listOf(MemoryKind.fact to tr(R.string.memory_ab
     MemoryKind.procedure to tr(R.string.memory_procedures))
 
 @Composable
-internal fun rememberMemoryViewModel(runtime: MemoryRuntime): State<MemoryViewModel?> {
+fun rememberMemoryViewModel(runtime: MemoryRuntime): State<MemoryViewModel?> {
     val scope = rememberCoroutineScope()
     val appContext = LocalContext.current.applicationContext
     return produceState<MemoryViewModel?>(null, runtime) {

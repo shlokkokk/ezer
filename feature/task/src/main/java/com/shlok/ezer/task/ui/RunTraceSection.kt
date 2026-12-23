@@ -154,7 +154,7 @@ private suspend fun saveTrace(archive: TraceArchive, includeBody: Boolean, open:
     }
 
 @Composable
-internal fun TraceSettingsRows() {
+fun TraceSettingsRows() {
     val traces = com.shlok.ezer.record.DetailedTraces.of(LocalContext.current)
     val scope = LocalLifecycleOwner.current.lifecycleScope
     var traceEnabled by remember { mutableStateOf(traces.enabled) }
