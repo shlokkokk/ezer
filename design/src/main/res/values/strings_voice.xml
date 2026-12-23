@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_listening">Listening</string>
+    <string name="capsule_voice_need_mic">Tap to allow the mic in Ezer</string>
+    <string name="capsule_voice_not_ready">Voice input isn’t ready · tap</string>
+    <string name="capsule_voice_service_need_mic">Speech recognition can’t record yet · tap</string>
+</resources>

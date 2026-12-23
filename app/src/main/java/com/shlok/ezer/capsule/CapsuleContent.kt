@@ -1,5 +1,6 @@
 package com.shlok.ezer.capsule
 
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.tr
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -191,7 +192,7 @@ private fun DynamicIslandPill(
         animationSpec = if (still) tween(0) else tween(240),
         label = "island-rim",
     )
-    val labelText = view.text.ifBlank { stringResource(R.string.app_name) }
+    val labelText = view.text.ifBlank { stringResource(DesignR.string.app_name) }
     val showWave = !still && (holding || view.kind == CapsuleKind.Running)
     Box(
         Modifier

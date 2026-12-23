@@ -43,7 +43,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.voice.R
 import com.shlok.ezer.voice.R as VoiceR
 import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
@@ -86,7 +86,7 @@ internal fun AssistantPanel(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.app_name), style = EzerType.BodyStrong, color = colors.ink)
+                Text(stringResource(DesignR.string.app_name), style = EzerType.BodyStrong, color = colors.ink)
                 Spacer(Modifier.weight(1f))
                 Icon(
                     EzerIcons.Close, stringResource(DesignR.string.cancel), tint = colors.ink3,
@@ -171,7 +171,7 @@ private fun Heard(ui: AssistantUi, talk: HoldTalk, onOpenEzer: () -> Unit) {
     val state by talk.hold.state.collectAsState()
     when (val s = state) {
         is HoldToTalk.State.Listening -> Text(
-            (s.stable + s.tail).ifBlank { stringResource(R.string.voice_listening) + "…" },
+            (s.stable + s.tail).ifBlank { stringResource(DesignR.string.voice_listening) + "…" },
             style = EzerType.Body, color = colors.ink, maxLines = 4, overflow = TextOverflow.Ellipsis,
         )
         HoldToTalk.State.Converting -> Text(stringResource(VoiceR.string.voice_converting), style = EzerType.Caption, color = colors.ink3)

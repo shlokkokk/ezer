@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ezer as the default digital assistant: the panel a long press opens, and the row in capsule settings. -->
     <string name="assistant_hint">Ask Ezer…</string>
     <string name="assistant_this_screen">this screen</string>
     <string name="assistant_screen_reading">Reading the screen…</string>

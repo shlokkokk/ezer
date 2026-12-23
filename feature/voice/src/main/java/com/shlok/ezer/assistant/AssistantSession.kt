@@ -1,5 +1,6 @@
 package com.shlok.ezer.assistant
 
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.diag.EzerLog
 import android.content.Context
 import android.content.Intent
@@ -18,7 +19,7 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.voice.R
 import com.shlok.ezer.assistant.ui.AssistantPanel
 import com.shlok.ezer.cap.phone.a11y.OverlayOwners
 import com.shlok.ezer.cap.phone.a11y.applyShareChoice
@@ -218,8 +219,8 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         ui.note = null
         when (talk.begin("", byTouch)) {
             HoldTalk.Begin.Started -> Unit
-            HoldTalk.Begin.NoPermission -> note(tr(R.string.capsule_voice_need_mic), opensEzer = true)
-            is HoldTalk.Begin.Unavailable -> note(tr(R.string.capsule_voice_not_ready), opensEzer = true)
+            HoldTalk.Begin.NoPermission -> note(tr(DesignR.string.capsule_voice_need_mic), opensEzer = true)
+            is HoldTalk.Begin.Unavailable -> note(tr(DesignR.string.capsule_voice_not_ready), opensEzer = true)
         }
     }
 
@@ -234,9 +235,9 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
             }
             is HoldToTalk.State.Problem -> when (val why = state.why) {
                 null -> note(VoiceCopy.NO_MATCH, opensEzer = false)
-                SpeechFailure.NoPermission -> note(tr(R.string.capsule_voice_need_mic), opensEzer = true)
-                is SpeechFailure.ServiceNoPermission -> note(tr(R.string.capsule_voice_service_need_mic), opensEzer = true)
-                is SpeechFailure.Unavailable -> note(tr(R.string.capsule_voice_not_ready), opensEzer = true)
+                SpeechFailure.NoPermission -> note(tr(DesignR.string.capsule_voice_need_mic), opensEzer = true)
+                is SpeechFailure.ServiceNoPermission -> note(tr(DesignR.string.capsule_voice_service_need_mic), opensEzer = true)
+                is SpeechFailure.Unavailable -> note(tr(DesignR.string.capsule_voice_not_ready), opensEzer = true)
                 else -> note(VoiceCopy.failure(why), opensEzer = false)
             }
             else -> Unit

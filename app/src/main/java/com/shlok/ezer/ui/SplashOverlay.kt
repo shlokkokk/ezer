@@ -275,7 +275,7 @@ fun SplashOverlay(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        text = stringResource(R.string.app_name),
+                        text = stringResource(DesignR.string.app_name),
                         color = Color.White,
                         fontSize = 23.sp,
                         fontWeight = FontWeight.SemiBold,

@@ -587,7 +587,7 @@ internal fun transcriptClock(atMs: Long): String =
 /** One role mapping for the full transcript and the compact latest-line preview. */
 @StringRes
 internal fun callTranscriptSpeakerLabel(role: String): Int = when (role) {
-    "assistant" -> R.string.app_name
+    "assistant" -> DesignR.string.app_name
     "system" -> R.string.calls_dtmf_status_label
     CallTranscriptLine.OWNER_UNRELAYED -> R.string.calls_transcript_owner_unrelayed
     else -> R.string.calls_caller

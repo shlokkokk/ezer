@@ -1,6 +1,6 @@
 package com.shlok.ezer.voicecall
 
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.voice.R
 import com.shlok.ezer.core.frontdesk.DeskReport
 import com.shlok.ezer.i18n.deskEventLine
 import com.shlok.ezer.i18n.tr

@@ -87,7 +87,7 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.voice.R
 import com.shlok.ezer.voice.R as VoiceR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.ui.MarkdownModel

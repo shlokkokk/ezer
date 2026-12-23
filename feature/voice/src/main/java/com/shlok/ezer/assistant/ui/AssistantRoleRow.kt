@@ -14,7 +14,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.voice.R
 import com.shlok.ezer.assistant.AssistantRole
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus

@@ -19,7 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.shlok.ezer.ui.components.appDetailsIntent
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.voice.R
 import com.shlok.ezer.voice.CallRealtimeSession
 import com.shlok.ezer.voice.CallVoiceProfile
 import com.shlok.ezer.voice.CallVoiceProtocol

@@ -6,7 +6,7 @@ Path abbreviations: `core/…` = `core/src/main/kotlin/com/shlok/ezer/core/`, `a
 
 ## 1. Modules and layers
 
-The repository has nineteen Gradle modules:
+The repository has twenty Gradle modules:
 
 - `:core`: pure Kotlin (JVM), with no Android dependency. The main loop, tools, platform-independent parts of capabilities, context, verification, memory, knowledge, triggers and run records live here, and can run on a computer with unit tests and fake models. Prompts and built-in knowledge and skills are its resources (`core/src/main/resources/`).
 - `:platform`: small Android helpers every feature may use: logs and crash records (`diag/`), UI language and text (`i18n/`), downloads (`download/`), and helpers for contexts, links and file viewing (`platform/`). It depends only on `:core`. Texts these packages need live in its own `res/values/`; code in another module imports its `R` class under the name PlatformR.
@@ -26,6 +26,7 @@ The repository has nineteen Gradle modules:
 - `:feature:proactive`: learning from notifications (`proactive/`).
 - `:feature:setup`: phone control pairing and restoring it after a restart (`setup/`).
 - `:feature:self`: what Ezer may read and open about itself (`self/`).
+- `:feature:voice`: talking to Ezer: voice calls inside the app (`voicecall/`), the assistant panel (`assistant/`) and the Android assistant services (`assist/`).
 - `:app`: the Android host. UI, foreground services, and what is not yet its own module.
 
 Build rules shared by the modules (SDK levels, Java level, lint, unit test setup, Compose, Hilt) live in `build-logic/`, an included build. A module applies `ezer.android.library`, `ezer.android.feature` or `ezer.jvm.library` and only adds its namespace and dependencies.
@@ -865,7 +866,7 @@ On the chat page and in voice calls, the user talks to the front desk first; the
   Task IDs are only accepted if dispatched in this chat (`DeskLedger`), and redispatching the same original words within a short time counts as a duplicate.
   The description of `dispatch_task` and `front_desk.md` state what dispatched work can do (apps on the phone, web pages and downloads, running commands in the Linux environment, files, writing and testing code); the front desk lacking those tools does not mean it cannot be done, and everything to be executed is dispatched.
 - **Dispatch** (`app/frontdesk/AppDeskTaskPort.kt`): each item opens a child chat under the front desk chat, with the user's original words and the front desk's note handed separately to `TaskService`; the task ID is the child chat ID. Text typed in a child chat bypasses the front desk and goes straight to its task. When runs the front desk follows wrap up, the task no longer sends "Task complete" itself (`DeskRegistry.reportsEnding`), so an item has only one result.
-- **Registry** (`app/frontdesk/DeskRegistry.kt`): front desks are created lazily per chat ID, reconnecting to dispatched tasks recorded in the chat when created; when a chat is deleted its front desk is closed too. The chat page attaches through `app/chat/ui/DeskChatOps.kt`, building a fresh front desk model from the current model for each turn and seeding it with saved turns; messages with attachments bypass the front desk model and are dispatched directly as new tasks. Voice calls attach through `app/voicecall/VoiceDeskBridge.kt`.
+- **Registry** (`app/frontdesk/DeskRegistry.kt`): front desks are created lazily per chat ID, reconnecting to dispatched tasks recorded in the chat when created; when a chat is deleted its front desk is closed too. The chat page attaches through `app/chat/ui/DeskChatOps.kt`, building a fresh front desk model from the current model for each turn and seeding it with saved turns; messages with attachments bypass the front desk model and are dispatched directly as new tasks. Voice calls attach through `feature/voice/voicecall/VoiceDeskBridge.kt`.
 - **Task tool index** (`core/assembly/DeskToolIndex.kt`): the tools available to tasks, grouped by capability into one section, generated live by the caller and passed into the front desk prompt (the same for the chat page, standard calls and realtime calls), placed after the persona layer.
   The index lives in the assembly layer: by rule the front desk side does not know capabilities, and only the assembly layer knows several capabilities at once.
   Each group's entry tool (calling it brings out the whole group) carries a short description, the first sentence of `prompts/entries/<tool name>.md` (the entry description tasks see while the group is folded); the rest are listed by name only.

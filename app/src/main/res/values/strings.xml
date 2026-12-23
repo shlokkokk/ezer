@@ -17,7 +17,6 @@
     <string name="calls_summary_pending">Pending</string>
     <string name="calls_summary_done">Done</string>
     <string name="calls_summary_unknown">Unknown</string>
-    <string name="app_name" translatable="false">Ezer</string>
     <string name="a11y_service_description">This system permission lets Ezer read and operate what\'s on any screen. Ezer uses it only on its own virtual screen to do the tasks you give it, and acts on your main screen only when you hand it a task there.</string>
     <string name="sentence_sep">" "</string>
     <string name="model_reasoning_title">Thinking effort · %1$s</string>

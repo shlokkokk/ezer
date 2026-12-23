@@ -1,5 +1,6 @@
 package com.shlok.ezer.capsule
 
+import com.shlok.ezer.design.R as DesignR
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -81,16 +82,16 @@ object CapsuleVoice {
 
     
     fun title(card: CardView?): String {
-        val input = card?.let(CapsuleCards::input)?.kind ?: return tr(R.string.voice_listening)
+        val input = card?.let(CapsuleCards::input)?.kind ?: return tr(DesignR.string.voice_listening)
         val goal = when (card) {
             is CardView.Detail -> card.run.run.goal
             is CardView.Chat -> card.run?.run?.goal ?: card.title.takeIf { card.target != null }
             is CardView.Kept -> null
         }?.takeIf { it.isNotBlank() }
         return when (input) {
-            CardInputKind.Steer -> goal?.let { tr(R.string.voice_steer_to, it) } ?: tr(R.string.voice_listening)
+            CardInputKind.Steer -> goal?.let { tr(R.string.voice_steer_to, it) } ?: tr(DesignR.string.voice_listening)
             CardInputKind.Answer -> tr(R.string.capsule_voice_answer_title)
-            CardInputKind.Continue, CardInputKind.Start -> goal?.let { tr(R.string.capsule_voice_continue_title, it) } ?: tr(R.string.voice_listening)
+            CardInputKind.Continue, CardInputKind.Start -> goal?.let { tr(R.string.capsule_voice_continue_title, it) } ?: tr(DesignR.string.voice_listening)
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.shlok.ezer.calls
 
+import com.shlok.ezer.design.R as DesignR
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -76,7 +77,7 @@ internal class CallNotifications(private val context: Context) {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             .putExtra(AppIntentExtras.EXTRA_OPEN_CALLS, true), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val builder = Notification.Builder(context, CHANNEL)
-            .setContentTitle(context.getString(R.string.app_name)).setContentText(message)
+            .setContentTitle(context.getString(DesignR.string.app_name)).setContentText(message)
             .setSmallIcon(android.R.drawable.sym_action_call)
             .setOnlyAlertOnce(true).setOngoing(true).setVisibility(Notification.VISIBILITY_PRIVATE)
             .setContentIntent(openCalls)
@@ -90,7 +91,7 @@ internal class CallNotifications(private val context: Context) {
         runCatching {
             if (!ready()) return
             manager?.notify(ID, Notification.Builder(context, CHANNEL)
-                .setContentTitle(context.getString(R.string.app_name)).setContentText(context.getString(R.string.calls_notification_handoff))
+                .setContentTitle(context.getString(DesignR.string.app_name)).setContentText(context.getString(R.string.calls_notification_handoff))
                 .setSmallIcon(android.R.drawable.sym_action_call).setAutoCancel(true)
                 .setVisibility(Notification.VISIBILITY_PRIVATE).setTimeoutAfter(12_000L).build())
         }

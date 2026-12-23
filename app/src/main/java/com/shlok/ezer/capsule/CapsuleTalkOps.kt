@@ -1,8 +1,8 @@
 package com.shlok.ezer.capsule
 
+import com.shlok.ezer.design.R as DesignR
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.voice.ui.VoiceCopy
 import com.shlok.ezer.voice.HoldToTalk
@@ -55,11 +55,11 @@ internal fun CapsuleController.beginTalk(byTouch: Boolean, into: CardView.Chat? 
         }
         HoldTalk.Begin.NoPermission -> {
             loading?.cancel()
-            showNote(tr(R.string.capsule_voice_need_mic), CapsuleKind.Failed, opensEzer = true, NOTE_LONG_MS)
+            showNote(tr(DesignR.string.capsule_voice_need_mic), CapsuleKind.Failed, opensEzer = true, NOTE_LONG_MS)
         }
         is HoldTalk.Begin.Unavailable -> {
             loading?.cancel()
-            showNote(tr(R.string.capsule_voice_not_ready), CapsuleKind.Failed, opensEzer = true, NOTE_LONG_MS)
+            showNote(tr(DesignR.string.capsule_voice_not_ready), CapsuleKind.Failed, opensEzer = true, NOTE_LONG_MS)
         }
     }
 }
@@ -78,10 +78,10 @@ internal fun CapsuleController.spoken(drop: TalkDrop, state: HoldToTalk.State) {
             idleJob?.cancel()
             when (val why = state.why) {
                 null -> showNote(VoiceCopy.NO_MATCH, CapsuleKind.Failed, opensEzer = false, NOTE_SHORT_MS)
-                SpeechFailure.NoPermission -> showNote(tr(R.string.capsule_voice_need_mic), CapsuleKind.Failed, opensEzer = true, NOTE_LONG_MS)
+                SpeechFailure.NoPermission -> showNote(tr(DesignR.string.capsule_voice_need_mic), CapsuleKind.Failed, opensEzer = true, NOTE_LONG_MS)
                 is SpeechFailure.ServiceNoPermission ->
-                    showNote(tr(R.string.capsule_voice_service_need_mic), CapsuleKind.Failed, opensEzer = true, NOTE_LONG_MS)
-                is SpeechFailure.Unavailable -> showNote(tr(R.string.capsule_voice_not_ready), CapsuleKind.Failed, opensEzer = true, NOTE_LONG_MS)
+                    showNote(tr(DesignR.string.capsule_voice_service_need_mic), CapsuleKind.Failed, opensEzer = true, NOTE_LONG_MS)
+                is SpeechFailure.Unavailable -> showNote(tr(DesignR.string.capsule_voice_not_ready), CapsuleKind.Failed, opensEzer = true, NOTE_LONG_MS)
                 else -> showNote(VoiceCopy.failure(why), CapsuleKind.Failed, opensEzer = false, NOTE_LONG_MS)
             }
         }
