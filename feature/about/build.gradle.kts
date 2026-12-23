@@ -19,4 +19,5 @@ dependencies {
     implementation(libs.okhttp)
     testImplementation(testFixtures(project(":platform")))
     testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(project(":data"))
 }
