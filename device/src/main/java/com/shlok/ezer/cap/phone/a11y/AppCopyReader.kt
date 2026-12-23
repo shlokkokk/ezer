@@ -7,7 +7,7 @@ import com.shlok.ezer.core.screen.uistate.AppProfiles
 import com.shlok.ezer.core.screen.uistate.UserProfile
 import com.shlok.ezer.shell.IEzerShell
 
-internal object AppCopyReader {
+object AppCopyReader {
     
     val myUser: Int get() = android.os.Process.myUid() / 100_000 // UserHandle.PER_USER_RANGE
 

@@ -7,13 +7,13 @@ import com.shlok.ezer.device.DeviceProfiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-internal enum class DeveloperOptionsStart { AboutPhone, DeveloperOptions }
+enum class DeveloperOptionsStart { AboutPhone, DeveloperOptions }
 
-internal enum class DeveloperOptionsAction { TapVersion, EnableSwitch }
+enum class DeveloperOptionsAction { TapVersion, EnableSwitch }
 
-internal enum class WirelessSetupLayout { Standard, DetailsSwitch, DeveloperOptionsSwitch }
+enum class WirelessSetupLayout { Standard, DetailsSwitch, DeveloperOptionsSwitch }
 
-internal data class DeveloperOptionsProfile(
+data class DeveloperOptionsProfile(
     val start: DeveloperOptionsStart,
     val intermediateLabels: Set<String> = emptySet(),
     val targetLabels: Set<String>,
@@ -23,7 +23,7 @@ internal data class DeveloperOptionsProfile(
     val wirelessLayout: WirelessSetupLayout = WirelessSetupLayout.DetailsSwitch,
 )
 
-internal object DeveloperOptionsProfiles {
+object DeveloperOptionsProfiles {
     private val buildNumberLabels = setOf("Build number")
     private val aosp = DeveloperOptionsProfile(
         start = DeveloperOptionsStart.AboutPhone,

@@ -11,7 +11,7 @@ import com.shlok.ezer.core.screen.uistate.SystemAction
 import com.shlok.ezer.core.screen.uistate.SystemActionResult
 import java.util.TimeZone
 
-internal object CalendarBulkWriter {
+object CalendarBulkWriter {
     fun insert(context: Context, events: List<SystemAction.AddCalendarEvent>): SystemActionResult {
         if (context.checkSelfPermission(Manifest.permission.READ_CALENDAR) != PackageManager.PERMISSION_GRANTED ||
             context.checkSelfPermission(Manifest.permission.WRITE_CALENDAR) != PackageManager.PERMISSION_GRANTED

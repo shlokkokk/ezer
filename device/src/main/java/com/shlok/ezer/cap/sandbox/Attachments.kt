@@ -78,7 +78,7 @@ object Attachments {
         else -> null
     }
 
-    internal suspend fun importOne(
+    suspend fun importOne(
         workspace: File, gate: WorkspaceFileGate, base: String,
         freeBytes: () -> Long, workspaceBytes: () -> Long, open: () -> InputStream,
         onCopied: (Pair<String, Long>) -> Unit = {},

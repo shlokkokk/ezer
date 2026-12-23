@@ -200,10 +200,10 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
     suspend fun <T> passInjectedGesturesThrough(block: suspend () -> T): T = injectedGestures.passThrough(block)
 
     
-    internal fun conceal(): OverlayConceal = OverlayConceal(windows.map { it.show })
+    fun conceal(): OverlayConceal = OverlayConceal(windows.map { it.show })
 
     
-    internal suspend fun awaitFrames() {
+    suspend fun awaitFrames() {
         val anchor = windows.firstOrNull { it.isOpen }
         if (anchor != null) anchor.awaitPresented()
         else repeat(2) {
@@ -230,7 +230,7 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
     }
 }
 
-internal class OverlayShow(private val apply: (visible: Boolean) -> Unit) {
+class OverlayShow(private val apply: (visible: Boolean) -> Unit) {
     var wanted = true
         private set
     var concealed = false
@@ -248,7 +248,7 @@ internal class OverlayShow(private val apply: (visible: Boolean) -> Unit) {
     }
 }
 
-internal class OverlayConceal(private val targets: List<OverlayShow>) {
+class OverlayConceal(private val targets: List<OverlayShow>) {
     private var restored = false
 
     init {
@@ -607,7 +607,7 @@ private fun WindowManager.LayoutParams.place(p: OverlayPlacement) {
     y = p.y
 }
 
-internal class OverlayOwners : SavedStateRegistryOwner, ViewModelStoreOwner {
+class OverlayOwners : SavedStateRegistryOwner, ViewModelStoreOwner {
     private val registry = LifecycleRegistry(this)
     private val saved = SavedStateRegistryController.create(this)
     override val lifecycle: Lifecycle get() = registry

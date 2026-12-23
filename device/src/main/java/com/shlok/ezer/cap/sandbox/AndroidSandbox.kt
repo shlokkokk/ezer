@@ -487,7 +487,7 @@ class AndroidSandbox internal constructor(
         files.replace(dirs.rootfs, "etc/resolv.conf", servers.joinToString("") { "nameserver $it\n" }.toByteArray())
     }
 
-    internal companion object {
+    companion object {
         private val OUT_NAME = Regex("^out-(\\d+)\\.txt$")
 
         private fun versionOf(context: Context): String =
@@ -499,7 +499,7 @@ class AndroidSandbox internal constructor(
             return lp.dnsServers.mapNotNull { it.hostAddress }
         }
 
-        internal fun treeBytes(root: Path): Long {
+        fun treeBytes(root: Path): Long {
             if (!Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS)) return 0
             var total = 0L
             Files.walkFileTree(root, object : SimpleFileVisitor<Path>() {

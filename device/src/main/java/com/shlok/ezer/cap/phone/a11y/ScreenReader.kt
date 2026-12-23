@@ -13,7 +13,7 @@ import com.shlok.ezer.core.screen.uistate.UiWindowTree
 import com.shlok.ezer.core.screen.uistate.ambiguousFieldReadback
 import com.shlok.ezer.core.screen.uistate.normalize
 
-internal class ScreenRead(
+class ScreenRead(
     val entries: List<NodeEntry>,
     val hash: Long,
     val texts: List<String>,

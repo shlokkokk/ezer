@@ -3,7 +3,7 @@ package com.shlok.ezer.pocket
 import com.shlok.ezer.core.agent.TaskState
 
 /** Only a stopped, waiting, or finished task needs a lock check. */
-internal object LockTriggerPolicy {
+object LockTriggerPolicy {
     fun isWaiting(state: TaskState): Boolean = when (state) {
         // When already waiting for an unlock, locking again could prevent the task from resuming.
         is TaskState.Held -> !state.reason.queued && !state.reason.waitingSeat && state.reason.code != "waiting_unlock"

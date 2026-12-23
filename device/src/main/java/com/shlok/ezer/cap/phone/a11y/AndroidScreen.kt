@@ -141,7 +141,7 @@ class AndroidScreen(
     
     data class TargetApp(val packageName: String, val taskId: Int, val userId: Int = -1)
 
-    internal val _target = MutableStateFlow<TargetApp?>(null)
+    val _target = MutableStateFlow<TargetApp?>(null)
     val target: StateFlow<TargetApp?> = _target.asStateFlow()
 
     internal val systemPickers: Set<String> by lazy { SystemPickers.resolve(a11y.packageManager) }

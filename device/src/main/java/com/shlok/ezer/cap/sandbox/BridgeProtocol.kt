@@ -91,7 +91,7 @@ object BridgeProtocol {
     }
 
     
-    internal fun cleanProgress(s: String): String {
+    fun cleanProgress(s: String): String {
         val out = StringBuilder()
         var count = 0
         var i = 0

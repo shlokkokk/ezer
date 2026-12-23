@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-internal object PhoneOcr {
+object PhoneOcr {
     private const val TAG = "PhoneOcr"
 
     

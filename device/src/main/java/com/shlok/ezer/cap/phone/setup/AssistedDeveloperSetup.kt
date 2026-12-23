@@ -9,9 +9,9 @@ import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.core.device.shell.PhoneSetupFlow
 import com.shlok.ezer.cap.phone.shell.SystemIntents
 
-internal enum class AssistOutcome { Done, Stopped, Failed, NeedsComputer }
+enum class AssistOutcome { Done, Stopped, Failed, NeedsComputer }
 
-internal suspend fun runAssistedDeveloperSetup(
+suspend fun runAssistedDeveloperSetup(
     phone: PhoneServices,
     source: Context,
     service: ScreenAccessibility,

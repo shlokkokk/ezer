@@ -16,7 +16,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.ByteArrayOutputStream
 
-internal object MainScreenCapture {
+object MainScreenCapture {
     private const val TAG = "EzerScreenCapture"
     private const val JPEG_QUALITY = 88
     
@@ -99,7 +99,7 @@ internal object MainScreenCapture {
         width = width, height = height, hasWindow = r.anyAppWindow, windows = r.windows,
     )
 
-    internal fun snapshot(read: ScreenRead, width: Int, height: Int) = snapshotOf(read, width, height)
+    fun snapshot(read: ScreenRead, width: Int, height: Int) = snapshotOf(read, width, height)
 
     private suspend fun recognize(bmp: Bitmap) = try {
         withTimeoutOrNull(OCR_WAIT_MS) { PhoneOcr.read(bmp.copy(Bitmap.Config.ARGB_8888, false)) }

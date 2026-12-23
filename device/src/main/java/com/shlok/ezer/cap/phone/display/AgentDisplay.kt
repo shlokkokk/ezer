@@ -56,8 +56,8 @@ class AgentDisplay(
     @Volatile private var interactive = false
     @Volatile private var activeFrameIntervalMs = FRAME_INTERVAL_MS
     private fun effectivePreviewLimit(): Int = if (interactive) maxOf(previewLimit, INTERACTIVE_SHORT_SIDE) else previewLimit
-    internal val previewWidth get() = geometry.let { it.previewSize(it.previewWidth(effectivePreviewLimit())).first }
-    internal val previewHeight get() = geometry.let { it.previewSize(it.previewWidth(effectivePreviewLimit())).second }
+    val previewWidth get() = geometry.let { it.previewSize(it.previewWidth(effectivePreviewLimit())).first }
+    val previewHeight get() = geometry.let { it.previewSize(it.previewWidth(effectivePreviewLimit())).second }
 
     private val process = Runnable {
         pending = false

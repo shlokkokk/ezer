@@ -167,7 +167,7 @@ class WebStack private constructor(
         private const val TAG = "EzerWebStack"
 
         
-        internal fun childPort(
+        fun childPort(
             context: Context, childId: String, widthPx: Int, heightPx: Int, densityDpi: Int,
             resources: ResourceScope, assetLoaders: List<WebViewAssetLoader> = emptyList(),
         ): LazyWebPort = LazyWebPort {

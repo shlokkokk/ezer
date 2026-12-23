@@ -6,7 +6,7 @@ import android.os.Build
 import android.provider.MediaStore
 import android.provider.Settings
 
-internal object SystemPickers {
+object SystemPickers {
     
     const val SYSTEM_PACKAGE = "android"
     private const val ACTION_REQUEST_PERMISSIONS = "android.content.pm.action.REQUEST_PERMISSIONS"

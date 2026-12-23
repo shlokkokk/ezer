@@ -873,11 +873,12 @@ private fun CurrentStepBody(
 
     val skipFirst = a11y && !assistAccessibility
     if (skipFirst) actions += StepAction(PhoneSetupCopy.ACCESSIBILITY_SKIP, "setup-skip-a11y", true, onSkipAccessibility)
-    if (view.failure == null && copy.action != null) {
+    val ownAction = copy.action
+    if (view.failure == null && ownAction != null) {
         val action = when {
             assistedDeveloper -> stringResource(R.string.phone_step_dev_assisted_action)
             assistPairing -> stringResource(R.string.phone_pair_assisted_action)
-            else -> copy.action
+            else -> ownAction
         }
         actions += StepAction(action, "setup-action", !skipFirst && !fixNotificationsFirst) { onStepAction(step) }
         if (assistedDeveloper) actions += StepAction(PhoneSetupCopy.DEV_MANUAL, "setup-dev-manual", false, onManualDeveloperOptions)

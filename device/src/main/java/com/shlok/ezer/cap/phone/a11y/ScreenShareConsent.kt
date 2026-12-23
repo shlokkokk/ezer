@@ -20,7 +20,7 @@ import kotlin.coroutines.resume
 @Volatile
 var overlayThemeWrapper: @Composable (@Composable () -> Unit) -> Unit = { content -> content() }
 
-internal suspend fun requestScreenShare(service: ScreenAccessibility, store: ScreenShareAccess, pkg: String, label: String): Boolean =
+suspend fun requestScreenShare(service: ScreenAccessibility, store: ScreenShareAccess, pkg: String, label: String): Boolean =
     suspendCancellableCoroutine { continuation ->
         val protection = store.protectUi()
         var window: OverlayWindow? = null

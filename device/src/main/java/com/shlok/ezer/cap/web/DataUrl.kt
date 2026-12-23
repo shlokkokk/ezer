@@ -3,7 +3,7 @@ package com.shlok.ezer.cap.web
 import java.io.ByteArrayOutputStream
 import java.util.Base64
 
-internal object DataUrl {
+object DataUrl {
     
     const val TOO_LARGE = WebDownloads.TOO_LARGE
     const val BAD = "bad_data_url"

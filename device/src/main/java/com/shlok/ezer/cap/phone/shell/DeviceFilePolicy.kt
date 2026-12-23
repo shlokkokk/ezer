@@ -3,7 +3,7 @@ package com.shlok.ezer.cap.phone.shell
 internal const val DEVICE_FILE_POLICY_PROTOCOL = 2
 
 /** A filename that stays inside Download: one path component, never a traversal or control sequence. */
-internal fun validDeviceFileName(name: String?): Boolean = name != null && name.length in 1..255 &&
+fun validDeviceFileName(name: String?): Boolean = name != null && name.length in 1..255 &&
     name != "." && name != ".." && name.none { it == '/' || it == '\\' || it.code < 32 }
 
 /** The caller can supply a single filename. Only the helper chooses the directory. */
