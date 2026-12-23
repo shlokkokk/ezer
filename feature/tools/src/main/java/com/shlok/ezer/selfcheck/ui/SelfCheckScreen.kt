@@ -1,5 +1,6 @@
 package com.shlok.ezer.selfcheck.ui
 
+import com.shlok.ezer.design.R as DesignR
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -76,7 +77,7 @@ object SelfCheckCopy {
         when (c) {
             SelfCheck.DEVICE -> R.string.selfcheck_check_device
             SelfCheck.PERMISSIONS -> R.string.selfcheck_check_permissions
-            SelfCheck.HELPER -> R.string.selfcheck_check_helper
+            SelfCheck.HELPER -> DesignR.string.selfcheck_check_helper
             SelfCheck.VIRTUAL_DISPLAY -> R.string.selfcheck_check_display
             SelfCheck.APP_LAUNCH -> R.string.selfcheck_check_launch
             SelfCheck.SCREEN_READING -> R.string.selfcheck_check_reading
@@ -248,7 +249,7 @@ fun SelfCheckContent(
     screenOffContent: (@Composable () -> Unit)? = null,
 ) {
     val running = state.phase == SelfCheckState.Phase.Running
-    PageScaffold(stringResource(R.string.selfcheck_title), onBack) {
+    PageScaffold(stringResource(DesignR.string.selfcheck_title), onBack) {
         PageIntro(stringResource(R.string.selfcheck_intro))
         if (running) {
             EzerButton(stringResource(R.string.selfcheck_cancel), onCancel, Modifier.fillMaxWidth().testTag("selfcheck-cancel"), kind = ButtonKind.Tonal)

@@ -94,7 +94,7 @@ fun StorageSection(clearWebData: suspend () -> Unit) {
             title = { Text(stringResource(title)) },
             text = { Text(stringResource(body)) },
             confirmButton = {
-                TextButton({ confirm = null; clear(item) }) { Text(stringResource(R.string.sandbox_usage_clear), color = EzerTheme.colors.bad) }
+                TextButton({ confirm = null; clear(item) }) { Text(stringResource(DesignR.string.sandbox_usage_clear), color = EzerTheme.colors.bad) }
             },
             dismissButton = { TextButton({ confirm = null }) { Text(stringResource(DesignR.string.cancel)) } },
         )
@@ -114,13 +114,13 @@ private fun titleOf(item: StorageItem): Int = when (item) {
 }
 
 private fun clearAction(item: StorageItem): Int? = when (item) {
-    StorageItem.WORKSPACES, StorageItem.WEBVIEW -> R.string.sandbox_usage_clear
+    StorageItem.WORKSPACES, StorageItem.WEBVIEW -> DesignR.string.sandbox_usage_clear
     StorageItem.RUNS -> R.string.storage_clear_screens
     else -> null
 }
 
 private fun confirmCopy(item: StorageItem): Pair<Int, Int> = when (item) {
-    StorageItem.WORKSPACES -> R.string.sandbox_usage_clear_all_title to R.string.sandbox_usage_clear_all_body
+    StorageItem.WORKSPACES -> DesignR.string.sandbox_usage_clear_all_title to DesignR.string.sandbox_usage_clear_all_body
     StorageItem.RUNS -> R.string.storage_clear_screens_title to R.string.storage_clear_screens_body
     else -> R.string.storage_clear_web_title to R.string.storage_clear_web_body
 }

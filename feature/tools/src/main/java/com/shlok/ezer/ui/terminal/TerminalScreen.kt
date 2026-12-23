@@ -314,7 +314,7 @@ private fun errorText(error: SandboxError): String = when (error.code) {
     "storage_low" -> tr(R.string.terminal_storage_low)
     "terminal_limit" -> tr(R.string.terminal_limit)
     "sandbox_busy" -> tr(R.string.terminal_busy)
-    "sandbox_network_isolation_unavailable" -> tr(R.string.sandbox_isolation_unavailable)
+    "sandbox_network_isolation_unavailable" -> tr(DesignR.string.sandbox_isolation_unavailable)
     else -> error.message ?: tr(R.string.terminal_unavailable)
 }
 

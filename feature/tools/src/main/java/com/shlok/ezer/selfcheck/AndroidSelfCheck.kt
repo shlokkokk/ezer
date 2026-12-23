@@ -1,5 +1,6 @@
 package com.shlok.ezer.selfcheck
 
+import com.shlok.ezer.design.R as DesignR
 import android.app.ActivityManager
 import android.app.KeyguardManager
 import android.content.BroadcastReceiver
@@ -235,7 +236,7 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
             report(label, outcome)
             return outcome.status == CheckStatus.Pass
         }
-        if (!step(R.string.selfcheck_check_helper, ::helper)) return false
+        if (!step(DesignR.string.selfcheck_check_helper, ::helper)) return false
         if (!step(R.string.selfcheck_check_display, ::virtualDisplay)) return false
         val sh = checkNotNull(shell)
         val d = checkNotNull(display)

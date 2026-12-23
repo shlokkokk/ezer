@@ -1,11 +1,11 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
 import com.shlok.ezer.ui.components.EzerSwitch
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import com.shlok.ezer.R
-import com.shlok.ezer.feature.tools.R as ToolsR
 import com.shlok.ezer.device.R as DeviceR
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -114,7 +114,7 @@ fun PhoneOpsScreen(
             }
             if (modern) {
                 ListRow(
-                    EzerIcons.ListChecks, stringResource(ToolsR.string.selfcheck_title), first = takeFirst(),
+                    EzerIcons.ListChecks, stringResource(DesignR.string.selfcheck_title), first = takeFirst(),
                     onClick = onOpenSelfCheck, modifier = Modifier.testTag("phone-self-check"),
                 ) { RowChevron() }
             }

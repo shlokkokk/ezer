@@ -45,7 +45,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
-import com.shlok.ezer.feature.tools.R as ToolsR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.browser.BrowserDownload
 import com.shlok.ezer.browser.BrowserDownloads
@@ -150,7 +149,7 @@ private fun DownloadRow(
             when {
                 item.running -> SheetAction(EzerIcons.Close, tr(R.string.browser_download_cancel), onCancel)
                 item.done -> {
-                    SheetAction(EzerIcons.Share, tr(ToolsR.string.share), onShare)
+                    SheetAction(EzerIcons.Share, tr(DesignR.string.share), onShare)
                     SheetAction(EzerIcons.Trash, tr(R.string.browser_download_delete), onDelete)
                 }
                 else -> SheetAction(EzerIcons.Trash, tr(R.string.browser_download_delete), onDelete)

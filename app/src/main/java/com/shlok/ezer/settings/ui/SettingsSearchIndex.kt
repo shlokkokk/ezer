@@ -1,7 +1,6 @@
 package com.shlok.ezer.settings.ui
 
 import com.shlok.ezer.R
-import com.shlok.ezer.feature.tools.R as ToolsR
 import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.settings.ui.SettingsDestination.ModelRoute
@@ -45,7 +44,7 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry(
             "helper", Page(SettingsPage.PhoneOps, SettingsFocusKey.WIRELESS), R.string.phone_connection, listOf(DeviceR.string.settings_phone_ops),
             SettingsRequirement.Recovery,
-            aliases = listOf(ToolsR.string.selfcheck_check_helper, R.string.phone_transport_wireless, R.string.phone_start_usb),
+            aliases = listOf(DesignR.string.selfcheck_check_helper, R.string.phone_transport_wireless, R.string.phone_start_usb),
         ),
         pageItem(SettingsPage.PhoneOps, SettingsFocusKey.SHIZUKU, R.string.phone_shizuku_group, listOf(DeviceR.string.settings_phone_ops, R.string.phone_connection), SettingsRequirement.Recovery),
         pageItem(SettingsPage.PhoneOps, SettingsFocusKey.SPLASH_SKIP, R.string.settings_splash_skip, listOf(DeviceR.string.settings_phone_ops)),
@@ -96,16 +95,16 @@ internal object SettingsSearchIndex {
 
         SettingsSearchEntry("personas", SettingsDestination.Personas, R.string.persona_title, emptyList(), SettingsRequirement.Personas),
 
-        SettingsSearchEntry("backup", Page(SettingsPage.Backup), ToolsR.string.backup_title, emptyList()),
+        SettingsSearchEntry("backup", Page(SettingsPage.Backup), DesignR.string.backup_title, emptyList()),
 
         SettingsSearchEntry("advanced", Page(SettingsPage.Advanced), ADVANCED, emptyList()),
         SettingsSearchEntry("computer_access", Page(SettingsPage.ComputerAccess), R.string.mcp_title, emptyList()),
         SettingsSearchEntry("mcp_servers", Page(SettingsPage.McpServers), R.string.mcp_servers_title, emptyList(), SettingsRequirement.McpServers),
         SettingsSearchEntry("skills", SettingsDestination.Skills, R.string.memory_skills, emptyList(), SettingsRequirement.Memory),
         SettingsSearchEntry("memory", SettingsDestination.Memory, R.string.memory_memory, emptyList(), SettingsRequirement.Memory),
-        SettingsSearchEntry("plugins", Page(SettingsPage.Plugins), ToolsR.string.plugins_title, listOf(ADVANCED, R.string.settings_extensions)),
+        SettingsSearchEntry("plugins", Page(SettingsPage.Plugins), DesignR.string.plugins_title, listOf(ADVANCED, R.string.settings_extensions)),
         SettingsSearchEntry("root", Page(SettingsPage.Root), DeviceR.string.phone_root_group, listOf(ADVANCED, R.string.settings_extensions), SettingsRequirement.Root),
-        SettingsSearchEntry("env_vars", Page(SettingsPage.EnvVars), ToolsR.string.env_vars_title, listOf(ADVANCED, R.string.settings_extensions, ToolsR.string.plugins_title)),
+        SettingsSearchEntry("env_vars", Page(SettingsPage.EnvVars), DesignR.string.env_vars_title, listOf(ADVANCED, R.string.settings_extensions, DesignR.string.plugins_title)),
         SettingsSearchEntry("proxy", SettingsDestination.Proxy, R.string.net_proxy, listOf(ADVANCED, R.string.settings_advanced_other)),
         SettingsSearchEntry(
             "sandbox", Page(SettingsPage.Sandbox), R.string.settings_sandbox, listOf(ADVANCED, R.string.settings_extensions), SettingsRequirement.Sandbox,
@@ -114,7 +113,7 @@ internal object SettingsSearchIndex {
         pageItem(SettingsPage.Sandbox, SettingsFocusKey.SANDBOX_NETWORK, R.string.sandbox_network, listOf(ADVANCED, R.string.settings_sandbox), SettingsRequirement.Sandbox),
         pageItem(SettingsPage.Sandbox, SettingsFocusKey.SANDBOX_USAGE, R.string.sandbox_usage, listOf(ADVANCED, R.string.settings_sandbox), SettingsRequirement.Sandbox),
         pageItem(SettingsPage.Sandbox, SettingsFocusKey.SANDBOX_RESET, R.string.sandbox_reset, listOf(ADVANCED, R.string.settings_sandbox), SettingsRequirement.Sandbox),
-        SettingsSearchEntry("self_check", Page(SettingsPage.SelfCheck), ToolsR.string.selfcheck_title, listOf(DeviceR.string.settings_phone_ops), SettingsRequirement.Recovery),
+        SettingsSearchEntry("self_check", Page(SettingsPage.SelfCheck), DesignR.string.selfcheck_title, listOf(DeviceR.string.settings_phone_ops), SettingsRequirement.Recovery),
         SettingsSearchEntry("developer", Page(SettingsPage.Developer), R.string.settings_developer, listOf(ADVANCED, R.string.settings_advanced_other), SettingsRequirement.Developer),
         SettingsSearchEntry("run_stats", Page(SettingsPage.RunStats), R.string.metrics_title, listOf(ADVANCED, R.string.settings_developer), SettingsRequirement.Developer),
 

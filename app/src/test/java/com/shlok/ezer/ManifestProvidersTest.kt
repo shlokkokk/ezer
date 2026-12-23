@@ -148,15 +148,15 @@ class ManifestProvidersTest {
     
     @Test
     fun selfCheckTargetIsOnlyStartableWithShellLevelPermission() {
-        val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
-            .newDocumentBuilder().parse(File("src/main/AndroidManifest.xml"))
-        val activities = doc.getElementsByTagName("activity")
-        val a = (0 until activities.length).map { activities.item(it) as Element }
-            .single { it.getAttributeNS(androidNs, "name") == ".selfcheck.SelfCheckTargetActivity" }
+        val a = allMainManifests().flatMap { manifest ->
+            val activities = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+                .newDocumentBuilder().parse(manifest).getElementsByTagName("activity")
+            (0 until activities.length).map { activities.item(it) as Element }
+        }.single { it.getAttributeNS(androidNs, "name").endsWith(".selfcheck.SelfCheckTargetActivity") }
         assertEquals("true", a.getAttributeNS(androidNs, "exported"))
         assertEquals("android.permission.INTERACT_ACROSS_USERS_FULL", a.getAttributeNS(androidNs, "permission"))
         assertEquals(0, a.getElementsByTagName("intent-filter").length)
-        assertEquals(com.shlok.ezer.cap.phone.shell.SystemIntents.OWN_PAGE_CLASS, "com.shlok.ezer" + a.getAttributeNS(androidNs, "name"))
+        assertEquals(com.shlok.ezer.cap.phone.shell.SystemIntents.OWN_PAGE_CLASS, a.getAttributeNS(androidNs, "name"))
         assertEquals("true", a.getAttributeNS(androidNs, "excludeFromRecents"))
         assertTrue(a.hasAttributeNS(androidNs, "taskAffinity"))
         assertEquals("", a.getAttributeNS(androidNs, "taskAffinity"))

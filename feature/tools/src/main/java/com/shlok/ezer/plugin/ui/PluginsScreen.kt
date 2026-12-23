@@ -88,7 +88,7 @@ fun PluginsScreen(
             onRemoved = { selectedId = null },
         )
     } else {
-        PageScaffold(stringResource(R.string.plugins_title), onBack) {
+        PageScaffold(stringResource(DesignR.string.plugins_title), onBack) {
             GroupCard(note = stringResource(R.string.plugins_trust)) {
                 ListRow(
                     EzerIcons.Plus,
@@ -98,7 +98,7 @@ fun PluginsScreen(
                     onClick = if (installing) null else ({ launcher.launch(arrayOf("application/zip")) }),
                 ) { if (!installing) RowChevron() }
                 envVarCount?.let { n ->
-                    ListRow(EzerIcons.Code, stringResource(R.string.env_vars_title), stringResource(R.string.env_vars_sub), onClick = onOpenEnvVars) {
+                    ListRow(EzerIcons.Code, stringResource(DesignR.string.env_vars_title), stringResource(R.string.env_vars_sub), onClick = onOpenEnvVars) {
                         RowValue(n.toString()); RowChevron()
                     }
                 }
@@ -127,7 +127,7 @@ fun PluginsScreen(
     failure?.let { e ->
         EzerDialog(
             onDismissRequest = { failure = null },
-            title = { Text(stringResource(R.string.plugins_title)) },
+            title = { Text(stringResource(DesignR.string.plugins_title)) },
             text = { Text(installErrorText(e)) },
             confirmButton = { TextButton({ failure = null }) { Text(stringResource(DeviceR.string.done)) } },
         )
