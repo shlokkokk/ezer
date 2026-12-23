@@ -128,7 +128,7 @@ internal fun UpdateDownloadControls(release: ReleaseInfo) {
 }
 
 @Composable
-fun UpdateDownloadActions(
+internal fun UpdateDownloadActions(
     state: ApkDownloadState,
     busy: Boolean,
     
