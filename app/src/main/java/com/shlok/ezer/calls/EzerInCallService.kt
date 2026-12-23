@@ -7,7 +7,6 @@ import android.telecom.CallAudioState
 import android.telecom.InCallService
 import android.util.Log
 import com.shlok.ezer.BuildConfig
-import com.shlok.ezer.EzerApp
 
 /** Non-UI companion service; the user's dialer owns the native call screens and ring tone. */
 class EzerInCallService : InCallService() {

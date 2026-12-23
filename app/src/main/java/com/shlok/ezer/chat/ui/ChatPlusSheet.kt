@@ -54,7 +54,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material3.Icon
 import androidx.compose.ui.platform.testTag
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
 import com.shlok.ezer.core.learn.knowledge.FrontMatter
 import com.shlok.ezer.core.learn.skills.SkillStatus

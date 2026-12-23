@@ -3,7 +3,6 @@ package com.shlok.ezer.settings.ui.models
 import com.shlok.ezer.R
 import com.shlok.ezer.core.model.chatgpt.ChatGptAuth
 import com.shlok.ezer.core.model.oauth.OpenRouterAuth
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.voice.SystemSpeech
 import com.shlok.ezer.settings.ChatGptSignIns
 import com.shlok.ezer.i18n.tr

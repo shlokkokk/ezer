@@ -46,8 +46,6 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerSpace
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.launch
-import com.shlok.ezer.chat.ui.readiness
-import com.shlok.ezer.settings.ui.models.Page
 
 private val phonePermissions = listOf(Manifest.permission.READ_PHONE_STATE, Manifest.permission.CALL_PHONE)
 

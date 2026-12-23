@@ -20,7 +20,6 @@ import com.shlok.ezer.core.cap.web.KeptPageClose
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.CurrentChat
 import kotlinx.coroutines.withContext
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.cap.phone.a11y.OverlayDrag
 import com.shlok.ezer.cap.phone.a11y.OverlayHold
 import com.shlok.ezer.cap.phone.a11y.OverlayPlacement

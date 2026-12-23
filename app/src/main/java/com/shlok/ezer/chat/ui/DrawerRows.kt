@@ -60,7 +60,6 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.browser.ui.PageAskCopy
-import com.shlok.ezer.ui.Route
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable

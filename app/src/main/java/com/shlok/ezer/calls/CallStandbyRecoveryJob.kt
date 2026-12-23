@@ -10,7 +10,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.os.Build
 import android.os.PowerManager
-import com.shlok.ezer.EzerApp
 
 /**
  * Periodic backup for incoming standby when Android drops the sticky foreground-service restart

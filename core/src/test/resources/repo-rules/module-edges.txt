@@ -1,15 +1,11 @@
 data -> device
 feature:about -> feature:voice
-feature:browser -> app
 feature:browser -> feature:capsule
 feature:browser -> feature:chat
-feature:browser -> feature:memory
-feature:browser -> feature:settings
 feature:browser -> feature:tools
 feature:calls -> app
 feature:calls -> feature:channels
 feature:calls -> feature:chat
-feature:calls -> feature:memory
 feature:calls -> feature:miniapp
 feature:calls -> feature:settings
 feature:calls -> feature:voice

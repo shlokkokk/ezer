@@ -34,9 +34,6 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
-import com.shlok.ezer.chat.ui.draft
-import com.shlok.ezer.memory.ui.Row
-import com.shlok.ezer.settings.ui.models.Page
 
 @Composable
 internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismiss: () -> Unit,

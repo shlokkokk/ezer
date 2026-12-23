@@ -30,7 +30,6 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import com.shlok.ezer.memory.ui.Row
 
 /** Manual controls only. The owning card supplies the immutable call identity and runtime callback. */
 @Composable

@@ -8,7 +8,6 @@ import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.UserScreenSend
 import java.util.UUID
 import kotlinx.coroutines.withContext
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.cap.phone.a11y.MainScreenCapture
 import com.shlok.ezer.cap.phone.a11y.awaitOverlaysGone
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility

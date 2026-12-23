@@ -49,7 +49,6 @@ import com.shlok.ezer.voice.FunAsrProtocol
 import com.shlok.ezer.voice.SpeechChoice
 import com.shlok.ezer.settings.ui.models.ModelIdStyle
 import com.shlok.ezer.settings.ui.models.Page
-import com.shlok.ezer.settings.ui.models.listed
 
 data class LiveProbeUi(val testing: Boolean = false, val error: String? = null)
 

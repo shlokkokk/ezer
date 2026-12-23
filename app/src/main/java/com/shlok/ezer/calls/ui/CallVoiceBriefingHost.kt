@@ -25,7 +25,6 @@ import com.shlok.ezer.calls.briefing.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.shlok.ezer.chat.ui.draft
 
 internal class VoiceBriefingLauncher(val busy: Boolean, val start: (String, String?, String) -> Unit)
 
