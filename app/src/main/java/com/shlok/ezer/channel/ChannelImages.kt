@@ -6,7 +6,7 @@ import com.shlok.ezer.cap.sandbox.AndroidSandbox
 import com.shlok.ezer.cap.sandbox.Attachments
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.sandbox.SandboxState
-import com.shlok.ezer.chat.WorkspaceResolver
+import com.shlok.ezer.cap.sandbox.workspaceKeyOf
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.workspace.SandboxTree
@@ -139,12 +139,12 @@ class StoredRemoteImages(
             val sandbox = AndroidSandbox(context, SandboxState.get(context))
             return StoredRemoteImages(
                 tempDir = File(context.cacheDir, cacheDir),
-                workspace = { thread -> dirs.workspace(WorkspaceResolver.resolveFor(context, thread)) },
+                workspace = { thread -> dirs.workspace(workspaceKeyOf(context, thread)) },
                 gate = dirs.gate,
                 tree = dirs.tree,
                 download = download,
                 maxDownloadBytes = maxDownloadBytes,
-                room = { thread -> sandbox.hasRoom(WorkspaceResolver.resolveFor(context, thread)) },
+                room = { thread -> sandbox.hasRoom(workspaceKeyOf(context, thread)) },
                 openExport = { uri -> context.contentResolver.openInputStream(Uri.parse(uri)) },
             )
         }

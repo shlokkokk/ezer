@@ -66,7 +66,7 @@ class DeskRegistry(
             carryFiles = { parent, child -> runBlocking { carryInboxFiles(AndroidBranchWorkspace(app), parent, child) } },
             carryResult = { source, child -> runBlocking { DeskResultFiles.carry(app, app.conversations, source, child) } },
             documentsOf = { id -> DeskResultFiles.documents(app, app.conversations, id) },
-            projectOf = app.workspaceResolver::projectIdOf,
+            projectOf = app.workspaceLookup::projectIdOf,
             closing = app.taskState.closing,
         ),
         DeskNotifier(app.conversations) { DeskNotifier.post(app, it) },
