@@ -4,6 +4,7 @@ about -> device
 about -> diag
 about -> download
 about -> i18n
+about -> platform
 about -> record
 about -> settings
 about -> task
@@ -26,7 +27,6 @@ backup -> chat
 backup -> contracts
 backup -> diag
 backup -> i18n
-backup -> miniapp
 backup -> record
 backup -> settings
 backup -> task
@@ -70,7 +70,6 @@ capsule -> i18n
 capsule -> media
 capsule -> miniapp
 capsule -> platform
-capsule -> proactive
 capsule -> record
 capsule -> settings
 capsule -> takeover
@@ -111,6 +110,7 @@ discord -> i18n
 discord -> settings
 discord -> ui
 download -> about
+download -> platform
 export -> cap
 export -> chat
 export -> platform
@@ -136,9 +136,7 @@ mcp -> chat
 mcp -> contracts
 mcp -> device
 mcp -> diag
-mcp -> frontdesk
 mcp -> i18n
-mcp -> miniapp
 mcp -> platform
 mcp -> record
 mcp -> settings
@@ -161,7 +159,6 @@ miniapp -> chat
 miniapp -> contracts
 miniapp -> diag
 miniapp -> i18n
-miniapp -> memory
 miniapp -> platform
 miniapp -> proactive
 miniapp -> settings
@@ -188,10 +185,11 @@ proactive -> ui
 record -> diag
 sandbox -> cap
 self -> contracts
-selfcheck -> about
 selfcheck -> cap
 selfcheck -> device
+selfcheck -> diag
 selfcheck -> i18n
+selfcheck -> platform
 selfcheck -> settings
 selfcheck -> shell
 selfcheck -> task
@@ -202,7 +200,6 @@ settings -> chat
 settings -> contracts
 settings -> diag
 settings -> i18n
-settings -> mcp
 settings -> platform
 settings -> pocket
 settings -> record

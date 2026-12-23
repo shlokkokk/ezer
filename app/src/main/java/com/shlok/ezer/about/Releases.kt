@@ -8,6 +8,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
+import com.shlok.ezer.platform.EzerLinks
 
 data class ReleaseInfo(
     val version: String,

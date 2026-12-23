@@ -33,8 +33,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shlok.ezer.R
-import com.shlok.ezer.about.Diagnostics
-import com.shlok.ezer.about.EzerLinks
+import com.shlok.ezer.platform.EzerLinks
 import com.shlok.ezer.core.selfcheck.Advice
 import com.shlok.ezer.core.selfcheck.CheckOutcome
 import com.shlok.ezer.core.selfcheck.CheckResult
@@ -70,6 +69,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.shlok.ezer.ui.openInBrowser
 import com.shlok.ezer.cap.phone.setup.ShellGrantHints
+import com.shlok.ezer.diag.LogRedaction
 
 object SelfCheckCopy {
     fun name(c: SelfCheck): String = tr(
@@ -228,7 +228,7 @@ fun SelfCheckScreen(status: SystemStatus, onBack: () -> Unit) {
     )
 }
 
-private fun render(s: SelfCheckState) = SelfCheckReport.render(s, Diagnostics::sanitize)
+private fun render(s: SelfCheckState) = SelfCheckReport.render(s, LogRedaction::sanitize)
 
 private fun copyReport(context: Context, text: String, toast: String) {
     context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(SelfCheckReport.HEADER, text))

@@ -1,6 +1,9 @@
 package com.shlok.ezer
 
 import com.shlok.ezer.channel.ownerTargets
+import com.shlok.ezer.core.miniapp.AppOrigin
+import com.shlok.ezer.core.miniapp.InstallResult
+import com.shlok.ezer.core.miniapp.PackageContent
 import com.shlok.ezer.voice.model.settingsProtocol
 
 internal class AppChannelTaskAccess(private val app: EzerApp) : com.shlok.ezer.contracts.ChannelTaskAccess {
@@ -168,6 +171,17 @@ internal class AppMiniAppsAccess(private val app: EzerApp) : com.shlok.ezer.cont
     override fun index(task: String, conversationId: String, scope: String?): String? =
         com.shlok.ezer.miniapp.MiniApps.get(app).index(task, conversationId, scope)
 
+    override val port: com.shlok.ezer.core.miniapp.MiniAppPort get() = com.shlok.ezer.miniapp.MiniApps.get(app).port
+
+    override suspend fun install(content: PackageContent, origin: AppOrigin): InstallResult =
+        com.shlok.ezer.miniapp.MiniAppTransfer.install(app, content, origin)
+
+    override fun beforeBackup() = com.shlok.ezer.miniapp.MiniApps.get(app).checkpointAll()
+
+    override fun beforeRestore() = com.shlok.ezer.miniapp.MiniApps.get(app).releaseForRestore()
+
+    override fun afterRestore() = com.shlok.ezer.miniapp.MiniApps.get(app).restored()
+
     override fun deskIndex(said: String): String? = com.shlok.ezer.miniapp.MiniApps.get(app).deskIndex(said)
 
     override fun toolsWanted(conditionCheck: Boolean): Boolean =
@@ -194,4 +208,10 @@ internal class AppNoticeFeedAccess : com.shlok.ezer.contracts.NoticeFeedAccess {
     override fun post(context: android.content.Context, sbn: android.service.notification.StatusBarNotification) {
         com.shlok.ezer.miniapp.NoticeFeedDispatcher.post(context, sbn)
     }
+}
+
+internal class AppNoticeHintAccess(private val app: EzerApp) : com.shlok.ezer.contracts.NoticeHintAccess {
+    override fun unseenCount() = com.shlok.ezer.proactive.NoticeHintList.unseenCount(app)
+
+    override suspend fun openTalk() = com.shlok.ezer.proactive.NoticeHintList.openTalk(app)
 }

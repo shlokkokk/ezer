@@ -59,15 +59,7 @@ class ExternalDeskEntry(
     private val holds = ClientHolds(File(context.filesDir, "external-desk/holds.json"))
     private val writes = DeskWriteFailures()
 
-    interface Owner {
-        fun externalDesk(uploads: RemoteUploads?): ExternalDeskEntry
-    }
-
     companion object {
-        fun of(context: Context, uploads: RemoteUploads?): ExternalDeskEntry =
-            (context.applicationContext as? Owner)?.externalDesk(uploads)
-                ?: error("Application (${context.applicationContext.javaClass.name}) must implement ExternalDeskEntry.Owner")
-
         private const val TAG = "EzerExternalDesk"
         private const val INBOX = "inbox"
         private const val CHUNK = 128 * 1024

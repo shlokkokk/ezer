@@ -3,7 +3,7 @@ package com.shlok.ezer.about.ui
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.about.CheckStatus
-import com.shlok.ezer.about.EzerLinks
+import com.shlok.ezer.platform.EzerLinks
 import com.shlok.ezer.about.UpdateState
 
 object AboutCopy {

@@ -31,8 +31,8 @@ import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.run.RunOrigin
-import com.shlok.ezer.memory.MemoryRuntime
 import com.shlok.ezer.capsule.CapsulePrefs
+import com.shlok.ezer.contracts.TaskMemoryAccess
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.modelFor
 import com.shlok.ezer.voice.SpeechChoice
@@ -173,7 +173,7 @@ class MiniApps private constructor(context: Context) {
     
     private fun onSignals(id: String, signals: Set<String>) {
         if (signals.isEmpty()) return
-        MemoryRuntime.of(app).scope.launch(Dispatchers.IO) {
+        TaskMemoryAccess.of(app).scope.launch(Dispatchers.IO) {
             try {
                 drafting.withLock { draft(id, signals) }
             } catch (e: CancellationException) {

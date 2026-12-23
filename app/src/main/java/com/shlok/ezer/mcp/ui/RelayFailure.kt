@@ -1,4 +1,4 @@
-package com.shlok.ezer.settings.ui
+package com.shlok.ezer.mcp.ui
 
 import com.shlok.ezer.core.remote.RelayGateway
 

@@ -6,6 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.net.URI
 import java.net.URLDecoder
+import com.shlok.ezer.platform.EzerLinks
 
 class EzerLinksTest {
     private val device = EzerLinks.Device("Google", "Pixel 8", "14", 34, "0.1.0", "65fcf92")

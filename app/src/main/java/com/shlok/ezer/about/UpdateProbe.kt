@@ -11,6 +11,7 @@ import okhttp3.Response
 import java.io.IOException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import com.shlok.ezer.platform.EzerLinks
 
 internal object UpdateProbe {
     private const val MAX_METADATA_BYTES = 2L * 1024 * 1024

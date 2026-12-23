@@ -35,7 +35,6 @@ import com.shlok.ezer.mcp.McpRuntime
 import com.shlok.ezer.mcp.McpServerState
 import com.shlok.ezer.settings.McpSettings
 import com.shlok.ezer.settings.TailscaleSettings
-import com.shlok.ezer.settings.ui.GatewayPage
 import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.EzerTextField
 import com.shlok.ezer.ui.components.PageScaffold

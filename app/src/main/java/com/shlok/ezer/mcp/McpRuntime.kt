@@ -7,6 +7,8 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.shlok.ezer.BuildConfig
+import com.shlok.ezer.contracts.ExternalDeskOwner
+import com.shlok.ezer.contracts.MiniAppsAccess
 import com.shlok.ezer.core.remote.RemoteAccess
 import com.shlok.ezer.core.remote.RemoteActivity
 import com.shlok.ezer.core.remote.RemoteHost
@@ -67,14 +69,14 @@ class McpRuntime(
     private val endpoints = RemoteEndpoints(tasks, BuildConfig.VERSION_NAME, device = device.access, history = history, records = records, calls = calls, companion = companion,
         log = taskLog, tokenClients = tokenClients,
         miniapps = {
-            runCatching { com.shlok.ezer.miniapp.MiniApps.get(context).port }
+            runCatching { MiniAppsAccess.of(context).port }
                 .onFailure { EzerLog.w("McpRuntime", "mini apps unavailable over MCP", it) }.getOrNull()
         },
         miniappInstall = { content ->
-            com.shlok.ezer.miniapp.MiniAppTransfer.install(context, content, com.shlok.ezer.core.miniapp.AppOrigin.Imported)
+            MiniAppsAccess.of(context).install(content, com.shlok.ezer.core.miniapp.AppOrigin.Imported)
         },
         protocol = McpEndpoint,
-        desk = com.shlok.ezer.frontdesk.ExternalDeskEntry.of(context, tasks.fileAccess?.uploads))
+        desk = ExternalDeskOwner.of(context, tasks.fileAccess?.uploads))
     
     val oauth = com.shlok.ezer.core.remote.RemoteOAuth(
         issuer = { publicBase() },
