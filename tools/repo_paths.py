@@ -1,7 +1,11 @@
-"""Resolve Gradle module directories and asset/source paths from settings.gradle.kts."""
+"""Resolve Gradle module directories and asset/source paths from settings.gradle.kts.
+
+Shell scripts call it directly: `repo_paths.py src/main/cpp/ezerrun` prints the path in the module that has it.
+"""
 
 import os
 import re
+import sys
 
 _INCLUDE_RE = re.compile(r'include\(([^)]*)\)')
 _QUOTED_RE = re.compile(r'"([^"]+)"')
@@ -57,3 +61,19 @@ def kotlin_path(root, rel):
             if os.path.isfile(candidate):
                 return candidate
     return os.path.join(app_dir(root), "src", "main", "java", rel_os)
+
+
+def module_path(root, rel):
+    """The file or folder [rel] in the first module that has it, or its place in :app when none does."""
+    rel_os = rel.replace("/", os.sep)
+    for mod in module_dirs(root):
+        candidate = os.path.join(mod, rel_os)
+        if os.path.exists(candidate):
+            return candidate
+    return os.path.join(app_dir(root), rel_os)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit("usage: repo_paths.py PATH_INSIDE_A_MODULE")
+    print(module_path(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), sys.argv[1]))
