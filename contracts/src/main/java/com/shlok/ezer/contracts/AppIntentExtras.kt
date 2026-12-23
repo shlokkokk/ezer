@@ -9,6 +9,8 @@ object AppIntentExtras {
     const val EXTRA_CALL_HISTORY_ID = "call_history_id"
     const val EXTRA_OPEN_CALL_STANDBY = "open_call_standby"
     const val EXTRA_TEACH_GOAL = "teach_goal"
+    /** Only works together with [EXTRA_VOICE_CALL_PASS], see [OwnVoiceCallTap]. */
     const val EXTRA_OPEN_VOICE_CALL = "open_voice_call"
+    const val EXTRA_VOICE_CALL_PASS = "voice_call_pass"
     const val EXTRA_OPEN_CAPSULE_SETTINGS = "open_capsule_settings"
 }
