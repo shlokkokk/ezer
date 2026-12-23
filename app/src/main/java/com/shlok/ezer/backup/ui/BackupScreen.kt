@@ -30,7 +30,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.backup.BackupImportMode
@@ -80,7 +79,7 @@ fun BackupScreen(onBack: () -> Unit, clearWebData: suspend () -> Unit) {
                 EzerIcons.Share, stringResource(R.string.backup_export), stringResource(R.string.backup_export_sub),
                 first = true, onClick = {
                     if (!ui.isBusy) {
-                        val name = "ezer-backup-${BuildConfig.VERSION_NAME}-${LocalDate.now()}.zip"
+                        val name = "ezer-backup-${com.shlok.ezer.platform.AppInfo.of(context).versionName}-${LocalDate.now()}.zip"
                         exportLauncher.launch(name)
                     }
                 },

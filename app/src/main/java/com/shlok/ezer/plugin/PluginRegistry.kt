@@ -1,6 +1,5 @@
 package com.shlok.ezer.plugin
 
-import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.core.tool.PluginToolSpec
 import com.shlok.ezer.core.learn.skills.PluginSkills
 import com.shlok.ezer.core.tool.Risk
@@ -18,7 +17,7 @@ import java.io.File
 class PluginRegistry(
     private val filesDir: File,
     private val scope: CoroutineScope,
-    private val appVersion: String = BuildConfig.VERSION_NAME,
+    private val appVersion: String,
     private val log: (String, Throwable?) -> Unit = { _, _ -> },
 ) {
     private val root = File(filesDir, "plugins")

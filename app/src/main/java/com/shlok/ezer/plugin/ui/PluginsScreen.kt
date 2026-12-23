@@ -56,7 +56,7 @@ fun PluginsScreen(
     val plugins by registry.plugins.collectAsState()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val installer = remember { PluginInstaller(context.filesDir) }
+    val installer = remember { PluginInstaller(context.filesDir, com.shlok.ezer.platform.AppInfo.of(context).versionName) }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     var installing by remember { mutableStateOf(false) }
     var failure by remember { mutableStateOf<Throwable?>(null) }

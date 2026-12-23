@@ -2,7 +2,6 @@ package com.shlok.ezer.plugin
 
 import android.content.ContentResolver
 import android.net.Uri
-import com.shlok.ezer.BuildConfig
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
@@ -26,7 +25,7 @@ object PluginErrors {
 
 class PluginInstaller(
     private val filesDir: File,
-    private val appVersion: String = BuildConfig.VERSION_NAME,
+    private val appVersion: String,
     private val maxBytes: Long = DEFAULT_MAX_BYTES,
     private val cacheDir: File = File(filesDir.parentFile ?: filesDir, "cache"),
 ) {

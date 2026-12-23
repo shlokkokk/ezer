@@ -1,6 +1,5 @@
 package com.shlok.ezer.plugin
 
-import com.shlok.ezer.BuildConfig
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -23,7 +22,7 @@ data class PluginManifest(
     val promptTransform: String? = null,
 ) {
     
-    fun validate(currentAppVersion: String = BuildConfig.VERSION_NAME): List<String> = buildList {
+    fun validate(currentAppVersion: String): List<String> = buildList {
         if (schema != SCHEMA) add(ERR_SCHEMA)
         if (!ID.matches(id)) add(ERR_ID)
         if (name.isBlank()) add(ERR_NAME)

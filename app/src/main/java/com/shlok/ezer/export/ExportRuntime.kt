@@ -2,7 +2,6 @@ package com.shlok.ezer.export
 
 import android.content.Context
 import android.net.Uri
-import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.core.export.DirectoryExportSink
 import com.shlok.ezer.core.export.ExportAssetReader
 import com.shlok.ezer.core.export.ExportBlock
@@ -49,7 +48,7 @@ data class ExportOutcome(
 class ExportRuntime(private val context: Context) {
     private val processor = ExportProcessor(
         labels = ExportLabelsUi.of(context),
-        appVersion = BuildConfig.VERSION_NAME,
+        appVersion = com.shlok.ezer.platform.AppInfo.of(context).versionName,
         language = Locale.getDefault().language,
         cacheDir = context.cacheDir,
     )

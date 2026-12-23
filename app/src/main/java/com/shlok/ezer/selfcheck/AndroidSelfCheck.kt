@@ -19,7 +19,6 @@ import android.view.Display
 import androidx.core.content.ContextCompat
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
-import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.i18n.tr
@@ -103,7 +102,7 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
             d.manufacturer, d.model, d.androidRelease, d.sdk, d.abis,
             mem.totalMem, m.widthPixels, m.heightPixels,
             wirelessDebugging = !wirelessMissing,
-            appVersion = BuildConfig.VERSION_NAME, appBuild = BuildConfig.GIT_HASH,
+            appVersion = com.shlok.ezer.platform.AppInfo.of(app).versionName, appBuild = com.shlok.ezer.platform.AppInfo.of(app).gitHash,
             developerOptionsPage = !devPageMissing,
             phoneControlUnavailable = PhoneSetupFlow.unavailable(devPageMissing, wirelessMissing, st.builtinShell, st.helperRestart),
             rom = com.shlok.ezer.device.DeviceProfiles.current.rom,
