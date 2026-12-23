@@ -113,7 +113,7 @@ In `:app` (`app/…`) each top-level package is a feature, with its pages in its
 | `memory/`, `skills/` | Storage and pages for memory and personal skills |
 | `settings/` | Settings pages |
 | `files/` | File pages |
-| `self/`, `selfcheck/` | Android implementation of self tools; compatibility self-check |
+| `self/` | Android implementation of self tools |
 
 In `:data` (`data/…`):
 

@@ -121,7 +121,7 @@ private data class ExportRequest(
 )
 
 @Composable
-internal fun ExportConversationDialog(
+fun ExportConversationDialog(
     conversationId: String,
     title: String,
     onDismiss: () -> Unit,
