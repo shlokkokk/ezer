@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import translations
+
 
 SCRIPT = Path(__file__).with_name("translations.py")
 
@@ -146,6 +148,27 @@ class TranslationCliTest(unittest.TestCase):
         self.assertEqual(1, result.returncode, result.stderr)
         self.assertIn("item count string-array/choices: default=2, translation=1", result.stdout)
         self.assertIn("string-array/choices/0: default=1, translation=0", result.stdout)
+
+    def test_text_split_over_modules_is_read_as_one_catalog(self):
+        settings = self.root / "settings.gradle.kts"
+        settings.write_text('include(":core", ":platform", ":app")', encoding="utf-8")
+        for module, name in (("app", "one"), ("platform", "two")):
+            for folder in ("values", "values-fr"):
+                path = self.root / module / "src/main/res" / folder / "strings.xml"
+                path.parent.mkdir(parents=True)
+                path.write_text('<resources><string name="{}">x</string></resources>'.format(name), encoding="utf-8")
+        folders = translations.default_res_dirs(self.root)
+        self.assertEqual({"app", "platform"}, {folder.parents[2].name for folder in folders})
+        catalogs = translations.load_catalogs(folders)
+        self.assertEqual({"values", "values-fr"}, set(catalogs))
+        for catalog in catalogs.values():
+            self.assertEqual({("string", "one"), ("string", "two")}, set(catalog))
+
+        # The same name in two modules would silently replace one text with the other in the app.
+        extra = self.root / "platform/src/main/res/values/strings_more.xml"
+        extra.write_text('<resources><string name="one">y</string></resources>', encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "duplicate string/one"):
+            translations.load_catalogs(folders)
 
     def test_duplicate_keys_and_malformed_xml_name_the_source(self):
         self.write_resources("values", '<string name="save">Save</string>')
