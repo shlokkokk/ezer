@@ -1,5 +1,6 @@
 package com.shlok.ezer.miniapp
 
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.diag.EzerLog
 import android.content.Context
 import android.content.Intent
@@ -11,7 +12,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.drawable.Icon
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.miniapp.R
 import com.shlok.ezer.core.miniapp.MiniAppEntry
 import com.shlok.ezer.core.miniapp.MiniAppStore
 
@@ -63,8 +64,8 @@ object MiniAppShortcuts {
         val open = MiniAppActivity.intent(context, entry.id).setAction(Intent.ACTION_VIEW)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val info = ShortcutInfo.Builder(context, shortcutId(entry.id))
-            .setShortLabel(entry.name.ifBlank { context.getString(R.string.miniapp_flag_title) })
-            .setLongLabel(entry.name.ifBlank { context.getString(R.string.miniapp_flag_title) })
+            .setShortLabel(entry.name.ifBlank { context.getString(DesignR.string.miniapp_flag_title) })
+            .setLongLabel(entry.name.ifBlank { context.getString(DesignR.string.miniapp_flag_title) })
             .setIcon(Icon.createWithAdaptiveBitmap(adaptive(icon ?: letterIcon(entry.name))))
             .setIntent(open)
             .build()

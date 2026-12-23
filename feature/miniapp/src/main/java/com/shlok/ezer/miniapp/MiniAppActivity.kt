@@ -45,7 +45,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.miniapp.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.core.miniapp.MiniAppEntry

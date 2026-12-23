@@ -34,7 +34,6 @@
     <string name="banner_a11y_locked_detail">It comes back once you unlock the phone, no settings to change</string>
     <string name="banner_no_model">No usable model yet</string>
     <string name="banner_no_model_detail">Add a model that supports tool calling</string>
-    <string name="add">Add</string>
     <string name="banner_notif_off">Notifications not allowed</string>
     <string name="banner_notif_off_detail">You won’t see progress or “Needs you” alerts</string>
     <string name="allow">Allow</string>

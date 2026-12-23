@@ -252,7 +252,7 @@ fun BrowserToolbar(
             BarIconButton(EzerIcons.Forward, tr(R.string.browser_forward), onForward, enabled = page.canForward)
             BarIconButton(EzerIcons.Home, tr(R.string.browser_home), onHome)
             BarIconButton(EzerIcons.Share, tr(DesignR.string.share), onShare)
-            BarIconButton(EzerIcons.More, tr(R.string.more), onMore)
+            BarIconButton(EzerIcons.More, tr(DesignR.string.more), onMore)
         }
     }
 }

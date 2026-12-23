@@ -1,5 +1,6 @@
 package com.shlok.ezer.miniapp.ui
 
+import com.shlok.ezer.design.R as DesignR
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,7 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.miniapp.R
 import com.shlok.ezer.core.miniapp.ActionResult
 import com.shlok.ezer.core.miniapp.MiniAppMark
 import com.shlok.ezer.miniapp.MiniAppActivity
@@ -87,7 +88,7 @@ private fun AppCard(item: MiniAppChatItem.Card, onOpen: () -> Unit) {
         MiniAppIcon(item.id, item.name, version = 0, size = 36.dp)
         Column(Modifier.weight(1f)) {
             Text(item.name, style = EzerType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(stringResource(R.string.miniapp_flag_title), style = EzerType.Hint, color = c.ink3, maxLines = 1)
+            Text(stringResource(DesignR.string.miniapp_flag_title), style = EzerType.Hint, color = c.ink3, maxLines = 1)
         }
         DirectionalIcon(EzerIcons.Chevron, null, Modifier.size(16.dp), tint = c.ink3)
     }

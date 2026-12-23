@@ -31,7 +31,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.miniapp.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.miniapp.Suggestion
 import com.shlok.ezer.ui.components.BarIconButton
@@ -101,7 +101,7 @@ private fun SuggestionStrip(s: Suggestion, onAccept: (Suggestion) -> Unit, onDis
 private fun MoreMenu(items: List<MiniAppMenuItem>) {
     var open by remember { mutableStateOf(false) }
     Box {
-        BarIconButton(EzerIcons.More, stringResource(R.string.more), { open = true })
+        BarIconButton(EzerIcons.More, stringResource(DesignR.string.more), { open = true })
         DropdownMenu(open, { open = false }) {
             items.forEach { item ->
                 val tint = if (item.destructive) EzerTheme.colors.bad else EzerTheme.colors.ink

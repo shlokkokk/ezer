@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.miniapp.R
 import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.core.miniapp.FeedDecl
 import com.shlok.ezer.core.miniapp.FeedState

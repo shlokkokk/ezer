@@ -223,6 +223,6 @@ object CapsuleLauncher {
         LaunchEntry.Teach -> tr(R.string.capsule_arc_teach)
         LaunchEntry.OpenEzer -> tr(R.string.capsule_arc_open_ezer)
         LaunchEntry.Saved -> tr(R.string.recommendations_title)
-        LaunchEntry.MiniApp -> tr(R.string.miniapp_flag_title)
+        LaunchEntry.MiniApp -> tr(DesignR.string.miniapp_flag_title)
     }
 }

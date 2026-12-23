@@ -121,7 +121,7 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry("about", SettingsDestination.About, DesignR.string.settings_about, emptyList()),
 
         SettingsSearchEntry("plans", SettingsDestination.Plans, R.string.drawer_plans, listOf(SIDEBAR)),
-        SettingsSearchEntry("miniapps", SettingsDestination.MiniApps, R.string.miniapp_flag_title, listOf(SIDEBAR)),
+        SettingsSearchEntry("miniapps", SettingsDestination.MiniApps, DesignR.string.miniapp_flag_title, listOf(SIDEBAR)),
         SettingsSearchEntry("files", SettingsDestination.Files, R.string.file_library_title, listOf(SIDEBAR)),
         SettingsSearchEntry("recommendations", Page(SettingsPage.Recommendations), R.string.recommendations_title, listOf(SIDEBAR)),
     )

@@ -6,7 +6,7 @@ Path abbreviations: `core/…` = `core/src/main/kotlin/com/shlok/ezer/core/`, `a
 
 ## 1. Modules and layers
 
-The repository has fourteen Gradle modules:
+The repository has fifteen Gradle modules:
 
 - `:core`: pure Kotlin (JVM), with no Android dependency. The main loop, tools, platform-independent parts of capabilities, context, verification, memory, knowledge, triggers and run records live here, and can run on a computer with unit tests and fake models. Prompts and built-in knowledge and skills are its resources (`core/src/main/resources/`).
 - `:platform`: small Android helpers every feature may use: logs and crash records (`diag/`), UI language and text (`i18n/`), downloads (`download/`), and helpers for contexts, links and file viewing (`platform/`). It depends only on `:core`. Texts these packages need live in its own `res/values/`; code in another module imports its `R` class under the name PlatformR.
@@ -21,6 +21,7 @@ The repository has fourteen Gradle modules:
 - `:feature:memory`: memory, personal skills (`memory/`) and Teach Ezer (`teach/`).
 - `:feature:channels`: the remote channels Telegram, Discord and Slack, and what they share (`channel/`).
 - `:feature:mcp`: computer access: Use Ezer from other AIs, and the pages for MCP servers (`mcp/`).
+- `:feature:miniapp`: mini apps on the phone: their window, data sources, export and import (`miniapp/`).
 - `:app`: the Android host. UI, foreground services, and what is not yet its own module.
 
 Build rules shared by the modules (SDK levels, Java level, lint, unit test setup, Compose, Hilt) live in `build-logic/`, an included build. A module applies `ezer.android.library`, `ezer.android.feature` or `ezer.jvm.library` and only adds its namespace and dependencies.
@@ -108,7 +109,6 @@ In `:app` (`app/…`) each top-level package is a feature, with its pages in its
 | `proactive/` | Listening, judging and summarizing for proactive notification learning (§21) |
 | `capsule/`, `assistant/` | Floating capsule and fan launcher; the panel summoned when Ezer is the default digital assistant |
 | `browser/` | The user's browser |
-| `miniapp/` | The Android side of mini apps (see below) |
 | `memory/`, `skills/` | Storage and pages for memory and personal skills |
 | `settings/` | Settings pages |
 | `files/` | File pages |
@@ -151,6 +151,12 @@ In `:feature:mcp` (`feature/mcp/…`):
 | Package | Contents |
 |---|---|
 | `mcp/` | Runtime and pages for Use Ezer from other AIs (MCP server) and MCP servers (client) |
+
+In `:feature:miniapp` (`feature/miniapp/…`):
+
+| Package | Contents |
+|---|---|
+| `miniapp/` | The Android side of mini apps (see below) |
 
 In `:voice` (`voice/…`):
 

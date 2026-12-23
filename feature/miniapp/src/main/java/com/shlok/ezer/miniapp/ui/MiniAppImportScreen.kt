@@ -1,5 +1,6 @@
 package com.shlok.ezer.miniapp.ui
 
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.diag.EzerLog
 import android.text.format.Formatter
 import com.shlok.ezer.ui.components.ErrorNote
@@ -17,7 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.miniapp.R
 import com.shlok.ezer.core.miniapp.ActionKind
 import com.shlok.ezer.core.miniapp.AppOrigin
 import com.shlok.ezer.core.miniapp.DataCheck
@@ -72,7 +73,7 @@ internal fun MiniAppImportScreen(
                 problem?.let { FooterNote(it, color = EzerTheme.colors.bad) }
                 RowActions {
                     val resources = androidx.compose.ui.platform.LocalResources.current
-                    EzerButton(stringResource(R.string.add), {
+                    EzerButton(stringResource(DesignR.string.add), {
                         busy = true
                         problem = null
                         scope.launch {

@@ -1,5 +1,6 @@
 package com.shlok.ezer.miniapp.ui
 
+import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.miniapp.R
 import com.shlok.ezer.core.miniapp.MiniAppEntry
 import com.shlok.ezer.miniapp.MiniAppActivity
 import com.shlok.ezer.miniapp.MiniApps
@@ -67,7 +68,7 @@ fun MiniAppsScreen(onBack: () -> Unit, onNew: () -> Unit, extraActions: List<Min
     }
     val actions = listOf(MiniAppsAction(stringResource(R.string.miniapp_new), EzerIcons.Plus, "miniapps-new", onNew)) + extraActions
 
-    PageScaffold(stringResource(R.string.miniapp_flag_title), onBack, modifier = Modifier.testTag("miniapps-page")) {
+    PageScaffold(stringResource(DesignR.string.miniapp_flag_title), onBack, modifier = Modifier.testTag("miniapps-page")) {
         val list = apps
         if (list != null && list.isNotEmpty()) {
             Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

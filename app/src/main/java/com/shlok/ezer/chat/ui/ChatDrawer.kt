@@ -172,7 +172,7 @@ fun ChatDrawer(
             DrawerEntry("plans", EzerIcons.Clock, stringResource(R.string.drawer_plans), "drawer-plans", onPlans),
             DrawerEntry("files", EzerIcons.Doc, stringResource(R.string.file_library_title), "drawer-files", onFiles),
             DrawerEntry("browser", EzerIcons.Globe, stringResource(R.string.drawer_browser), "drawer-browser", onBrowser),
-            DrawerEntry("mini", EzerIcons.Cube, stringResource(R.string.miniapp_flag_title), "drawer-miniapps", onMiniApps),
+            DrawerEntry("mini", EzerIcons.Cube, stringResource(DesignR.string.miniapp_flag_title), "drawer-miniapps", onMiniApps),
             DrawerEntry("calls", EzerIcons.Handset, stringResource(R.string.drawer_calls), "drawer-calls", onCalls),
             DrawerEntry("teach", EzerIcons.Hand, stringResource(DesignR.string.teach_title), "drawer-teach", onTeach),
             DrawerEntry("project", EzerIcons.FolderPlus, stringResource(R.string.drawer_new_project), "drawer-new-project", onNewProject),

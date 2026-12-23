@@ -220,43 +220,6 @@
             </intent-filter>
         </activity-alias>
 
-        
-        <activity
-            android:name=".miniapp.MiniAppActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|density"
-            android:documentLaunchMode="intoExisting"
-            android:exported="false"
-            android:taskAffinity="${applicationId}.miniapp"
-            android:theme="@style/Theme.Ezer"
-            android:windowSoftInputMode="adjustResize" />
-
-        
-        <activity
-            android:name=".miniapp.MiniAppImportActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|density"
-            android:exported="true"
-            android:label="@string/miniapp_import_title"
-            android:taskAffinity="${applicationId}.miniapp"
-            android:theme="@style/Theme.Ezer">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:scheme="content" />
-                <data android:host="*" />
-                <data android:mimeType="application/zip" />
-                <data android:mimeType="application/octet-stream" />
-                <data android:pathPattern=".*\\.ezerapp" />
-                <data android:pathPattern=".*\\..*\\.ezerapp" />
-                <data android:pathPattern=".*\\..*\\..*\\.ezerapp" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="application/zip" />
-                <data android:mimeType="application/octet-stream" />
-            </intent-filter>
-        </activity>
-
         <!-- Android Quick Settings binds this service; ordinary apps cannot toggle the capsule through it. -->
         <service android:name=".capsule.CapsuleTileService"
             android:enabled="false"
@@ -392,17 +355,6 @@
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/report_files" />
-        </provider>
-
-        
-        <provider
-            android:name=".miniapp.MiniAppFilesProvider"
-            android:authorities="${applicationId}.miniappfiles"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/miniapp_files" />
         </provider>
 
         

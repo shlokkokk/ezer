@@ -140,7 +140,7 @@ fun BrowserStart(
         } else {
             TopBar(tr(R.string.drawer_browser), EzerIcons.Back, onBack, tr(DesignR.string.back), right = {
                 BarIconButton(EzerIcons.Download, tr(R.string.browser_downloads), onDownloads)
-                BarIconButton(EzerIcons.More, tr(R.string.more), onMenu, badge = tabsCount > 0)
+                BarIconButton(EzerIcons.More, tr(DesignR.string.more), onMenu, badge = tabsCount > 0)
             })
         }
         Column(
@@ -324,7 +324,7 @@ private fun CustomEngineDialog(onSave: (CustomSearchEngine) -> Unit, onDismiss: 
                     if (engine == null) invalid = true else onSave(engine)
                 },
                 modifier = Modifier.testTag("browser-engine-save"),
-            ) { Text(tr(R.string.add)) }
+            ) { Text(tr(DesignR.string.add)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(tr(DesignR.string.cancel)) } },
     )
@@ -443,7 +443,7 @@ private fun AddCell(onAdd: () -> Unit) {
         Box(Modifier.size(54.dp).cardSurface(c, TileShape), contentAlignment = Alignment.Center) {
             Icon(EzerIcons.Plus, null, Modifier.size(24.dp), tint = c.ink3)
         }
-        Text(tr(R.string.add), style = EzerType.Hint, color = c.ink2, maxLines = 1)
+        Text(tr(DesignR.string.add), style = EzerType.Hint, color = c.ink2, maxLines = 1)
     }
 }
 

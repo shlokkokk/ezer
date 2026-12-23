@@ -443,7 +443,7 @@ fun PhoneSetupContent(
         val c = EzerTheme.colors
         PageBackground {
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)) {
-                val moreLabel = stringResource(R.string.more)
+                val moreLabel = stringResource(DesignR.string.more)
                 val title = when {
                     !checklist -> ""
                     onRetryAssist != null || assistFailed -> stringResource(R.string.phone_manual)

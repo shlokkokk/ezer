@@ -113,6 +113,7 @@ dependencies {
     implementation(project(":feature:memory"))
     implementation(project(":feature:channels"))
     implementation(project(":feature:mcp"))
+    implementation(project(":feature:miniapp"))
     implementation(libs.protobuf.lite)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.window)
