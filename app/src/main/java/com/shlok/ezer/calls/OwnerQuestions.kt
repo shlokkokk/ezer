@@ -1,7 +1,7 @@
 package com.shlok.ezer.calls
 
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.frontdesk.DeskNotifier
+import com.shlok.ezer.core.agent.DeskTurn
 import java.util.UUID
 
 class OwnerQuestions(
@@ -20,7 +20,7 @@ class OwnerQuestions(
     fun open(conversationId: String?, question: String, notified: Boolean, onAnswer: (String) -> Unit): Handle {
         val handle = Handle(UUID.randomUUID().toString(), conversationId, question)
         synchronized(open) { open[handle.token] = Entry(handle, onAnswer) }
-        conversationId?.let { write(it, Turn(userText = "", outcome = askedLine(question, notified), status = DeskNotifier.STATUS)) }
+        conversationId?.let { write(it, Turn(userText = "", outcome = askedLine(question, notified), status = DeskTurn.REPORT_STATUS)) }
         return handle
     }
 
@@ -53,11 +53,11 @@ class OwnerQuestions(
     
     fun withdraw(token: String) {
         val entry = synchronized(open) { open.remove(token) } ?: return
-        entry.handle.conversationId?.let { write(it, Turn(userText = "", outcome = withdrawnLine(), status = DeskNotifier.STATUS)) }
+        entry.handle.conversationId?.let { write(it, Turn(userText = "", outcome = withdrawnLine(), status = DeskTurn.REPORT_STATUS)) }
     }
 
     private fun deliver(entry: Entry, reply: String) {
-        entry.handle.conversationId?.let { write(it, Turn(userText = reply, outcome = answeredLine(), status = DeskNotifier.STATUS)) }
+        entry.handle.conversationId?.let { write(it, Turn(userText = reply, outcome = answeredLine(), status = DeskTurn.REPORT_STATUS)) }
         entry.onAnswer(reply)
     }
 

@@ -99,7 +99,6 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
-import com.shlok.ezer.ui.components.cardSurface
 import com.shlok.ezer.ui.components.ProgressDots
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerShapes
@@ -1040,20 +1039,4 @@ private fun PillButton(text: String, primary: Boolean, tag: String? = null, onCl
         text, onClick, Modifier.padding(top = 10.dp).then(if (tag != null) Modifier.testTag(tag) else Modifier),
         kind = if (primary) ButtonKind.Primary else ButtonKind.Tonal, size = ButtonSize.Small,
     )
-}
-
-@Composable
-fun PhoneSetupLine(onOpen: () -> Unit) {
-    val shape = EzerShapes.Card
-    Row(
-        Modifier.fillMaxWidth().padding(bottom = 12.dp).cardSurface(EzerTheme.colors, shape)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Text(PhoneSetupCopy.DEGRADED_LINE, Modifier.weight(1f), style = EzerType.Caption, color = EzerTheme.colors.ink2)
-        Text(
-            PhoneSetupCopy.DEGRADED_ACTION, Modifier.clickable(onClick = onOpen).padding(4.dp).testTag("phone-setup-open"),
-            style = EzerType.Body.copy(fontWeight = FontWeight.SemiBold), color = EzerTheme.colors.ink,
-        )
-    }
 }

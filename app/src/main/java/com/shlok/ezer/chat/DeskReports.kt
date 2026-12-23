@@ -1,0 +1,39 @@
+package com.shlok.ezer.chat
+
+import com.shlok.ezer.R
+import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.core.agent.DeskTurn
+import com.shlok.ezer.core.agent.GeneratedPhoto
+import com.shlok.ezer.core.agent.GeneratedVideo
+import com.shlok.ezer.core.frontdesk.DeskEvent
+import com.shlok.ezer.core.frontdesk.DeskReport
+import com.shlok.ezer.core.miniapp.MiniAppMark
+import com.shlok.ezer.i18n.deskEventLine
+import com.shlok.ezer.i18n.tr
+
+data class TaskOutput(
+    val files: List<SharedFile> = emptyList(),
+    val miniapps: List<MiniAppMark> = emptyList(),
+    val photos: List<GeneratedPhoto> = emptyList(),
+    val videos: List<GeneratedVideo> = emptyList(),
+)
+
+/** What a desk report says in the chat, and what the task behind it produced. */
+object DeskReports {
+    const val STATUS = DeskTurn.REPORT_STATUS
+
+    fun rowText(report: DeskReport): String? = when (val event = report.event) {
+        is DeskEvent.Succeeded -> event.answer.trim().ifBlank { tr(R.string.desk_report_line, report.title, line(event)) }
+        is DeskEvent.Cancelled -> event.note ?: tr(R.string.desk_report_line, report.title, line(event))
+        is DeskEvent.Failed -> listOfNotNull(tr(R.string.desk_report_line, report.title, line(event)), event.progress).joinToString("\n")
+        else -> null
+    }
+
+
+    fun taskOutput(conversations: ConversationStore, taskId: String): TaskOutput =
+        runCatching { conversations.records(taskId).lastOrNull() }.getOrNull()
+            ?.let { (turn, files) -> TaskOutput(files, turn.miniapps, turn.photos, turn.videos) } ?: TaskOutput()
+
+
+    fun line(event: DeskEvent): String = deskEventLine(event)
+}

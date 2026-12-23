@@ -7,6 +7,7 @@ import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.cap.sandbox.workspaceKeyOf
 import com.shlok.ezer.core.cap.sandbox.ShareRules
 import com.shlok.ezer.core.frontdesk.DeskDocument
+import com.shlok.ezer.chat.DeskReports
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -15,7 +16,7 @@ internal object DeskResultFiles {
     private val TEXT = setOf("md", "markdown", "txt", "csv", "tsv", "json", "html", "htm", "xml", "yaml", "yml", "log")
 
     fun documents(context: Context, conversations: ConversationStore, taskId: String): List<DeskDocument> =
-        DeskNotifier.taskOutput(conversations, taskId).files.map { f ->
+        DeskReports.taskOutput(conversations, taskId).files.map { f ->
             val text = if (f.name.substringAfterLast('.', "").lowercase() in TEXT) {
                 runCatching { context.contentResolver.openInputStream(Uri.parse(f.uri))?.use { it.readBytes().toString(Charsets.UTF_8) } }.getOrNull()
             } else null
@@ -24,7 +25,7 @@ internal object DeskResultFiles {
 
     
     suspend fun carry(context: Context, conversations: ConversationStore, sourceTask: String, child: String): List<Pair<String, Long>> {
-        val files = DeskNotifier.taskOutput(conversations, sourceTask).files
+        val files = DeskReports.taskOutput(conversations, sourceTask).files
         if (files.isEmpty()) return emptyList()
         val dirs = SandboxDirs(context)
         val root = dirs.workspace(workspaceKeyOf(context, child))

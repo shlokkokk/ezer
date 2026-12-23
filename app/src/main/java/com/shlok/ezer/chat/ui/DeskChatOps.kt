@@ -14,14 +14,14 @@ import com.shlok.ezer.core.frontdesk.DeskToolExecutor
 import com.shlok.ezer.core.frontdesk.DeskTools
 import com.shlok.ezer.core.frontdesk.DeskWords
 import com.shlok.ezer.core.frontdesk.FrontDesk
-import com.shlok.ezer.frontdesk.DeskLine
-import com.shlok.ezer.frontdesk.DeskNotifier
-import com.shlok.ezer.frontdesk.DeskTurnSink
-import com.shlok.ezer.frontdesk.DeskTurns
-import com.shlok.ezer.frontdesk.TaskOutput
+import com.shlok.ezer.chat.DeskLine
+import com.shlok.ezer.chat.DeskTurnSink
+import com.shlok.ezer.chat.DeskTurns
+import com.shlok.ezer.chat.TaskOutput
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.settings.Problem
+import com.shlok.ezer.chat.DeskReports
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
@@ -270,7 +270,7 @@ internal class DeskChatOps(
         when (val event = report.event) {
             is DeskEvent.Started, is DeskEvent.Queued, is DeskEvent.Progress,
             is DeskEvent.NeedsAnswer, is DeskEvent.NeedsAction -> return true
-            is DeskEvent.Succeeded -> return line.queue.withLock { result(event.taskId, DeskNotifier.rowText(report).orEmpty()) }
+            is DeskEvent.Succeeded -> return line.queue.withLock { result(event.taskId, DeskReports.rowText(report).orEmpty()) }
             is DeskEvent.Cancelled -> return event.note?.let { note -> line.queue.withLock { result(event.taskId, note) } } ?: true
             else -> Unit
         }
@@ -383,7 +383,7 @@ internal class DeskChatOps(
 
     
     private fun noticeText(report: DeskReport): String {
-        val head = "task_id ${report.event.taskId} · " + tr(R.string.desk_report_line, report.title, DeskNotifier.line(report.event))
+        val head = "task_id ${report.event.taskId} · " + tr(R.string.desk_report_line, report.title, DeskReports.line(report.event))
         val progress = (report.event as? DeskEvent.Failed)?.progress ?: return head
         return head + "\n" + progress
     }

@@ -10,6 +10,8 @@ import com.shlok.ezer.core.frontdesk.DeskTaskPort
 import com.shlok.ezer.core.frontdesk.DeskToolExecutor
 import com.shlok.ezer.core.frontdesk.DispatchOutcome
 import com.shlok.ezer.core.frontdesk.ReplyContext
+import com.shlok.ezer.chat.DeskTurnSink
+import com.shlok.ezer.chat.DeskTurns
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.withLock

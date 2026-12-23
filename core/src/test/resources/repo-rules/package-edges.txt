@@ -67,7 +67,6 @@ capsule -> contracts
 capsule -> diag
 capsule -> i18n
 capsule -> media
-capsule -> miniapp
 capsule -> platform
 capsule -> record
 capsule -> settings
@@ -87,12 +86,8 @@ chat -> browser
 chat -> cap
 chat -> contracts
 chat -> diag
-chat -> export
 chat -> files
-chat -> frontdesk
 chat -> i18n
-chat -> memory
-chat -> miniapp
 chat -> platform
 chat -> record
 chat -> settings

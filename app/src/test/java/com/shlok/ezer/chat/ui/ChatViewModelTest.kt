@@ -2306,15 +2306,15 @@ class ChatViewModelTest {
     }
 
     private val learnCalls = mutableListOf<String>()
-    private val savedNotes = mutableListOf<com.shlok.ezer.memory.RunNotes>()
+    private val savedNotes = mutableListOf<com.shlok.ezer.contracts.TaskRunNotes>()
     private val learning = object : LearningActions {
         override suspend fun undo(token: String): Boolean { learnCalls += "undo:$token"; return token != "expired" }
         override fun viewSkill(draftId: String) { learnCalls += "view:$draftId" }
         override suspend fun restoreSkill(name: String) { learnCalls += "restore:$name" }
         override suspend fun deleteSkill(name: String) { learnCalls += "delete:$name" }
-        override suspend fun save(notes: com.shlok.ezer.memory.RunNotes) { savedNotes += notes }
+        override suspend fun save(notes: com.shlok.ezer.contracts.TaskRunNotes) { savedNotes += notes }
     }
-    private val notesFlow = MutableStateFlow<Map<String, com.shlok.ezer.memory.RunNotes>>(emptyMap())
+    private val notesFlow = MutableStateFlow<Map<String, com.shlok.ezer.contracts.TaskRunNotes>>(emptyMap())
     private fun item(id: String, content: String) = com.shlok.ezer.core.learn.memory.MemoryItem(
         id, com.shlok.ezer.core.learn.memory.MemoryKind.preference, content, emptyList(),
         com.shlok.ezer.core.learn.memory.MemorySource("manual", atMs = 0), com.shlok.ezer.core.learn.memory.MemoryStatus.active, createdAt = 0, updatedAt = 0,
@@ -2333,7 +2333,7 @@ class ChatViewModelTest {
 
     @Test fun memoryNotesShownUnderResult() = runTest {
         val vm = vmWithHistory()
-        notesFlow.value = mapOf("r1" to com.shlok.ezer.memory.RunNotes("c1", "r1", listOf(remembered)))
+        notesFlow.value = mapOf("r1" to com.shlok.ezer.contracts.TaskRunNotes("c1", "r1", listOf(remembered)))
         runCurrent()
         val note = vm.ui.value.exchanges.single().memoryNotes.single()
         assertEquals("Remembered: user orders takeout without cilantro", vm.noteText(note))
@@ -2348,7 +2348,7 @@ class ChatViewModelTest {
     @Test fun undoRemovesNote() = runTest {
         val vm = vmWithHistory()
         val expired = remembered.copy(undoToken = "expired")
-        notesFlow.value = mapOf("r1" to com.shlok.ezer.memory.RunNotes("c1", "r1", listOf(remembered, expired)))
+        notesFlow.value = mapOf("r1" to com.shlok.ezer.contracts.TaskRunNotes("c1", "r1", listOf(remembered, expired)))
         runCurrent()
         vm.undoNote("r1", remembered); runCurrent()
         assertEquals(listOf("undo:t1"), learnCalls)
@@ -2360,7 +2360,7 @@ class ChatViewModelTest {
 
     @Test fun usedMemoryCountShown() = runTest {
         val vm = vmWithHistory()
-        notesFlow.value = mapOf("r1" to com.shlok.ezer.memory.RunNotes("c1", "r1", usedMemory = listOf("a", "b")))
+        notesFlow.value = mapOf("r1" to com.shlok.ezer.contracts.TaskRunNotes("c1", "r1", usedMemory = listOf("a", "b")))
         runCurrent()
         val ex = vm.ui.value.exchanges.single()
         assertEquals(listOf("user orders takeout without cilantro", "user drinks coffee without sugar"), vm.usedMemoryTexts(ex.usedMemory))
@@ -2372,7 +2372,7 @@ class ChatViewModelTest {
         val vm = vmWithHistory()
         val learned = com.shlok.ezer.core.learn.skills.SkillNote("Ezer learned a skill:send a chat", draftId = "d1")
         val suspended = com.shlok.ezer.core.learn.skills.SkillNote("this skill has not worked well lately,disabled for now", suspended = "chatapp-msg")
-        notesFlow.value = mapOf("r1" to com.shlok.ezer.memory.RunNotes("c1", "r1", skillNotes = listOf(learned, suspended)))
+        notesFlow.value = mapOf("r1" to com.shlok.ezer.contracts.TaskRunNotes("c1", "r1", skillNotes = listOf(learned, suspended)))
         runCurrent()
         vm.viewSkill(learned)
         vm.restoreSkill("r1", suspended); runCurrent()

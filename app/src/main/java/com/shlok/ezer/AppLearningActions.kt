@@ -5,7 +5,7 @@ import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.ui.LearningActions
 import com.shlok.ezer.memory.MemoryOpen
 import com.shlok.ezer.memory.MemoryRuntime
-import com.shlok.ezer.memory.RunNotes
+import com.shlok.ezer.contracts.TaskRunNotes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -25,7 +25,7 @@ class AppLearningActions(private val context: Context, private val memory: Memor
         }
     }
     override suspend fun deleteSkill(name: String) = io { skills.remove(name) }
-    override suspend fun save(notes: RunNotes) {
+    override suspend fun save(notes: TaskRunNotes) {
         memory.publish(notes)
         io {
             runCatching {

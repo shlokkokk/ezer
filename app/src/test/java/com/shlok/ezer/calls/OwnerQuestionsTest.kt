@@ -1,7 +1,7 @@
 package com.shlok.ezer.calls
 
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.frontdesk.DeskNotifier
+import com.shlok.ezer.chat.DeskReports
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -23,7 +23,7 @@ class OwnerQuestionsTest {
         assertEquals("chat-1", id)
         assertEquals("", turn.userText)
         assertEquals("ask: can it move to Sunday", turn.outcome)
-        assertEquals(DeskNotifier.STATUS, turn.status)
+        assertEquals(DeskReports.STATUS, turn.status)
     }
 
     @Test fun theNextMessageInThatConversationAnswersAndTheNotificationReplyIsThenIgnored() {
@@ -84,7 +84,7 @@ class OwnerQuestionsTest {
         questions.withdraw(handle.token)
         assertEquals(listOf("ask: do you want it spicy", "withdrawn"), written.map { it.second.outcome })
         assertEquals("", written.last().second.userText)
-        assertEquals(DeskNotifier.STATUS, written.last().second.status)
+        assertEquals(DeskReports.STATUS, written.last().second.status)
         assertFalse(questions.answerIn("chat-1", "add"))
         questions.withdraw(handle.token)
         val answered = questions.open("chat-1", "when does it arrive", notified = true) {}

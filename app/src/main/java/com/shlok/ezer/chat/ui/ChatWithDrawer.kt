@@ -6,7 +6,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.rememberSaveable
 
 import com.shlok.ezer.R
-import com.shlok.ezer.export.ExportConversationDialog
 import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler
@@ -73,7 +72,6 @@ import com.shlok.ezer.ui.theme.EzerMotion
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
-import com.shlok.ezer.platform.findActivity
 import com.shlok.ezer.ui.LocalAdaptiveLayout
 
 @Composable
@@ -221,7 +219,7 @@ fun ChatWithDrawer(
             search?.clear()
         }
     }
-    val activity = LocalContext.current.findActivity()
+    val slots = LocalChatSlots.current
     val context = LocalContext.current
     val nestedDrawerView = selecting || archivedView || query.isNotEmpty()
     BackHandler(enabled = open && nestedDrawerView) {
@@ -581,7 +579,7 @@ fun ChatWithDrawer(
                 onArchive = { closeMenu { archiveWithUndo(id, item.title) } },
                 onUnarchive = { closeMenu { vm.unarchiveConversation(id) } },
                 onRename = { closeMenu { renaming = item } },
-                onTerminal = { closeMenu { activity?.let { a -> com.shlok.ezer.ui.terminal.TerminalLauncher.open(a, id, item.title) } } },
+                onTerminal = { closeMenu { slots.onOpenTerminal(id, item.title) } },
                 onExport = { closeMenu { exporting = item } },
                 onDelete = { closeMenu { confirming = item to vm.deleteImpact(id) } },
                 onSelect = {
@@ -606,11 +604,7 @@ fun ChatWithDrawer(
                 onRename = { closeMenu { renamingProject = project } },
                 onEnv = { closeMenu { envProject = project } },
                 onTerminal = {
-                    closeMenu {
-                        activity?.let { a ->
-                            com.shlok.ezer.ui.terminal.TerminalLauncher.openWorkspace(a, WorkspaceKey.Project(project.id), project.name)
-                        }
-                    }
+                    closeMenu { slots.onOpenProjectTerminal(WorkspaceKey.Project(project.id), project.name) }
                 },
                 onDelete = { closeMenu { confirmingProject = project to vm.projectDeleteImpact(project.id) } },
                 onDismiss = { closeMenu() },
@@ -697,7 +691,7 @@ fun ChatWithDrawer(
         )
     }
     exporting?.let { item ->
-        item.id?.let { id -> ExportConversationDialog(id, item.title, onDismiss = { exporting = null }) }
+        item.id?.let { id -> slots.exportDialog(id, item.title) { exporting = null } }
     }
 }
 }

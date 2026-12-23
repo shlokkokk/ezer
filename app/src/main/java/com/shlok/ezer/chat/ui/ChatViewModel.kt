@@ -27,7 +27,7 @@ import com.shlok.ezer.core.learn.memory.MemoryItem
 import com.shlok.ezer.core.learn.memory.MemoryNote
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.learn.skills.SkillNote
-import com.shlok.ezer.memory.RunNotes
+import com.shlok.ezer.contracts.TaskRunNotes
 import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.takeover.Takeover
@@ -93,7 +93,7 @@ class ChatViewModel(
     
     internal val runOrigin: suspend (runId: String) -> String? = { null },
     
-    internal val runNotes: StateFlow<Map<String, RunNotes>> = MutableStateFlow(emptyMap()),
+    internal val runNotes: StateFlow<Map<String, TaskRunNotes>> = MutableStateFlow(emptyMap()),
     internal val learning: LearningActions? = null,
     
     internal val memoryItems: StateFlow<List<MemoryItem>> = MutableStateFlow(emptyList()),

@@ -28,6 +28,7 @@ import com.shlok.ezer.R
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.settings.ReasoningOptions
 import com.shlok.ezer.settings.RoleChoice
+import com.shlok.ezer.settings.reasoningLabel
 import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.theme.EzerIcons
@@ -89,17 +90,4 @@ internal fun hasReasoningAction(ui: ModelSetupUi, role: ModelRole): Boolean {
     val listed = ui.providerOf(cfg)?.models?.firstOrNull { it.id == cfg.model }
     val options = ReasoningOptions.of(cfg, listed) ?: return false
     return options.levels.isNotEmpty() || ui.roles.reasoningEffort(role) != null
-}
-
-@Composable
-internal fun reasoningLabel(effort: String?): String = when (effort) {
-    null -> stringResource(R.string.model_reasoning_default)
-    "none" -> stringResource(R.string.model_reasoning_none)
-    "minimal" -> stringResource(R.string.model_reasoning_minimal)
-    "low" -> stringResource(R.string.model_reasoning_low)
-    "medium" -> stringResource(R.string.model_reasoning_medium)
-    "high" -> stringResource(R.string.model_reasoning_high)
-    "xhigh" -> stringResource(R.string.model_reasoning_xhigh)
-    "max" -> stringResource(R.string.model_reasoning_max)
-    else -> effort
 }

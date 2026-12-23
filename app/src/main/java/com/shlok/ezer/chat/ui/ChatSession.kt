@@ -7,7 +7,7 @@ import com.shlok.ezer.chat.SharedDraft
 import com.shlok.ezer.chat.SharedDraftAttachment
 import com.shlok.ezer.cap.sandbox.SharedFile
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.memory.RunNotes
+import com.shlok.ezer.contracts.TaskRunNotes
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -136,7 +136,7 @@ internal class ChatSession(private val vm: ChatViewModel) {
     
     fun ownTask() = shownTask.value?.first == _ui.value.conversationId
 
-    fun withNotes(ex: Exchange, notes: Map<String, RunNotes>): Exchange {
+    fun withNotes(ex: Exchange, notes: Map<String, TaskRunNotes>): Exchange {
         val n = ex.runId?.let(notes::get) ?: return ex
         return ex.copy(memoryNotes = n.memoryNotes, usedMemory = n.usedMemory, skillNotes = n.skillNotes)
     }

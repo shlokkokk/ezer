@@ -5,6 +5,7 @@ import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.frontdesk.DeskTools
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.chat.DeskReports
 import com.shlok.ezer.task.ownResultNotice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -137,7 +138,7 @@ class DeskResultNoticeTest {
         eventually("the desk sees the question") {
             rig.registry.desk("p").active.value.any { it.taskId == child && it.need?.prompt == "what time train?" }
         }
-        assertTrue(rig.store.turns("p").none { it.status == DeskNotifier.STATUS })
+        assertTrue(rig.store.turns("p").none { it.status == DeskReports.STATUS })
         assertEquals(0, rig.deskNotices())
     }
 }

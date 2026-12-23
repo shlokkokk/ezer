@@ -6,13 +6,12 @@ import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.sandbox.SandboxState
 import com.shlok.ezer.cap.sandbox.SkillsSync
 import com.shlok.ezer.chat.ConversationStore
+import com.shlok.ezer.contracts.TaskRunNotes
 import com.shlok.ezer.core.cap.sandbox.SandboxStatus
 import com.shlok.ezer.core.learn.memory.MemoryItem
-import com.shlok.ezer.core.learn.memory.MemoryNote
 import com.shlok.ezer.core.learn.memory.MemoryStore
 import com.shlok.ezer.core.learn.memory.ProfileStore
 import com.shlok.ezer.core.learn.memory.TaskMemoryStore
-import com.shlok.ezer.core.learn.skills.SkillNote
 import com.shlok.ezer.settings.PlainData
 import com.shlok.ezer.memory.PersonalSkillFiles
 import com.shlok.ezer.knowledge.AppKnowledgeFiles
@@ -28,14 +27,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.util.UUID
-
-data class RunNotes(
-    val conversationId: String,
-    val runId: String,
-    val memoryNotes: List<MemoryNote> = emptyList(),
-    val usedMemory: List<String> = emptyList(),
-    val skillNotes: List<SkillNote> = emptyList(),
-)
 
 data class MemoryOpen(val draftId: String? = null, val import: com.shlok.ezer.memory.ui.SkillImportRequest? = null)
 
@@ -54,16 +45,16 @@ class MemoryRuntime(context: Context) {
     
     val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    private val _notes = MutableStateFlow<Map<String, RunNotes>>(emptyMap())
+    private val _notes = MutableStateFlow<Map<String, TaskRunNotes>>(emptyMap())
     
-    val notes: StateFlow<Map<String, RunNotes>> = _notes.asStateFlow()
+    val notes: StateFlow<Map<String, TaskRunNotes>> = _notes.asStateFlow()
 
     private val _open = MutableStateFlow<MemoryOpen?>(null)
     val openRequest: StateFlow<MemoryOpen?> = _open.asStateFlow()
 
     fun requestOpen(o: MemoryOpen?) { _open.value = o }
 
-    fun publish(n: RunNotes) = _notes.update { it + (n.runId to n) }
+    fun publish(n: TaskRunNotes) = _notes.update { it + (n.runId to n) }
 
     
     fun items(): StateFlow<List<MemoryItem>> {

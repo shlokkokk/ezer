@@ -62,8 +62,6 @@ import androidx.compose.ui.window.DialogProperties
 import com.shlok.ezer.platform.findActivity
 import com.shlok.ezer.R
 import com.shlok.ezer.chat.ConversationStore
-import com.shlok.ezer.chat.ui.AttachmentMessage
-import com.shlok.ezer.chat.ui.ScreenCopy
 import com.shlok.ezer.core.agent.AttachmentLines
 import com.shlok.ezer.core.export.ExportBlockId
 import com.shlok.ezer.core.export.ExportContent
@@ -127,7 +125,9 @@ internal fun ExportConversationDialog(
     conversationId: String,
     title: String,
     onDismiss: () -> Unit,
+    plainText: (String) -> String,
 ) {
+    fun preview(text: String): String = plainText(text).replace('\n', ' ').trim().take(120)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val handler = remember { Handler(Looper.getMainLooper()) }
@@ -747,7 +747,6 @@ private fun progressText(progress: ExportProgress?): String = when (progress?.ph
     null -> stringResource(R.string.export_preparing)
 }
 
-private fun preview(text: String): String = ScreenCopy.plain(AttachmentMessage.plain(text)).replace('\n', ' ').trim().take(120)
 
 private fun suggestedName(title: String, bundle: Boolean, format: String, fallback: String, pii: Boolean): String {
     val level = if (pii) RedactionLevel.SecretsAndPii else RedactionLevel.Secrets

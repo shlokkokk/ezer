@@ -1,7 +1,6 @@
-package com.shlok.ezer.frontdesk
+package com.shlok.ezer.chat
 
 import com.shlok.ezer.cap.sandbox.SharedFile
-import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.FailureCode
 import com.shlok.ezer.core.agent.FailureTexts
@@ -178,7 +177,7 @@ class DeskLine internal constructor(
     }
 
     
-    suspend fun taskOutput(taskId: String): TaskOutput = withContext(io) { DeskNotifier.taskOutput(store, taskId) }
+    suspend fun taskOutput(taskId: String): TaskOutput = withContext(io) { DeskReports.taskOutput(store, taskId) }
 
     
     suspend fun persist(turn: Turn, files: List<SharedFile> = emptyList()) {

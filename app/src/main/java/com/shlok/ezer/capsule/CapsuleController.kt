@@ -245,7 +245,7 @@ class CapsuleController(
             }
         }
         scope.launch { flags.capsuleSlotsChanges().collect { refreshMiniApps(); if (arcOpen && !arcClosing) layoutArc() } }
-        scope.launch { com.shlok.ezer.miniapp.MiniApps.get(context).changes.collect { refreshMiniApps() } }
+        scope.launch { com.shlok.ezer.contracts.MiniAppsAccess.of(context).changes.collect { refreshMiniApps() } }
         scope.launch { snapshotFlow { talk.active to talkCancellable() }.collect { syncPanelWindow() } }
         scope.launch { com.shlok.ezer.task.FollowUpQueue.of(context).changes.collect { followUps = it } }
         scope.launch { tasks.summarizing.collect { threadOf?.let(::loadPast) } }

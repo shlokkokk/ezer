@@ -27,8 +27,8 @@ import com.shlok.ezer.capsule.LaunchEntry
 import com.shlok.ezer.capsule.LaunchSlot
 import com.shlok.ezer.capsule.launchIcon
 import com.shlok.ezer.i18n.TaskUiCopy
-import com.shlok.ezer.miniapp.MiniApps
 import com.shlok.ezer.capsule.CapsulePrefs
+import com.shlok.ezer.contracts.MiniAppsAccess
 import com.shlok.ezer.settings.RecommendedTask
 import com.shlok.ezer.contracts.SettingsFocusKey
 import com.shlok.ezer.ui.components.ActionSheet
@@ -65,7 +65,7 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
     val hasMiniApp = slots.any { it.entry == LaunchEntry.MiniApp }
     val miniApps by produceState<Map<String, String>?>(null, hasMiniApp) {
         value = if (!hasMiniApp) null else withContext(Dispatchers.IO) {
-            runCatching { MiniApps.get(context).store.list().associate { it.id to it.name } }.getOrNull()
+            MiniAppsAccess.of(context).namesOrNull()
         }
     }
     val shown = CapsuleLauncher.resolve(slots, saved, canTalk = speech != SpeechChoice.Off, miniApps = miniApps)

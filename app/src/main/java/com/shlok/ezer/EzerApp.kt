@@ -433,7 +433,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     override val desks: DeskRegistry by deskRegistry
 
     
-    val deskTurns: com.shlok.ezer.frontdesk.DeskTurns by lazy { deskTurns(this) }
+    val deskTurns: com.shlok.ezer.chat.DeskTurns by lazy { deskTurns(this) }
 
     
     override val deskReportsEnding: (runKey: String, end: TaskState) -> Boolean =

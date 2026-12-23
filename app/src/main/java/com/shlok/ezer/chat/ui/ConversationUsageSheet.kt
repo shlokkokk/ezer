@@ -45,8 +45,8 @@ import com.shlok.ezer.settings.AllowanceRoute
 import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderStore
-import com.shlok.ezer.settings.ui.allowanceText
-import com.shlok.ezer.settings.ui.rememberAllowanceQuery
+import com.shlok.ezer.settings.allowanceText
+import com.shlok.ezer.settings.rememberAllowanceQuery
 import com.shlok.ezer.i18n.TokenFormat
 import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.RowChevron

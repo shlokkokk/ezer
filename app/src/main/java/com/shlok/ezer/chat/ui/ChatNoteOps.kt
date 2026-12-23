@@ -1,7 +1,7 @@
 package com.shlok.ezer.chat.ui
 import com.shlok.ezer.core.learn.memory.MemoryNote
 import com.shlok.ezer.core.learn.skills.SkillNote
-import com.shlok.ezer.memory.RunNotes
+import com.shlok.ezer.contracts.TaskRunNotes
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -56,6 +56,6 @@ internal class ChatNoteOps(private val vm: ChatViewModel, private val session: C
         }
         val ex = saved ?: return
         val conversation = _ui.value.conversationId ?: return
-        learning?.save(RunNotes(conversation, runId, ex.memoryNotes, ex.usedMemory, ex.skillNotes))
+        learning?.save(TaskRunNotes(conversation, runId, ex.memoryNotes, ex.usedMemory, ex.skillNotes))
     }
 }
