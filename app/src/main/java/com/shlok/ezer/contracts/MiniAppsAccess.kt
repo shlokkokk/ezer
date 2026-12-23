@@ -8,6 +8,7 @@ import android.content.Context
 import com.shlok.ezer.core.miniapp.AppOrigin
 import com.shlok.ezer.core.miniapp.InstallResult
 import com.shlok.ezer.core.miniapp.PackageContent
+import kotlinx.coroutines.flow.Flow
 
 interface MiniAppsAccess {
     fun indexWanted(origin: RunOrigin, scope: String?, conditionCheck: Boolean): Boolean
@@ -26,6 +27,16 @@ interface MiniAppsAccess {
     fun taskPort(onMark: (MiniAppMark) -> Unit): MiniAppPort
     fun feedRunTitle(appId: String, goal: String): String?
     fun namesById(): Map<String, String>
+
+    /** Like [namesById], but null when the list cannot be read. */
+    fun namesOrNull(): Map<String, String>?
+
+    /** Changes when an app is added, edited or removed. */
+    val changes: Flow<Any>
+    fun open(context: Context, appId: String)
+
+    /** Opens the import page for a package file the user received. */
+    fun openImport(context: Context, bytes: ByteArray)
     fun manifestOf(appId: String): MiniAppManifest?
 
     interface Owner {

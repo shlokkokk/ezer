@@ -94,17 +94,7 @@ internal class AppTaskMemoryAccess(private val app: EzerApp) : com.shlok.ezer.co
     override fun appKnowledge() = runtime.appKnowledge()
     override fun screenMaps() = runtime.screenMaps()
     override fun taskMemory() = runtime.taskMemory()
-    override fun publish(notes: com.shlok.ezer.contracts.TaskRunNotes) {
-        runtime.publish(
-            com.shlok.ezer.memory.RunNotes(
-                conversationId = notes.conversationId,
-                runId = notes.runId,
-                memoryNotes = notes.memoryNotes,
-                usedMemory = notes.usedMemory,
-                skillNotes = notes.skillNotes,
-            ),
-        )
-    }
+    override fun publish(notes: com.shlok.ezer.contracts.TaskRunNotes) = runtime.publish(notes)
 }
 
 internal class AppTaskVoiceAccess : com.shlok.ezer.contracts.TaskVoiceAccess {
@@ -193,9 +183,18 @@ internal class AppMiniAppsAccess(private val app: EzerApp) : com.shlok.ezer.cont
     override fun feedRunTitle(appId: String, goal: String): String? =
         com.shlok.ezer.miniapp.MiniApps.get(app).feedRunTitle(appId, goal)
 
-    override fun namesById(): Map<String, String> =
-        runCatching { com.shlok.ezer.miniapp.MiniApps.get(app).store.list().associate { it.id to it.name } }
-            .getOrDefault(emptyMap())
+    override fun namesById(): Map<String, String> = namesOrNull().orEmpty()
+
+    override fun namesOrNull(): Map<String, String>? =
+        runCatching { com.shlok.ezer.miniapp.MiniApps.get(app).store.list().associate { it.id to it.name } }.getOrNull()
+
+    override val changes: kotlinx.coroutines.flow.Flow<Any> get() = com.shlok.ezer.miniapp.MiniApps.get(app).changes
+
+    override fun open(context: android.content.Context, appId: String) =
+        com.shlok.ezer.miniapp.MiniAppActivity.open(context, appId)
+
+    override fun openImport(context: android.content.Context, bytes: ByteArray) =
+        com.shlok.ezer.miniapp.MiniAppImportActivity.openHanded(context, com.shlok.ezer.miniapp.MiniAppTransfer.handoff(bytes, AppOrigin.Imported))
 
     override fun manifestOf(appId: String): com.shlok.ezer.core.miniapp.MiniAppManifest? =
         runCatching { com.shlok.ezer.miniapp.MiniApps.get(app).store.manifest(appId) }.getOrNull()

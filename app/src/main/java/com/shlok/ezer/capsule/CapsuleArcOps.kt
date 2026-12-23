@@ -5,14 +5,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
-import com.shlok.ezer.miniapp.MiniAppActivity
-import com.shlok.ezer.miniapp.MiniApps
 import com.shlok.ezer.i18n.TaskUiCopy
 import com.shlok.ezer.settings.RecommendedTask
 import com.shlok.ezer.cap.phone.a11y.OverlayPlacement
 import com.shlok.ezer.capsule.CapsuleController.Companion.BALL_DP
 import com.shlok.ezer.capsule.CapsuleController.Companion.EDGE_MARGIN_DP
 import com.shlok.ezer.capsule.CapsuleController.Companion.NOTE_SENT_MS
+import com.shlok.ezer.contracts.MiniAppsAccess
 import com.shlok.ezer.ui.theme.animationsOff
 import kotlin.math.ceil
 import kotlinx.coroutines.CoroutineStart
@@ -221,14 +220,14 @@ internal fun CapsuleController.startAskScreenRegionCapture() {
 
 private fun CapsuleController.openMiniApp(id: String?) {
     if (id == null) return
-    MiniAppActivity.open(context, id)
+    MiniAppsAccess.of(context).open(context, id)
 }
 
 internal fun CapsuleController.refreshMiniApps() {
     if (flags.capsuleSlots().none { it.entry == LaunchEntry.MiniApp }) return
     scope.launch {
         val names = withContext(Dispatchers.IO) {
-            runCatching { MiniApps.get(context).store.list().associate { it.id to it.name } }.getOrNull()
+            MiniAppsAccess.of(context).namesOrNull()
         } ?: return@launch
         if (names == miniAppNames) return@launch
         miniAppNames = names

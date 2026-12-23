@@ -1,4 +1,4 @@
-package com.shlok.ezer.settings.ui
+package com.shlok.ezer.settings
 
 import com.shlok.ezer.diag.EzerLog
 import androidx.compose.runtime.Composable
@@ -16,10 +16,6 @@ import com.shlok.ezer.core.model.usage.ProviderAllowanceClient
 import com.shlok.ezer.core.model.usage.ResetPeriod
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.uiLocale
-import com.shlok.ezer.settings.Provider
-import com.shlok.ezer.settings.ProviderStore
-import com.shlok.ezer.settings.allowanceKey
-import com.shlok.ezer.settings.matchesAllowanceConnection
 import java.text.NumberFormat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

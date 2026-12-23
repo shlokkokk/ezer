@@ -1,6 +1,6 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.memory.RunNotes
+import com.shlok.ezer.contracts.TaskRunNotes
 
 interface TaskActions {
     fun start(goal: String, conversationId: String)
@@ -41,5 +41,5 @@ interface LearningActions {
     suspend fun restoreSkill(name: String)
     suspend fun deleteSkill(name: String)
     
-    suspend fun save(notes: RunNotes)
+    suspend fun save(notes: TaskRunNotes)
 }

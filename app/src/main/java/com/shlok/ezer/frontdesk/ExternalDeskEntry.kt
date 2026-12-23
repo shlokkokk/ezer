@@ -26,6 +26,9 @@ import com.shlok.ezer.core.remote.RemoteUploads
 import com.shlok.ezer.core.remote.Upload
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.i18n.tr
+import com.shlok.ezer.chat.DeskLine
+import com.shlok.ezer.chat.DeskTurnSink
+import com.shlok.ezer.chat.DeskTurns
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

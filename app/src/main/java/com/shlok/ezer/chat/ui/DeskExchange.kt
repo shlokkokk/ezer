@@ -60,7 +60,7 @@ internal fun LazyListScope.deskExchange(
         Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) { GeneratedPhotos(photos, owner, 292.dp) }
     }
     if (videos.isNotEmpty()) item("vi$index") { GeneratedVideoCards(videos, vm, owner) }
-    if (ex.miniapps.isNotEmpty()) item("ma$index") { com.shlok.ezer.miniapp.ui.MiniAppCards(ex.miniapps) }
+    if (ex.miniapps.isNotEmpty()) item("ma$index") { LocalChatSlots.current.miniAppCards(ex.miniapps) }
     if (ex.files.isNotEmpty()) item("f$index") {
         JumpHighlight(highlightKey == "f$index", reduceMotion) { FileCards(ex.files) }
     }

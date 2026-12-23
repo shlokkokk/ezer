@@ -5,14 +5,14 @@ import com.shlok.ezer.core.agent.GeneratedPhoto
 import com.shlok.ezer.core.agent.GeneratedVideo
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.miniapp.MiniAppMark
-import com.shlok.ezer.frontdesk.DeskNotifier
+import com.shlok.ezer.chat.DeskReports
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ChatReduceDeskReportTest {
     @Test fun deskReportRowRendersAsAReply() {
-        val exchange = ChatReduce.fromTurn(Turn(userText = "", outcome = "book tickets: all set: early tomorrow 8 o'clock", status = DeskNotifier.STATUS))
+        val exchange = ChatReduce.fromTurn(Turn(userText = "", outcome = "book tickets: all set: early tomorrow 8 o'clock", status = DeskReports.STATUS))
         val status = exchange.status
         assertTrue("desk_report must not show as failed: $status", status is ExchangeStatus.Done)
         assertEquals("book tickets: all set: early tomorrow 8 o'clock", (status as ExchangeStatus.Done).answer)
@@ -23,7 +23,7 @@ class ChatReduceDeskReportTest {
     
     @Test fun deskReportRowKeepsItsMiniApps() {
         val marks = listOf(MiniAppMark("ledger-3f9a", "ledger"), MiniAppMark("ledger-3f9a", "ledger", batch = 3))
-        val ex = ChatReduce.fromTurn(Turn(userText = "", outcome = "all noted", status = DeskNotifier.STATUS, miniapps = marks))
+        val ex = ChatReduce.fromTurn(Turn(userText = "", outcome = "all noted", status = DeskReports.STATUS, miniapps = marks))
         assertEquals(marks, ex.miniapps)
         assertEquals(listOf("r0", "ma0"), chatItemKeys(listOf(ex), kept = null, phoneSetupRow = null, hasBlocked = false))
         val task = ChatReduce.fromTurn(Turn("lunch 35", "all noted", "succeeded", runId = "r1", miniapps = marks))
@@ -34,11 +34,11 @@ class ChatReduceDeskReportTest {
     @Test fun deskReportRowKeepsItsPhotosAndVideos() {
         val photos = listOf(GeneratedPhoto("/workspace/out/image/a.png"), GeneratedPhoto("/workspace/out/image/b.png"))
         val videos = listOf(GeneratedVideo("/workspace/out/video/c.mp4"))
-        val ex = ChatReduce.fromTurn(Turn("", "poster ready", DeskNotifier.STATUS, deskTasks = listOf("c1"), photos = photos, videos = videos))
+        val ex = ChatReduce.fromTurn(Turn("", "poster ready", DeskReports.STATUS, deskTasks = listOf("c1"), photos = photos, videos = videos))
         assertEquals(photos, ex.deskPhotos)
         assertEquals(videos, ex.deskVideos)
         assertEquals(listOf("r0", "p0", "vi0"), chatItemKeys(listOf(ex), kept = null, phoneSetupRow = null, hasBlocked = false))
-        val cited = ChatReduce.fromTurn(Turn("", "![poster](/workspace/out/image/a.png) [video](/workspace/out/video/c.mp4)", DeskNotifier.STATUS,
+        val cited = ChatReduce.fromTurn(Turn("", "![poster](/workspace/out/image/a.png) [video](/workspace/out/video/c.mp4)", DeskReports.STATUS,
             deskTasks = listOf("c1"), photos = photos, videos = videos))
         assertEquals(listOf(photos[1]), cited.deskPhotos)
         assertEquals(listOf("r0", "p0"), chatItemKeys(listOf(cited), kept = null, phoneSetupRow = null, hasBlocked = false))

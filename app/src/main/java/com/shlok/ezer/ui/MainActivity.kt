@@ -116,6 +116,7 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(dark) { systemBarsFor(dark) }
             androidx.compose.runtime.CompositionLocalProvider(
                 com.shlok.ezer.ui.theme.LocalLogoVersion provides com.shlok.ezer.settings.rememberLogoVersion(),
+                com.shlok.ezer.chat.ui.LocalChatSlots provides com.shlok.ezer.rememberEzerChatSlots(),
             ) {
                 EzerTheme(appearance = appearance, dark = dark, reduceMotion = animationsOff(this)) {
                     Box(Modifier.fillMaxSize()) {

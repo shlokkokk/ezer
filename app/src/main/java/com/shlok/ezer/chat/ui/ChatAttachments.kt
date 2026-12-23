@@ -1,6 +1,7 @@
 package com.shlok.ezer.chat.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.contracts.MiniAppsAccess
 import com.shlok.ezer.i18n.tr
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
@@ -77,10 +78,7 @@ import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerShapes
 import kotlinx.coroutines.launch
-import com.shlok.ezer.core.miniapp.AppOrigin
 import com.shlok.ezer.core.miniapp.MiniAppPackage
-import com.shlok.ezer.miniapp.MiniAppImportActivity
-import com.shlok.ezer.miniapp.MiniAppTransfer
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.EzerButton
@@ -348,7 +346,7 @@ private fun ImportMiniApp(conversationId: String, f: AttachmentMessage.Item) {
                     Toast.makeText(context, R.string.miniapp_import_card_failed, Toast.LENGTH_SHORT).show()
                     return@launch
                 }
-                MiniAppImportActivity.openHanded(context, MiniAppTransfer.handoff(bytes, AppOrigin.Imported))
+                MiniAppsAccess.of(context).openImport(context, bytes)
             }
         },
         Modifier.testTag("sent-file-import-miniapp"),

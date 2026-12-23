@@ -1,13 +1,9 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.chat.ChatTarget
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.gestures.scrollBy
-import com.shlok.ezer.export.ExportConversationDialog
-import com.shlok.ezer.core.agent.QuoteMessage
-import com.shlok.ezer.voicecall.ui.CallRecordsSheet
 import android.graphics.Bitmap
 import android.widget.Toast
 import androidx.compose.animation.core.Animatable
@@ -16,7 +12,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
@@ -47,8 +42,6 @@ import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.settings.RecommendedTask
 import com.shlok.ezer.settings.TaskTemplate
 import com.shlok.ezer.settings.RecommendedTaskStore
-import com.shlok.ezer.ui.components.ActionSheet
-import com.shlok.ezer.ui.components.SheetAction
 import com.shlok.ezer.ui.components.PageBackground
 import com.shlok.ezer.ui.components.ScrollToBottomButton
 import com.shlok.ezer.ui.components.glassSource
@@ -64,8 +57,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import com.shlok.ezer.files.ui.DeviceFileBrowser
-import com.shlok.ezer.settings.ui.PhoneSetupLine
-import com.shlok.ezer.settings.ui.StatusCopy
+import com.shlok.ezer.chat.ui.PhoneSetupLine
 import com.shlok.ezer.ui.LocalAdaptiveLayout
 import com.shlok.ezer.voice.ui.voiceDim
 
@@ -115,6 +107,7 @@ fun ChatScreen(
     saveTaskDialog: @Composable (store: RecommendedTaskStore, prompt: String, onDismiss: () -> Unit) -> Unit = { _, _, _ -> },
     fillTaskDialog: @Composable (title: String, prompt: String, onDismiss: () -> Unit, onFill: (String) -> Unit) -> Unit = { _, _, _, _ -> },
 ) {
+    val problemTitle = LocalChatSlots.current.problemTitle
     val firstCompose = remember { arrayOf(true) }
     if (firstCompose[0]) {
         firstCompose[0] = false
@@ -423,7 +416,7 @@ fun ChatScreen(
                     item("blocked") {
                         NeedCard(
                             stringResource(R.string.chat_cannot_start),
-                            stringResource(R.string.chat_missing, problems.joinToString(stringResource(R.string.list_sep)) { StatusCopy.banner(it).title }),
+                            stringResource(R.string.chat_missing, problems.joinToString(stringResource(R.string.list_sep)) { problemTitle(it) }),
                         ) {
                             CardButton(stringResource(R.string.ok_got_it), onClick = vm::dismissBlocked)
                             CardButton(stringResource(R.string.chat_go_settings), primary = true, onClick = { vm.dismissBlocked(); openSettings() })

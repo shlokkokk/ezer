@@ -10,6 +10,7 @@ import com.shlok.ezer.core.frontdesk.ActionKind
 import com.shlok.ezer.core.frontdesk.DeskEvent
 import com.shlok.ezer.core.frontdesk.DeskReport
 import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.chat.DeskReports
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,7 +32,7 @@ class DeskNotifierTest {
         notifier.record("p", DeskReport(DeskEvent.Succeeded("c1", "booked for tomorrow morning 8 o'clock ticket"), "book tickets"))
 
         val last = store.turns("p").last()
-        assertEquals(DeskNotifier.STATUS, last.status)
+        assertEquals(DeskReports.STATUS, last.status)
         assertEquals("", last.userText)
         assertEquals(listOf("c1"), last.deskTasks)
         assertEquals("booked for tomorrow morning 8 o'clock ticket", last.outcome)
@@ -68,7 +69,7 @@ class DeskNotifierTest {
             DeskEvent.NeedsAction("c", ActionKind.Prerequisite),
             DeskEvent.Succeeded("c", "ready"), DeskEvent.Failed("c", "no network"), DeskEvent.Cancelled("c"),
         )
-        val lines = events.map(DeskNotifier::line)
+        val lines = events.map(DeskReports::line)
         lines.forEach { assertTrue(it.isNotBlank()) }
         assertTrue(lines[1].contains("2"))
         assertEquals(events.size, lines.toSet().size)

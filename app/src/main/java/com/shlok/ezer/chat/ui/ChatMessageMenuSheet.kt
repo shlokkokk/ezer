@@ -13,7 +13,6 @@ import com.shlok.ezer.chat.ConversationCall
 import com.shlok.ezer.chat.RetryAttachmentStatus
 import com.shlok.ezer.contracts.QueuedFollowUp
 import com.shlok.ezer.core.agent.QuoteMessage
-import com.shlok.ezer.export.ExportConversationDialog
 import com.shlok.ezer.ui.components.ActionSheet
 import com.shlok.ezer.ui.components.SheetAction
 import com.shlok.ezer.voice.HoldToTalk
@@ -47,7 +46,7 @@ internal fun ChatOverlaySheets(
     }
     if (showExport) {
         ui.conversationId?.let { id ->
-            ExportConversationDialog(id, ChatCopy.title(ui.exchanges), onDismiss = onDismissExport)
+            LocalChatSlots.current.exportDialog(id, ChatCopy.title(ui.exchanges), onDismissExport)
         }
     }
     if (showRecords) {

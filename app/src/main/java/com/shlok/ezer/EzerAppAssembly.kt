@@ -119,8 +119,8 @@ internal fun ownerQuestions(app: EzerApp): com.shlok.ezer.calls.OwnerQuestions {
     )
 }
 
-internal fun deskTurns(app: EzerApp): com.shlok.ezer.frontdesk.DeskTurns {
-    return com.shlok.ezer.frontdesk.DeskTurns(
+internal fun deskTurns(app: EzerApp): com.shlok.ezer.chat.DeskTurns {
+    return com.shlok.ezer.chat.DeskTurns(
         app.conversations,
         { id, words -> app.desks.executor(id, words) },
         { id, first -> com.shlok.ezer.frontdesk.titleDeskConversation(app, id, first) },

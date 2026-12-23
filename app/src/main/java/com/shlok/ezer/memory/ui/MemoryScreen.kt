@@ -7,7 +7,6 @@ import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.ui.components.keepsKeyboard
 import com.shlok.ezer.ui.components.KeyboardDismissArea
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -29,7 +28,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.core.learn.knowledge.GuideCatalog
 import com.shlok.ezer.core.learn.memory.MemoryKind
@@ -199,11 +197,6 @@ private fun MemoryRow(r: Row, first: Boolean, onClick: (() -> Unit)?) {
     androidx.compose.foundation.layout.Box(Modifier.testTag("memory-row")) {
         ListRow(null, r.content, subtitle, first = first, onClick = onClick)
     }
-}
-
-@Composable
-internal fun Link(text: String, onClick: () -> Unit) {
-    Text(text, Modifier.clickable(onClick = onClick).padding(horizontal = 6.dp, vertical = 2.dp), style = EzerType.Hint, fontWeight = FontWeight.Medium, color = EzerTheme.colors.ink)
 }
 
 @Composable
