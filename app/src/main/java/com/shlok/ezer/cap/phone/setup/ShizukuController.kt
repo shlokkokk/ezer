@@ -1,5 +1,6 @@
 package com.shlok.ezer.cap.phone.setup
 
+import com.shlok.ezer.cap.phone.shell.SystemIntents
 import com.shlok.ezer.diag.EzerLog
 import android.content.ComponentName
 import android.content.Context
@@ -8,9 +9,7 @@ import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.IBinder
-import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.cap.phone.shell.HelperHub
-import com.shlok.ezer.cap.phone.shell.ShizukuShellUserService
 import com.shlok.ezer.core.device.shell.BuiltinShellFailure
 import com.shlok.ezer.core.device.shell.ShizukuPlatformState
 import com.shlok.ezer.shell.IEzerShell
@@ -21,7 +20,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import rikka.shizuku.Shizuku
 
 /**
- * Pure official Shizuku API integration for starting and stopping [ShizukuShellUserService].
+ * Pure official Shizuku API integration for starting and stopping the Shizuku user service.
  * Never uses reflection into private Shizuku internals and never attempts to start Shizuku itself.
  */
 class ShizukuController internal constructor(
@@ -232,11 +231,11 @@ class ShizukuController internal constructor(
     private class AndroidBridge(private val app: Context) : Bridge {
         private val userServiceArgs: Shizuku.UserServiceArgs by lazy {
             Shizuku.UserServiceArgs(
-                ComponentName(app.packageName, ShizukuShellUserService::class.java.name),
+                ComponentName(app.packageName, SystemIntents.SHIZUKU_USER_SERVICE_CLASS),
             )
                 .daemon(false)
                 .processNameSuffix("shizuku")
-                .version(BuildConfig.VERSION_CODE)
+                .version(com.shlok.ezer.platform.AppInfo.of(app).versionCode)
         }
 
         override fun isPackageInstalled(): Boolean = runCatching {

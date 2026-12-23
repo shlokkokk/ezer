@@ -166,6 +166,15 @@ class ManifestProvidersTest {
         assertEquals(com.shlok.ezer.ui.MainActivity::class.java.name, com.shlok.ezer.cap.phone.shell.SystemIntents.MAIN_PAGE_CLASS)
     }
 
+    /** Shizuku creates the class by name and looks for exactly these two constructors. */
+    @Test
+    fun shizukuCanCreateTheUserServiceByName() {
+        val service = com.shlok.ezer.cap.phone.shell.ShizukuShellUserService::class.java
+        assertEquals("com.shlok.ezer.cap.phone.shell.ShizukuShellUserService", service.name)
+        assertEquals(service.name, com.shlok.ezer.cap.phone.shell.SystemIntents.SHIZUKU_USER_SERVICE_CLASS)
+        assertEquals(setOf(emptyList(), listOf(android.content.Context::class.java)), service.constructors.map { it.parameterTypes.toList() }.toSet())
+    }
+
     @Test fun capsuleTileIsBoundOnlyByAndroidQuickSettings() {
         val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
             .newDocumentBuilder().parse(File("src/main/AndroidManifest.xml"))

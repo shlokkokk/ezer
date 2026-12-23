@@ -19,6 +19,9 @@ object SystemIntents {
     const val MAIN_PAGE_CLASS = AppLaunch.MAIN_PAGE_CLASS
     const val PAIRING_CODE_RECEIVER_CLASS = "com.shlok.ezer.setup.PairingCodeReceiver"
 
+    /** The app class Shizuku starts in its own process. */
+    const val SHIZUKU_USER_SERVICE_CLASS = "com.shlok.ezer.cap.phone.shell.ShizukuShellUserService"
+
     
     data class Handler(val packageName: String, val className: String, val system: Boolean)
 
