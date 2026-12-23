@@ -524,10 +524,10 @@ internal fun SettingsContent(
                 }
             }
             ListRow(EzerIcons.Ripple, stringResource(R.string.proactive_title), onClick = onOpenProactive) {
-                RowValue(stringResource(if (summaries.readNotices) R.string.state_on else R.string.state_off)); RowChevron()
+                RowValue(stringResource(if (summaries.readNotices) DesignR.string.state_on else DesignR.string.state_off)); RowChevron()
             }
             summaries.mcpServersCount?.let { count ->
-                ListRow(EzerIcons.Link, stringResource(R.string.mcp_servers_title), onClick = onOpenMcpServers) {
+                ListRow(EzerIcons.Link, stringResource(DesignR.string.mcp_servers_title), onClick = onOpenMcpServers) {
                     RowValue(stringResource(R.string.mcp_servers_count, count)); RowChevron()
                 }
             }
@@ -546,9 +546,9 @@ internal fun SettingsContent(
                 RowChevron()
             }
             summaries.computerAccess?.let { on ->
-                ListRow(EzerIcons.Link, stringResource(R.string.mcp_title), onClick = onOpenComputerAccess) {
+                ListRow(EzerIcons.Link, stringResource(DesignR.string.mcp_title), onClick = onOpenComputerAccess) {
                     RowValue(if (on && summaries.connectedAis > 0) stringResource(R.string.connect_ais_in_use, summaries.connectedAis)
-                        else stringResource(if (on) R.string.state_on else R.string.state_off))
+                        else stringResource(if (on) DesignR.string.state_on else DesignR.string.state_off))
                     RowChevron()
                 }
             }

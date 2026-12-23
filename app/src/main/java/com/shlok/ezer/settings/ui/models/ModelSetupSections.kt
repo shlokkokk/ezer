@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui.models
 
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
@@ -114,7 +115,7 @@ internal fun AdvancedModelsContent(ui: ModelSetupUi, actions: ModelSetupActions)
         val anyFallback = ModelRole.entries.any { ui.roles.fallbacks(it).isNotEmpty() }
         ListRow(ModelsCopy.FALLBACK_ICON, stringResource(R.string.models_fallbacks), first = true, onClick = actions.openFallbacks,
             modifier = Modifier.testTag("models-fallbacks")) {
-            RowValue(if (anyFallback) stringResource(R.string.state_on) else ModelsCopy.UNSET)
+            RowValue(if (anyFallback) stringResource(DesignR.string.state_on) else ModelsCopy.UNSET)
             RowChevron()
         }
         ListRow(EzerIcons.Copy, ModelsCopy.GROUPS, onClick = actions.openGroups) { RowChevron() }
@@ -126,7 +127,7 @@ internal fun AdvancedModelsContent(ui: ModelSetupUi, actions: ModelSetupActions)
             val decision by remember { com.shlok.ezer.settings.DecisionSettings.get(context) }.state.collectAsState()
             ListRow(EzerIcons.Route, stringResource(R.string.models_decision), first = true, onClick = openDecision,
                 modifier = Modifier.testTag("models-decision")) {
-                RowValue(stringResource(if (decision.enabled) R.string.state_on else R.string.state_turned_off))
+                RowValue(stringResource(if (decision.enabled) DesignR.string.state_on else R.string.state_turned_off))
                 RowChevron()
             }
         }

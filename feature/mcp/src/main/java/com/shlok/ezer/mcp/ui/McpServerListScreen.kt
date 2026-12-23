@@ -33,7 +33,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.mcp.R
 import com.shlok.ezer.design.R as DesignR
 import androidx.compose.ui.graphics.Color
 import com.shlok.ezer.settings.McpHealth
@@ -157,7 +157,7 @@ fun McpServerListScreen(
     KeyboardDismissArea {
         PageBackground {
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).imePadding()) {
-                TopBar(stringResource(R.string.mcp_servers_title), EzerIcons.Back, onBack, stringResource(DesignR.string.back))
+                TopBar(stringResource(DesignR.string.mcp_servers_title), EzerIcons.Back, onBack, stringResource(DesignR.string.back))
                 LazyColumn(
                     Modifier.weight(1f).fillMaxWidth(),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
@@ -189,7 +189,7 @@ fun McpServerListScreen(
                                     val (detail, detailColor) = when {
                                         testing && server.enabled -> stringResource(R.string.mcp_servers_testing) to c.ink3
                                         state != null && !state.ok -> stringResource(R.string.mcp_servers_status_fail, state.message.orEmpty()) to c.bad
-                                        !server.enabled -> stringResource(R.string.state_off) to c.ink3
+                                        !server.enabled -> stringResource(DesignR.string.state_off) to c.ink3
                                         state?.ok == true -> stringResource(R.string.mcp_servers_status_ok, state.tools.size) to c.ok
                                         else -> null to Color.Unspecified
                                     }

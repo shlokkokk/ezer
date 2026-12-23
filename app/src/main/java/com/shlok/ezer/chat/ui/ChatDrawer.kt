@@ -166,7 +166,7 @@ fun ChatDrawer(
         }
         Spacer(Modifier.height(10.dp))
         val entries = listOf(
-            DrawerEntry("connect", EzerIcons.Link, stringResource(R.string.mcp_title), "drawer-connect-ai", onConnectAi),
+            DrawerEntry("connect", EzerIcons.Link, stringResource(DesignR.string.mcp_title), "drawer-connect-ai", onConnectAi),
             DrawerEntry("channels", EzerIcons.Chats, stringResource(R.string.messaging_channels_title), "drawer-channels", onChannels),
             DrawerEntry("saved", EzerIcons.Star, stringResource(R.string.recommendations_title), "drawer-saved-tasks", onSavedTasks),
             DrawerEntry("plans", EzerIcons.Clock, stringResource(R.string.drawer_plans), "drawer-plans", onPlans),

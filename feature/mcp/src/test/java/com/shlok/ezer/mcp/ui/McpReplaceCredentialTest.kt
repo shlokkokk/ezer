@@ -1,6 +1,6 @@
 package com.shlok.ezer.mcp.ui
 
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.mcp.R as McpR
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -9,14 +9,14 @@ import org.junit.Test
 class McpReplaceCredentialTest {
     @Test
     fun singleFieldDialogsUseReplaceHintInsteadOfLeaveBlankHint() {
-        assertEquals(R.string.mcp_manage_replace_single_hint, mcpReplaceCredentialHintRes(0))
-        assertEquals(R.string.mcp_manage_replace_single_hint, mcpReplaceCredentialHintRes(1))
+        assertEquals(McpR.string.mcp_manage_replace_single_hint, mcpReplaceCredentialHintRes(0))
+        assertEquals(McpR.string.mcp_manage_replace_single_hint, mcpReplaceCredentialHintRes(1))
     }
 
     @Test
     fun multiFieldPresetDialogKeepsLeaveBlankHint() {
-        assertEquals(R.string.mcp_manage_replace_hint, mcpReplaceCredentialHintRes(2))
-        assertEquals(R.string.mcp_manage_replace_hint, mcpReplaceCredentialHintRes(3))
+        assertEquals(McpR.string.mcp_manage_replace_hint, mcpReplaceCredentialHintRes(2))
+        assertEquals(McpR.string.mcp_manage_replace_hint, mcpReplaceCredentialHintRes(3))
     }
 
     @Test

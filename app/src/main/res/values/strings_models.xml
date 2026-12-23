@@ -37,7 +37,6 @@
     <string name="models_status">Status</string>
     <string name="models_list_failed">Couldn’t list models</string>
     <string name="models_url">URL</string>
-    <string name="models_key_saved">Saved</string>
     <string name="models_change">Change</string>
     <string name="models_change_key">Change API key</string>
     <string name="models_models">Models</string>

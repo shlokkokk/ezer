@@ -15,7 +15,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.mcp.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.settings.McpServerConfig
 import com.shlok.ezer.ui.components.FoldRow

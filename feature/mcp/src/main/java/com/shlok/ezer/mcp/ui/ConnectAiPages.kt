@@ -38,7 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.mcp.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.chat.ChatTitleFormat
 import com.shlok.ezer.core.remote.OAuthClientInfo
@@ -208,7 +208,7 @@ internal class ConnectActions(
 
 @Composable
 internal fun ConnectPage.title(): String = stringResource(when (this) {
-    ConnectPage.Home -> R.string.mcp_title
+    ConnectPage.Home -> DesignR.string.mcp_title
     ConnectPage.Remote -> R.string.mcp_relay_row
     ConnectPage.Ai -> R.string.connect_ais
     ConnectPage.Conversations -> R.string.mcp_external_title

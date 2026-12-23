@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.mcp.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.remote.RelayGateway
 import com.shlok.ezer.core.remote.RelayState

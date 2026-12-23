@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.design.R as DesignR
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -115,10 +116,10 @@ private fun PermissionListRow(row: PermissionRow, first: Boolean, busy: Boolean,
         when {
             row.lowered > 0 -> RowValue(pluralStringResource(R.plurals.notif_lowered, row.lowered, row.lowered), ValueTone.Warn)
             !row.used && row.level != PermissionLevel.On -> RowValue(stringResource(R.string.perm_unused))
-            row.level == PermissionLevel.On -> RowValue(stringResource(R.string.state_on), ValueTone.Ok)
+            row.level == PermissionLevel.On -> RowValue(stringResource(DesignR.string.state_on), ValueTone.Ok)
             row.level == PermissionLevel.Partly -> RowValue(stringResource(R.string.plans_screen_off_battery_optimized))
             p == SystemPermission.Battery -> RowValue(stringResource(R.string.plans_screen_off_battery_restricted), ValueTone.Bad)
-            else -> RowValue(stringResource(R.string.state_off), ValueTone.Warn)
+            else -> RowValue(stringResource(DesignR.string.state_off), ValueTone.Warn)
         }
         RowChevron()
     }

@@ -16,7 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.mcp.R
 import com.shlok.ezer.core.cap.mcp.McpPreset
 import com.shlok.ezer.core.cap.mcp.McpPresetField
 import com.shlok.ezer.i18n.AppLanguage

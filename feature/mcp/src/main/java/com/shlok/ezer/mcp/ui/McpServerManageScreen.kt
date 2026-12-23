@@ -21,7 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.mcp.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.settings.McpServerConfig
@@ -103,9 +103,9 @@ fun McpServerManageScreen(
         testing -> stringResource(R.string.mcp_servers_testing)
         signingIn -> stringResource(R.string.mcp_servers_signing_in)
         state != null && !state.ok -> stringResource(R.string.mcp_servers_status_fail, state.message.orEmpty())
-        !current.enabled -> stringResource(R.string.state_off)
+        !current.enabled -> stringResource(DesignR.string.state_off)
         state?.ok == true -> stringResource(R.string.mcp_servers_status_ok, state.tools.size)
-        else -> stringResource(R.string.state_on)
+        else -> stringResource(DesignR.string.state_on)
     }
     val statusColor = if (!busy && state != null && !state.ok) c.bad else Color.Unspecified
     val statusTone = when {

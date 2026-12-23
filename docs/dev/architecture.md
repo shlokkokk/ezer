@@ -6,7 +6,7 @@ Path abbreviations: `core/…` = `core/src/main/kotlin/com/shlok/ezer/core/`, `a
 
 ## 1. Modules and layers
 
-The repository has thirteen Gradle modules:
+The repository has fourteen Gradle modules:
 
 - `:core`: pure Kotlin (JVM), with no Android dependency. The main loop, tools, platform-independent parts of capabilities, context, verification, memory, knowledge, triggers and run records live here, and can run on a computer with unit tests and fake models. Prompts and built-in knowledge and skills are its resources (`core/src/main/resources/`).
 - `:platform`: small Android helpers every feature may use: logs and crash records (`diag/`), UI language and text (`i18n/`), downloads (`download/`), and helpers for contexts, links and file viewing (`platform/`). It depends only on `:core`. Texts these packages need live in its own `res/values/`; code in another module imports its `R` class under the name PlatformR.
@@ -20,6 +20,7 @@ The repository has thirteen Gradle modules:
 - `:feature:tools`: pages that stand on their own: backup, chat export, plugins, phone check, terminal and the file viewer.
 - `:feature:memory`: memory, personal skills (`memory/`) and Teach Ezer (`teach/`).
 - `:feature:channels`: the remote channels Telegram, Discord and Slack, and what they share (`channel/`).
+- `:feature:mcp`: computer access: Use Ezer from other AIs, and the pages for MCP servers (`mcp/`).
 - `:app`: the Android host. UI, foreground services, and what is not yet its own module.
 
 Build rules shared by the modules (SDK levels, Java level, lint, unit test setup, Compose, Hilt) live in `build-logic/`, an included build. A module applies `ezer.android.library`, `ezer.android.feature` or `ezer.jvm.library` and only adds its namespace and dependencies.
@@ -107,7 +108,6 @@ In `:app` (`app/…`) each top-level package is a feature, with its pages in its
 | `proactive/` | Listening, judging and summarizing for proactive notification learning (§21) |
 | `capsule/`, `assistant/` | Floating capsule and fan launcher; the panel summoned when Ezer is the default digital assistant |
 | `browser/` | The user's browser |
-| `mcp/` | Runtime and pages for Use Ezer from other AIs (MCP server) and MCP servers (client) |
 | `miniapp/` | The Android side of mini apps (see below) |
 | `memory/`, `skills/` | Storage and pages for memory and personal skills |
 | `settings/` | Settings pages |
@@ -145,6 +145,12 @@ In `:feature:channels` (`feature/channels/…`):
 |---|---|
 | `channel/` | The remote channel registry `RemoteChannels`, the channel runtime interface `ChannelRuntime`, and the keep-alive service, task routing, inbox rules and network switching shared by channels (§2 "Delivery") |
 | `telegram/`, `discord/`, `slack/` | Telegram bot, Discord bot and Slack app channels (private messages only by default; with the group switch on, messages mentioning it in groups too) (§2 "Delivery", "Group @mentions") |
+
+In `:feature:mcp` (`feature/mcp/…`):
+
+| Package | Contents |
+|---|---|
+| `mcp/` | Runtime and pages for Use Ezer from other AIs (MCP server) and MCP servers (client) |
 
 In `:voice` (`voice/…`):
 

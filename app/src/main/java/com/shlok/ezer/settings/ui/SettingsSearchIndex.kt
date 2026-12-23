@@ -99,8 +99,8 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry("backup", Page(SettingsPage.Backup), DesignR.string.backup_title, emptyList()),
 
         SettingsSearchEntry("advanced", Page(SettingsPage.Advanced), ADVANCED, emptyList()),
-        SettingsSearchEntry("computer_access", Page(SettingsPage.ComputerAccess), R.string.mcp_title, emptyList()),
-        SettingsSearchEntry("mcp_servers", Page(SettingsPage.McpServers), R.string.mcp_servers_title, emptyList(), SettingsRequirement.McpServers),
+        SettingsSearchEntry("computer_access", Page(SettingsPage.ComputerAccess), DesignR.string.mcp_title, emptyList()),
+        SettingsSearchEntry("mcp_servers", Page(SettingsPage.McpServers), DesignR.string.mcp_servers_title, emptyList(), SettingsRequirement.McpServers),
         SettingsSearchEntry("skills", SettingsDestination.Skills, DesignR.string.memory_skills, emptyList(), SettingsRequirement.Memory),
         SettingsSearchEntry("memory", SettingsDestination.Memory, DesignR.string.memory_memory, emptyList(), SettingsRequirement.Memory),
         SettingsSearchEntry("plugins", Page(SettingsPage.Plugins), DesignR.string.plugins_title, listOf(ADVANCED, R.string.settings_extensions)),

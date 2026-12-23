@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="state_on">On</string>
-    <string name="state_off">Off</string>
     <plurals name="notif_lowered">
         <item quantity="one">%1$d won’t pop up</item>
         <item quantity="other">%1$d won’t pop up</item>

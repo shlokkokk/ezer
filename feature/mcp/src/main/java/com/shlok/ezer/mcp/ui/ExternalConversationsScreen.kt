@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.mcp.R
 import com.shlok.ezer.chat.ChatTitleFormat
 import com.shlok.ezer.chat.ConversationSummary
 import com.shlok.ezer.i18n.conversationTime
