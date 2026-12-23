@@ -12,7 +12,7 @@ import android.os.Build
 import android.os.IBinder
 import com.shlok.ezer.R
 import com.shlok.ezer.platform.enterForeground
-import com.shlok.ezer.ui.MainActivity
+import com.shlok.ezer.platform.AppLaunch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -105,7 +105,7 @@ class VoiceCallService : Service() {
             setShowBadge(false)
         })
         val open = PendingIntent.getActivity(
-            this, NOTIFICATION_ID, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            this, NOTIFICATION_ID, AppLaunch.mainPage(this).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val hangup = PendingIntent.getService(

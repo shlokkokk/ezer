@@ -504,7 +504,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
 
     
     val chatMedia by lazy {
-        com.shlok.ezer.media.ChatMedia(this, workspaceResolver, voicePlayer::play) { com.shlok.ezer.voice.speakReadAloud(this, it) }
+        com.shlok.ezer.media.ChatMedia(this, workspaceResolver, voicePlayer::play) { com.shlok.ezer.voice.speakReadAloud(this, voiceSettings, voicePlayer, it) }
     }
 
     

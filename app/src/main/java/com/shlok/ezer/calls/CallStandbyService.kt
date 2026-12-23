@@ -12,7 +12,8 @@ import android.os.Build
 import android.os.IBinder
 import com.shlok.ezer.R
 import com.shlok.ezer.platform.enterForeground
-import com.shlok.ezer.ui.MainActivity
+import com.shlok.ezer.contracts.AppIntentExtras
+import com.shlok.ezer.platform.AppLaunch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -151,8 +152,8 @@ class CallStandbyService : Service() {
 
         /** Opens the phone page; when standby is blocked, the existing standby checklist (FlashPhone v1.1.15). */
         internal fun notificationContentIntent(context: Context, opensStandbySettings: Boolean): PendingIntent {
-            val intent = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                .putExtra(if (opensStandbySettings) MainActivity.EXTRA_OPEN_CALL_STANDBY else MainActivity.EXTRA_OPEN_CALLS, true)
+            val intent = AppLaunch.mainPage(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra(if (opensStandbySettings) AppIntentExtras.EXTRA_OPEN_CALL_STANDBY else AppIntentExtras.EXTRA_OPEN_CALLS, true)
             val requestCode = if (opensStandbySettings) STANDBY_SETTINGS_REQUEST_CODE else NOTIFICATION_ID
             return PendingIntent.getActivity(context, requestCode, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }

@@ -9,7 +9,6 @@ feature:calls -> feature:chat
 feature:calls -> feature:miniapp
 feature:calls -> feature:settings
 feature:calls -> feature:voice
-feature:capsule -> app
 feature:capsule -> feature:chat
 feature:capsule -> feature:miniapp
 feature:capsule -> feature:proactive
@@ -27,13 +26,11 @@ feature:mcp -> feature:calls
 feature:mcp -> feature:chat
 feature:mcp -> feature:miniapp
 feature:mcp -> feature:settings
-feature:miniapp -> app
 feature:miniapp -> feature:capsule
 feature:miniapp -> feature:memory
 feature:miniapp -> feature:proactive
 feature:miniapp -> feature:tools
 feature:miniapp -> feature:voice
-feature:settings -> app
 feature:settings -> feature:about
 feature:settings -> feature:browser
 feature:settings -> feature:mcp
@@ -48,7 +45,6 @@ feature:tools -> feature:chat
 feature:tools -> feature:miniapp
 feature:tools -> feature:settings
 feature:tools -> feature:voice
-feature:voice -> app
 feature:voice -> feature:about
 feature:voice -> feature:capsule
 feature:voice -> feature:chat

@@ -64,7 +64,8 @@ import com.shlok.ezer.miniapp.ui.MiniAppScaffold
 import com.shlok.ezer.miniapp.ui.MiniAppVersionsSheet
 import com.shlok.ezer.capsule.CapsulePrefs
 import com.shlok.ezer.task.TaskService
-import com.shlok.ezer.ui.MainActivity
+import com.shlok.ezer.contracts.AppIntentExtras
+import com.shlok.ezer.platform.AppLaunch
 import com.shlok.ezer.ui.components.ActionSheet
 import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.SheetAction
@@ -465,7 +466,7 @@ class MiniAppActivity : ComponentActivity() {
     
     private fun askEzer(name: String) {
         startActivity(
-            Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_DRAFT_TEXT, getString(R.string.miniapp_ask_about, name)),
+            AppLaunch.mainPage(this).putExtra(AppIntentExtras.EXTRA_DRAFT_TEXT, getString(R.string.miniapp_ask_about, name)),
         )
     }
 
@@ -504,7 +505,7 @@ class MiniAppActivity : ComponentActivity() {
     }
 
     private fun openConversation(id: String) {
-        startActivity(Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN_CONVERSATION, id))
+        startActivity(AppLaunch.mainPage(this).putExtra(AppIntentExtras.EXTRA_OPEN_CONVERSATION, id))
     }
 
     private val screen = object : MiniAppBridge.Ui {

@@ -19,7 +19,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import com.shlok.ezer.ui.MainActivity
+import com.shlok.ezer.platform.AppLaunch
 
 @Composable
 internal fun ChatGptWelcome(onDismiss: () -> Unit) {
@@ -44,7 +44,7 @@ internal class AndroidSignInBrowser(private val context: Context) : SignInBrowse
     override fun returnToApp() {
         runCatching {
             context.startActivity(
-                Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT),
+                AppLaunch.mainPage(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT),
             )
         }
     }

@@ -14,4 +14,7 @@ object AppLaunch {
 
     fun mainIntent(context: Context): Intent =
         Intent(Intent.ACTION_MAIN).setComponent(ComponentName(context.packageName, MAIN_PAGE_CLASS))
+
+    /** Opens the main page without an action, for intents that carry extras or flags of their own. */
+    fun mainPage(context: Context): Intent = Intent().setClassName(context, MAIN_PAGE_CLASS)
 }
