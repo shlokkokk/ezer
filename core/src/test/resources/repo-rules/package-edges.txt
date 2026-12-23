@@ -156,6 +156,7 @@ media -> contracts
 memory -> backup
 memory -> cap
 memory -> chat
+memory -> contracts
 memory -> diag
 memory -> i18n
 memory -> knowledge
