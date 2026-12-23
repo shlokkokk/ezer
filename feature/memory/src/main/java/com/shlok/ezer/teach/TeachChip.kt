@@ -21,7 +21,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.memory.R
 import com.shlok.ezer.cap.phone.a11y.OverlayPlacement
 import com.shlok.ezer.cap.phone.a11y.OverlayWindow
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility

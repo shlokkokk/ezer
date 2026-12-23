@@ -20,7 +20,6 @@
     <string name="capsule_handed_over">You’re on it</string>
     <string name="capsule_running">Working</string>
     <string name="capsule_done">Done</string>
-    <string name="capsule_failed">Didn’t work out</string>
     <string name="capsule_stopped">Stopped</string>
     <string name="capsule_stop">Stop doing this</string>
     <string name="capsule_expand">Expand this task</string>

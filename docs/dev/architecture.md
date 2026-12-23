@@ -6,7 +6,7 @@ Path abbreviations: `core/…` = `core/src/main/kotlin/com/shlok/ezer/core/`, `a
 
 ## 1. Modules and layers
 
-The repository has eleven Gradle modules:
+The repository has twelve Gradle modules:
 
 - `:core`: pure Kotlin (JVM), with no Android dependency. The main loop, tools, platform-independent parts of capabilities, context, verification, memory, knowledge, triggers and run records live here, and can run on a computer with unit tests and fake models. Prompts and built-in knowledge and skills are its resources (`core/src/main/resources/`).
 - `:platform`: small Android helpers every feature may use: logs and crash records (`diag/`), UI language and text (`i18n/`), downloads (`download/`), and helpers for contexts, links and file viewing (`platform/`). It depends only on `:core`. Texts these packages need live in its own `res/values/`; code in another module imports its `R` class under the name PlatformR.
@@ -18,6 +18,7 @@ The repository has eleven Gradle modules:
 - `:voice`: speech recognition, read aloud, voice models and accounts, and hold to talk (`voice/`). The voice settings pages in `voice/ui/` are still in `:app`.
 - `:feature:about`: the About page, app updates and the diagnostics text (`about/`). The app collects the diagnostics values, because they come from every part of it.
 - `:feature:tools`: pages that stand on their own: backup, chat export, plugins, phone check, terminal and the file viewer.
+- `:feature:memory`: memory, personal skills (`memory/`) and Teach Ezer (`teach/`).
 - `:app`: the Android host. UI, foreground services, and what is not yet its own module.
 
 Build rules shared by the modules (SDK levels, Java level, lint, unit test setup, Compose, Hilt) live in `build-logic/`, an included build. A module applies `ezer.android.library`, `ezer.android.feature` or `ezer.jvm.library` and only adds its namespace and dependencies.
@@ -105,7 +106,6 @@ In `:app` (`app/…`) each top-level package is a feature, with its pages in its
 | `channel/` | The remote channel registry `RemoteChannels`, the channel runtime interface `ChannelRuntime`, and the keep-alive service, task routing, inbox rules and network switching shared by channels (§2 "Delivery") |
 | `telegram/`, `discord/`, `slack/` | Telegram bot, Discord bot and Slack app channels (private messages only by default; with the group switch on, messages mentioning it in groups too) (§2 "Delivery", "Group @mentions") |
 | `proactive/` | Listening, judging and summarizing for proactive notification learning (§21) |
-| `teach/` | Teach Ezer (§11) |
 | `capsule/`, `assistant/` | Floating capsule and fan launcher; the panel summoned when Ezer is the default digital assistant |
 | `browser/` | The user's browser |
 | `mcp/` | Runtime and pages for Use Ezer from other AIs (MCP server) and MCP servers (client) |
@@ -133,6 +133,12 @@ In `:feature:tools` (`feature/tools/…`):
 | `terminal/` | Session management for the user terminal (`TerminalHub`, opening shells per workspace, bypassing the model); pages in `ui/terminal/` |
 | `selfcheck/` | Phone check: tries the app's own phone control on a test page |
 | `ui/viewer/` | File viewer |
+
+In `:feature:memory` (`feature/memory/…`):
+
+| Package | Contents |
+|---|---|
+| `teach/` | Teach Ezer (§11) |
 
 In `:voice` (`voice/…`):
 
@@ -525,7 +531,7 @@ Routes are only recorded from accomplished runs (`LearnGate`, taken from persist
   Once saved it goes straight to trial, marked "Written at your request" on the skills page (`source: user` in `meta.json`), and becomes permanent after one success; renaming and deleting stay in settings.
   Runs that saved a skill do not start a learned draft (`Eligibility`).
   What the user said this time (`UserUtterances`) no longer follows the memory switch: it is only in memory and cleared at the start of each task; with memory off, the memory_* tools are still not offered and it is not used to extract memories.
-- **Importing skills from elsewhere** (`core/learn/skills/`: `SkillFetch`, `SkillDiscovery`, `SkillImporter`, `SkillDeps`, `SkillYaml`; `app/memory/SkillImportFlow.kt`, `app/memory/ui/SkillImportScreen.kt`): compatible with the Agent Skills standard (`SKILL.md` directories used by Claude, Codex and others), and also recognizes common nonstandard forms.
+- **Importing skills from elsewhere** (`core/learn/skills/`: `SkillFetch`, `SkillDiscovery`, `SkillImporter`, `SkillDeps`, `SkillYaml`; `feature/memory/memory/SkillImportFlow.kt`, `feature/memory/memory/ui/SkillImportScreen.kt`): compatible with the Agent Skills standard (`SKILL.md` directories used by Claude, Codex and others), and also recognizes common nonstandard forms.
   - Sources: in "Skills › Import skill", paste a GitHub repository (`owner/repo[@tag]`, repository / directory / file links, raw links), any https link (zip, tar.gz, `.skill`, a single md) or the full text, or pick a file or folder; SKILL.md, `.skill` and zips containing SKILL.md shared from the system open this page directly; when the user gives a link in a chat, the model uses `skill_import`. Network access uses Ezer's proxy settings (`SkillSources`). For GitHub it asks the API once for the commit, then downloads the whole repository zip from codeload.
   - Finding skills: a directory containing `SKILL.md` is one skill (directories listed in `.claude-plugin/marketplace.json` and `plugin.json` take priority); a single md without SKILL.md (Cursor's `.mdc`, `AGENTS.md`, `CLAUDE.md` and so on) is treated as one skill; header YAML is read with snakeyaml-engine, and what cannot be parsed is repaired by lenient rules (`fixes` records what was repaired, visible in the preview). Names are normalized per the standard and renamed on collision with built-in or existing ones; importing the same path from the same source again counts as an update.
   - Storage: saved as is: SKILL.md unchanged, all attachments (scripts, reference files) included, with `origin` in `meta.json` recording the source (kind, link, ref, commit, path, license, fingerprint, fixes and warnings at import, whether changed locally). These are personal skills too, but skip the five-section validation of `SkillDrafter.validate` and never start learned update drafts. Sources that happen to be in Ezer's format are treated as Ezer skills. Hits on `SensitiveFilter` only warn in the preview, without refusing.
@@ -537,7 +543,7 @@ Routes are only recorded from accomplished runs (`LearnGate`, taken from persist
 - **Editing accepted skills directly** (`MemoryViewModel.editSkill`): tapping a personal skill offers "Edit full text", with the editor prefilled with the current SKILL.md and `SkillDrafter.validate` run before saving, keeping the reason in the editor on failure; the header name is aligned with the directory name, source, outcomes and status are unchanged, the old version is archived first by `PersonalSkills.update`, and "Restore previous version" works as usual; tapping it again after a restore returns to the version before the restore (`PersonalSkillFiles.revisions` lists only versions whose archive directories still exist).
 - **Learning personal skills** (`core/learn/skills/`, `task/task/RunLearning.kt`): after a task succeeds (`LearnGate`, not requiring the final verification to have run), a personal skill is drafted when conditions hold (enough actions, no skipped takeover, the user did not finish it themselves, no denied confirmation, not produced by replay, see `Eligibility`); when drafting, existing personal skills (including pending drafts) are listed line by line for the model, and if this task is the same kind as one of them the model writes `updates: <name>` in the header, while code only checks that it exists: pointing to an accepted one drafts it as an update (overwriting it when accepted, checked against the source fingerprint), pointing to a pending draft replaces that draft, and names that do not match are treated as new (a new one cannot take an existing name); drafts are accepted straight into trial (without waiting for user confirmation, appearing in "My skills" on the skills page, with a mention on the result card), become permanent on success during trial, and are disabled on failure; permanent skills are also disabled when 2 of the last 3 runs went badly (`SkillOutcomes`; runs whose outcome was not decided do not count).
   It always learns, with no switch (`MemorySwitches`); guest mode and evaluation turn it off per run.
-- **Teach Ezer** (`core/learn/teach/`, `app/teach/`, [`teach.md`](teach.md)): reachable from the chat "+" and the idle capsule.
+- **Teach Ezer** (`core/learn/teach/`, `feature/memory/teach/`, [`teach.md`](teach.md)): reachable from the chat "+" and the idle capsule.
   Only after a goal is confirmed and "Start demonstration" is tapped does it record taps, long presses, typing, scrolling and window switches from accessibility events; consecutive scrolls and typing are merged.
   While recording and paused, an accessibility overlay at the top of the screen (`TeachChip`, the same window type as the floating capsule, requesting no notification or overlay permission) says learning or paused and can pause or finish; if it cannot be added it does not start, and if it disappears midway or accessibility disconnects it stops and records nothing more.
   Notifications are only an extra hint.
@@ -583,7 +589,7 @@ Routes are only recorded from accomplished runs (`LearnGate`, taken from persist
   After a task ends, `MemoryExtractor` extracts from the user's original words in the background (runs that read web pages are not extracted; it also requires that the run was started from the chat UI and handed over an answer, `RunLearning`).
   Memory injected at the start (`MemoryContext`): when total memory is within `FULL_MAX_TOKENS` everything is given (pinned first, the rest newest updated first), and only when over does it fall back to pinned plus retrieved relevant entries (BM25 in `MemoryIndex`); in full mode procedures are all given too, and in retrieval mode at most `MAX_PROCEDURES` procedures by relevance; the product path (`AgentLoop`) uses automatic mode, and `Mode.Relevant` keeps the old behavior.
   There is also a separate user profile (`ProfileStore`, tool `profile_edit`, changes taking effect from the next task).
-  Memory, profile and task summaries are stored in plain text (`app/memory/EncryptedMemoryFile.kt` through `PlainData.codec`) and move with Android system backup when switching phones (see "Backup").
+  Memory, profile and task summaries are stored in plain text (`feature/memory/memory/EncryptedMemoryFile.kt` through `PlainData.codec`) and move with Android system backup when switching phones (see "Backup").
   Memory has no switch: it is always used, always recorded and task summaries always kept, with only guest mode and evaluation turning it off per run (`MemorySwitches`); the previously saved `memory_settings.json` is no longer read. The memory page has no clear all; entries are deleted one by one; task summaries are not listed on the page, only for Ezer to look up (`task_memory_search` and so on).
 - **Models**: four interfaces: OpenAI compatible (Chat Completions), OpenAI Responses, Anthropic and Gemini (`core/model/`); signing in with a ChatGPT account to use plan quota is also possible (see "Responses and ChatGPT sign-in" below).
   Models have three uses, `ModelRole`: main model, vision model and lightweight model.

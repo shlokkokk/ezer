@@ -26,7 +26,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.memory.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.learn.skills.ImportCandidate
 import com.shlok.ezer.core.learn.skills.SkillOrigin

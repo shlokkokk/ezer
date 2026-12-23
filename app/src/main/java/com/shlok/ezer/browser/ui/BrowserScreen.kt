@@ -478,7 +478,7 @@ private fun PageDialogBox(d: PageDialog, answer: (Boolean, String?) -> Unit) {
             }
         },
         confirmButton = {
-            TextButton({ answer(true, if (d.kind == PageDialog.PROMPT) input else null) }) { Text(if (leave) tr(R.string.browser_leave) else tr(R.string.ok_yes)) }
+            TextButton({ answer(true, if (d.kind == PageDialog.PROMPT) input else null) }) { Text(if (leave) tr(R.string.browser_leave) else tr(DesignR.string.ok_yes)) }
         },
         dismissButton = if (d.kind == PageDialog.ALERT) null else ({ TextButton({ answer(false, null) }) { Text(tr(DesignR.string.cancel)) } }),
     )

@@ -1,7 +1,8 @@
 package com.shlok.ezer.memory.ui
 
+import com.shlok.ezer.design.R as DesignR
 import java.util.Locale
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.memory.R
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.learn.memory.MemoryIndex
 import com.shlok.ezer.core.learn.memory.MemoryItem
@@ -221,10 +222,10 @@ data class SkillsUi(val installed: List<SkillRow> = emptyList()) {
         }
 
         private fun outcomeLabel(o: String) = when (o) {
-            "verified" -> tr(R.string.verify_passed)
-            "unverified" -> tr(R.string.verify_unverified)
+            "verified" -> tr(DesignR.string.verify_passed)
+            "unverified" -> tr(DesignR.string.verify_unverified)
             "verifier_rejected" -> tr(R.string.verify_returned)
-            else -> tr(R.string.capsule_failed)
+            else -> tr(DesignR.string.capsule_failed)
         }
     }
 }

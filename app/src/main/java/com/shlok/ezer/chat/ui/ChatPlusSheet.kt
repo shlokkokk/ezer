@@ -194,7 +194,7 @@ internal fun ChatPlusSheet(
                                 PlusRow(EzerIcons.Hand, stringResource(R.string.teach_menu), stringResource(R.string.plus_sub_teach), first = first, onClick = teach, tag = "plus-teach")
                                 first = false
                             }
-                            PlusRow(EzerIcons.Book, stringResource(R.string.memory_skills), null, first = first, onClick = { view = PlusView.Skills }, tag = "plus-skills", trailing = { RowChevron() })
+                            PlusRow(EzerIcons.Book, stringResource(DesignR.string.memory_skills), null, first = first, onClick = { view = PlusView.Skills }, tag = "plus-skills", trailing = { RowChevron() })
                             PlusRow(
                                 EzerIcons.Star, stringResource(R.string.recommendations_title), null,
                                 onClick = { view = PlusView.Tasks }, tag = "plus-reuse",
@@ -395,7 +395,7 @@ internal fun PlusPhotosPage(
 private fun PlusSkillsPage(skills: List<PlusSkill>?, onPick: (PlusSkill) -> Unit, onBack: () -> Unit) {
     val c = EzerTheme.colors
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = PlusInset)) {
-        SheetHead(title = stringResource(R.string.memory_skills), onBack = onBack)
+        SheetHead(title = stringResource(DesignR.string.memory_skills), onBack = onBack)
         when {
             skills == null -> Box(Modifier.fillMaxWidth())
             skills.isEmpty() -> Text(

@@ -1,5 +1,6 @@
 package com.shlok.ezer.task.ui
 
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.safety.guard.GuardCode
 import com.shlok.ezer.R
 import com.shlok.ezer.data.R as DataR
@@ -354,9 +355,9 @@ class RunTimelineViewModel(
         )
 
         private fun verifierTag(verdict: String) = when (verdict) {
-            "pass" -> Tag(tr(R.string.verify_passed), TagTone.Ok)
+            "pass" -> Tag(tr(DesignR.string.verify_passed), TagTone.Ok)
             "fail" -> Tag(tr(R.string.verify_failed), TagTone.Bad)
-            else -> Tag(tr(R.string.verify_unverified), TagTone.Warn)
+            else -> Tag(tr(DesignR.string.verify_unverified), TagTone.Warn)
         }
 
         private fun verdictLabel(verdict: String?) = if (verdict == null) tr(R.string.verify_none) else verifierTag(verdict).text

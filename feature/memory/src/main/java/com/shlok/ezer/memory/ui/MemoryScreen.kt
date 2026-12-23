@@ -1,7 +1,7 @@
 package com.shlok.ezer.memory.ui
 
 import androidx.compose.ui.platform.LocalContext
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.memory.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
@@ -99,7 +99,7 @@ fun MemoryScreen(vm: MemoryViewModel, onBack: () -> Unit) {
     val ui by vm.ui.collectAsState()
     var searching by rememberSaveable { mutableStateOf(false) }
     SubPage(
-        stringResource(R.string.memory_memory), onBack,
+        stringResource(DesignR.string.memory_memory), onBack,
         right = { BarIconButton(EzerIcons.Search, stringResource(DesignR.string.search), { searching = !searching; if (!searching) vm.search("") }) },
     ) {
         ui.brokenNotice?.let {
@@ -128,7 +128,7 @@ fun SkillsScreen(
         return
     }
     val ui by vm.ui.collectAsState()
-    SubPage(stringResource(R.string.memory_skills), onBack) {
+    SubPage(stringResource(DesignR.string.memory_skills), onBack) {
         SkillsSection(vm, ui.skills, onImport = { importing = true }, onTeach = onTeach)
     }
     MemoryMessage(vm, ui.message)
@@ -169,7 +169,7 @@ internal fun MemoryEntries(
             r.content,
             listOf(
                 SheetAction(stringResource(R.string.edit_it)) { editing = r },
-                SheetAction(if (r.pinned) stringResource(R.string.unpin) else stringResource(R.string.pin)) { vm.setPinned(r.id, !r.pinned) },
+                SheetAction(if (r.pinned) stringResource(DesignR.string.unpin) else stringResource(DesignR.string.pin)) { vm.setPinned(r.id, !r.pinned) },
                 SheetAction(stringResource(PlatformR.string.confirm_delete), destructive = true) { vm.delete(r.id) },
             ),
             onDismiss = { acting = null },

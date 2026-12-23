@@ -41,7 +41,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.memory.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.learn.knowledge.FrontMatter
 import com.shlok.ezer.core.learn.skills.PersonalSkill
@@ -75,7 +75,7 @@ fun TeachScreen(runtime: TeachRuntime, onBack: () -> Unit) {
     val session = ui.session
     PlainListTheme {
     Column(Modifier.fillMaxSize().background(EzerTheme.colors.bg)) {
-        TopBar(stringResource(R.string.teach_title), EzerIcons.Back, onBack, stringResource(DesignR.string.back))
+        TopBar(stringResource(DesignR.string.teach_title), EzerIcons.Back, onBack, stringResource(DesignR.string.back))
         Notice(ui.notice)
         val draft = ui.draft
         when (session?.phase) {

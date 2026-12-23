@@ -110,6 +110,7 @@ dependencies {
     implementation(project(":task"))
     implementation(project(":feature:about"))
     implementation(project(":feature:tools"))
+    implementation(project(":feature:memory"))
     implementation(libs.protobuf.lite)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.window)

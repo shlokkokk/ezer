@@ -1,5 +1,6 @@
 package com.shlok.ezer.ui
 
+import com.shlok.ezer.design.R as DesignR
 import android.os.Build
 import com.shlok.ezer.platform.InAppLinks
 import android.widget.Toast
@@ -36,6 +37,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.EzerRootHost
 import com.shlok.ezer.R
+import com.shlok.ezer.feature.memory.R as MemoryR
 import com.shlok.ezer.platform.EzerLinks
 import com.shlok.ezer.about.ReleaseInfo
 import com.shlok.ezer.about.StarPromptPolicy
@@ -578,9 +580,9 @@ internal fun EzerRoot(
             } ?: run {
                 BackHandler(onBack = closeMemory)
                 val title = when {
-                    part == MemoryPart.Memory -> R.string.memory_memory
-                    openMemory?.import == null -> R.string.memory_skills
-                    else -> R.string.skills_import
+                    part == MemoryPart.Memory -> DesignR.string.memory_memory
+                    openMemory?.import == null -> DesignR.string.memory_skills
+                    else -> MemoryR.string.skills_import
                 }
                 SubPage(stringResource(title), closeMemory) {}
             }

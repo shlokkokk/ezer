@@ -1,5 +1,6 @@
 package com.shlok.ezer.capsule
 
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.R
 import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.device.R as DeviceR
@@ -173,7 +174,7 @@ object CapsuleCards {
         CapsuleKind.Held -> tr(R.string.capsule_hold)
         CapsuleKind.Running -> tr(R.string.capsule_running)
         CapsuleKind.Done -> tr(R.string.capsule_done)
-        CapsuleKind.Failed -> tr(R.string.capsule_failed)
+        CapsuleKind.Failed -> tr(DesignR.string.capsule_failed)
         CapsuleKind.Cancelled -> tr(R.string.capsule_stopped)
         CapsuleKind.KeptPage -> tr(R.string.kept_capsule)
         CapsuleKind.Notice -> tr(R.string.notice_hint_title)

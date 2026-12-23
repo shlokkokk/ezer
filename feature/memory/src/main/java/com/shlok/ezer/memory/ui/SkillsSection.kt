@@ -1,6 +1,6 @@
 package com.shlok.ezer.memory.ui
 
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.memory.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
@@ -86,7 +86,7 @@ internal fun SkillsSection(
             }
         }
         onTeach?.let {
-            ListRow(EzerIcons.Hand, stringResource(R.string.teach_title), stringResource(R.string.skills_teach_sub),
+            ListRow(EzerIcons.Hand, stringResource(DesignR.string.teach_title), stringResource(R.string.skills_teach_sub),
                 onClick = it, modifier = Modifier.testTag("skills-teach")) { RowChevron() }
         }
         ListRow(EzerIcons.Plus, stringResource(R.string.skills_import), titleColor = EzerTheme.colors.ink, tone = TileTone.Accent, onClick = onImport,
@@ -210,7 +210,7 @@ private fun UpdateDialog(vm: MemoryViewModel, row: SkillRow, onDone: () -> Unit)
                     onDone()
                 }
             }) { Text(stringResource(R.string.skill_update_apply)) }
-            else TextButton(onDone) { Text(stringResource(R.string.ok_yes)) }
+            else TextButton(onDone) { Text(stringResource(DesignR.string.ok_yes)) }
         },
         dismissButton = { if (update != null) TextButton(onDone) { Text(stringResource(DesignR.string.cancel)) } },
     )

@@ -174,7 +174,7 @@ fun ChatDrawer(
             DrawerEntry("browser", EzerIcons.Globe, stringResource(R.string.drawer_browser), "drawer-browser", onBrowser),
             DrawerEntry("mini", EzerIcons.Cube, stringResource(R.string.miniapp_flag_title), "drawer-miniapps", onMiniApps),
             DrawerEntry("calls", EzerIcons.Handset, stringResource(R.string.drawer_calls), "drawer-calls", onCalls),
-            DrawerEntry("teach", EzerIcons.Hand, stringResource(R.string.teach_title), "drawer-teach", onTeach),
+            DrawerEntry("teach", EzerIcons.Hand, stringResource(DesignR.string.teach_title), "drawer-teach", onTeach),
             DrawerEntry("project", EzerIcons.FolderPlus, stringResource(R.string.drawer_new_project), "drawer-new-project", onNewProject),
         ).filter { it.key != "project" || !showProjectsSection }
         if (searchActive && !selecting) SearchArchiveFilterRow(searchFilter, onSearchFilterChange)

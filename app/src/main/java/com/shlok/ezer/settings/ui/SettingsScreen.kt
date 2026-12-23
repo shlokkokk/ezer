@@ -532,7 +532,7 @@ internal fun SettingsContent(
                 }
             }
             onOpenSkills?.let { open ->
-                ListRow(EzerIcons.Wrench, stringResource(R.string.memory_skills), onClick = open, modifier = Modifier.testTag("settings-skills")) {
+                ListRow(EzerIcons.Wrench, stringResource(DesignR.string.memory_skills), onClick = open, modifier = Modifier.testTag("settings-skills")) {
                     summaries.skillsCount?.let { count -> RowValue(pluralStringResource(R.plurals.settings_skills_count, count, count)) }
                     RowChevron()
                 }
@@ -566,7 +566,7 @@ internal fun SettingsContent(
             }
             onOpenMemory?.let { open ->
                 ListRow(
-                    EzerIcons.Book, stringResource(R.string.memory_memory), first = onOpenPersonas == null, onClick = open,
+                    EzerIcons.Book, stringResource(DesignR.string.memory_memory), first = onOpenPersonas == null, onClick = open,
                     modifier = Modifier.testTag("settings-memory"),
                 ) {
                     summaries.memoryCount?.let { count -> RowValue(pluralStringResource(R.plurals.settings_memory_count, count, count)) }
