@@ -56,7 +56,7 @@ import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.cap.sandbox.AndroidSandbox
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.sandbox.SandboxState
-import com.shlok.ezer.chat.WorkspaceResolver
+import com.shlok.ezer.cap.sandbox.workspaceKeyOf
 import com.shlok.ezer.chat.ui.AttachTray
 import com.shlok.ezer.chat.ui.ChatViewModel
 import com.shlok.ezer.core.workspace.DeviceFileEntry
@@ -148,14 +148,14 @@ internal fun DeviceFileBrowser(vm: ChatViewModel, conversationId: String, attach
             AndroidSandbox(context, SandboxState.get(context)),
             directories,
             importStore,
-            resolveWorkspace = WorkspaceResolver.resolver(context),
+            resolveWorkspace = { id -> workspaceKeyOf(context, id) },
             folders = com.shlok.ezer.cap.sandbox.GrantedFolderFiles(context),
         )
     }
     val records by remember(importStore) {
         importStore.recordsFlow().catch { emit(emptyList()) }
     }.collectAsState(initial = emptyList())
-    val workspaceId = remember(context, conversationId) { WorkspaceResolver.resolveFor(context, conversationId).wire }
+    val workspaceId = remember(context, conversationId) { workspaceKeyOf(context, conversationId).wire }
     DeviceFileBrowserDialog(
         files = files,
         downloadAvailable = shell != null && download,

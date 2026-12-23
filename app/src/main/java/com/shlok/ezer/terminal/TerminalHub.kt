@@ -6,7 +6,7 @@ import com.shlok.ezer.cap.sandbox.SandboxState
 import com.shlok.ezer.cap.sandbox.WorkspaceKey
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.ProjectStore
-import com.shlok.ezer.chat.WorkspaceResolver
+import com.shlok.ezer.cap.sandbox.workspaceKeyOf
 import com.shlok.ezer.core.cap.sandbox.SandboxShell
 import com.shlok.ezer.core.cap.sandbox.SandboxStatus
 import com.shlok.ezer.core.workspace.SandboxError
@@ -44,7 +44,7 @@ class TerminalHub internal constructor(
     ) : this(
         conversations = conversations,
         projects = projects,
-        resolveWorkspace = { id -> WorkspaceResolver.resolveFor(runtime.app, id) },
+        resolveWorkspace = { id -> workspaceKeyOf(runtime.app, id) },
         awaitReady = { runtime.sandbox.awaitReady(PREPARE_WAIT_MS) },
         isolationIssue = { runtime.state.isolationIssue },
         openShell = { key, cols, rows -> runtime.sandbox.openShell(key, cols, rows) },
