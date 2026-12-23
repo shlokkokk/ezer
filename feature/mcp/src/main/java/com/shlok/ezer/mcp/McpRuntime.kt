@@ -109,7 +109,7 @@ class McpRuntime(
     private val tailscaleOn get() = remoteMode == TailscaleSettings.TAILSCALE && tailscale != null && tailscaleSettings.config.value.on
     private val active get() = listen() != McpModes.Listen.Off || relayOn || tailscaleOn
     
-    internal val remoteOn get() = relayOn || tailscaleOn
+    val remoteOn get() = relayOn || tailscaleOn
 
     
     fun publicBase(): String? = if (remoteMode == TailscaleSettings.TAILSCALE)
@@ -241,7 +241,7 @@ class McpRuntime(
         }
     }
 
-    @Synchronized internal fun stopServer() {
+    @Synchronized fun stopServer() {
         relayNetwork.stop()
         relay.stop()
         tailscaleNetwork.stop()
