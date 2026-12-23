@@ -65,6 +65,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.platform.LocalContext
 import com.shlok.ezer.about.ui.DiagnosticsSheet
+import com.shlok.ezer.assistant.ui.AssistantRoleRow
 
 @Composable
 internal fun rememberEzerSettingsSlots(
@@ -98,6 +99,7 @@ internal fun rememberEzerSettingsSlots(
                     ) onFix(Fix.OpenAccessibility)
                 },
                 onBack = onSlotBack,
+                assistantRole = { AssistantRoleRow() },
                 idleOpacity = idleOpacity,
                 onIdleOpacity = { prefs.setCapsuleIdleOpacity(it); idleOpacity = it },
                 cardScale = cardScale,

@@ -2,11 +2,6 @@ data -> device
 feature:browser -> feature:capsule
 feature:browser -> feature:chat
 feature:calls -> app
-feature:calls -> feature:voice
 feature:capsule -> feature:chat
-feature:capsule -> feature:voice
 feature:chat -> feature:browser
-feature:chat -> feature:voice
-feature:settings -> feature:voice
 feature:voice -> feature:capsule
-feature:voice -> feature:settings

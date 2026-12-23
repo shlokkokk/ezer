@@ -60,7 +60,6 @@ cap -> platform
 cap -> sandbox
 cap -> shell
 cap -> web
-capsule -> assistant
 capsule -> cap
 capsule -> chat
 capsule -> contracts
@@ -94,7 +93,6 @@ chat -> settings
 chat -> takeover
 chat -> ui
 chat -> voice
-chat -> voicecall
 device -> cap
 device -> shell
 discord -> cap

@@ -421,9 +421,10 @@ class PackageDependencyTest {
             return when {
                 src == "app" -> false
                 src.startsWith("feature:") -> dst == "app" || (dst.startsWith("feature:") && dst != src)
-                src == "task" -> dst == "app" || dst.startsWith("feature:") || dst == "design"
-                src == "data" -> dst == "app" || dst.startsWith("feature:") || dst == "task" || dst == "design" || dst == "device"
-                src == "device" -> dst == "app" || dst.startsWith("feature:") || dst == "task" || dst == "data" || dst == "design"
+                src == "task" -> dst == "app" || dst.startsWith("feature:") || dst == "voice" || dst == "design"
+                src == "voice" -> dst == "app" || dst.startsWith("feature:") || dst == "task"
+                src == "data" -> dst == "app" || dst.startsWith("feature:") || dst == "task" || dst == "voice" || dst == "design" || dst == "device"
+                src == "device" -> dst == "app" || dst.startsWith("feature:") || dst == "task" || dst == "voice" || dst == "data" || dst == "design"
                 src == "design" -> dst != "platform"
                 src == "contracts" -> true
                 src == "platform" -> true
