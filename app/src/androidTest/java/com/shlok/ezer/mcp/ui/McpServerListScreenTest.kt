@@ -107,7 +107,7 @@ class McpServerListScreenTest {
             ),
         )
         val cat = McpCatalog(1, listOf(fieldsPreset))
-        val store = McpServerStore(tmp.root, TrivialCipher(), OkHttpClient(), catalog = cat)
+        val store = McpServerStore(tmp.root, TrivialCipher(), "test", OkHttpClient(), catalog = cat)
         val connector = McpConnectorState(store, cat, CoroutineScope(Dispatchers.Unconfined))
         connector.openPreset("acme")
         compose.setContent { McpConnectScreen(connector, onDone = {}, onBack = {}) }

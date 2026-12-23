@@ -138,7 +138,7 @@ class McpConnectorStateTest {
 
     @Test fun openPresetLoadsOnlyDeclaredFields() {
         val cat = catalog(httpFieldsPreset())
-        val store = McpServerStore(tmp.root, ReverseCipher(), OkHttpClient(), catalog = cat)
+        val store = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), catalog = cat)
         val connector = McpConnectorState(store, cat, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined))
         connector.openPreset("acme")
         val form = connector.stage.value as McpConnectStage.Form
@@ -151,7 +151,7 @@ class McpConnectorStateTest {
 
     @Test fun updateFieldRoutesSecretAndPlain() {
         val cat = catalog(httpFieldsPreset())
-        val store = McpServerStore(tmp.root, ReverseCipher(), OkHttpClient(), catalog = cat)
+        val store = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), catalog = cat)
         val connector = McpConnectorState(store, cat, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined))
         connector.openPreset("acme")
         connector.updateField("tenant", "north")
@@ -163,7 +163,7 @@ class McpConnectorStateTest {
 
     @Test fun reopenSamePresetKeepsNonSecretDraft() {
         val cat = catalog(httpFieldsPreset())
-        val store = McpServerStore(tmp.root, ReverseCipher(), OkHttpClient(), catalog = cat)
+        val store = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), catalog = cat)
         val connector = McpConnectorState(store, cat, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined))
         connector.openPreset("acme")
         connector.updateField("tenant", "north")
@@ -176,7 +176,7 @@ class McpConnectorStateTest {
 
     @Test fun reopenSamePresetDropsSecretDraft() {
         val cat = catalog(httpFieldsPreset())
-        val store = McpServerStore(tmp.root, ReverseCipher(), OkHttpClient(), catalog = cat)
+        val store = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), catalog = cat)
         val connector = McpConnectorState(store, cat, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined))
         connector.openPreset("acme")
         connector.updateField("tenant", "north")
@@ -189,7 +189,7 @@ class McpConnectorStateTest {
 
     @Test fun replaceSecretsWritesOnlyDeclaredNonBlankFields() {
         val cat = catalog(httpFieldsPreset())
-        val store = McpServerStore(tmp.root, ReverseCipher(), OkHttpClient(), catalog = cat)
+        val store = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), catalog = cat)
         val connector = McpConnectorState(store, cat, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined))
         val config = store.presetConfig("acme", mapOf("tenant" to "north")).getOrThrow()
         store.add(config)
@@ -205,7 +205,7 @@ class McpConnectorStateTest {
 
     @Test fun connectFailurePreservesInputs() = runBlocking {
         val cat = catalog(httpFieldsPreset())
-        val store = McpServerStore(tmp.root, ReverseCipher(), OkHttpClient(), catalog = cat)
+        val store = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), catalog = cat)
         val connector = McpConnectorState(store, cat, this)
         connector.openPreset("acme")
         connector.updateField("tenant", "north")
@@ -222,7 +222,7 @@ class McpConnectorStateTest {
     @Test fun connectStdioSucceedsAndEnables() = runBlocking {
         val cat = catalog(stdioPreset())
         val launcher = McpStdioLauncher { _, _, _ -> stdioProcess() }
-        val store = McpServerStore(tmp.root, ReverseCipher(), OkHttpClient(), stdio = launcher, catalog = cat)
+        val store = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), stdio = launcher, catalog = cat)
         val connector = McpConnectorState(store, cat, this)
         connector.openPreset("fs")
         connector.connect()
@@ -237,7 +237,7 @@ class McpConnectorStateTest {
         val cat = catalog(stdioPreset(spec))
         val port = FakePort()
         val launcher = McpStdioLauncher { _, _, _ -> stdioProcess() }
-        val store = McpServerStore(tmp.root, ReverseCipher(), OkHttpClient(), stdio = launcher, catalog = cat, packageProvisioner = McpPackageManager(port))
+        val store = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), stdio = launcher, catalog = cat, packageProvisioner = McpPackageManager(port))
         val connector = McpConnectorState(store, cat, this)
         connector.openPreset("fs")
         assertTrue((connector.stage.value as McpConnectStage.Form).needsPackageConsent)
@@ -256,7 +256,7 @@ class McpConnectorStateTest {
 
     @Test fun authorizeMissingRequiredFieldSurfacesError() = runBlocking {
         val cat = catalog(oauthPreset())
-        val store = McpServerStore(tmp.root, ReverseCipher(), OkHttpClient(), catalog = cat)
+        val store = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), catalog = cat)
         val connector = McpConnectorState(store, cat, this)
         connector.openPreset("cloud")
         connector.authorize { }
@@ -268,7 +268,7 @@ class McpConnectorStateTest {
 
     @Test fun updateFieldClearsError() = runBlocking {
         val cat = catalog(httpFieldsPreset())
-        val store = McpServerStore(tmp.root, ReverseCipher(), OkHttpClient(), catalog = cat)
+        val store = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), catalog = cat)
         val connector = McpConnectorState(store, cat, this)
         connector.openPreset("acme")
         connector.connect()
@@ -284,7 +284,7 @@ class McpConnectorStateTest {
         val cat = catalog(stdioPreset(spec))
         val port = FakePort()
         val failingLauncher = McpStdioLauncher { _, _, _ -> throw IllegalStateException("launch failed") }
-        val store = McpServerStore(tmp.root, ReverseCipher(), OkHttpClient(), stdio = failingLauncher, catalog = cat, packageProvisioner = McpPackageManager(port))
+        val store = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), stdio = failingLauncher, catalog = cat, packageProvisioner = McpPackageManager(port))
         val connector = McpConnectorState(store, cat, this)
         connector.openPreset("fs")
         assertTrue((connector.stage.value as McpConnectStage.Form).needsPackageConsent)
@@ -300,7 +300,7 @@ class McpConnectorStateTest {
     @Test fun connectSuccessUsesSavedConfigId() = runBlocking {
         val cat = catalog(stdioPreset())
         val launcher = McpStdioLauncher { _, _, _ -> stdioProcess() }
-        val store = McpServerStore(tmp.root, ReverseCipher(), OkHttpClient(), stdio = launcher, catalog = cat)
+        val store = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), stdio = launcher, catalog = cat)
         val connector = McpConnectorState(store, cat, this)
         connector.openPreset("fs")
         connector.connect()
@@ -311,7 +311,7 @@ class McpConnectorStateTest {
 
     @Test fun openPresetPrefillsSavedNonSecretValues() {
         val cat = catalog(httpFieldsPreset())
-        val store = McpServerStore(tmp.root, ReverseCipher(), OkHttpClient(), catalog = cat)
+        val store = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), catalog = cat)
         val saved = store.presetConfig("acme", mapOf("tenant" to "north")).getOrThrow()
         store.savePreset(saved).getOrThrow()
         store.setSecret(saved.id, "token", "bearer-secret")

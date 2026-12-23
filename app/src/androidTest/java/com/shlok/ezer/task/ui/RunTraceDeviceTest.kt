@@ -38,8 +38,8 @@ class RunTraceDeviceTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
     @Test fun releaseIgnoresAPreviouslyEnabledRecordingPreference() {
-        org.junit.Assume.assumeFalse(com.shlok.ezer.record.DetailedTraces.supportedBuild)
         val app = compose.activity.application as EzerApp
+        org.junit.Assume.assumeFalse(app.appInfo.detailedTraces)
         val prefs = app.getSharedPreferences("trace_settings", android.content.Context.MODE_PRIVATE)
         val previous = prefs.getBoolean("enabled", false)
         try {
@@ -52,8 +52,8 @@ class RunTraceDeviceTest {
     }
 
     @Test fun recordsAndViewsARequestFromTheSettingsSwitch() {
-        org.junit.Assume.assumeTrue(com.shlok.ezer.record.DetailedTraces.supportedBuild)
         val app = compose.activity.application as EzerApp
+        org.junit.Assume.assumeTrue(app.appInfo.detailedTraces)
         val previous = app.detailedTraces.enabled
         val previousLimit = app.detailedTraces.limitMiB
         MockWebServer().use { server ->
@@ -92,7 +92,7 @@ class RunTraceDeviceTest {
                 compose.onNode(hasSetTextAction()).performTextReplacement("37")
                 compose.clickInDialog("Save")
                 compose.awaitOne("37 MiB").assertExists()
-                assertTrue(com.shlok.ezer.record.DetailedTraces(app).limitMiB == 37)
+                assertTrue(com.shlok.ezer.record.DetailedTraces(app, app.appInfo).limitMiB == 37)
                 compose.onNodeWithText("Record detailed trace").performScrollTo().performClick()
                 assertTrue(app.detailedTraces.enabled)
                 compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }

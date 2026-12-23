@@ -51,7 +51,7 @@ class McpServerStoreTest {
         override fun decrypt(data: ByteArray) = data.reversedArray()
     }
 
-    private fun store() = McpServerStore(tmp.root, ReverseCipher(), OkHttpClient())
+    private fun store() = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient())
 
     @Test fun oauthCallbackPageUsesUiText() {
         val prev = UiText.source
@@ -137,7 +137,7 @@ class McpServerStoreTest {
             server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(
                 """{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"search","description":"s","inputSchema":{"type":"object"}}]}}"""
             ))
-            val s = McpServerStore(tmp.root, ReverseCipher(), OkHttpClient())
+            val s = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient())
             val added = s.add("demo", "https://localhost/mcp").getOrThrow()
             val url = server.url("/mcp").newBuilder().host("127.0.0.1").build().toString()
             s.update(added.copy(url = url, allowLocalHttp = true)).getOrThrow()
@@ -206,7 +206,7 @@ class McpServerStoreTest {
     }
 
     @Test fun stdioConnectionsGoThroughTheSandboxLauncher() = runBlocking {
-        val s = McpServerStore(tmp.root, ReverseCipher(), OkHttpClient(), stdio = stdioLauncher())
+        val s = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), stdio = stdioLauncher())
         s.add(McpServerConfig(name = "local", url = "", transport = "stdio", command = "fake-server")).getOrThrow()
         val connections = s.connections(workspace = "ws")
         assertEquals(0, connections.failures.size)
@@ -253,7 +253,7 @@ class McpServerStoreTest {
     @Test fun taskScopeCloseClosesConnectionsAndFreesThePermit() = runBlocking {
         val tree = SandboxTree()
         val closes = AtomicInteger()
-        val s = McpServerStore(tmp.root, ReverseCipher(), OkHttpClient(), stdio = leasingLauncher(tree, closes))
+        val s = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), stdio = leasingLauncher(tree, closes))
         s.add(McpServerConfig(name = "local", url = "", transport = "stdio", command = "fake-server")).getOrThrow()
         val resources = ResourceScope()
         val connections = s.connectionsFor(resources, workspace = "ws")
@@ -271,7 +271,7 @@ class McpServerStoreTest {
         val tree = SandboxTree()
         val closes = AtomicInteger()
         val revokes = AtomicInteger()
-        val s = McpServerStore(tmp.root, ReverseCipher(), OkHttpClient(), stdio = leasingLauncher(tree, closes, revokes))
+        val s = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), stdio = leasingLauncher(tree, closes, revokes))
         s.add(McpServerConfig(name = "local", url = "", transport = "stdio", command = "fake-server")).getOrThrow()
         val resources = ResourceScope()
         s.connectionsFor(resources, workspace = "ws")
@@ -284,7 +284,7 @@ class McpServerStoreTest {
     @Test fun cancelDuringConnectClosesWhatConnected() = runBlocking {
         val tree = SandboxTree()
         val closes = AtomicInteger()
-        val s = McpServerStore(tmp.root, ReverseCipher(), OkHttpClient(), stdio = leasingLauncher(tree, closes))
+        val s = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), stdio = leasingLauncher(tree, closes))
         val ok = s.add(McpServerConfig(name = "local", url = "", transport = "stdio", command = "fake-server")).getOrThrow()
         s.add(McpServerConfig(name = "silent", url = "", transport = "stdio", command = "silent")).getOrThrow()
         val resources = ResourceScope()
@@ -303,7 +303,7 @@ class McpServerStoreTest {
             scriptTools(fast, "search")
             val tree = SandboxTree()
             val closes = AtomicInteger()
-            val s = McpServerStore(tmp.root, ReverseCipher(), OkHttpClient(), stdio = leasingLauncher(tree, closes))
+            val s = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), stdio = leasingLauncher(tree, closes))
             val cf = s.add("fast", "https://localhost/a").getOrThrow()
             s.update(cf.copy(url = fast.url("/mcp").newBuilder().host("127.0.0.1").build().toString(), allowLocalHttp = true)).getOrThrow()
             val cs = s.add(McpServerConfig(name = "silent", url = "", transport = "stdio", command = "silent", timeoutSec = 600)).getOrThrow()
@@ -527,7 +527,7 @@ class McpServerStoreTest {
             server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody(
                 """{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"a","description":"","inputSchema":{"type":"object"}}]}}"""
             ))
-            val s = McpServerStore(tmp.root, ReverseCipher(), OkHttpClient())
+            val s = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient())
             val added = s.add("demo", "https://localhost/mcp").getOrThrow()
             val config = added.copy(url = server.url("/mcp").newBuilder().host("127.0.0.1").build().toString(), allowLocalHttp = true)
             s.update(config).getOrThrow()

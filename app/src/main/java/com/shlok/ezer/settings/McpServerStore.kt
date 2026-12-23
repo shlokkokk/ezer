@@ -1,6 +1,5 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.R
 import com.shlok.ezer.core.cap.mcp.HttpMcpEndpoint
 import com.shlok.ezer.core.cap.mcp.LegacySseMcpEndpoint
@@ -97,6 +96,7 @@ data class McpTestResult(val serverName: String?, val instructions: String?, val
 class McpServerStore(
     private val dir: File,
     private val cipher: KeyCipher,
+    private val clientVersion: String,
     private val http: OkHttpClient = NetProxy.shared.client(
         OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS).readTimeout(70, TimeUnit.SECONDS),
     ),
@@ -458,19 +458,19 @@ class McpServerStore(
                 StdioMcpEndpoint.connect(
                     serverId = config.id, command = argv, launcher = launcher, workspace = workspace,
                     environment = environment, timeoutSec = config.timeoutSec,
-                    clientName = "Ezer", clientVersion = BuildConfig.VERSION_NAME,
+                    clientName = "Ezer", clientVersion = clientVersion,
                 ).map { it as McpRpcEndpoint }
             }
             "http-sse" -> LegacySseMcpEndpoint.connect(
                 serverId = config.id, url = config.url, http = http,
                 timeoutSec = config.timeoutSec,
-                clientName = "Ezer", clientVersion = BuildConfig.VERSION_NAME,
+                clientName = "Ezer", clientVersion = clientVersion,
                 headerSource = { authHeaders(config) },
             ).map { it as McpRpcEndpoint }
             else -> HttpMcpEndpoint.connect(
                 serverId = config.id, url = config.url, http = http,
                 timeoutSec = config.timeoutSec,
-                clientName = "Ezer", clientVersion = BuildConfig.VERSION_NAME,
+                clientName = "Ezer", clientVersion = clientVersion,
                 headerSource = { authHeaders(config) },
             ).map { it as McpRpcEndpoint }
         }
