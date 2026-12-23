@@ -61,7 +61,7 @@ import com.shlok.ezer.ui.theme.EzerShapes
 import kotlinx.coroutines.delay
 
 @Composable
-internal fun BoxScope.UpdateReadyCapsule(
+fun BoxScope.UpdateReadyCapsule(
     release: ReleaseInfo,
     onInstall: () -> Unit,
     onTimeout: () -> Unit,

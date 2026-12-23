@@ -42,7 +42,7 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 
 @Composable
-internal fun StarPromptDialog(
+fun StarPromptDialog(
     onGoGitHub: () -> Unit,
     onStarred: () -> Unit,
     onDismiss: () -> Unit,
