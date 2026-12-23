@@ -302,12 +302,11 @@ internal fun EzerRoot(
     val selfRequest by app.selfUi.request.collectAsState()
     LaunchedEffect(selfRequest?.id) {
         val r = selfRequest ?: return@LaunchedEffect
-        when {
-            r.url != null -> openSelfUrl(r.url, r.newTab, r.show)
-            r.loginHost != null -> openSelfLogin(r.loginHost)
-            r.file != null -> openSelfFile(r.file)
-            r.screen != null -> nav.push(r.screen.route())
-        }
+        // Exactly one of these runs: the first that is set.
+        r.url?.let { openSelfUrl(it, r.newTab, r.show) }
+            ?: r.loginHost?.let { openSelfLogin(it) }
+            ?: r.file?.let { openSelfFile(it) }
+            ?: r.screen?.let { nav.push(it.route()) }
         app.selfUi.consumed(r.id)
     }
     val release = remember { Build.VERSION.RELEASE }
