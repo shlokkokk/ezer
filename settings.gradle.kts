@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     val gcs = "https://maven-central.storage-download.googleapis.com/maven2/"
     val ci = System.getenv("CI") == "true"
     repositories {

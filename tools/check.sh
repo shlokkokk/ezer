@@ -29,12 +29,13 @@ cli() {
 app-build() {
   (cd companions/tailscale && go vet ./... && go test ./...)
   # assembleDebug covers packaging paths unit tests cannot reach; device tests are compiled, not run.
-  ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:compileDebugAndroidTestKotlin --stacktrace
+  # No module names on the tests: every Android module runs its own.
+  ./gradlew testDebugUnitTest :app:assembleDebug compileDebugAndroidTestKotlin --stacktrace
 }
 
 app-lint() {
-  # Existing issues are frozen in app/lint-baseline.xml; only new error-level issues fail.
-  ./gradlew :app:lintDebug --stacktrace
+  # Existing issues are frozen in each module's lint-baseline.xml; only new error-level issues fail.
+  ./gradlew lintDebug --stacktrace
 }
 
 app() {

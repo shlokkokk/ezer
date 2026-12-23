@@ -44,7 +44,8 @@ jobs:
           else
             echo "android=false" >> "$GITHUB_OUTPUT"
           fi
-          if echo "$CHANGED" | grep -qE '^(app/|companions/ezer/|core/|tools/|plugins/|\.github/workflows/ci\.yml)'; then
+          # The tool tests read sources and resources of the app's modules, so they run for any change that is not docs or the relay.
+          if echo "$NON_DOCS" | grep -v '^companions/relay/' | grep -q .; then
             echo "cli=true" >> "$GITHUB_OUTPUT"
           else
             echo "cli=false" >> "$GITHUB_OUTPUT"
@@ -163,8 +164,8 @@ jobs:
         with:
           name: app-test-results
           path: |
-            app/build/test-results/testDebugUnitTest
-            app/build/reports/tests/testDebugUnitTest
+            **/build/test-results/testDebugUnitTest
+            **/build/reports/tests/testDebugUnitTest
           retention-days: 7
           if-no-files-found: ignore
 
@@ -206,7 +207,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: app-lint-results
-          path: app/build/reports/lint-results-debug.html
+          path: "**/build/reports/lint-results-debug.html"
           retention-days: 7
           if-no-files-found: ignore
 

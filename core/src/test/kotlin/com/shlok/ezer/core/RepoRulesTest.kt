@@ -34,7 +34,7 @@ class RepoRulesTest {
     @Test fun repoRootHoldsOnlyKnownEntries() {
         val allowed = setOf(
             ".cursor", ".gitattributes", ".github", ".gitignore", "AGENTS.md", "LICENSE", "NOTICE", "README.md",
-            "app", "build.gradle.kts", "companions", "core", "docs", "eval", "gradle", "gradle.properties",
+            "app", "build-logic", "build.gradle.kts", "companions", "core", "docs", "eval", "gradle", "gradle.properties",
             "gradlew", "gradlew.bat", "licenses", "plugins", "settings.gradle.kts", "tools",
         )
         val tracked = gitFiles() ?: return

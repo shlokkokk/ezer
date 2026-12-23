@@ -2,13 +2,9 @@ import com.google.protobuf.gradle.*
 
 plugins {
     alias(libs.plugins.protobuf)
-    alias(libs.plugins.kotlin.jvm)
+    id("ezer.jvm.library")
     alias(libs.plugins.kotlin.serialization)
     `java-test-fixtures`
-}
-
-kotlin {
-    jvmToolchain(17)
 }
 
 val traceSchemas by configurations.creating { isTransitive = false }
@@ -36,7 +32,6 @@ dependencies {
     implementation(libs.commons.compress)
     implementation(libs.snakeyaml.engine)
     implementation(libs.jsoup)
-    testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.conscrypt.openjdk.uber)
