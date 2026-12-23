@@ -13,6 +13,7 @@ import com.shlok.ezer.core.device.shell.SetupStep
 import com.shlok.ezer.settings.AccessibilityState
 import com.shlok.ezer.settings.ChatGptSignInFailureRecord
 import com.shlok.ezer.settings.SystemStatus
+import com.shlok.ezer.settings.setupInputs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

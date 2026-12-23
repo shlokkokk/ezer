@@ -16,13 +16,12 @@ import com.shlok.ezer.R
 import com.shlok.ezer.backup.StorageEntry
 import com.shlok.ezer.backup.StorageItem
 import com.shlok.ezer.backup.StorageUsage
-import com.shlok.ezer.browser.UserBrowser
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.sandbox.SandboxUsageReader
 import com.shlok.ezer.cap.sandbox.WorkspaceConversation
 import com.shlok.ezer.cap.sandbox.WorkspaceProject
+import com.shlok.ezer.i18n.byteSize
 import com.shlok.ezer.cap.sandbox.workspaceKeyOf
-import com.shlok.ezer.settings.ui.SandboxCopy
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.ListRow
@@ -36,7 +35,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun StorageSection() {
+fun StorageSection(clearWebData: suspend () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val workspaces = remember {
@@ -62,7 +61,7 @@ fun StorageSection() {
                 when (item) {
                     StorageItem.WORKSPACES -> workspaces.clearAll()
                     StorageItem.RUNS -> withContext(Dispatchers.IO) { com.shlok.ezer.record.RunRecordStore.of(context).clearScreens() }
-                    StorageItem.WEBVIEW -> UserBrowser.of(context).clearBrowsingData(history = false, siteData = true, cache = true)
+                    StorageItem.WEBVIEW -> clearWebData()
                     else -> Unit
                 }
             }
@@ -72,14 +71,14 @@ fun StorageSection() {
 
     GroupLabel(stringResource(R.string.storage_label))
     val list = entries
-    GroupCard(note = list?.let { stringResource(R.string.storage_total, SandboxCopy.size(it.sumOf { e -> e.bytes })) }) {
+    GroupCard(note = list?.let { stringResource(R.string.storage_total, byteSize(it.sumOf { e -> e.bytes })) }) {
         if (list == null) {
             ListRow(null, stringResource(R.string.storage_measuring), first = true) { }
         } else {
             StorageUsage.shown(list, showTraces = DetailedTraces.supportedBuild).forEachIndexed { i, e ->
                 val action = clearAction(e.item)
                 ListRow(null, stringResource(titleOf(e.item)), first = i == 0) {
-                    RowValue(SandboxCopy.size(e.bytes))
+                    RowValue(byteSize(e.bytes))
                     if (action != null) {
                         TextButton({ confirm = e.item }) { Text(stringResource(action), style = EzerType.Caption, color = EzerTheme.colors.ink) }
                     }

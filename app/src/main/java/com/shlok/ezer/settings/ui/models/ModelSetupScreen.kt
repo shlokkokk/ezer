@@ -64,8 +64,8 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.settings.ui.JevSettingsScreen
 import com.shlok.ezer.settings.ui.UsageCopy
-import com.shlok.ezer.setup.ui.Onboarding
-import com.shlok.ezer.setup.ui.OnboardingStep
+import com.shlok.ezer.contracts.Onboarding
+import com.shlok.ezer.contracts.OnboardingStep
 import com.shlok.ezer.ui.NavSlide
 import com.shlok.ezer.ui.components.Page
 import com.shlok.ezer.ui.rememberPageStates

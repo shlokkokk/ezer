@@ -86,9 +86,9 @@ import com.shlok.ezer.settings.ui.models.ImageModelScreen
 import com.shlok.ezer.settings.ui.models.ModelSetupScreen
 import com.shlok.ezer.settings.ui.models.ModelsScreen
 import com.shlok.ezer.settings.ui.models.VideoModelScreen
-import com.shlok.ezer.setup.ui.Onboarding
+import com.shlok.ezer.contracts.Onboarding
 import com.shlok.ezer.setup.ui.OnboardingState
-import com.shlok.ezer.setup.ui.OnboardingStep
+import com.shlok.ezer.contracts.OnboardingStep
 import com.shlok.ezer.setup.ui.WelcomeScreen
 import com.shlok.ezer.task.screenConversations
 import com.shlok.ezer.task.ui.PlansScreen
@@ -369,7 +369,8 @@ internal fun EzerRoot(
     val route = stack.last()
     RouteStyle(route.style) {
     when (route) {
-        Route.PhoneSetup -> PhoneSetupScreen(status, setupRepair, onFix, onboarding = onboarding == OnboardingStep.Phone) {
+        Route.PhoneSetup -> PhoneSetupScreen(status, setupRepair, onFix, onboarding = onboarding == OnboardingStep.Phone,
+            diagnostics = { inputs, close -> com.shlok.ezer.PhoneSetupDiagnostics(status, inputs, close) }) {
             phoneSetup.markGuideSeen()
             if (onboarding == OnboardingStep.Phone) goOnboarding(null) else nav.back()
         }

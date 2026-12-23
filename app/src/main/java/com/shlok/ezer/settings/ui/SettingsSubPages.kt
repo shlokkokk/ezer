@@ -23,8 +23,8 @@ import com.shlok.ezer.ui.components.RowValue
 import kotlin.math.roundToInt
 
 @Composable
-fun SandboxScreen(onBack: () -> Unit) {
-    PageScaffold(stringResource(R.string.settings_sandbox), onBack) { AdvancedSettings() }
+fun SandboxScreen(onBack: () -> Unit, onOpenTerminal: (com.shlok.ezer.cap.sandbox.WorkspaceUsage) -> Unit = {}) {
+    PageScaffold(stringResource(R.string.settings_sandbox), onBack) { AdvancedSettings(onOpenTerminal) }
 }
 
 fun appearanceLabel(mode: ThemeMode): String = tr(

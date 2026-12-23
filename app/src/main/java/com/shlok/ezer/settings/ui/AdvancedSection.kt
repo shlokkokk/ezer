@@ -44,16 +44,14 @@ import com.shlok.ezer.cap.sandbox.SandboxUsage
 import com.shlok.ezer.cap.sandbox.SandboxUsageReader
 import com.shlok.ezer.cap.sandbox.WorkspaceConversation
 import com.shlok.ezer.cap.sandbox.WorkspaceProject
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
 import com.shlok.ezer.cap.sandbox.WorkspaceUsage
 import com.shlok.ezer.cap.sandbox.workspaceKeyOf
-import com.shlok.ezer.ui.terminal.TerminalLauncher
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.util.Locale
 import com.shlok.ezer.contracts.ConversationOps
+import com.shlok.ezer.i18n.byteSize
 
 object SandboxCopy {
     val NETWORK_TITLE: String get() = tr(R.string.sandbox_network)
@@ -82,12 +80,7 @@ object SandboxCopy {
     fun total(u: SandboxUsage): String = tr(R.string.sandbox_usage_total_value, size(u.total))
 
     
-    fun size(bytes: Long): String = when {
-        bytes >= (1L shl 30) - (1L shl 20) / 20 -> "%.1f GB".format(Locale.ROOT, bytes.toDouble() / (1L shl 30))
-        bytes >= (1L shl 20) - 512 -> "%.1f MB".format(Locale.ROOT, bytes.toDouble() / (1L shl 20))
-        bytes >= 1L shl 10 -> "%.0f KB".format(Locale.ROOT, bytes.toDouble() / (1L shl 10))
-        else -> "$bytes B"
-    }
+    fun size(bytes: Long): String = byteSize(bytes)
     val ISOLATION_UNAVAILABLE: String get() = tr(R.string.sandbox_isolation_unavailable)
     val RESET_TITLE: String get() = tr(R.string.sandbox_reset_title)
     val RESET_BODY: String get() = tr(R.string.sandbox_reset_body)
@@ -101,7 +94,7 @@ object SandboxCopy {
 }
 
 @Composable
-fun AdvancedSettings() {
+fun AdvancedSettings(onOpenTerminal: (WorkspaceUsage) -> Unit = {}) {
     val context = LocalContext.current
     val state = remember { SandboxState.get(context) }
     val status by state.status.collectAsState()
@@ -137,12 +130,7 @@ fun AdvancedSettings() {
             if (it) RuntimePreparer.ensure(context, retryFailed = true)
         },
         usage = usage,
-        onOpenTerminal = { w ->
-            val pid = w.projectId
-            val cid = w.conversationId
-            if (pid != null) TerminalLauncher.openWorkspace(context, WorkspaceKey.Project(pid), w.title)
-            else if (cid != null) TerminalLauncher.open(context, cid, w.title)
-        },
+        onOpenTerminal = onOpenTerminal,
         onClearWorkspace = { w -> clearing { usageReader.clear(w.dirName) } },
         onClearAll = { clearing { usageReader.clearAll() } },
         onReset = {

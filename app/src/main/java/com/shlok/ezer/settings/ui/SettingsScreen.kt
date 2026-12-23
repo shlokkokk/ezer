@@ -82,9 +82,6 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.shlok.ezer.backup.ui.BackupScreen
-import com.shlok.ezer.files.ui.DeviceDirectoriesScreen
-import com.shlok.ezer.plugin.ui.PluginsScreen
 import com.shlok.ezer.settings.ui.models.edit
 import com.shlok.ezer.settings.ui.models.refresh
 
@@ -210,8 +207,6 @@ fun SettingsScreen(
     var speed by remember { mutableStateOf(flags.speedFlags()) }
     val deviceDirectories = remember { com.shlok.ezer.settings.DeviceDirectoryStore.get(context) }
     val envVars = remember { com.shlok.ezer.settings.EnvVarStore.get(context) }
-    val pluginRegistry = remember { com.shlok.ezer.plugin.PluginRegistry.of(context) }
-    val pluginRecords by pluginRegistry.plugins.collectAsState()
     val showDeveloper = com.shlok.ezer.record.DetailedTraces.supportedBuild
     val summaries = slots.rowSummaries?.invoke(updateVersion, BuildConfig.VERSION_NAME) ?: SettingsRowSummaries(
         mcpServersCount = mcpServers?.servers?.collectAsState()?.value?.size,
@@ -299,7 +294,7 @@ fun SettingsScreen(
         SettingsPage.Advanced -> AdvancedSettingsContent(
             proxy = proxy, proxyNote = proxy?.let { NetProxyCopy.subtitle(it, browserProxy) }, onOpenProxy = { editingProxy = true },
             sandbox = sandboxStatus, onOpenSandbox = { page = SettingsPage.Sandbox },
-            pluginsCount = pluginRecords.size, onOpenPlugins = { page = SettingsPage.Plugins },
+            pluginsCount = summaries.pluginsCount, onOpenPlugins = { page = SettingsPage.Plugins },
             showRoot = rootState.suPresent, rootCommands = rootState.commands, onOpenRoot = { page = SettingsPage.Root },
             showDeveloper = showDeveloper, onOpenDeveloper = { page = SettingsPage.Developer },
             onBack = back,
@@ -367,16 +362,14 @@ fun SettingsScreen(
                 scrollState = pageScrolls.of(SettingsPage.PhoneOps),
             )
         }
-        SettingsPage.Permissions -> PermissionsScreen(status, onBack = back, scrollState = pageScrolls.of(SettingsPage.Permissions), onFix = ::fix)
+        SettingsPage.Permissions -> PermissionsScreen(status, onBack = back, scrollState = pageScrolls.of(SettingsPage.Permissions), onFix = ::fix, grantNoticeAccess = slots.grantNoticeAccess)
         SettingsPage.AppPace -> AppPaceScreen(operatingPace, onGlobal = { flags.setOperatingPace(it); operatingPace = it }, flags, onBack = back)
         SettingsPage.Language -> LanguageScreen(language, onLanguage = { AppLanguage.set(context, it) }, onBack = back)
         SettingsPage.Recommendations -> slots.recommendations?.invoke(back, onUseSavedTask)
         SettingsPage.Capsule -> slots.capsule?.invoke(back) { page = SettingsPage.CapsuleEntries }
         SettingsPage.CapsuleEntries -> slots.capsuleEntries?.invoke(back)
-        SettingsPage.Plugins -> PluginsScreen(
-            pluginRegistry, onBack = back,
-            envVarCount = envVars.changes.collectAsState(envVars.all()).value.size,
-            onOpenEnvVars = { page = SettingsPage.EnvVars },
+        SettingsPage.Plugins -> slots.plugins?.invoke(
+            back, envVars.changes.collectAsState(envVars.all()).value.size, { page = SettingsPage.EnvVars },
         )
         SettingsPage.EnvVars -> EnvVarSettingsScreen(envVars, onBack = back)
         SettingsPage.WebSearch -> webSearch?.let { initial ->
@@ -389,7 +382,7 @@ fun SettingsScreen(
                 onBack = back,
             )
         }
-        SettingsPage.Sandbox -> SandboxScreen(onBack = back)
+        SettingsPage.Sandbox -> SandboxScreen(onBack = back, onOpenTerminal = slots.onOpenTerminal)
         SettingsPage.SelfCheck -> slots.selfCheck?.invoke(status, back)
         SettingsPage.ComputerAccess -> slots.computerAccess?.invoke(
             back,
@@ -407,15 +400,11 @@ fun SettingsScreen(
             traceRows = slots.developerTraceRows,
             scrollState = pageScrolls.of(SettingsPage.Developer),
         )
-        SettingsPage.DeviceDirectories -> DeviceDirectoriesScreen(
-            deviceDirectories,
-            remember { com.shlok.ezer.cap.phone.PhoneServices.of(context).hub },
-            onBack = back,
-        )
+        SettingsPage.DeviceDirectories -> slots.deviceDirectories?.invoke(back)
         SettingsPage.RunStats -> slots.runStats?.invoke(back)
         SettingsPage.Proactive -> slots.proactive?.invoke(back) { openPermission(SettingsPage.Proactive, it) }
         SettingsPage.ProactiveDiag -> slots.proactiveDiag?.invoke(back)
-        SettingsPage.Backup -> BackupScreen(onBack = back)
+        SettingsPage.Backup -> slots.backup?.invoke(back)
     }
     }
     }

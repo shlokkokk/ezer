@@ -3,6 +3,8 @@ package com.shlok.ezer.setup.ui
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.shlok.ezer.contracts.Onboarding
+import com.shlok.ezer.contracts.OnboardingStep
 
 class OnboardingTest {
     private fun inputs(hasMain: Boolean = false, modelDone: Boolean = false, phoneNeeded: Boolean = true, phoneSeen: Boolean = false) =

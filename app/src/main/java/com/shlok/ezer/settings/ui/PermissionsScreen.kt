@@ -46,6 +46,7 @@ internal fun PermissionsScreen(
     status: SystemStatus, onBack: () -> Unit, scrollState: ScrollState? = null,
     
     onFix: (Fix) -> Unit = {},
+    grantNoticeAccess: suspend () -> Boolean = { false },
 ) {
     val context = LocalContext.current
     var reads by remember { mutableIntStateOf(0) }
@@ -78,10 +79,7 @@ internal fun PermissionsScreen(
         busy = p
         scope.launch {
             val done = when (p) {
-                SystemPermission.NotificationAccess -> {
-                    com.shlok.ezer.proactive.ProactiveRuntime.of(context).grantViaHelper()
-                    com.shlok.ezer.proactive.ProactiveRuntime.of(context).authorized()
-                }
+                SystemPermission.NotificationAccess -> grantNoticeAccess()
                 else -> SystemPermissions.grantViaHelper(context, p)
             }
             busy = null
