@@ -69,7 +69,7 @@ class DeskNotifierTest {
             DeskEvent.NeedsAction("c", ActionKind.Prerequisite),
             DeskEvent.Succeeded("c", "ready"), DeskEvent.Failed("c", "no network"), DeskEvent.Cancelled("c"),
         )
-        val lines = events.map(DeskNotifier::line)
+        val lines = events.map(DeskReports::line)
         lines.forEach { assertTrue(it.isNotBlank()) }
         assertTrue(lines[1].contains("2"))
         assertEquals(events.size, lines.toSet().size)
