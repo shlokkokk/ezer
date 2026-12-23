@@ -12,7 +12,7 @@ import android.util.Log
 import com.shlok.ezer.R
 import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.contracts.SharedAttachment
-import com.shlok.ezer.memory.MemoryRuntime
+import com.shlok.ezer.contracts.TaskMemoryAccess
 import com.shlok.ezer.cap.sandbox.SharedFile
 import com.shlok.ezer.core.agent.Conversation
 import com.shlok.ezer.core.agent.TaskState
@@ -35,7 +35,7 @@ import com.shlok.ezer.task.TaskService.Companion.cancel
 import com.shlok.ezer.task.TaskService.Companion.answer
 
 internal fun TaskService.summarizeStop(run: TaskRun, runId: String, draft: String?, store: ConversationOps) {
-    MemoryRuntime.of(this).scope.launch(store.meter(run.conversationId)) {
+    TaskMemoryAccess.of(this).scope.launch(store.meter(run.conversationId)) {
         try {
             val text = runCatching { run.stopSummary(draft) }.onFailure { EzerLog.w(TAG, "stop summary failed", it) }.getOrNull()
             if (text != null) withContext(Dispatchers.IO) {
@@ -50,7 +50,7 @@ internal fun TaskService.summarizeStop(run: TaskRun, runId: String, draft: Strin
 }
 
 internal fun TaskService.summarizeFailure(run: TaskRun, runId: String, reason: String, store: ConversationOps) {
-    MemoryRuntime.of(this).scope.launch {
+    TaskMemoryAccess.of(this).scope.launch {
         try {
             val text = runCatching { run.checkpointSummary() }
                 .onFailure { if (it is CancellationException) throw it; EzerLog.w(TAG, "failure summary failed", it) }.getOrNull()

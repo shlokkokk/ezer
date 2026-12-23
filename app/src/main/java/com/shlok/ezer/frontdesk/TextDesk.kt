@@ -19,7 +19,7 @@ fun textDeskBrain(app: EzerApp, conversationId: String, mainOverride: ModelChoic
     val model = deskModel(app, session, mainOverride, app.conversations.runReasoningEffort(conversationId)) ?: return null
     return LlmBrain(
         model,
-        DeskPrompt.user(spoken = false, persona = deskPersona(app), toolIndex = DeskToolIndex.text, via = via),
+        DeskPrompt.user(spoken = false, persona = deskPersona(app, app.personas), toolIndex = DeskToolIndex.text, via = via),
         DeskTools.specs(DeskToolSet.User).map(LlmBrain::toolSpec),
         background = app.desks.background(conversationId),
         log = { EzerLog.w("EzerDesk", it) },

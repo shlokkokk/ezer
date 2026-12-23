@@ -8,7 +8,7 @@ import android.content.Intent
 import android.os.IBinder
 import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
-import com.shlok.ezer.enterForeground
+import com.shlok.ezer.platform.enterForeground
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.task.TaskService
 

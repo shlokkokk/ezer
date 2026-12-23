@@ -14,7 +14,6 @@ import com.shlok.ezer.voice.model.VoiceModel
 import com.shlok.ezer.voice.model.VoiceModelRef
 import com.shlok.ezer.voice.model.VoiceVerification
 import com.shlok.ezer.voice.ondevice.OnDeviceCatalog
-import com.shlok.ezer.settings.ui.models.use
 
 /** What users care about when picking a voice model; never a protocol name. */
 enum class VoiceTrait { Live, AfterSpeech, Free, StreamingRead, WholeRead, Interruptible, PhoneOnly }

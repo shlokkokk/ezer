@@ -6,7 +6,7 @@ import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.core.screen.user.UserScreenMessage
 import com.shlok.ezer.chat.ui.ChatCopy
-import com.shlok.ezer.chat.ui.ChatTarget
+import com.shlok.ezer.chat.ChatTarget
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

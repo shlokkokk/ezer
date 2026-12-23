@@ -24,7 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
-import com.shlok.ezer.EzerApp
+import com.shlok.ezer.EzerRootHost
 import com.shlok.ezer.R
 import com.shlok.ezer.calls.CallStandbyRecoveryJob
 import com.shlok.ezer.cap.phone.PhoneServices
@@ -121,7 +121,7 @@ class MainActivity : ComponentActivity() {
                     Box(Modifier.fillMaxSize()) {
                         KeyboardDismissArea(Modifier.fillMaxSize()) {
                             EzerRoot(
-                                applicationContext as com.shlok.ezer.EzerApp, store, monitor, ::perform, requestedConversation, { requestedConversation = null },
+                                EzerRootHost.of(this@MainActivity), store, monitor, ::perform, requestedConversation, { requestedConversation = null },
                                 requestedCalls, requestedCallHistoryId, { requestedCalls = false; requestedCallHistoryId = null },
                                 voiceCallSignal,
                                 requestedSharedDraft,
@@ -364,7 +364,7 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_OPEN_CALLS = "open_calls"
         const val EXTRA_CALL_HISTORY_ID = "call_history_id"
         const val EXTRA_OPEN_CALL_STANDBY = "open_call_standby"
-        const val EXTRA_OPEN_TEACH = "open_teach"
+        const val EXTRA_OPEN_TEACH = com.shlok.ezer.contracts.AppIntentExtras.EXTRA_OPEN_TEACH
         const val EXTRA_TEACH_GOAL = "teach_goal"
         const val EXTRA_OPEN_VOICE_CALL = "open_voice_call"
         const val EXTRA_OPEN_CAPSULE_SETTINGS = "open_capsule_settings"

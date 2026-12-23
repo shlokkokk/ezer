@@ -1,6 +1,6 @@
 package com.shlok.ezer.calls.briefing
 
-import com.shlok.ezer.calls.CallPlaybackQueue
+import com.shlok.ezer.voice.CallPlaybackQueue
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
 import org.junit.Test

@@ -1,5 +1,7 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.chat.ChatTarget
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.gestures.scrollBy

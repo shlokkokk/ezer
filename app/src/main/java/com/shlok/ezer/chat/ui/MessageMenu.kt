@@ -58,7 +58,6 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerShapes
-import com.shlok.ezer.settings.ui.models.edit
 import com.shlok.ezer.ui.Route
 
 internal class MessageTarget(

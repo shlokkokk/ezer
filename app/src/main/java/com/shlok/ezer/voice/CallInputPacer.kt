@@ -1,5 +1,4 @@
-package com.shlok.ezer.calls
-import com.shlok.ezer.voice.*
+package com.shlok.ezer.voice
 
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -10,7 +9,7 @@ import kotlinx.coroutines.ensureActive
  * rebase the clock instead of bursting buffered PCM to catch up. A blocked websocket send also
  * rebases after completion. The existing bounded pipe owns the capture-backpressure limit.
  */
-internal class CallInputPacer(
+class CallInputPacer(
     frameBytes: Int = LiveVoiceClient.INPUT_CHUNK_BYTES,
     sampleRate: Int = LiveVoiceClient.INPUT_SAMPLE_RATE,
     private val nowNanos: () -> Long = System::nanoTime,

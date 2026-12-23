@@ -1,7 +1,6 @@
 package com.shlok.ezer.setup.ui
 
 import android.content.Context
-import com.shlok.ezer.settings.ui.models.edit
 
 enum class OnboardingStep { Welcome, Model, Phone }
 

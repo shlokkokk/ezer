@@ -3,7 +3,6 @@ package com.shlok.ezer.channel
 import com.shlok.ezer.diag.EzerLog
 import android.content.Context
 import android.content.Intent
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.MemoryOwnerIdentity

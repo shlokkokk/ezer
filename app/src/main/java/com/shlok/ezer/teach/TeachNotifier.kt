@@ -60,7 +60,7 @@ object TeachNotifier {
 
     private fun open(context: Context): PendingIntent = PendingIntent.getActivity(
         context, 5,
-        com.shlok.ezer.task.TaskService.openAppIntent(context).putExtra(com.shlok.ezer.ui.MainActivity.EXTRA_OPEN_TEACH, true),
+        com.shlok.ezer.task.TaskService.openAppIntent(context).putExtra(com.shlok.ezer.contracts.AppIntentExtras.EXTRA_OPEN_TEACH, true),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 }

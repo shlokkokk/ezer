@@ -47,15 +47,12 @@ import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.model.usage.PriceBook
 import com.shlok.ezer.core.model.usage.RunUsageTally
 import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.memory.MemoryRuntime
+import com.shlok.ezer.contracts.TaskMemoryAccess
 import com.shlok.ezer.record.RunHandle
 import com.shlok.ezer.knowledge.FileRouteStore
 import com.shlok.ezer.settings.ProviderStore
-import com.shlok.ezer.settings.imageModel
 import com.shlok.ezer.settings.ttsModel
-import com.shlok.ezer.settings.videoModel
 import com.shlok.ezer.takeover.Takeover
-import com.shlok.ezer.voice.model.settingsProtocol
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -262,7 +259,7 @@ class TaskRun(
         private set
     
     internal val phoneServices = PhoneServices.of(service)
-    internal val memoryRuntime = MemoryRuntime.of(service)
+    internal val memoryRuntime = TaskMemoryAccess.of(service)
     internal val routeStore = FileRouteStore.shared(service)
     internal val recovery = TaskRecovery.of(service)
 
@@ -463,71 +460,15 @@ class TaskRun(
         })
     }
 
-    internal val audioSettings by lazy { com.shlok.ezer.settings.VoiceSettings.get(service) }
-
-    private val legacyTranscribePort by lazy {
-        val voiceModels = com.shlok.ezer.voice.model.VoiceModelEnvironment.get(service)
-        val choice = com.shlok.ezer.voice.SpeechSettings.get(service).choice.value as? com.shlok.ezer.voice.SpeechChoice.Provider
-            ?: return@lazy null
-        ProviderStore.get(service).provider(choice.providerId) ?: return@lazy null
-        com.shlok.ezer.voice.AndroidTranscribePort(service, conversationId, choice, voiceModels.stt, ::readWorkspaceAudio)
-    }
-
-    internal val transcribePort: com.shlok.ezer.core.cap.transcribe.TranscribePort?
-        get() {
-            if (!OriginCapabilities.of(provenance).media) return null
-            val voiceModels = com.shlok.ezer.voice.model.VoiceModelEnvironment.get(service)
-            return taskTranscribePort(
-                provenance,
-                voiceModels.stt,
-                legacyPort = { legacyTranscribePort },
-                migratedPort = {
-                    com.shlok.ezer.voice.AndroidTranscribePort(service, conversationId, null, voiceModels.stt, ::readWorkspaceAudio)
-                },
-            )
-        }
-
-    internal val imageSettings by lazy { com.shlok.ezer.settings.ImageModelSettings.get(service) }
-
-    internal val imagePort by lazy {
-        val state = imageSettings.state.value
-        val choice = state.choice
-        if (!state.active || choice == null || !OriginCapabilities.of(provenance).media) null
-        else imageSettings.capabilities()?.let { caps ->
-            com.shlok.ezer.settings.ProviderStore.get(service).imageModel(choice, caps, imageSettings)?.let { model ->
-                com.shlok.ezer.media.AndroidImagePort(service, conversationId, model, caps, onGenerated = runState::addPhoto, onSaved = runState::addSaved)
-            }
-        }
-    }
-
-    internal val videoPort by lazy {
-        if (!OriginCapabilities.of(provenance).media) null
-        else com.shlok.ezer.media.AndroidVideoPort(service, conversationId)
-    }
-
-    internal val videoSettings by lazy { com.shlok.ezer.settings.VideoSettings.get(service) }
-
-    internal val videoGenerationPort by lazy {
-        val state = videoSettings.state.value
-        if (!state.active || !OriginCapabilities.of(provenance).media) null
-        else com.shlok.ezer.settings.ProviderStore.get(service).videoModel(state.choice, videoSettings)?.let { model ->
-            com.shlok.ezer.media.AndroidVideoGenerationPort(
-                service, conversationId, model,
-                com.shlok.ezer.settings.ProviderStore.modelHttp,
-                onProgress = { stage -> statusNote(tr(videoStageText(stage))) },
-                onGenerated = ::addVideo,
-            )
-        }
-    }
-
-    internal val audioPort by lazy {
-        val state = audioSettings.state.value
-        if (!state.enabled || !OriginCapabilities.of(provenance).media) null
-        else {
-            val voiceModels = com.shlok.ezer.voice.model.VoiceModelEnvironment.get(service)
-            if (voiceModels.tts.migrated) migratedAudioPort(voiceModels, state) else legacyAudioPort(state)
-        }
-    }
+    private val mediaPorts = TaskRunMediaPorts(this)
+    internal val audioSettings get() = mediaPorts.audioSettings
+    internal val transcribePort get() = mediaPorts.transcribePort
+    internal val imageSettings get() = mediaPorts.imageSettings
+    internal val imagePort get() = mediaPorts.imagePort
+    internal val videoPort get() = mediaPorts.videoPort
+    internal val videoSettings get() = mediaPorts.videoSettings
+    internal val videoGenerationPort get() = mediaPorts.videoGenerationPort
+    internal val audioPort get() = mediaPorts.audioPort
 
     
     fun addShared(f: SharedFile) = runState.addShared(f)
@@ -697,7 +638,7 @@ class TaskRun(
 
     suspend fun learnAfter(end: TaskState, outcome: RunOutcome?, conversations: ConversationOps) = runTeardown.learnAfter(end, outcome, conversations)
 
-    private fun statusNote(text: String) {
+    internal fun statusNote(text: String) {
         val s = state.value as? TaskState.Running ?: return
         publish(s.copy(note = text))
     }

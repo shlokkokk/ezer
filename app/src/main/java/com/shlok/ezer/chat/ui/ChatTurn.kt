@@ -82,7 +82,6 @@ import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.shlok.ezer.browser.ui.SentPage
-import com.shlok.ezer.settings.ui.StatusCopy
 import com.shlok.ezer.ui.MarkdownModel
 import com.shlok.ezer.ui.MarkdownText
 

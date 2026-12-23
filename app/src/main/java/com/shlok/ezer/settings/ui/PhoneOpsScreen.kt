@@ -44,7 +44,6 @@ import com.shlok.ezer.ui.components.LocalFocusTarget
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import com.shlok.ezer.ui.theme.EzerIcons
-import com.shlok.ezer.memory.ui.Link
 import com.shlok.ezer.core.cap.phone.OperatingPace
 
 @Composable

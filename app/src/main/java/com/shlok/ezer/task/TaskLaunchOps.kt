@@ -10,7 +10,7 @@ import android.widget.Toast
 import com.shlok.ezer.R
 import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.settings.ModelChoice
-import com.shlok.ezer.memory.MemoryRuntime
+import com.shlok.ezer.contracts.TaskMemoryAccess
 import com.shlok.ezer.core.model.ModelSession
 import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.RunOutcome
@@ -285,7 +285,7 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationOps) {
             // A storage failure skips sending but must still release this task's slot below.
             val delivery = prepareResult(run, end, deliveryId)
             center.markResult(run, describe(end).second, deliveryId, successful = end is TaskState.Succeeded)
-            RunLearning.launchAfter(MemoryRuntime.of(service).scope + meter, {
+            RunLearning.launchAfter(TaskMemoryAccess.of(service).scope + meter, {
                 delivered = notifyResult(run, delivery) == DeliveryState.Delivered
                 if (delivered && end !is TaskState.Succeeded) run.triggerWindowKey?.let { key ->
                     runCatching {
