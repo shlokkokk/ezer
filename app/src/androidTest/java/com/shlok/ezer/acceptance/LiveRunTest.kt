@@ -20,7 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.DeviceTaskState
 import com.shlok.ezer.EzerApp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.chat.R as ChatR
 import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.capsule.PageAskModel
 import com.shlok.ezer.capsule.PageConversations
@@ -414,7 +414,7 @@ class LiveRunTest {
         testTasks.modelFactory = { ctx, s -> TaskEnvironment.defaultModelFactory(ctx, s)?.let { recorder.wrap(it) } }
         note("model=${cfg.model} url=$url goal=$goal")
 
-        compose.onNodeWithContentDescription(appString(R.string.chat_menu)).performClick()
+        compose.onNodeWithContentDescription(appString(ChatR.string.chat_menu)).performClick()
         compose.awaitOne(appString(DesignR.string.drawer_browser)).performClick()
         compose.waitForIdle()
         val browser = UserBrowser.of(context)
@@ -526,7 +526,7 @@ class LiveRunTest {
         val origin = app.conversations.pageOrigin(conversationId)
         val urls = recorder.toolCalls.filter { it.first == "web_navigate" }.mapNotNull { Regex("\"url\"\\s*:\\s*\"([^\"]+)\"").find(it.second)?.groupValues?.get(1) }
         val reopened = urls.any { PageConversations.pageKey(it) == PageConversations.pageKey(url!!) }
-        fun menuShown() = compose.onAllNodesWithContentDescription(appString(R.string.chat_menu)).fetchSemanticsNodes().isNotEmpty()
+        fun menuShown() = compose.onAllNodesWithContentDescription(appString(ChatR.string.chat_menu)).fetchSemanticsNodes().isNotEmpty()
         for (i in 0 until 8) {
             if (menuShown()) break
             compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
@@ -537,7 +537,7 @@ class LiveRunTest {
         for (attempt in 1..3) {
             sh("cmd statusbar collapse")
             Thread.sleep(1500)
-            runCatching { compose.onNodeWithContentDescription(appString(R.string.chat_menu)).performSemanticsAction(SemanticsActions.OnClick) }
+            runCatching { compose.onNodeWithContentDescription(appString(ChatR.string.chat_menu)).performSemanticsAction(SemanticsActions.OnClick) }
                 .onFailure { note("menu not clickable: $it") }
             repeat(8) {
                 compose.mainClock.advanceTimeBy(250)

@@ -123,6 +123,7 @@ dependencies {
     implementation(project(":feature:capsule"))
     implementation(project(":feature:calls"))
     implementation(project(":feature:settings"))
+    implementation(project(":feature:chat"))
     implementation(libs.protobuf.lite)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.window)

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kept_row_detail">%1$s · closes in %2$s</string>
+    <string name="kept_row_title">This page keeps running in the background</string>
+    <string name="kept_row_close">Close</string>
+    <string name="kept_chat_sub">1 web page running in the background</string>
+</resources>

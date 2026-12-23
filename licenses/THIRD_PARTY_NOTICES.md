@@ -585,7 +585,7 @@ IN THE SOFTWARE.
 - Artifact: `dev.chrisbanes.haze:haze:1.2.2`
 - License: Apache-2.0
 - Usage: Used as a library dependency, unmodified; the glass effect of the drawer's bottom search box and new chat (blurring the chat list scrolling behind)
-  (`app/src/main/java/com/shlok/ezer/chat/ui/DrawerGlass.kt`).
+  (`feature/chat/src/main/java/com/shlok/ezer/chat/ui/DrawerGlass.kt`).
 
 ## Tesseract4Android
 

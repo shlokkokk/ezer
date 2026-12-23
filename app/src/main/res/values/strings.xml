@@ -1,25 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="a11y_service_description">This system permission lets Ezer read and operate what\'s on any screen. Ezer uses it only on its own virtual screen to do the tasks you give it, and acts on your main screen only when you hand it a task there.</string>
-    <string name="terminal_open">Terminal</string>
-    <string name="drawer_projects">Projects</string>
-    <string name="drawer_new_project">New project</string>
-    <string name="drawer_project_new_title">New project</string>
-    <string name="drawer_project_name_hint">Project name</string>
-    <string name="drawer_project_name_too_long">Project name is too long (max %1$d characters).</string>
-    <string name="drawer_project_rename_title">Rename project</string>
-    <string name="drawer_project_new_chat">New chat in project</string>
-    <string name="drawer_project_empty">No chats yet</string>
-    <string name="drawer_project_delete_title">Delete this project?</string>
-    <string name="drawer_project_delete_body">All chats and shared workspace files in "%1$s" will be deleted and cannot be recovered.</string>
-    <string name="drawer_project_actions">Project actions</string>
-    <string name="drawer_project_env">Environment variables</string>
-    <string name="drawer_project_env_title">Environment variables · %1$s</string>
-    <string name="drawer_project_env_hint">One NAME=value per line. Every command run in this project, including tasks and subtasks started from its chats, gets them. Stored encrypted on this phone.</string>
-    <string name="drawer_project_env_invalid">Line %1$s is not valid: use NAME=value; names use letters, digits and _ and cannot be PATH, HOME, proxy or other built-in names.</string>
-    <string name="drawer_project_new_short">New</string>
-    <string name="drawer_project_new_desc">Chats in a project share one set of files: what one chat downloads or creates, the next can pick up right away. Good for things you finish over several sittings.</string>
-    <string name="drawer_project_name_example">Project name, e.g. \"Home budget\"</string>
     <!-- Star prompt -->
     <string name="splash_tagline">Background AI Agent</string>
 </resources>

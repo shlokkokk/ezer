@@ -6,8 +6,6 @@
     <string name="miniapp_new_draft">"Build me a mini app: "</string>
     <!-- Mini app management: data sources, versions, change log and delete. -->
     <!-- Export, import and the mini app directory. -->
-    <string name="miniapp_import_card">Import as mini app</string>
-    <string name="miniapp_import_card_failed">Couldn\'t read this file</string>
     <!-- Why a package or its data can't be imported (filled into miniapp_import_unreadable / _data_unusable / _done_data_failed). -->
     <!-- Imported data: values left empty and records skipped because they don't fit the manifest. -->
 </resources>
