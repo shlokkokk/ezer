@@ -52,6 +52,7 @@ import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.ListRow
+import com.shlok.ezer.ui.components.Page
 import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.components.TileTone

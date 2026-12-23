@@ -13,7 +13,6 @@ assist -> assistant
 assist -> platform
 assistant -> cap
 assistant -> capsule
-assistant -> chat
 assistant -> contracts
 assistant -> diag
 assistant -> i18n
@@ -43,7 +42,6 @@ browser -> takeover
 browser -> task
 browser -> ui
 calls -> cap
-calls -> channel
 calls -> contracts
 calls -> device
 calls -> diag
@@ -88,7 +86,6 @@ channel -> platform
 channel -> settings
 channel -> task
 channel -> ui
-chat -> about
 chat -> browser
 chat -> cap
 chat -> contracts
@@ -130,7 +127,6 @@ frontdesk -> chat
 frontdesk -> contracts
 frontdesk -> diag
 frontdesk -> i18n
-frontdesk -> miniapp
 frontdesk -> settings
 frontdesk -> task
 frontdesk -> ui
@@ -286,7 +282,6 @@ ui -> terminal
 ui -> voice
 ui -> voicecall
 voice -> about
-voice -> chat
 voice -> contracts
 voice -> device
 voice -> diag

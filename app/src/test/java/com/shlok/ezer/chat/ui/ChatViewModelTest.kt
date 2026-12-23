@@ -68,7 +68,7 @@ import org.junit.rules.TemporaryFolder
 import com.shlok.ezer.files.ui.LibraryAttachmentResult
 import com.shlok.ezer.files.ui.LibraryFileHandle
 import com.shlok.ezer.files.ui.LibraryStaged
-import com.shlok.ezer.settings.ui.models.Page
+import com.shlok.ezer.ui.components.Page
 import com.shlok.ezer.settings.ui.models.refresh
 
 @OptIn(ExperimentalCoroutinesApi::class)

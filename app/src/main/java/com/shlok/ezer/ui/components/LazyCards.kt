@@ -1,4 +1,4 @@
-package com.shlok.ezer.proactive
+package com.shlok.ezer.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -21,9 +21,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
-import com.shlok.ezer.ui.components.GroupLabel
-import com.shlok.ezer.ui.components.PageBackground
-import com.shlok.ezer.ui.components.TopBar
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerSpace

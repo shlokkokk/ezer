@@ -18,7 +18,6 @@ import com.shlok.ezer.core.frontdesk.FrontDesk
 import com.shlok.ezer.core.frontdesk.ReportPolicy
 import com.shlok.ezer.core.frontdesk.deskBackground
 import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.miniapp.MiniApps
 import com.shlok.ezer.task.SteerNote
 import com.shlok.ezer.task.SteerState
 import com.shlok.ezer.task.TaskRun
@@ -73,7 +72,7 @@ class DeskRegistry(
         AppDeskMemory(
             { app.memory.store().let { it.reloadIfNeeded(); it.items.value } },
         )::recall,
-        miniApps = { said -> withContext(Dispatchers.IO) { MiniApps.get(app).deskIndex(said) } },
+        miniApps = { said -> withContext(Dispatchers.IO) { app.miniAppsAccess.deskIndex(said) } },
     )
 
     private val root = SupervisorJob()

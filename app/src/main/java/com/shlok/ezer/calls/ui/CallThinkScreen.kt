@@ -40,8 +40,8 @@ import com.shlok.ezer.settings.ProviderConfig
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.ensureConfigId
 import com.shlok.ezer.settings.fallbackChain
-import com.shlok.ezer.settings.ui.models.ModelsCopy
-import com.shlok.ezer.settings.ui.models.Page
+import com.shlok.ezer.settings.providerLabel
+import com.shlok.ezer.ui.components.Page
 import com.shlok.ezer.ui.components.ActionSheet
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
@@ -171,7 +171,7 @@ fun CallThinkScreen(
                     ListRow(
                         EzerIcons.Spark,
                         ownCfg?.model ?: stringResource(R.string.call_think_pick_model),
-                        subtitle = ownCfg?.let { store.provider(it.providerId)?.let { p -> ModelsCopy.providerName(p) } },
+                        subtitle = ownCfg?.let { store.provider(it.providerId)?.let { p -> providerLabel(p) } },
                         first = true,
                         onClick = { pickerMode = PickerMode.OwnPrimary },
                         modifier = Modifier.testTag("call-think-own-primary"),
@@ -187,7 +187,7 @@ fun CallThinkScreen(
                         ListRow(
                             null,
                             cfg.model,
-                            subtitle = store.provider(cfg.providerId)?.let { ModelsCopy.providerName(it) },
+                            subtitle = store.provider(cfg.providerId)?.let { providerLabel(it) },
                             first = index == 0,
                             onClick = { editingBackupIndex = index },
                             modifier = Modifier.testTag("call-think-backup-$index"),
@@ -364,7 +364,7 @@ fun CallThinkScreen(
 }
 
 private fun formatConfigLabel(store: ProviderStore, cfg: ProviderConfig): String {
-    val providerName = store.provider(cfg.providerId)?.let { ModelsCopy.providerName(it) }
+    val providerName = store.provider(cfg.providerId)?.let { providerLabel(it) }
     return if (!providerName.isNullOrBlank()) "$providerName · ${cfg.model}" else cfg.model
 }
 
@@ -387,7 +387,7 @@ private fun ThinkModelPickerDialog(
                     normalized.isEmpty() ||
                         opt.id.lowercase().contains(normalized) ||
                         opt.displayName.lowercase().contains(normalized) ||
-                        ModelsCopy.providerName(provider).lowercase().contains(normalized)
+                        providerLabel(provider).lowercase().contains(normalized)
                 }
             if (opts.isEmpty()) null else provider to opts
         }
@@ -422,7 +422,7 @@ private fun ThinkModelPickerDialog(
                             .verticalScroll(rememberScrollState()),
                     ) {
                         grouped.forEach { (provider, opts) ->
-                            GroupLabel(ModelsCopy.providerName(provider))
+                            GroupLabel(providerLabel(provider))
                             GroupCard {
                                 opts.forEachIndexed { idx, opt ->
                                     ListRow(

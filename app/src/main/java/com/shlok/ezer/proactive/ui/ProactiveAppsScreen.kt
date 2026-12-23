@@ -37,8 +37,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
-import com.shlok.ezer.proactive.LazyPage
-import com.shlok.ezer.proactive.card
+import com.shlok.ezer.ui.components.LazyPage
+import com.shlok.ezer.ui.components.card
 import com.shlok.ezer.ui.components.AppIcon
 import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.EzerDialog

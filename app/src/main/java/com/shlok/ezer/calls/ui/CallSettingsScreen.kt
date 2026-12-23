@@ -50,7 +50,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
-import com.shlok.ezer.settings.ui.models.Page
+import com.shlok.ezer.ui.components.Page
 
 /** The current call and receiving controls come first; the rest expands without changing pages. */
 @Composable

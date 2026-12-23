@@ -112,9 +112,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import com.shlok.ezer.chat.ui.ChatCopy
-import com.shlok.ezer.chat.ui.ComposerMode
-import com.shlok.ezer.chat.ui.Spinner
+import com.shlok.ezer.ui.components.Spinner
 import com.shlok.ezer.i18n.elapsedClock
 
 private const val HOLD_MS = 300L
@@ -633,10 +631,10 @@ internal fun VoiceConverting(modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun VoicePlaceholder(mode: ComposerMode, modifier: Modifier = Modifier) {
+internal fun VoicePlaceholder(text: String, modifier: Modifier = Modifier) {
     val c = EzerTheme.colors
     Row(modifier.fillMaxWidth()) {
-        Text(ChatCopy.voicePlaceholder(mode), style = EzerType.Body, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = EzerType.Body, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

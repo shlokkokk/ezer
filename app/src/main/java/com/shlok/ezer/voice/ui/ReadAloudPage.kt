@@ -31,8 +31,8 @@ import com.shlok.ezer.settings.normalizeVoiceSpeed
 import com.shlok.ezer.settings.ui.models.MediaAddProvider
 import com.shlok.ezer.settings.ui.models.MediaTest
 import com.shlok.ezer.settings.ui.models.MediaTryPill
-import com.shlok.ezer.settings.ui.models.ModelIdStyle
-import com.shlok.ezer.settings.ui.models.Page
+import com.shlok.ezer.ui.components.ModelIdStyle
+import com.shlok.ezer.ui.components.Page
 import com.shlok.ezer.settings.ui.models.VendorDirectoryRequest
 import com.shlok.ezer.settings.ui.models.VendorFilter
 import com.shlok.ezer.ui.components.GroupCard

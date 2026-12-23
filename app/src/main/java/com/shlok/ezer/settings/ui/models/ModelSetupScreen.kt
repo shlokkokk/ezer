@@ -67,6 +67,7 @@ import com.shlok.ezer.settings.ui.UsageCopy
 import com.shlok.ezer.setup.ui.Onboarding
 import com.shlok.ezer.setup.ui.OnboardingStep
 import com.shlok.ezer.ui.NavSlide
+import com.shlok.ezer.ui.components.Page
 import com.shlok.ezer.ui.rememberPageStates
 import com.shlok.ezer.ui.openInBrowser
 

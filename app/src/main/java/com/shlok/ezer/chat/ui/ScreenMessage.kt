@@ -5,7 +5,6 @@ import com.shlok.ezer.R
 import com.shlok.ezer.core.miniapp.PageValues
 import com.shlok.ezer.i18n.tr
 import android.content.Context
-import android.graphics.BitmapFactory
 import android.util.LruCache
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -29,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -43,6 +41,7 @@ import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.core.screen.user.UserScreen
 import com.shlok.ezer.core.screen.user.UserScreenMessage
+import com.shlok.ezer.ui.components.screenThumbnail
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
@@ -93,16 +92,6 @@ private class StoredScreenShots(private val context: Context) : ScreenShots {
         val cache = LruCache<String, ShownScreen>(24)
     }
 }
-
-private const val THUMB_PX = 360
-
-fun screenThumbnail(bytes: ByteArray): ImageBitmap? = runCatching {
-    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-    var sample = 1
-    while (bounds.outWidth / (sample * 2) >= THUMB_PX) sample *= 2
-    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })?.asImageBitmap()
-}.getOrNull()
 
 @Composable
 fun rememberShownScreen(conversationId: String?, id: String): ShownScreen? {

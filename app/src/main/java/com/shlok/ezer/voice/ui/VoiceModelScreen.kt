@@ -44,7 +44,7 @@ import com.shlok.ezer.voice.VoicePlayer
 import com.shlok.ezer.voice.model.VoiceModelEnvironment
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import com.shlok.ezer.settings.ui.models.Page
+import com.shlok.ezer.ui.components.Page
 import com.shlok.ezer.settings.ui.models.VendorDirectoryRequest
 import com.shlok.ezer.voice.streamable
 

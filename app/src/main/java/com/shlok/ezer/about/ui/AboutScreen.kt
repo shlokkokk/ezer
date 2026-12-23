@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -71,6 +70,7 @@ import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.about.ui.DiagnosticsSheet
 import com.shlok.ezer.ui.MarkdownText
+import com.shlok.ezer.ui.components.UpdateDot
 
 private enum class AboutSheet { Update, Changelog, Feedback, Diagnostics }
 
@@ -217,11 +217,6 @@ internal fun RowScope.TrailingValue(v: AboutCopy.CheckValue) {
     }
     if (v.dot) UpdateDot()
     v.text?.let { RowValue(it, if (v.highlight) ValueTone.Link else ValueTone.Plain) }
-}
-
-@Composable
-internal fun UpdateDot(modifier: Modifier = Modifier) {
-    Box(modifier.size(8.dp).background(EzerTheme.colors.bad, CircleShape).testTag("update-dot"))
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

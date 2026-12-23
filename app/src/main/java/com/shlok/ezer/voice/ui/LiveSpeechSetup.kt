@@ -47,8 +47,8 @@ import com.shlok.ezer.voice.BailianProtocol
 import com.shlok.ezer.voice.BailianRegion
 import com.shlok.ezer.voice.FunAsrProtocol
 import com.shlok.ezer.voice.SpeechChoice
-import com.shlok.ezer.settings.ui.models.ModelIdStyle
-import com.shlok.ezer.settings.ui.models.Page
+import com.shlok.ezer.ui.components.ModelIdStyle
+import com.shlok.ezer.ui.components.Page
 
 data class LiveProbeUi(val testing: Boolean = false, val error: String? = null)
 

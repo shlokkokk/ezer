@@ -54,11 +54,11 @@ import com.shlok.ezer.voice.ui.voiceOptions
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.fallbackChain
-import com.shlok.ezer.settings.ui.models.ModelsCopy
 import com.shlok.ezer.core.model.ModelRole
+import com.shlok.ezer.settings.providerLabel
 import java.util.Locale
 import kotlin.math.roundToInt
-import com.shlok.ezer.settings.ui.models.Page
+import com.shlok.ezer.ui.components.Page
 import com.shlok.ezer.voice.ui.nameOf
 
 /** The listen choices a call picker offers: cloud speech-to-text, plus offline packs that can keep up with a call. */
@@ -81,7 +81,7 @@ internal fun callThinkSummary(
         ThinkModel.Own -> {
             val cfg = s.thinkOwnConfigId?.let { id -> configs.firstOrNull { it.id == id } }
             if (cfg != null) {
-                val pName = store.provider(cfg.providerId)?.let { ModelsCopy.providerName(it) }
+                val pName = store.provider(cfg.providerId)?.let { providerLabel(it) }
                 if (!pName.isNullOrBlank()) "$pName · ${cfg.model}" else cfg.model
             } else {
                 stringResource(R.string.voice_hub_none)
