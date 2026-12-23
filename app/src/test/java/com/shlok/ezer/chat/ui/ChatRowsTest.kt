@@ -4,6 +4,8 @@ import com.shlok.ezer.chat.ChatTarget
 
 import com.shlok.ezer.cap.phone.setup.PhoneSetupPrompt
 import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.task.SteerNote
 import com.shlok.ezer.task.SteerState
 import org.junit.Assert.assertEquals

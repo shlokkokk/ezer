@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shlok.ezer.core.screen.user.CapturedScreen
-import com.shlok.ezer.chat.ui.FollowUpMode
+import com.shlok.ezer.chat.FollowUpMode
 import androidx.compose.ui.graphics.ImageBitmap
 import com.shlok.ezer.ui.theme.EzerMotion
 import com.shlok.ezer.ui.theme.EzerTheme

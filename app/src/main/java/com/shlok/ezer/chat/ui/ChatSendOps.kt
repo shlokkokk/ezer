@@ -4,6 +4,8 @@ import com.shlok.ezer.chat.RetryAttachmentStatus
 import com.shlok.ezer.chat.CurrentChat
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.cap.sandbox.ImportResult
+import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.settings.Problem
@@ -15,8 +17,8 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import com.shlok.ezer.chat.ui.ChatReduce.state
-import com.shlok.ezer.chat.ui.ChatReduce.withAttachments
+import com.shlok.ezer.chat.ChatReduce.state
+import com.shlok.ezer.chat.ChatReduce.withAttachments
 
 internal class ChatSendOps(private val vm: ChatViewModel, private val session: ChatSession) {
     private val _ui = session._ui

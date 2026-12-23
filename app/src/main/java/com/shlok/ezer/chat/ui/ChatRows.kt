@@ -4,6 +4,8 @@ import com.shlok.ezer.chat.ChatTarget
 
 import com.shlok.ezer.cap.phone.setup.PhoneSetupPrompt
 import com.shlok.ezer.cap.web.KeptPage
+import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.core.frontdesk.DeskTaskView
 import com.shlok.ezer.contracts.SteerNote
 import com.shlok.ezer.contracts.SteerState

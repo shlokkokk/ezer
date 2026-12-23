@@ -69,6 +69,7 @@ import com.shlok.ezer.capsule.Pinned
 import com.shlok.ezer.capsule.Steps
 import com.shlok.ezer.capsule.StopKey
 import com.shlok.ezer.capsule.ThreadList
+import com.shlok.ezer.chat.ChatReduce
 import com.shlok.ezer.chat.ChatTitleFormat
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.platform.AppLabels
@@ -100,10 +101,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
-import com.shlok.ezer.chat.ui.ChatViewModel
-import com.shlok.ezer.chat.ui.Exchange
-import com.shlok.ezer.chat.ui.ExchangeStatus
-import com.shlok.ezer.chat.ui.SITE_PREFIX
+import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.chat.ExchangeStatus
+import com.shlok.ezer.chat.SITE_PREFIX
 import com.shlok.ezer.ui.ToolLabels
 
 object PageAskCopy {
@@ -275,7 +275,7 @@ class PageChat(private val context: Context, private val host: PageAskHost, priv
 
     private fun exchangeOf(r: TaskRun, s: TaskState, acts: List<RunEvent.Activity>): Exchange {
         val before = exchange?.takeIf { it.goal == r.shownGoal } ?: Exchange(r.shownGoal, emptyList(), ExchangeStatus.Working, live = true)
-        return ChatViewModel.reduce(before.copy(activities = acts), s, ::appLabel, toolLabels::label).also { exchange = it }
+        return ChatReduce.reduce(before.copy(activities = acts), s, ::appLabel, toolLabels::label).also { exchange = it }
     }
 
     private fun tagsOf(c: CardRun?): List<String?> {

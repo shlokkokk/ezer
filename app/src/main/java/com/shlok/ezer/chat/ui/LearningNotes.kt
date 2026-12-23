@@ -1,6 +1,7 @@
 package com.shlok.ezer.chat.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.chat.Exchange
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row

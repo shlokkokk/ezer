@@ -4,6 +4,7 @@ import com.shlok.ezer.cap.sandbox.ImportResult
 import com.shlok.ezer.chat.BranchCopyResult
 import com.shlok.ezer.chat.BranchWorkspace
 import com.shlok.ezer.chat.ConversationStore
+import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.chat.RetryAttachmentResult
 import com.shlok.ezer.chat.RetryAttachmentStatus
 import com.shlok.ezer.core.agent.DeskTurn

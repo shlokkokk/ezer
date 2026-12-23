@@ -10,8 +10,8 @@ import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.i18n.EnglishTexts
 import com.shlok.ezer.chat.ui.ChatCopy
 import com.shlok.ezer.chat.ui.ChatViewModel
-import com.shlok.ezer.chat.ui.Exchange
-import com.shlok.ezer.chat.ui.ExchangeStatus
+import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.chat.ExchangeStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Rule

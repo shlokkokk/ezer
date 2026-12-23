@@ -9,7 +9,7 @@ import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.task.TaskService.Companion.isActive
-import com.shlok.ezer.chat.ui.ScreenCopy
+import com.shlok.ezer.i18n.ScreenCopy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull

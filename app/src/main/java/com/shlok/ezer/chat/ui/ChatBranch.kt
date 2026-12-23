@@ -4,6 +4,8 @@ import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.core.miniapp.PageValues
 import com.shlok.ezer.core.screen.user.UserScreenMessage
+import com.shlok.ezer.chat.ExchangeStatus
+import com.shlok.ezer.chat.Exchange
 
 internal fun canBranchAt(exchanges: List<Exchange>, turn: Int, blocked: Boolean): Boolean =
     !blocked && turn in exchanges.indices && exchanges[turn].status.branchable

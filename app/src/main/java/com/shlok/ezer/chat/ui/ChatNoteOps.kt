@@ -5,6 +5,7 @@ import com.shlok.ezer.contracts.TaskRunNotes
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.shlok.ezer.chat.Exchange
 
 internal class ChatNoteOps(private val vm: ChatViewModel, private val session: ChatSession) {
     private val _ui = session._ui

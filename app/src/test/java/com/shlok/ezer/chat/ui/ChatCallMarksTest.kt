@@ -3,6 +3,8 @@ package com.shlok.ezer.chat.ui
 import com.shlok.ezer.chat.ChatTarget
 
 import com.shlok.ezer.chat.ConversationCall
+import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.chat.ExchangeStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

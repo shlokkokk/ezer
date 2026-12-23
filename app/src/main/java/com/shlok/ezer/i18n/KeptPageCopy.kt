@@ -1,4 +1,4 @@
-package com.shlok.ezer.chat.ui
+package com.shlok.ezer.i18n
 
 import com.shlok.ezer.R
 import com.shlok.ezer.core.cap.web.KeptPageClose

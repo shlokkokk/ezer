@@ -14,6 +14,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.core.frontdesk.DeskNeed
 import com.shlok.ezer.core.frontdesk.DeskTaskPhase
 import com.shlok.ezer.core.frontdesk.DeskTaskView

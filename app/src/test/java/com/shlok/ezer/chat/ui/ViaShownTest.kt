@@ -2,6 +2,8 @@ package com.shlok.ezer.chat.ui
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.shlok.ezer.chat.ExchangeStatus
+import com.shlok.ezer.chat.Exchange
 
 class ViaShownTest {
     private fun desk(goal: String, via: String? = null) =

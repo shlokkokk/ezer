@@ -8,7 +8,7 @@ import org.junit.Test
 import com.shlok.ezer.chat.ui.AttachmentMessage
 import com.shlok.ezer.chat.ui.ChatCopy
 import com.shlok.ezer.chat.ui.ChatViewModel
-import com.shlok.ezer.chat.ui.ScreenCopy
+import com.shlok.ezer.i18n.ScreenCopy
 
 class QuoteMessageTest {
     @get:Rule val texts = EnglishTexts()

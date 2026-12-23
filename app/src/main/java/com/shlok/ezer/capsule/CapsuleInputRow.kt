@@ -52,9 +52,9 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.chat.ui.FollowUpMode
-import com.shlok.ezer.chat.ui.ScreenCopy
-import com.shlok.ezer.chat.ui.ScreenThumb
+import com.shlok.ezer.chat.FollowUpMode
+import com.shlok.ezer.i18n.ScreenCopy
+import com.shlok.ezer.ui.components.ScreenThumb
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme

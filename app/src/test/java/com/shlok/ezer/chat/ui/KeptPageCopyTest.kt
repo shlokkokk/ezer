@@ -1,6 +1,8 @@
 package com.shlok.ezer.chat.ui
 
 import com.shlok.ezer.cap.web.KeptPage
+import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.i18n.EnglishTexts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

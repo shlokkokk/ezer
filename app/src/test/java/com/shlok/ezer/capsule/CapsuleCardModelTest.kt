@@ -9,10 +9,10 @@ import com.shlok.ezer.core.agent.GateReason
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
-import com.shlok.ezer.chat.ui.Exchange
-import com.shlok.ezer.chat.ui.ExchangeStatus
-import com.shlok.ezer.chat.ui.StepRow
-import com.shlok.ezer.chat.ui.StepState
+import com.shlok.ezer.chat.Exchange
+import com.shlok.ezer.chat.ExchangeStatus
+import com.shlok.ezer.chat.StepRow
+import com.shlok.ezer.chat.StepState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

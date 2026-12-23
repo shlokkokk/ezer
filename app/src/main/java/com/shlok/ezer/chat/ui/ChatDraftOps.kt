@@ -6,7 +6,7 @@ import com.shlok.ezer.chat.SharedDraft
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-import com.shlok.ezer.chat.ui.ChatReduce.state
+import com.shlok.ezer.chat.ChatReduce.state
 
 internal class ChatDraftOps(private val vm: ChatViewModel, private val session: ChatSession) {
     private val _ui = session._ui

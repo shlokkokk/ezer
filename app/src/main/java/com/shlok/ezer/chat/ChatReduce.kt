@@ -1,4 +1,4 @@
-package com.shlok.ezer.chat.ui
+package com.shlok.ezer.chat
 
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
@@ -15,7 +15,6 @@ import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.contracts.SteerNote
 import com.shlok.ezer.contracts.SteerState
-import kotlinx.coroutines.flow.map
 import com.shlok.ezer.i18n.TaskStatusCopy
 
 internal object ChatReduce {
@@ -94,7 +93,7 @@ internal object ChatReduce {
 
     
     
-    internal fun failedLabel(a: RunEvent.Activity) = ChatCopy.declinedLabel(a.effect) ?: tr(R.string.step_failed)
+    internal fun failedLabel(a: RunEvent.Activity) = TaskUiCopy.declinedLabel(a.effect) ?: tr(R.string.step_failed)
 
     internal fun rows(ex: Exchange, toolLabel: (String) -> String, appLabel: (String) -> String): List<StepRow> {
         val out = mutableListOf<StepRow>()

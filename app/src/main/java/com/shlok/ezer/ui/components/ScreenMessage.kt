@@ -1,11 +1,7 @@
-package com.shlok.ezer.chat.ui
+package com.shlok.ezer.ui.components
 
-import com.shlok.ezer.i18n.ClockFormat
-import com.shlok.ezer.R
 import com.shlok.ezer.core.miniapp.PageValues
-import com.shlok.ezer.i18n.tr
 import android.content.Context
-import android.util.LruCache
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,7 +13,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,70 +28,39 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.core.screen.user.UserScreen
 import com.shlok.ezer.core.screen.user.UserScreenMessage
-import com.shlok.ezer.ui.components.screenThumbnail
+import com.shlok.ezer.i18n.ScreenCopy
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerShapes
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.time.ZoneId
-
-object ScreenCopy {
-    val TAG: String get() = tr(R.string.screen_tag)
-    val BLOCKED: String get() = tr(R.string.screen_blocked)
-    val CAMERA: String get() = tr(R.string.screen_camera)
-    val REMOVE: String get() = tr(R.string.screen_remove)
-    val SEND_SCREEN: String get() = tr(R.string.screen_send)
-
-    fun clock(at: Long, zone: ZoneId = ZoneId.systemDefault()): String = ClockFormat.clock(at, zone)
-
-    
-    fun tag(screen: UserScreen): String = "$TAG · ${screen.app} · ${clock(screen.takenAt)}"
-
-    
-    fun detail(screen: UserScreen): String = "${screen.app} · ${clock(screen.takenAt)}"
-
-    
-    fun plain(raw: String): String = com.shlok.ezer.i18n.TaskUiCopy.plainGoal(raw) { TAG }
-}
 
 class ShownScreen(val screen: UserScreen, val thumb: ImageBitmap?)
 
+/** Loads a screen the user attached to a message. The app reads the saved ones. */
 fun interface ScreenShots {
     suspend fun load(conversationId: String, id: String): ShownScreen?
+
+    interface Owner {
+        val screenShots: ScreenShots
+    }
+
+    companion object {
+        fun of(context: Context): ScreenShots = (context.applicationContext as? Owner)?.screenShots
+            ?: error("the Application (${context.applicationContext.javaClass.name}) must implement ScreenShots.Owner")
+    }
 }
 
 val LocalScreenShots = staticCompositionLocalOf<ScreenShots?> { null }
 
-private class StoredScreenShots(private val context: Context) : ScreenShots {
-    override suspend fun load(conversationId: String, id: String): ShownScreen? = withContext(Dispatchers.IO) {
-        val key = "$conversationId/$id"
-        cache.get(key)?.let { return@withContext it }
-        val files = com.shlok.ezer.chat.UserScreenFiles.of(context)
-        val screen = files.screen(conversationId, id) ?: return@withContext null
-        val thumb = if (screen.blocked) null else files.image(conversationId, id)?.let(::screenThumbnail)
-        ShownScreen(screen, thumb).also { cache.put(key, it) }
-    }
-
-    companion object {
-        val cache = LruCache<String, ShownScreen>(24)
-    }
-}
-
 @Composable
 fun rememberShownScreen(conversationId: String?, id: String): ShownScreen? {
     val context = LocalContext.current
-    val shots = LocalScreenShots.current ?: StoredScreenShots(context)
+    val shots = LocalScreenShots.current ?: ScreenShots.of(context)
     val shown by produceState<ShownScreen?>(null, conversationId, id) {
         value = conversationId?.let { runCatching { shots.load(it, id) }.getOrNull() }
     }

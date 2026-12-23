@@ -7,6 +7,7 @@ import com.shlok.ezer.core.frontdesk.DeskTaskView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.shlok.ezer.chat.ChatReduce
 
 class DeskTaskItemsTest {
     private val exchanges = listOf(

@@ -4,6 +4,8 @@ import com.shlok.ezer.core.frontdesk.DeskTaskPhase
 import com.shlok.ezer.core.frontdesk.DeskTaskView
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.shlok.ezer.chat.ExchangeStatus
+import com.shlok.ezer.chat.Exchange
 
 class DeskCardsTest {
     private fun view(id: String, state: DeskTaskPhase = DeskTaskPhase.Running) = DeskTaskView(id, "task $id", state, null, null)
