@@ -37,7 +37,6 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.EzerRootHost
 import com.shlok.ezer.R
-import com.shlok.ezer.feature.memory.R as MemoryR
 import com.shlok.ezer.platform.EzerLinks
 import com.shlok.ezer.about.ReleaseInfo
 import com.shlok.ezer.about.StarPromptPolicy
@@ -582,7 +581,7 @@ internal fun EzerRoot(
                 val title = when {
                     part == MemoryPart.Memory -> DesignR.string.memory_memory
                     openMemory?.import == null -> DesignR.string.memory_skills
-                    else -> MemoryR.string.skills_import
+                    else -> com.shlok.ezer.feature.memory.R.string.skills_import
                 }
                 SubPage(stringResource(title), closeMemory) {}
             }
