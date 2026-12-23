@@ -23,7 +23,6 @@ import java.util.UUID
 import com.shlok.ezer.chat.ui.AttachFiles
 import com.shlok.ezer.chat.ui.ChatViewModel
 import com.shlok.ezer.chat.ui.PendingAttachment
-import com.shlok.ezer.settings.ui.models.use
 
 sealed interface LibraryFileHandle {
     data class Workspace(val conversationId: String, val path: String) : LibraryFileHandle

@@ -113,7 +113,7 @@ import kotlinx.coroutines.launch
 import com.shlok.ezer.settings.ui.models.refresh
 import com.shlok.ezer.setup.ui.Onboarding
 import com.shlok.ezer.setup.ui.OnboardingStep
-import com.shlok.ezer.ui.DiagnosticsSheet
+import com.shlok.ezer.about.ui.DiagnosticsSheet
 
 private val StepSetSaver = Saver<Set<SetupStep>, String>(
     save = { set -> set.joinToString(",") { it.name } },

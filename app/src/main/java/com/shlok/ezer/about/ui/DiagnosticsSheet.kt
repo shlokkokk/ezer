@@ -1,4 +1,4 @@
-package com.shlok.ezer.ui
+package com.shlok.ezer.about.ui
 
 import android.content.ClipData
 import com.shlok.ezer.ui.components.EzerSheet
