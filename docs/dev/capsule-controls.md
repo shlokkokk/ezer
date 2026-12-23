@@ -24,7 +24,7 @@ Edge half-circle, Quick Settings tile, auto-hide in full screen, the arc launche
 ## Local verification
 
 ```bash
-./gradlew :core:test :app:testDebugUnitTest :app:assembleDebug
+./gradlew :core:test testDebugUnitTest :app:assembleDebug
 ./gradlew :app:assembleDebugAndroidTest
 ```
 
