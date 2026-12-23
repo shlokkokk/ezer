@@ -52,7 +52,7 @@ class AppearancePrefs(private val prefs: SharedPreferences) {
             .putString(SKIN_BLUR, spec.blur.name)
             .putFloat(SKIN_FOCUS, spec.focus.coerceIn(-1f, 1f))
             .putBoolean(SKIN_ACCENT_FOLLOW, spec.accentFromImage)
-            .also { e -> if (spec.hue == null) e.remove(SKIN_HUE) else e.putFloat(SKIN_HUE, spec.hue) }
+            .also { e -> spec.hue.let { hue -> if (hue == null) e.remove(SKIN_HUE) else e.putFloat(SKIN_HUE, hue) } }
             .commit()
     }
 
