@@ -41,7 +41,7 @@ internal object ChatReduce {
     internal fun needStatus(s: TaskState, appLabel: (String) -> String): ExchangeStatus? = when (s) {
         is TaskState.WaitingTakeover -> ExchangeStatus.NeedsTakeover(s.reason, s.message, s.item, s.amount, s.address)
         is TaskState.WaitingConfirmation -> ExchangeStatus.NeedsConfirmation(
-            ConfirmationUiCopy.title(s.request), ConfirmationUiCopy.detail(s.request, appLabel(s.request.app)),
+            ConfirmationUiCopy.title(s.request), ConfirmationUiCopy.detail(s.request, s.copyName ?: appLabel(s.request.app)),
             System.identityHashCode(s), s.taskWide,
         )
         is TaskState.Held -> if (s.reason == TaskUiCopy.LOCKED_GATE_REASON || s.reason.queued || s.reason.waitingSeat) null else ExchangeStatus.Paused(s.reason.why, s.reason.resumable)
@@ -81,7 +81,7 @@ internal object ChatReduce {
             waitingForModel = false,
             draft = null,
             status = ExchangeStatus.NeedsConfirmation(
-                ConfirmationUiCopy.title(s.request), ConfirmationUiCopy.detail(s.request, appLabel(s.request.app)),
+                ConfirmationUiCopy.title(s.request), ConfirmationUiCopy.detail(s.request, s.copyName ?: appLabel(s.request.app)),
                 System.identityHashCode(s), s.taskWide,
             ),
         )

@@ -43,7 +43,8 @@ sealed interface TaskState {
     ) : TaskState
     data class WaitingInput(val prompt: String, val options: List<String>? = null) : TaskState
     
-    data class WaitingConfirmation(val request: ConfirmationRequest, val taskWide: Boolean = false) : TaskState
+    /** [copyName] names the app when a work profile or second copy is open. For display only: approvals match on the request. */
+    data class WaitingConfirmation(val request: ConfirmationRequest, val taskWide: Boolean = false, val copyName: String? = null) : TaskState
     
     data class Succeeded(
         val answer: String, val verified: Boolean = true, val note: String? = null,

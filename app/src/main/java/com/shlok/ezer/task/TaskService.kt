@@ -603,7 +603,7 @@ class TaskService : Service() {
             }
             is TaskState.WaitingTakeover -> tr(R.string.takeover_title) to state.message
             is TaskState.WaitingInput -> tr(R.string.input_title) to state.prompt
-            is TaskState.WaitingConfirmation -> ConfirmationCopy.title(state.request) to ConfirmationCopy.body(state.request, appLabel(state.request.app))
+            is TaskState.WaitingConfirmation -> ConfirmationCopy.title(state.request) to ConfirmationCopy.body(state.request, state.copyName ?: appLabel(state.request.app))
             is TaskState.Succeeded ->
                 if (!state.doubtful) tr(R.string.task_done) to state.answer
                 else tr(R.string.chat_unverified) to (state.note?.let { tr(R.string.task_reason, it) + "\n" }.orEmpty() + state.answer)

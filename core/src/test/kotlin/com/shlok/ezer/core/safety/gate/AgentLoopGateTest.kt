@@ -161,6 +161,20 @@ class AgentLoopGateTest {
         assertEquals(listOf(null, "approved", "required"), sink.events.filterIsInstance<RunEvent.Confirmation>().map { it.decision })
     }
 
+    @Test fun workCopyIsNamedWhileAskingAndDoesNotChangeTheApproval() = runTest {
+        val s = ChatScreen()
+        val m = FakeModel(OBSERVE, TYPE, ask(), tapSend(), FINISH)
+        val l = AgentLoop(m, toolDispatcher(s), "BASE", confirmations = ConfirmationGate(), copyName = { if (it == "com.chat") "Work Chat" else null })
+        val run = async { l.run("Send Alex Chen 'see you tomorrow'") }
+        advanceUntilIdle()
+        val waiting = l.state.value as TaskState.WaitingConfirmation
+        assertEquals("Work Chat", waiting.copyName)
+        assertEquals("com.chat", waiting.request.app)
+        l.answerConfirmation(true)
+        com.shlok.ezer.core.testing.assertAnswered(DONE, run.await())
+        assertEquals(listOf("@e3"), s.taps)
+    }
+
     @Test fun approvalBoundToRequestAndNextAction() = runTest {
         val s = ChatScreen()
         val m = FakeModel(OBSERVE, TYPE, ask(target = "Sam Lee"), tapSend(), ask(), tools(call("phone_tap", """{"x":500,"y":40}""")), tapSend(), failure("Not sent"))

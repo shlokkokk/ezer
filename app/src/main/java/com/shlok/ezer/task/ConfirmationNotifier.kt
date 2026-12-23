@@ -87,7 +87,7 @@ object ConfirmationNotifier {
     ): Notification {
         val r = state.request
         val key = requestKey(state)
-        val app = AppLabels.label(context, r.app)
+        val app = state.copyName ?: AppLabels.label(context, r.app)
         fun button(title: Int, action: String, approve: Boolean, code: Int, forTask: Boolean = false): Notification.Action {
             val pi = PendingIntent.getService(
                 context, code + codeOffset,
