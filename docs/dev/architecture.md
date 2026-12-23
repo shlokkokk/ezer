@@ -6,7 +6,7 @@ Path abbreviations: `core/…` = `core/src/main/kotlin/com/shlok/ezer/core/`, `a
 
 ## 1. Modules and layers
 
-The repository has eight Gradle modules:
+The repository has nine Gradle modules:
 
 - `:core`: pure Kotlin (JVM), with no Android dependency. The main loop, tools, platform-independent parts of capabilities, context, verification, memory, knowledge, triggers and run records live here, and can run on a computer with unit tests and fake models. Prompts and built-in knowledge and skills are its resources (`core/src/main/resources/`).
 - `:platform`: small Android helpers every feature may use: logs and crash records (`diag/`), UI language and text (`i18n/`), downloads (`download/`), and helpers for contexts, links and file viewing (`platform/`). It depends only on `:core`. Texts these packages need live in its own `res/values/`; code in another module imports its `R` class under the name PlatformR.
@@ -14,8 +14,9 @@ The repository has eight Gradle modules:
 - `:design`: how Ezer looks: colors, type, motion and icons (`ui/theme/`), shared components (`ui/components/`), Markdown and page layout (`ui/`). No settings, storage or navigation; the app hands it the appearance to draw.
 - `:data`: everything that owns files on the phone: chats and projects (`chat/`), settings, model services and keys (`settings/`), run records (`record/`) and app knowledge files (`knowledge/`). No screens. Pages of these packages are still in `:app`.
 - `:device`: everything that touches the phone itself: screen reading and taps, the built-in phone helper, the web engine, the Linux sandbox (`cap/`), accessibility (`a11y/`), device profiles (`device/`), media ports (`media/`) and pocket mode (`pocket/`). It knows no chat, task or page. The native binaries and assets it loads are still in `:app`.
+- `:task`: the task service and everything a running task needs: task center, phone seats, triggers and learning after a run (`task/`), and handing the phone to the user (`takeover/`). It knows no page. The result and playback pages in `task/ui/` are still in `:app`.
 - `:feature:about`: the About page, app updates and the diagnostics text (`about/`). The app collects the diagnostics values, because they come from every part of it.
-- `:app`: the Android host. UI, foreground services, tasks, and what is not yet its own module.
+- `:app`: the Android host. UI, foreground services, and what is not yet its own module.
 
 Build rules shared by the modules (SDK levels, Java level, lint, unit test setup, Compose, Hilt) live in `build-logic/`, an included build. A module applies `ezer.android.library`, `ezer.android.feature` or `ezer.jvm.library` and only adds its namespace and dependencies.
 
@@ -97,7 +98,7 @@ In `:app` (`app/…`) each top-level package is a feature, with its pages in its
 |---|---|
 | `chat/` | The chat page connects to the front desk (`chat/ui/DeskChatOps.kt`) |
 | `frontdesk/` | The Android side of the front desk: one front desk per chat (`DeskRegistry`), dispatch port, related memory, fallback notifications (§18) |
-| `task/` | Task service, task center, phone seats, scheduled triggers, plan page |
+| `task/ui/` | Pages for results, run timeline, playback and plans |
 | `calls/`, `voicecall/` | AI phone calls; in-app voice calls (§19) |
 | `voice/` | Voice: voice catalog, recognition and read aloud, hold to talk, and how text to be spoken is segmented (`SpeechSplit.kt`: split while receiving in calls, by length for reading whole answers); `voice/ondevice/` is on-device offline recognition (§16) |
 | `channel/` | The remote channel registry `RemoteChannels`, the channel runtime interface `ChannelRuntime`, and the keep-alive service, task routing, inbox rules and network switching shared by channels (§2 "Delivery") |
@@ -113,7 +114,6 @@ In `:app` (`app/…`) each top-level package is a feature, with its pages in its
 | `export/`, `files/`, `backup/` | Chat export (HTML backend in `export/html/`, PDF saved through system printing); file pages; backup |
 | `plugin/` | Plugin installation, registration and pages |
 | `terminal/` | Session management for the user terminal (`TerminalHub`, opening shells per workspace, bypassing the model); pages in `ui/terminal/` |
-| `takeover/` | Takeover |
 | `self/`, `selfcheck/` | Android implementation of self tools; compatibility self-check |
 
 In `:data` (`data/…`):
@@ -124,6 +124,13 @@ In `:data` (`data/…`):
 | `settings/` | Providers and keys, `FeatureFlags`, and the stores behind the settings pages |
 | `record/` | Run record storage and trace export |
 | `knowledge/` | File storage for app knowledge, experience routes and screen maps |
+
+In `:task` (`task/…`):
+
+| Package | Contents |
+|---|---|
+| `task/` | Task service, task center, phone seats, scheduled triggers |
+| `takeover/` | Takeover |
 
 In `:device` (`device/…`):
 

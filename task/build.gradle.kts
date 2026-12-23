@@ -6,6 +6,7 @@ plugins {
 
 android {
     namespace = "com.shlok.ezer.task"
+    testFixtures { enable = true }
 }
 
 dependencies {
@@ -20,6 +21,10 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)
+    testFixturesImplementation(project(":core"))
+    testFixturesImplementation(libs.kotlinx.coroutines.android)
+    testFixturesImplementation(platform(libs.compose.bom))
+    testFixturesImplementation(libs.compose.ui)
     testImplementation(testFixtures(project(":platform")))
     testImplementation(testFixtures(project(":device")))
     testImplementation(libs.okhttp.mockwebserver)

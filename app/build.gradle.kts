@@ -136,6 +136,7 @@ dependencies {
     kspTest(libs.hilt.compiler)
     testImplementation(testFixtures(project(":platform")))
     testImplementation(testFixtures(project(":device")))
+    testImplementation(testFixtures(project(":task")))
     androidTestImplementation(testFixtures(project(":core")))
 
     androidTestImplementation(platform(libs.compose.bom))
