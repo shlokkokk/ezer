@@ -20,8 +20,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import com.shlok.ezer.settings.FeatureFlags
-import com.shlok.ezer.ui.theme.ThemeAccent
-import com.shlok.ezer.ui.theme.ThemeMode
+import com.shlok.ezer.contracts.ThemeAccent
+import com.shlok.ezer.contracts.ThemeMode
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size

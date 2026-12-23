@@ -1,4 +1,7 @@
-package com.shlok.ezer.self
+package com.shlok.ezer
+import com.shlok.ezer.self.SelfFileRequest
+import com.shlok.ezer.self.SelfIntents
+import com.shlok.ezer.self.SelfNotificationActivity
 
 import android.app.NotificationChannel
 import android.app.NotificationManager

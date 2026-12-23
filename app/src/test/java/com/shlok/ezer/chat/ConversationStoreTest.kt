@@ -31,6 +31,8 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 class ConversationStoreTest {
     @get:Rule val tmp = TemporaryFolder()
@@ -45,6 +47,26 @@ class ConversationStoreTest {
         assertEquals(emptyList<String>(), ConversationStore(dir).turns("old").single().deskTasks)
         store.append("plain", Turn("question", "result", "succeeded"))
         assertFalse("deskTasks" in File(dir, "plain.json").readText())
+    }
+
+    @Test fun appendsWithFilesAtTheSameTimeKeepBothTurns() {
+        val dir = tmp.newFolder()
+        ConversationStore(dir).append("p", Turn("first", "result", "succeeded", atMs = 1))
+        val reads = CountDownLatch(2)
+        val store = ConversationStore(dir, readConversation = { file ->
+            val text = file.readText()
+            // Without the store lock both threads get here with the same old text, and the last write wins.
+            reads.countDown()
+            reads.await(300, TimeUnit.MILLISECONDS)
+            text
+        })
+        val files = listOf(SharedFile("a.txt", 1, "/workspace/a.txt"))
+        val writers = listOf(2L, 3L).map { at ->
+            Thread { store.append("p", Turn("turn $at", "result", "succeeded", atMs = at), files) }
+        }
+        writers.forEach(Thread::start)
+        writers.forEach(Thread::join)
+        assertEquals(listOf("first", "turn 2", "turn 3"), ConversationStore(dir).turns("p").map { it.userText })
     }
 
     @Test fun deskChildrenHiddenFromList() {

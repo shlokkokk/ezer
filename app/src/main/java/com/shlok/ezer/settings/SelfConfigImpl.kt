@@ -3,8 +3,8 @@ package com.shlok.ezer.settings
 import com.shlok.ezer.contracts.CapsuleModeAccess
 import com.shlok.ezer.core.cap.phone.OperatingPace
 import com.shlok.ezer.core.self.SelfConfig
-import com.shlok.ezer.ui.theme.ThemeAccent
-import com.shlok.ezer.ui.theme.ThemeMode
+import com.shlok.ezer.contracts.ThemeAccent
+import com.shlok.ezer.contracts.ThemeMode
 
 class SelfConfigImpl(
     private val flags: FeatureFlags,
