@@ -47,7 +47,6 @@ object AboutCopy {
 
     val UPDATE_DOWNLOAD: String get() = tr(R.string.about_update_download)
     val UPDATE_LATER: String get() = tr(R.string.about_update_later)
-    val NO_BROWSER: String get() = tr(R.string.about_no_browser)
 
     fun version(versionName: String): String = tr(R.string.about_version, versionName)
 

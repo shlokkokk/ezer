@@ -204,7 +204,7 @@ class PackageDependencyTest {
     private val refRegex = Regex("""\bcom\.shlok\.ezer\.([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)""")
 
     private fun buildUiSymbolToFileKey(): Map<String, String> {
-        val topDeclRegex = Regex("""^(?:(?:public|internal|sealed|open|abstract|data|value|inline|expect|actual|suspend)\s+)*(?:class|interface|object|enum\s+class|fun|val|var|typealias)\s+([A-Za-z_][A-Za-z0-9_]*)(?!\.)""")
+        val topDeclRegex = Regex("""^(?:(?:public|internal|sealed|open|abstract|data|value|inline|expect|actual|suspend|const)\s+)*(?:class|interface|object|enum\s+class|fun(?:\s+<[^>]*>)?|val|var|typealias)\s+([A-Za-z_][A-Za-z0-9_]*)(?!\.)""")
         val uiRootFiles = appKtFiles.filter { '/' in appRelPath(it) && appRelPath(it).substringBefore('/') == "ui" && appRelPath(it).count { c -> c == '/' } == 1 }
         val map = mutableMapOf<String, String>()
         uiRootFiles.forEach { f ->
@@ -233,8 +233,8 @@ class PackageDependencyTest {
             val rest = path.removePrefix("ui.")
             val second = rest.substringBefore('.')
             if (rest != path && second.isNotEmpty()) {
-                if (second[0].isLowerCase()) return lookupModule(moduleMap, "ui.$second")
                 uiSymbolToFileKey[second]?.let { return lookupModule(moduleMap, it) }
+                if (second[0].isLowerCase()) return lookupModule(moduleMap, "ui.$second")
             }
             return "app"
         }
