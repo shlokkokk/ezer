@@ -39,8 +39,8 @@ import java.nio.file.LinkOption
 import java.util.UUID
 
 class ConversationStore(
-    private val dir: File,
-    private val clock: () -> Long = System::currentTimeMillis,
+    internal val dir: File,
+    internal val clock: () -> Long = System::currentTimeMillis,
     private val readConversation: (File) -> String = { it.readText() },
 ) : ConversationAccess {
     constructor(context: Context) : this(File(context.filesDir, "conversations"))
@@ -49,50 +49,29 @@ class ConversationStore(
 
     // Separate invalidation: model requests must not reload the transcript, reorder chats or reset auto-archive.
     private val usageRevision = MutableStateFlow(0L)
-    private val metrics = RunMetricsStore(File(dir.parentFile, RunMetricsStore.FILE_NAME))
-    private val usageJson = Json { ignoreUnknownKeys = true }
+    internal val metrics = RunMetricsStore(File(dir.parentFile, RunMetricsStore.FILE_NAME))
+    internal val usageJson = Json { ignoreUnknownKeys = true }
 
     fun observeUsage(id: String): Flow<ConversationUsage> =
         usageRevision.map { usageSnapshot(id) }.distinctUntilChanged().flowOn(Dispatchers.IO)
 
     fun meter(id: String) = ConversationMeter { change -> updateUsage(id, change) }
 
-    private fun usageFile(id: String) = File(dir, "${file(id).name}.usage")
+    internal fun usageFile(id: String) = File(dir, "${file(id).name}.usage")
 
     @Synchronized
-    internal fun usageSnapshot(id: String): ConversationUsage {
-        val saved = usageFile(id)
-        if (saved.isFile) return usageJson.decodeFromString(ConversationUsage.serializer(), saved.readText())
-        val branch = branchOrigin(id)
-        val inherited = branch?.let { it.parentTurn + if (it.afterTurn) 1 else 0 } ?: 0
-        val history = turns(id).drop(inherited).filterNot(NoticeTurn::isNotice)
-        if (history.isEmpty()) return ConversationUsage()
-        val summaries = metrics.byIds(history.mapNotNull { it.runId }.toSet()).values
-        // Historical summaries lack cache-report coverage and may omit calls made after a task ended.
-        return ConversationUsage(input = summaries.sumOf { it.allInputTokens ?: it.inputTokens },
-            output = summaries.sumOf { it.allOutputTokens ?: it.outputTokens }, partial = true)
-    }
+    internal fun usageSnapshot(id: String): ConversationUsage = usageSnapshotImpl(id)
 
     @Synchronized
     private fun updateUsage(id: String, change: (ConversationUsage) -> ConversationUsage) {
-        var changed = applyUsageUpdate(id, change)
+        var changed = applyUsageUpdateImpl(id, change)
         availableDeskParent(id)?.takeIf { it != safe(id) }?.let { parent ->
-            if (applyUsageUpdate(parent, change)) changed = true
+            if (applyUsageUpdateImpl(parent, change)) changed = true
         }
         if (changed) usageRevision.value++
     }
 
-    private fun applyUsageUpdate(id: String, change: (ConversationUsage) -> ConversationUsage): Boolean {
-        if (safe(id) in deleted) return false
-        val old = usageSnapshot(id)
-        val next = change(old)
-        if (old == next) return false
-        dir.mkdirs()
-        AtomicFiles.write(usageFile(id), usageJson.encodeToString(ConversationUsage.serializer(), next), durable = false)
-        return true
-    }
-
-    private val _changes = MutableSharedFlow<String>(extraBufferCapacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    internal val _changes = MutableSharedFlow<String>(extraBufferCapacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     
     val changes: SharedFlow<String> = _changes.asSharedFlow()
@@ -184,7 +163,7 @@ class ConversationStore(
     }
 
     
-    private data class Meta(
+    internal data class Meta(
         val saved: Boolean = false,
         
         val bodyKnown: Boolean = false,
@@ -206,11 +185,11 @@ class ConversationStore(
     )
 
     
-    private var metas: MutableMap<String, Meta>? = null
+    internal var metas: MutableMap<String, Meta>? = null
     
     private var touchedWhileLoading: MutableSet<String>? = null
 
-    private fun Meta.withRecords(records: List<Pair<Turn, List<SharedFile>>>?, modified: Long) = copy(
+    internal fun Meta.withRecords(records: List<Pair<Turn, List<SharedFile>>>?, modified: Long) = copy(
         saved = true, bodyKnown = true, first = records?.firstOrNull()?.first?.userText, firstVia = records?.firstOrNull()?.first?.via,
         turnCount = records?.size ?: 0, updatedAt = modified,
         memoryIds = records.orEmpty().flatMapTo(mutableSetOf()) { (t, _) -> t.memoryNotes.map { it.memoryId } + t.usedMemory },
@@ -219,7 +198,7 @@ class ConversationStore(
     private fun mainConfigId(id: String) = (settings(id).main as? ModelChoice.Model)?.configId
 
     
-    private fun withBody(id: String, m: Meta): Meta {
+    internal fun withBody(id: String, m: Meta): Meta {
         if (m.bodyKnown || !m.saved) return m
         val f = file(id)
         val modified = f.lastModified()
@@ -243,7 +222,7 @@ class ConversationStore(
     }
 
     
-    private fun ensureIndex() {
+    internal fun ensureIndex() {
         synchronized(this) {
             if (metas != null) return
             if (touchedWhileLoading == null) touchedWhileLoading = mutableSetOf()
@@ -263,7 +242,7 @@ class ConversationStore(
     }
 
     
-    private fun touch(id: String, change: (Meta) -> Meta) {
+    internal fun touch(id: String, change: (Meta) -> Meta) {
         val key = safe(id)
         touchedWhileLoading?.add(key)
         val map = metas ?: return
@@ -282,11 +261,11 @@ class ConversationStore(
     override fun title(conversationId: String): String? = ConversationMetadata.readText(titleFile(conversationId))
 
     
-    private val deleted = mutableSetOf<String>()
+    internal val deleted = mutableSetOf<String>()
     private val archiveVersions = mutableMapOf<String, Long>()
-    private data class MessageTime(val modified: Long, val size: Long, val time: Long?)
-    private val messageTimes = mutableMapOf<String, MessageTime>()
-    private fun bumpArchiveVersion(id: String) {
+    internal data class MessageTime(val modified: Long, val size: Long, val time: Long?)
+    internal val messageTimes = mutableMapOf<String, MessageTime>()
+    internal fun bumpArchiveVersion(id: String) {
         val key = safe(id)
         archiveVersions[key] = (archiveVersions[key] ?: 0L) + 1L
     }
@@ -297,7 +276,7 @@ class ConversationStore(
 
     private fun epochFile(id: String) = File(dir, "${safe(id)}.epoch")
 
-    private fun readEpoch(conversationId: String): Long = ConversationMetadata.readLong(epochFile(conversationId)) ?: 0L
+    internal fun readEpoch(conversationId: String): Long = ConversationMetadata.readLong(epochFile(conversationId)) ?: 0L
 
     
     private fun writeEpoch(conversationId: String, value: Long): Boolean {
@@ -361,60 +340,24 @@ class ConversationStore(
     @Synchronized
     fun titleByModel(conversationId: String): Boolean = autoTitleFile(conversationId).isFile
 
-    private fun writeTitle(conversationId: String, title: String): Boolean {
-        val t = title.trim()
-        if (t.isEmpty() || safe(conversationId) in deleted) return false
-        dir.mkdirs()
-        val ok = runCatching { titleFile(conversationId).writeText(t) }.isSuccess
-        touch(conversationId) { it.copy(title = title(conversationId)) }
-        if (ok) _changes.tryEmit(conversationId)
-        return ok
-    }
+    internal fun writeTitle(conversationId: String, title: String): Boolean = writeTitleImpl(conversationId, title)
 
-    
     @Synchronized
     fun pinnedAt(conversationId: String): Long? = ConversationMetadata.readLong(pinFile(conversationId))
 
-    
     @Synchronized
-    fun setPinned(conversationId: String, pinned: Boolean, at: Long = System.currentTimeMillis()): Boolean {
-        if (safe(conversationId) in deleted) return false
-        bumpArchiveVersion(conversationId)
-        val f = pinFile(conversationId)
-        val ok = if (pinned) {
-            dir.mkdirs()
-            runCatching { f.writeText(at.toString()) }.isSuccess
-        } else !f.exists() || f.delete()
-        touch(conversationId) { it.copy(pinnedAt = pinnedAt(conversationId)) }
-        if (ok) _changes.tryEmit(conversationId)
-        return ok
-    }
+    fun setPinned(conversationId: String, pinned: Boolean, at: Long = System.currentTimeMillis()): Boolean =
+        setPinnedImpl(conversationId, pinned, at)
 
-    
     @Synchronized
     fun archivedAt(conversationId: String): Long? = ConversationMetadata.readLong(archiveFile(conversationId))
 
     @Synchronized
     fun restoredAt(conversationId: String): Long? = ConversationMetadata.readLong(restoreFile(conversationId))
 
-    
     @Synchronized
-    fun setArchived(conversationId: String, archived: Boolean, at: Long = System.currentTimeMillis()): Boolean {
-        if (safe(conversationId) in deleted) return false
-        bumpArchiveVersion(conversationId)
-        val f = archiveFile(conversationId)
-        val ok = if (archived) {
-            dir.mkdirs()
-            runCatching { f.writeText(at.toString()) }.isSuccess
-        } else {
-            val removed = !f.exists() || f.delete()
-            if (removed && dir.isDirectory) runCatching { restoreFile(conversationId).writeText(at.toString()) }
-            removed
-        }
-        touch(conversationId) { it.copy(archivedAt = archivedAt(conversationId), restoredAt = restoredAt(conversationId)) }
-        if (ok) _changes.tryEmit(conversationId)
-        return ok
-    }
+    fun setArchived(conversationId: String, archived: Boolean, at: Long = System.currentTimeMillis()): Boolean =
+        setArchivedImpl(conversationId, archived, at)
 
     
     private fun lastMessageAt(f: File): Long? {
@@ -614,49 +557,22 @@ class ConversationStore(
     ): Boolean = copyBranch(sourceId, targetId, beforeTurn, includeTurn = false, title, origin)
 
     
-    private fun copyBranch(sourceId: String, targetId: String, turn: Int, includeTurn: Boolean, title: String?, origin: BranchOrigin?): Boolean {
-        val source = file(sourceId)
-        if (!source.isFile) return false
-        val records = read(source) ?: return false
-        if (turn !in records.indices) return false
-        if (file(targetId).exists()) return false
-        deleted -= safe(targetId)
-        write(targetId, records.take(if (includeTurn) turn + 1 else turn))
-        title?.let { writeTitle(targetId, it) }
-        pageOrigin(sourceId)?.let { setPageOrigin(targetId, it) }
-        persona(sourceId)?.let { setPersona(targetId, it.personaId) }
-        projectId(sourceId)?.let { setProject(targetId, it) }
-        settings(sourceId).takeIf { it != ConversationSettings() }?.let { setSettings(targetId, it) }
-        origin?.let { writeBranchOrigin(targetId, it) }
-        return true
-    }
+    private fun copyBranch(sourceId: String, targetId: String, turn: Int, includeTurn: Boolean, title: String?, origin: BranchOrigin?): Boolean =
+        copyBranchImpl(sourceId, targetId, turn, includeTurn, title, origin)
 
-    
     @Synchronized
     fun branchOrigin(conversationId: String): BranchOrigin? = ConversationMetadata.readBranchOrigin(branchFile(conversationId))
-
-    private fun writeBranchOrigin(conversationId: String, origin: BranchOrigin) {
-        dir.mkdirs()
-        ConversationMetadata.writeBranchOrigin(branchFile(conversationId), origin)
-        touch(conversationId) { it.copy(branch = branchOrigin(conversationId)) }
-    }
 
     @Synchronized
     override fun turns(conversationId: String): List<Turn> =
         com.shlok.ezer.diag.traceSection("Ezer:ConversationStore.turns") { records(conversationId).map { it.first } }
 
-    private fun callsFile(id: String) = File(dir, "${file(id).name}.calls")
+    internal fun callsFile(id: String) = File(dir, "${file(id).name}.calls")
 
     fun calls(conversationId: String): List<ConversationCall> = ConversationMetadata.readCalls(callsFile(conversationId))
 
     @Synchronized
-    fun recordCall(conversationId: String, call: ConversationCall) {
-        if (safe(conversationId) in deleted) return
-        val next = calls(conversationId).upsert(call)
-        dir.mkdirs()
-        val ok = ConversationMetadata.writeCalls(callsFile(conversationId), next)
-        if (ok) _changes.tryEmit(conversationId)
-    }
+    fun recordCall(conversationId: String, call: ConversationCall) = recordCallImpl(conversationId, call)
 
     
     fun observeCalls(conversationId: String): Flow<List<ConversationCall>> =
@@ -682,30 +598,14 @@ class ConversationStore(
 
     
     @Synchronized
-    internal fun allRecords(): RecordsSnapshot {
-        val exists = runCatching { dir.exists() }.getOrElse { return RecordsSnapshot(emptyList(), true) }
-        if (!exists) return RecordsSnapshot(emptyList(), false)
-        val files = runCatching { dir.listFiles { f -> f.isFile && f.name.endsWith(".json") && !f.name.endsWith(SETTINGS_SUFFIX) } }.getOrNull()
-            ?: return RecordsSnapshot(emptyList(), true)
-        var failed = false
-        val conversations = files.sortedBy { it.name }.mapNotNull { f ->
-            val records = runCatching { read(f) }.getOrNull()
-            if (records == null) {
-                failed = true
-                null
-            } else f.nameWithoutExtension to records
-        }
-        return RecordsSnapshot(conversations, failed)
-    }
+    internal fun allRecords(): RecordsSnapshot = allRecordsImpl(SETTINGS_SUFFIX)
 
-    
-    private fun read(f: File): List<Pair<Turn, List<SharedFile>>>? = try {
+    internal fun read(f: File): List<Pair<Turn, List<SharedFile>>>? = try {
         ConversationCodec.decode(readConversation(f))
     } catch (e: SerializationException) {
         null
     }
 
-    
     @Synchronized
     fun import(conversationId: String, turns: List<Turn>): Boolean {
         if (file(conversationId).isFile || turns.isEmpty()) return false
@@ -714,33 +614,14 @@ class ConversationStore(
         return true
     }
 
-    
     @Synchronized
     override fun append(conversationId: String, turn: Turn, runEpoch: Long?): Boolean =
         append(conversationId, turn, emptyList(), runEpoch)
 
     fun append(conversationId: String, turn: Turn, files: List<SharedFile> = emptyList(), runEpoch: Long? = null): Boolean =
-        com.shlok.ezer.diag.traceSection("Ezer:ConversationStore.append") {
-            if (runEpoch != null && runEpoch != readEpoch(conversationId)) return@traceSection false
-            bumpArchiveVersion(conversationId)
-            deleted -= safe(conversationId)
-            archiveFile(conversationId).delete()
-            touch(conversationId) { it.copy(archivedAt = null) }
-            val f = file(conversationId)
-            val prior = if (f.isFile) read(f) else emptyList()
-            if (prior == null) {
-                AtomicFiles.quarantine(f, AtomicFiles.Quarantine.RenameCorrupt, dedupe = false)
-            }
-            val pendingEdit = pendingEditMetadata.remove(conversationId)
-            val withEdit = if (pendingEdit != null && pendingEdit.first == turn.userText && pendingEdit.second.isNotEmpty()) {
-                turn.copy(editHistory = pendingEdit.second.takeLast(MAX_EDIT_HISTORY))
-            } else turn
-            val stored = if (withEdit.atMs == null) withEdit.copy(atMs = clock()) else withEdit
-            write(conversationId, ConversationRecords.insertByTime(prior.orEmpty(), stored to files))
-            true
-        }
+        appendImpl(conversationId, turn, files, runEpoch)
 
-    private val pendingEditMetadata = java.util.concurrent.ConcurrentHashMap<String, Pair<String, List<String>>>()
+    internal val pendingEditMetadata = java.util.concurrent.ConcurrentHashMap<String, Pair<String, List<String>>>()
 
     fun carryEditHistory(conversationId: String, expectedUserText: String, history: List<String>) {
         if (history.isEmpty()) pendingEditMetadata.remove(conversationId)
@@ -782,30 +663,9 @@ class ConversationStore(
         return true
     }
 
-    fun stripMemory(ids: Set<String>?) {
-        ensureIndex()
-        synchronized(this) {
-            val targets = metas!!.entries.map { it.key to it.value }.filter { (id, stat) ->
-                val m = runCatching { withBody(id, stat) }.getOrDefault(stat)
-                m.saved && (!m.bodyKnown || m.memoryIds.isNotEmpty()) && (ids == null || !m.bodyKnown || m.memoryIds.any { it in ids })
-            }.map { it.first }
-            targets.forEach { id ->
-                val records = read(file(id)) ?: return@forEach
-                val stripped = ConversationRecords.stripMemoryIds(records, ids)
-                if (stripped != records) write(id, stripped)
-            }
-        }
-    }
+    fun stripMemory(ids: Set<String>?) = stripMemoryImpl(ids)
 
-    private fun write(conversationId: String, all: List<Pair<Turn, List<SharedFile>>>) {
-        bumpArchiveVersion(conversationId)
-        messageTimes.remove(file(conversationId).name)
-        dir.mkdirs()
-        AtomicFiles.write(file(conversationId), ConversationCodec.encode(all), durable = false,
-            move = AtomicFiles.Move.Rename, fallback = AtomicFiles.Fallback.WriteDirect)
-        touch(conversationId) { it.withRecords(all, file(conversationId).lastModified()) }
-        _changes.tryEmit(conversationId)
-    }
+    internal fun write(conversationId: String, all: List<Pair<Turn, List<SharedFile>>>) = writeImpl(conversationId, all)
 
     interface Owner {
         val conversations: ConversationStore
@@ -822,19 +682,19 @@ class ConversationStore(
         private const val DESK_PARENT_SUFFIX = ".desk_parent"
     }
 
-    private fun file(id: String) = File(dir, "${safe(id)}.json")
-    private fun titleFile(id: String) = File(dir, "${safe(id)}.title")
+    internal fun file(id: String) = File(dir, "${safe(id)}.json")
+    internal fun titleFile(id: String) = File(dir, "${safe(id)}.title")
     private fun autoTitleFile(id: String) = File(dir, "${safe(id)}.json.title_auto")
-    private fun pinFile(id: String) = File(dir, "${safe(id)}.pin")
+    internal fun pinFile(id: String) = File(dir, "${safe(id)}.pin")
     private fun pageFile(id: String) = File(dir, "${safe(id)}.page")
-    private fun branchFile(id: String) = File(dir, "${safe(id)}.branch")
-    private fun archiveFile(id: String) = File(dir, "${safe(id)}.archive")
-    private fun restoreFile(id: String) = File(dir, "${safe(id)}.restored")
+    internal fun branchFile(id: String) = File(dir, "${safe(id)}.branch")
+    internal fun archiveFile(id: String) = File(dir, "${safe(id)}.archive")
+    internal fun restoreFile(id: String) = File(dir, "${safe(id)}.restored")
     private fun personaFile(id: String) = File(dir, "${safe(id)}.persona")
     private fun projectFile(id: String) = File(dir, "${safe(id)}.project")
     private fun deskParentFile(id: String) = File(dir, "${safe(id)}$DESK_PARENT_SUFFIX")
     private fun settingsFile(id: String) = File(dir, "${safe(id)}$SETTINGS_SUFFIX")
 
     private fun currentFile() = File(dir, "current")
-    private fun safe(id: String) = id.filter { it.isLetterOrDigit() || it == '-' || it == '_' }
+    internal fun safe(id: String) = id.filter { it.isLetterOrDigit() || it == '-' || it == '_' }
 }
