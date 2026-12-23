@@ -117,6 +117,7 @@ dependencies {
     implementation(project(":feature:browser"))
     implementation(project(":feature:proactive"))
     implementation(project(":feature:setup"))
+    implementation(project(":feature:self"))
     implementation(libs.protobuf.lite)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.window)
