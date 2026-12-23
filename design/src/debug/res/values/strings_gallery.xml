@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gallery_title">Component gallery</string>
+    <string name="gallery_dark">Dark</string>
+    <string name="gallery_large_text">Text at 200%</string>
+    <string name="gallery_rtl">Right to left</string>
+    <string name="gallery_no_motion">Reduced motion</string>
+    <string name="gallery_long_text">Long texts</string>
+    <string name="gallery_accent">Accent</string>
+    <string name="gallery_buttons">Buttons</string>
+    <string name="gallery_controls">Controls</string>
+    <string name="gallery_rows">Rows</string>
+    <string name="gallery_states">Page states</string>
+    <string name="gallery_fields">Text fields</string>
+    <string name="gallery_steps">Steps</string>
+    <string name="gallery_text">Text</string>
+    <string name="gallery_overlays">Dialogs and sheets</string>
+    <string name="gallery_sample">Send a message</string>
+    <string name="gallery_sample_sub">Uses the model you picked</string>
+    <string name="gallery_sample_long">Send a very long message to everyone in the family group and wait until each of them has read it</string>
+    <string name="gallery_sample_sub_long">Uses the model you picked in settings, and the next one in the list when that model does not answer in time or reports an error</string>
+    <string name="gallery_on">On</string>
+    <string name="gallery_disabled">Disabled</string>
+    <string name="gallery_loading">Loading…</string>
+    <string name="gallery_error">Could not connect. Check your network and try again.</string>
+    <string name="gallery_empty">Nothing here yet</string>
+    <string name="gallery_open_dialog">Open dialog</string>
+    <string name="gallery_open_sheet">Open sheet</string>
+    <string name="gallery_open_menu">Open option list</string>
+    <string name="gallery_markdown">## Heading\n\nSome **bold** and *italic* text with `code` and a [link](https://example.com).\n\n1. First\n2. Second\n\n| Name | State |\n|---|---|\n| Wifi | On |</string>
+</resources>

@@ -7,5 +7,7 @@
     <string name="dev_experiments">Experiments</string>
     <string name="dev_run_log">Run records</string>
     <string name="dev_tools">Tools</string>
+    <string name="dev_component_gallery">Component gallery</string>
+    <string name="dev_component_gallery_sub">Every shared button, row and field, in each theme</string>
     <string name="dev_device_files">Import device files</string>
 </resources>
