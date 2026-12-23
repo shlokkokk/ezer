@@ -3,7 +3,7 @@ package com.shlok.ezer.settings
 import com.shlok.ezer.core.device.shell.PairingDiscovery
 import com.shlok.ezer.core.device.shell.SetupInputs
 import com.shlok.ezer.core.device.shell.SetupStep
-import com.shlok.ezer.settings.AccessibilityState
+import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.settings.SystemStatus
 
 fun SystemStatus.setupInputs(

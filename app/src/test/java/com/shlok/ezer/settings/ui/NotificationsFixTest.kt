@@ -1,6 +1,6 @@
 package com.shlok.ezer.settings.ui
 
-import com.shlok.ezer.settings.AccessibilityState
+import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.settings.SystemStatus
 import org.junit.Assert.assertEquals

@@ -12,7 +12,7 @@ import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.shlok.ezer.EnglishUi
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
-import com.shlok.ezer.settings.AccessibilityState
+import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.settings.KeyCipher
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.SystemStatus

@@ -2,7 +2,6 @@ package com.shlok.ezer
 
 import android.content.Context
 import com.shlok.ezer.about.Diagnostics
-import com.shlok.ezer.about.DiagnosticsCollector
 import com.shlok.ezer.about.DiagnosticsSnapshot
 import com.shlok.ezer.core.device.shell.SetupInputs
 import com.shlok.ezer.settings.ProviderStore

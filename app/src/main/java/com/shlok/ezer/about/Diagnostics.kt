@@ -13,8 +13,8 @@ import com.shlok.ezer.core.device.shell.RecoveryConsent
 import com.shlok.ezer.core.device.shell.RepairOutcome
 import com.shlok.ezer.core.device.shell.SetupInputs
 import com.shlok.ezer.core.device.shell.SetupStep
-import com.shlok.ezer.settings.AccessibilityState
-import com.shlok.ezer.settings.ChatGptSignInFailureRecord
+import com.shlok.ezer.contracts.AccessibilityState
+import com.shlok.ezer.contracts.ChatGptSignInFailureRecord
 import java.net.URI
 
 data class DiagnosticsSnapshot(

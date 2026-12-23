@@ -11,7 +11,7 @@ import android.os.Process
 import com.shlok.ezer.contracts.SettingsFocusKey
 import com.shlok.ezer.contracts.SystemPermissionAccess
 import com.shlok.ezer.core.device.shell.PermissionCommands
-import com.shlok.ezer.settings.AccessibilityState
+import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.settings.SystemStatus
 

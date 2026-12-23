@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings
 
+import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.core.device.shell.BuiltinShellFailure
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.core.device.shell.ShizukuPlatformState

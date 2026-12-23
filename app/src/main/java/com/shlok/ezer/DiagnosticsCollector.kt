@@ -1,4 +1,4 @@
-package com.shlok.ezer.about
+package com.shlok.ezer
 
 import android.app.NotificationManager
 import android.content.Context
@@ -8,7 +8,8 @@ import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
-import com.shlok.ezer.BuildConfig
+import com.shlok.ezer.about.DiagnosticsSnapshot
+import com.shlok.ezer.about.UpdateChecker
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.cap.phone.a11y.AppCopyReader
 import com.shlok.ezer.cap.phone.a11y.launchableApps
@@ -30,7 +31,8 @@ import com.shlok.ezer.settings.hasKey
 import com.shlok.ezer.settings.setupInputs
 import com.shlok.ezer.task.TaskService
 
-object DiagnosticsCollector {
+/** Reads the state of every part of the app for the diagnostics text, so it lives in the app and not in the About feature. */
+internal object DiagnosticsCollector {
     private const val RECENT_RUNS = 3
     private const val RECENT_CRASHES = 5
     private const val RECENT_LOG = 20

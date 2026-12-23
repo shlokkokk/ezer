@@ -77,7 +77,7 @@ import com.shlok.ezer.core.device.shell.SetupPhase
 import com.shlok.ezer.core.device.shell.SetupStep
 import com.shlok.ezer.core.device.shell.SetupView
 import com.shlok.ezer.core.device.shell.StepMark
-import com.shlok.ezer.settings.AccessibilityState
+import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.settings.SystemStatus
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility

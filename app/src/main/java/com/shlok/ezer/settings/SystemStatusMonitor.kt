@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings
 
+import com.shlok.ezer.contracts.AccessibilityState
 import android.app.AppOpsManager
 import android.app.NotificationManager
 import com.shlok.ezer.contracts.TaskNotificationChannels

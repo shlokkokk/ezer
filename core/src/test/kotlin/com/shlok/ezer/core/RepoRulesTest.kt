@@ -182,7 +182,7 @@ class RepoRulesTest {
         val read = Regex("""\bBuild\.(MANUFACTURER|BRAND)\b""")
         val allowed = setOf(
             "device/DeviceProfiles.kt", "cap/phone/shell/ShellCallAudio.kt",
-            "ui/MainActivity.kt", "about/DiagnosticsCollector.kt", "selfcheck/AndroidSelfCheck.kt", "cap/phonedata/DeviceData.kt",
+            "ui/MainActivity.kt", "DiagnosticsCollector.kt", "selfcheck/AndroidSelfCheck.kt", "cap/phonedata/DeviceData.kt",
         )
         val bad = (appKtFiles + kt(core)).filter { f -> appRel(f) !in allowed }.flatMap { f ->
             codeLines(f).filter { read.containsMatchIn(it.value) }.map { "${rel(f)}:${it.index + 1}: ${it.value.trim()}" }

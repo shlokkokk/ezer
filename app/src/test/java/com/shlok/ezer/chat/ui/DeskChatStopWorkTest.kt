@@ -22,7 +22,7 @@ import com.shlok.ezer.core.frontdesk.FrontDesk
 import com.shlok.ezer.core.frontdesk.ReplyContext
 import com.shlok.ezer.core.frontdesk.ReportPolicy
 import com.shlok.ezer.i18n.EnglishTexts
-import com.shlok.ezer.settings.AccessibilityState
+import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.settings.SystemStatus
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus

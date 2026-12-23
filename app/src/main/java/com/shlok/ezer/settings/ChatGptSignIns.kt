@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings
 
+import com.shlok.ezer.contracts.ChatGptSignInFailureRecord
 import com.shlok.ezer.diag.LogRedaction
 import com.shlok.ezer.core.model.chatgpt.SignInException
 import kotlinx.coroutines.CancellationException
@@ -9,8 +10,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-
-data class ChatGptSignInFailureRecord(val atMs: Long, val kind: String, val code: String?, val detail: String)
 
 enum class SignInTarget { None, ChatGpt, Xai, OpenRouter }
 
