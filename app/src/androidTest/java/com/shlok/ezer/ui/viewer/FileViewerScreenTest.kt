@@ -2,6 +2,7 @@ package com.shlok.ezer.ui.viewer
 
 import com.shlok.ezer.EnglishUi
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.FileViewer
 import android.content.ClipboardManager
 import android.net.Uri
 import androidx.activity.ComponentActivity

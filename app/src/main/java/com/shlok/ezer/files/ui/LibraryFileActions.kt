@@ -12,7 +12,7 @@ import com.shlok.ezer.cap.sandbox.SharedFile
 import com.shlok.ezer.chat.SharedDraftCopy
 import com.shlok.ezer.cap.sandbox.workspaceKeyOf
 import com.shlok.ezer.core.cap.sandbox.ShareRules
-import com.shlok.ezer.ui.viewer.FileViewer
+import com.shlok.ezer.platform.FileViewer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext

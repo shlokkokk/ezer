@@ -118,6 +118,7 @@ export -> record
 export -> ui
 files -> cap
 files -> chat
+files -> platform
 files -> settings
 files -> task
 files -> ui

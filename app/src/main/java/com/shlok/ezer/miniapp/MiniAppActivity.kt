@@ -75,7 +75,7 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.animationsOff
 import com.shlok.ezer.ui.theme.systemBarsFor
-import com.shlok.ezer.ui.viewer.FileViewer
+import com.shlok.ezer.platform.FileViewer
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
