@@ -6,9 +6,9 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
-import com.shlok.ezer.cap.sandbox.AttachmentFailure
-import com.shlok.ezer.cap.sandbox.AttachmentFailureReason
-import com.shlok.ezer.cap.sandbox.Attachments
+import com.shlok.ezer.contracts.AttachmentFailure
+import com.shlok.ezer.contracts.AttachmentFailureReason
+import com.shlok.ezer.contracts.AttachmentRules
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -67,17 +67,17 @@ class SharedDraftImporter(private val context: Context, private val store: Share
         var fallbackLabel = uri.lastPathSegment?.substringAfterLast('/')?.takeIf { it.isNotBlank() } ?: "file"
         return try {
             if (uri.scheme != ContentResolver.SCHEME_CONTENT) {
-                return SingleOutcome.Failed(AttachmentFailure(Attachments.safeName(fallbackLabel), AttachmentFailureReason.IO_ERROR))
+                return SingleOutcome.Failed(AttachmentFailure(AttachmentRules.safeName(fallbackLabel), AttachmentFailureReason.IO_ERROR))
             }
             val authority = uri.authority.orEmpty().substringAfterLast('@')
             if (authority.isBlank() || authority == context.packageName || authority.startsWith("${context.packageName}.")) {
-                return SingleOutcome.Failed(AttachmentFailure(Attachments.safeName(fallbackLabel), AttachmentFailureReason.IO_ERROR))
+                return SingleOutcome.Failed(AttachmentFailure(AttachmentRules.safeName(fallbackLabel), AttachmentFailureReason.IO_ERROR))
             }
             if (uri.path?.split('/')?.any { it == ".." } == true) {
-                return SingleOutcome.Failed(AttachmentFailure(Attachments.safeName(fallbackLabel), AttachmentFailureReason.IO_ERROR))
+                return SingleOutcome.Failed(AttachmentFailure(AttachmentRules.safeName(fallbackLabel), AttachmentFailureReason.IO_ERROR))
             }
             val resolver = context.contentResolver
-            val maxBytes = Attachments.MAX_BYTES
+            val maxBytes = AttachmentRules.MAX_BYTES
             val providerType = runCatching { resolver.getType(uri) }.getOrNull()?.substringBefore(';')?.trim()?.lowercase()
             var display: String? = null
             var declaredSize = -1L
@@ -95,7 +95,7 @@ class SharedDraftImporter(private val context: Context, private val store: Share
                 ?: uri.lastPathSegment?.substringAfterLast('/')?.takeIf { '.' in it }
             if (sourceName != null) fallbackLabel = sourceName
             if (declaredSize > maxBytes) {
-                return SingleOutcome.Failed(AttachmentFailure(Attachments.safeName(fallbackLabel), AttachmentFailureReason.TOO_LARGE))
+                return SingleOutcome.Failed(AttachmentFailure(AttachmentRules.safeName(fallbackLabel), AttachmentFailureReason.TOO_LARGE))
             }
             val mimeMap = MimeTypeMap.getSingleton()
             val suffix = sourceName?.substringAfterLast('.', "")?.lowercase()?.takeIf { it.matches(EXTENSION) }
@@ -105,12 +105,12 @@ class SharedDraftImporter(private val context: Context, private val store: Share
             val photo = mime?.startsWith("image/") == true || declaredType?.startsWith("image/") == true ||
                 providerType?.startsWith("image/") == true
             if (photo && mime != null && !mime.startsWith("image/")) {
-                return SingleOutcome.Failed(AttachmentFailure(Attachments.safeName(fallbackLabel), AttachmentFailureReason.IO_ERROR))
+                return SingleOutcome.Failed(AttachmentFailure(AttachmentRules.safeName(fallbackLabel), AttachmentFailureReason.IO_ERROR))
             }
             val extension = mime?.let { mimeMap.getExtensionFromMimeType(it) }?.takeIf { it.matches(EXTENSION) }
                 ?: suffix ?: if (photo) "img" else "bin"
             val fallbackName = if (photo) "image.$extension" else "attachment.$extension"
-            val name = Attachments.safeName(sourceName ?: fallbackName)
+            val name = AttachmentRules.safeName(sourceName ?: fallbackName)
             fallbackLabel = name
             val fileName = "${UUID.randomUUID()}.$extension"
             val final = store.attachmentFile(fileName)
@@ -142,10 +142,10 @@ class SharedDraftImporter(private val context: Context, private val store: Share
             throw e
         } catch (e: SharedDraftCopyException) {
             finalFile?.let { copiedFiles.remove(it); it.delete() }
-            SingleOutcome.Failed(AttachmentFailure(Attachments.safeName(fallbackLabel), e.reason))
+            SingleOutcome.Failed(AttachmentFailure(AttachmentRules.safeName(fallbackLabel), e.reason))
         } catch (_: Exception) {
             finalFile?.let { copiedFiles.remove(it); it.delete() }
-            SingleOutcome.Failed(AttachmentFailure(Attachments.safeName(fallbackLabel), AttachmentFailureReason.IO_ERROR))
+            SingleOutcome.Failed(AttachmentFailure(AttachmentRules.safeName(fallbackLabel), AttachmentFailureReason.IO_ERROR))
         }
     }
 
@@ -161,8 +161,8 @@ internal object SharedDraftCopy {
         input: InputStream,
         tmp: File,
         final: File,
-        maxBytes: Long = Attachments.MAX_BYTES,
-        minFree: Long = Attachments.MIN_FREE,
+        maxBytes: Long = AttachmentRules.MAX_BYTES,
+        minFree: Long = AttachmentRules.MIN_FREE,
         freeBytes: () -> Long,
     ): Long {
         try {

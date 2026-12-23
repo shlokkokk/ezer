@@ -8,10 +8,8 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.PowerManager
 import android.os.Process
-import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.contracts.SettingsFocusKey
 import com.shlok.ezer.contracts.SystemPermissionAccess
-import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.core.device.shell.PermissionCommands
 import com.shlok.ezer.settings.AccessibilityState
 import com.shlok.ezer.settings.Prerequisites
@@ -96,25 +94,19 @@ object SystemPermissions {
     private fun on(b: Boolean) = if (b) PermissionLevel.On else PermissionLevel.Off
 
     
-    suspend fun grantViaHelper(context: Context, p: SystemPermission): Boolean {
-        val services = PhoneServices.of(context)
-        if (services.shellControl.status.value != BuiltinShellStatus.Running) return false
+    /** Shell commands that grant this permission to Ezer. Empty when only the user can grant it. */
+    fun grantCommands(context: Context, p: SystemPermission): List<String> {
         val pkg = context.packageName
         val user = Process.myUid() / 100_000
-        val commands = when (p) {
+        return when (p) {
             SystemPermission.Notifications ->
-                if (Build.VERSION.SDK_INT >= 33) listOf("pm grant --user $user $pkg ${Manifest.permission.POST_NOTIFICATIONS}") else return false
+                if (Build.VERSION.SDK_INT >= 33) listOf("pm grant --user $user $pkg ${Manifest.permission.POST_NOTIFICATIONS}") else emptyList()
             SystemPermission.Battery -> listOf("appops set --user $user $pkg RUN_ANY_IN_BACKGROUND allow", PermissionCommands.whitelistAdd(pkg))
             SystemPermission.ExactAlarm ->
-                if (Build.VERSION.SDK_INT >= 31) listOf("appops set --user $user $pkg SCHEDULE_EXACT_ALARM allow") else return false
+                if (Build.VERSION.SDK_INT >= 31) listOf("appops set --user $user $pkg SCHEDULE_EXACT_ALARM allow") else emptyList()
             SystemPermission.Phone -> PHONE.map { "pm grant --user $user $pkg $it" }
             SystemPermission.Contacts -> CONTACTS.map { "pm grant --user $user $pkg $it" }
-            SystemPermission.Accessibility, SystemPermission.NotificationAccess -> return false
+            SystemPermission.Accessibility, SystemPermission.NotificationAccess -> emptyList()
         }
-        return runCatching {
-            commands.all { cmd ->
-                PermissionCommands.exitCode(services.shellManager.commandRunner.exec(PermissionCommands.checked(cmd))) == 0
-            }
-        }.getOrDefault(false)
     }
 }

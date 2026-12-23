@@ -4,7 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
-import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.cap.sandbox.workspaceKeyOf
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.export.AssetKind

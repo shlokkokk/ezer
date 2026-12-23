@@ -1,6 +1,6 @@
 package com.shlok.ezer.terminal
 
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.ProjectStore
 import com.shlok.ezer.chat.WorkspaceResolver

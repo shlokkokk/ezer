@@ -16,9 +16,9 @@ import com.shlok.ezer.cap.phone.display.phoneViewport
 import com.shlok.ezer.cap.sandbox.AndroidSandbox
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.sandbox.SandboxState
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.contracts.ConversationOps
-import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.contracts.WorkspaceLookup
 import com.shlok.ezer.core.action.ConfirmChoice
 import com.shlok.ezer.core.agent.AgentLoop

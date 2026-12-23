@@ -4,7 +4,7 @@ import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.core.miniapp.PageValues
 import android.content.Context
 import android.database.sqlite.SQLiteException
-import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.mcp.McpTaskHost

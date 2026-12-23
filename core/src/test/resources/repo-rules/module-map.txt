@@ -97,3 +97,6 @@ voice.ui.SpeechInputPage      feature:settings
 voice.ui.SpeechModelScreen    feature:settings
 voice.ui.VoiceModelScreen     feature:settings
 voice.ui.VoiceFallbackSection feature:settings
+
+# File to move: reads live phone and helper state for the main screen, only used by the app shell
+settings.SystemStatusMonitor  app

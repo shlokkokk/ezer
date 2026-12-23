@@ -4,8 +4,8 @@ import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.chat.BranchOrigin
 import com.shlok.ezer.chat.RetryAttachmentResult
 import com.shlok.ezer.chat.RetryAttachmentStatus
-import com.shlok.ezer.cap.sandbox.AttachmentFailure
-import com.shlok.ezer.cap.sandbox.AttachmentFailureReason
+import com.shlok.ezer.contracts.AttachmentFailure
+import com.shlok.ezer.contracts.AttachmentFailureReason
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.core.agent.AttachmentLines
 import com.shlok.ezer.core.agent.QuoteMessage

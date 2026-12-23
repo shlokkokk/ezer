@@ -28,6 +28,7 @@ import com.shlok.ezer.cap.sandbox.Attachments
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.chat.AttachFilesProvider
 import com.shlok.ezer.chat.WorkspaceResolver
+import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.core.workspace.SandboxPaths
 import com.shlok.ezer.platform.FileViewer
 import kotlinx.coroutines.Dispatchers
@@ -84,7 +85,7 @@ object AttachFiles {
 
     
     private suspend fun copyToViewing(context: Context, name: String, copyTo: (File) -> Unit): Uri? {
-        val safe = Attachments.safeName(name)
+        val safe = AttachmentRules.safeName(name)
         val file = withContext(Dispatchers.IO) {
             runCatching {
                 val root = File(context.cacheDir, "attach/viewing")

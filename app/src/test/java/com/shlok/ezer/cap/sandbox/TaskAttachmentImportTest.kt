@@ -15,6 +15,9 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import kotlinx.coroutines.CancellationException
+import com.shlok.ezer.contracts.AttachmentRules
+import com.shlok.ezer.contracts.AttachmentFailure
+import com.shlok.ezer.contracts.AttachmentFailureReason
 
 class TaskAttachmentImportTest {
     @get:Rule val temp = TemporaryFolder()
@@ -49,31 +52,31 @@ class TaskAttachmentImportTest {
             assertEquals(setOf("file"), inbox.list()!!.toSet())
             assertEquals("keep", existing.readText())
         }
-        check(AttachmentFailureReason.LOW_DEVICE_SPACE, { Attachments.MIN_FREE - 1 }, { 0 }, 1)
-        check(AttachmentFailureReason.WORKSPACE_LIMIT, { Attachments.MIN_FREE }, { SANDBOX_WORKSPACE_MAX_BYTES + 1 }, 1)
+        check(AttachmentFailureReason.LOW_DEVICE_SPACE, { AttachmentRules.MIN_FREE - 1 }, { 0 }, 1)
+        check(AttachmentFailureReason.WORKSPACE_LIMIT, { AttachmentRules.MIN_FREE }, { SANDBOX_WORKSPACE_MAX_BYTES + 1 }, 1)
         var freeChecks = 0
-        check(AttachmentFailureReason.LOW_DEVICE_SPACE, { if (freeChecks++ == 0) Attachments.MIN_FREE else 0 }, { 0 }, 16L shl 20)
+        check(AttachmentFailureReason.LOW_DEVICE_SPACE, { if (freeChecks++ == 0) AttachmentRules.MIN_FREE else 0 }, { 0 }, 16L shl 20)
         var usedChecks = 0
-        check(AttachmentFailureReason.WORKSPACE_LIMIT, { Attachments.MIN_FREE },
+        check(AttachmentFailureReason.WORKSPACE_LIMIT, { AttachmentRules.MIN_FREE },
             { if (usedChecks++ == 0) SANDBOX_WORKSPACE_MAX_BYTES else SANDBOX_WORKSPACE_MAX_BYTES + 1 }, 16L shl 20)
-        check(AttachmentFailureReason.TOO_LARGE, { Attachments.MIN_FREE }, { 0 }, Attachments.MAX_BYTES + 1)
+        check(AttachmentFailureReason.TOO_LARGE, { AttachmentRules.MIN_FREE }, { 0 }, AttachmentRules.MAX_BYTES + 1)
     }
 
     @Test fun injectedLimitsRaiseAndLowerBothCaps() = runBlocking {
         val ws = temp.newFolder()
         val twoMiB = 2L shl 20
         val lowered = AttachmentLimits(maxFileBytes = 1L shl 20, workspaceMaxBytes = SANDBOX_WORKSPACE_MAX_BYTES)
-        val refused = Attachments.importOne(ws, JVM_GATE, "a", { Attachments.MIN_FREE }, { 0 }, { bytes(twoMiB) }, limits = lowered)
+        val refused = Attachments.importOne(ws, JVM_GATE, "a", { AttachmentRules.MIN_FREE }, { 0 }, { bytes(twoMiB) }, limits = lowered)
         assertEquals(listOf(AttachmentFailure("a", AttachmentFailureReason.TOO_LARGE)), refused.failures)
         val raised = AttachmentLimits(maxFileBytes = 4L shl 20, workspaceMaxBytes = SANDBOX_WORKSPACE_MAX_BYTES)
-        val accepted = Attachments.importOne(ws, JVM_GATE, "a", { Attachments.MIN_FREE }, { 0 }, { bytes(twoMiB) }, limits = raised)
+        val accepted = Attachments.importOne(ws, JVM_GATE, "a", { AttachmentRules.MIN_FREE }, { 0 }, { bytes(twoMiB) }, limits = raised)
         assertEquals(listOf("/workspace/inbox/a" to twoMiB), accepted.added)
         assertTrue(accepted.failures.isEmpty())
         val overDefaultWorkspace = 5L shl 30
-        val workspaceRefused = Attachments.importOne(ws, JVM_GATE, "b", { Attachments.MIN_FREE }, { overDefaultWorkspace }, { bytes(1) })
+        val workspaceRefused = Attachments.importOne(ws, JVM_GATE, "b", { AttachmentRules.MIN_FREE }, { overDefaultWorkspace }, { bytes(1) })
         assertEquals(AttachmentFailureReason.WORKSPACE_LIMIT, workspaceRefused.failures.single().reason)
         val workspaceAccepted = Attachments.importOne(
-            ws, JVM_GATE, "b", { Attachments.MIN_FREE }, { overDefaultWorkspace }, { bytes(1) },
+            ws, JVM_GATE, "b", { AttachmentRules.MIN_FREE }, { overDefaultWorkspace }, { bytes(1) },
             limits = AttachmentLimits(maxFileBytes = 4L shl 20, workspaceMaxBytes = 8L shl 30),
         )
         assertEquals(listOf("/workspace/inbox/b" to 1L), workspaceAccepted.added)
@@ -93,7 +96,7 @@ class TaskAttachmentImportTest {
         })
         val result = Attachments.importBatch(
             ws, gate, sequenceOf("blocked" to { bytes(1) }, "clean" to { bytes(2) }, "oversized" to { bytes(9) }),
-            freeBytes = { Attachments.MIN_FREE }, workspaceBytes = { 0 }, limits = AttachmentLimits(maxFileBytes = 8),
+            freeBytes = { AttachmentRules.MIN_FREE }, workspaceBytes = { 0 }, limits = AttachmentLimits(maxFileBytes = 8),
         )
         assertTrue(result.added.isEmpty())
         assertEquals(listOf(AttachmentFailure("oversized", AttachmentFailureReason.TOO_LARGE)), result.failures)
@@ -104,7 +107,7 @@ class TaskAttachmentImportTest {
 
     @Test fun handlesSuccessIoFailureAndCancellation() = runBlocking {
         val ws = temp.newFolder()
-        suspend fun copy(open: () -> InputStream) = Attachments.importOne(ws, JVM_GATE, "input", { Attachments.MIN_FREE }, { 0 }, open)
+        suspend fun copy(open: () -> InputStream) = Attachments.importOne(ws, JVM_GATE, "input", { AttachmentRules.MIN_FREE }, { 0 }, open)
         val success = copy { bytes(3) }
         assertEquals(listOf("/workspace/inbox/input" to 3L), success.added)
         assertTrue(success.failures.isEmpty())

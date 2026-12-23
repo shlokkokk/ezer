@@ -24,6 +24,7 @@ import java.io.File
 import java.lang.reflect.Proxy
 import com.shlok.ezer.core.device.access.AppAccessPolicy
 import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.contracts.WorkspaceKey
 
 @RunWith(AndroidJUnit4::class)
 class SkillScriptsDeviceTest {

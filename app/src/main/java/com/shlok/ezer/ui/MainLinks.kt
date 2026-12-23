@@ -4,7 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import com.shlok.ezer.cap.sandbox.AttachmentFailure
+import com.shlok.ezer.contracts.AttachmentFailure
 import com.shlok.ezer.chat.SharedDraft
 
 private const val GITHUB_APP_PACKAGE = "com.github.android"

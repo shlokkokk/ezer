@@ -1,6 +1,7 @@
 package com.shlok.ezer.cap.sandbox
 
 import com.shlok.ezer.cap.OutputCollector
+import com.shlok.ezer.contracts.EnvNames
 import com.shlok.ezer.core.cap.sandbox.SANDBOX_WORKSPACE_MAX_BYTES
 import com.shlok.ezer.core.net.LocalHosts
 import com.shlok.ezer.core.workspace.SandboxPaths
@@ -20,18 +21,6 @@ object ProcRunner {
     const val PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
     
     const val NO_PROXY = LocalHosts.NO_PROXY
-    
-    private val ENV_NAME = Regex("[A-Za-z_][A-Za-z0-9_]*")
-    
-    private val RESERVED_ENV = setOf(
-        "PROOT_LOADER", "PROOT_TMP_DIR", "HOME", "PATH", "LANG", "TMPDIR", "TZ",
-        "EZER_BRIDGE", "EZER_TOKEN", "EZER_CONVERSATION", "TERM", "HISTFILE",
-        "http_proxy", "https_proxy", "all_proxy", "no_proxy",
-        "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY",
-    )
-
-    
-    fun isAllowedEnvName(name: String): Boolean = ENV_NAME.matches(name) && name !in RESERVED_ENV
 
     
     fun argv(
@@ -96,7 +85,7 @@ object ProcRunner {
             put("NO_PROXY", NO_PROXY)
         }
         extra.forEach { (name, value) ->
-            require(isAllowedEnvName(name)) { "Invalid environment variable name" }
+            require(EnvNames.allowed(name)) { "Invalid environment variable name" }
             require(!value.contains('\u0000')) { "Environment values cannot contain NUL" }
             put(name, value)
         }

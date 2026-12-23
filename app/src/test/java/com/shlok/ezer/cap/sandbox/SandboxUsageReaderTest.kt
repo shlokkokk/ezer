@@ -9,6 +9,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import java.nio.file.Files
+import com.shlok.ezer.contracts.WorkspaceKey
 
 class SandboxUsageReaderTest {
     private val tmp: File = Files.createTempDirectory("usage").toFile()

@@ -1,6 +1,6 @@
 package com.shlok.ezer.chat
 
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.contracts.WorkspaceKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

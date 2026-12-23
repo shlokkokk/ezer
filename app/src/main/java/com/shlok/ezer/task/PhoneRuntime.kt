@@ -19,7 +19,7 @@ import com.shlok.ezer.cap.phone.display.PipInput
 import com.shlok.ezer.cap.phone.shell.AppAudioKey
 import com.shlok.ezer.cap.sandbox.AndroidSandbox
 import com.shlok.ezer.cap.sandbox.SandboxDirs
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.cap.phone.display.scaleTouchToDisplay
 import com.shlok.ezer.core.agent.RunProgress
 import com.shlok.ezer.core.agent.TaskState

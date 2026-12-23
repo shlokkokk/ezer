@@ -1,5 +1,5 @@
 package com.shlok.ezer.chat.ui
-import com.shlok.ezer.cap.sandbox.AttachmentFailure
+import com.shlok.ezer.contracts.AttachmentFailure
 import com.shlok.ezer.chat.ConversationSummary
 import com.shlok.ezer.chat.CurrentChat
 import com.shlok.ezer.chat.SharedDraft

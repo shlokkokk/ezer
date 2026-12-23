@@ -56,7 +56,7 @@ class RemoteTaskRecoveryDeviceTest {
     @Test fun versionOneReceiptsUpgradeWithoutLosingResultsOrSingleUseFileRequests() {
         val name = "receipts-migration-" + UUID.randomUUID()
         val now = System.currentTimeMillis()
-        val item = com.shlok.ezer.cap.sandbox.SharedFile("result.csv", 3, "Downloads/Ezer", "content://exports/7")
+        val item = com.shlok.ezer.contracts.SharedFile("result.csv", 3, "Downloads/Ezer", "content://exports/7")
         val task = RemoteTask("files", "mcp-files", "original goal", now, null)
         try {
             app.openOrCreateDatabase(name, 0, null).use { db ->

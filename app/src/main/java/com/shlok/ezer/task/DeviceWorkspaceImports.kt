@@ -7,7 +7,8 @@ import com.shlok.ezer.cap.sandbox.AndroidSandbox
 import com.shlok.ezer.cap.sandbox.AttachmentLimits
 import com.shlok.ezer.cap.sandbox.Attachments
 import com.shlok.ezer.cap.sandbox.SandboxDirs
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.contracts.WorkspaceKey
+import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.core.workspace.DeviceFileImport
 import com.shlok.ezer.core.workspace.SandboxError
 import kotlinx.coroutines.Dispatchers
@@ -65,7 +66,7 @@ internal class DeviceWorkspaceImports(
             if (existing != null) return DeviceFileImport(existing.workspacePath, existing.size)
         }
         val root = dirs.workspace(key)
-        val result = Attachments.importOne(root, dirs.gate, Attachments.safeName(name),
+        val result = Attachments.importOne(root, dirs.gate, AttachmentRules.safeName(name),
             freeBytes, { AndroidSandbox.treeBytes(root.toPath()) }, open,
             onCopied = { (workspacePath, size) ->
                 val stable = initial?.takeIf { it == metadata() && it.size == size }

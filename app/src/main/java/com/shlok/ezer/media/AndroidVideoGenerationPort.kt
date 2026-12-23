@@ -3,9 +3,9 @@ package com.shlok.ezer.media
 import android.content.Context
 import android.media.MediaMetadataRetriever
 import android.webkit.MimeTypeMap
-import com.shlok.ezer.cap.sandbox.Attachments
 import com.shlok.ezer.cap.sandbox.SandboxDirs
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.contracts.WorkspaceKey
+import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.contracts.WorkspaceLookup
 import com.shlok.ezer.core.cap.video.VideoTake
 import com.shlok.ezer.core.cap.video.VideoError
@@ -167,7 +167,7 @@ class AndroidVideoGenerationPort(
     }
 
     private fun baseName(prompt: String): String {
-        val safe = Attachments.safeName(prompt.lineSequence().firstOrNull().orEmpty().take(24)).ifBlank { "video" }
+        val safe = AttachmentRules.safeName(prompt.lineSequence().firstOrNull().orEmpty().take(24)).ifBlank { "video" }
         return if (safe.substringAfterLast('.', "").isEmpty()) "$safe.mp4" else safe
     }
 

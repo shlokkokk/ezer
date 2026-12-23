@@ -1,4 +1,4 @@
-package com.shlok.ezer.cap.sandbox
+package com.shlok.ezer.contracts
 
 import kotlinx.serialization.Serializable
 

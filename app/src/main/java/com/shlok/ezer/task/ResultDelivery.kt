@@ -1,7 +1,7 @@
 package com.shlok.ezer.task
 
 import com.shlok.ezer.R
-import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.run.Channel
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery

@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class RecoverySettings(private val prefs: SharedPreferences) : RecoveryConsentStore, com.shlok.ezer.cap.phone.setup.RecoveryAccess {
+class RecoverySettings(private val prefs: SharedPreferences) : RecoveryConsentStore, com.shlok.ezer.contracts.RecoveryAccess {
     private val _consent = MutableStateFlow(read())
     override val consent: StateFlow<RecoveryConsent> = _consent.asStateFlow()
 

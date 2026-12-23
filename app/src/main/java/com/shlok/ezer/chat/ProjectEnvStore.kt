@@ -1,6 +1,5 @@
 package com.shlok.ezer.chat
 
-import com.shlok.ezer.cap.sandbox.ProcRunner
 import com.shlok.ezer.core.workspace.AtomicFiles
 import com.shlok.ezer.settings.KeyCipher
 import kotlinx.serialization.json.Json
@@ -9,6 +8,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
+import com.shlok.ezer.contracts.EnvNames
 
 class ProjectEnvStore(private val dir: File, private val cipher: KeyCipher) {
     private val cache = HashMap<String, Map<String, String>>()
@@ -31,7 +31,7 @@ class ProjectEnvStore(private val dir: File, private val cipher: KeyCipher) {
     fun set(projectId: String, vars: Map<String, String>): Result<Unit> = runCatching {
         require(ProjectStore.isValidId(projectId)) { "invalid project id" }
         vars.forEach { (k, v) ->
-            require(ProcRunner.isAllowedEnvName(k)) { k }
+            require(EnvNames.allowed(k)) { k }
             require('\u0000' !in v) { k }
         }
         val f = file(projectId)
@@ -76,7 +76,7 @@ class ProjectEnvStore(private val dir: File, private val cipher: KeyCipher) {
                 if (line.isBlank() || line.trimStart().startsWith("#")) return@forEachIndexed
                 val eq = line.indexOf('=')
                 val name = if (eq > 0) line.substring(0, eq).trim() else ""
-                require(ProcRunner.isAllowedEnvName(name)) { (i + 1).toString() }
+                require(EnvNames.allowed(name)) { (i + 1).toString() }
                 out[name] = line.substring(eq + 1)
             }
             out

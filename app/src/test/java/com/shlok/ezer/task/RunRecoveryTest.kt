@@ -19,7 +19,7 @@ import com.shlok.ezer.core.run.StoredRun
 import com.shlok.ezer.core.run.DeliveryRecord
 import com.shlok.ezer.core.run.DeliveryState
 import com.shlok.ezer.core.run.MemoryOutboxStore
-import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.contracts.SharedFile
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest

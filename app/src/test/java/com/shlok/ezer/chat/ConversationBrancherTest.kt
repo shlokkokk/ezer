@@ -2,7 +2,8 @@ package com.shlok.ezer.chat
 
 import com.shlok.ezer.cap.sandbox.JVM_GATE
 import com.shlok.ezer.cap.sandbox.SandboxDirs
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.cap.sandbox.SandboxWorkspaceFiles
+import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.core.workspace.SandboxTree
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -160,9 +161,9 @@ class ConversationBrancherTest {
         File(sharedDir, "inbox").mkdirs()
         File(sharedDir, "inbox/doc.txt").writeText("shared-content")
 
-        val branchWorkspace = AndroidBranchWorkspace(dirs) { id ->
+        val branchWorkspace = AndroidBranchWorkspace(SandboxWorkspaceFiles(dirs) { id ->
             if (id == "c1" || id == "c2") sharedKey else WorkspaceKey.Conversation(id)
-        }
+        })
 
         assertNull(branchWorkspace.copyInbox("c1", "c2"))
 
@@ -178,7 +179,7 @@ class ConversationBrancherTest {
         File(source, "out/images").mkdirs()
         File(source, "out/images/cat.png").writeText("IMG")
 
-        assertEquals(BranchCopyResult(copied = 2), AndroidBranchWorkspace(dirs).copyInbox("src", "dst"))
+        assertEquals(BranchCopyResult(copied = 2), AndroidBranchWorkspace(SandboxWorkspaceFiles(dirs)).copyInbox("src", "dst"))
 
         val target = dirs.workspace(WorkspaceKey.Conversation("dst"))
         assertEquals("D", File(target, "inbox/doc.txt").readText())
@@ -191,7 +192,7 @@ class ConversationBrancherTest {
         File(source, "out/images").mkdirs()
         File(source, "out/images/cat.png").writeText("IMG")
 
-        assertEquals(BranchCopyResult(copied = 1), AndroidBranchWorkspace(dirs).copyInbox("src", "dst"))
+        assertEquals(BranchCopyResult(copied = 1), AndroidBranchWorkspace(SandboxWorkspaceFiles(dirs)).copyInbox("src", "dst"))
 
         val target = dirs.workspace(WorkspaceKey.Conversation("dst"))
         assertEquals("IMG", File(target, "out/images/cat.png").readText())
@@ -206,7 +207,7 @@ class ConversationBrancherTest {
         File(source, "out/video").mkdirs()
         File(source, "out/video/clip.mp4").writeText("VID")
 
-        assertEquals(BranchCopyResult(copied = 2), AndroidBranchWorkspace(dirs).copyInbox("src", "dst"))
+        assertEquals(BranchCopyResult(copied = 2), AndroidBranchWorkspace(SandboxWorkspaceFiles(dirs)).copyInbox("src", "dst"))
 
         val target = dirs.workspace(WorkspaceKey.Conversation("dst"))
         assertEquals("AUD", File(target, "out/audio/line.wav").readText())
@@ -221,7 +222,7 @@ class ConversationBrancherTest {
             File(source, "$dir/$name").writeText(name)
         }
 
-        assertEquals(BranchCopyResult(copied = 4), AndroidBranchWorkspace(dirs).copyInbox("src", "dst"))
+        assertEquals(BranchCopyResult(copied = 4), AndroidBranchWorkspace(SandboxWorkspaceFiles(dirs)).copyInbox("src", "dst"))
 
         val target = dirs.workspace(WorkspaceKey.Conversation("dst"))
         assertEquals("cat.png", File(target, "out/images/cat.png").readText())
@@ -236,7 +237,7 @@ class ConversationBrancherTest {
         File(source, "out/images").mkdirs()
         File(source, "out/images/cat.png").writeBytes(ByteArray(600))
 
-        val result = AndroidBranchWorkspace(dirs).copyInbox("src", "dst", maxBytes = 100)
+        val result = AndroidBranchWorkspace(SandboxWorkspaceFiles(dirs)).copyInbox("src", "dst", maxBytes = 100)
 
         assertEquals(BranchCopyResult(copied = 1, truncated = true), result)
         val target = dirs.workspace(WorkspaceKey.Conversation("dst"))
@@ -263,9 +264,9 @@ class ConversationBrancherTest {
         File(sharedDir, "inbox").mkdirs()
         File(sharedDir, "inbox/doc.txt").writeText("shared-content")
 
-        val branchWorkspace = AndroidBranchWorkspace(dirs) { id ->
+        val branchWorkspace = AndroidBranchWorkspace(SandboxWorkspaceFiles(dirs) { id ->
             if (id == "c1" || id == "c2") sharedKey else WorkspaceKey.Conversation(id)
-        }
+        })
 
         assertEquals(
             listOf(

@@ -17,8 +17,8 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.InputStream
 import java.security.MessageDigest
-
-class FileTooLarge(val bytes: Long) : Exception("file is larger than ${ShareRules.MAX_BYTES shr 20} MB")
+import com.shlok.ezer.contracts.SharedFile
+import com.shlok.ezer.contracts.FileTooLarge
 
 class ShareExporter(private val context: Context) {
     

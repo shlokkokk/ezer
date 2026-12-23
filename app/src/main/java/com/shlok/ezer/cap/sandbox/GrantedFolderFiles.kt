@@ -24,6 +24,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.contracts.FolderWriteAccess
+import com.shlok.ezer.contracts.GrantedFolderStore
 
 private const val EXTERNAL = "com.android.externalstorage.documents"
 private const val DOWNLOADS = "com.android.providers.downloads.documents"
@@ -49,24 +51,6 @@ internal fun folderPage(entries: Sequence<DeviceFileEntry?>, cursor: String?, li
     val page = selected.entries.take(limit)
     val next = if (selected.size > limit) page.last().key else null
     return DeviceFilePage(page.mapNotNull { it.value }, next, next != null || omitted || page.any { it.value == null })
-}
-
-/** Access level for a user-granted SAF folder root. */
-enum class FolderWriteAccess {
-    ProviderReadOnly, ReadOnly, ReadWrite;
-
-    val writable get() = this == ReadWrite
-
-    fun requireWritable() {
-        if (!writable) throw SandboxError("folder_access_denied", "This folder is read-only. Work on a workspace copy.", true)
-    }
-}
-
-/** Narrow store contract so `cap.sandbox` does not depend on `settings`. */
-interface GrantedFolderStore {
-    fun writeAccess(path: String, writeGranted: Boolean, supportsCreate: Boolean): FolderWriteAccess
-    fun setWriteEnabled(root: String, enabled: Boolean)
-    fun forgetFolder(root: String)
 }
 
 /** Supplied by the app shell in `Application.onCreate()`. */

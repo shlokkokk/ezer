@@ -1,7 +1,7 @@
 package com.shlok.ezer.files.ui
 
 import com.shlok.ezer.chat.FileSource
-import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.contracts.SharedFile
 
 internal object LibrarySelection {
     fun inputKey(conversationId: String, path: String): String = "in:$conversationId:$path"

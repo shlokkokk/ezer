@@ -14,7 +14,7 @@ import com.shlok.ezer.backup.ui.BackupScreen
 import com.shlok.ezer.browser.UserBrowser
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.capsule.CapsuleMode
 import com.shlok.ezer.capsule.CapsulePrefs
 import com.shlok.ezer.capsule.CapsuleSetup

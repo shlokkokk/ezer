@@ -15,7 +15,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.contracts.WorkspaceKey
 import androidx.compose.runtime.mutableStateOf
 import com.shlok.ezer.chat.DeleteImpact
 import com.shlok.ezer.chat.Project

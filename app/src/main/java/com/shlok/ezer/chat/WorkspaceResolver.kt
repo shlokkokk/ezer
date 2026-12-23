@@ -1,7 +1,7 @@
 package com.shlok.ezer.chat
 
 import android.content.Context
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.contracts.WorkspaceLookup
 import java.util.concurrent.ConcurrentHashMap
 

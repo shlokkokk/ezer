@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.UserManager
 import android.provider.Settings
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
+import com.shlok.ezer.contracts.RecoveryAccess
 import com.shlok.ezer.core.device.shell.A11yLossRecord
 import com.shlok.ezer.core.device.shell.A11yObservation
 import com.shlok.ezer.core.device.shell.A11yStartCheck

@@ -19,6 +19,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.shlok.ezer.contracts.WorkspaceKey
 
 class SandboxUsageConcurrencyTest {
     private val tmp = Files.createTempDirectory("usage-concurrency").toFile()

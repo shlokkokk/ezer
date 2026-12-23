@@ -1,7 +1,7 @@
 package com.shlok.ezer.chat
 
-import com.shlok.ezer.cap.sandbox.AttachmentFailureReason
-import com.shlok.ezer.cap.sandbox.Attachments
+import com.shlok.ezer.contracts.AttachmentFailureReason
+import com.shlok.ezer.contracts.AttachmentRules
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
 import org.junit.Rule
@@ -23,7 +23,7 @@ class SharedDraftSizeTierTest {
         val directory = tmp.newFolder()
         val store = SharedDraftStore(directory)
         val file = largeFile(store.attachmentFile("large.bin")!!)
-        assertTrue(file.length() > Attachments.MAX_BYTES)
+        assertTrue(file.length() > AttachmentRules.MAX_BYTES)
         val draft = SharedDraft("conversation", "analyze", listOf(
             SharedDraftAttachment(file.name, file.name, file.length(), photo = false),
         ))
@@ -50,7 +50,7 @@ class SharedDraftSizeTierTest {
         val failedDestination = File(directory, "rejected.bin")
         val error = runCatching {
             source.inputStream().use {
-                SharedDraftCopy.copy(it, temporary, failedDestination, maxBytes = Attachments.MAX_BYTES) { 10L shl 30 }
+                SharedDraftCopy.copy(it, temporary, failedDestination, maxBytes = AttachmentRules.MAX_BYTES) { 10L shl 30 }
             }
         }.exceptionOrNull()
         assertEquals(AttachmentFailureReason.TOO_LARGE, (error as? SharedDraftCopyException)?.reason)

@@ -1,11 +1,11 @@
 package com.shlok.ezer.settings
 
 import android.content.Context
-import com.shlok.ezer.cap.web.WebProxy
 import com.shlok.ezer.core.net.NetProxy
 import com.shlok.ezer.core.net.ProxyAddress
 import com.shlok.ezer.core.workspace.AtomicFiles
 import java.io.File
+import com.shlok.ezer.contracts.WebProxyOwner
 
 class NetProxyStore(
     private val dir: File,
@@ -72,7 +72,7 @@ class NetProxyStore(
         fun get(context: Context): NetProxyStore = instance ?: synchronized(this) {
             instance ?: NetProxyStore(
                 File(context.applicationContext.filesDir, "settings"), KeystoreKeyCipher(KEY_ALIAS), KeystoreKeyCipher(LEGACY_KEY_ALIAS),
-                onChange = { NetProxy.shared.changed(); WebProxy.apply(context.applicationContext) },
+                onChange = { NetProxy.shared.changed(); WebProxyOwner.of(context).applyWebProxy() },
             ).also { store ->
                 instance = store
                 NetProxy.sharedSource = store::get

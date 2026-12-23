@@ -2,7 +2,7 @@ package com.shlok.ezer.chat
 
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.learn.memory.MemoryNote
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.learn.skills.SkillNote

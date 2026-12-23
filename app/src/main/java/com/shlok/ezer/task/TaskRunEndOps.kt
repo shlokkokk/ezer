@@ -13,7 +13,7 @@ import com.shlok.ezer.R
 import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.contracts.SharedAttachment
 import com.shlok.ezer.contracts.TaskMemoryAccess
-import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.agent.Conversation
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn

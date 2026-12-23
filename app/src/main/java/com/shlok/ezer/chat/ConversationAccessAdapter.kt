@@ -1,7 +1,7 @@
 package com.shlok.ezer.chat
 
 import android.content.Context
-import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.contracts.ConversationBrief
 import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.contracts.MainModelRef

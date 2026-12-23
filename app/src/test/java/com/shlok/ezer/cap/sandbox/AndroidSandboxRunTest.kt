@@ -12,6 +12,8 @@ import org.junit.Assert.fail
 import org.junit.Test
 import java.io.File
 import java.nio.file.Files
+import com.shlok.ezer.contracts.WorkspaceKey
+import com.shlok.ezer.contracts.FileTooLarge
 
 @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
 class AndroidSandboxRunTest {
@@ -124,7 +126,7 @@ class AndroidSandboxRunTest {
         val calls = mutableListOf<Pair<String, String>>()
         var fail: Exception? = null
         val sb = AndroidSandbox(dirs, { SandboxStatus.Ready(false) }, { emptyList() }, exporter = { g, n ->
-            calls += String(g.read(0, 100)) to n; fail?.let { throw it }; com.shlok.ezer.cap.sandbox.SharedFile(n, g.size, "Download/Ezer/$n", "content://x")
+            calls += String(g.read(0, 100)) to n; fail?.let { throw it }; com.shlok.ezer.contracts.SharedFile(n, g.size, "Download/Ezer/$n", "content://x")
         })
         val f = sb.hostPath("c1", "out/a.txt", forWrite = true)!!.apply { parentFile?.mkdirs(); writeText("a") }
         assertEquals("Download/Ezer/a.txt", sb.share(f, "a.txt"))

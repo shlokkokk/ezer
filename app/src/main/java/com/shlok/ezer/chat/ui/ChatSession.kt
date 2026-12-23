@@ -1,11 +1,11 @@
 package com.shlok.ezer.chat.ui
-import com.shlok.ezer.cap.sandbox.AttachmentFailure
+import com.shlok.ezer.contracts.AttachmentFailure
 import com.shlok.ezer.chat.BranchCopyResult
 import com.shlok.ezer.chat.CurrentChat
 import com.shlok.ezer.chat.DeleteBatch
 import com.shlok.ezer.chat.SharedDraft
 import com.shlok.ezer.chat.SharedDraftAttachment
-import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.core.agent.Turn

@@ -13,7 +13,7 @@ import com.shlok.ezer.core.run.ChannelPairing
 import com.shlok.ezer.core.net.NetProxy
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.cap.sandbox.Attachments
+import com.shlok.ezer.contracts.AttachmentRules
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -51,8 +51,8 @@ class DiscordRuntime(
     override val channel = DiscordChannel(
         api = api,
         store = store,
-        images = androidDiscordImages(context, api) { Attachments.MAX_BYTES },
-        imageDownloadLimit = { Attachments.MAX_BYTES },
+        images = androidDiscordImages(context, api) { AttachmentRules.MAX_BYTES },
+        imageDownloadLimit = { AttachmentRules.MAX_BYTES },
         imageFailureText = { tr(R.string.discord_image_download_failed) },
         activeAsk = ::activeAsk,
         reportImageFailure = ::reportNotice,

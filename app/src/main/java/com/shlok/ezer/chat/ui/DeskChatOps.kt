@@ -3,7 +3,7 @@ package com.shlok.ezer.chat.ui
 import com.shlok.ezer.R
 import com.shlok.ezer.chat.BranchWorkspace
 import com.shlok.ezer.chat.RetryAttachmentStatus
-import com.shlok.ezer.cap.sandbox.SharedFile
+import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.chat.ChatReduce
 import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.Turn

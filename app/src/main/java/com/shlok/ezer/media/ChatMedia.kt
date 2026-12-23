@@ -6,7 +6,7 @@ import android.graphics.Bitmap
 import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
 import com.shlok.ezer.cap.sandbox.SandboxDirs
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.cap.web.UploadStaging
 import com.shlok.ezer.contracts.WorkspaceLookup
 import com.shlok.ezer.core.workspace.SandboxPaths

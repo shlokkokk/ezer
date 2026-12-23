@@ -2,7 +2,8 @@ package com.shlok.ezer.frontdesk
 
 import com.shlok.ezer.cap.sandbox.JVM_GATE
 import com.shlok.ezer.cap.sandbox.SandboxDirs
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.cap.sandbox.SandboxWorkspaceFiles
+import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.chat.AndroidBranchWorkspace
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.core.agent.TaskState
@@ -110,7 +111,7 @@ class DeskRegistryTest {
 
         assertEquals(
             listOf("/workspace/inbox/a.pdf" to 5L, "/workspace/inbox/notes/b.txt" to 2L),
-            carryInboxFiles(AndroidBranchWorkspace(dirs), "p", "c"),
+            carryInboxFiles(AndroidBranchWorkspace(SandboxWorkspaceFiles(dirs)), "p", "c"),
         )
         val child = dirs.workspace(WorkspaceKey.Conversation("c"))
         assertEquals("PDF-1", File(child, "inbox/a.pdf").readText())
@@ -123,7 +124,7 @@ class DeskRegistryTest {
         val shared = WorkspaceKey.Project("proj")
         File(dirs.workspace(shared), "inbox").mkdirs()
         File(dirs.workspace(shared), "inbox/a.pdf").writeText("PDF-1")
-        val workspace = AndroidBranchWorkspace(dirs) { shared }
+        val workspace = AndroidBranchWorkspace(SandboxWorkspaceFiles(dirs) { shared })
 
         assertEquals(listOf("/workspace/inbox/a.pdf" to 5L), carryInboxFiles(workspace, "p", "c"))
     }

@@ -1,6 +1,7 @@
 package com.shlok.ezer.cap.sandbox
 
 import java.nio.file.Files
+import com.shlok.ezer.contracts.WorkspaceKey
 
 data class WorkspaceUsage(
     val dirName: String,

@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.*
 
-class AppAccessStore(private val file: File) : AppAccessPolicy, com.shlok.ezer.cap.phone.a11y.ScreenShareAccess {
+class AppAccessStore(private val file: File) : AppAccessPolicy, com.shlok.ezer.contracts.ScreenShareAccess {
     private val mutable = MutableStateFlow(load())
     val state = mutable.asStateFlow()
     @Volatile var sensitiveUi: Boolean = false

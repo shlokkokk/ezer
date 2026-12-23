@@ -12,15 +12,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.contracts.ScreenShareAccess
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
-
-/** Narrow contract used by the screen-share consent overlay so `cap` does not depend on `settings`. */
-interface ScreenShareAccess {
-    fun protectUi(): AutoCloseable
-    fun setShareAllowed(pkg: String, allowed: Boolean)
-    fun setBlocked(pkg: String, blocked: Boolean)
-}
 
 /** Optional theme wrapper supplied by the app shell for accessibility overlay windows. */
 @Volatile

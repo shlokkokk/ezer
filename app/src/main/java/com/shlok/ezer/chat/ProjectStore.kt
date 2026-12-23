@@ -1,7 +1,7 @@
 package com.shlok.ezer.chat
 
 import android.content.Context
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
+import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.core.workspace.AtomicFiles
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow

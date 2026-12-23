@@ -22,6 +22,7 @@ import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.attribute.PosixFilePermissions
 import java.security.MessageDigest
+import com.shlok.ezer.contracts.WorkspaceKey
 
 class RootfsInstallerTest {
     @get:Rule val texts = EnglishTexts()

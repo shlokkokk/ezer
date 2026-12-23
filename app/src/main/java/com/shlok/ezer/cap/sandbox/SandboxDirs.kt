@@ -11,6 +11,7 @@ import java.security.MessageDigest
 import com.shlok.ezer.core.workspace.SandboxTree
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.contracts.WorkspaceKey
 
 class SandboxDirs internal constructor(
     val root: File, val tmp: File, val nativeDir: File,

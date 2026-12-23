@@ -21,6 +21,8 @@ import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.util.Collections
 import java.util.UUID
+import com.shlok.ezer.contracts.SharedFile
+import com.shlok.ezer.contracts.WorkspaceKey
 
 @RunWith(AndroidJUnit4::class)
 class BridgeDeviceTest {

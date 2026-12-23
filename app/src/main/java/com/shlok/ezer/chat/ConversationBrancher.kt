@@ -1,8 +1,6 @@
 package com.shlok.ezer.chat
 
 import android.content.Context
-import com.shlok.ezer.cap.sandbox.SandboxDirs
-import com.shlok.ezer.cap.sandbox.WorkspaceKey
 import com.shlok.ezer.core.workspace.SandboxPaths
 import com.shlok.ezer.core.workspace.SandboxError
 import com.shlok.ezer.core.workspace.WorkspaceFileGate
@@ -18,6 +16,7 @@ import java.nio.file.Path
 import java.nio.file.Paths
 import java.nio.file.StandardOpenOption
 import java.util.UUID
+import com.shlok.ezer.contracts.WorkspaceFiles
 
 data class BranchCopyResult(
     val copied: Int,
@@ -56,25 +55,20 @@ interface BranchWorkspace {
     }
 }
 
-class AndroidBranchWorkspace(
-    private val dirs: SandboxDirs,
-    private val resolveWorkspace: (String) -> WorkspaceKey = WorkspaceKey::Conversation,
-) : BranchWorkspace {
-    constructor(context: Context) : this(SandboxDirs(context), WorkspaceResolver.resolver(context))
+class AndroidBranchWorkspace(private val files: WorkspaceFiles) : BranchWorkspace {
+    constructor(context: Context) : this(WorkspaceFiles.of(context))
 
     override suspend fun copyInbox(sourceId: String, targetId: String, maxBytes: Long): BranchCopyResult? =
-        dirs.tree.shared {
+        files.tree.shared {
             withContext(Dispatchers.IO) {
-                val src = resolveWorkspace(sourceId)
-                val dst = resolveWorkspace(targetId)
+                val src = files.dirOf(sourceId)
+                val dst = files.dirOf(targetId)
                 if (src == dst) return@withContext null
-                val srcDir = dirs.workspace(src)
-                val dstDir = dirs.workspace(dst)
                 val results = listOfNotNull(
-                    copyInboxTree(srcDir, dstDir, maxBytes),
-                    copyGeneratedAudioTree(srcDir, dstDir, maxBytes),
-                    copyGeneratedImagesTree(srcDir, dstDir, maxBytes),
-                    copyGeneratedVideoTree(srcDir, dstDir, maxBytes),
+                    copyInboxTree(src, dst, maxBytes),
+                    copyGeneratedAudioTree(src, dst, maxBytes),
+                    copyGeneratedImagesTree(src, dst, maxBytes),
+                    copyGeneratedVideoTree(src, dst, maxBytes),
                 )
                 if (results.isEmpty()) return@withContext null
                 BranchCopyResult(
@@ -87,32 +81,32 @@ class AndroidBranchWorkspace(
 
     override suspend fun copyInboxForRetry(
         sourceId: String, targetId: String, paths: List<String>, maxBytes: Long,
-    ): List<RetryAttachmentResult> = dirs.tree.shared {
+    ): List<RetryAttachmentResult> = files.tree.shared {
         withContext(Dispatchers.IO) {
-            val src = resolveWorkspace(sourceId)
-            val dst = resolveWorkspace(targetId)
-            if (src == dst) return@withContext checkRetryAttachments(dirs.workspace(dst), paths, dirs.gate)
+            val src = files.dirOf(sourceId)
+            val dst = files.dirOf(targetId)
+            if (src == dst) return@withContext checkRetryAttachments(dst, paths, files.gate)
             val context = currentCoroutineContext()
-            copyRetryAttachments(dirs.workspace(src), dirs.workspace(dst), paths, maxBytes, dirs.gate) { context.ensureActive() }
+            copyRetryAttachments(src, dst, paths, maxBytes, files.gate) { context.ensureActive() }
         }
     }
 
     override suspend fun checkInboxAttachments(targetId: String, paths: List<String>): List<RetryAttachmentResult> =
-        dirs.tree.shared { withContext(Dispatchers.IO) { checkRetryAttachments(dirs.workspace(resolveWorkspace(targetId)), paths, dirs.gate) } }
+        files.tree.shared { withContext(Dispatchers.IO) { checkRetryAttachments(files.dirOf(targetId), paths, files.gate) } }
 
     
     suspend fun copyWholeInbox(
         sourceId: String,
         targetId: String,
         maxBytes: Long = BranchWorkspace.DEFAULT_MAX_BYTES,
-    ): List<RetryAttachmentResult> = dirs.tree.shared {
+    ): List<RetryAttachmentResult> = files.tree.shared {
         withContext(Dispatchers.IO) {
-            val src = resolveWorkspace(sourceId)
-            val dst = resolveWorkspace(targetId)
+            val src = files.dirOf(sourceId)
+            val dst = files.dirOf(targetId)
             val context = currentCoroutineContext()
-            val paths = inboxPaths(dirs.workspace(src)) { context.ensureActive() }
-            if (src == dst) return@withContext checkRetryAttachments(dirs.workspace(dst), paths, dirs.gate)
-            copyRetryAttachments(dirs.workspace(src), dirs.workspace(dst), paths, maxBytes, dirs.gate) { context.ensureActive() }
+            val paths = inboxPaths(src) { context.ensureActive() }
+            if (src == dst) return@withContext checkRetryAttachments(dst, paths, files.gate)
+            copyRetryAttachments(src, dst, paths, maxBytes, files.gate) { context.ensureActive() }
         }
     }
 }
