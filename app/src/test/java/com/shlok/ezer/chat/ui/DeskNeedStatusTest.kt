@@ -6,15 +6,19 @@ import com.shlok.ezer.task.TaskGate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ChatReduce
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
+import com.shlok.ezer.i18n.EnglishTexts
 import com.shlok.ezer.task.TaskService
 
 class DeskNeedStatusTest {
+    @get:Rule val texts = EnglishTexts()
+
     @Test fun takeoverKeepsReasonMessageAndPaymentLines() {
         val status = ChatReduce.needStatus(TaskState.WaitingTakeover("payment", "confirm payment", "movie ticket", "¥45", "Wanda Cinema"), { it })
         assertEquals(ExchangeStatus.NeedsTakeover("payment", "confirm payment", "movie ticket", "¥45", "Wanda Cinema"), status)
