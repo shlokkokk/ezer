@@ -103,6 +103,7 @@ tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders"
 dependencies {
     implementation(project(":core"))
     implementation(project(":platform"))
+    implementation(project(":contracts"))
     implementation(libs.protobuf.lite)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.window)
