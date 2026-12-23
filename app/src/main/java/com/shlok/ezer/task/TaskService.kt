@@ -16,6 +16,8 @@ import android.content.Intent
 import android.os.IBinder
 import com.shlok.ezer.core.action.ConfirmChoice
 import com.shlok.ezer.R
+import com.shlok.ezer.data.R as DataR
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.task.ConfirmationCopy
 import com.shlok.ezer.task.ConfirmationNotifier
@@ -284,7 +286,7 @@ class TaskService : Service() {
             val foreground = (context.applicationContext as? AppLaunchPort.Owner)?.appLaunchPort?.isForeground == true
             when (delivery) {
                 is Delivery.Result -> if (!foreground && ownResult) nm.notify(resultId, Notification.Builder(context, CHANNEL_RESULT)
-                    .setSmallIcon(R.drawable.ic_notification)
+                    .setSmallIcon(DesignR.drawable.ic_notification)
                     .setContentTitle(delivery.title)
                     .setContentText(delivery.text)
                     .setStyle(Notification.BigTextStyle().bigText(delivery.text))
@@ -292,7 +294,7 @@ class TaskService : Service() {
                     .setAutoCancel(true)
                     .build())
                 is Delivery.Notice -> nm.notify(nextResultId(), Notification.Builder(context, CHANNEL_RESULT)
-                    .setSmallIcon(R.drawable.ic_notification).setContentTitle("Ezer")
+                    .setSmallIcon(DesignR.drawable.ic_notification).setContentTitle("Ezer")
                     .setContentText(delivery.text).setContentIntent(openApp(context, delivery.threadId)).setAutoCancel(true)
                     .build())
                 is Delivery.Ask, is Delivery.Progress, is Delivery.Image -> {}
@@ -607,7 +609,7 @@ class TaskService : Service() {
             is TaskState.WaitingConfirmation -> ConfirmationCopy.title(state.request) to ConfirmationCopy.body(state.request, state.copyName ?: appLabel(state.request.app))
             is TaskState.Succeeded ->
                 if (!state.doubtful) tr(R.string.task_done) to state.answer
-                else tr(R.string.chat_unverified) to (state.note?.let { tr(R.string.task_reason, it) + "\n" }.orEmpty() + state.answer)
+                else tr(DataR.string.chat_unverified) to (state.note?.let { tr(R.string.task_reason, it) + "\n" }.orEmpty() + state.answer)
             is TaskState.Failed -> tr(R.string.task_not_done) to state.reason
             TaskState.Cancelled -> tr(R.string.task_stopped) to tr(R.string.task_stopped_body)
         }

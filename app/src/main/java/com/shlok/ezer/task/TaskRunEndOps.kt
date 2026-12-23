@@ -10,6 +10,7 @@ import android.app.PendingIntent
 import android.content.Intent
 import android.util.Log
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.contracts.SharedAttachment
 import com.shlok.ezer.contracts.TaskMemoryAccess
@@ -131,7 +132,7 @@ internal fun TaskService.keptNotification(page: com.shlok.ezer.cap.web.KeptPage)
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
     return Notification.Builder(this, CHANNEL_PROGRESS)
-        .setSmallIcon(R.drawable.ic_notification)
+        .setSmallIcon(DesignR.drawable.ic_notification)
         .setContentTitle(tr(R.string.kept_notif_title))
         .setContentText(page.host)
         .setOngoing(true)

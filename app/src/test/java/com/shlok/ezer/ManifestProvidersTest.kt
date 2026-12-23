@@ -1,5 +1,6 @@
 package com.shlok.ezer
 
+import com.shlok.ezer.design.R as DesignR
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -184,7 +185,7 @@ class ManifestProvidersTest {
 
     @Test fun capsuleTileRuntimeKeepsTheSameSystemSafeIcon() {
         val service = com.shlok.ezer.core.RepoSources().findSourceFile("capsule/CapsuleTileService.kt").readText()
-        assertTrue(service.contains("Icon.createWithResource(this, R.drawable.ic_notification)"))
+        assertTrue(service.contains("Icon.createWithResource(this, DesignR.drawable.ic_notification)"))
         assertTrue(!service.contains("Icon.createWithResource(this, R.mipmap.ic_launcher)"))
     }
 

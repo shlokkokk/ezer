@@ -1,6 +1,6 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.R
+import com.shlok.ezer.data.R
 import com.shlok.ezer.core.cap.mcp.HttpMcpEndpoint
 import com.shlok.ezer.core.cap.mcp.LegacySseMcpEndpoint
 import com.shlok.ezer.core.cap.mcp.McpCatalog

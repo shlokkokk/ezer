@@ -2,7 +2,7 @@ package com.shlok.ezer.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import com.shlok.ezer.R
+import com.shlok.ezer.data.R
 
 @Composable
 internal fun reasoningLabel(effort: String?): String = when (effort) {

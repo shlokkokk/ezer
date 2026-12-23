@@ -1,6 +1,6 @@
 package com.shlok.ezer.chat
 
-import com.shlok.ezer.R
+import com.shlok.ezer.data.R
 import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.GeneratedPhoto

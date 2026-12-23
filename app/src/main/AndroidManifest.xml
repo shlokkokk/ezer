@@ -470,15 +470,6 @@
                 android:value="Keeps user-enabled computer access available through a private-network or USB endpoint, or an outbound connection to the user's remote gateway, so authorized clients can hand tasks to the app" />
         </service>
 
-        
-        <service
-            android:name=".settings.ChatGptSignInService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Keeps sign-in alive while the user finishes account login in the external browser, for a loopback callback or device-code polling" />
-        </service>
 
         
         <service
@@ -508,16 +499,6 @@
                 android:resource="@xml/video_playback_files" />
         </provider>
 
-        
-        <provider
-            android:name=".chat.AttachFilesProvider"
-            android:authorities="${applicationId}.attachfiles"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/attach_files" />
-        </provider>
 
         
         <provider

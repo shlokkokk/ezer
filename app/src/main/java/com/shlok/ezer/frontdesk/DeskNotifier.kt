@@ -4,7 +4,7 @@ import com.shlok.ezer.diag.EzerLog
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
-import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.Turn
@@ -55,7 +55,7 @@ class DeskNotifier(
                 val channel = if (notice.needsYou) TaskService.CHANNEL_ATTENTION else TaskService.CHANNEL_RESULT
                 context.getSystemService(NotificationManager::class.java).notify(TaskService.nextResultId(),
                     Notification.Builder(context, channel)
-                        .setSmallIcon(R.drawable.ic_notification)
+                        .setSmallIcon(DesignR.drawable.ic_notification)
                         .setContentTitle(notice.title)
                         .setContentText(notice.text)
                         .setStyle(Notification.BigTextStyle().bigText(notice.text))

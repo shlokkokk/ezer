@@ -3,7 +3,7 @@ package com.shlok.ezer.chat
 import com.shlok.ezer.diag.EzerLog
 import android.content.Context
 import android.widget.Toast
-import com.shlok.ezer.R
+import com.shlok.ezer.data.R
 import com.shlok.ezer.core.screen.user.CapturedScreen
 import com.shlok.ezer.core.screen.user.UserScreenMessage
 import com.shlok.ezer.i18n.tr

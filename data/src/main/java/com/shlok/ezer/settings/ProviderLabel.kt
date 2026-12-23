@@ -1,6 +1,6 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.R
+import com.shlok.ezer.data.R
 import com.shlok.ezer.i18n.tr
 
 /** The provider name shown to the user, with the nickname or the Cloudflare account when there is one. */

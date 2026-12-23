@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.cap.sandbox.SandboxStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -55,7 +56,7 @@ open class SandboxForeground : Service() {
     }
 
     private fun notification(percent: Int?): Notification = Notification.Builder(this, CHANNEL)
-        .setSmallIcon(R.drawable.ic_notification)
+        .setSmallIcon(DesignR.drawable.ic_notification)
         .setContentTitle(tr(R.string.notif_preparing))
         .apply { if (percent != null) setProgress(100, percent, false) }
         .setOngoing(true)

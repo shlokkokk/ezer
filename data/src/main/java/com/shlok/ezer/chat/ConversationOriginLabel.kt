@@ -1,6 +1,6 @@
 package com.shlok.ezer.chat
 
-import com.shlok.ezer.R
+import com.shlok.ezer.data.R
 import com.shlok.ezer.i18n.tr
 
 internal fun originLabel(origin: ConversationSummary.Origin?): String? = when (origin) {

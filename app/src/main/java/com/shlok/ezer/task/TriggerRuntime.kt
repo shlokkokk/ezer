@@ -13,6 +13,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.trigger.Scheduled
@@ -75,7 +76,7 @@ object TriggerRuntime {
         val open = PendingIntent.getActivity(context, PROMPTED.hashCode(), exactAlarmSettings(context),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         return runCatching { notifications.notify(PROMPTED.hashCode(), Notification.Builder(context, TaskService.CHANNEL_RESULT)
-            .setSmallIcon(R.drawable.ic_notification).setContentTitle(ExactAlarmGuide.TITLE)
+            .setSmallIcon(DesignR.drawable.ic_notification).setContentTitle(ExactAlarmGuide.TITLE)
             .setContentText(ExactAlarmGuide.BODY).setStyle(Notification.BigTextStyle().bigText(ExactAlarmGuide.BODY))
             .setContentIntent(open).setAutoCancel(true).build()) }
             .onFailure { EzerLog.w("EzerTrigger", "exact alarm prompt failed", it) }.isSuccess
@@ -321,7 +322,7 @@ object TriggerRuntime {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         if (notifications.areNotificationsEnabled()) {
             runCatching { notifications.notify(key.hashCode(), Notification.Builder(context, TaskService.CHANNEL_RESULT)
-                .setSmallIcon(R.drawable.ic_notification).setContentTitle(title)
+                .setSmallIcon(DesignR.drawable.ic_notification).setContentTitle(title)
                 .setContentText(text).setStyle(Notification.BigTextStyle().bigText(text))
                 .setContentIntent(open).setAutoCancel(true).build()) }
                 .onFailure { EzerLog.w("EzerTrigger", "reminder notification failed", it) }

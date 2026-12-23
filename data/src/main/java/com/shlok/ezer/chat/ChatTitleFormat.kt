@@ -1,6 +1,6 @@
 package com.shlok.ezer.chat
 
-import com.shlok.ezer.R
+import com.shlok.ezer.data.R
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.core.agent.AttachmentLines

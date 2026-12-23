@@ -14,6 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.data.R as DataR
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.core.frontdesk.DeskNeed
@@ -66,7 +67,7 @@ private const val NEED_TITLE_CHARS = 14
 internal fun directCardShown(ex: Exchange): Boolean = ex.status.isActive() || ex.recordedRun != null
 
 internal fun sourceLabel(origin: String?): Int? = when (origin) {
-    RunOrigin.Mcp.name.lowercase() -> R.string.chat_source_mcp
+    RunOrigin.Mcp.name.lowercase() -> DataR.string.chat_source_mcp
     RunOrigin.Channel.name.lowercase() -> R.string.chat_source_channel
     RunOrigin.Trigger.name.lowercase() -> R.string.chat_source_trigger
     else -> null

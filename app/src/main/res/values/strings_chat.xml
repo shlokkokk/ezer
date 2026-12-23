@@ -140,18 +140,9 @@
     <string name="drawer_search_clear">Clear search</string>
     <string name="drawer_search_truncated">Showing the first %1$d results</string>
     <string name="settings_title">Settings</string>
-    <string name="chat_unconfirmed">Couldn’t confirm: %1$s</string>
-    <string name="chat_unverified">Done, but couldn’t verify</string>
-    <string name="chat_unverified_because">Done, but couldn’t verify: %1$s</string>
     <string name="chat_wait_answer">Waiting for your answer</string>
     <string name="chat_wait_approval">Waiting for your OK</string>
-    <string name="steer_received">Got it. The next step will adjust the current task</string>
-    <string name="steer_joined">Added to the current task</string>
     <string name="steer_interrupted_reply">Interrupted by your message</string>
-    <string name="steer_next">The current task has ended; queued as the next one</string>
-    <string name="steer_cancelled">Cancelled</string>
-    <string name="step_viewed">Viewed %1$s</string>
-    <string name="step_viewed_part">Viewed %2$s in %1$s</string>
     <string name="step_number">Step %1$d</string>
     <string name="source_label">Source</string>
     <string name="attach_add">Add attachment</string>
@@ -178,13 +169,6 @@
     <string name="attach_deselect">Deselect</string>
     <string name="attach_select">Select</string>
     <string name="attach_view_large">View full size</string>
-    <string name="attach_photos_and_files">Photos and files</string>
-    <string name="attach_photo">Photo</string>
-    <plurals name="attach_n_photos">
-        <item quantity="one">%1$d photo</item>
-        <item quantity="other">%1$d photos</item>
-    </plurals>
-    <string name="attach_file_and_more">%1$s and others (%2$d files)</string>
     <string name="pip_screen">Ezer’s virtual screen</string>
     <string name="source_none">No source was saved for this answer</string>
     <string name="source_image">Source screen</string>
@@ -234,7 +218,6 @@
     <string name="follow_up_idle_hint">They’ll run one by one when you start a task</string>
     <string name="follow_up_already_started">This one has already started. Stop it directly if needed</string>
     <string name="chat_placeholder_queue">Write the next task…</string>
-    <string name="steer_received_paused">Got it. It will be used when the task continues</string>
     <plurals name="drawer_archive_many_done">
         <item quantity="one">%1$d chat archived</item>
         <item quantity="other">%1$d chats archived</item>
@@ -290,8 +273,6 @@
     <string name="drawer_nav_drag_hint">Long-press to reorder</string>
     <string name="drawer_update">Update</string>
     <string name="plus_no_attach">This phone can\'t send photos or files: the runtime Ezer uses for files only supports 64-bit ARM phones.</string>
-    <string name="chat_source_mcp">From a computer</string>
-    <string name="chat_source_via">via %1$s</string>
     <string name="chat_source_channel">From a channel</string>
     <string name="chat_source_trigger">Scheduled task</string>
 </resources>

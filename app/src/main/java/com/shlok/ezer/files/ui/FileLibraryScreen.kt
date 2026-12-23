@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.data.R as DataR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.ConversationSummary
@@ -590,7 +591,7 @@ internal fun FileLibraryScreen(
                 Column {
                     Text(stringResource(R.string.file_library_batch_summary, outcome.added, outcome.duplicates, outcome.overLimit + outcome.failed.size))
                     if (outcome.failed.isNotEmpty()) {
-                        val shown = outcome.failed.take(5).joinToString(stringResource(R.string.list_sep))
+                        val shown = outcome.failed.take(5).joinToString(stringResource(DataR.string.list_sep))
                         Text(
                             stringResource(R.string.file_library_batch_failed_names, if (outcome.failed.size > 5) "$shown…" else shown),
                             Modifier.padding(top = 8.dp),
@@ -625,7 +626,7 @@ internal fun FileLibraryScreen(
             text = {
                 Column {
                     Text(stringResource(R.string.file_library_share_summary, outcome.shared, outcome.failed.size))
-                    val shown = outcome.failed.take(5).joinToString(stringResource(R.string.list_sep))
+                    val shown = outcome.failed.take(5).joinToString(stringResource(DataR.string.list_sep))
                     Text(
                         stringResource(R.string.file_library_share_failed_names, if (outcome.failed.size > 5) "$shown…" else shown),
                         Modifier.padding(top = 8.dp),

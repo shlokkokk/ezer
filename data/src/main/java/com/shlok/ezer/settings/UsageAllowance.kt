@@ -7,7 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import com.shlok.ezer.R
+import com.shlok.ezer.data.R
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.usage.AllowanceMoney
 import com.shlok.ezer.core.model.usage.AllowanceSource

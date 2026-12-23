@@ -1,6 +1,7 @@
 package com.shlok.ezer.chat.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.data.R as DataR
 import com.shlok.ezer.core.agent.AttachmentLines
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.trPlural
@@ -34,11 +35,11 @@ object AttachmentMessage {
 
     
     fun label(p: Parsed): String = when {
-        p.photos.isNotEmpty() && p.files.isNotEmpty() -> tr(R.string.attach_photos_and_files)
-        p.photos.size == 1 -> tr(R.string.attach_photo)
-        p.photos.isNotEmpty() -> trPlural(R.plurals.attach_n_photos, p.photos.size)
+        p.photos.isNotEmpty() && p.files.isNotEmpty() -> tr(DataR.string.attach_photos_and_files)
+        p.photos.size == 1 -> tr(DataR.string.attach_photo)
+        p.photos.isNotEmpty() -> trPlural(DataR.plurals.attach_n_photos, p.photos.size)
         p.files.size == 1 -> p.files[0].name
-        p.files.isNotEmpty() -> tr(R.string.attach_file_and_more, p.files[0].name, p.files.size)
+        p.files.isNotEmpty() -> tr(DataR.string.attach_file_and_more, p.files[0].name, p.files.size)
         else -> ""
     }
 

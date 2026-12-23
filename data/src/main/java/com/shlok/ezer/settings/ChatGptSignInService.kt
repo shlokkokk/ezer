@@ -7,7 +7,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.os.IBinder
-import com.shlok.ezer.R
+import com.shlok.ezer.data.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.enterForeground
 import com.shlok.ezer.i18n.tr
@@ -56,7 +56,7 @@ class ChatGptSignInService : Service() {
         val cancel = PendingIntent.getService(this, 1, Intent(this, ChatGptSignInService::class.java).setAction(ACTION_CANCEL),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         return Notification.Builder(this, TaskNotificationChannels.CHANNEL_PROGRESS)
-            .setSmallIcon(R.drawable.ic_notification)
+            .setSmallIcon(DesignR.drawable.ic_notification)
             .setContentTitle(signIns.noticeTitle ?: tr(R.string.chatgpt_signin_notif_title))
             .setContentText(signIns.noticeBody ?: tr(R.string.chatgpt_signin_notif_body))
             .setOngoing(true)

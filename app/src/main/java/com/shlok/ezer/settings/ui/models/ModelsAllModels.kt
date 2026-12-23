@@ -1,6 +1,7 @@
 package com.shlok.ezer.settings.ui.models
 
 import com.shlok.ezer.R
+import com.shlok.ezer.data.R as DataR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.EzerSheet
 import com.shlok.ezer.i18n.tr
@@ -211,7 +212,7 @@ private fun ModelSpeedControl(selected: OpenAiServiceTier?, onSelect: (OpenAiSer
 
 @Composable
 private fun serviceTierLabel(tier: OpenAiServiceTier?): String = when (tier) {
-    null -> stringResource(R.string.model_reasoning_default)
+    null -> stringResource(DataR.string.model_reasoning_default)
     OpenAiServiceTier.Fast -> "Fast"
     OpenAiServiceTier.Ultrafast -> "Ultrafast"
 }
