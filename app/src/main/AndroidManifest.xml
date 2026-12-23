@@ -542,17 +542,6 @@
         </provider>
 
         
-        <provider
-            android:name=".about.UpdateFilesProvider"
-            android:authorities="${applicationId}.updatefiles"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/update_files" />
-        </provider>
-
-        
         <receiver
             android:name=".setup.PairingCodeReceiver"
             android:exported="false" />

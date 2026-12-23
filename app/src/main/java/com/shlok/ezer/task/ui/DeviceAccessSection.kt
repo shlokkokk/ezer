@@ -185,7 +185,7 @@ fun DeviceAccessSection(settings: DeviceAccessSettings, unlockSupported: Boolean
                         change({ settings.setCredential(k, v) }, ::closeEditor)
                     },
                     enabled = !busy && value == repeat && DeviceCredential.valid(kind, value.toCharArray()),
-                ) { Text(stringResource(R.string.save), maxLines = 1) }
+                ) { Text(stringResource(DesignR.string.save), maxLines = 1) }
             },
             dismissButton = {
                 TextButton(onClick = ::closeEditor, enabled = !busy) { Text(stringResource(DesignR.string.cancel), maxLines = 1) }

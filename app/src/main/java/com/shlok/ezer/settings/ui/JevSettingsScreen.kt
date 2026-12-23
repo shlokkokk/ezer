@@ -230,7 +230,7 @@ fun JevSettingsContent(
                 rejected = rejectedKeys, onReactivate = onReactivate)
         }
         FooterNote(stringResource(R.string.jev_apply_note))
-        EzerButton(stringResource(R.string.save), onSave, Modifier.fillMaxWidth().testTag("jev-save"), enabled = canSave && !busy)
+        EzerButton(stringResource(DesignR.string.save), onSave, Modifier.fillMaxWidth().testTag("jev-save"), enabled = canSave && !busy)
         Spacer(Modifier.height(10.dp))
         EzerButton(stringResource(R.string.jev_test), onTest,
             Modifier.fillMaxWidth().testTag("jev-test"), kind = ButtonKind.Secondary, enabled = canTest && !busy)

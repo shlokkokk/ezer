@@ -167,7 +167,7 @@ internal fun ProjectNameDialog(
         },
         confirmButton = {
             TextButton(onClick = { onSave(value.text.trim()) }, Modifier.testTag(confirmTag), enabled = ok) {
-                Text(stringResource(R.string.save))
+                Text(stringResource(DesignR.string.save))
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
@@ -202,7 +202,7 @@ internal fun ProjectEnvDialog(project: Project, store: ProjectEnvStore, onDismis
                     .onFailure { badLine = it.message.orEmpty() }
                     .onSuccess { vars -> store.set(project.id, vars).onSuccess { onDismiss() }.onFailure { badLine = it.message.orEmpty() } }
             }, Modifier.testTag("confirm-project-env")) {
-                Text(stringResource(R.string.save))
+                Text(stringResource(DesignR.string.save))
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.cancel)) } },

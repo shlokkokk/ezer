@@ -27,7 +27,6 @@
     <string name="settings_advanced">Advanced</string>
     <string name="settings_sandbox">Runtime</string>
     <string name="settings_developer">Developer options</string>
-    <string name="settings_about">About Ezer</string>
     <string name="pill_unsupported">Not supported</string>
     <string name="pill_available">Ready</string>
     <string name="pill_needs_attention">Needs attention</string>

@@ -25,6 +25,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.model.OpenAiVideos
 import com.shlok.ezer.core.model.VideoBackend
 import com.shlok.ezer.core.model.VideoBackends
@@ -179,7 +180,7 @@ private fun VideoVendorKeyPage(vendor: Vendor, settings: VideoSettings, onDone: 
         }
         FooterNote(tr(R.string.models_key_note))
         EzerButton(
-            tr(R.string.save),
+            tr(DesignR.string.save),
             onClick = { settings.addService(vendor.name, url, key.trim(), backend.id, backend.models.first()); onDone() },
             enabled = key.isNotBlank(),
             modifier = Modifier.fillMaxWidth().padding(top = 16.dp).testTag("video-vendor-save"),

@@ -120,7 +120,7 @@ internal fun ModelContextDialog(
         },
         confirmButton = { TextButton(onClick = {
             if (onSave(settings)) onDismiss() else saveFailed = true
-        }, enabled = !badWindow && !badTrigger && !badReadTimeout, modifier = Modifier.testTag("$tagPrefix-save")) { Text(stringResource(R.string.save)) } },
+        }, enabled = !badWindow && !badTrigger && !badReadTimeout, modifier = Modifier.testTag("$tagPrefix-save")) { Text(stringResource(DesignR.string.save)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
     )
 }

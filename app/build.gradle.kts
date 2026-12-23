@@ -105,6 +105,7 @@ dependencies {
     implementation(project(":platform"))
     implementation(project(":contracts"))
     implementation(project(":design"))
+    implementation(project(":feature:about"))
     implementation(libs.protobuf.lite)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.window)

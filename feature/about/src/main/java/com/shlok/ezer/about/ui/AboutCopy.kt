@@ -1,17 +1,18 @@
 package com.shlok.ezer.about.ui
 
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.about.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.about.CheckStatus
 import com.shlok.ezer.platform.EzerLinks
 import com.shlok.ezer.about.UpdateState
 
 object AboutCopy {
-    val TITLE: String get() = tr(R.string.settings_about)
+    val TITLE: String get() = tr(DesignR.string.settings_about)
     val TAGLINE: String get() = tr(R.string.about_tagline)
     const val BETA = "Beta"
 
-    val CHECK: String get() = tr(R.string.about_check)
+    val CHECK: String get() = tr(DesignR.string.about_check)
     val UP_TO_DATE: String get() = tr(R.string.about_up_to_date)
     val UP_TO_DATE_TOAST: String get() = tr(R.string.about_up_to_date_toast)
     val OFFLINE: String get() = tr(R.string.about_offline)
@@ -28,13 +29,13 @@ object AboutCopy {
 
     val FOLLOW: String get() = tr(R.string.about_follow)
 
-    val DIAGNOSTICS: String get() = tr(R.string.diagnostics_copy)
+    val DIAGNOSTICS: String get() = tr(DesignR.string.diagnostics_copy)
     val DIAGNOSTICS_SUB: String get() = tr(R.string.diagnostics_copy_sub)
     val DIAGNOSTICS_TITLE: String get() = tr(R.string.diagnostics_title)
     val DIAGNOSTICS_NOTE: String get() = tr(R.string.diagnostics_note)
     val DIAGNOSTICS_COPY: String get() = tr(R.string.diagnostics_copy_button)
     val DIAGNOSTICS_SHARE: String get() = tr(R.string.diagnostics_share)
-    val DIAGNOSTICS_COPIED: String get() = tr(R.string.diagnostics_copied)
+    val DIAGNOSTICS_COPIED: String get() = tr(DesignR.string.diagnostics_copied)
     val DIAGNOSTICS_LOADING: String get() = tr(R.string.diagnostics_loading)
 
     val REPO: String get() = tr(R.string.about_repo)

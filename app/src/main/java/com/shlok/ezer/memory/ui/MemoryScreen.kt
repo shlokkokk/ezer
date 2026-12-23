@@ -234,7 +234,7 @@ private fun EditDialog(
                 val reason = onSave(text, kinds.getOrNull(kind)?.first ?: MemoryKind.fact)
                 problem = reason
                 if (reason == null) onDismiss()
-            }, Modifier.testTag("memory-save")) { Text(stringResource(R.string.save)) }
+            }, Modifier.testTag("memory-save")) { Text(stringResource(DesignR.string.save)) }
         },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
     )

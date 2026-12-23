@@ -17,6 +17,7 @@ import androidx.webkit.WebViewCompat
 import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.browser.AddressInput
 import com.shlok.ezer.browser.BrowserFavorites
 import com.shlok.ezer.browser.FavoriteSite
@@ -289,7 +290,7 @@ class AndroidSelfPort(
         SelfScreen.Browser -> app.getString(R.string.drawer_browser)
         SelfScreen.Models -> app.getString(R.string.settings_model)
         SelfScreen.Usage -> app.getString(R.string.usage_title)
-        SelfScreen.About -> app.getString(R.string.settings_about)
+        SelfScreen.About -> app.getString(DesignR.string.settings_about)
     }
 
     private fun shellName(s: BuiltinShellStatus): String = when (s) {

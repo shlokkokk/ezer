@@ -212,7 +212,7 @@ private fun CardEditor(
             TextButton({ onSave(card.copy(name = name, who = who, examples = examples, hear = hear, wait = wait,
                 whoami = whoami, thinking = thinking, okay = okay)) },
                 Modifier.testTag("call-persona-card-save"), enabled = !saving && name.isNotBlank() && who.isNotBlank()) {
-                Text(stringResource(R.string.save))
+                Text(stringResource(DesignR.string.save))
             }
         },
         dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(stringResource(DesignR.string.cancel)) } },
@@ -245,7 +245,7 @@ private fun OwnerEditor(
         },
         confirmButton = {
             TextButton({ onSave(item.copy(key = key, value = value)) }, Modifier.testTag("call-persona-profile-save"),
-                enabled = !saving && key.isNotBlank()) { Text(stringResource(R.string.save)) }
+                enabled = !saving && key.isNotBlank()) { Text(stringResource(DesignR.string.save)) }
         },
         dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(stringResource(DesignR.string.cancel)) } },
     )
@@ -269,7 +269,7 @@ private fun OwnerNameEditor(
         },
         confirmButton = {
             TextButton({ onSave(name) }, Modifier.testTag("call-persona-owner-name-save"), enabled = !saving) {
-                Text(stringResource(R.string.save))
+                Text(stringResource(DesignR.string.save))
             }
         },
         dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(stringResource(DesignR.string.cancel)) } },

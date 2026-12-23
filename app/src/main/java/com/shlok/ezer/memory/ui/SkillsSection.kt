@@ -145,7 +145,7 @@ internal fun SkillsSection(
             },
             confirmButton = {
                 TextButton({ problem = vm.editSkill(sk.name, text); if (problem == null) editingSkill = null }, enabled = text.isNotBlank()) {
-                    Text(stringResource(R.string.save))
+                    Text(stringResource(DesignR.string.save))
                 }
             },
             dismissButton = { TextButton({ editingSkill = null }) { Text(stringResource(DesignR.string.cancel)) } },

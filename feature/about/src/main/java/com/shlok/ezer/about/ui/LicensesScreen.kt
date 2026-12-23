@@ -1,6 +1,6 @@
 package com.shlok.ezer.about.ui
 
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.about.R
 import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.i18n.tr
 import androidx.activity.compose.BackHandler

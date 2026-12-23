@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="star_title">Give Ezer a star</string>
+    <string name="star_subtitle">Free and open source. Your data stays on your own phone. Thank you for your support.</string>
+    <string name="star_head">Say it, and Ezer helps</string>
+    <string name="star_feat_app">Operate apps</string>
+    <string name="star_feat_web">Browse</string>
+    <string name="star_feat_code">Run code</string>
+    <string name="star_feat_media">Images and video</string>
+    <string name="star_feat_call">Make calls</string>
+    <string name="star_feat_data">Phone data</string>
+    <string name="star_ask">Your star helps more people find Ezer and keeps us going.</string>
+    <string name="star_go_github">Star on GitHub</string>
+    <string name="star_done">I already starred it</string>
+    <string name="star_later">Maybe later</string>
+</resources>

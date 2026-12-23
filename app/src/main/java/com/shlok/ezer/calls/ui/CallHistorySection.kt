@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.calls.CallActionResult
 import com.shlok.ezer.calls.CallDirection
 import com.shlok.ezer.calls.CallTaskBrief
@@ -531,8 +532,8 @@ private fun CallHistoryItem(
                 }
                 if (expanded) recordings?.let { CallRecordingPlayer(record.id, it) }
                 record.audioReport?.let { report ->
-                    val label = stringResource(R.string.diagnostics_copy)
-                    val copied = stringResource(R.string.diagnostics_copied)
+                    val label = stringResource(DesignR.string.diagnostics_copy)
+                    val copied = stringResource(DesignR.string.diagnostics_copied)
                     EzerButton(
                         text = label,
                         onClick = {

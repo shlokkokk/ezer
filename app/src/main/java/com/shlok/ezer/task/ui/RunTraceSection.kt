@@ -188,7 +188,7 @@ internal fun TraceSettingsRows() {
                         traceLimitMiB = traces.limitMiB
                     }
                     editingLimit = false
-                }) { Text(stringResource(R.string.save)) }
+                }) { Text(stringResource(DesignR.string.save)) }
             },
             dismissButton = { TextButton(onClick = { editingLimit = false }) { Text(stringResource(DesignR.string.cancel)) } },
         )

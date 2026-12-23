@@ -182,7 +182,7 @@ private fun MiniAppRepoDialog(initial: String, onDismiss: () -> Unit, onSave: (S
             )
         },
         confirmButton = {
-            TextButton({ onSave(trimmed) }, enabled = trimmed.isEmpty() || MiniAppMarket.validRepo(trimmed)) { Text(stringResource(R.string.save)) }
+            TextButton({ onSave(trimmed) }, enabled = trimmed.isEmpty() || MiniAppMarket.validRepo(trimmed)) { Text(stringResource(DesignR.string.save)) }
         },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
     )

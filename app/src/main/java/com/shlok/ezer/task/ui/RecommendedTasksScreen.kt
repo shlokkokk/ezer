@@ -270,7 +270,7 @@ internal fun RecommendedTaskDialog(store: RecommendedTaskStore, initial: Recomme
         },
         confirmButton = {
             TextButton({ save() }, Modifier.testTag("recommendations-save"), enabled = !saving) {
-                Text(stringResource(R.string.save))
+                Text(stringResource(DesignR.string.save))
             }
         },
         dismissButton = { TextButton({ if (!saving) onDismiss() }) { Text(stringResource(DesignR.string.cancel)) } },

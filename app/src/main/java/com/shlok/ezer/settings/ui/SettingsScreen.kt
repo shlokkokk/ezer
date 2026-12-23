@@ -597,7 +597,7 @@ internal fun SettingsContent(
 
         CardGap()
         GroupCard {
-            ListRow(EzerIcons.Info, stringResource(R.string.settings_about), first = true, onClick = onOpenAbout) {
+            ListRow(EzerIcons.Info, stringResource(DesignR.string.settings_about), first = true, onClick = onOpenAbout) {
                 summaries.aboutTrailing?.let { it() }
                 RowChevron()
             }

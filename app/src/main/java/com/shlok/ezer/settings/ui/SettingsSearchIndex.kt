@@ -1,6 +1,7 @@
 package com.shlok.ezer.settings.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.settings.ui.SettingsDestination.ModelRoute
 import com.shlok.ezer.settings.ui.SettingsDestination.Page
 
@@ -115,7 +116,7 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry("developer", Page(SettingsPage.Developer), R.string.settings_developer, listOf(ADVANCED, R.string.settings_advanced_other), SettingsRequirement.Developer),
         SettingsSearchEntry("run_stats", Page(SettingsPage.RunStats), R.string.metrics_title, listOf(ADVANCED, R.string.settings_developer), SettingsRequirement.Developer),
 
-        SettingsSearchEntry("about", SettingsDestination.About, R.string.settings_about, emptyList()),
+        SettingsSearchEntry("about", SettingsDestination.About, DesignR.string.settings_about, emptyList()),
 
         SettingsSearchEntry("plans", SettingsDestination.Plans, R.string.drawer_plans, listOf(SIDEBAR)),
         SettingsSearchEntry("miniapps", SettingsDestination.MiniApps, R.string.miniapp_flag_title, listOf(SIDEBAR)),
