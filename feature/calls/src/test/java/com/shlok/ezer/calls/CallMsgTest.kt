@@ -1,6 +1,6 @@
 package com.shlok.ezer.calls
 
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.calls.R
 import com.shlok.ezer.i18n.ResFileTexts
 import com.shlok.ezer.i18n.UiText
 import kotlinx.serialization.encodeToString

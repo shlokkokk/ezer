@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="calls_task_greeting">Hello, I\'m Ezer, an AI phone assistant. Is now a good time to talk?</string>
-    <string name="calls_closing_line">Our time is almost up, let\'s wrap up here. Goodbye.</string>
-</resources>

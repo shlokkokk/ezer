@@ -97,7 +97,7 @@ internal class CallRecorder(private val recordings: CallRecordings, private val 
     }
 }
 
-internal class CallRecordings(val dir: File, private val cipher: KeyCipher) {
+class CallRecordings(val dir: File, private val cipher: KeyCipher) {
     constructor(context: Context) : this(File(context.filesDir, "call-recordings"), KeystoreKeyCipher("ezer-call-recordings"))
 
     private val lock = Any()
