@@ -5,7 +5,7 @@ import com.shlok.ezer.core.model.TtsCapabilities
 import com.shlok.ezer.core.model.TtsModel
 import com.shlok.ezer.core.model.TtsRequest
 import com.shlok.ezer.core.model.TtsResponse
-import com.shlok.ezer.settings.FeatureFlagsCapsuleTest.MemoryPrefs
+import com.shlok.ezer.platform.MemoryPrefs
 import com.shlok.ezer.settings.TtsProtocol
 import com.shlok.ezer.settings.VoiceChoice
 import com.shlok.ezer.settings.VoiceSettings

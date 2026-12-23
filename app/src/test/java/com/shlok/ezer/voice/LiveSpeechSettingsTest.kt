@@ -3,7 +3,7 @@ package com.shlok.ezer.voice
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.i18n.EnglishTexts
 import com.shlok.ezer.settings.AesGcmKeyCipher
-import com.shlok.ezer.settings.FeatureFlagsCapsuleTest.MemoryPrefs
+import com.shlok.ezer.platform.MemoryPrefs
 import com.shlok.ezer.settings.KeyCipher
 import java.io.IOException
 import javax.crypto.KeyGenerator

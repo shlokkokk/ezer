@@ -3,7 +3,7 @@ package com.shlok.ezer.voice
 import android.content.Context
 import android.content.ContextWrapper
 import com.shlok.ezer.core.model.TtsRequest
-import com.shlok.ezer.settings.FeatureFlagsCapsuleTest.MemoryPrefs
+import com.shlok.ezer.platform.MemoryPrefs
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderConfig
 import com.shlok.ezer.settings.VoiceSettings

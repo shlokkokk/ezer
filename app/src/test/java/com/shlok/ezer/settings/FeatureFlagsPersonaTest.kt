@@ -7,7 +7,7 @@ import org.junit.Test
 class FeatureFlagsPersonaTest {
     
     @Test fun defaultsOnAndPersistsChanges() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = com.shlok.ezer.platform.MemoryPrefs()
         val flags = FeatureFlags(prefs)
         assertTrue(flags.persona())
         flags.setPersona(false)

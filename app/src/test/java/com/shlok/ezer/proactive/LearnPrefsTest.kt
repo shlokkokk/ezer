@@ -8,13 +8,13 @@ import org.junit.Test
 
 class LearnPrefsTest {
     @Test fun defaults() {
-        val p = ProactivePrefs(FeatureFlagsCapsuleTest.MemoryPrefs())
+        val p = ProactivePrefs(com.shlok.ezer.platform.MemoryPrefs())
         assertFalse(p.appsEdited)
         assertFalse(p.appsAuto)
     }
 
     @Test fun switchesSurvive() {
-        val raw = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val raw = com.shlok.ezer.platform.MemoryPrefs()
         val p = ProactivePrefs(raw)
         p.appsAuto = true
         val back = ProactivePrefs(raw)
@@ -22,7 +22,7 @@ class LearnPrefsTest {
     }
 
     @Test fun pendingPurgesSurvive() {
-        val raw = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val raw = com.shlok.ezer.platform.MemoryPrefs()
         val p = ProactivePrefs(raw)
         assertEquals(emptySet<String>(), p.topicPurges)
         assertEquals(emptySet<String>(), p.contactPurges)
@@ -40,7 +40,7 @@ class LearnPrefsTest {
     }
 
     @Test fun pendingPurgesKeepTheirOrder() {
-        val raw = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val raw = com.shlok.ezer.platform.MemoryPrefs()
         val p = ProactivePrefs(raw)
         val marks = (0 until 40).map { ":topic:k%012d".format((it * 7919) % 1000) } + listOf("com.chat", ":merge:kaaaaaaaaaaaa>kbbbbbbbbbbbb")
         var set = emptySet<String>()
@@ -49,7 +49,7 @@ class LearnPrefsTest {
         val struck = setOf(marks[3], marks[17])
         p.topicPurges = p.topicPurges - struck
         assertEquals(marks - struck, ProactivePrefs(raw).topicPurges.toList())
-        val old = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val old = com.shlok.ezer.platform.MemoryPrefs()
         old.edit().putStringSet("learn_purge_topics", setOf("com.a", ":topic:k1")).commit()
         assertEquals(setOf("com.a", ":topic:k1"), ProactivePrefs(old).topicPurges)
         raw.edit().putStringSet("learn_purge_topics", setOf("com.z")).commit()
@@ -57,7 +57,7 @@ class LearnPrefsTest {
     }
 
     @Test fun aMergeIsRecordedOnBothListsAtOnce() {
-        val raw = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val raw = com.shlok.ezer.platform.MemoryPrefs()
         val p = ProactivePrefs(raw)
         p.topicPurges = setOf(":topic:k1")
         p.contactPurges = setOf("com.chat")

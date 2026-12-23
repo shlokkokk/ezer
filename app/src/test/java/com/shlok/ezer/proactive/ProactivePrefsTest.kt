@@ -12,14 +12,14 @@ import org.junit.Test
 
 class ProactivePrefsTest {
     @Test fun featureIsOffByDefault() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = com.shlok.ezer.platform.MemoryPrefs()
         assertFalse(FeatureFlags(prefs).proactive())
         FeatureFlags(prefs).setProactive(true)
         assertEquals(true, FeatureFlags(prefs).proactive())
     }
 
     @Test fun timesAndDedupSurvive() {
-        val raw = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val raw = com.shlok.ezer.platform.MemoryPrefs()
         val p = ProactivePrefs(raw)
         assertEquals(0L, p.enabledAtMs)
         assertNull(p.dedup)
@@ -36,7 +36,7 @@ class ProactivePrefsTest {
     }
 
     @Test fun unsavedRemovalsSurvive() {
-        val raw = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val raw = com.shlok.ezer.platform.MemoryPrefs()
         assertTrue(ProactivePrefs(raw).allowRevoked.isEmpty())
         ProactivePrefs(raw).allowRevoked = setOf("com.chat")
         assertEquals(setOf("com.chat"), ProactivePrefs(raw).allowRevoked)

@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.pm.PackageManager
 import com.shlok.ezer.settings.AesGcmKeyCipher
-import com.shlok.ezer.settings.FeatureFlagsCapsuleTest.MemoryPrefs
+import com.shlok.ezer.platform.MemoryPrefs
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.voice.model.FakeVoiceOwnedAccountSource
 import com.shlok.ezer.voice.model.FakeVoiceProviderAccountSource

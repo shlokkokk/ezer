@@ -20,7 +20,7 @@ import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.AesGcmKeyCipher
 import com.shlok.ezer.settings.BaseUrlUpdate
 import com.shlok.ezer.settings.ClientSetup
-import com.shlok.ezer.settings.FeatureFlagsCapsuleTest.MemoryPrefs
+import com.shlok.ezer.platform.MemoryPrefs
 import com.shlok.ezer.settings.KeyCipher
 import com.shlok.ezer.settings.ProviderConfig
 import com.shlok.ezer.settings.ProviderPresets
