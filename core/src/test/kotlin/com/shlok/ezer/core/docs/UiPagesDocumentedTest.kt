@@ -31,7 +31,7 @@ class UiPagesDocumentedTest {
 
     @Test fun pagesAreFound() {
         assertTrue("Could not read the Route enum (did `app/ui/Navigation.kt` change shape?)", routes.size >= 20)
-        assertTrue("Could not read activities from the manifest", activities.size >= 5)
+        assertTrue("Could not read activities from the manifest", activities.size >= 9)
         assertTrue("Could not read docs under docs/dev", docs.length > 10_000)
     }
 
@@ -60,7 +60,8 @@ class UiPagesDocumentedTest {
         private val ENUM = Regex("""enum class Route \{([^}]*)}""")
 
         
-        private val ACTIVITY = Regex("""<activity\s[^>]*?android:name="\.([\w.]+)"""", RegexOption.DOT_MATCHES_ALL)
+        // `:app` writes the names short, modules in full. Activities of libraries are not Ezer pages.
+        private val ACTIVITY = Regex("""<activity\s[^>]*?android:name="(?:com\.shlok\.ezer)?\.([\w.]+)"""", RegexOption.DOT_MATCHES_ALL)
 
         /** Pages the docs refer to by this name instead of the class name. */
         private val NAMED = mapOf(
