@@ -18,6 +18,9 @@ ui.StreamingMarkdown design
 ui.QrCodeImage       design
 ui.TextFind          design
 ui.AdaptiveLayout    design
+ui.AdaptiveWindow    design
+ui.PageSlide         design
+ui.WebLinks          design
 ui.ToolLabels        design
 
 # Tools & Viewer under ui/
@@ -30,7 +33,6 @@ ui.MainLinks         app
 ui.EzerRoot          app
 ui.Navigation        app
 ui.SplashOverlay     app
-ui.AdaptiveWindow    app
 ui.ReportFilesProvider app
 ui                   app
 
