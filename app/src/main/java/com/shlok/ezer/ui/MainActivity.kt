@@ -343,8 +343,11 @@ class MainActivity : ComponentActivity() {
 
     private fun takeVoiceCall(intent: Intent) {
         if (!intent.getBooleanExtra(EXTRA_OPEN_VOICE_CALL, false)) return
-        voiceCallSignal++
+        val fromOwnButton = com.shlok.ezer.contracts.OwnVoiceCallTap.use(
+            intent.getStringExtra(com.shlok.ezer.contracts.AppIntentExtras.EXTRA_VOICE_CALL_PASS))
+        if (fromOwnButton) voiceCallSignal++ else EzerLog.w(TAG, "ignored a voice call request from outside")
         intent.removeExtra(EXTRA_OPEN_VOICE_CALL)
+        intent.removeExtra(com.shlok.ezer.contracts.AppIntentExtras.EXTRA_VOICE_CALL_PASS)
     }
 
     private fun takeCallStandby(intent: Intent) {
