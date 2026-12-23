@@ -191,42 +191,9 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         }
     }
 
-    override val miniAppsAccess: com.shlok.ezer.contracts.MiniAppsAccess by lazy {
-        object : com.shlok.ezer.contracts.MiniAppsAccess {
-            override fun indexWanted(origin: com.shlok.ezer.core.run.RunOrigin, scope: String?, conditionCheck: Boolean): Boolean =
-                com.shlok.ezer.miniapp.MiniApps.indexWanted(origin, scope, conditionCheck)
+    override val miniAppsAccess: com.shlok.ezer.contracts.MiniAppsAccess by lazy { AppMiniAppsAccess(this) }
 
-            override fun index(task: String, conversationId: String, scope: String?): String? =
-                com.shlok.ezer.miniapp.MiniApps.get(this@EzerApp).index(task, conversationId, scope)
-
-            override fun toolsWanted(conditionCheck: Boolean): Boolean =
-                com.shlok.ezer.miniapp.MiniApps.toolsWanted(conditionCheck)
-
-            override fun taskPort(onMark: (com.shlok.ezer.core.miniapp.MiniAppMark) -> Unit): com.shlok.ezer.core.miniapp.MiniAppPort =
-                com.shlok.ezer.miniapp.MiniApps.get(this@EzerApp).taskPort(onMark)
-
-            override fun feedRunTitle(appId: String, goal: String): String? =
-                com.shlok.ezer.miniapp.MiniApps.get(this@EzerApp).feedRunTitle(appId, goal)
-
-            override fun namesById(): Map<String, String> =
-                runCatching { com.shlok.ezer.miniapp.MiniApps.get(this@EzerApp).store.list().associate { it.id to it.name } }
-                    .getOrDefault(emptyMap())
-
-            override fun manifestOf(appId: String): com.shlok.ezer.core.miniapp.MiniAppManifest? =
-                runCatching { com.shlok.ezer.miniapp.MiniApps.get(this@EzerApp).store.manifest(appId) }.getOrNull()
-        }
-    }
-
-    override val noticeFeedAccess: com.shlok.ezer.contracts.NoticeFeedAccess by lazy {
-        object : com.shlok.ezer.contracts.NoticeFeedAccess {
-            override fun keepBound(context: android.content.Context): Boolean =
-                com.shlok.ezer.miniapp.NoticeFeedListener.keepBound(context)
-
-            override fun post(context: android.content.Context, sbn: android.service.notification.StatusBarNotification) {
-                com.shlok.ezer.miniapp.NoticeFeedDispatcher.post(context, sbn)
-            }
-        }
-    }
+    override val noticeFeedAccess: com.shlok.ezer.contracts.NoticeFeedAccess by lazy { AppNoticeFeedAccess() }
 
     
     override val appScope: CoroutineScope get() = scope

@@ -160,3 +160,36 @@ internal class AppTaskVoiceAccess : com.shlok.ezer.contracts.TaskVoiceAccess {
         com.shlok.ezer.voice.VoicePlayer.of(context).play(bytes, mime)
     }
 }
+
+internal class AppMiniAppsAccess(private val app: EzerApp) : com.shlok.ezer.contracts.MiniAppsAccess {
+    override fun indexWanted(origin: com.shlok.ezer.core.run.RunOrigin, scope: String?, conditionCheck: Boolean): Boolean =
+        com.shlok.ezer.miniapp.MiniApps.indexWanted(origin, scope, conditionCheck)
+
+    override fun index(task: String, conversationId: String, scope: String?): String? =
+        com.shlok.ezer.miniapp.MiniApps.get(app).index(task, conversationId, scope)
+
+    override fun toolsWanted(conditionCheck: Boolean): Boolean =
+        com.shlok.ezer.miniapp.MiniApps.toolsWanted(conditionCheck)
+
+    override fun taskPort(onMark: (com.shlok.ezer.core.miniapp.MiniAppMark) -> Unit): com.shlok.ezer.core.miniapp.MiniAppPort =
+        com.shlok.ezer.miniapp.MiniApps.get(app).taskPort(onMark)
+
+    override fun feedRunTitle(appId: String, goal: String): String? =
+        com.shlok.ezer.miniapp.MiniApps.get(app).feedRunTitle(appId, goal)
+
+    override fun namesById(): Map<String, String> =
+        runCatching { com.shlok.ezer.miniapp.MiniApps.get(app).store.list().associate { it.id to it.name } }
+            .getOrDefault(emptyMap())
+
+    override fun manifestOf(appId: String): com.shlok.ezer.core.miniapp.MiniAppManifest? =
+        runCatching { com.shlok.ezer.miniapp.MiniApps.get(app).store.manifest(appId) }.getOrNull()
+}
+
+internal class AppNoticeFeedAccess : com.shlok.ezer.contracts.NoticeFeedAccess {
+    override fun keepBound(context: android.content.Context): Boolean =
+        com.shlok.ezer.miniapp.NoticeFeedListener.keepBound(context)
+
+    override fun post(context: android.content.Context, sbn: android.service.notification.StatusBarNotification) {
+        com.shlok.ezer.miniapp.NoticeFeedDispatcher.post(context, sbn)
+    }
+}
