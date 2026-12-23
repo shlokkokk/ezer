@@ -31,6 +31,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shlok.ezer.R
+import com.shlok.ezer.contracts.Onboarding
+import com.shlok.ezer.contracts.OnboardingStep
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.Hairline
 import com.shlok.ezer.ui.components.IconTile

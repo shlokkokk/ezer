@@ -134,7 +134,7 @@ class VoiceModelEnvironment(
 
     companion object {
         
-        const val VOICE_PACK_DIR = "voice-models"
+        const val VOICE_PACK_DIR = com.shlok.ezer.contracts.StorageFolders.VOICE_PACKS
 
         @Volatile
         private var shared: VoiceModelEnvironment? = null

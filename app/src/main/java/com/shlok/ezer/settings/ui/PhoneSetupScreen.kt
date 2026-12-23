@@ -4,9 +4,7 @@ import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
 import com.shlok.ezer.R
 import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.ui.components.keepsKeyboard
-import com.shlok.ezer.about.Diagnostics
-import com.shlok.ezer.about.DiagnosticsCollector
-import com.shlok.ezer.about.setupInputs
+import com.shlok.ezer.settings.setupInputs
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.os.Build
@@ -111,9 +109,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.shlok.ezer.settings.ui.models.refresh
-import com.shlok.ezer.setup.ui.Onboarding
-import com.shlok.ezer.setup.ui.OnboardingStep
-import com.shlok.ezer.about.ui.DiagnosticsSheet
+import com.shlok.ezer.contracts.Onboarding
+import com.shlok.ezer.contracts.OnboardingStep
+import com.shlok.ezer.core.device.shell.SetupInputs
 
 private val StepSetSaver = Saver<Set<SetupStep>, String>(
     save = { set -> set.joinToString(",") { it.name } },
@@ -121,7 +119,7 @@ private val StepSetSaver = Saver<Set<SetupStep>, String>(
 )
 
 @Composable
-fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit, onboarding: Boolean = false, onClose: () -> Unit) {
+fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit, onboarding: Boolean = false, diagnostics: @Composable (SetupInputs, onDismiss: () -> Unit) -> Unit, onClose: () -> Unit) {
     val context = LocalContext.current
     val phone = remember { PhoneServices.of(context) }
     val pairing = phone.pairing
@@ -356,7 +354,7 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
         assistFailed = assistFailed,
     )
     if (diagnosticsOpen) {
-        DiagnosticsSheet(load = { Diagnostics.render(DiagnosticsCollector.collect(context, status, inputs)) }, onDismiss = { diagnosticsOpen = false })
+        diagnostics(inputs) { diagnosticsOpen = false }
     }
 }
 

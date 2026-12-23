@@ -10,30 +10,40 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.about.ui.AboutCopy
 import com.shlok.ezer.about.ui.TrailingValue
+import com.shlok.ezer.backup.ui.BackupScreen
+import com.shlok.ezer.browser.UserBrowser
+import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
+import com.shlok.ezer.cap.sandbox.WorkspaceKey
 import com.shlok.ezer.capsule.CapsuleMode
 import com.shlok.ezer.capsule.CapsulePrefs
 import com.shlok.ezer.capsule.CapsuleSetup
 import com.shlok.ezer.capsule.ui.CapsuleEntriesScreen
 import com.shlok.ezer.capsule.ui.CapsuleScreen
 import com.shlok.ezer.channel.ChannelConnectionState
+import com.shlok.ezer.core.device.shell.SetupInputs
 import com.shlok.ezer.discord.DiscordRuntime
 import com.shlok.ezer.discord.ui.DiscordEntryStatus
 import com.shlok.ezer.discord.ui.DiscordSettingsScreen
+import com.shlok.ezer.files.ui.DeviceDirectoriesScreen
 import com.shlok.ezer.mcp.McpRuntime
 import com.shlok.ezer.mcp.ui.McpScreen
 import com.shlok.ezer.mcp.ui.McpServersScreen
 import com.shlok.ezer.memory.MemoryRuntime
 import com.shlok.ezer.memory.ui.rememberMemorySummary
 import com.shlok.ezer.miniapp.MiniApps
+import com.shlok.ezer.plugin.PluginRegistry
+import com.shlok.ezer.plugin.ui.PluginsScreen
 import com.shlok.ezer.proactive.ProactiveRuntime
 import com.shlok.ezer.proactive.ProactiveScreen
 import com.shlok.ezer.proactive.ui.ProactiveDiagScreen
 import com.shlok.ezer.record.RunRecordStore
 import com.shlok.ezer.selfcheck.ui.SelfCheckScreen
 import com.shlok.ezer.settings.DeviceAccessSettings
+import com.shlok.ezer.settings.DeviceDirectoryStore
 import com.shlok.ezer.settings.McpServerStore
 import com.shlok.ezer.settings.RecommendedTaskStore
+import com.shlok.ezer.settings.SystemStatus
 import com.shlok.ezer.settings.ui.Fix
 import com.shlok.ezer.settings.ui.SettingsRowSummaries
 import com.shlok.ezer.settings.ui.SettingsSlots
@@ -50,8 +60,13 @@ import com.shlok.ezer.telegram.ui.TelegramEntryStatus
 import com.shlok.ezer.telegram.ui.TelegramSettingsScreen
 import com.shlok.ezer.ui.components.StatusPill
 import com.shlok.ezer.ui.openInBrowser
+import com.shlok.ezer.ui.terminal.TerminalLauncher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.ui.platform.LocalContext
+import com.shlok.ezer.about.Diagnostics
+import com.shlok.ezer.about.DiagnosticsCollector
+import com.shlok.ezer.about.ui.DiagnosticsSheet
 
 @Composable
 internal fun rememberEzerSettingsSlots(
@@ -157,7 +172,9 @@ internal fun rememberEzerSettingsSlots(
             val mcpServerList = McpServerStore.of(context).servers.collectAsState().value
             val readNotices by remember { ProactiveRuntime.of(context).enabled }.collectAsState()
             val memSummary = rememberMemorySummary(remember { MemoryRuntime.of(context) }).value
+            val plugins by remember { PluginRegistry.of(context) }.plugins.collectAsState()
             SettingsRowSummaries(
+                pluginsCount = plugins.size,
                 connectedChannels = connectedChannels,
                 hasDiscord = true,
                 hasSlack = true,
@@ -180,6 +197,33 @@ internal fun rememberEzerSettingsSlots(
             android.util.Log.i("MiniApps", "self-test: ${if (fails.isEmpty()) "passed" else fails.joinToString(" | ")}")
             fails
         },
+        plugins = { onSlotBack, envVarCount, onOpenEnvVars ->
+            PluginsScreen(PluginRegistry.of(context), onBack = onSlotBack, envVarCount = envVarCount, onOpenEnvVars = onOpenEnvVars)
+        },
+        deviceDirectories = { onSlotBack ->
+            DeviceDirectoriesScreen(DeviceDirectoryStore.get(context), remember { PhoneServices.of(context).hub }, onBack = onSlotBack)
+        },
+        backup = { onSlotBack ->
+            BackupScreen(onBack = onSlotBack, clearWebData = {
+                UserBrowser.of(context).clearBrowsingData(history = false, siteData = true, cache = true)
+            })
+        },
+        onOpenTerminal = { w ->
+            val pid = w.projectId
+            val cid = w.conversationId
+            if (pid != null) TerminalLauncher.openWorkspace(context, WorkspaceKey.Project(pid), w.title)
+            else if (cid != null) TerminalLauncher.open(context, cid, w.title)
+        },
+        grantNoticeAccess = {
+            ProactiveRuntime.of(context).grantViaHelper()
+            ProactiveRuntime.of(context).authorized()
+        },
         onOpenUrl = { url -> openInBrowser(context, url) },
     )
+}
+
+@Composable
+internal fun PhoneSetupDiagnostics(status: SystemStatus, inputs: SetupInputs, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    DiagnosticsSheet(load = { Diagnostics.render(DiagnosticsCollector.collect(context, status, inputs)) }, onDismiss = onDismiss)
 }

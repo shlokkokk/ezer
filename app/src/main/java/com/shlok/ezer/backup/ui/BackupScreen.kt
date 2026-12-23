@@ -56,7 +56,7 @@ import java.time.LocalDate
  * [BackupRestoredDialog] from the moment an import succeeds until the app is closed.
  */
 @Composable
-fun BackupScreen(onBack: () -> Unit) {
+fun BackupScreen(onBack: () -> Unit, clearWebData: suspend () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val vm = remember(context.applicationContext, scope) {
@@ -121,7 +121,7 @@ fun BackupScreen(onBack: () -> Unit) {
         }
 
         Spacer(Modifier.height(12.dp))
-        StorageSection()
+        StorageSection(clearWebData)
     }
 
     if (showContents) {

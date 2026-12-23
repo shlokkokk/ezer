@@ -34,6 +34,7 @@ fun interface SettingsNavigator {
 }
 
 data class SettingsRowSummaries(
+    val pluginsCount: Int = 0,
     val connectedChannels: Int = 0,
     val hasDiscord: Boolean = false,
     val hasSlack: Boolean = false,
@@ -71,5 +72,10 @@ data class SettingsSlots(
     val developerTraceRows: (@Composable () -> Unit)? = null,
     val rowSummaries: (@Composable (updateVersion: String?, versionName: String) -> SettingsRowSummaries)? = null,
     val onMiniAppSelfTest: (suspend () -> List<String>)? = null,
+    val plugins: (@Composable (onBack: () -> Unit, envVarCount: Int, onOpenEnvVars: () -> Unit) -> Unit)? = null,
+    val deviceDirectories: (@Composable (onBack: () -> Unit) -> Unit)? = null,
+    val backup: (@Composable (onBack: () -> Unit) -> Unit)? = null,
+    val onOpenTerminal: (com.shlok.ezer.cap.sandbox.WorkspaceUsage) -> Unit = {},
+    val grantNoticeAccess: suspend () -> Boolean = { false },
     val onOpenUrl: (String) -> Unit = {},
 )

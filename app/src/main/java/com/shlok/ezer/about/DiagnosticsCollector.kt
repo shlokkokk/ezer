@@ -20,38 +20,17 @@ import com.shlok.ezer.cap.sandbox.SandboxState
 import com.shlok.ezer.core.cap.sandbox.SandboxStatus
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.device.shell.KeyInjection
-import com.shlok.ezer.core.device.shell.PairingDiscovery
 import com.shlok.ezer.core.device.shell.PermissionCommands
 import com.shlok.ezer.core.device.shell.SetupInputs
-import com.shlok.ezer.core.device.shell.SetupStep
 import com.shlok.ezer.i18n.AppLanguage
-import com.shlok.ezer.settings.AccessibilityState
 import com.shlok.ezer.settings.SystemStatus
 import com.shlok.ezer.settings.chatGptProvider
 import com.shlok.ezer.settings.configFor
 import com.shlok.ezer.settings.hasKey
+import com.shlok.ezer.settings.setupInputs
 import com.shlok.ezer.task.TaskService
 import com.shlok.ezer.voice.SpeechChoice
 import com.shlok.ezer.voice.SystemSpeech
-
-fun SystemStatus.setupInputs(
-    discovery: PairingDiscovery,
-    repair: Boolean,
-    accessibilitySkipped: Boolean = false,
-    confirmed: Set<SetupStep> = emptySet(),
-    revisit: SetupStep? = null,
-    stalledMs: Long = 0L,
-    usbAsked: Boolean = false,
-) = SetupInputs(
-    developerOptions = developerOptions, wirelessDebugging = wirelessDebugging,
-    status = builtinShell, discovery = discovery, notificationsAllowed = notificationsAllowed,
-    pairingChannel = pairingChannel, repair = repair,
-    usbDebugging = usbDebugging, accessibility = accessibility == AccessibilityState.On,
-    accessibilitySkipped = accessibilitySkipped, restrictedSettings = restrictedSettings,
-    confirmed = confirmed, revisit = revisit,
-    wirelessMissing = wirelessDebuggingMissing, stalledMs = stalledMs, usbAsked = usbAsked,
-    restart = helperRestart, developerSettingsMissing = developerSettingsMissing,
-)
 
 object DiagnosticsCollector {
     private const val RECENT_RUNS = 3
