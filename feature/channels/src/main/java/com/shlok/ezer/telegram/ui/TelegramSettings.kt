@@ -70,7 +70,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun TelegramEntryStatus(state: ChannelConnectionState, bound: Boolean) {
+fun TelegramEntryStatus(state: ChannelConnectionState, bound: Boolean) {
     val (text, tone) = when (state) {
         ChannelConnectionState.Connected -> R.string.telegram_status_connected to PillTone.Ok
         ChannelConnectionState.Connecting -> R.string.telegram_status_connecting to PillTone.Accent

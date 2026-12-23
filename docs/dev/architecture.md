@@ -110,7 +110,6 @@ In `:app` (`app/…`) each top-level package is a feature, with its pages in its
 | `task/ui/` | Pages for results, run timeline, playback and plans |
 | `calls/`, `voicecall/` | AI phone calls; in-app voice calls (§19) |
 | `capsule/`, `assistant/` | Floating capsule and fan launcher; the panel summoned when Ezer is the default digital assistant |
-| `memory/`, `skills/` | Storage and pages for memory and personal skills |
 | `settings/` | Settings pages |
 | `files/` | File pages |
 | `self/` | Android implementation of self tools |
@@ -138,6 +137,7 @@ In `:feature:memory` (`feature/memory/…`):
 
 | Package | Contents |
 |---|---|
+| `memory/` | Pages for memory and personal skills |
 | `teach/` | Teach Ezer (§11) |
 
 In `:feature:channels` (`feature/channels/…`):
