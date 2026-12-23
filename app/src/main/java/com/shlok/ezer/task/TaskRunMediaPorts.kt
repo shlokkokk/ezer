@@ -1,5 +1,6 @@
 package com.shlok.ezer.task
 
+import com.shlok.ezer.contracts.TaskVoiceAccess
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.imageModel
@@ -9,24 +10,22 @@ import com.shlok.ezer.settings.videoModel
 internal class TaskRunMediaPorts(private val run: TaskRun) {
     val audioSettings by lazy { com.shlok.ezer.settings.VoiceSettings.get(run.service) }
 
+    private val voice get() = TaskVoiceAccess.of(run.service)
+
     private val legacyTranscribePort by lazy {
-        val voiceModels = com.shlok.ezer.voice.model.VoiceModelEnvironment.get(run.service)
-        val choice = com.shlok.ezer.voice.SpeechSettings.get(run.service).choice.value as? com.shlok.ezer.voice.SpeechChoice.Provider
-            ?: return@lazy null
-        ProviderStore.get(run.service).provider(choice.providerId) ?: return@lazy null
-        com.shlok.ezer.voice.AndroidTranscribePort(run.service, run.conversationId, choice, voiceModels.stt, run::readWorkspaceAudio)
+        voice.legacyTranscribePort(run.service, run.conversationId, run::readWorkspaceAudio)
     }
 
     val transcribePort: com.shlok.ezer.core.cap.transcribe.TranscribePort?
         get() {
             if (!OriginCapabilities.of(run.provenance).media) return null
-            val voiceModels = com.shlok.ezer.voice.model.VoiceModelEnvironment.get(run.service)
             return taskTranscribePort(
                 run.provenance,
-                voiceModels.stt,
+                voice.isSttMigrated(run.service),
+                hasBatchModel = { voice.hasBatchSttModel(run.service) },
                 legacyPort = { legacyTranscribePort },
                 migratedPort = {
-                    com.shlok.ezer.voice.AndroidTranscribePort(run.service, run.conversationId, null, voiceModels.stt, run::readWorkspaceAudio)
+                    voice.migratedTranscribePort(run.service, run.conversationId, run::readWorkspaceAudio)
                 },
             )
         }
@@ -68,8 +67,7 @@ internal class TaskRunMediaPorts(private val run: TaskRun) {
         val state = audioSettings.state.value
         if (!state.enabled || !OriginCapabilities.of(run.provenance).media) null
         else {
-            val voiceModels = com.shlok.ezer.voice.model.VoiceModelEnvironment.get(run.service)
-            if (voiceModels.tts.migrated) run.migratedAudioPort(voiceModels, state) else run.legacyAudioPort(state)
+            if (voice.isTtsMigrated(run.service)) run.migratedAudioPort(voice, state) else run.legacyAudioPort(state)
         }
     }
 }

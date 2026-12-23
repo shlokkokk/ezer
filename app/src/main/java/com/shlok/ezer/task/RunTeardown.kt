@@ -28,7 +28,7 @@ import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.learn.skills.SkillDrafter
 import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.ToolIndex
-import com.shlok.ezer.memory.MemoryRuntime
+import com.shlok.ezer.contracts.TaskMemoryAccess
 import com.shlok.ezer.knowledge.FileRouteStore
 import com.shlok.ezer.record.RunRecordStore
 import com.shlok.ezer.i18n.ToolLabels
@@ -53,7 +53,7 @@ internal class RunTeardown(
     private val state: TaskRunState,
     private val kit: () -> LearnKit?,
     private val env: TaskEnvironment,
-    private val memoryRuntime: MemoryRuntime,
+    private val memoryRuntime: TaskMemoryAccess,
     private val snapshot: () -> TaskModelSnapshot?,
     private val routeStore: FileRouteStore,
     private val noticeTainted: () -> Boolean,

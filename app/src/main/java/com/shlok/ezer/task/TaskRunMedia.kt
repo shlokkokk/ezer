@@ -13,31 +13,25 @@ import com.shlok.ezer.media.AndroidAudioPort
 import com.shlok.ezer.media.AndroidVideoPort
 import com.shlok.ezer.media.ShareFileExporter
 import com.shlok.ezer.media.ShareableFile
+import com.shlok.ezer.contracts.TaskVoiceAccess
 import com.shlok.ezer.settings.ProviderStore
+import com.shlok.ezer.settings.TtsProtocol
 import com.shlok.ezer.settings.VoiceSettingsState
 import com.shlok.ezer.settings.ttsModel
-import com.shlok.ezer.voice.VoicePlayer
-import com.shlok.ezer.voice.model.SttSelectionController
-import com.shlok.ezer.voice.model.VoiceModelEnvironment
-import com.shlok.ezer.voice.model.VoiceModelError
-import com.shlok.ezer.voice.model.settingsProtocol
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** Resolve file-transcription exposure when phone tools are assembled; a stale voice selection only removes this tool. */
 internal fun taskTranscribePort(
     run: RunProvenance,
-    stt: SttSelectionController,
+    isMigrated: Boolean,
+    hasBatchModel: () -> Boolean,
     legacyPort: () -> TranscribePort?,
     migratedPort: () -> TranscribePort,
 ): TranscribePort? {
     if (!OriginCapabilities.of(run).media) return null
-    if (!stt.migrated) return legacyPort()
-    return try {
-        if (stt.batchModel() == null) null else migratedPort()
-    } catch (_: VoiceModelError) {
-        null
-    }
+    if (!isMigrated) return legacyPort()
+    return if (hasBatchModel()) migratedPort() else null
 }
 
 internal suspend fun TaskRun.readWorkspaceAudio(path: String): ByteArray {
@@ -107,19 +101,13 @@ internal fun TaskRun.legacyAudioPort(state: VoiceSettingsState): AndroidAudioPor
 }
 
 internal fun TaskRun.migratedAudioPort(
-    voiceModels: VoiceModelEnvironment,
+    voice: TaskVoiceAccess,
     state: VoiceSettingsState,
 ): AndroidAudioPort? {
-    val ref = voiceModels.tts.current() ?: return null
-    return try {
-        val protocol = voiceModels.tts.requireModel(ref).model.tts?.protocol
-            ?.let { it.settingsProtocol() } ?: return null
-        val caps = audioSettings.capabilities(protocol)
-        val model = voiceModels.tts.createSpeaker(service, ref, caps)
-        buildAudioPort(model, caps, state.voice, state.speed)
-    } catch (_: VoiceModelError) {
-        null
-    }
+    val (model, caps) = voice.migratedTtsModel(service) { name ->
+        audioSettings.capabilities(TtsProtocol.valueOf(name))
+    } ?: return null
+    return buildAudioPort(model, caps, state.voice, state.speed)
 }
 
 internal fun TaskRun.buildAudioPort(
@@ -131,7 +119,7 @@ internal fun TaskRun.buildAudioPort(
     AndroidAudioPort(
         service, conversationId, model, caps, onSaved = ::addSavedAudio,
         onGenerated = ::addAudio, defaultVoice = defaultVoice.ifBlank { null }, defaultSpeed = defaultSpeed,
-        onSpeak = { response -> VoicePlayer.of(service).play(response.bytes, response.mime) },
+        onSpeak = { response -> TaskVoiceAccess.of(service).playTtsResponse(service, response.bytes, response.mime) },
         resolveWorkspace = { workspaceKey },
     )
 

@@ -257,7 +257,6 @@ task -> settings
 task -> shell
 task -> takeover
 task -> ui
-task -> voice
 teach -> cap
 teach -> chat
 teach -> contracts

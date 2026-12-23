@@ -64,6 +64,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, PhoneServices.Owner,
+    com.shlok.ezer.contracts.TaskMemoryAccess.Owner,
+    com.shlok.ezer.contracts.TaskVoiceAccess.Owner,
     MemoryRuntime.Owner, ProviderStore.Owner, FileRouteStore.Owner, TaskRecovery.Owner,
     com.shlok.ezer.settings.VoiceSettings.Owner,
     com.shlok.ezer.proactive.ProactiveRuntime.Owner,
@@ -670,6 +672,9 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     override fun ensureChannelsRunning() {
         channels.ensureRunning()
     }
+
+    override val taskMemoryAccess: com.shlok.ezer.contracts.TaskMemoryAccess by lazy { AppTaskMemoryAccess(this) }
+    override val taskVoiceAccess: com.shlok.ezer.contracts.TaskVoiceAccess by lazy { AppTaskVoiceAccess() }
 }
 
 private const val LOG_FLUSH_MS = 5 * 60_000L

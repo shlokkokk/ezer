@@ -79,5 +79,3 @@ feature:voice -> feature:calls
 feature:voice -> feature:capsule
 feature:voice -> feature:chat
 feature:voice -> feature:settings
-task -> feature:memory
-task -> feature:voice

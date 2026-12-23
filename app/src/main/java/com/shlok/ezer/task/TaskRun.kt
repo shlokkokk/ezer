@@ -47,7 +47,7 @@ import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.model.usage.PriceBook
 import com.shlok.ezer.core.model.usage.RunUsageTally
 import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.memory.MemoryRuntime
+import com.shlok.ezer.contracts.TaskMemoryAccess
 import com.shlok.ezer.record.RunHandle
 import com.shlok.ezer.knowledge.FileRouteStore
 import com.shlok.ezer.settings.ProviderStore
@@ -259,7 +259,7 @@ class TaskRun(
         private set
     
     internal val phoneServices = PhoneServices.of(service)
-    internal val memoryRuntime = MemoryRuntime.of(service)
+    internal val memoryRuntime = TaskMemoryAccess.of(service)
     internal val routeStore = FileRouteStore.shared(service)
     internal val recovery = TaskRecovery.of(service)
 

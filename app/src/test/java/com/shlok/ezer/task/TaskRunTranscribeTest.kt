@@ -125,7 +125,8 @@ class TaskRunTranscribeTest {
         transcribeProvider = {
             taskTranscribePort(
                 RunProvenance(RunOrigin.Ui),
-                stt,
+                stt.migrated,
+                hasBatchModel = { runCatching { stt.batchModel() != null }.getOrDefault(false) },
                 legacyPort = { null },
                 migratedPort = { port },
             )
@@ -195,7 +196,8 @@ class TaskRunTranscribeTest {
             EmptyScreen(),
             transcribe = taskTranscribePort(
                 RunProvenance(RunOrigin.Ui),
-                stt,
+                stt.migrated,
+                hasBatchModel = { runCatching { stt.batchModel() != null }.getOrDefault(false) },
                 legacyPort = { legacyCalls++; UnusedTranscribePort },
                 migratedPort = { migratedCalls++; UnusedTranscribePort },
             ),
