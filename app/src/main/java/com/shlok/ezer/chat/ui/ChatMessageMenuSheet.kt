@@ -209,7 +209,7 @@ internal fun ChatViewModel.submitComposer(
     spoken: String? = null,
     confirmEdit: () -> Unit,
 ) {
-    if (spoken != null) input(com.shlok.ezer.voice.ui.HoldToTalk.join(ui.value.input, spoken))
+    if (spoken != null) input(HoldToTalk.join(ui.value.input, spoken))
     val current = ui.value
     val editing = current.editing
     when {
