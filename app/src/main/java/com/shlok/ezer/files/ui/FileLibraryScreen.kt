@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.data.R as DataR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.chat.ConversationStore
@@ -605,7 +606,7 @@ internal fun FileLibraryScreen(
                     exitSelection()
                     if (outcome.accepted > 0 && !onAdded(result.targetId)) savedElsewhere = true
                 }, modifier = Modifier.testTag("file-library-batch-done")) {
-                    Text(stringResource(if (outcome.accepted > 0) R.string.file_library_view_draft else R.string.done))
+                    Text(stringResource(if (outcome.accepted > 0) R.string.file_library_view_draft else DeviceR.string.done))
                 }
             },
             dismissButton = {
@@ -635,13 +636,13 @@ internal fun FileLibraryScreen(
             },
             confirmButton = {
                 TextButton(onClick = { shareResult = null }, modifier = Modifier.testTag("file-library-share-done")) {
-                    Text(stringResource(R.string.done))
+                    Text(stringResource(DeviceR.string.done))
                 }
             },
         )
     }
     error?.let { message ->
-        EzerDialog(onDismissRequest = { error = null }, text = { Text(stringResource(message)) }, confirmButton = { TextButton(onClick = { error = null }) { Text(stringResource(R.string.done)) } })
+        EzerDialog(onDismissRequest = { error = null }, text = { Text(stringResource(message)) }, confirmButton = { TextButton(onClick = { error = null }) { Text(stringResource(DeviceR.string.done)) } })
     }
-    if (savedElsewhere) EzerDialog(onDismissRequest = { savedElsewhere = false }, text = { Text(stringResource(R.string.file_library_draft_saved)) }, confirmButton = { TextButton(onClick = { savedElsewhere = false }) { Text(stringResource(R.string.done)) } })
+    if (savedElsewhere) EzerDialog(onDismissRequest = { savedElsewhere = false }, text = { Text(stringResource(R.string.file_library_draft_saved)) }, confirmButton = { TextButton(onClick = { savedElsewhere = false }) { Text(stringResource(DeviceR.string.done)) } })
 }

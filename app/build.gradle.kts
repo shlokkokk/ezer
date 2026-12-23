@@ -81,7 +81,6 @@ android {
     }
 
     buildFeatures {
-        aidl = true
         buildConfig = true
         resValues = true
     }
@@ -106,6 +105,7 @@ dependencies {
     implementation(project(":contracts"))
     implementation(project(":design"))
     implementation(project(":data"))
+    implementation(project(":device"))
     implementation(project(":feature:about"))
     implementation(libs.protobuf.lite)
     implementation(libs.androidx.activity.compose)

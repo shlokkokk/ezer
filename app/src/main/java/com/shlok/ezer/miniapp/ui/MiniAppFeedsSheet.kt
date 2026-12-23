@@ -28,6 +28,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.shlok.ezer.R
+import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.core.miniapp.FeedDecl
 import com.shlok.ezer.core.miniapp.FeedState
 import com.shlok.ezer.i18n.uiLocale
@@ -239,7 +240,7 @@ private fun AppPickerSheet(chosen: List<String>, onDismiss: () -> Unit, onDone: 
             }
         }
         Box(Modifier.fillMaxWidth().padding(16.dp)) {
-            EzerButton(stringResource(R.string.done), { onDone(picked) }, Modifier.fillMaxWidth().testTag("miniapp-feed-apps-done"))
+            EzerButton(stringResource(DeviceR.string.done), { onDone(picked) }, Modifier.fillMaxWidth().testTag("miniapp-feed-apps-done"))
         }
     }
 }

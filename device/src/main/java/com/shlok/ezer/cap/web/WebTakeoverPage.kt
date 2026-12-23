@@ -1,6 +1,6 @@
 package com.shlok.ezer.cap.web
 
-import com.shlok.ezer.R
+import com.shlok.ezer.device.R
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.AppLanguage
 import android.app.Activity

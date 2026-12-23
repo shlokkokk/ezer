@@ -5,6 +5,7 @@ import com.shlok.ezer.ui.components.EzerSwitch
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import com.shlok.ezer.R
+import com.shlok.ezer.device.R as DeviceR
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -84,7 +85,7 @@ fun PhoneOpsScreen(
 ) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { onRefreshShizuku() }
     val check = Prerequisites.check(status, hasMainModel = true)
-    PageScaffold(stringResource(R.string.settings_phone_ops), onBack, scrollState = scrollState) {
+    PageScaffold(stringResource(DeviceR.string.settings_phone_ops), onBack, scrollState = scrollState) {
         val modern = status.sdkInt >= Prerequisites.MIN_SDK
         PhoneOpsStatusCard(status, check.problems, onProblem)
         if (modern) {

@@ -27,7 +27,7 @@ import com.shlok.ezer.device.MainScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import com.shlok.ezer.R
+import com.shlok.ezer.device.R
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.i18n.tr
 

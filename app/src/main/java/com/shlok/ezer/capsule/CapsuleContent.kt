@@ -73,6 +73,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shlok.ezer.R
+import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.i18n.ScreenCopy
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.EzerButton
@@ -545,7 +546,7 @@ private fun TakeoverBar(view: CapsuleView.Shown, onStop: () -> Unit, onHandBack:
         ) {
             Text(CapsuleCopy.STOP, style = CapsuleText.copy(fontWeight = FontWeight.Normal), color = c.ink2, maxLines = 1)
         }
-        EzerButton(stringResource(R.string.action_hand_back), onHandBack, size = ButtonSize.Small)
+        EzerButton(stringResource(DeviceR.string.action_hand_back), onHandBack, size = ButtonSize.Small)
     }
 }
 

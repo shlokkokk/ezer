@@ -9,7 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
-import com.shlok.ezer.R
+import com.shlok.ezer.device.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.cap.sandbox.SandboxStatus
 import kotlinx.coroutines.CoroutineScope

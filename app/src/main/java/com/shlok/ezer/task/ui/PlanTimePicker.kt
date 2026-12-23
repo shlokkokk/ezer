@@ -40,7 +40,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.uiLocale
@@ -70,7 +70,7 @@ internal fun PlanDatePickerDialog(initial: LocalDate, onDismiss: () -> Unit, onP
                 onClick = {
                     state.selectedDateMillis?.let { onPicked(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
                 },
-            ) { Text(tr(R.string.done)) }
+            ) { Text(tr(DeviceR.string.done)) }
         },
         dismissButton = { TextButton(onDismiss) { Text(tr(DesignR.string.cancel)) } },
     ) {

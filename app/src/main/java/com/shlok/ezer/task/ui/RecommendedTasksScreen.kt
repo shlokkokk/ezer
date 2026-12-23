@@ -41,6 +41,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.shlok.ezer.R
+import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.settings.RecommendedTask
 import com.shlok.ezer.settings.TaskTemplate
@@ -100,7 +101,7 @@ fun RecommendedTasksScreen(store: RecommendedTaskStore, onBack: () -> Unit, onUs
         viewportModifier = Modifier.onGloballyPositioned { reorder.viewport = it.boundsInWindow() },
         actions = if (canEdit) ({
             TextButton({ editMode = !editMode }, Modifier.testTag("recommendations-edit-mode")) {
-                Text(stringResource(if (editMode) R.string.done else R.string.recommendations_edit_list), style = EzerType.BodyStrong, color = c.ink)
+                Text(stringResource(if (editMode) DeviceR.string.done else R.string.recommendations_edit_list), style = EzerType.BodyStrong, color = c.ink)
             }
         }) else null) {
         if (unreadable) {

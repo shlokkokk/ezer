@@ -1,6 +1,6 @@
 package com.shlok.ezer.cap.phone.setup
 
-import com.shlok.ezer.R
+import com.shlok.ezer.device.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.device.shell.BuiltinShellFailure

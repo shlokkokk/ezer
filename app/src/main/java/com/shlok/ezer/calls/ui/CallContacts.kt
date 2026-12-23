@@ -16,6 +16,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.shlok.ezer.R
+import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.calls.CallPolicy
 import kotlinx.coroutines.CancellationException
@@ -74,7 +75,7 @@ internal fun rememberCallContacts(loadRows: Boolean = true): CallContacts {
     if (!granted) {
         val useSettings = denied && context.findActivity()?.shouldShowRequestPermissionRationale(permission) == false
         return CallContacts(message = R.string.calls_contacts_permission,
-            actionLabel = if (useSettings) R.string.chat_go_settings else R.string.proactive_open_access) {
+            actionLabel = if (useSettings) DeviceR.string.chat_go_settings else R.string.proactive_open_access) {
             if (useSettings) {
                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + context.packageName)))
             } else launcher.launch(permission)

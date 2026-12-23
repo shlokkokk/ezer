@@ -1,7 +1,7 @@
 package com.shlok.ezer.cap.phone.setup
 
 import androidx.annotation.StringRes
-import com.shlok.ezer.R
+import com.shlok.ezer.device.R
 import com.shlok.ezer.core.device.VendorFamily
 import com.shlok.ezer.device.DeviceProfiles
 

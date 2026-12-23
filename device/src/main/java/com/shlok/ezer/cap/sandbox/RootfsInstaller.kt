@@ -1,7 +1,7 @@
 package com.shlok.ezer.cap.sandbox
 
 import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.R
+import com.shlok.ezer.device.R
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import android.content.Context

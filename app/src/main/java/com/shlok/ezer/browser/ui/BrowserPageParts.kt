@@ -1,6 +1,7 @@
 package com.shlok.ezer.browser.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.EzerSheet
 import com.shlok.ezer.i18n.tr
@@ -369,7 +370,7 @@ fun BookmarksSheet(
                 Text(tr(R.string.browser_bookmarks), Modifier.weight(1f), style = EzerType.Title, color = c.ink)
                 if (bookmarks.isNotEmpty()) {
                     Text(
-                        if (editing) tr(R.string.done) else tr(R.string.browser_edit),
+                        if (editing) tr(DeviceR.string.done) else tr(R.string.browser_edit),
                         Modifier.clip(EzerShapes.Pill).clickable(role = Role.Button) { editing = !editing }.padding(horizontal = 10.dp, vertical = 8.dp),
                         style = EzerType.BodyStrong, color = c.accent,
                     )

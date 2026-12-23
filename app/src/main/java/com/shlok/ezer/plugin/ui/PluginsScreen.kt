@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.R
+import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.trPlural
 import com.shlok.ezer.plugin.DEFAULT_PERSONA_CONF
@@ -129,7 +130,7 @@ fun PluginsScreen(
             onDismissRequest = { failure = null },
             title = { Text(stringResource(R.string.plugins_title)) },
             text = { Text(installErrorText(e)) },
-            confirmButton = { TextButton({ failure = null }) { Text(stringResource(R.string.done)) } },
+            confirmButton = { TextButton({ failure = null }) { Text(stringResource(DeviceR.string.done)) } },
         )
     }
 
@@ -146,7 +147,7 @@ fun PluginsScreen(
                         readsLine,
                 )
             },
-            confirmButton = { TextButton({ pendingDisclosure = null }) { Text(stringResource(R.string.done)) } },
+            confirmButton = { TextButton({ pendingDisclosure = null }) { Text(stringResource(DeviceR.string.done)) } },
         )
     }
 }
@@ -235,7 +236,7 @@ private fun PluginDetail(record: PluginRecord, registry: PluginRegistry, onBack:
             onDismissRequest = { viewingRules = false },
             title = { Text(stringResource(R.string.plugins_rules)) },
             text = { Text(content) },
-            confirmButton = { TextButton({ viewingRules = false }) { Text(stringResource(R.string.done)) } },
+            confirmButton = { TextButton({ viewingRules = false }) { Text(stringResource(DeviceR.string.done)) } },
         )
     }
 }

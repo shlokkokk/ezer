@@ -23,7 +23,6 @@
     <string name="settings_language_appearance">Language &amp; appearance</string>
     <string name="settings_model">Model</string>
     <string name="settings_not_set">Not set</string>
-    <string name="settings_phone_ops">Phone control</string>
     <string name="settings_advanced">Advanced</string>
     <string name="settings_sandbox">Runtime</string>
     <string name="settings_developer">Developer options</string>
