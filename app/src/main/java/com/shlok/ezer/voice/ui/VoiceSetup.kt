@@ -66,8 +66,8 @@ import com.shlok.ezer.voice.model.VoiceModelRef
 import com.shlok.ezer.voice.model.VoiceSelections
 import com.shlok.ezer.voice.model.VoiceVoices
 import com.shlok.ezer.core.model.TtsRequest
-import com.shlok.ezer.settings.ui.models.ModelIdStyle
-import com.shlok.ezer.settings.ui.models.Page
+import com.shlok.ezer.ui.components.ModelIdStyle
+import com.shlok.ezer.ui.components.Page
 
 /** Catalog state, probes and account actions shared by the voice pages; one per page, players stop with it. */
 @Composable

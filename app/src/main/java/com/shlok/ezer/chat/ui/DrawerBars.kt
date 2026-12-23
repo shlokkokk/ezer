@@ -46,7 +46,7 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.about.ui.UpdateDot
+import com.shlok.ezer.ui.components.UpdateDot
 
 @Composable
 internal fun HeaderAction(text: String, tag: String, color: Color, onClick: () -> Unit) {

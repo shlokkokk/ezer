@@ -8,6 +8,7 @@ import com.shlok.ezer.core.run.RunOrigin
 interface MiniAppsAccess {
     fun indexWanted(origin: RunOrigin, scope: String?, conditionCheck: Boolean): Boolean
     fun index(task: String, conversationId: String, scope: String?): String?
+    fun deskIndex(said: String): String?
     fun toolsWanted(conditionCheck: Boolean): Boolean
     fun taskPort(onMark: (MiniAppMark) -> Unit): MiniAppPort
     fun feedRunTitle(appId: String, goal: String): String?

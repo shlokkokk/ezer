@@ -23,7 +23,7 @@ import com.shlok.ezer.capsule.region.RegionCaptureAttach
 import com.shlok.ezer.capsule.region.regionCaptureFinish
 import com.shlok.ezer.capsule.region.regionInputAfter
 import com.shlok.ezer.capsule.region.spansOf
-import com.shlok.ezer.chat.ui.screenThumbnail
+import com.shlok.ezer.ui.components.screenThumbnail
 import com.shlok.ezer.core.screen.uistate.VisibleTextLine
 import com.shlok.ezer.core.screen.user.CapturedScreen
 import com.shlok.ezer.core.screen.user.UserScreen

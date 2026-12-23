@@ -1,6 +1,6 @@
 package com.shlok.ezer.calls.ui
 
-import com.shlok.ezer.settings.ui.SettingsFocusKey
+import com.shlok.ezer.contracts.SettingsFocusKey
 import android.Manifest
 import android.app.ActivityManager
 import android.app.NotificationManager

@@ -13,7 +13,7 @@ import org.junit.Test
 import java.time.LocalDateTime
 import java.time.ZoneId
 import com.shlok.ezer.settings.ui.SandboxCopy
-import com.shlok.ezer.settings.ui.models.Page
+import com.shlok.ezer.ui.components.Page
 
 class ChatCopyTest {
     @get:Rule val texts = EnglishTexts()

@@ -58,7 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.chat.ui.Spinner
+import com.shlok.ezer.ui.components.Spinner
 import com.shlok.ezer.core.model.takeWhole
 import com.shlok.ezer.i18n.elapsedClock
 import com.shlok.ezer.voice.ui.VoiceCopy

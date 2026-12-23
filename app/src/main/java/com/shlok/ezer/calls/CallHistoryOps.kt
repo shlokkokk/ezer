@@ -65,8 +65,8 @@ internal suspend fun CallRuntime.summarizeCall(id: String, transcript: List<Call
         if (saved) records.state.value.firstOrNull { it.id == id }?.let {
             notifications.updateCompletedSummary(id, it.number, it.direction, summary, failed = false)
             callSummaryText(app, summary)?.let { text ->
-                com.shlok.ezer.channel.pushToOwnerChannel(app, "call-summary:$id",
-                    "${callCompletedTitle(app, it.number, it.direction)}\n$text")
+                app.channelTaskAccess.pushToOwnerChannel(app, "call-summary:$id",
+                    "${callCompletedTitle(app, it.number, it.direction)}\n$text", null)
             }
         }
         saved

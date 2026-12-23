@@ -4,16 +4,11 @@ feature:browser -> feature:capsule
 feature:browser -> feature:chat
 feature:browser -> feature:tools
 feature:calls -> app
-feature:calls -> feature:channels
-feature:calls -> feature:chat
-feature:calls -> feature:miniapp
-feature:calls -> feature:settings
 feature:calls -> feature:voice
 feature:capsule -> feature:chat
 feature:capsule -> feature:miniapp
 feature:capsule -> feature:proactive
 feature:capsule -> feature:voice
-feature:chat -> feature:about
 feature:chat -> feature:browser
 feature:chat -> feature:calls
 feature:chat -> feature:memory
@@ -45,5 +40,4 @@ feature:tools -> feature:settings
 feature:tools -> feature:voice
 feature:voice -> feature:about
 feature:voice -> feature:capsule
-feature:voice -> feature:chat
 feature:voice -> feature:settings

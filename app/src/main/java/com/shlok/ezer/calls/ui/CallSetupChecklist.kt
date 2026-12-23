@@ -34,7 +34,7 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.settings.ui.models.Page
+import com.shlok.ezer.ui.components.Page
 
 /** What an AI phone call needs on this phone, in the order a person sets it up. */
 internal enum class CallSetupStep { Voice, Phone, Helper, Audio, Standby }

@@ -40,6 +40,7 @@ import com.shlok.ezer.R
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.VoiceSettings
+import com.shlok.ezer.settings.providerLabel
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.FooterNote
@@ -75,8 +76,7 @@ import com.shlok.ezer.voice.model.VoiceService
 import com.shlok.ezer.voice.model.VoiceModel
 import com.shlok.ezer.voice.model.VoiceVendor
 import com.shlok.ezer.voice.model.VoiceVendors
-import com.shlok.ezer.settings.ui.models.ModelsCopy
-import com.shlok.ezer.settings.ui.models.Page
+import com.shlok.ezer.ui.components.Page
 import com.shlok.ezer.ui.NavSlide
 import com.shlok.ezer.ui.rememberPageStates
 
@@ -226,7 +226,7 @@ private fun ServiceList(
                     val inCatalog = snapshot.models.filter { it.serviceId == ProviderVoiceOffers.serviceId(provider.id) }
                     val caps = (ProviderVoiceOffers.offers(provider) + inCatalog).flatMap { it.capabilities }.toSet()
                     ListRow(
-                        EzerIcons.Key, ModelsCopy.providerName(provider),
+                        EzerIcons.Key, providerLabel(provider),
                         if (caps.isEmpty()) stringResource(R.string.voice_services_no_voice) else capabilityLine(caps),
                         first = index == 0,
                     ) { if (caps.isNotEmpty()) StatusPill(stringResource(R.string.voice_services_auto), PillTone.Neutral) }

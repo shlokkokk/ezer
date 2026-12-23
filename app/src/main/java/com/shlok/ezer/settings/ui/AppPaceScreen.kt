@@ -37,9 +37,9 @@ import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
 import com.shlok.ezer.cap.phone.a11y.launchableApps
 import com.shlok.ezer.core.cap.phone.OperatingPace
-import com.shlok.ezer.proactive.LazyPage
-import com.shlok.ezer.proactive.card
-import com.shlok.ezer.proactive.label
+import com.shlok.ezer.ui.components.LazyPage
+import com.shlok.ezer.ui.components.card
+import com.shlok.ezer.ui.components.label
 import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.ui.components.AppIcon
 import com.shlok.ezer.ui.components.LoadingNote

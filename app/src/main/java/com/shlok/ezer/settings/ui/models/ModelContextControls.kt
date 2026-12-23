@@ -29,8 +29,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.core.model.ModelRole
@@ -133,5 +131,3 @@ internal fun Tags(o: ModelOption, forVision: Boolean = false, accent: Boolean = 
         ModelSetupCopy.tags(o, forVision).forEach { (text, strong) -> CapabilityTag(text, if (strong && accent) TagTone.Accent else TagTone.Neutral) }
     }
 }
-
-internal val ModelIdStyle = EzerType.Value.copy(fontWeight = FontWeight.Medium, fontFamily = FontFamily.Monospace)

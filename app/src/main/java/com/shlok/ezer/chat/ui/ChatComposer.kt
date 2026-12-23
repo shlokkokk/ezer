@@ -232,7 +232,7 @@ internal fun Composer(
                     Box(Modifier.fillMaxWidth()) {
                         val converting = vState is HoldToTalk.State.Converting
                         if (text.isEmpty() && !converting) {
-                            if (vh != null) VoicePlaceholder(mode)
+                            if (vh != null) VoicePlaceholder(ChatCopy.voicePlaceholder(mode))
                             else Text(ChatCopy.placeholder(mode, hasHistory), style = EzerType.Body, color = c.ink3, maxLines = 1)
                         }
                         BasicTextField(

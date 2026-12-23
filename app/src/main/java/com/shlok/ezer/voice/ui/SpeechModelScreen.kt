@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.ProviderStore
+import com.shlok.ezer.settings.providerLabel
 import com.shlok.ezer.ui.components.CapabilityTag
 import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.GroupCard
@@ -63,12 +64,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.shlok.ezer.settings.ui.models.ListState
 import com.shlok.ezer.settings.ui.models.ManualModel
-import com.shlok.ezer.settings.ui.models.ModelIdStyle
+import com.shlok.ezer.ui.components.ModelIdStyle
 import com.shlok.ezer.settings.ui.models.ModelSetupCopy
 import com.shlok.ezer.settings.ui.models.ModelSetupUi
 import com.shlok.ezer.settings.ui.models.ModelSetupViewModel
-import com.shlok.ezer.settings.ui.models.ModelsCopy
-import com.shlok.ezer.settings.ui.models.Page
+import com.shlok.ezer.ui.components.Page
 import com.shlok.ezer.settings.ui.models.clearSpeechProbe
 import com.shlok.ezer.settings.ui.models.ensureListed
 import com.shlok.ezer.settings.ui.models.pick
@@ -224,7 +224,7 @@ fun SpeechModelContent(
         SpeechOptions.groups(ui.providers).forEach { g ->
             val p = g.provider
             val testing = ui.speechTesting == p.id
-            GroupLabel(ModelsCopy.providerName(p))
+            GroupLabel(providerLabel(p))
             val picked = (choice as? SpeechChoice.Provider)
                 ?.takeIf { it.providerId == p.id }?.model
             val rows = if (picked != null && picked !in g.models) g.models + picked else g.models

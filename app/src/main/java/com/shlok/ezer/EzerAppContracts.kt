@@ -168,6 +168,8 @@ internal class AppMiniAppsAccess(private val app: EzerApp) : com.shlok.ezer.cont
     override fun index(task: String, conversationId: String, scope: String?): String? =
         com.shlok.ezer.miniapp.MiniApps.get(app).index(task, conversationId, scope)
 
+    override fun deskIndex(said: String): String? = com.shlok.ezer.miniapp.MiniApps.get(app).deskIndex(said)
+
     override fun toolsWanted(conditionCheck: Boolean): Boolean =
         com.shlok.ezer.miniapp.MiniApps.toolsWanted(conditionCheck)
 

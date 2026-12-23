@@ -17,10 +17,10 @@ import com.shlok.ezer.core.model.ModelListResult
 import com.shlok.ezer.settings.ModelOption
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderConfig
-import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.RoleChoice
 import com.shlok.ezer.settings.RoleChoices
 import com.shlok.ezer.settings.VoiceChoice
+import com.shlok.ezer.settings.providerLabel
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.voice.SpeechChoice
 import com.shlok.ezer.voice.SpeechOptions
@@ -186,18 +186,7 @@ object ModelsCopy {
     val SIGN_IN_BUSY: String get() = tr(R.string.signin_busy)
 
     
-    fun providerName(p: Provider): String {
-        val base = if (p.signIn == ProviderStore.OPENROUTER_SIGN_IN) tr(R.string.signin_openrouter_name, p.name) else p.name
-        p.nickname?.let { return tr(R.string.provider_name_with_note, base, it) }
-        if (p.name == "Cloudflare Workers AI" && p.baseUrl.contains("/accounts/")) {
-            val acc = p.baseUrl.substringAfter("/accounts/").substringBefore("/").trim()
-            if (acc.isNotEmpty() && !acc.contains("{")) {
-                val shortId = if (acc.length >= 8) "${acc.take(4)}…${acc.takeLast(4)}" else acc
-                return tr(R.string.provider_name_with_note, base, shortId)
-            }
-        }
-        return base
-    }
+    fun providerName(p: Provider): String = providerLabel(p)
     val XAI_CODE_TITLE: String get() = tr(R.string.signin_xai_code_title)
     val XAI_CODE_BODY: String get() = tr(R.string.signin_xai_code_body)
     val XAI_CODE_COPY_REOPEN: String get() = tr(R.string.signin_xai_code_copy_reopen)

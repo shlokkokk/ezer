@@ -10,7 +10,7 @@ import com.shlok.ezer.chat.BranchWorkspace
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.RetryAttachmentStatus
 import com.shlok.ezer.chat.WorkspaceResolver
-import com.shlok.ezer.chat.ui.ChatReduce
+import com.shlok.ezer.core.agent.AttachmentLines
 import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.cap.sandbox.ShareRules
@@ -143,10 +143,10 @@ class ExternalDeskEntry(
             }
         } else {
             val files = withContext(Dispatchers.IO) { importUploads(id, attachments) }
-            val goal = ChatReduce.withAttachments(text, files)
+            val goal = AttachmentLines.composeBytes(text, files)
             writes.launch(scope, caller.key, id, runId) {
                 val (tasks, failure) = line.dispatchFiles(line.remember(text), text.ifBlank { files.first().first.substringAfterLast('/') }) { child ->
-                    copyInto(id, child, files)?.let { ChatReduce.withAttachments(text, it) }
+                    copyInto(id, child, files)?.let { AttachmentLines.composeBytes(text, it) }
                 }
                 line.queue.withLock {
                     line.persist(Turn(goal, "", DeskTurn.STATUS, note = failure, runId = runId, atMs = startedAt, deskTasks = tasks, via = caller.label))

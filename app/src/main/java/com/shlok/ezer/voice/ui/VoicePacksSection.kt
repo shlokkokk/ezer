@@ -40,7 +40,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.shlok.ezer.R
 import com.shlok.ezer.about.DownloadPhase
 import com.shlok.ezer.download.DownloadProgress
-import com.shlok.ezer.settings.ui.models.Page
+import com.shlok.ezer.ui.components.Page
 import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.ListRow

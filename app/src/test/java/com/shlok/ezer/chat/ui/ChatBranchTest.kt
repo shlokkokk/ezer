@@ -6,7 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import com.shlok.ezer.settings.ui.models.Page
+import com.shlok.ezer.ui.components.Page
 
 class ChatBranchTest {
     private fun exchange(status: ExchangeStatus) = Exchange("ask", emptyList(), status, live = false)
