@@ -1,0 +1,126 @@
+package com.shlok.ezer.backup.ui
+
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.shlok.ezer.feature.tools.R
+import com.shlok.ezer.design.R as DesignR
+import com.shlok.ezer.backup.StorageEntry
+import com.shlok.ezer.backup.StorageItem
+import com.shlok.ezer.backup.StorageUsage
+import com.shlok.ezer.cap.sandbox.SandboxDirs
+import com.shlok.ezer.cap.sandbox.SandboxUsageReader
+import com.shlok.ezer.cap.sandbox.WorkspaceConversation
+import com.shlok.ezer.cap.sandbox.WorkspaceProject
+import com.shlok.ezer.i18n.byteSize
+import com.shlok.ezer.cap.sandbox.workspaceKeyOf
+import com.shlok.ezer.ui.components.GroupCard
+import com.shlok.ezer.ui.components.GroupLabel
+import com.shlok.ezer.ui.components.ListRow
+import com.shlok.ezer.ui.components.RowValue
+import com.shlok.ezer.ui.components.EzerDialog
+import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.ui.theme.EzerType
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+@Composable
+fun StorageSection(clearWebData: suspend () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val workspaces = remember {
+        SandboxUsageReader(
+            SandboxDirs(context),
+            { com.shlok.ezer.chat.ConversationStore.shared(context).list(includeArchived = true).map { WorkspaceConversation(it.id, it.title, it.projectId) } },
+            { com.shlok.ezer.task.TaskCenterState.of(context).activeConversations.value },
+            { com.shlok.ezer.chat.ProjectStore.of(context).projects.value.map { WorkspaceProject(it.id, it.name) } },
+            { id -> workspaceKeyOf(context, id) },
+        )
+    }
+    var entries by remember { mutableStateOf<List<StorageEntry>?>(null) }
+    var reload by remember { mutableIntStateOf(0) }
+    var confirm by remember { mutableStateOf<StorageItem?>(null) }
+    LaunchedEffect(reload) {
+        entries = withContext(Dispatchers.IO) { StorageUsage.measure(StorageUsage.dirs(context), StorageUsage.roots(context)) }
+    }
+
+    fun clear(item: StorageItem) {
+        scope.launch {
+            entries = null
+            runCatching {
+                when (item) {
+                    StorageItem.WORKSPACES -> workspaces.clearAll()
+                    StorageItem.RUNS -> withContext(Dispatchers.IO) { com.shlok.ezer.record.RunRecordStore.of(context).clearScreens() }
+                    StorageItem.WEBVIEW -> clearWebData()
+                    else -> Unit
+                }
+            }
+            reload++
+        }
+    }
+
+    GroupLabel(stringResource(R.string.storage_label))
+    val list = entries
+    GroupCard(note = list?.let { stringResource(R.string.storage_total, byteSize(it.sumOf { e -> e.bytes })) }) {
+        if (list == null) {
+            ListRow(null, stringResource(R.string.storage_measuring), first = true) { }
+        } else {
+            StorageUsage.shown(list, showTraces = com.shlok.ezer.platform.AppInfo.of(context).detailedTraces).forEachIndexed { i, e ->
+                val action = clearAction(e.item)
+                ListRow(null, stringResource(titleOf(e.item)), first = i == 0) {
+                    RowValue(byteSize(e.bytes))
+                    if (action != null) {
+                        TextButton({ confirm = e.item }) { Text(stringResource(action), style = EzerType.Caption, color = EzerTheme.colors.ink) }
+                    }
+                }
+            }
+        }
+    }
+
+    confirm?.let { item ->
+        val (title, body) = confirmCopy(item)
+        EzerDialog(
+            onDismissRequest = { confirm = null },
+            title = { Text(stringResource(title)) },
+            text = { Text(stringResource(body)) },
+            confirmButton = {
+                TextButton({ confirm = null; clear(item) }) { Text(stringResource(R.string.sandbox_usage_clear), color = EzerTheme.colors.bad) }
+            },
+            dismissButton = { TextButton({ confirm = null }) { Text(stringResource(DesignR.string.cancel)) } },
+        )
+    }
+}
+
+private fun titleOf(item: StorageItem): Int = when (item) {
+    StorageItem.CONVERSATIONS -> R.string.storage_conversations
+    StorageItem.RUNS -> R.string.storage_runs
+    StorageItem.WORKSPACES -> R.string.storage_workspaces
+    StorageItem.SANDBOX -> R.string.storage_sandbox
+    StorageItem.VOICE_PACKS -> R.string.storage_voice_packs
+    StorageItem.MINI_APPS -> R.string.storage_mini_apps
+    StorageItem.WEBVIEW -> R.string.storage_webview
+    StorageItem.TRACES -> R.string.storage_traces
+    StorageItem.CACHE, StorageItem.OTHER -> R.string.storage_other
+}
+
+private fun clearAction(item: StorageItem): Int? = when (item) {
+    StorageItem.WORKSPACES, StorageItem.WEBVIEW -> R.string.sandbox_usage_clear
+    StorageItem.RUNS -> R.string.storage_clear_screens
+    else -> null
+}
+
+private fun confirmCopy(item: StorageItem): Pair<Int, Int> = when (item) {
+    StorageItem.WORKSPACES -> R.string.sandbox_usage_clear_all_title to R.string.sandbox_usage_clear_all_body
+    StorageItem.RUNS -> R.string.storage_clear_screens_title to R.string.storage_clear_screens_body
+    else -> R.string.storage_clear_web_title to R.string.storage_clear_web_body
+}

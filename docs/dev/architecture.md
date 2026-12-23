@@ -6,7 +6,7 @@ Path abbreviations: `core/…` = `core/src/main/kotlin/com/shlok/ezer/core/`, `a
 
 ## 1. Modules and layers
 
-The repository has nine Gradle modules:
+The repository has ten Gradle modules:
 
 - `:core`: pure Kotlin (JVM), with no Android dependency. The main loop, tools, platform-independent parts of capabilities, context, verification, memory, knowledge, triggers and run records live here, and can run on a computer with unit tests and fake models. Prompts and built-in knowledge and skills are its resources (`core/src/main/resources/`).
 - `:platform`: small Android helpers every feature may use: logs and crash records (`diag/`), UI language and text (`i18n/`), downloads (`download/`), and helpers for contexts, links and file viewing (`platform/`). It depends only on `:core`. Texts these packages need live in its own `res/values/`; code in another module imports its `R` class under the name PlatformR.
@@ -16,6 +16,7 @@ The repository has nine Gradle modules:
 - `:device`: everything that touches the phone itself: screen reading and taps, the built-in phone helper, the web engine, the Linux sandbox (`cap/`), accessibility (`a11y/`), device profiles (`device/`), media ports (`media/`) and pocket mode (`pocket/`). It knows no chat, task or page. The native binaries and assets it loads are still in `:app`.
 - `:task`: the task service and everything a running task needs: task center, phone seats, triggers and learning after a run (`task/`), and handing the phone to the user (`takeover/`). It knows no page. The result and playback pages in `task/ui/` are still in `:app`.
 - `:feature:about`: the About page, app updates and the diagnostics text (`about/`). The app collects the diagnostics values, because they come from every part of it.
+- `:feature:tools`: pages that stand on their own: backup, chat export, plugins, phone check, terminal and the file viewer.
 - `:app`: the Android host. UI, foreground services, and what is not yet its own module.
 
 Build rules shared by the modules (SDK levels, Java level, lint, unit test setup, Compose, Hilt) live in `build-logic/`, an included build. A module applies `ezer.android.library`, `ezer.android.feature` or `ezer.jvm.library` and only adds its namespace and dependencies.
@@ -111,9 +112,7 @@ In `:app` (`app/…`) each top-level package is a feature, with its pages in its
 | `miniapp/` | The Android side of mini apps (see below) |
 | `memory/`, `skills/` | Storage and pages for memory and personal skills |
 | `settings/` | Settings pages |
-| `export/`, `files/`, `backup/` | Chat export (HTML backend in `export/html/`, PDF saved through system printing); file pages; backup |
-| `plugin/` | Plugin installation, registration and pages |
-| `terminal/` | Session management for the user terminal (`TerminalHub`, opening shells per workspace, bypassing the model); pages in `ui/terminal/` |
+| `files/` | File pages |
 | `self/`, `selfcheck/` | Android implementation of self tools; compatibility self-check |
 
 In `:data` (`data/…`):
@@ -124,6 +123,16 @@ In `:data` (`data/…`):
 | `settings/` | Providers and keys, `FeatureFlags`, and the stores behind the settings pages |
 | `record/` | Run record storage and trace export |
 | `knowledge/` | File storage for app knowledge, experience routes and screen maps |
+
+In `:feature:tools` (`feature/tools/…`):
+
+| Package | Contents |
+|---|---|
+| `export/`, `backup/` | Chat export (HTML backend in `export/html/`, PDF saved through system printing); backup |
+| `plugin/` | Plugin installation, registration and pages |
+| `terminal/` | Session management for the user terminal (`TerminalHub`, opening shells per workspace, bypassing the model); pages in `ui/terminal/` |
+| `selfcheck/` | Phone check: tries the app's own phone control on a test page |
+| `ui/viewer/` | File viewer |
 
 In `:task` (`task/…`):
 
@@ -840,7 +849,7 @@ Once Settings › "Read notifications" is on, Ezer reads notifications from the 
 
 ## 22. Plugins
 
-A plugin is a local zip package, installed through the system file picker on the "Plugins" page under "Extensions" in Settings › Advanced (`app/plugin/`, page `plugin/ui/PluginsScreen.kt`); there is no online marketplace or URL install.
+A plugin is a local zip package, installed through the system file picker on the "Plugins" page under "Extensions" in Settings › Advanced (`feature/tools/plugin/`, page `plugin/ui/PluginsScreen.kt`); there is no online marketplace or URL install.
 
 - **Install** (`PluginInstaller`): extracts to `files/plugins/<id>/`; guards against zip-slip, absolute paths and excessive extraction, extracting to `.staging` first and swapping in atomically after validation, with rollback when an upgrade fails.
   Install info and enable switches are stored in `files/plugins/registry.json` (`PluginRegistry`); plugins are enabled by default when installed, and upgrades with the same id keep the existing switch.
@@ -857,7 +866,7 @@ History of those who used it is not lost: at startup `data/chat/PersonalHistoryI
 
 ## 24. Backup
 
-Backup in Settings › Backup and data (`app/backup/`, page `backup/ui/BackupScreen.kt`) exports app data to a zip and imports it from a zip; the user guide is [Backup, export and import](../backup-export-import.md).
+Backup in Settings › Backup and data (`feature/tools/backup/`, page `backup/ui/BackupScreen.kt`) exports app data to a zip and imports it from a zip; the user guide is [Backup, export and import](../backup-export-import.md).
 
 - **Format** (`BackupEngine`, `BackupManifest`): an unencrypted zip with `manifest.json` at the root recording the format version, and entries under two directories, `files/` and `shared_prefs/`; the whole package is at most 128 MB.
 - **Contents**: walks the whole `filesDir` and `shared_prefs`; excludes the sandbox, file library attachments, voice packs, call recordings and run screenshots (`BackupEngine.excludedDirs`, too large or useless on a new phone; voice packs are downloaded again after restore).

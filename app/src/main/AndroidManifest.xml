@@ -222,14 +222,6 @@
 
         
         <activity
-            android:name=".ui.viewer.FileViewerActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|density"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.Ezer" />
-
-        
-        <activity
             android:name=".miniapp.MiniAppActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|density"
             android:documentLaunchMode="intoExisting"
@@ -264,25 +256,6 @@
                 <data android:mimeType="application/octet-stream" />
             </intent-filter>
         </activity>
-
-        
-        <activity
-            android:name=".ui.terminal.TerminalActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|density"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.Ezer" />
-
-
-        
-        <activity
-            android:name=".selfcheck.SelfCheckTargetActivity"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"
-            android:launchMode="singleInstance"
-            android:taskAffinity=""
-            android:windowSoftInputMode="stateHidden" />
 
         <!-- Android Quick Settings binds this service; ordinary apps cannot toggle the capsule through it. -->
         <service android:name=".capsule.CapsuleTileService"

@@ -52,7 +52,6 @@
     <string name="browser_secure">Secure connection</string>
     <string name="browser_forward">Forward</string>
     <string name="browser_home">Start page</string>
-    <string name="share">Share</string>
     <string name="more">More</string>
     <string name="browser_login_for_ezer">Sign in for Ezer</string>
     <string name="browser_login_for_ezer_sub">" · opens the %1$s version Ezer uses for tasks; once you sign in Ezer can use it too"</string>

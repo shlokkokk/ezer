@@ -1,6 +1,7 @@
 package com.shlok.ezer.settings.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.feature.tools.R as ToolsR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
@@ -59,10 +60,10 @@ object SandboxCopy {
     val NETWORK_TITLE: String get() = tr(R.string.sandbox_network)
     val NETWORK_SUBTITLE: String get() = tr(R.string.sandbox_network_sub)
     val USAGE_TITLE: String get() = tr(R.string.sandbox_usage)
-    val CLEAR: String get() = tr(R.string.sandbox_usage_clear)
+    val CLEAR: String get() = tr(ToolsR.string.sandbox_usage_clear)
     val CLEAR_ALL: String get() = tr(R.string.sandbox_usage_clear_all)
-    val CLEAR_ALL_TITLE: String get() = tr(R.string.sandbox_usage_clear_all_title)
-    val CLEAR_ALL_BODY: String get() = tr(R.string.sandbox_usage_clear_all_body)
+    val CLEAR_ALL_TITLE: String get() = tr(ToolsR.string.sandbox_usage_clear_all_title)
+    val CLEAR_ALL_BODY: String get() = tr(ToolsR.string.sandbox_usage_clear_all_body)
 
     fun clearBody(w: WorkspaceUsage, plainTitle: (String) -> String): String =
         tr(R.string.sandbox_usage_clear_body, workspaceTitle(w, plainTitle))
@@ -83,7 +84,7 @@ object SandboxCopy {
 
     
     fun size(bytes: Long): String = byteSize(bytes)
-    val ISOLATION_UNAVAILABLE: String get() = tr(R.string.sandbox_isolation_unavailable)
+    val ISOLATION_UNAVAILABLE: String get() = tr(ToolsR.string.sandbox_isolation_unavailable)
     val RESET_TITLE: String get() = tr(R.string.sandbox_reset_title)
     val RESET_BODY: String get() = tr(R.string.sandbox_reset_body)
 

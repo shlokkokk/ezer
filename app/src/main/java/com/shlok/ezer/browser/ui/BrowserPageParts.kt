@@ -1,6 +1,7 @@
 package com.shlok.ezer.browser.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.feature.tools.R as ToolsR
 import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
@@ -251,7 +252,7 @@ fun BrowserToolbar(
             BarIconButton(EzerIcons.Back, tr(DesignR.string.back), onBackPage, enabled = page.canBack)
             BarIconButton(EzerIcons.Forward, tr(R.string.browser_forward), onForward, enabled = page.canForward)
             BarIconButton(EzerIcons.Home, tr(R.string.browser_home), onHome)
-            BarIconButton(EzerIcons.Share, tr(R.string.share), onShare)
+            BarIconButton(EzerIcons.Share, tr(ToolsR.string.share), onShare)
             BarIconButton(EzerIcons.More, tr(R.string.more), onMore)
         }
     }

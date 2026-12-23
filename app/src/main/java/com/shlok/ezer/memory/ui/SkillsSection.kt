@@ -1,6 +1,7 @@
 package com.shlok.ezer.memory.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.feature.tools.R as ToolsR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
@@ -99,7 +100,7 @@ internal fun SkillsSection(
             listOfNotNull(
                 SheetAction(if (viewing == s.id) stringResource(R.string.skills_hide_full) else stringResource(R.string.skills_view_full)) { toggle(s.id) },
                 SheetAction(stringResource(R.string.skills_edit_full)) { editingSkill = s },
-                SheetAction(stringResource(R.string.share)) {
+                SheetAction(stringResource(ToolsR.string.share)) {
                     if (!s.standard) {
                         val send = Intent(Intent.ACTION_SEND).setType("text/plain")
                             .putExtra(Intent.EXTRA_SUBJECT, s.display).putExtra(Intent.EXTRA_TEXT, SkillImport.shareable(s.markdown))

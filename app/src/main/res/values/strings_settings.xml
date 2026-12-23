@@ -79,11 +79,8 @@
     <string name="sandbox_usage_workspaces">Chat workspaces</string>
     <string name="sandbox_usage_deleted_chat">Deleted chat</string>
     <string name="sandbox_usage_busy">A task is running in this chat; it can’t be cleared now</string>
-    <string name="sandbox_usage_clear">Clear</string>
     <string name="sandbox_usage_clear_body">Files in the workspace of “%1$s” will be deleted: attachments you sent, screens you shared and files tasks wrote. The chat itself stays, but those files in it won’t open any more.</string>
     <string name="sandbox_usage_clear_all">Clear all workspaces</string>
-    <string name="sandbox_usage_clear_all_title">Clear every chat’s workspace?</string>
-    <string name="sandbox_usage_clear_all_body">Files in every chat’s workspace will be deleted: attachments, shared screens and files tasks wrote. Chats stay. Chats with a running task are skipped.</string>
     <string name="appearance_title">Language and appearance</string>
     <string name="appearance_group">Appearance</string>
     <string name="appearance_system">Follow the system</string>
