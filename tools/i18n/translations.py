@@ -8,13 +8,12 @@ import sys
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Tuple
+from typing import Dict, List, Sequence, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tools"))
-from repo_paths import module_path  # noqa: E402
+from repo_paths import module_dirs  # noqa: E402
 
-DEFAULT_RES_DIR = Path(module_path(str(REPO_ROOT), "src/main/res/values/strings.xml")).parents[1]
 RESOURCE_TYPES = {"string", "plurals", "string-array"}
 QUANTITIES = ("zero", "one", "two", "few", "many", "other")
 LANGUAGE_DIRECTORY = re.compile(
@@ -42,6 +41,12 @@ class Resource:
     items: Dict[str, str]
 
 
+def default_res_dirs(root: Path) -> List[Path]:
+    """The resource folder of every module that has UI text."""
+    folders = [Path(module) / "src" / "main" / "res" for module in module_dirs(str(root))]
+    return [folder for folder in folders if any((folder / "values").glob("strings*.xml"))]
+
+
 def content_xml(node: ET.Element) -> str:
     """Retain inline markup and Android backslash escapes for spreadsheet review."""
     return (node.text or "") + "".join(
@@ -49,9 +54,10 @@ def content_xml(node: ET.Element) -> str:
     )
 
 
-def read_directory(directory: Path) -> Catalog:
+def read_directories(directories: Sequence[Path]) -> Catalog:
+    """Reads one language from every module. A name may exist only once across all of them."""
     catalog = {}
-    for path in sorted(directory.glob("strings*.xml")):
+    for path in [path for directory in directories for path in sorted(directory.glob("strings*.xml"))]:
         parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
         try:
             root = ET.parse(path, parser=parser).getroot()
@@ -114,7 +120,7 @@ def read_directory(directory: Path) -> Catalog:
                     )
 
             catalog[key] = Resource(
-                source="{}/{}".format(directory.name, path.name),
+                source="{}/{}".format(path.parent.name, path.name),
                 context=context,
                 translatable=node.get("translatable") != "false",
                 items=items,
@@ -122,21 +128,23 @@ def read_directory(directory: Path) -> Catalog:
     return catalog
 
 
-def load_catalogs(res_dir: Path) -> Dict[str, Catalog]:
-    base = read_directory(res_dir / "values")
+def load_catalogs(res_dirs: Sequence[Path]) -> Dict[str, Catalog]:
+    base = read_directories([res_dir / "values" for res_dir in res_dirs])
     if not base:
-        raise ValueError("{}: no string resources found".format(res_dir / "values"))
-    directories = [
-        path
+        raise ValueError(
+            "{}: no string resources found".format(", ".join(str(r / "values") for r in res_dirs) or REPO_ROOT)
+        )
+    folders = {
+        path.name
+        for res_dir in res_dirs
         for path in res_dir.iterdir()
         if path.is_dir()
         and LANGUAGE_DIRECTORY.fullmatch(path.name)
         and any(path.glob("strings*.xml"))
-    ]
-    directories.sort(key=lambda path: path.name)
+    }
     catalogs = {"values": base}
-    for directory in directories:
-        catalogs[directory.name] = read_directory(directory)
+    for folder in sorted(folders):
+        catalogs[folder] = read_directories([res_dir / folder for res_dir in res_dirs])
     return catalogs
 
 
@@ -230,7 +238,8 @@ def export_csv(catalogs: Dict[str, Catalog], output: Path) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--res-dir", type=Path, default=DEFAULT_RES_DIR, help="Android resource directory"
+        "--res-dir", type=Path, action="append",
+        help="Android resource directory, can be repeated (default: every module with UI text)",
     )
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("check", help="Check keys, collection structure and placeholder counts")
@@ -240,7 +249,7 @@ def main() -> int:
     export_parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
-        catalogs = load_catalogs(args.res_dir)
+        catalogs = load_catalogs(args.res_dir or default_res_dirs(REPO_ROOT))
         if args.command == "check":
             return check(catalogs)
         export_csv(catalogs, args.output)
