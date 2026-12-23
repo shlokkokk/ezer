@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.settings.TaskTemplate
 import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -52,7 +53,7 @@ internal fun TaskFillDialog(title: String, prompt: String, onDismiss: () -> Unit
                 Text(stringResource(R.string.task_fill_apply))
             }
         },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
         properties = DialogProperties(dismissOnClickOutside = false),
     )
 }

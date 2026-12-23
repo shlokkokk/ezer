@@ -41,6 +41,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.settings.RecommendedTask
 import com.shlok.ezer.settings.TaskTemplate
 import com.shlok.ezer.settings.RecommendedTaskError
@@ -185,7 +186,7 @@ fun RecommendedTasksScreen(store: RecommendedTaskStore, onBack: () -> Unit, onUs
                     }
                 }, Modifier.testTag("recommendations-delete")) { Text(stringResource(R.string.recommendations_delete)) }
             },
-            dismissButton = { TextButton({ deleting = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton({ deleting = null }) { Text(stringResource(DesignR.string.cancel)) } },
         )
     }
     if (resetting) {
@@ -202,7 +203,7 @@ fun RecommendedTasksScreen(store: RecommendedTaskStore, onBack: () -> Unit, onUs
                     }
                 }, Modifier.testTag("recommendations-reset")) { Text(stringResource(R.string.recommendations_reset)) }
             },
-            dismissButton = { TextButton({ resetting = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton({ resetting = false }) { Text(stringResource(DesignR.string.cancel)) } },
         )
     }
 }
@@ -272,7 +273,7 @@ internal fun RecommendedTaskDialog(store: RecommendedTaskStore, initial: Recomme
                 Text(stringResource(R.string.save))
             }
         },
-        dismissButton = { TextButton({ if (!saving) onDismiss() }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton({ if (!saving) onDismiss() }) { Text(stringResource(DesignR.string.cancel)) } },
         properties = DialogProperties(dismissOnClickOutside = false),
     )
     if (addingField) EzerDialog(
@@ -303,7 +304,7 @@ internal fun RecommendedTaskDialog(store: RecommendedTaskStore, initial: Recomme
                 Text(stringResource(R.string.task_field_insert))
             }
         },
-        dismissButton = { TextButton({ addingField = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton({ addingField = false }) { Text(stringResource(DesignR.string.cancel)) } },
     )
 
 }

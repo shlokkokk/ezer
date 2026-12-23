@@ -2,6 +2,7 @@ package com.shlok.ezer.memory.ui
 
 import androidx.compose.ui.platform.LocalContext
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import androidx.compose.ui.res.stringResource
@@ -235,6 +236,6 @@ private fun EditDialog(
                 if (reason == null) onDismiss()
             }, Modifier.testTag("memory-save")) { Text(stringResource(R.string.save)) }
         },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
     )
 }

@@ -1,6 +1,7 @@
 package com.shlok.ezer.settings.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.trPlural
@@ -636,7 +637,7 @@ private fun UsageRangePicker(today: LocalDate, from: LocalDate?, to: LocalDate?,
                 Text(tr(R.string.view))
             }
         },
-        dismissButton = { TextButton(onDismiss) { Text(tr(R.string.cancel)) } },
+        dismissButton = { TextButton(onDismiss) { Text(tr(DesignR.string.cancel)) } },
     ) {
         DateRangePicker(state, Modifier.weight(1f), showModeToggle = false)
     }

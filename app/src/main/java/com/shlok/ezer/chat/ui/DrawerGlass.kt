@@ -32,7 +32,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import dev.chrisbanes.haze.HazeState
@@ -77,7 +77,7 @@ internal fun DrawerBottomBar(
         }
         if (searching) {
             TextButton(onClick = onCancel, modifier = Modifier.testTag("drawer-search-cancel")) {
-                Text(stringResource(R.string.cancel), style = EzerType.Body, color = c.ink)
+                Text(stringResource(DesignR.string.cancel), style = EzerType.Body, color = c.ink)
             }
         } else {
             SettingsButton(haze, dot = settingsDot, onClick = onSettings)

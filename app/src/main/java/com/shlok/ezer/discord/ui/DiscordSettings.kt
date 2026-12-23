@@ -36,6 +36,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.channel.ui.ChannelDetails
 import com.shlok.ezer.channel.ui.ChannelGroupMentionSection
 import com.shlok.ezer.core.cap.discord.DiscordApi
@@ -202,7 +203,7 @@ fun DiscordSettingsScreen(
                                         }
                                     }) { Text(stringResource(R.string.discord_paste)) }
                                     TextButton(onClick = { showToken = !showToken }) {
-                                        Text(stringResource(if (showToken) R.string.hide else R.string.show))
+                                        Text(stringResource(if (showToken) DesignR.string.hide else DesignR.string.show))
                                     }
                                 }
                             },
@@ -295,7 +296,7 @@ fun DiscordSettingsScreen(
                         },
                     ) {
                         EzerButton(
-                            stringResource(R.string.chat_copy),
+                            stringResource(DesignR.string.chat_copy),
                             onClick = {
                                 clipboard.setText(AnnotatedString(ChannelPairing.command(session.code)))
                                 Toast.makeText(context, resources.getString(R.string.discord_code_copied), Toast.LENGTH_SHORT).show()
@@ -501,7 +502,7 @@ fun DiscordSettingsScreen(
                 ) { Text(stringResource(R.string.discord_unbind), color = c.bad) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmUnbind = false }) { Text(stringResource(R.string.cancel)) }
+                TextButton(onClick = { confirmUnbind = false }) { Text(stringResource(DesignR.string.cancel)) }
             },
         )
     }

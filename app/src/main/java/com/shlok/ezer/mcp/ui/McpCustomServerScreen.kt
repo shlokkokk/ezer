@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.settings.McpServerConfig
 import com.shlok.ezer.settings.McpServerStore
 import com.shlok.ezer.ui.components.ButtonKind
@@ -172,7 +173,7 @@ fun McpCustomServerScreen(
                     if (initial == null) stringResource(R.string.mcp_catalog_custom_server) else name.ifBlank { initial.name },
                     EzerIcons.Back,
                     onBack,
-                    stringResource(R.string.back),
+                    stringResource(DesignR.string.back),
                 )
                 Column(
                     Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = EzerSpace.Page),

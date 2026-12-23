@@ -1,6 +1,7 @@
 package com.shlok.ezer.settings.ui.models
 
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.EzerSheet
 import com.shlok.ezer.i18n.tr
 import androidx.compose.ui.res.stringResource
@@ -79,7 +80,7 @@ fun AllModelsContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetailActio
     val shown = all.filter { q.isEmpty() || it.id.contains(q, ignoreCase = true) }
     PageBackground {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).windowInsetsPadding(WindowInsets.ime)) {
-            TopBar(ModelsCopy.allModelsTitle(ModelsCopy.providerName(p)), EzerIcons.Back, onBack, stringResource(R.string.back), right = {
+            TopBar(ModelsCopy.allModelsTitle(ModelsCopy.providerName(p)), EzerIcons.Back, onBack, stringResource(DesignR.string.back), right = {
                 BarIconButton(EzerIcons.Refresh, ModelsCopy.REFRESH, actions.refresh, enabled = state != ListState.Running)
             })
             Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 10.dp)) {
@@ -204,7 +205,7 @@ private fun ModelSpeedControl(selected: OpenAiServiceTier?, onSelect: (OpenAiSer
                 if (saveFailed) FooterNote(stringResource(R.string.model_context_save_failed), color = EzerTheme.colors.bad)
             }
         },
-        confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(DesignR.string.cancel)) } },
     )
 }
 

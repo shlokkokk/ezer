@@ -97,6 +97,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.platform.FileViewer
 import com.shlok.ezer.platform.ViewerKind
@@ -166,7 +167,7 @@ fun FileViewerScreen(uri: Uri, name: String, kind: ViewerKind?, onBack: () -> Un
 
     PageBackground {
         Column(Modifier.fillMaxSize().imePadding()) {
-            TopBar(name, EzerIcons.Back, onBack, stringResource(R.string.back), right = {
+            TopBar(name, EzerIcons.Back, onBack, stringResource(DesignR.string.back), right = {
                 if (text != null) {
                     BarIconButton(EzerIcons.Search, stringResource(R.string.viewer_find), {
                         if (find.active) closeFind() else find.open()

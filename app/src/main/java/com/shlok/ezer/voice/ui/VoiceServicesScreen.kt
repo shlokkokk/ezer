@@ -37,6 +37,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.VoiceSettings
@@ -443,7 +444,7 @@ internal fun TextEntryDialog(title: String, label: String, onDismiss: () -> Unit
                 Text(stringResource(R.string.voice_add))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
     )
 }
 
@@ -579,7 +580,7 @@ private fun PresetForm(kind: PresetKind, onBack: () -> Unit, onSave: (VoicePrese
                         first = true,
                         keyboard = KeyboardType.Uri,
                         onClear = { url = "" },
-                        clearDescription = stringResource(R.string.clear),
+                        clearDescription = stringResource(DesignR.string.clear),
                     )
                     AsrLanguageRow(AsrLanguage.of(language), { language = it.code })
                 }

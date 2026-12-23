@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.run.ManualControl
 import com.shlok.ezer.contracts.ScreenControl
 import com.shlok.ezer.ui.components.keepsKeyboard
@@ -114,7 +115,7 @@ internal fun InteractiveOperationScreen(run: ScreenControl, frame: Bitmap?, mode
         onViewport = { width, height -> viewport = IntSize(width, height) },
         controls = if (!manual) null else ({
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                BarIconButton(EzerIcons.Back, stringResource(R.string.back), { perform { run.screenBack(w, h) } }, enabled = !busy && !resizing)
+                BarIconButton(EzerIcons.Back, stringResource(DesignR.string.back), { perform { run.screenBack(w, h) } }, enabled = !busy && !resizing)
                 EzerTextField(text, { text = it }, Modifier.weight(1f).keepsKeyboard().testTag("screen-control-text"),
                     enabled = !busy, textStyle = EzerType.Body,
                     label = { Text(stringResource(R.string.screen_control_text), maxLines = 1, overflow = TextOverflow.Ellipsis, style = EzerType.Hint) },

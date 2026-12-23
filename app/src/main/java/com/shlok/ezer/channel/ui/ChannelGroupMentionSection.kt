@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.channel.ChannelGroupPolicy
 import com.shlok.ezer.ui.components.DetailNote
 import com.shlok.ezer.ui.components.GroupCard
@@ -150,7 +151,7 @@ internal fun ChannelGroupMentionSection(
             },
             dismissButton = {
                 TextButton(onClick = { confirmPhoneTasks = false }) {
-                    Text(stringResource(R.string.cancel))
+                    Text(stringResource(DesignR.string.cancel))
                 }
             },
         )

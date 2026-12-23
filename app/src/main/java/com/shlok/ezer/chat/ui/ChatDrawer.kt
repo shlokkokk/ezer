@@ -3,6 +3,7 @@ package com.shlok.ezer.chat.ui
 import androidx.compose.foundation.layout.Spacer
 import com.shlok.ezer.ui.components.SquircleShape
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawBehind
@@ -157,7 +158,7 @@ fun ChatDrawer(
             Spacer(Modifier.width(10.dp))
             Text("Ezer", style = EzerType.Title.copy(fontSize = 20.sp, fontWeight = WordmarkWeight), color = c.ink)
             Spacer(Modifier.weight(1f))
-            if (selecting) HeaderAction(stringResource(R.string.cancel), "drawer-select-cancel", c.ink2, onExitSelect)
+            if (selecting) HeaderAction(stringResource(DesignR.string.cancel), "drawer-select-cancel", c.ink2, onExitSelect)
             else {
                 onUpdate?.let { UpdateButton(it); Spacer(Modifier.width(10.dp)) }
                 NewChatButton(haze, onClick = onNew)

@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.cap.phone.a11y.launchableApps
 import com.shlok.ezer.core.cap.phone.OperatingPace
 import com.shlok.ezer.ui.components.LazyPage
@@ -277,7 +278,7 @@ private fun AppPaceEditDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.testTag("app-pace-edit-cancel")) {
-                Text(stringResource(R.string.cancel))
+                Text(stringResource(DesignR.string.cancel))
             }
         },
     )

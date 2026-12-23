@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.about.CheckStatus
 import com.shlok.ezer.platform.EzerLinks
 import com.shlok.ezer.about.ReleaseInfo
@@ -191,7 +192,7 @@ private fun Hero(versionName: String, build: String, beta: Boolean) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Image(
-            painterResource(R.drawable.ezer_launcher_art), contentDescription = null,
+            painterResource(DesignR.drawable.ezer_launcher_art), contentDescription = null,
             Modifier.size(72.dp).clip(RoundedCornerShape(EzerRadius.Bubble)),
         )
         Text("Ezer", Modifier.padding(top = 12.dp), style = EzerType.Title, fontWeight = FontWeight.Bold, color = c.ink)

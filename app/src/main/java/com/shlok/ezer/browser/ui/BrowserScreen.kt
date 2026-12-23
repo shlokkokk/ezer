@@ -1,6 +1,7 @@
 package com.shlok.ezer.browser.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.tr
 import android.Manifest
 import android.content.ActivityNotFoundException
@@ -440,7 +441,7 @@ private fun AppLinkDialog(ask: AppLinkAsk, onOpen: () -> Unit, onCancel: () -> U
         title = { Text(ask.appName?.let { tr(R.string.browser_app_link_ask_named, it) } ?: tr(R.string.browser_app_link_ask_any)) },
         text = { Text(tr(if (ask.store) R.string.browser_app_link_store_body else R.string.browser_app_link_body)) },
         confirmButton = { TextButton(onClick = onOpen) { Text(tr(R.string.browser_app_link_open)) } },
-        dismissButton = { TextButton(onClick = onCancel) { Text(tr(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(tr(DesignR.string.cancel)) } },
     )
 }
 
@@ -479,6 +480,6 @@ private fun PageDialogBox(d: PageDialog, answer: (Boolean, String?) -> Unit) {
         confirmButton = {
             TextButton({ answer(true, if (d.kind == PageDialog.PROMPT) input else null) }) { Text(if (leave) tr(R.string.browser_leave) else tr(R.string.ok_yes)) }
         },
-        dismissButton = if (d.kind == PageDialog.ALERT) null else ({ TextButton({ answer(false, null) }) { Text(tr(R.string.cancel)) } }),
+        dismissButton = if (d.kind == PageDialog.ALERT) null else ({ TextButton({ answer(false, null) }) { Text(tr(DesignR.string.cancel)) } }),
     )
 }

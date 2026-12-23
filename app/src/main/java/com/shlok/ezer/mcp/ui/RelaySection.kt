@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.remote.RelayGateway
 import com.shlok.ezer.core.remote.RelayState
 import com.shlok.ezer.mcp.McpRuntime
@@ -154,5 +155,5 @@ internal fun RelayControls(config: RelayConfig, state: RelayState, busy: Boolean
     if (confirm) EzerDialog(onDismissRequest = { confirm = false },
         title = { Text(stringResource(R.string.relay_unpair)) }, text = { Text(stringResource(R.string.relay_unpair_body)) },
         confirmButton = { TextButton({ confirm = false; onUnpair() }) { Text(stringResource(R.string.relay_unpair)) } },
-        dismissButton = { TextButton({ confirm = false }) { Text(stringResource(R.string.cancel)) } })
+        dismissButton = { TextButton({ confirm = false }) { Text(stringResource(DesignR.string.cancel)) } })
 }

@@ -35,7 +35,7 @@ internal fun encodeQr(content: String): QrMatrix {
 }
 
 @Composable
-internal fun QrCodeImage(content: String, description: String, modifier: Modifier = Modifier) {
+fun QrCodeImage(content: String, description: String, modifier: Modifier = Modifier) {
     val matrix = remember(content) { encodeQr(content) }
     Canvas(modifier.semantics { contentDescription = description }) {
         val module = size.minDimension / matrix.size

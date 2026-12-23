@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ok_got_it">Got it</string>
+    <string name="cancel">Cancel</string>
+    <string name="sheet_no_matches">No matches</string>
+</resources>

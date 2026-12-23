@@ -1,6 +1,7 @@
 package com.shlok.ezer.cap.phone.setup
 
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.device.shell.BuiltinShellFailure
 import com.shlok.ezer.core.device.shell.RootGrant
@@ -237,7 +238,7 @@ object PhoneSetupCopy {
     }
 
     fun fixLabel(fix: BuiltinShellFix): String = when (fix) {
-        BuiltinShellFix.Retry -> tr(R.string.retry)
+        BuiltinShellFix.Retry -> tr(DesignR.string.retry)
         BuiltinShellFix.RePair -> tr(R.string.phone_repair)
         BuiltinShellFix.OpenWifi -> tr(R.string.phone_open_wifi)
         BuiltinShellFix.OpenWirelessDebugging -> tr(R.string.phone_open_wireless)

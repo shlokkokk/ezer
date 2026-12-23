@@ -11,6 +11,6 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 
 @Composable
-internal fun Link(text: String, onClick: () -> Unit) {
+fun Link(text: String, onClick: () -> Unit) {
     Text(text, Modifier.clickable(onClick = onClick).padding(horizontal = 6.dp, vertical = 2.dp), style = EzerType.Hint, fontWeight = FontWeight.Medium, color = EzerTheme.colors.ink)
 }

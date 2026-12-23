@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.cap.phone.setup.RootControl
 import com.shlok.ezer.core.device.shell.RootGrant
@@ -90,7 +91,7 @@ fun RootSection(
             confirmButton = {
                 TextButton({ warn = false; onCommands(true) }) { Text(PhoneSetupCopy.ROOT_COMMANDS_CONFIRM, color = EzerTheme.colors.bad) }
             },
-            dismissButton = { TextButton({ warn = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton({ warn = false }) { Text(stringResource(DesignR.string.cancel)) } },
         )
     }
 }

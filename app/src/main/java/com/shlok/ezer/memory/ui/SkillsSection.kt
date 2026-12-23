@@ -1,6 +1,7 @@
 package com.shlok.ezer.memory.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import androidx.compose.ui.res.stringResource
@@ -147,7 +148,7 @@ internal fun SkillsSection(
                     Text(stringResource(R.string.save))
                 }
             },
-            dismissButton = { TextButton({ editingSkill = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton({ editingSkill = null }) { Text(stringResource(DesignR.string.cancel)) } },
         )
     }
 }
@@ -187,7 +188,7 @@ private fun UpdateDialog(vm: MemoryViewModel, row: SkillRow, onDone: () -> Unit)
         text = {
             Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                 when (val st = state) {
-                    null -> Text(stringResource(R.string.loading), style = EzerType.Body)
+                    null -> Text(stringResource(DesignR.string.loading), style = EzerType.Body)
                     false -> Text(stringResource(R.string.skill_update_none), style = EzerType.Body)
                     is String -> Text(st, style = EzerType.Body, color = EzerTheme.colors.bad)
                     is SkillImportFlow.Update -> {
@@ -211,7 +212,7 @@ private fun UpdateDialog(vm: MemoryViewModel, row: SkillRow, onDone: () -> Unit)
             }) { Text(stringResource(R.string.skill_update_apply)) }
             else TextButton(onDone) { Text(stringResource(R.string.ok_yes)) }
         },
-        dismissButton = { if (update != null) TextButton(onDone) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { if (update != null) TextButton(onDone) { Text(stringResource(DesignR.string.cancel)) } },
     )
 }
 

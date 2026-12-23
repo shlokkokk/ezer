@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.IBinder
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.enterForeground
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.contracts.TaskNotificationChannels
@@ -65,7 +66,7 @@ class ChatGptSignInService : Service() {
                     PendingIntent.getActivity(this, 0, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
                 },
             )
-            .addAction(Notification.Action.Builder(null, tr(R.string.cancel), cancel).build())
+            .addAction(Notification.Action.Builder(null, tr(DesignR.string.cancel), cancel).build())
             .build()
     }
 

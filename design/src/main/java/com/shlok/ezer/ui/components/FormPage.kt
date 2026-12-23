@@ -13,11 +13,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.design.R
 import com.shlok.ezer.ui.theme.EzerIcons
 
 @Composable
-internal fun Page(title: String, onBack: () -> Unit, content: @Composable () -> Unit) {
+fun Page(title: String, onBack: () -> Unit, content: @Composable () -> Unit) {
     val scrollState = rememberSaveable(saver = androidx.compose.foundation.ScrollState.Saver) {
         androidx.compose.foundation.ScrollState(0)
     }

@@ -34,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import androidx.compose.ui.graphics.Color
 import com.shlok.ezer.settings.McpHealth
 import com.shlok.ezer.settings.McpServerConfig
@@ -156,7 +157,7 @@ fun McpServerListScreen(
     KeyboardDismissArea {
         PageBackground {
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).imePadding()) {
-                TopBar(stringResource(R.string.mcp_servers_title), EzerIcons.Back, onBack, stringResource(R.string.back))
+                TopBar(stringResource(R.string.mcp_servers_title), EzerIcons.Back, onBack, stringResource(DesignR.string.back))
                 LazyColumn(
                     Modifier.weight(1f).fillMaxWidth(),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),

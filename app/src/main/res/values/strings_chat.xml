@@ -10,10 +10,7 @@
     <string name="chat_example_replace_body">This task will replace what you’ve already typed.</string>
     <string name="chat_example_replace_action">Replace draft</string>
     <string name="recommendations_title">Saved tasks</string>
-    <string name="recommendations_drag">Drag to reorder</string>
     <string name="recommendations_drag_hint">Drag the handle on the right to reorder; tap the minus on the left to delete.</string>
-    <string name="recommendations_move_up">Move up</string>
-    <string name="recommendations_move_down">Move down</string>
     <string name="recommendations_add">Add task</string>
     <string name="recommendations_edit">Edit task</string>
     <string name="recommendations_empty">No saved tasks</string>
@@ -55,7 +52,6 @@
     <string name="chat_continue">Continue</string>
     <string name="chat_open">Open</string>
     <string name="chat_stop">Stop</string>
-    <string name="chat_scroll_to_bottom">Scroll to bottom</string>
     <string name="drawer_running_task">Running task</string>
     <string name="drawer_running">Running</string>
     <string name="drawer_phone_not_ready">Phone control isn’t ready</string>
@@ -190,16 +186,12 @@
     </plurals>
     <string name="attach_file_and_more">%1$s and others (%2$d files)</string>
     <string name="pip_screen">Ezer’s virtual screen</string>
-    <string name="collapse">Collapse</string>
-    <string name="no_app_for_link">No app can open this link</string>
     <string name="source_none">No source was saved for this answer</string>
     <string name="source_image">Source screen</string>
     <string name="zoom_in">Zoom in</string>
     <string name="chat_message_actions">Message options</string>
-    <string name="chat_copy">Copy</string>
     <string name="chat_quote">Quote</string>
     <string name="chat_select_text">Select text</string>
-    <string name="chat_copied">Copied</string>
     <string name="chat_branch">Branch from here</string>
     <string name="chat_branch_done">Branch created</string>
     <string name="chat_branch_failed">Couldn’t create branch</string>

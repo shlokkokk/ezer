@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.chat.ChatTitleFormat
 import com.shlok.ezer.core.remote.OAuthClientInfo
 import com.shlok.ezer.core.remote.RelayState
@@ -442,7 +443,7 @@ internal fun ColumnScope.ConnectRemote(ui: ConnectAiUi, a: ConnectActions, busy:
     if (confirm) EzerDialog(onDismissRequest = { confirm = false },
         title = { Text(stringResource(R.string.ts_logout)) }, text = { Text(stringResource(R.string.ts_logout_body)) },
         confirmButton = { TextButton({ confirm = false; a.logoutTailscale() }) { Text(stringResource(R.string.ts_logout)) } },
-        dismissButton = { TextButton({ confirm = false }) { Text(stringResource(R.string.cancel)) } })
+        dismissButton = { TextButton({ confirm = false }) { Text(stringResource(DesignR.string.cancel)) } })
 }
 
 @Composable
@@ -498,7 +499,7 @@ internal fun ColumnScope.ConnectAiDetail(ui: ConnectAiUi, a: ConnectActions, now
                 title = { Text(stringResource(R.string.connect_ai_remove, label)) },
                 text = { Text(stringResource(R.string.connect_shared_body, others)) },
                 confirmButton = { TextButton({ confirm = false; a.removeAi(ai.key) }) { Text(stringResource(R.string.relay_web_remove)) } },
-                dismissButton = { TextButton({ confirm = false }) { Text(stringResource(R.string.cancel)) } })
+                dismissButton = { TextButton({ confirm = false }) { Text(stringResource(DesignR.string.cancel)) } })
         }
     } else FooterNote(stringResource(R.string.connect_usb_unplug))
 }

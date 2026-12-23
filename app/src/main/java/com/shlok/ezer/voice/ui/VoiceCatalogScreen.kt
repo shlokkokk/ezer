@@ -47,6 +47,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.model.TtsCapabilities
 import com.shlok.ezer.core.model.TtsRequest
 import com.shlok.ezer.voice.VoicePlayer
@@ -193,7 +194,7 @@ internal fun VoiceCatalogContent(viewModel: VoiceCatalogViewModel, onBack: () ->
             onDismissRequest = { deleting = null },
             title = { Text(stringResource(R.string.voice_catalog_delete_model_title)) },
             text = { Text(stringResource(R.string.voice_catalog_delete_model_body, voiceModelDisplayName(model))) },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(DesignR.string.cancel)) } },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -212,7 +213,7 @@ internal fun VoiceCatalogContent(viewModel: VoiceCatalogViewModel, onBack: () ->
             onDismissRequest = { confirmingRepair = false },
             title = { Text(stringResource(R.string.voice_catalog_repair_title)) },
             text = { Text(stringResource(R.string.voice_catalog_repair_body)) },
-            dismissButton = { TextButton(onClick = { confirmingRepair = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { confirmingRepair = false }) { Text(stringResource(DesignR.string.cancel)) } },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -723,7 +724,7 @@ private fun VoiceCatalogSheet(
             Spacer(Modifier.height(20.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 EzerButton(
-                    stringResource(R.string.cancel), onDismiss, Modifier.weight(1f),
+                    stringResource(DesignR.string.cancel), onDismiss, Modifier.weight(1f),
                     kind = ButtonKind.Secondary, size = com.shlok.ezer.ui.components.ButtonSize.Large,
                 )
                 EzerButton(

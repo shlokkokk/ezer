@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.trPlural
 import com.shlok.ezer.plugin.DEFAULT_PERSONA_CONF
 import com.shlok.ezer.plugin.PluginDisclosure
@@ -222,7 +223,7 @@ private fun PluginDetail(record: PluginRecord, registry: PluginRegistry, onBack:
                     }
                 }) { Text(stringResource(R.string.plugins_uninstall)) }
             },
-            dismissButton = { TextButton({ confirmUninstall = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton({ confirmUninstall = false }) { Text(stringResource(DesignR.string.cancel)) } },
         )
     }
     if (viewingRules) {

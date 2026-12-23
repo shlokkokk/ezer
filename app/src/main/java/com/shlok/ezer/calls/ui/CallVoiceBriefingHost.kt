@@ -2,6 +2,7 @@ package com.shlok.ezer.calls.ui
 import com.shlok.ezer.voice.*
 
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.EzerDialog
 import androidx.compose.ui.res.stringResource
 import android.Manifest
@@ -91,7 +92,7 @@ internal fun rememberCallVoiceBriefing(
             },
             confirmButton = {
                 TextButton(onClick = { cancel(); open = false }, modifier = Modifier.testTag("call-voice-cancel")) {
-                    Text(stringResource(if (voice.active || starting) R.string.calls_cancel else R.string.back))
+                    Text(stringResource(if (voice.active || starting) R.string.calls_cancel else DesignR.string.back))
                 }
             },
             modifier = Modifier.testTag("call-voice-briefing"),

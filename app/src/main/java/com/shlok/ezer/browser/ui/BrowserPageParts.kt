@@ -1,6 +1,7 @@
 package com.shlok.ezer.browser.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.EzerSheet
 import com.shlok.ezer.i18n.tr
 import android.graphics.BitmapFactory
@@ -156,7 +157,7 @@ fun BrowserPageBar(
                     onSubmit(input)
                 }
                 Text(
-                    tr(R.string.cancel), Modifier.clip(EzerShapes.Pill).clickable(role = Role.Button) { editing = false; focus.clearFocus() }
+                    tr(DesignR.string.cancel), Modifier.clip(EzerShapes.Pill).clickable(role = Role.Button) { editing = false; focus.clearFocus() }
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                     style = EzerType.Body, color = c.accent,
                 )
@@ -245,7 +246,7 @@ fun BrowserToolbar(
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BarIconButton(EzerIcons.Back, tr(R.string.back), onBackPage, enabled = page.canBack)
+            BarIconButton(EzerIcons.Back, tr(DesignR.string.back), onBackPage, enabled = page.canBack)
             BarIconButton(EzerIcons.Forward, tr(R.string.browser_forward), onForward, enabled = page.canForward)
             BarIconButton(EzerIcons.Home, tr(R.string.browser_home), onHome)
             BarIconButton(EzerIcons.Share, tr(R.string.share), onShare)
@@ -429,6 +430,6 @@ private fun RenameBookmarkDialog(bookmark: PageBookmark, onSave: (String) -> Uni
         confirmButton = {
             TextButton(onClick = { title.trim().takeIf { it.isNotEmpty() }?.let(onSave) }) { Text(tr(R.string.save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(tr(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr(DesignR.string.cancel)) } },
     )
 }

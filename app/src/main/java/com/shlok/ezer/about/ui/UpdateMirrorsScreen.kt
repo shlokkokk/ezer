@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.download.UpdateMirror
 import com.shlok.ezer.download.UpdateMirrorError
 import com.shlok.ezer.download.UpdateMirrorStore
@@ -177,7 +178,7 @@ fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
                     }
                 }, Modifier.testTag("mirror-delete")) { Text(stringResource(R.string.about_mirrors_delete)) }
             },
-            dismissButton = { TextButton({ deleting = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton({ deleting = null }) { Text(stringResource(DesignR.string.cancel)) } },
         )
     }
     if (resetting) {
@@ -193,7 +194,7 @@ fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
                     }
                 }, Modifier.testTag("mirrors-reset")) { Text(stringResource(R.string.about_mirrors_reset)) }
             },
-            dismissButton = { TextButton({ resetting = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton({ resetting = false }) { Text(stringResource(DesignR.string.cancel)) } },
         )
     }
 }
@@ -284,7 +285,7 @@ private fun MirrorDialog(store: UpdateMirrorStore, initial: UpdateMirror?, onDis
                 Text(stringResource(R.string.save))
             }
         },
-        dismissButton = { TextButton({ if (!saving) onDismiss() }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton({ if (!saving) onDismiss() }) { Text(stringResource(DesignR.string.cancel)) } },
         properties = DialogProperties(dismissOnClickOutside = false),
     )
 }

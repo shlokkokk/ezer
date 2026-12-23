@@ -46,8 +46,6 @@
     <string name="reply_hint">Type your answer</string>
     <string name="list_sep">", "</string>
     <string name="sentence_sep">" "</string>
-    <string name="ok_got_it">Got it</string>
-    <string name="cancel">Cancel</string>
     <string name="model_reasoning_title">Thinking effort · %1$s</string>
     <string name="model_reasoning_note">Higher effort can help with difficult tasks, but may take longer and use more tokens. Default lets the provider decide.</string>
     <string name="model_reasoning_unknown">This provider has not listed the available levels. An unsupported choice may cause tasks to fail; choose Default if that happens.</string>
@@ -168,7 +166,6 @@
     <string name="chat_project_shared">Project</string>
     <string name="desk_report_line">%1$s: %2$s</string>
     <string name="desk_task_not_started">The task never started. Open Ezer and try again.</string>
-    <string name="sheet_no_matches">No matches</string>
     <string name="drawer_project_new_short">New</string>
     <string name="drawer_project_new_desc">Chats in a project share one set of files: what one chat downloads or creates, the next can pick up right away. Good for things you finish over several sittings.</string>
     <string name="drawer_project_name_example">Project name, e.g. \"Home budget\"</string>

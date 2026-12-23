@@ -90,7 +90,6 @@
     <string name="fail_helper_body">Retrying usually fixes it.</string>
     <string name="fail_unknown">Something went wrong</string>
     <string name="fail_unknown_body">Retry first; if that doesn’t work, pair again.</string>
-    <string name="retry">Retry</string>
     <string name="phone_repair">Pair again</string>
     <string name="phone_open_wifi">Open Wi-Fi settings</string>
     <string name="phone_open_wireless">Turn on Wireless debugging</string>

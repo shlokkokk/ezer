@@ -26,7 +26,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
-import com.shlok.ezer.R
+import com.shlok.ezer.design.R
 import com.shlok.ezer.ui.theme.LocalLogoVersion
 import com.shlok.ezer.ui.theme.LogoImage
 import kotlinx.coroutines.Dispatchers

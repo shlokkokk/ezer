@@ -36,6 +36,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.cap.sandbox.SandboxState
 import com.shlok.ezer.cap.web.WebProxy
@@ -441,10 +442,10 @@ fun SettingsScreen(
                 if (e.action != null && e.fix != null) {
                     TextButton({ explaining = null; fix(e.fix) }) { Text(e.action) }
                 } else {
-                    TextButton({ explaining = null }) { Text(stringResource(R.string.ok_got_it)) }
+                    TextButton({ explaining = null }) { Text(stringResource(DesignR.string.ok_got_it)) }
                 }
             },
-            dismissButton = if (e.fix != null) ({ TextButton({ explaining = null }) { Text(stringResource(R.string.cancel)) } }) else null,
+            dismissButton = if (e.fix != null) ({ TextButton({ explaining = null }) { Text(stringResource(DesignR.string.cancel)) } }) else null,
         )
     }
 

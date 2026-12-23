@@ -1,6 +1,7 @@
 package com.shlok.ezer.settings.ui.models
 
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.model.chatgpt.ChatGptAuth
 import com.shlok.ezer.core.model.oauth.OpenRouterAuth
 import com.shlok.ezer.voice.SystemSpeech
@@ -548,7 +549,7 @@ fun ModelSetupContent(
     }
     PageBackground {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).windowInsetsPadding(WindowInsets.ime)) {
-            TopBar(if (onboarding) ModelSetupCopy.TITLE else ModelsCopy.TITLE, EzerIcons.Back, onBack, stringResource(R.string.back))
+            TopBar(if (onboarding) ModelSetupCopy.TITLE else ModelsCopy.TITLE, EzerIcons.Back, onBack, stringResource(DesignR.string.back))
             Column(Modifier.weight(1f).verticalScroll(scrollState).padding(horizontal = 16.dp)) {
                 if (onboarding) {
                     PageIntro(ModelSetupCopy.LEAD)
@@ -616,7 +617,7 @@ object ModelSetupCopy {
     val TITLE: String get() = tr(R.string.model_setup_title)
     val LEAD: String get() = tr(R.string.model_setup_lead)
     val ONBOARDING_NOTE: String get() = tr(R.string.model_setup_onboarding_note)
-    val CANCEL: String get() = tr(R.string.cancel)
+    val CANCEL: String get() = tr(DesignR.string.cancel)
     val KIND: String get() = tr(R.string.model_kind)
     val BASE_URL: String get() = tr(R.string.model_base_url)
     val NAME: String get() = tr(R.string.model_provider_name)

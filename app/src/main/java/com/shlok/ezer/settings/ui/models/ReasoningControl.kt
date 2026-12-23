@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.settings.ReasoningOptions
 import com.shlok.ezer.settings.RoleChoice
@@ -80,7 +81,7 @@ internal fun ReasoningRow(ui: ModelSetupUi, role: ModelRole, first: Boolean, onS
                 Text(notes.joinToString("\n"), style = EzerType.Hint, color = c.ink3)
             }
         },
-        confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(DesignR.string.cancel)) } },
     )
 }
 

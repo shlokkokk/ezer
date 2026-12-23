@@ -1,6 +1,7 @@
 package com.shlok.ezer.task.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.trPlural
 import android.content.ClipData
@@ -139,7 +140,7 @@ fun RunMetricsSummary(m: RunMetrics) {
             .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
     ) {
         Text(RunMetricsCopy.summaryLine(m), style = EzerType.Caption, color = c.ink2)
-        Text(if (open) tr(R.string.collapse) else tr(R.string.metrics_where_time), Modifier.padding(top = 2.dp), style = EzerType.Hint, color = c.accent)
+        Text(if (open) tr(DesignR.string.collapse) else tr(R.string.metrics_where_time), Modifier.padding(top = 2.dp), style = EzerType.Hint, color = c.accent)
     }
     if (open) RunMetricsCopy.breakdown(m).forEach { (k, v) -> ListRow(null, k) { RowValue(v) } }
 }

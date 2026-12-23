@@ -2,6 +2,7 @@ package com.shlok.ezer.settings.ui
 
 import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.ui.components.keepsKeyboard
 import com.shlok.ezer.settings.setupInputs
@@ -448,7 +449,7 @@ fun PhoneSetupContent(
                     else -> PhoneSetupCopy.BAR_TITLE
                 }
                 TopBar(
-                    title, EzerIcons.Back, onClose, stringResource(R.string.back),
+                    title, EzerIcons.Back, onClose, stringResource(DesignR.string.back),
                     right = if (onDiagnostics != null || manualEntry != null) {
                         { Box(Modifier.testTag("setup-more")) { BarIconButton(EzerIcons.More, moreLabel, { moreOpen = true }) } }
                     } else null,
@@ -530,7 +531,7 @@ fun PhoneSetupContent(
                             if (onboarding) PhoneSetupCopy.START_USING else PhoneSetupCopy.SUCCESS_DONE, onClose,
                             Modifier.fillMaxWidth().testTag("setup-done"),
                         )
-                        view.phase == SetupPhase.Unavailable -> EzerButton(stringResource(R.string.ok_got_it), onClose, Modifier.fillMaxWidth().testTag("setup-got-it"))
+                        view.phase == SetupPhase.Unavailable -> EzerButton(stringResource(DesignR.string.ok_got_it), onClose, Modifier.fillMaxWidth().testTag("setup-got-it"))
                         shown == SetupScreen.Start -> {
                             EzerButton(stringResource(R.string.phone_hero_action), { onStepAction(SetupStep.Accessibility) }, Modifier.fillMaxWidth().testTag("setup-action"))
                             if (view.showAppInfo) EzerButton(

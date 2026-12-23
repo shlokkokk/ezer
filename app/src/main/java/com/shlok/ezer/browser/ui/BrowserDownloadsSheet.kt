@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.browser.BrowserDownload
 import com.shlok.ezer.browser.BrowserDownloads
 import com.shlok.ezer.i18n.tr
@@ -117,7 +118,7 @@ fun DownloadsSheet(downloads: BrowserDownloads, onDismiss: () -> Unit) {
                     deleting = null
                 }) { Text(tr(R.string.browser_download_delete)) }
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text(tr(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(tr(DesignR.string.cancel)) } },
         )
     }
 }

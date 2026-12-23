@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.settings.Ability
 import com.shlok.ezer.settings.ModelOption
@@ -163,7 +164,7 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
         title = { Text(ModelSetupCopy.SAVE_UNTESTED_TITLE) },
         text = { Text(ModelSetupCopy.SAVE_UNTESTED_BODY) },
         confirmButton = { TextButton({ confirmUntested = false; actions.saveUntested() }) { Text(ModelSetupCopy.SAVE_UNTESTED_CONFIRM) } },
-        dismissButton = { TextButton({ confirmUntested = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton({ confirmUntested = false }) { Text(stringResource(DesignR.string.cancel)) } },
     )
 }
 

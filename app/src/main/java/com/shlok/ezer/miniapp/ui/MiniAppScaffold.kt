@@ -32,6 +32,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.miniapp.Suggestion
 import com.shlok.ezer.ui.components.BarIconButton
 import com.shlok.ezer.ui.components.ButtonKind
@@ -70,7 +71,7 @@ fun MiniAppScaffold(
             title = title,
             left = EzerIcons.Back,
             onLeft = onBack,
-            leftLabel = stringResource(R.string.back),
+            leftLabel = stringResource(DesignR.string.back),
             right = {
                 BarIconButton(EzerIcons.Message, stringResource(R.string.miniapp_ask_ezer), onAsk)
                 BarIconButton(EzerIcons.Edit, stringResource(R.string.miniapp_edit), onEdit)

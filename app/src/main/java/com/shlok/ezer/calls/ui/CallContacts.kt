@@ -16,6 +16,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.calls.CallPolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -89,7 +90,7 @@ internal fun rememberCallContacts(loadRows: Boolean = true): CallContacts {
             throw e
         } catch (_: Exception) {
             granted = hasAccess()
-            CallContacts(message = R.string.calls_contacts_failed, actionLabel = R.string.retry) { reload++ }
+            CallContacts(message = R.string.calls_contacts_failed, actionLabel = DesignR.string.retry) { reload++ }
         }
     }
     return result

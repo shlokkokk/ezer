@@ -1,6 +1,7 @@
 package com.shlok.ezer.browser.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.RepeatMode
@@ -136,7 +137,7 @@ fun BrowserStart(
                 )
             })
         } else {
-            TopBar(tr(R.string.drawer_browser), EzerIcons.Back, onBack, tr(R.string.back), right = {
+            TopBar(tr(R.string.drawer_browser), EzerIcons.Back, onBack, tr(DesignR.string.back), right = {
                 BarIconButton(EzerIcons.Download, tr(R.string.browser_downloads), onDownloads)
                 BarIconButton(EzerIcons.More, tr(R.string.more), onMenu, badge = tabsCount > 0)
             })
@@ -324,7 +325,7 @@ private fun CustomEngineDialog(onSave: (CustomSearchEngine) -> Unit, onDismiss: 
                 modifier = Modifier.testTag("browser-engine-save"),
             ) { Text(tr(R.string.add)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(tr(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(tr(DesignR.string.cancel)) } },
     )
 }
 

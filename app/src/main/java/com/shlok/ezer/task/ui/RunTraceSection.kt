@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.run.trace.TraceArchive
 import com.shlok.ezer.core.run.trace.TraceRow
 import com.shlok.ezer.ui.components.GroupCard
@@ -189,7 +190,7 @@ internal fun TraceSettingsRows() {
                     editingLimit = false
                 }) { Text(stringResource(R.string.save)) }
             },
-            dismissButton = { TextButton(onClick = { editingLimit = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { editingLimit = false }) { Text(stringResource(DesignR.string.cancel)) } },
         )
     }
 }

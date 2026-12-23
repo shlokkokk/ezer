@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.backup.BackupImportMode
 import com.shlok.ezer.backup.BackupManifest
 import com.shlok.ezer.ui.components.EzerDialog
@@ -131,7 +132,7 @@ fun BackupScreen(onBack: () -> Unit, clearWebData: suspend () -> Unit) {
             text = {
                 Text(stringResource(R.string.backup_included_body) + "\n\n" + stringResource(R.string.backup_excluded_body))
             },
-            confirmButton = { TextButton({ showContents = false }) { Text(stringResource(R.string.ok_got_it)) } },
+            confirmButton = { TextButton({ showContents = false }) { Text(stringResource(DesignR.string.ok_got_it)) } },
         )
     }
 
@@ -149,7 +150,7 @@ fun BackupScreen(onBack: () -> Unit, clearWebData: suspend () -> Unit) {
             },
             dismissButton = {
                 TextButton(vm::dismissPendingImport) {
-                    Text(stringResource(R.string.cancel))
+                    Text(stringResource(DesignR.string.cancel))
                 }
             },
         )

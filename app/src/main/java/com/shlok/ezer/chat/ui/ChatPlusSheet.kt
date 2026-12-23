@@ -55,6 +55,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material3.Icon
 import androidx.compose.ui.platform.testTag
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.learn.knowledge.FrontMatter
 import com.shlok.ezer.core.learn.skills.SkillStatus
 import com.shlok.ezer.settings.RecommendedTask
@@ -283,7 +284,7 @@ private fun SheetHead(title: String, onBack: () -> Unit, trailing: (@Composable 
             Modifier.size(32.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onBack),
             contentAlignment = Alignment.Center,
         ) {
-            DirectionalIcon(EzerIcons.Back, stringResource(R.string.back), Modifier.size(16.dp), tint = c.ink)
+            DirectionalIcon(EzerIcons.Back, stringResource(DesignR.string.back), Modifier.size(16.dp), tint = c.ink)
         }
         Text(title, Modifier.weight(1f), style = EzerType.Label, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
         trailing?.invoke(this)

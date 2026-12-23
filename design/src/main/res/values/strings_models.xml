@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="model_fallback_move_up">Move up</string>
+    <string name="model_fallback_move_down">Move down</string>
+    <string name="model_fallback_move_up_desc">Move backup #%1$d up</string>
+    <string name="model_fallback_move_down_desc">Move backup #%1$d down</string>
+</resources>

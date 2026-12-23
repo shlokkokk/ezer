@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.*
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -44,7 +45,7 @@ fun TaskReportScreen(vm: TaskReportViewModel, onBack: () -> Unit, onReplay: (Int
     val c = EzerTheme.colors
     PageBackground {
         Column(Modifier.fillMaxSize()) {
-            TopBar(stringResource(R.string.report_title), EzerIcons.Back, onBack, stringResource(R.string.back),
+            TopBar(stringResource(R.string.report_title), EzerIcons.Back, onBack, stringResource(DesignR.string.back),
                 right = { ReportExportMenu(vm.runId, report) })
             val r = report
             if (r == null) {

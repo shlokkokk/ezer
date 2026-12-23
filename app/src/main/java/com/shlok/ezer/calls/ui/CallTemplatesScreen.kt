@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.calls.CallScenes
 import com.shlok.ezer.calls.templates.CallTemplate
 import com.shlok.ezer.calls.templates.CallTemplateStore
@@ -124,7 +125,7 @@ private fun TemplateReplaceDialog(t: CallTemplate, draft: CallTaskDraft, onConfi
                 Text(stringResource(R.string.calls_task_template_use))
             }
         },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
     )
 }
 
@@ -250,7 +251,7 @@ private fun TemplateEditor(
                 Text(stringResource(R.string.save))
             }
         },
-        dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(stringResource(R.string.cancel)) } })
+        dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(stringResource(DesignR.string.cancel)) } })
 
     if (confirmDelete && onDelete != null) {
         EzerDialog(onDismissRequest = { confirmDelete = false },
@@ -260,6 +261,6 @@ private fun TemplateEditor(
                     Text(stringResource(R.string.call_templates_delete), color = c.bad)
                 }
             },
-            dismissButton = { TextButton({ confirmDelete = false }) { Text(stringResource(R.string.cancel)) } })
+            dismissButton = { TextButton({ confirmDelete = false }) { Text(stringResource(DesignR.string.cancel)) } })
     }
 }

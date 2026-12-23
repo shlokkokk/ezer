@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.LazyPage
 import com.shlok.ezer.ui.components.card
 import com.shlok.ezer.ui.components.AppIcon
@@ -104,7 +105,7 @@ internal fun ProactiveAppsScreen(
                     Text(stringResource(R.string.proactive_apps_none), color = EzerTheme.colors.bad)
                 }
             },
-            dismissButton = { TextButton({ confirmOff = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton({ confirmOff = null }) { Text(stringResource(DesignR.string.cancel)) } },
         )
     }
 }

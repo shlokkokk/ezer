@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.hypot
@@ -244,7 +245,7 @@ fun SplashOverlay(
                             },
                     )
                     Image(
-                        painter = painterResource(R.drawable.ezer_launcher_art),
+                        painter = painterResource(DesignR.drawable.ezer_launcher_art),
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier

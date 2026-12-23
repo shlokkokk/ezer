@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.ui.components.EzerDialog
 
@@ -33,7 +34,7 @@ internal fun ChatConfirmDialogs(
             onDismissRequest = onDismissRetryFailures,
             title = { Text(stringResource(R.string.chat_branch_attachments_skipped)) },
             text = { Text(details) },
-            confirmButton = { TextButton(onDismissRetryFailures) { Text(stringResource(R.string.ok_got_it)) } },
+            confirmButton = { TextButton(onDismissRetryFailures) { Text(stringResource(DesignR.string.ok_got_it)) } },
         )
     }
 
@@ -84,7 +85,7 @@ internal fun ChatConfirmDialogs(
                 }) { Text(stringResource(R.string.chat_edited_resend)) }
             },
             dismissButton = {
-                TextButton(onDismissConfirmResendTurn) { Text(stringResource(R.string.cancel)) }
+                TextButton(onDismissConfirmResendTurn) { Text(stringResource(DesignR.string.cancel)) }
             },
         )
     }
@@ -100,7 +101,7 @@ internal fun ChatConfirmDialogs(
                     Modifier.testTag("confirm-replace-draft"),
                 ) { Text(stringResource(R.string.chat_example_replace_action)) }
             },
-            dismissButton = { TextButton(onDismissPendingExample) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onDismissPendingExample) { Text(stringResource(DesignR.string.cancel)) } },
         )
     }
 
@@ -123,7 +124,7 @@ internal fun ChatConfirmDialogs(
                 TextButton(
                     onClick = vm::cancelPendingSharedDraft,
                     Modifier.testTag("cancel-replace-shared-draft"),
-                ) { Text(stringResource(R.string.cancel)) }
+                ) { Text(stringResource(DesignR.string.cancel)) }
             },
         )
     }
