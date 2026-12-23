@@ -39,6 +39,7 @@ internal class UserExchange(
     private val setState: (TaskState) -> Unit,
     private val emit: (RunEvent) -> Unit,
     private val now: () -> Long,
+    private val copyName: (String) -> String? = { null },
 ) {
     private var threadId = "local"
     private var provenance = RunProvenance()
@@ -216,7 +217,7 @@ internal class UserExchange(
         val ask = ask(Delivery.Ask.Kind.Confirm, listOfNotNull(r.target.takeIf { it.isNotBlank() && it !in r.content }, r.content, r.amount)
             .joinToString(" "))
         activeAsk = ask
-        setState(TaskState.WaitingConfirmation(r, o.taskWide))
+        setState(TaskState.WaitingConfirmation(r, o.taskWide, copyName(r.app)))
         emit(event(null))
         val timeout = if (provenance.attendance == Attendance.Reachable || interaction.remote) confirmTimeoutMs ?: 15 * 60_000L else confirmTimeoutMs
         val answer = try {

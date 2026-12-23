@@ -24,6 +24,7 @@ import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.tool.HandBack
 import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.core.tool.HandoverActivity
+import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.takeover.HandoverActivityCounter
 import com.shlok.ezer.takeover.Takeover
 import com.shlok.ezer.takeover.TakeoverPort
@@ -129,6 +130,10 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
         userScreens = userScreens,
         outwardPacing = ph.pace.outwardPacing(),
         personaLabel = personaLabel,
+        copyName = { pkg ->
+            phone?.screen?.target?.value?.takeIf { it.packageName == pkg }?.let { phoneRuntime.copyUser(it.userId) }
+                ?.let { user -> AppLabels.label(service, pkg, user) }
+        },
     )
     loop = agent
     liveFeed = agent.events.subscribe(liveEvents)
