@@ -6,6 +6,7 @@ plugins {
 
 android {
     namespace = "com.shlok.ezer.voice"
+    testFixtures { enable = true }
 }
 
 dependencies {
@@ -22,6 +23,20 @@ dependencies {
     implementation(libs.okhttp)
     // Only to compile: the app packs the speech engine, so it is in the APK once.
     compileOnly(files("../app/libs/sherpa-onnx-2.0.3-static.aar"))
+    testFixturesImplementation(project(":core"))
+    testFixturesImplementation(project(":platform"))
+    testFixturesImplementation(project(":contracts"))
+    testFixturesImplementation(project(":design"))
+    testFixturesImplementation(project(":data"))
+    testFixturesImplementation(project(":device"))
+    testFixturesImplementation(libs.androidx.activity.compose)
+    testFixturesImplementation(libs.androidx.core)
+    testFixturesImplementation(libs.kotlinx.coroutines.android)
+    testFixturesImplementation(libs.kotlinx.serialization.json)
+    testFixturesImplementation(libs.okhttp)
+    testFixturesCompileOnly(files("../app/libs/sherpa-onnx-2.0.3-static.aar"))
+    testFixturesImplementation(platform(libs.compose.bom))
+    testFixturesImplementation(libs.compose.ui)
     testImplementation(files("../app/libs/sherpa-onnx-2.0.3-static.aar"))
     testImplementation(testFixtures(project(":platform")))
     testImplementation(testFixtures(project(":device")))

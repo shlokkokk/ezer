@@ -134,7 +134,7 @@ class CallVoiceProfileStore internal constructor(
 
     /** Decrypts only for the immediate migration handoff; no plaintext enters StateFlow or persistence. */
     @Synchronized
-    internal fun legacySnapshot(activeProfileId: String?): LegacyRealtimeSnapshot {
+    fun legacySnapshot(activeProfileId: String?): LegacyRealtimeSnapshot {
         check(load()) { "Legacy realtime voice configuration is unreadable" }
         return LegacyRealtimeSnapshot(
             profiles = stored.profiles.map { profile ->

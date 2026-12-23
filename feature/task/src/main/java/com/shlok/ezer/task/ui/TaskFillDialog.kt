@@ -23,7 +23,7 @@ import com.shlok.ezer.ui.theme.EzerTheme
 
 /** Filling a task is local draft editing. The stored template and execution service stay untouched. */
 @Composable
-internal fun TaskFillDialog(title: String, prompt: String, onDismiss: () -> Unit, onFill: (String) -> Unit) {
+fun TaskFillDialog(title: String, prompt: String, onDismiss: () -> Unit, onFill: (String) -> Unit) {
     val fields = remember(prompt) { TaskTemplate.fields(prompt) }
     val visibleFields = fields.take(TaskTemplate.MAX_FIELDS)
     var values by rememberSaveable(prompt) { mutableStateOf(List(visibleFields.size) { "" }) }
