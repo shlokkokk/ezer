@@ -15,7 +15,6 @@ dependencies {
     implementation(project(":platform"))
     implementation(project(":contracts"))
     implementation(project(":design"))
-    implementation(project(":data"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core)
     implementation(libs.androidx.webkit)

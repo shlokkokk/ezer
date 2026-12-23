@@ -10,12 +10,7 @@ android {
 
 dependencies {
     implementation(project(":core"))
-    implementation(project(":platform"))
     implementation(project(":contracts"))
-    implementation(project(":design"))
-    implementation(project(":data"))
-    implementation(project(":device"))
-    implementation(project(":task"))
     implementation(libs.androidx.core)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)

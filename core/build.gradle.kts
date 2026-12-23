@@ -91,6 +91,7 @@ val repoTestClasses = listOf(
     "**/docs/ReadmeSectionsTest*",
     "**/docs/UiPagesDocumentedTest*",
     "**/capability/PackageDependencyTest*",
+    "**/capability/ModuleDependencyTest*",
     "**/action/SingleEntryTest*",
     "**/prompt/RegexPortabilityTest*",
     "**/general/MemoryRequestsTest*",

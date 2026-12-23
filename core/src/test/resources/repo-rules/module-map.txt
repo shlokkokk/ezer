@@ -1,4 +1,4 @@
-# Planned module map for R16 / R17 (longest prefix wins; exact file prefixes like ui.MarkdownModel match the file).
+# Module map, checked against the real modules by ModuleDependencyTest (longest prefix wins; exact file prefixes like ui.MarkdownModel match the file).
 # Layers: app > feature:* > task / voice > data / device > design / contracts / platform
 
 # Platform
@@ -65,7 +65,7 @@ takeover             task
 # It may use data, device and design, never a feature.
 voice                voice
 
-# Features (3F waves)
+# Features
 about                feature:about
 terminal             feature:tools
 export               feature:tools
@@ -91,14 +91,14 @@ capsule              feature:capsule
 setup                feature:setup
 self                 feature:self
 
-# Files to move: model settings pages for speech, driven by ModelSetupViewModel
+# Settings pages for speech models, driven by ModelSetupViewModel
 voice.ui.ReadAloudPage        feature:settings
 voice.ui.SpeechInputPage      feature:settings
 voice.ui.SpeechModelScreen    feature:settings
 voice.ui.VoiceModelScreen     feature:settings
 voice.ui.VoiceFallbackSection feature:settings
 
-# File to move: reads live phone and helper state for the main screen, only used by the app shell
+# Reads live phone and helper state for the main screen, only used by the app shell
 settings.SystemStatusMonitor  app
 
 # Created by name in the process Shizuku starts, and needs the package name of the build

@@ -15,7 +15,6 @@ dependencies {
     implementation(project(":design"))
     implementation(project(":data"))
     implementation(project(":device"))
-    implementation(project(":task"))
     implementation(project(":voice"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core)
