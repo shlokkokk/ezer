@@ -545,7 +545,14 @@ internal fun EzerRoot(
         )
         Route.UpdateMirrors -> UpdateMirrorsScreen(app.updateMirrors, onBack = back)
         Route.License -> LicensesScreen(onBack = back)
-        Route.Browser -> BrowserScreen(remember { UserBrowser.of(context) }, onBack = { browserReturn = false; back() }, returnOnClose = browserReturn)
+        Route.Browser -> {
+            val browser = remember { UserBrowser.of(context) }
+            BrowserScreen(
+                browser, onBack = { browserReturn = false; back() },
+                newPageAsk = { ctx, scope -> com.shlok.ezer.EzerPageAsk(ctx, browser, scope) },
+                returnOnClose = browserReturn,
+            )
+        }
         Route.Files -> FileLibraryScreen(app.chat, filesConversation, filesFromDrawer, onBack = back, onAdded = { id ->
             app.chat.openConversation(id)
             val opened = app.chat.ui.value.conversationId == id

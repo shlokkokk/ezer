@@ -39,6 +39,7 @@ ui                   app
 
 # Data stores
 chat.ui              feature:chat
+files                feature:chat
 chat                 data
 settings.ui          feature:settings
 settings             data
@@ -80,7 +81,6 @@ slack                feature:channels
 mcp                  feature:mcp
 miniapp              feature:miniapp
 browser              feature:browser
-files                feature:browser
 voicecall            feature:voice
 assistant            feature:voice
 assist               feature:voice

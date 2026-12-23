@@ -1,4 +1,4 @@
-package com.shlok.ezer.browser
+package com.shlok.ezer.capsule
 
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.task.TaskGate

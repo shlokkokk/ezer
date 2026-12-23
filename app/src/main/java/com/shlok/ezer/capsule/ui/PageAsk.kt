@@ -1,16 +1,9 @@
-package com.shlok.ezer.browser.ui
+package com.shlok.ezer.capsule.ui
 
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
 import android.content.Context
-import android.graphics.Rect
-import android.view.ActionMode
-import android.view.Menu
-import android.view.MenuItem
-import android.view.MotionEvent
-import android.view.View
-import android.widget.FrameLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,8 +21,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -57,16 +48,14 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.shlok.ezer.browser.PageAskMode
-import com.shlok.ezer.browser.PageAskModel
-import com.shlok.ezer.browser.PageConversations
-import com.shlok.ezer.browser.UserBrowser
+import com.shlok.ezer.capsule.PageAskMode
+import com.shlok.ezer.capsule.PageAskModel
+import com.shlok.ezer.capsule.PageConversations
+import com.shlok.ezer.contracts.PageAskHost
 import com.shlok.ezer.capsule.CapsuleModel
 import com.shlok.ezer.capsule.CapsuleRun
 import com.shlok.ezer.capsule.CapsuleThreads
@@ -100,7 +89,6 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.ui.theme.EzerRadius
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -122,7 +110,6 @@ object PageAskCopy {
     val HINT: String get() = tr(R.string.browser_ask_hint)
     val FROM_PAGE: String get() = tr(R.string.browser_ask_from_page)
     val OPEN_CHAT: String get() = tr(R.string.browser_ask_open_chat)
-    val MENU: String get() = tr(R.string.browser_ask_menu)
     val SELECTION: String get() = tr(R.string.browser_ask_selection)
     val DROP_SELECTION: String get() = tr(R.string.browser_ask_drop_selection)
     val PAUSED: String get() = tr(R.string.browser_ask_paused)
@@ -138,7 +125,7 @@ object PageAskCopy {
 internal fun pageAskTitle(raw: String?): String = ChatTitleFormat.plainTitle(AttachedPage.words(raw.orEmpty())).takeWhole(TITLE_MAX)
 
 @Stable
-class PageChat(private val context: Context, private val browser: UserBrowser, private val scope: CoroutineScope) {
+class PageChat(private val context: Context, private val host: PageAskHost, private val scope: CoroutineScope) {
     private val store = ConversationStore.shared(context)
     private val model = CapsuleModel()
     private val toolLabels by lazy { ToolLabels() }
@@ -216,7 +203,7 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
             if (words.isEmpty() && sel == null) return
             if (live.state.value is TaskState.WaitingInput) TaskService.answer(context, words.ifEmpty { sel.orEmpty() }, live.key)
             else {
-                val text = sel?.let { browser.pageInfo()?.let { p -> AttachedPage.compose(p.copy(selection = it), words) } } ?: words
+                val text = sel?.let { host.pageInfo()?.let { p -> AttachedPage.compose(p.copy(selection = it), words) } } ?: words
                 TaskService.start(context, text, live.conversationId, messageId = UUID.randomUUID().toString())
             }
             draft = ""
@@ -224,10 +211,10 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
             return
         }
         if (words.isEmpty() && sel == null) return
-        val page = browser.pageInfo() ?: return
+        val page = host.pageInfo() ?: return
         val id = target ?: store.newConversation()
         val origin = PageConversations.origin(page.url, page.title)
-        browser.lend(id)
+        host.lend(id)
         TaskService.start(context, AttachedPage.compose(page.copy(selection = sel), words), id)
         if (origin != null) scope.launch(Dispatchers.IO) { runCatching { store.setPageOrigin(id, origin) } }
         draft = ""
@@ -379,48 +366,12 @@ class PageChat(private val context: Context, private val browser: UserBrowser, p
     }
 
     
-    fun touched() = browser.userTouched()
+    fun touched() = host.userTouched()
 
     private companion object {
         const val TAG = "EzerPageChat"
         
         const val SITE_PREFIX = "Site "
-    }
-}
-
-class PageFrame(context: Context, private val onTouch: () -> Unit, private val onAsk: (done: () -> Unit) -> Unit) : FrameLayout(context) {
-    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        if (ev.actionMasked == MotionEvent.ACTION_DOWN) onTouch()
-        return super.dispatchTouchEvent(ev)
-    }
-
-    override fun startActionModeForChild(originalView: View, callback: ActionMode.Callback, type: Int): ActionMode? =
-        super.startActionModeForChild(originalView, AskCallback(callback), type)
-
-    private inner class AskCallback(private val inner: ActionMode.Callback) : ActionMode.Callback2() {
-        override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean = inner.onCreateActionMode(mode, menu).also { if (it) addAsk(menu) }
-
-        override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean = inner.onPrepareActionMode(mode, menu).also { addAsk(menu) }
-
-        override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
-            if (item.itemId != ASK_ID) return inner.onActionItemClicked(mode, item)
-            onAsk { mode.finish() }
-            return true
-        }
-
-        override fun onDestroyActionMode(mode: ActionMode) = inner.onDestroyActionMode(mode)
-
-        override fun onGetContentRect(mode: ActionMode, view: View, outRect: Rect) {
-            (inner as? ActionMode.Callback2)?.onGetContentRect(mode, view, outRect) ?: super.onGetContentRect(mode, view, outRect)
-        }
-
-        private fun addAsk(menu: Menu) {
-            if (menu.findItem(ASK_ID) == null) menu.add(Menu.NONE, ASK_ID, 0, PageAskCopy.MENU).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
-        }
-    }
-
-    private companion object {
-        val ASK_ID = View.generateViewId()
     }
 }
 
@@ -659,22 +610,5 @@ fun PausedBanner(onResume: () -> Unit, modifier: Modifier = Modifier) {
                 .padding(horizontal = 12.dp, vertical = 5.dp).testTag("page-paused-resume"),
             style = EzerType.Label.copy(fontWeight = FontWeight.SemiBold), color = Color(0xFF111111),
         )
-    }
-}
-
-@Composable
-internal fun SentPage(page: AttachedPage.Page, maxWidth: androidx.compose.ui.unit.Dp) {
-    val c = EzerTheme.colors
-    val host = com.shlok.ezer.core.cap.web.WebUrlPolicy.host(page.url) ?: page.url
-    Column(
-        Modifier.padding(bottom = 4.dp).widthIn(max = maxWidth).background(c.ink.copy(alpha = 0.05f), EzerShapes.Chip)
-            .padding(horizontal = 10.dp, vertical = 6.dp).testTag("sent-page"),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            Icon(EzerIcons.Globe, null, Modifier.size(13.dp), tint = c.ink3)
-            Text("${PageAskCopy.WEB} · $host", style = EzerType.Hint, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        page.selection?.let { Text(it, style = EzerType.Caption, color = c.ink2, maxLines = 3, overflow = TextOverflow.Ellipsis) }
     }
 }

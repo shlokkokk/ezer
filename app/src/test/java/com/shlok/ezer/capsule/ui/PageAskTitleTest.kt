@@ -1,4 +1,4 @@
-package com.shlok.ezer.browser.ui
+package com.shlok.ezer.capsule.ui
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

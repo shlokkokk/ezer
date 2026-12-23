@@ -76,7 +76,7 @@ data class FindState(val active: Boolean = false, val query: String = "", val ma
 internal fun findMatchIndex(active: Int, matches: Int): Int =
     if (matches > 0) (active + 1).coerceIn(1, matches) else 0
 
-class UserBrowser private constructor(private val app: Context) {
+class UserBrowser private constructor(private val app: Context) : com.shlok.ezer.contracts.PageAskHost {
     val sites: SiteRegistry = WebSites.registry(app)
     private val dir = File(app.filesDir, "web")
     val recent = RecentPages(dir)
@@ -514,7 +514,7 @@ class UserBrowser private constructor(private val app: Context) {
     }
 
     
-    fun pageInfo(): com.shlok.ezer.core.agent.AttachedPage.Page? {
+    override fun pageInfo(): com.shlok.ezer.core.agent.AttachedPage.Page? {
         val url = currentUrl()?.takeIf { it.startsWith("http") } ?: return null
         val title = tab?.view?.title?.takeIf { it != url }.orEmpty().ifEmpty { _page.value?.title.orEmpty() }
         return com.shlok.ezer.core.agent.AttachedPage.Page(url, title)
@@ -530,14 +530,14 @@ class UserBrowser private constructor(private val app: Context) {
     }
 
     
-    fun lend(conversationId: String) = loans.offer(conversationId)
+    override fun lend(conversationId: String) = loans.offer(conversationId)
 
     
     fun claim(conversationId: String, runKey: String): PageLoans.Loan<WebTab>? =
         loans.claim(conversationId, runKey, tab?.takeIf { !it.destroyed && !it.crashed })
 
     
-    fun userTouched() {
+    override fun userTouched() {
         tab?.let(loans::touched)
     }
 

@@ -20,8 +20,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.DeviceTaskState
 import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
-import com.shlok.ezer.browser.PageAskModel
-import com.shlok.ezer.browser.PageConversations
+import com.shlok.ezer.capsule.PageAskModel
+import com.shlok.ezer.capsule.PageConversations
 import com.shlok.ezer.browser.UserBrowser
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport.sh
