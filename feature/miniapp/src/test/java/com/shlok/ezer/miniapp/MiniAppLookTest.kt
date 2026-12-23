@@ -1,6 +1,7 @@
 package com.shlok.ezer.miniapp
 
-import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
+import com.shlok.ezer.feature.miniapp.R
 import com.shlok.ezer.i18n.ResFileTexts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -9,7 +10,8 @@ import org.junit.Test
 import java.io.File
 
 class MiniAppLookTest {
-    private val names: Map<Int, String> = R.string::class.java.fields.associate { it.getInt(null) to it.name }
+    private val names: Map<Int, String> =
+        (R.string::class.java.fields + DesignR.string::class.java.fields).associate { it.getInt(null) to it.name }
 
     @Test fun ezerStringsCoverEveryFallbackKeyOfTheLibrary() {
         val js = com.shlok.ezer.core.RepoSources().findAsset("miniapp-lib/1/ezer-ui.js").readText()
