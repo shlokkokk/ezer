@@ -1,11 +1,11 @@
-package com.shlok.ezer
+package com.shlok.ezer.platform
 
 import android.app.Notification
 import android.app.Service
-import android.os.Build
 import android.content.pm.ServiceInfo
+import android.os.Build
 
-internal inline fun Service.enterForeground(
+inline fun Service.enterForeground(
     id: Int,
     type: Int = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
     typeSince: Int = Build.VERSION_CODES.UPSIDE_DOWN_CAKE,

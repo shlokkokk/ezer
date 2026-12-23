@@ -682,6 +682,10 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
 
         override val phoneEffortCap: (String?) -> String? = com.shlok.ezer.frontdesk.phoneEffortCap
     }
+    override fun ensureCallsIfReady() {
+        val access = com.shlok.ezer.calls.CallTelecomAccess(this)
+        if (access.preparedOnEarlierBoot() || access.ready()) com.shlok.ezer.calls.CallRuntime.of(this)
+    }
 }
 
 private const val LOG_FLUSH_MS = 5 * 60_000L

@@ -7,9 +7,6 @@ import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.core.cap.web.WebUrlPolicy
 import com.shlok.ezer.core.miniapp.PageValues
 import com.shlok.ezer.core.screen.user.UserScreenMessage
-import com.shlok.ezer.chat.ui.AttachmentMessage
-import com.shlok.ezer.chat.ui.ChatCopy
-import com.shlok.ezer.chat.ui.ChatTarget
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import java.io.File
@@ -70,7 +67,7 @@ class ConversationSearch(
             if (inTitle.indices.any { !inTitle[it] && !inBody[it] }) continue
             val titleAll = inTitle.all { it }
             val best = bestSegment(body.segments, terms)
-            val sameAsTitle = { text: String -> text == c.title || (text == body.firstUser && ChatCopy.plainTitle(text) == c.title) }
+            val sameAsTitle = { text: String -> text == c.title || (text == body.firstUser && ChatTitleFormat.plainTitle(text) == c.title) }
             val snippet = best?.takeIf { !(titleAll && sameAsTitle(it.text)) }?.let(::window)
             hits += ConversationHit(
                 c.id, inTitle = inTitle.any { it }, snippet = snippet,
@@ -126,7 +123,7 @@ class ConversationSearch(
         val attached = AttachmentLines.parse(quoted.words)
         val words = UserScreenMessage.parse(attached.words).words
         val page = paged.page
-        val files = attached.files.map { (path, _) -> path.substringAfterLast('/') }.filterNot(AttachmentMessage::isPhoto)
+        val files = attached.files.map { (path, _) -> path.substringAfterLast('/') }.filterNot(ChatTitleFormat::isPhotoFileName)
         return listOf(words) + listOfNotNull(page?.let { WebUrlPolicy.host(it.url) ?: it.url }, page?.selection, quoted.quote?.text) + files
     }
 

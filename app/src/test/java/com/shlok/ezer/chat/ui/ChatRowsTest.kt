@@ -1,5 +1,7 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.chat.ChatTarget
+
 import com.shlok.ezer.cap.phone.setup.PhoneSetupPrompt
 import com.shlok.ezer.cap.sandbox.SharedFile
 import com.shlok.ezer.task.SteerNote

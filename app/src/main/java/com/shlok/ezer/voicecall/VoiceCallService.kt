@@ -11,7 +11,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import com.shlok.ezer.R
-import com.shlok.ezer.enterForeground
+import com.shlok.ezer.platform.enterForeground
 import com.shlok.ezer.ui.MainActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
