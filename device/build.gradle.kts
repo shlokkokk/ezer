@@ -30,6 +30,8 @@ dependencies {
     testFixturesImplementation(project(":core"))
     testFixturesImplementation(platform(libs.compose.bom))
     testFixturesImplementation(libs.compose.ui)
+    // Tests only: one test checks the share choice against the real access store.
+    testImplementation(project(":data"))
     testImplementation(testFixtures(project(":platform")))
     testImplementation(libs.okhttp.mockwebserver)
 }
