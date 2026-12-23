@@ -35,7 +35,7 @@ import com.shlok.ezer.core.device.shell.ShellCommandRunner
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.FeatureFlags
-import com.shlok.ezer.backup.PlainData
+import com.shlok.ezer.settings.PlainData
 import com.shlok.ezer.settings.KeystoreKeyCipher
 import java.io.File
 import kotlinx.coroutines.CoroutineScope

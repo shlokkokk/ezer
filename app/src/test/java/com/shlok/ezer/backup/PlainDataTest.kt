@@ -1,5 +1,7 @@
 package com.shlok.ezer.backup
 
+import com.shlok.ezer.settings.PlainData
+
 import com.shlok.ezer.settings.AesGcmKeyCipher
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
