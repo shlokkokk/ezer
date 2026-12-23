@@ -1,5 +1,7 @@
 package com.shlok.ezer.ui.theme
 
+import com.shlok.ezer.contracts.ThemeAccent
+
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color

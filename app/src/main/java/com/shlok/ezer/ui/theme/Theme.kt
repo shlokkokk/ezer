@@ -1,5 +1,10 @@
 package com.shlok.ezer.ui.theme
 
+import com.shlok.ezer.contracts.Appearance
+import com.shlok.ezer.contracts.SkinSpec
+import com.shlok.ezer.contracts.ThemeAccent
+import com.shlok.ezer.contracts.ThemeMode
+
 import android.content.Context
 import android.provider.Settings
 import android.view.View
@@ -68,20 +73,6 @@ object EzerTheme {
 
     val reduceMotion: Boolean
         @Composable @ReadOnlyComposable get() = LocalReduceMotion.current
-}
-
-@Immutable
-data class Appearance(
-    val mode: ThemeMode = ThemeMode.System,
-    val accent: ThemeAccent = ThemeAccent.Blue,
-    val skin: SkinSpec = SkinSpec(),
-    val logoVersion: Long = 0L,
-) {
-    fun isDark(systemDark: Boolean): Boolean = when (mode) {
-        ThemeMode.System -> systemDark
-        ThemeMode.Light -> false
-        ThemeMode.Dark -> true
-    }
 }
 
 fun ComponentActivity.systemBarsFor(dark: Boolean) {

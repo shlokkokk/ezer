@@ -1,4 +1,4 @@
-package com.shlok.ezer.ui.theme
+package com.shlok.ezer.contracts
 
 enum class ThemeMode {
     System, Light, Dark;

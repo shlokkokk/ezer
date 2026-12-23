@@ -10,8 +10,8 @@ import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.settings.KeyCipher
 import com.shlok.ezer.settings.PersonaStore
 import com.shlok.ezer.settings.ProviderStore
-import com.shlok.ezer.ui.theme.ThemeAccent
-import com.shlok.ezer.ui.theme.ThemeMode
+import com.shlok.ezer.contracts.ThemeAccent
+import com.shlok.ezer.contracts.ThemeMode
 import com.shlok.ezer.settings.assistant
 import com.shlok.ezer.settings.providerKey
 import com.shlok.ezer.task.FileTriggerStore

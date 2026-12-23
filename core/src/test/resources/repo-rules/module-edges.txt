@@ -1,4 +1,3 @@
-data -> design
 data -> device
 data -> feature:chat
 feature:about -> app
