@@ -12,7 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SelfConfigImplTest {
-    private fun flags() = FeatureFlags(FeatureFlagsCapsuleTest.MemoryPrefs())
+    private fun flags() = FeatureFlags(com.shlok.ezer.platform.MemoryPrefs())
     private fun config(f: FeatureFlags = flags()) = SelfConfigImpl(f, CapsulePrefs(f.prefs))
 
     @Test fun offersOnlyPreferencesAvailableToday() {

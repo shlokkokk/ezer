@@ -12,14 +12,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class FeatureFlagsCapsuleCardScaleTest {
-    private fun flags() = CapsulePrefs(FeatureFlagsCapsuleTest.MemoryPrefs())
+    private fun flags() = CapsulePrefs(com.shlok.ezer.platform.MemoryPrefs())
 
     @Test fun defaultsToNormal() {
         assertEquals(CapsuleCardScale.Normal, flags().capsuleCardScale())
     }
 
     @Test fun choiceIsKeptAndUnknownFallsBack() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = com.shlok.ezer.platform.MemoryPrefs()
         val flags = CapsulePrefs(prefs)
         flags.setCapsuleCardScale(CapsuleCardScale.XLarge)
         assertEquals(CapsuleCardScale.XLarge, CapsulePrefs(prefs).capsuleCardScale())

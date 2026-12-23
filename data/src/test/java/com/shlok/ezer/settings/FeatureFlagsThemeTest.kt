@@ -16,14 +16,14 @@ import org.junit.Test
 
 class FeatureFlagsThemeTest {
     @Test fun defaultsToSystemAndUnknownFallsBack() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = com.shlok.ezer.platform.MemoryPrefs()
         assertEquals(ThemeMode.System, FeatureFlags(prefs).themeMode())
         prefs.edit().putString("theme_mode", "Sepia").commit()
         assertEquals(ThemeMode.System, FeatureFlags(prefs).themeMode())
     }
 
     @Test fun changesEmitCurrentThenEachChange() = runTest {
-        val flags = FeatureFlags(FeatureFlagsCapsuleTest.MemoryPrefs())
+        val flags = FeatureFlags(com.shlok.ezer.platform.MemoryPrefs())
         val seen = mutableListOf<ThemeMode>()
         val job = launch { flags.themeModeChanges().take(3).toList(seen) }
         runCurrent()
@@ -35,14 +35,14 @@ class FeatureFlagsThemeTest {
     }
 
     @Test fun accentDefaultsToBlueAndUnknownFallsBack() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = com.shlok.ezer.platform.MemoryPrefs()
         assertEquals(ThemeAccent.Blue, FeatureFlags(prefs).themeAccent())
         prefs.edit().putString("theme_accent", "Neon").commit()
         assertEquals(ThemeAccent.Blue, FeatureFlags(prefs).themeAccent())
     }
 
     @Test fun accentChangesEmitCurrentThenEachChange() = runTest {
-        val flags = FeatureFlags(FeatureFlagsCapsuleTest.MemoryPrefs())
+        val flags = FeatureFlags(com.shlok.ezer.platform.MemoryPrefs())
         val seen = mutableListOf<ThemeAccent>()
         val job = launch { flags.themeAccentChanges().take(3).toList(seen) }
         runCurrent()
@@ -54,14 +54,14 @@ class FeatureFlagsThemeTest {
     }
 
     @Test fun skinStartsEmptyWithReadableDefaults() {
-        val skin = FeatureFlags(FeatureFlagsCapsuleTest.MemoryPrefs()).skin()
+        val skin = FeatureFlags(com.shlok.ezer.platform.MemoryPrefs()).skin()
         assertEquals(SkinSpec(), skin)
         assertEquals(false, skin.active)
         assertNull(skin.accentHue)
     }
 
     @Test fun skinRoundTripsAndOutOfRangeValuesAreClamped() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = com.shlok.ezer.platform.MemoryPrefs()
         val flags = FeatureFlags(prefs)
         val spec = SkinSpec(version = 7L, scrim = 88, blur = SkinBlur.Strong, focus = -0.5f, accentFromImage = false, hue = 210f)
         flags.setSkin(spec)
@@ -83,7 +83,7 @@ class FeatureFlagsThemeTest {
     }
 
     @Test fun skinChangesEmitCurrentThenEachChange() = runTest {
-        val flags = FeatureFlags(FeatureFlagsCapsuleTest.MemoryPrefs())
+        val flags = FeatureFlags(com.shlok.ezer.platform.MemoryPrefs())
         val seen = mutableListOf<SkinSpec>()
         val job = launch { flags.skinChanges().take(3).toList(seen) }
         runCurrent()

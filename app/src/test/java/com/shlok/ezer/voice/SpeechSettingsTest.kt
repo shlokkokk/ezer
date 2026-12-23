@@ -1,6 +1,6 @@
 package com.shlok.ezer.voice
 
-import com.shlok.ezer.settings.FeatureFlagsCapsuleTest.MemoryPrefs
+import com.shlok.ezer.platform.MemoryPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

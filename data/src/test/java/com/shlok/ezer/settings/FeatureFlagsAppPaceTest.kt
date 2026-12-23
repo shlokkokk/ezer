@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FeatureFlagsAppPaceTest {
-    private fun flags() = FeatureFlags(FeatureFlagsCapsuleTest.MemoryPrefs())
+    private fun flags() = FeatureFlags(com.shlok.ezer.platform.MemoryPrefs())
 
     @Test fun seedsBuiltInCarefulAppsOnFirstRead() {
         val f = flags()
@@ -31,20 +31,20 @@ class FeatureFlagsAppPaceTest {
         val f = flags()
         f.setAppPaceOverrides(mapOf("com.\"we\\ird\"" to OperatingPace.HUMAN))
         assertEquals(mapOf("com.\"we\\ird\"" to OperatingPace.HUMAN), f.appPaceOverrides())
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = com.shlok.ezer.platform.MemoryPrefs()
         prefs.edit().putString("app_pace_overrides", """{"com.a":"FAST","com.b":"quick"}""").commit()
         assertEquals(mapOf("com.a" to OperatingPace.FAST), FeatureFlags(prefs).appPaceOverrides())
     }
 
     
     @Test fun storedFormatIsSortedCompactJson() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = com.shlok.ezer.platform.MemoryPrefs()
         FeatureFlags(prefs).setAppPaceOverrides(mapOf("com.b" to OperatingPace.HUMAN, "com.a" to OperatingPace.FAST, "com.\"q\\" to OperatingPace.HUMAN))
         assertEquals("""{"com.\"q\\":"HUMAN","com.a":"FAST","com.b":"HUMAN"}""", prefs.getString("app_pace_overrides", null))
     }
 
     @Test fun corruptStoredJsonFallsBackToSeeding() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = com.shlok.ezer.platform.MemoryPrefs()
         prefs.edit().putString("app_pace_overrides", "{oops").commit()
         val overrides = FeatureFlags(prefs).appPaceOverrides()
         assertEquals(GuideCatalog.loadBundled().carefulApps().associateWith { OperatingPace.HUMAN }, overrides)

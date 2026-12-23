@@ -8,7 +8,7 @@ import org.junit.Test
 
 class DeviceDirectoryStoreTest {
     @Test fun forgettingOneGrantClearsItsDescriptionAndRestrictionTogether() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = com.shlok.ezer.platform.MemoryPrefs()
         val store = DeviceDirectoryStore(prefs)
         val removed = "/folders/docs"
         val kept = "/folders/docs2"
@@ -27,7 +27,7 @@ class DeviceDirectoryStoreTest {
     }
 
     @Test fun folderWriteSwitchAppliesImmediatelyToExistingTasksAndOnlyThatGrant() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = com.shlok.ezer.platform.MemoryPrefs()
         val settings = DeviceDirectoryStore(prefs)
         val task = DeviceDirectoryStore(prefs)
         val root = "/folders/docs"
@@ -46,7 +46,7 @@ class DeviceDirectoryStoreTest {
     }
 
     @Test fun restoringWriteAccessCannotOverrideTheProviderOrDownload() {
-        val store = DeviceDirectoryStore(FeatureFlagsCapsuleTest.MemoryPrefs())
+        val store = DeviceDirectoryStore(com.shlok.ezer.platform.MemoryPrefs())
         val root = "/folders/cloud"
         store.setWriteEnabled(root, false)
         store.setWriteEnabled(root, true)
@@ -64,7 +64,7 @@ class DeviceDirectoryStoreTest {
     }
 
     @Test fun descriptionsAreSharedByStableIdentifierAndSurviveDownloadToggle() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = com.shlok.ezer.platform.MemoryPrefs()
         val task = DeviceDirectoryStore(prefs)
         val settings = DeviceDirectoryStore(prefs)
         val paths = listOf("/folders/internal", "/folders/sd", "/folders/cloud", "/folders/download")
@@ -82,7 +82,7 @@ class DeviceDirectoryStoreTest {
     }
 
     @Test fun oldShellGrantsAndCorruptLegacyJsonNeverEnableDownload() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = com.shlok.ezer.platform.MemoryPrefs()
         for (old in listOf("{", """[{"path":"/sdcard/Download","allowed":true}]""")) {
             prefs.edit().putString("directories", old).apply()
             assertFalse(DeviceDirectoryStore(prefs).download().enabled)
@@ -90,7 +90,7 @@ class DeviceDirectoryStoreTest {
     }
 
     @Test fun legacyPathSettingsAreIgnoredOnUpgradeAndLeaveSafeDefaults() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = com.shlok.ezer.platform.MemoryPrefs()
         val legacy = """{"schemaVersion":1,"revision":7,"directories":[
             {"path":"/storage/emulated/0/Documents","name":"Docs","description":"Old notes","source":"ezer","allowed":true,"includeSubdirectories":true},
             {"path":"/sdcard/Download","name":"Download","description":"Old downloads","source":"user","allowed":true,"includeSubdirectories":false}
@@ -109,7 +109,7 @@ class DeviceDirectoryStoreTest {
     }
 
     @Test fun failedCommitFailsClosedEvenIfPreferencesWereMutated() {
-        val base = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val base = com.shlok.ezer.platform.MemoryPrefs()
         val prefs = object : android.content.SharedPreferences by base {
             override fun edit(): android.content.SharedPreferences.Editor {
                 val editor = base.edit()
