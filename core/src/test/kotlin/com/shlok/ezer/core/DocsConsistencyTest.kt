@@ -115,10 +115,12 @@ class DocsConsistencyTest {
         if ('/' !in clean) {
             return if (clean.substringAfterLast('.', "") in codeExtensions) clean in repoFileNames else true
         }
-        val first = clean.substringBefore('/')
-        if (first !in topLevel) return true
+        if (clean.substringBefore('/') !in topLevel) return true
         if (File(root, clean).exists()) return true
-        val rest = clean.substringAfter('/')
+        // `feature/tools/export/` means the package `export` in the module `feature/tools`.
+        val parts = clean.split('/')
+        val first = parts.take(if (parts[0] == "feature" && parts.size > 2) 2 else 1).joinToString("/")
+        val rest = clean.removePrefix("$first/")
         return if (dir) repoDirs.any { it.startsWith("$first/") && (it.endsWith("/$rest")) }
         else repoFiles.any { it.startsWith("$first/") && it.endsWith("/$rest") }
     }
