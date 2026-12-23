@@ -5,7 +5,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
 import com.shlok.ezer.cap.sandbox.SharedFile
-import com.shlok.ezer.chat.WorkspaceResolver
+import com.shlok.ezer.cap.sandbox.workspaceKeyOf
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.export.AssetKind
 import com.shlok.ezer.core.export.AssetRequest
@@ -59,7 +59,7 @@ class ConversationExportSource(
     }
 
     override suspend fun resolve(request: AssetRequest): ExportAsset? = withContext(Dispatchers.IO) {
-        val workspace = dirs.workspace(WorkspaceResolver.resolveFor(app, conversationId))
+        val workspace = dirs.workspace(workspaceKeyOf(app, conversationId))
         when (request) {
             is AssetRequest.Workspace -> {
                 val rel = request.path.removePrefix("/workspace/")
@@ -96,7 +96,7 @@ class ConversationExportSource(
 
     override suspend fun open(asset: ExportAsset): InputStream? = withContext(Dispatchers.IO) {
         runCatching {
-            val workspace = dirs.workspace(WorkspaceResolver.resolveFor(app, conversationId))
+            val workspace = dirs.workspace(workspaceKeyOf(app, conversationId))
             when (val request = asset.request) {
                 is AssetRequest.Workspace -> gated(dirs.gate.openRead(workspace, request.path.removePrefix("/workspace/")))
                 is AssetRequest.UserScreen -> gated(dirs.gate.openRead(workspace, "screens/${request.screenId}.jpg"))
