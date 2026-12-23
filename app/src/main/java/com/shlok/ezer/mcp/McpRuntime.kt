@@ -6,7 +6,6 @@ import com.shlok.ezer.core.mcp.McpRpc
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.contracts.ExternalDeskOwner
 import com.shlok.ezer.contracts.MiniAppsAccess
 import com.shlok.ezer.core.remote.RemoteAccess
@@ -66,7 +65,7 @@ class McpRuntime(
     val tokenClients = com.shlok.ezer.core.remote.TokenClients(
         load = { File(context.filesDir, TOKEN_CLIENTS_FILE).takeIf { it.isFile }?.readText() },
         save = { text -> com.shlok.ezer.core.workspace.AtomicFiles.write(File(context.filesDir, TOKEN_CLIENTS_FILE), text.toByteArray(), durable = false) })
-    private val endpoints = RemoteEndpoints(tasks, BuildConfig.VERSION_NAME, device = device.access, history = history, records = records, calls = calls, companion = companion,
+    private val endpoints = RemoteEndpoints(tasks, com.shlok.ezer.platform.AppInfo.of(context).versionName, device = device.access, history = history, records = records, calls = calls, companion = companion,
         log = taskLog, tokenClients = tokenClients,
         miniapps = {
             runCatching { MiniAppsAccess.of(context).port }
@@ -227,7 +226,7 @@ class McpRuntime(
     private fun startServer(want: McpModes.Listen): Boolean {
         val network = want == McpModes.Listen.PrivateNetworks
         val h = RemoteHost(tasks, { if (settings.enabled.value) settings.token() else null }, settings.port, allowAllInterfaces = network,
-            serverVersion = BuildConfig.VERSION_NAME, onError = { EzerLog.w(TAG, "computer access server error", it) },
+            serverVersion = com.shlok.ezer.platform.AppInfo.of(context).versionName, onError = { EzerLog.w(TAG, "computer access server error", it) },
             loopbackToken = usb::token, device = device.access, protocol = McpEndpoint, endpoints = endpoints, grants = tokenClients::grantFor)
         return try {
             h.start()

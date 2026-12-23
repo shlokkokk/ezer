@@ -4,7 +4,6 @@ import com.shlok.ezer.diag.EzerLog
 import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
-import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.core.miniapp.AppOrigin
 import com.shlok.ezer.core.miniapp.DataCheck
 import com.shlok.ezer.core.miniapp.DataProblem
@@ -51,7 +50,7 @@ object MiniAppTransfer {
         val files = store.files(appId).keys.associateWith { p -> store.read(appId, p) ?: throw IOException("file $p vanished") }
         val note = store.versions(appId).lastOrNull { it.version == entry.version }?.note.orEmpty()
         val data = if (withData) exportData(context, appId) else null
-        val content = PackageContent(m, files, PackageMeta(ezerVersion = BuildConfig.VERSION_NAME, lib = m.lib, note = note, withData = withData), data)
+        val content = PackageContent(m, files, PackageMeta(ezerVersion = com.shlok.ezer.platform.AppInfo.of(context).versionName, lib = m.lib, note = note, withData = withData), data)
         val packed = MiniAppPackage.export(content)
         if (!fits(content, packed)) throw TooLarge(packed.size.toLong(), entries(content))
         MiniAppPackage.read(packed).getOrElse { throw IOException("exported package does not read back: ${it.message}", it) }

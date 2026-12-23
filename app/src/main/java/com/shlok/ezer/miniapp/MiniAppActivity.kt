@@ -45,7 +45,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
-import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
@@ -369,7 +368,7 @@ class MiniAppActivity : ComponentActivity() {
         )
         bridge.watch(mini.changes)
         MiniAppWebSetup.install(web, appId, mini.store.uiDir(appId), manifest, bridge, probeMode = false, look = look, onRenderGone = onGone)
-        if (BuildConfig.DEBUG) web.webChromeClient = ConsoleToLog(appId)
+        if (com.shlok.ezer.platform.AppInfo.of(this).debug) web.webChromeClient = ConsoleToLog(appId)
         web.loadUrl(MiniAppWebSetup.entryUrl(manifest))
         return web
     }
