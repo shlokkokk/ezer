@@ -1,8 +1,5 @@
 data -> design
 data -> device
-feature:about -> app
-feature:about -> feature:memory
-feature:about -> feature:settings
 feature:about -> feature:voice
 feature:browser -> app
 feature:browser -> feature:capsule

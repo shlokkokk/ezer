@@ -9,7 +9,6 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import com.shlok.ezer.settings.ui.models.use
 
 @Serializable
 data class McpLogoData(

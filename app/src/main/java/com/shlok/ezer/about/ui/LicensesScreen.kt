@@ -27,7 +27,6 @@ import com.shlok.ezer.ui.components.EzerCard
 import com.shlok.ezer.ui.components.SubPage
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.settings.ui.models.use
 
 object Licenses {
     data class Entry(val name: String, val license: String, val note: String)

@@ -21,7 +21,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.shlok.ezer.platform.findActivity
-import com.shlok.ezer.settings.ui.models.use
 
 internal data class CallContact(val id: Long, val name: String, val number: String, val key: String)
 

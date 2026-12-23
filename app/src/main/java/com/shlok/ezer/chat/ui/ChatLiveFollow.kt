@@ -15,7 +15,6 @@ import com.shlok.ezer.chat.ui.ChatReduce.needsUser
 import com.shlok.ezer.chat.ui.ChatReduce.reduce
 import com.shlok.ezer.chat.ui.ChatReduce.rows
 import com.shlok.ezer.chat.ui.ChatReduce.state
-import com.shlok.ezer.settings.ui.models.refresh
 
 internal class ChatLiveFollow(private val vm: ChatViewModel, private val session: ChatSession) {
     private var autoReadKey by session::autoReadKey

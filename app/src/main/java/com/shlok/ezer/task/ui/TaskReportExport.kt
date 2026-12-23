@@ -8,7 +8,6 @@ import androidx.compose.ui.text.font.FontWeight
 import java.io.OutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
-import com.shlok.ezer.settings.ui.models.use
 import com.shlok.ezer.ui.MarkdownModel
 import com.shlok.ezer.ui.MdBlock
 
