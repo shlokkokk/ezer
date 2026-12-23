@@ -87,7 +87,7 @@ internal fun RowScope.MessagingChannelsSummary(connectedCount: Int) {
     )
 }
 
-internal fun countConnectedChannels(
+fun countConnectedChannels(
     telegramConnected: Boolean,
     discordConnected: Boolean,
     slackConnected: Boolean,
