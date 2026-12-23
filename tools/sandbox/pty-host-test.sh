@@ -13,7 +13,7 @@ BIN=/tmp/ezerrun
 apk add --no-cache build-base linux-headers python3 >/dev/null 2>&1
 # proot is not in 3.22 main/community, so use 5.4.0 from edge/community (the same upstream version as this repo).
 apk add --no-cache --repository=https://dl-cdn.alpinelinux.org/alpine/edge/community proot >/dev/null 2>&1
-"$CC" -O2 -Wall -Wextra -Werror -DEZERRUN_HOST_API_LEVEL=30 -o "$BIN" "$SRC/app/src/main/cpp/ezerrun/ezerrun.c"
+"$CC" -O2 -Wall -Wextra -Werror -DEZERRUN_HOST_API_LEVEL=30 -o "$BIN" "$(python3 "$SRC/tools/repo_paths.py" src/main/cpp/ezerrun/ezerrun.c)"
 echo "COMPILE_OK"
 
 "$BIN" --self-test
