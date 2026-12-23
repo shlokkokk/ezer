@@ -1,4 +1,4 @@
-package com.shlok.ezer.voicecall.ui
+package com.shlok.ezer.chat.ui
 
 import androidx.compose.foundation.layout.Column
 import com.shlok.ezer.ui.components.EzerSheet

@@ -5,7 +5,6 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import com.shlok.ezer.ui.components.Hairline
 import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.assistant.ui.AssistantRoleRow
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.R
 import androidx.compose.ui.res.stringResource
@@ -82,6 +81,7 @@ fun CapsuleScreen(
     cardScale: CapsuleCardScale = CapsuleCardScale.DEFAULT,
     onCardScale: (CapsuleCardScale) -> Unit = {},
     onOpenEntries: () -> Unit = {},
+    assistantRole: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
     val flags = remember { CapsulePrefs.get(context) }
@@ -160,7 +160,7 @@ fun CapsuleScreen(
             }
         }
         GroupLabel(stringResource(R.string.capsule_assistant_group))
-        AssistantRoleRow()
+        assistantRole()
         if (mode != CapsuleMode.Off) FooterNote(CapsuleSettingsCopy.BACKGROUND)
     }
 }
