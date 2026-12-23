@@ -1,5 +1,6 @@
 package com.shlok.ezer.proactive.ui
 
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.proactive.LearnFeed
 import com.shlok.ezer.proactive.LearnState
 import com.shlok.ezer.proactive.LearnStatus
@@ -25,7 +26,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.proactive.R
 import com.shlok.ezer.cap.phone.a11y.launchableApps
 import com.shlok.ezer.core.proactive.NoticeFilter
 import com.shlok.ezer.core.proactive.NoticeRecord
@@ -83,7 +84,7 @@ fun ProactiveDiagScreen(onBack: () -> Unit) {
     val budgetOut = enabled && ProactiveBudget.exhausted(tokens, calls, limit) != null
     val timeFormat = remember { android.text.format.DateFormat.getTimeFormat(context) }
     val dateFormat = remember { android.text.format.DateFormat.getMediumDateFormat(context) }
-    PageScaffold(stringResource(R.string.proactive_diag_title), onBack) {
+    PageScaffold(stringResource(DesignR.string.proactive_diag_title), onBack) {
         Diagnostics(
             runtime, enabled, connected, authorized, TriageGate.of(true, target?.let(TriageConsent::of), target), inbox, triage, learnState, budgetOut, allowed,
             contactsView.contacts,

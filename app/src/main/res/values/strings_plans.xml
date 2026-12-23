@@ -124,7 +124,6 @@
     <string name="perm_unused">Not in use</string>
     <string name="perm_unused_foot">“Not in use” means the feature that needs it is off; it doesn\'t count as missing. Turn it on when you turn on that feature.</string>
     <string name="perm_all_on">All on</string>
-    <string name="perm_go">Turn on</string>
     <plurals name="perm_missing">
         <item quantity="one">%1$d to fix</item>
         <item quantity="other">%1$d to fix</item>

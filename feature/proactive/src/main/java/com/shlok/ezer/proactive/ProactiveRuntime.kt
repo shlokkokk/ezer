@@ -13,7 +13,7 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.text.format.DateUtils
 import android.util.Log
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.proactive.R
 import com.shlok.ezer.core.model.usage.ProactiveBudget
 import com.shlok.ezer.core.proactive.CatchUp
 import com.shlok.ezer.device.MainScreen

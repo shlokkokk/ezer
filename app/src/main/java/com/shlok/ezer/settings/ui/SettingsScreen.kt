@@ -523,7 +523,7 @@ internal fun SettingsContent(
                     RowValue(value, tone); RowChevron()
                 }
             }
-            ListRow(EzerIcons.Ripple, stringResource(R.string.proactive_title), onClick = onOpenProactive) {
+            ListRow(EzerIcons.Ripple, stringResource(DesignR.string.proactive_title), onClick = onOpenProactive) {
                 RowValue(stringResource(if (summaries.readNotices) DesignR.string.state_on else DesignR.string.state_off)); RowChevron()
             }
             summaries.mcpServersCount?.let { count ->

@@ -115,6 +115,7 @@ dependencies {
     implementation(project(":feature:mcp"))
     implementation(project(":feature:miniapp"))
     implementation(project(":feature:browser"))
+    implementation(project(":feature:proactive"))
     implementation(libs.protobuf.lite)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.window)

@@ -36,7 +36,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.proactive.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.LazyPage
 import com.shlok.ezer.ui.components.card
@@ -79,7 +79,7 @@ internal fun ProactiveAppsScreen(
     val unsavedNote = stringResource(R.string.proactive_apps_unsaved)
     val autoNote = stringResource(R.string.proactive_apps_auto_note)
 
-    LazyPage(stringResource(R.string.proactive_apps_title), onBack, state) {
+    LazyPage(stringResource(DesignR.string.proactive_apps_title), onBack, state) {
         item(key = "search", contentType = 3) {
             SearchField(search, { search = it }, searchHint, Modifier.padding(bottom = 4.dp).testTag("proactive-search"))
         }

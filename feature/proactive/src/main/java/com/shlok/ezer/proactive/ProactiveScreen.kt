@@ -1,5 +1,6 @@
 package com.shlok.ezer.proactive
 
+import com.shlok.ezer.design.R as DesignR
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.layout.size
@@ -22,7 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.proactive.R
 import com.shlok.ezer.proactive.ui.ProactiveAppsScreen
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.cap.phone.a11y.launchableApps
@@ -124,7 +125,7 @@ fun ProactiveScreen(
     )
     val gate = TriageGate.of(true, target?.let(TriageConsent::of), target)
 
-    PageScaffold(stringResource(R.string.proactive_title), onBack) {
+    PageScaffold(stringResource(DesignR.string.proactive_title), onBack) {
         GroupCard {
             ListRow(null, stringResource(R.string.proactive_switch), first = true, onClick = { toggle(!enabled) }) {
                 EzerSwitch(enabled, toggle, Modifier.testTag("proactive-switch"))
@@ -133,7 +134,7 @@ fun ProactiveScreen(
                 !authorized -> ListRow(null, stringResource(R.string.proactive_unauthorized), onClick = if (granting) null else grant) {
                     if (granting) CircularProgressIndicator(Modifier.size(20.dp).testTag("proactive-helper-grant-busy"), strokeWidth = 2.dp)
                     else EzerButton(
-                        stringResource(if (onOpenPermission != null) R.string.perm_go else R.string.proactive_grant), onClick = grant,
+                        stringResource(if (onOpenPermission != null) DesignR.string.perm_go else R.string.proactive_grant), onClick = grant,
                         kind = ButtonKind.Tonal, size = ButtonSize.Small, modifier = Modifier.testTag("proactive-grant"),
                     )
                 }
@@ -151,7 +152,7 @@ fun ProactiveScreen(
         Spacer(Modifier.height(12.dp))
         GroupCard {
             ListRow(
-                null, stringResource(R.string.proactive_apps_title),
+                null, stringResource(DesignR.string.proactive_apps_title),
                 first = true, onClick = { appsOpen = true }, modifier = Modifier.testTag("proactive-apps"),
             ) {
                 RowValue(pluralStringResource(R.plurals.proactive_apps_count, reading.size, reading.size))
