@@ -91,7 +91,8 @@ cp licenses/GPL-2.0.txt licenses/GPL-3.0.txt licenses/LGPL-3.0.txt "$OUT/"
 # each checked by SHA-512; copyleft wheels baked into site-packages (license recorded in runtime/pip-requires.lock) get the sdist of the
 # same version, checked against PyPI's SHA-256
 python3 tools/sandbox/runtime-sources.py "$OUT/runtime"
-cp tools/sandbox/build-runtime.py tools/sandbox/runtime-sources.py app/src/main/assets/runtime/packages.json "$OUT/runtime/"
+cp tools/sandbox/build-runtime.py tools/sandbox/runtime-sources.py tools/repo_paths.py \
+  "$(python3 tools/repo_paths.py src/main/assets/runtime/packages.json)" "$OUT/runtime/"
 cp -R tools/sandbox/runtime "$OUT/runtime/lock"
 COPYFILE_DISABLE=1 tar -czf "build/gpl-sources/$NAME.tar.gz" -C build/gpl-sources "$NAME"
 ```
