@@ -109,7 +109,6 @@ In `:app` (`app/…`) each top-level package is a feature, with its pages in its
 | `capsule/`, `assistant/` | Floating capsule and fan launcher; the panel summoned when Ezer is the default digital assistant |
 | `browser/` | The user's browser |
 | `miniapp/` | The Android side of mini apps (see below) |
-| `memory/`, `skills/` | Storage and pages for memory and personal skills |
 | `settings/` | Settings pages |
 | `files/` | File pages |
 | `self/` | Android implementation of self tools |
@@ -137,6 +136,7 @@ In `:feature:memory` (`feature/memory/…`):
 
 | Package | Contents |
 |---|---|
+| `memory/` | Pages for memory and personal skills |
 | `teach/` | Teach Ezer (§11) |
 
 In `:feature:channels` (`feature/channels/…`):
