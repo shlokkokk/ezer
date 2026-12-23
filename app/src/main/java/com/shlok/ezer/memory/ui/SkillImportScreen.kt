@@ -210,7 +210,9 @@ private fun Preview(flow: SkillImportFlow, origin: SkillOrigin, c: ImportCandida
 
 private fun rewrite(context: Context, c: ImportCandidate) {
     val text = tr(R.string.skill_rewrite_prompt, c.markdown.take(90_000))
-    context.startActivity(Intent(Intent.ACTION_SEND).setClass(context, MainActivity::class.java)
+    val target = (context.applicationContext as com.shlok.ezer.contracts.AppLaunchPort.Owner)
+        .appLaunchPort.openConversationIntent(null).component
+    context.startActivity(Intent(Intent.ACTION_SEND).setComponent(target)
         .setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP))
 }
 

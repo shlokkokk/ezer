@@ -6,7 +6,6 @@ import com.shlok.ezer.chat.ui.LearningActions
 import com.shlok.ezer.memory.MemoryOpen
 import com.shlok.ezer.memory.MemoryRuntime
 import com.shlok.ezer.memory.RunNotes
-import com.shlok.ezer.memory.restoredStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
