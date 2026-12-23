@@ -7,8 +7,8 @@ import com.shlok.ezer.capsule.CapsuleDock
 import com.shlok.ezer.capsule.CapsuleStyle
 import com.shlok.ezer.capsule.DockSide
 import com.shlok.ezer.settings.FeatureFlags
-import com.shlok.ezer.ui.theme.ThemeAccent
-import com.shlok.ezer.ui.theme.ThemeMode
+import com.shlok.ezer.contracts.ThemeAccent
+import com.shlok.ezer.contracts.ThemeMode
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

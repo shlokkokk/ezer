@@ -1,4 +1,4 @@
-package com.shlok.ezer.ui.theme
+package com.shlok.ezer.contracts
 
 enum class SkinBlur {
     Off, Light, Strong;
@@ -18,7 +18,6 @@ data class SkinSpec(
 ) {
     val active: Boolean get() = version != 0L
 
-    
     val accentHue: Float? get() = hue.takeIf { active && accentFromImage }
 
     companion object {

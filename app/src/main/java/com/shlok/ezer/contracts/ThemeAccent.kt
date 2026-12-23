@@ -1,4 +1,4 @@
-package com.shlok.ezer.ui.theme
+package com.shlok.ezer.contracts
 
 enum class ThemeAccent {
     Blue, Indigo, Purple, Pink, Teal, Graphite;
