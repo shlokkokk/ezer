@@ -11,18 +11,7 @@ class ManifestProvidersTest {
 
     private val androidNs = "http://schemas.android.com/apk/res/android"
 
-    private fun allMainManifests(): List<File> {
-        val root = com.shlok.ezer.core.RepoSources().root
-        val found = mutableListOf<File>()
-        fun check(dir: File) {
-            val m = File(dir, "src/main/AndroidManifest.xml")
-            if (m.isFile) found += m
-        }
-        check(File(root, "app"))
-        listOf("platform", "design", "contracts", "data").forEach { check(File(root, it)) }
-        File(root, "feature").listFiles()?.filter { it.isDirectory }?.forEach(::check)
-        return found.ifEmpty { listOf(File("src/main/AndroidManifest.xml")) }
-    }
+    private fun allMainManifests(): List<File> = com.shlok.ezer.core.RepoSources().allMainManifests()
 
     @Test
     fun fileProvidersGrantUriPermissionsAndStayPrivate() {

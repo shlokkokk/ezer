@@ -217,6 +217,12 @@ tasks.matching { it.name == "assembleRelease" }.configureEach { finalizedBy(sign
 
 tasks.withType<Test>().configureEach {
     inputs.file(rootProject.file("licenses/THIRD_PARTY_NOTICES.md")).withPropertyName("thirdPartyNotices")
+    // Guard tests read the sources, manifests and resources of every module, so a change in any of them must run them again.
+    inputs.file(rootProject.file("settings.gradle.kts")).withPropertyName("moduleList").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(fileTree(rootProject.projectDir) {
+        include("*/src/main/**", "*/*/src/main/**")
+        exclude("**/build/**", "**/.gradle/**")
+    }).withPropertyName("moduleSources").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 val checkMergedManifest by tasks.registering {
