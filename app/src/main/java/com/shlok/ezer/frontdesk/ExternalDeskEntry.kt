@@ -9,8 +9,8 @@ import com.shlok.ezer.chat.AndroidBranchWorkspace
 import com.shlok.ezer.chat.BranchWorkspace
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.RetryAttachmentStatus
-import com.shlok.ezer.chat.WorkspaceResolver
 import com.shlok.ezer.core.agent.AttachmentLines
+import com.shlok.ezer.cap.sandbox.workspaceKeyOf
 import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.cap.sandbox.ShareRules
@@ -306,7 +306,7 @@ class ExternalDeskEntry(
             val rel = path!!.removePrefix("/workspace/")
             workspaces.forEach { ws ->
                 val read = runCatching {
-                    dirs.gate.openRead(dirs.workspace(WorkspaceResolver.resolveFor(context, ws)), rel).use { f ->
+                    dirs.gate.openRead(dirs.workspace(workspaceKeyOf(context, ws)), rel).use { f ->
                         val from = if (whole) 0 else offset
                         val len = if (whole) f.size else minOf(CHUNK.toLong(), (f.size - from).coerceAtLeast(0))
                         val bytes = f.read(from, len.toInt())
@@ -322,7 +322,7 @@ class ExternalDeskEntry(
     
     private fun importUploads(conversation: String, ids: List<String>): List<Pair<String, Long>> {
         val dirs = SandboxDirs(context)
-        val root = dirs.workspace(WorkspaceResolver.resolveFor(context, conversation))
+        val root = dirs.workspace(workspaceKeyOf(context, conversation))
         return uploadsOrRefuse().consume(ids) { list: List<Upload> ->
             kotlinx.coroutines.runBlocking {
                 dirs.tree.shared {

@@ -4,7 +4,7 @@ import android.content.Context
 import android.net.Uri
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.chat.ConversationStore
-import com.shlok.ezer.chat.WorkspaceResolver
+import com.shlok.ezer.cap.sandbox.workspaceKeyOf
 import com.shlok.ezer.core.cap.sandbox.ShareRules
 import com.shlok.ezer.core.frontdesk.DeskDocument
 import kotlinx.coroutines.Dispatchers
@@ -27,7 +27,7 @@ internal object DeskResultFiles {
         val files = DeskNotifier.taskOutput(conversations, sourceTask).files
         if (files.isEmpty()) return emptyList()
         val dirs = SandboxDirs(context)
-        val root = dirs.workspace(WorkspaceResolver.resolveFor(context, child))
+        val root = dirs.workspace(workspaceKeyOf(context, child))
         return dirs.tree.shared {
             withContext(Dispatchers.IO) {
                 files.mapNotNull { f ->
