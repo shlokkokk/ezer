@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.ui.components.BarIconButton
 import com.shlok.ezer.ui.components.TopBar
 import com.shlok.ezer.ui.theme.EzerIcons
@@ -35,9 +36,9 @@ internal fun OperationScreenPane(frame: Bitmap?, mode: PipMode, onConversations:
     titleModifier: Modifier = Modifier, statusText: String? = null, onViewport: (Int, Int) -> Unit = { _, _ -> }) {
     val colors = EzerTheme.colors
     val status = when (mode) {
-        PipMode.Running -> R.string.task_running
-        PipMode.NeedsYou -> R.string.screens_needs_you
-        PipMode.Done -> R.string.task_done
+        PipMode.Running -> TaskR.string.task_running
+        PipMode.NeedsYou -> TaskR.string.screens_needs_you
+        PipMode.Done -> TaskR.string.task_done
     }
     Column(modifier.fillMaxSize().background(colors.bg).imePadding().testTag("operation-screen-pane")) {
         TopBar(

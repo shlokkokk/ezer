@@ -2,6 +2,7 @@ package com.shlok.ezer.settings.ui
 
 import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
 import com.shlok.ezer.R
+import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
@@ -66,8 +67,8 @@ object StatusCopy {
     }
 
     
-    val ATTENTION_CHANNEL: String get() = tr(R.string.channel_attention)
-    val RESULT_CHANNEL: String get() = tr(R.string.channel_result)
+    val ATTENTION_CHANNEL: String get() = tr(TaskR.string.channel_attention)
+    val RESULT_CHANNEL: String get() = tr(TaskR.string.channel_result)
     val HEADS_UP_ACTION: String get() = tr(DeviceR.string.heads_up_action)
 
     

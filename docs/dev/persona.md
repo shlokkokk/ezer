@@ -101,7 +101,7 @@ Prompt golden files: `core/src/test/resources/prompt-surface/persona/layer.txt`,
 - `core/src/main/resources/prompts/persona/layer.md`, `style.md`, `renamed.md`
 - `data/.../settings/PersonaStore.kt`
 - `data/.../chat/ConversationStore.kt` (`persona` / `setPersona`: the earlier per-conversation binding, no longer used)
-- `app/.../task/TaskRun.kt` (assembly at start, condition check exclusion, shared by sub-tasks)
+- `task/.../task/TaskRun.kt` (assembly at start, condition check exclusion, shared by sub-tasks)
 - `app/.../settings/ui/PersonaScreen.kt`
 - `app/.../settings/ui/SettingsScreen.kt`, `app/.../ui/MainActivity.kt`, `Navigation.kt`
 - `app/src/main/res/values*/strings_persona.xml`

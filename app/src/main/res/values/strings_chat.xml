@@ -33,9 +33,6 @@
     <string name="chat_working">Working</string>
     <string name="share_draft_failed">Couldn’t add this share to the conversation</string>
     <string name="chat_wait_unlock">Waiting for you to unlock</string>
-    <string name="chat_waiting_for_you">Waiting for you</string>
-    <string name="chat_paused">Paused</string>
-    <string name="chat_queued">Queued</string>
     <string name="chat_placeholder_busy">Add or change details…</string>
     <string name="chat_placeholder_answer">Answer Ezer’s question</string>
     <string name="chat_placeholder_more">Say something more…</string>
@@ -48,9 +45,7 @@
     <string name="chat_unlock_body">Your phone is locked. Ezer will continue once you unlock it.</string>
     <string name="chat_refuse">Refuse</string>
     <string name="chat_allow_once">Allow this once</string>
-    <string name="chat_continue">Continue</string>
     <string name="chat_open">Open</string>
-    <string name="chat_stop">Stop</string>
     <string name="drawer_running_task">Running task</string>
     <string name="drawer_running">Running</string>
     <string name="drawer_phone_not_ready">Phone control isn’t ready</string>
@@ -139,8 +134,6 @@
     <string name="drawer_search_clear">Clear search</string>
     <string name="drawer_search_truncated">Showing the first %1$d results</string>
     <string name="settings_title">Settings</string>
-    <string name="chat_wait_answer">Waiting for your answer</string>
-    <string name="chat_wait_approval">Waiting for your OK</string>
     <string name="steer_interrupted_reply">Interrupted by your message</string>
     <string name="step_number">Step %1$d</string>
     <string name="source_label">Source</string>

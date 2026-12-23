@@ -1,6 +1,7 @@
 package com.shlok.ezer.capsule
 
 import com.shlok.ezer.R
+import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
@@ -61,12 +62,12 @@ internal val Strong = Body.copy(fontWeight = FontWeight.SemiBold)
 internal val Step = TextStyle(fontSize = 13.sp, lineHeight = 18.sp)
 
 object CardCopy {
-    val STOP: String get() = tr(R.string.chat_stop)
-    val TAKE_OVER: String get() = tr(R.string.action_take_over)
-    val RESUME: String get() = tr(R.string.chat_continue)
+    val STOP: String get() = tr(TaskR.string.chat_stop)
+    val TAKE_OVER: String get() = tr(TaskR.string.action_take_over)
+    val RESUME: String get() = tr(TaskR.string.chat_continue)
     val APPROVE_ONCE_ONLY: String get() = tr(R.string.card_approve_once)
-    val APPROVE_FOR_TASK: String get() = tr(R.string.confirm_allow_task)
-    val DECLINE: String get() = tr(R.string.action_decline)
+    val APPROVE_FOR_TASK: String get() = tr(TaskR.string.confirm_allow_task)
+    val DECLINE: String get() = tr(TaskR.string.action_decline)
     val SEE_PROCESS: String get() = tr(R.string.card_see_process)
     val BACK_TO_EZER: String get() = tr(R.string.card_back_to_ezer)
     val SEND: String get() = tr(PlatformR.string.chat_send)

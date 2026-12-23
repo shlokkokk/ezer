@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mcp_servers_run_failed">MCP servers unavailable: %1$s</string>
+</resources>

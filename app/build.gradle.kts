@@ -114,6 +114,7 @@ dependencies {
     implementation(project(":design"))
     implementation(project(":data"))
     implementation(project(":device"))
+    implementation(project(":task"))
     implementation(project(":feature:about"))
     implementation(libs.protobuf.lite)
     implementation(libs.androidx.activity.compose)

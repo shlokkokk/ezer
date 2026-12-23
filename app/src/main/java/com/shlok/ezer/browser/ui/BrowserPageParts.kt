@@ -1,6 +1,7 @@
 package com.shlok.ezer.browser.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.EzerSheet
@@ -165,7 +166,7 @@ fun BrowserPageBar(
             } else {
                 BarIconButton(EzerIcons.Close, tr(R.string.browser_close_page), onClose)
                 AddressPill(page, face, engines, Modifier.weight(1f)) { editing = true }
-                if (page.loading) BarIconButton(EzerIcons.Stop, tr(R.string.chat_stop), onStop)
+                if (page.loading) BarIconButton(EzerIcons.Stop, tr(TaskR.string.chat_stop), onStop)
                 else BarIconButton(EzerIcons.Refresh, tr(R.string.refresh), onReload)
             }
         }

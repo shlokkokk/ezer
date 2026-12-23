@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_confirm_ask">Ezer needs your OK first: %1$s\nReply 1 to go ahead; any other reply, or no reply, means no.</string>
+</resources>

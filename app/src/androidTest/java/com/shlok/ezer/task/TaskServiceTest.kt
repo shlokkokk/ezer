@@ -1,5 +1,6 @@
 package com.shlok.ezer.task
 
+import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.cap.phone.shell.AudioMuteLedger
 import org.junit.Rule
 import com.shlok.ezer.EnglishUi
@@ -312,7 +313,7 @@ class TaskServiceTest {
 
             model.feed("phone_launch_app", """{"package":"$SETTINGS"}""")
             val end = awaitState { it is TaskState.Failed } as TaskState.Failed
-            val expected = context.getString(com.shlok.ezer.R.string.device_local_unlock_failed) + " [disabled]"
+            val expected = context.getString(TaskR.string.device_local_unlock_failed) + " [disabled]"
             assertEquals(expected, end.reason)
             assertEquals(FailKind.Environment, end.kind)
 

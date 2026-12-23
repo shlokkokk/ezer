@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.R
+import com.shlok.ezer.task.R as TaskR
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -34,7 +35,7 @@ class OperationScreenPaneTest {
             mode = PipMode.NeedsYou
         }
         compose.onNodeWithTag("operation-screen-frame").assertExists()
-        compose.onNodeWithText(context.getString(R.string.screens_needs_you)).assertExists()
+        compose.onNodeWithText(context.getString(TaskR.string.screens_needs_you)).assertExists()
         compose.onNodeWithContentDescription(context.getString(R.string.chat_menu)).performClick()
         compose.onNodeWithContentDescription(context.getString(R.string.screens_hide_preview)).performClick()
         compose.runOnIdle {

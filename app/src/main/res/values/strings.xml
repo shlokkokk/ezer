@@ -19,23 +19,6 @@
     <string name="calls_summary_unknown">Unknown</string>
     <string name="app_name" translatable="false">Ezer</string>
     <string name="a11y_service_description">This system permission lets Ezer read and operate what\'s on any screen. Ezer uses it only on its own virtual screen to do the tasks you give it, and acts on your main screen only when you hand it a task there.</string>
-    <string name="channel_attention">Needs you</string>
-    <string name="takeover_title_reason">Needs you: %1$s</string>
-    <string name="takeover_reason_access_blocked">Security check</string>
-    <string name="takeover_handed_over_hint">The app is now on your main screen. Tap “Done” when you\'re finished; if you\'ve already done the whole thing yourself, tap “I did it myself”.</string>
-    <string name="takeover_web_busy">A website sign-in is open in Settings. Tap “Done” there first, then tap “I’ll handle it”.</string>
-    <string name="takeover_move_to_main_failed">Couldn’t move the app to the main screen. Tap “I’ll handle it” to try again.</string>
-    <string name="takeover_move_back_failed">Couldn’t move the app back to Ezer’s screen. Try again.</string>
-    <string name="action_take_over">I’ll handle it</string>
-    <string name="action_skip">Skip</string>
-    <string name="input_title">Needs your answer</string>
-    <string name="no_answer_note">If there’s no answer within %1$d min, Ezer will go on without one.</string>
-    <string name="input_too_late">Too late: after %1$d min Ezer went on without an answer.</string>
-    <string name="action_approve">Approve</string>
-    <string name="action_decline">Decline</string>
-    <string name="confirmation_locked_hint">Unlock to see the recipient and content</string>
-    <string name="action_reply">Reply</string>
-    <string name="reply_hint">Type your answer</string>
     <string name="sentence_sep">" "</string>
     <string name="model_reasoning_title">Thinking effort · %1$s</string>
     <string name="model_reasoning_note">Higher effort can help with difficult tasks, but may take longer and use more tokens. Default lets the provider decide.</string>

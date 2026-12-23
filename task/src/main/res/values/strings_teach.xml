@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="teach_blocked_task">Ezer is learning from you, so this task was not started.</string>
+</resources>

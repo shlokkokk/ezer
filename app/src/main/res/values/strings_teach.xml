@@ -19,7 +19,6 @@
     <string name="teach_secret_goal">That goal looks like a password or code, so it was not saved.</string>
     <string name="teach_draft_failed">Could not write the draft. The steps are still here.</string>
     <string name="teach_no_steps">No steps were kept.</string>
-    <string name="teach_blocked_task">Ezer is learning from you, so this task was not started.</string>
     <string name="teach_channel">Teaching</string>
     <string name="teach_sensitive_note">Sensitive input was left out.</string>
     <string name="teach_notification">Ezer is not operating the phone.</string>

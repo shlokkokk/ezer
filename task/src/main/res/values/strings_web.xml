@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kept_notif_title">Web page running in the background</string>
+    <string name="kept_close">Close page</string>
+    <string name="kept_open_chat">Open chat</string>
+</resources>

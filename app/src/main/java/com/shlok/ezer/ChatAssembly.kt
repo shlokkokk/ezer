@@ -2,6 +2,7 @@ package com.shlok.ezer
 
 import android.net.Uri
 import com.shlok.ezer.R
+import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.cap.sandbox.AndroidSandbox
 import com.shlok.ezer.cap.sandbox.Attachments
 import com.shlok.ezer.cap.sandbox.SandboxDirs
@@ -111,7 +112,7 @@ internal fun chatViewModel(app: EzerApp): ChatViewModel = with(app) {
             },
             teaching = { teach.blocksTasks() },
             onTeachingBlocked = {
-                android.widget.Toast.makeText(app, tr(R.string.teach_blocked_task), android.widget.Toast.LENGTH_LONG).show()
+                android.widget.Toast.makeText(app, tr(TaskR.string.teach_blocked_task), android.widget.Toast.LENGTH_LONG).show()
             },
             voiceReady = voiceSettings.state.map { it.enabled && it.choice != null }
                 .stateIn(appScope, SharingStarted.Eagerly, voiceSettings.state.value.enabled && voiceSettings.state.value.choice != null),

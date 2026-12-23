@@ -20,6 +20,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.DeviceTaskState
 import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
+import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.capsule.PageAskModel
 import com.shlok.ezer.capsule.PageConversations
 import com.shlok.ezer.browser.UserBrowser
@@ -383,7 +384,7 @@ class LiveRunTest {
         kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeoutOrNull(5_000) { keeper.frames().filterNotNull().first() } }?.let { bmp ->
             File(dir, "kept-frame.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         }
-        val notified = ezerNotifications().contains(appString(R.string.kept_notif_title))
+        val notified = ezerNotifications().contains(appString(TaskR.string.kept_notif_title))
         var keptUrl: String? = null
         InstrumentationRegistry.getInstrumentation().runOnMainSync { keptUrl = if (tab.destroyed) null else tab.view.url }
         return "keptPage=${page.host}\nkeptUrl=$keptUrl\nkeptMedia=${before.size}\nkeptMediaAdvanced=$mediaAdvanced\n" +

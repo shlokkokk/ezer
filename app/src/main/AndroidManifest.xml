@@ -219,14 +219,6 @@
                 <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity-alias>
-        
-        <activity
-            android:name=".takeover.TakeoverActivity"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:noHistory="true"
-            android:taskAffinity=""
-            android:theme="@android:style/Theme.NoDisplay" />
 
         
         <activity
@@ -378,15 +370,6 @@
                 android:value="ongoing" />
         </service>
 
-        <service
-            android:name=".task.TaskService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Runs a user-requested phone task on the app's own virtual display and shows its progress; afterwards keeps the one web page the user asked to keep open running, for at most two hours" />
-        </service>
-
         
         <service
             android:name=".calls.EzerInCallService"
@@ -514,7 +497,6 @@
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
-        <receiver android:name=".task.TriggerAlarmReceiver" android:exported="false" />
 
         <receiver android:name=".teach.TeachReceiver" android:exported="false" />
     </application>
