@@ -1,4 +1,4 @@
-package com.shlok.ezer.ui
+package com.shlok.ezer.about.ui
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -8,14 +8,13 @@ import org.junit.Test
 import com.shlok.ezer.i18n.UiText
 import com.shlok.ezer.i18n.ResFileTexts
 import java.io.File
-import com.shlok.ezer.about.ui.Licenses
 
 class LicensesTest {
     @Before fun english() { UiText.source = ResFileTexts.english }
     @After fun reset() { UiText.source = null }
 
     
-    private val notices = File("../licenses/THIRD_PARTY_NOTICES.md").takeIf { it.isFile } ?: File("licenses/THIRD_PARTY_NOTICES.md")
+    private val notices = File(com.shlok.ezer.core.RepoSources().root, "licenses/THIRD_PARTY_NOTICES.md")
 
     @Test
     fun everyNoticeEntryShown() {

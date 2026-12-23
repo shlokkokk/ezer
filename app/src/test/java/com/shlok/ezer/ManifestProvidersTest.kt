@@ -86,7 +86,10 @@ class ManifestProvidersTest {
                 .newDocumentBuilder().parse(manifest)
             val names = listOf("application", "activity", "service", "receiver", "provider").flatMap { tag ->
                 val nodes = doc.getElementsByTagName(tag)
-                (0 until nodes.length).map { (nodes.item(it) as Element).getAttributeNS(androidNs, "name") }
+                (0 until nodes.length).map { nodes.item(it) as Element }
+                    // Only the app module names an Application class. A library's <application> just holds its components.
+                    .filterNot { tag == "application" && !it.hasAttributeNS(androidNs, "name") && manifest.canonicalFile != File("src/main/AndroidManifest.xml").canonicalFile }
+                    .map { it.getAttributeNS(androidNs, "name") }
             }
             total += names.size
             for (n in names) {
