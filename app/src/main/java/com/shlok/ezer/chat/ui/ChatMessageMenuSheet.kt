@@ -10,8 +10,11 @@ import androidx.compose.runtime.remember
 import com.shlok.ezer.R
 import com.shlok.ezer.chat.ConversationCall
 import com.shlok.ezer.chat.RetryAttachmentStatus
+import com.shlok.ezer.contracts.QueuedFollowUp
+import com.shlok.ezer.export.ExportConversationDialog
 import com.shlok.ezer.ui.components.ActionSheet
 import com.shlok.ezer.ui.components.SheetAction
+import com.shlok.ezer.voicecall.ui.CallRecordsSheet
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -71,7 +74,7 @@ internal fun ChatOverlaySheets(
 
 @androidx.compose.runtime.Composable
 internal fun ChatQueueActionSheet(
-    item: QueuedSteer,
+    item: QueuedFollowUp,
     vm: ChatViewModel,
     context: Context,
     resources: Resources,
@@ -100,7 +103,7 @@ internal fun ChatQueueActionSheet(
 
 @androidx.compose.runtime.Composable
 internal fun ChatMessageMenuOverlay(
-    menu: MenuTarget,
+    menu: MessageTarget,
     ui: ChatUi,
     input: String,
     vm: ChatViewModel,
