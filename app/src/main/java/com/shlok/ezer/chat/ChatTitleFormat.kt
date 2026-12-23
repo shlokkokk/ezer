@@ -10,7 +10,7 @@ import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.trPlural
 
 object ChatTitleFormat {
-    private const val TAG = "EzerChat"
+    private val TAG: String get() = tr(R.string.screen_tag)
     private val imageExtensions = setOf("png", "jpg", "jpeg", "webp", "gif", "bmp", "heic", "heif")
 
     fun isPhotoFileName(name: String): Boolean =
