@@ -1,17 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="chat_confirmed_goals">Confirmed goals: %1$d/%2$d</string>
-    <string name="chat_last_confirmed_goals">Last confirmed: %1$d/%2$d</string>
     <string name="chat_greeting_morning">Good morning</string>
     <string name="chat_greeting_noon">Good afternoon</string>
     <string name="chat_greeting_afternoon">Good afternoon</string>
     <string name="chat_greeting_evening">Good evening</string>
     <string name="chat_greeting_night">Up late</string>
     <string name="chat_empty_prompt">What should Ezer do?</string>
-    <string name="chat_example_github_star">Open https://github.com/shlokkokk/Ezer and star the project.</string>
-    <string name="chat_example_follow">Open X, search for NASA (@NASA), and follow the account.</string>
-    <string name="chat_example_group_summary">Open WhatsApp and summarize today\'s unread messages, highlighting anything that needs my reply.</string>
-    <string name="chat_example_alarms">Set alarms for 9:40, 9:50 and 10:00 tomorrow morning.</string>
     <string name="chat_example_replace_title">Replace current draft?</string>
     <string name="chat_example_replace_body">This task will replace what you’ve already typed.</string>
     <string name="chat_example_replace_action">Replace draft</string>
@@ -61,11 +55,9 @@
     <string name="chat_continue">Continue</string>
     <string name="chat_open">Open</string>
     <string name="chat_stop">Stop</string>
-    <string name="chat_send">Send</string>
     <string name="chat_scroll_to_bottom">Scroll to bottom</string>
     <string name="drawer_running_task">Running task</string>
     <string name="drawer_running">Running</string>
-    <string name="drawer_yesterday">Yesterday</string>
     <string name="drawer_phone_not_ready">Phone control isn’t ready</string>
     <string name="all_ready">All set</string>
     <string name="drawer_plans">Scheduled tasks</string>
@@ -164,11 +156,6 @@
     <string name="steer_cancelled">Cancelled</string>
     <string name="step_viewed">Viewed %1$s</string>
     <string name="step_viewed_part">Viewed %2$s in %1$s</string>
-    <string name="step_failed">Failed</string>
-    <string name="step_declined_not_said">Not written: not your own words</string>
-    <string name="step_declined_sensitive">Not written: sensitive information</string>
-    <string name="step_declined_not_asked">Not changed: you did not ask for it</string>
-    <string name="step_declined_not_requested">Not written: this message did not ask Ezer to remember</string>
     <string name="step_number">Step %1$d</string>
     <string name="source_label">Source</string>
     <string name="attach_add">Add attachment</string>
@@ -202,11 +189,6 @@
         <item quantity="other">%1$d photos</item>
     </plurals>
     <string name="attach_file_and_more">%1$s and others (%2$d files)</string>
-    <string name="screen_tag">Your screen right now</string>
-    <string name="screen_blocked">Couldn’t capture: this page doesn’t allow screenshots</string>
-    <string name="screen_camera">Capture this screen for Ezer</string>
-    <string name="screen_remove">Remove this screenshot</string>
-    <string name="screen_send">Send your current screen to Ezer</string>
     <string name="pip_screen">Ezer’s virtual screen</string>
     <string name="collapse">Collapse</string>
     <string name="no_app_for_link">No app can open this link</string>
@@ -250,8 +232,6 @@
     <string name="chat_conversation_tokens_partial">This chat: at least %1$s</string>
     <string name="chat_current_model">Current model</string>
     <string name="chat_usage_view_details">View token usage</string>
-    <string name="chat_task_cost_estimate">Est. %1$s</string>
-    <string name="chat_task_cost_partial">%1$s (partial)</string>
     <string name="follow_up_steer">Steer</string>
     <string name="follow_up_queue">Queue</string>
     <string name="follow_up_queue_hint">Starts after the current task finishes</string>
@@ -271,14 +251,6 @@
         <item quantity="one">%1$d not archived</item>
         <item quantity="other">%1$d not archived</item>
     </plurals>
-    <string name="chat_example_github_star_title">Star a GitHub project</string>
-    <string name="chat_example_follow_title">Follow a creator</string>
-    <string name="chat_example_group_summary_title">Summarize a group chat</string>
-    <string name="chat_example_alarms_title">Set some alarms</string>
-    <string name="chat_example_pdf_title">Summarize a PDF</string>
-    <string name="chat_example_schedule_title">Set a daily reminder</string>
-    <string name="chat_example_pdf">Summarize the PDF you send into a short digest.</string>
-    <string name="chat_example_schedule">Every morning at 8, remind me to check the weather.</string>
     <string name="saved_task_save">Save as task</string>
     <string name="task_field_add">Blank to fill each time</string>
     <string name="task_field_hint">For example "city": each time you use this task, you are asked what to fill in first.</string>

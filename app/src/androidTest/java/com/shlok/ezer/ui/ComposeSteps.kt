@@ -12,7 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.test.platform.app.InstrumentationRegistry
-import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.AppLanguage
 
 internal fun ComposeContentTestRule.awaitOne(text: String, inDialog: Boolean = false, timeoutMs: Long = 5_000): SemanticsNodeInteraction {
@@ -28,7 +28,7 @@ internal fun ComposeContentTestRule.clickInDialog(text: String) {
 
 internal fun ComposeContentTestRule.typeAndSend(text: String) {
     onNode(hasSetTextAction()).performTextInput(text)
-    onNodeWithContentDescription(appString(R.string.chat_send)).performSemanticsAction(SemanticsActions.OnClick)
+    onNodeWithContentDescription(appString(PlatformR.string.chat_send)).performSemanticsAction(SemanticsActions.OnClick)
     waitForIdle()
 }
 

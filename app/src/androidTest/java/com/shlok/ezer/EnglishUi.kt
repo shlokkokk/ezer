@@ -1,5 +1,6 @@
 package com.shlok.ezer
 
+import com.shlok.ezer.platform.R as PlatformR
 import android.app.LocaleManager
 import android.os.Build
 import android.os.LocaleList
@@ -15,7 +16,7 @@ class EnglishUi : TestRule {
         override fun evaluate() {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return base.evaluate()
             val context = InstrumentationRegistry.getInstrumentation().targetContext
-            val english = { context.resources.getString(R.string.ui_locale) == AppLanguage.English.tag }
+            val english = { context.resources.getString(PlatformR.string.ui_locale) == AppLanguage.English.tag }
             if (english()) return base.evaluate()
             val lm = context.getSystemService(LocaleManager::class.java)
             val before = lm.applicationLocales

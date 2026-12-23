@@ -1,6 +1,7 @@
 package com.shlok.ezer.chat.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -226,7 +227,7 @@ internal fun DeleteConversationDialog(title: String, impact: DeleteImpact, onCon
         text = { Text(body, Modifier.testTag("delete-conversation-body")) },
         confirmButton = {
             TextButton(onClick = onConfirm, Modifier.testTag("confirm-delete-conversation")) {
-                Text(stringResource(R.string.confirm_delete), color = EzerTheme.colors.bad)
+                Text(stringResource(PlatformR.string.confirm_delete), color = EzerTheme.colors.bad)
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
@@ -251,7 +252,7 @@ internal fun DeleteManyConversationsDialog(
         text = { Text(body, Modifier.testTag("delete-many-conversation-body")) },
         confirmButton = {
             TextButton(onClick = onConfirm, Modifier.testTag("confirm-delete-many-conversation")) {
-                Text(stringResource(R.string.confirm_delete), color = EzerTheme.colors.bad)
+                Text(stringResource(PlatformR.string.confirm_delete), color = EzerTheme.colors.bad)
             }
         },
         dismissButton = {

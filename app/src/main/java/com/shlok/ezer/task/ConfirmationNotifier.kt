@@ -11,6 +11,7 @@ import com.shlok.ezer.platform.AppLabels
 import android.net.Uri
 import android.os.Build
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.task.alertQuietly
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
@@ -22,21 +23,21 @@ object ConfirmationCopy {
     
     const val DETAIL_MAX = 200
     
-    val NOTE: String get() = tr(R.string.confirm_note)
+    val NOTE: String get() = tr(PlatformR.string.confirm_note)
 
     fun actionLabel(action: IrrevAction): String = when (action) {
-        IrrevAction.send -> tr(R.string.chat_send)
-        IrrevAction.pay -> tr(R.string.confirm_pay)
-        IrrevAction.delete -> tr(R.string.confirm_delete)
-        IrrevAction.order -> tr(R.string.confirm_order)
-        IrrevAction.submit -> tr(R.string.confirm_submit)
-        IrrevAction.other -> tr(R.string.confirm_other)
+        IrrevAction.send -> tr(PlatformR.string.chat_send)
+        IrrevAction.pay -> tr(PlatformR.string.confirm_pay)
+        IrrevAction.delete -> tr(PlatformR.string.confirm_delete)
+        IrrevAction.order -> tr(PlatformR.string.confirm_order)
+        IrrevAction.submit -> tr(PlatformR.string.confirm_submit)
+        IrrevAction.other -> tr(PlatformR.string.confirm_other)
     }
 
     
     private fun root(r: ConfirmationRequest) = r.app == ROOT_CONFIRM_APP
 
-    fun title(r: ConfirmationRequest) = tr(R.string.confirm_title, if (root(r)) tr(R.string.confirm_root) else actionLabel(r.action))
+    fun title(r: ConfirmationRequest) = tr(PlatformR.string.confirm_title, if (root(r)) tr(PlatformR.string.confirm_root) else actionLabel(r.action))
 
     
     fun body(r: ConfirmationRequest, appName: String): String = fields(r, appName, CONTENT_MAX).joinToString(" · ")
@@ -47,10 +48,10 @@ object ConfirmationCopy {
     private fun fields(r: ConfirmationRequest, appName: String, contentMax: Int): List<String> {
         val content = plain(r.content).let { if (it.length > contentMax) it.takeWhole(contentMax) + "…" else it }
         return listOfNotNull(
-            tr(R.string.confirm_in_app, if (root(r)) tr(R.string.confirm_root_where) else plain(appName)),
-            plain(r.target).takeIf { it.isNotEmpty() }?.let { tr(R.string.confirm_target, it) },
-            content.takeIf { it.isNotEmpty() }?.let { tr(R.string.confirm_content, it) },
-            r.amount?.let(::plain)?.takeIf { it.isNotEmpty() }?.let { tr(R.string.payment_amount, it) },
+            tr(PlatformR.string.confirm_in_app, if (root(r)) tr(PlatformR.string.confirm_root_where) else plain(appName)),
+            plain(r.target).takeIf { it.isNotEmpty() }?.let { tr(PlatformR.string.confirm_target, it) },
+            content.takeIf { it.isNotEmpty() }?.let { tr(PlatformR.string.confirm_content, it) },
+            r.amount?.let(::plain)?.takeIf { it.isNotEmpty() }?.let { tr(PlatformR.string.payment_amount, it) },
         )
     }
 

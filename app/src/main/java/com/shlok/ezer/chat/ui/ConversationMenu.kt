@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.chat.Project
 import com.shlok.ezer.ui.components.GlassBlurSupported
 import com.shlok.ezer.ui.components.floatShadow
@@ -95,7 +96,7 @@ internal fun ConversationMenu(
             MenuEntry(stringResource(R.string.drawer_rename), EzerIcons.Edit, "drawer-menu-rename", onClick = onRename),
             MenuEntry(stringResource(R.string.terminal_open), EzerIcons.Terminal, "drawer-menu-terminal", onClick = onTerminal),
             MenuEntry(stringResource(R.string.export_conversation), EzerIcons.Share, "drawer-menu-export", onClick = onExport),
-            MenuEntry(stringResource(R.string.confirm_delete), EzerIcons.Trash, "drawer-menu-delete", c.bad, onDelete),
+            MenuEntry(stringResource(PlatformR.string.confirm_delete), EzerIcons.Trash, "drawer-menu-delete", c.bad, onDelete),
         ),
         onDismiss = onDismiss,
     ) { LiftedRow(item) }
@@ -121,7 +122,7 @@ internal fun ProjectMenu(
             MenuEntry(stringResource(R.string.drawer_project_rename_title), EzerIcons.Edit, "project-menu-rename", onClick = onRename),
             MenuEntry(stringResource(R.string.drawer_project_env), EzerIcons.Key, "project-menu-env", onClick = onEnv),
             MenuEntry(stringResource(R.string.terminal_open), EzerIcons.Terminal, "project-menu-terminal", onClick = onTerminal),
-            MenuEntry(stringResource(R.string.confirm_delete), EzerIcons.Trash, "project-menu-delete", c.bad, onDelete),
+            MenuEntry(stringResource(PlatformR.string.confirm_delete), EzerIcons.Trash, "project-menu-delete", c.bad, onDelete),
         ),
         onDismiss = onDismiss,
     ) {

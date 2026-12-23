@@ -27,7 +27,7 @@ import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.GateReason
 import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.chat.StepRow
 import com.shlok.ezer.chat.StepState
@@ -947,7 +947,7 @@ class ChatViewModelTest {
         emit(TaskState.Succeeded("found it"))
         val steps = vm.ui.value.exchanges.single().steps
         assertEquals(StepRow(1, "Called Team notes via MCP", "", StepState.Ok), steps[0])
-        assertEquals(StepRow(2, "Called Team notes via MCP", tr(R.string.step_failed), StepState.Ok), steps[1])
+        assertEquals(StepRow(2, "Called Team notes via MCP", tr(PlatformR.string.step_failed), StepState.Ok), steps[1])
         assertFalse(steps.joinToString().contains("some_error") || steps.joinToString().contains("mcp_demo"))
     }
 

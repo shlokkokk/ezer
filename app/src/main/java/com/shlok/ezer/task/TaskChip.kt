@@ -1,6 +1,7 @@
 package com.shlok.ezer.task
 
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.core.agent.TaskStage
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.assembly.knownTools
@@ -26,7 +27,7 @@ internal fun taskChip(origin: RunOrigin, state: TaskState, stage: TaskStage? = n
         }
         TaskState.Idle, is TaskState.Terminal -> return null
         is TaskState.Running -> return stage?.compact ?: tr(
-            if (state.step <= 1) R.string.runtime_preparing else R.string.task_running)
+            if (state.step <= 1) PlatformR.string.runtime_preparing else R.string.task_running)
     }
     return tr(label)
 }

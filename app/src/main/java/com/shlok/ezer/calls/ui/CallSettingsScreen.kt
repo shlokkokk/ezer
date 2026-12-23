@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.calls.*
 import com.shlok.ezer.ui.NavSlide
 import com.shlok.ezer.ui.components.PlainListTheme
@@ -581,8 +582,8 @@ internal fun CurrentCallCard(
                     if (ringing || showTakeover) {
                         val action = when {
                             cancelManual -> Triple(R.string.calls_cancel_ai_answer, onTakeover, "call-cancel-ai-answer")
-                            showTakeover -> Triple(R.string.calls_takeover, onTakeover, "call-takeover")
-                            else -> Triple(R.string.calls_answer, onAnswer, "call-answer")
+                            showTakeover -> Triple(PlatformR.string.calls_takeover, onTakeover, "call-takeover")
+                            else -> Triple(PlatformR.string.calls_answer, onAnswer, "call-answer")
                         }
                         EzerButton(stringResource(action.first), action.second,
                             Modifier.weight(1.25f).testTag(action.third),

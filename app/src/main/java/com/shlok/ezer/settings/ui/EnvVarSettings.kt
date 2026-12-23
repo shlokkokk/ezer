@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.settings.EnvVarStore
 import com.shlok.ezer.ui.components.BarIconButton
 import com.shlok.ezer.ui.components.ButtonSize
@@ -188,7 +189,7 @@ private fun EnvVarRow(
     val displayValue = formatEnvVarDisplayValue(value, revealed)
     val revealLabel = stringResource(if (revealed) R.string.hide else R.string.show)
     val editLabel = stringResource(R.string.env_vars_edit)
-    val deleteLabel = stringResource(R.string.confirm_delete)
+    val deleteLabel = stringResource(PlatformR.string.confirm_delete)
     val hiddenLabel = stringResource(R.string.env_vars_value_hidden)
 
     if (!first) Hairline(start = 16.dp)
@@ -363,7 +364,7 @@ private fun EnvVarDeleteDialog(
                 onClick = onConfirm,
                 modifier = Modifier.testTag("env-var-delete-confirm"),
             ) {
-                Text(stringResource(R.string.confirm_delete), color = EzerTheme.colors.bad)
+                Text(stringResource(PlatformR.string.confirm_delete), color = EzerTheme.colors.bad)
             }
         },
         dismissButton = {

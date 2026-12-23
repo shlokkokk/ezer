@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.assistant.AssistantUi
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
@@ -112,7 +113,7 @@ internal fun AssistantPanel(
                         .clickable(enabled = canSend, onClick = onSend).testTag("assistant-send"),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(EzerIcons.Up, stringResource(R.string.chat_send), tint = if (canSend) colors.onAccent else colors.ink3, modifier = Modifier.size(20.dp))
+                    Icon(EzerIcons.Up, stringResource(PlatformR.string.chat_send), tint = if (canSend) colors.onAccent else colors.ink3, modifier = Modifier.size(20.dp))
                 }
             }
         }

@@ -1,6 +1,7 @@
 package com.shlok.ezer.memory.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import androidx.compose.ui.res.stringResource
 import android.content.Intent
@@ -119,7 +120,7 @@ internal fun SkillsSection(
                 },
                 if (s.canUpdate) SheetAction(stringResource(R.string.skill_check_update)) { updating = s } else null,
                 if (s.canRestore) SheetAction(stringResource(R.string.skills_restore_prev)) { vm.restorePreviousSkill(s.name) } else null,
-                SheetAction(stringResource(R.string.confirm_delete), destructive = true) { vm.deleteSkill(s.name) },
+                SheetAction(stringResource(PlatformR.string.confirm_delete), destructive = true) { vm.deleteSkill(s.name) },
             ),
             onDismiss = { acting = null },
         )

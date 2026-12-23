@@ -88,6 +88,7 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.ui.MarkdownModel
 import com.shlok.ezer.ui.MarkdownText
 import com.shlok.ezer.ui.theme.EzerColors
@@ -594,14 +595,14 @@ private fun TypeLine(onSend: (String) -> Unit, modifier: Modifier = Modifier) {
         val canSend = text.isNotBlank()
         Box(
             Modifier.size(34.dp).clip(CircleShape).background(if (canSend) c.accent else Color.Transparent)
-                .clickable(enabled = canSend, onClickLabel = stringResource(R.string.chat_send)) {
+                .clickable(enabled = canSend, onClickLabel = stringResource(PlatformR.string.chat_send)) {
                     onSend(text)
                     text = ""
                 }
                 .testTag("voicecall-send"),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(EzerIcons.Up, stringResource(R.string.chat_send), Modifier.size(18.dp), tint = if (canSend) c.onAccent else c.ink3)
+            Icon(EzerIcons.Up, stringResource(PlatformR.string.chat_send), Modifier.size(18.dp), tint = if (canSend) c.onAccent else c.ink3)
         }
     }
 }

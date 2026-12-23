@@ -1,6 +1,7 @@
 package com.shlok.ezer.i18n
 
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import org.junit.rules.ExternalResource
 import org.w3c.dom.Element
 import java.io.File
@@ -78,8 +79,8 @@ class ResFileTexts(folder: String, private val locale: Locale) : UiTexts {
                 .sortedBy { it.name }
 
         private fun names(cls: Class<*>): Map<Int, String> = cls.fields.associate { it.getInt(null) to it.name }
-        private val stringNames by lazy { names(R.string::class.java) }
-        private val pluralNames by lazy { names(R.plurals::class.java) }
+        private val stringNames by lazy { names(R.string::class.java) + names(PlatformR.string::class.java) }
+        private val pluralNames by lazy { names(R.plurals::class.java) + names(PlatformR.plurals::class.java) }
 
         
         fun unescape(raw: String): String {

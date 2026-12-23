@@ -9,7 +9,7 @@ import android.os.Process
 import android.os.UserHandle
 import android.os.UserManager
 import androidx.core.content.ContextCompat
-import com.shlok.ezer.R
+import com.shlok.ezer.platform.R
 import com.shlok.ezer.core.cap.root.ROOT_CONFIRM_APP
 import com.shlok.ezer.diag.traceSection
 import com.shlok.ezer.i18n.tr

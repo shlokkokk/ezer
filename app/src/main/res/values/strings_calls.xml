@@ -4,9 +4,7 @@
     <string name="calls_action_failed">The call action failed. Check readiness and retry.</string>
     <string name="calls_ai_active">AI is handling the call</string>
     <string name="calls_answer_pending">Automatic answer is pending</string>
-    <string name="calls_takeover">Speak personally</string>
     <string name="calls_hangup">Hang up</string>
-    <string name="calls_answer">Answer with AI</string>
     <string name="calls_tab_history">History</string>
     <string name="calls_number">Phone number</string>
     <string name="calls_sim">Outgoing SIM</string>
@@ -33,9 +31,6 @@
     <string name="calls_greeting_empty">No greeting; wait for the other person to speak</string>
     <string name="calls_speaker">Voice ID</string>
     <string name="calls_audio_route">Call audio route</string>
-    <string name="calls_tool_state">Call state</string>
-    <string name="calls_tool_dial">Place call</string>
-    <string name="calls_tool_hangup">Hang up call</string>
     <string name="calls_allowlist_hint">Enter one number per line, or separate numbers with commas.</string>
     <string name="calls_allowlist_invalid">Use valid phone numbers (up to %1$d).</string>
     <string name="calls_audio_direct">Direct phone audio</string>

@@ -16,6 +16,7 @@ import android.content.Intent
 import android.os.IBinder
 import com.shlok.ezer.core.action.ConfirmChoice
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.task.ConfirmationCopy
 import com.shlok.ezer.task.ConfirmationNotifier
 import com.shlok.ezer.core.agent.AgentLoop
@@ -391,7 +392,7 @@ class TaskService : Service() {
         internal val TAKEOVER_QUEUED: String get() = tr(R.string.task_takeover_queued)
         internal const val TAG = "EzerTask"
         val TOO_OLD: String get() = tr(R.string.task_too_old)
-        internal val PREPARING: String get() = tr(R.string.runtime_preparing)
+        internal val PREPARING: String get() = tr(PlatformR.string.runtime_preparing)
         val SHELL_DIED: String get() = tr(R.string.task_shell_died)
 
         

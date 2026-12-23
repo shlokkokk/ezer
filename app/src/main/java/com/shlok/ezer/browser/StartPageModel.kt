@@ -2,6 +2,7 @@ package com.shlok.ezer.browser
 
 import com.shlok.ezer.i18n.ClockFormat
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.trPlural
 import com.shlok.ezer.i18n.uiLocale
@@ -62,9 +63,9 @@ object StartPageModel {
         val days = ChronoUnit.DAYS.between(then.toLocalDate(), now.toLocalDate())
         return when {
             days == 0L -> tr(R.string.browser_today_at, ClockFormat.clock(atMs, zone))
-            days == 1L -> tr(R.string.drawer_yesterday)
-            then.year == now.year -> tr(R.string.date_month_day, then.monthValue, then.month.getDisplayName(java.time.format.TextStyle.SHORT, uiLocale()), then.dayOfMonth)
-            else -> tr(R.string.date_year_month_day, then.year, then.monthValue, then.month.getDisplayName(java.time.format.TextStyle.SHORT, uiLocale()), then.dayOfMonth)
+            days == 1L -> tr(PlatformR.string.drawer_yesterday)
+            then.year == now.year -> tr(PlatformR.string.date_month_day, then.monthValue, then.month.getDisplayName(java.time.format.TextStyle.SHORT, uiLocale()), then.dayOfMonth)
+            else -> tr(PlatformR.string.date_year_month_day, then.year, then.monthValue, then.month.getDisplayName(java.time.format.TextStyle.SHORT, uiLocale()), then.dayOfMonth)
         }
     }
 }

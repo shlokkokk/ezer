@@ -76,6 +76,6 @@ object ClockFormat {
     
     private fun dayPeriodLeads(locale: Locale) = locale.language in setOf("zh", "ja", "ko")
 
-    internal fun unquoted(pattern: String): String =
+    fun unquoted(pattern: String): String =
         pattern.split('\'').filterIndexed { i, _ -> i % 2 == 0 }.joinToString("")
 }

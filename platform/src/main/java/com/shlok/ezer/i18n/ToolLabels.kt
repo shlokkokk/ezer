@@ -1,6 +1,6 @@
 package com.shlok.ezer.i18n
 
-import com.shlok.ezer.R
+import com.shlok.ezer.platform.R
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.assembly.knownTools
 import com.shlok.ezer.core.assembly.legacyNames

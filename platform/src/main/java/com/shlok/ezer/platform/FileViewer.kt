@@ -7,7 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
-import com.shlok.ezer.R
+import com.shlok.ezer.platform.R
 import com.shlok.ezer.i18n.tr
 
 /** Opens files in the built-in viewer, or hands them to another app. */

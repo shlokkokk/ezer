@@ -35,7 +35,7 @@ class RepoRulesTest {
         val allowed = setOf(
             ".cursor", ".gitattributes", ".github", ".gitignore", "AGENTS.md", "LICENSE", "NOTICE", "README.md",
             "app", "build-logic", "build.gradle.kts", "companions", "core", "docs", "eval", "gradle", "gradle.properties",
-            "gradlew", "gradlew.bat", "licenses", "plugins", "settings.gradle.kts", "tools",
+            "gradlew", "gradlew.bat", "licenses", "platform", "plugins", "settings.gradle.kts", "tools",
         )
         val tracked = gitFiles() ?: return
         val bad = tracked.map { it.substringBefore('/') }.toSet() - allowed

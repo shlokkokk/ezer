@@ -78,7 +78,7 @@ enum class AppLanguage(val tag: String?, val speechTag: String?) {
         fun fromTag(tag: String?): AppLanguage = fromTag(tag) { ULocale.addLikelySubtags(ULocale.forLanguageTag(it)).script }
 
         
-        internal fun fromTag(tag: String?, likelyScript: (String) -> String): AppLanguage {
+        fun fromTag(tag: String?, likelyScript: (String) -> String): AppLanguage {
             if (tag.isNullOrEmpty()) return System
             val l = Locale.forLanguageTag(tag)
             val code = modernCode(l.language)
@@ -87,7 +87,7 @@ enum class AppLanguage(val tag: String?, val speechTag: String?) {
         }
 
         
-        internal fun modernCode(language: String): String = when (language) {
+        fun modernCode(language: String): String = when (language) {
             "in" -> "id"
             "iw" -> "he"
             "ji" -> "yi"

@@ -1,6 +1,7 @@
 package com.shlok.ezer.capsule
 
 import com.shlok.ezer.R
+import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.cap.web.KeptPage
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.trPlural
@@ -367,7 +368,7 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
         const val UNSEEN_KEEP = 1
         val HANDED_OVER: String get() = tr(R.string.capsule_you_handle)
         val THINKING: String get() = tr(R.string.capsule_thinking)
-        val PREPARING: String get() = tr(R.string.runtime_preparing)
+        val PREPARING: String get() = tr(PlatformR.string.runtime_preparing)
         val CONTINUING: String get() = tr(R.string.capsule_continuing)
         val KEPT: String get() = tr(R.string.kept_capsule)
 
@@ -383,7 +384,7 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
             is RunProgress.Replay -> tr(R.string.capsule_replay, p.step, p.total)
             is RunProgress.Batch -> trPlural(R.plurals.capsule_batch, p.steps)
             is RunProgress.Task -> TaskStatusCopy.progress(p)
-            is RunProgress.WaitingForApp -> tr(R.string.progress_waiting_app, p.app)
+            is RunProgress.WaitingForApp -> tr(PlatformR.string.progress_waiting_app, p.app)
         }
 
         
