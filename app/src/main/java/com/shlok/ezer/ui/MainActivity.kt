@@ -83,20 +83,24 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             com.shlok.ezer.chat.ui.ChatViewModel.of(application).cancelPendingSharedDraft()
         }
-        requestedConversation = intent.getStringExtra(EXTRA_OPEN_CONVERSATION)
-        requestedCalls = intent.getBooleanExtra(EXTRA_OPEN_CALLS, false)
-        requestedCallHistoryId = intent.getStringExtra(EXTRA_CALL_HISTORY_ID)
-        takeVoiceCall(intent)
-        takeCallStandby(intent)
-        takeTeach(intent)
-        takeCapsuleSettings(intent)
+        val restored = savedInstanceState != null
+        val openPages = PageRequests.openPages(restored, intent.flags)
+        if (openPages) {
+            requestedConversation = intent.getStringExtra(EXTRA_OPEN_CONVERSATION)
+            requestedCalls = intent.getBooleanExtra(EXTRA_OPEN_CALLS, false)
+            requestedCallHistoryId = intent.getStringExtra(EXTRA_CALL_HISTORY_ID)
+            takeVoiceCall(intent)
+            takeCallStandby(intent)
+            takeTeach(intent)
+            takeCapsuleSettings(intent)
+        }
         shareInCurrent = savedInstanceState?.getBoolean(STATE_SHARE_IN_CURRENT, false) ?: false
         shareHandled = savedInstanceState?.getBoolean(STATE_SHARE_HANDLED, false) ?: false
         verifiedShareUris = savedInstanceState?.getStringArrayList(STATE_VERIFIED_SHARE_URIS).orEmpty()
-        if (!shareHandled && (savedInstanceState == null || isShareIntent(intent))) {
+        if (PageRequests.takeShare(restored, shareHandled, isShareIntent(intent), intent.flags)) {
             receiveShare(intent, inCurrentConversation = shareInCurrent)
         }
-        if (!shareHandled) takeDraftText(intent)
+        if (openPages) takeDraftText(intent)
         monitor = SystemStatusMonitor(this, PhoneServices.of(this).shellControl)
         val store = ProviderStore.get(this)
         val coldMainLaunch = savedInstanceState == null &&
