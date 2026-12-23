@@ -4,6 +4,7 @@ import com.shlok.ezer.settings.PlainData
 
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.chat.ProjectEnvStore
+import com.shlok.ezer.contracts.MiniAppsAccess
 import com.shlok.ezer.core.workspace.AtomicFiles
 import com.shlok.ezer.settings.KeyCipher
 import kotlinx.serialization.Serializable
@@ -170,14 +171,14 @@ class BackupEngine(
                 appVersionCode = com.shlok.ezer.BuildConfig.VERSION_CODE.toLong(),
                 readAppLanguage = { com.shlok.ezer.i18n.AppLanguage.current(app).tag },
                 applyAppLanguage = { tag -> com.shlok.ezer.i18n.AppLanguage.restoreTag(app, tag) },
-                beforeExport = { com.shlok.ezer.miniapp.MiniApps.get(app).checkpointAll() },
-                beforeReplace = { com.shlok.ezer.miniapp.MiniApps.get(app).releaseForRestore() },
+                beforeExport = { MiniAppsAccess.of(app).beforeBackup() },
+                beforeReplace = { MiniAppsAccess.of(app).beforeRestore() },
                 reloadPrefs = { names ->
                     @Suppress("DEPRECATION")
                     names.forEach { app.getSharedPreferences(it, android.content.Context.MODE_MULTI_PROCESS) }
                 },
                 afterImport = {
-                    com.shlok.ezer.miniapp.MiniApps.get(app).restored()
+                    MiniAppsAccess.of(app).afterRestore()
                     com.shlok.ezer.task.TriggerRuntime.rearm(app)
                 },
                 onRestored = { manifest -> BackupRestoreGate.markRestored(manifest) },

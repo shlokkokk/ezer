@@ -127,7 +127,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     com.shlok.ezer.contracts.AppScopeOwner,
     com.shlok.ezer.contracts.AppStartupOwner,
     com.shlok.ezer.about.UpdateChecker.Owner,
-    com.shlok.ezer.frontdesk.ExternalDeskEntry.Owner,
+    com.shlok.ezer.contracts.ExternalDeskOwner,
     com.shlok.ezer.task.ResourceScheduler.Owner,
     com.shlok.ezer.settings.UsageOwner,
     com.shlok.ezer.contracts.AppLaunchPort.Owner,
@@ -139,6 +139,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     com.shlok.ezer.contracts.TaskNotificationChannels.Owner,
     com.shlok.ezer.contracts.BrowserLoanAccess.Owner,
     com.shlok.ezer.contracts.MiniAppsAccess.Owner,
+    com.shlok.ezer.contracts.NoticeHintAccess.Owner,
     com.shlok.ezer.contracts.NoticeFeedAccess.Owner {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -192,6 +193,7 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     }
 
     override val miniAppsAccess: com.shlok.ezer.contracts.MiniAppsAccess by lazy { AppMiniAppsAccess(this) }
+    override val noticeHintAccess: com.shlok.ezer.contracts.NoticeHintAccess by lazy { AppNoticeHintAccess(this) }
 
     override val noticeFeedAccess: com.shlok.ezer.contracts.NoticeFeedAccess by lazy { AppNoticeFeedAccess() }
 

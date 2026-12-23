@@ -18,7 +18,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import android.content.ClipboardManager
 import com.shlok.ezer.about.CheckStatus
-import com.shlok.ezer.about.EzerLinks
+import com.shlok.ezer.platform.EzerLinks
 import com.shlok.ezer.about.ReleaseInfo
 import com.shlok.ezer.about.UpdateState
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus

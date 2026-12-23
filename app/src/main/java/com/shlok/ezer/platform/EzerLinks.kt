@@ -1,4 +1,4 @@
-package com.shlok.ezer.about
+package com.shlok.ezer.platform
 
 import java.net.URLEncoder
 

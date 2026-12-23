@@ -51,7 +51,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
 import com.shlok.ezer.about.CheckStatus
-import com.shlok.ezer.about.EzerLinks
+import com.shlok.ezer.platform.EzerLinks
 import com.shlok.ezer.about.ReleaseInfo
 import com.shlok.ezer.about.UpdateState
 import com.shlok.ezer.ui.components.ButtonKind

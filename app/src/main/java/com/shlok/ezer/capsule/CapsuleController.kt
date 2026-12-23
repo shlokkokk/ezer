@@ -223,7 +223,7 @@ class CapsuleController(
                 }.combine(fullscreen) { s, full -> s.copy(fullscreen = full) },
                 ticks,
                 keeper.page,
-                com.shlok.ezer.proactive.NoticeHintList.unseenCount(context),
+                com.shlok.ezer.contracts.NoticeHintAccess.of(context).unseenCount(),
             ) { s, _, kept, notices -> s.copy(kept = kept, notices = notices) }
                 .combine(ConversationStore.shared(context).current) { s, current -> s.copy(viewing = (current as? CurrentChat.Open)?.id) }
                 .collect(::render)

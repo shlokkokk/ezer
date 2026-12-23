@@ -38,7 +38,7 @@ import com.shlok.ezer.EzerRootHost
 import com.shlok.ezer.R
 import com.shlok.ezer.about.Diagnostics
 import com.shlok.ezer.about.DiagnosticsCollector
-import com.shlok.ezer.about.EzerLinks
+import com.shlok.ezer.platform.EzerLinks
 import com.shlok.ezer.about.ReleaseInfo
 import com.shlok.ezer.about.StarPromptPolicy
 import com.shlok.ezer.about.StarPromptState

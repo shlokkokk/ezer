@@ -39,7 +39,7 @@ internal fun CapsuleController.expand(): Job? {
     savedFill = null
     if (v.kind == CapsuleKind.Notice) {
         return scope.launch {
-            com.shlok.ezer.proactive.NoticeHintList.openTalk(context)
+            com.shlok.ezer.contracts.NoticeHintAccess.of(context).openTalk()
             idle = loadIdle()
             open()
             refresh()

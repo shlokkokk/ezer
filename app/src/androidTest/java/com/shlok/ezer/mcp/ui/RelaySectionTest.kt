@@ -1,4 +1,4 @@
-package com.shlok.ezer.settings.ui
+package com.shlok.ezer.mcp.ui
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed

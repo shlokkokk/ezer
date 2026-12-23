@@ -1,4 +1,4 @@
-package com.shlok.ezer.settings.ui
+package com.shlok.ezer.mcp.ui
 
 import com.shlok.ezer.ui.components.EzerDialog
 import androidx.compose.material3.Text
