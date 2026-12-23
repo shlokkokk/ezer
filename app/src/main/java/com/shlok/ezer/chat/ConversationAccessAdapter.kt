@@ -8,10 +8,10 @@ import com.shlok.ezer.contracts.MainModelRef
 import com.shlok.ezer.contracts.SharedAttachment
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.model.ChatModel
+import com.shlok.ezer.core.model.usage.ConversationMeter
 import com.shlok.ezer.core.screen.user.UserScreenSource
 import com.shlok.ezer.core.workspace.GatedFile
 import com.shlok.ezer.settings.ModelChoice
-import kotlin.coroutines.CoroutineContext
 
 /** Bridges [ConversationStore], [UserScreenFiles], and [KeptFiles] to [ConversationAccess] without leaking `chat` internals. */
 class ConversationAccessAdapter(
@@ -26,7 +26,7 @@ class ConversationAccessAdapter(
     override fun epoch(conversationId: String): Long = store.epoch(conversationId)
     override fun deskParent(id: String): String? = store.deskParent(id)
     override fun turns(conversationId: String): List<Turn> = store.turns(conversationId)
-    override fun meter(conversationId: String): CoroutineContext = store.meter(conversationId)
+    override fun meter(conversationId: String): ConversationMeter = store.meter(conversationId)
     override fun availableDeskParent(id: String): String? = store.availableDeskParent(id)
     override fun mainChoice(conversationId: String): MainModelRef? = store.settings(conversationId).main?.toRef()
     override fun runMainChoice(conversationId: String): MainModelRef? = store.runMainChoice(conversationId)?.toRef()

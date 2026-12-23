@@ -3,6 +3,7 @@ package com.shlok.ezer.calls
 import com.shlok.ezer.R
 import com.shlok.ezer.contracts.ChannelTaskAccess
 import com.shlok.ezer.core.model.ModelRole
+import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.modelFor
 import kotlinx.coroutines.CancellationException
 
@@ -44,7 +45,7 @@ internal suspend fun CallRuntime.summarizeCall(id: String, transcript: List<Call
     val direction = records.state.value.firstOrNull { it.id == id }?.direction ?: CallDirection.INCOMING
     val summary = try {
         if (!settings.state.value.summaryEnabled) null
-        else app.providers.modelFor(ModelRole.Main)?.let {
+        else ProviderStore.get(app).modelFor(ModelRole.Main)?.let {
             CallSummaryGenerator.generate(
                 it,
                 transcript,
