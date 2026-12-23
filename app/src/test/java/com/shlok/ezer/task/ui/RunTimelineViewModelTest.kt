@@ -1,6 +1,5 @@
 package com.shlok.ezer.task.ui
 
-import com.shlok.ezer.record.runRecordStoreForTest
 import com.shlok.ezer.core.safety.guard.GuardCode
 import com.shlok.ezer.i18n.EnglishTexts
 import com.shlok.ezer.core.safety.guard.GuardVerdict
@@ -33,7 +32,7 @@ class RunTimelineViewModelTest {
     @get:Rule val tmp = TemporaryFolder()
 
     private var clock = 1_760_000_000_000L
-    private val store by lazy { runRecordStoreForTest(tmp.root.resolve("files")) { clock } }
+    private val store by lazy { RunRecordStore(tmp.root.resolve("files"), { null }, 30, { clock }) { it } }
 
     private fun run(goal: String, block: RunHandle.() -> Unit): String {
         val h = store.open(goal)

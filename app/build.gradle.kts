@@ -100,6 +100,14 @@ val tailscaleBinary = tasks.register<Exec>("tailscaleBinary") {
 }
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("JniLibFolders") }.configureEach { dependsOn(tailscaleBinary) }
 
+// Tests of the whole app may use `internal` names of the Android modules it is built from. App code may not.
+// `:core` stays closed, as it always was.
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().matching { it.name.endsWith("TestKotlin") }.configureEach {
+    val root = rootProject.rootDir.path + File.separator
+    val core = rootProject.file("core").path + File.separator
+    friendPaths.from(libraries.filter { it.path.startsWith(root) && !it.path.startsWith(core) })
+}
+
 dependencies {
     implementation(project(":core"))
     implementation(project(":platform"))
@@ -134,8 +142,6 @@ dependencies {
     testImplementation(libs.hilt.android.testing)
     kspTest(libs.hilt.compiler)
     testImplementation(testFixtures(project(":platform")))
-    testImplementation(testFixtures(project(":data")))
-    androidTestImplementation(testFixtures(project(":data")))
     androidTestImplementation(testFixtures(project(":core")))
 
     androidTestImplementation(platform(libs.compose.bom))

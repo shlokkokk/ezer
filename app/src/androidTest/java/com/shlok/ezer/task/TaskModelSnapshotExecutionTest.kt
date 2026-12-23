@@ -22,6 +22,7 @@ import com.shlok.ezer.settings.connect
 import com.shlok.ezer.settings.ensureConfig
 import com.shlok.ezer.settings.removeProvider
 import com.shlok.ezer.settings.setFallback
+import com.shlok.ezer.settings.writeConfig
 import java.util.Collections
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
@@ -205,7 +206,11 @@ class TaskModelSnapshotExecutionTest {
             private val groups: List<com.shlok.ezer.core.model.ModelGroup>,
         ) {
             fun applyTo(store: ProviderStore) {
-                com.shlok.ezer.settings.SettingsStoreForTest.restore(store, providerList, configs, roles, groups)
+                store._providers.value = providerList
+                store._configs.value = configs
+                store._roles.value = roles
+                store._groups.value = groups
+                store.writeConfig()
             }
         }
     }
