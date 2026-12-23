@@ -9,7 +9,7 @@ import com.shlok.ezer.cap.sandbox.SandboxState
 import com.shlok.ezer.channel.ChannelImagePolicy
 import com.shlok.ezer.channel.PreparedInboundImage
 import com.shlok.ezer.channel.prepareInboundImage
-import com.shlok.ezer.chat.WorkspaceResolver
+import com.shlok.ezer.cap.sandbox.workspaceKeyOf
 import com.shlok.ezer.core.cap.telegram.TelegramApi
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
@@ -47,10 +47,10 @@ internal fun androidTelegramImages(context: Context, api: TelegramApi, maxBytes:
     return StoredTelegramImages(
         tempDir = File(context.cacheDir, "telegram-images"),
         download = { token, fileId -> api.downloadFile(token, fileId, limit(maxBytes())) },
-        workspace = { thread -> dirs.workspace(WorkspaceResolver.resolveFor(context, thread)) },
+        workspace = { thread -> dirs.workspace(workspaceKeyOf(context, thread)) },
         gate = dirs.gate,
         tree = dirs.tree,
-        room = { thread -> sandbox.hasRoom(WorkspaceResolver.resolveFor(context, thread)) },
+        room = { thread -> sandbox.hasRoom(workspaceKeyOf(context, thread)) },
         openExport = { uri -> context.contentResolver.openInputStream(Uri.parse(uri)) },
         maxBytes = maxBytes,
     )
