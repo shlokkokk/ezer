@@ -3,7 +3,6 @@ package com.shlok.ezer.settings.ui
 import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.i18n.trPlural
 import com.shlok.ezer.core.agent.GoalChecklist
 import com.shlok.ezer.core.agent.RunProgress
 import com.shlok.ezer.settings.AccessibilityState
@@ -11,6 +10,7 @@ import com.shlok.ezer.settings.Problem
 import com.shlok.ezer.core.device.shell.BuiltinShellFailure
 import com.shlok.ezer.core.device.shell.BuiltinShellFix
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
+import com.shlok.ezer.i18n.TaskStatusCopy
 
 enum class Fix {
     OpenAccessibility, AllowNotifications, AddModel,
@@ -36,31 +36,13 @@ data class Explanation(
 
 object StatusCopy {
     
-    fun callingMcp(connector: String): String = tr(R.string.progress_calling_mcp, connector)
+    fun progress(p: RunProgress): String = TaskStatusCopy.progress(p)
 
-    
-    fun calledMcp(connector: String): String = tr(R.string.progress_called_mcp, connector)
-
-    
-    fun progress(p: RunProgress): String = when (p) {
-        is RunProgress.Replay -> tr(R.string.progress_replay, p.step, p.total)
-        is RunProgress.Batch -> trPlural(R.plurals.progress_batch, p.steps)
-        is RunProgress.Task -> p.goals?.let(::goals) ?: p.display
-        is RunProgress.WaitingForApp -> tr(R.string.progress_waiting_app, p.app)
-    }
-
-    fun goals(goals: GoalChecklist) = tr(
-        if (goals.stale) R.string.chat_last_confirmed_goals else R.string.chat_confirmed_goals,
-        goals.confirmed.size, goals.items.size,
-    )
+    fun goals(goals: GoalChecklist): String = TaskStatusCopy.goals(goals)
 
     
     fun paymentLines(item: String?, amount: String?, address: String?): String? =
-        listOfNotNull(
-            item?.takeIf { it.isNotBlank() }?.let { tr(R.string.payment_item, it) },
-            amount?.takeIf { it.isNotBlank() }?.let { tr(R.string.payment_amount, it) },
-            address?.takeIf { it.isNotBlank() }?.let { tr(R.string.payment_address, it) },
-        ).joinToString("\n").ifEmpty { null }
+        TaskStatusCopy.paymentLines(item, amount, address)
 
     
     fun accessibilityUnavailable(enabled: Boolean): String =
@@ -82,8 +64,6 @@ object StatusCopy {
     }
 
     
-    val STOP_SUMMARIZING: String get() = tr(R.string.stop_summarizing)
-
     val ATTENTION_CHANNEL: String get() = tr(R.string.channel_attention)
     val RESULT_CHANNEL: String get() = tr(R.string.channel_result)
     val HEADS_UP_ACTION: String get() = tr(R.string.heads_up_action)

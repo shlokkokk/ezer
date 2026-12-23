@@ -18,8 +18,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
 import com.shlok.ezer.chat.ConversationCall
-import com.shlok.ezer.chat.ui.ChatCopy
-import com.shlok.ezer.chat.ui.callTime
+import com.shlok.ezer.i18n.callTime
+import com.shlok.ezer.i18n.elapsedClock
 import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
@@ -45,8 +45,8 @@ internal fun CallRecordsSheet(calls: List<ConversationCall>, current: String, on
                     val live = call.endMs == null && call.id == current
                     val detail = when {
                         live -> stringResource(R.string.voicecall_log_live)
-                        call.endMs != null && !call.spoke -> "${ChatCopy.clock(call.durationMs ?: 0L)} · ${stringResource(R.string.voicecall_records_silent)}"
-                        else -> call.durationMs?.let(ChatCopy::clock)
+                        call.endMs != null && !call.spoke -> "${elapsedClock(call.durationMs ?: 0L)} · ${stringResource(R.string.voicecall_records_silent)}"
+                        else -> call.durationMs?.let(::elapsedClock)
                     }
                     ListRow(
                         EzerIcons.Wave, callTime(context, call.startMs), subtitle = detail, first = i == 0,

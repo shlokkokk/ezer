@@ -78,6 +78,7 @@ import com.shlok.ezer.core.model.usage.UsageRange
 import com.shlok.ezer.core.model.usage.UsageReport
 import com.shlok.ezer.core.model.usage.UsageStep
 import com.shlok.ezer.core.model.usage.UsageTotals
+import com.shlok.ezer.i18n.TokenFormat
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.IconTile
@@ -93,14 +94,11 @@ import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerRadius
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.math.BigDecimal
-import java.math.RoundingMode
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 import com.shlok.ezer.i18n.uiLocale
-import kotlin.math.roundToInt
 import com.shlok.ezer.settings.ui.models.pick
 
 enum class UsagePreset(private val labelRes: Int) {
@@ -136,51 +134,21 @@ object UsageCopy {
     val OTHERS: String get() = tr(R.string.usage_others)
     val DELETED: String get() = tr(R.string.usage_deleted)
     val CHANGE_DATES: String get() = tr(R.string.usage_change_dates)
-    const val UNIT = "Token"
+    const val UNIT = TokenFormat.UNIT
 
     
     const val COLORED = 3
 
-    
-    fun tokens(n: Long): String {
-        if (n < 10_000) return n.toString()
-        return formatMetricTokens(n, ::round3)
-    }
+    fun tokens(n: Long): String = TokenFormat.tokens(n)
 
-    /** Chat usage shares the same K/M/B units in every language. Round only for display. */
-    fun compactTokens(n: Long): String =
-        if (n < 1_000) n.toString() else formatMetricTokens(n) { it.setScale(1, RoundingMode.HALF_UP) }
+    fun compactTokens(n: Long): String = TokenFormat.compactTokens(n)
 
-    private fun formatMetricTokens(n: Long, round: (BigDecimal) -> BigDecimal): String {
-        for ((unit, size) in TOKEN_UNITS) {
-            val v = round(BigDecimal.valueOf(n).divide(size))
-            if (v < BigDecimal.valueOf(1_000) || unit == "B") return "${v.stripTrailingZeros().toPlainString()}$unit"
-        }
-        return n.toString()
-    }
-
-    private val TOKEN_UNITS = listOf("K" to BigDecimal.valueOf(1_000),
-        "M" to BigDecimal.valueOf(1_000_000), "B" to BigDecimal.valueOf(1_000_000_000))
-
-    private fun round3(v: BigDecimal): BigDecimal = v.setScale(
-        when {
-            v < BigDecimal.TEN -> 2
-            v < BigDecimal(100) -> 1
-            else -> 0
-        },
-        RoundingMode.HALF_UP,
-    )
+    fun percent(share: Double): String = TokenFormat.percent(share)
 
     
     fun settingsValue(weekTokens: Long): String = if (weekTokens <= 0) NONE else tr(R.string.usage_last_7d, tokens(weekTokens))
 
     fun calls(n: Long) = trPlural(R.plurals.times, n.toInt())
-
-    
-    fun percent(share: Double): String {
-        if (share > 0 && share < 0.01) return "<1%"
-        return "${(share * 100).roundToInt()}%"
-    }
 
     fun missing(n: Long) = trPlural(R.plurals.usage_missing, n.toInt())
 

@@ -5,6 +5,12 @@ import com.shlok.ezer.core.agent.GoalChecklist
 import com.shlok.ezer.core.agent.RunProgress
 
 object TaskStatusCopy {
+    val STOP_SUMMARIZING: String get() = tr(R.string.stop_summarizing)
+
+    fun callingMcp(connector: String): String = tr(R.string.progress_calling_mcp, connector)
+
+    fun calledMcp(connector: String): String = tr(R.string.progress_called_mcp, connector)
+
     fun progress(p: RunProgress): String = when (p) {
         is RunProgress.Replay -> tr(R.string.progress_replay, p.step, p.total)
         is RunProgress.Batch -> trPlural(R.plurals.progress_batch, p.steps)

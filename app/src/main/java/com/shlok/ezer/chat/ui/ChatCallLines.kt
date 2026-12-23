@@ -1,7 +1,5 @@
 package com.shlok.ezer.chat.ui
 
-import android.content.Context
-import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
 import com.shlok.ezer.chat.ConversationCall
+import com.shlok.ezer.i18n.callTime
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
@@ -52,10 +51,4 @@ private fun CallMarkLine(mark: CallMark, highlighted: Boolean, reduceMotion: Boo
             Text(text, style = EzerType.Hint, color = c.ink3, maxLines = 1)
         }
     }
-}
-
-internal fun callTime(context: Context, ms: Long): String {
-    val flags = DateUtils.FORMAT_SHOW_TIME or
-        if (DateUtils.isToday(ms)) 0 else DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH
-    return DateUtils.formatDateTime(context, ms, flags)
 }

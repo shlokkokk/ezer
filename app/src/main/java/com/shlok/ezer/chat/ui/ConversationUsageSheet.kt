@@ -47,7 +47,7 @@ import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.ui.allowanceText
 import com.shlok.ezer.settings.ui.rememberAllowanceQuery
-import com.shlok.ezer.settings.ui.UsageCopy
+import com.shlok.ezer.i18n.TokenFormat
 import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.theme.EzerIcons
@@ -112,14 +112,14 @@ internal fun ConversationUsageContent(
 @Composable
 private fun ConversationTokens(usage: ConversationUsage) {
     val c = EzerTheme.colors
-    val total = "${UsageCopy.compactTokens(usage.input + usage.output)} ${UsageCopy.UNIT}"
+    val total = "${TokenFormat.compactTokens(usage.input + usage.output)} ${TokenFormat.UNIT}"
     Text(stringResource(if (usage.partial) R.string.chat_conversation_tokens_partial else R.string.chat_conversation_tokens, total),
         Modifier.padding(top = 16.dp), style = EzerType.BodyStrong, color = c.ink)
-    CountRow(stringResource(R.string.metrics_input_tokens), UsageCopy.compactTokens(usage.input))
-    CountRow(stringResource(R.string.metrics_output_tokens), UsageCopy.compactTokens(usage.output))
-    CountRow(stringResource(R.string.chat_cache_rate), usage.cacheRate?.let(UsageCopy::percent) ?: stringResource(R.string.trace_unknown))
-    if (usage.cacheRate != null) Text(stringResource(R.string.chat_cache_coverage, UsageCopy.compactTokens(usage.cached),
-        UsageCopy.compactTokens(usage.cacheReportedInput)), style = EzerType.Hint, color = c.ink2)
+    CountRow(stringResource(R.string.metrics_input_tokens), TokenFormat.compactTokens(usage.input))
+    CountRow(stringResource(R.string.metrics_output_tokens), TokenFormat.compactTokens(usage.output))
+    CountRow(stringResource(R.string.chat_cache_rate), usage.cacheRate?.let(TokenFormat::percent) ?: stringResource(R.string.trace_unknown))
+    if (usage.cacheRate != null) Text(stringResource(R.string.chat_cache_coverage, TokenFormat.compactTokens(usage.cached),
+        TokenFormat.compactTokens(usage.cacheReportedInput)), style = EzerType.Hint, color = c.ink2)
 }
 
 @Composable
@@ -177,8 +177,8 @@ private fun RequestContextDetails(usage: ConversationUsage) {
         Text(stringResource(R.string.chat_no_context), style = EzerType.Caption, color = c.ink2)
         return
     }
-    Text(stringResource(R.string.chat_request_size, snapshot.model, snapshot.step, UsageCopy.compactTokens(snapshot.total),
-        UsageCopy.compactTokens(snapshot.window.toLong())), style = EzerType.Caption, color = c.ink2)
+    Text(stringResource(R.string.chat_request_size, snapshot.model, snapshot.step, TokenFormat.compactTokens(snapshot.total),
+        TokenFormat.compactTokens(snapshot.window.toLong())), style = EzerType.Caption, color = c.ink2)
     val parts = listOf(R.string.chat_context_instructions to snapshot.instructions, R.string.chat_context_dialogue to snapshot.dialogue,
         R.string.chat_context_references to snapshot.references, R.string.chat_context_tools to snapshot.toolsAndMedia,
         R.string.chat_context_runtime to snapshot.runtime)
@@ -190,7 +190,7 @@ private fun RequestContextDetails(usage: ConversationUsage) {
     }
     parts.forEachIndexed { index, (label, amount) ->
         val share = if (snapshot.total == 0L) 0.0 else amount.toDouble() / snapshot.total
-        CountRow(stringResource(label), "${UsageCopy.compactTokens(amount)} · ${UsageCopy.percent(share)}", colors[index])
+        CountRow(stringResource(label), "${TokenFormat.compactTokens(amount)} · ${TokenFormat.percent(share)}", colors[index])
     }
 }
 

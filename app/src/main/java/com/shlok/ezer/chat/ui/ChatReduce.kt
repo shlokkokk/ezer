@@ -16,7 +16,7 @@ import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.contracts.SteerNote
 import com.shlok.ezer.contracts.SteerState
 import kotlinx.coroutines.flow.map
-import com.shlok.ezer.settings.ui.StatusCopy
+import com.shlok.ezer.i18n.TaskStatusCopy
 
 internal object ChatReduce {
     internal fun TaskState.active() = when (this) {
@@ -56,7 +56,7 @@ internal object ChatReduce {
         TaskState.Idle -> ex
         is TaskState.Running -> {
             val goals = (s.progress as? RunProgress.Task)?.goals
-            val progress = s.mcpConnector?.let(StatusCopy::callingMcp) ?: s.progress?.takeIf { goals == null }?.let(StatusCopy::progress)
+            val progress = s.mcpConnector?.let(TaskStatusCopy::callingMcp) ?: s.progress?.takeIf { goals == null }?.let(TaskStatusCopy::progress)
             val said = (s.narration ?: s.reason)?.takeIf(String::isNotBlank)
             val waiting = progress == null && s.tool == null && said == null
             ex.copy(
@@ -101,7 +101,7 @@ internal object ChatReduce {
         val said = mutableSetOf<Int>()
         for (a in ex.activities) {
             val where = a.target?.let { where(it, appLabel) }
-            val mcp = a.mcpConnector?.let(StatusCopy::calledMcp)
+            val mcp = a.mcpConnector?.let(TaskStatusCopy::calledMcp)
             if (mcp != null) {
                 out += StepRow(a.step, mcp, if (a.failed) failedLabel(a) else "", StepState.Ok)
             } else if (a.kind == "observe") {

@@ -81,7 +81,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.shlok.ezer.i18n.TaskUiCopy
-import com.shlok.ezer.settings.ui.UsageCopy
+import com.shlok.ezer.i18n.TokenFormat
 import com.shlok.ezer.ui.MarkdownModel
 import com.shlok.ezer.ui.MarkdownText
 
@@ -272,7 +272,7 @@ private fun ResultSummaryCard(h: TimelineHeader, stepCount: Int) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
             SummaryStat(stringResource(R.string.timeline_duration), h.duration ?: "—")
             SummaryStat(stringResource(R.string.metrics_steps), stepCount.toString())
-            SummaryStat(UsageCopy.UNIT, UsageCopy.tokens(h.tokensUsed))
+            SummaryStat(TokenFormat.UNIT, TokenFormat.tokens(h.tokensUsed))
         }
     }
 }

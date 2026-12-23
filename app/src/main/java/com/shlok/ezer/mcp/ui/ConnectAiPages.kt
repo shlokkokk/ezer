@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shlok.ezer.R
+import com.shlok.ezer.chat.ChatTitleFormat
 import com.shlok.ezer.core.remote.OAuthClientInfo
 import com.shlok.ezer.core.remote.RelayState
 import com.shlok.ezer.core.remote.RemoteTransport
@@ -46,8 +47,7 @@ import com.shlok.ezer.core.remote.TokenClientInfo
 import com.shlok.ezer.core.remote.TokenClients
 import com.shlok.ezer.core.remote.TokenKind
 import com.shlok.ezer.chat.ConversationSummary
-import com.shlok.ezer.chat.ui.ChatCopy
-import com.shlok.ezer.chat.ui.conversationTime
+import com.shlok.ezer.i18n.conversationTime
 import com.shlok.ezer.core.remote.TailscaleNode
 import com.shlok.ezer.mcp.McpRuntime
 import com.shlok.ezer.mcp.McpServerState
@@ -478,7 +478,7 @@ internal fun ColumnScope.ConnectAiDetail(ui: ConnectAiUi, a: ConnectActions, now
     GroupCard(Modifier.testTag("connect-ai-convs")) {
         if (mine.isEmpty()) ListRow(null, stringResource(R.string.connect_ai_no_convs), first = true)
         mine.forEachIndexed { i, c ->
-            ListRow(null, ChatCopy.plainTitle(c.title), c.updatedAt.takeIf { it != 0L }?.let { conversationTime(it, now) },
+            ListRow(null, ChatTitleFormat.plainTitle(c.title), c.updatedAt.takeIf { it != 0L }?.let { conversationTime(it, now) },
                 first = i == 0, titleMaxLines = 1, onClick = a.openConversation?.let { open -> { open(c.id) } },
                 modifier = Modifier.testTag("connect-ai-conv-$i"))
         }

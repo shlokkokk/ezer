@@ -115,6 +115,7 @@ import kotlinx.coroutines.launch
 import com.shlok.ezer.chat.ui.ChatCopy
 import com.shlok.ezer.chat.ui.ComposerMode
 import com.shlok.ezer.chat.ui.Spinner
+import com.shlok.ezer.i18n.elapsedClock
 
 private const val HOLD_MS = 300L
 
@@ -560,7 +561,7 @@ private fun ListenCard(
                     )
                 }
                 Spacer(Modifier.weight(1f))
-                Text(ChatCopy.clock(s.elapsedMs), style = TimeText, color = c.ink3)
+                Text(elapsedClock(s.elapsedMs), style = TimeText, color = c.ink3)
             }
             val heard = s.stable + s.tail
             val style = if (s.cancelArmed) ListenText.copy(textDecoration = TextDecoration.LineThrough) else ListenText

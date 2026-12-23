@@ -88,7 +88,6 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.shlok.ezer.R
-import com.shlok.ezer.chat.ui.ChatCopy
 import com.shlok.ezer.ui.MarkdownModel
 import com.shlok.ezer.ui.MarkdownText
 import com.shlok.ezer.ui.theme.EzerColors
@@ -104,7 +103,8 @@ import com.shlok.ezer.voicecall.VoiceCallState
 import com.shlok.ezer.voicecall.VoiceCallTurn
 import com.shlok.ezer.voicecall.voiceCallStatusText
 import com.shlok.ezer.chat.ConversationCall
-import com.shlok.ezer.chat.ui.callTime
+import com.shlok.ezer.i18n.callTime
+import com.shlok.ezer.i18n.elapsedClock
 import kotlin.math.abs
 import kotlin.math.sin
 
@@ -222,7 +222,7 @@ private fun rememberCallClock(state: VoiceCallState): String {
     val clock by produceState(last.value, (state as? VoiceCallState.Active)?.startedAt) {
         val startedAt = (state as? VoiceCallState.Active)?.startedAt ?: return@produceState
         while (true) {
-            value = ChatCopy.clock(System.currentTimeMillis() - startedAt)
+            value = elapsedClock(System.currentTimeMillis() - startedAt)
             last.value = value
             kotlinx.coroutines.delay(250)
         }

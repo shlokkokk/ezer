@@ -53,6 +53,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.chat.ConversationSearch
 import com.shlok.ezer.chat.ConversationSummary
+import com.shlok.ezer.i18n.conversationTime
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.ui.components.GlassBlurSupported
 import androidx.compose.animation.core.Animatable

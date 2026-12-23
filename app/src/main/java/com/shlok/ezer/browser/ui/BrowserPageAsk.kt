@@ -80,6 +80,7 @@ import com.shlok.ezer.capsule.Pinned
 import com.shlok.ezer.capsule.Steps
 import com.shlok.ezer.capsule.StopKey
 import com.shlok.ezer.capsule.ThreadList
+import com.shlok.ezer.chat.ChatTitleFormat
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.core.agent.TaskState
@@ -111,7 +112,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
-import com.shlok.ezer.chat.ui.ChatCopy
 import com.shlok.ezer.chat.ui.ChatViewModel
 import com.shlok.ezer.chat.ui.Exchange
 import com.shlok.ezer.chat.ui.ExchangeStatus
@@ -135,7 +135,7 @@ object PageAskCopy {
     fun continuing(title: String): String = tr(R.string.browser_ask_continuing, title)
 }
 
-internal fun pageAskTitle(raw: String?): String = ChatCopy.plainTitle(AttachedPage.words(raw.orEmpty())).takeWhole(TITLE_MAX)
+internal fun pageAskTitle(raw: String?): String = ChatTitleFormat.plainTitle(AttachedPage.words(raw.orEmpty())).takeWhole(TITLE_MAX)
 
 @Stable
 class PageChat(private val context: Context, private val browser: UserBrowser, private val scope: CoroutineScope) {

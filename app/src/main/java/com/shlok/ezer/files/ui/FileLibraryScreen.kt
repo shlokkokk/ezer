@@ -39,8 +39,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.ZoneId
-import com.shlok.ezer.chat.ui.ChatCopy
 import com.shlok.ezer.chat.ChatTarget
+import com.shlok.ezer.chat.ChatTitleFormat
 import com.shlok.ezer.chat.ui.ChatViewModel
 
 internal data class LibraryRow(
@@ -110,7 +110,7 @@ internal fun loadLibraryData(
     }
     val files = attempt(snapshot)
     val listed = attempt(summaries)
-    val names = listed?.associate { it.id to ChatCopy.plainTitle(it.title) }?.toMutableMap() ?: draftTitles.toMutableMap()
+    val names = listed?.associate { it.id to ChatTitleFormat.plainTitle(it.title) }?.toMutableMap() ?: draftTitles.toMutableMap()
     val archived = listed.orEmpty().filter { it.archivedAt != null }.map { it.id }.toSet()
     val projectIds = listed.orEmpty().mapNotNull { s -> s.projectId?.let { s.id to it } }.toMap()
     draftTitles.forEach { (id, title) -> names.putIfAbsent(id, title) }
@@ -156,8 +156,8 @@ internal fun FileLibraryScreen(
             val result = loadLibraryData(
                 snapshot = { FileLibrary(store).snapshot() },
                 summaries = { vm.withDrafts(store.list(includeArchived = true)) },
-                draftTitles = drafts.associate { it.id to ChatCopy.plainTitle(it.title) },
-                fallbackTitle = { id -> store.title(id)?.let(ChatCopy::plainTitle) },
+                draftTitles = drafts.associate { it.id to ChatTitleFormat.plainTitle(it.title) },
+                fallbackTitle = { id -> store.title(id)?.let(ChatTitleFormat::plainTitle) },
             )
             var importReadFailed = false
             val importRecords = try { imports.allRecords() } catch (_: Exception) {

@@ -8,7 +8,7 @@ import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.tool.PACKAGE_NAME_RE
-import com.shlok.ezer.settings.ui.StatusCopy
+import com.shlok.ezer.i18n.TaskStatusCopy
 import com.shlok.ezer.chat.ui.answerParts
 import com.shlok.ezer.task.SteerNote
 import com.shlok.ezer.chat.ui.steerLabel
@@ -128,7 +128,7 @@ object CapsuleThreads {
         val text = answer.trim()
         return listOfNotNull(
             line?.let { ThreadItem.Note("$base-n", it, kind) },
-            if (pending && text.isEmpty()) ThreadItem.Note("$base-s", StatusCopy.STOP_SUMMARIZING, kind) else null,
+            if (pending && text.isEmpty()) ThreadItem.Note("$base-s", TaskStatusCopy.STOP_SUMMARIZING, kind) else null,
             text.takeIf(String::isNotEmpty)?.let { ThreadItem.Answer("$base-a", it) },
         )
     }

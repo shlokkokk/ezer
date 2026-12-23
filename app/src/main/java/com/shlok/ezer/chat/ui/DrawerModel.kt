@@ -9,14 +9,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.shlok.ezer.chat.ConversationHit
 import com.shlok.ezer.chat.ConversationSummary
+import com.shlok.ezer.chat.originLabel
+import com.shlok.ezer.i18n.conversationTime
 import com.shlok.ezer.settings.Prerequisites
 import java.time.DayOfWeek
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.TextStyle as DateTextStyle
 import java.time.temporal.TemporalAdjusters
-import com.shlok.ezer.i18n.uiLocale
 
 data class DrawerConversation(
     val id: String?,
@@ -190,12 +189,6 @@ fun drawerSections(
     return DrawerSections(running, recent, pinnedRows, projectGroups)
 }
 
-internal fun originLabel(origin: ConversationSummary.Origin?): String? = when (origin) {
-    is ConversationSummary.Origin.Via -> tr(R.string.chat_source_via, origin.name)
-    ConversationSummary.Origin.Computer -> tr(R.string.chat_source_mcp)
-    null -> null
-}
-
 internal fun drawerEntry(
     s: ConversationSummary,
     currentId: String?,
@@ -212,20 +205,6 @@ internal fun drawerEntry(
         archived = s.archivedAt != null, saved = s.updatedAt != 0L, archivedAt = s.archivedAt, target = target,
         projectId = s.projectId, projectName = projectName,
     )
-}
-
-fun conversationTime(at: Long, now: Long, zone: ZoneId = ZoneId.systemDefault()): String {
-    val t = Instant.ofEpochMilli(at).atZone(zone)
-    val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
-    val day: LocalDate = t.toLocalDate()
-    val days = today.toEpochDay() - day.toEpochDay()
-    return when {
-        days <= 0L -> "%d:%02d".format(t.hour, t.minute)
-        days == 1L -> tr(R.string.drawer_yesterday)
-        days < 7L -> t.dayOfWeek.getDisplayName(DateTextStyle.SHORT, uiLocale())
-        day.year == today.year -> tr(R.string.date_month_day, day.monthValue, day.month.getDisplayName(DateTextStyle.SHORT, uiLocale()), day.dayOfMonth)
-        else -> tr(R.string.date_year_month_day, day.year, day.monthValue, day.month.getDisplayName(DateTextStyle.SHORT, uiLocale()), day.dayOfMonth)
-    }
 }
 
 fun archivePeriod(at: Long, now: Long, zone: ZoneId = ZoneId.systemDefault()): ArchivePeriod {
