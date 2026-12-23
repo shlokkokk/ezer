@@ -133,7 +133,7 @@ object ModelsCopy {
 
     fun unverifiedNote(models: List<String>) = tr(R.string.models_unverified_note, models.joinToString(tr(DataR.string.list_sep)))
     val NOT_LISTED: String get() = tr(R.string.models_not_listed)
-    val REFRESH: String get() = tr(R.string.refresh)
+    val REFRESH: String get() = tr(DesignR.string.refresh)
     val IN_USE: String get() = tr(R.string.models_in_use)
     val DELETE: String get() = tr(R.string.models_delete)
     val DELETE_CONFIRM: String get() = tr(PlatformR.string.confirm_delete)

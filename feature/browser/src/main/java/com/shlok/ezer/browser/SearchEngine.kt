@@ -1,6 +1,6 @@
 package com.shlok.ezer.browser
 
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.browser.R
 import com.shlok.ezer.i18n.tr
 import java.net.URI
 import java.net.URLDecoder

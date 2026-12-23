@@ -42,7 +42,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.browser.R
 import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.browser.BrowserTab
@@ -271,7 +271,7 @@ fun BrowserFindBar(find: FindState, onQuery: (String) -> Unit, onPrev: () -> Uni
         }
         val count = when {
             find.query.isBlank() -> ""
-            find.matches == 0 -> tr(R.string.browser_find_no_matches)
+            find.matches == 0 -> tr(DesignR.string.browser_find_no_matches)
             else -> "${find.index}/${find.matches}"
         }
         if (count.isNotEmpty()) {

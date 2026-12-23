@@ -44,7 +44,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.browser.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.browser.BrowserDownload
 import com.shlok.ezer.browser.BrowserDownloads

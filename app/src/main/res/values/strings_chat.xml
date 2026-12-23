@@ -51,7 +51,6 @@
     <string name="drawer_phone_not_ready">Phone control isn’t ready</string>
     <string name="all_ready">All set</string>
     <string name="drawer_plans">Scheduled tasks</string>
-    <string name="drawer_browser">Browser</string>
     <string name="drawer_all_features">More</string>
     <string name="drawer_nav_pinned_hint">Show in sidebar</string>
     <string name="drawer_nav_more_hint">Kept in More</string>

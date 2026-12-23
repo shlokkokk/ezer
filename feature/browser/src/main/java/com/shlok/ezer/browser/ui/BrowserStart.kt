@@ -1,6 +1,6 @@
 package com.shlok.ezer.browser.ui
 
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.browser.R
 import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.tr
@@ -138,7 +138,7 @@ fun BrowserStart(
                 )
             })
         } else {
-            TopBar(tr(R.string.drawer_browser), EzerIcons.Back, onBack, tr(DesignR.string.back), right = {
+            TopBar(tr(DesignR.string.drawer_browser), EzerIcons.Back, onBack, tr(DesignR.string.back), right = {
                 BarIconButton(EzerIcons.Download, tr(R.string.browser_downloads), onDownloads)
                 BarIconButton(EzerIcons.More, tr(DesignR.string.more), onMenu, badge = tabsCount > 0)
             })

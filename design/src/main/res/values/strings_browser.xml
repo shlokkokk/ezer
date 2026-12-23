@@ -3,4 +3,6 @@
     <string name="share">Share</string>
 
     <string name="more">More</string>
+
+    <string name="browser_find_no_matches">No matches</string>
 </resources>

@@ -1,7 +1,7 @@
 package com.shlok.ezer.browser
 
 import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.browser.R
 import com.shlok.ezer.i18n.tr
 import android.content.Context
 import android.content.Intent

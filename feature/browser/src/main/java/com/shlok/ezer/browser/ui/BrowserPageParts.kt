@@ -1,6 +1,6 @@
 package com.shlok.ezer.browser.ui
 
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.browser.R
 import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
@@ -167,7 +167,7 @@ fun BrowserPageBar(
                 BarIconButton(EzerIcons.Close, tr(R.string.browser_close_page), onClose)
                 AddressPill(page, face, engines, Modifier.weight(1f)) { editing = true }
                 if (page.loading) BarIconButton(EzerIcons.Stop, tr(TaskR.string.chat_stop), onStop)
-                else BarIconButton(EzerIcons.Refresh, tr(R.string.refresh), onReload)
+                else BarIconButton(EzerIcons.Refresh, tr(DesignR.string.refresh), onReload)
             }
         }
         val progress = page.takeIf { it.loading }?.progress
@@ -316,7 +316,7 @@ fun BrowserMoreSheet(
             }
             fun act(f: () -> Unit): () -> Unit = { onDismiss(); f() }
             Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
-                ListRow(EzerIcons.Refresh, tr(R.string.refresh), first = true, onClick = act(onReload))
+                ListRow(EzerIcons.Refresh, tr(DesignR.string.refresh), first = true, onClick = act(onReload))
                 ListRow(EzerIcons.Search, tr(R.string.browser_find), onClick = act(onFind))
                 ListRow(EzerIcons.Copy, tr(R.string.browser_copy_link), onClick = act(onCopy))
                 ListRow(EzerIcons.External, tr(R.string.browser_open_outside), onClick = act(onOpenOutside))

@@ -44,7 +44,6 @@
     <string name="models_no_list_note">This provider does not return a model list. In the field above, enter a model ID from the provider’s documentation.</string>
     <string name="models_untested_note">This provider was saved without testing. Tap Refresh to fetch its model list.</string>
     <string name="models_not_listed">This provider’s models haven’t been listed yet.</string>
-    <string name="refresh">Refresh</string>
     <string name="models_in_use">In use</string>
     <string name="models_response_speed">Response speed</string>
     <string name="models_response_speed_note">Default uses the server setting. Fast and Ultrafast depend on your model and account and may increase cost or plan usage.</string>

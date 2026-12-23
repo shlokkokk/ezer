@@ -8,4 +8,6 @@
     <string name="save">Save</string>
 
     <string name="models_off">None</string>
+
+    <string name="refresh">Refresh</string>
 </resources>

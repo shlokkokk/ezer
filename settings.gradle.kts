@@ -22,4 +22,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "Ezer"
-include(":core", ":platform", ":contracts", ":design", ":data", ":device", ":voice", ":task", ":feature:about", ":feature:tools", ":feature:memory", ":feature:channels", ":feature:mcp", ":feature:miniapp", ":app")
+include(":core", ":platform", ":contracts", ":design", ":data", ":device", ":voice", ":task", ":feature:about", ":feature:tools", ":feature:memory", ":feature:channels", ":feature:mcp", ":feature:miniapp", ":feature:browser", ":app")
