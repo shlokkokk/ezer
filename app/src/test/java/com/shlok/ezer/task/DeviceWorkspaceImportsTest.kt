@@ -8,7 +8,6 @@ import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.core.cap.sandbox.SANDBOX_WORKSPACE_MAX_BYTES
 import com.shlok.ezer.core.workspace.SandboxError
 import com.shlok.ezer.core.workspace.SandboxTree
-import com.shlok.ezer.settings.FeatureFlagsCapsuleTest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*

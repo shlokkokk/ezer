@@ -3,7 +3,6 @@ package com.shlok.ezer.proactive
 import com.shlok.ezer.core.proactive.NoticeDedup
 import com.shlok.ezer.core.proactive.NoticeRecord
 import com.shlok.ezer.settings.FeatureFlags
-import com.shlok.ezer.settings.FeatureFlagsCapsuleTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

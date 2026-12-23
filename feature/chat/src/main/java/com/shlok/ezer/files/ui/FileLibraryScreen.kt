@@ -131,7 +131,7 @@ internal fun loadLibraryData(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun FileLibraryScreen(
+fun FileLibraryScreen(
     vm: ChatViewModel,
     initialConversation: String?,
     fromDrawer: Boolean,

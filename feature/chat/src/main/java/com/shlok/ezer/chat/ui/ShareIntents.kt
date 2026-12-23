@@ -10,7 +10,7 @@ import android.os.Parcelable
 import android.os.Process
 import com.shlok.ezer.chat.SharedDraftStore
 
-internal sealed interface ShareContent {
+sealed interface ShareContent {
     data class Text(val text: String) : ShareContent
     data class Files(
         val text: String,
@@ -34,7 +34,7 @@ internal sealed interface ParsedShare<out U> {
     data object Rejected : ParsedShare<Nothing>
 }
 
-internal fun isShareIntent(intent: Intent): Boolean =
+fun isShareIntent(intent: Intent): Boolean =
     intent.action == Intent.ACTION_SEND || intent.action == Intent.ACTION_SEND_MULTIPLE
 
 internal fun <U> parseShareInput(
@@ -74,7 +74,7 @@ internal fun <U> parseShareInput(
     return ParsedShare.Files(words, accepted, normalizedType, clipUris.toSet(), overLimit)
 }
 
-internal fun readShare(intent: Intent): ShareContent? {
+fun readShare(intent: Intent): ShareContent? {
     val multiple = when (intent.action) {
         Intent.ACTION_SEND -> false
         Intent.ACTION_SEND_MULTIPLE -> true
@@ -132,7 +132,7 @@ internal fun readShare(intent: Intent): ShareContent? {
     }
 }
 
-internal fun Activity.shareCanRead(intent: Intent, uri: Uri, clipUris: Set<Uri>): Boolean {
+fun Activity.shareCanRead(intent: Intent, uri: Uri, clipUris: Set<Uri>): Boolean {
     if (uri.scheme != "content") return false
     val read = Intent.FLAG_GRANT_READ_URI_PERMISSION
     return runCatching {

@@ -36,7 +36,7 @@ class CallStandbyRecoveryJob : JobService() {
          * Keeps the job scheduled while the owner's grant stands. Battery and notification permission
          * are checked when it runs, so a permission that comes back re-arms standby without opening Ezer.
          */
-        internal fun reconcile(context: Context, authorized: Boolean) {
+        fun reconcile(context: Context, authorized: Boolean) {
             runCatching {
                 val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
                 if (!authorized) return scheduler.cancel(JOB_ID)
@@ -52,7 +52,7 @@ class CallStandbyRecoveryJob : JobService() {
         }
 
         /** The owner opened Ezer (and any full exit was lifted): the schedule follows the stored grant again. */
-        internal fun onOwnerOpenedApp(context: Context) {
+        fun onOwnerOpenedApp(context: Context) {
             // Only bring the call runtime up for owners who granted standby at some point.
             if (CallSettings.hasStoredStandbyAuthorization(context)) CallRuntime.of(context).refreshStandbyRecovery()
             else reconcile(context, authorized = false)

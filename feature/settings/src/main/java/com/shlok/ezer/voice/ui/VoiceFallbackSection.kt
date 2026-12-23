@@ -22,7 +22,7 @@ import com.shlok.ezer.voice.model.VoiceFallbacks
 import com.shlok.ezer.voice.model.VoiceModelRef
 
 @Composable
-internal fun VoiceFallbackSection(
+fun VoiceFallbackSection(
     capability: VoiceCapability,
     snapshot: VoiceCatalogSnapshot,
     providers: List<Provider>,

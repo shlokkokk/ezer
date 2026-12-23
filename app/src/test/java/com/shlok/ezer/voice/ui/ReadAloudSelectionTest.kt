@@ -1,6 +1,5 @@
 package com.shlok.ezer.voice.ui
 
-import com.shlok.ezer.settings.FeatureFlagsCapsuleTest
 import com.shlok.ezer.settings.VoiceSettings
 import com.shlok.ezer.voice.model.MemoryVoiceCatalogBackend
 import com.shlok.ezer.voice.model.TtsBinding
