@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.settings.Ability
@@ -206,7 +207,7 @@ private fun VendorSaved(ui: ModelSetupUi, saved: SavedProvider, done: () -> Unit
     SavedGroup(stringResource(R.string.vendor_group_chat, chat.size), chat, ui, p.id, "vendor-chat")
     SavedGroup(stringResource(R.string.vendor_group_other, other.size), other, ui, p.id, "vendor-other")
     EzerButton(
-        stringResource(R.string.done), done, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("vendor-done"),
+        stringResource(DeviceR.string.done), done, Modifier.fillMaxWidth().padding(top = 8.dp).testTag("vendor-done"),
         kind = ButtonKind.Primary, size = ButtonSize.Medium,
     )
 }

@@ -2,6 +2,7 @@ package com.shlok.ezer.settings.ui
 
 import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
 import com.shlok.ezer.R
+import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
 import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.ui.components.keepsKeyboard
@@ -661,7 +662,7 @@ private fun ComputerStart(view: SetupView, command: String, onCopy: () -> Unit, 
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp).testTag("setup-computer")) {
         Hero(
             { ArtTile(EzerIcons.Desktop, dark = false) },
-            stringResource(if (view.restart == HelperRestart.UsbCommand) R.string.phone_usb_again_title else R.string.phone_computer_title),
+            stringResource(if (view.restart == HelperRestart.UsbCommand) DeviceR.string.phone_usb_again_title else R.string.phone_computer_title),
             stringResource(R.string.phone_computer_lead),
         )
         view.failure?.let { f ->
@@ -872,11 +873,12 @@ private fun CurrentStepBody(
 
     val skipFirst = a11y && !assistAccessibility
     if (skipFirst) actions += StepAction(PhoneSetupCopy.ACCESSIBILITY_SKIP, "setup-skip-a11y", true, onSkipAccessibility)
-    if (view.failure == null && copy.action != null) {
+    val ownAction = copy.action
+    if (view.failure == null && ownAction != null) {
         val action = when {
             assistedDeveloper -> stringResource(R.string.phone_step_dev_assisted_action)
             assistPairing -> stringResource(R.string.phone_pair_assisted_action)
-            else -> copy.action
+            else -> ownAction
         }
         actions += StepAction(action, "setup-action", !skipFirst && !fixNotificationsFirst) { onStepAction(step) }
         if (assistedDeveloper) actions += StepAction(PhoneSetupCopy.DEV_MANUAL, "setup-dev-manual", false, onManualDeveloperOptions)

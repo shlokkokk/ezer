@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.TransformOrigin
 import com.shlok.ezer.R
+import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.task.TaskService
@@ -147,9 +148,9 @@ internal fun CapsuleController.elapsed(startedAt: Long?): String? {
 internal fun CapsuleController.appLabel(pkg: String): String = AppLabels.label(context, pkg)
 
 internal fun CapsuleController.reasonLabel(reason: String): String? = when (reason) {
-    "captcha" -> R.string.takeover_reason_captcha
-    "login" -> R.string.takeover_reason_login
+    "captcha" -> DeviceR.string.takeover_reason_captcha
+    "login" -> DeviceR.string.takeover_reason_login
     "access_blocked" -> R.string.takeover_reason_access_blocked
-    "payment" -> R.string.takeover_reason_payment
+    "payment" -> DeviceR.string.takeover_reason_payment
     else -> null
 }?.let(context::getString)

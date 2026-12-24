@@ -1,6 +1,7 @@
 package com.shlok.ezer.browser.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.tr
 import androidx.activity.compose.BackHandler
@@ -132,7 +133,7 @@ fun BrowserStart(
         if (editing) {
             TopBar(tr(R.string.browser_edit_favorites), right = {
                 Text(
-                    tr(R.string.done), Modifier.clip(EzerShapes.Pill).clickable(role = Role.Button) { editing = false }.padding(horizontal = 12.dp, vertical = 8.dp),
+                    tr(DeviceR.string.done), Modifier.clip(EzerShapes.Pill).clickable(role = Role.Button) { editing = false }.padding(horizontal = 12.dp, vertical = 8.dp),
                     style = EzerType.BodyStrong, color = c.ink,
                 )
             })
@@ -288,7 +289,7 @@ private fun EnginePicker(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(tr(R.string.done)) } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(tr(DeviceR.string.done)) } },
     )
 }
 

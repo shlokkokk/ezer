@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="notif_channel_prepare">Background setup</string>
-    <string name="notif_preparing">Ezer is getting ready</string>
     <string name="notif_result_title">Ezer task result</string>
     <string name="parallel_needs_14">Operating the phone for several tasks at once needs Android 14 or later</string>
     <string name="parallel_low_ram">This phone has little memory, so it operates one app at a time</string>

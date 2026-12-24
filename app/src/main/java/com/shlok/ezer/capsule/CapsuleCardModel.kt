@@ -1,6 +1,7 @@
 package com.shlok.ezer.capsule
 
 import com.shlok.ezer.R
+import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.cap.web.KeptPage
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.trPlural
@@ -164,10 +165,10 @@ object CapsuleCards {
     
     fun status(kind: CapsuleKind): String = when (kind) {
         CapsuleKind.HandedOver -> tr(R.string.capsule_handed_over)
-        CapsuleKind.NeedTakeover -> tr(R.string.takeover_title)
+        CapsuleKind.NeedTakeover -> tr(DeviceR.string.takeover_title)
         CapsuleKind.NeedConfirm -> tr(R.string.chat_wait_approval)
         CapsuleKind.NeedAnswer -> tr(R.string.chat_wait_answer)
-        CapsuleKind.NeedStep -> tr(R.string.takeover_title)
+        CapsuleKind.NeedStep -> tr(DeviceR.string.takeover_title)
         CapsuleKind.Held -> tr(R.string.capsule_hold)
         CapsuleKind.Running -> tr(R.string.capsule_running)
         CapsuleKind.Done -> tr(R.string.capsule_done)

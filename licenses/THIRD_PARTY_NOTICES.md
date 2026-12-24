@@ -7,10 +7,10 @@
 - Usage: The calls feature (dialing, answering, hanging up, AI answering, human takeover, PCM audio bridge, realtime voice client) is incorporated under the upstream
   Apache-2.0 license, covering:
   - `app/src/main/java/com/shlok/ezer/calls/`
-  - `app/src/main/java/com/shlok/ezer/cap/phone/shell/ShellCallAudio.kt`
+  - `device/src/main/java/com/shlok/ezer/cap/phone/shell/ShellCallAudio.kt`
   - `core/src/main/kotlin/com/shlok/ezer/core/calls/`
   - `app/src/test/java/com/shlok/ezer/calls/`
-  - `app/src/test/java/com/shlok/ezer/cap/phone/shell/ShellCallAudioTest.kt`
+  - `device/src/test/java/com/shlok/ezer/cap/phone/shell/ShellCallAudioTest.kt`
   - `core/src/test/kotlin/com/shlok/ezer/core/mcp/McpCallToolsTest.kt`
 - Modifications: Product copy such as the default greeting was adapted for Ezer ("Ezer AI phone assistant"), with the related test assertions updated accordingly.
 - Additional port: FlashPhone v1.1.6–v1.1.12 (through `8bcd8d89a20141f47d4d24c61debc42dabaa2676`):
@@ -44,7 +44,7 @@
 - License: Apache-2.0
 - Usage: The technique of obtaining a system context as the shell user (ActivityThread / a Context with a spoofed package name) follows scrcpy.
   The source file header keeps the attribution:
-  - `app/src/main/java/com/shlok/ezer/cap/phone/shell/ShellContext.kt`
+  - `device/src/main/java/com/shlok/ezer/cap/phone/shell/ShellContext.kt`
 
 ## Apache Commons Compress
 

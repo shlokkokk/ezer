@@ -30,7 +30,7 @@ The runtime (Alpine 3.22 minimal root filesystem plus Python, Node and other pac
   root filesystem), control-section checksum versus APKINDEX, and data section versus the `datahash` in the signed `.PKGINFO`. Install scripts
   and triggers that would run on the phone must each be listed in `SCRIPTS_NOT_RUN` (pinned by content SHA-256, with a reason why skipping
   them is correct), or the build fails.
-  It also generates `app/src/main/java/com/shlok/ezer/cap/sandbox/BundledRuntime.kt` (version, SHA-256, size) and
+  It also generates `device/src/main/java/com/shlok/ezer/cap/sandbox/BundledRuntime.kt` (version, SHA-256, size) and
   `app/src/main/assets/runtime/packages.json` (all packages, versions and licenses; the open-source licenses page is generated from it).
 - Outputs are byte-for-byte reproducible:
 

@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import com.shlok.ezer.R
+import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.cap.phone.setup.RootControl
@@ -59,7 +59,7 @@ fun RootSection(
         ) { RowValue(PhoneSetupCopy.ROOT_AVAILABLE, if (state.startGrant == RootGrant.Granted) ValueTone.Ok else ValueTone.Plain) }
     }
     if (helperRow) {
-        GroupLabel(stringResource(R.string.settings_phone_ops))
+        GroupLabel(stringResource(DeviceR.string.settings_phone_ops))
         GroupCard(note = PhoneSetupCopy.ROOT_NOTE) {
             val request = state.startGrant != RootGrant.Granted && state.startGrant != RootGrant.Pending
             ListRow(

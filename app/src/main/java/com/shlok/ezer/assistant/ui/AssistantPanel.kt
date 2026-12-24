@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.assistant.AssistantUi
@@ -133,8 +134,8 @@ private fun ScreenRow(ui: AssistantUi, onShareChoice: (Int) -> Unit) {
     ui.shareBlocked?.let { (_, label) ->
         Text(stringResource(R.string.assistant_share_blocked, label), style = EzerType.Caption, color = colors.ink2)
         Row {
-            TextButton({ onShareChoice(1) }) { Text(stringResource(R.string.appaccess_share_allow)) }
-            TextButton({ onShareChoice(2) }) { Text(stringResource(R.string.appaccess_share_unblock)) }
+            TextButton({ onShareChoice(1) }) { Text(stringResource(DeviceR.string.appaccess_share_allow)) }
+            TextButton({ onShareChoice(2) }) { Text(stringResource(DeviceR.string.appaccess_share_unblock)) }
         }
         return
     }

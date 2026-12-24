@@ -1,6 +1,7 @@
 package com.shlok.ezer.settings.ui.models
 
 import com.shlok.ezer.R
+import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.data.R as DataR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
@@ -55,7 +56,7 @@ object ModelsCopy {
     val LISTING: String get() = tr(R.string.models_listing)
     val CONNECTION: String get() = tr(R.string.models_connection)
     val STATUS: String get() = tr(R.string.models_status)
-    val CONNECTED: String get() = tr(R.string.phone_connected)
+    val CONNECTED: String get() = tr(DeviceR.string.phone_connected)
     val LIST_FAILED: String get() = tr(R.string.models_list_failed)
     val KIND: String get() = tr(R.string.model_kind)
     val BASE_URL: String get() = tr(R.string.models_url)

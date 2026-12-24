@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.browser.BrowserTab
 import com.shlok.ezer.browser.FindState
@@ -155,7 +156,7 @@ fun HistorySheet(
                 Text(tr(R.string.browser_history), Modifier.weight(1f), style = EzerType.Title, color = c.ink)
                 if (pages.isNotEmpty()) {
                     Text(
-                        if (editing) tr(R.string.done) else tr(R.string.browser_edit),
+                        if (editing) tr(DeviceR.string.done) else tr(R.string.browser_edit),
                         Modifier.clip(EzerShapes.Pill).clickable(role = Role.Button) { editing = !editing }.padding(horizontal = 10.dp, vertical = 8.dp),
                         style = EzerType.BodyStrong, color = c.accent,
                     )

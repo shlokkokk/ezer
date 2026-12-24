@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.data.R as DataR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.chat.ExchangeStatus
@@ -422,7 +423,7 @@ fun ChatScreen(
                             stringResource(R.string.chat_missing, problems.joinToString(stringResource(DataR.string.list_sep)) { problemTitle(it) }),
                         ) {
                             CardButton(stringResource(DesignR.string.ok_got_it), onClick = vm::dismissBlocked)
-                            CardButton(stringResource(R.string.chat_go_settings), primary = true, onClick = { vm.dismissBlocked(); openSettings() })
+                            CardButton(stringResource(DeviceR.string.chat_go_settings), primary = true, onClick = { vm.dismissBlocked(); openSettings() })
                         }
                     }
                 }

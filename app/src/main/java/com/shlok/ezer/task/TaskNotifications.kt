@@ -14,6 +14,7 @@ import android.os.SystemClock
 import android.util.Log
 import android.widget.Toast
 import com.shlok.ezer.R
+import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.core.agent.TaskState
@@ -169,21 +170,21 @@ internal fun TaskService.attentionNotification(run: TaskRun, state: TaskState): 
 
 internal fun TaskService.takeoverTitle(reason: String): String {
     val label = when (reason) {
-        "captcha" -> R.string.takeover_reason_captcha
-        "login" -> R.string.takeover_reason_login
+        "captcha" -> DeviceR.string.takeover_reason_captcha
+        "login" -> DeviceR.string.takeover_reason_login
         "access_blocked" -> R.string.takeover_reason_access_blocked
-        "payment" -> R.string.takeover_reason_payment
-        "decision" -> R.string.takeover_reason_decision
-        else -> return getString(R.string.takeover_title)
+        "payment" -> DeviceR.string.takeover_reason_payment
+        "decision" -> DeviceR.string.takeover_reason_decision
+        else -> return getString(DeviceR.string.takeover_title)
     }
     return getString(R.string.takeover_title_reason, getString(label))
 }
 
 internal fun TaskService.takeoverActions(run: TaskRun): List<Notification.Action> {
-    val cancel = action(run, getString(R.string.action_cancel_task), ACTION_CANCEL, 2)
+    val cancel = action(run, getString(DeviceR.string.action_cancel_task), ACTION_CANCEL, 2)
     return if (run.takeoverStage.value == Takeover.Stage.HandedOver) listOf(
-        takeoverAction(run, getString(R.string.action_hand_back), ACTION_HAND_BACK, 4),
-        takeoverAction(run, getString(R.string.action_finished_myself), ACTION_FINISHED_MYSELF, 5),
+        takeoverAction(run, getString(DeviceR.string.action_hand_back), ACTION_HAND_BACK, 4),
+        takeoverAction(run, getString(DeviceR.string.action_finished_myself), ACTION_FINISHED_MYSELF, 5),
         cancel,
     ) else listOf(
         takeoverAction(run, getString(R.string.action_take_over), ACTION_TAKE_OVER, 3),

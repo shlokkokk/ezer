@@ -16,6 +16,7 @@ import android.content.Intent
 import android.os.IBinder
 import com.shlok.ezer.core.action.ConfirmChoice
 import com.shlok.ezer.R
+import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.data.R as DataR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
@@ -604,7 +605,7 @@ class TaskService : Service() {
                 state.reason.resumable -> tr(R.string.chat_paused) to state.reason.why
                 else -> tr(R.string.chat_waiting_for_you) to state.reason.why
             }
-            is TaskState.WaitingTakeover -> tr(R.string.takeover_title) to state.message
+            is TaskState.WaitingTakeover -> tr(DeviceR.string.takeover_title) to state.message
             is TaskState.WaitingInput -> tr(R.string.input_title) to state.prompt
             is TaskState.WaitingConfirmation -> ConfirmationCopy.title(state.request) to ConfirmationCopy.body(state.request, state.copyName ?: appLabel(state.request.app))
             is TaskState.Succeeded ->

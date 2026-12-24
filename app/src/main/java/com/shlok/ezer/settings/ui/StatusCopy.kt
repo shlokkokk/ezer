@@ -2,6 +2,7 @@ package com.shlok.ezer.settings.ui
 
 import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
 import com.shlok.ezer.R
+import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.agent.GoalChecklist
@@ -67,7 +68,7 @@ object StatusCopy {
     
     val ATTENTION_CHANNEL: String get() = tr(R.string.channel_attention)
     val RESULT_CHANNEL: String get() = tr(R.string.channel_result)
-    val HEADS_UP_ACTION: String get() = tr(R.string.heads_up_action)
+    val HEADS_UP_ACTION: String get() = tr(DeviceR.string.heads_up_action)
 
     
     fun headsUpFix(p: Problem.AttentionLowered): Fix = if (p.attention) Fix.OpenAttentionChannel else Fix.OpenResultChannel
@@ -87,8 +88,8 @@ object StatusCopy {
     fun banner(p: Problem): BannerCopy = when (p) {
         Problem.SystemTooOld -> BannerCopy(tr(R.string.banner_too_old), tr(R.string.banner_too_old_detail), tr(R.string.learn_more))
         is Problem.PhoneHelper -> when (val st = p.status) {
-            BuiltinShellStatus.NotPaired -> BannerCopy(tr(R.string.banner_not_paired), tr(R.string.banner_not_paired_detail), tr(R.string.chat_go_settings))
-            BuiltinShellStatus.WirelessDebuggingOff -> BannerCopy(tr(R.string.banner_wireless_off), tr(R.string.banner_wireless_off_detail), tr(R.string.heads_up_action))
+            BuiltinShellStatus.NotPaired -> BannerCopy(tr(R.string.banner_not_paired), tr(R.string.banner_not_paired_detail), tr(DeviceR.string.chat_go_settings))
+            BuiltinShellStatus.WirelessDebuggingOff -> BannerCopy(tr(R.string.banner_wireless_off), tr(R.string.banner_wireless_off_detail), tr(DeviceR.string.heads_up_action))
             BuiltinShellStatus.Connecting -> BannerCopy(tr(R.string.banner_connecting), tr(R.string.banner_connecting_detail), tr(R.string.view))
             is BuiltinShellStatus.Failed ->
                 if (st.reason == BuiltinShellFailure.NoWifi) BannerCopy(tr(R.string.banner_paused), PhoneSetupCopy.NO_WIFI_LINE, tr(R.string.view))
@@ -104,7 +105,7 @@ object StatusCopy {
                     if (PhoneSetupCopy.canReconnect(st)) PhoneSetupCopy.RECONNECT else tr(R.string.fix_it),
                 )
                 else if (st.reason == BuiltinShellFailure.WifiNotAllowed) BannerCopy(
-                    PhoneSetupCopy.failure(st.reason).title, PhoneSetupCopy.WIFI_NOT_ALLOWED_LINE, tr(R.string.heads_up_action),
+                    PhoneSetupCopy.failure(st.reason).title, PhoneSetupCopy.WIFI_NOT_ALLOWED_LINE, tr(DeviceR.string.heads_up_action),
                 )
                 else BannerCopy(
                     tr(R.string.banner_failed), PhoneSetupCopy.failure(st.reason).title,
@@ -146,7 +147,7 @@ object StatusCopy {
             AccessibilityState.Off -> Explanation(
                 tr(R.string.explain_a11y_off),
                 tr(if (p.restrictedSettings) R.string.explain_a11y_restricted_off_body else R.string.explain_a11y_off_body),
-                tr(R.string.chat_go_settings), Fix.OpenAccessibility,
+                tr(DeviceR.string.chat_go_settings), Fix.OpenAccessibility,
                 secondaryAction = if (p.restrictedSettings) PhoneSetupCopy.APP_INFO to Fix.OpenAppInfo else null,
             )
             AccessibilityState.EnabledNotRunning -> when {
@@ -159,7 +160,7 @@ object StatusCopy {
                 )
                 else -> Explanation(
                     tr(R.string.banner_a11y_not_running), tr(R.string.explain_a11y_not_running_body),
-                    tr(R.string.chat_go_settings), Fix.OpenAccessibility,
+                    tr(DeviceR.string.chat_go_settings), Fix.OpenAccessibility,
                 )
             }
             AccessibilityState.On -> error("not a problem")
@@ -177,7 +178,7 @@ object StatusCopy {
             headsUpTitle(p), headsUpBody(p) + "\n\n" + headsUpPath(p), HEADS_UP_ACTION, headsUpFix(p),
         )
         Problem.NotificationsOff -> Explanation(
-            tr(R.string.explain_notif), tr(R.string.explain_notif_body),
+            tr(DeviceR.string.explain_notif), tr(R.string.explain_notif_body),
             tr(R.string.allow), Fix.AllowNotifications,
         )
     }

@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.i18n.ConfirmationUiCopy
@@ -76,14 +77,14 @@ internal fun NeedStatusCard(status: ExchangeStatus, stage: Takeover.Stage, ops: 
     when (status) {
         is ExchangeStatus.NeedsTakeover -> {
             val label = takeoverReasonLabel(status.reason)
-            val heading = title ?: if (label != null) stringResource(R.string.takeover_title_reason, stringResource(label)) else stringResource(R.string.takeover_title)
+            val heading = title ?: if (label != null) stringResource(R.string.takeover_title_reason, stringResource(label)) else stringResource(DeviceR.string.takeover_title)
             val handedOver = stage == Takeover.Stage.HandedOver
             val text = if (handedOver) stringResource(R.string.takeover_handed_over_hint) else status.message
             val body = listOfNotNull(text, TaskStatusCopy.paymentLines(status.item, status.amount, status.address)).joinToString("\n")
-            NeedCard(heading, body, footer = { TextLink(stringResource(R.string.action_cancel_task), ops.cancel) }) {
+            NeedCard(heading, body, footer = { TextLink(stringResource(DeviceR.string.action_cancel_task), ops.cancel) }) {
                 if (handedOver) {
-                    CardButton(stringResource(R.string.action_finished_myself), onClick = ops.finishedMyself)
-                    CardButton(stringResource(R.string.action_hand_back), primary = true, onClick = ops.handBack)
+                    CardButton(stringResource(DeviceR.string.action_finished_myself), onClick = ops.finishedMyself)
+                    CardButton(stringResource(DeviceR.string.action_hand_back), primary = true, onClick = ops.handBack)
                 } else {
                     CardButton(stringResource(R.string.action_skip), onClick = ops.skip)
                     CardButton(stringResource(R.string.action_take_over), primary = true, onClick = ops.takeOver)
@@ -96,7 +97,7 @@ internal fun NeedStatusCard(status: ExchangeStatus, stage: Takeover.Stage, ops: 
             CardButton(stringResource(R.string.chat_allow_once), primary = true, onClick = { ops.approve(status.key) })
         }
         is ExchangeStatus.Paused -> NeedCard(title ?: stringResource(if (status.resumable) R.string.chat_paused else R.string.chat_waiting_for_you), status.why) {
-            CardButton(stringResource(R.string.action_cancel_task), onClick = ops.cancel)
+            CardButton(stringResource(DeviceR.string.action_cancel_task), onClick = ops.cancel)
             if (status.resumable) CardButton(stringResource(R.string.chat_continue), primary = true, onClick = ops.resume)
         }
         else -> Unit
@@ -105,11 +106,11 @@ internal fun NeedStatusCard(status: ExchangeStatus, stage: Takeover.Stage, ops: 
 
 @StringRes
 fun takeoverReasonLabel(reason: String): Int? = when (reason) {
-    "captcha" -> R.string.takeover_reason_captcha
-    "login" -> R.string.takeover_reason_login
+    "captcha" -> DeviceR.string.takeover_reason_captcha
+    "login" -> DeviceR.string.takeover_reason_login
     "access_blocked" -> R.string.takeover_reason_access_blocked
-    "payment" -> R.string.takeover_reason_payment
-    "decision" -> R.string.takeover_reason_decision
+    "payment" -> DeviceR.string.takeover_reason_payment
+    "decision" -> DeviceR.string.takeover_reason_decision
     else -> null
 }
 

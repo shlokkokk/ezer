@@ -41,11 +41,12 @@ class ManifestProvidersTest {
 
     @Test
     fun helperHandoffProviderIsOnlyReachableWithShellLevelPermission() {
-        val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
-            .newDocumentBuilder().parse(File("src/main/AndroidManifest.xml"))
-        val providers = doc.getElementsByTagName("provider")
-        val p = (0 until providers.length).map { providers.item(it) as Element }
-            .single { it.getAttributeNS(androidNs, "name") == ".shell.HelperHandoffProvider" }
+        val p = allMainManifests().flatMap { manifest ->
+            val providers = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+                .newDocumentBuilder().parse(manifest).getElementsByTagName("provider")
+            (0 until providers.length).map { providers.item(it) as Element }
+        }.single { it.getAttributeNS(androidNs, "name").endsWith(".shell.HelperHandoffProvider") }
+        assertEquals("com.shlok.ezer.shell.HelperHandoffProvider", p.getAttributeNS(androidNs, "name"))
         assertEquals("true", p.getAttributeNS(androidNs, "exported"))
         assertEquals("android.permission.INTERACT_ACROSS_USERS_FULL", p.getAttributeNS(androidNs, "permission"))
         assertEquals("\${applicationId}.helper", p.getAttributeNS(androidNs, "authorities"))
