@@ -1,6 +1,7 @@
 plugins {
     id("ezer.android.library")
     id("ezer.compose")
+    id("ezer.screen-tests")
     alias(libs.plugins.kotlin.serialization)
 }
 
@@ -19,7 +20,6 @@ dependencies {
     implementation(project(":voice"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core)
-    implementation(libs.haze)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.okhttp)

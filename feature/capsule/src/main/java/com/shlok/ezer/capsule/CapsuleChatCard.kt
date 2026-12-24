@@ -50,8 +50,6 @@ import com.shlok.ezer.i18n.ScreenCopy
 import com.shlok.ezer.ui.components.UserMessage
 import com.shlok.ezer.task.jumpTarget
 import com.shlok.ezer.ui.components.ScrollToBottomButton
-import com.shlok.ezer.ui.components.glassSource
-import com.shlok.ezer.ui.components.rememberGlassBackdrop
 import com.shlok.ezer.ui.components.scrollListToBottom
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
@@ -140,7 +138,6 @@ internal fun FooterLinks(actions: CardActions, primary: Pair<String, () -> Unit>
 @Composable
 internal fun ThreadList(thread: ChatThread, conversationId: String?, actions: CardActions, footer: (@Composable () -> Unit)? = null) {
     val c = EzerTheme.colors
-    val backdrop = rememberGlassBackdrop()
     val density = LocalDensity.current
     val reduceMotion = EzerTheme.reduceMotion
     val scope = rememberCoroutineScope()
@@ -183,7 +180,7 @@ internal fun ThreadList(thread: ChatThread, conversationId: String?, actions: Ca
         actions.loadEarlier()
     }
     Box(Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.testTag("capsule-thread").fillMaxSize().glassSource(backdrop), state = state) {
+        LazyColumn(Modifier.testTag("capsule-thread").fillMaxSize(), state = state) {
             items(thread.items, key = { it.key }) { item ->
                 when (item) {
                     is ThreadItem.User -> BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 8.dp), contentAlignment = Alignment.CenterEnd) {
@@ -229,7 +226,6 @@ internal fun ThreadList(thread: ChatThread, conversationId: String?, actions: Ca
                 }
             },
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 6.dp),
-            backdrop = backdrop,
             reduceMotion = reduceMotion,
             buttonSize = KeySize,
             iconSize = 18.dp,

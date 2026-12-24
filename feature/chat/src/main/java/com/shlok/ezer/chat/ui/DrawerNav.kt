@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.theme.EzerShapes
 import android.content.Context
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
@@ -51,7 +52,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.shlok.ezer.ui.components.DirectionalIcon
 import com.shlok.ezer.ui.theme.EzerIcons
@@ -95,8 +95,7 @@ internal object DrawerNavPrefs {
     fun setOpen(context: Context, open: Boolean) = prefs(context).edit().putBoolean(OPEN, open).apply()
 }
 
-private val NavRowHeight = DrawerNavRowHeight
-private val NavRowShape = RoundedCornerShape(24.dp)
+private val NavRowShape = EzerShapes.Chip
 private val NavBlockShape = RoundedCornerShape(16.dp)
 private const val TAP = 1
 private const val CANCEL = 2
@@ -114,10 +113,11 @@ internal fun DrawerNavList(entries: List<DrawerEntry>, modifier: Modifier = Modi
     var dragKey by remember { mutableStateOf<String?>(null) }
     var dragY by remember { mutableFloatStateOf(0f) }
     var pressed by remember { mutableStateOf<String?>(null) }
+    val rowHeight = maxOf(DrawerNavRowHeight, with(LocalDensity.current) { NavText.lineHeight.toDp() } + 14.dp)
     val divider = order.indexOf(NAV_DIVIDER)
     val expanded = open || dragKey != null
-    val height by animateDpAsState(NavRowHeight * (if (expanded) order.size else divider + 1), tween(280, easing = FastOutSlowInEasing), label = "nav-height")
-    val rowPx = with(LocalDensity.current) { NavRowHeight.toPx() }
+    val height by animateDpAsState(rowHeight * (if (expanded) order.size else divider + 1), tween(280, easing = FastOutSlowInEasing), label = "nav-height")
+    val rowPx = with(LocalDensity.current) { rowHeight.toPx() }
     val byKey = entries.associateBy { it.key }
     val latestOrder by rememberUpdatedState(order)
     val latestEntries by rememberUpdatedState(byKey)
@@ -135,7 +135,7 @@ internal fun DrawerNavList(entries: List<DrawerEntry>, modifier: Modifier = Modi
     val unpinLabel = S.chat.drawerNavUnpin
     Box(
         modifier.fillMaxWidth().height(height).clipToBounds().testTag("drawer-nav")
-            .pointerInput(Unit) {
+            .pointerInput(rowPx) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
                     val start = (down.position.y / rowPx).toInt()
@@ -178,9 +178,9 @@ internal fun DrawerNavList(entries: List<DrawerEntry>, modifier: Modifier = Modi
     ) {
         val blockAlpha by animateFloatAsState(if (expanded) 1f else 0f, tween(220), label = "nav-block")
         if (blockAlpha > 0f) {
-            val top = NavRowHeight * divider
+            val top = rowHeight * divider
             Box(
-                Modifier.offset(y = top).fillMaxWidth().height((height - top).coerceAtLeast(NavRowHeight))
+                Modifier.offset(y = top).fillMaxWidth().height((height - top).coerceAtLeast(rowHeight))
                     .padding(horizontal = DrawerRowOuter).graphicsLayer { alpha = blockAlpha }
                     .background(c.fill, NavBlockShape),
             )
@@ -189,7 +189,7 @@ internal fun DrawerNavList(entries: List<DrawerEntry>, modifier: Modifier = Modi
             key(k) {
                 val hidden = !expanded && i > divider
                 val lifted = k == dragKey
-                val slot by animateDpAsState(NavRowHeight * i, tween(200, easing = FastOutSlowInEasing), label = "nav-slot")
+                val slot by animateDpAsState(rowHeight * i, tween(200, easing = FastOutSlowInEasing), label = "nav-slot")
                 val lift by animateFloatAsState(if (lifted) 1f else 0f, tween(180), label = "nav-lift")
                 val entry = byKey[k]
                 val a11y = if (hidden) Modifier.clearAndSetSemantics {} else if (entry == null) {
@@ -210,7 +210,7 @@ internal fun DrawerNavList(entries: List<DrawerEntry>, modifier: Modifier = Modi
                     }
                 }
                 Row(
-                    Modifier.fillMaxWidth().height(NavRowHeight)
+                    Modifier.fillMaxWidth().height(rowHeight)
                         .offset { IntOffset(0, if (lifted) dragY.roundToInt() else slot.roundToPx()) }
                         .zIndex(if (lifted) 1f else 0f)
                         .padding(horizontal = DrawerRowOuter)

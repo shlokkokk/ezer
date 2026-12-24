@@ -35,7 +35,6 @@ fun ScrollToBottomButton(
     visible: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    backdrop: GlassBackdrop? = null,
     reduceMotion: Boolean = EzerTheme.reduceMotion,
     buttonSize: Dp = EzerSize.IconButton,
     iconSize: Dp = 20.dp,
@@ -49,9 +48,8 @@ fun ScrollToBottomButton(
         exit = if (reduceMotion) fadeOut(tween(120)) else fadeOut(tween(150)) + scaleOut(tween(150), targetScale = 0.85f),
     ) {
         val label = S.design.chatScrollToBottom
-        GlassSurface(
+        FloatingSurface(
             modifier = Modifier.size(buttonSize).testTag(tag),
-            backdrop = backdrop,
             shape = CircleShape,
         ) {
             Box(

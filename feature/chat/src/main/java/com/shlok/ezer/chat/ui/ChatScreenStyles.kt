@@ -1,28 +1,21 @@
 package com.shlok.ezer.chat.ui
 
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerType
 
 internal const val JUMP_HIGHLIGHT_MS = 1_800L
 
-internal val ComposerInset = 12.dp
-
 internal val FileTileShape = EzerShapes.Tile
 
-internal val EmptyGreeting = EzerType.LargeTitle.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, letterSpacing = (-0.3).sp)
+internal val BubbleText = EzerType.Body
 
-internal val EmptyIdeaText = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal)
-internal val BubbleText = EzerType.Body.copy(fontSize = 15.sp)
-
-internal val AnswerText = EzerType.Body.copy(fontSize = 15.sp, lineHeight = 23.5.sp, letterSpacing = 0.2.sp, textAlign = TextAlign.Start)
+internal val AnswerText = EzerType.Body.copy(lineHeight = 25.sp, textAlign = TextAlign.Start)
 internal val ClockText = EzerType.Hint.copy(fontFeatureSettings = "tnum")
 
 internal val SupplementText = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal)
