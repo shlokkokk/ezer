@@ -226,7 +226,7 @@ internal fun rememberEzerSettingsSlots(
             DeviceDirectoriesScreen(DeviceDirectoryStore.get(context), remember { PhoneServices.of(context).hub }, onBack = onSlotBack)
         },
         backup = { onSlotBack ->
-            BackupScreen(onBack = onSlotBack, clearWebData = {
+            BackupScreen(onBack = onSlotBack, exportAll = { com.shlok.ezer.export.ExportAllSection() }, clearWebData = {
                 UserBrowser.of(context).clearBrowsingData(history = false, siteData = true, cache = true)
             })
         },

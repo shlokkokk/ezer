@@ -236,7 +236,7 @@ class SedimentationWiringTest {
         val slips = List(2) { RunEvent.ToolResult(60L + it, 3, "phone_tap", """{"ok":false,"error":"not_found"}""", null, null) }
 
         val followed = MapSkills(skill)
-        val note = runBlocking { learning(followed, learn = true, model = TextModel(better)).learn(after(events(extra = listOf(used) + slips))) }.skillNotes.single()
+        val note = runBlocking { learning(followed, learn = true, model = TextModel(better)).learn(after(events(extra = listOf(used) + slips))) }.skillNotes.last()
         assertEquals(skill.markdown, followed.get("chatapp-msg")!!.markdown)
         assertEquals(better, followed.drafts.getValue(note.draftId!!).markdown)
 

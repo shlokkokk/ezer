@@ -41,7 +41,6 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
-import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
 import com.shlok.ezer.contracts.ThemeMode
 import com.shlok.ezer.settings.FeatureFlags
@@ -57,12 +56,12 @@ class HomeWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Responsive(setOf(LOW, MIDDLE, HIGH))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val home = (context.applicationContext as EzerApp).homeScreen
-        val first = home.face.first()
+        val faces = (context.applicationContext as HomeFaceOwner).homeFace
+        val first = faces.first()
         val flags = FeatureFlags.get(context)
         com.shlok.ezer.ui.theme.WallpaperAccent.read(context)
         provideContent {
-            val face by home.face.collectAsState(first)
+            val face by faces.collectAsState(first)
             Content(face, HomeColors(flags.themeMode(), palette(false, flags.themeAccent()), palette(true, flags.themeAccent())))
         }
     }

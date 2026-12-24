@@ -37,6 +37,7 @@ ui.Navigation        app
 ui.SplashOverlay     app
 ui.ReportFilesProvider app
 ui                   app
+home                 app
 
 # Data stores
 chat.ui              feature:chat
