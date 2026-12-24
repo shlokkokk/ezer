@@ -55,12 +55,23 @@ class StringsSnapshot(
     fun plain(id: String, english: String): String = lines[id] ?: english
 
     fun format(id: String, english: String, vararg args: Pair<String, Any>): String {
+        args.singleOrNull()?.takeIf { it.first == "assistant" }?.let { (_, name) ->
+            val pattern = lines[id] ?: english
+            // Most texts with a place only have this one. The patterns of ICU are not needed for them.
+            if (ONLY_NAME.replace(pattern, "").none { it == '{' || it == '}' } && "''" !in pattern) {
+                val shown = if (rightToLeft && id in lines) "$ISOLATE$name$ISOLATE_END" else "$name"
+                return pattern.replace("{assistant}", shown)
+            }
+        }
         val line = lines[id] ?: return formatter.format(english, args.toMap(), Locale.ENGLISH)
         val values = args.associate { (name, value) -> name to if (rightToLeft && value is String) "$ISOLATE$value$ISOLATE_END" else value }
         return runCatching { formatter.format(line, values, locale) }.getOrElse { formatter.format(english, args.toMap(), Locale.ENGLISH) }
     }
 
     private companion object {
+        /** A quote right before the place would make it plain words, so that is left to ICU. */
+        val ONLY_NAME = Regex("(?<!')\\{assistant\\}")
+
         val RIGHT_TO_LEFT = setOf("ar", "fa", "he", "iw", "ug", "ur", "ps", "sd", "ckb", "yi", "ji", "dv")
 
         /** Keeps a name or address in its own direction inside right-to-left words, and the words around it in place. */

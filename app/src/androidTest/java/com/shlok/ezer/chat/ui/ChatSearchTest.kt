@@ -95,7 +95,7 @@ class ChatSearchTest {
 
         compose.onNodeWithTag("drawer-search").performTextReplacement("nosuchword")
         compose.waitUntil(5_000) {
-            compose.onAllNodesWithText("No chats match “nosuchword”").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText("Nothing matches “nosuchword”").fetchSemanticsNodes().isNotEmpty()
         }
 
         compose.onNodeWithTag("drawer-search-clear").performClick()
