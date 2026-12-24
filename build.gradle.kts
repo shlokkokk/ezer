@@ -11,6 +11,9 @@ plugins {
 
 subprojects {
     tasks.withType<Test>().configureEach {
+        // Some tests read files of the repository that Gradle does not know about, so CI runs every test every time.
+        val onCi = providers.environmentVariable("GITHUB_ACTIONS").isPresent
+        outputs.doNotCacheIf("tests always run on CI") { onCi }
         addTestListener(
             object : TestListener {
                 override fun beforeSuite(suite: TestDescriptor) {}
