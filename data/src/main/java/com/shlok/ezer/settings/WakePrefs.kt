@@ -36,12 +36,31 @@ class WakePrefs(private val prefs: SharedPreferences) {
         if (!WakePhrase.usable(words) || words == phraseFor(Strings.assistant)) remove(PHRASE) else putString(PHRASE, words)
     }.apply()
 
-    fun changes(): Flow<Pair<WakeWhen, String>> = prefs.changesFlow(setOf(WHEN, PHRASE, TAUGHT)) { choice() to phrase() }
+    /** Whether it also listens on the lock screen. */
+    fun whileLocked(): Boolean = runCatching { prefs.getBoolean(LOCKED, false) }.getOrDefault(false)
+
+    fun setWhileLocked(on: Boolean) = prefs.edit().putBoolean(LOCKED, on).apply { if (!on) remove(UNLOCK) }.apply()
+
+    /**
+     * Whether words said to the locked phone may unlock it. [key] names the screen lock Ezer has saved right now: the yes counts for
+     * that one only, so neither another PIN nor a backup on another phone brings it along.
+     */
+    fun mayUnlock(key: String?): Boolean = whileLocked() && key != null && runCatching { prefs.getString(UNLOCK, null) }.getOrNull() == key
+
+    fun setMayUnlock(key: String?) = prefs.edit().run { if (key == null) remove(UNLOCK) else putString(UNLOCK, key) }.apply()
+
+    data class Saved(val choice: WakeWhen, val phrase: String, val lines: String, val whileLocked: Boolean, val unlock: String?)
+
+    fun saved() = Saved(choice(), phrase(), lines(), whileLocked(), runCatching { prefs.getString(UNLOCK, null) }.getOrNull())
+
+    fun changes(): Flow<Saved> = prefs.changesFlow(setOf(WHEN, PHRASE, TAUGHT, LOCKED, UNLOCK), ::saved)
 
     companion object {
         private const val WHEN = "wake_when"
         private const val PHRASE = "wake_phrase"
         private const val TAUGHT = "wake_taught"
+        private const val LOCKED = "wake_locked"
+        private const val UNLOCK = "wake_unlock"
         private const val WAYS = 5
 
         fun get(context: Context) = WakePrefs(FeatureFlags.sharedPrefs(context))

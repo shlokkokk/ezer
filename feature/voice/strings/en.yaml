@@ -51,7 +51,7 @@ wake_when_charging:
 wake_when_always:
   text: "Always, uses more battery"
 wake_privacy:
-  text: "The phone listens by itself: no sound is saved, and nothing is sent before it hears the phrase. Android shows the microphone dot the whole time. It pauses while the phone is locked, during calls and recordings, and while {assistant} is speaking."
+  text: "The phone listens by itself: no sound is saved, and nothing is sent before it hears the phrase. Android shows the microphone dot the whole time. It pauses during calls and recordings, while {assistant} is speaking, and while the phone is locked unless you allow that."
 wake_say:
   text: "Say “{phrase}”"
   args: { phrase: text }
@@ -95,6 +95,30 @@ wake_learn_again:
   text: "That didn’t sound like the phrase. Tap to try again, a little closer to the phone."
 wake_learn_done:
   text: "Learned your voice"
+wake_locked_title:
+  text: "When the phone is locked"
+wake_locked_rest:
+  text: "Don’t listen"
+wake_locked_wait:
+  text: "Listen, then wait for me"
+wake_locked_wait_sub:
+  text: "The screen turns on and {assistant} listens. What you said is sent once you unlock."
+wake_locked_no_lock:
+  text: "The screen turns on and {assistant} listens. This phone has no screen lock, so it starts at once."
+wake_unlock:
+  text: "Listen and unlock"
+wake_unlock_sub:
+  text: "{assistant} starts at once and unlocks with your saved screen lock when it needs to."
+wake_unlock_missing:
+  text: "First save your screen lock under Settings › Phone control › Wake and unlock."
+wake_unlock_question:
+  text: "Let your voice unlock the phone?"
+wake_unlock_body:
+  text: "{assistant} knows the words, not who says them. Anyone near your locked phone, or a recording, can then give it tasks. Payments still wait for you, and so does everything {assistant} asks about."
+wake_unlock_yes:
+  text: "Allow"
+wake_sending_locked:
+  text: "Unlock the phone and this is sent. Tap the text or close this to stop."
 wake_sending:
   text: "Sending in a moment. Tap the text or close this to stop."
 wake_test:
