@@ -22,11 +22,11 @@ internal object ShellColourWatch {
         if (width !in SIZES || height !in SIZES) return null
         val limit = seconds.coerceIn(1, MAX_SECONDS)
         return try {
-            val process = ProcessBuilder("screenrecord", "--output-format=raw-frames", "--size", "${width}x$height", "--time-limit", "$limit", "-")
+            val process = ProcessBuilder("screenrecord", "--output-format=raw-frames", "--size", "${width}x$height", "--time-limit", "${limit.coerceAtMost(TOOL_SECONDS)}", "-")
                 .redirectError(java.io.File("/dev/null")).start()
             running.getAndSet(process)?.destroy()
             val pipe = ParcelFileDescriptor.createPipe()
-            // The tool looks at its own time limit only in some formats.
+            // The tool refuses more than its own limit, and looks at it only when it writes a video. The end is kept here.
             thread(name = "ezer-colours-end", isDaemon = true) {
                 if (!process.waitFor(limit.toLong(), TimeUnit.SECONDS)) process.destroy()
             }
@@ -59,6 +59,7 @@ internal object ShellColourWatch {
     }
 
     private const val TAG = "EzerShell"
-    private const val MAX_SECONDS = 90
+    private const val TOOL_SECONDS = 180
+    private const val MAX_SECONDS = 20 * 60
     private val SIZES = 16..256
 }
