@@ -2,12 +2,12 @@ package com.shlok.ezer.mcp.ui
 
 import com.shlok.ezer.ui.components.rememberPageStates
 import com.shlok.ezer.ui.components.NavSlide
+import com.shlok.ezer.ui.components.PageBack
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -143,8 +143,10 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((Str
             runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DOCS_BASE + doc)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         },
     )
-    BackHandler(enabled = stack.size > 1) { back() }
-    NavSlide(stack, depth = { it.size }, states = rememberPageStates(), pageKey = { it.last() }) { pages ->
+    NavSlide(
+        stack, depth = { it.size }, states = rememberPageStates(), pageKey = { it.last() },
+        back = if (stack.size > 1) PageBack(stack.dropLast(1), ::back) else null,
+    ) { pages ->
         when (val shown = ConnectPage.valueOf(pages.last())) {
             ConnectPage.Conversations -> ExternalConversationsScreen(conversations, onOpenConversation, onBack = ::back)
             else -> ConnectAiPage(shown, ui, actions, busy, onBack = ::back, gateway = { GatewayPage(runtime) { copy(context, it) } })

@@ -1,6 +1,7 @@
 package com.shlok.ezer.ui
 
 import com.shlok.ezer.ui.components.NavSlide
+import com.shlok.ezer.ui.components.PageBack
 import com.shlok.ezer.ui.components.rememberPageStates
 import android.os.Build
 import com.shlok.ezer.platform.InAppLinks
@@ -333,7 +334,6 @@ internal fun EzerRoot(
         }
     }
     val phoneSetupNeed by phoneSetup.needed.collectAsStateWithLifecycle()
-    BackHandler(enabled = nav.canGoBack) { nav.back() }
     val back: () -> Unit = { nav.back() }
     val screenStates = rememberPageStates(keep = { it == AppRoute.Chat.name })
     val sidebarPage = nav.current in setOf(AppRoute.Chat, AppRoute.Plans, AppRoute.Browser)
@@ -347,7 +347,10 @@ internal fun EzerRoot(
         val movablePage = remember { movableContentOf<@Composable () -> Unit> { body -> body() } }
         val page: @Composable () -> Unit = {
             val openDrawer: () -> Unit = { openDrawerAction[0]() }
-    NavSlide(nav.stack, depth = { it.size }, states = screenStates, pageKey = ::savedPlace) { stack ->
+    NavSlide(
+        nav.stack, depth = { it.size }, states = screenStates, pageKey = ::savedPlace,
+        back = if (nav.canGoBack) PageBack(nav.stack.dropLast(1)) { nav.back() } else null,
+    ) { stack ->
     val route = stack.last()
     when (route) {
         is AppRoute.PhoneSetup -> PhoneSetupScreen(status, route.repair, onFix, onboarding = onboarding == OnboardingStep.Phone,
