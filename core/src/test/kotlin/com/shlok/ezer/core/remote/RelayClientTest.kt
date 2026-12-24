@@ -252,4 +252,20 @@ class RelayClientTest {
             assertEquals(listOf(2L, 4L, 8L, 16L), List(4) { waits.receive() / 1_000 })
         }
     }
+
+    @Test fun aPhoneThatWasReplacedStaysAwayUntilItIsTurnedOnAgain() = runBlocking<Unit> {
+        val first = socket(); val client = start { HttpResponse.empty(202) }
+        withTimeout(5_000) {
+            first.await().close(4001, "replaced")
+            client.state.first { it == RelayState.Replaced }
+            reconnect.trySend(Unit); client.networkChanged()
+            kotlinx.coroutines.delay(300)
+            assertEquals(1, server.requestCount)
+            assertEquals(RelayState.Replaced, client.state.value)
+            client.stop()
+            val second = socket()
+            client.start(RelayPairing(server.url("/").newBuilder().host("127.0.0.1").build().toString(), "d".repeat(43)))
+            second.await(); client.state.first { it == RelayState.Online }
+        }
+    }
 }
