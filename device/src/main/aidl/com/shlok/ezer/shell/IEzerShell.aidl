@@ -95,5 +95,8 @@ interface IEzerShell {
 
     boolean silencePlayers(String packageName, int userId) = 70;
 
+    /** Test builds only: what colours the main screen shows, one line per change, and never a picture. */
+    @nullable ParcelFileDescriptor watchColours(int seconds, int width, int height) = 71;
+
     void destroy() = 16777114;
 }

@@ -3,6 +3,7 @@ package com.shlok.ezer.cap.phone.a11y
 import android.content.Intent
 import android.os.SystemClock
 import android.util.Log
+import com.shlok.ezer.diag.EzerLog
 import android.view.KeyEvent
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.AppWait
@@ -46,6 +47,7 @@ internal class AppOpening(private val screen: AndroidScreen) {
         val id = screen.display.get().displayId
         val startedAt = System.nanoTime()
         screen.beforeOpen(packageName, user)
+        EzerLog.d(AndroidScreen.TAG) { "opens $packageName on display $id, fresh start $cold, user $user, before it: $before" }
         fun launch() = when {
             user != null -> screen.shell.startAppInUser(id, packageName, user, cold)
             cold -> screen.shell.restartApp(id, packageName)
@@ -57,6 +59,7 @@ internal class AppOpening(private val screen: AndroidScreen) {
             delay(AndroidScreen.IN_USE_POLL_MS)
             code = launch()
         }
+        EzerLog.d(AndroidScreen.TAG) { "opening $packageName was answered with $code" }
         if (code != ShellService.START_OK && code != ShellService.START_OK_COLD_IGNORED) screen.notOpened(packageName, user)
         when (code) {
             ShellService.START_OK, ShellService.START_OK_COLD_IGNORED -> Unit

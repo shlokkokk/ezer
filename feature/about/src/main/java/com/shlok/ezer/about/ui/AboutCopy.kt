@@ -1,5 +1,6 @@
 package com.shlok.ezer.about.ui
 
+import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.about.CheckStatus
 import com.shlok.ezer.platform.EzerLinks
 import com.shlok.ezer.about.UpdateState
@@ -37,7 +38,7 @@ object AboutCopy {
     val DIAGNOSTICS_SHARE: String get() = S.about.diagnosticsShare
     val DIAGNOSTICS_COPIED: String get() = S.design.diagnosticsCopied
     val DIAGNOSTICS_LOG_SHARE: String get() = S.about.diagnosticsLogShare
-    val DIAGNOSTICS_LOG_NOTE: String get() = S.about.diagnosticsLogNote
+    val DIAGNOSTICS_LOG_NOTE: String get() = if (EzerLog.detailed) S.about.diagnosticsLogNoteTest else S.about.diagnosticsLogNote
     val DIAGNOSTICS_LOG_FAILED: String get() = S.about.diagnosticsLogFailed
     val DIAGNOSTICS_LOADING: String get() = S.about.diagnosticsLoading
 
