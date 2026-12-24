@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LocalContentColor
@@ -47,7 +49,7 @@ fun EzerDialog(
     val c = EzerTheme.colors
     AlertDialog(
         onDismissRequest = onDismissRequest,
-        modifier = modifier.popsIn(),
+        modifier = Modifier.padding(EzerTheme.dims.margin + 8.dp).widthIn(max = 400.dp).then(modifier).popsIn(),
         title = title?.let { content ->
             {
                 CompositionLocalProvider(
@@ -85,7 +87,12 @@ fun EzerDialog(
         titleContentColor = c.ink,
         textContentColor = c.ink2,
         tonalElevation = 0.dp,
-        properties = properties,
+        // The width a phone's own style gives differs from maker to maker, down to no gap at the sides.
+        properties = DialogProperties(
+            dismissOnBackPress = properties.dismissOnBackPress, dismissOnClickOutside = properties.dismissOnClickOutside,
+            securePolicy = properties.securePolicy, usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = properties.decorFitsSystemWindows,
+        ),
     )
 }
 
