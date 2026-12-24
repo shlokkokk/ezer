@@ -1,4 +1,4 @@
-package com.shlok.ezer.core.cap.phonedata
+package com.shlok.ezer.core.safety.gate
 
 object VerificationCode {
     private const val WORDS = "verification code|security code|confirmation code|login code|one-time code|one-time password|passcode|code|OTP"
