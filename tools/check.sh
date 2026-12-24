@@ -8,6 +8,7 @@ cd "$(dirname "$0")/.."
 PY="${PYTHON:-python3}"
 
 core() {
+  ./gradlew -p build-logic test --stacktrace
   ./gradlew :core:test --stacktrace
 }
 

@@ -1,6 +1,7 @@
 import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.dsl.CommonExtension
 import com.android.build.api.dsl.LibraryExtension
+import com.android.build.api.variant.LibraryAndroidComponentsExtension
 import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -47,6 +48,21 @@ private fun Project.testsSeeInternals() {
     }
 }
 
+/** A module with a `strings/en.yaml` gets its texts as Kotlin. */
+private fun Project.typedStrings() {
+    val english = layout.projectDirectory.file("strings/en.yaml")
+    if (!english.asFile.isFile) return
+    val generate = tasks.register("generateStrings", GenerateStrings::class.java) {
+        group = "build"
+        description = "Turns strings/en.yaml into Kotlin."
+        texts.set(english)
+        module.set(this@typedStrings.name)
+    }
+    extensions.getByType<LibraryAndroidComponentsExtension>().onVariants { variant ->
+        variant.sources.kotlin?.addGeneratedSourceDirectory(generate, GenerateStrings::folder)
+    }
+}
+
 private fun Project.unitTests() = dependencies {
     add("testImplementation", lib("junit"))
     add("testImplementation", lib("kotlinx-coroutines-test"))
@@ -70,6 +86,7 @@ class AndroidLibraryPlugin : Plugin<Project> {
         pluginManager.apply("com.android.library")
         extensions.configure<LibraryExtension> { android(this) }
         unitTests()
+        typedStrings()
     }
 }
 

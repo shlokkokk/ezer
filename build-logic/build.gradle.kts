@@ -6,10 +6,15 @@ kotlin {
     jvmToolchain(17)
 }
 
+// The message syntax has one implementation. It checks the English texts at build time, and language packs on the phone.
+kotlin.sourceSets.main { kotlin.srcDir("../core/src/main/kotlin/com/shlok/ezer/core/text") }
+
 // compileOnly: the root build already loads these plugins, and a second copy would clash.
 dependencies {
     compileOnly(libs.gradle.android)
     compileOnly(libs.gradle.kotlin)
+    implementation(libs.snakeyaml.engine)
+    testImplementation(libs.junit)
 }
 
 gradlePlugin {
