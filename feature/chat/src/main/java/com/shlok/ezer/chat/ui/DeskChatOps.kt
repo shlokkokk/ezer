@@ -175,19 +175,20 @@ internal class DeskChatOps(
     fun send(
         text: String,
         editHistory: List<String> = emptyList(),
-        beforeSend: (() -> Boolean)? = null,
+        beforeSend: ((Turn?) -> Boolean)? = null,
     ): Boolean {
         val brain = deps.brain(conversationId, vm.effectiveMainModelChoice(conversationId))
         if (brain == null) {
             _ui.update { it.copy(blocked = listOf(Problem.NoModel)) }
             return false
         }
-        if (beforeSend?.invoke() == false) return false
+        val runId = newRunId()
+        val startedAt = vm.clock()
+        val asked = Turn(text, "", DeskTurn.STATUS, runId = runId, atMs = startedAt, editHistory = editHistory)
+        if (beforeSend?.invoke(asked) == false) return false
         line.remember(text)
         vm.flushPendingMainModel(conversationId)
         line.name(text)
-        val runId = newRunId()
-        val startedAt = vm.clock()
         val row = Exchange(
             text,
             emptyList(),
@@ -205,6 +206,7 @@ internal class DeskChatOps(
         val job = vm.scope.launch(start = CoroutineStart.UNDISPATCHED) {
             val replyContext = currentCoroutineContext()
             withContext(NonCancellable) {
+                if (beforeSend == null) line.open(asked)
                 line.queue.withLock {
                     var answering = false
                     try {
@@ -214,7 +216,7 @@ internal class DeskChatOps(
                         }
                     } catch (e: CancellationException) {
                         if (!answering) {
-                            line.persist(Turn(text, "", DeskTurn.STATUS, runId = runId, atMs = startedAt))
+                            line.persist(asked)
                         }
                         throw e
                     }
@@ -246,6 +248,7 @@ internal class DeskChatOps(
             var tasks = emptyList<String>()
             var failure: String? = null
             try {
+                withContext(NonCancellable) { line.open(Turn(goal, "", DeskTurn.STATUS, runId = runId, atMs = startedAt)) }
                 currentCoroutineContext().ensureActive()
                 val (dispatched, reason) = line.dispatchFiles(typed, title) { child -> copyFiles(child, files)?.let { ChatReduce.withAttachments(text, it) } }
                 failure = reason

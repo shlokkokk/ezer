@@ -17,6 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -131,7 +132,7 @@ class DeskLine internal constructor(
         val tasks = mutableListOf<String>()
         var failure: String? = null
         try {
-            prepare(brain)
+            prepare(brain, runId)
             current = UserWords.saidToDesk(text).ifBlank { null }
             withContext(store.meter(conversationId)) {
                 brain.reply(text, context(reply, tasks, executor(words), sink))
@@ -180,10 +181,16 @@ class DeskLine internal constructor(
     suspend fun taskOutput(taskId: String): TaskOutput = withContext(io) { DeskReports.taskOutput(store, taskId) }
 
     
+    /** Saves the question before it is answered, in the order asked. [persist] with the same run puts the answer to it. */
+    suspend fun open(turn: Turn) = opening.withLock { persist(turn) }
+
+    private val opening = Mutex()
+
+    
     suspend fun persist(turn: Turn, files: List<SharedFile> = emptyList()) {
         withContext(io) {
             try {
-                val saved = store.append(conversationId, turn, files, runEpoch = epoch)
+                val saved = store.put(conversationId, turn, files, runEpoch = epoch)
                 if (!saved && turn.via != null) throw java.io.IOException("Conversation was deleted before the reply could be saved")
             } catch (e: CancellationException) {
                 throw e
@@ -226,8 +233,10 @@ class DeskLine internal constructor(
     }
 
     
-    private suspend fun prepare(brain: DeskBrain) {
+    private suspend fun prepare(brain: DeskBrain, asking: String? = null) {
+        // The question being answered is saved already, and maybe the ones sent after it. The brain gets it as the question.
         val prior = withContext(io) { runCatching { store.turns(conversationId) }.getOrDefault(emptyList()) }
+            .takeWhile { asking == null || it.runId != asking }
         said.addAllAbsent(prior.map { UserWords.saidToDesk(it.userText) }.filter { it.isNotBlank() })
         brain.seed(prior)
     }

@@ -88,11 +88,16 @@ internal fun ConversationStore.allRecordsImpl(settingsSuffix: String): Conversat
     return ConversationStore.RecordsSnapshot(conversations, failed)
 }
 
+/** As [ConversationStore.append], but a turn of the same run that is already there is replaced where it stands. */
+internal fun ConversationStore.put(conversationId: String, turn: Turn, files: List<SharedFile>, runEpoch: Long?): Boolean =
+    synchronized(this) { appendImpl(conversationId, turn, files, runEpoch, replace = true) }
+
 internal fun ConversationStore.appendImpl(
     conversationId: String,
     turn: Turn,
     files: List<SharedFile>,
     runEpoch: Long?,
+    replace: Boolean = false,
 ): Boolean = com.shlok.ezer.diag.traceSection("Ezer:ConversationStore.append") {
     if (runEpoch != null && runEpoch != readEpoch(conversationId)) return@traceSection false
     bumpArchiveVersion(conversationId)
@@ -109,7 +114,11 @@ internal fun ConversationStore.appendImpl(
         turn.copy(editHistory = pendingEdit.second.takeLast(ConversationStore.MAX_EDIT_HISTORY))
     } else turn
     val stored = if (withEdit.atMs == null) withEdit.copy(atMs = clock()) else withEdit
-    write(conversationId, ConversationRecords.insertByTime(prior.orEmpty(), stored to files))
+    val records = prior.orEmpty()
+    val at = if (replace && stored.runId != null) records.indexOfLast { it.first.runId == stored.runId } else -1
+    write(conversationId, if (at < 0) ConversationRecords.insertByTime(records, stored to files) else records.toMutableList().also {
+        it[at] = stored.copy(editHistory = stored.editHistory.ifEmpty { records[at].first.editHistory }) to files
+    })
     true
 }
 

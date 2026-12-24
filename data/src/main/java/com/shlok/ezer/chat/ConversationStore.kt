@@ -651,15 +651,15 @@ class ConversationStore(
         return true
     }
 
-    /** Truncate [conversationId] starting at [fromTurn] (inclusive), dropping that turn and all later turns. */
+    /** Drops [fromTurn] and all later turns. [next] takes their place in the same write, so a message is never missing from the disk. */
     @Synchronized
-    fun truncateFrom(conversationId: String, fromTurn: Int): Boolean {
+    fun truncateFrom(conversationId: String, fromTurn: Int, next: Turn? = null): Boolean {
         if (safe(conversationId) in deleted) return false
         val f = file(conversationId)
         if (!f.isFile) return false
         val records = read(f) ?: return false
         if (fromTurn !in records.indices) return false
-        write(conversationId, records.take(fromTurn))
+        write(conversationId, records.take(fromTurn) + listOfNotNull(next?.let { it to emptyList() }))
         return true
     }
 
