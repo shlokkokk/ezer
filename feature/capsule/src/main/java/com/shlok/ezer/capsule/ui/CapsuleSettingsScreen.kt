@@ -143,17 +143,14 @@ fun CapsuleScreen(
             }
             GroupCard {
                 ListRow(EzerIcons.EyeOff, S.design.capsuleHideAtEdge, first = true,
-                    onClick = { flags.setCapsuleHideAtEdge(!hideAtEdge) },
                     modifier = Modifier.focusHighlightTarget(SettingsFocusKey.CAPSULE_HIDE_AT_EDGE)) {
                     EzerSwitch(hideAtEdge, flags::setCapsuleHideAtEdge, Modifier.testTag("capsule-hide-at-edge"))
                 }
                 ListRow(EzerIcons.Screens, S.design.capsuleHideFullscreen,
-                    onClick = { flags.setCapsuleHideFullscreen(!hideFullscreen) },
                     modifier = Modifier.focusHighlightTarget(SettingsFocusKey.CAPSULE_HIDE_FULLSCREEN)) {
                     EzerSwitch(hideFullscreen, flags::setCapsuleHideFullscreen, Modifier.testTag("capsule-hide-fullscreen"))
                 }
                 ListRow(EzerIcons.Apps, S.design.capsuleTileEnabled,
-                    onClick = { setQuickSettings(!quickSettings) },
                     modifier = Modifier.focusHighlightTarget(SettingsFocusKey.CAPSULE_QUICK_SETTINGS)) {
                     EzerSwitch(quickSettings, ::setQuickSettings, Modifier.testTag("capsule-quick-settings"))
                 }

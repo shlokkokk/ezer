@@ -351,22 +351,6 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                     EzerIcons.Message,
                     S.channels.telegramReceive,
                     first = true,
-                    onClick = if (actionBusy) null else ({
-                        val target = !receiving
-                        actionBusy = true
-                        actionFeedback = null
-                        scope.launch {
-                            try {
-                                withContext(Dispatchers.IO) { runtime.setEnabled(target) }
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (_: Exception) {
-                                actionFeedback = actionFailedText to false
-                            } finally {
-                                actionBusy = false
-                            }
-                        }
-                    }),
                 ) {
                     EzerSwitch(receiving, null, Modifier.testTag("telegram-enabled"), enabled = !actionBusy)
                 }

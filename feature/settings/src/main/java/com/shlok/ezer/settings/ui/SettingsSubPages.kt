@@ -59,7 +59,6 @@ internal fun SkinControls(skin: SkinSpec, onChange: (SkinSpec) -> Unit) {
     )
     ListRow(
         null, S.settings.skinAccentFollow, note = S.settings.skinAccentFollowSub,
-        onClick = { onChange(skin.copy(accentFromImage = !skin.accentFromImage)) },
     ) {
         EzerSwitch(skin.accentFromImage, { onChange(skin.copy(accentFromImage = it)) }, Modifier.testTag("skin-accent-follow"))
     }

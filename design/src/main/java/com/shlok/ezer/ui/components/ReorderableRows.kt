@@ -1,7 +1,7 @@
 package com.shlok.ezer.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -25,9 +25,12 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.shlok.ezer.platform.TouchFeedback.Moment
 import com.shlok.ezer.ui.theme.EzerIcons
+import com.shlok.ezer.ui.theme.EzerMotion
 import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.ui.theme.rememberHaptics
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -49,6 +52,7 @@ class ReorderableRowsState internal constructor(
     internal var saving by mutableStateOf(false)
     internal var ids: List<String> = emptyList()
     internal var onStart: () -> Unit = {}
+    internal var onSlot: () -> Unit = {}
     internal var onSave: suspend (List<String>) -> Boolean = { true }
     val busy: Boolean get() = saving || draggedId != null
 
@@ -68,6 +72,7 @@ class ReorderableRowsState internal constructor(
         }
         val from = current.indexOf(id)
         if (from >= 0 && target != from) {
+            onSlot()
             previewOrder = current.toMutableList().apply { add(target, removeAt(from)) }
         }
     }
@@ -85,6 +90,8 @@ fun rememberReorderableRowsState(
     state.ids = ids
     state.onStart = onStart
     state.onSave = onSave
+    val haptics = rememberHaptics()
+    state.onSlot = { haptics.perform(Moment.Slot) }
     val density = LocalDensity.current.density
     LaunchedEffect(ids, state.draggedId, state.saving, state.previewOrder) {
         if (state.draggedId == null && !state.saving && state.previewOrder == ids) state.previewOrder = null
@@ -125,9 +132,11 @@ fun ReorderableRow(
     val offset by key(ids) {
         animateFloatAsState(
             if (moving) state.dragDistance + state.scroll.value - state.startScroll else (newTop - oldTop).toFloat(),
-            tween(if (moving) 0 else 180), label = "reorder position",
+            if (moving) snap() else EzerMotion.standard(EzerTheme.reduceMotion), label = "reorder position",
         )
     }
+    val lift by animateFloatAsState(if (moving) 1f else 0f, EzerMotion.quick(EzerTheme.reduceMotion), label = "reorder lift")
+    val haptics = rememberHaptics()
     fun save(orderToSave: List<String>) {
         state.saving = true
         state.onStart()
@@ -144,7 +153,12 @@ fun ReorderableRow(
     val colors = EzerTheme.colors
     Box(
         Modifier.fillMaxWidth().zIndex(if (moving) 1f else 0f)
-            .graphicsLayer { translationY = offset; shadowElevation = if (moving) 8.dp.toPx() else 0f }
+            .graphicsLayer {
+                translationY = offset
+                shadowElevation = 10.dp.toPx() * lift
+                scaleX = 1f + 0.02f * lift
+                scaleY = 1f + 0.02f * lift
+            }
             .background(colors.surface)
             .onSizeChanged { state.heights[id] = it.height }
             .semantics {
@@ -174,10 +188,16 @@ fun ReorderableRow(
                                     state.startScroll = state.scroll.value
                                     state.pointerY = handleTop + position.y
                                     state.previewOrder = ids
+                                    haptics.perform(Moment.Lift)
                                     state.onStart()
                                 }
                             },
-                            onDragEnd = { if (state.draggedId == id) save(state.previewOrder ?: ids) },
+                            onDragEnd = {
+                                if (state.draggedId == id) {
+                                    haptics.perform(Moment.Drop)
+                                    save(state.previewOrder ?: ids)
+                                }
+                            },
                             onDragCancel = { if (state.draggedId == id) { state.draggedId = null; state.previewOrder = null } },
                         ) { change, amount ->
                             if (state.draggedId == id) {

@@ -105,7 +105,6 @@ fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
                 S.about.mirrorDownload,
                 S.about.mirrorDownloadDetail,
                 first = true,
-                onClick = if (unreadable) null else ({ scope.launch { actionError = withContext(Dispatchers.IO) { store.setEnabled(!enabled) } } }),
             ) {
                 if (!unreadable) {
                     EzerSwitch(enabled, { on ->

@@ -67,12 +67,12 @@ fun DeveloperOptionsScreen(
         GroupLabel(S.settings.devExperiments)
         GroupCard {
             DeveloperSwitches.experimental(speed).forEachIndexed { i, s ->
-                ListRow(null, s.title, s.subtitle, first = i == 0, onClick = { onSpeed(s.change(!s.checked)) }) {
+                ListRow(null, s.title, s.subtitle, first = i == 0) {
                     EzerSwitch(s.checked, { onSpeed(s.change(it)) }, Modifier.testTag("dev-${s.id}"))
                 }
             }
             if (grounding != null) {
-                ListRow(null, GroundingCopy.TITLE, GroundingCopy.subtitle(grounding.model), onClick = { onGrounding(!grounding.verified) }) {
+                ListRow(null, GroundingCopy.TITLE, GroundingCopy.subtitle(grounding.model)) {
                     EzerSwitch(grounding.verified, onGrounding, Modifier.testTag("dev-grounding-verified"))
                 }
             }

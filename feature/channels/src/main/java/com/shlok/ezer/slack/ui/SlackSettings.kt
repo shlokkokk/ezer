@@ -454,12 +454,6 @@ fun SlackSettingsScreen(
                 ListRow(
                     icon = EzerIcons.Message,
                     title = S.channels.slackReceiveTitle,
-                    onClick = {
-                        val target = !bound.enabled
-                        scope.launch {
-                            withContext(Dispatchers.IO) { runtime.setEnabled(target) }
-                        }
-                    },
                 ) {
                     EzerSwitch(
                         checked = bound.enabled,
