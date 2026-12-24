@@ -1,4 +1,4 @@
-package com.shlok.ezer.core.cap.phonedata
+package com.shlok.ezer.core.safety.gate
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

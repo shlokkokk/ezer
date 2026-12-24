@@ -18,7 +18,7 @@ import android.provider.Telephony
 import android.telephony.SmsManager
 import androidx.core.content.ContextCompat
 import com.shlok.ezer.core.device.shell.PermissionCommands
-import com.shlok.ezer.core.cap.phonedata.VerificationCode
+import com.shlok.ezer.core.safety.gate.VerificationCode
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
