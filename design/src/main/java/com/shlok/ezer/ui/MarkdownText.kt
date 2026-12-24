@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.ui.components.DrawnCheck
 import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -394,7 +395,8 @@ private fun CodeBlock(b: MdBlock.Code, style: TextStyle) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Icon(if (copied) EzerIcons.Check else EzerIcons.Copy, contentDescription = null, modifier = Modifier.size(14.dp), tint = tint)
+                    if (copied) DrawnCheck(tint, Modifier.size(14.dp))
+                    else Icon(EzerIcons.Copy, contentDescription = null, modifier = Modifier.size(14.dp), tint = tint)
                     Text(label, style = EzerType.Hint.copy(fontWeight = FontWeight.Medium), color = tint, maxLines = 1)
                 }
             }

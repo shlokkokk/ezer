@@ -1,5 +1,7 @@
 package com.shlok.ezer.task.ui
 
+import com.shlok.ezer.ui.components.DrawnCheck
+import com.shlok.ezer.ui.components.justTurned
 import com.shlok.ezer.ui.components.LoadingNote
 import androidx.compose.ui.platform.LocalContext
 import android.content.ActivityNotFoundException
@@ -256,11 +258,8 @@ private fun HeaderGroup(h: TimelineHeader, stepCount: Int, onShareRecord: () -> 
 @Composable
 private fun ResultSummaryCard(h: TimelineHeader, stepCount: Int) {
     val c = EzerTheme.colors
-    val icon = when (h.outcomeTone) {
-        TileTone.Ok -> EzerIcons.Check
-        TileTone.Bad -> EzerIcons.Close
-        else -> EzerIcons.Info
-    }
+    val watched = justTurned(h.outcomeTone == TileTone.Ok)
+    val icon = if (h.outcomeTone == TileTone.Bad) EzerIcons.Close else EzerIcons.Info
     val title = if (h.running) S.task.timelineRunning else h.outcome
     GroupCard {
         Row(
@@ -270,7 +269,8 @@ private fun ResultSummaryCard(h: TimelineHeader, stepCount: Int) {
         ) {
             val (bg, fg) = h.outcomeTone.colors(c)
             Box(Modifier.size(36.dp).background(bg, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(icon, null, Modifier.size(20.dp), tint = fg)
+                if (h.outcomeTone == TileTone.Ok) DrawnCheck(fg, Modifier.size(20.dp), draws = watched)
+                else Icon(icon, null, Modifier.size(20.dp), tint = fg)
             }
             Column(Modifier.weight(1f)) {
                 Text(title, style = EzerType.BodyStrong, color = c.ink)

@@ -71,6 +71,7 @@ import com.shlok.ezer.core.export.ExportRedactor
 import com.shlok.ezer.core.export.ExportSelection
 import com.shlok.ezer.core.export.RedactionLevel
 import com.shlok.ezer.core.screen.user.UserScreenMessage
+import com.shlok.ezer.ui.components.DrawnCheck
 import com.shlok.ezer.ui.components.ActivitySizedDialog
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
@@ -342,7 +343,7 @@ fun ExportConversationDialog(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Icon(EzerIcons.Check, null, Modifier.size(18.dp), tint = c.ok)
+                            DrawnCheck(c.ok, Modifier.size(18.dp))
                             Text(S.tools.exportDone, style = EzerType.BodyStrong, color = c.ok)
                         }
                         outcome?.takeIf { it.warnings.isNotEmpty() }?.let {

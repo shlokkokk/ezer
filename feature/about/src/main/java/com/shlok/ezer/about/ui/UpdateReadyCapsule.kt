@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.material3.TextButton
+import com.shlok.ezer.ui.components.DrawnCheck
 import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.BarIconButton
 import com.shlok.ezer.ui.components.FloatingSurface
@@ -24,7 +25,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -105,7 +105,7 @@ fun BoxScope.UpdateReadyCapsule(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(EzerIcons.Check, null, Modifier.size(24.dp), tint = c.ok)
+                DrawnCheck(c.ok, Modifier.size(24.dp))
                 Column(Modifier.weight(1f)) {
                     Text(S.about.autoUpdateReady(version = release.version), color = c.ink, style = EzerType.BodyStrong, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(S.about.updateInstall, color = c.ink3, style = EzerType.Caption, maxLines = 1, overflow = TextOverflow.Ellipsis)

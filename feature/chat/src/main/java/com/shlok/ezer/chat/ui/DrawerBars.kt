@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.components.DrawnCheck
 import com.shlok.ezer.ui.components.DirectionalIcon
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.geometry.Offset
@@ -187,10 +188,8 @@ internal fun DeleteStatusBar(batch: DeleteBatch) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (batch.finished) {
-            Icon(
-                if (batch.failed == 0) EzerIcons.Check else EzerIcons.Exclaim, null, Modifier.size(14.dp),
-                tint = if (batch.failed == 0) c.ok else c.bad,
-            )
+            if (batch.failed == 0) DrawnCheck(c.ok, Modifier.size(14.dp))
+            else Icon(EzerIcons.Exclaim, null, Modifier.size(14.dp), tint = c.bad)
         }
         Text(text, style = EzerType.Hint, color = c.ink2, maxLines = 2)
     }
