@@ -233,14 +233,12 @@ fun McpCustomServerScreen(
                             ListRow(
                                 null,
                                 S.mcp.serversUseOauth,
-                                onClick = if (busy) null else ({ oauth = !oauth; feedback = null }),
                             ) {
                                 EzerSwitch(oauth, { oauth = it; feedback = null }, enabled = !busy)
                             }
                             ListRow(
                                 null,
                                 S.mcp.serversAllowLocalHttp,
-                                onClick = if (busy) null else ({ allowLocal = !allowLocal; feedback = null }),
                             ) {
                                 EzerSwitch(allowLocal, { allowLocal = it; feedback = null }, enabled = !busy)
                             }
@@ -355,7 +353,6 @@ fun McpCustomServerScreen(
                         ListRow(
                             null,
                             S.mcp.serversTrustAnnotations,
-                            onClick = if (busy) null else ({ trustAnnotations = !trustAnnotations; feedback = null }),
                         ) {
                             EzerSwitch(trustAnnotations, { trustAnnotations = it; feedback = null }, enabled = !busy)
                         }

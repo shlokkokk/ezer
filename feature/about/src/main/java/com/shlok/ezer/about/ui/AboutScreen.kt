@@ -130,7 +130,6 @@ fun AboutScreen(
                 EzerIcons.Download,
                 S.about.autoUpdate,
                 S.about.autoUpdateDetail,
-                onClick = { onAutoUpdate(!autoUpdate) },
             ) {
                 EzerSwitch(autoUpdate, onAutoUpdate, Modifier.testTag("auto-update-switch"))
             }

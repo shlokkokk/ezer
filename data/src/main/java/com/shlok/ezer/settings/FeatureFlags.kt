@@ -41,6 +41,10 @@ class FeatureFlags(internal val prefs: SharedPreferences) {
     fun skinChanges(): Flow<SkinSpec> = appearance.skinChanges()
     fun setSkin(spec: SkinSpec) = appearance.setSkin(spec)
 
+    fun touchFeedback(): Boolean = appearance.touchFeedback()
+    fun touchFeedbackChanges(): Flow<Boolean> = appearance.touchFeedbackChanges()
+    fun setTouchFeedback(on: Boolean) = appearance.setTouchFeedback(on)
+
     fun logoVersion(): Long = appearance.logoVersion()
     fun logoVersionChanges(): Flow<Long> = appearance.logoVersionChanges()
     fun setLogoVersion(version: Long) = appearance.setLogoVersion(version)

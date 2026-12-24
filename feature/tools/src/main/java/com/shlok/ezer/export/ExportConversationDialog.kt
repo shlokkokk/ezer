@@ -374,12 +374,12 @@ fun ExportConversationDialog(
                         item(key = "options") {
                             Spacer(Modifier.height(14.dp))
                             Column(Modifier.fillMaxWidth().clip(EzerShapes.Card).background(c.fill)) {
-                                ListRow(null, S.tools.exportIncludeToolSteps, first = true, onClick = { toolSteps = !toolSteps }) { EzerSwitch(toolSteps, { toolSteps = it }) }
-                                ListRow(null, S.tools.exportIncludeAttachments, first = false, onClick = { attachments = !attachments }) { EzerSwitch(attachments, { attachments = it }) }
-                                ListRow(null, S.tools.exportIncludeScreens, first = false, onClick = { screens = !screens }) { EzerSwitch(screens, { screens = it }) }
-                                ListRow(null, S.tools.exportIncludeTimestamps, first = false, onClick = { timestamps = !timestamps }) { EzerSwitch(timestamps, { timestamps = it }) }
-                                ListRow(null, S.tools.exportIncludeModel, first = false, onClick = { model = !model }) { EzerSwitch(model, { model = it }) }
-                                ListRow(null, S.tools.exportRedactPii, first = false, onClick = { pii = !pii }) { EzerSwitch(pii, { pii = it }) }
+                                ListRow(null, S.tools.exportIncludeToolSteps, first = true) { EzerSwitch(toolSteps, { toolSteps = it }) }
+                                ListRow(null, S.tools.exportIncludeAttachments, first = false) { EzerSwitch(attachments, { attachments = it }) }
+                                ListRow(null, S.tools.exportIncludeScreens, first = false) { EzerSwitch(screens, { screens = it }) }
+                                ListRow(null, S.tools.exportIncludeTimestamps, first = false) { EzerSwitch(timestamps, { timestamps = it }) }
+                                ListRow(null, S.tools.exportIncludeModel, first = false) { EzerSwitch(model, { model = it }) }
+                                ListRow(null, S.tools.exportRedactPii, first = false) { EzerSwitch(pii, { pii = it }) }
                             }
                             if (bundle) {
                                 Spacer(Modifier.height(8.dp))

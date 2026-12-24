@@ -45,6 +45,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -355,10 +356,11 @@ fun ListRow(
     val noteInCard = rememberCardNote(title, note)
     val iconShown = if (brandTile != null) AlwaysShowIcon else rememberCardIcon(icon)
     val sub = listOfNotNull(subtitle?.takeIf { it.isNotEmpty() }, note?.takeIf { !noteInCard && it.isNotEmpty() }).joinToString("\n").ifEmpty { null }
+    val rowSwitch = remember { RowSwitch() }
     RowSlots(
         modifier.fillMaxWidth()
             .topHairline(first, c.hair) { if (icon != null && iconShown()) TextStartWithIcon else TextStartPlain }
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else if (rowSwitch.present) rowSwitch.target() else Modifier)
             .heightIn(min = EzerSize.RowMin)
             .padding(horizontal = 16.dp),
         icon = {
@@ -384,11 +386,13 @@ fun ListRow(
             }
         },
         trailing = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(RowGap),
-                content = trailing,
-            )
+            CompositionLocalProvider(LocalRowSwitch provides rowSwitch.takeIf { onClick == null }) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(RowGap),
+                    content = trailing,
+                )
+            }
         },
     )
 }

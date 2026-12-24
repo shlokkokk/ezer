@@ -20,6 +20,7 @@ object SettingsFocusKey {
     const val ACCENT_COLOR = "accent_color"
     const val BACKGROUND_SKIN = "background_skin"
     const val CUSTOM_LOGO = "custom_logo"
+    const val TOUCH_FEEDBACK = "touch_feedback"
     const val APP_LANGUAGE = "app_language"
 
     const val CAPSULE_IDLE_OPACITY = "capsule_idle_opacity"
@@ -51,6 +52,7 @@ object SettingsFocusKey {
         ACCENT_COLOR,
         BACKGROUND_SKIN,
         CUSTOM_LOGO,
+        TOUCH_FEEDBACK,
         APP_LANGUAGE,
         CAPSULE_IDLE_OPACITY,
         CAPSULE_CARD_SIZE,

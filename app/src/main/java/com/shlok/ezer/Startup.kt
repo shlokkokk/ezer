@@ -1,5 +1,6 @@
 package com.shlok.ezer
 
+import android.content.Context
 import android.text.format.DateFormat
 import com.shlok.ezer.cap.phone.a11y.ArabicScriptOcr
 import com.shlok.ezer.cap.phone.a11y.PhoneOcr
@@ -37,6 +38,7 @@ import com.shlok.ezer.i18n.LanguagePacks
 import com.shlok.ezer.i18n.ClockFormat
 import com.shlok.ezer.media.BitmapImageOps
 import com.shlok.ezer.miniapp.NoticeFeedListener
+import com.shlok.ezer.platform.TouchFeedback
 import com.shlok.ezer.settings.DeviceDirectoryStore
 import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.settings.NetProxyStore
@@ -81,7 +83,7 @@ internal fun runStartup(
 
 /** Everything `EzerApp.onCreate` does, in order. Later steps rely on earlier ones, so a new step needs a reason for its place. */
 internal fun EzerApp.startupSteps(): List<StartupStep> = listOf(
-    StartupStep("module links") { linkModules() },
+    StartupStep("module links") { linkModules(this) },
     StartupStep("log init") { EzerLog.init(filesDir) },
     StartupStep("crash guard") { CrashGuard.install(this) { if (BuildConfig.DEBUG) keepLogOutside() } },
     StartupStep("app history") { startHistory() },
@@ -159,8 +161,9 @@ internal fun EzerApp.startupSteps(): List<StartupStep> = listOf(
 )
 
 /** Gives the lower modules what only the app can put together. Comes first: a later step may already use it. */
-private fun linkModules() {
+private fun linkModules(context: Context) {
     animatorScaleProvider = TaskRecovery::userAnimatorScale
+    TouchFeedback.enabled = FeatureFlags.get(context)::touchFeedback
     appearanceProvider = { rememberAppearance() }
     sandboxProxyProvider = { NetProxyStore.get(it).get() }
     recoveryAccessFactory = { RecoverySettings(RecoverySettings.prefs(it)) }

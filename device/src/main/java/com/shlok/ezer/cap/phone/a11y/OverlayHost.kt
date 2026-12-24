@@ -2,6 +2,7 @@ package com.shlok.ezer.cap.phone.a11y
 
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.i18n.AppLanguage
+import com.shlok.ezer.platform.TouchFeedback
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.PixelFormat
@@ -10,7 +11,6 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.view.Choreographer
-import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
@@ -587,7 +587,7 @@ internal class OverlayFrame(context: Context) : FrameLayout(context) {
         val h = hold ?: return
         if (!tracking || dragging || gesture.timeout() != HoldGesture.Kind.Hold) return
         holding = true
-        if (h.haptic) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+        if (h.haptic) TouchFeedback.perform(this, TouchFeedback.Moment.LongPress)
         val now = SystemClock.uptimeMillis()
         val cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
         ownCancel = true

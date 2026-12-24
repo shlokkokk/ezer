@@ -606,10 +606,8 @@ private fun Way(icon: ImageVector, title: String, tag: String, content: @Composa
 internal fun ColumnScope.ConnectOther(ui: ConnectAiUi, a: ConnectActions) {
     GroupLabel(S.mcp.connectNearGroup)
     GroupCard(note = if (ui.wifi) S.mcp.wifiFoot else null) {
-        ListRow(EzerIcons.Usb, S.mcp.usbTitle, S.mcp.usbSub, first = true,
-            onClick = { a.usb(!ui.usb) }) { EzerSwitch(ui.usb, a.usb, Modifier.testTag("mcp-usb")) }
-        ListRow(EzerIcons.Wifi, S.mcp.networkTitle, S.mcp.wifiSub,
-            onClick = { a.wifi(!ui.wifi) }) { EzerSwitch(ui.wifi, a.wifi, Modifier.testTag("mcp-enabled")) }
+        ListRow(EzerIcons.Usb, S.mcp.usbTitle, S.mcp.usbSub, first = true) { EzerSwitch(ui.usb, a.usb, Modifier.testTag("mcp-usb")) }
+        ListRow(EzerIcons.Wifi, S.mcp.networkTitle, S.mcp.wifiSub) { EzerSwitch(ui.wifi, a.wifi, Modifier.testTag("mcp-enabled")) }
         (ui.server as? McpServerState.Failed)?.takeIf { ui.local }?.let { f ->
             ListRow(EzerIcons.Exclaim, S.mcp.failed(message = f.message), tone = TileTone.Bad) {
                 Pill(S.mcp.changePort, a.fixPort)

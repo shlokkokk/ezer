@@ -115,7 +115,6 @@ fun PhoneOpsScreen(
                 val label = S.settings.splashSkip
                 ListRow(
                     EzerIcons.TouchControl, label, S.settings.splashSkipSub, first = takeFirst(),
-                    onClick = { change(!splashSkip) },
                     modifier = Modifier.focusHighlightTarget(SettingsFocusKey.SPLASH_SKIP),
                 ) {
                     EzerSwitch(splashSkip, change, Modifier.semantics { contentDescription = label })

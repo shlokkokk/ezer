@@ -437,7 +437,6 @@ fun PlanEditorDialog(
                                     icon = null,
                                     title = S.task.plansSmartCondition,
                                     subtitle = S.task.plansConditionPlaceholder,
-                                    onClick = { onConditionChange(!conditionExpanded) },
                                 ) {
                                     EzerSwitch(
                                         checked = conditionExpanded,
@@ -539,7 +538,6 @@ fun PlanEditorDialog(
                                     icon = null,
                                     title = S.task.plansWhenIdle,
                                     subtitle = S.task.plansWhenIdleSub,
-                                    onClick = { draft = draft.copy(whenIdle = !draft.whenIdle) },
                                 ) {
                                     EzerSwitch(draft.whenIdle, { draft = draft.copy(whenIdle = it) }, Modifier.testTag("plan-editor-idle"))
                                 }
@@ -549,10 +547,6 @@ fun PlanEditorDialog(
                                     icon = null,
                                     title = S.task.plansPreauthCallTitle,
                                     subtitle = S.task.plansPreauthCallSub,
-                                    onClick = {
-                                        callPreauthExpanded = !callPreauthExpanded
-                                        if (!callPreauthExpanded) draft = draft.copy(preauthorizedCallNumber = "")
-                                    },
                                 ) {
                                     EzerSwitch(
                                         checked = callPreauthExpanded,

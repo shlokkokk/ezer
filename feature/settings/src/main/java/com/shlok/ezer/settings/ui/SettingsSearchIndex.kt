@@ -110,6 +110,7 @@ internal object SettingsSearchIndex {
         pageItem(SettingsPage.Language, SettingsFocusKey.ACCENT_COLOR, S.settings::accentGroup, listOf(APP, S.settings::languageAppearance)),
         pageItem(SettingsPage.Language, SettingsFocusKey.BACKGROUND_SKIN, S.settings::skinGroup, listOf(APP, S.settings::languageAppearance)),
         pageItem(SettingsPage.Language, SettingsFocusKey.CUSTOM_LOGO, S.settings::logoGroup, listOf(APP, S.settings::languageAppearance)),
+        pageItem(SettingsPage.Language, SettingsFocusKey.TOUCH_FEEDBACK, S.settings::touchFeedback, listOf(APP, S.settings::languageAppearance)),
         pageItem(SettingsPage.Language, SettingsFocusKey.APP_LANGUAGE, S.settings::languageTitle, listOf(APP, S.settings::languageAppearance)),
 
         SettingsSearchEntry("personas", SettingsDestination.Personas, S.design::personaTitle, listOf(ASSISTANT), SettingsRequirement.Personas),

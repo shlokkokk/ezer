@@ -1142,6 +1142,10 @@ appearance_light:
   text: "Always light"
 appearance_dark:
   text: "Always dark"
+touch_feedback:
+  text: "Touch feedback"
+touch_feedback_note:
+  text: "A short vibration when you flip a switch or move something."
 accent_group:
   text: "Accent color"
 accent_default:

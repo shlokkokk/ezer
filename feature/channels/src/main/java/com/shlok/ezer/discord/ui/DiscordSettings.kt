@@ -407,12 +407,6 @@ fun DiscordSettingsScreen(
                 ListRow(
                     icon = EzerIcons.Message,
                     title = S.channels.discordReceiveTitle,
-                    onClick = {
-                        val target = !bound.enabled
-                        scope.launch {
-                            withContext(Dispatchers.IO) { runtime.setEnabled(target) }
-                        }
-                    },
                 ) {
                     EzerSwitch(
                         checked = bound.enabled,

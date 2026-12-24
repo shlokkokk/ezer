@@ -163,7 +163,7 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
             ListRow(
                 EzerIcons.Download, label, first = true,
                 detail = if (download && shell == null) S.chat.deviceDirsDisconnected else null,
-                detailColor = c.warn, onClick = if (busy) null else ({ change(!download) }),
+                detailColor = c.warn,
             ) {
                 EzerSwitch(download, change, Modifier.semantics { contentDescription = label }, enabled = !busy)
             }
@@ -190,7 +190,6 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
                     ListRow(
                         EzerIcons.Shield, label, first = true,
                         subtitle = if (supported) null else S.chat.deviceDirsProviderReadOnly,
-                        onClick = if (supported && !busy) ({ change(!grant.writable) }) else null,
                     ) {
                         EzerSwitch(grant.writable, change, Modifier.semantics { contentDescription = label }, enabled = supported && !busy)
                     }

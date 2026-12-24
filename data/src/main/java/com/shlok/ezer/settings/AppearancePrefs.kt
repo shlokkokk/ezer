@@ -56,6 +56,15 @@ class AppearancePrefs(private val prefs: SharedPreferences) {
             .commit()
     }
 
+    /** Short vibrations when a switch flips or something is moved. Android's own setting still comes first. */
+    fun touchFeedback(): Boolean = prefs.getBoolean(TOUCH_FEEDBACK, true)
+
+    fun touchFeedbackChanges(): Flow<Boolean> = prefs.changesFlow(setOf(TOUCH_FEEDBACK), ::touchFeedback)
+
+    fun setTouchFeedback(on: Boolean) {
+        prefs.edit().putBoolean(TOUCH_FEEDBACK, on).apply()
+    }
+
     fun logoVersion(): Long = prefs.getLong(LOGO_VERSION, 0L)
 
     fun logoVersionChanges(): Flow<Long> = prefs.changesFlow(setOf(LOGO_VERSION), ::logoVersion)
@@ -74,6 +83,7 @@ class AppearancePrefs(private val prefs: SharedPreferences) {
         private const val SKIN_FOCUS = "skin_focus"
         private const val SKIN_ACCENT_FOLLOW = "skin_accent_follow"
         private const val SKIN_HUE = "skin_hue"
+        private const val TOUCH_FEEDBACK = "touch_feedback"
         private const val LOGO_VERSION = "logo_version"
         private val SKIN_KEYS = setOf(SKIN_VERSION, SKIN_SCRIM, SKIN_BLUR, SKIN_FOCUS, SKIN_ACCENT_FOLLOW, SKIN_HUE)
 

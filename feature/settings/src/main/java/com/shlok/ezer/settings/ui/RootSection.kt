@@ -74,12 +74,12 @@ fun RootSection(
         ListRow(
             EzerIcons.Terminal, PhoneSetupCopy.ROOT_COMMANDS, PhoneSetupCopy.rootCommandsLine(state.commands, state.commandsGrant), first = true,
             tone = if (state.commands) TileTone.Warn else TileTone.Neutral,
-            onClick = if (state.commandsGrant == RootGrant.Pending) null else ({ commandsTo(!state.commands) }),
         ) {
             EzerSwitch(
                 state.commands,
-                if (state.commandsGrant == RootGrant.Pending) ({ _ -> }) else commandsTo,
+                commandsTo,
                 Modifier.testTag("root-commands"),
+                enabled = state.commandsGrant != RootGrant.Pending,
             )
         }
     }

@@ -50,6 +50,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.Icon
+import com.shlok.ezer.ui.components.EzerSwitch
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.ListRow
@@ -158,6 +159,13 @@ fun LanguageScreen(language: String?, onLanguage: (String?) -> Unit, onBack: () 
                     LogoImage.clear(context)
                     flags.setLogoVersion(0L)
                 })
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        GroupCard(note = S.settings.touchFeedbackNote) {
+            val touchFeedback by remember(flags) { flags.touchFeedbackChanges() }.collectAsStateWithLifecycle(flags.touchFeedback())
+            ListRow(null, S.settings.touchFeedback, first = true, modifier = Modifier.focusHighlightTarget(SettingsFocusKey.TOUCH_FEEDBACK)) {
+                EzerSwitch(touchFeedback, flags::setTouchFeedback, Modifier.testTag("touch-feedback"))
             }
         }
         GroupLabel(S.settings.languageTitle)

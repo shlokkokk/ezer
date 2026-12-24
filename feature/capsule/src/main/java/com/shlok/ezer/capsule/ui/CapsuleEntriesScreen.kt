@@ -144,7 +144,6 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
         GroupCard(note = S.capsule.entriesHoldToTalkFoot) {
             ListRow(
                 EzerIcons.Mic, S.design.capsuleEntriesHoldToTalk, first = true,
-                onClick = { flags.setCapsuleHoldToTalk(!holdToTalk) },
                 modifier = Modifier.focusHighlightTarget(SettingsFocusKey.CAPSULE_HOLD_TO_TALK),
             ) {
                 EzerSwitch(holdToTalk, flags::setCapsuleHoldToTalk, Modifier.testTag("capsule-hold-to-talk"))

@@ -45,13 +45,6 @@ internal fun ChannelGroupMentionSection(
             icon = EzerIcons.Chats,
             title = S.channels.channelGroupAllowTitle,
             first = true,
-            onClick = if (enabled) ({
-                val next = !policy.allowGroupMentions
-                onPolicyChange(
-                    if (next) policy.copy(allowGroupMentions = true)
-                    else ChannelGroupPolicy(),
-                )
-            }) else null,
         ) {
             EzerSwitch(
                 checked = policy.allowGroupMentions,
@@ -70,15 +63,6 @@ internal fun ChannelGroupMentionSection(
                 icon = EzerIcons.Person,
                 title = S.channels.channelGroupAnyoneTitle,
                 subtitle = S.channels.channelGroupAnyoneSub,
-                onClick = if (enabled) ({
-                    val next = !policy.allowAnyone
-                    onPolicyChange(
-                        policy.copy(
-                            allowAnyone = next,
-                            allowNonOwnerPhoneTasks = if (next) policy.allowNonOwnerPhoneTasks else false,
-                        ),
-                    )
-                }) else null,
             ) {
                 EzerSwitch(
                     checked = policy.allowAnyone,
@@ -98,13 +82,6 @@ internal fun ChannelGroupMentionSection(
                 ListRow(
                     icon = EzerIcons.Phone,
                     title = S.channels.channelGroupPhoneOthersTitle,
-                    onClick = if (enabled) ({
-                        if (policy.allowNonOwnerPhoneTasks) {
-                            onPolicyChange(policy.copy(allowNonOwnerPhoneTasks = false))
-                        } else {
-                            confirmPhoneTasks = true
-                        }
-                    }) else null,
                 ) {
                     EzerSwitch(
                         checked = policy.allowNonOwnerPhoneTasks,

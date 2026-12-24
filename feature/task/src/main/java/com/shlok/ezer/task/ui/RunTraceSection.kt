@@ -134,8 +134,7 @@ private fun TraceExportControls(archive: TraceArchive) {
             result = saveTrace(archive, false) { context.contentResolver.openOutputStream(uri) }
         }
     }
-    ListRow(null, S.task.traceAttach, note = S.task.traceAttachHint,
-        onClick = { includeBody = !includeBody }) { EzerSwitch(includeBody, null) }
+    ListRow(null, S.task.traceAttach, note = S.task.traceAttachHint) { EzerSwitch(includeBody, { includeBody = it }) }
     ListRow(EzerIcons.Doc, S.task.traceSave, onClick = {
         if (includeBody) zip.launch("ezer-trace-${archive.runId}.zip") else proto.launch("ezer-trace-${archive.runId}.pb")
     }) { RowChevron() }
@@ -165,7 +164,7 @@ fun TraceSettingsRows() {
         traceEnabled = traces.enabled
     }
 
-    ListRow(null, S.task.traceSwitch, S.task.traceSwitchDetail, first = true, onClick = { onTrace(!traceEnabled) }) {
+    ListRow(null, S.task.traceSwitch, S.task.traceSwitchDetail, first = true) {
         EzerSwitch(traceEnabled, ::onTrace, Modifier.testTag("dev-trace"))
     }
     ListRow(null, S.task.traceStorageLimit, S.task.traceStorageHint, onClick = { editingLimit = true }) {

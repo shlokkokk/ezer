@@ -126,7 +126,7 @@ fun ProactiveScreen(
 
     PageScaffold(S.design.proactiveTitle, onBack) {
         GroupCard {
-            ListRow(null, S.proactive.switch, first = true, onClick = { toggle(!enabled) }) {
+            ListRow(null, S.proactive.switch, first = true) {
                 EzerSwitch(enabled, toggle, Modifier.testTag("proactive-switch"))
             }
             if (enabled) when {

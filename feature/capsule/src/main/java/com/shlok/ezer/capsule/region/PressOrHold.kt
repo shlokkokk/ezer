@@ -1,6 +1,5 @@
 package com.shlok.ezer.capsule.region
 
-import android.view.HapticFeedbackConstants
 import android.view.View
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -10,6 +9,7 @@ import kotlin.math.hypot
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.shlok.ezer.platform.TouchFeedback
 
 internal fun Modifier.pressOrHold(view: View, onClick: () -> Unit, onLongPress: () -> Unit): Modifier = pointerInput(Unit) {
     val slop = viewConfiguration.touchSlop
@@ -23,7 +23,7 @@ internal fun Modifier.pressOrHold(view: View, onClick: () -> Unit, onLongPress: 
             val job = scope.launch {
                 delay(timeout)
                 if (press.longPress()) {
-                    view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                    TouchFeedback.perform(view, TouchFeedback.Moment.LongPress)
                     onLongPress()
                 }
             }
