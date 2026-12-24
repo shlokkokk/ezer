@@ -195,6 +195,7 @@ private fun PackScreen(tag: String, state: TranslationState?, language: String?,
             TranslationState.Stage.NoModel -> FooterNote(S.settings.packNoModel, color = EzerTheme.colors.bad)
             TranslationState.Stage.Failed -> FooterNote(state.problem?.takeIf { it.isNotBlank() }?.let { S.settings.packFailed(reason = it) } ?: S.settings.packFailedPlain, color = EzerTheme.colors.bad)
             TranslationState.Stage.Finished -> if (state.refused > 0) FooterNote(S.settings.packRefused(count = state.refused))
+            TranslationState.Stage.Running -> if (state.waiting) FooterNote(S.settings.packWaiting)
             else -> facts?.first?.takeIf { it.isNotEmpty() }?.let { FooterNote(S.settings.packBy(name = it)) }
         }
         if (facts != null) GroupCard {

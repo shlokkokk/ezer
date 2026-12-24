@@ -988,6 +988,8 @@ pack_translating:
 pack_progress:
   text: "{done} of {total} texts"
   args: { done: number, total: number }
+pack_waiting:
+  text: "Your model's service takes only so many requests a minute. Ezer goes on by itself in about a minute."
 pack_stop:
   text: "Stop"
 pack_continue:

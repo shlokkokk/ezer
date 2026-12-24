@@ -1,5 +1,7 @@
 package com.shlok.ezer.settings.ui.language
 
+import kotlinx.coroutines.test.advanceTimeBy
+import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
@@ -49,7 +51,7 @@ class TranslationWorkTest {
         }
     }
 
-    private fun TestScope.work(model: ChatModel?) = TranslationWork(packs, marker, backgroundScope, { model }, { shown += it })
+    private fun TestScope.work(model: ChatModel?) = TranslationWork(packs, marker, backgroundScope, { model }, { shown += it }, now = { testScheduler.currentTime })
 
     @Test fun translatesEverythingAndShowsItOnce() = runTest {
         val work = work(Fake())
@@ -76,6 +78,51 @@ class TranslationWorkTest {
         assertEquals(60, state.total)
         assertEquals(2, again.asked.get())
         assertEquals(100, packs.read("hi")!!.lines.size)
+    }
+
+    @Test fun aLimitByTheMinuteIsWaitedForAndTheRestGoesOneByOne() = runTest {
+        var left = 2 // The service refuses twice, whoever asks.
+        val model = Fake(good = 1) { if (left-- > 0) throw ModelError.RateLimited(null) }
+        val work = work(model).apply { start("hi"); runCurrent() }
+        assertTrue(work.state.value!!.running)
+        assertTrue(work.state.value!!.waiting)
+        assertEquals("kept while waiting", 40, packs.read("hi")!!.lines.size)
+        advanceTimeBy(59_000)
+        assertEquals("nothing is asked within the minute", 2, model.asked.get())
+        advanceTimeBy(62_000) // The second refusal costs another minute.
+        assertEquals(TranslationState("hi", 100, 100, TranslationState.Stage.Finished), work.state.value)
+    }
+
+    @Test fun aLimitByTheDayEndsAfterSomeMinutesAndKeepsWhatIsThere() = runTest {
+        val model = Fake(good = 1) { throw ModelError.RateLimited(null) }
+        val work = work(model).apply { start("hi"); runCurrent() }
+        advanceTimeBy(20 * 60_000)
+        assertEquals(TranslationState.Stage.Failed, work.state.value!!.stage)
+        assertFalse(work.state.value!!.waiting)
+        assertEquals(40, packs.read("hi")!!.lines.size)
+        assertEquals("the part that is there is shown", listOf("hi"), shown)
+        assertTrue("asked ${model.asked.get()} times", model.asked.get() <= 7)
+    }
+
+    @Test fun anErrorDoesNotThrowAwayARequestThatIsUnderWay() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        var first = true
+        val work = work(Fake(good = 0) { if (first) { first = false; gate.await() } else throw ModelError.QuotaExceeded() })
+        work.start("hi")
+        runCurrent()
+        assertTrue(work.state.value!!.running)
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(TranslationState.Stage.Failed, work.state.value!!.stage)
+        assertEquals(40, packs.read("hi")!!.lines.size)
+    }
+
+    @Test fun stoppingWhileWaitingStopsAtOnce() = runTest {
+        val work = work(Fake(good = 1) { throw ModelError.RateLimited(null) }).apply { start("hi"); runCurrent() }
+        work.stop()
+        runCurrent()
+        assertEquals(TranslationState.Stage.Stopped, work.state.value!!.stage)
+        assertFalse(work.state.value!!.waiting)
     }
 
     @Test fun afterTheEndOfTheProcessItGoesOn() = runTest {
