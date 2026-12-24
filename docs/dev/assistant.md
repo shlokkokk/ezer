@@ -42,17 +42,18 @@ At the bottom of the floating capsule settings page is a "Set as default digital
 Off by default. The row is below "Default digital assistant", because Android lets only the assistant start a microphone service from the background.
 
 - **Settings** (`WakePrefs`): the words, and when to listen (while the app is open, while charging, always). Without words of their own the phrase is "Hey" and the name of the assistant. The two settings are separate.
-- **Rules** (`WakeRules` in `core/src/main/kotlin/com/shlok/ezer/core/voice`): the one place that decides. It pauses while the phone is locked, in calls, while anything else records, while Ezer reads something aloud, in the battery saver (unless charging) and when the phone is warm.
+- **Rules** (`WakeRules` in `core/src/main/kotlin/com/shlok/ezer/core/voice`): the one place that decides. It pauses while the phone is locked (unless allowed), in calls, while anything else records, while Ezer reads something aloud, in the battery saver (unless charging) and when the phone is warm.
 - **Listening** (`WakeEar`): a small sherpa-onnx keyword model (GigaSpeech, 3.3M parameters, about 5 MB, in `voice/src/main/assets/wake/`). `WakePhrase` cuts any English words into the pieces that model knows, so a new phrase needs no training. `SoundGate` keeps the model asleep in a quiet room.
 - **Your voice** (`WakeEar.learn`): the same model writes down what it hears when the user says the phrase three times ("hey as her" for "Hey Ezer"), and Ezer listens for that too. Only those letters are saved, no sound. `WakePhrase.taught` refuses coughs and other words.
 - **Privacy**: sound stays in memory for about a second and is never written down or sent before the phrase is heard. Android shows the microphone dot the whole time.
 - **After the phrase**: the panel opens and listens. The screen is shown but not attached, and the words stay readable for 2.5 seconds before they are sent, because a phrase can be heard by mistake. Touching the text or closing the panel stops it.
+- **On the locked phone**: one choice of three (`WhileLocked`). With "Listen, then wait for me" the screen turns on and the panel listens. The words wait in `LockedWords`, in memory and for two minutes, and are sent after the user unlocked. With "Listen and unlock" they are sent at once, and the task uses the same unlocking as every other one ("Wake and unlock"). That yes needs the fingerprint or screen lock, and belongs to the PIN saved at that moment (`WakePrefs.mayUnlock`): another PIN, or a backup on another phone, starts without it. `AssistantSession.send` checks it for everything sent from the panel, not only for the phrase.
 - **Restart**: `EzerVoiceInteractionService.onReady` starts it again after a restart of the phone. If the system refuses, the settings row says that it is not listening.
 
 ## Not done
 
 - Content an app actively hands to the assistant (URLs, structured data) is not used.
-- Not shown on the lock screen.
+- Cannot be opened by hand on the lock screen, only by the phrase.
 - The manifest's `voice-interaction-service` has no attribute to separately switch "screen structure / screenshot" on or off; whether they are provided depends on how it was called up and on system settings.
 
 ## Verification

@@ -23,6 +23,7 @@ import android.os.Looper
 import android.os.PowerManager
 import com.shlok.ezer.assist.EzerVoiceInteractionService
 import com.shlok.ezer.assistant.AssistantRole
+import com.shlok.ezer.assistant.LockedWords
 import com.shlok.ezer.core.voice.WakePhrase
 import com.shlok.ezer.core.voice.WakeRules
 import com.shlok.ezer.core.voice.WakeSituation
@@ -71,7 +72,10 @@ class WakeService : Service() {
         }
     }
     private val events = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = check()
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == Intent.ACTION_USER_PRESENT) LockedWords.take()?.let(EzerVoiceInteractionService::goOn)
+            check()
+        }
     }
     private val thermal = PowerManager.OnThermalStatusChangedListener { main.post(::check) }
 
@@ -122,6 +126,7 @@ class WakeService : Service() {
             appOpen = visible(this).value,
             charging = getSystemService(BatteryManager::class.java).isCharging,
             locked = getSystemService(KeyguardManager::class.java).isKeyguardLocked,
+            whileLocked = prefs.whileLocked(),
             batterySaver = power.isPowerSaveMode,
             hot = power.currentThermalStatus >= PowerManager.THERMAL_STATUS_MODERATE,
             micInUse = othersRecord,
@@ -180,7 +185,7 @@ class WakeService : Service() {
                 failures = 0
                 val tried = heard.subscriptionCount.value > 0
                 pause(if (tried) AFTER_TRY_MS else AFTER_HEARD_MS)
-                if (tried) heard.tryEmit(Unit) else EzerVoiceInteractionService.wake()
+                if (tried) heard.tryEmit(Unit) else { lightUp(); EzerVoiceInteractionService.wake() }
             }
             WakeEar.End.Stopped -> Unit
             // Another app may hold the microphone without the system telling. Try again, less and less often.
@@ -188,6 +193,15 @@ class WakeService : Service() {
             WakeEar.End.NoModel -> { _state.value = WakeState.NoPhrase; stopSelf(); return }
         }
         check()
+    }
+
+    /** The answer to the phrase must be seen, and the lock screen goes dark again after a few seconds. */
+    private fun lightUp() {
+        val power = getSystemService(PowerManager::class.java)
+        if (power.isInteractive && !getSystemService(KeyguardManager::class.java).isKeyguardLocked) return
+        @Suppress("DEPRECATION")
+        runCatching { power.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP, "ezer:wake-phrase").acquire(LIGHT_MS) }
+            .onFailure { EzerLog.w(TAG, "the screen did not turn on", it) }
     }
 
     private fun pause(ms: Long) { quietUntil = android.os.SystemClock.elapsedRealtime() + ms }
@@ -233,6 +247,7 @@ class WakeService : Service() {
         private const val AFTER_HEARD_MS = 3_000L
         private const val AFTER_TRY_MS = 300L
         private const val RETRY_MS = 2_000L
+        private const val LIGHT_MS = 20_000L
 
         private val _state = MutableStateFlow(WakeState.Off)
         val state: StateFlow<WakeState> = _state.asStateFlow()

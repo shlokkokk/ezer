@@ -12,6 +12,8 @@ data class WakeSituation(
     val appOpen: Boolean = false,
     val charging: Boolean = false,
     val locked: Boolean = false,
+    /** The owner wants it to listen on the lock screen too. */
+    val whileLocked: Boolean = false,
     val batterySaver: Boolean = false,
     val hot: Boolean = false,
     /** A call, a recording, a video app or Ezer's own dictation. */
@@ -32,7 +34,7 @@ object WakeRules {
         !s.phraseUsable -> WakeState.NoPhrase
         s.micInUse || s.inCall -> WakeState.MicInUse
         s.ezerSpeaks -> WakeState.EzerSpeaks
-        s.locked -> WakeState.Locked
+        s.locked && !s.whileLocked -> WakeState.Locked
         s.choice == WakeWhen.AppOpen && !s.appOpen -> WakeState.WaitsForApp
         s.choice == WakeWhen.Charging && !s.charging -> WakeState.WaitsForCharger
         s.hot -> WakeState.Hot

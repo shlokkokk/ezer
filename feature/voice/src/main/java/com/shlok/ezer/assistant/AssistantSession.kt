@@ -141,7 +141,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         sending?.cancel()
         woken = args?.getBoolean(EXTRA_LISTEN) == true
         // The phrase may have been heard by mistake: then the screen is only sent after a tap.
-        ui.attach = !woken
+        ui.attach = !woken && args?.getString(EXTRA_WORDS) == null
         waiting?.cancel()
         if (ui.collecting) waiting = scope.launch {
             delay(WAIT_MS)
@@ -156,6 +156,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
             // Hands-free: no second tap is needed after the last word.
             tapMode = false
         }
+        args?.getString(EXTRA_WORDS)?.let(::sendSoon)
     }
 
     override fun onHandleAssist(state: AssistState) {
@@ -212,6 +213,11 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
             building?.await()
             val shot = ui.screen?.shot?.takeIf { ui.attach && ui.shareBlocked == null }
             if (words.isEmpty() && shot == null) return@launch
+            if (!LockedWords.maySend(context)) {
+                LockedWords.hold(words)
+                hide()
+                return@launch
+            }
             val label = words.ifEmpty { S.voice.assistantThisScreen }
             val ok = com.shlok.ezer.contracts.CapsuleControlOwner.ofOrNull(context)?.handInToCapsule(shot, words) { line ->
                 Toast.makeText(context, line(label), Toast.LENGTH_SHORT).show()
@@ -277,7 +283,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
     private fun sendSoon(text: String) {
         woken = false
         ui.draft = text
-        note(S.voice.wakeSending, opensEzer = false)
+        note(if (LockedWords.maySend(context)) S.voice.wakeSending else S.voice.wakeSendingLocked, opensEzer = false)
         sending = scope.launch {
             delay(READ_MS)
             ui.note = null
@@ -323,6 +329,9 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
     companion object {
         /** In the arguments of the session: the phrase was heard, so it listens at once. */
         const val EXTRA_LISTEN = "com.shlok.ezer.assist.LISTEN"
+
+        /** In the arguments of the session: words that are shown and then sent. */
+        const val EXTRA_WORDS = "com.shlok.ezer.assist.WORDS"
 
         private const val TAG = "EzerAssistant"
         private const val WAIT_MS = 2_500L

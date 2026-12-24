@@ -159,7 +159,7 @@ On a tablet, in desktop mode or with any keyboard connected: Ctrl+N new chat, Ct
 
 ## Appearance
 
-- **A wake-up phrase**, any English words you like ("Hey Ezer", "Okay Jarvis"), under Settings › Floating capsule › Wake-up phrase. It is off until you turn it on, works on the phone alone, and needs Ezer to be the default digital assistant. You choose when it listens: while Ezer is open, while charging, or always. Try the words three times on that page.
+- **A wake-up phrase**, any English words you like ("Hey Ezer", "Okay Jarvis"), under Settings › Floating capsule › Wake-up phrase. It is off until you turn it on, works on the phone alone, and needs Ezer to be the default digital assistant. You choose when it listens: while Ezer is open, while charging, or always. Try the words three times on that page. It can also listen while the phone is locked: what you said is sent once you unlock, or at once if you let it unlock the phone.
 - **Its name is yours to choose.** On the first page, or in Settings › Assistant › Name and personality, you can call the assistant anything up to 24 characters, emoji included. The chat, the capsule, notifications, calls and voice then use that name. The label under the app icon stays Ezer, because Android does not let an app rename itself. Names that could pass for the phone, such as "Android", are not taken.
 - Settings › App › Language & appearance lets you follow the system or always use light or dark, change the accent color (on Android 12 and newer also to the one of your wallpaper) and pick a background image from your photos. You can also replace the Logo with your own picture: the floating capsule and the logo inside the app change, the home-screen icon does not.
 

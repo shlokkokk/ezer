@@ -1,6 +1,7 @@
 package com.shlok.ezer.wake
 
 import android.Manifest
+import android.app.KeyguardManager
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -30,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shlok.ezer.assistant.AssistantRole
+import com.shlok.ezer.assistant.LockedWords
 import com.shlok.ezer.core.voice.WakePhrase
 import com.shlok.ezer.core.voice.WakeState
 import com.shlok.ezer.core.voice.WakeWhen
@@ -58,7 +60,7 @@ import kotlin.coroutines.resume
 fun WakeRow() {
     val context = LocalContext.current
     val prefs = remember(context) { WakePrefs.get(context) }
-    val now by remember(prefs) { prefs.changes() }.collectAsStateWithLifecycle(prefs.choice() to prefs.phrase())
+    val now by remember(prefs) { prefs.changes() }.collectAsStateWithLifecycle(prefs.saved())
     val state by WakeService.state.collectAsStateWithLifecycle()
     var open by rememberSaveable { mutableStateOf(false) }
     var wanted by rememberSaveable { mutableStateOf<WakeWhen?>(null) }
@@ -72,14 +74,14 @@ fun WakeRow() {
     }
     GroupCard {
         ListRow(EzerIcons.Wave, S.voice.wakeTitle, S.voice.wakeSub, first = true, onClick = { open = true }, modifier = Modifier.testTag("wake-phrase")) {
-            RowValue(if (now.first == WakeWhen.Off) S.voice.wakeOff else now.second)
+            RowValue(if (now.choice == WakeWhen.Off) S.voice.wakeOff else now.phrase)
             RowChevron()
         }
     }
     if (open) EzerSheet(onDismissRequest = { open = false }) {
         val problem = if (AssistantRole.held(context)) null else WakeState.NotAssistant
         WakeContent(
-            choice = now.first, phrase = now.second, own = prefs.ownPhrase() != null, state = problem ?: state,
+            choice = now.choice, phrase = now.phrase, own = prefs.ownPhrase() != null, state = problem ?: state,
             onChoice = { choice ->
                 if (choice == WakeWhen.Off || context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) choose(choice)
                 else { wanted = choice; askMic.launch(Manifest.permission.RECORD_AUDIO) }
@@ -89,12 +91,22 @@ fun WakeRow() {
                 val heard = listenOnce(WakeEar(context.applicationContext))
                 heard?.let { WakePhrase.taught(prefs.phrase(), it) }?.also(prefs::teach) != null
             },
-        )
+        ) {
+            val key = LockedWords.unlockKey(context)
+            val secure = remember(context) { context.getSystemService(KeyguardManager::class.java).isDeviceSecure }
+            WakeLocked(
+                now = if (!now.whileLocked) WhileLocked.Rest else if (prefs.mayUnlock(key)) WhileLocked.Unlock else WhileLocked.Wait,
+                can = if (!secure) CanUnlock.NoLock else if (key == null) CanUnlock.NotReady else CanUnlock.Yes,
+            ) { picked ->
+                prefs.setWhileLocked(picked != WhileLocked.Rest)
+                prefs.setMayUnlock(key.takeIf { picked == WhileLocked.Unlock })
+            }
+        }
     }
 }
 
 @Composable
-internal fun WakeContent(choice: WakeWhen, phrase: String, own: Boolean, state: WakeState, onChoice: (WakeWhen) -> Unit, onPhrase: (String?) -> Unit, learn: suspend () -> Boolean = { false }) {
+internal fun WakeContent(choice: WakeWhen, phrase: String, own: Boolean, state: WakeState, onChoice: (WakeWhen) -> Unit, onPhrase: (String?) -> Unit, learn: suspend () -> Boolean = { false }, locked: @Composable () -> Unit = {}) {
     val c = EzerTheme.colors
     var text by rememberSaveable { mutableStateOf(phrase) }
     val quality = WakePhrase.quality(text)
@@ -125,6 +137,8 @@ internal fun WakeContent(choice: WakeWhen, phrase: String, own: Boolean, state: 
             WakeLearn(phrase, learn)
             WakeTest(phrase)
             FooterNote(WakeCopy.state(state))
+            // While the app is open the phone is not locked.
+            if (choice != WakeWhen.AppOpen) locked()
         }
         FooterNote(S.voice.wakePrivacy)
     }

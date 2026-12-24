@@ -2,7 +2,12 @@ package com.shlok.ezer.wake
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
@@ -57,6 +62,36 @@ class WakeContentTest {
         compose.onNodeWithTag("wake-text").performTextReplacement("Okay Jarvis")
         assertEquals(listOf<String?>("Okay Jarvis"), phrases)
     }
+
+    @Test fun unlockingIsConfirmedAndNeedsASavedScreenLock() {
+        var now by mutableStateOf(WhileLocked.Rest)
+        var can by mutableStateOf(CanUnlock.NotReady)
+        compose.setContent {
+            GalleryFrame(GalleryLook()) { Column(Modifier.background(EzerTheme.colors.bg)) { WakeLocked(now, can) { now = it } } }
+        }
+        compose.onNodeWithTag("wake-locked-unlock").assertIsNotEnabled()
+        compose.onNodeWithTag("wake-locked-wait").performClick()
+        assertEquals(WhileLocked.Wait, now)
+        picture("wake-locked-wait")
+        compose.assertForEveryone()
+        can = CanUnlock.Yes
+        compose.onNodeWithTag("wake-locked-unlock").performClick()
+        assertEquals("nothing before the yes", WhileLocked.Wait, now)
+        compose.onNodeWithTag("wake-unlock-yes").performClick()
+        assertEquals(WhileLocked.Unlock, now)
+        can = CanUnlock.NoLock
+        compose.waitForIdle()
+        compose.onNodeWithTag("wake-locked-unlock").assertDoesNotExist()
+    }
+
+    @Test fun theLockOpensInThePicture() {
+        compose.setContent {
+            GalleryFrame(GalleryLook(dark = true)) { Column(Modifier.background(EzerTheme.colors.bg)) { WakeLocked(WhileLocked.Unlock, CanUnlock.Yes) {} } }
+        }
+        picture("wake-locked-unlock")
+    }
+
+    private fun picture(name: String) { compose.onRoot().captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "$name.png")) }
 
     @Test fun aPhraseThatCannotBeHeardIsNotSavedAndTheReasonIsThere() {
         show(WakeWhen.Off, WakeState.Off)
