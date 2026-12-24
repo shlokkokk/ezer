@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 import android.os.IBinder
 import android.os.SystemClock
 import android.util.Log
-import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.R
 import com.shlok.ezer.contracts.BrowserLoanAccess
 import com.shlok.ezer.cap.phone.PhoneServices
@@ -535,14 +534,14 @@ class TaskRun(
                     val cost = c.tally.cost?.let { usage ->
                         val tables = usage.tariffsWithUsage().associateWith { id ->
                             withTimeoutOrNull(2_000L) { priceBook.table(id) }.also {
-                                if (it == null && BuildConfig.DEBUG) Log.d(TAG, "$id price table unavailable")
+                                if (it == null && com.shlok.ezer.platform.AppInfo.of(service).debug) Log.d(TAG, "$id price table unavailable")
                             }
                         }
                         usage.estimate(tables)
                     }
                     r.event(c.tally.event(System.currentTimeMillis(), cost))
                     r.close()
-                    if (BuildConfig.DEBUG) c.runRecords?.mirrorToExternal(r.runId)
+                    if (com.shlok.ezer.platform.AppInfo.of(service).debug) c.runRecords?.mirrorToExternal(r.runId)
                 }
                 try { c.mute?.restoreAll() } finally { recovery.endRun(key) }
                 if (c.connection != null) runCatching { recovery.releaseAnimations(phone?.shell?.takeIf { !shellDied }) }

@@ -2,7 +2,6 @@ package com.shlok.ezer.task
 
 import com.shlok.ezer.diag.EzerLog
 import android.util.Log
-import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.contracts.ConversationAccess
 import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.core.agent.AgentLoop
@@ -104,7 +103,7 @@ internal class RunTeardown(
         val runId = state._runId.value
         if (runId != null) withContext(Dispatchers.IO) {
             k.runRecords?.append(runId, judged.event(System.currentTimeMillis()))
-            if (BuildConfig.DEBUG) k.runRecords?.mirrorToExternal(runId)
+            if (com.shlok.ezer.platform.AppInfo.of(service).debug) k.runRecords?.mirrorToExternal(runId)
             runCatching { conversations.updateTurn(conversationId, runId) { it.copy(result = judged.outcome.wire) } }
                 .onFailure { EzerLog.w(TAG, "could not save run outcome", it) }
         }
