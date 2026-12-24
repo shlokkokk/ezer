@@ -22,7 +22,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -97,10 +96,10 @@ fun SlackSettingsScreen(
     val account by runtime.account.collectAsStateWithLifecycle()
     val state by runtime.state.collectAsStateWithLifecycle()
 
-    var rawBotToken by rememberSaveable { mutableStateOf("") }
-    var rawAppToken by rememberSaveable { mutableStateOf("") }
-    var showBotToken by rememberSaveable { mutableStateOf(false) }
-    var showAppToken by rememberSaveable { mutableStateOf(false) }
+    var rawBotToken by remember { mutableStateOf("") }
+    var rawAppToken by remember { mutableStateOf("") }
+    var showBotToken by remember { mutableStateOf(false) }
+    var showAppToken by remember { mutableStateOf(false) }
     var verifying by remember { mutableStateOf(false) }
     var verifyError by remember { mutableStateOf<String?>(null) }
     var verifiedBot by remember { mutableStateOf<SlackBotIdentity?>(null) }
