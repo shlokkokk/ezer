@@ -5,7 +5,6 @@ import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import com.shlok.ezer.download.UpdateMirror
 import com.shlok.ezer.download.ApkRejected
 
 class ApkIntegrityTest {
@@ -27,28 +26,11 @@ class ApkIntegrityTest {
             "https://github.com/shlokkokk/Ezer/releases/tag/v0.2.0",
             "https://user:pass@github.com/shlokkokk/Ezer/releases/download/v0.2.0/Ezer.apk",
             "https://github.com:8443/shlokkokk/Ezer/releases/download/v0.2.0/Ezer.apk",
+            "https://downloads.example.test/https://github.com/shlokkokk/Ezer/releases/download/v0.2.0/Ezer.apk",
         )) rejects { ApkIntegrity.requireOfficialUrl(url) }
     }
 
     
-    @Test fun acceptsOnlyOfficialOrConfiguredMirrorUrls() {
-        val official = "https://github.com/shlokkokk/Ezer/releases/download/v0.2.0/Ezer.apk"
-        val mirrors = listOf(UpdateMirror("m", "GhFast", "https://ghfast.top/"))
-        ApkIntegrity.requireTrustedDownloadUrl(official, official, mirrors)
-        ApkIntegrity.requireTrustedDownloadUrl("https://ghfast.top/$official", official, mirrors)
-        for ((url, allowed) in listOf(
-            "https://ghfast.top/$official" to emptyList(),
-            "http://ghfast.top/$official" to mirrors,
-            "https://evil.test/$official" to mirrors,
-            "https://ghfast.top/$official?x=1" to mirrors,
-            "https://user:pass@ghfast.top/$official" to mirrors,
-            "https://ghfast.top/https://github.com/shlokkokk/Ezer/releases/download/v0.2.0/other.apk" to mirrors,
-            "https://ghfast.top/https://github.com/shlokkokk/Ezer/releases/tag/v0.2.0" to mirrors,
-        )) {
-            rejects { ApkIntegrity.requireTrustedDownloadUrl(url, official, allowed) }
-        }
-    }
-
     @Test fun verifiesSizeAndDigestAndRejectsPartialOrModifiedFiles() {
         val file = temp.newFile().apply { writeText("abc") }
         val digest = "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"

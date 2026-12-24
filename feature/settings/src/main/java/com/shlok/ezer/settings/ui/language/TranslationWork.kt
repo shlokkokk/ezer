@@ -1,5 +1,8 @@
 package com.shlok.ezer.settings.ui.language
 
+import kotlinx.coroutines.delay
+import com.shlok.ezer.core.model.ModelError
+import android.os.SystemClock
 import android.content.Context
 import com.shlok.ezer.contracts.AppScopeOwner
 import com.shlok.ezer.core.model.ChatModel
@@ -26,7 +29,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 
 /** The one translation that runs, or ran last. */
-data class TranslationState(val tag: String, val done: Int, val total: Int, val stage: Stage, val refused: Int = 0, val problem: String? = null) {
+data class TranslationState(val tag: String, val done: Int, val total: Int, val stage: Stage, val refused: Int = 0, val problem: String? = null, /** The service takes no more requests this minute. */ val waiting: Boolean = false) {
     enum class Stage { Running, Stopped, Failed, NoModel, Finished }
 
     val running: Boolean get() = stage == Stage.Running
@@ -45,6 +48,7 @@ class TranslationWork(
     /** Called after the last batch: shows the new texts when the language is the one in use. */
     private val onPack: (tag: String) -> Unit,
     private val onStart: () -> Unit = {},
+    private val now: () -> Long = SystemClock::elapsedRealtime,
 ) {
     private val shown = MutableStateFlow<TranslationState?>(null)
     val state: StateFlow<TranslationState?> = shown.asStateFlow()
@@ -68,7 +72,7 @@ class TranslationWork(
     @Synchronized fun stop() {
         marker.delete()
         job?.cancel()
-        shown.update { if (it?.running == true) it.copy(stage = TranslationState.Stage.Stopped) else it }
+        shown.update { if (it?.running == true) it.copy(stage = TranslationState.Stage.Stopped, waiting = false) else it }
     }
 
     /** Also stops a translation into [tag]. */
@@ -96,11 +100,22 @@ class TranslationWork(
             val translator = Translator(model, tag)
             val turn = Semaphore(AT_ONCE)
             val saving = Mutex()
+            val pace = Pace(tag)
+            var failure: Exception? = null
             coroutineScope {
                 Translator.batches(missing).forEach { batch ->
                     launch {
                         turn.withPermit {
-                            val result = translator.translate(batch)
+                            // After an error nothing new is asked. What is under way is paid for, so it is waited for and kept.
+                            if (failure != null) return@withPermit
+                            val result = try {
+                                pace.ask { translator.translate(batch) }
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                if (failure == null) failure = e
+                                return@withPermit
+                            }
                             saving.withLock {
                                 val next = pack.copy(source = model.name.ifEmpty { pack.source }, lines = pack.lines + result.lines)
                                 check(packs.save(next)) { "the language pack could not be saved" }
@@ -112,6 +127,7 @@ class TranslationWork(
                 }
             }
             onPack(tag)
+            failure?.let { throw it }
             end(tag, TranslationState.Stage.Finished)
         } catch (e: CancellationException) {
             throw e
@@ -121,14 +137,57 @@ class TranslationWork(
         }
     }
 
+    /**
+     * Keeps to what the service allows. The model itself already tries again within seconds, which is not enough for a limit
+     * by the minute: then one request at a time goes out, and a refused one waits a minute.
+     */
+    private inner class Pace(private val tag: String) {
+        private val single = Mutex()
+        @Volatile private var slow = false
+        @Volatile private var calmAt = 0L
+        @Volatile private var givenUp = false
+
+        suspend fun <T> ask(request: suspend () -> T): T {
+            if (!slow) try {
+                return request()
+            } catch (e: ModelError.RateLimited) {
+                calmAt = now() + WAIT_MS
+                slow = true
+            }
+            return single.withLock {
+                if (!givenUp) repeat(WAITS) {
+                    val rest = calmAt - now()
+                    if (rest > 0) {
+                        waiting(true)
+                        delay(rest)
+                        waiting(false)
+                    }
+                    try {
+                        return@withLock request()
+                    } catch (e: ModelError.RateLimited) {
+                        calmAt = now() + WAIT_MS
+                    }
+                }
+                givenUp = true // The others that wait their turn need not try for as long again.
+                throw ModelError.RateLimited(null)
+            }
+        }
+
+        private fun waiting(now: Boolean) = shown.update { if (it?.tag == tag) it.copy(waiting = now) else it }
+    }
+
     private fun end(tag: String, stage: TranslationState.Stage, problem: String? = null) {
         marker.delete()
-        shown.update { it?.takeIf { s -> s.tag == tag }?.copy(stage = stage, problem = problem) }
+        shown.update { it?.takeIf { s -> s.tag == tag }?.copy(stage = stage, problem = problem, waiting = false) }
     }
 
     companion object {
         /** Quick without running into the limits of a small account. */
         private const val AT_ONCE = 3
+        private const val WAIT_MS = 60_000L
+
+        /** For one batch. A service that still refuses then has a limit by the day. */
+        private const val WAITS = 5
 
         @Volatile private var made: TranslationWork? = null
 

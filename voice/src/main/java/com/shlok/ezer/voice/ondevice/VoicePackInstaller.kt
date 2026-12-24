@@ -3,8 +3,6 @@ package com.shlok.ezer.voice.ondevice
 import android.content.Context
 import android.net.ConnectivityManager
 import com.shlok.ezer.download.FileIntegrity
-import com.shlok.ezer.download.MirrorSettings
-import com.shlok.ezer.download.UpdateMirrors
 import com.shlok.ezer.core.net.NetProxy
 import com.shlok.ezer.download.DownloadFile
 import com.shlok.ezer.download.DownloadProgress
@@ -27,7 +25,6 @@ class VoicePackInstaller(
     private val catalog: VoicePackCatalog,
     private val store: VoicePackStore,
     private val download: VerifiedDownload,
-    private val mirrors: () -> MirrorSettings,
     
     private val metered: () -> Boolean,
     private val voiceCatalog: VoiceCatalogStore,
@@ -54,18 +51,14 @@ class VoicePackInstaller(
 
     
     fun sources(entry: VoicePackEntry, file: VoicePackFile): List<String> {
-        val settings = mirrors()
-        val release = catalog.releaseUrl(entry, file)
-        val upstream = catalog.upstreamUrl(entry, file)
-        val candidates = UpdateMirrors.candidates(release, settings).map { it to release } + (upstream to upstream)
-        return candidates.filter { (url, official) ->
+        return listOf(catalog.releaseUrl(entry, file), catalog.upstreamUrl(entry, file)).filter { url ->
             try {
-                DownloadUrls.requireTrusted(url, official, settings.mirrors, null)
+                DownloadUrls.requirePack(url)
                 true
             } catch (_: IllegalArgumentException) {
                 false
             }
-        }.map { it.first }.distinct()
+        }.distinct()
     }
 
     fun preflight(entry: VoicePackEntry): Preflight {
@@ -173,13 +166,11 @@ class VoicePackInstaller(
 
         private fun create(context: Context): VoicePackInstaller {
             val env = VoiceModelEnvironment.get(context)
-            val mirrors = com.shlok.ezer.download.UpdateMirrorStore.of(context)
             val connectivity = context.getSystemService(ConnectivityManager::class.java)
             return VoicePackInstaller(
                 catalog = env.voicePackCatalog!!(),
                 store = env.voicePacks!!,
                 download = VerifiedDownload(NetProxy.shared.client(OkHttpClient.Builder().readTimeout(60, TimeUnit.SECONDS))),
-                mirrors = mirrors::snapshot,
                 metered = { connectivity?.isActiveNetworkMetered ?: true },
                 voiceCatalog = env.catalog,
                 engines = OnDeviceEngines.shared,

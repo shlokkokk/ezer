@@ -1,17 +1,12 @@
 package com.shlok.ezer.about
 
 import com.shlok.ezer.download.DownloadUrls
-import com.shlok.ezer.download.UpdateMirror
 import java.io.File
 import com.shlok.ezer.download.ApkRejected
 import com.shlok.ezer.download.FileIntegrity
 
 internal object ApkIntegrity {
     fun requireOfficialUrl(url: String) = DownloadUrls.requireRelease(url, ".apk")
-
-    
-    fun requireTrustedDownloadUrl(url: String, officialUrl: String, mirrors: List<UpdateMirror>) =
-        DownloadUrls.requireTrusted(url, officialUrl, mirrors, ".apk")
 
     fun verify(file: File, size: Long?, digest: String?) = FileIntegrity.verify(file, size, digest)
 

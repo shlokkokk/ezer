@@ -67,12 +67,6 @@ class VoicePacksViewModelTest {
             deleted += entry.id
             statuses[entry.id] = VoicePackStatus.NotInstalled
         }
-        override val mirrorEnabled = MutableStateFlow(false)
-        var mirrorSaves = true
-        override fun setMirrorEnabled(on: Boolean): Boolean {
-            if (mirrorSaves) mirrorEnabled.value = on
-            return mirrorSaves
-        }
     }
 
     private fun TestScope.vm(ops: VoicePackOps, recommended: VoicePackEntry? = null) =
@@ -105,25 +99,6 @@ class VoicePacksViewModelTest {
         assertEquals(DownloadPhase.Downloading, vm.cards.value.single().progress?.phase)
         vm.cancel(pack)
         assertNull(vm.cards.value.single().progress)
-    }
-
-    @Test fun mirrorSwitchWritesTheSharedSetting() = runTest(UnconfinedTestDispatcher()) {
-        val ops = FakeOps(listOf(entry("sense")))
-        val vm = vm(ops)
-        assertFalse(vm.mirrorEnabled.value)
-        vm.setMirrorEnabled(true)
-        assertTrue(vm.mirrorEnabled.value)
-        assertNull(vm.notice.value)
-        vm.setMirrorEnabled(false)
-        assertFalse(vm.mirrorEnabled.value)
-    }
-
-    @Test fun mirrorSwitchThatCannotSaveSaysSo() = runTest(UnconfinedTestDispatcher()) {
-        val ops = FakeOps(listOf(entry("sense"))).apply { mirrorSaves = false }
-        val vm = vm(ops)
-        vm.setMirrorEnabled(true)
-        assertFalse(vm.mirrorEnabled.value)
-        assertEquals(VoicePackNotice.MirrorSaveFailed, vm.notice.value)
     }
 
     @Test fun noSpaceShowsMessageWithoutStarting() = runTest(UnconfinedTestDispatcher()) {
