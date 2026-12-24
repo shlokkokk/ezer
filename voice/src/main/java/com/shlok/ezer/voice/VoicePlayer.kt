@@ -306,7 +306,9 @@ class VoicePlayer(private val context: Context) {
             .setOnAudioFocusChangeListener { change ->
                 if (!tickets.owns(ticket) || player !== mp) return@setOnAudioFocusChangeListener
                 when (change) {
-                    AudioManager.AUDIOFOCUS_LOSS, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> if (mp.isPlaying) mp.pause()
+                    // Another app took the sound for good and Android never gives it back: a pause would last for ever.
+                    AudioManager.AUDIOFOCUS_LOSS -> stop()
+                    AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> if (mp.isPlaying) mp.pause()
                     AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> mp.setVolume(0.2f, 0.2f)
                     AudioManager.AUDIOFOCUS_GAIN -> {
                         mp.setVolume(1f, 1f)
