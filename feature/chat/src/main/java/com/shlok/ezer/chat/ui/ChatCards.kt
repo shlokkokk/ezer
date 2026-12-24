@@ -46,6 +46,7 @@ import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.EzerCard
 import com.shlok.ezer.ui.components.cardSurface
 import com.shlok.ezer.ui.components.showNotice
+import com.shlok.ezer.ui.components.rememberSafeTap
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerSize
@@ -94,8 +95,8 @@ internal fun NeedStatusCard(status: ExchangeStatus, stage: Takeover.Stage, ops: 
         }
         is ExchangeStatus.NeedsConfirmation -> NeedCard(status.title, status.body + "\n" + ConfirmationUiCopy.NOTE) {
             CardButton(S.chat.refuse, onClick = { ops.decline(status.key) })
-            if (status.taskWide) CardButton(S.taskEngine.confirmAllowTask, onClick = { ops.approveForTask(status.key) })
-            CardButton(S.chat.allowOnce, primary = true, onClick = { ops.approve(status.key) })
+            if (status.taskWide) CardButton(S.taskEngine.confirmAllowTask, onClick = rememberSafeTap(status.key) { ops.approveForTask(status.key) })
+            CardButton(S.chat.allowOnce, primary = true, onClick = rememberSafeTap(status.key) { ops.approve(status.key) })
         }
         is ExchangeStatus.Paused -> NeedCard(title ?: (if (status.resumable) S.taskEngine.chatPaused else S.taskEngine.chatWaitingForYou), status.why) {
             CardButton(S.device.actionCancelTask, onClick = ops.cancel)

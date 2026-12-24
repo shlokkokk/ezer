@@ -281,6 +281,7 @@ class CapsuleCardContentTest {
         val r = run("a", TaskState.Idle, CapsuleKind.NeedConfirm)
         show(CardView.Detail(r, CardContent.Confirm("Needs your OK: place order", "Amount: \$19.90", 9)))
         compose.onNodeWithText(ConfirmationCopy.NOTE).assertIsDisplayed()
+        android.os.SystemClock.sleep(com.shlok.ezer.ui.components.SAFE_TAP_MS)
         compose.onNodeWithText(CardCopy.APPROVE_ONCE_ONLY).performClick()
         compose.onNodeWithText(CardCopy.DECLINE).performClick()
         assertEquals(listOf("approve a 9", "decline a 9"), calls)

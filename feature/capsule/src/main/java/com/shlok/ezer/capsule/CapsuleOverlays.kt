@@ -63,6 +63,7 @@ internal fun CapsuleController.CardOverlay() {
                         followUps.count { it.conversationId == id && !it.claimed && it.source == com.shlok.ezer.contracts.QueuedSource.Explicit }
                     } ?: 0,
                     onQueued = { CapsuleCards.conversationOf(c)?.let(::open) },
+                    switched = CapsuleCards.conversationOf(c)?.let { switches[it]?.lastOrNull() },
                 )
             }
         }

@@ -1,5 +1,10 @@
 package com.shlok.ezer.capsule
 
+import com.shlok.ezer.task.modelSwitches
+import com.shlok.ezer.core.model.ModelSwitch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.capsule
+import com.shlok.ezer.ui.components.showNotice
 import android.animation.ValueAnimator
 import android.content.ComponentCallbacks
 import android.content.Context
@@ -77,6 +82,9 @@ class CapsuleController(
     internal var card by mutableStateOf<CardView?>(null)
     
     internal var followUps by mutableStateOf<List<com.shlok.ezer.contracts.QueuedFollowUp>>(emptyList())
+
+    /** Jobs that go on with a backup model right now, by conversation. */
+    internal var switches by mutableStateOf<Map<String, List<ModelSwitch>>>(emptyMap())
     internal var preview by mutableStateOf<Bitmap?>(null)
     internal var zoomed by mutableStateOf(false)
     internal var dock by mutableStateOf(flags.capsuleDock())
@@ -250,6 +258,7 @@ class CapsuleController(
         scope.launch { com.shlok.ezer.contracts.MiniAppsAccess.of(context).changes.collect { refreshMiniApps() } }
         scope.launch { snapshotFlow { talk.active to talkCancellable() }.collect { syncPanelWindow() } }
         scope.launch { com.shlok.ezer.task.FollowUpQueue.of(context).changes.collect { followUps = it } }
+        scope.launch { tasks.modelSwitches(scope).collect { switches = it } }
         scope.launch { tasks.summarizing.collect { threadOf?.let(::loadPast) } }
         scope.launch { ConversationStore.shared(context).deletions.collect(::forget) }
         scope.launch {
@@ -458,8 +467,19 @@ class CapsuleController(
         }
         override fun resume(runKey: String) = TaskService.resume(context, runKey)
         override fun answer(runKey: String, text: String) = TaskService.answer(context, text, runKey)
-        override fun approve(runKey: String, requestKey: Int) = TaskService.approve(context, requestKey, runKey)
-        override fun approveForTask(runKey: String, requestKey: Int) = TaskService.approveForTask(context, requestKey, runKey)
+        override fun approve(runKey: String, requestKey: Int) {
+            if (seenClearly()) TaskService.approve(context, requestKey, runKey)
+        }
+        override fun approveForTask(runKey: String, requestKey: Int) {
+            if (seenClearly()) TaskService.approveForTask(context, requestKey, runKey)
+        }
+
+        /** Another app can draw something harmless over the question. Then only the notification or Ezer itself can allow it. */
+        private fun seenClearly(): Boolean {
+            val clear = cardWindow?.covered != true
+            if (!clear) context.showNotice(S.capsule.cardCovered, long = true)
+            return clear
+        }
         override fun decline(runKey: String, requestKey: Int) = TaskService.decline(context, requestKey, runKey)
         override fun openEzer(conversationId: String) {
             open(conversationId)

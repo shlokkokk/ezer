@@ -320,6 +320,10 @@ class OverlayWindow internal constructor(
     }
 
     
+    /** Another app lay on top at the last touch, so what the user saw may not be what is here. */
+    val covered: Boolean get() = frame.covered
+
+    
     fun onTouch(onTouch: ((MotionEvent) -> Unit)?) {
         if (isOpen) frame.onTouch = onTouch
     }
@@ -447,6 +451,10 @@ internal class OverlayFrame(context: Context) : FrameLayout(context) {
     var onResize: (() -> Unit)? = null
     var onBack: (() -> Unit)? = null
     var onTouch: ((MotionEvent) -> Unit)? = null
+
+    /** The last finger came down through a window of another app that lay on top. Android sets this, never for our own windows. */
+    var covered = false
+        private set
     var drag: OverlayDrag? = null
     var handle: Rect? = null
     private var hold: OverlayHold? = null
@@ -506,7 +514,10 @@ internal class OverlayFrame(context: Context) : FrameLayout(context) {
             outside()
             return true
         }
-        if (e.actionMasked == MotionEvent.ACTION_DOWN) onTouch?.invoke(e)
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) {
+            covered = e.flags and MotionEvent.FLAG_WINDOW_IS_OBSCURED != 0
+            onTouch?.invoke(e)
+        }
         return super.dispatchTouchEvent(e)
     }
 

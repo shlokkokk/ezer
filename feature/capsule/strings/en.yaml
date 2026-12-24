@@ -25,6 +25,9 @@ browser_ask_handling:
   text: "The page is yours. When you’re done, tap “Done”."
 card_approve_once:
   text: "Approve just this once"
+card_covered:
+  text: "Another app is drawing over this question. Allow it in Ezer or in the notification."
+  critical: true
 card_see_process:
   text: "Back to Ezer for the full process"
 card_back_to_ezer:
@@ -84,9 +87,9 @@ of_total:
   text: "{state} · {total} in total"
   args: { state: text, total: number }
 done_tap:
-  text: "Done · tap to see the result"
+  text: "Done · see the result"
 failed_tap:
-  text: "Didn’t work out · tap to see why"
+  text: "Didn’t work · see why"
 needs_you:
   text: "Needs you: {reason}"
   args: { reason: text }
