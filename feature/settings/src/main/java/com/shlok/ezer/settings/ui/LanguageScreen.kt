@@ -209,7 +209,7 @@ private fun AccentSwatches(selected: ThemeAccent, enabled: Boolean, onPick: (The
         }
         val name = accentLabel(selected)
         Text(
-            if (selected == ThemeAccent.Blue) "$name · ${S.settings.accentDefault}" else name,
+            if (!enabled) S.settings.accentFromSkin else if (selected == ThemeAccent.Blue) "$name · ${S.settings.accentDefault}" else name,
             Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, bottom = 14.dp),
             style = EzerType.Caption, color = c.ink3,
         )

@@ -1714,3 +1714,7 @@ recording_enable_body:
   critical: true
 recording_enable_yes:
   text: "Record calls"
+settings_after_call:
+  text: "You can change these after the call."
+auto_pick_first:
+  text: "Choose under “Who AI answers” first"

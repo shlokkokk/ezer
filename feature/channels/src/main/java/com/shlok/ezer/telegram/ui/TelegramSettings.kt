@@ -263,7 +263,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                             S.channels.telegramCopyPairLink,
                             onClick = {
                                 clipboard.setText(AnnotatedString(currentPairing.deepLink))
-                                actionFeedback = currentPairing.deepLink to true
+                                actionFeedback = S.design.diagnosticsCopied to true
                             },
                             modifier = Modifier.weight(1f),
                             kind = ButtonKind.Tonal,

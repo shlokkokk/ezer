@@ -76,6 +76,7 @@ import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.launch
 import java.util.UUID
 import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.settings
 import com.shlok.ezer.strings.design
 
 private val GroupMembersSaver = listSaver<List<GroupMember>, String>(
@@ -244,6 +245,8 @@ fun ModelGroupEditorScreen(
         if (!validMain && members.isNotEmpty()) FooterNote(ModelsCopy.GROUP_MAIN_NEEDS_TOOLS, color = c.bad)
         if (!validVision && members.isNotEmpty()) FooterNote(ModelsCopy.GROUP_VISION_NEEDS_EYES, color = c.warn)
         error?.let { FooterNote(it, Modifier.testTag("group-error"), color = c.bad) }
+        val missing = if (members.isEmpty()) S.settings.modelGroupNeedsModel else S.settings.modelGroupNeedsName.takeIf { name.isBlank() }
+        missing?.let { FooterNote(it, Modifier.testTag("group-missing")) }
 
         EzerButton(
             ModelsCopy.SAVE, {

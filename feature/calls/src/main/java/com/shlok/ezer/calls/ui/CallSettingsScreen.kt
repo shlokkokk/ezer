@@ -266,7 +266,7 @@ private fun CallSettingsWorkspace(
         CallPage.Preferences -> {
             BackHandler(settingsOpen) { settingsOpen = false }
             Page(S.calls.settingsTitle, onBack = { settingsOpen = false }) {
-                feedback?.takeIf { idle }?.let { CallFeedback(it) }
+                if (idle) feedback?.let { CallFeedback(it) } else FooterNote(S.calls.settingsAfterCall, Modifier.testTag("call-settings-busy"))
                 CallPreferencesPage(
                     config, state, voiceNeedsChange = CallSetupStep.Voice in missing,
                     canConfigure = canConfigure, voiceSummary = voiceSummary,
@@ -798,7 +798,7 @@ private fun autoAnswerSummary(config: CallConfig, state: CallRuntimeState): Stri
     CallAutoAnswerStage.OFF -> when {
         !config.enabled -> S.calls.systemDefault
         !state.manualReady -> S.calls.needsSetup
-        else -> null
+        else -> S.calls.autoPickFirst.takeIf { !config.hasIncomingSelection }
     }
     CallAutoAnswerStage.BLOCKED -> state.autoAnswerBlockedReason?.display() ?: S.calls.needsSetup
     CallAutoAnswerStage.STANDBY -> S.calls.autoStandbyShort
