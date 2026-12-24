@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.chat.ChatTarget
 import com.shlok.ezer.cap.web.KeptPage
 import com.shlok.ezer.chat.BranchCopyResult
 import com.shlok.ezer.chat.BranchWorkspace
@@ -60,7 +61,7 @@ import com.shlok.ezer.files.ui.LibraryAttachmentResult
 import com.shlok.ezer.files.ui.LibraryFileHandle
 import com.shlok.ezer.files.ui.LibraryMergeResult
 import com.shlok.ezer.files.ui.LibraryStaged
-import com.shlok.ezer.ui.ToolLabels
+import com.shlok.ezer.i18n.ToolLabels
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.taskEngine

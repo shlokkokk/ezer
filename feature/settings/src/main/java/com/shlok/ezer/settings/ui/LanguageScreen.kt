@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.contracts.SettingsFocusKey
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -204,7 +205,7 @@ private fun LanguagePickScreen(language: AppLanguage, onLanguage: (AppLanguage) 
     PageScaffold(S.settings.languageTitle, onBack) {
         GroupCard {
             Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.APP_LANGUAGE)) {
-                filterLanguages("").forEachIndexed { i, l ->
+                AppLanguage.entries.filter { it.hasUiPack }.forEachIndexed { i, l ->
                     RadioRow(
                         languageLabel(l), selected = l == language, first = i == 0,
                         subtitle = languageHint(l, ui),

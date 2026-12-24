@@ -1,5 +1,6 @@
 package com.shlok.ezer.task
 
+import com.shlok.ezer.contracts.SteerNote
 import android.graphics.Bitmap
 import com.shlok.ezer.cap.phone.display.PipInput
 import com.shlok.ezer.contracts.SharedFile

@@ -1,5 +1,6 @@
 package com.shlok.ezer.slack
 
+import com.shlok.ezer.channel.SavedChannelImage
 import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.channel.ChannelGroupPolicy
 import com.shlok.ezer.channel.groupPeer
@@ -58,8 +59,8 @@ class SlackStoreAndChannelTest {
     )
 
     private fun images(fail: Boolean) = object : SlackImages {
-        override suspend fun saveIncoming(botToken: String, message: SlackMessage, peer: ChannelPeer, maxBytes: Long): List<SavedSlackImage> =
-            if (fail) throw IOException("too large") else listOf(SavedSlackImage("/workspace/inbox/slack_${message.eventId}.png", 10L))
+        override suspend fun saveIncoming(botToken: String, message: SlackMessage, peer: ChannelPeer, maxBytes: Long): List<SavedChannelImage> =
+            if (fail) throw IOException("too large") else listOf(SavedChannelImage("/workspace/inbox/slack_${message.eventId}.png", 10L))
         override suspend fun verify(peer: ChannelPeer, image: Delivery.Image) = false
         override suspend fun read(peer: ChannelPeer, image: Delivery.Image) = ByteArray(0)
     }
@@ -426,7 +427,7 @@ class SlackStoreAndChannelTest {
             val store = SlackStore(tmp.newFolder(), passthroughCipher).apply { saveAccount(sampleAccount()) }
             store.groups.set(ChannelGroupPolicy(allowGroupMentions = true))
             val sent = object : SlackImages {
-                override suspend fun saveIncoming(botToken: String, message: SlackMessage, peer: ChannelPeer, maxBytes: Long): List<SavedSlackImage> =
+                override suspend fun saveIncoming(botToken: String, message: SlackMessage, peer: ChannelPeer, maxBytes: Long): List<SavedChannelImage> =
                     emptyList()
                 override suspend fun verify(peer: ChannelPeer, image: Delivery.Image) = true
                 override suspend fun read(peer: ChannelPeer, image: Delivery.Image) = byteArrayOf(1, 2, 3)

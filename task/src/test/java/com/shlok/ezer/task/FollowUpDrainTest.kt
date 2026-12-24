@@ -1,5 +1,6 @@
 package com.shlok.ezer.task
 
+import com.shlok.ezer.contracts.QueuedFollowUp
 import com.shlok.ezer.core.run.RunPhase
 
 import org.junit.Assert.assertEquals

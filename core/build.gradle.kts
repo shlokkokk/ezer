@@ -118,10 +118,6 @@ val repoTest by tasks.registering(Test::class) {
     inputs.files(fileTree(rootProject.projectDir) { include("companions/**", "tools/**", "plugins/**"); exclude("**/build/**", "**/node_modules/**", "**/__pycache__/**") })
         .withPropertyName("otherSources")
     rootProject.file(".git/index").takeIf { it.isFile }?.let { inputs.file(it).withPropertyName("gitIndex") }
-    if (project.hasProperty("updatePackageEdges")) {
-        systemProperty("ezer.updatePackageEdges", "true")
-        outputs.upToDateWhen { false }
-    }
     mustRunAfter(updateReadme)
 }
 

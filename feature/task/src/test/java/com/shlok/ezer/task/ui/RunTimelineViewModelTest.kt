@@ -25,7 +25,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import com.shlok.ezer.core.assembly.knownTools
 import com.shlok.ezer.core.tool.Verb
-import com.shlok.ezer.ui.ToolLabels
+import com.shlok.ezer.i18n.ToolLabels
 
 class RunTimelineViewModelTest {
     @get:Rule val texts = EnglishStrings()

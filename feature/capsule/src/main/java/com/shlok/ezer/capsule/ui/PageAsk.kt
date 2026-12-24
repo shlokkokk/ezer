@@ -102,7 +102,7 @@ import java.util.UUID
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.chat.SITE_PREFIX
-import com.shlok.ezer.ui.ToolLabels
+import com.shlok.ezer.i18n.ToolLabels
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.capsule
 import com.shlok.ezer.strings.design

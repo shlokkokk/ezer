@@ -1,5 +1,7 @@
 package com.shlok.ezer.task
 
+import com.shlok.ezer.contracts.QueuedFollowUp
+import com.shlok.ezer.contracts.QueuedSource
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.i18n.AppLanguage
 import android.app.NotificationManager

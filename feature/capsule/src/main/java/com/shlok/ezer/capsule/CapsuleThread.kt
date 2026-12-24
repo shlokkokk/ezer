@@ -8,7 +8,7 @@ import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.tool.PACKAGE_NAME_RE
 import com.shlok.ezer.i18n.TaskStatusCopy
 import com.shlok.ezer.chat.answerParts
-import com.shlok.ezer.task.SteerNote
+import com.shlok.ezer.contracts.SteerNote
 import com.shlok.ezer.chat.steerLabel
 import com.shlok.ezer.chat.steersAroundDraft
 import com.shlok.ezer.strings.S

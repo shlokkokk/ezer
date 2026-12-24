@@ -25,7 +25,7 @@ import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.task.ScriptedModel
-import com.shlok.ezer.task.SteerState
+import com.shlok.ezer.contracts.SteerState
 import com.shlok.ezer.task.TaskEnvironment
 import com.shlok.ezer.task.TaskService
 import java.io.File

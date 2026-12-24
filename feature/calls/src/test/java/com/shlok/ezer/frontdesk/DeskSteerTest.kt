@@ -1,7 +1,7 @@
 package com.shlok.ezer.frontdesk
 
-import com.shlok.ezer.task.SteerNote
-import com.shlok.ezer.task.SteerState
+import com.shlok.ezer.contracts.SteerNote
+import com.shlok.ezer.contracts.SteerState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

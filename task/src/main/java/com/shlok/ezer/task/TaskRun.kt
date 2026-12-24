@@ -1,5 +1,7 @@
 package com.shlok.ezer.task
 
+import com.shlok.ezer.contracts.SteerNote
+import com.shlok.ezer.contracts.ScreenControl
 import com.shlok.ezer.diag.EzerLog
 import android.graphics.Bitmap
 import android.os.IBinder

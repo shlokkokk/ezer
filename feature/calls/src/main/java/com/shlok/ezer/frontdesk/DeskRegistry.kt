@@ -18,8 +18,8 @@ import com.shlok.ezer.core.frontdesk.DeskWords
 import com.shlok.ezer.core.frontdesk.FrontDesk
 import com.shlok.ezer.core.frontdesk.ReportPolicy
 import com.shlok.ezer.core.frontdesk.deskBackground
-import com.shlok.ezer.task.SteerNote
-import com.shlok.ezer.task.SteerState
+import com.shlok.ezer.contracts.SteerNote
+import com.shlok.ezer.contracts.SteerState
 import com.shlok.ezer.task.TaskCenterState
 import com.shlok.ezer.task.TaskRun
 import com.shlok.ezer.task.TaskService

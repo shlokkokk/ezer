@@ -6,33 +6,57 @@ Path abbreviations: `core/…` = `core/src/main/kotlin/com/shlok/ezer/core/`, `a
 
 ## 1. Modules and layers
 
-The repository has twenty-five Gradle modules:
+The repository has twenty-five Gradle modules in six layers. A module may use the layers below it, never one above and never another feature:
 
-- `:core`: pure Kotlin (JVM), with no Android dependency. The main loop, tools, platform-independent parts of capabilities, context, verification, memory, knowledge, triggers and run records live here, and can run on a computer with unit tests and fake models. Prompts and built-in knowledge and skills are its resources (`core/src/main/resources/`).
-- `:platform`: small Android helpers every feature may use: logs and crash records (`diag/`), UI language and text (`i18n/`, `strings/`), downloads (`download/`), and helpers for contexts, links and file viewing (`platform/`). It depends only on `:core`.
-- `:contracts`: interfaces and plain types that let one part of the app use another without knowing it (`contracts/`), such as `TaskControl` or `Appearance`. No logic, no texts, no storage. It depends only on `:core`.
-- `:design`: how Ezer looks: colors, type, motion and icons (`ui/theme/`), shared components (`ui/components/`), Markdown and page layout (`ui/`). No settings, storage or navigation; the app hands it the appearance to draw.
-- `:data`: everything that owns files on the phone: chats and projects (`chat/`), settings, model services and keys (`settings/`), run records (`record/`) and app knowledge files (`knowledge/`). No screens.
-- `:device`: everything that touches the phone itself: screen reading and taps, the built-in phone helper, the web engine, the Linux sandbox (`cap/`), accessibility (`a11y/`), device profiles (`device/`), media ports (`media/`) and pocket mode (`pocket/`). It knows no chat, task or page. The native binaries and assets it loads are still in `:app`.
-- `:task`: the task service and everything a running task needs: task center, phone seats, triggers and learning after a run (`task/`), and handing the phone to the user (`takeover/`). It knows no page.
-- `:voice`: speech recognition, read aloud, voice models and accounts, and hold to talk (`voice/`).
-- `:feature:about`: the About page, app updates and the diagnostics text (`about/`). The app collects the diagnostics values, because they come from every part of it.
-- `:feature:tools`: pages that stand on their own: backup, chat export, plugins, phone check, terminal and the file viewer.
-- `:feature:memory`: memory, personal skills (`memory/`) and Teach Ezer (`teach/`).
-- `:feature:channels`: the remote channels Telegram, Discord and Slack, and what they share (`channel/`).
-- `:feature:mcp`: computer access: Use Ezer from other AIs, and the pages for MCP servers (`mcp/`).
-- `:feature:miniapp`: mini apps on the phone: their window, data sources, export and import (`miniapp/`).
-- `:feature:browser`: the user's own browser (`browser/`).
-- `:feature:proactive`: learning from notifications (`proactive/`).
-- `:feature:setup`: phone control pairing and restoring it after a restart (`setup/`).
-- `:feature:self`: what Ezer may read and open about itself (`self/`).
-- `:feature:voice`: talking to Ezer: voice calls inside the app (`voicecall/`), the assistant panel (`assistant/`) and the Android assistant services (`assist/`).
-- `:feature:task`: pages for a result, the run timeline, playback and plans (`task/ui/`).
-- `:feature:capsule`: the floating capsule and its cards (`capsule/`).
-- `:feature:calls`: AI phone calls (`calls/`) and the front desk that takes work from calls and chats (`frontdesk/`).
-- `:feature:settings`: settings pages, model setup and the voice settings pages (`settings/ui/`, `voice/ui/`).
-- `:feature:chat`: the chat page, its composer and cards (`chat/ui/`), and file pages (`files/`).
-- `:app`: the Android host. It creates the long-lived objects (`Stores.kt`, `Services.kt`), starts them in a written order (`Startup.kt`) and connects the modules, holds the page stack (`EzerRoot`), and packs the assets and native binaries.
+```
+:app                         creates, starts and connects everything
+:feature:*                   pages and what belongs to them; no feature knows another
+:task  :voice                running tasks; speech
+:data  :device               files the app owns; the phone itself
+:design :contracts :platform look; interfaces between modules; small Android helpers
+:core                        pure Kotlin, no Android
+```
+
+Two features that need each other meet in one of three ways: an interface in `:contracts` that the application answers (`AppOwners.kt`), a slot that `:app` fills with a page of the other feature (`EzerChatSlots.kt`, `EzerSettingsSlots.kt`), or a component name.
+
+What holds this together, all in `:core:repoTest`:
+
+| Test | What it checks |
+|---|---|
+| `ModuleDependencyTest` | Build files and code follow the layers, and every file is in the module `module-map.txt` names |
+| `PackageDependencyTest` | `:core` and `cap/` know nothing above them, nothing casts to `EzerApp`, and the packages that need each other in a circle do not grow |
+| `SingleStoreTest` | One object per file on the phone |
+| `FileLengthTest` | No file over the line limit; the long ones left may only shrink |
+
+### Module map
+
+| Module | Contents |
+|---|---|
+| `:core` | The main loop, tools, platform-independent parts of capabilities, context, verification, memory, knowledge, triggers and run records. Runs on a computer with unit tests and fake models. Prompts and built-in knowledge and skills are its resources (`core/src/main/resources/`) |
+| `:platform` | Small Android helpers every feature may use. Depends only on `:core` |
+| `:contracts` | Interfaces and plain types that let one part of the app use another without knowing it, such as `TaskControl` or `Appearance`. No logic, no texts, no storage. Depends only on `:core` |
+| `:design` | How Ezer looks: colors, type, motion, icons, shared components, Markdown and page layout. No settings, storage or navigation; the app hands it the appearance to draw |
+| `:data` | Everything that owns files on the phone. No pages |
+| `:device` | Everything that touches the phone: screen reading and taps, the built-in phone helper, the web engine, the Linux sandbox. Knows no chat, task or page. The native binaries and assets it loads are packed by `:app` |
+| `:task` | The task service and everything a running task needs. Knows no page |
+| `:voice` | Speech recognition, read aloud, voice models and accounts, hold to talk |
+| `:feature:about` | The About page, app updates and the diagnostics text. The app collects the diagnostics values, because they come from every part of it |
+| `:feature:tools` | Pages that stand on their own: backup, chat export, plugins, phone check, terminal and the file viewer |
+| `:feature:memory` | Memory, personal skills and Teach Ezer |
+| `:feature:channels` | Telegram, Discord and Slack, and what they share |
+| `:feature:mcp` | Computer access: Use Ezer from other AIs, and the pages for MCP servers |
+| `:feature:miniapp` | Mini apps on the phone: their window, data sources, export and import |
+| `:feature:browser` | The user's own browser |
+| `:feature:proactive` | Learning from notifications |
+| `:feature:setup` | Phone control pairing and restoring it after a restart |
+| `:feature:self` | What Ezer may read and open about itself |
+| `:feature:voice` | Talking to Ezer: voice calls inside the app, the assistant panel and the Android assistant services |
+| `:feature:task` | Pages for a result, the run timeline, playback and plans |
+| `:feature:capsule` | The floating capsule and its cards |
+| `:feature:calls` | AI phone calls and the front desk that takes work from calls and chats |
+| `:feature:settings` | Settings pages, model setup and the voice settings pages |
+| `:feature:chat` | The chat page, its composer and cards, and file pages |
+| `:app` | The Android host: the long-lived objects, the start, the page stack, and the packed assets and native binaries |
 
 Build rules shared by the modules (SDK levels, Java level, lint, unit test setup, Compose, Hilt) live in `build-logic/`, an included build. A module applies `ezer.android.library`, `ezer.android.feature` or `ezer.jvm.library` and only adds its namespace and dependencies.
 
@@ -108,152 +132,58 @@ Repository root:
 | `workspace/` | Sandbox workspace paths and file reading and writing |
 | `eval/` | Evaluation checks and scoring |
 
-In `:app` (`app/…`), only the shell that puts the modules together:
+Packages of the Android modules. The files of `:feature:chat` are under `feature/chat/src/main/java/com/shlok/ezer/`, and so on. Pages of a feature are in its own `ui/` subpackage (such as `chat/ui/`, `settings/ui/models/`):
 
-| Package | Contents |
-|---|---|
-| root | `Stores.kt` makes everything that owns a file, once, through Hilt; `Services.kt` does the same for the other long-lived objects; `AppOwners.kt` lists what the application answers to other modules; `EzerApp` starts the app; `Startup.kt` lists what a start does, in order; the assembly and slot files (`EzerAppAssembly.kt`, `EzerChatSlots.kt`, `EzerSettingsSlots.kt`) connect features that may not know each other |
-| `ui/` | `MainActivity`, `EzerRoot` with the page stack, splash |
+| Module | Package | Contents |
+|---|---|---|
+| `:app` | root | `Stores.kt` makes everything that owns a file, once, through Hilt; `Services.kt` does the same for the other long-lived objects; `AppOwners.kt` lists what the application answers to other modules; `EzerApp` starts the app; `Startup.kt` lists what a start does, in order; the assembly and slot files (`EzerAppAssembly.kt`, `EzerChatSlots.kt`, `EzerSettingsSlots.kt`) connect features that may not know each other |
+| `:app` | `ui/` | `MainActivity`, `EzerRoot` with the page stack, splash |
+| `:feature:chat` | `chat/` | The chat page connects to the front desk (`chat/ui/DeskChatOps.kt`) |
+| `:feature:chat` | `files/` | File pages |
+| `:feature:settings` | `settings/ui/` | Settings pages and model setup (`settings/ui/models/`) |
+| `:feature:settings` | `voice/ui/` | Speech input, speech model and read aloud settings |
+| `:feature:task` | `task/ui/` | Pages for results, run timeline, playback and plans |
+| `:feature:calls` | `calls/` | AI phone calls (§19) |
+| `:feature:calls` | `frontdesk/` | The Android side of the front desk: one front desk per chat (`DeskRegistry`), dispatch port, related memory, fallback notifications (§18) |
+| `:feature:capsule` | `capsule/` | Floating capsule and fan launcher |
+| `:feature:voice` | `voicecall/` | In-app voice calls (§19) |
+| `:feature:voice` | `assistant/`, `assist/` | The panel summoned when Ezer is the default digital assistant, and the services Android starts for it |
+| `:feature:memory` | `memory/` | Pages for memory and personal skills |
+| `:feature:memory` | `teach/` | Teach Ezer (§11) |
+| `:feature:tools` | `export/`, `backup/` | Chat export (HTML backend in `export/html/`, PDF saved through system printing); backup |
+| `:feature:tools` | `plugin/` | Plugin installation, registration and pages |
+| `:feature:tools` | `terminal/` | Session management for the user terminal (`TerminalHub`, opening shells per workspace, bypassing the model); pages in `ui/terminal/` |
+| `:feature:tools` | `selfcheck/` | Phone check: tries the app's own phone control on a test page |
+| `:feature:tools` | `ui/viewer/` | File viewer |
+| `:feature:channels` | `channel/` | The remote channel registry `RemoteChannels`, the channel runtime interface `ChannelRuntime`, and the keep-alive service, task routing, inbox rules and network switching shared by channels (§2 "Delivery") |
+| `:feature:channels` | `telegram/`, `discord/`, `slack/` | Telegram bot, Discord bot and Slack app channels (private messages only by default; with the group switch on, messages mentioning it in groups too) (§2 "Delivery", "Group @mentions") |
+| `:feature:mcp` | `mcp/` | Runtime and pages for Use Ezer from other AIs (MCP server) and MCP servers (client) |
+| `:feature:miniapp` | `miniapp/` | The Android side of mini apps (see below) |
+| `:feature:browser` | `browser/` | The user's browser |
+| `:feature:proactive` | `proactive/` | Listening, judging and summarizing for proactive notification learning (§21) |
+| `:feature:self` | `self/` | Android implementation of self tools |
+| `:feature:setup` | `setup/` | Pairing, and the receiver that restores phone control after a restart |
+| `:feature:about` | `about/` | The About page, updates and diagnostics |
+| `:task` | `task/` | Task service, task center, phone seats, scheduled triggers |
+| `:task` | `takeover/` | Takeover |
+| `:voice` | `voice/` | Voice: voice catalog, recognition and read aloud, hold to talk, and how text to be spoken is segmented (`SpeechSplit.kt`: split while receiving in calls, by length for reading whole answers); `voice/ondevice/` is on-device offline recognition (§16) |
+| `:data` | `chat/` | Chat and project storage, attachments, search and branching |
+| `:data` | `settings/` | Providers and keys, `FeatureFlags`, and the stores behind the settings pages |
+| `:data` | `record/` | Run record storage and trace export |
+| `:data` | `knowledge/` | File storage for app knowledge, experience routes and screen maps |
+| `:device` | `pocket/` | Pocket mode: while a task runs and the phone is covered in a dark environment, a layer is added to prevent accidental touches, and if still covered after stopping, the screen locks (always on, no switch; inactive on phones without proximity or light sensors) |
+| `:device` | `cap/` | Android implementations of capabilities (`phone`, `web`, `sandbox`, `phonedata`, `audio`, `image`, `root`) |
+| `:device` | `a11y/`, `sandbox/`, `shell/`, `web/` | The classes Android or the phone helper start by name; web takeover and web files |
+| `:device` | `media/` | Image, audio and video ports and read aloud |
+| `:device` | `device/` | Lock screen recognition and unlocking, device profiles (`DeviceProfiles`), system component package name constants (`SystemPackages`) |
+| `:design` | `ui/theme/`, `ui/components/`, `ui/` | Colors, type, motion and icons; shared components; Markdown and page layout |
+| `:contracts` | `contracts/` | All interfaces and plain types between modules |
+| `:platform` | `platform/` | Context, link, app launch and file viewer helpers |
+| `:platform` | `diag/` | Logs, crash records and startup times |
+| `:platform` | `download/` | The generic verified downloader (`VerifiedDownload`) and download address allowlist (`DownloadUrls`), shared by app updates and offline voice packs |
+| `:platform` | `i18n/` | UI language and text |
+| `:platform` | `strings/` | The texts of modules that have a `strings/en.yaml`: `Strings` holds the language of right now, English is part of the code. The build makes `S.<module>.<text>` out of the file (the task `generateStrings`, in `build-logic/`) |
 
-Pages of a feature are in its own `ui/` subpackage (such as `chat/ui/`, `settings/ui/models/`).
-
-In `:data` (`data/…`):
-
-| Package | Contents |
-|---|---|
-| `chat/` | Chat and project storage, attachments, search and branching |
-| `settings/` | Providers and keys, `FeatureFlags`, and the stores behind the settings pages |
-| `record/` | Run record storage and trace export |
-| `knowledge/` | File storage for app knowledge, experience routes and screen maps |
-
-In `:feature:chat` (`feature/chat/…`):
-
-| Package | Contents |
-|---|---|
-| `chat/` | The chat page connects to the front desk (`chat/ui/DeskChatOps.kt`) |
-| `files/` | File pages |
-
-In `:feature:settings` (`feature/settings/…`):
-
-| Package | Contents |
-|---|---|
-| `settings/ui/` | Settings pages and model setup (`settings/ui/models/`) |
-| `voice/ui/` | Speech input, speech model and read aloud settings |
-
-In `:feature:calls` (`feature/calls/…`):
-
-| Package | Contents |
-|---|---|
-| `calls/` | AI phone calls (§19) |
-| `frontdesk/` | The Android side of the front desk: one front desk per chat (`DeskRegistry`), dispatch port, related memory, fallback notifications (§18) |
-
-In `:feature:capsule` (`feature/capsule/…`):
-
-| Package | Contents |
-|---|---|
-| `capsule/` | Floating capsule and fan launcher |
-
-In `:feature:voice` (`feature/voice/…`):
-
-| Package | Contents |
-|---|---|
-| `voicecall/` | In-app voice calls (§19) |
-| `assistant/`, `assist/` | The panel summoned when Ezer is the default digital assistant, and the services Android starts for it |
-
-In `:feature:tools` (`feature/tools/…`):
-
-| Package | Contents |
-|---|---|
-| `export/`, `backup/` | Chat export (HTML backend in `export/html/`, PDF saved through system printing); backup |
-| `plugin/` | Plugin installation, registration and pages |
-| `terminal/` | Session management for the user terminal (`TerminalHub`, opening shells per workspace, bypassing the model); pages in `ui/terminal/` |
-| `selfcheck/` | Phone check: tries the app's own phone control on a test page |
-| `ui/viewer/` | File viewer |
-
-In `:feature:memory` (`feature/memory/…`):
-
-| Package | Contents |
-|---|---|
-| `memory/` | Pages for memory and personal skills |
-| `teach/` | Teach Ezer (§11) |
-
-In `:feature:channels` (`feature/channels/…`):
-
-| Package | Contents |
-|---|---|
-| `channel/` | The remote channel registry `RemoteChannels`, the channel runtime interface `ChannelRuntime`, and the keep-alive service, task routing, inbox rules and network switching shared by channels (§2 "Delivery") |
-| `telegram/`, `discord/`, `slack/` | Telegram bot, Discord bot and Slack app channels (private messages only by default; with the group switch on, messages mentioning it in groups too) (§2 "Delivery", "Group @mentions") |
-
-In `:feature:mcp` (`feature/mcp/…`):
-
-| Package | Contents |
-|---|---|
-| `mcp/` | Runtime and pages for Use Ezer from other AIs (MCP server) and MCP servers (client) |
-
-In `:feature:miniapp` (`feature/miniapp/…`):
-
-| Package | Contents |
-|---|---|
-| `miniapp/` | The Android side of mini apps (see below) |
-
-In `:feature:browser` (`feature/browser/…`):
-
-| Package | Contents |
-|---|---|
-| `browser/` | The user's browser |
-
-In `:feature:proactive` (`feature/proactive/…`):
-
-| Package | Contents |
-|---|---|
-| `proactive/` | Listening, judging and summarizing for proactive notification learning (§21) |
-
-In `:feature:self` (`feature/self/…`):
-
-| Package | Contents |
-|---|---|
-| `self/` | Android implementation of self tools |
-
-In `:feature:task` (`feature/task/…`):
-
-| Package | Contents |
-|---|---|
-| `task/ui/` | Pages for results, run timeline, playback and plans |
-
-In `:voice` (`voice/…`):
-
-| Package | Contents |
-|---|---|
-| `voice/` | Voice: voice catalog, recognition and read aloud, hold to talk, and how text to be spoken is segmented (`SpeechSplit.kt`: split while receiving in calls, by length for reading whole answers); `voice/ondevice/` is on-device offline recognition (§16) |
-
-In `:task` (`task/…`):
-
-| Package | Contents |
-|---|---|
-| `task/` | Task service, task center, phone seats, scheduled triggers |
-| `takeover/` | Takeover |
-
-In `:device` (`device/…`):
-
-| Package | Contents |
-|---|---|
-| `pocket/` | Pocket mode: while a task runs and the phone is covered in a dark environment, a layer is added to prevent accidental touches, and if still covered after stopping, the screen locks (always on, no switch; inactive on phones without proximity or light sensors) |
-| `cap/` | Android implementations of capabilities (`phone`, `web`, `sandbox`, `phonedata`, `audio`, `image`, `root`) |
-| `a11y/`, `sandbox/`, `shell/`, `web/` | The classes Android or the phone helper start by name; web takeover and web files |
-| `media/` | Image, audio and video ports and read aloud |
-| `device/` | Lock screen recognition and unlocking, device profiles (`DeviceProfiles`), system component package name constants (`SystemPackages`) |
-
-In `:platform` (`platform/…`):
-
-| Package | Contents |
-|---|---|
-| `platform/` | Context, link, app launch and file viewer helpers |
-| `diag/` | Logs, crash records and startup times |
-| `download/` | The generic verified downloader (`VerifiedDownload`) and download address allowlist (`DownloadUrls`), shared by app updates and offline voice packs |
-| `i18n/` | UI language and text |
-| `strings/` | The texts of modules that have a `strings/en.yaml`: `Strings` holds the language of right now, English is part of the code. The build makes `S.<module>.<text>` out of the file (the task `generateStrings`, in `build-logic/`) |
-
-`ui/` holds only globally shared pieces: `MainActivity`, `Navigation`, `components/`, `theme/`, `viewer/`, `terminal/` (terminal page) and Markdown rendering.
 The top-level `EzerApp` starts the app and answers what other modules ask for (`AppOwners`). Hilt makes one instance of each service shared in the process, on first use (`Stores.kt`, `Services.kt`). Asking for a service creates it, so where someone must look without creating (teaching, suggestions, the front desk) the service sits in an `OnDemand`. Assembly of the chat page `ChatViewModel` is in `chat/ChatAssembly.kt`, audio, video, read aloud and video covers played locally in chat are in `media/ChatMedia.kt`, and cleanup of leftovers from the previous process and one-time housekeeping at startup are a list in `StartupChores.kt`, each running separately in the background so one failure does not affect the others.
 `miniapp/` is the Android side of mini apps: the runtime (`MiniApps`, with database connections through `AndroidSqlDb`), the UI page (`MiniAppActivity`, reading and writing through `MiniAppBridge`), data source switches (`MiniAppFeeds`), notification data sources (`NoticeFeedListener` listens, `NoticeFeedDispatcher` dispatches), export/import and catalog (`MiniAppTransfer`, `MiniAppMarket`), with the list and pages in `miniapp/ui/`.
 Before export, backup (`BackupEngine`) checkpoints each mini app database's WAL into the main file; restore closes all database connections before swapping files, reopens them afterwards, and aligns notification listeners and scheduled alarms with the restored registrations.

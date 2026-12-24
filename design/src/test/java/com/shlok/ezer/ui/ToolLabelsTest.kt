@@ -1,5 +1,6 @@
 package com.shlok.ezer.ui
 
+import com.shlok.ezer.i18n.ToolLabels
 import com.shlok.ezer.core.assembly.knownTools
 import com.shlok.ezer.core.tool.ToolIndex
 import com.shlok.ezer.core.tool.ToolInfo

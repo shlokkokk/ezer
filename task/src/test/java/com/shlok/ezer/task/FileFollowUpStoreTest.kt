@@ -1,5 +1,7 @@
 package com.shlok.ezer.task
 
+import com.shlok.ezer.contracts.QueuedFollowUp
+import com.shlok.ezer.contracts.QueuedSource
 import com.shlok.ezer.core.run.Attendance
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.RunOrigin

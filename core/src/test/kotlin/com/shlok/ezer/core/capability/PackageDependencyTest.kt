@@ -137,7 +137,8 @@ class PackageDependencyTest {
         assertTrue("strings/ uses other packages:\n" + bad.joinToString("\n"), bad.isEmpty())
     }
 
-    @Test fun appPackageEdgesAreTrackedAndOnlyShrink() {
+    /** Gradle keeps the modules apart. This keeps the packages inside them from growing into one knot again. */
+    @Test fun packageLoopsDoNotGrow() {
         val topPackages = appKtFiles.mapNotNull { f ->
             val rel = appRelPath(f)
             rel.substringBefore('/').takeIf { '/' in rel }
@@ -174,26 +175,13 @@ class PackageDependencyTest {
         val loopPackages = sccs.sumOf { it.size }
         println("PackageDependencyTest: ${topPackages.size} app packages, ${currentEdges.size} edges, cycle loop size = $loopPackages packages (SCCs: ${sccs.map { it.size }})")
 
-        val goldenFile = File("../core/src/test/resources/repo-rules/package-edges.txt")
-        if (System.getProperty("ezer.updatePackageEdges") == "true") {
-            goldenFile.parentFile.mkdirs()
-            goldenFile.writeText(currentEdges.joinToString("\n") + "\n", Charsets.UTF_8)
-            return
-        }
+        assertTrue("More packages need each other in a circle ($loopPackages): ${sccs.map { it.sorted() }}", loopPackages <= LOOP_PACKAGES)
+        assertTrue("Fewer packages are in a circle now. Set LOOP_PACKAGES to $loopPackages", loopPackages == LOOP_PACKAGES)
+    }
 
-        assertTrue("Missing ${goldenFile.path}", goldenFile.isFile)
-        val goldenEdges = goldenFile.readLines().map { it.trim() }.filter { it.isNotBlank() }.toSet()
-        val added = currentEdges - goldenEdges
-        val removed = goldenEdges - currentEdges
-        assertTrue(
-            "New app package dependencies added (cut edges, never add new ones):\n" + added.joinToString("\n"),
-            added.isEmpty(),
-        )
-        assertTrue(
-            "Listed app package dependencies no longer exist — remove them from core/src/test/resources/repo-rules/package-edges.txt:\n" +
-                removed.joinToString("\n"),
-            removed.isEmpty(),
-        )
+    private companion object {
+        /** Six in `:device`; the others share the names `settings`, `voice`, `task` and `ui` between several modules. */
+        const val LOOP_PACKAGES = 23
     }
 
     private fun loadModuleMap(): List<Pair<String, String>> {
@@ -309,18 +297,8 @@ class PackageDependencyTest {
         assertTrue("Write the full name of the function that is meant:\n" + bad.joinToString("\n"), bad.isEmpty())
     }
 
-    @Test fun ezerAppCastsCanOnlyShrink() {
+    @Test fun nothingCastsToEzerApp() {
         val castRegex = Regex("""\bas\??\s+(?:com\.shlok\.ezer\.)?EzerApp\b""")
-        val goldenFile = File(sources.root, "core/src/test/resources/repo-rules/ezer-app-casts.txt")
-        assertTrue("Missing ${goldenFile.path}", goldenFile.isFile)
-        val golden = goldenFile.readLines()
-            .map { it.trim() }
-            .filter { it.isNotBlank() && !it.startsWith("#") }
-            .associate { line ->
-                val (path, count) = line.split("=", limit = 2)
-                path.trim() to count.trim().toInt()
-            }
-
         val current = sortedMapOf<String, Int>()
         appKtFiles.forEach { f ->
             val rel = appRelPath(f)
@@ -332,17 +310,9 @@ class PackageDependencyTest {
             if (count > 0) current[rel] = count
         }
 
-        val increased = current.filter { (path, count) -> count > (golden[path] ?: 0) }
-        val decreased = golden.filter { (path, count) -> (current[path] ?: 0) < count }
         assertTrue(
-            "New or increased casts to EzerApp (use narrow Owner interfaces or constructor injection):\n" +
-                increased.entries.joinToString("\n") { (p, c) -> "$p: ${golden[p] ?: 0} -> $c" },
-            increased.isEmpty(),
-        )
-        assertTrue(
-            "Casts to EzerApp decreased — update core/src/test/resources/repo-rules/ezer-app-casts.txt:\n" +
-                decreased.entries.joinToString("\n") { (p, c) -> "$p: $c -> ${current[p] ?: 0}" },
-            decreased.isEmpty(),
+            "Casts to EzerApp (use narrow Owner interfaces or constructor injection):\n" + current.entries.joinToString("\n") { (p, c) -> "$p: $c" },
+            current.isEmpty(),
         )
     }
 
@@ -413,7 +383,7 @@ class PackageDependencyTest {
         )
     }
 
-    @Test fun plannedModuleGraphAndLayerRulesAreTracked() {
+    @Test fun codeFollowsTheLayers() {
         val moduleMap = loadModuleMap()
         val uiSymbolToFileKey = buildUiSymbolToFileKey()
 
@@ -474,31 +444,7 @@ class PackageDependencyTest {
 
         val sccs = tarjanSccs(allModules, adj).filter { it.size > 1 }
         println("ModuleGraph: ${allModules.size} modules, ${moduleEdges.size} edges, loop modules = ${sccs.sumOf { it.size }} (SCCs: ${sccs.map { it.size }})")
-        if (sccs.isNotEmpty()) {
-            sccs.forEach { comp -> println("  Module SCC (${comp.size}): ${comp.joinToString(", ")}") }
-        }
-        println("Layer violations (${violations.size}):")
-        violations.forEach { println("  VIOLATION: $it") }
-
-        val goldenFile = File(sources.root, "core/src/test/resources/repo-rules/module-edges.txt")
-        if (System.getProperty("ezer.updateModuleEdges") == "true") {
-            goldenFile.parentFile.mkdirs()
-            goldenFile.writeText(violations.joinToString("\n") + "\n", Charsets.UTF_8)
-            return
-        }
-
-        assertTrue("Missing ${goldenFile.path}", goldenFile.isFile)
-        val golden = goldenFile.readLines().map { it.trim() }.filter { it.isNotBlank() && !it.startsWith("#") }.toSet()
-        val added = violations - golden
-        val removed = golden - violations
-        assertTrue(
-            "New module layer violations added (never add new ones):\n" + added.joinToString("\n"),
-            added.isEmpty(),
-        )
-        assertTrue(
-            "Listed module layer violations no longer exist — remove them from core/src/test/resources/repo-rules/module-edges.txt:\n" +
-                removed.joinToString("\n"),
-            removed.isEmpty(),
-        )
+        assertTrue("Code uses a module above its own layer:\n" + violations.joinToString("\n"), violations.isEmpty())
+        assertTrue("Modules need each other in a circle: $sccs", sccs.isEmpty())
     }
 }

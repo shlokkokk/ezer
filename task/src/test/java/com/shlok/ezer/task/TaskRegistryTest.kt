@@ -1,5 +1,6 @@
 package com.shlok.ezer.task
 
+import com.shlok.ezer.contracts.QueuedFollowUp
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.RunPhase
@@ -20,7 +21,7 @@ class TaskRegistryTest {
     }
 
     private var limit = ParallelLimit(2, null)
-    private val registry = TaskRegistry({ limit }, { it.conversationId }, { it.key }) { c, g -> Run(c, g) }
+    private val registry = TaskCenter({ limit }, { it.conversationId }, { it.key }) { c, g -> Run(c, g) }
 
     @Test fun secondConversationStartsWhenLimitTwo() {
         val a = registry.tryStart("a", "set the version number")
@@ -101,7 +102,7 @@ class TaskRegistryTest {
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test fun endingRunReleasesItsSeat() = runTest {
-        val center = TaskRegistry({ limit }, { it.conversationId }, { it.key }, seatCount = { 1 }) { c, g -> Run(c, g) }
+        val center = TaskCenter({ limit }, { it.conversationId }, { it.key }, seatCount = { 1 }) { c, g -> Run(c, g) }
         val a = (center.tryStart("a", "one") as StartResult.Started).run
         val b = (center.tryStart("b", "two") as StartResult.Started).run
         center.seats.take(a.key) {}
@@ -116,7 +117,7 @@ class TaskRegistryTest {
     }
 
     @Test fun runsEndingTogetherSeeNoPhoneUsersAfterReleasingSeats() = runTest {
-        val registry = TaskRegistry({ limit }, { it.conversationId }, { it.key }, seatCount = { 2 }) { c, g -> Run(c, g) }
+        val registry = TaskCenter({ limit }, { it.conversationId }, { it.key }, seatCount = { 2 }) { c, g -> Run(c, g) }
         val a = (registry.tryStart("a", "one") as StartResult.Started).run
         val b = (registry.tryStart("b", "two") as StartResult.Started).run
         registry.seats.take(a.key) {}
@@ -238,7 +239,7 @@ class TaskRegistryTest {
 
     @Test fun sameWorkspaceConversationsSerializeWhileOtherWorkspacesRunInParallel() {
         val workspaces = mapOf("p1-a" to "p:proj-1", "p1-b" to "p:proj-1", "p1-c" to "p:proj-1", "other" to "other")
-        val shared = TaskRegistry<Run>(
+        val shared = TaskCenter<Run>(
             { ParallelLimit(2, null) },
             { it.conversationId },
             { it.key },

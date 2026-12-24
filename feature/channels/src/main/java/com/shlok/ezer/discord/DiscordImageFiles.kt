@@ -19,12 +19,11 @@ import java.io.File
 import java.io.InputStream
 
 interface DiscordImages {
-    suspend fun saveIncoming(message: DiscordMessage, peer: ChannelPeer, maxBytes: Long): List<SavedDiscordImage>
+    suspend fun saveIncoming(message: DiscordMessage, peer: ChannelPeer, maxBytes: Long): List<SavedChannelImage>
     suspend fun verify(peer: ChannelPeer, image: Delivery.Image): Boolean
     suspend fun read(peer: ChannelPeer, image: Delivery.Image): ByteArray
 }
 
-typealias SavedDiscordImage = SavedChannelImage
 
 fun DiscordMessage.imageAttachments(): List<DiscordAttachment> =
     ChannelImagePolicy.withQuoted(attachments.filter { it.isImage() }) {
@@ -44,7 +43,7 @@ class StoredDiscordImages(private val remote: StoredRemoteImages) : DiscordImage
         prepare: (ByteArray, String) -> PreparedInboundImage = ::prepareInboundImage,
     ) : this(StoredRemoteImages(tempDir, workspace, gate, tree, download, maxDownloadBytes, room, openExport, prepare))
 
-    override suspend fun saveIncoming(message: DiscordMessage, peer: ChannelPeer, maxBytes: Long): List<SavedDiscordImage> {
+    override suspend fun saveIncoming(message: DiscordMessage, peer: ChannelPeer, maxBytes: Long): List<SavedChannelImage> {
         val prefix = "discord_${StoredRemoteImages.safeName(message.id, "unknown").take(32)}_"
         val images = message.imageAttachments().mapIndexed { index, att ->
             val file = StoredRemoteImages.safeName(att.filename, "img_$index.jpg").takeLast(64)
