@@ -66,7 +66,7 @@ class LicensesTest {
         mapOf(
             "kotlin" to "Kotlin standard library", "coroutines" to "kotlinx.coroutines", "serializationJson" to "kotlinx.serialization",
             "okhttp" to "OkHttp", "snakeyamlEngine" to "SnakeYAML Engine", "xz" to "XZ for Java", "zxing" to "ZXing",
-            "commonmark" to "commonmark-java", "jsoup" to "jsoup", "haze" to "Haze", "shizuku" to "Shizuku API", "hilt" to "Dagger / Hilt",
+            "commonmark" to "commonmark-java", "jsoup" to "jsoup", "shizuku" to "Shizuku API", "hilt" to "Dagger / Hilt",
             "mlkitTextRecognition" to "ML Kit text recognition", "androidxCore" to "AndroidX (including Jetpack Compose)",
             "navigation3" to "AndroidX (including Jetpack Compose)", "webkit" to "AndroidX (including Jetpack Compose)",
         ).forEach { (key, name) ->
