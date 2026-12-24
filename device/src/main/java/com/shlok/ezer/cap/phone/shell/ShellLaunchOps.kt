@@ -36,6 +36,9 @@ internal fun ShellService.launchOptions(displayId: Int): ActivityOptions {
     return ActivityOptions.makeBasic().setLaunchDisplayId(displayId)
 }
 
+/** `am start` for phones without the direct call, also without Android's opening animation. */
+private fun ShellService.amStart(vararg args: String): Int = exec("am", "start", "--activity-no-animation", *args)
+
 internal fun ShellService.startAsShell(intent: Intent, resolvedType: String?, options: Bundle, userId: Int, what: String): Boolean {
     // The background of Android's opening animation is a grey layer over every screen that takes part, also the user's own.
     intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
@@ -79,7 +82,7 @@ internal fun ShellService.start(displayId: Int, packageName: String, userId: Int
             EzerLog.w(TAG, "startActivityAsUser unavailable, falling back to am start", t)
             val component = intent.component?.flattenToShortString() ?: return@traceSection START_NOT_FOUND
             val user = if (userId == myUser) emptyArray() else arrayOf("--user", "$userId")
-            exec("am", "start", *user, "--display", "$displayId", "-n", component) == 0
+            amStart(*user, "--display", "$displayId", "-n", component) == 0
         }
         if (ok) START_OK else START_ERROR
     }
@@ -198,7 +201,7 @@ internal fun ShellService.startOwnPage(displayId: Int, intent: Intent): Int {
         startAsShell(page, null, options, USER_CURRENT, "own page")
     } catch (t: Throwable) {
         EzerLog.w(TAG, "startActivityAsUser unavailable, falling back to am start", t)
-        exec("am", "start", "--display", "$displayId", "--activity-clear-task", "-n", component.flattenToShortString()) == 0
+        amStart("--display", "$displayId", "--activity-clear-task", "-n", component.flattenToShortString()) == 0
     }
     return if (ok) START_OK else START_ERROR
 }
@@ -239,7 +242,7 @@ internal fun ShellService.launchView(displayId: Int, action: String?, uri: Strin
             val target = intent.component?.let { listOf("-n", it.flattenToShortString()) }
                 ?: (listOf("-a", intent.action!!) + listOfNotNull(uri?.let { "-d" }, uri) + listOfNotNull(packageName?.let { "-p" }, packageName) +
                     (if (action == null) listOf("-c", Intent.CATEGORY_BROWSABLE) else emptyList()))
-            exec("am", "start", "--display", "$displayId", *target.toTypedArray()) == 0
+            amStart("--display", "$displayId", *target.toTypedArray()) == 0
         }
         if (ok) START_OK else START_ERROR
     }
@@ -257,7 +260,7 @@ internal fun ShellService.launchShare(displayId: Int, packageName: String, text:
         startAsShell(intent, ShareIntent.TYPE, options, USER_CURRENT, "share")
     } catch (t: Throwable) {
         EzerLog.w(TAG, "startActivityAsUser unavailable, falling back to am start", t)
-        exec(*ShareIntent.amArgs(displayId, packageName, text, intent.component?.flattenToShortString()).toTypedArray()) == 0
+        amStart(*ShareIntent.amArgs(displayId, packageName, text, intent.component?.flattenToShortString()).drop(2).toTypedArray()) == 0
     }
     if (ok) START_OK else START_ERROR
 }
@@ -275,7 +278,7 @@ internal fun ShellService.launchShareFile(displayId: Int, packageName: String, u
         startAsShell(intent, mime, options, USER_CURRENT, "share file")
     } catch (t: Throwable) {
         EzerLog.w(TAG, "startActivityAsUser unavailable, falling back to am start", t)
-        exec(*ShareIntent.amArgsFile(displayId, packageName, target, mime, text, intent.component?.flattenToShortString()).toTypedArray()) == 0
+        amStart(*ShareIntent.amArgsFile(displayId, packageName, target, mime, text, intent.component?.flattenToShortString()).drop(2).toTypedArray()) == 0
     }
     if (ok) START_OK else START_ERROR
 }
