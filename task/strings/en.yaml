@@ -147,6 +147,9 @@ gate_moved_away:
 gate_moved_away_gave_up:
   text: "You opened this app. Nobody tapped Continue for {minutes} minutes, so the task stopped."
   args: { minutes: number }
+gate_shell_down_gave_up:
+  text: "Phone control was disconnected and did not come back within {minutes} minutes, so the task stopped. Reconnect it in Settings."
+  args: { minutes: number }
 gate_move_back_failed:
   text: "Couldn’t move the app back to Ezer’s screen. Tap Continue to retry"
 gate_shell_down:

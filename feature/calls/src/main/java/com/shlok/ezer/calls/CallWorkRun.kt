@@ -33,6 +33,7 @@ import com.shlok.ezer.calls.CallRuntime.Companion.TOKEN
 import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.calls
+import com.shlok.ezer.cap.phone.PhoneServices
 
 internal fun CallRuntime.startWork(attempt: Work) {
     check(work == null)
@@ -42,6 +43,8 @@ internal fun CallRuntime.startWork(attempt: Work) {
         attempt.autoDelayEndsAt = SystemClock.elapsedRealtime() + attempt.config.autoAnswerDelaySeconds * 1_000L
     }
     attempt.job = scope.launch(start = CoroutineStart.LAZY) { runWork(attempt) }
+        // The last user of the helper takes everything down with it, the audio of calls too: a task that ends must not be the last.
+        .also(PhoneServices.of(app).sharedShell::holdFor)
     publish()
     attempt.job?.start()
 }

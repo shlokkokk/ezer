@@ -42,7 +42,8 @@ data class ChatGptSession(
 class ChatGptTokens(
     private val auth: ChatGptAuth,
     private val load: () -> ChatGptSession?,
-    private val save: (ChatGptSession) -> Unit,
+    /** Must do nothing when the saved session is no longer `before`: the user has signed out, or in again, meanwhile. */
+    private val save: (before: ChatGptSession, after: ChatGptSession) -> Unit,
     private val now: () -> Long = System::currentTimeMillis,
     private val refreshAheadMs: Long = 5 * 60_000L,
 ) : BearerToken {
@@ -53,7 +54,7 @@ class ChatGptTokens(
         val s = load()?.takeIf { it.signedIn } ?: throw ModelError.SignInExpired()
         if (!fresh && s.accessToken.isNotEmpty() && now() < s.expiresAtMs - refreshAheadMs) return@withLock s.accessToken
         if (s.refreshToken.isEmpty()) {
-            save(s.signedOut())
+            save(s, s.signedOut())
             throw ModelError.SignInExpired()
         }
         when (val r = auth.refresh(s.clientId, s.refreshToken)) {
@@ -66,13 +67,13 @@ class ChatGptTokens(
                     expiresAtMs = now() + t.expiresInSec * 1000,
                     scopes = t.scopes.ifEmpty { s.scopes },
                 )
-                save(next)
+                save(s, next)
                 if (!next.planUsage) throw ModelError.ChatGptNotEligible()
                 next.accessToken
             }
             is TokenResult.Rejected -> {
                 if (r.terminal) {
-                    save(s.signedOut())
+                    save(s, s.signedOut())
                     throw ModelError.SignInExpired()
                 }
                 throw ModelError.Auth()

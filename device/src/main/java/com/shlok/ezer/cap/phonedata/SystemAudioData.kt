@@ -7,12 +7,29 @@ import android.os.Environment
 import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.put
+import java.io.InputStream
+import java.io.OutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+
+/** Copies until the end, or until the task is stopped. Closing the source then ends the recording on the other side. */
+internal suspend fun InputStream.copyWhileActive(out: OutputStream): Long {
+    val buffer = ByteArray(16 * 1024)
+    var total = 0L
+    while (true) {
+        currentCoroutineContext().ensureActive()
+        val n = read(buffer)
+        if (n < 0) return total
+        out.write(buffer, 0, n)
+        total += n
+    }
+}
 
 internal class SystemAudioData(private val context: Context, private val broker: ShellBroker) {
     suspend fun record(args: JsonObject): JsonObject = withContext(Dispatchers.IO) {
@@ -33,8 +50,13 @@ internal class SystemAudioData(private val context: Context, private val broker:
         val resolver = context.contentResolver
         val uri = resolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
             ?: return@withContext failResult("save_failed", "Could not create the audio file in Music/Ezer.").also { fd.close() }
-        val bytes = ParcelFileDescriptor.AutoCloseInputStream(fd).use { input ->
-            resolver.openOutputStream(uri)!!.use { out -> input.copyTo(out) }
+        val bytes = try {
+            ParcelFileDescriptor.AutoCloseInputStream(fd).use { input ->
+                resolver.openOutputStream(uri)!!.use { out -> input.copyWhileActive(out) }
+            }
+        } catch (e: Throwable) {
+            resolver.delete(uri, null, null) // a half recording would stay in the library, hidden
+            throw e
         }
         resolver.update(uri, ContentValues().apply { put(MediaStore.Audio.Media.IS_PENDING, 0) }, null, null)
         okResult {

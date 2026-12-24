@@ -71,6 +71,8 @@ working:
   text: "Working"
 not_found:
   text: "This chat no longer exists"
+not_saved:
+  text: "This message could not be saved and will be gone after a restart. The phone may be out of storage."
 share_draft_failed:
   text: "Couldn’t add this share to the conversation"
 wait_unlock:

@@ -576,38 +576,38 @@ class TaskRun(
             ),
         )
         sideScope = a.side
-        try {
-            awake = KeepAwake(service.wakeLock.lease(), a.side).also { it.onState(runState._state.value) }
-            wakeHandoff?.release()
-            wakeHandoff = null
-            val (choice, effort) = withContext(Dispatchers.IO) {
-                runCatching {
-                    val conversations = ConversationOps.of(service)
-                    val choice = conversations.runMainChoice(conversationId)?.let {
-                        if (it.isGroup) com.shlok.ezer.settings.ModelChoice.Group(it.id) else com.shlok.ezer.settings.ModelChoice.Model(it.id)
-                    }
-                    choice to conversations.runReasoningEffort(conversationId)
-                }.getOrDefault(null to null)
-            }
-            val snapshot = env.modelSnapshot(service, session, choice, effort).also { modelSnapshot = it }
-            val m = assembleModels(snapshot) ?: return TaskState.Failed(S.taskEngine.failNoMainModel, FailKind.Environment)
-            val ph = assemblePhone(a)
-            val taskGate = assembleGate(ph)
-            val rec = assembleRecord(a)
-            val mem = assembleMemory(m, ph)
-            val web = assembleWeb(a, ph)
-            if (conditionCheck && web == null) return TaskState.Failed(S.taskEngine.failNoWeb, FailKind.Environment)
-            lendPage(a, m, ph, web)
-            val pr = assemblePrompt(a, priorTurns)
-            val t = assembleTools(a, m, ph, mem, rec, pr, web)
-            val agent = assembleAgent(a, m, ph, taskGate, mem, rec, pr, web, t, priorTurns)
-            assembleTakeover(a, agent, ph, t)
-            val end = withContext(a.tally) { agent.run(pr.runSpec, inbox) }
-            resultReadyAtMs = SystemClock.elapsedRealtime()
-            return end.also { manualControl.awaitAutomatic(); usedGroups = agent.usedGroups.toList() }.let(::localizeTaskFailure).let(::withRetestHint)
-        } finally {
-            cleanup(a)
+        return withFullCleanup({ cleanup(a) }) { runIn(a, priorTurns) }
+    }
+
+    private suspend fun runIn(a: RunAssembly, priorTurns: List<Turn>): TaskState {
+        awake = KeepAwake(service.wakeLock.lease(), a.side).also { it.onState(runState._state.value) }
+        wakeHandoff?.release()
+        wakeHandoff = null
+        val (choice, effort) = withContext(Dispatchers.IO) {
+            runCatching {
+                val conversations = ConversationOps.of(service)
+                val choice = conversations.runMainChoice(conversationId)?.let {
+                    if (it.isGroup) com.shlok.ezer.settings.ModelChoice.Group(it.id) else com.shlok.ezer.settings.ModelChoice.Model(it.id)
+                }
+                choice to conversations.runReasoningEffort(conversationId)
+            }.getOrDefault(null to null)
         }
+        val snapshot = env.modelSnapshot(service, session, choice, effort).also { modelSnapshot = it }
+        val m = assembleModels(snapshot) ?: return TaskState.Failed(S.taskEngine.failNoMainModel, FailKind.Environment)
+        val ph = assemblePhone(a)
+        val taskGate = assembleGate(ph)
+        val rec = assembleRecord(a)
+        val mem = assembleMemory(m, ph)
+        val web = assembleWeb(a, ph)
+        if (conditionCheck && web == null) return TaskState.Failed(S.taskEngine.failNoWeb, FailKind.Environment)
+        lendPage(a, m, ph, web)
+        val pr = assemblePrompt(a, priorTurns)
+        val t = assembleTools(a, m, ph, mem, rec, pr, web)
+        val agent = assembleAgent(a, m, ph, taskGate, mem, rec, pr, web, t, priorTurns)
+        assembleTakeover(a, agent, ph, t)
+        val end = withContext(a.tally) { agent.run(pr.runSpec, inbox) }
+        resultReadyAtMs = SystemClock.elapsedRealtime()
+        return end.also { manualControl.awaitAutomatic(); usedGroups = agent.usedGroups.toList() }.let(::localizeTaskFailure).let(::withRetestHint)
     }
 
     @Volatile internal var handoverRef: Takeover? = null

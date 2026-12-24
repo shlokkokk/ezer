@@ -4,7 +4,11 @@ import com.shlok.ezer.core.tool.ScriptResult
 import com.shlok.ezer.core.tool.Risk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -37,11 +41,30 @@ class PluginScriptRunnerTest {
         assertTrue(out.timedOut)
     }
 
+    @Test fun stoppingTheTaskEndsTheScriptAtOnce() = runBlocking {
+        val started = File(tmp.root, "started"); val survived = File(tmp.root, "survived")
+        val script = scriptFile("echo $$ > ${started.path}; for i in 1 2 3 4 5 6 7 8 9 10; do sleep 0.2; done; echo x > ${survived.path}")
+        val run = launch(Dispatchers.IO) { PluginScriptRunner(shell = "sh").run(script, argsFile(), emptyMap(), 60_000) }
+        withTimeout(5_000) { while (started.length() == 0L) delay(10) }
+        val pid = started.readText().trim().toLong()
+        withTimeout(1_500) { run.cancelAndJoin() }
+        withTimeout(1_500) { while (ProcessHandle.of(pid).map { it.isAlive }.orElse(false)) delay(10) }
+        assertTrue(!survived.exists())
+    }
+
     @Test fun stderrCaptured() = runBlocking {
         val r = PluginScriptRunner(shell = "sh")
         val out: ScriptResult = r.run(scriptFile("echo 'boom' >&2; exit 1"), argsFile(), emptyMap(), 5000)
         assertEquals(1, out.exitCode)
         assertTrue(out.stderr.contains("boom"))
+    }
+
+    @Test fun everyToolHasANameTheModelServicesTake() {
+        assertEquals("plugin_com_ezer_purge-lite_scan", pluginToolName("com.ezer.purge-lite", "scan"))
+        val odd = listOf("scan file", "scan.file", "scan_file", "\u00e9", "", "x".repeat(200), "x".repeat(201))
+        val names = odd.map { pluginToolName("com.ezer.test", it) }
+        names.forEach { assertTrue(it, Regex("[a-zA-Z0-9_-]{1,64}").matches(it)) }
+        assertEquals("no two are the same", odd.size, names.toSet().size)
     }
 
     @Test fun toolSpecsMapEnabledPluginTools() {

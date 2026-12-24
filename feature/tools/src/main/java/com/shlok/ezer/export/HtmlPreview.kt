@@ -2,6 +2,8 @@ package com.shlok.ezer.export
 
 import android.content.Context
 import android.net.Uri
+import android.view.ViewGroup
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -59,6 +61,13 @@ internal class HtmlPreviewSession(
                 if (loaded || isReleased) return
                 loaded = true
                 onLoaded?.invoke(view)
+            }
+
+            /** Android ends the whole app when nobody answers here. */
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                (view.parent as? ViewGroup)?.removeView(view)
+                release()
+                return true
             }
 
             @Suppress("OVERRIDE_DEPRECATION")

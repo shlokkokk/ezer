@@ -388,6 +388,22 @@ class TaskGateTest {
     }
 
     @Test
+    fun unattendedWithoutTheHelperGivesUpAtTheBoundUnlessItIsBack() = runTest {
+        shellUp.value = false
+        val unattended = TaskGate(locked, shellUp, resumeTimeoutMs = 60_000L) { true }
+        val outcome = withTimeoutOrNull(61_000) { runCatching { unattended.pass { reported += it } } }
+        assertEquals(60_000L, testScheduler.currentTime)
+        assertEquals(S.taskEngine.gateShellDownGaveUp(minutes = 1), (outcome?.exceptionOrNull() as? UnattendedPauseException)?.message)
+
+        var passed = false
+        launch { unattended.pass { reported += it }; passed = true }
+        advanceTimeBy(30_000)
+        shellUp.value = true
+        advanceTimeBy(30_001)
+        assertTrue("the helper is back and nobody is there to continue", passed)
+    }
+
+    @Test
     fun resumeTimeoutOnlyForUnattendedRuns() {
         assertEquals(TaskGate.UNATTENDED_RESUME_TIMEOUT_MS, TaskGate.resumeTimeoutFor(Attendance.Unattended))
         assertNull(TaskGate.resumeTimeoutFor(Attendance.Present))

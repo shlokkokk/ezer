@@ -147,8 +147,9 @@ private fun TerminalScreen(
 
     val modifierController = remember(session) { TerminalModifierController() }
     val modifiers by modifierController.state.collectAsStateWithLifecycle()
-    val handle = remember(session, modifierController) {
-        session?.let { createTerminalWebView(context, it, modifierController) }
+    var page by remember(session) { mutableIntStateOf(0) } // a new page when the last one broke; the program goes on, and its output is shown again
+    val handle = remember(session, modifierController, page) {
+        session?.let { createTerminalWebView(context, it, modifierController) { page++ } }
     }
     LaunchedEffect(session, finished) {
         if (finished) {

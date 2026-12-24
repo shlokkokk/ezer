@@ -38,7 +38,7 @@ class EnvVarSettingsScreenTest {
 
     @Test
     fun emptyStateShowsGuidanceAndAddsMaskedVariable() {
-        val store = EnvVarStore(temp.root)
+        val store = EnvVarStore(temp.root, com.shlok.ezer.settings.KeystoreKeyCipher("ezer-test-env-vars"))
         compose.setContent { EzerTheme { EnvVarSettingsScreen(store, onBack = {}) } }
 
         compose.onNodeWithTag("env-vars-empty").assertIsDisplayed()
@@ -60,7 +60,7 @@ class EnvVarSettingsScreenTest {
 
     @Test
     fun revealButtonTogglesValueVisibility() {
-        val store = EnvVarStore(temp.root)
+        val store = EnvVarStore(temp.root, com.shlok.ezer.settings.KeystoreKeyCipher("ezer-test-env-vars"))
         store.set("API_KEY", "sk-secret-123")
         compose.setContent { EzerTheme { EnvVarSettingsScreen(store, onBack = {}) } }
 
@@ -77,7 +77,7 @@ class EnvVarSettingsScreenTest {
 
     @Test
     fun editFlowUpdatesAndRenamesVariable() {
-        val store = EnvVarStore(temp.root)
+        val store = EnvVarStore(temp.root, com.shlok.ezer.settings.KeystoreKeyCipher("ezer-test-env-vars"))
         store.set("OLD_KEY", "secret-1")
         compose.setContent { EzerTheme { EnvVarSettingsScreen(store, onBack = {}) } }
 
@@ -105,7 +105,7 @@ class EnvVarSettingsScreenTest {
 
     @Test
     fun deleteRequiresConfirmationAndCancelPreservesVariable() {
-        val store = EnvVarStore(temp.root)
+        val store = EnvVarStore(temp.root, com.shlok.ezer.settings.KeystoreKeyCipher("ezer-test-env-vars"))
         store.set("API_KEY", "sk-secret-123")
         compose.setContent { EzerTheme { EnvVarSettingsScreen(store, onBack = {}) } }
 

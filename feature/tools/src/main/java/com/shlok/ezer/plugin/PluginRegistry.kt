@@ -59,12 +59,12 @@ class PluginRegistry(
         val dir = pluginDir(record.id) ?: return@flatMap emptyList<PluginToolSpec>()
         m.tools.map { tool ->
             PluginToolSpec(
-                name = "plugin_${record.id.replace('.', '_')}_${tool.name}",
+                name = pluginToolName(record.id, tool.name),
                 description = tool.description,
                 scriptPath = tool.script ?: "",
                 scriptDir = dir,
                 inputSchema = tool.inputSchema ?: JsonObject(emptyMap()),
-                timeoutSec = tool.timeoutSec,
+                timeoutSec = tool.timeoutSec.coerceIn(1, MAX_TOOL_SECONDS),
                 risk = tool.risk.toRisk(),
             )
         }.distinctBy { it.name }
@@ -172,4 +172,19 @@ private fun String?.toRisk(): Risk = when (this?.lowercase()) {
     "write" -> Risk.Write
     "external" -> Risk.External
     else -> Risk.Read
+}
+
+private const val MAX_TOOL_SECONDS = 3600
+private const val MAX_TOOL_NAME = 64
+
+/**
+ * Model services take letters, digits, `_` and `-`, 64 at most, and refuse the whole request for one other name.
+ * A name that had to be changed ends with a mark of the original, so two of them never become the same.
+ */
+internal fun pluginToolName(plugin: String, tool: String): String {
+    val full = "plugin_${plugin.replace('.', '_')}_$tool"
+    val clean = full.replace(Regex("[^a-zA-Z0-9_-]"), "_")
+    if (clean == full && full.length <= MAX_TOOL_NAME) return full
+    val mark = "_%08x".format(full.hashCode())
+    return clean.take(MAX_TOOL_NAME - mark.length) + mark
 }

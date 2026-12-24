@@ -275,6 +275,18 @@ fun normalizedCalendarTimes(times: List<String>): List<String> {
     }.distinct().sorted()
 }
 
+/** Times that passed while a repeating plan was off are not made up for: it goes on with its next one. */
+private fun TriggerDefinition.switchedOn(nowMs: Long): TriggerDefinition {
+    val every = intervalMs
+    val next = when {
+        nextAtMs > nowMs -> nextAtMs
+        calendarTime != null -> nextCalendarAt(calendarClocks(), calendarZone!!, calendarDays, nowMs)
+        every != null -> nextAtMs + ((nowMs - nextAtMs) / every + 1) * every
+        else -> nextAtMs
+    }
+    return copy(enabled = true, nextAtMs = next)
+}
+
 fun TriggerDefinition.rescheduledTo(nextAtMs: Long, windows: List<TriggerWindow>): TriggerDefinition {
     val local = calendarZone?.let { zone ->
         CALENDAR_CLOCK.format(Instant.ofEpochMilli(nextAtMs).atZone(ZoneId.of(zone)))
@@ -355,7 +367,7 @@ class TriggerEngine(private val store: TriggerStore, private val scheduleAlarm: 
                 (it.state == TriggerWindowState.Claimed || it.state == TriggerWindowState.Dispatched) }
                 .forEach { store.mark(it.key, TriggerWindowState.Skipped, CONDITION_PLAN_DISABLED) }
         }
-        store.upsert(trigger.copy(enabled = enabled))
+        store.upsert(if (enabled && !trigger.enabled) trigger.switchedOn(nowMs) else trigger.copy(enabled = enabled))
         rearm(nowMs)
         return true
     }

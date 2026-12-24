@@ -2,11 +2,11 @@ package com.shlok.ezer.cap.phone.shell
 
 import android.os.Handler
 import android.os.Looper
+import kotlinx.coroutines.Job
 
-class SharedShell(private val create: () -> ShellBinding) {
+class SharedShell(private val onMain: (() -> Unit) -> Unit = ::onMainThread, private val create: () -> ShellBinding) {
     private var connection: ShellBinding? = null
     private var users = 0
-    private val main = Handler(Looper.getMainLooper())
 
     @Synchronized
     fun acquire(): ShellBinding {
@@ -24,13 +24,19 @@ class SharedShell(private val create: () -> ShellBinding) {
         }
     }
 
-    
+    /** Counts [job] as a user until it has ended, also when it is cancelled before it starts. */
+    fun holdFor(job: Job) {
+        acquire()
+        job.invokeOnCompletion { release() }
+    }
+
     @Synchronized
     fun reconnect() {
         connection?.takeIf { users > 0 }?.reconnect()
     }
+}
 
-    private fun onMain(block: () -> Unit) {
-        if (Looper.myLooper() == Looper.getMainLooper()) block() else main.post(block)
-    }
+private fun onMainThread(block: () -> Unit) {
+    val main = Looper.getMainLooper()
+    if (Looper.myLooper() == main) block() else Handler(main).post(block)
 }

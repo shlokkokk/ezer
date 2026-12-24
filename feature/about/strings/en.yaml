@@ -136,6 +136,12 @@ diagnostics_copy_button:
   text: "Copy"
 diagnostics_share:
   text: "Share"
+diagnostics_log_share:
+  text: "Share full log"
+diagnostics_log_note:
+  text: "A file with app starts, pages opened, crashes, freezes and errors. Keys, addresses and emails are masked."
+diagnostics_log_failed:
+  text: "Could not put the log together"
 diagnostics_loading:
   text: "Collecting…"
 auto_update:

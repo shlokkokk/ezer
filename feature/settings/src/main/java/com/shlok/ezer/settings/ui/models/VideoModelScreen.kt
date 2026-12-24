@@ -3,7 +3,7 @@ package com.shlok.ezer.settings.ui.models
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.LaunchedEffect
-import com.shlok.ezer.ui.openInBrowser
+import com.shlok.ezer.ui.openInSystemBrowser
 import com.shlok.ezer.settings.Vendor
 import com.shlok.ezer.settings.Vendors
 import com.shlok.ezer.ui.theme.EzerType
@@ -178,7 +178,7 @@ private fun VideoVendorKeyPage(vendor: Vendor, settings: VideoSettings, onDone: 
         vendor.keyUrl?.let { site ->
             Text(
                 ModelSetupCopy.KEY_WEBSITE + " ↗",
-                Modifier.padding(start = 16.dp, top = 8.dp).clickable { openInBrowser(context, site) },
+                Modifier.padding(start = 16.dp, top = 8.dp).clickable { openInSystemBrowser(context, site) },
                 style = EzerType.Caption, color = c.ink,
             )
         }

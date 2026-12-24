@@ -9,7 +9,11 @@ import android.graphics.ImageDecoder
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import android.content.Intent
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -94,6 +98,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.platform.FileViewer
 import com.shlok.ezer.platform.ViewerKind
 import com.shlok.ezer.ui.FindHighlight
@@ -191,7 +196,7 @@ fun FileViewerScreen(uri: Uri, name: String, kind: ViewerKind?, onBack: () -> Un
                         result == null -> Loading()
                         result.isFailure -> Failure(S.tools.viewerReadError, openElsewhere)
                         else -> when (val l = result.getOrThrow()) {
-                            is Loaded.Html -> HtmlView(l.html)
+                            is Loaded.Html -> HtmlView(l.html, openElsewhere)
                             is Loaded.Picture -> PictureView(l.bitmap)
                             is Loaded.Text -> if (kind == ViewerKind.Markdown) MarkdownView(l, find) else PlainTextView(l, find)
                         }
@@ -388,7 +393,9 @@ private fun String.withFind(ranges: List<IntRange>, focused: IntRange?, soft: Co
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-private fun HtmlView(html: String) {
+private fun HtmlView(html: String, openElsewhere: () -> Unit) {
+    var broken by remember(html) { mutableStateOf(false) }
+    if (broken) return Failure(S.tools.viewerReadError, openElsewhere)
     AndroidView(
         factory = { ctx ->
             WebView(ctx).apply {
@@ -399,6 +406,22 @@ private fun HtmlView(html: String) {
                 settings.builtInZoomControls = true
                 settings.displayZoomControls = false
                 setBackgroundColor(android.graphics.Color.WHITE)
+                webViewClient = object : WebViewClient() {
+                    /** Android ends the whole app when nobody answers here. */
+                    override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                        EzerLog.w("EzerViewer", "page of the viewer gone (crashed=${detail.didCrash()})")
+                        broken = true
+                        return true
+                    }
+
+                    /** A tapped link leaves the file, as it does without a client. */
+                    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                        if (request.hasGesture() && request.url.scheme in setOf("http", "https", "mailto", "tel")) runCatching {
+                            view.context.startActivity(Intent(Intent.ACTION_VIEW, request.url).addCategory(Intent.CATEGORY_BROWSABLE))
+                        }
+                        return true
+                    }
+                }
                 loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
             }
         },

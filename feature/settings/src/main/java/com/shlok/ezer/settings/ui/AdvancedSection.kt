@@ -25,6 +25,7 @@ import com.shlok.ezer.core.cap.sandbox.SandboxStatus
 import com.shlok.ezer.cap.sandbox.RootfsInstaller
 import com.shlok.ezer.cap.sandbox.RuntimePreparer
 import com.shlok.ezer.cap.sandbox.SandboxState
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.ListRow
@@ -136,8 +137,10 @@ fun AdvancedSettings(onOpenTerminal: (WorkspaceUsage) -> Unit = {}) {
         onClearAll = { clearing { usageReader.clearAll() } },
         onReset = {
             scope.launch {
-                RootfsInstaller.create(context).reset()
-                RuntimePreparer.ensure(context, retryFailed = true)
+                withContext(NonCancellable) { // a reset that stops halfway when the page is left would leave a broken Linux part
+                    RootfsInstaller.create(context).reset()
+                    RuntimePreparer.ensure(context, retryFailed = true)
+                }
                 reload++
             }
         },

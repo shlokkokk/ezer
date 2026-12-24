@@ -4,9 +4,12 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -120,6 +123,33 @@ class OpenAiCompatModelTest {
     }
 
     
+    private fun streamed(vararg pieces: String) = MockResponse().setHeader("Content-Type", "text/event-stream").setBody(
+        (pieces.map { """{"choices":[{"index":0,"delta":{"tool_calls":[$it]}}]}""" } +
+            """{"choices":[{"index":0,"delta":{},"finish_reason":"tool_calls"}]}""" + "[DONE]").joinToString("") { "data: $it\n\n" })
+
+    @Test fun toolCallsOfServicesThatNumberThemDifferentlyAreAllRead() = runTest {
+        fun piece(index: Int?, id: String?, name: String?, args: String) = buildJsonObject {
+            index?.let { put("index", it) }
+            id?.let { put("id", it) }
+            putJsonObject("function") { name?.let { put("name", it) }; put("arguments", args) }
+        }.toString()
+        val both = listOf(Part.ToolCall("c1", "ping", """{"a":1}"""), Part.ToolCall("c2", "ping", """{"b":2}"""))
+        val streams = mapOf(
+            "as OpenAI does" to arrayOf(piece(0, "c1", "ping", ""), piece(0, null, null, """{"a":1}"""), piece(1, "c2", "ping", ""), piece(1, null, null, """{"b":2}""")),
+            "mixed" to arrayOf(piece(0, "c1", "ping", """{"a""""), piece(1, "c2", "ping", """{"b""""), piece(0, null, null, ":1}"), piece(1, null, null, ":2}")),
+            "no number" to arrayOf(piece(null, "c1", "ping", """{"a""""), piece(null, null, null, ":1}"), piece(null, "c2", "ping", """{"b":2}""")),
+            "always 0" to arrayOf(piece(0, "c1", "ping", """{"a":1}"""), piece(0, "c2", "ping", """{"b""""), piece(0, null, null, ":2}")),
+            "a new id with every piece" to arrayOf(piece(0, "c1", "ping", """{"a""""), piece(0, "x9", null, ":1}"), piece(1, "c2", "ping", """{"b""""), piece(1, "x8", "", ":2}")),
+            "all repeated" to arrayOf(piece(0, "c1", "ping", """{"a""""), piece(0, "c1", "ping", ":1}"), piece(1, "c2", "ping", """{"b""""), piece(1, "c2", "ping", ":2}")),
+        )
+        streams.forEach { (kind, pieces) ->
+            server.enqueue(streamed(*pieces))
+            val r = model().completeStreaming("sys", user, listOf(ToolSpec("ping", "d", """{"type":"object"}"""))) {}
+            assertEquals(kind, both, r.parts.filterIsInstance<Part.ToolCall>())
+            server.takeRequest()
+        }
+    }
+
     @Test fun camelCaseReplyFieldsAreRead() = runTest {
         server.enqueue(ok("""{"choices":[{"message":{"role":"assistant","content":"","stringContent":"Hello"},"finishReason":"stop"}],"usage":{"promptTokens":12,"completionTokens":2,"totalTokens":14}}"""))
         val r = model().complete("sys", user, emptyList())

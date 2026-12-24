@@ -306,7 +306,7 @@ class RemoteOAuth(
     private fun texts(req: HttpRequest): Texts {
         return Texts(
             abilities = listOf("Hand tasks to Ezer on your phone, answer its questions and get the results",
-                "See the tasks it gave Ezer; it can’t see your conversations on the phone",
+                "Read your conversations and tasks in Ezer, also those it did not start",
                 "Payments and steps that need your confirmation still happen only on the phone"),
             codeLabel = "Authorization code", codeHelp = "Find it in Ezer on your phone: Settings › Connect a computer › MCP › Remote.",
             wrongCode = "That code is wrong. Check the digits currently shown on your phone.", locked = "Too many wrong codes. Wait a minute and try again.",

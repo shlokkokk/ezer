@@ -80,28 +80,40 @@ internal class CalendarData(private val context: Context) {
         first
     }
 
+    private class Stored(val times: EventTimes, val repeats: Boolean)
+
+    private fun storedTimes(id: Long): Stored? = resolver.query(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, id),
+        arrayOf(CalendarContract.Events.DTSTART, CalendarContract.Events.DTEND, CalendarContract.Events.DURATION,
+            CalendarContract.Events.ALL_DAY, CalendarContract.Events.RRULE, CalendarContract.Events.RDATE), null, null, null)?.use { c ->
+        if (!c.moveToFirst()) return@use null
+        val start = c.long(CalendarContract.Events.DTSTART)
+        val length = c.str(CalendarContract.Events.DURATION)?.let(EventTimes::length)
+        val end = c.long(CalendarContract.Events.DTEND).takeIf { it > 0 } ?: (start + (length ?: 0))
+        Stored(EventTimes(start, end, c.long(CalendarContract.Events.ALL_DAY) == 1L),
+            repeats = !c.str(CalendarContract.Events.RRULE).isNullOrBlank() || !c.str(CalendarContract.Events.RDATE).isNullOrBlank())
+    }
+
     fun save(args: JsonObject): JsonObject {
         val f = args.obj("fields")
         val id = args.s("id")
         val before = id?.let(::event)
         if (id != null && before == null) return failResult("not_found", "No event with id $id.")
+        val stored = id?.toLongOrNull()?.let(::storedTimes)
         val allDay = f.s("all_day")?.toBooleanStrictOrNull()
         val values = ContentValues().apply {
             f.s("title")?.let { put(CalendarContract.Events.TITLE, it) }
             f.s("location")?.let { put(CalendarContract.Events.EVENT_LOCATION, it) }
             f.s("description")?.let { put(CalendarContract.Events.DESCRIPTION, it) }
-            val start = parseTime(f.s("start"))
-            val end = parseTime(f.s("end")) ?: start?.let { if (allDay == true) it + DAY else it + HOUR }
-            if (allDay == true) {
-                start?.let { put(CalendarContract.Events.DTSTART, utcMidnight(it)) }
-                end?.let { put(CalendarContract.Events.DTEND, utcMidnight(it)) }
-                put(CalendarContract.Events.EVENT_TIMEZONE, "UTC")
-            } else {
-                start?.let { put(CalendarContract.Events.DTSTART, it) }
-                end?.let { put(CalendarContract.Events.DTEND, it) }
-                if (start != null) put(CalendarContract.Events.EVENT_TIMEZONE, TimeZone.getDefault().id)
+            EventTimes.changed(stored?.times, parseTime(f.s("start")), parseTime(f.s("end")), allDay)?.let { t ->
+                put(CalendarContract.Events.DTSTART, t.start)
+                // The calendar takes a length, and no end, for an event that repeats.
+                if (stored?.repeats != true) put(CalendarContract.Events.DTEND, t.end) else {
+                    putNull(CalendarContract.Events.DTEND)
+                    put(CalendarContract.Events.DURATION, "P${(t.end - t.start) / 1000}S")
+                }
+                put(CalendarContract.Events.EVENT_TIMEZONE, if (t.allDay) "UTC" else TimeZone.getDefault().id)
+                put(CalendarContract.Events.ALL_DAY, if (t.allDay) 1 else 0)
             }
-            allDay?.let { put(CalendarContract.Events.ALL_DAY, if (it) 1 else 0) }
         }
         val eventId: String
         if (id == null) {
@@ -132,13 +144,7 @@ internal class CalendarData(private val context: Context) {
         return readback(before, event(id) ?: JsonNull, JsonNull)
     }
 
-    private fun utcMidnight(ms: Long): Long {
-        val local = java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
-        return local.atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
-    }
-
     private companion object {
-        const val HOUR = 3_600_000L
-        const val DAY = 24 * HOUR
+        const val DAY = 24 * 3_600_000L
     }
 }

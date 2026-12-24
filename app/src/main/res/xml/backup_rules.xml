@@ -16,6 +16,7 @@
     <exclude domain="file" path="settings/mcp-token.bin" />
     <!-- Tokens for external MCP servers -->
     <exclude domain="file" path="settings/mcp-server-secrets.bin" />
+    <exclude domain="file" path="settings/mcp-server-secrets.bin.aside" />
     <!-- Remote relay credentials -->
     <exclude domain="file" path="settings/remote-relay.bin" />
     <!-- Web AI authorization -->
@@ -24,6 +25,10 @@
     <exclude domain="file" path="settings/device-access.bin" />
     <!-- Decision model key -->
     <exclude domain="file" path="settings/decision-model.bin" />
+    <!-- Environment variables (often hold secrets); the .json is the plain file of older versions -->
+    <exclude domain="file" path="settings/env-vars.bin" />
+    <exclude domain="file" path="settings/env-vars.bin.aside" />
+    <exclude domain="file" path="settings/env-vars.json" />
     <!-- Project environment variables (often hold secrets) -->
     <exclude domain="file" path="projects/env/" />
     <!-- Chat channel account tokens -->
@@ -50,6 +55,8 @@
     <exclude domain="sharedpref" path="task_recovery.xml" />
     <!-- Web login state (cookies) and web cache: credentials and large -->
     <exclude domain="root" path="app_webview/" />
+    <!-- The log of this phone says nothing about a new one -->
+    <exclude domain="file" path="logs/" />
     <exclude domain="file" path="runs/" />
     <exclude domain="external" path="runs/" />
 </full-backup-content>

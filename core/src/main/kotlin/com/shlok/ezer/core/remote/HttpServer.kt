@@ -57,6 +57,7 @@ class MiniHttpServer(
     private val maxConnections: Int = 16,
     private val readTimeoutMs: Int = 30_000,
     private val onError: (Throwable) -> Unit = {},
+    private val newSocket: () -> ServerSocket = ::ServerSocket,
 ) {
     private val running = AtomicBoolean(false)
     private val slots = Semaphore(maxConnections)
@@ -69,7 +70,7 @@ class MiniHttpServer(
     
     @Synchronized fun start() {
         check(!running.get()) { "already running" }
-        val s = ServerSocket()
+        val s = newSocket()
         s.reuseAddress = true
         try { s.bind(bind, 32) } catch (e: IOException) { s.close(); throw e }
         server = s
@@ -87,7 +88,13 @@ class MiniHttpServer(
 
     private fun acceptLoop(s: ServerSocket) {
         while (running.get()) {
-            val socket = try { s.accept() } catch (e: IOException) { if (running.get()) onError(e); break }
+            // A phone with too many open files refuses for a moment. Ending here would leave remote access off while it is shown as on.
+            val socket = try { s.accept() } catch (e: IOException) {
+                if (!running.get() || s.isClosed) break
+                onError(e)
+                Thread.sleep(ACCEPT_RETRY_MS)
+                continue
+            }
             if (!accept(socket.localAddress, socket.inetAddress)) { runCatching { socket.close() }; continue }
             if (!slots.tryAcquire()) {
                 runCatching { socket.soTimeout = 2_000; write(socket.getOutputStream(), HttpResponse.empty(503), close = true); socket.close() }
@@ -171,6 +178,7 @@ class MiniHttpServer(
     companion object {
         const val MAX_HEAD = 16 * 1024
         const val MAX_BODY = 256 * 1024
+        private const val ACCEPT_RETRY_MS = 500L
 
         
         fun readRequest(input: InputStream, remote: InetAddress, output: OutputStream? = null): HttpRequest? {

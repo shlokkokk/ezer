@@ -43,7 +43,11 @@ internal class ChatDraftOps(private val vm: ChatViewModel, private val session: 
     
     internal fun saveDraftTexts(): List<String> {
         val ui = _ui.value
-        val texts = drafts.value.mapValues { it.value.input } + listOfNotNull(ui.conversationId?.let { it to ui.input }).toMap()
+        val open = listOfNotNull(ui.conversationId?.let { it to ui.input })
+        val others = drafts.value.filterKeys { it != ui.conversationId }.map { it.key to it.value.input }
+        // Android ends the app when it has to keep more than about half a million characters while Ezer is in the background.
+        var room = MAX_KEPT_CHARS
+        val texts = (open + others).filter { (id, text) -> (id.length + text.length <= room).also { fits -> if (fits) room -= id.length + text.length } }
         return listOf(ui.conversationId.orEmpty()) + texts.flatMap { (id, text) -> listOf(id, text) }
     }
 
@@ -189,3 +193,5 @@ internal class ChatDraftOps(private val vm: ChatViewModel, private val session: 
         }
     }
 }
+
+private const val MAX_KEPT_CHARS = 100_000

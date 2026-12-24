@@ -6,7 +6,9 @@ import com.shlok.ezer.cap.sandbox.SandboxState
 import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.chat.ConversationDeleter
 import com.shlok.ezer.chat.ProjectDeleter
+import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.platform.AppLabels
+import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.proactiveTarget
 import com.shlok.ezer.settings.proactiveTargeted
 import com.shlok.ezer.task.LocalChannel
@@ -14,6 +16,7 @@ import com.shlok.ezer.task.RunRecovery
 import com.shlok.ezer.task.TaskService
 import com.shlok.ezer.task.TriggerOutcomes
 import com.shlok.ezer.task.TriggerRuntime
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -103,7 +106,7 @@ internal fun mcpServerStore(app: EzerApp): com.shlok.ezer.settings.McpServerStor
         com.shlok.ezer.settings.KeystoreKeyCipher("ezer-mcp-servers"),
         clientVersion = app.appInfo.versionName,
         stdio = com.shlok.ezer.core.cap.mcp.McpStdioLauncher { workspace, argv, environment ->
-            val process = AndroidSandbox(app, SandboxState.get(app)).openProcess(workspace, argv, null, environment)
+            val process = AndroidSandbox(app, SandboxState.get(app)).openProcess(workspace, argv, null, environment, maxSeconds = 0)
             object : com.shlok.ezer.core.cap.mcp.McpStdioProcess {
                 override val stdin get() = process.stdin
                 override val stdout get() = process.stdout
@@ -150,6 +153,39 @@ internal fun proactiveRuntime(app: EzerApp): com.shlok.ezer.proactive.ProactiveR
         keepBound = { com.shlok.ezer.miniapp.NoticeFeedListener.keepBound(app) },
     ) { app.phone.shellManager.commandRunner }
 }
+
+/** Notes in the chat when a page that was kept open for the user is closed. */
+internal fun pageKeeper(app: EzerApp): com.shlok.ezer.cap.web.PageKeeper =
+    com.shlok.ezer.cap.web.PageKeeper(app, app.tabBudget).also { k ->
+        k.onClosed = { p, reason ->
+            p.runId?.let { runId ->
+                app.appScope.launch(Dispatchers.IO) {
+                    runCatching { app.conversations.updateTurn(p.conversationId, runId) { it.copy(keptPageClosed = reason.wire) } }
+                        .onFailure { EzerLog.w("EzerApp", "could not note the kept page closing", it) }
+                }
+            }
+        }
+    }
+
+internal fun providerStore(app: EzerApp): ProviderStore =
+    ProviderStore.create(app, app.usage, "Ezer/${BuildConfig.VERSION_NAME}",
+        proactiveUsage = app.usage::proactiveTokensToday,
+        proactiveCalls = app.usage::proactiveCallsToday,
+        externalConfigReferences = {
+            app.conversations.referencedModelConfigIds() +
+                com.shlok.ezer.voice.model.VoiceModelEnvironment.referencedThinkConfigIds(app)
+        },
+    ).also { store ->
+        app.voiceSettings.reconcileTtsChoice(store)
+        app.appScope.launch(Dispatchers.Main.immediate) {
+            store.providers.collect { app.voiceSettings.reconcileTtsChoice(store) }
+        }
+    }
+
+internal fun chatMedia(app: EzerApp): com.shlok.ezer.media.ChatMedia =
+    com.shlok.ezer.media.ChatMedia(app, app.workspaceResolver, app.voicePlayer::play) {
+        com.shlok.ezer.voice.speakReadAloud(app, app.voiceSettings, app.voicePlayer, it)
+    }
 
 /** One-time legacy voice migration; builds the read-only snapshot without initializing [EzerApp.calls]. */
 internal fun migrateLegacyVoice(app: EzerApp) {

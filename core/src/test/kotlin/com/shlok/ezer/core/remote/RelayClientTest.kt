@@ -96,6 +96,19 @@ class RelayClientTest {
         assertEquals(0, calls.get())
     }
 
+    @Test fun aStrangersBrokenLinkDoesNotEndTheConnection() = runBlocking {
+        val opened = socket(); val calls = AtomicInteger()
+        val client = start { calls.incrementAndGet(); HttpResponse.empty(202) }
+        withTimeout(3_000) {
+            val ws = opened.await(); client.state.first { it == RelayState.Online }
+            ws.send(Json.encodeToString(RelayFrame("request", "odd_request_123456", "GET", "/mcp", query = "a#b")))
+            assertEquals(400, replies.receive().status)
+            assertEquals(0, calls.get())
+            ws.send(request()); assertEquals(202, replies.receive().status)
+        }
+        assertEquals(RelayState.Online, client.state.value)
+    }
+
     @Test fun cliQueryAndAuthorizationReachPhoneAuthentication() = runBlocking {
         val opened = socket()
         val access = RemoteAccess({ "phone-token" }, loopbackToken = { "usb-token" }, protocol = McpEndpoint)

@@ -64,6 +64,24 @@ class WebDownloadsTest {
     }
 
     @Test
+    fun aDownloadEndsWithItsTaskAndLetsTheSandboxGo() = runBlocking {
+        server.enqueue(MockResponse().setBody(Buffer().write(ByteArray(400_000))).throttleBody(1_000, 100, TimeUnit.MILLISECONDS))
+        server.enqueue(MockResponse().setSocketPolicy(okhttp3.mockwebserver.SocketPolicy.NO_RESPONSE))
+        val tree = SandboxTree()
+        val task = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        val d = WebDownloads(ws, JVM_GATE, tree, OkHttpClient(), cookies = { null }, scope = task, addressRefusal = ::allowServer, dns = Dns.SYSTEM)
+        d.start(server.url("/slow.bin").toString(), "UA", null, null, null)
+        withTimeoutOrNull(5_000) { while (d.list().single().bytes == 0L) kotlinx.coroutines.delay(10) }
+        d.start(server.url("/silent.bin").toString(), "UA", null, null, null)
+        server.takeRequest(5, TimeUnit.SECONDS)
+        server.takeRequest(5, TimeUnit.SECONDS)
+        task.cancel()
+        val free = withTimeoutOrNull(3_000) { tree.exclusive { true } }
+        assertEquals(true, free)
+        assertEquals(listOf("cancelled", "cancelled"), d.list().map { it.error })
+    }
+
+    @Test
     fun downloadLandsInWorkspaceWithCookiesUaAndReferer() {
         server.enqueue(MockResponse().setBody("hello pdf").setHeader("Content-Type", "application/pdf"))
         val d = downloads()

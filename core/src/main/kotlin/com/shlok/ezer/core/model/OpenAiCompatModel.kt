@@ -362,14 +362,14 @@ private class OpenAiStream(
     private val usageOf: (JsonElement?) -> Usage?,
     private val thinkingOf: (String, ReasoningVia) -> Part.Thinking,
 ) {
-    private data class Call(val id: StringBuilder = StringBuilder(), val name: StringBuilder = StringBuilder(),
+    private data class Call(val index: Int, val id: StringBuilder = StringBuilder(), val name: StringBuilder = StringBuilder(),
         val args: StringBuilder = StringBuilder())
 
     private val json = Json { ignoreUnknownKeys = true }
     private val visible = StringBuilder()
     private val thinking = StringBuilder()
     private var thinkingVia: ReasoningVia? = null
-    private val calls = sortedMapOf<Int, Call>()
+    private val calls = mutableListOf<Call>()
     private var usage: Usage? = null
     private var reason: String? = null
     private var done = false
@@ -401,17 +401,29 @@ private class OpenAiStream(
         }
         (delta["tool_calls"] as? JsonArray)?.forEach { item ->
             val obj = item as? JsonObject ?: return@forEach
-            val index = (obj["index"] as? JsonPrimitive)?.intOrNull ?: return@forEach
-            val call = calls.getOrPut(index, ::Call)
-            (obj["id"] as? JsonPrimitive)?.contentOrNull?.let { call.id.append(it) }
             val fn = obj["function"] as? JsonObject
-            (fn?.get("name") as? JsonPrimitive)?.contentOrNull?.let { call.name.append(it) }
+            val id = (obj["id"] as? JsonPrimitive)?.contentOrNull.orEmpty()
+            val name = (fn?.get("name") as? JsonPrimitive)?.contentOrNull.orEmpty()
+            val call = callFor((obj["index"] as? JsonPrimitive)?.intOrNull, id, name)
+            if (call.id.isEmpty()) call.id.append(id) // some services make up a new id for every piece
+            if (!call.name.contentEquals(name)) call.name.append(name)
             (fn?.get("arguments") as? JsonPrimitive)?.contentOrNull?.let { call.args.append(it) }
         }
         return done
     }
 
     
+    /**
+     * Which call a piece belongs to. OpenAI numbers the calls and names each one once. Compatible services leave the number out,
+     * give every call the number 0, or repeat the id and name with every piece. A complete other id with a name is a new call.
+     */
+    private fun callFor(index: Int?, id: String, name: String): Call {
+        val open = if (index == null) calls.lastOrNull() else calls.lastOrNull { it.index == index }
+        val other = open != null && id.isNotEmpty() && name.isNotEmpty() && open.id.isNotEmpty() && open.name.isNotEmpty() && !open.id.contentEquals(id)
+        if (open != null && !other) return open
+        return Call(index ?: ((calls.maxOfOrNull { it.index } ?: -1) + 1)).also(calls::add)
+    }
+
     private fun appendThinking(t: String, via: ReasoningVia) {
         if (t.isEmpty()) return
         if (thinkingVia == null) thinkingVia = via
@@ -431,7 +443,7 @@ private class OpenAiStream(
         val parts = buildList<Part> {
             thinkingVia?.takeIf { thinking.isNotEmpty() }?.let { add(thinkingOf(thinking.toString(), it)) }
             if (visible.isNotEmpty()) add(Part.Text(visible.toString()))
-            calls.values.forEach { c ->
+            calls.sortedBy { it.index }.forEach { c ->
                 if (c.name.isEmpty() || c.id.isEmpty()) throw ModelError.BadResponse("Tool call stream is missing a name or id", inStream = true)
                 add(Part.ToolCall(c.id.toString(), c.name.toString(), c.args.toString().ifEmpty { "{}" }))
             }

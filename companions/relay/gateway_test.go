@@ -1,10 +1,13 @@
 package main
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -324,6 +327,42 @@ func TestPhoneDecidesAuthorizationAndGatewayKeepsNoOAuthEndpoints(t *testing.T) 
 		if status != 404 {
 			t.Fatalf("old authorization endpoint %s status %d", path, status)
 		}
+	}
+}
+
+func TestRawFragmentInQueryNeverReachesThePhone(t *testing.T) {
+	f := newFixture(t)
+	f.pair(t)
+	c := f.connect(t)
+	target, _ := url.Parse(f.server.URL)
+	conn, err := net.Dial("tcp", target.Host)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	fmt.Fprintf(conn, "GET /mcp?a#b HTTP/1.1\r\nHost: %s\r\nConnection: close\r\n\r\n", target.Host)
+	r, err := http.ReadResponse(bufio.NewReader(conn), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.Body.Close()
+	if r.StatusCode != 400 {
+		t.Fatal(r.StatusCode)
+	}
+	go func() {
+		request := readFrame(t, c)
+		if request.Query != "ok=1" {
+			t.Errorf("query %q", request.Query)
+		}
+		sendFrame(t, c, frame{Type: "response", ID: request.ID, Status: 202})
+	}()
+	next, err := f.client.Get(f.server.URL + "/api/v1/tasks?ok=1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	next.Body.Close()
+	if next.StatusCode != 202 {
+		t.Fatal(next.StatusCode)
 	}
 }
 

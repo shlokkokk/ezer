@@ -5,10 +5,12 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.onSubscription
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -93,7 +95,7 @@ class TerminalSessionTest {
         val resume = CompletableDeferred<Unit>()
         try {
             val viewer = scope.launch {
-                session.output.onSubscription { subscribed.complete(Unit) }.collect { chunk ->
+                session.output.onStart { subscribed.complete(Unit) }.collect { chunk ->
                     holding.complete(Unit)
                     resume.await()
                     synchronized(seen) { seen.write(chunk) }
@@ -120,6 +122,29 @@ class TerminalSessionTest {
     }
 
     
+    @Test fun aViewerOpenedWhileTheProgramPrintsShowsEachByteOnce() = runBlocking {
+        val shell = FakeShell()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val session = TerminalSession("c5", null, network = false, shell = shell, scope = scope)
+        val all = (1..3_000).joinToString("") { "line-$it\n" }
+        try {
+            scope.launch(Dispatchers.IO) { all.chunked(37).forEach { shell.writer.write(it.toByteArray()); shell.writer.flush() } }
+            val viewers = List(20) { n ->
+                scope.async {
+                    delay(n * 5L)
+                    val seen = ByteArrayOutputStream()
+                    session.output.first { seen.write(it); seen.size() >= all.length }
+                    seen.toString()
+                }
+            }
+            withTimeout(20_000) { viewers.forEach { assertEquals(all, it.await()) } }
+            assertEquals("opened after the end", all, String(withTimeout(2_000) { session.output.first() }))
+        } finally {
+            session.close()
+            scope.cancel()
+        }
+    }
+
     @Test fun writingDoesNotBlockTheCallerWhenInputIsNotRead() = runBlocking {
         val shell = FakeShell()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

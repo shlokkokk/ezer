@@ -24,6 +24,26 @@ class HttpServerTest {
         assertEquals(413, assertThrows(HttpProtocolException::class.java) { read(chunks) }.status)
     }
 
+    @Test fun aRefusedConnectionDoesNotEndTheServer() {
+        val errors = java.util.Collections.synchronizedList(mutableListOf<Throwable>())
+        val refuse = java.util.concurrent.atomic.AtomicInteger(1)
+        val server = MiniHttpServer(
+            java.net.InetSocketAddress("127.0.0.1", 0), { HttpResponse.empty(204) }, onError = { errors += it },
+            newSocket = {
+                object : java.net.ServerSocket() {
+                    override fun accept() = if (refuse.getAndDecrement() > 0) throw java.net.SocketException("Too many open files") else super.accept()
+                }
+            },
+        )
+        server.start()
+        try {
+            val c = java.net.URL("http://127.0.0.1:${server.port}/").openConnection() as java.net.HttpURLConnection
+            c.connectTimeout = 3_000; c.readTimeout = 3_000
+            assertEquals(204, c.responseCode)
+            assertEquals(1, errors.size)
+        } finally { server.stop() }
+    }
+
     @Test fun rejectsChunkSizeThatWouldOverflowTheAccumulatedLength() {
         // No huge body is needed: reject the declared size before allocating or reading it.
         assertTooLarge("1\r\nx\r\n7fffffff\r\n")

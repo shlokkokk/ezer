@@ -7,6 +7,10 @@ import com.shlok.ezer.core.model.ListFailure
 import com.shlok.ezer.core.model.ListedModel
 import com.shlok.ezer.core.model.ModelListResult
 import com.shlok.ezer.core.model.ModelRole
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
@@ -48,6 +52,20 @@ class ChatGptProviderTest {
     )
 
     private val caps = Capabilities(toolCalls = true, vision = false, contextTokens = 200_000, reasoning = true)
+
+    @Test fun aRefreshThatComesBackAfterSignOutDoesNotSignInAgain() = runBlocking {
+        val s = store()
+        val p = s.connectChatGpt(session(expiresAt = 0), listOf(ListedModel("gpt-x")))
+        val fresh = MockResponse().setBody("""{"access_token":"secret-new","refresh_token":"secret-r2","expires_in":3600,"scope":"${ChatGptAuth.PLAN_SCOPE}"}""")
+        auth.enqueue(fresh.clone().setBodyDelay(500, java.util.concurrent.TimeUnit.MILLISECONDS))
+        val request = launch(Dispatchers.IO) { runCatching { s.tokensFor(p.id).get(false) } }
+        assertEquals("/api/accounts/oauth/token", withContext(Dispatchers.IO) { auth.takeRequest() }.path)
+        auth.enqueue(MockResponse().setResponseCode(200))
+        assertTrue(s.signOutChatGpt(p.id))
+        request.join()
+        assertFalse(s.chatGptSession(p.id)!!.signedIn)
+        assertFalse(store().chatGptSession(p.id)!!.signedIn)
+    }
 
     @Test fun hostIdIsCreatedOnceAndTheIssuedClientIsRemembered() {
         val (host, client) = store().chatGptRegistration()

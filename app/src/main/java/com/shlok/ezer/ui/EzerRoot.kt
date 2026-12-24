@@ -145,6 +145,7 @@ internal fun EzerRoot(
     var onboarding by rememberSaveable { mutableStateOf<OnboardingStep?>(null) }
     var starPrompt by remember { mutableStateOf(false) }
     var starAwaitingReturn by remember { mutableStateOf(false) }
+    LaunchedEffect(nav.current.name) { com.shlok.ezer.diag.EzerLog.i("EzerPage", nav.current.name) }
     LaunchedEffect(nav.current) {
         if (starAwaitingReturn && nav.current == AppRoute.Chat) {
             starPrompt = true
@@ -271,8 +272,17 @@ internal fun EzerRoot(
             ?.let { context.showNotice(S.app.selfBrowserFailed) }
     }
     var browserReturn by remember { mutableStateOf(false) }
+    // Up here, because a link in one of them opens a page: the sheet has to go, or the page opens behind it.
+    var updateSheet by remember { mutableStateOf(false) }
+    var installUpdate by remember { mutableStateOf<ReleaseInfo?>(null) }
     DisposableEffect(Unit) {
-        val open: (String) -> Boolean = { url -> browserReturn = true; openSelfUrl(url, newTab = true); true }
+        val open: (String) -> Boolean = { url ->
+            browserReturn = true
+            updateSheet = false
+            installUpdate = null
+            openSelfUrl(url, newTab = true)
+            true
+        }
         InAppLinks.open = open
         onDispose { if (InAppLinks.open === open) InAppLinks.open = null }
     }
@@ -417,7 +427,6 @@ internal fun EzerRoot(
                             },
                         )
                     }
-                    var installUpdate by remember { mutableStateOf<ReleaseInfo?>(null) }
                     readyRelease?.let { release ->
                         UpdateReadyCapsule(
                             release,
@@ -596,7 +605,6 @@ internal fun EzerRoot(
     }
         }
         val permanent = LocalAdaptiveLayout.current.hasNavigation
-        var updateSheet by remember { mutableStateOf(false) }
         if (nav.current == AppRoute.Chat || (permanent && sidebarPage)) {
             fun openFromSidebar(route: AppRoute) {
                 if (permanent && nav.current != AppRoute.Chat) nav.reset()

@@ -3,10 +3,13 @@ package com.shlok.ezer.terminal
 import com.shlok.ezer.core.cap.sandbox.SandboxShell
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.IOException
@@ -43,6 +46,14 @@ class TerminalRingBuffer(private val cap: Int) {
         size += bytes.size
     }
 
+    /** How many bytes were ever added. */
+    @Synchronized
+    fun total(): Long = dropped + size
+
+    /** What is kept, and [total] at the same moment. */
+    @Synchronized
+    fun snapshotAt(): Pair<ByteArray, Long> = snapshot() to total()
+
     @Synchronized
     fun snapshot(): ByteArray {
         val out = ByteArray(size)
@@ -74,8 +85,25 @@ class TerminalSession internal constructor(
     val exitCode: StateFlow<Int?> = _exitCode.asStateFlow()
 
     private val ring = TerminalRingBuffer(1 shl 20)
-    private val _output = MutableSharedFlow<ByteArray>(extraBufferCapacity = 64)
-    val output: kotlinx.coroutines.flow.SharedFlow<ByteArray> = _output
+    private class Chunk(val bytes: ByteArray, val end: Long)
+
+    private val fresh = MutableSharedFlow<Chunk>(extraBufferCapacity = 64)
+
+    /** What was printed so far, then everything new: each byte once. Whoever collects slowly slows the program down, as in any terminal. */
+    val output: Flow<ByteArray> = flow {
+        var shown = -1L
+        fresh.onSubscription { emit(Chunk(ByteArray(0), 0)) }.collect { chunk ->
+            if (shown < 0) {
+                val (bytes, end) = ring.snapshotAt()
+                shown = end
+                if (bytes.isNotEmpty()) emit(bytes)
+            } else if (chunk.end > shown) {
+                val new = minOf(chunk.end - shown, chunk.bytes.size.toLong()).toInt()
+                shown = chunk.end
+                emit(chunk.bytes.copyOfRange(chunk.bytes.size - new, chunk.bytes.size))
+            }
+        }
+    }
 
     
     val history = ArrayDeque<String>()
@@ -117,7 +145,7 @@ class TerminalSession internal constructor(
                     if (n == 0) continue
                     val chunk = buf.copyOf(n)
                     ring.append(chunk)
-                    _output.emit(chunk)
+                    fresh.emit(Chunk(chunk, ring.total()))
                 }
             }
         } catch (_: IOException) {
