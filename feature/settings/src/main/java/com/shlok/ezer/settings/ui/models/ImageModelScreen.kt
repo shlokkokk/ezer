@@ -14,7 +14,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shlok.ezer.core.model.ImageAspect
 import com.shlok.ezer.core.model.ImageRequest
 import com.shlok.ezer.settings.ImageChoice
@@ -43,6 +42,7 @@ import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.CancellationException
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.settings
@@ -58,7 +58,6 @@ fun ImageModelScreen(
     val state by settings.state.collectAsStateWithLifecycle()
     val providers by store.providers.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    val c = EzerTheme.colors
     val trials = remember(scope) { MediaTrials<ImageChoice>(scope) }
     val tests by trials.states.collectAsStateWithLifecycle()
     val eligible = providers.filter(Provider::canGenerateImages)
@@ -84,41 +83,41 @@ fun ImageModelScreen(
         },
     )
     MediaBackupPages(backups, groups, Ability.Image, VendorFilter.Image, providers, onAsk) { pickBackup ->
-    Page(S.settings.roleImage, onBack) {
-        Text(S.settings.imageHint, Modifier.padding(top = 4.dp, bottom = 12.dp), fontSize = 14.5.sp, lineHeight = 22.sp, color = c.ink2)
-        GroupCard {
-            RadioRow(
-                S.settings.imageNone, selected = choice == null, first = true, subtitle = S.settings.imageNoneSub,
-                onClick = { settings.setChoice(null) },
-                modifier = Modifier.testTag("image-none"),
-            )
-        }
-        MediaModelGroups(
-            groups, choice?.providerId, choice?.model,
-            onPick = { g, m ->
-                val protocol = eligible.firstOrNull { it.id == g.id }?.imageProtocol() ?: settings.service(g.id)?.protocol ?: return@MediaModelGroups
-                settings.setChoice(ImageChoice(g.id, m, protocol))
-            },
-            test = choice?.let { tests[it] } ?: MediaTest.Idle,
-            onTest = {
-                val selected = choice?.takeIf { it == settings.state.value.choice } ?: return@MediaModelGroups
-                val caps = settings.capabilities() ?: return@MediaModelGroups
-                val port = store.imageModel(selected, caps, settings) ?: return@MediaModelGroups
-                trials.start(selected) {
-                    try {
-                        val response = port.generate(ImageRequest("A small red apple on a white table", ImageAspect.Square, 1))
-                        if (response.images.isEmpty()) MediaTest.Failed(S.settings.imageTestFailed(reason = "no image")) else MediaTest.Ok
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        MediaTest.Failed(S.settings.imageTestFailed(reason = e.message ?: e.javaClass.simpleName))
+        Page(S.settings.roleImage, onBack) {
+            Text(S.settings.imageHint, Modifier.padding(top = 4.dp, bottom = 12.dp), style = EzerType.Body, color = EzerTheme.colors.ink2)
+            GroupCard {
+                RadioRow(
+                    S.settings.imageNone, selected = choice == null, first = true, subtitle = S.settings.imageNoneSub,
+                    onClick = { settings.setChoice(null) },
+                    modifier = Modifier.testTag("image-none"),
+                )
+            }
+            MediaModelGroups(
+                groups, choice?.providerId, choice?.model,
+                onPick = { g, m ->
+                    val protocol = eligible.firstOrNull { it.id == g.id }?.imageProtocol() ?: settings.service(g.id)?.protocol ?: return@MediaModelGroups
+                    settings.setChoice(ImageChoice(g.id, m, protocol))
+                },
+                test = choice?.let { tests[it] } ?: MediaTest.Idle,
+                onTest = {
+                    val selected = choice?.takeIf { it == settings.state.value.choice } ?: return@MediaModelGroups
+                    val caps = settings.capabilities() ?: return@MediaModelGroups
+                    val port = store.imageModel(selected, caps, settings) ?: return@MediaModelGroups
+                    trials.start(selected) {
+                        try {
+                            val response = port.generate(ImageRequest("A small red apple on a white table", ImageAspect.Square, 1))
+                            if (response.images.isEmpty()) MediaTest.Failed(S.settings.imageTestFailed(reason = "no image")) else MediaTest.Ok
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            MediaTest.Failed(S.settings.imageTestFailed(reason = e.message ?: e.javaClass.simpleName))
+                        }
                     }
-                }
-            },
-            copy = MediaTryCopy(S.settings.imageTry, S.settings.imageTrying, S.settings.imageServiceDelete),
-        )
-        MediaBackupList(backups, groups, "image-backup", pickBackup)
-        MediaAddProvider(Ability.Image, VendorFilter.Image, providers, noneConnected = groups.isEmpty(), onAsk = onAsk)
-    }
+                },
+                copy = MediaTryCopy(S.settings.imageTry, S.settings.imageTrying, S.settings.imageServiceDelete),
+            )
+            MediaBackupList(backups, groups, "image-backup", pickBackup)
+            MediaAddProvider(Ability.Image, VendorFilter.Image, providers, noneConnected = groups.isEmpty(), onAsk = onAsk)
+        }
     }
 }

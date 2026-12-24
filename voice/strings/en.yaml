@@ -478,8 +478,6 @@ pack_cancel_percent:
   args: { percent: number }
 pack_retry:
   text: "Retry"
-hub_group:
-  text: "Voice"
 hub_stt:
   text: "Voice input"
 hub_tts:
@@ -488,12 +486,8 @@ hub_realtime:
   text: "Voice call"
 hub_services:
   text: "Voice services"
-hub_footer:
-  text: "Pick who does each job. Voice accounts are added under Providers."
 hub_setup:
   text: "Set up"
-hub_off:
-  text: "Off"
 hub_none:
   text: "Not chosen"
 source_device:

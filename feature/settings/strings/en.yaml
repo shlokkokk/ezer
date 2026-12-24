@@ -1671,8 +1671,6 @@ vendor_signin_note:
 voice_tts_shut_down:
   text: "{models} has been shut down by the provider. Read-aloud now uses the system voice; pick another model below if you prefer."
   args: { models: text }
-models_voice_catalog:
-  text: "Speech models"
 voice_packs_entry_sub:
   text: "Works offline once downloaded"
 voice_pack_status_not_installed:
@@ -1774,3 +1772,5 @@ jev_backup_pick:
   text: "Choose a backup"
 jev_backup_none:
   text: "Add a Google, TypeSafe or OpenRouter account under Providers first"
+voice_calls_steps:
+  text: "Step by step"

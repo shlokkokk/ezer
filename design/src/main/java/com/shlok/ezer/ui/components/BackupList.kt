@@ -104,6 +104,7 @@ fun BackupList(
     )
     SideEffect { page?.let { reorder.viewport = it.viewport } }
 
+    val still = EzerTheme.reduceMotion
     GroupLabel(S.design.backupsTitle)
     GroupCard(note = if (items.isEmpty()) S.design.backupsEmpty else note ?: S.design.backupsNote) {
         items.forEachIndexed { slot, item ->
@@ -114,7 +115,7 @@ fun BackupList(
                         AnimatedContent(
                             leaving == item.key, label = "backup",
                             transitionSpec = {
-                                ContentTransform(fadeIn(EzerMotion.quick(false)), fadeOut(EzerMotion.quick(false)))
+                                ContentTransform(fadeIn(EzerMotion.quick(still)), fadeOut(EzerMotion.quick(still)))
                             },
                         ) { removed ->
                             if (removed) RemovedRow(item.name, "$tag-undo") { leaving = null }

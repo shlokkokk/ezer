@@ -116,53 +116,53 @@ private fun VideoModelPage(store: ProviderStore, settings: VideoSettings, onBack
         },
     )
     MediaBackupPages(backups, groups, Ability.Video, VendorFilter.Video, providers, onAsk, ::ownVideoKeyPage) { pickBackup ->
-    Page(S.settings.roleVideo, onBack) {
-        Text(S.settings.videoHint, Modifier.padding(top = 4.dp, bottom = 12.dp), fontSize = 14.5.sp, lineHeight = 22.sp, color = c.ink2)
-        if (selection is VideoSelection.Stale) FooterNote(S.settings.videoChoiceStale, Modifier.padding(bottom = 8.dp))
-        GroupCard {
-            RadioRow(
-                S.settings.videoNone, selected = choice == null, first = true, subtitle = S.settings.videoNoneSub,
-                onClick = { settings.setChoice(null) },
-                modifier = Modifier.testTag("video-none"),
-            )
-        }
-        MediaModelGroups(
-            groups, target?.id, choice?.model?.takeIf { target != null },
-            onPick = { g, m ->
-                val b = backends[g.id] ?: return@MediaModelGroups
-                settings.setChoice(VideoChoice(g.id, m, b.id))
-            },
-            test = choice?.let { tests[it] } ?: MediaTest.Idle,
-            onTest = {
-                val current = choice?.takeIf { it == settings.state.value.choice } ?: return@MediaModelGroups
-                val ready = VideoProviders.resolve(current, store.providers.value, settings.state.value.services) as? VideoSelection.Ready
-                    ?: return@MediaModelGroups
-                val port = store.videoModel(current, settings)
-                val caps = ready.capabilities
-                trials.start(current) {
-                    if (port == null) return@start MediaTest.Failed(S.settings.videoTestFailed(reason = S.settings.videoTestNoKey))
-                    try {
-                        val out = port.generate(
-                            VideoRequest(
-                                "A red apple slowly rotating on a white table",
-                                caps.durations.first, caps.aspects.first(),
-                                caps.resolutions.minBy { r -> r.filter(Char::isDigit).toIntOrNull() ?: Int.MAX_VALUE },
-                            ),
-                        )
-                        if (out.url == null && out.bytes == null) MediaTest.Failed(S.settings.videoTestFailed(reason = "no video")) else MediaTest.Ok
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        MediaTest.Failed(S.settings.videoTestFailed(reason = e.message ?: e.javaClass.simpleName))
+        Page(S.settings.roleVideo, onBack) {
+            Text(S.settings.videoHint, Modifier.padding(top = 4.dp, bottom = 12.dp), style = EzerType.Body, color = EzerTheme.colors.ink2)
+            if (selection is VideoSelection.Stale) FooterNote(S.settings.videoChoiceStale, Modifier.padding(bottom = 8.dp))
+            GroupCard {
+                RadioRow(
+                    S.settings.videoNone, selected = choice == null, first = true, subtitle = S.settings.videoNoneSub,
+                    onClick = { settings.setChoice(null) },
+                    modifier = Modifier.testTag("video-none"),
+                )
+            }
+            MediaModelGroups(
+                groups, target?.id, choice?.model?.takeIf { target != null },
+                onPick = { g, m ->
+                    val b = backends[g.id] ?: return@MediaModelGroups
+                    settings.setChoice(VideoChoice(g.id, m, b.id))
+                },
+                test = choice?.let { tests[it] } ?: MediaTest.Idle,
+                onTest = {
+                    val current = choice?.takeIf { it == settings.state.value.choice } ?: return@MediaModelGroups
+                    val ready = VideoProviders.resolve(current, store.providers.value, settings.state.value.services) as? VideoSelection.Ready
+                        ?: return@MediaModelGroups
+                    val port = store.videoModel(current, settings)
+                    val caps = ready.capabilities
+                    trials.start(current) {
+                        if (port == null) return@start MediaTest.Failed(S.settings.videoTestFailed(reason = S.settings.videoTestNoKey))
+                        try {
+                            val out = port.generate(
+                                VideoRequest(
+                                    "A red apple slowly rotating on a white table",
+                                    caps.durations.first, caps.aspects.first(),
+                                    caps.resolutions.minBy { r -> r.filter(Char::isDigit).toIntOrNull() ?: Int.MAX_VALUE },
+                                ),
+                            )
+                            if (out.url == null && out.bytes == null) MediaTest.Failed(S.settings.videoTestFailed(reason = "no video")) else MediaTest.Ok
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            MediaTest.Failed(S.settings.videoTestFailed(reason = e.message ?: e.javaClass.simpleName))
+                        }
                     }
-                }
-            },
-            copy = MediaTryCopy(S.settings.videoTry, S.settings.videoTrying, S.settings.videoServiceDelete),
-            idleNote = S.settings.videoTestNote,
-        )
-        MediaBackupList(backups, groups, "video-backup", pickBackup)
-        MediaAddProvider(Ability.Video, VendorFilter.Video, providers, noneConnected = groups.isEmpty(), onAsk = onAsk, ownKeyPage = ::ownVideoKeyPage)
-    }
+                },
+                copy = MediaTryCopy(S.settings.videoTry, S.settings.videoTrying, S.settings.videoServiceDelete),
+                idleNote = S.settings.videoTestNote,
+            )
+            MediaBackupList(backups, groups, "video-backup", pickBackup)
+            MediaAddProvider(Ability.Video, VendorFilter.Video, providers, noneConnected = groups.isEmpty(), onAsk = onAsk, ownKeyPage = ::ownVideoKeyPage)
+        }
     }
 }
 
