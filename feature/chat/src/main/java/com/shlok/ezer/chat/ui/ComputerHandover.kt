@@ -97,6 +97,7 @@ internal fun ComputerBanner(holder: String?, onTakeBack: () -> Unit) {
     }
 }
 
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 internal fun ToComputerSheet(onDismiss: () -> Unit) = EzerSheet(onDismissRequest = onDismiss) { ToComputerContent() }
 
