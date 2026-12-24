@@ -89,10 +89,18 @@ internal fun mcpRuntime(app: EzerApp): com.shlok.ezer.mcp.McpRuntime {
         com.shlok.ezer.settings.RelayOAuthStore(settingsDir, com.shlok.ezer.settings.KeystoreKeyCipher("ezer-remote-oauth")))
 }
 
+/** The one place that turns the generated build values into the value library modules read. */
+internal fun appInfoOfThisBuild() = com.shlok.ezer.platform.AppInfo(
+    versionName = BuildConfig.VERSION_NAME, versionCode = BuildConfig.VERSION_CODE, gitHash = BuildConfig.GIT_HASH,
+    beta = BuildConfig.BETA, debug = BuildConfig.DEBUG,
+    detailedTraces = BuildConfig.DEBUG || BuildConfig.BUILD_TYPE == "perf", adbLogs = BuildConfig.ADB_LOGS,
+)
+
 internal fun mcpServerStore(app: EzerApp): com.shlok.ezer.settings.McpServerStore {
     return com.shlok.ezer.settings.McpServerStore(
         java.io.File(app.filesDir, "settings"),
         com.shlok.ezer.settings.KeystoreKeyCipher("ezer-mcp-servers"),
+        clientVersion = app.appInfo.versionName,
         stdio = com.shlok.ezer.core.cap.mcp.McpStdioLauncher { workspace, argv, environment ->
             val process = AndroidSandbox(app, SandboxState.get(app)).openProcess(workspace, argv, null, environment)
             object : com.shlok.ezer.core.cap.mcp.McpStdioProcess {

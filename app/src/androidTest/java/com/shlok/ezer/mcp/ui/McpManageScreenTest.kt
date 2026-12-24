@@ -38,7 +38,7 @@ class McpManageScreenTest {
     @get:Rule val tmp = TemporaryFolder()
 
     @Test fun manageScreenRendersStatusToolsAndDelete() {
-        val store = McpServerStore(tmp.root, TrivialCipher(), OkHttpClient())
+        val store = McpServerStore(tmp.root, TrivialCipher(), "test", OkHttpClient())
         store.add(McpServerConfig(name = "My Server", url = "https://example.com/mcp"))
         val config = store.servers.value.first()
         val connector = McpConnectorState(store, McpCatalog.Empty, CoroutineScope(Dispatchers.Unconfined))
@@ -51,7 +51,7 @@ class McpManageScreenTest {
     }
 
     @Test fun manageScreenClearsSavedTokenAfterConfirmation() {
-        val store = McpServerStore(tmp.root, TrivialCipher(), OkHttpClient())
+        val store = McpServerStore(tmp.root, TrivialCipher(), "test", OkHttpClient())
         val config = store.add(McpServerConfig(name = "My Server", url = "https://example.com/mcp"), token = "secret-token").getOrThrow()
         val connector = McpConnectorState(store, McpCatalog.Empty, CoroutineScope(Dispatchers.Unconfined))
         compose.setContent { McpServerManageScreen(store, connector, config, onEdit = {}, onDeleted = {}, onBack = {}) }
@@ -70,7 +70,7 @@ class McpManageScreenTest {
     }
 
     @Test fun manageScreenHidesClearTokenForOAuthServer() {
-        val store = McpServerStore(tmp.root, TrivialCipher(), OkHttpClient())
+        val store = McpServerStore(tmp.root, TrivialCipher(), "test", OkHttpClient())
         val config = store.add(McpServerConfig(name = "OAuth Server", url = "https://example.com/mcp", auth = "oauth")).getOrThrow()
         store.setOAuthTokens(
             config.id,
@@ -84,7 +84,7 @@ class McpManageScreenTest {
     }
 
     @Test fun manageScreenHidesCredentialsForCustomStdioServer() {
-        val store = McpServerStore(tmp.root, TrivialCipher(), OkHttpClient())
+        val store = McpServerStore(tmp.root, TrivialCipher(), "test", OkHttpClient())
         val config = store.add(McpServerConfig(name = "Local Tool", url = "", transport = "stdio", command = "npx demo-mcp")).getOrThrow()
         val connector = McpConnectorState(store, McpCatalog.Empty, CoroutineScope(Dispatchers.Unconfined))
         compose.setContent { McpServerManageScreen(store, connector, config, onEdit = {}, onDeleted = {}, onBack = {}) }
@@ -95,14 +95,14 @@ class McpManageScreenTest {
     }
 
     @Test fun customScreenRendersTitleAndSave() {
-        val store = McpServerStore(tmp.root, TrivialCipher(), OkHttpClient())
+        val store = McpServerStore(tmp.root, TrivialCipher(), "test", OkHttpClient())
         compose.setContent { McpCustomServerScreen(store, initial = null, onSaved = {}, onBack = {}) }
         compose.onNodeWithText("Custom server").assertIsDisplayed()
         compose.onNodeWithText("Save").assertIsDisplayed()
     }
 
     @Test fun singleTokenReplaceDialogMatchesSaveEnablement() {
-        val store = McpServerStore(tmp.root, TrivialCipher(), OkHttpClient())
+        val store = McpServerStore(tmp.root, TrivialCipher(), "test", OkHttpClient())
         store.add("My Server", "https://example.com/mcp", "old-token").getOrThrow()
         val config = store.servers.value.first()
         val connector = McpConnectorState(store, McpCatalog.Empty, CoroutineScope(Dispatchers.Unconfined))
@@ -138,7 +138,7 @@ class McpManageScreenTest {
             officialSource = "https://example.com/docs",
         )
         val cat = McpCatalog(McpCatalog.CurrentFormatVersion, listOf(preset))
-        val store = McpServerStore(tmp.root, TrivialCipher(), OkHttpClient(), catalog = cat)
+        val store = McpServerStore(tmp.root, TrivialCipher(), "test", OkHttpClient(), catalog = cat)
         val config = store.presetConfig("dual", emptyMap()).getOrThrow()
         store.savePreset(config).getOrThrow()
         val saved = store.servers.value.first()

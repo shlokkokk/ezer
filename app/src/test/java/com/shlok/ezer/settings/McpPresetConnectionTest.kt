@@ -28,7 +28,7 @@ class McpPresetConnectionTest {
 
     private fun catalog(vararg presets: McpPreset) = McpCatalog(McpCatalog.CurrentFormatVersion, presets.toList())
 
-    private fun store(catalog: McpCatalog) = McpServerStore(tmp.root, ReverseCipher(), OkHttpClient(), catalog = catalog)
+    private fun store(catalog: McpCatalog) = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), catalog = catalog)
 
     private fun httpPreset() = McpPreset(
         id = "acme", name = "Acme", summary = McpCopy(mapOf("en" to "Acme")),

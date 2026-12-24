@@ -243,7 +243,7 @@ class McpPackageManagerTest {
         val port = FakePort()
         var launchedArgv: List<String>? = null
         val launcher = McpStdioLauncher { _, argv, _ -> launchedArgv = argv; stdioProcess() }
-        val s = McpServerStore(tmp.root, ReverseCipher(), OkHttpClient(), stdio = launcher, catalog = catalog, packageProvisioner = McpPackageManager(port))
+        val s = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), stdio = launcher, catalog = catalog, packageProvisioner = McpPackageManager(port))
         val config = s.presetConfig("fs", emptyMap()).getOrThrow()
         s.add(config).getOrThrow()
 

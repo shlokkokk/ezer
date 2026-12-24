@@ -27,7 +27,6 @@ import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.RowValue
-import com.shlok.ezer.record.DetailedTraces
 import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
@@ -76,7 +75,7 @@ fun StorageSection(clearWebData: suspend () -> Unit) {
         if (list == null) {
             ListRow(null, stringResource(R.string.storage_measuring), first = true) { }
         } else {
-            StorageUsage.shown(list, showTraces = DetailedTraces.supportedBuild).forEachIndexed { i, e ->
+            StorageUsage.shown(list, showTraces = com.shlok.ezer.platform.AppInfo.of(context).detailedTraces).forEachIndexed { i, e ->
                 val action = clearAction(e.item)
                 ListRow(null, stringResource(titleOf(e.item)), first = i == 0) {
                     RowValue(byteSize(e.bytes))

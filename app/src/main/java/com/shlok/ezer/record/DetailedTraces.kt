@@ -1,19 +1,18 @@
 package com.shlok.ezer.record
 
 import android.content.Context
-import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.core.run.trace.RunTrace
 import com.shlok.ezer.core.run.trace.TraceStore
+import com.shlok.ezer.platform.AppInfo
 import java.io.File
 
 /** One switch for all runs; a ticket taken before setup cannot be reused after stop/re-enable. */
-class DetailedTraces(context: Context) {
+class DetailedTraces(context: Context, private val build: AppInfo) {
     interface Owner {
         val detailedTraces: DetailedTraces
     }
 
     companion object {
-        val supportedBuild = BuildConfig.DEBUG || BuildConfig.BUILD_TYPE == "perf"
         fun of(context: Context): DetailedTraces = (context.applicationContext as? Owner)?.detailedTraces
             ?: error("the Application (${context.applicationContext.javaClass.name}) must implement DetailedTraces.Owner")
     }
@@ -29,10 +28,10 @@ class DetailedTraces(context: Context) {
     }
 
     private var generation = 0L
-    val enabled: Boolean get() = supportedBuild && prefs.getBoolean("enabled", BuildConfig.ADB_LOGS)
+    val enabled: Boolean get() = build.detailedTraces && prefs.getBoolean("enabled", build.adbLogs)
 
     @Synchronized fun setEnabled(on: Boolean) {
-        if (!supportedBuild || on == enabled) return
+        if (!build.detailedTraces || on == enabled) return
         generation++
         prefs.edit().putBoolean("enabled", on).apply()
         if (!on) store.stopAll()
