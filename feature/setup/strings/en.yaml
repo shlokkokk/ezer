@@ -1,24 +1,28 @@
 welcome_title:
   text: "Hi, I’m Ezer"
 welcome_lead:
-  text: "Your personal assistant on your phone.\nTell me what to do and I’ll get it done in the background."
-welcome_note:
-  text: "Before you start: set up a model and turn on phone control. About 3 minutes."
+  text: "Tell me what you need. I do it in the background while you keep using your phone."
+welcome_ask_app:
+  text: "Find the cheapest train to Pune on Friday"
+welcome_ask_app_how:
+  text: "Looks it up in your apps, on a screen you don’t see"
+welcome_ask_file:
+  text: "Put the numbers from this PDF in a table"
+welcome_ask_file_how:
+  text: "Reads files and makes new ones"
+welcome_ask_plan:
+  text: "Every morning at 8, tell me what’s in my calendar"
+welcome_ask_plan_how:
+  text: "Runs by itself at the time you say"
+welcome_next:
+  text: "Two things to set up"
+welcome_step_model:
+  text: "Connect an AI model"
+welcome_step_model_body:
+  text: "With an account, an API key, or a model on your own computer"
+welcome_step_phone:
+  text: "Let Ezer use your apps"
+welcome_step_phone_body:
+  text: "You can skip this and only chat"
 welcome_start:
   text: "Get started"
-welcome_apps:
-  text: "Use apps"
-welcome_apps_body:
-  text: "Taps, types and scrolls on a background screen, leaving yours free"
-welcome_web:
-  text: "Browse the web"
-welcome_web_body:
-  text: "Built-in browser to read pages, compare prices and look things up"
-welcome_files:
-  text: "Work with files"
-welcome_files_body:
-  text: "Spreadsheets, PDFs and data, computed and organized in a separate environment"
-welcome_schedule:
-  text: "Do it on schedule"
-welcome_schedule_body:
-  text: "Daily, weekly, or automatically when a condition is met"

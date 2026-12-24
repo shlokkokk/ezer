@@ -9,10 +9,12 @@ object Onboarding {
         
         val phoneNeeded: Boolean,
         val phoneGuideSeen: Boolean,
+        /** The user has already gone on from the first page, so a start after the app was closed does not begin again. */
+        val welcomeSeen: Boolean = false,
     )
 
     fun start(i: Inputs): OnboardingStep? = when {
-        !i.hasMainModel && !i.modelSetupDone -> OnboardingStep.Welcome
+        !i.hasMainModel && !i.modelSetupDone -> if (i.welcomeSeen) OnboardingStep.Model else OnboardingStep.Welcome
         i.phoneNeeded && !i.phoneGuideSeen -> OnboardingStep.Phone
         else -> null
     }
