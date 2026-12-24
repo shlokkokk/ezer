@@ -726,3 +726,56 @@ plans_to_always:
   text: "Send without asking"
 plans_to_always_sub:
   text: "You chose to be asked before every message. This plan may write to these people anyway."
+receipt_title:
+  text: "What {assistant} did"
+receipt_nothing:
+  text: "Nothing was sent, changed or deleted."
+receipt_opened:
+  text: "Opened {places}"
+  args: { places: text }
+receipt_sent:
+  text: "Sent"
+receipt_sent_to:
+  text: "Sent to {who}"
+  args: { who: text }
+receipt_submitted:
+  text: "Submitted"
+receipt_ordered:
+  text: "Ordered"
+receipt_paid:
+  text: "Paid"
+receipt_deleted:
+  text: "Deleted"
+receipt_outside:
+  text: "Did something in an app"
+receipt_remembered:
+  text: "Saved a memory"
+receipt_scheduled:
+  text: "Planned a task"
+receipt_by_user:
+  text: "You did a step yourself"
+receipt_try_send:
+  text: "Send"
+receipt_try_submit:
+  text: "Submit"
+receipt_try_order:
+  text: "Order"
+receipt_try_pay:
+  text: "Pay"
+receipt_try_delete:
+  text: "Delete"
+receipt_failed:
+  text: "Did not work: {what}"
+  args: { what: text }
+receipt_refused:
+  text: "Not allowed: {what}"
+  args: { what: text }
+receipt_unsure:
+  text: "Not sure it worked. Please check."
+receipt_times:
+  text: "{line} ({times} times)"
+  args: { line: text, times: number }
+receipt_undone:
+  text: "Undone"
+receipt_undo_failed:
+  text: "Could not undo. It may be changed or gone already."

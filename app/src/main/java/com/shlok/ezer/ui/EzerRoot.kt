@@ -590,7 +590,7 @@ internal fun EzerRoot(
         is AppRoute.Report -> {
             val id = route.runId
             TaskReportScreen(remember(id) { TaskReportViewModel(app.runRecords, id) }, back,
-                onReplay = { nav.push(AppRoute.Playback(id, it)) }, onTimeline = { nav.bringToTop(AppRoute.Run(id)) })
+                onReplay = { nav.push(AppRoute.Playback(id, it)) }, onTimeline = { nav.bringToTop(AppRoute.Run(id)) }, undo = remember { com.shlok.ezer.EzerReceiptUndo(context) })
         }
         is AppRoute.Playback ->
             TaskPlaybackScreen(remember(route.runId) { TaskReportViewModel(app.runRecords, route.runId) }, route.screenshotId, back)

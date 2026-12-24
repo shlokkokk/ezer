@@ -10,6 +10,8 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import com.shlok.ezer.ui.MarkdownModel
 import com.shlok.ezer.ui.MdBlock
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.task
 
 object TaskReportExport {
     enum class Format(val extension: String, val mime: String) {
@@ -73,6 +75,10 @@ object TaskReportExport {
             append('\n')
         }
         append(displayMarkdown(report.answer, goal)).append('\n')
+        ReceiptCopy.lines(report.receipt).takeIf { it.isNotEmpty() }?.let { done ->
+            append("\n## ").append(S.task.receiptTitle).append("\n\n")
+            done.forEach { append("- ").append(PageValues.plain(it)).append('\n') }
+        }
     }
 
     

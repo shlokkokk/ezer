@@ -210,6 +210,7 @@ The apps and websites that already have usage knowledge are listed in the collap
 ## Everything is traceable
 
 - Answers list their sources (pages read, screenshots), and every task has a step-by-step record you can review.
+- The report of a task says what it did: what was sent and to whom, what was changed or deleted, what you refused and what failed. It comes from the record, not from the words of the model. A saved memory or a planned task can be undone right there. A sent message cannot, so it offers nothing.
 - Each task ends with a one-line summary: total time, model round trips, tokens used, and time to first feedback. "Token usage" in Settings breaks usage down by day, provider and model.
 
 ## Linux sandbox
