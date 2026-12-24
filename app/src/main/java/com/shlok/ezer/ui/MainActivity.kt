@@ -47,6 +47,8 @@ import com.shlok.ezer.ui.components.EzerNoticeHost
 import com.shlok.ezer.ui.components.KeyboardDismissArea
 import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.ui.theme.ThemeWipe
+import com.shlok.ezer.ui.theme.pictureOf
 import com.shlok.ezer.ui.theme.animationsOff
 import com.shlok.ezer.ui.theme.systemBarsFor
 import kotlinx.coroutines.Dispatchers
@@ -116,45 +118,50 @@ class MainActivity : ComponentActivity() {
             !isShareIntent(intent)
         val firstStart = coldMainLaunch && FirstStart.take(this)
         setContent {
-            val appearance = com.shlok.ezer.settings.rememberAppearance()
-            val dark = appearance.isDark(androidx.compose.foundation.isSystemInDarkTheme())
+            val chosen = com.shlok.ezer.settings.rememberAppearance()
+            val chosenDark = chosen.isDark(androidx.compose.foundation.isSystemInDarkTheme())
             var showSplash by rememberSaveable { mutableStateOf(coldMainLaunch) }
-            LaunchedEffect(dark) { systemBarsFor(dark) }
-            androidx.compose.runtime.CompositionLocalProvider(
-                com.shlok.ezer.ui.theme.LocalLogoVersion provides com.shlok.ezer.settings.rememberLogoVersion(),
-                com.shlok.ezer.chat.ui.LocalChatSlots provides com.shlok.ezer.rememberEzerChatSlots(),
-            ) {
-                EzerTheme(appearance = appearance, dark = dark, reduceMotion = animationsOff(this)) {
-                    Box(Modifier.fillMaxSize()) {
-                        KeyboardDismissArea(Modifier.fillMaxSize()) {
-                            EzerRoot(
-                                EzerRootHost.of(this@MainActivity), store, monitor, ::perform, requestedConversation, { requestedConversation = null },
-                                requestedCalls, requestedCallHistoryId, { requestedCalls = false; requestedCallHistoryId = null },
-                                voiceCallSignal,
-                                requestedSharedDraft,
-                                onSharedDraftOpened = { accepted, draft ->
-                                    requestedSharedDraft = null
-                                    shareHandled = true
-                                    setIntent(Intent(this@MainActivity, MainActivity::class.java))
-                                    if (!accepted) {
-                                        com.shlok.ezer.chat.SharedDraftStore.of(application).discard(draft.attachments)
-                                        showNotice(S.chat.shareDraftFailed)
-                                    }
-                                },
-                                openTeach = openTeach,
-                                onTeachOpened = { openTeach = false },
-                                requestedCallStandby = requestedCallStandby,
-                                onCallStandbyOpened = { requestedCallStandby = false },
-                                openCapsuleSettings = openCapsuleSettings,
-                                onCapsuleSettingsOpened = { openCapsuleSettings = false },
-                            )
-                        }
-                        EzerNoticeHost()
-                        if (showSplash) {
-                            StartScene(
-                                first = firstStart && !EzerTheme.reduceMotion,
-                                name = APP_NAME, tagline = S.app.splashTagline, onFinished = { showSplash = false },
-                            )
+            ThemeWipe(
+                chosen to chosenDark, colours = { (look, dark) -> Triple(dark, look.accent, look.skin.accentHue) },
+                reduceMotion = animationsOff(this), picture = { pictureOf(window) },
+            ) { (appearance, dark) ->
+                LaunchedEffect(dark) { systemBarsFor(dark) }
+                androidx.compose.runtime.CompositionLocalProvider(
+                    com.shlok.ezer.ui.theme.LocalLogoVersion provides com.shlok.ezer.settings.rememberLogoVersion(),
+                    com.shlok.ezer.chat.ui.LocalChatSlots provides com.shlok.ezer.rememberEzerChatSlots(),
+                ) {
+                    EzerTheme(appearance = appearance, dark = dark, reduceMotion = animationsOff(this)) {
+                        Box(Modifier.fillMaxSize()) {
+                            KeyboardDismissArea(Modifier.fillMaxSize()) {
+                                EzerRoot(
+                                    EzerRootHost.of(this@MainActivity), store, monitor, ::perform, requestedConversation, { requestedConversation = null },
+                                    requestedCalls, requestedCallHistoryId, { requestedCalls = false; requestedCallHistoryId = null },
+                                    voiceCallSignal,
+                                    requestedSharedDraft,
+                                    onSharedDraftOpened = { accepted, draft ->
+                                        requestedSharedDraft = null
+                                        shareHandled = true
+                                        setIntent(Intent(this@MainActivity, MainActivity::class.java))
+                                        if (!accepted) {
+                                            com.shlok.ezer.chat.SharedDraftStore.of(application).discard(draft.attachments)
+                                            showNotice(S.chat.shareDraftFailed)
+                                        }
+                                    },
+                                    openTeach = openTeach,
+                                    onTeachOpened = { openTeach = false },
+                                    requestedCallStandby = requestedCallStandby,
+                                    onCallStandbyOpened = { requestedCallStandby = false },
+                                    openCapsuleSettings = openCapsuleSettings,
+                                    onCapsuleSettingsOpened = { openCapsuleSettings = false },
+                                )
+                            }
+                            EzerNoticeHost()
+                            if (showSplash) {
+                                StartScene(
+                                    first = firstStart && !EzerTheme.reduceMotion,
+                                    name = APP_NAME, tagline = S.app.splashTagline, onFinished = { showSplash = false },
+                                )
+                            }
                         }
                     }
                 }
