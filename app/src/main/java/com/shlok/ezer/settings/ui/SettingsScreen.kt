@@ -208,7 +208,7 @@ fun SettingsScreen(
     var speed by remember { mutableStateOf(flags.speedFlags()) }
     val deviceDirectories = remember { com.shlok.ezer.settings.DeviceDirectoryStore.get(context) }
     val envVars = remember { com.shlok.ezer.settings.EnvVarStore.get(context) }
-    val showDeveloper = com.shlok.ezer.record.DetailedTraces.supportedBuild
+    val showDeveloper = com.shlok.ezer.platform.AppInfo.of(context).detailedTraces
     val summaries = slots.rowSummaries?.invoke(updateVersion, BuildConfig.VERSION_NAME) ?: SettingsRowSummaries(
         mcpServersCount = mcpServers?.servers?.collectAsState()?.value?.size,
     )

@@ -28,7 +28,7 @@ class McpServersBackTest {
 
     @Test
     fun systemBackReturnsOneLevelInsideTheMcpPageThenLeaves() {
-        val store = McpServerStore(tmp.root, TrivialCipher(), OkHttpClient(), catalog = McpCatalog.Empty)
+        val store = McpServerStore(tmp.root, TrivialCipher(), "test", OkHttpClient(), catalog = McpCatalog.Empty)
         var left = 0
         compose.setContent { McpServersScreen(store, onBack = { left++ }) }
 

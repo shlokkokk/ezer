@@ -63,7 +63,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, PhoneServices.Owner,
+class EzerApp : Application(), com.shlok.ezer.platform.AppInfo.Owner, WebOwner, SandboxOwner, TaskEnvironment.Owner, PhoneServices.Owner,
     com.shlok.ezer.contracts.TaskMemoryAccess.Owner,
     com.shlok.ezer.contracts.TaskVoiceAccess.Owner,
     com.shlok.ezer.contracts.DeskModelAccess.Owner,
@@ -215,7 +215,8 @@ class EzerApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
 
     
     override val resources = ResourceScheduler()
-    override val detailedTraces by lazy { DetailedTraces(this) }
+    override val appInfo = appInfoOfThisBuild()
+    override val detailedTraces by lazy { DetailedTraces(this, appInfo) }
 
     
     override val runRecords: RunRecordStore by lazy { RunRecordStore(this) }

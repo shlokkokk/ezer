@@ -21,6 +21,7 @@ backup -> chat
 backup -> contracts
 backup -> diag
 backup -> i18n
+backup -> platform
 backup -> record
 backup -> settings
 backup -> task
@@ -164,6 +165,7 @@ proactive -> settings
 proactive -> task
 proactive -> ui
 record -> diag
+record -> platform
 sandbox -> cap
 self -> contracts
 selfcheck -> cap
@@ -184,7 +186,6 @@ settings -> diag
 settings -> i18n
 settings -> platform
 settings -> pocket
-settings -> record
 settings -> task
 settings -> ui
 settings -> voice

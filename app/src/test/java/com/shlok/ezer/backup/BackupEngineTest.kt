@@ -280,7 +280,7 @@ class BackupEngineTest {
     @Test fun mcpFieldSecretsSurviveBackupWithNewKey() {
         val srcFiles = tmp.newFolder("mcp-src-files")
         val srcPrefs = tmp.newFolder("mcp-src-prefs")
-        val source = McpServerStore(File(srcFiles, "settings"), exportCipher, OkHttpClient())
+        val source = McpServerStore(File(srcFiles, "settings"), exportCipher, "test", OkHttpClient())
         val config = source.add("Demo", "https://demo.example/mcp").getOrThrow()
         source.setSecret(config.id, "apiKey", "backup-secret-one")
         source.setSecret(config.id, "signingKey", "backup-secret-two")
@@ -294,7 +294,7 @@ class BackupEngineTest {
             it.path == "files/settings/mcp-server-secrets.bin" && it.encrypted && it.alias == "ezer-mcp-servers"
         })
 
-        val restored = McpServerStore(File(dstFiles, "settings"), importCipher, OkHttpClient())
+        val restored = McpServerStore(File(dstFiles, "settings"), importCipher, "test", OkHttpClient())
         assertEquals("backup-secret-one", restored.secret(config.id, "apiKey"))
         assertEquals("backup-secret-two", restored.secret(config.id, "signingKey"))
         assertFalse(File(dstFiles, "settings/mcp-servers.json").readText().contains("backup-secret-two"))
