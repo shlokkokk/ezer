@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.model.usage
 
+import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.TokenEstimate
@@ -85,7 +86,7 @@ private open class MeteredModel(
         }
         runCatching { conversation?.record(reply.usage, attempts.started) }
         note(reply.usage, tally, attempts.started, startedAt)
-        if (tally?.limit != null && reply.usage == null) tally.guess(sent(system, messages, tools) + TokenEstimate.of(listOf(Message(Role.Assistant, reply.parts))))
+        if (tally?.limit != null && reply.usage == null) tally.guess(sent(system, messages, tools) + TokenEstimate.of(listOf(Message(Role.Assistant, reply.parts, Author.Ezer))))
         return reply
     }
 
