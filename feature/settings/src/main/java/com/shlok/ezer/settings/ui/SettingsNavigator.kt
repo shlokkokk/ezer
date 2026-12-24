@@ -44,12 +44,16 @@ fun interface SettingsNavigator {
 data class SettingsRowSummaries(
     val pluginsCount: Int = 0,
     val connectedChannels: Int = 0,
+    /** Names of the channels only the user can bring back. */
+    val channelsAsking: List<String> = emptyList(),
     val hasDiscord: Boolean = false,
     val hasSlack: Boolean = false,
     val telegramBadge: (@Composable () -> Unit)? = null,
     val discordBadge: (@Composable () -> Unit)? = null,
     val slackBadge: (@Composable () -> Unit)? = null,
     val readNotices: Boolean = false,
+    /** Reading is on, but Android took the access away. */
+    val noticesBlocked: Boolean = false,
     val computerAccess: Boolean? = null,
     val connectedAis: Int = 0,
     val mcpServersCount: Int? = null,
