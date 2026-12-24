@@ -29,6 +29,8 @@ private fun Project.android(extension: CommonExtension) {
     extension.compileOptions.sourceCompatibility = JavaVersion.VERSION_17
     extension.compileOptions.targetCompatibility = JavaVersion.VERSION_17
     // One rule file for all modules. A baseline exists only where old issues were frozen.
+    // A pull request lints only the code of the app: -PlintTests=false.
+    extension.lint.ignoreTestSources = providers.gradleProperty("lintTests").orNull == "false"
     extension.lint.lintConfig = rootProject.file("app/lint.xml")
     file("lint-baseline.xml").takeIf { it.isFile }?.let { extension.lint.baseline = it }
     extensions.configure<KotlinBaseExtension> { jvmToolchain(JVM) }
