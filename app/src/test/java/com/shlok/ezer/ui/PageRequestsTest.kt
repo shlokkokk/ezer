@@ -45,6 +45,7 @@ class PageRequestsTest {
         assertEquals(MainRequest(teach = true, teachGoal = "order tea"), read(AppIntentExtras.EXTRA_OPEN_TEACH to true, "teach_goal" to "order tea"))
         assertEquals(MainRequest(capsuleSettings = true), read("open_capsule_settings" to true))
         assertEquals(MainRequest(draftText = "hello"), read("draft_text" to "hello"))
+        assertEquals(MainRequest(newChat = true), read("new_chat" to true))
     }
 
     @Test fun aValueWithoutItsPageAndEmptyTextAreNoRequest() {
