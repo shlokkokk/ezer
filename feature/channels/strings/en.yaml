@@ -12,6 +12,7 @@ channel_group_phone_warn_title:
   text: "Let others control your phone?"
 channel_group_phone_warn_body:
   text: "Anyone in the group who @mentions Ezer will be able to open apps and run tasks on your phone and see the results, and Ezer can use your saved info for them. Only turn this on in small groups you trust. Group messages never unlock your screen."
+  critical: true
 channel_group_phone_warn_confirm:
   text: "Allow"
 channel_group_setup_title:
@@ -104,6 +105,7 @@ discord_unbind:
   text: "Unbind Discord bot"
 discord_unbind_confirm:
   text: "Remove the stored Discord bot token and disconnect this channel?"
+  critical: true
 discord_capabilities_title:
   text: "Capabilities & Security"
 discord_error_token_format:
@@ -272,6 +274,7 @@ slack_unbind:
   text: "Unbind Slack app"
 slack_unbind_confirm:
   text: "Remove the stored Slack tokens and disconnect this channel?"
+  critical: true
 slack_capabilities_title:
   text: "Capabilities & Security"
 slack_error_bot_token_format:
@@ -430,6 +433,7 @@ telegram_unbind:
   text: "Unbind bot"
 telegram_unbind_confirm:
   text: "Remove the saved bot token and unpair your Telegram account? You can re-pair anytime."
+  critical: true
 telegram_action_failed:
   text: "Could not update Telegram settings"
 telegram_capabilities:

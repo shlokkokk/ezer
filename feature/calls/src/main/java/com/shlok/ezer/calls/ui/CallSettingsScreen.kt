@@ -1,4 +1,5 @@
 package com.shlok.ezer.calls.ui
+import com.shlok.ezer.strings.APP_NAME
 import com.shlok.ezer.voice.*
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -22,7 +23,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -34,7 +34,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.calls.*
 import com.shlok.ezer.ui.NavSlide
 import com.shlok.ezer.ui.components.*
@@ -289,7 +288,7 @@ private fun CallSettingsWorkspace(
 
     PageBackground(Modifier.testTag("call-settings")) {
         Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
-            if (standalone) TopBar(stringResource(DesignR.string.app_name), EzerIcons.Gear, { settingsOpen = true },
+            if (standalone) TopBar(APP_NAME, EzerIcons.Gear, { settingsOpen = true },
                 S.calls.settingsTitle, right = {
                     BarIconButton(EzerIcons.Info, S.design.aboutCheck, onAbout, badge = updateAvailable)
                 })

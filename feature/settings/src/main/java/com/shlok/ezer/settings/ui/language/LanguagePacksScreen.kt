@@ -200,7 +200,7 @@ private fun PackScreen(tag: String, state: TranslationState?, language: String?,
         if (facts != null) GroupCard {
             if (language != tag) ListRow(EzerIcons.Globe, S.settings.packUse, first = true, onClick = { onLanguage(tag) }, modifier = Modifier.testTag("language-use"))
             ListRow(EzerIcons.Share, S.settings.packExport, first = language == tag, onClick = { save.launch("ezer-$tag.json") })
-            ListRow(EzerIcons.Trash, S.settings.packDelete, titleColor = EzerTheme.colors.bad, onClick = { deleting = true }, modifier = Modifier.testTag("language-delete"))
+            if (packs.isOwn(tag)) ListRow(EzerIcons.Trash, S.settings.packDelete, titleColor = EzerTheme.colors.bad, onClick = { deleting = true }, modifier = Modifier.testTag("language-delete"))
         }
     }
     if (deleting) EzerDialog(
@@ -212,7 +212,7 @@ private fun PackScreen(tag: String, state: TranslationState?, language: String?,
                 deleting = false
                 scope.launch {
                     withContext(Dispatchers.IO) { work.delete(tag) }
-                    if (language == tag) onLanguage("en")
+                    if (language == tag && tag !in packs.installed.value) onLanguage("en")
                     onGone()
                 }
             }) { Text(S.settings.packDelete, color = EzerTheme.colors.bad) }

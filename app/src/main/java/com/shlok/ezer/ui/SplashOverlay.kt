@@ -1,5 +1,6 @@
 package com.shlok.ezer.ui
 
+import com.shlok.ezer.strings.APP_NAME
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -53,7 +54,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -277,7 +277,7 @@ fun SplashOverlay(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        text = stringResource(DesignR.string.app_name),
+                        text = APP_NAME,
                         color = Color.White,
                         fontSize = 23.sp,
                         fontWeight = FontWeight.SemiBold,

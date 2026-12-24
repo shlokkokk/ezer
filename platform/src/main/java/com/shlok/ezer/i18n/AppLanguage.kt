@@ -31,7 +31,6 @@ enum class AppLanguage(val tag: String?, val speechTag: String?) {
     val language: String? get() = tag?.let { Locale.forLanguageTag(it).language.let(::modernCode) }
 
     // Speech and OCR still honor every entry; only these have a UI text pack.
-    val hasUiPack: Boolean get() = this == System || this == English
 
     companion object {
         private const val PREFS = "app_language"

@@ -1,6 +1,6 @@
 package com.shlok.ezer.voicecall
 
-import com.shlok.ezer.design.R as DesignR
+import com.shlok.ezer.strings.APP_NAME
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -116,7 +116,7 @@ class VoiceCallService : Service() {
         )
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.sym_action_call)
-            .setContentTitle(getString(DesignR.string.app_name))
+            .setContentTitle(APP_NAME)
             .setContentText(S.voice.voicecallNotificationOngoing)
             .setContentIntent(open)
             .setCategory(Notification.CATEGORY_CALL)

@@ -10,6 +10,7 @@ summary_enable:
   text: "Generate call summaries, tasks and message drafts"
 summary_cloud_consent:
   text: "When enabled, the transcript is sent to your selected AI model service for summarization. The original transcript remains encrypted on this device. No transcript is sent while this is off."
+  critical: true
 summary_failed:
   text: "Could not generate a summary. You can retry from this call's details."
 summary_generating:
@@ -74,6 +75,7 @@ call_instructions_delete:
   text: "Delete"
 call_instructions_delete_confirm:
   text: "Delete this instruction? It will no longer apply to future calls."
+  critical: true
 call_instructions_expiry:
   text: "Valid for"
 call_instructions_forever:
@@ -427,6 +429,7 @@ history_clear:
   text: "Clear all"
 history_clear_confirm:
   text: "Delete all call records and their transcripts saved on this phone? This cannot be undone."
+  critical: true
 history_cleared:
   text: "Call history cleared"
 history_clear_failed:
@@ -435,6 +438,7 @@ history_delete:
   text: "Delete record"
 history_delete_confirm:
   text: "Delete this record and its saved transcript from this phone? This cannot be undone."
+  critical: true
 history_deleted:
   text: "Record deleted"
 history_done:
@@ -1347,6 +1351,7 @@ voice_delete:
 voice_delete_confirm:
   text: "Delete {setup} and its locally stored credentials? Existing call records are not deleted."
   args: { setup: text }
+  critical: true
 voice_test:
   text: "Test connection"
 voice_testing:
@@ -1398,6 +1403,7 @@ task_confirm_dial:
   text: "Confirm and dial"
 task_confirm_note:
   text: "Ezer uses this brief for this call. Dialing uses the selected SIM and may incur carrier and realtime voice charges."
+  critical: true
 task_constraints:
   text: "What must not be promised"
 task_context:

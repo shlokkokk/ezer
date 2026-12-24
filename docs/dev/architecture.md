@@ -102,7 +102,7 @@ Repository root:
 | `app/`, `feature/`, `task/`, `voice/`, `data/`, `device/`, `design/`, `contracts/`, `platform/`, `core/` | The Gradle modules (see above) |
 | `companions/` | Companion programs published separately to users, not in the APK: `ezer` (computer CLI and agent skill) and `relay` (Go remote gateway) |
 | `plugins/` | Official plugins; `plugins/examples/` are examples for plugin authors |
-| `tools/` | Development-only scripts: translation checks, MCP catalog generation, logo resource generation, sandbox runtime builds, log pulling, offline voice pack publishing |
+| `tools/` | Development-only scripts: text checks, MCP catalog generation, logo resource generation, sandbox runtime builds, log pulling, offline voice pack publishing |
 | `eval/` | On-device evaluation tasks |
 | `docs/` | User docs; `docs/dev/` developer docs |
 

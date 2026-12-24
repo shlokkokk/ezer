@@ -107,7 +107,7 @@ Run Settings › Phone control › **Compatibility self-check** to test a device
 
 ## Languages
 
-Ezer is English-first. All UI text lives in one file per module (`strings/en.yaml`), separate from the code, so other languages can be added without changing code.
+Ezer is English-first. All UI text lives in one file per module (`strings/en.yaml`), separate from the code, so other languages can be added without changing code. Under Settings, Language, your own model translates the app into any language, or you add a language file someone made.
 
 ## How it works
 

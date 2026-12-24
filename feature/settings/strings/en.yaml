@@ -931,6 +931,7 @@ env_vars_delete_title:
 env_vars_delete_body:
   text: "Remove “{variable}”? Plugin scripts and prompt hooks will no longer receive it."
   args: { variable: text }
+  critical: true
 env_vars_value_hidden:
   text: "Hidden value"
 env_vars_name_placeholder:
@@ -949,6 +950,7 @@ sandbox_reset_title:
   text: "Reset the environment?"
 sandbox_reset_body:
   text: "Deletes the environment Ezer uses for files and scripts, plus the files created in each chat (including ones you attached), then sets it up again automatically. Chats and settings aren’t affected."
+  critical: true
 sandbox_broken:
   text: "Setup didn’t finish: {reason}"
   args: { reason: text }
@@ -1125,6 +1127,7 @@ sandbox_usage_busy:
 sandbox_usage_clear_body:
   text: "Files in the workspace of “{chat}” will be deleted: attachments you sent, screens you shared and files tasks wrote. The chat itself stays, but those files in it won’t open any more."
   args: { chat: text }
+  critical: true
 sandbox_usage_clear_all:
   text: "Clear all workspaces"
 appearance_title:

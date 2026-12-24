@@ -238,6 +238,7 @@ sandbox_usage_clear_all_title:
   text: "Clear every chat’s workspace?"
 sandbox_usage_clear_all_body:
   text: "Files in every chat’s workspace will be deleted: attachments, shared screens and files tasks wrote. Chats stay. Chats with a running task are skipped."
+  critical: true
 mcp_servers_title:
   text: "MCP servers"
 capsule_settings_title:

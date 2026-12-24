@@ -29,7 +29,7 @@ class SystemPromptLanguageTest {
     }
 
     @Test
-    fun allLocalesUseTheirDirectiveAndUnsupportedOnesMirrorThePrompt() {
+    fun everyLanguageIsNamedAndWhatIsNoLanguageMirrorsThePrompt() {
         val expected = mapOf(
             "en" to "final replies in English",
             "ja" to "final replies in Japanese",
@@ -43,9 +43,12 @@ class SystemPromptLanguageTest {
             "ug-Latn" to "Uyghur Latin Yëziqi (ULY)",
             "id" to "bahasa Indonesia",
             "tr" to "Türkçe",
+            "vi" to "final replies in Vietnamese",
+            "hi-IN" to "final replies in Hindi",
+            "zh" to "final replies in Chinese",
         )
         for ((tag, text) in expected) assertTrue(tag, SystemPrompt.languageDirective(tag).contains(text))
-        for (tag in listOf("vi", "zh", "und", "not-a-language")) {
+        for (tag in listOf("und", "not-a-language", "")) {
             assertTrue(tag, SystemPrompt.languageDirective(tag).contains("Always mirror the language of the user's prompt"))
         }
     }

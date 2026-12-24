@@ -28,6 +28,8 @@ class LanguagePacks(
     private val folder: File,
     private val checked: File,
     private val appVersion: String,
+    /** Packs that come with the app, by language. One of the user's own for the same language is used instead. */
+    private val shipped: Map<String, () -> String> = emptyMap(),
     private val readEnglish: () -> List<EnglishLine>,
 ) {
     /** Every English text of the app, by id. About 5,000, so only read when something is translated or checked. */
@@ -36,14 +38,22 @@ class LanguagePacks(
     private val known = MutableStateFlow(tags())
     val installed: StateFlow<List<String>> = known.asStateFlow()
 
-    private fun tags(): List<String> = folder.list().orEmpty().filter { it.endsWith(END) }.map { it.removeSuffix(END) }.filter { LanguagePack.tag(it) == it }.sorted()
+    private fun tags(): List<String> = (shipped.keys + own()).distinct().sorted()
+
+    /** Whether there is a file to delete, or only the pack of the app. */
+    fun isOwn(tag: String): Boolean = file(tag).isFile
+
+    private fun own(): List<String> = folder.list().orEmpty().filter { it.endsWith(END) }.map { it.removeSuffix(END) }.filter { LanguagePack.tag(it) == it }
 
     private fun file(tag: String): File {
         require(LanguagePack.tag(tag) == tag) { "not a language: $tag" }
         return File(folder, tag + END)
     }
 
-    fun read(tag: String): LanguagePack? = file(tag).takeIf { it.isFile && it.length() <= LanguagePack.MAX_BYTES }?.let { LanguagePack.read(it.readText()) }?.takeIf { it.lang == tag }
+    fun read(tag: String): LanguagePack? {
+        val own = file(tag).takeIf { it.isFile && it.length() <= LanguagePack.MAX_BYTES }?.readText()
+        return (own ?: shipped[tag]?.invoke())?.let(LanguagePack::read)?.takeIf { it.lang == tag }
+    }
 
     @Synchronized fun save(pack: LanguagePack): Boolean {
         folder.mkdirs()
@@ -109,7 +119,7 @@ class LanguagePacks(
         fun of(context: Context): LanguagePacks = made ?: synchronized(this) {
             made ?: context.applicationContext.let { app ->
                 val installed = app.packageManager.getPackageInfo(app.packageName, 0)
-                LanguagePacks(File(app.filesDir, FOLDER), File(app.cacheDir, "language"), "${installed.versionName} ${installed.lastUpdateTime}") {
+                LanguagePacks(File(app.filesDir, FOLDER), File(app.cacheDir, "language"), "${installed.versionName} ${installed.lastUpdateTime}", shipped(app)) {
                     app.assets.list(TEXTS).orEmpty().sorted().flatMap { name ->
                         EnglishLine.read(name.removeSuffix(END), app.assets.open("$TEXTS/$name").use { it.readBytes().toString(Charsets.UTF_8) })
                     }
@@ -118,6 +128,10 @@ class LanguagePacks(
         }
 
         private const val TEXTS = "texts"
+        private const val SHIPPED = "languages"
+
+        private fun shipped(app: Context): Map<String, () -> String> = app.assets.list(SHIPPED).orEmpty().filter { it.endsWith(END) }
+            .associate { name -> name.removeSuffix(END) to { app.assets.open("$SHIPPED/$name").use { it.readBytes().toString(Charsets.UTF_8) } } }
 
         /** Shows the texts in the language that is chosen now. True when that still needs [show], which takes a moment. */
         fun showQuick(context: Context): Boolean {

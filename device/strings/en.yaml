@@ -355,6 +355,7 @@ phone_root_commands_title:
   text: "Allow root commands?"
 phone_root_commands_warning:
   text: "Root commands can change or delete anything on the phone, including other apps’ data, and can leave the phone unusable. Turning this on is your permission: Ezer runs root commands without asking each time. In tasks nobody is watching or that didn’t start on the phone (scheduled, from a channel or a computer), root commands that change or delete something aren’t run. Turn this on only if you understand the risk."
+  critical: true
 phone_root_commands_confirm:
   text: "Allow"
 phone_root_commands_note:

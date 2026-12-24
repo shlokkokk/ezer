@@ -364,6 +364,7 @@ catalog_model_id_required:
 catalog_delete_model_body:
   text: "“{model}” and its capabilities will be removed from this device. This cannot be undone."
   args: { model: text }
+  critical: true
 list_title:
   text: "Model list"
 list_idle:
@@ -635,6 +636,7 @@ service_delete_title:
 service_delete_message:
   text: "This will delete “{service}” and all of its voice models ({count}). This action cannot be undone. The service credentials will also be cleared."
   args: { service: text, count: number }
+  critical: true
 service_delete_confirm:
   text: "Delete"
 service_delete_cancel:

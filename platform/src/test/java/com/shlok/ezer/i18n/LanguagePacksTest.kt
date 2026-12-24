@@ -17,8 +17,9 @@ class LanguagePacksTest {
     @get:Rule val folder = TemporaryFolder()
     private val send = EnglishLine("chat.send", "Send")
     private var reads = 0
+    private var shipped = emptyMap<String, () -> String>()
 
-    private fun packs(version: String = "1") = LanguagePacks(File(folder.root, "packs"), File(folder.root, "checked"), version) { reads++; listOf(send) }
+    private fun packs(version: String = "1") = LanguagePacks(File(folder.root, "packs"), File(folder.root, "checked"), version, shipped) { reads++; listOf(send) }
     private fun pack(tag: String, text: String = "भेजें") = LanguagePack(tag, "test", mapOf("chat.send" to PackLine(send.state, text)))
 
     @Test fun whatWasCheckedIsReadQuicklyUntilTheAppOrThePackChanges() {
@@ -50,6 +51,20 @@ class LanguagePacksTest {
         assertEquals("id", of("in-ID"))
         assertNull(of("en-IN"))
         assertNull(of("fr"))
+    }
+
+    @Test fun theOwnPackGoesBeforeTheOneOfTheApp() {
+        shipped = mapOf("hi" to { pack("hi", "a").write() })
+        val packs = packs()
+        assertEquals(listOf("hi"), packs.installed.value)
+        assertEquals(mapOf("chat.send" to "a"), packs.check("hi"))
+        assertEquals(false, packs.isOwn("hi"))
+        packs.save(pack("hi", "b"))
+        assertNull(packs.quick("hi"))
+        assertEquals(mapOf("chat.send" to "b"), packs.check("hi"))
+        packs.delete("hi")
+        assertEquals(listOf("hi"), packs.installed.value)
+        assertEquals(mapOf("chat.send" to "a"), packs.check("hi"))
     }
 
     @Test fun deletedPacksLeaveNothing() {

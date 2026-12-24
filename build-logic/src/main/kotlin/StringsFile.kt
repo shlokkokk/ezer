@@ -29,6 +29,8 @@ class StringEntry(
     val note: String?,
     val args: Map<String, ArgKind>,
     val critical: Boolean,
+    /** Name of the Android resource with this text, for a text Android shows without starting the app. */
+    val android: String? = null,
 ) {
     val name: String get() = camel(key)
 }
@@ -83,6 +85,7 @@ class StringsFile private constructor(val entries: List<StringEntry>) {
                 if (word != "true" && word != "false") problem(value, "critical is true or false")
                 word == "true"
             } ?: false
+            val android = fields["android"]?.second?.let { value -> (value as? ScalarNode)?.value?.takeIf(KEY::matches) ?: null.also { problem(value, "android is the name of a resource") } }
             val textNode = fields["text"]?.second
             if (textNode == null) { problem(keyNode, "$key has no text"); return null }
             val text = quoted(textNode, key) ?: return null
@@ -93,8 +96,9 @@ class StringsFile private constructor(val entries: List<StringEntry>) {
                 problem(textNode, "$key: ${e.message}")
                 return null
             }
+            if (android != null && pattern.plain == null) problem(textNode, "Android shows $key itself and cannot put values in")
             val args = args(key, pattern, textNode, fields["args"]?.second)
-            return if (problems.size == before) StringEntry(key, text, pattern, note, args, critical) else null
+            return if (problems.size == before) StringEntry(key, text, pattern, note, args, critical, android) else null
         }
 
         private fun args(key: String, pattern: MessagePattern, textNode: Node, node: Node?): Map<String, ArgKind> {
@@ -131,7 +135,7 @@ class StringsFile private constructor(val entries: List<StringEntry>) {
 
     companion object {
         private val KEY = Regex("[a-z][a-z0-9]*(_[a-z0-9]+)*")
-        private val FIELDS = setOf("text", "note", "args", "critical")
+        private val FIELDS = setOf("text", "note", "args", "critical", "android")
         private const val MAX_BYTES = 65_000
         internal val KEYWORDS = setOf(
             "as", "break", "class", "continue", "do", "else", "false", "for", "fun", "if", "in", "interface", "is", "null", "object",

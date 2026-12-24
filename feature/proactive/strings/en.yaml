@@ -96,6 +96,7 @@ apps_none:
   text: "Deselect all"
 apps_none_body:
   text: "Topics and contacts learned from their notifications will be deleted too."
+  critical: true
 apps_count:
   text: "{count, plural, one {# app} other {# apps}}"
 apps_none_q:

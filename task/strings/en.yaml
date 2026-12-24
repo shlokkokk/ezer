@@ -66,6 +66,7 @@ device_local_unlock_paused:
 channel_confirm_ask:
   text: "Ezer needs your OK first: {action}\nReply 1 to go ahead; any other reply, or no reply, means no."
   args: { action: text }
+  critical: true
 trigger_reminder:
   text: "Ezer reminder"
 trigger_not_started_body:

@@ -45,7 +45,9 @@ import com.shlok.ezer.settings.RecoverySettings
 import com.shlok.ezer.settings.rememberAppearance
 import com.shlok.ezer.takeover.TakeoverHost
 import com.shlok.ezer.settings.ui.language.TranslationWork
+import com.shlok.ezer.strings.Strings
 import com.shlok.ezer.task.TaskRecovery
+import com.shlok.ezer.task.TaskService
 import com.shlok.ezer.task.TaskTakeoverHost
 import com.shlok.ezer.task.TriggerRuntime
 import com.shlok.ezer.task.failureText
@@ -105,6 +107,8 @@ internal fun EzerApp.startupSteps(): List<StartupStep> = listOf(
         AppLanguage.applyDefaultLocale(this)
         // Quick when the pack was checked before. After an update of the app it is checked again, and until then the texts are English.
         if (LanguagePacks.showQuick(this)) appScope.launch(Dispatchers.IO) { LanguagePacks.show(this@startupSteps) }
+        // Android keeps the names of the notification settings, so they have to be told again.
+        appScope.launch { Strings.changes.drop(1).collect { TaskService.ensureChannels(this@startupSteps) } }
     },
     StartupStep("texts and overlays") { installTexts() },
     StartupStep("teach recover") { teach.recover() },

@@ -61,6 +61,16 @@ class StringsFileTest {
         """.trimIndent().replace("\\\\", "\\"), texts.toJson())
     }
 
+    @Test fun androidGetsTheTextsItShowsItself() {
+        val texts = read("a:\n  text: \"What's <on> \\\"it\\\"\"\n  android: tile_label\nb:\n  text: \"B\"")
+        assertTrue(texts.toResources("x")!!.contains("""<string name="tile_label">"What\'s &lt;on> \"it\""</string>"""))
+        assertTrue(texts.toResources("x", mapOf("x.a" to "@क")).orEmpty().contains(""">"@क"<"""))
+        assertEquals(null, texts.toResources("x", mapOf("x.b" to "ख")))
+        assertEquals(null, read("b:\n  text: \"B\"").toResources("x"))
+        assertTrue(problems("a:\n  text: \"{n}\"\n  args: { n: id }\n  android: a_b").single().contains("cannot put values in"))
+        assertTrue(problems("a:\n  text: \"n\"\n  android: A-b").single().contains("name of a resource"))
+    }
+
     @Test fun quotedSignsAndInvisibleOnesStayWhatTheyAre() {
         val kotlin = read("a:\n  text: \"'{app}' don't\\n\\u00a0\\u200f\"").toKotlin("x")
         assertTrue(kotlin, "\"{app} don't\\n\\u00a0\\u200f\"" in kotlin)
