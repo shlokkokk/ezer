@@ -3,8 +3,10 @@ package com.shlok.ezer.ui
 internal object StreamingMarkdown {
     private data class Open(val marker: String, val index: Int)
     private val unfinishedLink = Regex("""!?\[([^\]\n]*)\]\([^\)\n]*$""")
-    private val unfinishedLabel = Regex("""!?\[([^\]\n]*)$""")
+    private val unfinishedLabel = Regex("""!?\[([^\]\n]*)\]?$""")
     private val fenceLine = Regex("""^ {0,3}(`{3,}|~{3,})(.*)$""")
+
+    private val blockStart = Regex("""^\s*(?:$|[-*+]\s|\d{1,9}[.)]\s|#{1,6}\s|>|\|)""")
 
     fun preview(markdown: String): String {
         if (markdown.isEmpty()) return markdown
@@ -61,7 +63,13 @@ internal object StreamingMarkdown {
         while (i < source.length) {
             if (lineStart) {
                 val end = source.indexOf('\n', i).let { if (it < 0) source.length else it }
-                val marker = fenceLine.matchEntire(source.substring(i, end))
+                val line = source.substring(i, end)
+                // Bold and the like never reach into the next paragraph, item or row. Closing them there would show the signs.
+                if (fence == null && blockStart.containsMatchIn(line) && !(end == source.length && line.isBlank())) {
+                    opened.clear()
+                    code = null
+                }
+                val marker = fenceLine.matchEntire(line)
                 if (marker != null) {
                     val run = marker.groupValues[1]
                     if (fence == null) fence = run
@@ -112,11 +120,18 @@ internal object StreamingMarkdown {
             }
             i += count
         }
-        var result = source
+        // A sign after a space does not close anything, so it goes right behind the last word.
+        var result = source.trimEnd()
+        val space = source.substring(result.length)
+        // The first half of a closing sign, as in "**bold*".
+        opened.lastOrNull()?.let { open ->
+            val half = result.length - result.trimEnd(open.marker.first()).length
+            if (half < open.marker.length && open.index + open.marker.length < result.length) result = result.dropLast(half)
+        }
         for (open in opened.asReversed()) {
             result = if (open.index + open.marker.length == result.length) result.dropLast(open.marker.length)
             else result + open.marker
         }
-        return result
+        return result + space
     }
 }
