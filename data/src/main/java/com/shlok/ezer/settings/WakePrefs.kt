@@ -18,6 +18,17 @@ class WakePrefs(private val prefs: SharedPreferences) {
     /** A name the model cannot hear, in another script for example, falls back to the name of the app. */
     fun phrase(): String = ownPhrase() ?: phraseFor(Strings.assistant)
 
+    /** Everything to listen for: the words as they are written, and the ways this user said them. */
+    fun lines(): String = listOfNotNull(WakePhrase.lines(phrase())).plus(taught()).joinToString("\n")
+
+    /** How this user says the phrase of right now. Another phrase starts without. */
+    fun taught(): List<String> {
+        val saved = runCatching { prefs.getString(TAUGHT, null) }.getOrNull()?.lines().orEmpty()
+        return if (saved.firstOrNull() == phrase()) saved.drop(1).filter { it.isNotBlank() } else emptyList()
+    }
+
+    fun teach(line: String) = prefs.edit().putString(TAUGHT, (listOf(phrase()) + (listOf(line) + taught()).distinct().take(WAYS)).joinToString("\n")).apply()
+
     fun setChoice(choice: WakeWhen) = prefs.edit().putString(WHEN, choice.name).apply()
 
     fun setPhrase(phrase: String?) = prefs.edit().run {
@@ -25,11 +36,13 @@ class WakePrefs(private val prefs: SharedPreferences) {
         if (!WakePhrase.usable(words) || words == phraseFor(Strings.assistant)) remove(PHRASE) else putString(PHRASE, words)
     }.apply()
 
-    fun changes(): Flow<Pair<WakeWhen, String>> = prefs.changesFlow(setOf(WHEN, PHRASE)) { choice() to phrase() }
+    fun changes(): Flow<Pair<WakeWhen, String>> = prefs.changesFlow(setOf(WHEN, PHRASE, TAUGHT)) { choice() to phrase() }
 
     companion object {
         private const val WHEN = "wake_when"
         private const val PHRASE = "wake_phrase"
+        private const val TAUGHT = "wake_taught"
+        private const val WAYS = 5
 
         fun get(context: Context) = WakePrefs(FeatureFlags.sharedPrefs(context))
 

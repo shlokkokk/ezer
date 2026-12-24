@@ -33,6 +33,14 @@ class WakePhraseTest {
         assertFalse(WakePhrase.usable(""))
     }
 
+    /** The answers of the real model to made-up voices. */
+    @Test fun aVoiceIsLearnedAndACoughIsNot() {
+        assertEquals("▁HE Y ▁AS ▁HER", WakePhrase.taught("Hey Ezer", listOf("▁HE", "Y", "▁AS", "▁HER")))
+        assertEquals("▁HE Y ▁ Z ER", WakePhrase.taught("Hey Ezer", listOf("▁HE", "Y", "▁", "Z", "ER")))
+        for (other in listOf(emptyList(), listOf("▁A"), listOf("▁THE", "▁COMP", "U", "TER", "▁LOOK"), listOf("▁HE", "Y"), listOf("<unk>", "▁HE", "Y", "▁E", "Z", "ER")))
+            assertNull("$other", WakePhrase.taught("Hey Ezer", other))
+    }
+
     @Test fun ownWordsAreRecognised() {
         assertTrue(WakePhrase.within("Hey Ezer", "Just say \"Hey, Ezer\" to start."))
         assertFalse(WakePhrase.within("Hey Ezer", "They ezer"))

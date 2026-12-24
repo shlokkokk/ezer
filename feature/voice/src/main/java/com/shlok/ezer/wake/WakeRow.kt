@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -46,6 +47,10 @@ import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.voice.wake.WakeEar
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** The wake-up phrase among the settings of the assistant. Only the app that is the assistant may listen all the time. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -80,12 +85,16 @@ fun WakeRow() {
                 else { wanted = choice; askMic.launch(Manifest.permission.RECORD_AUDIO) }
             },
             onPhrase = prefs::setPhrase,
+            learn = {
+                val heard = withContext(Dispatchers.IO) { WakeEar(context.applicationContext).learn() }
+                heard?.let { WakePhrase.taught(prefs.phrase(), it) }?.also(prefs::teach) != null
+            },
         )
     }
 }
 
 @Composable
-internal fun WakeContent(choice: WakeWhen, phrase: String, own: Boolean, state: WakeState, onChoice: (WakeWhen) -> Unit, onPhrase: (String?) -> Unit) {
+internal fun WakeContent(choice: WakeWhen, phrase: String, own: Boolean, state: WakeState, onChoice: (WakeWhen) -> Unit, onPhrase: (String?) -> Unit, learn: suspend () -> Boolean = { false }) {
     val c = EzerTheme.colors
     var text by rememberSaveable { mutableStateOf(phrase) }
     val quality = WakePhrase.quality(text)
@@ -112,11 +121,38 @@ internal fun WakeContent(choice: WakeWhen, phrase: String, own: Boolean, state: 
         }
         if (state == WakeState.NotAssistant) FooterNote(S.voice.wakeNotAssistant)
         else if (on) {
+            WakeLearn(phrase, learn)
             WakeTest(phrase)
             FooterNote(WakeCopy.state(state))
         }
         FooterNote(S.voice.wakePrivacy)
     }
+}
+
+/** The user says the phrase three times, and Ezer keeps how it sounds. */
+@Composable
+private fun WakeLearn(phrase: String, learn: suspend () -> Boolean) {
+    val scope = rememberCoroutineScope()
+    var done by remember(phrase) { mutableIntStateOf(0) }
+    var hears by remember(phrase) { mutableStateOf(false) }
+    var missed by remember(phrase) { mutableStateOf(false) }
+    ListRow(
+        EzerIcons.Wave, if (hears) S.voice.wakeLearnNow(phrase = phrase) else if (done >= TESTS) S.voice.wakeLearnDone else S.voice.wakeLearn,
+        subtitle = if (missed) S.voice.wakeLearnAgain else if (hears || done in 1 until TESTS) S.voice.wakeLearnCount(times = done, of = TESTS) else S.voice.wakeLearnSub,
+        onClick = {
+            if (!hears) scope.launch {
+                hears = true
+                missed = false
+                if (done >= TESTS) done = 0
+                try {
+                    while (done < TESTS && !missed) if (learn()) done++ else missed = true
+                } finally {
+                    hears = false
+                }
+            }
+        },
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("wake-learn"),
+    )
 }
 
 /** Counts how often the phrase is heard. While this is on the screen the phrase opens nothing. */

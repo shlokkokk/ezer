@@ -76,5 +76,18 @@ class WakeContentTest {
         assertEquals(listOf<String?>(null), phrases)
     }
 
+    @Test fun threeTakesTeachItAndABadOneStops() {
+        val answers = ArrayDeque(listOf(true, false, true, true))
+        compose.setContent {
+            GalleryFrame(GalleryLook()) { WakeContent(WakeWhen.Always, "Hey Ezer", false, WakeState.Listening, {}, {}, learn = { answers.removeFirst() }) }
+        }
+        compose.onNodeWithTag("wake-learn").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("wake-learn").assertTextContains("try again", substring = true).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("wake-learn").assertTextContains("Learned your voice", substring = true)
+        assertTrue(answers.isEmpty())
+    }
+
     @Test fun everyStateHasItsOwnWords() = assertEquals(WakeState.entries.size, WakeState.entries.map(WakeCopy::state).toSet().size)
 }

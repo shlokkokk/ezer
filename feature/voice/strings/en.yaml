@@ -81,6 +81,20 @@ wake_mic_used:
   text: "Paused, something else uses the microphone"
 wake_speaks:
   text: "Paused while {assistant} is speaking"
+wake_learn:
+  text: "Teach it your voice"
+wake_learn_sub:
+  text: "Say it three times. This makes accents and made-up names work much better."
+wake_learn_now:
+  text: "Now say “{phrase}”"
+  args: { phrase: text }
+wake_learn_count:
+  text: "Learned {times} of {of}"
+  args: { times: number, of: number }
+wake_learn_again:
+  text: "That didn’t sound like the phrase. Tap to try again, a little closer to the phone."
+wake_learn_done:
+  text: "Learned your voice"
 wake_sending:
   text: "Sending in a moment. Tap the text or close this to stop."
 wake_test:

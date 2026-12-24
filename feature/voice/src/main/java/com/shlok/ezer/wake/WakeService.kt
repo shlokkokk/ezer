@@ -139,7 +139,7 @@ class WakeService : Service() {
         }
         when {
             WakeRules.gone(now) -> { quiet(); stopSelf() }
-            now != WakeState.Listening || listeningFor != null && listeningFor != prefs.phrase() -> { quiet(); if (now == WakeState.Listening) listen() }
+            now != WakeState.Listening || listeningFor != null && listeningFor != prefs.lines() -> { quiet(); if (now == WakeState.Listening) listen() }
             else -> listen()
         }
     }
@@ -158,13 +158,13 @@ class WakeService : Service() {
             main.postDelayed(again, wait)
             return
         }
-        val phrase = prefs.phrase()
+        val lines = prefs.lines()
         val mine = WakeEar(applicationContext)
         ear = mine
-        listeningFor = phrase
+        listeningFor = lines
         Thread({
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
-            val end = mine.listen(phrase)
+            val end = mine.listen(lines)
             main.post { ended(mine, end) }
         }, "ezer-wake").start()
     }
