@@ -1,5 +1,17 @@
 package com.shlok.ezer.ui.components
 
+import com.shlok.ezer.ui.PageFlight
+import com.shlok.ezer.ui.fliesFromRow
+import com.shlok.ezer.ui.cascade
+import com.shlok.ezer.ui.LocalPageArrival
+import com.shlok.ezer.ui.LocalPageFlight
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.currentCompositeKeyHashCode
 import androidx.compose.ui.semantics.heading
 import com.shlok.ezer.ui.theme.LocalFlatGroup
 import com.shlok.ezer.ui.theme.LocalPageMargin
@@ -341,6 +353,29 @@ private fun Modifier.collapsedUnless(shown: () -> Boolean): Modifier = layout { 
     }
 }
 
+/** Gives way a little under the finger. Only drawing changes, so nothing around it moves. */
+@Composable
+private fun Modifier.sinksWhenPressed(touch: InteractionSource): Modifier {
+    val pressed by touch.collectIsPressedAsState()
+    val scale = animateFloatAsState(if (pressed && !EzerTheme.reduceMotion) 0.975f else 1f, EzerMotion.expressive(EzerTheme.reduceMotion), label = "press")
+    return graphicsLayer { scaleX = scale.value; scaleY = scale.value }
+}
+
+/** The rows of a page that opens settle one after the other, from the top down. */
+@Composable
+private fun Modifier.arrives(): Modifier {
+    val arrival = LocalPageArrival.current ?: return this
+    val down = remember { floatArrayOf(0f) }
+    return onPlaced {
+        val all = it.findRootCoordinates()
+        if (arrival.value < 1f && all.size.height > 0) down[0] = all.localPositionOf(it, Offset.Zero).y / all.size.height
+    }.graphicsLayer {
+        val away = cascade(arrival.value, down[0])
+        translationY = away * 36.dp.toPx()
+        alpha = 1f - away
+    }
+}
+
 private val TextStartWithIcon = 58.dp
 private val TextStartPlain = 16.dp
 
@@ -369,10 +404,14 @@ fun ListRow(
     val iconShown = if (brandTile != null) AlwaysShowIcon else rememberCardIcon(icon)
     val sub = listOfNotNull(subtitle?.takeIf { it.isNotEmpty() }, note?.takeIf { it.isNotEmpty() }).joinToString("\n").ifEmpty { null }
     val rowSwitch = remember { RowSwitch() }
+    val row = currentCompositeKeyHashCode to title
+    val flight = LocalPageFlight.current
+    val touch = remember { MutableInteractionSource() }
+    val spot = remember { PageFlight.Spot() }
     RowSlots(
-        modifier.fillMaxWidth()
+        modifier.fillMaxWidth().arrives()
             .topHairline(first, c.hair) { if (icon != null && iconShown()) TextStartWithIcon else TextStartPlain }
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else if (rowSwitch.present) rowSwitch.target() else Modifier)
+            .then(if (onClick != null) Modifier.clickable(touch, LocalIndication.current) { flight?.tapped(title, row, spot); onClick() }.sinksWhenPressed(touch) else if (rowSwitch.present) rowSwitch.target() else Modifier)
             .heightIn(min = EzerTheme.dims.rowMin)
             .padding(horizontal = EzerTheme.rowInset),
         icon = {
@@ -385,7 +424,7 @@ fun ListRow(
         },
         title = {
             Column(Modifier.padding(vertical = 11.dp)) {
-                if (titleTag == null) Text(title, style = EzerType.Body, color = titleColor.takeOrElse { c.ink },
+                if (titleTag == null) Text(title, Modifier.fliesFromRow(title, row, spot), onTextLayout = { spot.text = it }, style = EzerType.Body, color = titleColor.takeOrElse { c.ink },
                     maxLines = titleMaxLines, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 else Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(title, Modifier.weight(1f, fill = false), style = EzerType.Body, color = titleColor.takeOrElse { c.ink },

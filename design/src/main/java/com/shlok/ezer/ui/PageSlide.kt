@@ -1,9 +1,11 @@
 package com.shlok.ezer.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -71,29 +73,37 @@ fun <T> NavSlide(
         val level = depth(targetState)
         SideEffect { states.enter(key, level) }
     }
-    AnimatedContent(
-        targetState = targetState,
-        modifier = modifier,
-        transitionSpec = {
-            if (reduce) {
-                fadeIn(snap()) togetherWith fadeOut(snap())
-            } else {
-                val slide = tween<IntOffset>(EzerMotion.PAGE_MS, easing = EzerMotion.Decelerate)
+    val shown = LocalPageShown.current
+    FlightLayer(modifier) { inner ->
+        AnimatedContent(
+            targetState = targetState,
+            modifier = inner,
+            transitionSpec = {
                 val forward = depth(targetState) >= depth(initialState)
-                val spec = if (forward) {
-                    (slideInHorizontally(slide) { it } + fadeIn(tween(140, easing = EzerMotion.Decelerate))) togetherWith
-                        (slideOutHorizontally(slide) { -it / EzerMotion.NAV_PARALLAX } + fadeOut(tween(200, easing = EzerMotion.Decelerate)))
-                } else {
-                    (slideInHorizontally(slide) { -it / EzerMotion.NAV_PARALLAX } + fadeIn(tween(180, easing = EzerMotion.Decelerate))) togetherWith
-                        (slideOutHorizontally(slide) { it } + fadeOut(tween(EzerMotion.PAGE_MS, easing = EzerMotion.Decelerate)))
-                }
-                spec.apply { targetContentZIndex = if (forward) 1f else -1f }
+                if (reduce) fadeIn(snap()) togetherWith fadeOut(snap())
+                else pageChange(forward).apply { targetContentZIndex = if (forward) 1f else -1f }
+            },
+            label = "nav-slide",
+            contentKey = { if (states != null) pageKey(it) else it },
+        ) { page ->
+            val current = if (states != null) pageKey(page) == pageKey(targetState) else page == targetState
+            val arrival = transition.animateFloat({ EzerMotion.arrive() }, label = "arrival") { it.arrived }
+            CompositionLocalProvider(LocalPageShown provides (shown && current), LocalPageArrival provides arrival.takeUnless { reduce }) {
+                if (states != null) states.holder.SaveableStateProvider(pageKey(page)) { content(page) }
+                else content(page)
             }
-        },
-        label = "nav-slide",
-        contentKey = { if (states != null) pageKey(it) else it },
-    ) { page ->
-        if (states != null) states.holder.SaveableStateProvider(pageKey(page)) { content(page) }
-        else content(page)
+        }
     }
 }
+
+/** The new page comes in a short way from the side it lives on, above the old one, which steps aside. Back is the same in reverse. */
+private fun pageChange(forward: Boolean): ContentTransform {
+    val slide = EzerMotion.standard<IntOffset>(false)
+    val fade = EzerMotion.quick<Float>(false)
+    return if (forward) (slideInHorizontally(slide) { it / PAGE_STEP } + fadeIn(fade)) togetherWith
+        (slideOutHorizontally(slide) { -it / PAGE_STEP } + fadeOut(fade))
+    else (slideInHorizontally(slide) { -it / PAGE_STEP } + fadeIn(fade)) togetherWith
+        (slideOutHorizontally(slide) { it / PAGE_STEP } + fadeOut(fade))
+}
+
+private const val PAGE_STEP = 7
