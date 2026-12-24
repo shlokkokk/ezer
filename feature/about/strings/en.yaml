@@ -269,3 +269,10 @@ update_wifi_hint:
 licenses_note_tailscale:
   text: "Client library (tsnet) for “Use Tailscale” remote access, built into libezerts.so. {copyright}"
   args: { copyright: text }
+update_cancel_title:
+  text: "Cancel this download?"
+update_cancel_body:
+  text: "The part that is already here will be deleted."
+  critical: true
+update_cancel_yes:
+  text: "Cancel download"

@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui.models
 
+import com.shlok.ezer.ui.components.rememberLeave
 import com.shlok.ezer.core.model.chatgpt.ChatGptAuth
 import com.shlok.ezer.core.model.oauth.OpenRouterAuth
 import com.shlok.ezer.voice.SystemSpeech
@@ -74,11 +75,7 @@ import com.shlok.ezer.strings.settings
 
 @Composable
 fun ModelSetupScreen(
-    store: ProviderStore, onboarding: Boolean, voice: ModelVoiceSlots, onBack: () -> Unit, onDone: () -> Unit,
-    
-    onOpenSpeech: (() -> Unit)? = null,
-    
-    onOpenVoice: (() -> Unit)? = null,
+    store: ProviderStore, onboarding: Boolean, onBack: () -> Unit, onDone: () -> Unit,
     
     onOpenImage: (() -> Unit)? = null,
     
@@ -87,8 +84,6 @@ fun ModelSetupScreen(
     onOpenUsage: (() -> Unit)? = null,
     
     onOpenVoiceCatalog: (() -> Unit)? = null,
-    
-    onOpenCallMode: (() -> Unit)? = null,
     
     onOpenWebSearch: (() -> Unit)? = null,
 ) {
@@ -111,10 +106,7 @@ fun ModelSetupScreen(
         )
     }
     val ui by vm.state.collectAsStateWithLifecycle()
-    val voiceSettings = if (onOpenVoice != null) (context.applicationContext as? VoiceSettings.Owner)?.voiceSettings else null
-    val voiceState = voiceSettings?.state?.collectAsStateWithLifecycle()?.value
-    val voiceChoice = voiceState?.choice
-    val liveVoiceCatalog = if (onOpenCallMode != null) {
+    val liveVoiceCatalog = if (onOpenVoiceCatalog != null) {
         remember { com.shlok.ezer.voice.model.VoiceModelEnvironment.get(context) }.catalog.state.collectAsStateWithLifecycle().value
     } else null
     var picking by rememberSaveable { mutableStateOf<ModelRole?>(null) }
@@ -125,7 +117,7 @@ fun ModelSetupScreen(
     var openProvider by rememberSaveable { mutableStateOf<String?>(null) }
     var allModels by rememberSaveable { mutableStateOf(false) }
     var openDecision by rememberSaveable { mutableStateOf(false) }
-    var fallbacksOpen by rememberSaveable { mutableStateOf(false) }
+    var roleOpen by rememberSaveable { mutableStateOf<ModelRole?>(null) }
     var showProviders by rememberSaveable { mutableStateOf(false) }
     var providersFilter by rememberSaveable { mutableStateOf<VendorFilter?>(null) }
     var formOnly by rememberSaveable { mutableStateOf<List<String>?>(null) }
@@ -164,7 +156,6 @@ fun ModelSetupScreen(
     var formWasOpen by remember { mutableStateOf(false) }
     LaunchedEffect(ui.formOpen) { if (formWasOpen && !ui.formOpen) formOnly = null; formWasOpen = ui.formOpen }
     val searchSettings = remember { if (onOpenWebSearch != null) com.shlok.ezer.settings.WebSearchSettings.get(context) else null }
-    var advancedOpen by rememberSaveable { mutableStateOf(false) }
     var signInSheet by rememberSaveable { mutableStateOf<SignInKind?>(null) }
 
     LaunchedEffect(ui.signedInProvider) {
@@ -212,35 +203,26 @@ fun ModelSetupScreen(
             if (ui.formOpen) vm.closeForm()
             openProvider = it
             allModels = false
-        }, pickRole = { picking = it },
+        }, openRole = { if (onboarding) picking = it else roleOpen = it }, pickRole = { if (!onboarding) roleOpen = it; picking = it },
         openDirectory = { providersFilter = it; showProviders = true },
         directory = directoryActions.takeIf { onboarding },
-        pickFallback = { pickingFallbackRole = ModelRole.Main; pickingFallbackSlot = it },
-        pickRoleFallback = { r, s -> pickingFallbackRole = r; pickingFallbackSlot = s },
-        clearFallback = vm::clearFallback,
-        moveFallback = vm::moveFallback,
         openProviders = { providersFilter = null; showProviders = true },
         openGroups = { groupsOpen = true },
-        openFallbacks = { fallbacksOpen = true },
-        next = onDone, openSpeech = onOpenSpeech,
-        openVoice = onOpenVoice, openImage = onOpenImage, openVideo = onOpenVideo, openUsage = onOpenUsage,
-        openVoiceCatalog = onOpenVoiceCatalog, openCallMode = onOpenCallMode,
+        next = onDone, openVoiceCatalog = onOpenVoiceCatalog, openImage = onOpenImage, openVideo = onOpenVideo, openUsage = onOpenUsage,
         openDecision = { openDecision = true }, openSignIn = { signInSheet = it },
-        openAdvanced = { advancedOpen = true }, openWebSearch = onOpenWebSearch,
-        setReasoningEffort = vm::setReasoningEffort, setModelContext = vm::setModelContext,
+        openWebSearch = onOpenWebSearch,
     )
     val base: ModelSubPage = when {
-        pickingFallbackSlot != null -> ModelSubPage.FallbackPick(pickingFallbackRole ?: ModelRole.Main, pickingFallbackSlot!!, fallbacksOpen)
-        fallbacksOpen -> ModelSubPage.Fallbacks
-        role != null -> ModelSubPage.RolePick(role)
-        advancedOpen -> ModelSubPage.Advanced
+        pickingFallbackSlot != null -> ModelSubPage.FallbackPick(pickingFallbackRole ?: ModelRole.Main, pickingFallbackSlot!!)
+        role != null -> ModelSubPage.RolePick(role, if (roleOpen == null) 1 else 2)
+        roleOpen != null -> ModelSubPage.Role(roleOpen!!)
         else -> ModelSubPage.Main
     }
     val under: ModelSubPage = if (showProviders) ModelSubPage.Providers(base.depth + 1) else base
     val origin: ModelSubPage = when {
         openDecision -> ModelSubPage.Decision
-        groupEditing != null -> ModelSubPage.GroupEdit(groupEditing ?: "")
-        groupsOpen -> ModelSubPage.Groups
+        groupEditing != null -> ModelSubPage.GroupEdit(groupEditing ?: "", under.depth + 2)
+        groupsOpen -> ModelSubPage.Groups(under.depth + 1)
         provider != null && allModels -> ModelSubPage.AllModels(provider.id, under.depth + 2)
         provider != null -> ModelSubPage.Detail(provider.id, under.depth + 1)
         else -> under
@@ -262,7 +244,8 @@ fun ModelSetupScreen(
                 }
                 vm.closeForm()
             }
-            BackHandler(onBack = close)
+            val leave = rememberLeave(ui.formOpen && shown.form.apiKey.isNotBlank() && ui.saved == null, onLeave = close)
+            BackHandler(onBack = leave)
             val presets = page.only ?: listOf(shown.form.preset)
             val vendor = com.shlok.ezer.settings.Vendors.byPreset(presets.first())
             val title = when {
@@ -271,7 +254,7 @@ fun ModelSetupScreen(
                 presets == listOf(com.shlok.ezer.settings.ProviderPresets.custom.label) -> S.settings.vendorCustom
                 else -> ModelsCopy.ADD_PROVIDER
             }
-            Page(title, onBack = close) {
+            Page(title, onBack = leave) {
                 VendorKeyForm(shown, actions, presets, vendor, VendorFormActions(
                     useCustomUrl = vm::useCustomUrl, testAndSave = { vm.testAndSave(stay = true) }, done = close,
                 ))
@@ -323,18 +306,21 @@ fun ModelSetupScreen(
                 }
             }
         }
-        is ModelSubPage.Advanced -> {
-            BackHandler { advancedOpen = false }
-            Page(S.settings.modelsAdvanced, onBack = { advancedOpen = false }) {
-                AdvancedModelsContent(ui, actions)
-            }
-        }
-        is ModelSubPage.Fallbacks -> {
-            BackHandler { fallbacksOpen = false }
-            Page(S.settings.modelsFallbacks, onBack = { fallbacksOpen = false }) {
-                for (r in ModelRole.entries) FallbackSection(ui, r, actions.pickRoleFallback, actions.clearFallback, actions.moveFallback)
-                (liveVoiceCatalog?.takeIf { it.legacyMigrationComplete } ?: ui.sttCatalog)?.let { voice.fallbacks(it, ui.providers) }
-            }
+        is ModelSubPage.Role -> {
+            BackHandler { roleOpen = null }
+            ModelRolePage(
+                ui, page.role,
+                RolePageActions(
+                    choose = { picking = page.role },
+                    editGroup = { groupEditing = it },
+                    pickBackup = { pickingFallbackRole = page.role; pickingFallbackSlot = it },
+                    removeBackup = { vm.clearFallback(page.role, it) },
+                    moveBackup = { from, to -> vm.moveFallback(page.role, from, to) },
+                    setReasoningEffort = { vm.setReasoningEffort(page.role, it) },
+                    setModelContext = vm::setModelContext,
+                ),
+                onBack = { roleOpen = null },
+            )
         }
         is ModelSubPage.Groups -> {
             BackHandler { groupsOpen = false }
@@ -411,7 +397,7 @@ fun ModelSetupScreen(
                     pickManual = { pid, model -> vm.pickManual(role, pid, model) { picking = null } },
                     choose = { vm.choose(role, it); picking = null },
                     chooseGroup = { vm.chooseGroup(role, it); picking = null },
-                    manageGroups = { picking = null; groupsOpen = true },
+                    manageGroups = { groupsOpen = true },
                     addProvider = { providersFilter = VendorFilter.Chat; showProviders = true },
                 ),
                 onBack = { picking = null },
@@ -420,8 +406,7 @@ fun ModelSetupScreen(
         is ModelSubPage.Main -> {
             if (ui.chatGptWelcome) ChatGptWelcome(vm::dismissChatGptWelcome)
             BackHandler(onBack = onBack)
-            ModelSetupContent(ui, onboarding, actions, voice, voiceChoice = voiceChoice, readAloudOn = voiceState?.enabled ?: false,
-                liveVoiceCatalog = liveVoiceCatalog, onBack = onBack)
+            ModelSetupContent(ui, onboarding, actions, onBack)
         }
     }
     }
@@ -457,21 +442,20 @@ private val LOCAL_PRESETS = listOf("Ollama", "LM Studio")
 private sealed class ModelSubPage(val depth: Int) {
     data object Main : ModelSubPage(0)
     
-    data object Advanced : ModelSubPage(1)
-    data object Decision : ModelSubPage(2)
+    data class Role(val role: ModelRole) : ModelSubPage(1)
+    data object Decision : ModelSubPage(1)
     
     data class Providers(val level: Int) : ModelSubPage(level)
-    data object Groups : ModelSubPage(2)
+    data class Groups(val level: Int) : ModelSubPage(level)
     
-    data class GroupEdit(val id: String) : ModelSubPage(3)
+    data class GroupEdit(val id: String, val level: Int) : ModelSubPage(level)
     data class AddProvider(val level: Int, val only: List<String>? = null) : ModelSubPage(level)
     data class Detail(val id: String, val level: Int) : ModelSubPage(level)
     data class AllModels(val id: String, val level: Int) : ModelSubPage(level)
     
-    data object Fallbacks : ModelSubPage(2)
-    data class FallbackPick(val role: ModelRole, val slot: Int, val fromFallbacks: Boolean = false) : ModelSubPage(if (fromFallbacks) 3 else 1)
+    data class FallbackPick(val role: ModelRole, val slot: Int) : ModelSubPage(2)
     
-    data class RolePick(val role: ModelRole) : ModelSubPage(if (role == ModelRole.Light) 2 else 1)
+    data class RolePick(val role: ModelRole, val level: Int) : ModelSubPage(level)
 }
 
 class ModelSetupActions(
@@ -492,11 +476,10 @@ class ModelSetupActions(
     val openForm: () -> Unit = {},
     val closeForm: () -> Unit = {},
     val openProvider: (String) -> Unit = {},
+    /** The page of one role. */
+    val openRole: (ModelRole) -> Unit = {},
+    /** Straight to its list of models. */
     val pickRole: (ModelRole) -> Unit = {},
-    val pickFallback: (Int) -> Unit = {},
-    val pickRoleFallback: (ModelRole, Int) -> Unit = { _, _ -> },
-    val clearFallback: (ModelRole, Int) -> Unit = { _, _ -> },
-    val moveFallback: (ModelRole, Int, Int) -> Unit = { _, _, _ -> },
     
     val openProviders: () -> Unit = {},
     
@@ -504,21 +487,13 @@ class ModelSetupActions(
     
     val directory: VendorDirectoryActions? = null,
     
-    val openSpeech: (() -> Unit)? = null,
-    
-    val openVoice: (() -> Unit)? = null,
-    
+    val openVoiceCatalog: (() -> Unit)? = null,
     val openImage: (() -> Unit)? = null,
     
     val openVideo: (() -> Unit)? = null,
     
-    val openFallbacks: () -> Unit = {},
-    
     val openUsage: (() -> Unit)? = null,
     
-    val openVoiceCatalog: (() -> Unit)? = null,
-    
-    val openCallMode: (() -> Unit)? = null,
     /** Independent opt-in decision service; the three model roles remain unchanged. */
     val openDecision: (() -> Unit)? = null,
     val next: () -> Unit = {},
@@ -527,23 +502,17 @@ class ModelSetupActions(
     
     val openGroups: () -> Unit = {},
     
-    val openAdvanced: () -> Unit = {},
-    
     val openWebSearch: (() -> Unit)? = null,
-    val setReasoningEffort: (ModelRole, String?) -> Unit = { _, _ -> },
-    val setModelContext: (String, ModelContextSettings) -> Boolean = { _, _ -> false },
 )
 
 @Composable
 fun ModelSetupContent(
-    ui: ModelSetupUi, onboarding: Boolean, actions: ModelSetupActions, voice: ModelVoiceSlots,
-    voiceChoice: VoiceChoice? = null, readAloudOn: Boolean = false,
-    liveVoiceCatalog: VoiceCatalogSnapshot? = null, onBack: () -> Unit,
+    ui: ModelSetupUi, onboarding: Boolean, actions: ModelSetupActions, onBack: () -> Unit,
 ) {
     val c = EzerTheme.colors
     val focus = LocalFocusManager.current
     LaunchedEffect(ui.showForm) { if (!ui.showForm) focus.clearFocus() }
-    val onPick = actions.pickRole
+    val onPick = actions.openRole
     val scrollState = rememberSaveable(saver = androidx.compose.foundation.ScrollState.Saver) {
         androidx.compose.foundation.ScrollState(initial = 0)
     }
@@ -561,41 +530,19 @@ fun ModelSetupContent(
                         FooterNote(ModelSetupCopy.ONBOARDING_NOTE)
                     }
                 } else {
-                    val providerSubtitle = KeyPoolCopy.providersSubtitle(
-                        ui.providers.size,
-                        ui.providers.sumOf { p -> ui.providerKeyMap[p.id]?.size ?: 0 },
-                    )
+                    ProbeNote(ui, actions)
+                    GroupLabel(S.settings.modelsGroupUses)
+                    RolesSection(ui, onPick, ModelRole.entries)
+                    CreateAndSearchSection(actions.openImage, actions.openVideo, actions.openWebSearch)
+                    GroupLabel(S.settings.modelsGroupAccounts)
                     GroupCard {
-                        ListRow(EzerIcons.Key, ModelsCopy.PROVIDERS, first = true, onClick = actions.openProviders) {
-                            RowValue(providerSubtitle)
+                        ListRow(EzerIcons.Key, ModelsCopy.PROVIDERS, first = true, onClick = actions.openProviders, modifier = Modifier.testTag("models-providers")) {
+                            RowValue(KeyPoolCopy.providersSubtitle(ui.providers.size, ui.providers.sumOf { p -> ui.providerKeyMap[p.id]?.size ?: 0 }))
                             RowChevron()
                         }
-                        actions.openUsage?.let { openUsage ->
-                            ListRow(EzerIcons.Chart, UsageCopy.TITLE, onClick = openUsage) { RowChevron() }
-                        }
+                        actions.openUsage?.let { ListRow(EzerIcons.Chart, UsageCopy.TITLE, onClick = it) { RowChevron() } }
                     }
-                    ProbeNote(ui, actions)
-                    val voiceCatalog = liveVoiceCatalog?.takeIf { it.legacyMigrationComplete } ?: ui.sttCatalog
-                    val hubOpen = voiceCatalog != null && actions.openSpeech != null && actions.openVoice != null &&
-                        actions.openCallMode != null && actions.openVoiceCatalog != null
-                    if (voiceCatalog != null && hubOpen) {
-                        RolesSection(ui, onPick)
-                        GenerateSection(actions.openImage, actions.openVideo)
-                        voice.hub(
-                            voiceCatalog, ui.providers, readAloudOn,
-                            actions.openSpeech!!, actions.openVoice!!, actions.openCallMode!!,
-                        )
-                    } else {
-                        RolesSection(ui, onPick, actions.openVoice, voiceChoice)
-                        SpeechSection(ui, actions.openSpeech)
-                        GenerateSection(actions.openImage, actions.openVideo)
-                        VoiceCatalogSection(actions.openVoiceCatalog)
-                    }
-                    WebSearchSection(actions.openWebSearch)
-                    GroupCard {
-                        ListRow(EzerIcons.Sliders, S.settings.modelsAdvanced, S.settings.modelsAdvancedSub,
-                            first = true, onClick = actions.openAdvanced, modifier = Modifier.testTag("models-advanced")) { RowChevron() }
-                    }
+                    MoreModelsSection(ui, actions)
                 }
                 Spacer(Modifier.height(16.dp))
             }

@@ -11,7 +11,6 @@ class TeachReceiver : BroadcastReceiver() {
             TeachNotifier.PAUSE -> runtime.pause()
             TeachNotifier.RESUME -> runtime.resume()
             TeachNotifier.END -> runtime.end()
-            TeachNotifier.DISCARD -> runtime.discard()
         }
     }
 }

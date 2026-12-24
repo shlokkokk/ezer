@@ -309,7 +309,7 @@ private fun VendorDetail(
         }
         GroupCard {
             ListRow(
-                EzerIcons.Trash, S.voiceEngine.serviceDeleteTitle,
+                EzerIcons.Trash, S.voiceEngine.serviceDeleteRow,
                 first = true, titleColor = c.bad, tone = TileTone.Bad,
                 onClick = { confirmDelete = true },
                 modifier = Modifier.testTag("vendor-delete-service"),
@@ -348,8 +348,8 @@ private fun VendorDetail(
     if (confirmDelete) {
         EzerDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text(S.voiceEngine.serviceDeleteTitle) },
-            text = { Text(S.voiceEngine.serviceDeleteMessage(service = service.name, count = models.size)) },
+            title = { Text(S.voiceEngine.serviceDeleteTitle(service = service.name)) },
+            text = { Text(S.voiceEngine.serviceDeleteMessage(count = models.size)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false

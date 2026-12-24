@@ -140,6 +140,8 @@ internal fun Composer(
     deskHidden: List<com.shlok.ezer.core.frontdesk.DeskTaskView> = emptyList(),
     
     onTaskOpen: (String) -> Unit = {},
+    /** Lies on top of everything else, such as which backup model is at work. */
+    notice: @Composable () -> Unit = {},
 ) {
     val c = EzerTheme.colors
     var fieldFocused by remember { mutableStateOf(false) }
@@ -187,12 +189,13 @@ internal fun Composer(
             Modifier.align(Alignment.TopCenter).widthIn(max = EzerTheme.dims.contentMax + EzerTheme.dims.margin * 2)
                 .fillMaxWidth().padding(horizontal = EzerTheme.dims.margin),
         ) {
+            notice()
             DeskPill(deskHidden, reduceMotion, onTaskOpen)
             FollowUpTray(
                 queued, active = mode != ComposerMode.Idle,
                 onEdit = onEditQueued, onCancel = onCancelQueued, onStartNow = onStartQueued, onActions = onQueueActions,
             )
-            editing?.let { EditMessageBanner(it, onCancelEdit, Modifier.padding(bottom = 6.dp)) }
+            if (editing != null) EditMessageBanner(onCancelEdit, Modifier.padding(bottom = 6.dp))
             quote?.let { QuoteChip(it, onRemoveQuote, Modifier.padding(bottom = 6.dp)) }
             if (attachments.isNotEmpty()) PendingTray(attachments, onRemove, Modifier.padding(bottom = 2.dp))
             if (importing || rejected.isNotEmpty() || overLimit > 0) {
@@ -299,10 +302,10 @@ internal fun Composer(
                                 Modifier.size(EzerSize.IconButton)
                                     .clip(CircleShape)
                                     .background(if (canSend) c.ink else c.neutralSoft)
-                                    .clickable(enabled = canSend, onClickLabel = S.platform.chatSend) { onSend() },
+                                    .clickable(enabled = canSend, onClickLabel = if (editing != null) S.design.save else S.platform.chatSend) { onSend() }.testTag(if (editing != null) "composer-save-edit" else "composer-send"),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(EzerIcons.Up, S.platform.chatSend, Modifier.size(20.dp), tint = if (canSend) c.bg else c.ink3)
+                                Icon(if (editing != null) EzerIcons.Check else EzerIcons.Up, if (editing != null) S.design.save else S.platform.chatSend, Modifier.size(20.dp), tint = if (canSend) c.bg else c.ink3)
                             }
                         }
                     }

@@ -1,5 +1,7 @@
 package com.shlok.ezer.about.ui
 
+import com.shlok.ezer.ui.components.popsIn
+import com.shlok.ezer.ui.components.PopupLeaves
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
@@ -49,10 +51,11 @@ fun StarPromptDialog(
 ) {
     val c = EzerTheme.colors
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        PopupLeaves()
         Surface(
             shape = EzerShapes.Sheet,
             color = c.surface,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+            modifier = Modifier.popsIn().fillMaxWidth().padding(horizontal = 24.dp),
         ) {
             Column(
                 Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 20.dp),

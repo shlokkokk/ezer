@@ -292,7 +292,8 @@ catalog_delete:
 catalog_edit:
   text: "Edit"
 catalog_delete_model_title:
-  text: "Delete this model?"
+  text: "Delete “{model}”?"
+  args: { model: text }
 catalog_test:
   text: "Test"
 catalog_try_tts:
@@ -362,8 +363,7 @@ catalog_service_name_required:
 catalog_model_id_required:
   text: "Fill in the model ID."
 catalog_delete_model_body:
-  text: "“{model}” and its capabilities will be removed from this device. This cannot be undone."
-  args: { model: text }
+  text: "It will be removed from this phone. This cannot be undone."
   critical: true
 list_title:
   text: "Model list"
@@ -440,10 +440,11 @@ pack_metered_body:
 pack_metered_confirm:
   text: "Download anyway"
 pack_delete_title:
-  text: "Delete voice pack?"
-pack_delete_body:
-  text: "“{pack}” will be removed from this phone. If you're using it, voice input switches to system recognition or another pack."
+  text: "Delete “{pack}”?"
   args: { pack: text }
+pack_delete_body:
+  text: "It will be removed from this phone. If you use it, voice input changes to your phone’s own or another pack."
+  critical: true
 pack_no_space:
   text: "Not enough space: needs {needed}, only {free} free."
   args: { needed: text, free: text }
@@ -472,8 +473,6 @@ pack_cancel_percent:
   args: { percent: number }
 pack_retry:
   text: "Retry"
-hub_group:
-  text: "Voice"
 hub_stt:
   text: "Voice input"
 hub_tts:
@@ -482,12 +481,8 @@ hub_realtime:
   text: "Voice call"
 hub_services:
   text: "Voice services"
-hub_footer:
-  text: "Pick who does each job. Voice accounts are added under Providers."
 hub_setup:
   text: "Set up"
-hub_off:
-  text: "Off"
 hub_none:
   text: "Not chosen"
 source_device:
@@ -626,11 +621,14 @@ audition:
   text: "Listen to {voice}"
   args: { voice: text }
 service_delete_title:
-  text: "Delete this voice service?"
+  text: "Delete “{service}”?"
+  args: { service: text }
 service_delete_message:
-  text: "This will delete “{service}” and all of its voice models ({count}). This action cannot be undone. The service credentials will also be cleared."
-  args: { service: text, count: number }
+  text: "Its voice models ({count}) and its API key will be removed from this phone. This cannot be undone."
+  args: { count: number }
   critical: true
+service_delete_row:
+  text: "Delete this service"
 service_delete_confirm:
   text: "Delete"
 service_delete_cancel:
@@ -638,3 +636,33 @@ service_delete_cancel:
 service_deleted:
   text: "Deleted “{service}”"
   args: { service: text }
+backups_note_stt:
+  text: "Ezer sends the same recording to the next model. Only models that write after you finish speaking can do that."
+backups_note_tts:
+  text: "Ezer tries the next model before it starts to speak. A backup uses its own voice."
+backups_pick:
+  text: "Choose a backup"
+backups_option:
+  text: "{voice} · {source}"
+  args: { voice: text, source: text }
+backups_add_account:
+  text: "Add an account"
+backups_then_steps:
+  text: "Then go on step by step"
+backups_then_steps_note:
+  text: "When every live model fails, the call goes on with voice input, your main model and read aloud. It answers slower."
+speech_bailian_remove_title:
+  text: "Remove this API key?"
+speech_bailian_remove_body:
+  text: "The key and its settings will be removed. If voice input uses it, voice input turns off."
+  critical: true
+speech_bailian_remove_yes:
+  text: "Remove"
+pack_cancel_title:
+  text: "Cancel this download?"
+pack_cancel_body:
+  text: "“{pack}” is not finished. The part that is already here will be deleted."
+  args: { pack: text }
+  critical: true
+pack_cancel_yes:
+  text: "Cancel download"

@@ -19,12 +19,12 @@ class SettingsNavigatorTest {
 
     @Test
     fun capsulePageBackReturnsToHomeWhenOpenedDirectly() {
-        assertNull(SettingsPage.Capsule.backTo(entry = SettingsPage.Capsule, jump = null))
-        assertEquals(SettingsPage.Home, SettingsPage.Capsule.backTo(entry = null, jump = null))
+        assertNull(SettingsTrail.from(SettingsPage.Capsule).back())
+        assertEquals(SettingsPage.Home, SettingsTrail.from(null).open(SettingsPage.Capsule).back()?.page)
     }
 
     @Test
     fun messagingChannelsBackReturnsToConnections() {
-        assertEquals(SettingsPage.Connections, SettingsPage.MessagingChannels.backTo(entry = null, jump = null))
+        assertEquals(SettingsPage.Connections, SettingsTrail.from(null).open(SettingsPage.Connections).open(SettingsPage.MessagingChannels).back()?.page)
     }
 }

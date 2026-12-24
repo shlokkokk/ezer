@@ -1,5 +1,6 @@
 package com.shlok.ezer.calls.ui
 
+import com.shlok.ezer.ui.components.rememberLeave
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -59,7 +60,13 @@ internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismi
     val showNumbers = personal || mode == IncomingScope.LIST
     val showTypes = !personal && mode == IncomingScope.TYPES
     val strangers = !personal && mode == IncomingScope.STRANGERS
-    val close = { if (!busy) onDismiss() }
+    val before = if (personal) config.bypassIncomingNumbers else config.allowedIncomingNumbers
+    val leave = rememberLeave(
+        draft.selectedNumbers != before || !draft.valid || (!personal && (mode != config.incomingScope || types != config.allowedCallTypes ||
+            seconds != config.autoAnswerDelaySeconds.coerceIn(min, max))),
+        onLeave = onDismiss,
+    )
+    val close = { if (!busy) leave() }
 
     Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val contacts = if (showNumbers && !manual) rememberCallContacts() else null

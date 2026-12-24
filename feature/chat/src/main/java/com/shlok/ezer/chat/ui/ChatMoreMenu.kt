@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.components.EzerMenu
 import androidx.compose.foundation.clickable
 import com.shlok.ezer.ui.components.EzerSheet
 import androidx.compose.foundation.layout.Box
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -50,7 +50,7 @@ internal fun ChatMoreMenu(
     val label = S.design.more
     Box {
         TopBarIcon(EzerIcons.More, label, "chat-more") { open = true }
-        DropdownMenu(open, { open = false }, shape = TopBarShape) {
+        EzerMenu(open, { open = false }) {
             MenuRow(S.chat.voicecallRecords, EzerIcons.Clock, "chat-menu-records") { open = false; onRecords() }
             MenuRow(S.chat.menuTasks, EzerIcons.ListChecks, "chat-menu-tasks") { open = false; onTasks() }
             MenuRow(S.chat.voicecallSettings, EzerIcons.Wave, "chat-menu-call-settings") { open = false; onCallSettings() }

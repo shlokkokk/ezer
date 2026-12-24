@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui.models
 
+import com.shlok.ezer.ui.components.rememberLeave
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -179,9 +180,12 @@ fun ModelGroupEditorScreen(
     val validMain = group.usableFor(ModelRole.Main) { id -> ui.configOf(id)?.capabilities }
     val validVision = group.usableFor(ModelRole.Vision) { id -> ui.configOf(id)?.capabilities }
     val usedForMain = existing != null && ui.roles.resolveGroup(ModelRole.Main) == existing.id
+    val dirty = name != existing?.name.orEmpty() || members != existing?.members.orEmpty() ||
+        strategy != (existing?.strategy ?: GroupStrategy.Failover).wire || sticky != (existing?.sticky ?: true)
+    val leave = rememberLeave(dirty && !saving, back = true, onLeave = onBack)
     val canSave = name.isNotBlank() && members.isNotEmpty() && !saving && (!usedForMain || validMain)
 
-    Page(if (existing == null) ModelsCopy.NEW_GROUP else ModelsCopy.editGroup(name.ifBlank { existing.name }), onBack) {
+    Page(if (existing == null) ModelsCopy.NEW_GROUP else ModelsCopy.editGroup(name.ifBlank { existing.name }), leave) {
         GroupCard {
             InputRow(
                 label = ModelsCopy.GROUP_NAME,

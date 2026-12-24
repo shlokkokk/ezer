@@ -1,5 +1,13 @@
 package com.shlok.ezer.chat.ui
 
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTouchHeightIsEqualTo
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -50,8 +58,9 @@ class ChatLookTest {
         Idea(RecommendedTask("c", "Summarize today's unread emails", ""), EzerIcons.Message),
     )
 
-    private fun looks(name: String, look: GalleryLook = GalleryLook(), page: @Composable () -> Unit) {
+    private fun looks(name: String, look: GalleryLook = GalleryLook(), before: () -> Unit = {}, page: @Composable () -> Unit) {
         compose.setContent { GalleryFrame(look) { Box(Modifier.testTag("page").fillMaxSize().background(EzerTheme.colors.bg)) { page() } } }
+        before()
         compose.onNodeWithTag("page").captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "$name.png"))
     }
 
@@ -89,13 +98,19 @@ class ChatLookTest {
         Prerequisites.Check(emptyList()),
         DrawerSections(
             running = listOf(row("r", "Compare flight prices", running = true, subtitle = "Reading results on the second site")),
-            recent = listOf(row("1", "Dinner with Mia on Friday", current = true, time = "19:02"), row("2", "Weekly shopping list", time = "Tue"), row("3", "A very long title that does not fit on one line of the drawer", time = "Dec 14")),
+            pinned = listOf(row("p", "Packing list for the summer", time = "Nov 2", daysAgo = 50)),
+            recent = listOf(
+                row("1", "Dinner with Mia on Friday", current = true, time = "19:02", daysAgo = 0), row("4", "Turn the photos into an album", time = "8:15", daysAgo = 0),
+                row("5", "Train to Vienna", time = "Yesterday", daysAgo = 1),
+                row("2", "Weekly shopping list", time = "Tue", daysAgo = 3), row("3", "A very long title that does not fit on one line of the drawer", time = "Dec 14", daysAgo = 12),
+            ),
         ),
+        onStop = { taps += "stop $it" }, onSwipe = { item, act -> taps += "$act ${item.id}"; true },
         canSearch = true, onNew = { taps += "new" }, onSettings = { taps += "settings" }, onOpen = {},
     )
 
-    private fun row(id: String, title: String, running: Boolean = false, current: Boolean = false, time: String = "", subtitle: String = "") =
-        DrawerConversation(id, title, subtitle, running, current, enabled = true, time = time)
+    private fun row(id: String, title: String, running: Boolean = false, current: Boolean = false, time: String = "", subtitle: String = "", daysAgo: Int = 0) =
+        DrawerConversation(id, title, subtitle, running, current, enabled = true, time = time, updatedAt = System.currentTimeMillis() - daysAgo * 86_400_000L)
 
     @Test fun emptyLight() = looks("chat-empty-light") { Empty() }
 
@@ -117,6 +132,11 @@ class ChatLookTest {
 
     @Test fun drawerDark() = looks("chat-drawer-dark", GalleryLook(dark = true)) { Drawer() }
 
+    @Test
+    fun drawerWithEveryDayOpen() = looks(
+        "chat-drawer-days-open", before = { compose.onNodeWithText("Yesterday").performClick() },
+    ) { Drawer() }
+
     @Test fun drawerLargeText() = looks("chat-drawer-large-text", GalleryLook(largeText = true)) { Drawer() }
 
     @Test
@@ -126,5 +146,80 @@ class ChatLookTest {
             compose.onNodeWithTag(tag).assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp).performClick()
         }
         assertEquals(listOf("menu", "usage", "call", "new"), taps)
+    }
+
+    @Test @Config(qualifiers = "w800dp-h360dp-land")
+    fun drawerOnItsSide() = looks("chat-drawer-landscape") { Drawer() }
+
+    @Test fun drawerRightToLeft() = looks("chat-drawer-rtl", GalleryLook(rightToLeft = true)) { Drawer() }
+
+    @Test
+    fun theDockOpensOverTheChats() {
+        compose.setContent { GalleryFrame(GalleryLook()) { Box(Modifier.testTag("page").fillMaxSize().background(EzerTheme.colors.bg)) { Drawer() } } }
+        val before = compose.onNodeWithText("Dinner with Mia on Friday", useUnmergedTree = true).getBoundsInRoot().top
+        compose.onNodeWithTag("drawer-teach").assertDoesNotExist()
+        compose.onNodeWithTag("drawer-nav").performTouchInput { swipeUp(startY = centerY, endY = centerY - 400f) }
+        compose.onNodeWithTag("drawer-teach").assertIsDisplayed()
+        assertEquals(before, compose.onNodeWithText("Dinner with Mia on Friday", useUnmergedTree = true).getBoundsInRoot().top)
+        compose.onNodeWithTag("page").captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "chat-drawer-dock-open.png"))
+        compose.onNodeWithTag("drawer-all-features").performClick()
+        compose.onNodeWithTag("drawer-teach").assertDoesNotExist()
+    }
+
+    @Composable
+    private fun Editing(dismissed: () -> Unit = {}) = PageBackground {
+        Column(Modifier.fillMaxSize()) {
+            Column(Modifier.weight(1f).padding(horizontal = 20.dp)) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalResendEditedTurn provides { taps += "again $it" }) {
+                    UserBubble("Book a table for four on Saturday", null, key = "m", edited = true, editHistory = listOf("Book a table for two", "Book a table for two on Friday"), turnIndex = 0)
+                }
+            }
+            Composer(
+                Modifier, text = "Book a table for four on Sunday", onText = {}, mode = ComposerMode.Idle, hasHistory = true, onSend = { taps += "save" }, onStop = {}, onPlus = {},
+                editing = EditingMessage(0, "Book a table for four on Saturday", hasLaterTurns = false, hasReply = true, hasNonTextPayload = false, stashedDraft = ChatUi().draft()),
+                onCancelEdit = dismissed,
+            )
+        }
+    }
+
+    @Test fun editingLight() = looks("chat-editing-light", before = { compose.onNodeWithTag("user-edited-history-0").performClick() }) { Editing() }
+
+    @Test fun editingDark() = looks("chat-editing-dark", GalleryLook(dark = true)) { Editing() }
+
+    @Test
+    fun aChangedMessageShowsWhatItSaidAndTheSendButtonSaves() {
+        compose.setContent { GalleryFrame(GalleryLook()) { Editing { taps += "cancel" } } }
+        compose.onNodeWithText("Book a table for two").assertDoesNotExist()
+        compose.onNodeWithTag("user-edited-history-0").performClick()
+        compose.onNodeWithText("Book a table for two").assertIsDisplayed()
+        compose.onNodeWithTag("user-edited-resend-0").performClick()
+        compose.onNodeWithTag("composer-save-edit").assertTouchHeightIsEqualTo(48.dp).performClick()
+        compose.onNodeWithTag("composer-edit-cancel").assertHeightIsAtLeast(48.dp).performClick()
+        assertEquals(listOf("again 0", "save", "cancel"), taps)
+    }
+
+    @Test
+    fun aRunningTaskCanBeStoppedFromTheMenu() {
+        compose.setContent { GalleryFrame(GalleryLook()) { Drawer() } }
+        compose.onNodeWithTag("drawer-live-stop").assertHeightIsAtLeast(48.dp).performClick()
+        assertEquals(emptyList<String>(), taps)
+        compose.onNodeWithTag("confirm-yes").performClick()
+        assertEquals(listOf("stop r"), taps)
+    }
+
+    @Test
+    fun aShortPullArchivesALongOneDeletesAndTheOtherWayIsLeftAlone() {
+        compose.setContent { GalleryFrame(GalleryLook()) { Drawer() } }
+        compose.onNodeWithText("Weekly shopping list", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithText("Last 7 days").performClick()
+        fun pull(from: Float, to: Float) {
+            compose.onNodeWithText("Weekly shopping list", useUnmergedTree = true).performTouchInput { swipe(Offset(from, centerY), Offset(to, centerY), 600) }
+            compose.waitForIdle()
+        }
+        pull(10f, 60f)
+        pull(250f, 10f)
+        assertEquals(emptyList<String>(), taps)
+        pull(10f, 260f)
+        assertEquals(listOf("Archive 2"), taps)
     }
 }

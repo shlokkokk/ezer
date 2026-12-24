@@ -1,5 +1,6 @@
 package com.shlok.ezer.files.ui
 
+import com.shlok.ezer.ui.components.named
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -212,7 +213,7 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
     removing?.let { grant ->
         EzerDialog(
             onDismissRequest = { removing = null },
-            title = { Text(grant.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+            title = { Text(S.chat.deviceDirsRemoveTitle(folder = grant.name.named())) },
             text = {
                 Column {
                     Text(folderLabel(grant.displayLocation), Modifier.padding(bottom = 12.dp), style = EzerType.Caption, color = c.ink3)

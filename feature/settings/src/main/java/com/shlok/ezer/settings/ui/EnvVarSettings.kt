@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.ui.components.rememberLeave
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -271,9 +272,10 @@ private fun EnvVarEditorDialog(
     var name by remember(mode) { mutableStateOf(originalName.orEmpty()) }
     var value by remember(mode) { mutableStateOf(initialValue) }
     val validation = validateEnvVarDraft(name, value, existingKeys, originalName)
+    val leave = rememberLeave(name != originalName.orEmpty() || value != initialValue, onLeave = onDismiss)
 
     EzerDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = leave,
         title = {
             Text(
                 if (mode is EnvVarEditorMode.Edit) S.settings.envVarsEdit else S.settings.envVarsAdd,
@@ -338,7 +340,7 @@ private fun EnvVarEditorDialog(
         },
         dismissButton = {
             TextButton(
-                onClick = onDismiss,
+                onClick = leave,
                 modifier = Modifier.testTag("env-var-dialog-cancel"),
             ) {
                 Text(S.design.cancel)
@@ -356,8 +358,8 @@ private fun EnvVarDeleteDialog(
 ) {
     EzerDialog(
         onDismissRequest = onDismiss,
-        title = { Text(S.settings.envVarsDeleteTitle) },
-        text = { Text(S.settings.envVarsDeleteBody(variable = name)) },
+        title = { Text(S.settings.envVarsDeleteTitle(variable = name)) },
+        text = { Text(S.settings.envVarsDeleteBody) },
         confirmButton = {
             TextButton(
                 onClick = onConfirm,

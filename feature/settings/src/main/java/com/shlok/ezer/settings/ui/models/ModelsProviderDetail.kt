@@ -1,5 +1,7 @@
 package com.shlok.ezer.settings.ui.models
 
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.Question
 import com.shlok.ezer.ui.components.keepsKeyboard
 import com.shlok.ezer.ui.components.KeyboardDismissArea
 import androidx.compose.foundation.background
@@ -100,8 +102,10 @@ internal fun KeyPoolSection(
     keys: List<String>, showKeys: Boolean,
     onToggleShow: () -> Unit, onRemove: ((String) -> Unit)?, onAdd: (() -> Unit)?,
     rejected: Set<String> = emptySet(), onReactivate: () -> Unit = {},
+    onReplaceOnly: (() -> Unit)? = null,
 ) {
     val c = EzerTheme.colors
+    val ask = rememberAsk()
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         GroupLabel(KeyPoolCopy.sectionTitle(keys.size), Modifier.weight(1f))
         if (keys.isNotEmpty()) {
@@ -145,13 +149,26 @@ internal fun KeyPoolSection(
                 ListRow(null, S.settings.modelKeyNumber(number = i + 1), subtitle = displayKey, first = i == 0) {
                     if (k in rejected) RowValue(S.settings.modelKeyRejected, ValueTone.Bad)
                     else RowValue(S.settings.modelKeyActive, ValueTone.Ok)
+                    if (keys.size == 1 && onReplaceOnly != null) {
+                        Text(
+                            S.settings.modelKeyReplace,
+                            color = c.ink,
+                            style = EzerType.Caption,
+                            modifier = Modifier
+                                .clickable(onClick = onReplaceOnly)
+                                .padding(start = 12.dp, top = 12.dp, bottom = 12.dp)
+                                .testTag("replace-key"),
+                        )
+                    }
                     if (keys.size > 1 && onRemove != null) {
                         Text(
                             S.settings.modelKeyRemove,
                             color = c.bad,
                             style = EzerType.Caption,
                             modifier = Modifier
-                                .clickable { onRemove(k) }
+                                .clickable {
+                                    ask(Question(S.settings.modelKeyRemoveTitle(number = i + 1), S.settings.modelKeyRemoveBody, S.settings.modelKeyRemove)) { onRemove(k) }
+                                }
                                 .padding(start = 12.dp, top = 2.dp, bottom = 2.dp)
                                 .testTag("remove-key-$i"),
                         )
@@ -239,6 +256,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
                 onAdd = { addingKey = true },
                 rejected = ui.rejectedProviderKeys[p.id].orEmpty(),
                 onReactivate = actions.reactivateKeys,
+                onReplaceOnly = { changingKey = true },
             )
         }
 

@@ -50,7 +50,7 @@ class VoiceFallbacksTest {
         assertEquals(listOf(a, d, ref("e")), result)
     }
 
-    @Test fun `only after-speech recognition can join or head an STT chain, any TTS can, realtime never`() {
+    @Test fun `only after-speech recognition can join or head an STT chain, any TTS can, live models when the app can talk to them`() {
         fun stt(protocol: SttProtocol) = VoiceModel("svc", "m", "M", stt = SttBinding(protocol))
         assertTrue(VoiceFallbacks.eligible(stt(SttProtocol.AudioTranscriptions), VoiceCapability.STT))
         assertTrue(VoiceFallbacks.eligible(stt(SttProtocol.DeepgramUpload), VoiceCapability.STT))
@@ -60,7 +60,8 @@ class VoiceFallbacksTest {
         assertTrue(VoiceFallbacks.eligible(tts, VoiceCapability.TTS))
         assertFalse(VoiceFallbacks.eligible(tts, VoiceCapability.STT))
         val rt = VoiceModel("svc", "r", "R", realtime = RealtimeBinding(RealtimeProtocol.OpenAiRealtime))
-        assertFalse(VoiceFallbacks.eligible(rt, VoiceCapability.REALTIME))
+        assertTrue(VoiceFallbacks.eligible(rt, VoiceCapability.REALTIME))
+        assertFalse(VoiceFallbacks.eligible(tts, VoiceCapability.REALTIME))
     }
 
     @Test fun `next model on rate limit, overload, network, timeout and auth, not on bad requests or cancel`() {

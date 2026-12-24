@@ -98,7 +98,7 @@ class SettingsSectionsTest {
     }
 
     @Test fun voiceRowsOpenTheirPages() {
-        show { VoiceCallsSettings(onBack = {}, onOpen = { opened += (it as? SettingsRoute.ModelRoute)?.route?.name ?: "$it" }) }
+        show { VoiceCallsSettings(onBack = {}, onOpen = { opened += (it as? SettingsRoute.ModelRoute)?.route?.name ?: "$it" }, values = VoiceChoices("This phone", "gemini-3-flash-tts", "Step by step")) }
         tapAll(
             "Voice input" to "Speech", "Read replies aloud" to "Voice", "Call mode" to "CallMode", "AI phone calls" to "Calls",
             "Voice services" to "VoiceServices", "Voice packs" to "VoicePacks",
@@ -141,7 +141,7 @@ class SettingsSectionsTest {
 
     @Test fun assistantLooks() { show { Assistant() }; looks("assistant-light") }
 
-    @Test fun voiceLooks() { show { VoiceCallsSettings(onBack = {}, onOpen = {}) }; looks("voice-light") }
+    @Test fun voiceLooks() { show { VoiceCallsSettings(onBack = {}, onOpen = {}, values = VoiceChoices("This phone", "gemini-3-flash-tts", "Step by step")) }; looks("voice-light") }
 
     @Test fun phoneConnectionProblemOpensItsFix() {
         val problem = Problem.Accessibility(AccessibilityState.Off)

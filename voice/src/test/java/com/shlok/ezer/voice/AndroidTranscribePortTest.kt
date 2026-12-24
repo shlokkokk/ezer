@@ -1,6 +1,7 @@
 package com.shlok.ezer.voice
 
 import android.content.ContextWrapper
+import com.shlok.ezer.core.model.ModelSwitches
 import com.shlok.ezer.core.cap.transcribe.TranscribeError
 import com.shlok.ezer.core.model.KeyLedger
 import com.shlok.ezer.settings.Provider
@@ -154,6 +155,57 @@ class AndroidTranscribePortTest {
             assertEquals(2, server.requestCount)
         } finally {
             server.shutdown()
+        }
+    }
+
+    /** Two batch models and a streaming one at one server. */
+    private fun withThreeModels(server: MockWebServer, chosen: String, backups: List<String>, test: suspend (AndroidTranscribePort, ModelSwitches) -> Unit) {
+        val catalog = VoiceCatalogStore(MemoryVoiceCatalogBackend(), migrated = true)
+        catalog.upsertService(VoiceService("provider:p1", "Provider", VoiceAccount.ExistingProvider("p1")))
+        catalog.upsertModel(VoiceModel("provider:p1", "first", "First", stt = SttBinding(SttProtocol.AudioTranscriptions)))
+        catalog.upsertModel(VoiceModel("provider:p1", "second", "Second", stt = SttBinding(SttProtocol.AudioTranscriptions)))
+        catalog.upsertModel(VoiceModel("provider:p1", "upload", "Upload", stt = SttBinding(SttProtocol.DeepgramUpload)))
+        val source = FakeVoiceProviderAccountSource(voiceTestProvider(baseUrl = server.url("/v1").toString().trimEnd('/')))
+        val controller = voiceTestEnvironment(catalog, source).stt
+        fun ref(id: String) = VoiceModelRef("provider:p1", id, VoiceCapability.STT)
+        controller.select(ref(chosen))
+        backups.forEachIndexed { i, id -> catalog.setFallback(VoiceCapability.STT, i, ref(id)) }
+        val switches = ModelSwitches()
+        val port = AndroidTranscribePort(ContextWrapper(null), "conversation", null, controller, switches, readFile = { byteArrayOf(1, 2, 3) })
+        kotlinx.coroutines.runBlocking { test(port, switches) }
+    }
+
+    @Test fun `a failing model hands the file to its backup and says so`() {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(503).setBody("{}"))
+            server.enqueue(MockResponse().setResponseCode(200).setBody("""{"text":"hello"}"""))
+            withThreeModels(server, "first", listOf("second")) { port, switches ->
+                assertEquals("hello", port.transcribe("/workspace/audio.wav", "en").text)
+                assertEquals(emptyList<Any>(), switches.now.value)
+            }
+            assertEquals(true, server.takeRequest().body.readUtf8().contains("first"))
+            assertEquals(true, server.takeRequest().body.readUtf8().contains("second"))
+        }
+    }
+
+    @Test fun `a model that cannot read files passes the file to a backup that can`() {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(200).setBody("""{"text":"hello"}"""))
+            withThreeModels(server, "upload", listOf("second")) { port, _ ->
+                assertEquals("hello", port.transcribe("/workspace/audio.wav", null).text)
+            }
+            assertEquals(1, server.requestCount)
+        }
+    }
+
+    @Test fun `without a backup the error of the model stays`() {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(503).setBody("{}"))
+            withThreeModels(server, "first", emptyList()) { port, _ ->
+                assertThrows(com.shlok.ezer.core.model.ModelError.Server::class.java) {
+                    kotlinx.coroutines.runBlocking { port.transcribe("/workspace/audio.wav", null) }
+                }
+            }
         }
     }
 

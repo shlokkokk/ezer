@@ -27,6 +27,8 @@ data class VideoService(val id: String, val name: String, val baseUrl: String, v
 
 data class VideoSettingsState(
     val choice: VideoChoice? = null,
+    /** Tried in this order when [choice] fails. */
+    val backups: List<VideoChoice> = emptyList(),
     val services: List<VideoService> = emptyList(),
 ) {
     
@@ -45,7 +47,16 @@ class VideoSettings(private val prefs: SharedPreferences, cipher: KeyCipher? = n
     private val _state = MutableStateFlow(read())
     val state: StateFlow<VideoSettingsState> = _state.asStateFlow()
 
-    fun setChoice(choice: VideoChoice?) = update { copy(choice = choice) }
+    /** The new choice is no longer its own backup. Without a choice there is nothing to back up. */
+    fun setChoice(choice: VideoChoice?) = update {
+        copy(choice = choice, backups = if (choice == null) emptyList() else backups.filterNot { it.sameModel(choice) })
+    }
+
+    fun setBackups(backups: List<VideoChoice>) = update {
+        copy(backups = backups.filter { it.model.isNotBlank() && choice?.sameModel(it) != true }.distinctBy { it.providerId to it.model.trim() }.take(MAX_BACKUPS))
+    }
+
+    private fun VideoChoice.sameModel(other: VideoChoice) = providerId == other.providerId && model.trim() == other.model.trim()
 
     fun service(id: String): VideoService? = _state.value.services.firstOrNull { it.id == id }
 
@@ -59,7 +70,7 @@ class VideoSettings(private val prefs: SharedPreferences, cipher: KeyCipher? = n
 
     fun removeService(id: String) {
         keys.set(id, null)
-        update { copy(services = services.filterNot { it.id == id }, choice = choice?.takeIf { it.providerId != id }) }
+        update { copy(services = services.filterNot { it.id == id }, choice = choice?.takeIf { it.providerId != id }, backups = backups.filterNot { it.providerId == id }) }
     }
 
     fun serviceKey(id: String): String? = keys.get(id)
@@ -81,6 +92,15 @@ class VideoSettings(private val prefs: SharedPreferences, cipher: KeyCipher? = n
             put("model", c.model)
             put("protocol", c.backendId)
         }
+        if (state.backups.isNotEmpty()) put("backups", buildJsonArray {
+            state.backups.forEach { b ->
+                add(buildJsonObject {
+                    put("providerId", b.providerId)
+                    put("model", b.model)
+                    put("protocol", b.backendId)
+                })
+            }
+        })
         put("services", buildJsonArray {
             state.services.forEach { s ->
                 add(buildJsonObject {
@@ -95,10 +115,14 @@ class VideoSettings(private val prefs: SharedPreferences, cipher: KeyCipher? = n
 
     private fun decode(obj: JsonObject): VideoSettingsState {
         fun str(o: JsonObject, key: String) = (o[key] as? JsonPrimitive)?.contentOrNull
-        val providerId = str(obj, "providerId")
-        val backendId = str(obj, "protocol")
-        val choice = if (providerId.isNullOrBlank() || backendId.isNullOrBlank()) null
-        else VideoChoice(providerId, str(obj, "model").orEmpty(), backendId)
+        fun choiceIn(o: JsonObject): VideoChoice? {
+            val providerId = str(o, "providerId")
+            val backendId = str(o, "protocol")
+            return if (providerId.isNullOrBlank() || backendId.isNullOrBlank()) null
+            else VideoChoice(providerId, str(o, "model").orEmpty(), backendId)
+        }
+        val choice = choiceIn(obj)
+        val backups = (obj["backups"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.let(::choiceIn) }.take(MAX_BACKUPS)
         val services = (obj["services"] as? JsonArray).orEmpty().mapNotNull { e ->
             val o = e as? JsonObject ?: return@mapNotNull null
             val id = str(o, "id") ?: return@mapNotNull null
@@ -106,10 +130,11 @@ class VideoSettings(private val prefs: SharedPreferences, cipher: KeyCipher? = n
             val backend = str(o, "protocol") ?: return@mapNotNull null
             VideoService(id, str(o, "name").orEmpty(), url, backend)
         }
-        return VideoSettingsState(choice = choice, services = services)
+        return VideoSettingsState(choice = choice, backups = backups, services = services)
     }
 
     companion object {
+        const val MAX_BACKUPS = 3
         private const val KEY = "video_settings"
         
         const val KEYS_KEY = "video_service_keys"

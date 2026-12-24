@@ -1,5 +1,6 @@
 package com.shlok.ezer.calls.ui
 
+import com.shlok.ezer.ui.components.rememberLeave
 import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.compose.foundation.background
@@ -46,6 +47,7 @@ internal fun CallFollowUpDraft(
     var error by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val c = EzerTheme.colors
+    val leave = rememberLeave(editing && !saving && text != draft.orEmpty()) { editing = false }
 
     if (draft != null) {
         Column(
@@ -98,7 +100,7 @@ internal fun CallFollowUpDraft(
     }
 
     if (editing && onSave != null) EzerDialog(
-        onDismissRequest = { if (!saving) editing = false },
+        onDismissRequest = { if (!saving) leave() },
         title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -139,7 +141,7 @@ internal fun CallFollowUpDraft(
             ) { Text(S.calls.save) }
         },
         dismissButton = {
-            TextButton(enabled = !saving, onClick = { editing = false }) {
+            TextButton(enabled = !saving, onClick = leave) {
                 Text(S.calls.cancel)
             }
         },

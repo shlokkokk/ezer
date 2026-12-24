@@ -341,7 +341,7 @@ object ModelsCopy {
     val VIDEO_ICON: ImageVector get() = EzerIcons.Camera
 
     fun roleIcon(role: ModelRole): ImageVector = when (role) {
-        ModelRole.Main -> EzerIcons.Spark
+        ModelRole.Main -> EzerIcons.Cube
         ModelRole.Vision -> EzerIcons.Eye
         ModelRole.Light -> EzerIcons.Leaf
     }

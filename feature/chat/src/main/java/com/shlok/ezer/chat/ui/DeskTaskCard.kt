@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.components.rememberAsk
 import com.shlok.ezer.core.frontdesk.DeskStep
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
@@ -94,6 +95,7 @@ internal fun TaskCard(
     val waiting = phase == DeskTaskPhase.NeedsYou
     var expanded by rememberSaveable(stateKey) { mutableStateOf(true) }
     val now = rememberNow(startedAt != null)
+    val ask = rememberAsk()
     val shape = EzerShapes.Card
     Column(
         Modifier.fillMaxWidth().padding(bottom = ReplyGap).testTag(key)
@@ -158,7 +160,7 @@ internal fun TaskCard(
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
                 S.chat.deskTrayStop,
-                Modifier.clip(EzerShapes.Pill).clickable(role = Role.Button, onClick = onStop).padding(vertical = 9.dp),
+                Modifier.clip(EzerShapes.Pill).clickable(role = Role.Button) { ask(stopTaskQuestion(title), onStop) }.padding(vertical = 9.dp),
                 style = TrayText, fontWeight = FontWeight.Medium, color = c.ink2,
             )
             if (onDetail != null) Text(
