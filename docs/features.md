@@ -137,6 +137,13 @@ Open the call record to review, edit, save and copy the draft. It stays encrypte
 - Remembers facts, preferences and ways of doing things that you state explicitly (listed under About you, Preferences and Ways of doing things on the Memory page). You can view and edit them, and delete any you don't want one by one. It only learns from what you yourself say, and never stores passwords, verification codes, card numbers and the like. Memory is stored encrypted on the phone.
 - Ezer also keeps a short summary of each job it did, and looks them up itself when you say "do it like last time"; these aren't listed on the Memory page.
 
+## On the home screen
+
+- The Ezer widget has a field to ask, a button to talk, the task that is running and your first saved task. Make it larger or smaller to see more or less.
+- Hold the app icon for a new chat, to talk, and for your last chats.
+- One tap never starts a task: a saved task is written into the input box, and you send it.
+- Titles of your chats are left out, because others can see your home screen. Turn them on under Settings › App › Language and appearance.
+
 ## Appearance
 
 - **Its name is yours to choose.** On the first page, or in Settings › Assistant › Name and personality, you can call the assistant anything up to 24 characters, emoji included. The chat, the capsule, notifications, calls and voice then use that name. The label under the app icon stays Ezer, because Android does not let an app rename itself. Names that could pass for the phone, such as "Android", are not taken.
