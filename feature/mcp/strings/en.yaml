@@ -246,6 +246,8 @@ relay_connecting:
   text: "Connecting to the remote gateway…"
 relay_offline:
   text: "Connection lost. Reconnecting automatically"
+relay_replaced:
+  text: "Another phone is connected with this pairing. Turn remote access off and on to use this phone instead"
 relay_unauthorized:
   text: "Pairing expired or revoked. Pair the gateway again"
 relay_copy_address:

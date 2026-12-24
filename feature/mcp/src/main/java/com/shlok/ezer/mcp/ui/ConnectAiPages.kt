@@ -317,7 +317,7 @@ private fun Hero(ui: ConnectAiUi, a: ConnectActions, busy: Boolean) {
             }
             is ConnectHero.Gateway -> {
                 ListRow(EzerIcons.Globe, relayStatus(h.state), first = true,
-                    tone = if (h.state == RelayState.Unauthorized || h.state == RelayState.Incompatible) TileTone.Bad else TileTone.Neutral,
+                    tone = if (h.state in setOf(RelayState.Unauthorized, RelayState.Incompatible, RelayState.Replaced)) TileTone.Bad else TileTone.Neutral,
                     onClick = { a.go(ConnectPage.Gateway) }, modifier = Modifier.testTag("connect-remote")) { RowChevron() }
             }
             is ConnectHero.LocalFailed -> {
@@ -346,6 +346,7 @@ private fun relayStatus(state: RelayState): String = when (state) {
     RelayState.Online -> S.mcp.relayOnline
     RelayState.Unauthorized -> S.mcp.relayUnauthorized
     RelayState.Incompatible -> S.mcp.relayIncompatible
+    RelayState.Replaced -> S.mcp.relayReplaced
     RelayState.Offline -> S.mcp.relayOffline
     else -> S.mcp.relayConnecting
 }

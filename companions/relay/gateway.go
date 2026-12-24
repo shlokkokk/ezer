@@ -45,6 +45,16 @@ type deviceLink struct {
 	oauth bool
 }
 
+// replacedCode tells a phone that another one took over, so it stops instead of connecting again and taking it back.
+const replacedCode = websocket.StatusCode(4001)
+
+func (l *deviceLink) replace() {
+	l.once.Do(func() {
+		close(l.done)
+		// Saying it waits for the other end, which may be gone. The new phone must not wait for that.
+		go func() { _ = l.conn.Close(replacedCode, "replaced") }()
+	})
+}
 func (l *deviceLink) close() { l.once.Do(func() { close(l.done); _ = l.conn.CloseNow() }) }
 func (l *deviceLink) send(ctx context.Context, f frame) error {
 	b, err := json.Marshal(f)
@@ -317,7 +327,7 @@ func (g *gateway) deviceEndpoint(w http.ResponseWriter, r *http.Request) {
 	g.device = l
 	g.mu.Unlock()
 	if previous != nil {
-		previous.close()
+		previous.replace()
 	}
 	defer func() {
 		g.mu.Lock()
