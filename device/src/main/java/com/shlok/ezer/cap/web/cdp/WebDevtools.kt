@@ -128,6 +128,8 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
         val link = links[tab] ?: return
         if (url == null || !url.startsWith("http")) return
         link.loadedBeforeAttach = true
+        link.pageStartedAt = SystemClock.elapsedRealtime()
+        link.touched = false
         val mobile = wantsMobile(link, url) ?: return
         if (link.mobile == mobile) return
         switchMode(link, mobile)
@@ -145,6 +147,11 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
     
     fun setHandOperated(tab: WebTab) {
         links[tab]?.handOperated = true
+    }
+
+    /** Someone touched the page or typed on it, so what they see must stay. */
+    fun onTouched(tab: WebTab) {
+        links[tab]?.touched = true
     }
 
     
@@ -229,6 +236,8 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
         @Volatile var degradedAt = 0L
         @Volatile var loadedBeforeAttach = false
         @Volatile var everAttached = false
+        @Volatile var touched = false
+        @Volatile var pageStartedAt = 0L
         
         @Volatile var inputScale = 1.0
         
@@ -350,7 +359,10 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
         link.sessionScriptId = null
         runCatching { configure(link, s) }.onFailure { EzerLog.w(TAG, "emulation on tab ${tab.id}: ${it.message}") }
         if (!link.everAttached && link.loadedBeforeAttach && (!link.mobile || link.acceptLanguage != null)) {
-            withContext(Dispatchers.Main) { if (!tab.destroyed) tab.view.reload() }
+            withContext(Dispatchers.Main) {
+                val age = SystemClock.elapsedRealtime() - link.pageStartedAt
+                if (!tab.destroyed && mayReload(link.handOperated, link.touched, age)) tab.view.reload()
+            }
         }
         link.everAttached = true
         watch(link, s)
