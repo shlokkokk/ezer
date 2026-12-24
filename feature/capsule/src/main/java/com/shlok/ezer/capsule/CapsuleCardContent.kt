@@ -1,5 +1,7 @@
 package com.shlok.ezer.capsule
 
+import com.shlok.ezer.ui.components.BackupNotice
+import com.shlok.ezer.core.model.ModelSwitch
 import android.graphics.Bitmap
 import android.graphics.Rect
 import androidx.compose.animation.core.Animatable
@@ -156,6 +158,8 @@ fun CapsuleCard(
     
     queuedCount: Int = 0,
     onQueued: (() -> Unit)? = null,
+    /** The model that failed and the one that is trying now, of the task on this card. */
+    switched: ModelSwitch? = null,
 ) {
     val field = CapsuleCards.input(card)
     val stopKey = CapsuleCards.stopKey(card)
@@ -166,6 +170,7 @@ fun CapsuleCard(
         report(Rect(b.left.toInt(), b.top.toInt(), b.right.toInt(), b.bottom.toInt()))
     }
     val inputRow: @Composable () -> Unit = {
+        BackupNotice(switched?.let { it.failed to it.next }, onCancel = { switched?.stop() }, Modifier.padding(top = 10.dp))
         field?.let { InputRow(it, input, actions, stop = stopKey?.let { k -> { actions.stop(k) } }) }
     }
     Box(modifier.padding(CapsuleShadowRoom)) {

@@ -99,8 +99,8 @@ class CapsuleContentTest {
             CapsuleView.Shown(CapsuleKind.NeedTakeover, "Needs you: payment", pill = true),
             CapsuleView.Shown(CapsuleKind.NeedConfirm, "Needs your OK: send", pill = true),
             CapsuleView.Shown(CapsuleKind.NeedAnswer, "Ezer asks: Which one?", pill = true),
-            CapsuleView.Shown(CapsuleKind.Done, "Done · tap to see the result", pill = true),
-            CapsuleView.Shown(CapsuleKind.Failed, "Didn’t work out · tap to see why", pill = true),
+            CapsuleView.Shown(CapsuleKind.Done, "Done · see the result", pill = true),
+            CapsuleView.Shown(CapsuleKind.Failed, "Didn’t work · see why", pill = true),
             CapsuleView.Shown(CapsuleKind.Cancelled, "Stopped", pill = true),
             CapsuleView.Shown(CapsuleKind.NeedAnswer, "1 need you · 2 in total", count = 2, needCount = 1, pill = true),
         )) {
@@ -114,7 +114,7 @@ class CapsuleContentTest {
 
     
     @Test fun pillShrinksBackToBall() {
-        var view by mutableStateOf(CapsuleView.Shown(CapsuleKind.Done, "Done · tap to see the result", pill = true))
+        var view by mutableStateOf(CapsuleView.Shown(CapsuleKind.Done, "Done · see the result", pill = true))
         compose.setContent {
             EzerTheme(dark = false, reduceMotion = true) { CapsuleContent(view, {}, {}, {}, side = DockSide.Left) }
         }

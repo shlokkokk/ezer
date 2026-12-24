@@ -121,6 +121,10 @@ sealed interface CapsuleView {
         val conversationId: String? = null,
         val pill: Boolean = false,
         val widthEpoch: Int = 0,
+        /** Using a tool or an app right now, not thinking about the next step. */
+        val acting: Boolean = false,
+        /** How much is done, 0 to 1, when that is really known. */
+        val progress: Float? = null,
     ) : CapsuleView
 }
 
@@ -244,7 +248,11 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
             else -> line.text
         }
         val pill = line.kind.needsYou && described.any { (r, l) -> l.kind.needsYou && r.mark() !in seen }
-        return CapsuleView.Shown(line.kind, text, detail, count, needCount, top.key, top.conversationId, pill = pill)
+        val running = top.state as? TaskState.Running
+        return CapsuleView.Shown(
+            line.kind, text, detail, count, needCount, top.key, top.conversationId, pill = pill,
+            acting = running?.tool != null || running?.mcpConnector != null, progress = running?.progress?.let(::share),
+        )
     }
 
     
@@ -377,6 +385,16 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
             s.progress?.let { return progressText(it) }
             val said = listOfNotNull(s.narration, s.reason).map(::oneLine).firstOrNull { it.isNotEmpty() }
             return said ?: if (s.step == 0) PREPARING else THINKING
+        }
+
+        /** Only a real count makes a share. Steps without a total say nothing about the end. */
+        fun share(p: RunProgress): Float? {
+            val (done, total) = when (p) {
+                is RunProgress.Replay -> p.step to p.total
+                is RunProgress.Task -> (p.done ?: return null) to (p.total ?: return null)
+                is RunProgress.Batch, is RunProgress.WaitingForApp -> return null
+            }
+            return if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else null
         }
 
         fun progressText(p: RunProgress): String = when (p) {

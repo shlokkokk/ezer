@@ -1,5 +1,7 @@
 package com.shlok.ezer.capsule
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Color
 import com.shlok.ezer.strings.APP_NAME
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -15,7 +17,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -53,7 +54,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
@@ -100,7 +100,6 @@ private const val HOLD_SCALE = 0.06f
 private val HoldRing = 3.dp
 private const val HOLD_MS = 180
 
-private const val SPIN_MS = 1_200
 private val CapsuleText = TextStyle(fontSize = 13.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
 private val BarDetail = TextStyle(fontSize = 11.5.sp, lineHeight = 15.sp)
 private val CountText = TextStyle(fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -180,12 +179,12 @@ private fun DynamicIslandPill(
         glow.animateTo(0f, tween(FLASH_MS))
     }
     val maxWidth = (LocalConfiguration.current.screenWidthDp * 0.72f).dp
-    val islandBg = androidx.compose.ui.graphics.Color(0xFF0B0C10).copy(alpha = 0.96f * alpha)
+    val islandBg = Color(0xFF0B0C10).copy(alpha = 0.96f * alpha)
     val targetRim = when {
         need -> c.warnSolid.copy(alpha = 0.92f)
         holding || view.kind == CapsuleKind.Running -> c.accent.copy(alpha = 0.85f)
         view.kind == CapsuleKind.Done -> c.ok.copy(alpha = 0.85f)
-        else -> androidx.compose.ui.graphics.Color.White.copy(alpha = 0.16f)
+        else -> Color.White.copy(alpha = 0.16f)
     }
     val borderColor by animateColorAsState(
         targetValue = targetRim,
@@ -193,7 +192,6 @@ private fun DynamicIslandPill(
         label = "island-rim",
     )
     val labelText = view.text.ifBlank { APP_NAME }
-    val showWave = !still && (holding || view.kind == CapsuleKind.Running)
     Box(
         Modifier
             .graphicsLayer {
@@ -224,51 +222,34 @@ private fun DynamicIslandPill(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             EzerLogo(20.dp, defaultRes = R.drawable.ezer_capsule_bot)
-            if (active) Leading(view.kind)
+            if (active) Leading(view)
             Text(
                 text = labelText,
                 style = CapsuleText,
-                color = androidx.compose.ui.graphics.Color.White,
+                color = Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
             when {
-                showWave -> IslandWaveform(color = if (holding) c.accent else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f))
-                !active -> IslandStatusDot(color = c.ok, still = still)
+                // The wave means one thing only: Ezer is listening.
+                holding && !still -> IslandWaveform(color = c.accent)
+                view.kind == CapsuleKind.Running || view.kind == CapsuleKind.Held -> CapsuleRing(view, need, Modifier.size(18.dp))
             }
         }
         if (glow.value > 0f) {
             Box(
                 Modifier.matchParentSize().clip(EzerShapes.Pill)
-                    .background(androidx.compose.ui.graphics.Color.White.copy(alpha = glow.value)),
+                    .background(Color.White.copy(alpha = glow.value)),
             )
         }
-        Badge(view, need, Modifier.align(Alignment.TopEnd).offset(3.dp, (-3).dp))
+        // The sign of the state already stands in the line, so only a count is added here.
+        if (view.counted) Badge(view, need, Modifier.align(Alignment.TopEnd).offset(3.dp, (-3).dp))
     }
 }
 
 @Composable
-private fun IslandStatusDot(color: androidx.compose.ui.graphics.Color, still: Boolean) {
-    val pulse = if (still) 0.9f else {
-        val transition = rememberInfiniteTransition(label = "island-dot")
-        transition.animateFloat(
-            initialValue = 0.45f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Reverse),
-            label = "dot-alpha",
-        ).value
-    }
-    Box(
-        modifier = Modifier
-            .size(6.dp)
-            .clip(CircleShape)
-            .background(color.copy(alpha = pulse)),
-    )
-}
-
-@Composable
-private fun IslandWaveform(color: androidx.compose.ui.graphics.Color) {
+private fun IslandWaveform(color: Color) {
     val transition = rememberInfiniteTransition(label = "island-wave")
     val bar1 by transition.animateFloat(
         initialValue = 4f,
@@ -336,10 +317,10 @@ private fun Capsule(view: CapsuleView.Shown, end: Boolean, onTap: () -> Unit, ta
         ) {
             if (view.pill) PillRow(view, end, need)
             else Box(Modifier.size(CapsuleHeight), contentAlignment = Alignment.Center) { CapsuleLogo() }
-            if (glow.value > 0f) Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Color.White.copy(alpha = glow.value)))
+            if (glow.value > 0f) Box(Modifier.matchParentSize().background(Color.White.copy(alpha = glow.value)))
         }
         if (!view.pill) Box(Modifier.align(if (end) Alignment.CenterEnd else Alignment.CenterStart).size(CapsuleHeight)) {
-            Ring(view.kind, need, Modifier.matchParentSize())
+            CapsuleRing(view, need, Modifier.matchParentSize())
             Badge(view, need, Modifier.align(Alignment.TopEnd).offset(3.dp, (-3).dp))
         }
     }
@@ -360,7 +341,7 @@ private fun PillRow(view: CapsuleView.Shown, end: Boolean, need: Boolean) {
         horizontalArrangement = Arrangement.spacedBy(8.dp, if (end) Alignment.End else Alignment.Start),
     ) {
         if (!end) CapsuleLogo()
-        Leading(view.kind)
+        Leading(view)
         Text(
             view.text, Modifier.weight(1f, fill = false), style = CapsuleText,
             color = if (need) c.warn else c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -369,17 +350,29 @@ private fun PillRow(view: CapsuleView.Shown, end: Boolean, need: Boolean) {
     }
 }
 
+/** What a state looks like next to its text and as the badge of the round capsule. Null when the ring says it all. */
 @Composable
-private fun Leading(kind: CapsuleKind) {
+private fun signOf(view: CapsuleView.Shown): Pair<ImageVector, Color>? {
     val c = EzerTheme.colors
-    when {
-        kind.needsYou -> BreathingDot(c)
-        kind == CapsuleKind.Done -> Icon(EzerIcons.Check, null, Modifier.size(16.dp), tint = c.ok)
-        kind == CapsuleKind.Failed -> Icon(EzerIcons.Exclaim, null, Modifier.size(16.dp), tint = c.ink3)
-        kind == CapsuleKind.Cancelled -> Icon(EzerIcons.Stop, null, Modifier.size(16.dp), tint = c.ink3)
-        kind == CapsuleKind.KeptPage -> LiveDot(c)
-        else -> Unit
+    return when (view.kind) {
+        CapsuleKind.Done -> EzerIcons.Check to c.ok
+        CapsuleKind.Failed -> EzerIcons.Exclaim to c.ink3
+        CapsuleKind.Cancelled -> EzerIcons.Stop to c.ink3
+        CapsuleKind.NeedConfirm -> EzerIcons.Shield to c.warnSolid
+        CapsuleKind.NeedAnswer -> EzerIcons.Chats to c.warnSolid
+        CapsuleKind.NeedTakeover, CapsuleKind.NeedStep -> EzerIcons.TouchControl to c.warnSolid
+        else -> null
     }
+}
+
+/** True when the badge shows how many tasks there are. */
+private val CapsuleView.Shown.counted get() = count >= 2 || (kind == CapsuleKind.Notice && count >= 1)
+
+@Composable
+private fun Leading(view: CapsuleView.Shown) {
+    if (view.kind == CapsuleKind.KeptPage) return LiveDot(EzerTheme.colors)
+    val (icon, tint) = signOf(view) ?: return
+    Icon(icon, null, Modifier.size(16.dp), tint = tint)
 }
 
 @Composable
@@ -391,50 +384,9 @@ private fun LiveDot(c: EzerColors) {
 }
 
 @Composable
-private fun BreathingDot(c: EzerColors) {
-    val halo = breathe(still = 0f)
-    Box(Modifier.size(14.dp), contentAlignment = Alignment.Center) {
-        Box(Modifier.size(14.dp).graphicsLayer { alpha = halo }.background(c.warnSoft, EzerShapes.Pill))
-        Box(Modifier.size(8.dp).background(c.warnSolid, EzerShapes.Pill))
-    }
-}
-
-@Composable
-private fun breathe(still: Float): Float = if (EzerTheme.reduceMotion) still else rememberInfiniteTransition(label = "breathe").animateFloat(
-    0f, 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "breathe",
-).value
-
-@Composable
-private fun Ring(kind: CapsuleKind, need: Boolean, modifier: Modifier) {
-    val c = EzerTheme.colors
-    val color = when {
-        need -> c.warnSolid
-        kind == CapsuleKind.Running -> c.accent
-        kind == CapsuleKind.Held -> c.ink3
-        else -> return
-    }
-    val spin = kind == CapsuleKind.Running && !need && !EzerTheme.reduceMotion
-    val angle = if (!spin) 0f else rememberInfiniteTransition(label = "spin").animateFloat(
-        0f, 360f, infiniteRepeatable(tween(SPIN_MS, easing = LinearEasing)), label = "spin",
-    ).value
-    val strength = if (need) 0.45f + 0.55f * breathe(still = 1f) else 1f
-    Canvas(modifier.testTag("capsule-ring")) {
-        val stroke = 2.dp.toPx()
-        val topLeft = Offset(stroke / 2, stroke / 2)
-        val box = Size(size.width - stroke, size.height - stroke)
-        if (spin) {
-            drawArc(c.accentSoft, 0f, 360f, useCenter = false, topLeft = topLeft, size = box, style = Stroke(stroke))
-            drawArc(color, angle - 90f, 100f, useCenter = false, topLeft = topLeft, size = box, style = Stroke(stroke, cap = StrokeCap.Round))
-        } else {
-            drawArc(color.copy(alpha = strength), 0f, 360f, useCenter = false, topLeft = topLeft, size = box, style = Stroke(stroke))
-        }
-    }
-}
-
-@Composable
 private fun Badge(view: CapsuleView.Shown, need: Boolean, modifier: Modifier) {
     val c = EzerTheme.colors
-    if (view.count >= 2 || (view.kind == CapsuleKind.Notice && view.count >= 1)) {
+    if (view.counted) {
         val fill = when {
             need -> c.warnSolid
             view.kind == CapsuleKind.Held -> c.ink3
@@ -449,12 +401,7 @@ private fun Badge(view: CapsuleView.Shown, need: Boolean, modifier: Modifier) {
         }
         return
     }
-    val (icon, tint) = when (view.kind) {
-        CapsuleKind.Done -> EzerIcons.Check to c.ok
-        CapsuleKind.Failed -> EzerIcons.Exclaim to c.ink3
-        CapsuleKind.Cancelled -> EzerIcons.Stop to c.ink3
-        else -> return
-    }
+    val (icon, tint) = signOf(view) ?: return
     Box(
         modifier.testTag("capsule-badge").size(16.dp).background(c.surface, EzerShapes.Pill).padding(1.5.dp)
             .background(tint, EzerShapes.Pill),

@@ -69,6 +69,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.EzerLogo
+import com.shlok.ezer.ui.components.rememberSafeTap
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -315,8 +316,9 @@ internal fun Pinned(content: CardContent?, key: String, actions: CardActions) {
             }
             is CardContent.Confirm -> {
                 Spacer(Modifier.height(0.dp))
-                Action(CardCopy.APPROVE_ONCE_ONLY, ButtonKind.Primary) { actions.approve(key, content.key) }
-                if (content.taskWide) Action(CardCopy.APPROVE_FOR_TASK, ButtonKind.Tonal) { actions.approveForTask(key, content.key) }
+                val question = key to content.key
+                Action(CardCopy.APPROVE_ONCE_ONLY, ButtonKind.Primary, rememberSafeTap(question) { actions.approve(key, content.key) })
+                if (content.taskWide) Action(CardCopy.APPROVE_FOR_TASK, ButtonKind.Tonal, rememberSafeTap(question) { actions.approveForTask(key, content.key) })
                 Action(CardCopy.DECLINE, ButtonKind.Tonal) { actions.decline(key, content.key) }
             }
             is CardContent.Question -> if (content.options.isNotEmpty()) {
