@@ -52,6 +52,8 @@
         <!-- Web login state (cookies) and web cache: credentials and large -->
         <exclude domain="root" path="app_webview/" />
         <!-- Cloud backup has a size cap: run records (with screenshots) move only with device transfer -->
+        <!-- The log of this phone says nothing about a new one -->
+        <exclude domain="file" path="logs/" />
         <exclude domain="file" path="runs/" />
         <exclude domain="external" path="runs/" />
     </cloud-backup>
@@ -99,5 +101,7 @@
         <exclude domain="sharedpref" path="task_recovery.xml" />
         <!-- Web login state (cookies) and web cache: credentials and large -->
         <exclude domain="root" path="app_webview/" />
+        <!-- The log of this phone says nothing about a new one -->
+        <exclude domain="file" path="logs/" />
     </device-transfer>
 </data-extraction-rules>

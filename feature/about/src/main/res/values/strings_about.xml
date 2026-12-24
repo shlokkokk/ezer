@@ -47,6 +47,9 @@
     <string name="diagnostics_note">Contains no API keys, chat content or screen content</string>
     <string name="diagnostics_copy_button">Copy</string>
     <string name="diagnostics_share">Share</string>
+    <string name="diagnostics_log_share">Share full log</string>
+    <string name="diagnostics_log_note">A file with app starts, pages opened, crashes, freezes and errors. Keys, addresses and emails are masked.</string>
+    <string name="diagnostics_log_failed">Could not put the log together</string>
     <string name="diagnostics_loading">Collecting…</string>
     <string name="about_auto_update">Auto-update</string>
     <string name="about_auto_update_detail">Downloads in the background on Wi-Fi; asks before installing</string>

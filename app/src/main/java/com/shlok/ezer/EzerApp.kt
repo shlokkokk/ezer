@@ -437,7 +437,7 @@ class EzerApp : Application(), com.shlok.ezer.platform.AppInfo.Owner, WebOwner, 
             inCrashLoop = { com.shlok.ezer.diag.CrashGuard.crashLoop },
             onSkip = { skippedAutoStart = true },
             sinceProcessStart = { android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime() },
-        ).also { Log.i("EzerStartup", it.summary()) }
+        ).also { EzerLog.i("EzerStartup", it.summary()) }
     }
 
     @Volatile private var skippedAutoStart = false

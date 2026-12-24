@@ -144,6 +144,7 @@ internal fun EzerRoot(
     var onboarding by rememberSaveable { mutableStateOf<OnboardingStep?>(null) }
     var starPrompt by remember { mutableStateOf(false) }
     var starAwaitingReturn by remember { mutableStateOf(false) }
+    LaunchedEffect(nav.current.name) { com.shlok.ezer.diag.EzerLog.i("EzerPage", nav.current.name) }
     LaunchedEffect(nav.current) {
         if (starAwaitingReturn && nav.current == AppRoute.Chat) {
             starPrompt = true
