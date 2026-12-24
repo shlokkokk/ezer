@@ -150,9 +150,14 @@ class ImageModelSettings(private val prefs: SharedPreferences, private val ciphe
         
         const val KEYS_KEY = "image_service_keys"
 
-        fun get(context: Context) = ImageModelSettings(
-            context.applicationContext.getSharedPreferences(FeatureFlags.PREFS, Context.MODE_PRIVATE),
-            KeystoreKeyCipher(),
-        )
+        @Volatile private var instance: ImageModelSettings? = null
+
+        /** One object for the app, so every page and task sees the same choice. */
+        fun get(context: Context): ImageModelSettings = instance ?: synchronized(this) {
+            instance ?: ImageModelSettings(
+                context.applicationContext.getSharedPreferences(FeatureFlags.PREFS, Context.MODE_PRIVATE),
+                KeystoreKeyCipher(),
+            ).also { instance = it }
+        }
     }
 }

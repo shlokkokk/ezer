@@ -17,6 +17,7 @@ import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.settings.ImageModelSettings
 import com.shlok.ezer.settings.ImageProtocol
 import com.shlok.ezer.settings.ImageService
+import com.shlok.ezer.settings.KeystoreKeyCipher
 import com.shlok.ezer.settings.ProviderConfig
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.VideoSettings
@@ -53,6 +54,10 @@ class MediaServiceScreenTest {
         prefs.edit().apply { keys.forEach { k -> saved[k]?.let { putString(k, it) } ?: remove(k) } }.commit()
     }
 
+    // Its own objects per test: the app keeps one object for its whole life and would not see the cleared values.
+    private val images by lazy { ImageModelSettings(prefs, KeystoreKeyCipher()) }
+    private val videos by lazy { VideoSettings(prefs, KeystoreKeyCipher()) }
+
     private fun store(): ProviderStore {
         val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
         return ProviderStore(tmp.root, AesGcmKeyCipher { key })
@@ -60,7 +65,7 @@ class MediaServiceScreenTest {
 
     @Test fun withNoImageProviderItListsVendorsAndAddProviderOpensTheFilteredDirectory() {
         val asked = mutableListOf<VendorDirectoryRequest.Ask>()
-        compose.setContent { EzerTheme { ImageModelScreen(store(), onBack = {}, onAsk = { asked += it }) } }
+        compose.setContent { EzerTheme { ImageModelScreen(store(), onBack = {}, settings = images, onAsk = { asked += it }) } }
         compose.onNodeWithTag("image-none").assertIsSelected()
         compose.onNodeWithTag("unconnected-zhipu").performScrollTo()
         compose.onNodeWithTag("media-add-provider").performScrollTo().performClick()
@@ -70,11 +75,11 @@ class MediaServiceScreenTest {
     @Test fun aConnectedProvidersImageModelsArePickedDirectly() {
         val s = store()
         s.connect("Z.ai", ProviderConfig.Kind.OpenAiCompat, "https://api.z.ai/api/paas/v4", "key", emptyList<ListedModel>())
-        compose.setContent { EzerTheme { ImageModelScreen(s, onBack = {}) } }
+        compose.setContent { EzerTheme { ImageModelScreen(s, onBack = {}, settings = images) } }
         compose.onNodeWithTag("unconnected-bailian").assertDoesNotExist()
         compose.onNodeWithTag("media-try").assertDoesNotExist()
         compose.onNodeWithTag("media-model-cogview-4-250304").performScrollTo().performClick()
-        val choice = ImageModelSettings.get(context).state.value.choice!!
+        val choice = images.state.value.choice!!
         assertEquals("cogview-4-250304", choice.model)
         assertEquals(ImageProtocol.Zhipu, choice.protocol)
         compose.onNodeWithTag("media-try").assertExists()
@@ -86,30 +91,29 @@ class MediaServiceScreenTest {
         prefs.edit().putString("image_settings",
             """{"services":[{"id":"${service.id}","name":"${service.name}","baseUrl":"${service.baseUrl}","protocol":"${service.protocol.wire}"}]}""",
         ).commit()
-        compose.setContent { EzerTheme { ImageModelScreen(store(), onBack = {}) } }
+        compose.setContent { EzerTheme { ImageModelScreen(store(), onBack = {}, settings = images) } }
         compose.onNodeWithText("relay.example.com").assertExists()
         compose.onNodeWithTag("media-manual-${service.id}").performScrollTo().performTextInput("flux")
         compose.onNodeWithTag("media-manual-use-${service.id}").performClick()
-        assertEquals("flux", ImageModelSettings.get(context).state.value.choice!!.model)
+        assertEquals("flux", images.state.value.choice!!.model)
         compose.onNodeWithTag("media-model-flux").assertIsSelected()
 
         compose.onNodeWithText("Delete this image service").performScrollTo().performClick()
         compose.onNodeWithTag("image-none").assertIsSelected()
-        assertNull(ImageModelSettings.get(context).state.value.choice)
+        assertNull(images.state.value.choice)
     }
 
     @Test fun klingHasItsOwnKeyPageAndItsFirstModelIsSelected() {
-        compose.setContent { EzerTheme { VideoModelScreen(store(), onBack = {}) } }
+        compose.setContent { EzerTheme { VideoModelScreen(store(), onBack = {}, settings = videos) } }
         compose.onNodeWithTag("video-none").assertIsSelected()
         compose.onNodeWithTag("unconnected-kling").performScrollTo().performClick()
         compose.onNodeWithTag("video-vendor-key").performTextInput("kling-key")
         compose.onNodeWithTag("video-vendor-save").performClick()
 
-        val settings = VideoSettings.get(context)
-        val choice = settings.state.value.choice!!
+        val choice = videos.state.value.choice!!
         assertEquals("kling-4.0", choice.model)
         assertEquals("kling", choice.backendId)
-        assertEquals("kling-key", settings.serviceKey(choice.providerId))
+        assertEquals("kling-key", videos.serviceKey(choice.providerId))
         compose.onNodeWithTag("media-model-kling-4.0").assertIsSelected()
         compose.onNodeWithText("Try").assertExists()
         compose.onNodeWithTag("unconnected-kling").assertDoesNotExist()

@@ -262,7 +262,7 @@ class SpeechSettings(private val prefs: SharedPreferences, private val cipher: K
         
         const val SILENT_STRIKES = 2
 
-        fun get(context: Context) = SpeechSettings(
+        fun create(context: Context) = SpeechSettings(
             context.applicationContext.getSharedPreferences(FeatureFlags.PREFS, Context.MODE_PRIVATE),
         )
     }

@@ -114,9 +114,14 @@ class VideoSettings(private val prefs: SharedPreferences, cipher: KeyCipher? = n
         
         const val KEYS_KEY = "video_service_keys"
 
-        fun get(context: Context) = VideoSettings(
-            context.applicationContext.getSharedPreferences(FeatureFlags.PREFS, Context.MODE_PRIVATE),
-            KeystoreKeyCipher(),
-        )
+        @Volatile private var instance: VideoSettings? = null
+
+        /** One object for the app, so every page and task sees the same choice. */
+        fun get(context: Context): VideoSettings = instance ?: synchronized(this) {
+            instance ?: VideoSettings(
+                context.applicationContext.getSharedPreferences(FeatureFlags.PREFS, Context.MODE_PRIVATE),
+                KeystoreKeyCipher(),
+            ).also { instance = it }
+        }
     }
 }
