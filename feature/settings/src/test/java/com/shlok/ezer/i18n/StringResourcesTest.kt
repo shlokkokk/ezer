@@ -19,8 +19,7 @@ class StringResourcesTest {
     @Test
     fun englishHasNoChineseLeftOver() {
         val cjk = Regex("[\\u3000-\\u303f\\u4e00-\\u9fff\\uff00-\\uffef]")
-        // Language names are shown in their own script.
-        assertEquals(setOf("settings.language_japanese"), en.filter { (_, v) -> cjk.containsMatchIn(v) }.keys)
+        assertEquals(emptySet<String>(), en.filter { (_, v) -> cjk.containsMatchIn(v) }.keys)
     }
 
     @Test
