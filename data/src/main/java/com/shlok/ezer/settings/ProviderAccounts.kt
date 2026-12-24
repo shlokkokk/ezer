@@ -29,9 +29,9 @@ fun ProviderStore.connectChatGpt(session: ChatGptSession, models: List<ListedMod
 
 suspend fun ProviderStore.signOutChatGpt(providerId: String): Boolean {
     val s = chatGptSession(providerId) ?: return true
-    val revoked = s.refreshToken.isEmpty() || chatGptAuth.revoke(s.clientId, s.refreshToken)
+    // First here, then at OpenAI: that can take a while, and the page may be left or a new sign-in done meanwhile.
     saveChatGptSession(providerId, s.signedOut())
-    return revoked
+    return s.refreshToken.isEmpty() || chatGptAuth.revoke(s.clientId, s.refreshToken)
 }
 
 fun ProviderStore.chatGptRegistration(): Pair<String, String?> {
@@ -59,9 +59,17 @@ internal fun ProviderStore.saveChatGptSession(providerId: String, session: ChatG
     }
 }
 
+internal fun ProviderStore.saveRefreshed(providerId: String, before: ChatGptSession, after: ChatGptSession) {
+    synchronized(this) {
+        val now = chatGptSession(providerId) ?: return
+        if (now.refreshToken != before.refreshToken || now.accessToken != before.accessToken) return
+        saveChatGptSession(providerId, after)
+    }
+}
+
 internal fun ProviderStore.tokensFor(providerId: String): ChatGptTokens = synchronized(chatGptTokens) {
     chatGptTokens.getOrPut(providerId) {
-        ChatGptTokens(chatGptAuth, { chatGptSession(providerId) }, { saveChatGptSession(providerId, it) })
+        ChatGptTokens(chatGptAuth, { chatGptSession(providerId) }, { before, after -> saveRefreshed(providerId, before, after) })
     }
 }
 

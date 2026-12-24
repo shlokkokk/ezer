@@ -220,7 +220,9 @@ class AndroidSandbox internal constructor(
     }
 
     
-    override suspend fun openProcess(workspace: String, argv: List<String>, cwd: String?, environment: Map<String, String>): SandboxProcess {
+    override suspend fun openProcess(
+        workspace: String, argv: List<String>, cwd: String?, environment: Map<String, String>, maxSeconds: Int,
+    ): SandboxProcess {
         val network = (status() as? SandboxStatus.Ready)?.network == true
         val rel = cwd?.takeIf { it.isNotEmpty() }?.let { c ->
             val n = SandboxPaths.normalize(c)?.takeIf(SandboxPaths::isWritable)
@@ -240,7 +242,7 @@ class AndroidSandbox internal constructor(
                         if (network) writeResolvConf()
                     }
                 }
-                val cmd = ProcRunner.argv(dirs, ws, rel, 3600, network, standIns(), argv, maxFileMb = maxFileMb())
+                val cmd = ProcRunner.argv(dirs, ws, rel, maxSeconds, network, standIns(), argv, maxFileMb = maxFileMb())
                 val env = ProcRunner.env(dirs, null, null, workspace, if (network) proxy() else "", extra = envOf(workspace) + environment)
                 val p = withContext(launcherThread + NonCancellable) {
                     sandboxProcess(cmd, env, mergeStderr = false).start()

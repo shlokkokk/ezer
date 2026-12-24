@@ -37,6 +37,8 @@ import kotlin.coroutines.resumeWithException
 
 internal class HealthData(private val context: Context) {
     companion object {
+        private const val PAGE = 1_000
+        private const val MAX_PAGES = 100
         private val types = listOf("STEPS", "HEART_RATE", "SLEEP", "DISTANCE", "ACTIVE_CALORIES_BURNED", "TOTAL_CALORIES_BURNED", "WEIGHT", "EXERCISE")
         private val writable = setOf("STEPS", "DISTANCE", "ACTIVE_CALORIES_BURNED", "WEIGHT")
         val permissions: List<String> = types.map { "android.permission.health.READ_$it" } + writable.map { "android.permission.health.WRITE_$it" }
@@ -76,7 +78,10 @@ internal class HealthData(private val context: Context) {
         val now = System.currentTimeMillis()
         val from = parseTime(args.s("from")) ?: java.time.LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
         val to = parseTimeEnd(args.s("to")) ?: now
-        val records: List<Record> = readAll(hc, cls, from, to, args.limit(500))
+        val summed = type in setOf("steps", "distance", "calories", "active_calories", "total_calories")
+        val limit = args.limit(500)
+        // A total has to hold every record of the range, also those that do not fit into the answer.
+        val (records, more) = readAll(hc, cls, from, to, limit, everything = summed)
         var total = 0.0
         val items = records.map { r -> buildJsonObject {
             put("source", r.metadata.dataOrigin.packageName)
@@ -94,20 +99,40 @@ internal class HealthData(private val context: Context) {
         } }
         return okResult {
             put("type", type); put("from", iso(from)); put("to", iso(to)); put("count", items.size)
-            if (type in setOf("steps", "distance", "calories", "active_calories", "total_calories")) put("total", total)
-            put("records", JsonArray(items))
+            if (summed) put("total", total)
+            put("records", JsonArray(items.take(limit)))
+            if (items.size > limit) put("records_left_out", items.size - limit)
+            if (more) put("truncated", if (summed) "There are more records than could be read: the total is too low. Ask for a shorter range." else "There are more records in this range. Ask for a shorter range to see them.")
             if (items.isEmpty()) put("note", "No records in Health Connect for this range. The phone's own health app may keep its data elsewhere; open that app if the user expects data.")
         }
     }
 
+    /** The records and whether there are more. With [everything] page after page is read, up to [MAX_PAGES]. */
     @RequiresApi(34)
-    private suspend fun <T : Record> readAll(hc: HealthConnectManager, cls: Class<T>, from: Long, to: Long, size: Int): List<Record> {
+    private suspend fun <T : Record> readAll(
+        hc: HealthConnectManager, cls: Class<T>, from: Long, to: Long, limit: Int, everything: Boolean,
+    ): Pair<List<Record>, Boolean> {
+        val records = mutableListOf<Record>()
+        var token = -1L
+        repeat(if (everything) MAX_PAGES else 1) {
+            val page = readPage(hc, cls, from, to, if (everything) PAGE else limit, token)
+            records += page.records
+            token = page.nextPageToken
+            if (token == -1L) return records to false
+        }
+        return records to true
+    }
+
+    @RequiresApi(34)
+    private suspend fun <T : Record> readPage(
+        hc: HealthConnectManager, cls: Class<T>, from: Long, to: Long, size: Int, token: Long,
+    ): ReadRecordsResponse<T> {
         val request = ReadRecordsRequestUsingFilters.Builder(cls)
             .setTimeRangeFilter(TimeInstantRangeFilter.Builder().setStartTime(Instant.ofEpochMilli(from)).setEndTime(Instant.ofEpochMilli(to)).build())
-            .setPageSize(size).build()
+            .setPageSize(size).apply { if (token != -1L) setPageToken(token) }.build()
         return suspendCancellableCoroutine { c ->
             hc.readRecords(request, context.mainExecutor, object : OutcomeReceiver<ReadRecordsResponse<T>, HealthConnectException> {
-                override fun onResult(result: ReadRecordsResponse<T>) = c.resume(result.records)
+                override fun onResult(result: ReadRecordsResponse<T>) = c.resume(result)
                 override fun onError(error: HealthConnectException) = c.resumeWithException(
                     if (error.errorCode == HealthConnectException.ERROR_SECURITY) SecurityException(error.message) else error)
             })

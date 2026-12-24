@@ -142,6 +142,7 @@ class BackupEngine(
             "settings/remote-oauth.bin" to "ezer-remote-oauth",
             "settings/device-access.bin" to "ezer-device-access",
             "settings/mcp-server-secrets.bin" to "ezer-mcp-servers",
+            "settings/env-vars.bin" to com.shlok.ezer.settings.EnvVarStore.KEY_ALIAS,
             "settings/decision-model.bin" to "ezer-decision-key",
             "proactive/journal.bin" to "ezer-proactive-journal",
             "telegram/account.enc" to "ezer-telegram-account",

@@ -415,6 +415,11 @@ func (g *gateway) proxy(w http.ResponseWriter, r *http.Request) {
 		reject(414, "query_too_large")
 		return
 	}
+	// Go accepts a raw '#' here. It is not part of any valid address, and phones hang up on it.
+	if strings.ContainsAny(r.URL.RawQuery, "#\r\n") {
+		reject(400, "invalid_query")
+		return
+	}
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
 	if err != nil {
 		reject(413, "body_too_large")

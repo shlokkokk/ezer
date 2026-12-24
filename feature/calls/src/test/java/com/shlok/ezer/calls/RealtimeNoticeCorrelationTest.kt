@@ -85,6 +85,43 @@ class RealtimeNoticeCorrelationTest {
         }
     }
 
+    private fun Connection.refuseLast(withId: Boolean = true) {
+        val id = socket.sent.last().getValue("event_id")
+        emit("""{"type":"error","error":{"type":"invalid_request_error","code":"conversation_already_has_active_response","message":"busy"${if (withId) ",\"event_id\":$id" else ""}}}""")
+    }
+
+    @Test fun aNoticeRefusedDuringAReplyIsSpokenAfterItAndTheCallGoesOn() {
+        for (withId in listOf(true, false)) Connection(timeout = 3000).use { c ->
+            val ends = mutableListOf<Boolean>()
+            val request = c.notice { ends += it }
+            val sent = c.socket.sent.size
+            c.refuseLast(withId)
+            assertEquals("nothing while the reply runs", sent, c.socket.sent.size)
+            c.done("running")
+            assertEquals(request, c.socket.sent.last().getValue("response").jsonObject.getValue("metadata")
+                .jsonObject.getValue("ezer_notice_id").jsonPrimitive.content)
+            assertEquals(sent + 1, c.socket.sent.size)
+            c.playing("new", request)
+            c.done("new")
+            assertEquals(listOf(true), ends)
+            assertEquals("asked once more, not for ever", sent + 1, c.socket.sent.size)
+            assertTrue(c.session.sendPcm16(ByteArray(640)))
+        }
+    }
+
+    @Test fun aRefusedNoticeThatWasGivenUpIsNotSpokenLater() {
+        Connection(timeout = 3000).use { c ->
+            val ends = mutableListOf<Boolean>()
+            c.notice { ends += it }
+            c.refuseLast()
+            c.emit("""{"type":"input_audio_buffer.speech_started","item_id":"u1"}""")
+            val sent = c.socket.sent.size
+            c.done("running", "cancelled")
+            assertEquals(listOf(false), ends)
+            assertTrue(c.socket.sent.drop(sent).none { it.getValue("type").jsonPrimitive.content == "response.create" })
+        }
+    }
+
     @Test fun noticeCannotBeReboundToAnotherResponse() {
         Connection(timeout = 3000).use { c ->
             val ends = mutableListOf<Boolean>()

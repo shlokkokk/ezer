@@ -10,6 +10,10 @@ import com.shlok.ezer.core.cap.web.DownloadInfo
 import com.shlok.ezer.core.cap.web.WebUrlPolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -50,6 +54,22 @@ class WebDownloads(
         
         var counted = false
         var charged = 0L
+
+        /** The network part is over, or not needed any more. */
+        @Volatile var reached = false
+        @Volatile var stopped = false
+        private var call: okhttp3.Call? = null
+
+        @Synchronized fun use(next: okhttp3.Call) {
+            call = next
+            if (stopped) next.cancel()
+        }
+
+        @Synchronized fun end() {
+            if (reached) return
+            stopped = true
+            call?.cancel()
+        }
     }
 
     private val entries = mutableListOf<Entry>()
@@ -102,14 +122,19 @@ class WebDownloads(
         val entry = reserve(name, mime)
         if (entry.status == FAILED) return entry.file
         scope.launch {
+            // Reading from the network does not notice that the task has ended. Without this it goes on, and keeps the sandbox from being reset.
+            val watch = launch(start = CoroutineStart.UNDISPATCHED) { try { awaitCancellation() } finally { entry.end() } }
             val unreached = try {
-                tree.shared { fetch(url, ua, referer, entry) }
+                tree.shared { fetch(url, ua, referer, entry) }.also { currentCoroutineContext().ensureActive() }
             } catch (e: CancellationException) {
                 fail(entry, "cancelled")
                 throw e
             } catch (e: Exception) {
                 EzerLog.w(TAG, "download failed", e)
                 networkError(e)
+            } finally {
+                entry.reached = true
+                watch.cancel()
             }
             if (unreached != null) fallBack(entry, url, unreached, viaPage)
         }
@@ -205,7 +230,7 @@ class WebDownloads(
             val left = (deadline - System.nanoTime()) / 1_000_000
             if (left <= 0) return fail(entry, TIMED_OUT).let { null }
             val req = Request.Builder().url(current).header("User-Agent", ua).apply { referer?.let { header("Referer", it) } }.build()
-            val call = client.newCall(req)
+            val call = client.newCall(req).also(entry::use)
             call.timeout().timeout(left, TimeUnit.MILLISECONDS)
             val resp = try {
                 call.execute()
@@ -308,7 +333,7 @@ class WebDownloads(
         synchronized(entry) {
             if (entry.status != RUNNING) return
             entry.status = FAILED
-            entry.error = error
+            entry.error = if (entry.stopped) "cancelled" else error
             entry.gated?.let { g -> runCatching { g.delete() }; g.close() }
             entry.gated = null
         }

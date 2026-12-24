@@ -166,7 +166,7 @@ fun WebSearchScreen(initial: WebSearchConfig, onSave: (WebSearchConfig) -> Unit,
                             supportingText = if (error) ({ Text(WebSearchCopy.problem(provider, WebSearchProvider.Problem.Key, grounding)) }) else null,
                         )
                         WebSearchCopy.keyPage(provider)?.let { page ->
-                            TextButton({ runCatching { com.shlok.ezer.ui.openInBrowser(context, page) } }, Modifier.testTag("web-search-get-key")) {
+                            TextButton({ runCatching { com.shlok.ezer.ui.openInSystemBrowser(context, page) } }, Modifier.testTag("web-search-get-key")) {
                                 Text(stringResource(R.string.web_search_get_key))
                             }
                         }

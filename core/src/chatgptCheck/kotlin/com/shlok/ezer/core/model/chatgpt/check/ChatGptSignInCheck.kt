@@ -58,7 +58,7 @@ private class Check(private val timeoutSec: Long, private val modelArg: String?,
         println("Local identity: ${if (savedClient == null) "first run, a new client will be registered" else "reusing the registered client"}")
 
         var session = signIn(hostId, savedClient) ?: return summary()
-        val tokens = ChatGptTokens(auth, { session }, { session = it })
+        val tokens = ChatGptTokens(auth, { session }, { _, next -> session = next })
 
         val model = listModels(session.accessToken)
         if (model != null) {

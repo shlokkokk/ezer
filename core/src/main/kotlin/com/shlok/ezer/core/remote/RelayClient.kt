@@ -112,8 +112,10 @@ class RelayClient(private val scope: CoroutineScope, private val handle: (HttpRe
             if (f.type == "cancel") { synchronized(jobs) { jobs[f.id]?.cancel() }; return }
             val body = runCatching { Base64.getDecoder().decode(f.body) }.getOrNull()
             if (f.type != "request" || f.method !in setOf("GET", "POST", "DELETE") || !relayPath(f.path) || f.status != 0 ||
-                f.query.length > 8192 || f.query.any { it == '#' || it == '\r' || it == '\n' } || !CLIENT.matches(f.client) ||
+                f.query.length > 8192 || f.query.any { it == '\r' || it == '\n' } || !CLIENT.matches(f.client) ||
                 body == null || body.size > MAX_BODY || !validHeaders(f.headers)) { reject(webSocket); return }
+            // Anyone can put a '#' in an address, and older gateways pass it on. That is their mistake, not the gateway's.
+            if ('#' in f.query) { reply(webSocket, f.id, HttpResponse.json(400, "{\"error\":\"invalid_query\"}")); return }
             synchronized(jobs) {
                 // Reusing an ID is a protocol violation, including after the original request completed.
                 if (!seen.add(f.id)) { reject(webSocket); return }

@@ -26,4 +26,17 @@ class FileProfileBackendTest {
         assertFalse(file.readText().contains("user likes"))
         assertEquals(rows, FileProfileBackend(file, cipher).read())
     }
+
+    @Test fun aDamagedFileIsSetAsideAndMemoryGoesOn() {
+        val cipher = object : KeyCipher {
+            override fun encrypt(plain: ByteArray) = plain
+            override fun decrypt(data: ByteArray) = data
+        }
+        val store = FileProfileBackend(File(tmp.root, "profile.bin").apply { writeText("[{\"id\":") }, cipher)
+        assertEquals(emptyList<ProfileEntry>(), store.read())
+        val rows = listOf(ProfileEntry("1", "user likes tea.", 1, ProfileStatus.active))
+        store.write(rows)
+        assertEquals(rows, store.read())
+        assertEquals("[{\"id\":", tmp.root.listFiles()!!.single { "corrupt" in it.name }.readText())
+    }
 }

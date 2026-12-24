@@ -117,7 +117,7 @@
     try { Bridge.ready(); } catch (e) {}
   }, 50);
 
-  window.ezerWrite = s => { try { term.write(fromB64(s)); } catch (e) {} };
+  window.ezerWrite = s => { try { term.write(fromB64(s), () => Bridge.taken()); } catch (e) { Bridge.taken(); } };
   window.ezerFocus = () => { try { term.focus(); } catch (e) {} };
   window.ezerCopyAll = () => {
     try {

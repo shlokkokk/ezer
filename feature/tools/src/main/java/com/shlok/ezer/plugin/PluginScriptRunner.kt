@@ -2,7 +2,9 @@ package com.shlok.ezer.plugin
 
 import com.shlok.ezer.core.tool.ScriptResult
 import com.shlok.ezer.core.tool.ScriptRunner
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.CompletableFuture
@@ -21,16 +23,7 @@ class PluginScriptRunner(
                 putAll(env)
             }
             val process = pb.start()
-            val outF = CompletableFuture.supplyAsync { readCapped(process.inputStream, MAX_OUTPUT_BYTES) }
-            val errF = CompletableFuture.supplyAsync { readCapped(process.errorStream, MAX_OUTPUT_BYTES) }
-            val finished = process.waitFor(timeoutMs, TimeUnit.MILLISECONDS)
-            if (!finished) {
-                process.destroyForcibly()
-                process.waitFor(2, TimeUnit.SECONDS)
-            }
-            val exitCode = if (finished) process.exitValue() else -1
-            fun read(f: CompletableFuture<String>): String = runCatching { f.get(2, TimeUnit.SECONDS) }.getOrDefault("")
-            ScriptResult(exitCode, read(outF), read(errF), !finished)
+            finish(process, timeoutMs)
         }
 
     override suspend fun runStdin(script: File, stdin: String, env: Map<String, String>, timeoutMs: Long): ScriptResult =
@@ -41,18 +34,28 @@ class PluginScriptRunner(
                 putAll(env)
             }
             val process = pb.start()
-            val outF = CompletableFuture.supplyAsync { readCapped(process.inputStream, MAX_OUTPUT_BYTES) }
-            val errF = CompletableFuture.supplyAsync { readCapped(process.errorStream, MAX_OUTPUT_BYTES) }
             CompletableFuture.runAsync { runCatching { process.outputStream.use { it.write(stdin.toByteArray(Charsets.UTF_8)) } } }
-            val finished = process.waitFor(timeoutMs, TimeUnit.MILLISECONDS)
-            if (!finished) {
-                process.destroyForcibly()
-                process.waitFor(2, TimeUnit.SECONDS)
-            }
-            val exitCode = if (finished) process.exitValue() else -1
-            fun read(f: CompletableFuture<String>): String = runCatching { f.get(2, TimeUnit.SECONDS) }.getOrDefault("")
-            ScriptResult(exitCode, read(outF), read(errF), !finished)
+            finish(process, timeoutMs)
         }
+
+    /** Waits for the script. It ends with its time, and at once when the task is stopped. */
+    private suspend fun finish(process: Process, timeoutMs: Long): ScriptResult {
+        val outF = CompletableFuture.supplyAsync { readCapped(process.inputStream, MAX_OUTPUT_BYTES) }
+        val errF = CompletableFuture.supplyAsync { readCapped(process.errorStream, MAX_OUTPUT_BYTES) }
+        val finished = try {
+            runInterruptible { process.waitFor(timeoutMs, TimeUnit.MILLISECONDS) }
+        } catch (e: CancellationException) {
+            process.destroyForcibly()
+            throw e
+        }
+        if (!finished) {
+            process.destroyForcibly()
+            process.waitFor(2, TimeUnit.SECONDS)
+        }
+        val exitCode = if (finished) process.exitValue() else -1
+        fun read(f: CompletableFuture<String>): String = runCatching { f.get(2, TimeUnit.SECONDS) }.getOrDefault("")
+        return ScriptResult(exitCode, read(outF), read(errF), !finished)
+    }
 }
 
 private const val MAX_OUTPUT_BYTES = 1_000_000

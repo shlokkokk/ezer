@@ -63,4 +63,30 @@ class TriggerToggleTest {
         assertTrue(plan.canToggle(emptyList()))
         assertTrue(engine(plan, null).setEnabled(plan.id, true, now))
     }
+
+    private fun switchedOn(plan: TriggerDefinition, at: Long): TriggerDefinition {
+        val store = MemoryTriggerStore(TriggerSnapshot(listOf(plan), emptyList()))
+        val engine = TriggerEngine(store, {}, dispatch = { _, _ -> })
+        assertTrue(engine.setEnabled(plan.id, true, at))
+        return store.get(plan.id)!!
+    }
+
+    @Test fun aRepeatingPlanSwitchedOnLaterWaitsForItsNextTime() {
+        val plan = plan().copy(intervalMs = 60_000)
+        assertEquals(now + 60_000, switchedOn(plan, now).nextAtMs)
+        assertEquals(now + 240_000, switchedOn(plan, now + 200_000).nextAtMs)
+        assertEquals("exactly on time is the next one", now + 240_000, switchedOn(plan, now + 180_000).nextAtMs)
+    }
+
+    @Test fun aDailyPlanSwitchedOnLaterWaitsForItsNextTime() {
+        val eight = nextCalendarAt("08:00", "Asia/Kolkata", emptyList(), now)
+        val plan = plan().copy(nextAtMs = eight, calendarTime = "08:00", calendarZone = "Asia/Kolkata")
+        val day = 24 * 3_600_000L
+        assertEquals(eight + 5 * day, switchedOn(plan, eight + 4 * day + 1).nextAtMs)
+    }
+
+    @Test fun aPlanThatIsOnAlreadyKeepsAnOverdueTime() {
+        val plan = plan(enabled = true).copy(intervalMs = 60_000)
+        assertEquals(plan.nextAtMs, switchedOn(plan, now + 200_000).nextAtMs)
+    }
 }

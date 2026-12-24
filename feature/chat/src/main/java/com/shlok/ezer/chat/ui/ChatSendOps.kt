@@ -7,6 +7,7 @@ import com.shlok.ezer.cap.sandbox.ImportResult
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.core.agent.QuoteMessage
+import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.settings.Problem
 import com.shlok.ezer.contracts.SteerNote
@@ -113,7 +114,7 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
         goal: String,
         composer: ComposerMode,
         editHistory: List<String> = emptyList(),
-        beforeSend: (() -> Boolean)? = null,
+        beforeSend: ((Turn?) -> Boolean)? = null,
     ): Boolean {
         val desk = vm.deskFor(id)
         if (desk != null) {
@@ -121,7 +122,7 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
             return desk.line(id).send(goal, editHistory, beforeSend)
         }
         if (composer == ComposerMode.Busy && beforeSend == null) return steer(id, goal)
-        if (composer != ComposerMode.Idle || beforeSend?.invoke() == false) return false
+        if (composer != ComposerMode.Idle || beforeSend?.invoke(null) == false) return false
         begin(goal, id, editHistory = editHistory)
         return true
     }
@@ -482,9 +483,9 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
             _ui.update { it.copy(blocked = effectiveCheck.blockers) }
             return false
         }
-        fun commit(): Boolean {
-            if (!store.truncateFrom(id, turnIndex)) return false
-            store.carryEditHistory(id, goal, history)
+        fun commit(next: Turn?): Boolean {
+            if (!store.truncateFrom(id, turnIndex, next)) return false
+            if (next == null) store.carryEditHistory(id, goal, history)
             _ui.update { now ->
                 restore(now).copy(exchanges = now.exchanges.take(turnIndex), editing = null, blocked = null)
             }
@@ -495,13 +496,13 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
     }
 
     
-    private fun dispatchResend(id: String, goal: String, history: List<String>, check: Prerequisites.Check, commit: () -> Boolean): Boolean {
+    private fun dispatchResend(id: String, goal: String, history: List<String>, check: Prerequisites.Check, commit: (Turn?) -> Boolean): Boolean {
         val parts = EditableMessageParts.parse(goal)
         if (parts.files.isEmpty()) return deliver(id, goal, _ui.value.composer, history, beforeSend = commit)
         val items = parts.files.map { (path, _) ->
             PendingAttachment("workspace:$id:$path", path.substringAfterLast('/'), 0L, workspaceConversationId = id, workspacePath = path)
         }
-        return sendWithAttachments(parts.withoutFiles(), items, check, fromDraft = false, editHistory = history, commit = commit)
+        return sendWithAttachments(parts.withoutFiles(), items, check, fromDraft = false, editHistory = history, commit = { commit(null) })
     }
 
     fun dismissBlocked() = _ui.update { it.copy(blocked = null) }

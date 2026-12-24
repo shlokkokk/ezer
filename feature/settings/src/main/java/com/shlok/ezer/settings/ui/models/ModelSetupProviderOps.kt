@@ -22,6 +22,7 @@ import com.shlok.ezer.settings.updateProviderBaseUrl
 import com.shlok.ezer.settings.updateProviderKey
 import com.shlok.ezer.voice.model.VoiceModelRef
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -129,7 +130,7 @@ fun ModelSetupViewModel.providerVoiceUsage(providerId: String): List<com.shlok.e
 
 fun ModelSetupViewModel.removeProvider(providerId: String) {
     scope.launch {
-        withContext(io) {
+        withContext(io + NonCancellable) { // leaving the page while the sign-out is sent must not keep the provider
             when (store.provider(providerId)?.kind) {
                 ProviderConfig.Kind.ChatGpt -> store.signOutChatGpt(providerId)
                 ProviderConfig.Kind.Xai -> store.signOutAccount(providerId)

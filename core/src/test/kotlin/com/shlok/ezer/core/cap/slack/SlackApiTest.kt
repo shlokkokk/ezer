@@ -141,6 +141,27 @@ class SlackApiTest {
     }
 
     
+    @Test fun theBotTokenOnlyGoesToSlack() = runTest {
+        val slack = MockWebServer().apply { enqueue(MockResponse().setBody("picture")); start() }
+        val other = MockWebServer().apply { start() }
+        try {
+            val api = SlackApi(OkHttpClient(), baseUrl = slack.url("/api").toString().trimEnd('/'))
+            val token = "xoxb-1234567890-1234567890-abcdefghij"
+            assertEquals("picture", String(api.downloadPrivateFile(token, slack.url("/files/a.png").toString())))
+            listOf(other.url("/a.png").toString(), "https://slack.com.evil.test/a.png", "http://files.slack.com/a.png", "file:///a", "").forEach { url ->
+                try {
+                    api.downloadPrivateFile(token, url)
+                    org.junit.Assert.fail(url)
+                } catch (e: java.io.IOException) {
+                    assertEquals(url, "Slack file lies outside Slack", e.message)
+                }
+            }
+            assertEquals(0, other.requestCount)
+        } finally {
+            slack.shutdown(); other.shutdown()
+        }
+    }
+
     @Test fun longReplyKeepsEveryPartInTheThread() = runTest {
         val server = MockWebServer()
         server.start()

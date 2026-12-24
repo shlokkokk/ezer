@@ -23,6 +23,7 @@ import com.shlok.ezer.core.run.RunDeliveryIds
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.run.RunOrigin
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -204,7 +205,6 @@ internal fun TaskService.keepForeground() {
 }
 
 internal fun TaskService.launch(run: TaskRun, store: ConversationOps) {
-    val service = this
     val cpu = KeepAwake(cpuWake.lease(), scope, keepThroughEnd = true).also { it.onState(run.state.value) }
     val waitingLockWatcher = scope.launch {
         run.state.collectLatest { state ->
@@ -220,101 +220,104 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationOps) {
         }
     }
     val meter = store.meter(run.conversationId)
-    run.job = scope.launch(meter) {
-        center.markRunning(run)
-        val result = try {
-            val prior = runCatching { store.turns(run.conversationId) }.getOrDefault(emptyList()).map(::withKeptState)
-            run.execute(prior)
-        } catch (e: CancellationException) {
-            TaskState.Cancelled
-        } catch (e: RemoteException) {
-            run.shellDied = true
-            TaskState.Failed(SHELL_DIED, FailKind.Environment)
-        } catch (e: UnattendedLockException) {
-            TaskState.Failed(e.message.orEmpty(), FailKind.Environment)
-        } catch (e: UnattendedPauseException) {
-            TaskState.Failed(e.message.orEmpty(), FailKind.Environment)
-        } catch (e: com.shlok.ezer.core.device.access.AppAccessDenied) {
-            val reason = when (e.code) {
-                "app_blocked" -> tr(R.string.task_app_blocked, e.packageName ?: tr(R.string.task_app_this_app))
-                "app_access_protected" -> tr(R.string.task_app_protected)
-                else -> tr(R.string.task_app_unverified)
-            }
-            TaskState.Failed(reason, FailKind.Environment)
-        } catch (e: Exception) {
-            TaskState.Failed(tr(R.string.task_error, e.message ?: e::class.simpleName), FailKind.Environment)
+    run.job = scope.launchRun(meter, { center.markRunning(run); resultOf(run, store) }) { finish(run, store, meter, it) }
+    run.job?.invokeOnCompletion { waitingLockWatcher.cancel(); cpu.close(); run.wakeHandoff?.release(); run.wakeHandoff = null }
+}
+
+private suspend fun TaskService.resultOf(run: TaskRun, store: ConversationOps): TaskState = try {
+    val prior = runCatching { store.turns(run.conversationId) }.getOrDefault(emptyList()).map(::withKeptState)
+    run.execute(prior)
+} catch (e: CancellationException) {
+    TaskState.Cancelled
+} catch (e: RemoteException) {
+    run.shellDied = true
+    TaskState.Failed(SHELL_DIED, FailKind.Environment)
+} catch (e: UnattendedLockException) {
+    TaskState.Failed(e.message.orEmpty(), FailKind.Environment)
+} catch (e: UnattendedPauseException) {
+    TaskState.Failed(e.message.orEmpty(), FailKind.Environment)
+} catch (e: com.shlok.ezer.core.device.access.AppAccessDenied) {
+    val reason = when (e.code) {
+        "app_blocked" -> tr(R.string.task_app_blocked, e.packageName ?: tr(R.string.task_app_this_app))
+        "app_access_protected" -> tr(R.string.task_app_protected)
+        else -> tr(R.string.task_app_unverified)
+    }
+    TaskState.Failed(reason, FailKind.Environment)
+} catch (e: Exception) {
+    TaskState.Failed(tr(R.string.task_error, e.message ?: e::class.simpleName), FailKind.Environment)
+}
+
+private suspend fun TaskService.finish(run: TaskRun, store: ConversationOps, meter: CoroutineContext, result: TaskState) {
+    val service = this
+    val end = if (run.shellDied && result !is TaskState.Succeeded) TaskState.Failed(SHELL_DIED, FailKind.Environment) else result
+    val draft = if (end == TaskState.Cancelled) run.draftText() else null
+    val stopRunId = run.runId.value?.takeIf { end == TaskState.Cancelled && !run.conditionCheck && run.hasStopMaterial(draft) }
+    stopRunId?.let { id -> taskState._summarizing.update { it + id } }
+    val failNote = end is TaskState.Failed && !run.conditionCheck && run.runId.value != null
+    if (stopRunId != null || failNote) taskState._closing.update { it + run.conversationId }
+    run.mcpExternalId?.let { RemoteTaskHub.of(service.application).ended(it, end, run.steers.value, run.runId.value, run.sharedFiles.value) }
+    run.end(end)
+    if (!run.conditionCheck) recordTurn(store, run, end, run.runId.value, run.sharedFiles.value, run.audios.value, run.photos.value, run.videos.value, run.joinedSteers(), run.usedGroups, run.joinedInterrupted(), run.joinedFinished())
+    stopRunId?.let { summarizeStop(run, it, draft, store) }
+    if (end is TaskState.Failed && !run.conditionCheck) run.runId.value?.let { summarizeFailure(run, it, end.reason, store) }
+    if (run.conditionCheck) {
+        val outcome = if (end is TaskState.Succeeded) ConditionOutcome.parse(end.answer)
+            else ConditionOutcome.Error((end as? TaskState.Failed)?.reason ?: tr(R.string.task_condition_interrupted))
+        TriggerRuntime.checked(service, run.triggerWindowKey.orEmpty(), run.triggerActionGoal.orEmpty(),
+            run.triggerThreadId.orEmpty(), outcome)
+        if (outcome is ConditionOutcome.Error) {
+            val failure = TaskState.Failed(tr(R.string.task_check_unfinished, outcome.reason), FailKind.Environment)
+            recordTurn(store, run, failure, run.runId.value, audios = run.audios.value, videos = run.videos.value)
+            runCatching { notifyResult(run, prepareResult(run, failure, RunDeliveryIds.condition(run.key))) }
+                .onFailure { EzerLog.w(TAG, "condition failure notification failed", it) }
         }
-        val end = if (run.shellDied && result !is TaskState.Succeeded) TaskState.Failed(SHELL_DIED, FailKind.Environment) else result
-        val draft = if (end == TaskState.Cancelled) run.draftText() else null
-        val stopRunId = run.runId.value?.takeIf { end == TaskState.Cancelled && !run.conditionCheck && run.hasStopMaterial(draft) }
-        stopRunId?.let { id -> taskState._summarizing.update { it + id } }
-        val failNote = end is TaskState.Failed && !run.conditionCheck && run.runId.value != null
-        if (stopRunId != null || failNote) taskState._closing.update { it + run.conversationId }
-        run.mcpExternalId?.let { RemoteTaskHub.of(service.application).ended(it, end, run.steers.value, run.runId.value, run.sharedFiles.value) }
-        run.end(end)
-        if (!run.conditionCheck) recordTurn(store, run, end, run.runId.value, run.sharedFiles.value, run.audios.value, run.photos.value, run.videos.value, run.joinedSteers(), run.usedGroups, run.joinedInterrupted(), run.joinedFinished())
-        stopRunId?.let { summarizeStop(run, it, draft, store) }
-        if (end is TaskState.Failed && !run.conditionCheck) run.runId.value?.let { summarizeFailure(run, it, end.reason, store) }
-        if (run.conditionCheck) {
-            val outcome = if (end is TaskState.Succeeded) ConditionOutcome.parse(end.answer)
-                else ConditionOutcome.Error((end as? TaskState.Failed)?.reason ?: tr(R.string.task_condition_interrupted))
-            TriggerRuntime.checked(service, run.triggerWindowKey.orEmpty(), run.triggerActionGoal.orEmpty(),
-                run.triggerThreadId.orEmpty(), outcome)
-            if (outcome is ConditionOutcome.Error) {
-                val failure = TaskState.Failed(tr(R.string.task_check_unfinished, outcome.reason), FailKind.Environment)
-                recordTurn(store, run, failure, run.runId.value, audios = run.audios.value, videos = run.videos.value)
-                runCatching { notifyResult(run, prepareResult(run, failure, RunDeliveryIds.condition(run.key))) }
-                    .onFailure { EzerLog.w(TAG, "condition failure notification failed", it) }
-            }
-            center.markDelivered(run)
-            if (outcome is ConditionOutcome.Error) withContext(NonCancellable) {
-                pocketGuard.lockAfterStopIfCovered {
-                    center.running().none { it !== run } && center.queued().isEmpty()
-                }
-            }
-            onRunEnded(run, store)
-            return@launch
-        }
-        val deliveryId = RunDeliveryIds.result(run.key)
-        run.clearTakeoverStage()
-        synchronized(notifyLock) { getSystemService(NotificationManager::class.java).cancel(id(ID_ATTENTION, run)) }
-        var delivered = false
-        val app = applicationContext
-        runCatching {
-            // Persist the whole delivery before marking the result ready; recovery must know about its images too.
-            // A storage failure skips sending but must still release this task's slot below.
-            val delivery = prepareResult(run, end, deliveryId)
-            center.markResult(run, describe(end).second, deliveryId, successful = end is TaskState.Succeeded)
-            RunLearning.launchAfter(TaskMemoryAccess.of(service).scope + meter, {
-                delivered = notifyResult(run, delivery) == DeliveryState.Delivered
-                if (delivered && end !is TaskState.Succeeded) run.triggerWindowKey?.let { key ->
-                    runCatching {
-                        TriggerRuntime.actionFailed(app, key, describe(end).second)
-                    }.onFailure { EzerLog.w(TAG, "could not record trigger result", it) }
-                }
-            }) {
-                val judged = runCatching { run.settleOutcome(end, store) }.onFailure { EzerLog.w(TAG, "outcome judging failed", it) }.getOrNull()
-                val notDone = judged?.outcome == RunOutcome.Partial || judged?.outcome == RunOutcome.NotPossible
-                if (delivered && notDone && end is TaskState.Succeeded) run.triggerWindowKey?.let { key ->
-                    runCatching { TriggerRuntime.actionFailed(app, key, judged?.reason?.ifBlank { null } ?: describe(end).second) }
-                        .onFailure { EzerLog.w(TAG, "could not downgrade trigger result", it) }
-                } else if (delivered && end is TaskState.Succeeded) run.triggerWindowKey?.let { key ->
-                    runCatching { TriggerRuntime.delivered(app, key) }
-                        .onFailure { EzerLog.w(TAG, "could not record trigger result", it) }
-                }
-                if (run.provenance.origin == RunOrigin.Ui) runCatching { run.learnAfter(end, judged?.outcome, store) }
-                    .onFailure { EzerLog.w(TAG, "learning after run failed", it) }
-            }
-        }.onFailure { EzerLog.w(TAG, "result notification failed", it) }
-        if (delivered) center.markDelivered(run)
-        if (LockTriggerPolicy.shouldCheck(end)) {
-            withContext(NonCancellable) {
-                pocketGuard.lockAfterStopIfCovered {
-                    center.running().none { it !== run } && center.queued().isEmpty()
-                }
+        center.markDelivered(run)
+        if (outcome is ConditionOutcome.Error) withContext(NonCancellable) {
+            pocketGuard.lockAfterStopIfCovered {
+                center.running().none { it !== run } && center.queued().isEmpty()
             }
         }
         onRunEnded(run, store)
+        return
     }
-    run.job?.invokeOnCompletion { waitingLockWatcher.cancel(); cpu.close(); run.wakeHandoff?.release(); run.wakeHandoff = null }
+    val deliveryId = RunDeliveryIds.result(run.key)
+    run.clearTakeoverStage()
+    synchronized(notifyLock) { getSystemService(NotificationManager::class.java).cancel(id(ID_ATTENTION, run)) }
+    var delivered = false
+    val app = applicationContext
+    runCatching {
+        // Persist the whole delivery before marking the result ready; recovery must know about its images too.
+        // A storage failure skips sending but must still release this task's slot below.
+        val delivery = prepareResult(run, end, deliveryId)
+        center.markResult(run, describe(end).second, deliveryId, successful = end is TaskState.Succeeded)
+        RunLearning.launchAfter(TaskMemoryAccess.of(service).scope + meter, {
+            delivered = notifyResult(run, delivery) == DeliveryState.Delivered
+            if (delivered && end !is TaskState.Succeeded) run.triggerWindowKey?.let { key ->
+                runCatching {
+                    TriggerRuntime.actionFailed(app, key, describe(end).second)
+                }.onFailure { EzerLog.w(TAG, "could not record trigger result", it) }
+            }
+        }) {
+            val judged = runCatching { run.settleOutcome(end, store) }.onFailure { EzerLog.w(TAG, "outcome judging failed", it) }.getOrNull()
+            val notDone = judged?.outcome == RunOutcome.Partial || judged?.outcome == RunOutcome.NotPossible
+            if (delivered && notDone && end is TaskState.Succeeded) run.triggerWindowKey?.let { key ->
+                runCatching { TriggerRuntime.actionFailed(app, key, judged?.reason?.ifBlank { null } ?: describe(end).second) }
+                    .onFailure { EzerLog.w(TAG, "could not downgrade trigger result", it) }
+            } else if (delivered && end is TaskState.Succeeded) run.triggerWindowKey?.let { key ->
+                runCatching { TriggerRuntime.delivered(app, key) }
+                    .onFailure { EzerLog.w(TAG, "could not record trigger result", it) }
+            }
+            if (run.provenance.origin == RunOrigin.Ui) runCatching { run.learnAfter(end, judged?.outcome, store) }
+                .onFailure { EzerLog.w(TAG, "learning after run failed", it) }
+        }
+    }.onFailure { EzerLog.w(TAG, "result notification failed", it) }
+    if (delivered) center.markDelivered(run)
+    if (LockTriggerPolicy.shouldCheck(end)) {
+        withContext(NonCancellable) {
+            pocketGuard.lockAfterStopIfCovered {
+                center.running().none { it !== run } && center.queued().isEmpty()
+            }
+        }
+    }
+    onRunEnded(run, store)
 }

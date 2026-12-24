@@ -219,7 +219,7 @@ class ChatGptAuthTest {
 
     @Test fun tokensRefreshNearExpiryAndStoreTheRotatedPair() = runTest {
         var stored: ChatGptSession? = session()
-        val tokens = ChatGptTokens(auth, { stored }, { stored = it }, now = { clock })
+        val tokens = ChatGptTokens(auth, { stored }, { _, next -> stored = next }, now = { clock })
         assertEquals("at", tokens.get(false))
         assertEquals(0, server.requestCount)
         stored = session(expiresAt = clock + 60_000)
@@ -236,7 +236,7 @@ class ChatGptAuthTest {
 
     @Test fun deadRefreshTokenSignsOutButTemporaryFailuresKeepIt() = runTest {
         var stored: ChatGptSession? = session(expiresAt = 0)
-        val tokens = ChatGptTokens(auth, { stored }, { stored = it }, now = { clock })
+        val tokens = ChatGptTokens(auth, { stored }, { _, next -> stored = next }, now = { clock })
         server.enqueue(MockResponse().setResponseCode(503))
         try { tokens.get(false); fail() } catch (e: ModelError.Server) { }
         assertTrue(stored!!.signedIn)

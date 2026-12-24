@@ -244,6 +244,57 @@ class DeskChatOpsTest {
         assertTrue(calls.isEmpty())
     }
 
+    @Test fun aQuestionIsSavedBeforeItsAnswerAndTheOneQueuedBehindItToo() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val brain = ScriptBrain({ text, ctx -> gate.await(); ctx.say("got it:$text") })
+        val h = harness(brain)
+        h.vm.openConversation("c")
+        runCurrent()
+        assertTrue(h.vm.send("first", ok))
+        assertTrue(h.vm.send("second", ok))
+        runCurrent()
+        assertEquals(listOf("first" to "", "second" to ""), h.store.turns("c").map { it.userText to it.outcome })
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(listOf("first" to "got it:first", "second" to "got it:second"), h.store.turns("c").map { it.userText to it.outcome })
+        assertEquals("the brain gets the question once", listOf(emptyList(), listOf("first")), brain.seeded.map { prior -> prior.map { it.userText } })
+    }
+
+    @Test fun aMessageThatCannotBeSavedSaysSoAndIsStillShown() = runTest {
+        val dir = tmp.newFolder()
+        val h = harness(ScriptBrain({ _, ctx -> ctx.say("the answer") }), ConversationStore(dir))
+        h.vm.openConversation("c")
+        runCurrent()
+        // Nothing can be written where the chat belongs.
+        java.io.File(dir, "c.json/blocked").mkdirs()
+        assertTrue(h.vm.send("hello", ok))
+        runCurrent()
+        val shown = h.vm.ui.value.exchanges.single()
+        assertEquals("the answer", shown.deskReply)
+        assertEquals(ExchangeStatus.Failed(com.shlok.ezer.i18n.tr(com.shlok.ezer.feature.chat.R.string.chat_not_saved)), shown.status)
+    }
+
+    @Test fun anEditedMessageIsNeverMissingFromTheDisk() = runTest {
+        val store = ConversationStore(tmp.newFolder())
+        store.append("c", Turn("old words", "old answer", DeskTurn.STATUS, runId = "desk-1", atMs = 1))
+        store.append("c", Turn("later", "later answer", DeskTurn.STATUS, runId = "desk-2", atMs = 2))
+        val gate = CompletableDeferred<Unit>()
+        val h = harness(ScriptBrain({ _, ctx -> gate.await(); ctx.say("new answer") }), store)
+        h.vm.openConversation("c")
+        runCurrent()
+        assertTrue(h.vm.startEditMessage(0))
+        h.vm.input("new words")
+        assertTrue(h.vm.saveEditAndResend(ok))
+        // Already before anything else ran.
+        assertEquals(listOf("new words"), store.turns("c").map { it.userText })
+        runCurrent()
+        gate.complete(Unit)
+        runCurrent()
+        val saved = store.turns("c").single()
+        assertEquals("new words" to "new answer", saved.userText to saved.outcome)
+        assertEquals(listOf("old words"), saved.editHistory)
+    }
+
     @Test fun dispatchAddsCardToSameExchange() = runTest {
         val results = mutableListOf<JsonObject?>()
         val brain = ScriptBrain({ text, ctx ->

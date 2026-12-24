@@ -1,5 +1,6 @@
 package com.shlok.ezer.cap.sandbox
 
+import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.i18n.tr
 import android.app.Notification
 import android.app.NotificationChannel
@@ -33,7 +34,14 @@ open class SandboxForeground : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        startForeground(ID, notification(null), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        // Android 15 refuses this kind of service right after the phone started. The work itself runs without it.
+        try {
+            startForeground(ID, notification(null), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        } catch (e: IllegalStateException) {
+            EzerLog.w("EzerSandbox", "preparing without a notification", e)
+            stopSelf()
+            return START_NOT_STICKY
+        }
         if (watcher?.isActive == true) return START_NOT_STICKY
         watcher = scope.launch {
             val nm = getSystemService(NotificationManager::class.java)
@@ -48,6 +56,13 @@ open class SandboxForeground : Service() {
             stopSelf()
         }
         return START_NOT_STICKY
+    }
+
+    /** Android gives this kind of service six hours a day, and ends the app when it does not leave then. */
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        EzerLog.w("EzerSandbox", "preparing goes on without a notification: Android's time for it is used up")
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
     }
 
     override fun onDestroy() {

@@ -141,7 +141,7 @@ class SandboxEditAndJobsTest {
     @Test fun backgroundJobLifecycle() = runTest {
         val procs = mutableListOf<FakeProcess>()
         val port = object : SandboxPort by sb {
-            override suspend fun openProcess(workspace: String, argv: List<String>, cwd: String?, environment: Map<String, String>): SandboxProcess =
+            override suspend fun openProcess(workspace: String, argv: List<String>, cwd: String?, environment: Map<String, String>, maxSeconds: Int): SandboxProcess =
                 FakeProcess(code = 3).also { procs += it }
         }
         val t = SandboxTools(port, { "t" }, false)

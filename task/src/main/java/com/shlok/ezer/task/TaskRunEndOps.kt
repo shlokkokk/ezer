@@ -21,6 +21,7 @@ import com.shlok.ezer.core.agent.Turn
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.update
@@ -80,20 +81,7 @@ internal fun TaskService.onRunEnded(run: TaskRun, store: ConversationOps) {
             ready.forEach(::startFollowUp)
             return
         }
-        val kept = keeper.page.value
-        if (kept != null) {
-            synchronized(notifyLock) {
-                startForeground(ID_KEPT, keptNotification(kept))
-                getSystemService(NotificationManager::class.java).cancel(id(ID_PROGRESS, run))
-            }
-            foreground = null
-            taskState._busy.value = false
-            return
-        }
-        stopForeground(STOP_FOREGROUND_REMOVE)
-        val id = lastStartId
-        taskState._busy.value = false
-        stopSelf(id)
+        mainExecutor.execute { restWhenIdle(run) }
         return
     }
     started.forEach { it.dequeue() }
@@ -111,6 +99,27 @@ internal fun TaskService.onRunEnded(run: TaskRun, store: ConversationOps) {
     ready.forEach(::startFollowUp)
 }
 
+/**
+ * After the last run: shows the page that stays open, or stops the service. On the main thread, where new tasks come in,
+ * and with a second look, so a task that arrived meanwhile is not taken down with the service.
+ */
+private fun TaskService.restWhenIdle(ended: TaskRun?) {
+    if (!scope.isActive || center.runs().isNotEmpty()) return
+    val kept = keeper.page.value
+    taskState._busy.value = false
+    if (kept == null) {
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf(lastStartId)
+        return
+    }
+    if (ended == null) return
+    synchronized(notifyLock) {
+        startForeground(ID_KEPT, keptNotification(kept))
+        getSystemService(NotificationManager::class.java).cancel(id(ID_PROGRESS, ended))
+    }
+    foreground = null
+}
+
 internal fun TaskService.onKeptPage(page: com.shlok.ezer.cap.web.KeptPage?) {
     val nm = getSystemService(NotificationManager::class.java)
     synchronized(notifyLock) {
@@ -121,9 +130,8 @@ internal fun TaskService.onKeptPage(page: com.shlok.ezer.cap.web.KeptPage?) {
         }
         nm.cancel(ID_KEPT)
         if (!idle || taskState._busy.value) return
-        stopForeground(STOP_FOREGROUND_REMOVE)
-        stopSelf(lastStartId)
     }
+    mainExecutor.execute { restWhenIdle(null) }
 }
 
 internal fun TaskService.keptNotification(page: com.shlok.ezer.cap.web.KeptPage): Notification {
