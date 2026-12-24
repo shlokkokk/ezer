@@ -473,7 +473,7 @@ private fun regionLabel(choice: String): String = when (choice) {
 private fun VendorForm(vendor: VoiceVendor, onBack: () -> Unit, onSave: (VoicePresetPlan) -> Unit) {
     val c = EzerTheme.colors
     val values = rememberSaveable(vendor.id, saver = mapSaver(
-        save = { it.toMap() },
+        save = { typed -> typed.toMap() - vendor.fields.filter { it.secret }.map { it.key }.toSet() },
         restore = { saved -> mutableStateMapOf<String, String>().apply { saved.forEach { (k, v) -> put(k, v as String) } } },
     )) { mutableStateMapOf<String, String>().apply { vendor.fields.forEach { f -> f.choices.firstOrNull()?.let { put(f.key, it) } } } }
     var error by remember { mutableStateOf<String?>(null) }
@@ -520,7 +520,7 @@ private fun VendorForm(vendor: VoiceVendor, onBack: () -> Unit, onSave: (VoicePr
 @Composable
 private fun PresetForm(kind: PresetKind, onBack: () -> Unit, onSave: (VoicePresetPlan) -> Unit) {
     val c = EzerTheme.colors
-    var apiKey by rememberSaveable { mutableStateOf("") }
+    var apiKey by remember { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf("") }
     var url by rememberSaveable { mutableStateOf("") }
     var sttModel by rememberSaveable { mutableStateOf("") }
