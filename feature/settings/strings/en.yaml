@@ -1942,3 +1942,9 @@ model_group_needs_model:
   text: "Add a model to save the group."
 model_group_needs_name:
   text: "Give the group a name to save it."
+home_group:
+  text: "Home screen"
+home_titles:
+  text: "Show chat titles"
+home_titles_note:
+  text: "In the widget and when you hold the app icon. Anyone who sees your home screen can read them. To add the widget, hold an empty place on the home screen and choose Widgets."

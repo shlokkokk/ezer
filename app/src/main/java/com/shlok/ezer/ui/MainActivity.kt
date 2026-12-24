@@ -69,6 +69,7 @@ class MainActivity : ComponentActivity() {
     private var requestedCallStandby by mutableStateOf(false)
     private var openTeach by mutableStateOf(false)
     private var openCapsuleSettings by mutableStateOf(false)
+    private var requestedNewChat by mutableStateOf(false)
     private var requestedSharedDraft by mutableStateOf<SharedDraftRequest?>(null)
     private var shareJob: Job? = null
     private var shareSerial = 0L
@@ -115,6 +116,7 @@ class MainActivity : ComponentActivity() {
             !requestedCallStandby &&
             !openTeach &&
             !openCapsuleSettings &&
+            !requestedNewChat &&
             requestedSharedDraft == null &&
             !isShareIntent(intent)
         val firstStart = coldMainLaunch && FirstStart.take(this)
@@ -154,6 +156,8 @@ class MainActivity : ComponentActivity() {
                                     onCallStandbyOpened = { requestedCallStandby = false },
                                     openCapsuleSettings = openCapsuleSettings,
                                     onCapsuleSettingsOpened = { openCapsuleSettings = false },
+                                    requestedNewChat = requestedNewChat,
+                                    onNewChatOpened = { requestedNewChat = false },
                                 )
                             }
                             EzerNoticeHost()
@@ -179,7 +183,7 @@ class MainActivity : ComponentActivity() {
         }
         shareJob?.cancel()
         val request = MainRequest.of(intent)
-        if (request.conversation != null || request.teach) {
+        if (request.conversation != null || request.teach || request.newChat) {
             com.shlok.ezer.chat.ui.ChatViewModel.of(this).cancelPendingSharedDraft()
         }
         openPages(request)
@@ -199,6 +203,7 @@ class MainActivity : ComponentActivity() {
         requestedCallHistoryId = request.callHistoryId
         if (request.callStandby) requestedCallStandby = true
         if (request.capsuleSettings) openCapsuleSettings = true
+        if (request.newChat) requestedNewChat = true
         if (request.teach) {
             openTeach = true
             com.shlok.ezer.teach.TeachRuntime.of(application).prefill(request.teachGoal)

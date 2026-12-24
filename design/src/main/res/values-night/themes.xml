@@ -4,4 +4,5 @@
         <item name="android:windowBackground">@color/ezer_bg</item>
     </style>
     <color name="ezer_bg">#0E0E10</color>
+    <color name="ezer_ink">#F2F2F7</color>
 </resources>

@@ -41,6 +41,10 @@ class FeatureFlags(internal val prefs: SharedPreferences) {
     fun skinChanges(): Flow<SkinSpec> = appearance.skinChanges()
     fun setSkin(spec: SkinSpec) = appearance.setSkin(spec)
 
+    fun homeTitles(): Boolean = appearance.homeTitles()
+    fun homeTitlesChanges(): Flow<Boolean> = appearance.homeTitlesChanges()
+    fun setHomeTitles(on: Boolean) = appearance.setHomeTitles(on)
+
     fun touchFeedback(): Boolean = appearance.touchFeedback()
     fun touchFeedbackChanges(): Flow<Boolean> = appearance.touchFeedbackChanges()
     fun setTouchFeedback(on: Boolean) = appearance.setTouchFeedback(on)

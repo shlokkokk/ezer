@@ -207,6 +207,7 @@ fun ChatScreen(
     var retryFailures by remember { mutableStateOf<Pair<String, String>?>(null) }
     var voiceHolding by remember { mutableStateOf(false) }
     var editRequest by remember { mutableIntStateOf(0) }
+    LaunchedEffect(vm) { vm.writeNow.collect { if (it) { editRequest++; vm.writeNow.value = false } } }
     var composerHeight by rememberSaveable { mutableIntStateOf(0) }
     var composerFocused by remember { mutableStateOf(false) }
     var topHeight by rememberSaveable { mutableIntStateOf(0) }

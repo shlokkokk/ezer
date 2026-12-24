@@ -5,6 +5,7 @@
         <item name="android:windowBackground">@color/ezer_bg</item>
     </style>
     <color name="ezer_bg">#FFFFFF</color>
+    <color name="ezer_ink">#1C1C1E</color>
 
     <style name="EzerDialogWindow">
         <item name="android:windowEnterAnimation">@anim/popup_stays</item>

@@ -449,6 +449,15 @@ class ChatViewModel(
 
     fun openRequested(id: String): Boolean = chats.openRequested(id)
     fun newConversation(projectId: String? = null) = chats.newConversation(projectId)
+
+    /** Set until the input box has opened the keyboard. */
+    val writeNow = kotlinx.coroutines.flow.MutableStateFlow(false)
+
+    /** A chat that is still empty is used again. */
+    fun newChatToWriteIn() {
+        if (ui.value.exchanges.isNotEmpty()) newConversation()
+        writeNow.value = true
+    }
     fun currentRunning(): Boolean = chats.currentRunning()
     fun deleteImpact(id: String): DeleteImpact = chats.deleteImpact(id)
     fun deleteConversation(id: String) = chats.deleteConversation(id)

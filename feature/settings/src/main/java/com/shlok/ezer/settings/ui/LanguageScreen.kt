@@ -178,6 +178,13 @@ fun LanguageScreen(language: String?, onLanguage: (String?) -> Unit, onBack: () 
                     EzerSwitch(touchFeedback, flags::setTouchFeedback, Modifier.testTag("touch-feedback"))
                 }
             }
+            GroupLabel(S.settings.homeGroup)
+            GroupCard(note = S.settings.homeTitlesNote) {
+                val titles by remember(flags) { flags.homeTitlesChanges() }.collectAsStateWithLifecycle(flags.homeTitles())
+                ListRow(null, S.settings.homeTitles, first = true, modifier = Modifier.focusHighlightTarget(SettingsFocusKey.HOME_TITLES)) {
+                    EzerSwitch(titles, flags::setHomeTitles, Modifier.testTag("home-titles"))
+                }
+            }
         }
     }
 }

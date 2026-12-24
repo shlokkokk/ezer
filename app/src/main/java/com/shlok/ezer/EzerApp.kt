@@ -49,6 +49,9 @@ class EzerApp : Application(), AppOwners {
     override val stores: AppStores by lazy { EntryPoints.get(this, AppStores::class.java) }
     override val services: AppServices by lazy { EntryPoints.get(this, AppServices::class.java).also { it.self().app = this } }
 
+    /** The widget and the shortcuts of the app icon. */
+    internal val homeScreen by lazy { com.shlok.ezer.home.HomeScreen(this, taskState, conversations, recommendedTasks) }
+
     override fun ensureTaskChannels() = TaskService.ensureChannels(this)
 
     /** Read again each time: the mode can change in the settings. */

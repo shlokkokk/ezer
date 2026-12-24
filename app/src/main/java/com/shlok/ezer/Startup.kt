@@ -120,6 +120,7 @@ internal fun EzerApp.startupSteps(): List<StartupStep> = listOf(
         appScope.launch { Strings.changes.drop(1).collect { TaskService.ensureChannels(this@startupSteps) } }
     },
     StartupStep("texts and overlays") { installTexts() },
+    StartupStep("home screen") { homeScreen.start(appScope) },
     StartupStep("teach recover") { teach.recover() },
     StartupStep("foreground watch") { registerActivityLifecycleCallbacks(foreground) },
     StartupStep("feature flags") { FeatureFlags.get(this) },

@@ -140,6 +140,8 @@ internal fun EzerRoot(
     onCallStandbyOpened: () -> Unit = {},
     openCapsuleSettings: Boolean = false,
     onCapsuleSettingsOpened: () -> Unit = {},
+    requestedNewChat: Boolean = false,
+    onNewChatOpened: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val nav = rememberNavStack(AppRoute.Chat)
@@ -219,6 +221,13 @@ internal fun EzerRoot(
             app.chat.openRequestedOrTell(context, requestedConversation)
             nav.reset()
             onConversationOpened()
+        }
+    }
+    LaunchedEffect(requestedNewChat) {
+        if (requestedNewChat) {
+            app.chat.newChatToWriteIn()
+            nav.reset()
+            onNewChatOpened()
         }
     }
     LaunchedEffect(requestedCalls, requestedCallHistoryId) {
