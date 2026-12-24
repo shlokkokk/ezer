@@ -678,7 +678,7 @@ to_computer_copy:
 to_computer_copied:
   text: "Copied"
 to_computer_note:
-  text: "{assistant} stops working on this chat as soon as your computer takes over, so the two never work against each other. Write here at any time to take it back. No computer connected yet? Settings › Use from other AIs shows how."
+  text: "{assistant} stops working on this chat as soon as your computer takes over, so the two never work against each other. Write here at any time to take it back. No computer connected yet? Settings › Connections › Use from other AIs shows how."
 on_computer:
   text: "{name} is working on this on your computer"
   args: { name: text }
