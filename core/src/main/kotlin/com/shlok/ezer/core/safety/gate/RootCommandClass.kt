@@ -1,4 +1,4 @@
-package com.shlok.ezer.core.cap.root
+package com.shlok.ezer.core.safety.gate
 
 object RootCommandClass {
     enum class Kind { ReadOnly, Changes }

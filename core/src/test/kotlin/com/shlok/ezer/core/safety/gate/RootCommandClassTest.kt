@@ -1,6 +1,6 @@
-package com.shlok.ezer.core.cap.root
+package com.shlok.ezer.core.safety.gate
 
-import com.shlok.ezer.core.cap.root.RootCommandClass.Kind
+import com.shlok.ezer.core.safety.gate.RootCommandClass.Kind
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.cap.root
 
+import com.shlok.ezer.core.safety.gate.RootCommandClass
 import com.shlok.ezer.core.action.ActionRisk
 import com.shlok.ezer.core.action.Risk as ApprovalRisk
 import com.shlok.ezer.core.tool.OutputClip

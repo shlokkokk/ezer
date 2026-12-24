@@ -4,7 +4,7 @@ import android.os.SystemClock
 import android.util.Base64
 import com.shlok.ezer.cap.drainBounded
 import com.shlok.ezer.cap.onDaemonThread
-import com.shlok.ezer.core.cap.root.RootCommandClass
+import com.shlok.ezer.core.safety.gate.RootCommandClass
 import com.shlok.ezer.core.cap.root.RootPort
 import com.shlok.ezer.core.cap.root.RootRun
 import com.shlok.ezer.core.device.shell.RootCommandSession
