@@ -7,7 +7,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.supervisorScope
 
@@ -25,12 +24,12 @@ class ModelSwitch(val failed: String, val next: String, val error: Throwable) {
 class BackupStopped(val reason: Throwable, val failed: String) : Exception("the user stopped the backup model", reason)
 
 /** The jobs of one task that run on a backup model right now, for the screen to show. */
-class ModelSwitches {
+class ModelSwitches(private val onChange: (List<ModelSwitch>) -> Unit = {}) {
     private val _now = MutableStateFlow<List<ModelSwitch>>(emptyList())
     val now: StateFlow<List<ModelSwitch>> = _now.asStateFlow()
 
     internal suspend fun <T> during(switch: ModelSwitch, block: suspend () -> T): T {
-        _now.update { it + switch }
+        change { it + switch }
         try {
             return supervisorScope {
                 val work = async { block() }
@@ -43,13 +42,18 @@ class ModelSwitches {
                 }
             }
         } finally {
-            _now.update { it - switch }
+            change { it - switch }
         }
+    }
+
+    @Synchronized private fun change(next: (List<ModelSwitch>) -> List<ModelSwitch>) {
+        _now.value = next(_now.value)
+        onChange(_now.value)
     }
 }
 
 /** Runs one job on the first of [models] and moves on to the next one when [mayMoveOn] allows it for the error. */
-internal suspend fun <M, T> withBackups(
+suspend fun <M, T> withBackups(
     models: List<M>,
     name: (M) -> String,
     switches: ModelSwitches?,

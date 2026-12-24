@@ -116,4 +116,43 @@ class ImageModelSettingsTest {
         assertEquals("flux", model?.name)
         assertTrue(store.providers.value.isEmpty())
     }
+
+    private fun image(provider: String, model: String) = ImageChoice(provider, model, ImageProtocol.OpenAiImages)
+
+    @Test fun backupsAreKeptInOrderWithoutTheChoiceOrTheSameModelTwice() {
+        val prefs = MemoryPrefs()
+        val settings = ImageModelSettings(prefs)
+        settings.setChoice(image("a", "one"))
+        settings.setBackups(listOf(image("a", " one "), image("b", "two"), image("b", "two"), image("c", ""), image("a", "three"), image("d", "four"), image("e", "five")))
+        val expected = listOf(image("b", "two"), image("a", "three"), image("d", "four"))
+        assertEquals(expected, settings.state.value.backups)
+        assertEquals(expected, ImageModelSettings(prefs).state.value.backups)
+    }
+
+    @Test fun aBackupThatBecomesTheChoiceIsNoBackupAnyMore() {
+        val settings = ImageModelSettings(MemoryPrefs())
+        settings.setChoice(image("a", "one"))
+        settings.setBackups(listOf(image("b", "two"), image("c", "three")))
+        settings.setChoice(image("b", "two"))
+        assertEquals(listOf(image("c", "three")), settings.state.value.backups)
+        settings.setChoice(null)
+        assertTrue(settings.state.value.backups.isEmpty())
+    }
+
+    @Test fun oldSettingsHaveNoBackupsAndABrokenBackupIsDroppedAlone() {
+        val prefs = MemoryPrefs()
+        prefs.edit().putString("image_settings", """{"providerId":"a","model":"m","protocol":"openai-images","backups":[7,{"providerId":"b"},{"providerId":"c","model":"x","protocol":"openai-images"}]}""").commit()
+        assertEquals(listOf(image("c", "x")), ImageModelSettings(prefs).state.value.backups)
+    }
+
+    @Test fun videosHaveBackupsToo() {
+        val prefs = MemoryPrefs()
+        val settings = VideoSettings(prefs)
+        val main = VideoChoice("a", "one", "x"); val backup = VideoChoice("b", "two", "y")
+        settings.setChoice(main)
+        settings.setBackups(listOf(main, backup, backup))
+        assertEquals(listOf(backup), VideoSettings(prefs).state.value.backups)
+        settings.removeService("b")
+        assertTrue(settings.state.value.backups.isEmpty())
+    }
 }

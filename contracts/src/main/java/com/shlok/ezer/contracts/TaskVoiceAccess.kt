@@ -1,6 +1,7 @@
 package com.shlok.ezer.contracts
 
 import android.content.Context
+import com.shlok.ezer.core.model.ModelSwitches
 import com.shlok.ezer.core.cap.transcribe.TranscribePort
 import com.shlok.ezer.core.model.TtsCapabilities
 import com.shlok.ezer.core.model.TtsModel
@@ -17,6 +18,7 @@ interface TaskVoiceAccess {
         context: Context,
         conversationId: String,
         readAudio: suspend (String) -> ByteArray,
+        switches: ModelSwitches? = null,
     ): TranscribePort
     fun isTtsMigrated(context: Context): Boolean
     fun migratedTtsModel(

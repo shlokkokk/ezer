@@ -99,6 +99,10 @@ class TaskCenterState(lowRam: Boolean) {
     val _activities = MutableStateFlow<List<RunEvent.Activity>>(emptyList())
     val activities: StateFlow<List<RunEvent.Activity>> = _activities.asStateFlow()
     
+    val _switches = MutableStateFlow<List<com.shlok.ezer.core.model.ModelSwitch>>(emptyList())
+
+    /** Jobs of the shown task that run on a backup model right now. */
+    val switches: StateFlow<List<com.shlok.ezer.core.model.ModelSwitch>> = _switches.asStateFlow()
     val _steers = MutableStateFlow<List<SteerNote>>(emptyList())
     val steers: StateFlow<List<SteerNote>> = _steers.asStateFlow()
     

@@ -7,6 +7,8 @@ import com.shlok.ezer.core.cap.transcribe.TranscribePort
 import com.shlok.ezer.core.cap.transcribe.Transcript
 import com.shlok.ezer.core.model.ClientHeaders
 import com.shlok.ezer.core.model.ModelSession
+import com.shlok.ezer.core.model.ModelSwitches
+import com.shlok.ezer.core.model.withBackups
 import com.shlok.ezer.core.model.withKeyRotationOnFailure
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.keyRotation
@@ -14,6 +16,7 @@ import com.shlok.ezer.settings.providerKeys
 import com.shlok.ezer.voice.model.ResolvedAccount
 import com.shlok.ezer.voice.model.ResolvedVoiceModel
 import com.shlok.ezer.voice.model.SttSelectionController
+import com.shlok.ezer.voice.model.VoiceFailover
 import com.shlok.ezer.voice.model.VoiceModelEnvironment
 
 class AndroidTranscribePort(
@@ -21,17 +24,22 @@ class AndroidTranscribePort(
     private val conversationId: String,
     private val choice: SpeechChoice.Provider?,
     private val stt: SttSelectionController = VoiceModelEnvironment.get(context).stt,
+    private val switches: ModelSwitches? = null,
     private val readFile: suspend (String) -> ByteArray,
 ) : TranscribePort {
 
     override suspend fun transcribe(path: String, language: String?): Transcript {
         val migrated = stt.migrated
-        val batch = if (migrated) stt.batchModel() else null
-        if (migrated && batch == null) {
+        val batch = stt.batchModels()
+        if (migrated && batch.isEmpty()) {
             throw TranscribeError.Unsupported("the selected STT model cannot transcribe files; choose a batch speech model")
         }
         val bytes = readFile(path)
-        if (migrated) return transcribeMigrated(requireNotNull(batch), bytes, path, language)
+        if (migrated) {
+            return withBackups(batch, { it.model.displayName.ifBlank { it.model.id } }, switches, VoiceFailover::canTryNext) {
+                transcribeMigrated(it, bytes, path, language)
+            }
+        }
         return transcribeLegacy(requireNotNull(choice), bytes, path, language)
     }
 

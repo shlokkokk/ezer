@@ -124,9 +124,10 @@ internal class AppTaskVoiceAccess : com.shlok.ezer.contracts.TaskVoiceAccess {
         context: android.content.Context,
         conversationId: String,
         readAudio: suspend (String) -> ByteArray,
+        switches: com.shlok.ezer.core.model.ModelSwitches?,
     ): com.shlok.ezer.core.cap.transcribe.TranscribePort {
         val voiceModels = com.shlok.ezer.voice.model.VoiceModelEnvironment.get(context)
-        return com.shlok.ezer.voice.AndroidTranscribePort(context, conversationId, null, voiceModels.stt, readAudio)
+        return com.shlok.ezer.voice.AndroidTranscribePort(context, conversationId, null, voiceModels.stt, switches, readAudio)
     }
 
     override fun isTtsMigrated(context: android.content.Context): Boolean =
