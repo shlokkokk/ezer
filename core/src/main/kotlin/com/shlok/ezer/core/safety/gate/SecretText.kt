@@ -1,6 +1,5 @@
 package com.shlok.ezer.core.safety.gate
 
-import com.shlok.ezer.core.cap.phonedata.VerificationCode
 import com.shlok.ezer.core.proactive.LearnText
 import com.shlok.ezer.core.run.record.Redactor
 import kotlinx.serialization.json.JsonArray
