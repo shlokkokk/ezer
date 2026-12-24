@@ -239,7 +239,7 @@ class VoiceCatalogStoreTest {
         store.upsertService(testService)
         store.upsertModel(testModel(stt = sttBinding, tts = ttsBinding))
         store.setTtsSelection(ttsRef)
-        val old = backend.value!!.replace(Regex(""","?"(stt|tts|thinkOwn)Fallbacks":\[[^\]]*\]"""), "")
+        val old = backend.value!!.replace(Regex(""","?"(stt|tts|realtime|thinkOwn)Fallbacks":\[[^\]]*\]"""), "")
         assertFalse(old.contains("Fallbacks"))
 
         val restored = VoiceCatalogStore(FakeBackend(old))
@@ -424,5 +424,26 @@ class VoiceCatalogStoreTest {
         } finally {
             root.deleteRecursively()
         }
+    }
+
+    @Test fun `live calls keep their backups, drop a deleted one and never list the chosen model twice`() {
+        val backend = MemoryVoiceCatalogBackend()
+        val store = VoiceCatalogStore(backend, migrated = true)
+        store.upsertService(VoiceService("svc", "S", VoiceAccount.None))
+        for (id in listOf("a", "b", "c")) store.upsertModel(VoiceModel("svc", id, id, realtime = RealtimeBinding(RealtimeProtocol.OpenAiRealtime)))
+        fun ref(id: String) = VoiceModelRef("svc", id, VoiceCapability.REALTIME)
+        store.setRealtimeSelection(ref("a"))
+        assertFalse("the chosen model is no backup of itself", store.setFallback(VoiceCapability.REALTIME, 0, ref("a")))
+        assertTrue(store.setFallback(VoiceCapability.REALTIME, 0, ref("b")))
+        assertTrue(store.setFallback(VoiceCapability.REALTIME, 1, ref("c")))
+        assertTrue(store.moveFallback(VoiceCapability.REALTIME, 1, 0))
+        store.setRealtimeThenStandard(true)
+        val restored = VoiceCatalogStore(backend, migrated = true)
+        assertEquals(listOf(ref("c"), ref("b")), restored.state.value.selections.realtimeFallbacks)
+        assertTrue(restored.state.value.selections.realtimeThenStandard)
+        restored.setRealtimeSelection(ref("c"))
+        assertEquals(listOf(ref("b")), restored.state.value.selections.realtimeFallbacks)
+        restored.deleteModel(ref("b"))
+        assertEquals(emptyList<VoiceModelRef>(), restored.state.value.selections.realtimeFallbacks)
     }
 }

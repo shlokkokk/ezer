@@ -144,12 +144,20 @@ class SttSelectionController(private val environment: VoiceModelEnvironment) {
         return selections.sttFallbacks
     }
 
-    /** Only batch protocols can transcribe an existing file; system and streaming selections return null. */
-    fun batchModel(): ResolvedVoiceModel? {
-        if (!migrated) return null
-        val ref = (current() as? SttSelection.Model)?.ref ?: return null
-        val model = requireModel(ref)
-        return model.takeIf { it.model.stt?.protocol in BATCH_PROTOCOLS }
+    /** The model that transcribes an existing file first, or null when none can. */
+    fun batchModel(): ResolvedVoiceModel? = batchModels().firstOrNull()
+
+    /**
+     * The chosen model and its backups, as far as they can transcribe an existing file: system and streaming models cannot.
+     * A backup that is gone is left out. The chosen model being gone is only an error when no backup is left.
+     */
+    fun batchModels(): List<ResolvedVoiceModel> {
+        if (!migrated) return emptyList()
+        val chosen = (current() as? SttSelection.Model)?.ref ?: return emptyList()
+        val tried = (listOf(chosen) + catalog.state.value.selections.sttFallbacks).distinct().map { runCatching { requireModel(it) } }
+        val able = tried.mapNotNull { it.getOrNull() }.filter { it.model.stt?.protocol in BATCH_PROTOCOLS }
+        if (able.isEmpty()) tried.first().getOrThrow()
+        return able
     }
 
     companion object {

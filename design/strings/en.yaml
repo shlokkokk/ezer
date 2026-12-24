@@ -315,3 +315,9 @@ voice_steer_to:
   args: { task: text }
 voicecall_menu:
   text: "Voice chat"
+backup_notice_failed:
+  text: "{model} failed"
+  args: { model: text }
+backup_notice_trying:
+  text: "Trying {model}"
+  args: { model: text }

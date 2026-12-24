@@ -278,4 +278,62 @@ class DecisionSettingsTest {
             assertEquals(3, server.requestCount)
         }
     }
+
+    private val backup = DecisionConfig(true, "https://one.example/v1/systemone", "one")
+    private val second = DecisionConfig(true, "https://two.example/v1/systemone", "two")
+
+    @Test fun backupsAreSavedWithTheirKeysAndSurviveAChangeOfTheMainService() {
+        val s = settings()
+        s.save(config, "main-key")
+        s.saveBackups(listOf(config to "x", backup to "one-key", backup to "again", second to "two-key"))
+        assertEquals(listOf(backup, second), s.backups.value)
+        assertFalse(tmp.root.resolve("decision-model.bin").readText(Charsets.ISO_8859_1).contains("one-key"))
+        val restored = settings()
+        assertEquals(listOf(backup to "one-key", second to "two-key"), restored.backupsWithKeys())
+        assertEquals("main-key", restored.apiKey())
+        restored.save(backup, "one-key")
+        assertEquals("the new main service is no longer its own backup", listOf(second), settings().backups.value)
+    }
+
+    @Test fun aBackupWithoutAnyKeyIsRefusedAndNothingChanges() {
+        val s = settings()
+        s.save(config, "main-key")
+        s.saveBackups(listOf(backup to "one-key"))
+        try { s.saveBackups(listOf(second to "")); fail("accepted a backup without a key") } catch (_: IllegalArgumentException) { }
+        assertEquals(listOf(backup), settings().backups.value)
+    }
+
+    @Test fun aSavedAccountLendsItsKeyOnlyAtItsOwnHost() {
+        val rotation = ProviderKeyRotation({ "saved" }, com.shlok.ezer.core.model.KeyLedger { _, _, _ -> })
+        var saved = true
+        val s = DecisionSettings(tmp.root, cipher, savedKeys = { if (saved && it.startsWith("https://one.example/")) rotation else null })
+        assertEquals("saved", s.savedKey(backup.endpoint))
+        assertEquals("", s.savedKey(second.endpoint))
+        assertEquals("", s.savedKey("not an address"))
+        assertTrue(s.canSave(backup, "") && !s.canSave(second, ""))
+        s.save(backup, "")
+        assertEquals("the key itself is not copied", "", s.apiKey())
+        assertNotNull(s.createModel())
+        saved = false // The account was deleted. The choice stays, it just cannot run.
+        val later = DecisionSettings(tmp.root, cipher)
+        assertEquals(backup, later.state.value)
+        assertNull(later.createModel())
+    }
+
+    @Test fun aFailingServiceHandsOverToItsBackup() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(503))
+            server.enqueue(MockResponse().setResponseCode(503))
+            val s = settings()
+            val at = server.url("/v1/systemone").toString()
+            s.save(DecisionConfig(true, at, "first"), "k1")
+            s.saveBackups(listOf(DecisionConfig(true, at, "second") to "k2"))
+            runCatching { testDecisionConnection(s.createModel()!!) }
+            assertEquals(2, server.requestCount)
+            assertTrue(server.takeRequest().body.readUtf8().contains("first"))
+            val next = server.takeRequest()
+            assertTrue(next.body.readUtf8().contains("second"))
+            assertTrue(next.headers.any { it.second.contains("k2") })
+        }
+    }
 }

@@ -3,6 +3,7 @@ package com.shlok.ezer.core.cap.image
 import com.shlok.ezer.core.action.ActionRisk
 import com.shlok.ezer.core.action.Risk as ApprovalRisk
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
+import com.shlok.ezer.core.model.BackupStopped
 import com.shlok.ezer.core.model.ImageAspect
 import com.shlok.ezer.core.model.ImageError
 import com.shlok.ezer.core.model.ImageRequest
@@ -240,6 +241,7 @@ private fun result(
 }, images = if (ctx.config.visionEnabled) bytes else emptyList())
 
 private fun failure(e: Throwable): ToolExecution = when (e) {
+    is BackupStopped -> fail("image_stopped_by_user", "The image model ${e.failed} failed and the user stopped the backup model. Do not try again unless the user asks.", recoverable = false)
     is ImageError.Unsupported -> fail("image_unsupported", e.message ?: "This image model does not support that request.")
     is ImageError.BadImage -> fail("image_bad_response", e.message ?: "The image service returned something that is not an image.")
     is ImageError.TooLarge -> fail("image_too_large", "The image is larger than 20 MB; make a smaller one or choose another model.")

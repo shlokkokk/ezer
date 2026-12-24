@@ -12,6 +12,9 @@ import com.shlok.ezer.core.model.TtsModel
 import com.shlok.ezer.core.model.GeminiImageModel
 import com.shlok.ezer.core.model.ImageCapabilities
 import com.shlok.ezer.core.model.ImageModel
+import com.shlok.ezer.core.model.ImageModelWithBackups
+import com.shlok.ezer.core.model.ModelSwitches
+import com.shlok.ezer.core.model.VideoModelWithBackups
 import com.shlok.ezer.core.model.OpenAiImagesModel
 import com.shlok.ezer.core.model.VideoEndpoint
 import com.shlok.ezer.core.model.VideoModel
@@ -105,6 +108,16 @@ fun ProviderStore.geminiDeveloperApiKey(): String? = synchronized(this) { gemini
 
 fun ProviderStore.geminiDeveloperKeyRotation(): ProviderKeyRotation? =
     synchronized(this) { geminiDeveloperKey()?.first }?.let(::keyRotation)
+
+/** The keys of the first saved account that has one at the same host as [endpoint]. A key never goes to another host. */
+fun ProviderStore.keysAtHostOf(endpoint: String): ProviderKeyRotation? {
+    val at = endpoint.toHttpUrlOrNull() ?: return null
+    val account = _providers.value.firstOrNull { p ->
+        val url = p.baseUrl.trim().toHttpUrlOrNull()
+        url != null && url.host == at.host && url.port == at.port && url.scheme == at.scheme && providerKeys(p.id).isNotEmpty()
+    } ?: return null
+    return keyRotation(account.id)
+}
 
 private fun ProviderStore.geminiDeveloperKey(): Pair<String, String>? {
     fun stored(providerId: String): String? =
@@ -212,6 +225,20 @@ fun ProviderStore.imageModel(choice: ImageChoice, capabilities: ImageCapabilitie
         else -> com.shlok.ezer.core.model.VendorImageModel(p.imageProtocol().dialect!!, p.baseUrl, key, choice.model, capabilities, client, header,
             keySupplier = pool?.nextKey, keyLedger = pool?.keyLedger)
     }
+}
+
+/** The chosen image model with its backups. A backup whose account is gone is left out. Null when none can run. */
+fun ProviderStore.imageModelWithBackups(settings: ImageModelSettings, switches: ModelSwitches? = null): ImageModel? {
+    val state = settings.state.value
+    fun build(choice: ImageChoice) = settings.capabilities(choice)?.let { imageModel(choice, it, settings) }
+    val all = (listOfNotNull(state.choice) + state.backups).mapNotNull(::build)
+    return if (all.isEmpty()) null else if (all.size == 1) all.single() else ImageModelWithBackups(all, switches)
+}
+
+fun ProviderStore.videoModelWithBackups(settings: VideoSettings, switches: ModelSwitches? = null): VideoModel? {
+    val state = settings.state.value
+    val all = (listOfNotNull(state.choice) + state.backups).mapNotNull { videoModel(it, settings) }
+    return if (all.isEmpty()) null else if (all.size == 1) all.single() else VideoModelWithBackups(all, switches)
 }
 
 fun ProviderStore.videoModel(choice: VideoChoice?, settings: VideoSettings? = null): VideoModel? {

@@ -1678,3 +1678,6 @@ audio_direct_note:
   text: "Ezer plays and records the call audio directly. Works on most phones."
 audio_redirect_note:
   text: "Routes call audio through the speaker and microphone. Try this if the other side cannot hear Ezer."
+call_voice_backup:
+  text: "{failed} failed. Trying {next}"
+  args: { failed: text, next: text }
