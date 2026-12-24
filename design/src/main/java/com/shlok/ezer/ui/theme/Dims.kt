@@ -30,7 +30,7 @@ data class EzerDims(
 /** [width] and [height] of the window in dp. */
 fun ezerDims(width: Float, height: Float, fontScale: Float = 1f): EzerDims {
     val low = height < 480f
-    val title = (26f + (width - 320f) / 280f * 8f).coerceIn(26f, 34f)
+    val title = (24f + (width - 320f) / 280f * 4f).coerceIn(24f, 28f)
     return EzerDims(
         margin = ((width * 0.05f / 2f).roundToInt() * 2).coerceIn(16, 32).dp,
         sectionGap = (height * 0.03f).roundToInt().coerceIn(14, 28).dp,
