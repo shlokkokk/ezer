@@ -37,6 +37,8 @@ internal fun ShellService.launchOptions(displayId: Int): ActivityOptions {
 }
 
 internal fun ShellService.startAsShell(intent: Intent, resolvedType: String?, options: Bundle, userId: Int, what: String): Boolean {
+    // The background of Android's opening animation is a grey layer over every screen that takes part, also the user's own.
+    intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
     // (caller, callingPackage, callingFeatureId, intent, resolvedType, resultTo, resultWho,
     //  requestCode, flags, profilerInfo, options, userId)
     val result = startActivityAsUser.invoke(

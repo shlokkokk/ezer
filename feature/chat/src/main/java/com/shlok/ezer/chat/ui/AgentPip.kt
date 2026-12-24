@@ -142,7 +142,12 @@ fun AgentPip(
     onToggleSound: () -> Unit = {},
     
     label: String? = null,
+    owner: Any? = null,
 ) {
+    val picture = rememberHeldPicture(frame, owner)
+    // Without a picture there is nothing to look at, so the window waits for the first one, unless the user has to act.
+    val open = pip.visible && !pip.closed && (picture != null || pip.mode == PipMode.NeedsYou)
+    val leaving = rememberLastPicture(picture, owner).takeIf { !open }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val fade = if (reduceMotion) tween<Float>(150) else tween(300)
         AnimatedVisibility(
@@ -152,12 +157,12 @@ fun AgentPip(
             val top = with(LocalDensity.current) { topInset.toDp() }
             ClosedPip(false, Modifier.padding(end = 12.dp, top = top + 8.dp), onReopen, onAttention)
         }
-        AnimatedVisibility(pip.visible && !pip.closed && pip.expanded, enter = fadeIn(fade), exit = fadeOut(fade)) {
+        AnimatedVisibility(open && pip.expanded, enter = fadeIn(fade), exit = fadeOut(fade)) {
             Box(Modifier.fillMaxSize().background(EzerTheme.colors.floatShadow.copy(alpha = 0.12f)).pointerInput(Unit) { detectTapGestures { onCollapse() } })
         }
-        AnimatedVisibility(pip.visible && !pip.closed, enter = fadeIn(fade), exit = fadeOut(if (reduceMotion) tween(150) else tween(500))) {
+        AnimatedVisibility(open, enter = fadeIn(fade), exit = fadeOut(if (reduceMotion) tween(150) else tween(500))) {
             PipWindow(
-                pip, frame, webContent, pipInput, soundOn, reduceMotion,
+                pip, frame, picture ?: leaving, webContent, pipInput, soundOn, reduceMotion,
                 areaWidth = constraints.maxWidth.toFloat(), areaHeight = constraints.maxHeight.toFloat(),
                 topInset = topInset, bottomInset = bottomInset, onExpand = onExpand, onCollapse = onCollapse, onAttention = onAttention,
                 onClose = onClose,
@@ -194,6 +199,7 @@ private fun ClosedPip(needsYou: Boolean, modifier: Modifier, onReopen: () -> Uni
 private fun PipWindow(
     pip: PipUi,
     frame: Bitmap?,
+    picture: Bitmap?,
     webContent: Boolean,
     pipInput: PipInput?,
     soundOn: Boolean,
@@ -215,8 +221,8 @@ private fun PipWindow(
     val sizeSpec = if (reduceMotion || pinching) snap() else tween<androidx.compose.ui.unit.Dp>(350, easing = Ease)
     val context = LocalContext.current
     val screenAspect = remember { mainScreenAspect(context) }
-    val landscapeFrame = frame != null && frame.width > frame.height
-    val aspect = frame?.let { it.height.toFloat() / it.width } ?: screenAspect
+    val landscapeFrame = picture != null && picture.width > picture.height
+    val aspect = picture?.let { it.height.toFloat() / it.width } ?: screenAspect
     val emptyControl = remember { MutableStateFlow(ManualControl.State.Automatic) }
     val controlState by (pipInput?.controlState ?: emptyControl).collectAsState()
     val showControl = pipInput != null && pip.visible && !pip.closed && !webContent && pip.expanded &&
@@ -498,9 +504,11 @@ private fun PipWindow(
                 Modifier.fillMaxSize().clip(inner).background(EzerTheme.colors.surface),
                 contentAlignment = Alignment.Center,
             ) {
-                if (frame != null) {
-                    val image = remember(frame) { frame.asImageBitmap() }
-                    val fit = fittedSize(frame.width, frame.height, w - insetDp * 2, h - insetDp * 2)
+                if (picture == null) {
+                    Icon(EzerIcons.Screens, null, Modifier.size(20.dp).testTag("pip-no-picture"), tint = EzerTheme.colors.ink3)
+                } else {
+                    val image = remember(picture) { picture.asImageBitmap() }
+                    val fit = fittedSize(picture.width, picture.height, w - insetDp * 2, h - insetDp * 2)
                     Box(
                         Modifier.size(fit.first, fit.second).testTag("pip-frame")
                             .then(when {

@@ -510,7 +510,7 @@ fun ChatWithDrawer(
                 val liveFrame by frames!!.collectAsStateWithLifecycle()
                 var lastFrame by remember(ui.conversationId, runId) { mutableStateOf<Bitmap?>(null) }
                 LaunchedEffect(liveFrame) { liveFrame?.let { lastFrame = it } }
-                val previewFrame = liveFrame ?: lastFrame.takeIf { ui.pip.mode == PipMode.Done }
+                val previewFrame = rememberHeldPicture(liveFrame, ui.conversationId to runId) ?: lastFrame.takeIf { ui.pip.mode == PipMode.Done }
                 val showConversations = { preferConversations = true }
                 val closeScreen = { preferConversations = true; vm.closePip() }
                 if (run != null) InteractiveOperationScreen(run, previewFrame, ui.pip.mode, showConversations, closeScreen)

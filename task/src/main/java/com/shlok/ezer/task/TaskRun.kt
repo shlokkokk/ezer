@@ -507,6 +507,7 @@ class TaskRun(
         handoffUnconsumed()
         c.side.cancel()
         runState._frames.value = null
+        runState.phonePicture = null
         runState._phoneFrames.value = null
         runState._webOpen.value = false
         synchronized(runState.publishLock) { runState.ended = true }
