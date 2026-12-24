@@ -4,7 +4,6 @@ calls/ui/CallSettingsScreen.kt = 897
 cap/phone/shell/ShellService.kt = 745
 cap/web/WebScreen.kt = 906
 capsule/region/RegionEdit.kt = 895
-chat/ui/ChatWithDrawer.kt = 703
 core/agent/AgentLoop.kt = 838
 core/cap/sandbox/SandboxTools.kt = 776
 export/ExportConversationDialog.kt = 763

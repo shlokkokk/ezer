@@ -15,6 +15,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.platform
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.chat
 
@@ -45,11 +46,14 @@ data class DrawerConversation(
     val projectId: String? = null,
     
     val projectName: String? = null,
+
+    /** When it was last used, or 0 for a chat that is not saved yet. */
+    val updatedAt: Long = 0L,
 )
 
 data class ArchiveBatch(val archived: Int, val skipped: Int)
 
-data class ArchiveUndo(val id: String, val title: String)
+data class ArchiveUndo(val id: String, val title: String, val deleted: Boolean = false)
 
 enum class ArchivePeriod { ThisWeek, ThisMonth, Earlier }
 
@@ -88,12 +92,13 @@ internal const val DRAWER_END_KEY = "end"
 internal fun drawerNormalFirstKey(
     sections: DrawerSections,
     showProjectsSection: Boolean,
+    firstDay: ChatDay? = null,
     hasArchiveEntry: Boolean = false,
 ): String = when {
     sections.running.isNotEmpty() -> "h-running"
-    showProjectsSection -> "h-projects"
     sections.pinned.isNotEmpty() -> "h-pinned"
-    sections.recent.isNotEmpty() -> "h-recent"
+    showProjectsSection -> "h-projects"
+    firstDay != null -> "h-${firstDay.name}"
     hasArchiveEntry -> "archive-entry"
     else -> DRAWER_END_KEY
 }
@@ -204,8 +209,34 @@ internal fun drawerEntry(
         s.id, ChatCopy.plainTitle(s.title), subtitle, running, isCurrent, true, time,
         pinned = s.pinnedAt != null, site = s.page?.host, branch = s.branchOf != null,
         archived = s.archivedAt != null, saved = s.updatedAt != 0L, archivedAt = s.archivedAt, target = target,
-        projectId = s.projectId, projectName = projectName,
+        projectId = s.projectId, projectName = projectName, updatedAt = s.updatedAt,
     )
+}
+
+enum class ChatDay { Today, Yesterday, Week, Month, Earlier }
+
+fun chatDay(at: Long, now: Long, zone: ZoneId = ZoneId.systemDefault()): ChatDay {
+    if (at == 0L) return ChatDay.Today
+    val days = Instant.ofEpochMilli(now).atZone(zone).toLocalDate().toEpochDay() - Instant.ofEpochMilli(at).atZone(zone).toLocalDate().toEpochDay()
+    return when {
+        days <= 0L -> ChatDay.Today
+        days == 1L -> ChatDay.Yesterday
+        days < 7L -> ChatDay.Week
+        days < 30L -> ChatDay.Month
+        else -> ChatDay.Earlier
+    }
+}
+
+/** The chats by day, newest first. A day without chats is left out. */
+fun chatDays(rows: List<DrawerConversation>, now: Long, zone: ZoneId = ZoneId.systemDefault()): List<Pair<ChatDay, List<DrawerConversation>>> =
+    rows.groupBy { chatDay(it.updatedAt, now, zone) }.toSortedMap().toList()
+
+fun chatDayLabel(day: ChatDay): String = when (day) {
+    ChatDay.Today -> S.chat.drawerDayToday
+    ChatDay.Yesterday -> S.platform.drawerYesterday
+    ChatDay.Week -> S.chat.drawerDayWeek
+    ChatDay.Month -> S.chat.drawerDayMonth
+    ChatDay.Earlier -> S.chat.drawerDayEarlier
 }
 
 fun archivePeriod(at: Long, now: Long, zone: ZoneId = ZoneId.systemDefault()): ArchivePeriod {

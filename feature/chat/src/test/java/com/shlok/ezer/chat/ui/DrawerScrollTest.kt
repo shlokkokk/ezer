@@ -20,9 +20,10 @@ class DrawerScrollTest {
         val empty = DrawerSections(emptyList(), emptyList())
         assertEquals(DRAWER_END_KEY, drawerNormalFirstKey(empty, showProjectsSection = false))
         assertEquals("archive-entry", drawerNormalFirstKey(empty, showProjectsSection = false, hasArchiveEntry = true))
-        assertEquals("h-recent", drawerNormalFirstKey(DrawerSections(emptyList(), listOf(row("c1"))), showProjectsSection = false))
+        assertEquals("h-Today", drawerNormalFirstKey(DrawerSections(emptyList(), listOf(row("c1"))), showProjectsSection = false, firstDay = ChatDay.Today))
         assertEquals("h-pinned", drawerNormalFirstKey(DrawerSections(emptyList(), listOf(row("c1")), pinned = listOf(row("p1"))), showProjectsSection = false))
-        assertEquals("h-projects", drawerNormalFirstKey(DrawerSections(emptyList(), listOf(row("c1")), pinned = listOf(row("p1"))), showProjectsSection = true))
+        assertEquals("h-pinned", drawerNormalFirstKey(DrawerSections(emptyList(), listOf(row("c1")), pinned = listOf(row("p1"))), showProjectsSection = true))
+        assertEquals("h-projects", drawerNormalFirstKey(DrawerSections(emptyList(), listOf(row("c1"))), showProjectsSection = true, firstDay = ChatDay.Today))
         assertEquals("h-running", drawerNormalFirstKey(DrawerSections(listOf(row("r1")), listOf(row("c1"))), showProjectsSection = true))
     }
 

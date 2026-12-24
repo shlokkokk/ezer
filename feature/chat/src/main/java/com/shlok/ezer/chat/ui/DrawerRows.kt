@@ -78,6 +78,8 @@ internal fun ConversationEntry(
     showProjectMark: Boolean = false,
     
     indent: Dp = 0.dp,
+    modifier: Modifier = Modifier,
+    swipe: ((DrawerConversation, SwipeAct) -> Boolean)? = null,
 ) {
     val c = EzerTheme.colors
     val deletable = item.id != null
@@ -86,7 +88,7 @@ internal fun ConversationEntry(
     val bounds = remember { mutableStateOf(Rect.Zero) }
     val row: @Composable () -> Unit = {
         Column(
-            Modifier.padding(start = DrawerRowOuter + indent, end = DrawerRowOuter).fillMaxWidth()
+            Modifier.drawerArrives().padding(start = DrawerRowOuter + indent, end = DrawerRowOuter).fillMaxWidth()
                 .onGloballyPositioned { bounds.value = Rect(it.positionInWindow(), it.size.toSize()) }
                 .background(c.bg, NavShape)
                 .then(if (item.current) Modifier.background(c.fill, NavShape) else Modifier)
@@ -114,7 +116,7 @@ internal fun ConversationEntry(
             }
         }
     }
-    row()
+    SwipeRow(enabled = swipe != null && !selecting && item.id != null && !item.running, onAct = { swipe?.invoke(item, it) == true }, modifier) { row() }
 }
 
 @Composable

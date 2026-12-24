@@ -92,7 +92,7 @@ internal fun ProjectGroupHeader(
     val haptic = LocalHapticFeedback.current
     val bounds = remember { mutableStateOf(Rect.Zero) }
     Row(
-        Modifier.padding(horizontal = DrawerRowOuter).fillMaxWidth()
+        Modifier.drawerArrives().padding(horizontal = DrawerRowOuter).fillMaxWidth()
             .onGloballyPositioned { bounds.value = Rect(it.positionInWindow(), it.size.toSize()) }
             .clip(NavShape)
             .combinedClickable(
