@@ -9,8 +9,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -93,6 +95,26 @@ class PageBackTest {
         compose.runOnUiThread { backs.onBackPressed() }
         shows("Settings")
         assertEquals(1, stack.size)
+    }
+
+    /** From the second time back on, the page below was drawn over the one under the finger, and both could be read at once. */
+    @Test
+    fun thePageUnderTheFingerStaysAboveAlsoTheSecondTime() {
+        show()
+        fun held(): ByteArray = java.io.ByteArrayOutputStream().also { out ->
+            compose.onRoot().captureToImage().asAndroidBitmap().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
+        }.toByteArray()
+        pull(1f)
+        val first = held()
+        compose.runOnUiThread { backs.dispatchOnBackCancelled() }
+        shows("Voice and calls")
+
+        compose.runOnUiThread { stack = stack + "Deeper" }
+        compose.waitForIdle()
+        compose.runOnUiThread { backs.onBackPressed() }
+        shows("Voice and calls")
+        pull(1f)
+        org.junit.Assert.assertArrayEquals(first, held())
     }
 
     @Test

@@ -107,6 +107,7 @@ fun <T> NavSlide(
     }
     val shown = LocalPageShown.current
     val moving = remember { SeekableTransitionState(targetState) }
+    val ground = remember { depth(targetState) }
     var pulled by remember { mutableStateOf(false) }
     LaunchedEffect(targetState, reduce) {
         val began = System.nanoTime()
@@ -141,15 +142,20 @@ fun <T> NavSlide(
     FlightLayer(modifier) { inner ->
         rememberTransition(moving, label = "nav-slide").AnimatedContent(
             modifier = inner,
+            // The deeper page is always above. A place given per move would be the same for two pages after going back twice.
+            // The first page has no place of its own, so all others are counted from it.
             transitionSpec = {
-                val forward = depth(targetState) >= depth(initialState)
+                // While the finger pulls, this is the page before. The parameter of the same name is still the open one.
+                val to = depth(this.targetState)
+                val forward = to >= depth(initialState)
                 if (reduce) ContentTransform(fadeIn(snap()), fadeOut(snap()), sizeTransform = null)
-                else if (pulled) pageAside() else pageChange(forward)
+                else (if (pulled) pageAside() else pageChange(forward)).apply { targetContentZIndex = (to - ground).toFloat() }
             },
             contentKey = { if (states != null) pageKey(it) else it },
         ) { page ->
             val current = if (states != null) pageKey(page) == pageKey(targetState) else page == targetState
-            val arrival = transition.animateFloat({ if (reduce) snap() else EzerMotion.arrive() }, label = "arrival") { it.arrived }
+            // The finger moves along the whole length of the change. Anything longer than the page itself would let it fade while still held.
+            val arrival = transition.animateFloat({ if (reduce || pulled) snap() else EzerMotion.arrive() }, label = "arrival") { it.arrived }
             CompositionLocalProvider(LocalPageShown provides (shown && current), LocalPageArrival provides arrival.takeUnless { reduce || pulled }) {
                 Box(if (pulled && page == moving.currentState) Modifier.heldPage() else Modifier, propagateMinConstraints = true) {
                     if (states != null) states.holder.SaveableStateProvider(pageKey(page)) { content(page) }
@@ -179,10 +185,10 @@ private fun pageChange(forward: Boolean): ContentTransform {
     // Every page fills the window, so there is no size to animate, and the old page can go as soon as it is gone.
     return if (forward) ContentTransform(
         slideInHorizontally(slide) { it / PAGE_STEP } + fadeIn(fade),
-        slideOutHorizontally(slide) { -it / PAGE_STEP } + fadeOut(fade), targetContentZIndex = 1f, sizeTransform = null,
+        slideOutHorizontally(slide) { -it / PAGE_STEP } + fadeOut(fade), sizeTransform = null,
     ) else ContentTransform(
         slideInHorizontally(slide) { -it / PAGE_STEP } + fadeIn(fade),
-        slideOutHorizontally(slide) { it / PAGE_STEP } + fadeOut(fade), targetContentZIndex = -1f, sizeTransform = null,
+        slideOutHorizontally(slide) { it / PAGE_STEP } + fadeOut(fade), sizeTransform = null,
     )
 }
 
@@ -209,7 +215,7 @@ private fun pageAside(): ContentTransform {
         slideInHorizontally(even()) { -it / PAGE_STEP } + fadeIn(even(), initialAlpha = 0.5f),
         slideOutHorizontally(even()) { it / 3 } + scaleOut(even(), targetScale = 0.85f) +
             fadeOut(tween(PULL_MS - FADE_AFTER_MS, FADE_AFTER_MS, LinearEasing)),
-        targetContentZIndex = -1f, sizeTransform = null,
+        sizeTransform = null,
     )
 }
 
