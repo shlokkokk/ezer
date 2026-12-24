@@ -1,5 +1,6 @@
 package com.shlok.ezer.telegram
 
+import com.shlok.ezer.channel.PendingChannelMessage
 import android.util.Log
 import com.shlok.ezer.channel.ChannelGroupMentions
 import com.shlok.ezer.channel.ChannelInbox
@@ -324,7 +325,7 @@ class TelegramChannel(
     private fun current(account: TelegramAccount, input: ChannelInputSink) =
         store.account() == account && sink === input && store.enabled()
 
-    private suspend fun dispatchPending(pending: PendingTelegramMessage, account: TelegramAccount, input: ChannelInputSink) {
+    private suspend fun dispatchPending(pending: PendingChannelMessage, account: TelegramAccount, input: ChannelInputSink) {
         if (!current(account, input) || !store.accepts(pending.peer, account)) return
         inbox.dispatch(pending, input, acknowledge = { if (current(account, input)) store.acknowledge(pending.messageId, account) })
     }

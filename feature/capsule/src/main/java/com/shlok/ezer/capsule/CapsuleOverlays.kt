@@ -60,7 +60,7 @@ internal fun CapsuleController.CardOverlay() {
                 } else CapsuleCard(
                     c, preview, zoomed, actions, { elapsed(it) }, input = inputUi, thread = thread, height = height, onHandle = ::onHandle,
                     queuedCount = CapsuleCards.conversationOf(c)?.let { id ->
-                        followUps.count { it.conversationId == id && !it.claimed && it.source == com.shlok.ezer.task.QueuedSource.Explicit }
+                        followUps.count { it.conversationId == id && !it.claimed && it.source == com.shlok.ezer.contracts.QueuedSource.Explicit }
                     } ?: 0,
                     onQueued = { CapsuleCards.conversationOf(c)?.let(::open) },
                 )

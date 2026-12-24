@@ -11,7 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.shlok.ezer.task.QueuedFollowUp
+import com.shlok.ezer.contracts.QueuedFollowUp
 import com.shlok.ezer.ui.theme.EzerTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule

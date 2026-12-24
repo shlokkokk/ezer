@@ -1,5 +1,7 @@
 package com.shlok.ezer.task
 
+import com.shlok.ezer.contracts.QueuedFollowUp
+import com.shlok.ezer.contracts.QueuedSource
 import com.shlok.ezer.diag.EzerLog
 import android.os.Build
 import com.shlok.ezer.contracts.ConversationOps

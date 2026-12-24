@@ -1,4 +1,5 @@
 package com.shlok.ezer.chat.ui
+import com.shlok.ezer.chat.ChatTarget
 import com.shlok.ezer.chat.CurrentChat
 import com.shlok.ezer.chat.DeleteBatch
 import com.shlok.ezer.chat.DeleteImpact

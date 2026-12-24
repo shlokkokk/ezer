@@ -1,5 +1,6 @@
 package com.shlok.ezer.telegram
 
+import com.shlok.ezer.channel.PendingChannelMessage
 import com.shlok.ezer.channel.ChannelGroups
 import com.shlok.ezer.core.cap.telegram.TelegramAccount
 import com.shlok.ezer.core.cap.telegram.TelegramUpdate
@@ -11,7 +12,6 @@ import kotlinx.serialization.json.Json
 import java.io.File
 import java.util.UUID
 
-typealias PendingTelegramMessage = com.shlok.ezer.channel.PendingChannelMessage
 
 @Serializable
 data class SavedTelegramImage(val path: String, val bytes: Long, val sha256: String) : TelegramImageSource
@@ -24,7 +24,7 @@ private data class TelegramState(
     val enabled: Boolean = false,
     val offset: Long = 0L,
     val threads: Map<String, String> = emptyMap(),
-    val pending: List<PendingTelegramMessage> = emptyList(),
+    val pending: List<PendingChannelMessage> = emptyList(),
     val recentSources: List<IndexedTelegramMessage> = emptyList(),
     val acknowledgedMessages: List<String> = emptyList(),
     val bufferedAlbumUpdates: List<TelegramUpdate> = emptyList(),
@@ -148,7 +148,7 @@ class TelegramStore(
         }
         val next = state.copy(
             recentSources = sources,
-            pending = state.pending + PendingTelegramMessage(messageId, peer, text, replyToAskId, noticeOnly, requireMatchingAsk),
+            pending = state.pending + PendingChannelMessage(messageId, peer, text, replyToAskId, noticeOnly, requireMatchingAsk),
             acknowledgedMessages = (state.acknowledgedMessages.filterNot { it in alsoHandled } + alsoHandled)
                 .takeLast(MAX_ACKNOWLEDGED_MESSAGES),
         )
@@ -162,7 +162,7 @@ class TelegramStore(
         return state.recentSources.lastOrNull { it.threadId == peer.threadId && it.messageId == messageId }?.images
     }
 
-    @Synchronized fun pending(): List<PendingTelegramMessage> = state.pending
+    @Synchronized fun pending(): List<PendingChannelMessage> = state.pending
 
     @Synchronized fun acknowledge(
         messageId: String,

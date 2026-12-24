@@ -45,10 +45,10 @@ import com.shlok.ezer.settings.Problem
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.settings.SystemStatus
 import com.shlok.ezer.takeover.Takeover
-import com.shlok.ezer.task.SteerNote
-import com.shlok.ezer.task.SteerState
-import com.shlok.ezer.task.QueuedFollowUp
-import com.shlok.ezer.task.QueuedSource
+import com.shlok.ezer.contracts.SteerNote
+import com.shlok.ezer.contracts.SteerState
+import com.shlok.ezer.contracts.QueuedFollowUp
+import com.shlok.ezer.contracts.QueuedSource
 import com.shlok.ezer.chat.ui.PipPhysics.Corner
 import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.core.agent.AttachedPage

@@ -38,7 +38,7 @@ import com.shlok.ezer.takeover.TakeoverQueue
 import com.shlok.ezer.chat.FollowUpMode
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
-import com.shlok.ezer.ui.ToolLabels
+import com.shlok.ezer.i18n.ToolLabels
 import com.shlok.ezer.voice.HoldTalk
 import com.shlok.ezer.voice.TalkDrop
 import kotlinx.coroutines.CoroutineScope
@@ -76,7 +76,7 @@ class CapsuleController(
     internal var view by mutableStateOf<CapsuleView.Shown?>(null)
     internal var card by mutableStateOf<CardView?>(null)
     
-    internal var followUps by mutableStateOf<List<com.shlok.ezer.task.QueuedFollowUp>>(emptyList())
+    internal var followUps by mutableStateOf<List<com.shlok.ezer.contracts.QueuedFollowUp>>(emptyList())
     internal var preview by mutableStateOf<Bitmap?>(null)
     internal var zoomed by mutableStateOf(false)
     internal var dock by mutableStateOf(flags.capsuleDock())

@@ -590,7 +590,7 @@ internal fun EzerRoot(
             app.chat.openConversation(it)
             nav.reset()
         }, onOpenScreenOff = {
-            nav.push(AppRoute.Settings(SettingsPage.PhoneOps, com.shlok.ezer.settings.ui.SettingsFocusKey.LOCK_SCREEN_TASKS))
+            nav.push(AppRoute.Settings(SettingsPage.PhoneOps, com.shlok.ezer.contracts.SettingsFocusKey.LOCK_SCREEN_TASKS))
         })
         AppRoute.Teach -> TeachScreen(
             app.teach,

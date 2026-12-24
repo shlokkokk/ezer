@@ -960,16 +960,6 @@ reset:
   text: "Reset"
 language_title:
   text: "Language"
-language_prompt_title:
-  text: "Language"
-language_prompt_hint:
-  text: "Choose the language Ezer uses for thinking, step narration, and replies."
-language_search_hint:
-  text: "Search language"
-language_prompt_confirm:
-  text: "Confirm"
-language_prompt_dismiss:
-  text: "Not now"
 language_system:
   text: "Follow system"
 language_uyghur:

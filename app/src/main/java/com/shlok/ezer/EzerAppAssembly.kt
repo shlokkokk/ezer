@@ -28,7 +28,7 @@ internal fun runRecovery(app: EzerApp): RunRecovery {
         TaskService.ensureChannels(app)
         TaskService.notifyDelivery(app, delivery, TaskService.nextResultId())
     }
-    val labels = com.shlok.ezer.ui.ToolLabels()
+    val labels = com.shlok.ezer.i18n.ToolLabels()
     return RunRecovery(app.runStore, app.outbox, { id -> if (id == LocalChannel.ID) local else app.channels.channelFor(id) }, object : TriggerOutcomes {
         override fun interrupted(key: String, reason: String) = TriggerRuntime.interrupted(app, key, reason)
         override fun delivered(key: String) = TriggerRuntime.delivered(app, key)

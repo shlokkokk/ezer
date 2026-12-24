@@ -1,7 +1,6 @@
 package com.shlok.ezer.i18n
 
 import com.shlok.ezer.strings.allEnglishTexts
-import com.shlok.ezer.settings.ui.filterLanguages
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -26,7 +25,7 @@ class StringResourcesTest {
 
     @Test
     fun onlyLanguagesWithATextPackAreOffered() {
-        assertEquals(listOf(AppLanguage.System, AppLanguage.English), filterLanguages(""))
+        assertEquals(listOf(AppLanguage.System, AppLanguage.English), AppLanguage.entries.filter { it.hasUiPack })
         val packs = AppLanguage.entries.filter { it.hasUiPack && it.tag != null && it != AppLanguage.English }
         val folders = com.shlok.ezer.core.RepoSources().allResDirs().flatMap { res ->
             res.listFiles { f -> f.isDirectory && f.name.startsWith("values-") && f.name != "values-night" }

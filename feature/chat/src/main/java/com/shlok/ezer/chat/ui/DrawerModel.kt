@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.chat.ChatTarget
 import com.shlok.ezer.chat.Project
 
 import androidx.compose.runtime.getValue

@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.contracts.SettingsFocusKey
 import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
 import com.shlok.ezer.ui.components.EzerSwitch
 import androidx.compose.ui.semantics.semantics

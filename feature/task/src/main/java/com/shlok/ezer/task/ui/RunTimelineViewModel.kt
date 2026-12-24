@@ -15,7 +15,7 @@ import java.io.File
 import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.i18n.TaskUiCopy
 import com.shlok.ezer.i18n.TaskStatusCopy
-import com.shlok.ezer.ui.ToolLabels
+import com.shlok.ezer.i18n.ToolLabels
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.data
 import com.shlok.ezer.strings.design

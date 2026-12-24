@@ -6,8 +6,8 @@ import com.shlok.ezer.cap.phone.setup.PhoneSetupPrompt
 import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
-import com.shlok.ezer.task.SteerNote
-import com.shlok.ezer.task.SteerState
+import com.shlok.ezer.contracts.SteerNote
+import com.shlok.ezer.contracts.SteerState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

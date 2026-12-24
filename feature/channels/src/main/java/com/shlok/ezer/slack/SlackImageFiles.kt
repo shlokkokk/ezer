@@ -18,12 +18,11 @@ import java.io.File
 import java.io.InputStream
 
 interface SlackImages {
-    suspend fun saveIncoming(botToken: String, message: SlackMessage, peer: ChannelPeer, maxBytes: Long): List<SavedSlackImage>
+    suspend fun saveIncoming(botToken: String, message: SlackMessage, peer: ChannelPeer, maxBytes: Long): List<SavedChannelImage>
     suspend fun verify(peer: ChannelPeer, image: Delivery.Image): Boolean
     suspend fun read(peer: ChannelPeer, image: Delivery.Image): ByteArray
 }
 
-typealias SavedSlackImage = SavedChannelImage
 
 class StoredSlackImages(
     private val remote: StoredRemoteImages,
@@ -45,7 +44,7 @@ class StoredSlackImages(
         download,
     )
 
-    override suspend fun saveIncoming(botToken: String, message: SlackMessage, peer: ChannelPeer, maxBytes: Long): List<SavedSlackImage> {
+    override suspend fun saveIncoming(botToken: String, message: SlackMessage, peer: ChannelPeer, maxBytes: Long): List<SavedChannelImage> {
         val images = message.files.filter { it.isImage() }.mapIndexed { index, f ->
             val prefix = StoredRemoteImages.safeName(f.id.ifBlank { index.toString() }, "file").take(32)
             val clean = StoredRemoteImages.safeName(f.name, "img.jpg")

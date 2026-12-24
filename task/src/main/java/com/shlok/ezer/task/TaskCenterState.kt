@@ -1,5 +1,7 @@
 package com.shlok.ezer.task
 
+import com.shlok.ezer.contracts.SteerNote
+import com.shlok.ezer.contracts.SteerState
 import android.graphics.Bitmap
 import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.agent.TaskState
@@ -17,11 +19,9 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 
-typealias SteerState = com.shlok.ezer.contracts.SteerState
 
 val SteerState.unconsumed: Boolean get() = this == SteerState.Pending || this == SteerState.Received
 
-typealias SteerNote = com.shlok.ezer.contracts.SteerNote
 
 internal fun remoteSteers(notes: List<SteerNote>, finished: Boolean = false): List<RemoteSteer> = notes.filter { it.remote }.map {
     RemoteSteer(it.id, when (it.state) {

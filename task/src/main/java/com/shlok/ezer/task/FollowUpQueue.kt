@@ -1,5 +1,7 @@
 package com.shlok.ezer.task
 
+import com.shlok.ezer.contracts.QueuedFollowUp
+import com.shlok.ezer.contracts.QueuedSource
 import com.shlok.ezer.core.run.Attendance
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.RunOrigin
@@ -20,9 +22,7 @@ import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import java.io.File
 
-typealias QueuedSource = com.shlok.ezer.contracts.QueuedSource
 
-typealias QueuedFollowUp = com.shlok.ezer.contracts.QueuedFollowUp
 
 interface FollowUpQueueStore {
     fun load(): List<QueuedFollowUp>

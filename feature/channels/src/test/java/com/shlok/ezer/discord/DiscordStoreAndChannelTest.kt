@@ -1,5 +1,6 @@
 package com.shlok.ezer.discord
 
+import com.shlok.ezer.channel.SavedChannelImage
 import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.cap.discord.DiscordApi
 import com.shlok.ezer.core.cap.discord.DiscordAttachment
@@ -60,8 +61,8 @@ class DiscordStoreAndChannelTest {
     )
 
     private fun images(fail: Boolean) = object : DiscordImages {
-        override suspend fun saveIncoming(message: DiscordMessage, peer: ChannelPeer, maxBytes: Long): List<SavedDiscordImage> =
-            if (fail) throw IOException("too large") else listOf(SavedDiscordImage("/workspace/inbox/discord_${message.id}.png", 10L))
+        override suspend fun saveIncoming(message: DiscordMessage, peer: ChannelPeer, maxBytes: Long): List<SavedChannelImage> =
+            if (fail) throw IOException("too large") else listOf(SavedChannelImage("/workspace/inbox/discord_${message.id}.png", 10L))
         override suspend fun verify(peer: ChannelPeer, image: Delivery.Image) = false
         override suspend fun read(peer: ChannelPeer, image: Delivery.Image) = ByteArray(0)
     }
@@ -73,8 +74,8 @@ class DiscordStoreAndChannelTest {
 
     
     private fun everyImageSaved() = object : DiscordImages {
-        override suspend fun saveIncoming(message: DiscordMessage, peer: ChannelPeer, maxBytes: Long): List<SavedDiscordImage> =
-            message.imageAttachments().mapIndexed { index, _ -> SavedDiscordImage("/workspace/inbox/discord_${message.id}_$index.png", 10L) }
+        override suspend fun saveIncoming(message: DiscordMessage, peer: ChannelPeer, maxBytes: Long): List<SavedChannelImage> =
+            message.imageAttachments().mapIndexed { index, _ -> SavedChannelImage("/workspace/inbox/discord_${message.id}_$index.png", 10L) }
         override suspend fun verify(peer: ChannelPeer, image: Delivery.Image) = false
         override suspend fun read(peer: ChannelPeer, image: Delivery.Image) = ByteArray(0)
     }
@@ -451,7 +452,7 @@ class DiscordStoreAndChannelTest {
             val store = DiscordStore(tmp.newFolder(), passthroughCipher).apply { saveAccount(sampleAccount()) }
             store.groups.set(ChannelGroupPolicy(allowGroupMentions = true))
             val sent = object : DiscordImages {
-                override suspend fun saveIncoming(message: DiscordMessage, peer: ChannelPeer, maxBytes: Long): List<SavedDiscordImage> = emptyList()
+                override suspend fun saveIncoming(message: DiscordMessage, peer: ChannelPeer, maxBytes: Long): List<SavedChannelImage> = emptyList()
                 override suspend fun verify(peer: ChannelPeer, image: Delivery.Image) = true
                 override suspend fun read(peer: ChannelPeer, image: Delivery.Image) = byteArrayOf(1, 2, 3)
             }
