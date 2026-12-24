@@ -285,7 +285,7 @@ class ChatCopyTest {
     }
 
     @Test fun placeholderFollowsTheComposer() {
-        assertEquals(ChatCopy.EMPTY_PROMPT, ChatCopy.placeholder(ComposerMode.Idle, hasHistory = false))
+        assertEquals("Describe a task", ChatCopy.placeholder(ComposerMode.Idle, hasHistory = false))
         assertEquals("Say something more…", ChatCopy.placeholder(ComposerMode.Idle, hasHistory = true))
         assertEquals("Answer Ezer’s question", ChatCopy.placeholder(ComposerMode.Answer, hasHistory = true))
         assertEquals("Add or change details…", ChatCopy.placeholder(ComposerMode.Busy, hasHistory = true))
