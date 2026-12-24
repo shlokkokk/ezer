@@ -9,7 +9,7 @@ Path abbreviations: `core/…` = `core/src/main/kotlin/com/shlok/ezer/core/`, `a
 The repository has twenty-five Gradle modules:
 
 - `:core`: pure Kotlin (JVM), with no Android dependency. The main loop, tools, platform-independent parts of capabilities, context, verification, memory, knowledge, triggers and run records live here, and can run on a computer with unit tests and fake models. Prompts and built-in knowledge and skills are its resources (`core/src/main/resources/`).
-- `:platform`: small Android helpers every feature may use: logs and crash records (`diag/`), UI language and text (`i18n/`), downloads (`download/`), and helpers for contexts, links and file viewing (`platform/`). It depends only on `:core`. Texts these packages need live in its own `res/values/`; code in another module imports its `R` class under the name PlatformR.
+- `:platform`: small Android helpers every feature may use: logs and crash records (`diag/`), UI language and text (`i18n/`, and `strings/`, which replaces it), downloads (`download/`), and helpers for contexts, links and file viewing (`platform/`). It depends only on `:core`. Texts these packages need live in its own `res/values/`; code in another module imports its `R` class under the name PlatformR.
 - `:contracts`: interfaces and plain types that let one part of the app use another without knowing it (`contracts/`), such as `TaskControl` or `Appearance`. No logic, no texts, no storage. It depends only on `:core`.
 - `:design`: how Ezer looks: colors, type, motion and icons (`ui/theme/`), shared components (`ui/components/`), Markdown and page layout (`ui/`). No settings, storage or navigation; the app hands it the appearance to draw.
 - `:data`: everything that owns files on the phone: chats and projects (`chat/`), settings, model services and keys (`settings/`), run records (`record/`) and app knowledge files (`knowledge/`). No screens.
@@ -251,6 +251,7 @@ In `:platform` (`platform/…`):
 | `diag/` | Logs, crash records and startup times |
 | `download/` | The generic verified downloader (`VerifiedDownload`) and download address allowlist (`DownloadUrls`), shared by app updates and offline voice packs |
 | `i18n/` | UI language and text |
+| `strings/` | The texts of modules that have a `strings/en.yaml`: `Strings` holds the language of right now, English is part of the code. The build makes `S.<module>.<text>` out of the file (`GenerateStrings` in `build-logic`) |
 
 `ui/` holds only globally shared pieces: `MainActivity`, `Navigation`, `components/`, `theme/`, `viewer/`, `terminal/` (terminal page) and Markdown rendering.
 The top-level `EzerApp` is only a container: it creates one instance of each service shared in the process. Assembly of the chat page `ChatViewModel` is in `chat/ChatAssembly.kt`, audio, video, read aloud and video covers played locally in chat are in `media/ChatMedia.kt`, and cleanup of leftovers from the previous process and one-time housekeeping at startup are a list in `StartupChores.kt`, each running separately in the background so one failure does not affect the others.

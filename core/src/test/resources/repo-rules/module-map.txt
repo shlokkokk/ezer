@@ -4,6 +4,7 @@
 # Platform
 diag                 platform
 i18n                 platform
+strings              platform
 platform             platform
 download             platform
 
