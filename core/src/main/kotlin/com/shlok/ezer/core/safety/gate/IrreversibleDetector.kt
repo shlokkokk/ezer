@@ -60,7 +60,7 @@ object IrreversibleDetector {
         "failed", "pending", "record", "records", "code", "status", "policy")
 
     
-    val EXACT_PAY = listOf("topup", "recharge", "withdraw", "cashout", "addfunds", "sendtip", "tip", "paybill", "donate", "donation", "transfer")
+    val EXACT_PAY = listOf("topup", "recharge", "withdraw", "cashout", "addfunds", "addmoney", "sendtip", "tip", "paybill", "donate", "donation", "transfer")
     private val EXACT_PAY_FORMS = EXACT_PAY.flatMap { listOf(it, "confirm$it", "now$it", "${it}now") }.toSet()
 
     
@@ -110,7 +110,7 @@ object IrreversibleDetector {
 
     
     val GENERIC = listOf("ok", "okay", "yes", "confirm", "done", "proceed")
-    private val AMOUNT = Regex("[¥$€£₹]\\s*\\d|\\d+(\\.\\d+)?\\s*(?:usd|eur|gbp|inr|dollars?|rupees?)\\b", RegexOption.IGNORE_CASE)
+    private val AMOUNT = Regex(MoneyText.BEFORE + "\\s*\\d|\\d+(\\.\\d+)?\\s*(?i:usd|eur|gbp|inr|dollars?|rupees?)\\b")
     
     val TOTAL_LABEL = Regex("(?<![\\p{L}\\p{N}-])(?<!sub )(?:total|amount due|balance due|amount payable|you pay)(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
     private val TRANSFER = Regex("^\\s*transfer(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
@@ -543,9 +543,18 @@ object IrreversibleDetector {
     private fun sendLike(name: String): Boolean = PREFIX_WORDS.getValue(IrrevAction.send).any { startsAction(name, it) }
 
     
+    private val SLIDE_TO = Regex("^\\W*(?:slide|swipe|drag)\\s+(?:right\\s+)?to\\s+", RegexOption.IGNORE_CASE)
+
+    /** "Swipe to pay" is a button that is pressed by swiping. The handle is often its own element, so the whole row counts. */
+    private fun slideHit(s: ScreenSnapshot, y: Int): Irreversible? = rowElements(s, y).firstNotNullOfOrNull { e ->
+        val name = e.name.trim()
+        if (SLIDE_TO.containsMatchIn(name)) matchName(name.replace(SLIDE_TO, ""), s, e)?.let { Irreversible(it, name) } else null
+    }
+
     private fun swipeHit(args: JsonObject, s: ScreenSnapshot?): Irreversible? {
         val (sx, sy) = horizontal(args) ?: return null
         s ?: return null
+        slideHit(s, sy)?.let { return it }
         if (s.elements.any { it.scrollable && contains(it, sx, sy) && height(it) < CAROUSEL_MAX_HEIGHT }) return null
         val row = s.elements.filter { contains(it, sx, sy) && it.clickable && !it.scrollable && width(it) >= ROW_MIN_WIDTH }
             .minByOrNull(::area) ?: return null

@@ -10,6 +10,7 @@ import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.task.OutboxOwner
 import com.shlok.ezer.task.TaskCenterState
 import com.shlok.ezer.task.TaskService
+import com.shlok.ezer.task.replyAskClosed
 import com.shlok.ezer.task.replyStopped
 
 fun channelTaskGateway(context: Context, owners: OwnerIdentity, channel: () -> Channel): ChannelGateway {
@@ -36,6 +37,8 @@ fun channelTaskGateway(context: Context, owners: OwnerIdentity, channel: () -> C
             override suspend fun stop(runId: RunId) = TaskService.cancel(context, runId.value)
             override suspend fun stopThread(peer: ChannelPeer, messageId: String, text: String) =
                 replyStopped(outbox, channel(), peer, messageId, TaskService.stopChannelThread(context, peer))
+
+            override suspend fun askClosed(peer: ChannelPeer, messageId: String) = replyAskClosed(outbox, channel(), peer, messageId)
 
             override suspend fun cancelAsk(threadId: String) {
                 val run = taskState.asking(threadId) ?: return

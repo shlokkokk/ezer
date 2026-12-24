@@ -415,8 +415,15 @@ class MiniAppStore(
         val high = BatchNumbers.high(db(id))
         closeDbs(id)
         val target = dbFile(id)
-        (sidecars(target) + target).forEach(File::delete)
-        source.copyTo(target)
+        // The data in use stays until the copy is complete, so dying halfway never leaves the mini app without data.
+        val copy = File(target.parentFile, target.name + ".restoring")
+        try {
+            source.copyTo(copy, overwrite = true)
+            sidecars(target).forEach(File::delete)
+            Files.move(copy.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+        } finally {
+            copy.delete()
+        }
         val db = db(id)
         db.tx {
             db.exec("DELETE FROM _ezer_meta WHERE key = ?", listOf(SNAPSHOT_AT))

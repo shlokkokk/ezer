@@ -23,12 +23,17 @@ internal class ShellSystemAudio(private val context: Context) {
     fun open(seconds: Int): Pair<ParcelFileDescriptor, Bundle> {
         val secs = seconds.coerceIn(1, MAX_SECONDS)
         var source = "playback_capture"
-        val record = runCatching { playbackCapture() }.getOrElse { e ->
+        var projection: MediaProjection? = null  // one per recording: two tasks can record at the same time
+        val record = runCatching { playbackCapture { projection = it } }.getOrElse { e ->
             EzerLog.w(TAG, "playback capture unavailable, trying submix", e)
             source = "submix"
             submix()
         }
-        check(record.state == AudioRecord.STATE_INITIALIZED) { "AudioRecord did not initialize." }
+        if (record.state != AudioRecord.STATE_INITIALIZED) {
+            record.release()
+            projection?.let { p -> runCatching { p.stop() } }
+            error("AudioRecord did not initialize.")
+        }
         val pipe = ParcelFileDescriptor.createPipe()
         thread(name = "ezer-system-audio", isDaemon = true) {
             val total = secs * RATE * FRAME
@@ -51,21 +56,19 @@ internal class ShellSystemAudio(private val context: Context) {
             } finally {
                 runCatching { record.stop() }
                 record.release()
-                projection?.let { runCatching { it.stop() } }
-                projection = null
+                projection?.let { p -> runCatching { p.stop() } }
             }
         }
         return pipe[0] to Bundle().apply { putString("source", source); putInt("seconds", secs) }
     }
 
-    private var projection: MediaProjection? = null
 
     private fun format() = AudioFormat.Builder()
         .setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_IN_STEREO).build()
 
     private fun bufferSize() = maxOf(AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_STEREO, AudioFormat.ENCODING_PCM_16BIT), RATE / 5 * FRAME)
 
-    private fun playbackCapture(): AudioRecord {
+    private fun playbackCapture(opened: (MediaProjection) -> Unit): AudioRecord {
         val sm = Class.forName("android.os.ServiceManager").getMethod("getService", String::class.java)
             .invoke(null, "media_projection") as IBinder
         val mgr = Class.forName("android.media.projection.IMediaProjectionManager\$Stub")
@@ -82,7 +85,7 @@ internal class ShellSystemAudio(private val context: Context) {
             c.parameterTypes.size >= 2 && c.parameterTypes[0] == Context::class.java && c.parameterTypes[1] == implClass
         }.apply { isAccessible = true }
         val p = (if (ctor.parameterTypes.size == 2) ctor.newInstance(context, impl) else ctor.newInstance(context, impl, null)) as MediaProjection
-        projection = p
+        opened(p)
         val config = AudioPlaybackCaptureConfiguration.Builder(p)
             .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
             .addMatchingUsage(AudioAttributes.USAGE_GAME)

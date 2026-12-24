@@ -107,8 +107,8 @@ object Redactor {
     private val CODE_WORD = Regex("""(?i:\b(?:code|otp|passcode|pin|2fa|verification|verify|sms|password)\b)""")
     
     private val CODE_DIGITS = Regex(
-        """(?<!\b(?i:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec|january|february|march|april|june|july|august|september|october|november|december),? )(?<![\d.¥$€£])(?<!\d,)(?<![¥$€£] )\d(?:[ \-]?\d){3,7}(?!\d)(?!\.\d)(?!,\d{3}(?!\d))""" +
-            """(?!\s*(?:℃|°|%|‰|[¥$€£]|(?i:km|kg|mb|gb|kb|ms|cm|mm|mah|rmb|usd|cny|eur|gbp|inr|min|mins|minutes|hours|hrs|sec|secs|seconds|days|months|years|times|people|items|meters|miles|lbs|g)\b))""",
+        """(?<!\b(?i:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec|january|february|march|april|june|july|august|september|october|november|december),? )(?<![\d.¥$€£₹])(?<!\d,)(?<![¥$€£₹] )\d(?:[ \-]?\d){3,7}(?!\d)(?!\.\d)(?!,\d{3}(?!\d))""" +
+            """(?!\s*(?:℃|°|%|‰|[¥$€£₹]|(?i:km|kg|mb|gb|kb|ms|cm|mm|mah|rmb|usd|cny|eur|gbp|inr|min|mins|minutes|hours|hrs|sec|secs|seconds|days|months|years|times|people|items|meters|miles|lbs|g)\b))""",
     )
     
     private const val CODE_WINDOW = 24

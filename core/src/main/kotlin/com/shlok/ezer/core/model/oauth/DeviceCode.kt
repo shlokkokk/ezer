@@ -157,14 +157,19 @@ suspend fun awaitDeviceGrant(
                 sleep(intervalMs.coerceAtMost((deadline - now()).coerceAtLeast(0)))
             }
             is DevicePoll.Tokens -> return r.tokens
-            is DevicePoll.Rejected -> throw AccountSignInException(
-                when {
-                    r.code == "expired_token" -> AccountSignInFailure.Expired
-                    r.code == "access_denied" || r.code == "authorization_denied" -> AccountSignInFailure.Denied
-                    else -> AccountSignInFailure.Rejected
-                },
-                r.code,
-            )
+            is DevicePoll.Rejected -> {
+                // An odd answer in between, such as a proxy's error page, is no refusal by the user or the service.
+                if (r.terminal || ++failures >= MAX_POLL_FAILURES) throw AccountSignInException(
+                    when {
+                        r.code == "expired_token" -> AccountSignInFailure.Expired
+                        r.code == "access_denied" || r.code == "authorization_denied" -> AccountSignInFailure.Denied
+                        else -> AccountSignInFailure.Rejected
+                    },
+                    r.code,
+                )
+                sleep(intervalMs.coerceAtMost((deadline - now()).coerceAtLeast(0)))
+                continue
+            }
             is DevicePoll.Failed -> {
                 if (++failures >= MAX_POLL_FAILURES) throw AccountSignInException(AccountSignInFailure.Network, cause = r.error)
                 sleep(intervalMs.coerceAtMost((deadline - now()).coerceAtLeast(0)))

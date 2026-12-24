@@ -239,4 +239,17 @@ class RelayClientTest {
         client.stop(); reconnect.trySend(Unit)
         assertEquals(RelayState.Off, client.state.value)
     }
+
+    @Test fun connectionsThatKeepBeingReplacedWaitLongerEachTime() = runBlocking {
+        val waits = Channel<Long>(Channel.UNLIMITED)
+        val sockets = List(4) { socket() }
+        server.start()
+        relay = RelayClient(scope, { HttpResponse.empty(202) }, allowLoopbackHttp = true, reconnectDelay = { waits.send(it) }).also {
+            it.start(RelayPairing(server.url("/").newBuilder().host("127.0.0.1").build().toString(), "d".repeat(43)))
+        }
+        withTimeout(5_000) {
+            sockets.forEach { it.await().close(1001, "replaced") }
+            assertEquals(listOf(2L, 4L, 8L, 16L), List(4) { waits.receive() / 1_000 })
+        }
+    }
 }

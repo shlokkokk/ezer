@@ -123,7 +123,7 @@ The Apache Software Foundation (https://www.apache.org/).
 ## Kotlin standard library
 
 - Project: https://kotlinlang.org/
-- Artifacts: `org.jetbrains.kotlin:kotlin-stdlib:2.1.20`, `kotlin-stdlib-common:2.1.20`, `kotlin-stdlib-jdk7:1.9.10`,
+- Artifacts: `org.jetbrains.kotlin:kotlin-stdlib:2.5.0`, `kotlin-stdlib-common:2.5.0`, `kotlin-stdlib-jdk7:1.9.10`,
   `kotlin-stdlib-jdk8:1.9.10`;`org.jetbrains:annotations:23.0.0`
 - License: Apache-2.0 (per their respective POMs)
 - Usage: Used as a library dependency, bundled in the APK.
@@ -131,14 +131,14 @@ The Apache Software Foundation (https://www.apache.org/).
 ## kotlinx.coroutines
 
 - Project: https://github.com/Kotlin/kotlinx.coroutines
-- Artifacts: `org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0`, `kotlinx-coroutines-core-jvm:1.9.0`, `kotlinx-coroutines-android:1.9.0`
+- Artifacts: `org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0`, `kotlinx-coroutines-core-jvm:1.11.0`, `kotlinx-coroutines-android:1.11.0`
 - License: Apache-2.0 (per their respective POMs)
 - Usage: Used as a library dependency, bundled in the APK.
 
 ## kotlinx.serialization
 
 - Project: https://github.com/Kotlin/kotlinx.serialization
-- Artifacts: `org.jetbrains.kotlinx:kotlinx-serialization-core:1.7.3`, `kotlinx-serialization-json:1.7.3` (and their `-jvm` variants)
+- Artifacts: `org.jetbrains.kotlinx:kotlinx-serialization-core:1.10.0`, `kotlinx-serialization-json:1.10.0` (and their `-jvm` variants)
 - License: Apache-2.0 (per their respective POMs)
 - Usage: Used as a library dependency, bundled in the APK.
 
@@ -173,23 +173,23 @@ The Apache Software Foundation (https://www.apache.org/).
 ## AndroidX (including Jetpack Compose)
 
 - Project: https://developer.android.com/jetpack/androidx
-- License: Apache-2.0 (per their respective POMs; `androidx.compose:compose-bom:2024.12.01` is only a version list and contains no code)
+- License: Apache-2.0 (per their respective POMs; `androidx.compose:compose-bom:2026.12.00` is only a version list and contains no code)
 - Artifacts (all AndroidX components on the release runtime classpath):
-  - Compose 1.7.6: `compose.runtime:runtime`, `runtime-saveable`; `compose.ui:ui`, `ui-geometry`, `ui-graphics`, `ui-text`,
+  - Compose 1.13.1: `compose.runtime:runtime`, `runtime-saveable`; `compose.ui:ui`, `ui-geometry`, `ui-graphics`, `ui-text`,
     `ui-unit`, `ui-util`; `compose.foundation:foundation`, `foundation-layout`; `compose.animation:animation`, `animation-core`;
     `compose.material:material-icons-core`, `material-ripple` (each including its `-android` variant)
-  - `compose.material3:material3:1.3.1`
+  - `compose.material3:material3:1.5.0`
   - Navigation 3 1.2.2: `androidx.navigation3:navigation3-runtime`, `androidx.navigation3:navigation3-ui`
-  - `activity:activity`, `activity-ktx`, `activity-compose`: 1.9.3
-  - `window:window`, `window-core`: 1.3.0 (fold posture and hinge information)
+  - `activity:activity`, `activity-ktx`, `activity-compose`: 1.12.0
+  - `window:window`, `window-core`: 1.5.0 (fold posture and hinge information)
   - `lifecycle:*` (common, common-java8, livedata-core, process, runtime, runtime-compose, runtime-ktx, viewmodel,
-    viewmodel-ktx, viewmodel-savedstate): 2.8.3
-  - `core:core`, `core-ktx`: 1.13.1; `annotation:annotation`: 1.8.1; `annotation-experimental`: 1.4.1;
-    `arch.core:core-common`, `core-runtime`: 2.2.0; `collection:collection`, `collection-ktx`: 1.4.4;
-    `savedstate:savedstate`, `savedstate-ktx`: 1.2.1; `emoji2:emoji2`: 1.3.0; `profileinstaller`: 1.3.1;
+    viewmodel-ktx, viewmodel-savedstate): 2.10.0
+  - `core:core`, `core-ktx`: 1.19.0; `annotation:annotation`: 1.10.0; `annotation-experimental`: 1.4.1;
+    `arch.core:core-common`, `core-runtime`: 2.2.0; `collection:collection`, `collection-ktx`: 1.6.0;
+    `savedstate:savedstate`, `savedstate-ktx`: 1.5.0; `emoji2:emoji2`: 1.7.0; `profileinstaller`: 1.4.0;
     `startup:startup-runtime`:1.1.1;`concurrent:concurrent-futures`:1.1.0;`autofill`:1.0.0;
-    `customview:customview-poolingcontainer`:1.0.0;`graphics:graphics-path`:1.0.1;`interpolator`:1.0.0;
-    `tracing`: 1.0.0; `versionedparcelable`: 1.1.1; `webkit:webkit`: 1.12.1 (built-in browser)
+    `customview:customview-poolingcontainer`:1.0.0;`graphics:graphics-path`:1.1.0;`interpolator`:1.0.0;
+    `tracing`: 1.2.0; `versionedparcelable`: 1.1.1; `webkit:webkit`: 1.12.1 (built-in browser)
 - Usage: UI and system component libraries, bundled in the APK.
 
 ## PRoot
@@ -594,6 +594,13 @@ IN THE SOFTWARE.
 - Artifact: `tesseract4android-4.9.0.aar` (JitPack, unmodified; placed in `app/libs/`, SHA-256 in `app/libs/README.md`)
 - License: Apache-2.0; includes Tesseract OCR (Apache-2.0), Leptonica (BSD-2-Clause), libpng (libpng license), libjpeg (IJG license)
 
+## ML Kit text recognition
+
+- Project: https://developers.google.com/ml-kit/vision/text-recognition/v2
+- License: ML Kit Terms of Service (https://developers.google.com/ml-kit/terms), not open source
+- Artifacts: `com.google.mlkit:text-recognition:16.0.1`, `text-recognition-chinese:16.0.1`
+- Usage: Reads text on the screen, on the device.
+
 ## tessdata_fast (uig)
 
 - Project: https://github.com/tesseract-ocr/tessdata_fast
@@ -604,6 +611,6 @@ IN THE SOFTWARE.
 ## Dagger / Hilt
 
 - Project: https://dagger.dev/hilt/
-- Artifacts: `com.google.dagger:hilt-android`, `com.google.dagger:hilt-compiler`
+- Artifacts: `com.google.dagger:hilt-android:2.61`, `com.google.dagger:hilt-compiler:2.61` (build-time only)
 - License: Apache-2.0
 - Usage: Used as a library dependency, unmodified, for compile-time dependency injection via KSP.

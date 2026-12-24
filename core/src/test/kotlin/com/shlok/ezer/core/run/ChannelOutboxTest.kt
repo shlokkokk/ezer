@@ -196,4 +196,23 @@ class ChannelOutboxTest {
         assertEquals(DeliveryState.Failed, record.state)
         assertEquals(emptyList<Delivery>(), channel.sent)
     }
+
+    @Test fun anAnswerToAClosedQuestionGetsAReplyAndStartsNothing() = runBlocking {
+        val channel = FakeChannel()
+        val events = mutableListOf<String>()
+        val gateway = ChannelGateway(MemoryOwnerIdentity().also { it.bind(peer) }, { null }, object : ChannelGateway.Route {
+            override suspend fun newTask(peer: ChannelPeer, messageId: String, text: String) { events += "new" }
+            override suspend fun answer(threadId: String, askId: String, text: String) = false
+            override suspend fun confirm(threadId: String, askId: String, choice: ConfirmChoice) = false
+            override suspend fun stop(runId: RunId) = Unit
+            override suspend fun cancelAsk(threadId: String) = Unit
+            override suspend fun askClosed(peer: ChannelPeer, messageId: String) { events += "closed:$messageId" }
+        })
+        gateway.start(channel)
+
+        channel.receive(ChannelInput.Text(peer, "m1", "A", replyToAskId = "old", requireMatchingAsk = true))
+
+        assertEquals(listOf("closed:m1"), events)
+        assertEquals(listOf("m1"), channel.acknowledged)
+    }
 }

@@ -13,7 +13,7 @@ import com.shlok.ezer.platform.AppLaunch
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.calls
 
-internal class OwnerAskNotifier(
+class OwnerAskNotifier(
     private val context: Context,
     private val questions: OwnerQuestions,
     private val conversationId: String?,
@@ -60,6 +60,9 @@ internal class OwnerAskNotifier(
             if (questions.answer(token, reply.orEmpty())) return
             questions.question(token)?.let { post(context, token, it, conversationId) }
         }
+
+        /** Questions live in memory, so one shown by an earlier process can no longer be answered. */
+        fun clearStale(context: Context) = dismiss(context)
 
         private fun dismiss(context: Context) {
             context.getSystemService(NotificationManager::class.java)?.let { runCatching { it.cancel(NOTIFICATION_ID) } }

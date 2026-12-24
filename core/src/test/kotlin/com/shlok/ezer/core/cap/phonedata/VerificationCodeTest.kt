@@ -21,4 +21,11 @@ class VerificationCodeTest {
     fun prefersTheNumberByTheKeywordOverOtherNumbers() {
         assertEquals("246810", VerificationCode.find("[Chase] Sign-in verification code 246810 for the account ending 1234, valid in 2025."))
     }
+
+    @Test fun thePriceInABankMessageIsNotTheCode() {
+        assertEquals("482913", VerificationCode.find("OTP for Rs. 1500 at Amazon is 482913. Do not share it."))
+        assertEquals("482913", VerificationCode.find("OTP for INR 12500.00 is 482913"))
+        assertEquals("482913", VerificationCode.find("Rs.1500 OTP is 482913"))
+        assertEquals("482913", VerificationCode.find("482913 is the OTP for your payment of ₹2500"))
+    }
 }

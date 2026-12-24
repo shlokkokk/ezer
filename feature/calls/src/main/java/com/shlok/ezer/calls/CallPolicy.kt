@@ -92,6 +92,9 @@ internal object CallPolicy {
     private val mainlandLandline = Regex("""(?:0|(?:\+|00)86)((?:10|2[0-9]|[3-9][0-9]{2})[0-9]{7,8})""")
     private val appOpMode = Regex("^\\s*(?:Uid mode: )?MANAGE_ONGOING_CALLS:\\s*(allow|ignore|deny|default|foreground|errored)(?:[;\\s].*)?$")
 
+    /** Turns a number as people write it at home into the international one, so that both forms are the same caller. */
+    @Volatile internal var homeNumbers = HomeNumbers({ null }, toInternational = { _, _ -> null })
+
     private fun normalized(value: String): String? =
         value.trim().takeIf(displayNumber::matches)?.replace(spaces, "")
 
@@ -104,6 +107,10 @@ internal object CallPolicy {
     // Never match suffixes, or treat a bare subscriber number as a complete landline.
     fun incomingMatchKey(value: String?): String? {
         val normalized = incomingNumber(value) ?: return null
+        if (homeNumbers.elsewhere) {
+            val international = if (normalized.startsWith("00")) "+" + normalized.drop(2) else normalized
+            return if (international.startsWith("+")) international else homeNumbers.international(international) ?: normalized
+        }
         val local = (mainlandMobile.matchEntire(normalized) ?: mainlandLandline.matchEntire(normalized))
             ?.groupValues?.get(1)
         return if (local != null) "+86$local" else normalized

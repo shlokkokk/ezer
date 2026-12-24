@@ -102,7 +102,7 @@ class TaskReportViewModel(private val store: RunRecordStore, val runId: String) 
                     .filter { normalize(it).length >= 8 && normalize(it) in normalizedAnswer }
                     .maxByOrNull { normalize(it).length } ?: return@mapNotNull null
                 ReportPage(title, index, frame.frame.screenshotId)
-            }.distinctBy { normalize(it.title) }.takeLast(4)
+            }.distinctBy { normalize(it.title) }.distinctBy { it.screenshotId }.takeLast(4)
             if (pages.isNotEmpty()) return pages
             return frames.lastOrNull()?.let { listOf(ReportPage(S.task.reportFinalPage, it.stepIndex, it.frame.screenshotId)) }.orEmpty()
         }

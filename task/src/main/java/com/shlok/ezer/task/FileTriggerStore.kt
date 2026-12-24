@@ -137,6 +137,7 @@ class FileTriggerStore(
         memory.claimNow(id, nowMs)?.also { save() }
     @Synchronized override fun mark(key: String, state: TriggerWindowState, reason: String?): Boolean =
         memory.mark(key, state, reason).also { if (it) save() }
+    @Synchronized override fun undoFutureRuns(nowMs: Long): Boolean = memory.undoFutureRuns(nowMs).also { if (it) save() }
     @Synchronized override fun retireDeliveredOneShots() { memory.retireDeliveredOneShots(); save() }
 
     private fun load(): Committed {

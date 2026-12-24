@@ -345,6 +345,8 @@ class RunTimelineViewModelTest {
         assertEquals("Error", ui.steps.single { it.step == 5 }.result)
         val declined = ui.steps.single { it.step == 6 }
         assertEquals("Not written: not your own words", declined.result)
+        assertFalse(declined.failed)
+        assertTrue(ui.steps.single { it.step == 5 }.failed && !ui.steps[0].failed)
         assertEquals("Write to memory", declined.tool)
         assertEquals("Error", ui.steps.single { it.step == 7 }.result)
         assertFalse(ui.toString().contains("brand_new") || ui.toString().contains("some_new_code"))

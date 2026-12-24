@@ -13,6 +13,9 @@ class ChannelGateway(
         suspend fun confirm(threadId: String, askId: String, choice: ConfirmChoice): Boolean
         suspend fun stop(runId: RunId)
         suspend fun cancelAsk(threadId: String)
+
+        /** The owner answered a question that is no longer open. */
+        suspend fun askClosed(peer: ChannelPeer, messageId: String) = Unit
         
         suspend fun stopThread(peer: ChannelPeer, messageId: String, text: String) = newTask(peer, messageId, text)
     }
@@ -38,6 +41,7 @@ class ChannelGateway(
                 if (input.replyToAskId != null && ask?.askId == input.replyToAskId && ask.kind == Delivery.Ask.Kind.Input) {
                     if (route.answer(input.peer.threadId, ask.askId, input.text)) channel.acknowledge(input.messageId)
                 } else if (input.replyToAskId != null && input.requireMatchingAsk) {
+                    route.askClosed(input.peer, input.messageId)
                     channel.acknowledge(input.messageId)
                 } else {
                     if (ask != null) route.cancelAsk(input.peer.threadId)

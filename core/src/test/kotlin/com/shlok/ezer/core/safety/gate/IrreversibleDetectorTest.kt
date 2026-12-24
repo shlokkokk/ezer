@@ -542,4 +542,28 @@ class IrreversibleDetectorTest {
             assertNull(button, hit("Your changes were saved", button))
         }
     }
+
+    @Test fun rupeesWrittenAsLettersAreAmounts() {
+        for (amount in listOf("Rs. 499", "Rs 499", "INR 499", "₹1,23,456", "AmountRs.499")) {
+            val sheet = snap(el("@e1", "UPI", listOf(0, 300, 999, 360), clickable = false),
+                el("@e2", amount, listOf(0, 400, 999, 460), clickable = false), el("@e3", "Confirm", listOf(500, 600, 999, 700)))
+            assertEquals(amount, IrrevAction.pay, d.classify("phone_tap", args("""{"ref":"@e3","snapshotId":"s1"}"""), sheet)?.action)
+        }
+        for (text in listOf("Open hours 5", "Errs 12")) {
+            val page = snap(el("@e1", text, listOf(0, 300, 999, 360), clickable = false), el("@e3", "Confirm", listOf(500, 600, 999, 700)))
+            assertNull(text, d.classify("phone_tap", args("""{"ref":"@e3","snapshotId":"s1"}"""), page))
+        }
+    }
+
+    @Test fun swipingAPayButtonIsPaying() {
+        val swipe = args("""{"startX":80,"startY":850,"endX":900,"endY":850}""")
+        fun page(label: String, vararg more: UiElement) = snap(el("@e1", label, listOf(200, 820, 900, 880), clickable = false),
+            el("@e2", "", listOf(40, 820, 140, 880)), *more)
+        assertEquals(IrrevAction.pay, d.classify("phone_swipe", swipe, null, page("Swipe to pay ₹500"))?.action)
+        assertEquals(IrrevAction.order, d.classify("phone_swipe", swipe, null, page("Slide to place order"))?.action)
+        val sheet = arrayOf(el("@e3", "UPI", listOf(0, 300, 999, 360), clickable = false), el("@e4", "₹500", listOf(0, 400, 999, 460), clickable = false))
+        assertEquals(IrrevAction.pay, d.classify("phone_swipe", swipe, null, page("Slide to confirm", *sheet))?.action)
+        assertNull(d.classify("phone_swipe", swipe, null, page("Swipe to see more")))
+        assertNull(d.classify("phone_swipe", swipe, null, page("Pay in easy steps")))
+    }
 }

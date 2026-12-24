@@ -498,4 +498,16 @@ class MiniAppStoreTest {
         assertNull(failure)
         assertEquals(mapOf("entries" to 1), counts)
     }
+
+    @Test fun aSnapshotThatCannotBeCopiedLeavesTheDataInUse() {
+        val id = create().id
+        commit(id, ledgerWith { it.remove("note") })
+        add(id, 9)
+        val leftover = store.root.resolve(id).resolve("data/app.db.restoring")
+        assertTrue(leftover.mkdirs() && leftover.resolve("x").createNewFile())
+
+        assertTrue(runCatching { store.rollback(id, 1, useSnapshot = true) }.isFailure)
+
+        assertEquals(1L, store.db(id).rows("SELECT count(*) FROM entries").single().single())
+    }
 }

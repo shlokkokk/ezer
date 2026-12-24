@@ -494,8 +494,6 @@ result_error_detail:
   args: { reason: text }
 result_error:
   text: "Error"
-result_error_prefix:
-  text: "Error"
 guard_stop:
   text: "Guard stopped"
 guard_warn:

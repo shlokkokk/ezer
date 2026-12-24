@@ -22,10 +22,17 @@ internal fun TaskService.stopChannelThread(channelId: String, threadId: String) 
 internal fun ChannelPeer?.sameThread(peer: ChannelPeer) =
     this != null && channelId == peer.channelId && threadId == peer.threadId
 
-suspend fun replyStopped(outbox: Outbox, channel: Channel, peer: ChannelPeer, messageId: String, stopped: Int) {
-    val text = if (stopped > 0) S.taskEngine.channelStopReply(count = stopped) else S.taskEngine.channelStopNone
+suspend fun replyStopped(outbox: Outbox, channel: Channel, peer: ChannelPeer, messageId: String, stopped: Int) =
+    reply(outbox, channel, peer, "stopped:${peer.channelId}:$messageId",
+        if (stopped > 0) S.taskEngine.channelStopReply(count = stopped) else S.taskEngine.channelStopNone)
+
+/** Tells the owner that the question they answered had already ended. The id keeps a repeated message from getting two replies. */
+suspend fun replyAskClosed(outbox: Outbox, channel: Channel, peer: ChannelPeer, messageId: String) =
+    reply(outbox, channel, peer, "ask-closed:${peer.channelId}:$messageId", S.taskEngine.channelAskClosed)
+
+private suspend fun reply(outbox: Outbox, channel: Channel, peer: ChannelPeer, id: String, text: String) {
     try {
-        outbox.deliver(channel, peer, Delivery.Notice("stopped:${peer.channelId}:$messageId", peer.threadId, text))
+        outbox.deliver(channel, peer, Delivery.Notice(id, peer.threadId, text))
     } catch (e: CancellationException) {
         throw e
     } catch (_: Exception) {

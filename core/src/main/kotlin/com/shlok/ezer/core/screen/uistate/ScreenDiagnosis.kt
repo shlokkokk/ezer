@@ -48,9 +48,11 @@ object ScreenDiagnosis {
     )
     private val PAYMENT = listOf(
         "payment pin", "enter payment password", "confirm and pay", "place order and pay", "payment password", "confirm payment", "pay now",
+        "enter upi pin", "enter your upi pin", "digit upi pin",
     )
     private val SMS_CODE = listOf(
         "sms code", "text me a code", "resend code", "get code", "send code", "verification code",
+        "enter otp", "enter the otp", "resend otp", "send otp", "get otp",
     )
 
     

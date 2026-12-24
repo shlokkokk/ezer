@@ -162,6 +162,7 @@ class CallRuntime(internal val app: Application, internal val appVisible: StateF
     internal val liveTranscript = mutableListOf<CallTranscriptLine>()
 
     init {
+        CallPolicy.homeNumbers = HomeNumbers.of(app)
         ScreenAccessibility.addEventListener { service, event -> onCallerLabelEvent(service, event) }
         scope.launch { loadVoiceProfiles() }
         scope.launch { withContext(Dispatchers.IO) { moveCallNotesToInstructions() } }

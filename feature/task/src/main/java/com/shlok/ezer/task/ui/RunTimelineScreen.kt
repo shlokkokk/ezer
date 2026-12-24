@@ -303,7 +303,7 @@ private fun TimelineRow(s: TimelineStep, first: Boolean, last: Boolean, vm: RunT
     val c = EzerTheme.colors
     var open by rememberSaveable(s.step) { mutableStateOf(false) }
     val shot = s.screenshotId
-    val failed = s.result?.startsWith(S.task.resultErrorPrefix) == true
+    val failed = s.failed
     val hasMore = s.said.isNotEmpty() || s.activities.isNotEmpty() || s.tags.isNotEmpty() || shot != null
     val mcpLabels = s.activities.filter { it.kind == "mcp" }.map { it.label }.distinct()
     val context = LocalContext.current

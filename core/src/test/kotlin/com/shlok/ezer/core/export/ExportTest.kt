@@ -250,6 +250,10 @@ class ExportTest {
         assertFalse(pii.contains("/data/user/0/x"))
         val kept = ExportRedactor.apply("mail a@b.com", RedactionLevel.Secrets)
         assertTrue(kept.contains("a@b.com"))
+        for (number in listOf("9876543210", "98765 43210", "09876543210", "919876543210", "+91 98765-43210", "(415) 555-0123", "2345 6789 0123")) {
+            assertEquals("call *** now", ExportRedactor.apply("call $number now", RedactionLevel.SecretsAndPii))
+        }
+        for (kept in listOf("order 1766564000 done", "took 9876.5432109 s", "id 98765432101234")) assertEquals(kept, ExportRedactor.apply(kept, RedactionLevel.SecretsAndPii))
     }
 
     @Test fun markdownEscapesUntrustedFields() = kotlinx.coroutines.runBlocking {

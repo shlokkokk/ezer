@@ -5,7 +5,7 @@ internal object Grounding {
     private val EVIDENCE = Regex("(?i:evidence|basis|source(?:\\(s\\)|s)?)\\**\\s*[:\uFF1A]")
     
     private val NUMBER = Regex("(?<!\\d)(?<!\\d[.,])\\d+(?:[.,]\\d+)*(?!\\d)([ \\t]*(?i:billion|million|thousand|bn)(?![A-Za-z]))?")
-    private val THOUSANDS = Regex("^\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?$")
+    private val THOUSANDS = Regex("^(?:\\d{1,3}(?:,\\d{3})+|\\d{1,2}(?:,\\d{2})+,\\d{3})(?:\\.\\d+)?$")
     private val DIGITS = Regex("\\d+")
     
     private const val UNIT_WORDS = "[A-Za-z%℃°]"
@@ -278,7 +278,7 @@ internal object Grounding {
         }.toSet()
     }
 
-    private const val NUM_TOKEN = "(\\d+(?:,\\d{3})*(?:\\.\\d+)?)"
+    private const val NUM_TOKEN = "(\\d+(?:(?:,\\d{2})*,\\d{3})*(?:\\.\\d+)?)"
     
     private const val OPERAND = "([¥$€£₹]?)\\s*$NUM_TOKEN\\s*([\\p{L}℃°%]{0,4})\\s*(?:[(\uFF08][^()\uFF08\uFF09\\n]{1,20}[)\uFF09])?\\s*"
     

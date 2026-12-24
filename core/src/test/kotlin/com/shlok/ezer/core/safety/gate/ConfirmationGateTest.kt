@@ -217,4 +217,17 @@ class ConfirmationGateTest {
         assertEquals(Permit.Allowed, approved(order("$25")).permits(buy, page("Subtotal $20", "Order total $25"), 2))
         assertTrue(approved(order("$20")).permits(buy, page("Subtotal $20", "Order total $25"), 2) is Permit.Mismatch)
     }
+
+    @Test fun anApprovalInLakhsCoversOnlyThatAmount() {
+        fun page(vararg names: String) = ScreenSnapshot("s", "com.a", names.mapIndexed { i, n -> el(n, top = 100 + i * 100) } + el("Headphones", top = 20), 1080, 2400)
+        val buy = Irreversible(IrrevAction.order, "Place order")
+        for (approvedAmount in listOf("₹1,00,000", "Rs. 1,00,000", "INR 100000", "100,000 rupees")) {
+            for (shown in listOf("Total ₹1,00,000", "Total Rs. 1,00,000", "Total Rs 1,00,000.00", "Total INR 100000")) {
+                assertEquals("$approvedAmount $shown", Permit.Allowed, approved(order(approvedAmount)).permits(buy, page(shown), 2))
+            }
+            for (shown in listOf("Total ₹1,99,999", "Total Rs. 1,00,00,000", "Total ₹1")) {
+                assertTrue("$approvedAmount $shown", approved(order(approvedAmount)).permits(buy, page(shown), 2) is Permit.Mismatch)
+            }
+        }
+    }
 }

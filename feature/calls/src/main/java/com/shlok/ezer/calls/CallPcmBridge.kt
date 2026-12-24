@@ -3,8 +3,9 @@ import com.shlok.ezer.voice.*
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -214,7 +215,7 @@ internal class CallPcmBridge(
                                     }
                                     return@collect
                                 }
-                                val digits = event.arguments["digits"]?.jsonPrimitive?.content.orEmpty()
+                                val digits = (event.arguments["digits"] as? JsonPrimitive)?.contentOrNull.orEmpty()
                                 fun reply(result: CallDtmfResult) {
                                     if (!session.sendToolResult(event.callId, buildJsonObject {
                                         put("status", result.status)

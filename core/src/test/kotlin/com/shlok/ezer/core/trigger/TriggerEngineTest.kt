@@ -388,4 +388,45 @@ class TriggerEngineTest {
 
         assertEquals("UTC", store.get("deepseek")!!.executionWindowZone)
     }
+
+    @Test fun plansThatRanUnderAWrongClockComeBackWhenItIsCorrected() {
+        val day = 86_400_000L
+        val now = Instant.parse("2026-12-24T08:00:00Z").toEpochMilli()
+        val store = MemoryTriggerStore()
+        store.upsert(TriggerDefinition("daily", "t", "g", now + 3_600_000, calendarTime = "09:00", calendarZone = "UTC"))
+        store.upsert(TriggerDefinition("hourly", "t", "g", now + 60_000, intervalMs = 3_600_000))
+        store.upsert(TriggerDefinition("once", "t", "g", now + 60_000))
+        store.upsert(TriggerDefinition("later", "t", "g", now + 900 * day, intervalMs = 3_600_000))
+        val wrong = now + 400 * day
+        store.claimDue(wrong).forEach { store.mark(it.key, TriggerWindowState.Delivered) }
+        assertTrue(store.get("daily")!!.nextAtMs > wrong)
+
+        assertTrue(store.undoFutureRuns(now))
+
+        assertEquals(now + 3_600_000, store.get("daily")!!.nextAtMs)
+        assertEquals(now + 3_600_000, store.get("hourly")!!.nextAtMs)
+        assertFalse(store.get("once")!!.enabled)
+        assertEquals(now + 900 * day, store.get("later")!!.nextAtMs)
+        assertEquals(setOf("daily", "hourly"), store.claimDue(now + 3_600_000).map { it.triggerId }.toSet())
+        assertFalse(store.undoFutureRuns(now + 3_600_000))
+    }
+
+    @Test fun aSmallClockCorrectionNeverRunsAPlanTwice() {
+        val now = Instant.parse("2026-12-24T09:00:00Z").toEpochMilli()
+        val store = MemoryTriggerStore()
+        store.upsert(TriggerDefinition("daily", "t", "g", now, calendarTime = "09:00", calendarZone = "UTC"))
+        store.claimDue(now + 500).forEach { store.mark(it.key, TriggerWindowState.Delivered) }
+
+        assertFalse(store.undoFutureRuns(now - 2_000))
+        assertEquals(now + 86_400_000, store.get("daily")!!.nextAtMs)
+    }
+
+    @Test fun aRunStillGoingIsLeftAloneByAClockCorrection() {
+        val store = MemoryTriggerStore()
+        store.upsert(TriggerDefinition("hourly", "t", "g", 1_000, intervalMs = 3_600_000))
+        store.claimDue(90_000_000_000)
+
+        assertFalse(store.undoFutureRuns(5_000))
+        assertEquals(1, store.windows().size)
+    }
 }
