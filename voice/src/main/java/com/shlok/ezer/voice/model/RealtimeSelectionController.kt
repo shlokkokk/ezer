@@ -36,6 +36,10 @@ class RealtimeSelectionController(private val environment: VoiceModelEnvironment
         return model.copy(realtime = binding.copy(speaker = speaker))
     }
 
+    /** The live models with a key that stand behind [ref], in the chosen order. */
+    fun backupsOf(ref: VoiceModelRef?): List<VoiceModelRef> =
+        environment.catalog.state.value.selections.realtimeFallbacks.filter { it != ref && credentialsConfigured(it) }
+
     fun callProvider(): CallRealtimeProvider {
         val ref = callCurrent() ?: throw VoiceModelError.IncompleteConfig("No Realtime model is selected")
         val resolved = requireModel(ref).let { it.copy(model = forCalls(it.model)) }
