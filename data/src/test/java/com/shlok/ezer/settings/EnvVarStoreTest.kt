@@ -21,7 +21,7 @@ class EnvVarStoreTest {
     private fun open() = EnvVarStore(tmp.root, cipher)
 
     @Test fun valuesOfOlderVersionsAreLockedAndThePlainFileGoes() {
-        plain.writeText("""{"TOKEN":"abc123","EMPTY":"","ODD":"a=\\"b\\"\\n"}""")
+        plain.writeText("""{"TOKEN":"abc123","EMPTY":"","ODD":"a=\"b\"\n"}""")
         val want = mapOf("TOKEN" to "abc123", "EMPTY" to "", "ODD" to "a=\"b\"\n")
         assertEquals(want, open().all())
         assertFalse(plain.exists())
