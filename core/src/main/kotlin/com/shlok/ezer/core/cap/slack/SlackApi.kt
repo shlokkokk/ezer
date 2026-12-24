@@ -17,6 +17,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -255,6 +256,8 @@ class SlackApi(
         maxBytes: Long = MAX_DOWNLOAD_BYTES,
     ): ByteArray = withContext(Dispatchers.IO) {
         val token = sanitizeToken(rawBotToken)
+        // A file from another service is in the message with that service's own address. The bot token is for Slack alone.
+        if (!ownAddress(url)) throw IOException("Slack file lies outside Slack")
         val req = Request.Builder()
             .url(url)
             .header("Authorization", "Bearer $token")
@@ -279,6 +282,13 @@ class SlackApi(
             }
             out.toByteArray()
         }
+    }
+
+    private fun ownAddress(url: String): Boolean {
+        val u = url.toHttpUrlOrNull() ?: return false
+        val api = baseUrl.toHttpUrlOrNull()
+        return u.isHttps && (u.host == "slack.com" || u.host.endsWith(".slack.com")) ||
+            api != null && u.scheme == api.scheme && u.host == api.host && u.port == api.port
     }
 
     private suspend fun postJson(url: String, token: String, payload: String): String {
