@@ -41,7 +41,10 @@ interface SandboxPort {
     suspend fun run(workspace: String, argv: List<String>, cwd: String?, timeoutMs: Long, onProgress: (String) -> Unit): CommandResult
 
     
-    suspend fun openProcess(workspace: String, argv: List<String>, cwd: String? = null, environment: Map<String, String> = emptyMap()): SandboxProcess =
+    /** [maxSeconds] ends the process after that time; 0 lets it run until it is closed or the sandbox is reset. */
+    suspend fun openProcess(
+        workspace: String, argv: List<String>, cwd: String? = null, environment: Map<String, String> = emptyMap(), maxSeconds: Int = 3600,
+    ): SandboxProcess =
         throw SandboxError("sandbox_stdio_unsupported", "This device cannot run stdio MCP servers.", recoverable = true)
 
     
