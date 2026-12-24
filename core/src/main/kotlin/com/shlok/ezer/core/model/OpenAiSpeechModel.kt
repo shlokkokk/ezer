@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.model
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
@@ -8,6 +9,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import okhttp3.HttpUrl
@@ -49,18 +51,29 @@ class OpenAiSpeechModel(
         }
     }
 
-    override fun streamAudio(request: TtsRequest): Flow<TtsAudioPart> = channelFlow {
+    override fun streamAudio(request: TtsRequest): Flow<TtsAudioPart> = channelFlow<Result<TtsAudioPart>> {
+        // An error waits its turn behind the sound. Thrown here it would overtake the last piece, and that piece would be lost.
+        try {
+            streamParts(request) { send(Result.success(it)) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            send(Result.failure(e))
+        }
+    }.buffer(Channel.RENDEZVOUS).map { it.getOrThrow() }
+
+    private suspend fun streamParts(request: TtsRequest, emit: suspend (TtsAudioPart) -> Unit) {
         if ("pcm" in capabilities.formats && (request.speed == null || request.speed == 1f)) {
             var emitted = false
             val streamed = withKeyRotationOnFailure(::resolveKey, keyLedger, mayRetry = { !emitted }) { key ->
                 executeCancellable(speechRequest(request, "pcm", streaming = true, key = key)) { response ->
-                    response.readPlayback { part -> emitted = true; send(part) }
+                    response.readPlayback { part -> emitted = true; emit(part) }
                 }
             }
-            if (streamed) return@channelFlow
+            if (streamed) return
         }
-        send(TtsAudioPart.Complete(synthesize(request)))
-    }.buffer(Channel.RENDEZVOUS)
+        emit(TtsAudioPart.Complete(synthesize(request)))
+    }
 
     private fun Response.readBufferedAudio(format: String): TtsResponse {
         val audio = body ?: throw TtsError.BadAudio("empty response")

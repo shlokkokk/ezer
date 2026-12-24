@@ -258,6 +258,24 @@ class OpenAiSpeechModelTest {
         assertEquals(1, server.requestCount)
     }
 
+    /** The error follows right behind the sound, so whichever thread is faster must not matter. */
+    @Test fun theLastSoundBeforeAnErrorIsNeverLost() = runBlocking {
+        val http = OkHttpClient.Builder().addInterceptor { chain ->
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
+                .header("X-Audio-Sample-Rate", "44100").header("X-Audio-Channels", "1")
+                .body(byteArrayOf(1, 2, 3).toResponseBody("audio/pcm".toMediaType())).build()
+        }.build()
+        val tts = model(http)
+        var lost = 0
+        repeat(3_000) {
+            val parts = mutableListOf<TtsAudioPart>()
+            val result = runCatching { tts.streamAudio(TtsRequest("hello", "alloy")).toList(parts) }
+            assertTrue(result.exceptionOrNull() is TtsError.BadAudio)
+            if (parts.size != 1) lost++
+        }
+        assertEquals("lost", 0, lost)
+    }
+
     private fun assertPcmThenWavRequests() {
         val streamed = nextSpeechBody()
         assertEquals("pcm", streamed["response_format"]?.jsonPrimitive?.content)
