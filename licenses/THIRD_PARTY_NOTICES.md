@@ -374,6 +374,12 @@ SOFTWARE.
 - License: Apache-2.0;Copyright (c) Xiaomi Corporation and the k2-fsa/sherpa-onnx contributors
 - Usage: Used as a library dependency, unmodified; on-device offline speech recognition (`OfflineRecognizer`). Only arm64-v8a native libraries are packaged.
 
+## sherpa-onnx keyword model (GigaSpeech, 3.3M)
+
+- Project: https://github.com/k2-fsa/sherpa-onnx
+- Files: `voice/src/main/assets/wake/` (encoder, decoder and joiner in int8, and `tokens.txt`, unmodified), from `sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01`. Hears the wake-up phrase on the phone
+- License: Apache-2.0
+
 ## ONNX Runtime
 
 - Project: https://github.com/microsoft/onnxruntime
