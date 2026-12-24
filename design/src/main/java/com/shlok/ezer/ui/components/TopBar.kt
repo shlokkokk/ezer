@@ -1,7 +1,5 @@
 package com.shlok.ezer.ui.components
 
-import com.shlok.ezer.ui.PageFlight
-import com.shlok.ezer.ui.fliesToTitle
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

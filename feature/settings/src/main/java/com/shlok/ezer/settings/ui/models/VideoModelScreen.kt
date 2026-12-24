@@ -1,6 +1,6 @@
 package com.shlok.ezer.settings.ui.models
 
-import com.shlok.ezer.ui.SubPages
+import com.shlok.ezer.ui.components.SubPages
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.LaunchedEffect

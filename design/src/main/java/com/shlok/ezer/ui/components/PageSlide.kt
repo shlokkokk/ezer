@@ -1,4 +1,4 @@
-package com.shlok.ezer.ui
+package com.shlok.ezer.ui.components
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.CompositionLocalProvider

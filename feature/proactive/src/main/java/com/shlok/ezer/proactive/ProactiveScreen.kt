@@ -1,6 +1,6 @@
 package com.shlok.ezer.proactive
 
-import com.shlok.ezer.ui.SubPages
+import com.shlok.ezer.ui.components.SubPages
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.layout.size
