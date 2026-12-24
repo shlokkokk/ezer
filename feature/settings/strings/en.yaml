@@ -1697,6 +1697,33 @@ usage_empty_title:
   text: "No usage in this period"
 usage_empty_body:
   text: "Ask {assistant} to do something and the tokens used will be recorded here."
+weeks_title:
+  text: "Tasks by week"
+weeks_this:
+  text: "This week"
+weeks_from:
+  text: "Week of {day}"
+  args: { day: text }
+weeks_none:
+  text: "No tasks"
+weeks_done:
+  text: "{count, plural, one {# done} other {# done}}"
+weeks_failed:
+  text: "{count, plural, one {# failed} other {# failed}}"
+weeks_stopped:
+  text: "{count, plural, one {# stopped by you} other {# stopped by you}}"
+weeks_minutes:
+  text: "{minutes} min"
+  args: { minutes: number }
+weeks_hours:
+  text: "{hours} h {minutes} min"
+  args: { hours: number, minutes: number }
+weeks_since:
+  text: "Counted since {day}, on this phone only. Tasks you stopped are not part of the percentage."
+  args: { day: text }
+weeks_since_cut:
+  text: "Counted since {day}, on this phone only; older tasks are no longer kept. Tasks you stopped are not part of the percentage."
+  args: { day: text }
 task_limit:
   text: "Limit for one task"
 task_limit_none:

@@ -58,4 +58,19 @@ class TaskLimitCardTest {
         show(123_000, usual = null)
         compose.onNodeWithTag("task-limit-123000").assertIsSelected()
     }
+
+    @Test fun theWeeksOfTasks() {
+        val monday = java.time.LocalDate.of(2026, 12, 21)
+        val weeks = listOf(
+            com.shlok.ezer.core.run.record.TaskWeek(monday, 12, 2, 1, 4_800_000, 340_000), com.shlok.ezer.core.run.record.TaskWeek(monday.minusWeeks(1), 0, 0, 0, 0, 0),
+            com.shlok.ezer.core.run.record.TaskWeek(monday.minusWeeks(2), 0, 0, 2, 40_000, 0), com.shlok.ezer.core.run.record.TaskWeek(monday.minusWeeks(3), 3, 0, 0, 600_000, 9_000),
+        )
+        compose.setContent {
+            GalleryFrame(GalleryLook()) {
+                Column(Modifier.fillMaxWidth().background(EzerTheme.colors.bg)) { TaskWeeksCard(com.shlok.ezer.core.run.record.TaskWeeks(weeks, monday.minusWeeks(3), false), monday.plusDays(4)) }
+            }
+        }
+        compose.onRoot().captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "task-weeks.png"))
+        compose.assertForEveryone()
+    }
 }

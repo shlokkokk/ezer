@@ -60,6 +60,7 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry("voice_speed", ModelRoute(SettingsModelRoute.Voice), S.settings::voiceSpeed, listOf(VOICE, S.voiceEngine::hubTts), SettingsRequirement.ModelSubPages),
         modelRoute("usage", SettingsModelRoute.Usage, S.settings::usageTitle),
         modelRoute("task_limit", SettingsModelRoute.Usage, S.settings::taskLimit, listOf(MODEL, S.settings::usageTitle)),
+        modelRoute("task_weeks", SettingsModelRoute.Usage, S.settings::weeksTitle, listOf(MODEL, S.settings::usageTitle)),
         modelRoute("voice_stt", SettingsModelRoute.Speech, S.voiceEngine::hubStt, listOf(VOICE)),
         modelRoute("voice_tts", SettingsModelRoute.Voice, S.voiceEngine::hubTts, listOf(VOICE)),
         modelRoute("call_mode", SettingsModelRoute.CallMode, S.voiceEngine::hubCallMode, listOf(VOICE)),
