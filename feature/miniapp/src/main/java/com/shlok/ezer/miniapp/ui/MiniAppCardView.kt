@@ -1,7 +1,6 @@
 package com.shlok.ezer.miniapp.ui
 
 import com.shlok.ezer.design.R as DesignR
-import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,6 +32,7 @@ import com.shlok.ezer.miniapp.MiniAppActivity
 import com.shlok.ezer.miniapp.MiniApps
 import com.shlok.ezer.ui.components.DirectionalIcon
 import com.shlok.ezer.ui.components.cardSurface
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -128,7 +128,7 @@ private fun WroteLine(item: MiniAppChatItem.Wrote) {
                         }
                         busy = false
                         if (undoneBy(r)) undone = true
-                        else Toast.makeText(context, R.string.miniapp_chat_undo_failed, Toast.LENGTH_SHORT).show()
+                        else context.showNotice(R.string.miniapp_chat_undo_failed)
                     }
                 }.testTag("chat-miniapp-undo").padding(horizontal = 2.dp),
             )

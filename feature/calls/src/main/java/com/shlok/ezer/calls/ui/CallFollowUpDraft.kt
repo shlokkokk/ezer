@@ -2,7 +2,6 @@ package com.shlok.ezer.calls.ui
 
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,6 +23,7 @@ import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.EzerTextField
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -69,7 +69,7 @@ internal fun CallFollowUpDraft(
                     onClick = {
                         context.getSystemService(ClipboardManager::class.java)?.let { clipboard ->
                             clipboard.setPrimaryClip(ClipData.newPlainText(title, draft))
-                            Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
+                            context.showNotice(copied)
                         }
                     },
                     kind = ButtonKind.Tonal,

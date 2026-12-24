@@ -9,7 +9,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -42,7 +41,9 @@ import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.SystemStatusMonitor
 import com.shlok.ezer.settings.ui.Fix
 import com.shlok.ezer.task.TaskService
+import com.shlok.ezer.ui.components.EzerNoticeHost
 import com.shlok.ezer.ui.components.KeyboardDismissArea
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.animationsOff
 import com.shlok.ezer.ui.theme.systemBarsFor
@@ -132,7 +133,7 @@ class MainActivity : ComponentActivity() {
                                     setIntent(Intent(this@MainActivity, MainActivity::class.java))
                                     if (!accepted) {
                                         com.shlok.ezer.chat.SharedDraftStore.of(application).discard(draft.attachments)
-                                        Toast.makeText(this@MainActivity, ChatR.string.share_draft_failed, Toast.LENGTH_SHORT).show()
+                                        showNotice(ChatR.string.share_draft_failed)
                                     }
                                 },
                                 openTeach = openTeach,
@@ -143,6 +144,7 @@ class MainActivity : ComponentActivity() {
                                 onCapsuleSettingsOpened = { openCapsuleSettings = false },
                             )
                         }
+                        EzerNoticeHost()
                         if (showSplash) {
                             SplashOverlay(onFinished = { showSplash = false })
                         }
@@ -204,7 +206,7 @@ class MainActivity : ComponentActivity() {
     private fun rejectShare() {
         shareHandled = true
         setIntent(Intent(this, MainActivity::class.java))
-        Toast.makeText(this, ChatR.string.share_draft_failed, Toast.LENGTH_SHORT).show()
+        showNotice(ChatR.string.share_draft_failed)
     }
 
     private fun receiveShare(intent: Intent, inCurrentConversation: Boolean) {

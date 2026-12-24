@@ -1,6 +1,5 @@
 package com.shlok.ezer.assistant.ui
 
-import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
@@ -22,6 +21,7 @@ import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.RowValue
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import kotlinx.coroutines.launch
 
@@ -50,7 +50,7 @@ fun AssistantRoleRow() {
                     scope.launch {
                         held = AssistantRole.setByShell(context)
                         busy = false
-                        if (!held) Toast.makeText(context, tr(R.string.assistant_role_set_failed), Toast.LENGTH_LONG).show()
+                        if (!held) context.showNotice(tr(R.string.assistant_role_set_failed), long = true)
                     }
                 },
                 modifier = Modifier.testTag("assistant-role-shell"),

@@ -4,7 +4,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import com.shlok.ezer.feature.settings.R
 import com.shlok.ezer.i18n.tr
 import androidx.compose.foundation.background
@@ -20,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.shlok.ezer.platform.AppLaunch
+import com.shlok.ezer.ui.components.showNotice
 
 @Composable
 internal fun ChatGptWelcome(onDismiss: () -> Unit) {
@@ -37,7 +37,7 @@ internal class AndroidSignInBrowser(private val context: Context) : SignInBrowse
                 Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
         } catch (e: ActivityNotFoundException) {
-            Toast.makeText(context, tr(R.string.chatgpt_no_browser), Toast.LENGTH_SHORT).show()
+            context.showNotice(tr(R.string.chatgpt_no_browser))
         }
     }
 

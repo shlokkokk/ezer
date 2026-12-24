@@ -8,7 +8,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,6 +41,7 @@ import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.RowActions
 import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.components.SegmentedControl
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.Dispatchers
@@ -197,12 +197,12 @@ private fun copyJson(context: Context, list: List<RunMetrics>) {
     val ok = runCatching {
         context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(RunMetricsCopy.STATS_TITLE, RunMetricsStore.export(list)))
     }.isSuccess
-    Toast.makeText(context, if (ok) RunMetricsCopy.copied(list.size) else RunMetricsCopy.EXPORT_FAILED, Toast.LENGTH_SHORT).show()
+    context.showNotice(if (ok) RunMetricsCopy.copied(list.size) else RunMetricsCopy.EXPORT_FAILED)
 }
 
 private fun shareJson(context: Context, list: List<RunMetrics>) {
     runCatching {
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, RunMetricsStore.export(list))
         context.startActivity(Intent.createChooser(send, RunMetricsCopy.STATS_TITLE))
-    }.onFailure { Toast.makeText(context, RunMetricsCopy.EXPORT_FAILED, Toast.LENGTH_SHORT).show() }
+    }.onFailure { context.showNotice(RunMetricsCopy.EXPORT_FAILED) }
 }

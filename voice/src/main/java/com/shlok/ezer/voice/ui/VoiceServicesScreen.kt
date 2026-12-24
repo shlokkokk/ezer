@@ -1,6 +1,6 @@
 package com.shlok.ezer.voice.ui
 
-import android.widget.Toast
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.voice.ondevice.OnDeviceCatalog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -149,7 +149,7 @@ fun VoiceServicesScreen(store: ProviderStore, onBack: () -> Unit, onOpenCustom: 
                         onDelete = {
                             viewModel.deleteService(service.id) { deleted ->
                                 if (deleted) {
-                                    Toast.makeText(context, resources.getString(R.string.voice_service_deleted, service.name), Toast.LENGTH_SHORT).show()
+                                    context.showNotice(resources.getString(R.string.voice_service_deleted, service.name))
                                     back()
                                 }
                             }

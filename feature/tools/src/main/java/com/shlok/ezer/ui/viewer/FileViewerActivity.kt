@@ -1,5 +1,8 @@
 package com.shlok.ezer.ui.viewer
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.platform.FileViewer
 import android.content.Context
@@ -7,6 +10,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.shlok.ezer.ui.components.EzerNoticeHost
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.animationsOff
 import com.shlok.ezer.ui.theme.systemBarsFor
@@ -31,8 +35,11 @@ class FileViewerActivity : ComponentActivity() {
                 com.shlok.ezer.ui.theme.LocalLogoVersion provides com.shlok.ezer.settings.rememberLogoVersion(),
             ) {
                 EzerTheme(appearance = appearance, dark = dark, reduceMotion = animationsOff(this)) {
-                    com.shlok.ezer.ui.AdaptiveWindow {
-                        FileViewerScreen(uri, name, kind, onBack = ::finish)
+                    Box(Modifier.fillMaxSize()) {
+                        com.shlok.ezer.ui.AdaptiveWindow {
+                            FileViewerScreen(uri, name, kind, onBack = ::finish)
+                        }
+                        EzerNoticeHost()
                     }
                 }
             }

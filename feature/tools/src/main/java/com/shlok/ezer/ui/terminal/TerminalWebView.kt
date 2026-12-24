@@ -25,7 +25,6 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.webkit.WebViewAssetLoader
 import com.shlok.ezer.feature.tools.R
@@ -41,6 +40,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.lang.ref.WeakReference
 import java.util.concurrent.Executors
+import com.shlok.ezer.ui.components.showNotice
 
 private const val TERMINAL_URL = "https://appassets.androidplatform.net/assets/terminal/index.html"
 
@@ -335,7 +335,7 @@ internal class TerminalBridge(
         main.post {
             val cm = context.getSystemService(ClipboardManager::class.java) ?: return@post
             cm.setPrimaryClip(ClipData.newPlainText("terminal", text))
-            Toast.makeText(context, tr(R.string.terminal_copied), Toast.LENGTH_SHORT).show()
+            context.showNotice(tr(R.string.terminal_copied))
         }
     }
 

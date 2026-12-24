@@ -5,7 +5,6 @@ import com.shlok.ezer.diag.EzerLog
 import android.text.format.Formatter
 import com.shlok.ezer.ui.components.ErrorNote
 import com.shlok.ezer.ui.components.LoadingNote
-import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +34,7 @@ import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.RowActions
 import com.shlok.ezer.ui.components.SubPage
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.CancellationException
@@ -91,7 +91,7 @@ internal fun MiniAppImportScreen(
                                     val name = o.entry.name
                                     val text = r.dataError?.let { resources.getString(R.string.miniapp_import_done_data_failed, name, resources.getString(dataReason(it))) }
                                         ?: resources.getString(R.string.miniapp_import_done, name)
-                                    Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+                                    context.showNotice(text, long = true)
                                     onAdded(o.entry.id)
                                 }
                                 is SaveOutcome.ProbeFailed -> problem = resources.getString(R.string.miniapp_import_probe_failed, o.errors.joinToString("; "))

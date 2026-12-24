@@ -5,7 +5,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.RowScope
 import com.shlok.ezer.ui.components.EzerSheet
 import androidx.compose.ui.res.stringResource
-import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -64,6 +63,7 @@ import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.components.ValueTone
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
@@ -104,8 +104,8 @@ fun AboutScreen(
             when {
                 update.update != null -> sheet = AboutSheet.Update
                 update.status == CheckStatus.Failed ->
-                    Toast.makeText(context, AboutCopy.OFFLINE_TOAST, Toast.LENGTH_SHORT).show()
-                else -> Toast.makeText(context, AboutCopy.UP_TO_DATE_TOAST, Toast.LENGTH_SHORT).show()
+                    context.showNotice(AboutCopy.OFFLINE_TOAST)
+                else -> context.showNotice(AboutCopy.UP_TO_DATE_TOAST)
             }
         }
     }

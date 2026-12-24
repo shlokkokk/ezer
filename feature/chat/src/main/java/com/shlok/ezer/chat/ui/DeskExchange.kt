@@ -1,6 +1,5 @@
 package com.shlok.ezer.chat.ui
 
-import android.widget.Toast
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.StartOffset
@@ -35,6 +34,7 @@ import com.shlok.ezer.data.R as DataR
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.ui.MarkdownText
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
@@ -93,7 +93,7 @@ private fun DeskReply(ex: Exchange, key: String, conversationId: String?, reduce
             val owner = ex.deskRef ?: conversationId
             OutputRefs(text, owner) { item ->
                 val id = owner ?: return@OutputRefs
-                scope.launch { if (!AttachFiles.openSent(context, id, item.path)) Toast.makeText(context, AttachCopy.GONE, Toast.LENGTH_SHORT).show() }
+                scope.launch { if (!AttachFiles.openSent(context, id, item.path)) context.showNotice(AttachCopy.GONE) }
             }
         }
         if (ex.status is ExchangeStatus.Failed) {

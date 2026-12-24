@@ -4,7 +4,6 @@ import com.shlok.ezer.design.R as DesignR
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -57,6 +56,7 @@ import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.components.ValueTone
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
@@ -233,7 +233,7 @@ private fun render(s: SelfCheckState) = SelfCheckReport.render(s, LogRedaction::
 
 private fun copyReport(context: Context, text: String, toast: String) {
     context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(SelfCheckReport.HEADER, text))
-    Toast.makeText(context, toast, Toast.LENGTH_LONG).show()
+    context.showNotice(toast, long = true)
 }
 
 @Composable

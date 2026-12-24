@@ -2,7 +2,6 @@ package com.shlok.ezer.chat.ui
 
 import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.agent.AttachedPage
-import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -54,6 +53,7 @@ import com.shlok.ezer.takeover.Takeover
 import com.shlok.ezer.contracts.SteerNote
 import com.shlok.ezer.contracts.unconsumed
 import com.shlok.ezer.ui.components.floatShadow
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -194,7 +194,7 @@ internal fun UserBubble(
             if (attached.hasAttachments) {
                 SentAttachments(attached, conversationId, max) { item ->
                     val id = conversationId ?: return@SentAttachments
-                    scope.launch { if (!AttachFiles.openSent(context, id, item.path)) Toast.makeText(context, AttachCopy.GONE, Toast.LENGTH_SHORT).show() }
+                    scope.launch { if (!AttachFiles.openSent(context, id, item.path)) context.showNotice(AttachCopy.GONE) }
                 }
             }
             if (attached.hasAttachments && attached.words.isNotEmpty()) Spacer(Modifier.size(6.dp))

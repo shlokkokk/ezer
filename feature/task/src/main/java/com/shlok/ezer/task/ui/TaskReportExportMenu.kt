@@ -7,7 +7,6 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
 import android.os.TransactionTooLargeException
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.compose.foundation.clickable
@@ -32,6 +31,7 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.shlok.ezer.feature.task.R
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerRadius
@@ -65,23 +65,23 @@ internal fun ReportExportMenu(runId: String, report: TaskReport?) {
                 catch (_: Exception) { false }
             }
             saving = false
-            Toast.makeText(context, if (ok) R.string.report_saved else R.string.report_save_failed, Toast.LENGTH_LONG).show()
+            context.showNotice(if (ok) R.string.report_saved else R.string.report_save_failed, long = true)
         }
     }
     val resources = androidx.compose.ui.platform.LocalResources.current
     fun copy(text: String) {
         context.getSystemService(ClipboardManager::class.java)
             ?.setPrimaryClip(ClipData.newPlainText(resources.getString(R.string.report_title), text))
-        Toast.makeText(context, R.string.report_copied, Toast.LENGTH_SHORT).show()
+        context.showNotice(R.string.report_copied)
     }
     fun shareText(text: String) {
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
         try {
             context.startActivity(Intent.createChooser(send, resources.getString(R.string.report_title)))
         } catch (_: TransactionTooLargeException) {
-            Toast.makeText(context, R.string.report_share_too_long, Toast.LENGTH_LONG).show()
+            context.showNotice(R.string.report_share_too_long, long = true)
         } catch (_: Exception) {
-            Toast.makeText(context, R.string.report_share_failed, Toast.LENGTH_LONG).show()
+            context.showNotice(R.string.report_share_failed, long = true)
         }
     }
     fun shareFile(format: TaskReportExport.Format) {
@@ -100,7 +100,7 @@ internal fun ReportExportMenu(runId: String, report: TaskReport?) {
             }
             sharing = false
             if (uri == null) {
-                Toast.makeText(context, R.string.report_share_failed, Toast.LENGTH_LONG).show()
+                context.showNotice(R.string.report_share_failed, long = true)
                 return@launch
             }
             val send = Intent(Intent.ACTION_SEND).setType(format.mime).putExtra(Intent.EXTRA_STREAM, uri)
@@ -109,7 +109,7 @@ internal fun ReportExportMenu(runId: String, report: TaskReport?) {
             try {
                 context.startActivity(Intent.createChooser(send, resources.getString(R.string.report_title)))
             } catch (_: Exception) {
-                Toast.makeText(context, R.string.report_share_failed, Toast.LENGTH_LONG).show()
+                context.showNotice(R.string.report_share_failed, long = true)
             }
         }
     }

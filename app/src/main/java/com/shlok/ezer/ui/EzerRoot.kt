@@ -3,7 +3,6 @@ package com.shlok.ezer.ui
 import com.shlok.ezer.design.R as DesignR
 import android.os.Build
 import com.shlok.ezer.platform.InAppLinks
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -100,6 +99,7 @@ import com.shlok.ezer.teach.ui.TeachScreen
 import com.shlok.ezer.ui.components.SubPage
 import com.shlok.ezer.ui.components.glassSource
 import com.shlok.ezer.ui.components.rememberGlassBackdrop
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.voice.ui.RealtimeVoiceScreen
 import com.shlok.ezer.voice.ui.SpeechModelScreen
@@ -255,19 +255,19 @@ internal fun EzerRoot(
     }
     suspend fun openSelfFile(file: com.shlok.ezer.self.SelfFileRequest) {
         if (!AttachFiles.openSent(context, file.conversationId, file.path)) {
-            Toast.makeText(context, R.string.self_file_failed, Toast.LENGTH_SHORT).show()
+            context.showNotice(R.string.self_file_failed)
         }
     }
     fun openSelfUrl(url: String, newTab: Boolean = false, show: Boolean = true) {
         nav.push(AppRoute.Browser)
         val browser = UserBrowser.of(context)
         val error = if (newTab) browser.openInNewTab(url, select = show) else browser.open(url)
-        error?.let { Toast.makeText(context, R.string.self_browser_failed, Toast.LENGTH_SHORT).show() }
+        error?.let { context.showNotice(R.string.self_browser_failed) }
     }
     fun openSelfLogin(host: String) {
         nav.push(AppRoute.Browser)
         UserBrowser.of(context).openFavorite(com.shlok.ezer.browser.FavoriteSite(host, loggedIn = false))
-            ?.let { Toast.makeText(context, R.string.self_browser_failed, Toast.LENGTH_SHORT).show() }
+            ?.let { context.showNotice(R.string.self_browser_failed) }
     }
     var browserReturn by remember { mutableStateOf(false) }
     DisposableEffect(Unit) {

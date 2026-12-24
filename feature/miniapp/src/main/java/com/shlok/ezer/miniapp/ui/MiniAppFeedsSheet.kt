@@ -5,7 +5,6 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
-import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -44,6 +43,7 @@ import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.EzerSwitch
 import com.shlok.ezer.ui.components.SearchField
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.Dispatchers
@@ -97,7 +97,7 @@ fun MiniAppFeedsSheet(appId: String, onDismiss: () -> Unit) {
         busy = true
         scope.launch {
             val ok = withContext(Dispatchers.IO) { runCatching(block).getOrDefault(false) }
-            if (!ok) Toast.makeText(context, R.string.miniapp_feed_enable_failed, Toast.LENGTH_SHORT).show()
+            if (!ok) context.showNotice(R.string.miniapp_feed_enable_failed)
             busy = false
             reload++
         }

@@ -10,7 +10,6 @@ import android.util.DisplayMetrics
 import android.hardware.display.DisplayManager
 import android.content.Context
 import android.graphics.Bitmap
-import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.RepeatMode
@@ -57,6 +56,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -386,7 +386,7 @@ private fun PipWindow(
             if (controlSession !== session) return@launch
             if (!acquired) {
                 releaseControl(input)
-                Toast.makeText(context, R.string.screen_control_failed, Toast.LENGTH_SHORT).show()
+                context.showNotice(R.string.screen_control_failed)
             }
         }
     }
@@ -418,7 +418,7 @@ private fun PipWindow(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
-                    Toast.makeText(context, R.string.screen_control_failed, Toast.LENGTH_SHORT).show()
+                    context.showNotice(R.string.screen_control_failed)
                 } finally {
                     controlAction = null
                 }

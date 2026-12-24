@@ -15,7 +15,6 @@ import android.net.Uri
 import android.webkit.MimeTypeMap
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -69,6 +68,7 @@ import com.shlok.ezer.browser.AppLinkAsk
 import com.shlok.ezer.core.cap.web.WebUrlPolicy
 import com.shlok.ezer.core.screen.uistate.PageDialog
 import com.shlok.ezer.ui.components.PageBackground
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.CoroutineScope
 
@@ -132,7 +132,7 @@ fun BrowserScreen(
     val favorites = remember(edits, registry) { BrowserFavorites.combine(edits, registry) }
     val allRecent = remember(recentPages, looks, searchEngines) { StartPageModel.recentRows(recentPages, { face(it).name }, searchEngines.all) }
     val recent = remember(allRecent) { allRecent.take(RecentPages.START_LIMIT) }
-    val toast: (String) -> Unit = { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
+    val toast: (String) -> Unit = { context.showNotice(it) }
     val scope = rememberCoroutineScope()
     val ask = remember(browser) { newPageAsk(context, scope) }
     val pageUrl = page?.url

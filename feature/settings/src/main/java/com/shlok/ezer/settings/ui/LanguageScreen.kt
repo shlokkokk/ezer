@@ -27,11 +27,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.accentTone
 import com.shlok.ezer.ui.theme.SkinImage
 import com.shlok.ezer.ui.theme.LogoImage
 import com.shlok.ezer.ui.components.EzerLogo
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -77,7 +77,7 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
         if (uri != null) scope.launch {
             val imported = SkinImage.import(context, uri)
             if (imported == null) {
-                Toast.makeText(context, R.string.skin_failed, Toast.LENGTH_SHORT).show()
+                context.showNotice(R.string.skin_failed)
             } else {
                 flags.setSkin(flags.skin().copy(version = System.currentTimeMillis(), focus = 0f, hue = imported.hue))
             }
@@ -87,7 +87,7 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
     val pickLogo = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch {
             val importedVersion = LogoImage.import(context, uri)
-            if (importedVersion == null) Toast.makeText(context, R.string.skin_failed, Toast.LENGTH_SHORT).show()
+            if (importedVersion == null) context.showNotice(R.string.skin_failed)
             else flags.setLogoVersion(importedVersion)
         }
     }

@@ -4,7 +4,6 @@ import com.shlok.ezer.design.R as DesignR
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.shlok.ezer.ui.components.SegmentedControl
-import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -37,6 +36,7 @@ import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.RadioRow
 import com.shlok.ezer.ui.components.keepsKeyboard
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.settings.ui.models.pick
@@ -62,7 +62,7 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
         if (cur != null && cur.style == style && cur.prompt == p && cur.nickname == n) return
         if (cur == null && style == PersonaStyle.DEFAULT && p.isEmpty() && n.isEmpty()) return
         if (store.editActive(myStyle) { it.copy(style = style, prompt = p, nickname = n) }.isFailure) {
-            Toast.makeText(context, saveFailed, Toast.LENGTH_SHORT).show()
+            context.showNotice(saveFailed)
         }
     }
     val latestPersist by rememberUpdatedState(::persist)

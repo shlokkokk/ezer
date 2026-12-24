@@ -5,7 +5,6 @@ import com.shlok.ezer.contracts.AttachmentFailureReason
 import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.ui.components.keepsKeyboard
 import com.shlok.ezer.ui.components.pageBackground
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -61,6 +60,7 @@ import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.ui.components.GlassBackdrop
 import com.shlok.ezer.ui.components.GlassBar
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -268,7 +268,7 @@ internal fun Composer(
                                 Modifier.size(EzerSize.IconButton).clip(CircleShape)
                                     .clickable(enabled = !importing, onClickLabel = label, onClick = {
                                         if (attachBlocked) {
-                                            Toast.makeText(context, blockedHint, Toast.LENGTH_SHORT).show()
+                                            context.showNotice(blockedHint)
                                         } else onPlus?.invoke()
                                     }),
                                 contentAlignment = Alignment.Center,

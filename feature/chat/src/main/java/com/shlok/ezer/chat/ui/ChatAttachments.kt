@@ -11,7 +11,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -71,6 +70,7 @@ import com.shlok.ezer.core.agent.GeneratedPhoto
 import com.shlok.ezer.ui.components.cardSurface
 import com.shlok.ezer.ui.components.PermissionDenial
 import com.shlok.ezer.ui.components.appDetailsIntent
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerColors
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -165,16 +165,16 @@ internal fun rememberAttachLaunchers(
         } catch (e: ActivityNotFoundException) {
             cameraUri = null
             AttachFiles.discardCamera(context, uri)
-            Toast.makeText(context, AttachCopy.NO_CAMERA, Toast.LENGTH_SHORT).show()
+            context.showNotice(AttachCopy.NO_CAMERA)
         } catch (e: SecurityException) {
             cameraUri = null
             AttachFiles.discardCamera(context, uri)
-            Toast.makeText(context, AttachCopy.NO_CAMERA, Toast.LENGTH_SHORT).show()
+            context.showNotice(AttachCopy.NO_CAMERA)
         }
     }
     val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         CameraDenial.record(context, denied = !granted)
-        if (granted) startCamera() else Toast.makeText(context, AttachCopy.CAMERA_DENIED, Toast.LENGTH_SHORT).show()
+        if (granted) startCamera() else context.showNotice(AttachCopy.CAMERA_DENIED)
     }
     val album = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(AttachTray.LIMIT)) { uris ->
         onPicked(uris.map { it.toString() })
@@ -243,7 +243,7 @@ internal fun rememberPhotoPreview(): (PendingAttachment) -> Unit {
         { photo ->
             scope.launch {
                 if (!AttachFiles.openPending(context, photo.uri, photo.name)) {
-                    Toast.makeText(context, AttachCopy.GONE, Toast.LENGTH_SHORT).show()
+                    context.showNotice(AttachCopy.GONE)
                 }
             }
         }
@@ -281,7 +281,7 @@ internal fun PendingTray(
                         } else {
                             AttachFiles.openPending(context, a.uri, a.name)
                         }
-                        if (!opened) Toast.makeText(context, AttachCopy.GONE, Toast.LENGTH_SHORT).show()
+                        if (!opened) context.showNotice(AttachCopy.GONE)
                     }
                 }
             }
@@ -343,7 +343,7 @@ private fun ImportMiniApp(conversationId: String, f: AttachmentMessage.Item) {
                 val bytes = AttachFiles.readSent(context, conversationId, f.path, MiniAppPackage.MAX_BYTES)
                 busy = false
                 if (bytes == null) {
-                    Toast.makeText(context, R.string.miniapp_import_card_failed, Toast.LENGTH_SHORT).show()
+                    context.showNotice(R.string.miniapp_import_card_failed)
                     return@launch
                 }
                 MiniAppsAccess.of(context).openImport(context, bytes)
@@ -424,7 +424,7 @@ internal fun GeneratedPhotos(photos: List<GeneratedPhoto>, conversationId: Strin
                             .clickable(role = Role.Image, onClickLabel = stringResource(R.string.attach_view_large)) {
                                 scope.launch {
                                     if (!AttachFiles.openSent(context, conversationId, p.path)) {
-                                        Toast.makeText(context, AttachCopy.GONE, Toast.LENGTH_SHORT).show()
+                                        context.showNotice(AttachCopy.GONE)
                                     }
                                 }
                             },

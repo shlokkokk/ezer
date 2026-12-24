@@ -5,7 +5,6 @@ import com.shlok.ezer.ui.components.EzerSheet
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -33,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import com.shlok.ezer.about.Diagnostics
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.EzerButton
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerRadius
@@ -82,7 +82,7 @@ fun DiagnosticsSheet(load: () -> String, onDismiss: () -> Unit) {
 
 private fun copyDiagnostics(context: Context, text: String) {
     context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(Diagnostics.HEADER, text))
-    Toast.makeText(context, AboutCopy.DIAGNOSTICS_COPIED, Toast.LENGTH_SHORT).show()
+    context.showNotice(AboutCopy.DIAGNOSTICS_COPIED)
 }
 
 private fun shareDiagnostics(context: Context, text: String) {

@@ -78,6 +78,7 @@ import com.shlok.ezer.ui.components.StateCard
 import com.shlok.ezer.ui.components.StatusPill
 import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.components.ValueTone
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.Dispatchers
@@ -322,9 +323,8 @@ fun SettingsScreen(
             var folderRoots by remember { mutableStateOf<List<String>>(emptyList()) }
             LaunchedEffect(Unit) {
                 folderRoots = withContext(Dispatchers.IO) {
-                    val roots = com.shlok.ezer.cap.sandbox.GrantedFolderFiles(context, deviceDirectories).roots()
                     buildList {
-                        addAll(roots.keys)
+                        addAll(com.shlok.ezer.cap.sandbox.GrantedFolderFiles(context, deviceDirectories).roots().keys)
                         if (deviceDirectories.download().enabled) add(com.shlok.ezer.core.cap.sandbox.FolderFiles.DOWNLOAD)
                     }
                 }
@@ -339,7 +339,7 @@ fun SettingsScreen(
                 onCopyUsbCommand = {
                     context.getSystemService(android.content.ClipboardManager::class.java)
                         .setPrimaryClip(android.content.ClipData.newPlainText(PhoneSetupCopy.USB_TITLE, usbCommand))
-                    android.widget.Toast.makeText(context, PhoneSetupCopy.USB_COPIED, android.widget.Toast.LENGTH_SHORT).show()
+                    context.showNotice(PhoneSetupCopy.USB_COPIED)
                 },
                 onGrantShizuku = {
                     if (!shellManager.shizuku.openGrantPermissionOrApp(context)) {

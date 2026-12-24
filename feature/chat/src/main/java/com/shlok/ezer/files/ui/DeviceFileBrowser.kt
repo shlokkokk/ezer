@@ -1,6 +1,5 @@
 package com.shlok.ezer.files.ui
 
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -86,6 +85,7 @@ import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.SearchField
 import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.components.TopBar
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -257,7 +257,7 @@ internal fun DeviceFileBrowserScreen(
         when {
             file in selected -> selected = selected - file
             selected.size < selectionLimit -> selected = selected + file
-            else -> Toast.makeText(context, resources.getString(R.string.attach_full, AttachTray.LIMIT), Toast.LENGTH_SHORT).show()
+            else -> context.showNotice(resources.getString(R.string.attach_full, AttachTray.LIMIT))
         }
     }
 

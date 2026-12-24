@@ -7,9 +7,13 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
 import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.i18n.AppLanguage
+import com.shlok.ezer.ui.components.EzerNoticeHost
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.animationsOff
 import com.shlok.ezer.ui.theme.systemBarsFor
@@ -34,7 +38,10 @@ class TerminalActivity : ComponentActivity() {
                 com.shlok.ezer.ui.theme.LocalLogoVersion provides com.shlok.ezer.settings.rememberLogoVersion(),
             ) {
                 EzerTheme(appearance = appearance, dark = dark, reduceMotion = animationsOff(this)) {
-                    TerminalRoute(conversationId, workspaceKey, title, onDone = ::finish)
+                    Box(Modifier.fillMaxSize()) {
+                        TerminalRoute(conversationId, workspaceKey, title, onDone = ::finish)
+                        EzerNoticeHost()
+                    }
                 }
             }
         }

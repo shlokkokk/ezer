@@ -3,7 +3,6 @@ package com.shlok.ezer.chat.ui
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -54,6 +53,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import com.shlok.ezer.ui.components.GlassBlurSupported
 import com.shlok.ezer.ui.components.cardSurface
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
@@ -153,7 +153,7 @@ internal fun Modifier.behindMenu(open: Boolean, progress: () -> Float): Modifier
 
 internal fun copyMessage(context: Context, text: String) {
     context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Ezer", text))
-    Toast.makeText(context, context.getString(DesignR.string.chat_copied), Toast.LENGTH_SHORT).show()
+    context.showNotice(context.getString(DesignR.string.chat_copied))
 }
 
 @Composable

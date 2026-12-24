@@ -2,7 +2,6 @@ package com.shlok.ezer.calls.ui
 
 import android.content.ClipData
 import android.content.ClipboardManager
-import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -540,7 +539,7 @@ private fun CallHistoryItem(
                             val clipboard = context.getSystemService(ClipboardManager::class.java)
                             if (clipboard != null) {
                                 clipboard.setPrimaryClip(ClipData.newPlainText(label, report.supportSummary()))
-                                Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
+                                context.showNotice(copied)
                             }
                         },
                         kind = ButtonKind.Text,

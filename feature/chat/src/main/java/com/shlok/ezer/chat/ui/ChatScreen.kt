@@ -5,7 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.gestures.scrollBy
 import android.graphics.Bitmap
-import android.widget.Toast
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.PaddingValues
@@ -51,6 +50,7 @@ import com.shlok.ezer.ui.components.ScrollToBottomButton
 import com.shlok.ezer.ui.components.glassSource
 import com.shlok.ezer.ui.components.rememberGlassBackdrop
 import com.shlok.ezer.ui.components.scrollListToBottom
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerMotion
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.voice.HoldToTalk
@@ -463,7 +463,7 @@ fun ChatScreen(
             queued = ui.queued,
             onQueueActions = { queueActions = it },
             onCancelQueued = { id ->
-                if (!vm.cancelQueued(id)) Toast.makeText(context, resources.getString(R.string.follow_up_already_started), Toast.LENGTH_SHORT).show()
+                if (!vm.cancelQueued(id)) context.showNotice(resources.getString(R.string.follow_up_already_started))
             },
             onEditQueued = { id -> vm.editQueued(id)?.let { editRequest++ } },
             onStartQueued = vm::startQueued,
@@ -550,7 +550,7 @@ fun ChatScreen(
                     showPlus = false
                 },
                 onToggle = vm::toggleAttachment,
-                onFull = { Toast.makeText(context, AttachCopy.FULL, Toast.LENGTH_SHORT).show() },
+                onFull = { context.showNotice(AttachCopy.FULL) },
                 onDeviceFiles = {
                     showPlus = false
                     deviceBrowserConversation = vm.libraryTargetConversation()
@@ -558,7 +558,7 @@ fun ChatScreen(
                 onPaste = {
                     val pasted = readClipboardText(context)
                     if (pasted.isNullOrBlank()) {
-                        Toast.makeText(context, resources.getString(R.string.plus_clipboard_empty), Toast.LENGTH_SHORT).show()
+                        context.showNotice(resources.getString(R.string.plus_clipboard_empty))
                     } else {
                         showPlus = false
                         val now = vm.ui.value.input
@@ -613,7 +613,7 @@ fun ChatScreen(
                     deskPipClosed = deskPipClosed + deskPip.taskId
                     deskPipExpanded = null
                 } else vm.closePip()
-                Toast.makeText(context, resources.getString(R.string.pip_closed_hint), Toast.LENGTH_SHORT).show()
+                context.showNotice(resources.getString(R.string.pip_closed_hint))
             },
             onReopen = { if (deskPip != null) deskPipClosed = deskPipClosed - deskPip.taskId else vm.reopenPip() },
             onToggleSound = { if (deskPip != null) vm.togglePipSoundIn(deskPip.taskId) else vm.togglePipSound() },
