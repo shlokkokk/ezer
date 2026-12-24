@@ -189,17 +189,9 @@ fun ChatWithDrawer(
         }
     }
     
-    var archiveUndo by remember { mutableStateOf<ArchiveUndo?>(null) }
-    LaunchedEffect(archiveUndo) {
-        if (archiveUndo != null) {
-            delay(4_000)
-            archiveUndo = null
-        }
-    }
-    
-    fun archiveWithUndo(id: String, title: String) {
-        if (vm.archiveConversation(id)) archiveUndo = ArchiveUndo(id, title)
-    }
+    val undo = rememberDrawerUndo(open, vm::deleteConversation)
+    fun archiveWithUndo(id: String, title: String): Boolean =
+        vm.archiveConversation(id).also { if (it) undo.put(ArchiveUndo(id, title), vm::deleteConversation) }
     LaunchedEffect(deleteBatch) {
         val batch = deleteBatch ?: return@LaunchedEffect
         if (batch.finished) {
@@ -215,7 +207,6 @@ fun ChatWithDrawer(
             exitSelection()
             archivedView = false
             archiveBatch = null
-            archiveUndo = null
             search?.clear()
         }
     }
@@ -245,7 +236,8 @@ fun ChatWithDrawer(
     }
     var revision by remember { mutableIntStateOf(0) }
     LaunchedEffect(conversationChanges) { conversationChanges.collect { revision++ } }
-    val deleted by vm.deleted.collectAsStateWithLifecycle()
+    val gone by vm.deleted.collectAsStateWithLifecycle()
+    val deleted = gone + undo.leaving
     
     var acting by remember { mutableStateOf<DrawerConversationAction?>(null) }
     var actingProject by remember { mutableStateOf<Pair<Project, Rect>?>(null) }
@@ -294,7 +286,7 @@ fun ChatWithDrawer(
             archivedView = false
             confirmingMany = null
             archiveBatch = null
-            archiveUndo = null
+            undo.finish(vm::deleteConversation)
             query = ""
             searchOutcome = null
             searchFilter = SearchArchiveFilter.All
@@ -481,11 +473,19 @@ fun ChatWithDrawer(
                     },
                     deleteBatch = deleteBatch,
                     archiveBatch = archiveBatch,
-                    archiveUndo = archiveUndo,
-                    onUndoArchive = {
-                        val undo = archiveUndo
-                        archiveUndo = null
-                        undo?.let { vm.unarchiveConversation(it.id) }
+                    archiveUndo = undo.last,
+                    onUndoArchive = { undo.take()?.takeIf { !it.deleted }?.let { vm.unarchiveConversation(it.id) } },
+                    onStop = vm::stopIn,
+                    onSwipe = { item, act ->
+                        val id = item.id
+                        val impact = id?.takeIf { act == SwipeAct.Delete }?.let(vm::deleteImpact)
+                        when {
+                            id == null -> false
+                            impact == null -> archiveWithUndo(id, item.title)
+                            // Something else depends on it, or it is the one on the screen: ask first.
+                            item.current || impact != DeleteImpact(false, 0) -> { confirming = item to impact; false }
+                            else -> { undo.put(ArchiveUndo(id, item.title, deleted = true), vm::deleteConversation); true }
+                        }
                     },
                     archived = archivedRows,
                     archivedView = archivedView,
@@ -584,7 +584,7 @@ fun ChatWithDrawer(
                 onDelete = { closeMenu { confirming = item to vm.deleteImpact(id) } },
                 onSelect = {
                     closeMenu {
-                        archiveUndo = null
+                        undo.finish(vm::deleteConversation)
                         selectionSearch = searchAtLongPress
                         selected = setOf(id)
                         selecting = true

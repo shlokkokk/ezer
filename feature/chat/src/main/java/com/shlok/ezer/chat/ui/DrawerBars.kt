@@ -160,9 +160,9 @@ internal fun ArchiveUndoBar(undo: ArchiveUndo, onUndo: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(EzerIcons.Archive, null, Modifier.size(14.dp), tint = c.ink3)
+        Icon(if (undo.deleted) EzerIcons.Trash else EzerIcons.Archive, null, Modifier.size(14.dp), tint = c.ink3)
         Text(
-            S.chat.drawerArchiveDone(title = undo.title), Modifier.weight(1f),
+            if (undo.deleted) S.chat.drawerDeletedOne(title = undo.title) else S.chat.drawerArchiveDone(title = undo.title), Modifier.weight(1f),
             style = EzerType.Hint, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         TextButton(onClick = onUndo, modifier = Modifier.testTag("drawer-archive-undo-action")) {
@@ -261,9 +261,9 @@ internal val SectionActionInner = 6.dp
 internal val SectionActionEnd = DrawerEdge - SectionActionInner
 
 @Composable
-internal fun SectionLabel(text: String) {
+internal fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
-        text, Modifier.padding(start = DrawerEdge, end = DrawerEdge, top = DrawerSectionTop, bottom = 6.dp),
+        text, modifier.padding(start = DrawerEdge, end = DrawerEdge, top = DrawerSectionTop, bottom = 6.dp),
         style = SectionText, color = EzerTheme.colors.ink3,
     )
 }

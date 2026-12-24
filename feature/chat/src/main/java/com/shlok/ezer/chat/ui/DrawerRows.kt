@@ -78,6 +78,8 @@ internal fun ConversationEntry(
     showProjectMark: Boolean = false,
     
     indent: Dp = 0.dp,
+    modifier: Modifier = Modifier,
+    swipe: ((DrawerConversation, SwipeAct) -> Boolean)? = null,
 ) {
     val c = EzerTheme.colors
     val deletable = item.id != null
@@ -114,7 +116,7 @@ internal fun ConversationEntry(
             }
         }
     }
-    row()
+    SwipeRow(enabled = swipe != null && !selecting && item.id != null && !item.running, onAct = { swipe?.invoke(item, it) == true }, modifier) { row() }
 }
 
 @Composable
