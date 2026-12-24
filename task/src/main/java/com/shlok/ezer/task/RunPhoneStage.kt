@@ -1,5 +1,7 @@
 package com.shlok.ezer.task
 
+import com.shlok.ezer.core.run.ManualControl
+import android.os.SystemClock
 import com.shlok.ezer.core.device.DeviceAccess
 import com.shlok.ezer.core.cap.phone.AppPacePlan
 import com.shlok.ezer.core.device.shell.AccessibilityRepair
@@ -159,7 +161,12 @@ internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.shlok.e
                 { pipTargetReady(d.displayId) },
             )
             side.launch {
-                combine(d.frames, runState._appShown.flow) { frame, shown -> frame to shown }.collect { (frame, shown) ->
+                // While the user moves the screen with their own finger, every picture counts at once.
+                val drawn = d.frames.onceDrawn(
+                    blank = { manualControl.state.value == ManualControl.State.Automatic && it.looksEmpty() }, now = SystemClock::elapsedRealtime,
+                )
+                combine(drawn, runState._appShown.flow) { frame, shown -> frame to shown }.collect { (frame, shown) ->
+                    runState.phonePicture = frame
                     if (dispatcher?.surface != WEB) {
                         val allowed = frame.takeIf { a.previewAllowed() }
                         if (dispatcher?.surface != WEB) {
@@ -171,10 +178,11 @@ internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.shlok.e
             }
             side.launch {
                 appAccess.state.collect {
-                    if (dispatcher?.surface != WEB && !a.previewAllowed()) {
+                    if (dispatcher?.surface == WEB) return@collect
+                    if (!a.previewAllowed()) {
                         runState._frames.value = null
                         runState._phoneFrames.value = null
-                    }
+                    } else if (runState._frames.value == null) runState._frames.value = runState.phonePicture
                 }
             }
         }

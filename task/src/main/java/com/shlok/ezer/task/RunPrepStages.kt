@@ -1,5 +1,6 @@
 package com.shlok.ezer.task
 
+import android.os.SystemClock
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.i18n.AppLanguage
@@ -121,17 +122,21 @@ internal suspend fun TaskRun.assembleWeb(a: RunAssembly, ph: RunPhone): LazyWebP
         stack.keepOrigin = { KeptOrigin(conversationId, runState._runId.value, goal) }
         side.launch {
             var last: String? = null
+            var hold = BlankHold()
             while (true) {
                 delay(WEB_FRAME_MS)
                 val surface = dispatcher?.surface
                 if (surface == WEB) runState._phoneFrames.value = null
                 if (surface != last) {
-                    runState._frames.value = null
+                    // Back from the web, the phone screen may stand still and send nothing new.
+                    runState._frames.value = if (surface == WEB) null else runState.phonePicture.takeIf { a.previewAllowed() }
+                    hold = BlankHold()
                     last = surface
                 }
                 val show = WebPreview.of(onWeb = surface == WEB, hasTab = stack.hasVisibleTab, handedOver = stack.handedOver || stack.onBorrowedTab)
                 when (show) {
-                    WebPreview.Frames -> withContext(Dispatchers.IO) { stack.host.latestFrame() }?.let { runState._frames.value = it }
+                    WebPreview.Frames -> withContext(Dispatchers.IO) { stack.host.latestFrame() }
+                        ?.takeIf { hold.waitFor(it.looksEmpty(), SystemClock.elapsedRealtime()) == 0L }?.let { runState._frames.value = it }
                     WebPreview.Hidden, WebPreview.NoPage -> runState._frames.value = null
                     WebPreview.Off -> Unit
                 }

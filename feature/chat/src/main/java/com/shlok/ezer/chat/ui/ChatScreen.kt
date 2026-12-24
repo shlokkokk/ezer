@@ -606,7 +606,7 @@ fun ChatScreen(
 
         if (!screenDocked) AgentPip(
             pip = pip,
-            frame = frame,
+            frame = frame, owner = ui.conversationId to deskPip?.taskId,
             webContent = webContent,
             pipInput = pipInputLive,
             soundOn = pipSoundOn.collectAsStateWithLifecycle().value,

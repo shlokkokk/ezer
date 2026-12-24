@@ -49,6 +49,8 @@ internal class TaskRunState(
     internal val _takeoverStage = Mirrored(Takeover.Stage.None, service.taskState._takeoverStage)
     internal val _frames = Mirrored<Bitmap?>(null, service.taskState._frames)
     
+    /** The last picture of the phone screen that may be shown. The screen sends no new one when it does not change. */
+    @Volatile internal var phonePicture: Bitmap? = null
     internal val _phoneFrames = MutableStateFlow<Bitmap?>(null)
     internal val _activities = Mirrored<List<RunEvent.Activity>>(emptyList(), service.taskState._activities)
     

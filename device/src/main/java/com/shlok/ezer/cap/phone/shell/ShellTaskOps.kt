@@ -287,11 +287,13 @@ internal fun ShellService.keptOnMain(packageName: String, userId: Int): List<Any
 internal fun ShellService.resumeKept(displayId: Int, packageName: String, userId: Int): Boolean {
     val row = runCatching { keptOnMain(packageName, userId).firstOrNull() }.getOrNull() ?: return false
     val id = TASK_INFO.getField("taskId").getInt(row)
-    if (!moveRoot(id, displayId)) return false
     val token = runCatching { TASK_INFO.getField("token").get(row) }.getOrNull()
-    if (token != null && !transact { wct -> wctCall(wct, "setHidden", token, false) }) {
-        EzerLog.w(TAG, "task $id is still hidden after moving it back to display $displayId")
-    }
+    val moved = if (token == null) moveRoot(id, displayId) else UnseenMove.run(
+        setHidden = { hidden -> transact { wct -> wctCall(wct, "setHidden", token, hidden) } },
+        move = { moveRoot(id, displayId) },
+        stillHidden = { EzerLog.w(TAG, "task $id is still hidden after moving it to display $displayId") },
+    )
+    if (!moved) return false
     synchronized(kept) { kept.remove(id) }
     return true
 }
