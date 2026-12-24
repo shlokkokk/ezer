@@ -93,7 +93,6 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerSpace
-import com.shlok.ezer.ui.components.BackupNotice
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.voicecall.RouteDevice
@@ -118,7 +117,6 @@ fun VoiceCallPage(
     onOpenTask: (VoiceCallFeedItem.Task) -> Unit = {},
     
     calls: List<ConversationCall> = emptyList(),
-    
     onOpenRecord: (callId: String) -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -163,11 +161,7 @@ fun VoiceCallPage(
                 else -> c.ink3
             },
         ) {
-            val switching by session.switching.collectAsState()
-            BackupNotice(
-                switching?.let { it.failed to it.next }, session::stopSwitching,
-                Modifier.padding(horizontal = EzerTheme.rowInset, vertical = EzerSpace.S8),
-            )
+            SwitchNotice(session)
             WatchedScreen(call, items, screens)
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 CallFeed(
