@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="device_local_unlock_failed">The task couldn’t wake or unlock the phone. Unlock it yourself, or check “Wake and unlock” and the saved screen-lock credential under Settings › Phone control.</string>
+    <string name="device_unlock_keys_refused">The task reached the screen-lock PIN or password, but Android refused Ezer’s key presses, so nothing was typed. This doesn’t count as a wrong attempt; the next task will try again. %1$s</string>
+    <string name="device_local_unlock_paused">Automatic unlock is paused. To resume it, save the screen-lock credential again under Settings › Phone control.</string>
+</resources>

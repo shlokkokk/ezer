@@ -3,6 +3,7 @@ package com.shlok.ezer.chat.ui
 import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.R
+import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
@@ -95,9 +96,9 @@ object ChatCopy {
         null -> null
         ExchangeStatus.Working -> (if (place.isNullOrBlank()) tr(R.string.chat_working) else tr(R.string.chat_working_on, place)) to Tone.Accent
         ExchangeStatus.WaitingUnlock -> tr(R.string.chat_wait_unlock) to Tone.Warn
-        is ExchangeStatus.Queued -> tr(R.string.chat_queued) to Tone.Accent
+        is ExchangeStatus.Queued -> tr(TaskR.string.chat_queued) to Tone.Accent
         is ExchangeStatus.NeedsTakeover, is ExchangeStatus.NeedsInput,
-        is ExchangeStatus.NeedsConfirmation, is ExchangeStatus.Paused -> tr(R.string.chat_waiting_for_you) to Tone.Warn
+        is ExchangeStatus.NeedsConfirmation, is ExchangeStatus.Paused -> tr(TaskR.string.chat_waiting_for_you) to Tone.Warn
         else -> null
     }
 

@@ -1,6 +1,7 @@
 package com.shlok.ezer.frontdesk
 
 import com.shlok.ezer.R
+import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.chat.AndroidBranchWorkspace
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.RetryAttachmentStatus
@@ -65,7 +66,7 @@ class DeskRegistry(
             { TaskCenterState.of(app).parallelLimit.value.max },
             scope,
             { tr(R.string.desk_task_not_started) },
-            { tr(R.string.task_interrupted) },
+            { tr(TaskR.string.task_interrupted) },
             carryFiles = { parent, child -> runBlocking { carryInboxFiles(AndroidBranchWorkspace(app), parent, child) } },
             carryResult = { source, child -> runBlocking { DeskResultFiles.carry(app, ConversationStore.shared(app), source, child) } },
             documentsOf = { id -> DeskResultFiles.documents(app, ConversationStore.shared(app), id) },

@@ -1,6 +1,7 @@
 package com.shlok.ezer.chat.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.cap.web.KeptPage
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.chat.BranchCopyResult
@@ -220,7 +221,7 @@ class ChatViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                voiceFailed(tr(R.string.task_error, e.message ?: e.javaClass.simpleName))
+                voiceFailed(tr(TaskR.string.task_error, e.message ?: e.javaClass.simpleName))
             }
         }
     }

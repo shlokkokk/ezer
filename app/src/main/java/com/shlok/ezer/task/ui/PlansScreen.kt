@@ -4,6 +4,7 @@ import com.shlok.ezer.i18n.ClockFormat
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import com.shlok.ezer.R
+import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.data.R as DataR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
@@ -237,7 +238,7 @@ private fun PlanRow(plan: TriggerDefinition, title: String, last: TriggerWindow?
         PlanRowStatus.Checked -> tr(R.string.plans_checked)
         PlanRowStatus.Failed -> tr(PlatformR.string.step_failed)
         PlanRowStatus.ResultPending -> tr(R.string.plans_result_pending)
-        PlanRowStatus.Paused -> tr(R.string.chat_paused)
+        PlanRowStatus.Paused -> tr(TaskR.string.chat_paused)
     }
     val is24Hour = systemUses24Hour()
     val repeat = planRepeatText(plan, is24Hour)

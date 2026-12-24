@@ -2,6 +2,7 @@ package com.shlok.ezer.capsule.ui
 
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.R
+import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
@@ -593,7 +594,7 @@ fun PageCard(chat: PageChat, modifier: Modifier = Modifier) {
             )
             if (paused) Text(PageAskCopy.PAUSED_HINT, style = EzerType.Hint, color = c.ink3, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        if (paused) EzerButton(tr(R.string.chat_continue), { chat.actions.resume(card.run.key) }, Modifier.testTag("page-card-resume"), kind = ButtonKind.Primary, size = ButtonSize.Small)
+        if (paused) EzerButton(tr(TaskR.string.chat_continue), { chat.actions.resume(card.run.key) }, Modifier.testTag("page-card-resume"), kind = ButtonKind.Primary, size = ButtonSize.Small)
         Icon(EzerIcons.Up, PageAskCopy.EXPAND, Modifier.size(18.dp), tint = c.ink3)
     }
 }
@@ -608,7 +609,7 @@ fun PausedBanner(onResume: () -> Unit, modifier: Modifier = Modifier) {
         Icon(EzerIcons.Hand, null, Modifier.size(16.dp), tint = Color.White)
         Text(PageAskCopy.PAUSED, Modifier.weight(1f), style = EzerType.Caption, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
-            tr(R.string.chat_continue),
+            tr(TaskR.string.chat_continue),
             Modifier.clip(EzerShapes.Tile).background(Color.White).clickable(role = Role.Button, onClick = onResume)
                 .padding(horizontal = 12.dp, vertical = 5.dp).testTag("page-paused-resume"),
             style = EzerType.Label.copy(fontWeight = FontWeight.SemiBold), color = Color(0xFF111111),

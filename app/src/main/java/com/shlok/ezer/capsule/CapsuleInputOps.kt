@@ -2,7 +2,7 @@ package com.shlok.ezer.capsule
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import com.shlok.ezer.R
+import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.UserScreenSend
@@ -67,7 +67,7 @@ internal fun CapsuleController.send() {
 
 internal fun CapsuleController.sendBlocked(): Boolean {
     if (com.shlok.ezer.contracts.TeachBlockOwner.ofOrNull(context)?.teachingBlocksTasks() == true) {
-        android.widget.Toast.makeText(context, com.shlok.ezer.i18n.tr(com.shlok.ezer.R.string.teach_blocked_task), android.widget.Toast.LENGTH_LONG).show()
+        android.widget.Toast.makeText(context, com.shlok.ezer.i18n.tr(TaskR.string.teach_blocked_task), android.widget.Toast.LENGTH_LONG).show()
         return true
     }
     return false

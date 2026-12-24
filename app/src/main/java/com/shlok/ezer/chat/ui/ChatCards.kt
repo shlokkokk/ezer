@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.chat.ExchangeStatus
@@ -77,28 +78,28 @@ internal fun NeedStatusCard(status: ExchangeStatus, stage: Takeover.Stage, ops: 
     when (status) {
         is ExchangeStatus.NeedsTakeover -> {
             val label = takeoverReasonLabel(status.reason)
-            val heading = title ?: if (label != null) stringResource(R.string.takeover_title_reason, stringResource(label)) else stringResource(DeviceR.string.takeover_title)
+            val heading = title ?: if (label != null) stringResource(TaskR.string.takeover_title_reason, stringResource(label)) else stringResource(DeviceR.string.takeover_title)
             val handedOver = stage == Takeover.Stage.HandedOver
-            val text = if (handedOver) stringResource(R.string.takeover_handed_over_hint) else status.message
+            val text = if (handedOver) stringResource(TaskR.string.takeover_handed_over_hint) else status.message
             val body = listOfNotNull(text, TaskStatusCopy.paymentLines(status.item, status.amount, status.address)).joinToString("\n")
             NeedCard(heading, body, footer = { TextLink(stringResource(DeviceR.string.action_cancel_task), ops.cancel) }) {
                 if (handedOver) {
                     CardButton(stringResource(DeviceR.string.action_finished_myself), onClick = ops.finishedMyself)
                     CardButton(stringResource(DeviceR.string.action_hand_back), primary = true, onClick = ops.handBack)
                 } else {
-                    CardButton(stringResource(R.string.action_skip), onClick = ops.skip)
-                    CardButton(stringResource(R.string.action_take_over), primary = true, onClick = ops.takeOver)
+                    CardButton(stringResource(TaskR.string.action_skip), onClick = ops.skip)
+                    CardButton(stringResource(TaskR.string.action_take_over), primary = true, onClick = ops.takeOver)
                 }
             }
         }
         is ExchangeStatus.NeedsConfirmation -> NeedCard(status.title, status.body + "\n" + ConfirmationUiCopy.NOTE) {
             CardButton(stringResource(R.string.chat_refuse), onClick = { ops.decline(status.key) })
-            if (status.taskWide) CardButton(stringResource(R.string.confirm_allow_task), onClick = { ops.approveForTask(status.key) })
+            if (status.taskWide) CardButton(stringResource(TaskR.string.confirm_allow_task), onClick = { ops.approveForTask(status.key) })
             CardButton(stringResource(R.string.chat_allow_once), primary = true, onClick = { ops.approve(status.key) })
         }
-        is ExchangeStatus.Paused -> NeedCard(title ?: stringResource(if (status.resumable) R.string.chat_paused else R.string.chat_waiting_for_you), status.why) {
+        is ExchangeStatus.Paused -> NeedCard(title ?: stringResource(if (status.resumable) TaskR.string.chat_paused else TaskR.string.chat_waiting_for_you), status.why) {
             CardButton(stringResource(DeviceR.string.action_cancel_task), onClick = ops.cancel)
-            if (status.resumable) CardButton(stringResource(R.string.chat_continue), primary = true, onClick = ops.resume)
+            if (status.resumable) CardButton(stringResource(TaskR.string.chat_continue), primary = true, onClick = ops.resume)
         }
         else -> Unit
     }
@@ -108,7 +109,7 @@ internal fun NeedStatusCard(status: ExchangeStatus, stage: Takeover.Stage, ops: 
 fun takeoverReasonLabel(reason: String): Int? = when (reason) {
     "captcha" -> DeviceR.string.takeover_reason_captcha
     "login" -> DeviceR.string.takeover_reason_login
-    "access_blocked" -> R.string.takeover_reason_access_blocked
+    "access_blocked" -> TaskR.string.takeover_reason_access_blocked
     "payment" -> DeviceR.string.takeover_reason_payment
     "decision" -> DeviceR.string.takeover_reason_decision
     else -> null

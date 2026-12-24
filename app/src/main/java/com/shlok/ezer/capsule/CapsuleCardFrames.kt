@@ -7,6 +7,7 @@ import androidx.compose.runtime.produceState
 import com.shlok.ezer.i18n.KeptPageCopy
 
 import com.shlok.ezer.R
+import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.i18n.tr
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
@@ -289,12 +290,12 @@ internal fun KeptCard(card: CardView.Kept, preview: Bitmap?, actions: CardAction
             )
         }
         Row(Modifier.padding(top = 12.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.weight(1f).testTag("kept-open")) { Action(tr(R.string.kept_open_chat), ButtonKind.Tonal) { actions.openEzer(p.conversationId) } }
+            Box(Modifier.weight(1f).testTag("kept-open")) { Action(tr(TaskR.string.kept_open_chat), ButtonKind.Tonal) { actions.openEzer(p.conversationId) } }
             Box(
                 Modifier.weight(1f).height(40.dp).testTag("kept-close").clip(EzerShapes.Pill).background(c.badSoft)
                     .clickable(role = Role.Button, onClick = actions::closeKeptPage),
                 contentAlignment = Alignment.Center,
-            ) { Text(tr(R.string.kept_close), style = Strong, color = c.bad) }
+            ) { Text(tr(TaskR.string.kept_close), style = Strong, color = c.bad) }
         }
     }
 }

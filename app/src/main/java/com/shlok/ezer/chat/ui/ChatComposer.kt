@@ -55,6 +55,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.contracts.AttachmentRules
@@ -290,10 +291,10 @@ internal fun Composer(
                         if ((busy || working) && !canSend) {
                             Box(
                                 Modifier.size(EzerSize.IconButton).clip(CircleShape)
-                                    .clickable(onClickLabel = stringResource(R.string.chat_stop), onClick = onStop),
+                                    .clickable(onClickLabel = stringResource(TaskR.string.chat_stop), onClick = onStop),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(EzerIcons.Stop, stringResource(R.string.chat_stop), Modifier.size(26.dp), tint = c.ink)
+                                Icon(EzerIcons.Stop, stringResource(TaskR.string.chat_stop), Modifier.size(26.dp), tint = c.ink)
                             }
                         }
                         if (!(busy || working) || canSend) {

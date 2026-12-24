@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.run.ManualControl
 import com.shlok.ezer.contracts.ScreenControl
@@ -110,7 +111,7 @@ internal fun InteractiveOperationScreen(run: ScreenControl, frame: Bitmap?, mode
             ManualControl.State.Automatic -> R.string.screen_control_hint
             ManualControl.State.Requesting -> R.string.screen_control_wait
             ManualControl.State.Manual -> R.string.screen_control_active
-            ManualControl.State.Closed -> R.string.task_done
+            ManualControl.State.Closed -> TaskR.string.task_done
         }),
         onViewport = { width, height -> viewport = IntSize(width, height) },
         controls = if (!manual) null else ({

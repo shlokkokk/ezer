@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_progress">Task progress</string>
+    <string name="channel_computer">Computer connection</string>
+    <string name="channel_result">Task results</string>
+</resources>

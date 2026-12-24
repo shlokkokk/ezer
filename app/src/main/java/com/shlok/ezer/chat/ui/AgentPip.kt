@@ -1,6 +1,7 @@
 package com.shlok.ezer.chat.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.design.R as DesignR
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
@@ -357,7 +358,7 @@ private fun PipWindow(
         } else if (hadManualControl && controlState == ManualControl.State.Automatic) {
             hadManualControl = false
             val resumed = withTimeoutOrNull(500) { snapshotFlow { latestMode }.first { it == PipMode.Running } }
-            if (resumed != null) notice = PipControlNotice(R.string.task_running)
+            if (resumed != null) notice = PipControlNotice(TaskR.string.task_running)
         }
     }
 
@@ -436,7 +437,7 @@ private fun PipWindow(
     val hint = when {
         !canOperate || handingBack -> null
         requesting -> R.string.screen_control_wait.takeIf { waitingNotice }
-        notice?.text == R.string.task_running && pip.mode != PipMode.Running -> null
+        notice?.text == TaskR.string.task_running && pip.mode != PipMode.Running -> null
         else -> notice?.text
     }
 
