@@ -43,6 +43,13 @@ confirmation_locked_hint:
   text: "Unlock to see the recipient and content"
 action_reply:
   text: "Reply"
+result_reply_hint:
+  text: "What next?"
+result_reply_not_sent:
+  text: "Not sent"
+result_reply_chat_gone:
+  text: "This chat was deleted. You wrote: {text}"
+  args: { text: text }
 reply_hint:
   text: "Type your answer"
 channel_stop_reply:
