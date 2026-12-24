@@ -58,7 +58,6 @@ interface AppOwners :
     com.shlok.ezer.contracts.WorkspaceLookup.Owner,
     com.shlok.ezer.device.AndroidDeviceAccess.Owner,
     com.shlok.ezer.discord.DiscordRuntime.Owner,
-    com.shlok.ezer.download.UpdateMirrorStore.Owner,
     com.shlok.ezer.knowledge.FileRouteStore.Owner,
     com.shlok.ezer.mcp.McpRuntime.Owner,
     com.shlok.ezer.memory.MemoryRuntime.Owner,
@@ -118,7 +117,6 @@ interface AppOwners :
     override val deviceAccessSettings get() = stores.deviceAccess()
     override val voiceSettings get() = stores.voiceSettings()
     override val speech get() = stores.speech()
-    override val updateMirrors get() = stores.updateMirrors()
     override val memory get() = stores.memory()
     override val appInfo get() = stores.appInfo()
     override val workspaceLookup get() = workspaceResolver

@@ -1,5 +1,5 @@
 splash_tagline:
-  text: "Background AI Agent"
+  text: "Gets things done on a screen of its own"
 calls_owner_ask_line:
   text: "The other party on the call asks: {question}\nReply here and I'll pass it on."
   args: { question: text }

@@ -53,17 +53,17 @@ class SettingsNavigationTest {
                 SettingsPage.Assistant, SettingsPage.VoiceCalls, SettingsPage.PhoneOps, SettingsPage.Capsule,
                 SettingsPage.Connections, SettingsPage.Safety, SettingsPage.App, SettingsPage.WebSearch,
             ),
-            SettingsPage.Assistant to listOf(SettingsPage.Recommendations, SettingsPage.Proactive, SettingsPage.ProactiveDiag),
+            SettingsPage.Assistant to listOf(SettingsPage.Recommendations, SettingsPage.Proactive),
             SettingsPage.PhoneOps to listOf(
-                SettingsPage.Permissions, SettingsPage.AppAccess, SettingsPage.DeviceDirectories, SettingsPage.AppPace, SettingsPage.SelfCheck,
+                SettingsPage.DeviceDirectories, SettingsPage.AppPace, SettingsPage.SelfCheck,
             ),
             SettingsPage.Capsule to listOf(SettingsPage.CapsuleEntries),
             SettingsPage.Connections to listOf(SettingsPage.MessagingChannels, SettingsPage.ComputerAccess, SettingsPage.McpServers),
             SettingsPage.MessagingChannels to listOf(SettingsPage.Telegram, SettingsPage.Discord, SettingsPage.Slack),
-            SettingsPage.Safety to listOf(SettingsPage.EnvVars),
-            SettingsPage.App to listOf(SettingsPage.Language, SettingsPage.Backup, SettingsPage.Advanced),
-            SettingsPage.Advanced to listOf(SettingsPage.Sandbox, SettingsPage.Plugins, SettingsPage.Root, SettingsPage.Developer),
-            SettingsPage.Developer to listOf(SettingsPage.RunStats),
+            SettingsPage.Safety to listOf(SettingsPage.Permissions, SettingsPage.AppAccess),
+            SettingsPage.App to listOf(SettingsPage.Language, SettingsPage.Backup, SettingsPage.Advanced, SettingsPage.Sandbox, SettingsPage.Plugins, SettingsPage.Root, SettingsPage.Developer),
+            SettingsPage.Plugins to listOf(SettingsPage.EnvVars),
+            SettingsPage.Developer to listOf(SettingsPage.RunStats, SettingsPage.ProactiveDiag),
         )
         for ((home, pages) in homes) for (page in pages) assertEquals("$page", home, page.parent())
         assertEquals(SettingsPage.entries.toSet() - SettingsPage.Home, homes.values.flatten().toSet())

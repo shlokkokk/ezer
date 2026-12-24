@@ -3,6 +3,9 @@ package com.shlok.ezer.settings.ui
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
+import com.shlok.ezer.ui.components.GroupLabel
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -28,7 +31,6 @@ internal fun AssistantSettings(
     onOpenPersonas: (() -> Unit)? = null,
     onOpenMemory: (() -> Unit)? = null,
     onOpenSkills: (() -> Unit)? = null,
-    showDeveloper: Boolean = false,
     scrollState: ScrollState = rememberScrollState(),
 ) = PageScaffold(S.settings.sectionAssistant, onBack, scrollState = scrollState) {
     if (onOpenPersonas != null || onOpenMemory != null || onOpenSkills != null) {
@@ -59,12 +61,9 @@ internal fun AssistantSettings(
     }
     GroupCard {
         ListRow(EzerIcons.Bookmark, S.design.recommendationsTitle, first = true, onClick = { onOpenPage(SettingsPage.Recommendations) }) { RowChevron() }
-        ListRow(EzerIcons.Ripple, S.design.proactiveTitle, onClick = { onOpenPage(SettingsPage.Proactive) }) {
+        ListRow(EzerIcons.Ripple, S.design.proactiveTitle, S.settings.proactiveRowSub, onClick = { onOpenPage(SettingsPage.Proactive) }) {
             RowValue(if (summaries.readNotices) S.design.stateOn else S.design.stateOff)
             RowChevron()
-        }
-        if (showDeveloper) {
-            ListRow(EzerIcons.Bug, S.design.proactiveDiagTitle, onClick = { onOpenPage(SettingsPage.ProactiveDiag) }) { RowChevron() }
         }
     }
 }
@@ -101,12 +100,12 @@ internal fun ConnectionsSettings(
     scrollState: ScrollState = rememberScrollState(),
 ) = PageScaffold(S.settings.sectionConnections, onBack, scrollState = scrollState) {
     GroupCard {
-        ListRow(EzerIcons.Chats, S.design.messagingChannelsTitle, first = true, onClick = { onOpenPage(SettingsPage.MessagingChannels) }) {
+        ListRow(EzerIcons.Chats, S.design.messagingChannelsTitle, S.settings.messagingChannelsRowSub, first = true, onClick = { onOpenPage(SettingsPage.MessagingChannels) }) {
             MessagingChannelsSummary(summaries.connectedChannels)
             RowChevron()
         }
         summaries.computerAccess?.let { on ->
-            ListRow(EzerIcons.Desktop, S.design.mcpTitle, onClick = { onOpenPage(SettingsPage.ComputerAccess) }) {
+            ListRow(EzerIcons.Desktop, S.design.mcpTitle, S.settings.computerAccessRowSub, onClick = { onOpenPage(SettingsPage.ComputerAccess) }) {
                 RowValue(
                     when {
                         on && summaries.connectedAis > 0 -> S.settings.connectAisInUse(count = summaries.connectedAis)
@@ -118,7 +117,7 @@ internal fun ConnectionsSettings(
             }
         }
         summaries.mcpServersCount?.let { count ->
-            ListRow(EzerIcons.Link, S.design.mcpServersTitle, onClick = { onOpenPage(SettingsPage.McpServers) }) {
+            ListRow(EzerIcons.Link, S.design.mcpServersTitle, S.settings.mcpServersRowSub, onClick = { onOpenPage(SettingsPage.McpServers) }) {
                 RowValue(S.settings.mcpServersCount(count = count))
                 RowChevron()
             }
@@ -126,25 +125,40 @@ internal fun ConnectionsSettings(
     }
 }
 
-/** What Ezer may touch. Permissions and app access live under phone control and are only linked from here. */
+/** What Ezer may touch: this is the only home of permissions and app access. */
 @Composable
 internal fun SafetySettings(
     permissions: Pair<String, ValueTone>?,
+    blockedApps: Int,
     onBack: () -> Unit,
     onOpenPage: (SettingsPage) -> Unit,
     scrollState: ScrollState = rememberScrollState(),
 ) = PageScaffold(S.settings.sectionSafety, onBack, scrollState = scrollState) {
     GroupCard {
-        ListRow(EzerIcons.Shield, S.settings.permissions, first = true, onClick = { onOpenPage(SettingsPage.Permissions) }) {
+        ListRow(EzerIcons.Shield, S.settings.permissions, S.settings.permissionsRowSub, first = true, onClick = { onOpenPage(SettingsPage.Permissions) }) {
             permissions?.let { (value, tone) -> RowValue(value, tone) }
             RowChevron()
         }
-        ListRow(EzerIcons.Apps, S.settings.appaccessTitle, onClick = { onOpenPage(SettingsPage.AppAccess) }) { RowChevron() }
-        ListRow(EzerIcons.Key, S.design.envVarsTitle, onClick = { onOpenPage(SettingsPage.EnvVars) }) { RowChevron() }
+        ListRow(EzerIcons.Apps, S.settings.appaccessTitle, S.settings.appaccessRowSub, onClick = { onOpenPage(SettingsPage.AppAccess) }) {
+            if (blockedApps > 0) RowValue(S.settings.appaccessBlockedCount(count = blockedApps))
+            RowChevron()
+        }
     }
 }
 
-/** The app itself: look, language, data, version and the technical pages. */
+/** What the last page of the settings shows about the parts that are not on every phone. */
+internal data class AppToolRows(
+    /** Null while it is still being read. */
+    val proxy: String? = null,
+    val proxyNote: String? = null,
+    val sandbox: SandboxStatus? = null,
+    val pluginsCount: Int? = null,
+    val root: Boolean = false,
+    val rootCommands: Boolean = false,
+    val developer: Boolean = false,
+)
+
+/** The app itself: look, language, data, the tools it works with, and its version. */
 @Composable
 internal fun AppSettings(
     summaries: SettingsRowSummaries,
@@ -152,17 +166,56 @@ internal fun AppSettings(
     onBack: () -> Unit,
     onOpenPage: (SettingsPage) -> Unit,
     onOpenAbout: () -> Unit,
+    tools: AppToolRows = AppToolRows(),
+    onOpenProxy: () -> Unit = {},
     scrollState: ScrollState = rememberScrollState(),
 ) = PageScaffold(S.settings.sectionApp, onBack, scrollState = scrollState) {
     GroupCard {
         LanguageAppearanceRow(language, first = true) { onOpenPage(SettingsPage.Language) }
         ListRow(EzerIcons.Data, S.design.backupTitle, onClick = { onOpenPage(SettingsPage.Backup) }) { RowChevron() }
-        ListRow(EzerIcons.Sliders, S.settings.advanced, onClick = { onOpenPage(SettingsPage.Advanced) }) { RowChevron() }
+    }
+    val sandbox = tools.sandbox?.takeIf { it !is SandboxStatus.Unsupported }
+    if (tools.pluginsCount != null || sandbox != null || tools.root || tools.proxy != null) {
+        GroupLabel(S.settings.extensions)
+        GroupCard {
+            var first = true
+            fun take(): Boolean = first.also { first = false }
+            tools.pluginsCount?.let {
+                ListRow(EzerIcons.Cube, S.design.pluginsTitle, first = take(), onClick = { onOpenPage(SettingsPage.Plugins) }) {
+                    RowValue(S.settings.pluginsCount(count = it)); RowChevron()
+                }
+            }
+            sandbox?.let {
+                ListRow(EzerIcons.Terminal, S.settings.sandbox, S.settings.sandboxSub, first = take(), onClick = { onOpenPage(SettingsPage.Sandbox) }) {
+                    RowValue(sandboxValue(it)); RowChevron()
+                }
+            }
+            tools.proxy?.let {
+                ListRow(EzerIcons.Cloud, NetProxyCopy.TITLE, tools.proxyNote, first = take(), onClick = onOpenProxy) {
+                    RowValue(NetProxyCopy.value(it)); RowChevron()
+                }
+            }
+            if (tools.root) {
+                ListRow(EzerIcons.Key, PhoneSetupCopy.ROOT_GROUP, PhoneSetupCopy.rootEntryLine(tools.rootCommands), first = take(), onClick = { onOpenPage(SettingsPage.Root) }) {
+                    RowChevron()
+                }
+            }
+        }
     }
     GroupCard {
-        ListRow(EzerIcons.Info, S.design.settingsAbout, first = true, onClick = onOpenAbout) {
+        if (tools.developer) {
+            ListRow(EzerIcons.Code, S.settings.developer, first = true, onClick = { onOpenPage(SettingsPage.Developer) }) { RowChevron() }
+        }
+        ListRow(EzerIcons.Info, S.design.settingsAbout, first = !tools.developer, onClick = onOpenAbout) {
             summaries.aboutTrailing?.let { it() }
             RowChevron()
         }
     }
+}
+
+private fun sandboxValue(s: SandboxStatus): String = when (s) {
+    is SandboxStatus.Ready -> S.settings.sandboxReady
+    is SandboxStatus.Installing -> S.settings.sandboxPreparing
+    is SandboxStatus.Broken -> S.settings.pillNeedsAttention
+    else -> S.settings.sandboxNotPrepared
 }

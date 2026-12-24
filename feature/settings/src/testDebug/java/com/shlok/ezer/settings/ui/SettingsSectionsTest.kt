@@ -70,9 +70,9 @@ class SettingsSectionsTest {
         )
 
     @Composable
-    private fun Assistant(developer: Boolean = false) = AssistantSettings(
+    private fun Assistant() = AssistantSettings(
         summaries, onBack = {}, onOpenPage = { opened += it.name },
-        onOpenPersonas = { opened += "personas" }, onOpenMemory = { opened += "memory" }, onOpenSkills = { opened += "skills" }, showDeveloper = developer,
+        onOpenPersonas = { opened += "personas" }, onOpenMemory = { opened += "memory" }, onOpenSkills = { opened += "skills" },
     )
 
     @Test fun homeOpensAllEightSections() {
@@ -85,14 +85,14 @@ class SettingsSectionsTest {
     }
 
     @Test fun assistantRowsOpenTheirPages() {
-        show { Assistant(developer = true) }
+        show { Assistant() }
         tapAll(
-            "Persona" to "personas", "Memory" to "memory", "Skills" to "skills", "Saved tasks" to "Recommendations",
-            "Read notifications" to "Proactive", "Notification diagnostics" to "ProactiveDiag",
+            "Personality" to "personas", "Memory" to "memory", "Skills" to "skills", "Saved tasks" to "Recommendations",
+            "Read notifications" to "Proactive",
         )
     }
 
-    @Test fun diagnosticsStayHiddenWithoutDeveloperOptions() {
+    @Test fun diagnosticsAreOnlyInTheDeveloperOptions() {
         show { Assistant() }
         compose.onAllNodes(hasText("Notification diagnostics")).assertCountEquals(0)
     }
@@ -100,8 +100,8 @@ class SettingsSectionsTest {
     @Test fun voiceRowsOpenTheirPages() {
         show { VoiceCallsSettings(onBack = {}, onOpen = { opened += (it as? SettingsRoute.ModelRoute)?.route?.name ?: "$it" }, values = VoiceChoices("This phone", "gemini-3-flash-tts", "Step by step")) }
         tapAll(
-            "Voice input" to "Speech", "Read replies aloud" to "Voice", "Call mode" to "CallMode", "AI phone calls" to "Calls",
-            "Voice services" to "VoiceServices", "Voice packs" to "VoicePacks",
+            "Voice input" to "Speech", "Read replies aloud" to "Voice", "Live calls" to "CallMode", "AI phone calls" to "Calls",
+            "Voice services" to "VoiceServices", "Offline voice packs" to "VoicePacks",
         )
     }
 
@@ -110,14 +110,27 @@ class SettingsSectionsTest {
         tapAll("Messaging channels" to "MessagingChannels", "Use from other AIs" to "ComputerAccess", "MCP servers" to "McpServers")
     }
 
+    private val tools = AppToolRows(proxy = "", sandbox = com.shlok.ezer.core.cap.sandbox.SandboxStatus.Ready(network = false), pluginsCount = 2, developer = true)
+
+    @Test fun developerOptionsStayHiddenInARelease() {
+        show { AppSettings(summaries, "English", onBack = {}, onOpenPage = {}, onOpenAbout = {}, tools = tools.copy(developer = false)) }
+        compose.onAllNodes(hasText("Developer options")).assertCountEquals(0)
+    }
+
+    @Test fun appLooks() { show { AppSettings(summaries, "English", onBack = {}, onOpenPage = {}, onOpenAbout = {}, tools = tools) }; looks("app-light") }
+
+    @Test fun safetyLooks() { show { SafetySettings("1 to fix" to ValueTone.Warn, blockedApps = 2, onBack = {}, onOpenPage = {}) }; looks("safety-light") }
+
+    @Test fun connectionsLooks() { show { ConnectionsSettings(summaries, onBack = {}, onOpenPage = {}) }; looks("connections-light") }
+
     @Test fun safetyRowsOpenTheirPages() {
-        show { SafetySettings("1 to fix" to ValueTone.Warn, onBack = {}, onOpenPage = { opened += it.name }) }
-        tapAll("Permissions" to "Permissions", "App access" to "AppAccess", "Environment variables" to "EnvVars")
+        show { SafetySettings("1 to fix" to ValueTone.Warn, blockedApps = 2, onBack = {}, onOpenPage = { opened += it.name }) }
+        tapAll("Permissions" to "Permissions", "App access" to "AppAccess")
     }
 
     @Test fun appRowsOpenTheirPages() {
-        show { AppSettings(summaries, "English", onBack = {}, onOpenPage = { opened += it.name }, onOpenAbout = { opened += "about" }) }
-        tapAll("Language & appearance" to "Language", "Backup & data" to "Backup", "Advanced" to "Advanced", "About Ezer" to "about")
+        show { AppSettings(summaries, "English", onBack = {}, onOpenPage = { opened += it.name }, onOpenAbout = { opened += "about" }, tools = tools, onOpenProxy = { opened += "proxy" }) }
+        tapAll("Language & appearance" to "Language", "Backup & data" to "Backup", "Plugins" to "Plugins", "Files and scripts" to "Sandbox", "Network proxy" to "proxy", "Developer options" to "Developer", "About Ezer" to "about")
     }
 
     @Test fun missingPermissionsShowOnlyWhilePhoneControlWorks() {

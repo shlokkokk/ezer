@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- What Android shows until the first frame. Before Android 12 there is no splash and the last two lines are ignored. -->
+    <style name="Theme.Ezer.Start" parent="Theme.Ezer">
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/ezer_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/ezer_start_icon</item>
+    </style>
+</resources>

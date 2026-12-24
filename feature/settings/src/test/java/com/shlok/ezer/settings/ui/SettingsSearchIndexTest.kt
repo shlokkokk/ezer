@@ -94,7 +94,7 @@ class SettingsSearchIndexTest {
         assertTrue(SettingsSearch.search(items, "lock screen").any { it.item.entry.id == "lock_screen_tasks" })
         assertTrue(SettingsSearch.search(items, "\u5b9a\u65f6").isEmpty())
         val sandbox = items.single { it.entry.id == "sandbox" }
-        assertTrue(sandbox.path.startsWith(S.settings.sectionApp + " › " + S.settings.advanced))
+        assertTrue(sandbox.path.startsWith(S.settings.sectionApp))
     }
 
     
@@ -130,18 +130,18 @@ class SettingsSearchIndexTest {
     @Test
     fun everyOldEntryIsInASection() {
         val sections = mapOf(
-            S.settings.sectionAssistant to "personas memory skills recommendations proactive proactive_apps proactive_diag",
+            S.settings.sectionAssistant to "personas memory skills recommendations proactive proactive_apps",
             S.settings.model to "models usage image_model video_model web_search",
             S.settings.sectionVoice to "voice_stt voice_tts call_mode voice_services",
-            S.device.settingsPhoneOps to "phone_ops helper shizuku splash_skip lock_screen_tasks lock_screen_credential permissions accessibility " +
-                "perm_notifications screen_off_battery screen_off_alarm perm_notification_access perm_phone perm_contacts device_directories " +
-                "app_access operating_pace app_pace self_check",
+            S.device.settingsPhoneOps to "phone_ops helper shizuku splash_skip lock_screen_tasks lock_screen_credential device_directories " +
+                "operating_pace app_pace self_check",
             S.design.capsuleSettingsTitle to "capsule capsule_idle_opacity capsule_card_size capsule_hide_at_edge capsule_hide_fullscreen " +
                 "capsule_quick_settings capsule_entries capsule_hold_to_talk",
             S.settings.sectionConnections to "messaging_channels telegram discord slack computer_access mcp_servers",
-            S.settings.sectionSafety to "env_vars",
-            S.settings.sectionApp to "language appearance accent_color background_skin custom_logo app_language backup advanced plugins root proxy " +
-                "sandbox sandbox_network sandbox_usage sandbox_reset developer run_stats about",
+            S.settings.sectionSafety to "permissions accessibility perm_notifications screen_off_battery screen_off_alarm perm_notification_access " +
+                "perm_phone perm_contacts app_access",
+            S.settings.sectionApp to "language appearance accent_color background_skin custom_logo app_language backup plugins env_vars root proxy " +
+                "sandbox sandbox_network sandbox_usage sandbox_reset developer run_stats proactive_diag about",
         )
         val byId = entries.associateBy { it.id }
         for ((section, ids) in sections) for (id in ids.split(" ")) {

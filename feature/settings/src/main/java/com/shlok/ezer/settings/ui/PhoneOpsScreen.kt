@@ -75,9 +75,6 @@ fun PhoneOpsScreen(
     onOpenPermissions: () -> Unit = {},
     onOpenSelfCheck: () -> Unit = {},
     
-    blockedApps: Int? = null,
-    onOpenAppAccess: () -> Unit = {},
-    
     operatingPace: OperatingPace? = null,
     onOpenPace: () -> Unit = {},
     
@@ -95,7 +92,8 @@ fun PhoneOpsScreen(
             Spacer(Modifier.height(12.dp))
             ConnectionRows(status, rootPresent, usbCommand, onCopyUsbCommand, onRepair, onGrantShizuku, onOpenShizukuGuide, onOpenRoot)
         }
-        permissions?.let { (value, tone) ->
+        // Permissions live under safety. They are named here only while a missing one is in the way.
+        permissions?.takeIf { it.second == ValueTone.Warn }?.let { (value, tone) ->
             GroupCard(Modifier.padding(top = 12.dp)) {
                 ListRow(EzerIcons.Shield, S.settings.permissions, first = true, onClick = onOpenPermissions, modifier = Modifier.testTag("settings-permissions")) {
                     RowValue(value, tone); RowChevron()
@@ -103,7 +101,7 @@ fun PhoneOpsScreen(
             }
         }
         WorkRows(
-            blockedApps.takeIf { modern }, onOpenAppAccess, folders, onOpenFolders,
+            folders, onOpenFolders,
             operatingPace.takeIf { modern }, onOpenPace, modern && pocketAvailable,
         )
         screenOff?.invoke()
@@ -132,22 +130,15 @@ fun PhoneOpsScreen(
 
 @Composable
 private fun WorkRows(
-    blockedApps: Int?, onOpenAppAccess: () -> Unit,
     folders: List<String>?, onOpenFolders: () -> Unit,
     operatingPace: OperatingPace?, onOpenPace: () -> Unit,
     pocketAvailable: Boolean,
 ) {
-    if (blockedApps == null && folders == null && operatingPace == null) return
+    if (folders == null && operatingPace == null) return
     GroupLabel(S.settings.phoneOpsGroupWork)
     GroupCard(note = if (pocketAvailable) S.settings.pocketModeSummary else null) {
         var first = true
         fun takeFirst(): Boolean = first.also { first = false }
-        blockedApps?.let { n ->
-            ListRow(EzerIcons.Apps, S.settings.appaccessTitle, first = takeFirst(), onClick = onOpenAppAccess, modifier = Modifier.testTag("phone-app-access")) {
-                if (n > 0) RowValue(S.settings.appaccessBlockedCount(count = n))
-                RowChevron()
-            }
-        }
         folders?.size?.let { count ->
             ListRow(
                 EzerIcons.Folder, S.settings.deviceDirsEntry, first = takeFirst(),

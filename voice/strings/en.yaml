@@ -171,7 +171,7 @@ permission_body:
 permission_open:
   text: "Open settings"
 hub_call_mode:
-  text: "Call mode"
+  text: "Live calls"
 call_mode_standard_line:
   text: "Standard · listen → think → speak"
 call_mode_realtime_line:
@@ -402,7 +402,7 @@ voice_id:
 list_refresh:
   text: "Refresh"
 packs_title:
-  text: "Voice packs"
+  text: "Offline voice packs"
 packs_lead:
   text: "Download one to turn speech into text without internet."
 pack_recommended:
@@ -432,12 +432,6 @@ pack_delete:
   text: "Delete"
 pack_download_failed:
   text: "Download failed. Try again."
-pack_mirror:
-  text: "Download via mirrors"
-pack_mirror_note:
-  text: "Turn on if GitHub won't connect"
-pack_download_failed_mirror_off:
-  text: "Download failed. Turn on the mirror below and try again."
 pack_metered_title:
   text: "Download over mobile data?"
 pack_metered_body:

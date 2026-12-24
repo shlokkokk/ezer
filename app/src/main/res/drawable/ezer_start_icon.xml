@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark alone, on the page colour. StartScene draws it at the same place and size, so it does not jump. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ezer_launcher_foreground"
+    android:inset="22%" />

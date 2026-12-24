@@ -10,7 +10,7 @@ Ezer can get things done just by looking at the screen; for apps and websites wi
 
 ## Reporting issues
 
-When opening an issue, please include your **phone model, Android version and Ezer version** ("About Ezer" in Settings), what you did, what you expected and what actually happened. Screenshots from "View steps" help a lot (hide anything private first). In the app, About › Send feedback can copy diagnostics for you to paste into the issue; results from Settings › Recovery & repair › Compatibility self-check can be filed as a [device report](https://github.com/shlokkokk/Ezer/issues/new?template=device-report.yml).
+When opening an issue, please include your **phone model, Android version and Ezer version** ("About Ezer" in Settings), what you did, what you expected and what actually happened. Screenshots from "View steps" help a lot (hide anything private first). In the app, About › Send feedback can copy diagnostics for you to paste into the issue; results from Settings › Recovery & repair › Check this phone can be filed as a [device report](https://github.com/shlokkokk/Ezer/issues/new?template=device-report.yml).
 
 ## Contributing code
 

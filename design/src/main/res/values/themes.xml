@@ -4,7 +4,7 @@
     <style name="Theme.Ezer" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/ezer_bg</item>
     </style>
-    <color name="ezer_bg">#F7F7F8</color>
+    <color name="ezer_bg">#FFFFFF</color>
 
     <style name="EzerDialogWindow">
         <item name="android:windowEnterAnimation">@anim/popup_stays</item>

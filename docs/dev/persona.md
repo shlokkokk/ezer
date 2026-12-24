@@ -78,7 +78,7 @@ A persona can carry a name (`Persona.nickname`): what the assistant calls itself
 
 ## UI
 
-- Entry: Settings › Assistant › Persona (first row). The row end shows what is active: Default / the active persona's name when several are saved / the base style's label / Customized. The main UI has no persona entry.
+- Entry: Settings › Assistant › Personality (first row). The row end shows what is active: Default / the active persona's name when several are saved / the base style's label / Customized. The main UI has no persona entry.
 - The persona page (`PersonaScreen`) opens on the active persona. Edits on the page are a draft, written only when tapping "Save" at the bottom, which also returns to the previous page; with unsaved changes, going back or opening "Manage personas" first asks "Discard changes?". At the top is the name input row; the base style is four radio rows with descriptions; the three three-level options each take a row in one card, with the current value at the row end opening a radio dialog; when any option is not default, the card ends with a "Restore default options" row (options only); the instructions are a multi-line input on the page.
 - With no active persona the page shows all defaults, and the first save creates one (named "My style") and makes it active (`PersonaStore.editActive`); saving unchanged content neither writes nor increments the revision.
 - "Manage personas" at the bottom: saved personas, where tapping a row opens an action sheet (use this one, rename, duplicate, delete), and the active one is labelled "Active". "New persona" creates one with all defaults and selects it; at most 20. When the active persona produces a prompt, "Preview full prompt" can be expanded. Deleting the active persona returns to default.

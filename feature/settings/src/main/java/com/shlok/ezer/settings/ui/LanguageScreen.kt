@@ -108,6 +108,16 @@ fun LanguageScreen(language: String?, onLanguage: (String?) -> Unit, onBack: () 
         page = { LanguagePacksScreen(language, onLanguage, onBack = { languageOpen = false }) },
     ) {
         PageScaffold(S.settings.appearanceTitle, onBack) {
+            GroupCard {
+                ListRow(
+                    // In English too, so it can be found in a language the reader does not know.
+                    EzerIcons.Globe, S.settings.languageTitle, first = true, subtitle = ENGLISH_HINT.takeIf { it != S.settings.languageTitle }, onClick = { languageOpen = true },
+                    modifier = Modifier.focusHighlightTarget(SettingsFocusKey.APP_LANGUAGE).testTag("language-row"),
+                ) {
+                    RowValue(languageName(language))
+                    RowChevron()
+                }
+            }
             GroupLabel(S.settings.appearanceGroup)
             GroupCard {
                 Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.APPEARANCE)) {
@@ -167,17 +177,6 @@ fun LanguageScreen(language: String?, onLanguage: (String?) -> Unit, onBack: () 
                 val touchFeedback by remember(flags) { flags.touchFeedbackChanges() }.collectAsStateWithLifecycle(flags.touchFeedback())
                 ListRow(null, S.settings.touchFeedback, first = true, modifier = Modifier.focusHighlightTarget(SettingsFocusKey.TOUCH_FEEDBACK)) {
                     EzerSwitch(touchFeedback, flags::setTouchFeedback, Modifier.testTag("touch-feedback"))
-                }
-            }
-            GroupLabel(S.settings.languageTitle)
-            GroupCard {
-                ListRow(
-                    // In English too, so it can be found in a language the reader does not know.
-                    EzerIcons.Globe, S.settings.languageTitle, first = true, subtitle = ENGLISH_HINT.takeIf { it != S.settings.languageTitle }, onClick = { languageOpen = true },
-                    modifier = Modifier.focusHighlightTarget(SettingsFocusKey.APP_LANGUAGE).testTag("language-row"),
-                ) {
-                    RowValue(languageName(language))
-                    RowChevron()
                 }
             }
         }

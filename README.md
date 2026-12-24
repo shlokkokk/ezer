@@ -96,7 +96,7 @@ Presets for DeepSeek, Qwen, Kimi, Z.ai, Z.ai Coding Plan, SiliconFlow, MiniMax, 
 | Linux sandbox | arm64 devices |
 | AI calls | Depends on the phone's call audio routing; on some devices the other party cannot hear the AI |
 
-Run Settings › Phone control › **Compatibility self-check** to test a device in about a minute.
+Run Settings › Phone control › **Check this phone** to test a device in about a minute.
 
 ## Privacy and safety
 
