@@ -66,7 +66,10 @@ internal inline fun ShellService.inUseCode(packages: Collection<String>, display
 internal fun ShellService.linkInUseOnMain(packages: List<String>): Boolean =
     ShellLinks.inUse(packages, tasksOn(Display.DEFAULT_DISPLAY).flatMap(::packagesOf).toSet())
 
-internal fun ShellService.start(displayId: Int, packageName: String, userId: Int): Int = synchronized(launchLock) {
+internal fun ShellService.start(displayId: Int, packageName: String, userId: Int): Int =
+    withParkedPages(displayId) { startMain(displayId, packageName, userId) }
+
+private fun ShellService.startMain(displayId: Int, packageName: String, userId: Int): Int = synchronized(launchLock) {
     com.shlok.ezer.diag.traceSection("Ezer:Shell.launchStart") {
         if (!ownDisplay(displayId)) return@traceSection START_ERROR
         inUseCode(listOf(packageName), displayId, userId) { inUseOnMainScreen(packageName, userId) }?.let { return@traceSection it }
@@ -135,7 +138,11 @@ internal fun ShellService.restart(displayId: Int, packageName: String, userId: I
             if (onOtherOwnDisplay(listOf(packageName), displayId, userId)) return@traceSection START_IN_USE_BY_OTHER
             dropKept(packageName, userId)
             val displayField = TASK_INFO.getField("displayId")
-            val taskDisplays = allTasks().filter { isCopy(it, packageName, userId) }.map { displayField.getInt(it) }
+            val copies = allTasks().filter { isCopy(it, packageName, userId) }
+            val ofUser = untouched(copies).filterValues { it.ofUser }.keys
+            val idField = TASK_INFO.getField("taskId")
+            // Closing the app would also close the pages of the user that only came along.
+            val taskDisplays = copies.map { if (idField.getInt(it) in ofUser) Display.DEFAULT_DISPLAY else displayField.getInt(it) }
             ColdStart.decide(taskDisplays, displayId, inUseOnMainScreen(packageName, userId))
         } catch (t: Throwable) {
             EzerLog.e(TAG, "cannot inspect tasks", t)
