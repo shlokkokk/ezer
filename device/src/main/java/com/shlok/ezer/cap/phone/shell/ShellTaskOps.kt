@@ -172,19 +172,19 @@ internal fun ShellService.playingUids(): Map<Int, Set<String>>? {
 internal fun ShellService.keepBehind(row: Any): Behind {
     val id = TASK_INFO.getField("taskId").getInt(row)
     val token = runCatching { TASK_INFO.getField("token").get(row) }.getOrNull() ?: return Behind.UNSUPPORTED
-    if (!transact { wct -> wctCall(wct, "setHidden", token, true) }) return Behind.UNSUPPORTED
-    if (!moveRoot(id, Display.DEFAULT_DISPLAY)) {
-        transact { wct -> wctCall(wct, "setHidden", token, false) }
-        return Behind.UNSUPPORTED
+    val kept = UnseenMove.behind(
+        setHidden = { hidden -> transact { wct -> wctCall(wct, "setHidden", token, hidden) } },
+        move = { moveRoot(id, Display.DEFAULT_DISPLAY) },
+        toBack = { transact { wct -> wctCall(wct, "reorder", token, false) } },
+    )
+    return when (kept) {
+        UnseenMove.Behind.Kept -> Behind.OK
+        UnseenMove.Behind.NotMoved -> Behind.UNSUPPORTED
+        UnseenMove.Behind.LeftHidden -> {
+            EzerLog.w(TAG, "task $id is still hidden on the main screen; resumeKept will unhide it")
+            Behind.HIDDEN
+        }
     }
-    val placed = transact { wct ->
-        wctCall(wct, "reorder", token, false)
-        wctCall(wct, "setHidden", token, false)
-    }
-    if (placed) return Behind.OK
-    if (transact { wct -> wctCall(wct, "setHidden", token, false) }) return Behind.OK
-    EzerLog.w(TAG, "task $id is still hidden on the main screen; resumeKept will unhide it")
-    return Behind.HIDDEN
 }
 
 internal fun ShellService.seenOnMain(ids: Set<Int>): List<SettleBehind.Seen> {
