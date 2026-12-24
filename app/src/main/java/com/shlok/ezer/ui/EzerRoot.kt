@@ -1,5 +1,7 @@
 package com.shlok.ezer.ui
 
+import com.shlok.ezer.ui.components.NavSlide
+import com.shlok.ezer.ui.components.rememberPageStates
 import android.os.Build
 import com.shlok.ezer.platform.InAppLinks
 import androidx.activity.compose.BackHandler
