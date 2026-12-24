@@ -87,6 +87,10 @@ internal fun RowScope.MessagingChannelsSummary(connectedCount: Int) {
     )
 }
 
+/** Names the one that needs something, or says how many do. */
+internal fun channelsNeedYou(asking: List<String>): String =
+    asking.singleOrNull()?.let { S.settings.channelNeedsYou(channel = it) } ?: S.settings.channelsNeedYou(count = asking.size)
+
 fun countConnectedChannels(
     telegramConnected: Boolean,
     discordConnected: Boolean,

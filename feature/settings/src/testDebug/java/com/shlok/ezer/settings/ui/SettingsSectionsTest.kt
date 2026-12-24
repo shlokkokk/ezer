@@ -84,6 +84,20 @@ class SettingsSectionsTest {
         compose.onAllNodesWithTag("settings-status").assertCountEquals(0)
     }
 
+    /** What needs the user says so where the settings start, and nothing else does. */
+    @Test fun sectionsSayWhatNeedsYou() {
+        val asking = summaries.copy(channelsAsking = listOf("Discord"), readNotices = true, noticesBlocked = true)
+        show {
+            SettingsContent(
+                status = ready, androidRelease = "14", mainModel = "DeepSeek V3", onBack = {}, onProblem = {}, onOpenModels = {},
+                summaries = asking, permissions = "2 missing" to ValueTone.Warn,
+            )
+        }
+        compose.onNode(hasText("Discord is disconnected", substring = true) and hasClickAction()).assertExists()
+        looks("home-needs-you")
+        assertEquals("2 channels are disconnected", channelsNeedYou(listOf("Discord", "Slack")))
+    }
+
     @Test fun assistantRowsOpenTheirPages() {
         show { Assistant() }
         tapAll(

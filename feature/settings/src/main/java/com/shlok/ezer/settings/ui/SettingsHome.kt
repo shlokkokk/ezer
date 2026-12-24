@@ -37,6 +37,7 @@ import com.shlok.ezer.ui.components.StatusPill
 import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.components.ValueTone
 import com.shlok.ezer.ui.theme.EzerIcons
+import com.shlok.ezer.ui.theme.EzerTheme
 
 /** The settings home page: search, one status card when something is wrong, and the eight sections. */
 @Composable
@@ -79,7 +80,8 @@ internal fun SettingsContent(
 
         fun tag(page: SettingsPage) = Modifier.testTag("settings-section-${page.name}")
         GroupCard {
-            ListRow(EzerIcons.Person, S.settings.sectionAssistant, S.settings.sectionAssistantSub, first = true, onClick = { onOpenSection(SettingsPage.Assistant) }, modifier = tag(SettingsPage.Assistant)) {
+            val notices = S.settings.noticesNeedAccess.takeIf { summaries.noticesBlocked }
+            ListRow(EzerIcons.Person, S.settings.sectionAssistant, S.settings.sectionAssistantSub.takeIf { notices == null }, detail = notices, detailColor = EzerTheme.colors.warn, first = true, onClick = { onOpenSection(SettingsPage.Assistant) }, modifier = tag(SettingsPage.Assistant)) {
                 RowChevron()
             }
             ListRow(EzerIcons.Cube, S.settings.model, S.settings.modelsSub, onClick = onOpenModels, modifier = Modifier.testTag("settings-section-Models")) {
@@ -101,7 +103,8 @@ internal fun SettingsContent(
                 if (summaries.capsuleModeLabel.isNotEmpty()) RowValue(summaries.capsuleModeLabel)
                 RowChevron()
             }
-            ListRow(EzerIcons.Link, S.settings.sectionConnections, S.settings.sectionConnectionsSub, onClick = { onOpenSection(SettingsPage.Connections) }, modifier = tag(SettingsPage.Connections)) {
+            val channels = summaries.channelsAsking.takeIf { it.isNotEmpty() }?.let(::channelsNeedYou)
+            ListRow(EzerIcons.Link, S.settings.sectionConnections, S.settings.sectionConnectionsSub.takeIf { channels == null }, detail = channels, detailColor = EzerTheme.colors.warn, onClick = { onOpenSection(SettingsPage.Connections) }, modifier = tag(SettingsPage.Connections)) {
                 RowChevron()
             }
         }

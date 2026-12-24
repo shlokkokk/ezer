@@ -124,6 +124,16 @@ messaging_channels_connected_count:
   args: { count: number }
 messaging_channels_none_connected:
   text: "Not connected"
+channel_needs_you:
+  text: "{channel} is disconnected, set it up again"
+  args: { channel: text }
+channels_need_you:
+  text: "{count} channels are disconnected"
+  args: { count: number }
+notices_need_access:
+  text: "Reading notifications needs access"
+notices_need_access_short:
+  text: "Needs access"
 messaging_telegram_subtitle:
   text: "Control Ezer via private Telegram bot DMs"
 dev_miniapp_selftest:

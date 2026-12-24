@@ -2,6 +2,7 @@ package com.shlok.ezer
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +22,8 @@ import com.shlok.ezer.capsule.CapsuleSetup
 import com.shlok.ezer.capsule.ui.CapsuleEntriesScreen
 import com.shlok.ezer.capsule.ui.CapsuleScreen
 import com.shlok.ezer.channel.ChannelConnectionState
+import com.shlok.ezer.channel.needsUser
+import com.shlok.ezer.channel.tone
 import com.shlok.ezer.core.device.shell.SetupInputs
 import com.shlok.ezer.discord.DiscordRuntime
 import com.shlok.ezer.discord.ui.DiscordEntryStatus
@@ -67,6 +70,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.shlok.ezer.about.ui.DiagnosticsSheet
 import com.shlok.ezer.assistant.ui.AssistantRoleRow
 import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.capsule
 import com.shlok.ezer.strings.settings
 
@@ -156,6 +160,8 @@ internal fun rememberEzerSettingsSlots(
                 discordConnected = discordState is ChannelConnectionState.Connected,
                 slackConnected = slackState is ChannelConnectionState.Connected,
             )
+            val discordAccount by discord.account.collectAsStateWithLifecycle()
+            val slackAccount by slack.account.collectAsStateWithLifecycle()
             val capsulePrefs = remember { CapsulePrefs.get(context) }
             val capsuleMode by remember(capsulePrefs) { capsulePrefs.capsuleModeChanges() }
                 .collectAsStateWithLifecycle(capsulePrefs.capsuleMode())
@@ -173,18 +179,31 @@ internal fun rememberEzerSettingsSlots(
             val mcpClients by mcp.oauth.clients.collectAsStateWithLifecycle()
             val mcpTokenClients by mcp.tokenClients.clients.collectAsStateWithLifecycle()
             val mcpServerList = McpServerStore.of(context).servers.collectAsStateWithLifecycle().value
-            val readNotices by remember { ProactiveRuntime.of(context).enabled }.collectAsStateWithLifecycle()
+            val notices = remember { ProactiveRuntime.of(context) }
+            val readNotices by notices.enabled.collectAsStateWithLifecycle()
+            val noticesConnected by notices.isConnected.collectAsStateWithLifecycle()
+            var noticesAllowed by remember { mutableStateOf(notices.authorized()) }
+            LifecycleResumeEffect(noticesConnected) {
+                noticesAllowed = notices.authorized()
+                onPauseOrDispose {}
+            }
             val memSummary = rememberMemorySummary(remember { MemoryRuntime.of(context) }).value
             val plugins by remember { PluginRegistry.of(context) }.plugins.collectAsStateWithLifecycle()
             SettingsRowSummaries(
                 pluginsCount = plugins.size,
                 connectedChannels = connectedChannels,
+                channelsAsking = listOfNotNull(
+                    S.design.telegramTitle.takeIf { telegramState.needsUser(telegramBound) },
+                    S.design.discordTitle.takeIf { discordState.needsUser(discordAccount != null) },
+                    S.design.slackTitle.takeIf { slackState.needsUser(slackAccount != null, forGood = SlackRuntime.SOCKET_DISABLED) },
+                ),
                 hasDiscord = true,
                 hasSlack = true,
                 telegramBadge = { TelegramEntryStatus(telegramState, telegramBound) },
-                discordBadge = { StatusPill(DiscordEntryStatus(discord)) },
-                slackBadge = { StatusPill(SlackEntryStatus(slack)) },
+                discordBadge = { StatusPill(DiscordEntryStatus(discord), discordState.tone(discordAccount != null)) },
+                slackBadge = { StatusPill(SlackEntryStatus(slack), slackState.tone(slackAccount != null)) },
                 readNotices = readNotices,
+                noticesBlocked = readNotices && !noticesAllowed,
                 computerAccess = mcpOn,
                 connectedAis = mcpClients.size + mcpTokenClients.size,
                 mcpServersCount = mcpServerList.size,

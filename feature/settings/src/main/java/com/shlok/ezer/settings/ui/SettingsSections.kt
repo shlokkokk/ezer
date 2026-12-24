@@ -21,6 +21,7 @@ import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.components.ValueTone
 import com.shlok.ezer.ui.theme.EzerIcons
+import com.shlok.ezer.ui.theme.EzerTheme
 
 /** Who Ezer is and what it knows: persona, memory, skills, saved tasks and notifications. */
 @Composable
@@ -62,7 +63,8 @@ internal fun AssistantSettings(
     GroupCard {
         ListRow(EzerIcons.Bookmark, S.design.recommendationsTitle, first = true, onClick = { onOpenPage(SettingsPage.Recommendations) }) { RowChevron() }
         ListRow(EzerIcons.Ripple, S.design.proactiveTitle, S.settings.proactiveRowSub, onClick = { onOpenPage(SettingsPage.Proactive) }) {
-            RowValue(if (summaries.readNotices) S.design.stateOn else S.design.stateOff)
+            if (summaries.noticesBlocked) RowValue(S.settings.noticesNeedAccessShort, ValueTone.Warn)
+            else RowValue(if (summaries.readNotices) S.design.stateOn else S.design.stateOff)
             RowChevron()
         }
     }
@@ -100,8 +102,9 @@ internal fun ConnectionsSettings(
     scrollState: ScrollState = rememberScrollState(),
 ) = PageScaffold(S.settings.sectionConnections, onBack, scrollState = scrollState) {
     GroupCard {
-        ListRow(EzerIcons.Chats, S.design.messagingChannelsTitle, S.settings.messagingChannelsRowSub, first = true, onClick = { onOpenPage(SettingsPage.MessagingChannels) }) {
-            MessagingChannelsSummary(summaries.connectedChannels)
+        val channels = summaries.channelsAsking.takeIf { it.isNotEmpty() }?.let(::channelsNeedYou)
+        ListRow(EzerIcons.Chats, S.design.messagingChannelsTitle, S.settings.messagingChannelsRowSub.takeIf { channels == null }, detail = channels, detailColor = EzerTheme.colors.warn, first = true, onClick = { onOpenPage(SettingsPage.MessagingChannels) }) {
+            if (channels == null) MessagingChannelsSummary(summaries.connectedChannels)
             RowChevron()
         }
         summaries.computerAccess?.let { on ->
