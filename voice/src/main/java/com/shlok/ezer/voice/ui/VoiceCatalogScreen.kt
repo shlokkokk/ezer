@@ -1,7 +1,11 @@
 package com.shlok.ezer.voice.ui
 
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
 import com.shlok.ezer.ui.components.nameWhenEmpty
 import androidx.compose.foundation.background
+import com.shlok.ezer.ui.components.rememberLeave
 import com.shlok.ezer.ui.components.EzerSheet
 import com.shlok.ezer.ui.components.EmptyNote
 import com.shlok.ezer.voice.ondevice.OnDeviceCatalog
@@ -477,65 +481,6 @@ private fun accountLabel(account: VoiceAccount): String = when (account) {
 
 // ---------- add / edit sheet ----------
 
-internal enum class AccountSource { Existing, Owned, None }
-
-/** Which identifier the active account source requires. */
-internal enum class AccountFieldError { ProviderId, OwnedName, ServiceName }
-
-internal data class CatalogFormErrors(
-    val accountError: AccountFieldError? = null,
-    val modelIdMissing: Boolean = false,
-) {
-    val hasError: Boolean get() = accountError != null || modelIdMissing
-}
-
-internal fun validateCatalogForm(
-    editing: VoiceModel?,
-    accountSource: AccountSource,
-    providerId: String,
-    secretId: String,
-    serviceName: String,
-    modelId: String,
-): CatalogFormErrors =
-    CatalogFormErrors(
-        accountError = if (editing == null) {
-            when (accountSource) {
-                AccountSource.Existing -> if (providerId.isBlank()) AccountFieldError.ProviderId else null
-                AccountSource.Owned -> if (secretId.isBlank()) AccountFieldError.OwnedName else null
-                AccountSource.None -> if (serviceName.isBlank()) AccountFieldError.ServiceName else null
-            }
-        } else null,
-        modelIdMissing = editing == null && modelId.isBlank(),
-    )
-
-private class CatalogForm {
-    var accountError by mutableStateOf<AccountFieldError?>(null)
-    var modelIdMissing by mutableStateOf(false)
-    var accountSource by mutableStateOf(AccountSource.None)
-    var serviceName by mutableStateOf("")
-    var providerId by mutableStateOf("")
-    var secretId by mutableStateOf("")
-    var apiKey by mutableStateOf("")
-    var appId by mutableStateOf("")
-    var accessKey by mutableStateOf("")
-    var modelId by mutableStateOf("")
-    var displayName by mutableStateOf("")
-    var sttOn by mutableStateOf(false)
-    var sttProtocol by mutableStateOf(SttProtocol.AudioTranscriptions)
-    var sttEndpoint by mutableStateOf("")
-    var ttsOn by mutableStateOf(false)
-    var ttsProtocol by mutableStateOf(TtsProtocol.OpenAiSpeech)
-    var ttsEndpoint by mutableStateOf("")
-    var realtimeOn by mutableStateOf(false)
-    var realtimeProtocol by mutableStateOf(RealtimeProtocol.OpenAiRealtime)
-    var realtimeEndpoint by mutableStateOf("")
-
-    fun applyErrors(errors: CatalogFormErrors) {
-        accountError = errors.accountError
-        modelIdMissing = errors.modelIdMissing
-    }
-}
-
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 private fun VoiceCatalogSheet(
@@ -576,9 +521,16 @@ private fun VoiceCatalogSheet(
     }
     val c = EzerTheme.colors
     val ttsSampleText = S.voiceEngine.catalogTtsSample
+    val before = remember(form) { form.filled() }
+    val leave = rememberLeave(form.filled() != before, onLeave = onDismiss)
 
+    val unsaved by rememberUpdatedState(form.filled() != before)
     EzerSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = leave,
+        // A sheet pulled down is gone before it says so. With something to lose it stays where it is and asks.
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { to ->
+            (to != SheetValue.Hidden || !unsaved).also { if (!it) leave() }
+        }),
     ) {
         Column(
             Modifier.fillMaxWidth().navigationBarsPadding().imePadding().verticalScroll(rememberScrollState())
@@ -724,7 +676,7 @@ private fun VoiceCatalogSheet(
             Spacer(Modifier.height(20.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 EzerButton(
-                    S.design.cancel, onDismiss, Modifier.weight(1f),
+                    S.design.cancel, leave, Modifier.weight(1f),
                     kind = ButtonKind.Secondary, size = com.shlok.ezer.ui.components.ButtonSize.Large,
                 )
                 EzerButton(

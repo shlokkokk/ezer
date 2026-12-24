@@ -162,19 +162,6 @@ fun McpServerListScreen(
                     contentPadding = PaddingValues(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 4.dp, bottom = 24.dp),
                 ) {
                     item(key = "intro") { PageIntro(S.mcp.serversEmptySub) }
-                    item(key = "custom") {
-                        GroupCard {
-                            ListRow(
-                                EzerIcons.Link,
-                                S.mcp.catalogCustom,
-                                first = true,
-                                titleColor = c.ink,
-                                tone = TileTone.Accent,
-                                onClick = onCustomServer,
-                                modifier = Modifier.testTag("mcp-catalog-custom"),
-                            ) { RowChevron() }
-                        }
-                    }
                     if (servers.isNotEmpty()) {
                         item(key = "added-label") {
                             GroupLabel(S.mcp.serversAdded(count = servers.size), Modifier.padding(top = 12.dp))
@@ -209,6 +196,19 @@ fun McpServerListScreen(
                                     }
                                 }
                             }
+                        }
+                    }
+                    item(key = "custom") {
+                        GroupCard {
+                            ListRow(
+                                EzerIcons.Link,
+                                S.mcp.catalogCustom,
+                                first = true,
+                                titleColor = c.ink,
+                                tone = TileTone.Accent,
+                                onClick = onCustomServer,
+                                modifier = Modifier.testTag("mcp-catalog-custom"),
+                            ) { RowChevron() }
                         }
                     }
                     item(key = "catalog-label") {
