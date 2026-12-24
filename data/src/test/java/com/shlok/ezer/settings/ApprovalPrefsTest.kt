@@ -27,10 +27,17 @@ class ApprovalPrefsTest {
     }
 
     @Test fun everyChoiceIsKept() {
-        for (mode in ApprovalMode.entries) {
+        for (mode in ApprovalMode.entries - ApprovalMode.Preview) {
             prefs.setMode(mode)
             assertEquals(mode, ApprovalPrefs(store, consent).mode())
         }
+    }
+
+    /** As the setting for everything, nothing would ever be done. */
+    @Test fun aPreviewIsOnlyForOneChat() {
+        prefs.setMode(ApprovalMode.Preview)
+        assertEquals(ApprovalMode.Ask, prefs.mode())
+        assertEquals(ApprovalMode.Preview, prefs.mode(ofChat = ApprovalMode.Preview))
     }
 
     /** The consent stays on the phone. The setting alone, as a backup brings it, does not make Ezer ask less. */
