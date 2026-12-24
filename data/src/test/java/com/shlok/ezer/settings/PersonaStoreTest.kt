@@ -171,7 +171,7 @@ class PersonaStoreTest {
         assertEquals("Kaguya", p.assistant)
         assertFalse(p.changesNothing)
         assertTrue(s.editActive("x") { it.copy(nickname = "Kaguya!") }.isFailure)
-        assertTrue(s.editActive("x") { it.copy(nickname = "j".repeat(17)) }.isFailure)
+        assertTrue(s.editActive("x") { it.copy(nickname = "j".repeat(PersonaPrompt.MAX_NICKNAME + 1)) }.isFailure)
         assertEquals("Kaguya", s.active()?.nickname)
         val cleared = s.editActive("x") { it.copy(nickname = "") }.getOrThrow()
         assertEquals("Ezer", cleared.assistant)
