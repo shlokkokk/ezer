@@ -140,6 +140,7 @@ internal fun EzerRoot(
     onCallStandbyOpened: () -> Unit = {},
     openCapsuleSettings: Boolean = false,
     onCapsuleSettingsOpened: () -> Unit = {},
+    keyShortcut: KeyShortcut? = null, onKeyShortcutDone: () -> Unit = {},
     requestedNewChat: Boolean = false,
     onNewChatOpened: () -> Unit = {},
 ) {
@@ -223,6 +224,7 @@ internal fun EzerRoot(
             onConversationOpened()
         }
     }
+    KeyShortcutEffect(keyShortcut, settingUp = onboarding != null, nav, app.chat, onKeyShortcutDone)
     LaunchedEffect(requestedNewChat) {
         if (requestedNewChat) {
             app.chat.newChatToWriteIn()

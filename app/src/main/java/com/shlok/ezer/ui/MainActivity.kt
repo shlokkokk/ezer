@@ -70,6 +70,7 @@ class MainActivity : ComponentActivity() {
     private var openTeach by mutableStateOf(false)
     private var openCapsuleSettings by mutableStateOf(false)
     private var requestedNewChat by mutableStateOf(false)
+    private var keyShortcut by mutableStateOf<KeyShortcut?>(null)
     private var requestedSharedDraft by mutableStateOf<SharedDraftRequest?>(null)
     private var shareJob: Job? = null
     private var shareSerial = 0L
@@ -156,6 +157,7 @@ class MainActivity : ComponentActivity() {
                                     onCallStandbyOpened = { requestedCallStandby = false },
                                     openCapsuleSettings = openCapsuleSettings,
                                     onCapsuleSettingsOpened = { openCapsuleSettings = false },
+                                    keyShortcut = keyShortcut, onKeyShortcutDone = { keyShortcut = null },
                                     requestedNewChat = requestedNewChat,
                                     onNewChatOpened = { requestedNewChat = false },
                                 )
@@ -195,6 +197,16 @@ class MainActivity : ComponentActivity() {
         verifiedShareUris = emptyList()
         receiveShare(intent, inCurrentConversation = true)
         takeDraftText(request)
+    }
+
+    override fun onKeyShortcut(keyCode: Int, event: android.view.KeyEvent): Boolean {
+        keyShortcut = KeyShortcut.of(event) ?: return super.onKeyShortcut(keyCode, event)
+        return true
+    }
+
+    override fun onProvideKeyboardShortcuts(data: MutableList<android.view.KeyboardShortcutGroup>, menu: android.view.Menu?, deviceId: Int) {
+        super.onProvideKeyboardShortcuts(data, menu, deviceId)
+        data += KeyShortcut.group()
     }
 
     private fun openPages(request: MainRequest) {

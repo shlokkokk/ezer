@@ -57,3 +57,7 @@ home_chat_gone:
 home_widget_description:
   text: "Ask something, see what is running, and keep one saved task at hand"
   android: home_widget_description
+key_stop:
+  text: "Stop the task"
+key_send:
+  text: "Send"

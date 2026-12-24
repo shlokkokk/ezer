@@ -151,6 +151,10 @@ Open the call record to review, edit, save and copy the draft. It stays encrypte
 - One tap never starts a task: a saved task is written into the input box, and you send it.
 - Titles of your chats are left out, because others can see your home screen. Turn them on under Settings › App › Language and appearance.
 
+## With a keyboard
+
+On a tablet, in desktop mode or with any keyboard connected: Ctrl+N new chat, Ctrl+K search, Ctrl+Enter send, Ctrl+. stop the task, Ctrl+, settings. Keys for writing, copying and pasting stay as they are.
+
 ## Appearance
 
 - **Its name is yours to choose.** On the first page, or in Settings › Assistant › Name and personality, you can call the assistant anything up to 24 characters, emoji included. The chat, the capsule, notifications, calls and voice then use that name. The label under the app icon stays Ezer, because Android does not let an app rename itself. Names that could pass for the phone, such as "Android", are not taken.
