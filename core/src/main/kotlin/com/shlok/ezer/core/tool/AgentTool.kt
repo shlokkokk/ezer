@@ -90,6 +90,9 @@ internal interface AgentTool : ToolInfo {
      * something without a button on the screen that says so. Null: nothing to ask, or the screen or [approvalRisk] says it.
      */
     fun askFirst(args: JsonObject): ConfirmationRequest? = null
+
+    /** Who gets it, for a call that writes to or rings a number without opening a chat. */
+    fun recipient(args: JsonObject): Recipient? = null
     val concurrency: Concurrency get() = Concurrency.Serial
     
     val gateTarget: GateTarget? get() = null
@@ -145,3 +148,6 @@ internal interface AgentTool : ToolInfo {
 internal val AgentTool.writesScreen: Boolean get() = risk != Risk.Read && !offScreen && !composite
 
 internal val AgentTool.readOnly: Boolean get() = risk == Risk.Read && !offScreen && !composite
+
+/** [text]: what is sent. Empty for a call. */
+data class Recipient(val number: String, val app: String, val text: String)

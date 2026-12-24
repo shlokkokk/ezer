@@ -60,6 +60,7 @@ internal class ToolConfig(
     val skillFetch: com.shlok.ezer.core.learn.skills.SkillFetch? = null,
     
     val webFetch: com.shlok.ezer.core.search.WebFetch? = null,
+    val people: com.shlok.ezer.core.person.PeoplePort? = null,
 )
 
 internal const val MAX_QUIET_MEMORY_REFUSALS = 12

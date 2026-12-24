@@ -271,6 +271,9 @@ internal class Interfaces(
         }
 
     
+    fun recent(): List<ScreenSnapshot> = sessions.values.flatMap { it.recentSnapshots.toList() }
+
+    
     fun actionTarget(tool: AgentTool?, args: JsonObject): ActionTarget {
         val session = sessionFor(tool)
         val verb = tool?.verb

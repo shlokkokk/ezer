@@ -164,6 +164,7 @@ class ActionExecutor(
             is Decision.Denied -> return approvalUnavailable(call, args, origin, before, d.hit, followUp, d.byMode)
             Decision.Unresolved -> return refuse("target_unresolved", origin, before)
             Decision.OwnApp -> return ownApp(call, args, origin, before, followUp)
+            is Decision.WrongPerson -> return wrongPerson(call, args, origin, before, d, followUp)
             else -> Unit
         }
         val site = decision.outwardSite
@@ -273,6 +274,7 @@ class ActionExecutor(
         val (exec, content) = s.followUp.present(resolved, s.before + after)
 
         if (!s.offScreen) onScreenAction?.invoke(s.verb, s.args, exec)
+        tools.persons?.after(tools.interfaces.recent(), s.args)
 
         val picture = if (policy.frames == Frames.Caller && s.verb != Verb.ViewPastScreens && !s.offScreen) exec.image ?: exec.frame else null
         val shotId = when (policy.frames) {
@@ -367,6 +369,17 @@ class ActionExecutor(
             recorder.result(origin.step, call.name, tools.verb(call.name), answer.content, tools.portRecord(call.name, args), null, null, 0, origin.policy.source, call.id)
         }
         return ActionOutcome.Refused(code, answer.content, before, hit)
+    }
+
+    private fun wrongPerson(
+        call: Part.ToolCall, args: JsonObject, origin: Origin, before: List<GuardVerdict>, d: Decision.WrongPerson, followUp: FollowUp,
+    ): ActionOutcome {
+        val content = Refusals.person(d.verdict)
+        if (origin.policy.recordsRefusal) {
+            followUp.refused(content)
+            recorder.result(origin.step, call.name, tools.verb(call.name), content, tools.portRecord(call.name, args), null, null, 0, origin.policy.source, call.id)
+        }
+        return ActionOutcome.Refused(Refusals.PERSON, content, before, d.hit)
     }
 
     private fun blocked(

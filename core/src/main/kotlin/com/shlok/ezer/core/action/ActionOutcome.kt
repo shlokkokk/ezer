@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.action
 
+import com.shlok.ezer.core.person.PersonVerdict
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.safety.guard.GuardVerdict
 import com.shlok.ezer.core.safety.gate.IrrevAction
@@ -8,6 +9,7 @@ import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.tool.ToolExecution
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -40,6 +42,7 @@ fun ActionOutcome.execution(): ToolExecution = when (this) {
 }
 
 internal object Refusals {
+    const val PERSON = "person_unclear"
     /** Marks a step held back only because the owner wants to be asked first. It has nothing to do with money. */
     const val ASK_FIRST = "ask_first"
 
@@ -78,6 +81,21 @@ internal object Refusals {
     fun unavailable(): JsonObject = buildJsonObject {
         put("ok", false); put("error", "approval_unavailable"); put("message", Feedback["approval.unavailable"])
         put("executed", false); put("recoverable", false); put("counts_as_failure", false)
+    }
+
+    /** The message was not sent, because it is not certain that this is who the user means. */
+    fun person(v: PersonVerdict): JsonObject = buildJsonObject {
+        put("ok", false); put("error", PERSON); put("executed", false); put("recoverable", true); put("counts_as_failure", false)
+        when (v) {
+            is PersonVerdict.Elsewhere -> put("message", Feedback.format("person.elsewhere", "said" to v.said,
+                "meant" to listOf(v.meant.name).plus(v.meant.numbers.take(1)).joinToString(", ")))
+            is PersonVerdict.Unknown -> {
+                put("fits", JsonArray(v.people.map { JsonPrimitive(it.name) }))
+                v.answer?.let { put("answer", it) }
+                put("message", Feedback.format(if (v.answer != null) "person.answered" else "person.unclear", "said" to v.said))
+            }
+            is PersonVerdict.Go -> error("nothing was refused")
+        }
     }
 
     /** The owner wants to be asked first. A single step shows the card by itself, so the model only has to do it alone, or again. */

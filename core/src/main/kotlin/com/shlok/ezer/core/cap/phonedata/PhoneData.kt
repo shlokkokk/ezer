@@ -176,6 +176,8 @@ internal object SmsSend : PhoneDataTool {
     override fun askFirst(args: JsonObject) =
         ConfirmationRequest(IrrevAction.send, capField(args.argStr("to").orEmpty()), AskWords.whole(args.argStr("text").orEmpty()), null, "ezer:$PHONE_DATA")
 
+    override fun recipient(args: JsonObject) = args.argStr("to")?.let { Recipient(it, "ezer:$PHONE_DATA", args.argStr("text").orEmpty()) }
+
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val to = a.str("to", min = 3, max = 40)!!
         val text = a.str("text", max = 5000)!!

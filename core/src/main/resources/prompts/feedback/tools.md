@@ -661,6 +661,15 @@ Step {{step}} of {{of}} ({{what}}) was not run, nor the steps after it: the user
 ## ask_first.changed
 The screen changed while the user was being asked, so the step was not run. Look at the screen, then do it again if it is still right: the user is asked again.
 
+## person.unclear
+Nothing was sent: more than one chat or contact goes by "{{said}}", or the name only comes close, and nobody chose yet. If this was one of several steps, do the send on its own as a single tool call: the user is asked by itself then. If it was a single step already, nobody can be asked now: do not send it to anyone, finish the rest, and say in your answer that it was not sent and who "{{said}}" could be, with the names in fits.
+
+## person.answered
+Nothing was sent. The user was asked who "{{said}}" is and gave the answer in this result instead of picking a name. Follow that answer; when it says not to send, do not send.
+
+## person.elsewhere
+Nothing was sent: this is somebody else. By "{{said}}" the user means {{meant}}. Open that chat, by the number when there is one, look at the title, write the text there and send it. Clear the text you left here. In your answer, call the chat exactly what the app calls it.
+
 ## root.denied
 su refused to run the command: root access for Ezer was denied or taken back in the root manager. Do not try again; tell the user, or do the task without root.
 

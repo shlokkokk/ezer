@@ -11,6 +11,7 @@ import com.shlok.ezer.core.learn.memory.Change
 import com.shlok.ezer.core.learn.memory.UserUtterances
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.ToolSpec
+import com.shlok.ezer.core.person.PersonGuard
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.safety.gate.GateTarget
 import com.shlok.ezer.core.run.SKIPPED_FOR_NEW_MESSAGE
@@ -118,6 +119,11 @@ class ToolDispatcher internal constructor(
     val inlineScreen: Boolean get() = ctx.config.inlineScreen
     
     val utterances: UserUtterances? get() = ctx.config.utterances
+
+    internal val persons: PersonGuard? = ctx.config.people?.let { p -> PersonGuard(p, { utterances?.all.orEmpty() }, { utterances?.before.orEmpty() }, { ctx.ask }) }
+
+    fun recipient(name: String, args: JsonObject): Recipient? = registry.declared(name)?.recipient(args)
+
     private val imageOps: ImageOps? get() = ctx.config.imageOps
 
     

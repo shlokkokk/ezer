@@ -38,6 +38,9 @@ internal object AskWords {
     fun ofTool(label: String, tool: String, args: JsonObject): ConfirmationRequest = ConfirmationRequest(IrrevAction.other, "",
         lines(label, args), null, "ezer:$tool")
 
+    /** The text that is about to be sent, as it stands in the field. */
+    fun written(screen: ScreenSnapshot?, typing: String?): String = ofScreen(Irreversible(IrrevAction.send, ""), screen, typing).content
+
     /** Long texts stay whole: the step runs only when they are the same afterwards, and a cut end could hide something. */
     fun whole(text: String): String = text.trim().let { if (it.length <= MOST) it else it.takeWhole(MOST - 1) + "…" }
 
@@ -57,7 +60,7 @@ internal object AskWords {
     fun oneField(screen: ScreenSnapshot?): Boolean = screen?.elements.orEmpty().count { it.editable && !it.searchField } <= 1
 
     /** The first line of the title area: the name of the chat, the page or the dialog. */
-    private fun title(shown: List<UiElement>): String? = shown
+    fun title(shown: List<UiElement>): String? = shown
         .filter { !it.editable && it.role != "button" && it.bounds.size == 4 && it.bounds[1] <= ConfirmationGate.TITLE_BAND && it.name.any(Char::isLetterOrDigit) }
         .minWithOrNull(compareBy({ it.bounds[1] }, { it.bounds[0] }))?.name?.trim()
 

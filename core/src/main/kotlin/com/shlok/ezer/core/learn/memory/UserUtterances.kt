@@ -22,6 +22,9 @@ class UserUtterances {
     
     val all: List<String> @Synchronized get() = texts.toList()
 
+    /** What the user said before this task, in the same chat. */
+    val before: List<String> @Synchronized get() = earlier.toList()
+
     
     @Synchronized fun addPreviousConfirmation(confirmation: String, proposal: String, proposalStatus: String) {
         previousConfirmation = null

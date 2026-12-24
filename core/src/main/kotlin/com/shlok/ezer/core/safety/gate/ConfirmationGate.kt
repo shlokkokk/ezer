@@ -83,6 +83,12 @@ class ConfirmationGate {
         if (choice == ConfirmChoice.Task && pendingTaskWide) taskGrants += sameKind(req) else grant = req
     }
 
+    /** The owner already chose this number, for exactly this call or message. */
+    @Synchronized fun allowExactly(ask: ConfirmationRequest) { grant = ask }
+
+    /** The owner already said yes to exactly this message, in another question. */
+    @Synchronized fun allowOnce(message: ConfirmationRequest) { listed += message.app to PersonText(message.target, message.content) }
+
     
     @Synchronized fun permits(hit: Irreversible, screen: ScreenSnapshot?, step: Int, typing: String? = null, seen: List<String> = emptyList()): Permit {
         val g = grant ?: return Permit.NoGrant

@@ -125,6 +125,9 @@ private class CallAgentTool(
         return if (request == null) ApprovalRisk(ActionRisk.Read) else ApprovalRisk(ActionRisk.Irreversible, ask = request)
     }
 
+    override fun recipient(args: JsonObject): Recipient? = args.argStr("number")?.takeIf { action == "dial" && (preauthorizedCallNumber == null || !samePhoneNumber(it, preauthorizedCallNumber)) }
+        ?.let { Recipient(it, capability, "") }
+
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val calls = ctx[PhoneCallsCapability.KEY]!!
         val port = calls.port

@@ -13,6 +13,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import com.shlok.ezer.core.tool.Verb
+import com.shlok.ezer.core.person.PersonGuard
+import com.shlok.ezer.core.person.PersonVerdict
 import com.shlok.ezer.core.run.RunProvenance
 
 sealed interface Decision {
@@ -33,6 +35,9 @@ sealed interface Decision {
     data class Denied(val hit: Irreversible, val byMode: Boolean = false) : Decision
     
     data object OwnApp : Decision
+
+    /** It is not certain that this goes to the person the user means. */
+    data class WrongPerson(val hit: Irreversible, val verdict: PersonVerdict) : Decision
 }
 
 class ConfirmDecision(
@@ -59,6 +64,13 @@ class ConfirmDecision(
         if (ownApp(tool, args, aim.aimed)) return Decision.OwnApp
         val asksFirst = provenance.ownerTask && approvals.mode() == ApprovalMode.Ask
         val words = if (asksFirst) tools.askFirst(tool, checked) else null
+        tools.recipient(tool, checked)?.let { to ->
+            person(Irreversible(IrrevAction.send, to.number)) { guard ->
+                guard.check(to.number, to.app, to.text, policy.usesGrant).also {
+                    if (it == PersonVerdict.Go(chose = true)) (words ?: tools.approvalRisk(tool, checked)?.ask)?.let { ask -> confirmations?.allowExactly(ask) }
+                }
+            }?.let { return it }
+        }
         ApprovalPolicy.declared(tools.approvalRisk(tool, checked), words)?.let { declared ->
             return approve(tool, checked, origin, null, declared, null, null, null) { words ?: AskWords.ofTool(tools.label(tool) ?: tool, tool, checked) }
                 ?: Decision.Clear
@@ -74,6 +86,14 @@ class ConfirmDecision(
         val hit = IrreversibleDetector.classify(target, checked, snap, fresh)
         val risk = risks.assess(verb, hit) { fresh ?: snap }
         outwardSite = outward(hit, fresh ?: snap)
+        val shown = fresh ?: snap
+        if (hit?.action == IrrevAction.send && shown != null) person(hit) { guard ->
+            val text = AskWords.written(shown, typing)
+            guard.check(shown, text, policy.usesGrant).also {
+                // The question showed the whole text, so the answer is also the yes to this message.
+                if (asksFirst && it == PersonVerdict.Go(chose = true)) confirmations?.allowOnce(AskWords.ofScreen(hit, shown, typing))
+            }
+        }?.let { return it }
         approve(tool, checked, origin, hit, risk, fresh ?: snap, typing, seen) { AskWords.ofScreen(it, fresh ?: snap, typing) }?.let { return it }
         if (hit != null || !IrreversibleDetector.unresolved(target, checked, snap, fresh)) return Decision.Clear
         if (asksFirst && !policy.refuseUnresolved) {
@@ -85,6 +105,10 @@ class ConfirmDecision(
     
     private fun outward(hit: Irreversible?, screen: ScreenSnapshot?): String? =
         if (hit?.action == IrrevAction.send || hit?.action == IrrevAction.submit) OutwardPacing.siteOf(screen?.packageName, screen?.web != null) else null
+
+    
+    private suspend fun person(hit: Irreversible, check: suspend (PersonGuard) -> PersonVerdict): Decision? =
+        if (!provenance.ownerTask) null else tools.persons?.let { check(it) }?.takeIf { it !is PersonVerdict.Go }?.let { Decision.WrongPerson(hit, it) }
 
     
     private fun ownApp(tool: String, args: JsonObject, screen: ScreenSnapshot?): Boolean {

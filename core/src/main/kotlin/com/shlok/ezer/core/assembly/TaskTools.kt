@@ -192,6 +192,8 @@ fun toolDispatcher(
     miniapps: com.shlok.ezer.core.miniapp.MiniAppPort? = null,
     
     skillFetch: com.shlok.ezer.core.learn.skills.SkillFetch? = null,
+    /** Without it no message is held back because of a name. */
+    people: com.shlok.ezer.core.person.PeoplePort? = null,
 ): ToolDispatcher {
     val phoneFiles = deviceFiles?.takeIf {
         runSpec.provenance.ownerTask && runSpec.provenance.origin != com.shlok.ezer.core.run.RunOrigin.Child &&
@@ -204,7 +206,8 @@ fun toolDispatcher(
     }?.let { com.shlok.ezer.core.cap.sandbox.WorkspaceScreenshots(it, workspace) }
     val config = ToolConfig(visionEnabled, skills, recordFrames, vision, inlineScreen, adaptiveVision, memory, profile, utterances, conversationId,
         imageOps, scheduleTrigger, scheduleAdmin, runSpec, childHost, userScreens, personalSkills, selfConfig, runRecords, webSearch, self, selfOperate,
-        screenshotStore?.let { store -> { path, png -> store.save(path, png) } }, taskMemory = taskMemory, notices = notices, skillFetch = skillFetch, webFetch = webFetch)
+        screenshotStore?.let { store -> { path, png -> store.save(path, png) } }, taskMemory = taskMemory, notices = notices, skillFetch = skillFetch, webFetch = webFetch,
+        people = people.takeIf { utterances != null })
     val providers: List<CapabilityProvider> = listOf(
         object : CapabilityProvider {
             override val id = PHONE
