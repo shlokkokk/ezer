@@ -53,6 +53,42 @@ class McpServerStoreTest {
 
     private fun store() = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient())
 
+    @Test fun aDamagedListComesBackAndIsSetAside() {
+        for (damage in listOf("", "[{\"id\":", "\u0000\u0000\u0000")) {
+            val s = store()
+            s.servers.value.forEach { s.remove(it.id) }
+            val a = s.add("a", "https://a.example.com/mcp", "token-a").getOrThrow()
+            File(tmp.root, "mcp-servers.json").writeText(damage)
+            val again = store()
+            assertEquals(listOf("a"), again.servers.value.map { it.name })
+            again.add("b", "https://b.example.com/mcp").getOrThrow()
+            assertEquals(listOf("a", "b"), store().servers.value.map { it.name })
+            assertEquals("token-a", store().token(a.id))
+            assertTrue(tmp.root.listFiles()!!.any { it.name.startsWith("mcp-servers.json.corrupt-") && it.readText() == damage })
+        }
+    }
+
+    @Test fun tokensThatCannotBeReadForAWhileAreNotLost() {
+        var broken = false
+        val cipher = object : KeyCipher {
+            override fun encrypt(plain: ByteArray) = plain.reversedArray()
+            override fun decrypt(data: ByteArray) = if (broken) error("key store busy") else data.reversedArray()
+        }
+        fun open() = McpServerStore(tmp.root, cipher, "test", OkHttpClient())
+        val s = open()
+        val a = s.add("a", "https://a.example.com/mcp", "token-a").getOrThrow()
+        val b = s.add("b", "https://b.example.com/mcp", "token-b").getOrThrow()
+        broken = true
+        s.setToken(b.id, "token-b2")
+        s.setToken(b.id, "token-b3")
+        broken = false
+        assertEquals("token-a", s.token(a.id))
+        assertEquals("the newer one counts", "token-b3", open().token(b.id))
+        s.clearToken(a.id)
+        assertNull("what is deleted now stays deleted", open().token(a.id))
+        assertEquals("token-b3", open().token(b.id))
+    }
+
     @Test fun oauthCallbackPageUsesUiText() {
         val prev = UiText.source
         try {

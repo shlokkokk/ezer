@@ -24,6 +24,7 @@ import com.shlok.ezer.core.net.NetProxy
 import com.shlok.ezer.core.model.oauth.LoopbackCallback
 import com.shlok.ezer.core.run.ResourceScope
 import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.core.workspace.SandboxError
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.contracts.McpPackageProvisioner
@@ -41,10 +42,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import java.io.Closeable
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
@@ -95,7 +92,7 @@ data class McpTestResult(val serverName: String?, val instructions: String?, val
 
 class McpServerStore(
     private val dir: File,
-    private val cipher: KeyCipher,
+    cipher: KeyCipher,
     private val clientVersion: String,
     private val http: OkHttpClient = NetProxy.shared.client(
         OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS).readTimeout(70, TimeUnit.SECONDS),
@@ -110,7 +107,8 @@ class McpServerStore(
     val packageConsent: McpPackageConsent = McpPackageConsent(File(dir, "mcp-package-consent.json")),
 ) {
     private val file = File(dir, "mcp-servers.json")
-    private val secretsFile = File(dir, "mcp-server-secrets.bin")
+    private val goodFile = File(dir, "mcp-servers.json.good")
+    private val secretsFile = McpSecretsFile(File(dir, "mcp-server-secrets.bin"), cipher)
     private val json = Json { prettyPrint = true; ignoreUnknownKeys = true; encodeDefaults = true }
     private val _servers = MutableStateFlow(loadServers())
     val servers: StateFlow<List<McpServerConfig>> = _servers.asStateFlow()
@@ -570,25 +568,28 @@ class McpServerStore(
         return "<html><body><h3>Ezer</h3><p>$text</p></body></html>"
     }
 
-    private fun loadServers(): List<McpServerConfig> = runCatching {
-        if (!file.isFile) emptyList()
-        else json.decodeFromString<List<McpServerConfig>>(file.readText())
-    }.getOrDefault(emptyList())
+    /** The saved servers, or the last list that could be read. A file that cannot be read is set aside, never overwritten. */
+    private fun loadServers(): List<McpServerConfig> {
+        fun read(from: File) = json.decodeFromString<List<McpServerConfig>>(from.readText())
+        if (!file.isFile) return emptyList()
+        return runCatching { read(file) }
+            .onSuccess { if (!goodFile.isFile) runCatching { atomicWrite(goodFile) { file.readText() } } }
+            .getOrElse { e ->
+                EzerLog.e("EzerMcp", "${file.name} cannot be read", e)
+                runCatching { AtomicFiles.quarantine(file, AtomicFiles.Quarantine.CopyCorrupt) }
+                runCatching { read(goodFile) }.getOrDefault(emptyList()).also { if (it.isNotEmpty()) runCatching { saveConfigs(it) } }
+            }
+    }
 
-    private fun saveConfigs(configs: List<McpServerConfig>) = atomicWrite(file) { json.encodeToString(configs) }
+    private fun saveConfigs(configs: List<McpServerConfig>) {
+        atomicWrite(file) { json.encodeToString(configs) }
+        runCatching { atomicWrite(goodFile) { json.encodeToString(configs) } }
+    }
 
-    private fun loadSecrets(): Map<String, String> = runCatching {
-        if (!secretsFile.isFile) emptyMap()
-        else {
-            val text = String(cipher.decrypt(secretsFile.readBytes()), Charsets.UTF_8)
-            val obj = Json.parseToJsonElement(text).jsonObject
-            obj.entries.associate { (k, v) -> k to v.jsonPrimitive.content }
-        }
-    }.getOrDefault(emptyMap())
+    private fun loadSecrets(): Map<String, String> = secretsFile.load()
 
     private fun saveSecrets(secrets: Map<String, String>) {
-        val text = JsonObject(secrets.mapValues { JsonPrimitive(it.value) }).toString()
-        atomicWriteBytes(secretsFile) { cipher.encrypt(text.toByteArray(Charsets.UTF_8)) }
+        secretsFile.save(secrets)
         _savedTokenIds.value = tokenIdsFrom(secrets)
     }
 
@@ -598,12 +599,8 @@ class McpServerStore(
             .mapTo(mutableSetOf()) { it.key }
 
     private fun atomicWrite(target: File, text: () -> String) {
-        atomicWriteBytes(target) { text().toByteArray(Charsets.UTF_8) }
-    }
-
-    private fun atomicWriteBytes(target: File, bytes: () -> ByteArray) {
         dir.mkdirs()
-        AtomicFiles.write(target, bytes(), durable = false)
+        AtomicFiles.write(target, text(), durable = true)
     }
 
     private fun isLocalHost(host: String): Boolean = LocalHosts.isPrivateOrMesh(host)
