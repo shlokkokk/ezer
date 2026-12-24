@@ -1,6 +1,6 @@
 package com.shlok.ezer.settings.ui
 
-import com.shlok.ezer.ui.SubPages
+import com.shlok.ezer.ui.components.SubPages
 import com.shlok.ezer.contracts.SettingsFocusKey
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.selection.selectable

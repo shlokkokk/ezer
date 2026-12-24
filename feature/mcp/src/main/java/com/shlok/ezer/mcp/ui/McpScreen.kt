@@ -1,7 +1,7 @@
 package com.shlok.ezer.mcp.ui
 
-import com.shlok.ezer.ui.rememberPageStates
-import com.shlok.ezer.ui.NavSlide
+import com.shlok.ezer.ui.components.rememberPageStates
+import com.shlok.ezer.ui.components.NavSlide
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context

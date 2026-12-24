@@ -1,6 +1,6 @@
 package com.shlok.ezer.memory.ui
 
-import com.shlok.ezer.ui.SubPages
+import com.shlok.ezer.ui.components.SubPages
 import androidx.compose.ui.platform.LocalContext
 import com.shlok.ezer.ui.components.keepsKeyboard
 import com.shlok.ezer.ui.components.KeyboardDismissArea

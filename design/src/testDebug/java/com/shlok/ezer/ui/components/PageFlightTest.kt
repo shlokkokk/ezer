@@ -1,4 +1,4 @@
-package com.shlok.ezer.ui
+package com.shlok.ezer.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -17,10 +17,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.captureRoboImage
-import com.shlok.ezer.ui.components.GroupCard
-import com.shlok.ezer.ui.components.ListRow
-import com.shlok.ezer.ui.components.RowChevron
-import com.shlok.ezer.ui.components.SubPage
 import com.shlok.ezer.ui.gallery.GalleryFrame
 import com.shlok.ezer.ui.gallery.GalleryLook
 import com.shlok.ezer.ui.theme.EzerIcons
