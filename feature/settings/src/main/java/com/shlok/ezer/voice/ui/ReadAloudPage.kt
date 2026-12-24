@@ -203,6 +203,7 @@ internal fun ReadAloudPage(
                     }
                 }
             }
+        if (!off) VoiceBackups(VoiceCapability.TTS, catalog, providers, voiceVm) { onAsk(VendorDirectoryRequest.Ask(Ability.Speak)) }
         MediaAddProvider(Ability.Speak, VendorFilter.Voice, providers, noneConnected = false, onAsk = onAsk)
 
         if (!off) {
