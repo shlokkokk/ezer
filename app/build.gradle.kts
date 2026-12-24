@@ -19,6 +19,7 @@ android {
         buildConfigField("String", "GIT_HASH", "\"$gitHash\"")
         buildConfigField("boolean", "BETA", "true")
         buildConfigField("boolean", "ADB_LOGS", "false")
+        buildConfigField("boolean", "RECORDER", "false")
     }
 
     packaging {
@@ -56,6 +57,7 @@ android {
     listOf("release", "perf", "logs").forEach { sourceSets.maybeCreate(it).kotlin.directories.add("src/noLeaks/java") }
 
     buildTypes {
+        getByName("debug") { buildConfigField("boolean", "RECORDER", "true") }
         if (providers.gradleProperty("devInstall").isPresent) getByName("debug") {
             applicationIdSuffix = ".dev"
             resValue("string", "app_name", "Ezer Dev")
@@ -65,7 +67,9 @@ android {
             signingConfig = signingConfigs.getByName("debug")
             isProfileable = true
             matchingFallbacks += "release"
+            // The fast build for daily use on the author's phone. It updates the debug build in place and keeps the full log.
             if (providers.gradleProperty("devInstall").isPresent) {
+                buildConfigField("boolean", "RECORDER", "true")
                 applicationIdSuffix = ".dev"
                 resValue("string", "app_name", "Ezer Dev")
             }

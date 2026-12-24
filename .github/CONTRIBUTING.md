@@ -24,7 +24,7 @@ Requires JDK 17 and the Android SDK (`sdk.dir` in `local.properties`, or the `AN
 
 ```bash
 ./gradlew :app:assembleDebug                  # debug build
-./gradlew :app:assemblePerf                   # build for judging smoothness: precompiled and non-debuggable like release, debug-signed, installs over the debug build
+./gradlew :app:assemblePerf                   # build for judging smoothness: precompiled and non-debuggable like release, debug-signed, installs over the debug build; with -PdevInstall it updates "Ezer Dev" and keeps the full log
 tools/check.sh                                # everything CI runs; or one part: tools/check.sh core|cli|app|relay
 ./gradlew updateReadme                        # regenerate the built-in knowledge and provider lists in the READMEs
 ```
