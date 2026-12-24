@@ -1,5 +1,6 @@
 package com.shlok.ezer.task.ui
 
+import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.components.EzerTextField
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -106,7 +107,7 @@ private fun TraceEntryRow(archive: TraceArchive, row: TraceRow, worst: Boolean) 
             value = withContext(Dispatchers.IO) { runCatching { archive.bodyPage(row.id, page * 3000) }.getOrNull() }
         }
         body?.let { result ->
-            Column(Modifier.padding(horizontal = 16.dp)) {
+            Column(Modifier.padding(horizontal = EzerTheme.rowInset)) {
                 SelectionContainer { Text(result.text.ifEmpty { unknown }, style = EzerType.Hint) }
                 if (page > 0 || result.hasMore) Row {
                     TextButton(onClick = { page-- }, enabled = page > 0) { Text("‹") }
@@ -139,7 +140,7 @@ private fun TraceExportControls(archive: TraceArchive) {
         if (includeBody) zip.launch("ezer-trace-${archive.runId}.zip") else proto.launch("ezer-trace-${archive.runId}.pb")
     }) { RowChevron() }
     result?.let { saved ->
-        Text(if (saved) S.task.traceSaved else S.task.traceFailed, Modifier.padding(horizontal = 16.dp, vertical = 6.dp), style = EzerType.Hint)
+        Text(if (saved) S.task.traceSaved else S.task.traceFailed, Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 6.dp), style = EzerType.Hint)
     }
 }
 

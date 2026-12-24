@@ -362,7 +362,7 @@ fun FileLibraryScreen(
                     onCancel = { exitSelection() },
                     onSelectAll = { selectedList = LibrarySelection.toggleAll(selectedList.toSet(), rows.map { it.key }).toList() },
                 )
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp)) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 2.dp)) {
                     Text(
                         "$conversationLabel · $sourceLabel · $typeLabel", Modifier.weight(1f).testTag("file-library-scope"),
                         style = EzerType.Hint, color = EzerTheme.colors.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -379,7 +379,7 @@ fun FileLibraryScreen(
                     onBack = onBack,
                     onSelect = { selecting = true },
                 )
-                Column(Modifier.padding(horizontal = 16.dp)) {
+                Column(Modifier.padding(horizontal = EzerTheme.rowInset)) {
                     SearchField(query, { query = it }, S.chat.fileLibrarySearch, Modifier.testTag("file-library-search"))
                     FlowRow(
                         Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 10.dp),
@@ -450,7 +450,7 @@ fun FileLibraryScreen(
                 }
             }
             if (loaded?.partial == true && loaded?.failed == false) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(S.chat.fileLibraryPartial, Modifier.weight(1f).padding(vertical = 12.dp), style = EzerType.Hint, color = EzerTheme.colors.warn)
                     TextButton(onClick = { revision++ }) { Text(S.chat.fileLibraryRetry) }
                 }

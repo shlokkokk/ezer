@@ -1,5 +1,11 @@
 package com.shlok.ezer.ui.components
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.CompositionLocalProvider
+import com.shlok.ezer.ui.theme.LocalFlatGroup
+import com.shlok.ezer.ui.theme.LocalRowInset
+import com.shlok.ezer.ui.theme.LocalPageMargin
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,13 +36,19 @@ import com.shlok.ezer.strings.design
 fun LazyPage(title: String, onBack: () -> Unit, state: LazyListState, content: LazyListScope.() -> Unit) {
     PageBackground {
         Column(Modifier.fillMaxSize()) {
-            TopBar(title, EzerIcons.Back, onBack, S.design.back)
-            LazyColumn(
-                Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars),
-                state = state,
-                contentPadding = PaddingValues(start = EzerSpace.Page, end = EzerSpace.Page, top = EzerSpace.S4, bottom = EzerSpace.S24),
-                content = content,
-            )
+            val collapse = rememberTitleCollapse(state)
+            TopBar(title, EzerIcons.Back, onBack, S.design.back, collapse = collapse)
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                val sides = pageSides(maxWidth)
+                LazyColumn(
+                    Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars),
+                    state = state,
+                    contentPadding = PaddingValues(start = sides, end = sides, bottom = EzerSpace.S24),
+                ) {
+                    item(key = "page-title", contentType = 3) { PageTitle(title, collapse) }
+                    content()
+                }
+            }
         }
     }
 }
@@ -71,10 +83,14 @@ fun LazyListScope.card(id: String, build: CardRows.() -> Unit) {
     val seen = HashSet<String>()
     val keys = entries.mapIndexed { i, e -> e.key?.let { "$id/k:$it" }?.takeIf(seen::add) ?: "$id/#$i" }
     itemsIndexed(entries, key = { i, _ -> keys[i] }, contentType = { _, e -> if (e.isRow) 1 else 0 }) { i, e ->
-        Box(
-            Modifier.fillMaxWidth().padding(bottom = if (i == entries.lastIndex) 12.dp else 0.dp)
+        val margin = LocalPageMargin.current
+        val gap = if (i == entries.lastIndex) 12.dp else 0.dp
+        if (margin != null) Box(Modifier.fillMaxWidth().bleed(margin).padding(bottom = gap)) {
+            CompositionLocalProvider(LocalPageMargin provides null, LocalRowInset provides margin, LocalFlatGroup provides true) { e.content(i == firstRow) }
+        } else Box(
+            Modifier.fillMaxWidth().padding(bottom = gap)
                 .clip(cardRowShape(i, entries.size)).background(EzerTheme.colors.surface),
-        ) { e.content(i == firstRow) }
+        ) { Contained { e.content(i == firstRow) } }
     }
 }
 

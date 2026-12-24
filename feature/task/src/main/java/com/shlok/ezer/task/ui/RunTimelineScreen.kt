@@ -156,7 +156,7 @@ fun RunTimelineScreen(
                 TimelineUi.Expired -> EmptyNote(TimelineUi.EXPIRED_TEXT, Modifier.padding(top = 80.dp))
                 is TimelineUi.Ready -> LazyColumn(
                     Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = bottom + 16.dp),
+                    contentPadding = PaddingValues(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 8.dp, bottom = bottom + 16.dp),
                 ) {
                     item("header") {
                         HeaderGroup(u.header, u.steps.size, onShareRecord = shareRecord) {
@@ -200,7 +200,7 @@ private fun HeaderGroup(h: TimelineHeader, stepCount: Int, onShareRecord: () -> 
     ResultSummaryCard(h, stepCount)
     if (h.criteria.isNotEmpty()) {
         GroupCard {
-            Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 13.dp, bottom = 13.dp)) {
+            Column(Modifier.fillMaxWidth().padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 13.dp, bottom = 13.dp)) {
                 val ids = h.confirmedIds
                 Text(if (ids == null) S.task.timelineCriteria else
                     S.platform.chatConfirmedGoals(confirmed = ids.size, total = h.criteria.size), style = EzerType.Label, color = c.ink3)
@@ -235,7 +235,7 @@ private fun HeaderGroup(h: TimelineHeader, stepCount: Int, onShareRecord: () -> 
             ListRow(null, S.task.timelineModelCalls) { RowValue(S.design.times(count = h.modelCalls)) }
             if (h.usedMemory.isNotEmpty()) {
                 ListRow(null, S.task.timelineMemoryUsed) { RowValue(S.task.items(count = h.usedMemory.size)) }
-                Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
+                Column(Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, bottom = 8.dp)) {
                     h.usedMemory.forEach { memory ->
                         Text("· $memory", Modifier.padding(top = 3.dp), style = EzerType.Hint, color = c.ink2)
                     }
@@ -245,7 +245,7 @@ private fun HeaderGroup(h: TimelineHeader, stepCount: Int, onShareRecord: () -> 
             ListRow(null, S.task.timelineExport, note = S.task.timelineExportHint, onClick = onExport) { RowChevron() }
             Text(
                 S.task.timelineTimingNote,
-                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
+                Modifier.fillMaxWidth().padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 4.dp, bottom = 12.dp),
                 style = EzerType.Hint, color = c.ink3,
             )
         }
@@ -263,7 +263,7 @@ private fun ResultSummaryCard(h: TimelineHeader, stepCount: Int) {
     val title = if (h.running) S.task.timelineRunning else h.outcome
     GroupCard {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -280,7 +280,7 @@ private fun ResultSummaryCard(h: TimelineHeader, stepCount: Int) {
             }
         }
         Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.hair))
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 12.dp)) {
             SummaryStat(S.task.timelineDuration, h.duration ?: "—")
             SummaryStat(S.task.metricsSteps, stepCount.toString())
             SummaryStat(TokenFormat.UNIT, TokenFormat.tokens(h.tokensUsed))

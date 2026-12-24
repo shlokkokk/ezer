@@ -23,7 +23,7 @@ class GroupCardFirstFrameTest {
 
     private fun firstFrame(content: @androidx.compose.runtime.Composable () -> Unit) {
         compose.mainClock.autoAdvance = false
-        compose.setContent { EzerTheme { PlainListTheme { Column { content() } } } }
+        compose.setContent { EzerTheme { Column { content() } } }
     }
 
     

@@ -84,7 +84,7 @@ internal fun AccountConnection(ui: ModelSetupUi, p: Provider, state: ListState?,
     }
     (ui.manualPick[p.id] as? ListState.Failed)?.let { FooterNote(it.message, Modifier.testTag("set-main-failed"), color = c.bad) }
     if (signedIn && kind == SignInKind.Xai) {
-        DetailNote(ModelsCopy.XAI_403_LINK, ModelsCopy.XAI_403_NOTE, Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp).testTag("account-403-note"))
+        DetailNote(ModelsCopy.XAI_403_LINK, ModelsCopy.XAI_403_NOTE, Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 4.dp, bottom = 12.dp).testTag("account-403-note"))
     }
     failure?.let { FooterNote(it, color = c.bad) }
 }

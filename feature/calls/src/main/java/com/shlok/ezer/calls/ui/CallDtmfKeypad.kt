@@ -81,7 +81,7 @@ internal fun CallDtmfKeypadDialog(
             Column(
                 Modifier.fillMaxWidth()
                     .heightIn(max = (LocalConfiguration.current.screenHeightDp - 48).coerceAtLeast(160).dp)
-                    .padding(16.dp).testTag("call-dtmf-dialog"),
+                    .padding(horizontal = EzerTheme.rowInset, vertical = 16.dp).testTag("call-dtmf-dialog"),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

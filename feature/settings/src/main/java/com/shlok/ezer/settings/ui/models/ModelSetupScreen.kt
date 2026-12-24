@@ -550,7 +550,7 @@ fun ModelSetupContent(
     PageBackground {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).windowInsetsPadding(WindowInsets.ime)) {
             TopBar(if (onboarding) ModelSetupCopy.TITLE else ModelsCopy.TITLE, EzerIcons.Back, onBack, S.design.back)
-            Column(Modifier.weight(1f).verticalScroll(scrollState).padding(horizontal = 16.dp)) {
+            Column(Modifier.weight(1f).verticalScroll(scrollState).padding(horizontal = EzerTheme.rowInset)) {
                 if (onboarding) {
                     PageIntro(ModelSetupCopy.LEAD)
                 }
@@ -600,7 +600,7 @@ fun ModelSetupContent(
                 Spacer(Modifier.height(16.dp))
             }
             if (onboarding && WindowInsets.ime.getBottom(LocalDensity.current) == 0) {
-                Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)) {
+                Column(Modifier.fillMaxWidth().padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 8.dp, bottom = 12.dp)) {
                     ProgressDots(Onboarding.DOTS, Onboarding.dot(OnboardingStep.Model), Modifier.padding(bottom = 14.dp))
                     EzerButton(ModelSetupCopy.NEXT, actions.next, Modifier.fillMaxWidth().testTag("setup-next"), enabled = ui.canNext)
                     EzerButton(

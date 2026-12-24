@@ -96,14 +96,14 @@ internal fun McpToolsFoldCard(
             when {
                 loading -> Text(
                     S.mcp.serversTesting,
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 12.dp),
                     style = EzerType.Caption,
                     color = c.ink3,
                 )
                 error != null -> {
                     Text(
                         S.mcp.serversStatusFail(reason = error),
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                        Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 10.dp),
                         style = EzerType.Caption,
                         color = c.bad,
                     )
@@ -118,7 +118,7 @@ internal fun McpToolsFoldCard(
                 }
                 tools.isNullOrEmpty() -> Text(
                     S.mcp.connectSuccessTools(count = 0),
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 12.dp),
                     style = EzerType.Caption,
                     color = c.ink3,
                 )
@@ -126,7 +126,7 @@ internal fun McpToolsFoldCard(
                     if (i > 0) Hairline(start = 16.dp)
                     Text(
                         tool,
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                        Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 10.dp),
                         style = EzerType.Body,
                         fontFamily = FontFamily.Monospace,
                         color = c.ink,

@@ -103,7 +103,7 @@ internal fun LazyListScope.exchange(
     keptPageRow(index, ex, kept, vm::closeKeptPage)
     if (ex.audios.isNotEmpty()) item("au$index") { GeneratedAudioCards(ex.audios, vm) }
     if (ex.photos.isNotEmpty()) item("p$index") {
-        Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) { GeneratedPhotos(ex.photos, conversationId, 292.dp) }
+        Box(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset)) { GeneratedPhotos(ex.photos, conversationId, 292.dp) }
     }
     if (ex.videos.isNotEmpty()) item("vi$index") { GeneratedVideoCards(ex.videos, vm) }
     if (ex.miniapps.isNotEmpty()) item("ma$index") { LocalChatSlots.current.miniAppCards(ex.miniapps) }

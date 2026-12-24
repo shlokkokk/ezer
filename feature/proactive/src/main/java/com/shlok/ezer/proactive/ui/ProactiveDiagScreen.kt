@@ -179,7 +179,7 @@ private fun Diagnostics(
         val latest = inbox.records.asReversed().take(20)
         if (latest.isEmpty()) EmptyNote(S.proactive.inboxEmpty)
         latest.forEach { r ->
-            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 10.dp)) {
                 Text(
                     "${label(r.packageName)} · ${timeFormat.format(java.util.Date(r.postedAtMs))}",
                     style = EzerType.Hint, color = EzerTheme.colors.ink3,

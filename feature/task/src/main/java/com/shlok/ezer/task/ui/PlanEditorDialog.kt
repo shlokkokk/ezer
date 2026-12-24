@@ -217,7 +217,7 @@ fun PlanEditorDialog(
                         Modifier.weight(1f).fillMaxWidth()
                             .verticalScroll(rememberScrollState())
                             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
-                            .padding(horizontal = EzerSpace.Page),
+                            .padding(horizontal = EzerTheme.rowInset),
                     ) {
                         Spacer(Modifier.height(EzerSpace.S8))
                         SegmentedControl(

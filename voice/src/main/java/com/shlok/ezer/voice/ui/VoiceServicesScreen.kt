@@ -489,7 +489,7 @@ private fun VendorForm(vendor: VoiceVendor, onBack: () -> Unit, onSave: (VoicePr
                 { values[field.key] = field.choices[it] }, Modifier.padding(bottom = 12.dp),
             )
         }
-        error?.let { Text(it, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = EzerType.Hint, color = c.bad) }
+        error?.let { Text(it, Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 4.dp), style = EzerType.Hint, color = c.bad) }
         EzerButton(
             S.voiceEngine.saveAndTest,
             onClick = {
@@ -572,7 +572,7 @@ private fun PresetForm(kind: PresetKind, onBack: () -> Unit, onSave: (VoicePrese
                 }
             }
         }
-        error?.let { Text(it, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = EzerType.Hint, color = c.bad) }
+        error?.let { Text(it, Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 4.dp), style = EzerType.Hint, color = c.bad) }
         EzerButton(
             S.voiceEngine.saveAndTest,
             onClick = {
@@ -652,11 +652,11 @@ private fun PresetResult(
                     }
                 }
                 if (probe is VoiceProbeUi.Listening && !probe.converting) {
-                    androidx.compose.foundation.layout.Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)) {
+                    androidx.compose.foundation.layout.Box(Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, bottom = 6.dp)) {
                         VoiceWave(probe.level, flat = false, reduceMotion = EzerTheme.reduceMotion, color = c.accent)
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth().padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val line = when (probe) {
                         VoiceProbeUi.Idle -> null
                         VoiceProbeUi.Running -> S.voiceEngine.catalogTesting

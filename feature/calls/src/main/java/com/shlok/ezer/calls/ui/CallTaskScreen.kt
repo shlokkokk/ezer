@@ -545,7 +545,7 @@ private fun CallFieldRowFrame(
 /** Only edits the draft number at its cursor; dialling still goes through the review dialog. */
 @Composable
 private fun CallDialPad(enabled: Boolean, canDelete: Boolean, onKey: (Char) -> Unit, onBackspace: () -> Unit) {
-    CallDialPadGrid(CallDialLayouts.number, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
+    CallDialPadGrid(CallDialLayouts.number, Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 10.dp)
         .testTag("call-dial-pad"), spacing = 6.dp) { key ->
         when (key) {
             CallDialKey.Backspace -> CallDialKeyButton(onBackspace, enabled && canDelete, "call-dial-backspace",

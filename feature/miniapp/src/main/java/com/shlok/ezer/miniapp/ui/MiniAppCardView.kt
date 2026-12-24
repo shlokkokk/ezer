@@ -64,7 +64,7 @@ internal fun miniAppChatItems(marks: List<MiniAppMark>): List<MiniAppChatItem> {
 fun MiniAppCards(marks: List<MiniAppMark>) {
     val context = LocalContext.current
     val items = remember(marks) { miniAppChatItems(marks) }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         items.forEach { item ->
             when (item) {
                 is MiniAppChatItem.Card -> AppCard(item) { MiniAppActivity.open(context, item.id) }

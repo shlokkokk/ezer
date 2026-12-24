@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.ui.theme.EzerTheme
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.testTag
@@ -40,7 +41,7 @@ internal fun SkinControls(skin: SkinSpec, onChange: (SkinSpec) -> Unit) {
         value = skin.scrim.toFloat(),
         onValueChange = { v -> v.roundToInt().let { if (it != skin.scrim) onChange(skin.copy(scrim = it)) } },
         valueRange = SkinSpec.MIN_SCRIM.toFloat()..SkinSpec.MAX_SCRIM.toFloat(),
-        modifier = Modifier.padding(horizontal = 16.dp).semantics { contentDescription = scrimLabel }.testTag("skin-scrim"),
+        modifier = Modifier.padding(horizontal = EzerTheme.rowInset).semantics { contentDescription = scrimLabel }.testTag("skin-scrim"),
     )
     val positionLabel = S.settings.skinPosition
     ListRow(null, positionLabel)
@@ -48,14 +49,14 @@ internal fun SkinControls(skin: SkinSpec, onChange: (SkinSpec) -> Unit) {
         value = skin.focus,
         onValueChange = { v -> ((v * 20).roundToInt() / 20f).let { if (it != skin.focus) onChange(skin.copy(focus = it)) } },
         valueRange = -1f..1f,
-        modifier = Modifier.padding(horizontal = 16.dp).semantics { contentDescription = positionLabel }.testTag("skin-position"),
+        modifier = Modifier.padding(horizontal = EzerTheme.rowInset).semantics { contentDescription = positionLabel }.testTag("skin-position"),
     )
     ListRow(null, S.settings.skinBlur)
     SegmentedControl(
         listOf(S.settings.skinBlurOff, S.settings.skinBlurLight, S.settings.skinBlurStrong),
         selected = skin.blur.ordinal,
         onSelect = { onChange(skin.copy(blur = SkinBlur.entries[it])) },
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+        modifier = Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, bottom = 12.dp),
     )
     ListRow(
         null, S.settings.skinAccentFollow, note = S.settings.skinAccentFollowSub,

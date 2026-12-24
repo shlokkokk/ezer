@@ -1,5 +1,6 @@
 package com.shlok.ezer.task.ui
 
+import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.components.EzerTextField
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -70,7 +71,7 @@ internal fun TraceSendRow(archive: TraceArchive) {
         is OtlpReceipt.HttpError -> S.task.traceHttpError(code = r.code.toString())
         null -> if (sender.failed) S.task.traceSendFailed else null
     }
-    if (message != null) Text(message, Modifier.padding(horizontal = 16.dp, vertical = 6.dp), style = EzerType.Hint)
+    if (message != null) Text(message, Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 6.dp), style = EzerType.Hint)
     if (dialog) {
         // Credentials live only in this dialog and the single user-initiated request.
         var address by remember { mutableStateOf("") }

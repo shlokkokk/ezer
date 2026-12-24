@@ -179,7 +179,7 @@ fun DiscordSettingsScreen(
                 GroupLabel(S.channels.discordTokenLabel)
                 GroupCard {
                     Column(
-                        Modifier.fillMaxWidth().padding(16.dp),
+                        Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         EzerTextField(
@@ -249,7 +249,7 @@ fun DiscordSettingsScreen(
                 GroupLabel(S.channels.discordStep2Title)
                 GroupCard {
                     Column(
-                        Modifier.fillMaxWidth().padding(16.dp),
+                        Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
@@ -324,7 +324,7 @@ fun DiscordSettingsScreen(
                         )
                     }
                     Column(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                        Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {

@@ -94,7 +94,7 @@ private fun ConnectForm(
             if (preset.fields.isNotEmpty()) {
                 GroupCard {
                     Column(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                        Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 14.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         preset.fields.forEach { field ->

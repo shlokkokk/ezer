@@ -616,7 +616,7 @@ private fun VoiceToast(text: String) {
     val c = EzerTheme.colors
     Text(
         text,
-        Modifier.background(c.ink.copy(alpha = 0.88f), EzerShapes.Card).padding(horizontal = 16.dp, vertical = 9.dp).testTag("voice-toast"),
+        Modifier.background(c.ink.copy(alpha = 0.88f), EzerShapes.Card).padding(horizontal = EzerTheme.rowInset, vertical = 9.dp).testTag("voice-toast"),
         style = ToastText, color = c.bg, maxLines = 2,
     )
 }

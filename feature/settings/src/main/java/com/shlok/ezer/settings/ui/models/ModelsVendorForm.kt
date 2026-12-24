@@ -79,7 +79,7 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
         f.preset == vendor.presets.first() -> abilityLine(vendor.abilities.filter(vendor::sharesKey))
         else -> abilityLine(listOf(Ability.Chat))
     }
-    hint?.let { Text(it, Modifier.padding(start = 16.dp, end = 16.dp, top = if (presets.size > 1 || customUrlChip) 0.dp else 4.dp, bottom = 10.dp).testTag("vendor-hint"), style = EzerType.Caption, color = c.ink2) }
+    hint?.let { Text(it, Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = if (presets.size > 1 || customUrlChip) 0.dp else 4.dp, bottom = 10.dp).testTag("vendor-hint"), style = EzerType.Caption, color = c.ink2) }
     GroupCard {
         if (f.isCustom) KindRow(f, actions.setKind)
         when {
@@ -88,7 +88,7 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
                 ModelSetupCopy.BASE_URL, f.baseUrl, actions.setBaseUrl, "https://…", first = !f.isCustom,
                 keyboard = KeyboardType.Uri, modifier = Modifier.testTag("setup-base-url"),
             )
-            else -> Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+            else -> Column(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 12.dp)) {
                 Text(ModelSetupCopy.BASE_URL, style = EzerType.Body, color = c.ink)
                 Text(
                     f.baseUrl, Modifier.padding(top = 4.dp).testTag("vendor-base-url"),
@@ -144,7 +144,7 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
     }
     (f.test as? ListState.Failed)?.let { failed ->
         Text(
-            ModelSetupCopy.failed(failed.message), Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp).testTag("setup-test-failed"),
+            ModelSetupCopy.failed(failed.message), Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 10.dp).testTag("setup-test-failed"),
             style = EzerType.Caption, color = c.bad,
         )
         EzerButton(
@@ -182,7 +182,7 @@ private fun TestSteps(p: TestProgress?) {
         )
         p?.trying?.let { add("…  " + S.settings.vendorStepTrying(model = it)) }
     }
-    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp).testTag("vendor-steps")) {
+    Column(Modifier.fillMaxWidth().padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 10.dp).testTag("vendor-steps")) {
         lines.forEach { Text(it, Modifier.padding(vertical = 3.dp), style = EzerType.Caption, color = c.ink2) }
     }
 }
@@ -194,7 +194,7 @@ private fun VendorSaved(ui: ModelSetupUi, saved: SavedProvider, done: () -> Unit
     val all = remember(p, ui.configs) { ModelOptions.ofProvider(p, ui.configs) }
     val (other, chat) = all.partition { ModelOptions.looksNonChat(it) }
     GroupCard(Modifier.testTag("vendor-saved")) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 14.dp)) {
             Text(S.settings.vendorSavedTitle(count = all.size), style = EzerType.Body, fontWeight = FontWeight.SemiBold, color = c.ink)
             if (saved.fromCatalog) {
                 Text(S.settings.vendorSavedCatalog, Modifier.padding(top = 4.dp), style = EzerType.Caption, color = c.ink2)

@@ -41,7 +41,6 @@ import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.theme.EzerIcons
-import com.shlok.ezer.ui.theme.EzerSpace
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.launch
 import com.shlok.ezer.strings.S
@@ -226,7 +225,7 @@ internal fun CallLockedDialPendingRow(state: CallRuntimeState, enabled: Boolean,
         state.lockedDialRemainingSeconds != null -> S.calls.deviceLockedDialRemaining(seconds = state.lockedDialRemainingSeconds)
         else -> null
     }
-    GroupCard(Modifier.padding(horizontal = EzerSpace.Page).testTag("call-locked-dial-pending")) {
+    GroupCard(Modifier.padding(horizontal = EzerTheme.rowInset).testTag("call-locked-dial-pending")) {
         ListRow(EzerIcons.Phone, S.calls.deviceLockedDialPending, status, first = true) {
             TextButton(onClick = onCancel, enabled = enabled, modifier = Modifier.testTag("call-locked-dial-cancel")) {
                 Text(S.calls.deviceLockedDialCancel)

@@ -56,7 +56,6 @@ internal fun AssistantSettings(
                 }
             }
         }
-        SectionGap()
     }
     GroupCard {
         ListRow(EzerIcons.Bookmark, S.design.recommendationsTitle, first = true, onClick = { onOpenPage(SettingsPage.Recommendations) }) { RowChevron() }
@@ -82,12 +81,10 @@ internal fun VoiceCallsSettings(
         ListRow(EzerIcons.Mic, S.voiceEngine.hubStt, first = true, onClick = model(SettingsModelRoute.Speech)) { RowChevron() }
         ListRow(EzerIcons.Sound, S.voiceEngine.hubTts, onClick = model(SettingsModelRoute.Voice)) { RowChevron() }
     }
-    SectionGap()
     GroupCard {
         ListRow(EzerIcons.Handset, S.voiceEngine.hubCallMode, first = true, onClick = model(SettingsModelRoute.CallMode)) { RowChevron() }
         ListRow(EzerIcons.Phone, S.settings.phoneCalls, onClick = { onOpen(SettingsRoute.Calls) }) { RowChevron() }
     }
-    SectionGap()
     GroupCard {
         ListRow(EzerIcons.Cloud, S.voiceEngine.hubServices, first = true, onClick = model(SettingsModelRoute.VoiceServices)) { RowChevron() }
         ListRow(EzerIcons.Download, S.voiceEngine.packsTitle, onClick = model(SettingsModelRoute.VoicePacks)) { RowChevron() }
@@ -161,7 +158,6 @@ internal fun AppSettings(
         ListRow(EzerIcons.Data, S.design.backupTitle, onClick = { onOpenPage(SettingsPage.Backup) }) { RowChevron() }
         ListRow(EzerIcons.Sliders, S.settings.advanced, onClick = { onOpenPage(SettingsPage.Advanced) }) { RowChevron() }
     }
-    SectionGap()
     GroupCard {
         ListRow(EzerIcons.Info, S.design.settingsAbout, first = true, onClick = onOpenAbout) {
             summaries.aboutTrailing?.let { it() }

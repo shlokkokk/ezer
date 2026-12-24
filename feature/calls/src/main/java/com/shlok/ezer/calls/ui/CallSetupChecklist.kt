@@ -83,7 +83,7 @@ internal fun CallReadyCard(missing: List<CallSetupStep>, config: CallConfig, sta
     val done = missing.isEmpty()
     EzerCard(Modifier.padding(bottom = 10.dp).testTag("call-ready-card")) {
         Row(
-            Modifier.fillMaxWidth().background(if (done) c.surface else c.warnSoft).padding(horizontal = 16.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().background(if (done) c.surface else c.warnSoft).padding(horizontal = EzerTheme.rowInset, vertical = 14.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
             if (done) IconTile(EzerIcons.Check, TileTone.Ok)

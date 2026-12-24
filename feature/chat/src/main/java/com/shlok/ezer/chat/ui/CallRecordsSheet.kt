@@ -35,10 +35,10 @@ internal fun CallRecordsSheet(calls: List<ConversationCall>, current: String, on
         onDismissRequest = onDismiss,
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp).testTag("voicecall-records-sheet")) {
-            Text(S.chat.voicecallRecords, Modifier.padding(horizontal = 16.dp), style = EzerType.BodyStrong, color = c.ink)
+            Text(S.chat.voicecallRecords, Modifier.padding(horizontal = EzerTheme.rowInset), style = EzerType.BodyStrong, color = c.ink)
             Text(
                 if (calls.isEmpty()) S.chat.voicecallRecordsEmpty else S.chat.voicecallRecordsHint,
-                Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = EzerType.Caption, color = c.ink3,
+                Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 4.dp), style = EzerType.Caption, color = c.ink3,
             )
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
                 itemsIndexed(calls.asReversed(), key = { _, it -> it.id }) { i, call ->

@@ -221,7 +221,7 @@ private fun AppPaceRow(item: AppPaceItem, value: String, first: Boolean, onClick
             .drawBehind { if (!first) drawLine(c.hair, Offset(hairStart, 0f), Offset(size.width, 0f), strokeWidth = 1f) }
             .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = EzerSize.RowMin)
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = EzerTheme.rowInset)
             .testTag("app-pace-row-${item.packageName}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {

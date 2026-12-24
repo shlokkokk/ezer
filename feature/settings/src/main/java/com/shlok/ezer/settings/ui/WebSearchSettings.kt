@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.ui.theme.EzerTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -141,7 +142,7 @@ fun WebSearchScreen(initial: WebSearchConfig, onSave: (WebSearchConfig) -> Unit,
         if (provider.needsEndpoint || provider.takesKey) {
             GroupLabel(WebSearchCopy.name(provider))
             GroupCard {
-                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 12.dp)) {
                     if (provider.needsEndpoint) {
                         val error = problem == WebSearchProvider.Problem.Endpoint && entry.endpoint.isNotBlank()
                         EzerTextField(

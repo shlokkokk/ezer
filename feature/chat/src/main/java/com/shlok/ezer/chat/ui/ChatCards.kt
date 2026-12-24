@@ -164,7 +164,7 @@ internal fun GeneratedAudioCards(audios: List<com.shlok.ezer.core.agent.Generate
     val playback by vm.voice.collectAsState()
     val playing = playback is VoicePlayback.Playing || playback is VoicePlayback.Loading
     val c = EzerTheme.colors
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         audios.forEach { a ->
             Row(
                 Modifier.fillMaxWidth().cardSurface(c, EzerShapes.Card).clip(EzerShapes.Card)
@@ -196,7 +196,7 @@ internal fun GeneratedAudioCards(audios: List<com.shlok.ezer.core.agent.Generate
 @Composable
 internal fun GeneratedVideoCards(videos: List<com.shlok.ezer.core.agent.GeneratedVideo>, vm: ChatViewModel, owner: String? = null) {
     val c = EzerTheme.colors
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         videos.forEach { v ->
             val poster by produceState<android.graphics.Bitmap?>(null, v.path, owner) { value = vm.loadVideoPoster(v.path, owner) }
             Row(

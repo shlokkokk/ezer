@@ -75,7 +75,7 @@ internal fun CallVoiceProfilesScreen(runtime: CallRuntime, onBack: () -> Unit) {
                         !profile.connectionTested -> S.calls.voiceStatusUntested
                         else -> S.calls.voiceStatusTested
                     },
-                    Modifier.padding(horizontal = 16.dp),
+                    Modifier.padding(horizontal = EzerTheme.rowInset),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (profile.connectionTested) EzerTheme.colors.ok else EzerTheme.colors.ink3,
                 )

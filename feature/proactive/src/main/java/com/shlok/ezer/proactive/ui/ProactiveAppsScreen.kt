@@ -144,7 +144,7 @@ private fun AppPickRow(pkg: String, name: String, on: Boolean, first: Boolean, o
             .clickable(role = Role.Checkbox) { onChange(!on) }
             .semantics { selected = on }
             .heightIn(min = EzerSize.RowMin)
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = EzerTheme.rowInset)
             .testTag("proactive-app-$pkg"),
         verticalAlignment = Alignment.CenterVertically,
     ) {

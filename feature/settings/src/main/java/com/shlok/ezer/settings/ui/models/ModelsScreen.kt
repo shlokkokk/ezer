@@ -64,7 +64,7 @@ internal fun ProviderRow(p: Provider, line: String, first: Boolean, warning: Str
     Column {
         if (!first) Hairline()
         Row(
-            Modifier.fillMaxWidth().clickable(onClick = onClick).testTag("provider-${p.name}").padding(horizontal = 16.dp).padding(vertical = 11.dp),
+            Modifier.fillMaxWidth().clickable(onClick = onClick).testTag("provider-${p.name}").padding(horizontal = EzerTheme.rowInset).padding(vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Box(Modifier.size(EzerSize.Tile).background(c.neutralSoft, EzerShapes.Tile), contentAlignment = Alignment.Center) {

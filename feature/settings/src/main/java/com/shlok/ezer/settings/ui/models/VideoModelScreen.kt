@@ -169,7 +169,7 @@ private fun VideoVendorKeyPage(vendor: Vendor, settings: VideoSettings, onDone: 
     var key by remember { mutableStateOf("") }
     Page(vendor.name, onDone) {
         GroupCard(Modifier.padding(top = 8.dp)) {
-            androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+            androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 12.dp)) {
                 Text(S.settings.modelsUrl, style = EzerType.Body, color = c.ink)
                 Text(url, Modifier.padding(top = 4.dp), fontSize = 13.5.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, color = c.ink2)
             }

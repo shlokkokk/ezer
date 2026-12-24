@@ -1045,8 +1045,6 @@ developer:
   text: "Developer options"
 pill_unsupported:
   text: "Not supported"
-pill_available:
-  text: "Ready"
 pill_needs_attention:
   text: "Needs attention"
 sandbox_ready:

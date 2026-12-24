@@ -145,7 +145,7 @@ fun BrowserStart(
         }
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
-                .windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = EzerSpace.Page),
+                .windowInsetsPadding(WindowInsets.navigationBars).padding(horizontal = EzerTheme.rowInset),
         ) {
             if (editing) {
                 SectionHeader(S.browser.tapX)
@@ -452,7 +452,7 @@ private fun RecentCard(recent: List<RecentItem>, face: (String) -> SiteFace, now
     val c = EzerTheme.colors
     GroupCard {
         if (recent.isEmpty()) {
-            Text(S.browser.noRecent, Modifier.fillMaxWidth().padding(16.dp), style = EzerType.Body, color = c.ink3)
+            Text(S.browser.noRecent, Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 16.dp), style = EzerType.Body, color = c.ink3)
         }
         recent.forEachIndexed { i, r ->
             if (i > 0) Hairline(start = 56.dp)
@@ -470,7 +470,7 @@ private fun BookmarkCard(bookmarks: List<PageBookmark>, face: (String) -> SiteFa
     val c = EzerTheme.colors
     GroupCard {
         if (bookmarks.isEmpty()) {
-            Text(S.browser.bookmarkEmpty, Modifier.fillMaxWidth().padding(16.dp), style = EzerType.Body, color = c.ink3)
+            Text(S.browser.bookmarkEmpty, Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 16.dp), style = EzerType.Body, color = c.ink3)
         }
         bookmarks.take(MAX_BOOKMARKS).forEachIndexed { i, b ->
             if (i > 0) Hairline(start = 56.dp)
@@ -514,7 +514,7 @@ internal fun SmallRow(
 ) {
     val c = EzerTheme.colors
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 56.dp).padding(horizontal = 16.dp),
+        Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 56.dp).padding(horizontal = EzerTheme.rowInset),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

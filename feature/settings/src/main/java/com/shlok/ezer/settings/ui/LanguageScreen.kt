@@ -188,7 +188,7 @@ private fun AccentSwatches(selected: ThemeAccent, enabled: Boolean, onPick: (The
     val dark = c.isDark
     Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.ACCENT_COLOR).alpha(if (enabled) 1f else 0.4f)) {
         Row(
-            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
+            Modifier.fillMaxWidth().padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 16.dp, bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             ThemeAccent.entries.forEach { a ->
@@ -210,7 +210,7 @@ private fun AccentSwatches(selected: ThemeAccent, enabled: Boolean, onPick: (The
         val name = accentLabel(selected)
         Text(
             if (selected == ThemeAccent.Blue) "$name · ${S.settings.accentDefault}" else name,
-            Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
+            Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, bottom = 14.dp),
             style = EzerType.Caption, color = c.ink3,
         )
     }

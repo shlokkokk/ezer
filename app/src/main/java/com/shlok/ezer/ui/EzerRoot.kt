@@ -351,7 +351,6 @@ internal fun EzerRoot(
             val openDrawer: () -> Unit = { openDrawerAction[0]() }
     NavSlide(nav.stack, depth = { it.size }, states = screenStates, pageKey = { it.last().name }) { stack ->
     val route = stack.last()
-    RouteStyle(route.style) {
     when (route) {
         is AppRoute.PhoneSetup -> PhoneSetupScreen(status, route.repair, onFix, onboarding = onboarding == OnboardingStep.Phone,
             diagnostics = { inputs, close -> com.shlok.ezer.PhoneSetupDiagnostics(status, inputs, close) }) {
@@ -600,7 +599,6 @@ internal fun EzerRoot(
             openStandbyChecklist = requestedCallStandby, onStandbyChecklistOpened = onCallStandbyOpened,
             onOpenVoiceCatalog = { nav.push(AppRoute.VoiceServices) },
             onOpenPermission = { nav.push(AppRoute.Settings(SettingsPage.Permissions, it)) })
-    }
     }
     }
         }

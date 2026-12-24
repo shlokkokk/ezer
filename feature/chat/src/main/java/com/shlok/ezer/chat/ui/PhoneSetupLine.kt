@@ -23,7 +23,7 @@ fun PhoneSetupLine(onOpen: () -> Unit) {
     val shape = EzerShapes.Card
     Row(
         Modifier.fillMaxWidth().padding(bottom = 12.dp).cardSurface(EzerTheme.colors, shape)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = EzerTheme.rowInset, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(PhoneSetupCopy.DEGRADED_LINE, Modifier.weight(1f), style = EzerType.Caption, color = EzerTheme.colors.ink2)

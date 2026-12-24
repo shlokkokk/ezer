@@ -1,5 +1,7 @@
 package com.shlok.ezer.ui.components
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.background
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.Arrangement
@@ -50,12 +52,14 @@ fun SubPage(
 ) {
     PageBackground {
         Column(Modifier.fillMaxSize()) {
-            TopBar(title, EzerIcons.Back, onBack, S.design.back, right = right)
-            Column(
-                modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding()
-                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
-                content = content,
-            )
+            val scroll = rememberScrollState()
+            val collapse = rememberTitleCollapse(scroll)
+            TopBar(title, EzerIcons.Back, onBack, S.design.back, right = right, collapse = collapse)
+            PageColumn(modifier.weight(1f).verticalScroll(scroll).navigationBarsPadding()) {
+                PageTitle(title, collapse)
+                content()
+                Spacer(Modifier.height(24.dp))
+            }
         }
     }
 }
@@ -64,7 +68,7 @@ fun SubPage(
 @Composable
 fun RowActions(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     FlowRow(
-        modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+        modifier.fillMaxWidth().padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, bottom = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) { content() }
@@ -82,7 +86,7 @@ fun SearchField(
 ) {
     val c = EzerTheme.colors
     Row(
-        Modifier.fillMaxWidth().height(40.dp).keepsKeyboard().background(if (LocalPlainList.current) c.surface else c.fill, EzerShapes.Button).padding(horizontal = 12.dp),
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).keepsKeyboard().background(c.fill, EzerShapes.Button).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {

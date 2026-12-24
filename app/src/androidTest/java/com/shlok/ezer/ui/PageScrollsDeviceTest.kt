@@ -22,7 +22,6 @@ import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.PageScrolls
-import com.shlok.ezer.ui.components.PlainListTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -47,19 +46,17 @@ class PageScrollsDeviceTest {
     }
 
     @Composable private fun Screens(scrolls: PageScrolls) {
-        PlainListTheme {
-            when (page) {
-                Page.List -> PageScaffold("List", onBack = {}, scrollState = scrolls.of(Page.List)) {
-                    GroupCard {
-                        repeat(ROWS) { i ->
-                            key(i) { ListRow(null, "Row $i", note = "Description for row $i", onClick = { page = Page.Child }) }
-                        }
+        when (page) {
+            Page.List -> PageScaffold("List", onBack = {}, scrollState = scrolls.of(Page.List)) {
+                GroupCard {
+                    repeat(ROWS) { i ->
+                        key(i) { ListRow(null, "Row $i", note = "Description for row $i", onClick = { page = Page.Child }) }
                     }
-                    Text("End of list", Modifier.testTag("end"))
                 }
-                Page.Child -> PageScaffold("Subpage", onBack = { page = Page.List }) {
-                    TextButton(onClick = { page = Page.List }) { Text("Back to list") }
-                }
+                Text("End of list", Modifier.testTag("end"))
+            }
+            Page.Child -> PageScaffold("Subpage", onBack = { page = Page.List }) {
+                TextButton(onClick = { page = Page.List }) { Text("Back to list") }
             }
         }
     }

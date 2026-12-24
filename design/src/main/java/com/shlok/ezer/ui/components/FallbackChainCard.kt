@@ -109,7 +109,7 @@ fun FallbackChainCard(
                     },
                 )
                 .testTag("$tagPrefix-header")
-                .padding(horizontal = 16.dp, vertical = 13.dp),
+                .padding(horizontal = EzerTheme.rowInset, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {

@@ -185,7 +185,7 @@ internal fun SkillImportScreen(
 private fun Preview(flow: SkillImportFlow, origin: SkillOrigin, c: ImportCandidate, onAdd: () -> Unit, onRewrite: () -> Unit, onCancel: () -> Unit) {
     val installs = remember(c) { flow.installs(c) }
     GroupCard {
-        if (c.meta.description.isNotBlank()) Text(c.meta.description, Modifier.padding(16.dp), style = EzerType.Caption, color = EzerTheme.colors.ink2)
+        if (c.meta.description.isNotBlank()) Text(c.meta.description, Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 16.dp), style = EzerType.Caption, color = EzerTheme.colors.ink2)
         ListRow(null, S.memory.skillImportSource, origin.copy(path = c.path).label(), first = c.meta.description.isBlank())
         c.meta.license?.let { ListRow(null, S.memory.skillImportLicense, it.take(200)) }
         c.meta.compatibility?.let { ListRow(null, S.memory.skillImportRequires, it.take(300)) }
@@ -204,7 +204,7 @@ private fun Preview(flow: SkillImportFlow, origin: SkillOrigin, c: ImportCandida
         EzerButton(S.design.cancel, onCancel, kind = ButtonKind.Tonal, size = ButtonSize.Small)
     }
     GroupCard(Modifier.padding(top = 12.dp)) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { SkillReadingView(c.meta.body.ifBlank { c.markdown }) }
+        Column(Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 8.dp)) { SkillReadingView(c.meta.body.ifBlank { c.markdown }) }
     }
 }
 

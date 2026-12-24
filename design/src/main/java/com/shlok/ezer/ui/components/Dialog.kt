@@ -1,5 +1,8 @@
 package com.shlok.ezer.ui.components
 
+import com.shlok.ezer.ui.theme.LocalFlatGroup
+import com.shlok.ezer.ui.theme.LocalRowInset
+import com.shlok.ezer.ui.theme.LocalPageMargin
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,6 +58,9 @@ fun EzerDialog(
         text = text?.let { content ->
             {
                 CompositionLocalProvider(
+                    LocalPageMargin provides null,
+                    LocalRowInset provides 16.dp,
+                    LocalFlatGroup provides false,
                     LocalContentColor provides c.ink2,
                     LocalTextStyle provides EzerType.Body,
                 ) { content() }

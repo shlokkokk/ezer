@@ -44,7 +44,6 @@ import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.KeyboardDismissArea
 import com.shlok.ezer.ui.components.ListRow
-import com.shlok.ezer.ui.components.LocalPlainList
 import com.shlok.ezer.ui.components.PageBackground
 import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.RowValue
@@ -160,7 +159,7 @@ fun McpServerListScreen(
                 TopBar(S.design.mcpServersTitle, EzerIcons.Back, onBack, S.design.back)
                 LazyColumn(
                     Modifier.weight(1f).fillMaxWidth(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+                    contentPadding = PaddingValues(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 4.dp, bottom = 24.dp),
                 ) {
                     item(key = "intro") { PageIntro(S.mcp.serversEmptySub) }
                     item(key = "custom") {
@@ -303,7 +302,7 @@ private fun CategoryChips(categories: List<String>, selected: String, onSelect: 
 
 @Composable
 private fun rowShape(i: Int, n: Int): RoundedCornerShape {
-    val r = if (LocalPlainList.current) 22.dp else EzerRadius.Card
+    val r = EzerRadius.Card
     return RoundedCornerShape(
         topStart = if (i == 0) r else 0.dp,
         topEnd = if (i == 0) r else 0.dp,

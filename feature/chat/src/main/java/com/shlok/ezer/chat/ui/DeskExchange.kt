@@ -60,7 +60,7 @@ internal fun LazyListScope.deskExchange(
     val photos = ex.deskPhotos
     val videos = ex.deskVideos
     if (photos.isNotEmpty()) item("p$index") {
-        Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) { GeneratedPhotos(photos, owner, 292.dp) }
+        Box(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset)) { GeneratedPhotos(photos, owner, 292.dp) }
     }
     if (videos.isNotEmpty()) item("vi$index") { GeneratedVideoCards(videos, vm, owner) }
     if (ex.miniapps.isNotEmpty()) item("ma$index") { LocalChatSlots.current.miniAppCards(ex.miniapps) }

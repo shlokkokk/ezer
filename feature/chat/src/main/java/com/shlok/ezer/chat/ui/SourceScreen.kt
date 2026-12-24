@@ -65,15 +65,15 @@ fun SourceScreen(vm: SourceViewModel, onBack: () -> Unit) {
             ui?.let { source ->
                 LazyColumn(
                     Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = bottom + 16.dp),
+                    contentPadding = PaddingValues(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 8.dp, bottom = bottom + 16.dp),
                 ) {
                     source.legacyText?.takeIf(String::isNotBlank)?.let { legacy ->
-                        item("legacy") { GroupCard { Text(legacy, Modifier.padding(16.dp), style = EzerType.Body, color = c.ink) } }
+                        item("legacy") { GroupCard { Text(legacy, Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 16.dp), style = EzerType.Body, color = c.ink) } }
                     }
                     source.entries.forEachIndexed { index, entry ->
                         item("source-$index") {
                             GroupCard {
-                                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+                                Column(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 14.dp)) {
                                     Text(
                                         listOfNotNull(S.design.stepNumber(number = entry.step), entry.place, entry.title).joinToString(" · "),
                                         style = EzerType.BodyStrong, color = c.ink,

@@ -154,33 +154,6 @@ internal fun com.shlok.ezer.core.self.SelfScreen.route(): AppRoute = when (this)
     com.shlok.ezer.core.self.SelfScreen.About -> AppRoute.About
 }
 
-enum class PageStyle {
-    
-    PlainList,
-    
-    Own,
-}
-
-val AppRoute.style: PageStyle
-    get() = when (this) {
-        is AppRoute.Settings, AppRoute.Models, AppRoute.Usage, AppRoute.SpeechModel, AppRoute.VoiceModel, AppRoute.ImageModel, AppRoute.VideoModel,
-        AppRoute.VoicePacks, AppRoute.VoiceServices, AppRoute.VoiceCatalog, AppRoute.RealtimeVoice, AppRoute.CallMode, AppRoute.CallThink,
-        AppRoute.Persona, AppRoute.About, AppRoute.License, AppRoute.UpdateMirrors, AppRoute.Browser, is AppRoute.Files, AppRoute.Memory, AppRoute.Skills,
-        AppRoute.Plans, AppRoute.MiniApps, is AppRoute.PhoneSetup, AppRoute.Teach, is AppRoute.Calls,
-        -> PageStyle.PlainList
-        AppRoute.Chat, AppRoute.Welcome, AppRoute.ModelSetup, AppRoute.VoiceCall, is AppRoute.Run, is AppRoute.Source,
-        is AppRoute.Report, is AppRoute.Playback,
-        -> PageStyle.Own
-    }
-
-@Composable
-fun RouteStyle(style: PageStyle, content: @Composable () -> Unit) {
-    when (style) {
-        PageStyle.PlainList -> com.shlok.ezer.ui.components.PlainListTheme(content)
-        PageStyle.Own -> content()
-    }
-}
-
 @Stable
 class NavStack(initial: List<AppRoute> = listOf(AppRoute.Chat), fromDrawer: Boolean = false) {
     var stack: List<AppRoute> by mutableStateOf(normalize(initial))

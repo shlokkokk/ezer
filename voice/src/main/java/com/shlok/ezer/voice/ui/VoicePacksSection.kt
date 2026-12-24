@@ -168,7 +168,7 @@ private fun VoicePackRow(
     Column(
         Modifier.fillMaxWidth().testTag("voice-pack-$id")
             .then(if (first) Modifier else Modifier.topDivider(c.hair))
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = EzerTheme.rowInset, vertical = 12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {

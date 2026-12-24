@@ -54,15 +54,15 @@ fun PageScaffold(
     }
     PageBackground(modifier) {
         Column(Modifier.fillMaxSize()) {
-            TopBar(title, EzerIcons.Back, onBack, S.design.back, right = actions)
-            Column(
-                Modifier.weight(1f).fillMaxWidth().then(viewportModifier)
+            val collapse = rememberTitleCollapse(scroll)
+            TopBar(title, EzerIcons.Back, onBack, S.design.back, right = actions, collapse = collapse)
+            PageColumn(
+                Modifier.weight(1f).then(viewportModifier)
                     .onPlaced { placed.complete(Unit) }
                     .verticalScroll(scroll)
-                    .windowInsetsPadding(WindowInsets.navigationBars)
-                    .padding(horizontal = EzerSpace.Page),
+                    .windowInsetsPadding(WindowInsets.navigationBars),
             ) {
-                Spacer(Modifier.height(EzerSpace.S4))
+                PageTitle(title, collapse)
                 content()
                 Spacer(Modifier.height(EzerSpace.S24))
             }

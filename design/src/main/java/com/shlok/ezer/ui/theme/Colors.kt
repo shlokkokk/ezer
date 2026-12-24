@@ -84,33 +84,20 @@ class EzerColors(
     }
 
     
-    fun forPlainList(): EzerColors = EzerColors(
-        bg = if (isDark) Color(0xFF000000) else Color(0xFFF2F2F4),
-        surface = if (isDark) Color(0xFF1C1C1E) else Color(0xFFFFFFFF),
-        fill = fill, ink = ink, ink2 = ink2, ink3 = ink3, inkSoft = inkSoft, hair = hair,
-        edge = Color.Transparent,
-        accent = accent, accentSoft = accentSoft, onAccent = onAccent,
-        ok = ok, okSoft = okSoft, warn = warn, warnSolid = warnSolid, warnSoft = warnSoft, bad = bad, badSoft = badSoft,
-        neutralSoft = neutralSoft, answer = answer, greySoft = greySoft, glass = glass, glassEdge = glassEdge,
-        cardShadow = Color.Transparent, floatShadow = floatShadow, thumb = thumb, series = series, seriesOther = seriesOther,
-        grid = grid, isDark = isDark,
-    )
-
-    
     val userBubble: Color
         get() = accent.copy(alpha = if (isDark) 0.24f else 0.09f).compositeOver(if (isDark) bg else surface)
 }
 
 val LightColors = EzerColors(
-    bg = Color(0xFFF7F7F8),
+    bg = Color(0xFFFFFFFF),
     surface = Color(0xFFFFFFFF),
     fill = Color(0x0A000000),
     ink = Color(0xFF1C1C1E),
-    ink2 = Color(0xFF5F6068),
-    ink3 = Color(0xFF9A9BA3),
+    ink2 = Color(0xFF54555D),
+    ink3 = Color(0xFF6D6E77),
     inkSoft = Color(0xFF4A4A50),
     hair = Color(0x12000000),
-    edge = Color(0x0D000000),
+    edge = Color(0x17000000),
     accent = Color(0xFF0A7CFF),
     accentSoft = Color(0x1A0A7CFF),
     onAccent = Color(0xFFFFFFFF),
@@ -141,10 +128,10 @@ val DarkColors = EzerColors(
     fill = Color(0x0FFFFFFF),
     ink = Color(0xFFF2F2F4),
     ink2 = Color(0xFFA4A5AD),
-    ink3 = Color(0xFF6C6D75),
+    ink3 = Color(0xFF8F9099),
     inkSoft = Color(0xFFC6C6CD),
     hair = Color(0x14FFFFFF),
-    edge = Color(0x0FFFFFFF),
+    edge = Color(0x17FFFFFF),
     accent = Color(0xFF3D97FF),
     accentSoft = Color(0x293D97FF),
     onAccent = Color(0xFFFFFFFF),

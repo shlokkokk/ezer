@@ -227,7 +227,7 @@ private fun AboutSheetFrame(title: String, sub: String?, tag: String, onDismiss:
     ) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
-                .padding(start = 16.dp, end = 16.dp, bottom = 16.dp).testTag(tag),
+                .padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, bottom = 16.dp).testTag(tag),
         ) {
             Text(title, style = EzerType.Title, color = c.ink)
             sub?.let { Text(it, Modifier.padding(top = 2.dp), style = EzerType.Caption, color = c.ink3) }

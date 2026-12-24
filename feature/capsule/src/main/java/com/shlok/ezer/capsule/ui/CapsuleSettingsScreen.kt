@@ -165,7 +165,7 @@ fun CapsuleScreen(
 @Composable
 private fun StepSlider(title: String, value: String, index: Int, onStep: (Int) -> Unit, modifier: Modifier, tag: String) {
     val c = EzerTheme.colors
-    Column(modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)) {
+    Column(modifier.fillMaxWidth().padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 14.dp, bottom = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, Modifier.weight(1f), style = EzerType.Body, color = c.ink)
             Text(value, style = EzerType.Value, color = c.ink3)

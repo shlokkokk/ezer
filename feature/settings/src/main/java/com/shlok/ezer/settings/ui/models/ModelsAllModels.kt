@@ -83,7 +83,7 @@ fun AllModelsContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetailActio
             TopBar(ModelsCopy.allModelsTitle(ModelsCopy.providerName(p)), EzerIcons.Back, onBack, S.design.back, right = {
                 BarIconButton(EzerIcons.Refresh, ModelsCopy.REFRESH, actions.refresh, enabled = state != ListState.Running)
             })
-            Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 10.dp)) {
+            Box(Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 4.dp, bottom = 10.dp)) {
                 SearchField(filter, { filter = it }, ModelsCopy.FILTER_HINT, Modifier.testTag("all-models-filter"))
             }
             when (state) {
@@ -91,7 +91,7 @@ fun AllModelsContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetailActio
                 is ListState.Failed -> FooterNote(ModelSetupCopy.failed(state.message), color = c.bad)
                 else -> Unit
             }
-            LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
+            LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(start = EzerTheme.rowInset, end = EzerTheme.rowInset, bottom = 24.dp)) {
                 itemsIndexed(shown, key = { _, o -> o.id }) { i, o ->
                     Box(Modifier.fillMaxWidth().clip(rowShape(i, shown.size)).background(c.surface)) {
                         ModelListRow(o, ui.rolesOf(p.id, o.id), first = i == 0) { using = o.id }
@@ -121,7 +121,7 @@ internal fun ModelListRow(o: ModelOption, roles: List<ModelRole>, first: Boolean
     Column {
         if (!first) Hairline(start = 16.dp)
         Row(
-            Modifier.fillMaxWidth().clickable(onClick = onClick).testTag("model-${o.id}").padding(horizontal = 16.dp, vertical = 11.dp),
+            Modifier.fillMaxWidth().clickable(onClick = onClick).testTag("model-${o.id}").padding(horizontal = EzerTheme.rowInset, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Column(Modifier.weight(1f)) {
@@ -145,8 +145,8 @@ internal fun UseAsSheet(ui: ModelSetupUi, p: Provider, model: String, actions: P
     LaunchedEffect(p.id, model) { actions.clearPick() }
     EzerSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(bottom = 8.dp).testTag("use-as")) {
-            Text(model, Modifier.padding(horizontal = 16.dp), style = ModelIdStyle, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(ModelsCopy.useAsSubtitle(ModelsCopy.providerName(p)), Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 6.dp), style = EzerType.Caption, color = c.ink3)
+            Text(model, Modifier.padding(horizontal = EzerTheme.rowInset), style = ModelIdStyle, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(ModelsCopy.useAsSubtitle(ModelsCopy.providerName(p)), Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 2.dp, bottom = 6.dp), style = EzerType.Caption, color = c.ink3)
             if (chatCapable) {
                 ModelRole.entries.forEachIndexed { i, role ->
                     val on = ui.picked(role, p.id, model)
