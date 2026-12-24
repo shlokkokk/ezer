@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -39,7 +40,7 @@ import kotlinx.coroutines.launch
  * words differ, the page simply slides in. Drawn over both pages, so neither page's own movement tears it.
  */
 @Stable
-internal class PageFlight(private val scope: CoroutineScope, private val now: () -> Long = System::nanoTime) {
+internal class PageFlight(private val scope: CoroutineScope) {
     /** One of the two texts: where it is now and how it was set. */
     class Spot {
         var at: LayoutCoordinates? = null
@@ -48,7 +49,7 @@ internal class PageFlight(private val scope: CoroutineScope, private val now: ()
     }
 
     private class Leg(val title: String, val from: Rect, val fromText: TextLayoutResult, val to: Spot)
-    private class Start(val title: String, val fromRow: Boolean, val from: Rect, val text: TextLayoutResult, val at: Long)
+    private class Start(val title: String, val fromRow: Boolean, val from: Rect, val text: TextLayoutResult)
 
     var layer: LayoutCoordinates? = null
     private val openedFrom = HashMap<String, Any>()
@@ -56,6 +57,7 @@ internal class PageFlight(private val scope: CoroutineScope, private val now: ()
     private var leg by mutableStateOf<Leg?>(null)
     private val progress = Animatable(1f)
     private var job: Job? = null
+    private var waiting: Job? = null
 
     /** The row [row] was tapped. */
     fun tapped(title: String, row: Any, spot: Spot) {
@@ -70,14 +72,21 @@ internal class PageFlight(private val scope: CoroutineScope, private val now: ()
 
     private fun ready(title: String, spot: Spot, fromRow: Boolean) {
         val text = spot.text ?: return
-        ready = if (spot.flies) Start(title, fromRow, rect(spot) ?: return, text, now()) else null
+        ready = if (spot.flies) Start(title, fromRow, rect(spot) ?: return, text) else null
+        waiting?.cancel()
+        // Counted in frames, not in time: a page that is slow to build takes one long frame and still gets its flight.
+        waiting = scope.launch {
+            repeat(FRESH_FRAMES) { withFrameNanos {} }
+            ready = null
+        }
     }
 
     /** The other text of the pair is in place: go. A row waits for a title and a title for a row, never for its own kind. */
     fun arrives(title: String, spot: Spot, isRow: Boolean) {
-        val start = ready?.takeIf { it.title == title && it.fromRow != isRow && now() - it.at < FRESH_NS } ?: return
+        val start = ready?.takeIf { it.title == title && it.fromRow != isRow } ?: return
         if (!spot.flies) return
         ready = null
+        waiting?.cancel()
         // Turned around half way: continue from where the text is, not from where it wanted to be.
         val from = leg?.takeIf { it.title == title }?.let(::shown) ?: start.from
         leg = Leg(title, from, start.text, spot)
@@ -124,7 +133,7 @@ internal class PageFlight(private val scope: CoroutineScope, private val now: ()
 
     private companion object {
         /** A tap whose page has another title must not start a flight much later. */
-        const val FRESH_NS = 400_000_000L
+        const val FRESH_FRAMES = 20
     }
 }
 

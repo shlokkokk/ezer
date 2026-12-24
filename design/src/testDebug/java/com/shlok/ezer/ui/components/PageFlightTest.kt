@@ -6,23 +6,23 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.github.takahirom.roborazzi.captureRoboImage
 import com.shlok.ezer.ui.gallery.GalleryFrame
 import com.shlok.ezer.ui.gallery.GalleryLook
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
-import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -31,7 +31,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Opens and closes a page frame by frame. */
+/** Opens and closes a page. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "en-rUS-w360dp-h800dp-notnight-xhdpi")
@@ -39,6 +39,9 @@ class PageFlightTest {
     @get:Rule val compose = createComposeRule()
 
     private var page by mutableStateOf("Settings")
+    private var slow = false
+    private var otherTitle: String? = null
+    private var flight: PageFlight? = null
     private val names = listOf("Assistant", "Models", "Voice and calls", "Phone control", "Connections", "Safety and privacy", "App")
     private val icons = listOf(EzerIcons.Person, EzerIcons.Cube, EzerIcons.Wave, EzerIcons.Phone, EzerIcons.Link, EzerIcons.Shield, EzerIcons.Gear)
 
@@ -51,34 +54,56 @@ class PageFlightTest {
     }
 
     @Composable
-    private fun Page(name: String) = SubPage(name, onBack = { page = "Settings" }) {
+    private fun Page(name: String) = SubPage(if (name == "Settings") name else otherTitle ?: name, onBack = { page = "Settings" }) {
+        flight = LocalPageFlight.current
+        if (slow && name != "Settings") remember { Thread.sleep(700) }
         GroupCard {
             if (name == "Settings") names.forEachIndexed { i, n -> ListRow(icons[i], n, first = i == 0, onClick = { page = n }) { RowChevron() } }
             else repeat(6) { ListRow(icons[it], "Item ${it + 1}", first = it == 0, onClick = {}) { RowChevron() } }
         }
     }
 
-    private fun film(name: String) {
-        for (i in 0 until 6) {
-            compose.onNodeWithTag("page").captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "$name-$i.png"))
-            compose.mainClock.advanceTimeBy(64)
-        }
-    }
-
     private fun tap(row: String) = compose.onNode(hasText(row) and hasClickAction()).performClick()
 
-    @Test
-    fun theRowNameBecomesTheTitleAndGoesBack() {
+    /** The row and the page say the same words: they fly up, land, fly back and land again. */
+    private fun openAndClose() {
         show()
         compose.waitForIdle()
         compose.mainClock.autoAdvance = false
+        fun flies() = flight!!.flying("Voice and calls")
         tap("Voice and calls")
-        compose.mainClock.advanceTimeByFrame()
-        film("flight-open")
-        compose.mainClock.advanceTimeBy(1_000)
-        page = "Settings"
-        compose.mainClock.advanceTimeByFrame()
-        film("flight-close")
+        repeat(8) { if (!flies()) compose.mainClock.advanceTimeByFrame() }
+        assertTrue("the name flies to the title", flies())
+        compose.mainClock.advanceTimeBy(1_500)
+        assertFalse("the title has landed", flies())
+        compose.runOnUiThread { page = "Settings" }
+        Snapshot.sendApplyNotifications()
+        repeat(8) { if (!flies()) compose.mainClock.advanceTimeByFrame() }
+        assertTrue("the title flies back to its row", flies())
+        compose.mainClock.advanceTimeBy(1_500)
+        assertFalse("the row has its name again", flies())
+    }
+
+    @Test
+    fun theRowNameBecomesTheTitleAndGoesBack() = openAndClose()
+
+    /** A heavy page takes longer than a moment to build. */
+    @Test
+    fun aSlowPageKeepsItsFlight() {
+        slow = true
+        openAndClose()
+    }
+
+    @Test
+    fun aPageWithAnotherTitleOnlySlidesIn() {
+        show()
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        otherTitle = "Something else"
+        tap("Models")
+        repeat(8) { compose.mainClock.advanceTimeByFrame() }
+        assertFalse(flight!!.flying("Models") || flight!!.flying("Something else"))
+        compose.onNodeWithText("Something else").assertExists()
     }
 
     @Test
