@@ -1,6 +1,7 @@
 package com.shlok.ezer.settings.ui
 
 import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
+import com.shlok.ezer.ui.components.DrawnCheck
 import com.shlok.ezer.ui.components.keepsKeyboard
 import com.shlok.ezer.settings.setupInputs
 import android.content.ClipData
@@ -474,7 +475,7 @@ fun PhoneSetupContent(
                     }
                 }
                 view.phase == SetupPhase.Success -> Centered(Modifier.weight(1f)) {
-                    Hero({ ArtTile(EzerIcons.Check, dark = true) }, PhoneSetupCopy.SUCCESS_LINE, PhoneSetupCopy.SUCCESS_SUB, Modifier.testTag("setup-success"))
+                    Hero({ ArtTile(null, dark = true) }, PhoneSetupCopy.SUCCESS_LINE, PhoneSetupCopy.SUCCESS_SUB, Modifier.testTag("setup-success"))
                     Text(
                         PhoneSetupCopy.successNote(view.restart), Modifier.padding(top = 20.dp, start = 24.dp, end = 24.dp),
                         style = EzerType.Hint, color = c.ink3, textAlign = TextAlign.Center,
@@ -604,10 +605,11 @@ private val HeroTitle = EzerType.LargeTitle.copy(fontSize = 23.sp, lineHeight = 
 private val ArtShape = RoundedCornerShape(32.dp)
 
 @Composable
-private fun ArtTile(icon: ImageVector, dark: Boolean) {
+private fun ArtTile(icon: ImageVector?, dark: Boolean) {
     val c = EzerTheme.colors
     Box(Modifier.size(104.dp).background(if (dark) c.ink else c.surface, ArtShape), contentAlignment = Alignment.Center) {
-        Icon(icon, null, Modifier.size(44.dp), tint = if (dark) c.surface else c.ink)
+        if (icon == null) DrawnCheck(c.surface, Modifier.size(44.dp))
+        else Icon(icon, null, Modifier.size(44.dp), tint = if (dark) c.surface else c.ink)
     }
 }
 
@@ -654,7 +656,7 @@ private fun RunList(p: AutoProgress, connecting: Boolean) {
 private fun DoneDot(size: Dp) {
     val c = EzerTheme.colors
     Box(Modifier.size(size).background(c.ink, CircleShape), contentAlignment = Alignment.Center) {
-        Icon(EzerIcons.Check, null, Modifier.size(size * 0.6f), tint = c.surface)
+        DrawnCheck(c.surface, Modifier.size(size * 0.6f))
     }
 }
 

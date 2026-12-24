@@ -1,5 +1,6 @@
 package com.shlok.ezer.teach.ui
 
+import com.shlok.ezer.ui.components.DrawnCheck
 import com.shlok.ezer.ui.components.rememberAsk
 import com.shlok.ezer.ui.components.Question
 import android.app.Activity
@@ -372,7 +373,7 @@ internal fun TeachDonePage(
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(EzerIcons.Check, null, Modifier.size(36.dp), tint = EzerTheme.colors.ok)
+        DrawnCheck(EzerTheme.colors.ok, Modifier.size(36.dp))
         Text(S.memory.teachAcceptedTitle, style = EzerType.Label, color = EzerTheme.colors.ink3)
         Text(
             S.memory.teachAcceptedBody(skill = name),
