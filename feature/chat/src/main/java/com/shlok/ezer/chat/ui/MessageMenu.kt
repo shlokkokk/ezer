@@ -48,7 +48,7 @@ import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import com.shlok.ezer.ui.components.GlassBlurSupported
+import com.shlok.ezer.ui.components.rememberGlassBlur
 import com.shlok.ezer.ui.components.cardSurface
 import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
@@ -141,15 +141,18 @@ internal fun MessageMenu(
     )
 }
 
-internal fun Modifier.behindMenu(open: Boolean, progress: () -> Float): Modifier =
-    if (!open) this else this
+@Composable
+internal fun Modifier.behindMenu(open: Boolean, progress: () -> Float): Modifier {
+    val glassBlur = rememberGlassBlur(open)
+    return if (!open) this else this
         .then(
-            if (GlassBlurSupported) Modifier.graphicsLayer {
+            if (glassBlur) Modifier.graphicsLayer {
                 val r = MenuBlur.toPx() * progress()
                 renderEffect = if (r >= 0.5f) BlurEffect(r, r, TileMode.Clamp) else null
             } else Modifier,
         )
         .clearAndSetSemantics {}
+}
 
 internal fun copyMessage(context: Context, text: String) {
     context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Ezer", text))
