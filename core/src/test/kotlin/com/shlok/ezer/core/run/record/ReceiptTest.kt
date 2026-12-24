@@ -7,10 +7,10 @@ import com.shlok.ezer.core.run.record.Receipt.Undo
 import com.shlok.ezer.core.screen.observation.Place
 import com.shlok.ezer.core.screen.observation.PlaceKind
 import com.shlok.ezer.core.tool.Verb
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
 
 class ReceiptTest {
     private val tools = knownTools()
