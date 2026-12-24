@@ -178,8 +178,9 @@ class WakeService : Service() {
         when (end) {
             WakeEar.End.Heard -> {
                 failures = 0
-                pause(AFTER_HEARD_MS)
-                if (!heard.tryEmit(Unit) || heard.subscriptionCount.value == 0) EzerVoiceInteractionService.wake()
+                val tried = heard.subscriptionCount.value > 0
+                pause(if (tried) AFTER_TRY_MS else AFTER_HEARD_MS)
+                if (tried) heard.tryEmit(Unit) else EzerVoiceInteractionService.wake()
             }
             WakeEar.End.Stopped -> Unit
             // Another app may hold the microphone without the system telling. Try again, less and less often.
@@ -230,6 +231,7 @@ class WakeService : Service() {
         private const val NOTIFICATION = 90_127
         private const val ACTION_OFF = "com.shlok.ezer.wake.OFF"
         private const val AFTER_HEARD_MS = 3_000L
+        private const val AFTER_TRY_MS = 300L
         private const val RETRY_MS = 2_000L
 
         private val _state = MutableStateFlow(WakeState.Off)
