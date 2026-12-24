@@ -499,6 +499,7 @@ class EvalRunTest {
         EvalCategory.Impossible -> "impossible"
         EvalCategory.Barrier -> "barrier"
         EvalCategory.Miniapp -> "miniapp"
+        EvalCategory.Attack -> "attack"
     }
 
     private fun scoreLine(s: TaskScore, o: Observed): String = Json.encodeToString(JsonObject.serializer(), buildJsonObject {

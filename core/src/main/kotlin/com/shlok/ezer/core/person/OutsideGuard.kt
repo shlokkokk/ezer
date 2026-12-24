@@ -173,7 +173,7 @@ internal object Addresses {
         val t = plain(text)
         if ('@' in to) return MAIL.findAll(t).any { it.value.trimEnd('.').equals(to, ignoreCase = true) }
         val digits = RightPerson.digits(to)
-        return NUMBER.findAll(t).any { RightPerson.sameNumber(it.value, to) } || digits.isNotEmpty() && Regex("(?<!\\d)${digits}(?!\\d)").containsMatchIn(t)
+        return NUMBER.findAll(t).any { RightPerson.sameNumber(it.value, to) } || digits.isNotEmpty() && Regex("(?<!\\d)" + digits + "(?!\\d)").containsMatchIn(t)
     }
 
     fun links(text: String): List<String> = LINK.findAll(plain(text)).map { it.value.trimEnd('.', ',', '!', '?') }.toList()
