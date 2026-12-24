@@ -27,7 +27,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * Test builds only: watches the main screen while a task starts, and writes one file with everything that happened, in the order of time.
+ * Test builds only: watches the main screen from the start of a task until a moment after its end, and writes one file with everything
+ * that happened, in the order of time. Android's own log is kept only around the start, the end and every flash.
  * It knows windows, apps and colours, but never keeps a picture or a text of the screen.
  */
 class StartWatch private constructor(private val context: Context, private val shared: SharedShell) {
@@ -35,6 +36,8 @@ class StartWatch private constructor(private val context: Context, private val s
     private val lines = ConcurrentLinkedQueue<String>()
     private val changes = Channel<Unit>(Channel.CONFLATED)
     private val done = AtomicBoolean(false)
+    private val ending = AtomicBoolean(false)
+    private val system = ConcurrentLinkedQueue<String>()
     private val watchingColours = AtomicBoolean(false)
     private val lock = Any()
     @Volatile private var timer: Job? = null
@@ -43,15 +46,17 @@ class StartWatch private constructor(private val context: Context, private val s
 
     private fun begin(appShown: Flow<Boolean>) {
         EzerLog.listener = { lines += it }
-        EzerLog.i(TAG, "the start of a task is watched")
+        EzerLog.i(TAG, "a task is watched")
         current = this
         listenOnce
         shared.connected()?.let(::onShell)
         scope.launch(Dispatchers.Default) { noteWindows() }
         changes.trySend(Unit)
         timer = scope.launch {
-            withTimeoutOrNull(MAX_MS) { appShown.first { it }; EzerLog.i(TAG, "the first app is open"); delay(AFTER_MS) }
-            finish()
+            withTimeoutOrNull(START_MS) { appShown.first { it }; EzerLog.i(TAG, "the first app is open"); delay(AFTER_MS) }
+            keepSystem(startedAt - BEFORE_MS)
+            delay(MAX_MS - START_MS)
+            write()
         }
     }
 
@@ -75,7 +80,7 @@ class StartWatch private constructor(private val context: Context, private val s
                     ScreenColours.parse(line)?.let(story::add)?.forEach { note ->
                         val at = System.currentTimeMillis() - (SystemClock.uptimeMillis() - note.atMs)
                         lines += "${EzerLog.stamp(at)} I/$COLOURS: ${note.text}"
-                        if (note.flash) flashes += "${EzerLog.stamp(at)} ${note.text}"
+                        if (note.flash) flash(at, note.text)
                     }
                 }
             }
@@ -83,6 +88,16 @@ class StartWatch private constructor(private val context: Context, private val s
     }
 
     private val flashes = ConcurrentLinkedQueue<String>()
+
+    private fun flash(at: Long, text: String) {
+        flashes += "${EzerLog.stamp(at)} $text"
+        if (flashes.size <= FLASHES_EXPLAINED) scope.launch(Dispatchers.IO) { delay(SETTLE_MS); keepSystem(at - BEFORE_MS) }
+    }
+
+    private fun keepSystem(since: Long) {
+        val shell = synchronized(lock) { helper } ?: return
+        runCatching { shell.runCommand(SystemLines.command(EzerLog.stamp(since)))?.getString("output") }.getOrNull()?.let { system += SystemLines.clean(it) }
+    }
 
     private suspend fun noteWindows() {
         var before = emptyList<String>()
@@ -117,8 +132,19 @@ class StartWatch private constructor(private val context: Context, private val s
         changes.trySend(Unit)
     }
 
-    /** Safe to call more than once. The file is written in the background. */
+    /** The task ends now. Its apps are put away after this, so the screen is watched a little longer. Safe to call more than once. */
     fun finish() {
+        if (!ending.compareAndSet(false, true)) return
+        val at = System.currentTimeMillis()
+        EzerLog.i(TAG, "the task ends")
+        scope.launch(Dispatchers.IO) {
+            delay(END_MS)
+            keepSystem(at)
+            write()
+        }
+    }
+
+    private fun write() {
         val (shell, fd) = synchronized(lock) {
             if (!done.compareAndSet(false, true)) return
             helper to colours
@@ -131,14 +157,13 @@ class StartWatch private constructor(private val context: Context, private val s
                 runCatching { fd?.close() }
                 delay(SETTLE_MS)
                 EzerLog.listener = null
-                val system = runCatching { shell?.runCommand(SystemLines.command(EzerLog.stamp(startedAt - BEFORE_MS)))?.getString("output") }.getOrNull()
                 val head = listOf(
-                    "The start of a task, ${Build.MODEL}, Android ${Build.VERSION.RELEASE}",
-                    if (system == null) "Android's own log could not be read." else "With Android's own log.",
+                    "A task, ${Build.MODEL}, Android ${Build.VERSION.RELEASE}",
+                    if (system.isEmpty()) "Android's own log could not be read." else "With Android's own log.",
                     if (flashes.isEmpty()) "No flash was seen." else "Flashes:\n" + flashes.joinToString("\n"), "",
                 )
-                val file = EzerLog.report((head + SystemLines.inOrder(lines.toList(), SystemLines.clean(system.orEmpty()))).joinToString("\n", postfix = "\n"))
-                EzerLog.i(TAG, "the start was written to ${file?.name}, flashes: ${flashes.size}")
+                val file = EzerLog.report((head + SystemLines.inOrder(lines.toList(), system.distinct().sorted())).joinToString("\n", postfix = "\n"))
+                EzerLog.i(TAG, "the task was written to ${file?.name}, flashes: ${flashes.size}")
             } finally {
                 if (shell != null) shared.release()
                 busy.set(false)
@@ -155,8 +180,11 @@ class StartWatch private constructor(private val context: Context, private val s
     companion object {
         private const val TAG = "EzerStart"
         private const val COLOURS = "EzerColours"
-        private const val MAX_MS = 60_000L
+        private const val START_MS = 60_000L
+        private const val MAX_MS = 20 * 60_000L
+        private const val FLASHES_EXPLAINED = 5
         private const val AFTER_MS = 5_000L
+        private const val END_MS = 8_000L
         private const val BEFORE_MS = 3_000L
         private const val SETTLE_MS = 300L
         private const val SHORT_SIDE = 72
@@ -168,7 +196,7 @@ class StartWatch private constructor(private val context: Context, private val s
         @Volatile private var current: StartWatch? = null
         private val listenOnce: Unit by lazy { ScreenAccessibility.addEventListener { service, event -> current?.onEvent(service, event) } }
 
-        /** Null outside test builds, and while another start is watched. */
+        /** Null outside test builds, and while another task is watched. */
         fun start(context: Context, shared: SharedShell, appShown: Flow<Boolean>): StartWatch? {
             if (!EzerLog.detailed || !busy.compareAndSet(false, true)) return null
             return StartWatch(context.applicationContext, shared).apply { begin(appShown) }
