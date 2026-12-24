@@ -67,7 +67,7 @@ class TaskLimitCardTest {
         )
         compose.setContent {
             GalleryFrame(GalleryLook()) {
-                Column(Modifier.fillMaxWidth().background(EzerTheme.colors.bg)) { TaskWeeksCard(com.shlok.ezer.core.run.record.TaskWeeks(weeks, monday.minusWeeks(3), false), monday.plusDays(4)) }
+                Column(Modifier.fillMaxWidth().background(EzerTheme.colors.bg)) { TaskLimitRow(null) {}; TaskWeeksCard(com.shlok.ezer.core.run.record.TaskWeeks(weeks, monday.minusWeeks(3), false), monday.plusDays(4)) }
             }
         }
         compose.onRoot().captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "task-weeks.png"))
