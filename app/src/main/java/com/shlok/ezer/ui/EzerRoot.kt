@@ -565,7 +565,7 @@ internal fun EzerRoot(
             opened
         })
         Route.Memory, Route.Skills -> {
-            val part = if (nav.current == Route.Skills) MemoryPart.Skills else MemoryPart.Memory
+            val part = if (route == Route.Skills) MemoryPart.Skills else MemoryPart.Memory
             val vm by rememberMemoryViewModel(memoryRuntime)
             val closeMemory: () -> Unit = { memoryRuntime.requestOpen(null); nav.back() }
             vm?.let { m ->
