@@ -14,7 +14,7 @@ import kotlin.random.Random
 
 class EmptyIdeasTest {
     private fun idea(id: String, scene: String? = null, promo: Boolean = false) =
-        Idea(RecommendedTask(id, id, id), EzerIcons.Spark, scene, if (promo) id else null)
+        Idea(RecommendedTask(id, id, id), EzerIcons.Apps, scene, if (promo) id else null)
 
     
     @Test fun promosComeFirst() {
@@ -48,7 +48,7 @@ class EmptyIdeasTest {
             val scenes = root.getValue(set).jsonArray.map { it.jsonObject.getValue("scene").jsonPrimitive.content }
             assertTrue("$set fewer than three scenes", scenes.distinct().size >= 3)
             assertTrue("$set should not exist perk", "perk" !in scenes)
-            scenes.forEach { assertTrue("$set scene $it no icon", sceneIcon(it) != EzerIcons.Spark) }
+            scenes.forEach { assertTrue("$set scene $it no icon", sceneIcon(it) != EzerIcons.Apps) }
         }
     }
 }

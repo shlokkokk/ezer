@@ -1,6 +1,5 @@
 package com.shlok.ezer.settings.ui.models
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -40,6 +39,7 @@ import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.SelectChip
 import com.shlok.ezer.ui.openInSystemBrowser
+import com.shlok.ezer.ui.components.Link
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.strings.S
@@ -118,11 +118,7 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
     }
     val context = LocalContext.current
     (vendor?.keyUrl ?: ProviderKeySites.forBaseUrl(if (f.urlEditable) f.baseUrl else AddForm.presetFor(f.preset).baseUrl))?.let { url ->
-        Text(
-            ModelSetupCopy.KEY_WEBSITE + " ↗",
-            Modifier.padding(start = 16.dp, top = 2.dp, bottom = 12.dp).clickable { openInSystemBrowser(context, url) }.testTag("setup-key-website"),
-            style = EzerType.Caption, color = c.ink,
-        )
+        Link(ModelSetupCopy.KEY_WEBSITE + " ↗", { openInSystemBrowser(context, url) }, Modifier.padding(start = 8.dp, bottom = 8.dp).testTag("setup-key-website"))
     }
     f.urlProblem?.takeIf { f.urlEditable && f.baseUrl.isNotBlank() }?.let { FooterNote(it, color = c.bad) }
     f.suggestedPreset?.let { preset -> PresetSuggestion(f, preset.label) { actions.selectPreset(preset.label) } }
@@ -154,10 +150,9 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
         )
     }
     if (!f.noList && !running) {
-        Text(
-            if (f.manual) ModelSetupCopy.MANUAL_OFF else ModelSetupCopy.MANUAL_ON,
-            Modifier.padding(start = 16.dp, top = 10.dp).clickable { actions.setManual(!f.manual) }.padding(vertical = 4.dp).testTag("setup-manual-model"),
-            style = EzerType.Caption, color = c.ink,
+        Link(
+            if (f.manual) ModelSetupCopy.MANUAL_OFF else ModelSetupCopy.MANUAL_ON, { actions.setManual(!f.manual) },
+            Modifier.padding(start = 8.dp, top = 6.dp).testTag("setup-manual-model"),
         )
     }
     if (confirmUntested) EzerDialog(

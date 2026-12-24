@@ -137,11 +137,6 @@ object EzerIcons {
         "M13 7 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0", "M7 17 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0",
     )
     
-    val Spark = stroke(
-        "spark", "M12 3 l1.9 5.6 L19.5 10.5 L13.9 12.4 L12 18 l-1.9 -5.6 L4.5 10.5 l5.6 -1.9 z",
-        "M19 17 l0.7 2 l2 0.7 l-2 0.7 L19 22.4 l-0.7 -2 l-2 -0.7 l2 -0.7 z",
-    )
-    
     val PhotoCamera = stroke(
         "photo-camera", "M4 8 h3 l2 -2.5 h6 l2 2.5 h3 v11 H4 z", "M8.4 13 a3.6 3.6 0 1 0 7.2 0 a3.6 3.6 0 1 0 -7.2 0",
     )

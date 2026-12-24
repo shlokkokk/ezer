@@ -2,7 +2,6 @@ package com.shlok.ezer.settings.ui.models
 
 import android.net.Uri
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,7 +28,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -47,6 +45,7 @@ import com.shlok.ezer.ui.components.InputRow
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.SelectChip
 import com.shlok.ezer.ui.theme.EzerShapes
+import com.shlok.ezer.ui.components.Link
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.strings.S
@@ -113,11 +112,7 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
                 style = EzerType.Body, color = c.ink,
                 modifier = Modifier.weight(1f),
             )
-            Text(
-                if (showKey) S.design.hide else S.design.show,
-                Modifier.clickable { showKey = !showKey }.padding(start = 8.dp),
-                fontSize = 13.sp, color = c.ink,
-            )
+            Link(if (showKey) S.design.hide else S.design.show, { showKey = !showKey })
         }
         // Large text area for single or multi-key paste
         Box(
@@ -176,11 +171,7 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
         }
         if (keySite) ProviderKeySites.forBaseUrl(f.baseUrl)?.let { url ->
             val context = LocalContext.current
-            Text(
-                ModelSetupCopy.KEY_WEBSITE,
-                Modifier.padding(top = 6.dp).clickable { openInSystemBrowser(context, url) }.testTag("setup-key-website"),
-                style = EzerType.Caption, color = c.ink,
-            )
+            Link(ModelSetupCopy.KEY_WEBSITE, { openInSystemBrowser(context, url) }, Modifier.testTag("setup-key-website"))
         }
         Spacer(Modifier.height(10.dp))
     }
@@ -202,9 +193,5 @@ internal fun ApiKeyNoticeNote(notice: ApiKeyText.Notice, tag: String = "setup-ke
 internal fun PresetSuggestion(f: AddForm, label: String, onUse: () -> Unit) {
     val c = EzerTheme.colors
     FooterNote(ModelSetupCopy.presetSuggestion(f), Modifier.padding(top = 2.dp).testTag("setup-preset-hint"), color = c.warn)
-    Text(
-        ModelSetupCopy.usePreset(label),
-        Modifier.padding(start = 16.dp, bottom = 12.dp).clickable(onClick = onUse).testTag("setup-use-preset").padding(vertical = 4.dp),
-        style = EzerType.Label, color = c.ink,
-    )
+    Link(ModelSetupCopy.usePreset(label), onUse, Modifier.padding(start = 8.dp, bottom = 8.dp).testTag("setup-use-preset"))
 }

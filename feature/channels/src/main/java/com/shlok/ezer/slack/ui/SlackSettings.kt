@@ -441,13 +441,13 @@ fun SlackSettingsScreen(
             GroupLabel(S.channels.slackAccountSection)
             GroupCard {
                 ListRow(
-                    icon = EzerIcons.Spark,
+                    icon = EzerIcons.Hash,
                     title = S.channels.slackWorkspaceLabel,
                     detail = bound.teamName.ifBlank { bound.teamId },
                     first = true,
                 )
                 ListRow(
-                    icon = EzerIcons.Message,
+                    icon = EzerIcons.Person,
                     title = S.channels.slackOwnerLabel,
                     detail = bound.ownerUserId,
                 )
@@ -472,6 +472,7 @@ fun SlackSettingsScreen(
                     icon = EzerIcons.Message,
                     title = (if (sendingTest) S.channels.slackSendingTest else S.channels.slackSendTest),
                     first = true,
+                    subtitle = S.channels.channelTestNeedsOn.takeIf { !bound.enabled },
                     onClick = if (!sendingTest && bound.enabled) ({
                         sendingTest = true
                         val testText = S.channels.slackTestMessage
@@ -488,12 +489,12 @@ fun SlackSettingsScreen(
                     }) else null,
                 )
                 ListRow(
-                    icon = EzerIcons.Refresh,
+                    icon = EzerIcons.External,
                     title = S.channels.slackOpenBotDm,
                     onClick = { openUrl(SlackApi.dmDeepLink(bound.teamId, bound.botUserId)) },
                 )
                 ListRow(
-                    icon = EzerIcons.Exclaim,
+                    icon = EzerIcons.Link,
                     title = S.channels.slackUnbind,
                     titleColor = c.bad,
                     onClick = { confirmUnbind = true },

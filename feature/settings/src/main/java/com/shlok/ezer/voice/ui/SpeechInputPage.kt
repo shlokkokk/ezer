@@ -13,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shlok.ezer.settings.Ability
 import com.shlok.ezer.settings.ui.models.MediaAddProvider
 import com.shlok.ezer.settings.ui.models.MediaTest
@@ -34,6 +33,7 @@ import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.components.StatusPill
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.voice.SpeechChoice
 import com.shlok.ezer.voice.model.SttSelection
 import com.shlok.ezer.voice.model.SttSelectionController
@@ -173,9 +173,9 @@ private fun SttRow(
                     badge?.let { StatusPill(it, PillTone.Warn, Modifier.padding(top = 4.dp).testTag("voice-badge-${option?.ref?.modelId}")) }
                     if (selected) when (probe) {
                         is VoiceProbeUi.Listening -> SttListeningPanel(probe) { option?.let { viewModel.finishStt(it.ref) } }
-                        is VoiceProbeUi.Failed -> Text(voiceErrorText(probe.error), Modifier.padding(top = 4.dp), fontSize = 13.sp, lineHeight = 18.sp, color = c.bad)
+                        is VoiceProbeUi.Failed -> Text(voiceErrorText(probe.error), Modifier.padding(top = 4.dp), style = EzerType.Caption, color = c.bad)
                         VoiceProbeUi.Verified -> if (heard.isNotBlank()) {
-                            Text(S.settings.voiceHeard(heard = heard), Modifier.padding(top = 4.dp).testTag("speech-heard"), fontSize = 13.sp, lineHeight = 18.sp, color = c.ink2)
+                            Text(S.settings.voiceHeard(heard = heard), Modifier.padding(top = 4.dp).testTag("speech-heard"), style = EzerType.Caption, color = c.ink2)
                         }
                         else -> Unit
                     }

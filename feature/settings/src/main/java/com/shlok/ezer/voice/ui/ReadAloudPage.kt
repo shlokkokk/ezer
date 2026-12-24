@@ -19,7 +19,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shlok.ezer.core.model.TtsRequest
 import com.shlok.ezer.voice.streamable
 import com.shlok.ezer.settings.Ability
@@ -242,7 +241,7 @@ private fun TtsRow(
         titleStyle = if (mono) ModelIdStyle else EzerType.Body,
         modifier = Modifier.testTag("voice-choice-${option.ref.serviceId}-${option.ref.modelId}"),
         below = if (selected && probe is VoiceProbeUi.Failed) {
-            { Text(voiceErrorText(probe.error), Modifier.padding(top = 4.dp), fontSize = 13.sp, lineHeight = 18.sp, color = EzerTheme.colors.bad) }
+            { Text(voiceErrorText(probe.error), Modifier.padding(top = 4.dp), style = EzerType.Caption, color = EzerTheme.colors.bad) }
         } else null,
     ) {
         if (selected) {

@@ -42,6 +42,7 @@ import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.SearchField
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerSize
+import com.shlok.ezer.ui.components.Link
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.strings.S
@@ -119,11 +120,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.section(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(title, Modifier.weight(1f).padding(vertical = 8.dp), style = EzerType.Label, color = EzerTheme.colors.ink3)
             if (action != null) {
-                Text(
-                    action,
-                    Modifier.clickable(role = Role.Button, onClick = onAction).padding(horizontal = 4.dp, vertical = 8.dp).testTag("proactive-apps-$id-action"),
-                    style = EzerType.Label, color = EzerTheme.colors.ink,
-                )
+                Link(action, onAction, Modifier.testTag("proactive-apps-$id-action"))
             }
         }
     }

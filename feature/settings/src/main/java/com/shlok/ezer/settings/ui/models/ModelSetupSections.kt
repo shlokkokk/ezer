@@ -1,7 +1,6 @@
 package com.shlok.ezer.settings.ui.models
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
@@ -32,6 +30,7 @@ import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.theme.EzerIcons
+import com.shlok.ezer.ui.components.Link
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.strings.S
@@ -70,11 +69,7 @@ internal fun ProbeNote(ui: ModelSetupUi, actions: ModelSetupActions) {
     }
     ui.probeNote?.let { FooterNote(it, Modifier.testTag("setup-probe-note"), color = c.warn) }
     if (ui.pickToProbe != null && !ui.roles.hasMain) {
-        Text(
-            ModelSetupCopy.PICK_MAIN,
-            Modifier.padding(start = 16.dp, bottom = 12.dp).clickable { actions.pickRole(ModelRole.Main) }.testTag("setup-pick-main").padding(vertical = 4.dp),
-            style = EzerType.Label, color = c.ink,
-        )
+        Link(ModelSetupCopy.PICK_MAIN, { actions.pickRole(ModelRole.Main) }, Modifier.padding(start = 8.dp, bottom = 8.dp).testTag("setup-pick-main"))
     }
 }
 

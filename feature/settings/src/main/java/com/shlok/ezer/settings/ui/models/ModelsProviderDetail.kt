@@ -5,7 +5,6 @@ import com.shlok.ezer.ui.components.Question
 import com.shlok.ezer.ui.components.keepsKeyboard
 import com.shlok.ezer.ui.components.KeyboardDismissArea
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,11 +27,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shlok.ezer.core.model.ApiKeyText
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.model.OpenAiServiceTier
@@ -58,6 +55,7 @@ import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.components.ValueTone
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
+import com.shlok.ezer.ui.components.Link
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.voice.model.VoiceModelRef
@@ -109,28 +107,10 @@ internal fun KeyPoolSection(
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         GroupLabel(KeyPoolCopy.sectionTitle(keys.size), Modifier.weight(1f))
         if (keys.isNotEmpty()) {
-            Text(
-                if (showKeys) S.settings.modelKeysHide else S.settings.modelKeysShow,
-                color = c.ink,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier
-                    .clickable(onClick = onToggleShow)
-                    .padding(end = 4.dp, top = 8.dp, bottom = 4.dp)
-                    .testTag("toggle-show-keys"),
-            )
+            Link(if (showKeys) S.settings.modelKeysHide else S.settings.modelKeysShow, onToggleShow, Modifier.testTag("toggle-show-keys"))
         }
         if (rejected.isNotEmpty()) {
-            Text(
-                S.settings.modelKeyReactivate,
-                color = c.ink,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier
-                    .clickable(onClick = onReactivate)
-                    .padding(end = 4.dp, top = 8.dp, bottom = 4.dp)
-                    .testTag("reactivate-keys"),
-            )
+            Link(S.settings.modelKeyReactivate, onReactivate, Modifier.testTag("reactivate-keys"))
         }
     }
     GroupCard(note = KeyPoolCopy.footerNote(keys.size)) {
@@ -150,28 +130,12 @@ internal fun KeyPoolSection(
                     if (k in rejected) RowValue(S.settings.modelKeyRejected, ValueTone.Bad)
                     else RowValue(S.settings.modelKeyActive, ValueTone.Ok)
                     if (keys.size == 1 && onReplaceOnly != null) {
-                        Text(
-                            S.settings.modelKeyReplace,
-                            color = c.ink,
-                            style = EzerType.Caption,
-                            modifier = Modifier
-                                .clickable(onClick = onReplaceOnly)
-                                .padding(start = 12.dp, top = 12.dp, bottom = 12.dp)
-                                .testTag("replace-key"),
-                        )
+                        Link(S.settings.modelKeyReplace, onReplaceOnly, Modifier.testTag("replace-key"))
                     }
                     if (keys.size > 1 && onRemove != null) {
-                        Text(
-                            S.settings.modelKeyRemove,
-                            color = c.bad,
-                            style = EzerType.Caption,
-                            modifier = Modifier
-                                .clickable {
-                                    ask(Question(S.settings.modelKeyRemoveTitle(number = i + 1), S.settings.modelKeyRemoveBody, S.settings.modelKeyRemove)) { onRemove(k) }
-                                }
-                                .padding(start = 12.dp, top = 2.dp, bottom = 2.dp)
-                                .testTag("remove-key-$i"),
-                        )
+                        Link(S.settings.modelKeyRemove, {
+                            ask(Question(S.settings.modelKeyRemoveTitle(number = i + 1), S.settings.modelKeyRemoveBody, S.settings.modelKeyRemove)) { onRemove(k) }
+                        }, Modifier.testTag("remove-key-$i"), color = c.bad)
                     }
                 }
             }
@@ -397,14 +361,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(S.settings.modelKeyAdd, Modifier.weight(1f))
                     if (newKeyText.isNotEmpty()) {
-                        Text(
-                            if (showAddKey) S.design.hide else S.design.show,
-                            color = c.ink,
-                            fontSize = 13.sp,
-                            modifier = Modifier
-                                .clickable { showAddKey = !showAddKey }
-                                .padding(horizontal = 4.dp, vertical = 2.dp),
-                        )
+                        Link(if (showAddKey) S.design.hide else S.design.show, { showAddKey = !showAddKey })
                     }
                 }
             },

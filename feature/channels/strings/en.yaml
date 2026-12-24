@@ -32,15 +32,15 @@ discord_entry_reconnecting:
 discord_step1_title:
   text: "Step 1 · Create & verify bot"
 discord_open_portal:
-  text: "Open Developer Portal"
+  text: "Open developer portal"
 discord_token_label:
-  text: "Bot Token"
+  text: "Bot token"
 discord_token_placeholder:
   text: "Paste your Discord bot token"
 discord_paste:
   text: "Paste"
 discord_verify_token:
-  text: "Verify Bot Token"
+  text: "Check bot token"
 discord_verifying:
   text: "Verifying…"
 discord_step2_title:
@@ -53,13 +53,13 @@ discord_qr_desc:
 discord_code_copied:
   text: "Pairing command copied"
 discord_open_bot_dm:
-  text: "Open Bot DM"
+  text: "Open the chat with the bot"
 discord_waiting_pair:
   text: "Waiting for your pairing DM…"
 discord_change_token:
   text: "Use a different token"
 discord_pair_confirmed_reply:
-  text: "Paired with Ezer! You can now send tasks and images to this DM."
+  text: "Paired with Ezer. You can send tasks and images here now."
 discord_pair_success:
   text: "Discord bot paired"
 discord_status_connected:
@@ -82,7 +82,7 @@ discord_status_connecting:
 discord_status_connecting_detail:
   text: "Connecting to Discord…"
 discord_account_section:
-  text: "Account & Permissions"
+  text: "Account"
 discord_bot_label:
   text: "Bot"
 discord_owner_label:
@@ -96,7 +96,7 @@ discord_send_test:
 discord_sending_test:
   text: "Sending test…"
 discord_test_message:
-  text: "Hello from Ezer! Your Discord channel is connected and ready."
+  text: "This is a test from Ezer. Discord is connected."
 discord_test_sent:
   text: "Test message sent"
 discord_test_failed:
@@ -107,7 +107,7 @@ discord_unbind_confirm:
   text: "Ezer will no longer get or answer messages there. The saved token is deleted, so you have to paste it again to reconnect."
   critical: true
 discord_capabilities_title:
-  text: "Capabilities & Security"
+  text: "What it can do"
 discord_error_token_format:
   text: "That doesn’t look like a valid Discord bot token."
 discord_error_invalid_token:
@@ -145,7 +145,7 @@ discord_add_bot_short:
 discord_pair_step2_title:
   text: "2. Copy pairing code"
 discord_pair_step3_title:
-  text: "3. Open Bot DM & send"
+  text: "3. Open the bot chat and send"
 discord_pair_step3_sub:
   text: "Copies the code automatically. In Discord, tap Message, paste it, and send."
 discord_open_dm_short:
@@ -197,17 +197,17 @@ slack_manifest_copied:
 slack_open_portal:
   text: "Open Slack Apps"
 slack_bot_token_label:
-  text: "Bot Token (xoxb-…)"
+  text: "Bot token (xoxb-…)"
 slack_bot_token_placeholder:
   text: "Paste xoxb-… token"
 slack_app_token_label:
-  text: "App-Level Token (xapp-…)"
+  text: "App-level token (xapp-…)"
 slack_app_token_placeholder:
   text: "Paste xapp-… token"
 slack_paste:
   text: "Paste"
 slack_verify_tokens:
-  text: "Verify Tokens"
+  text: "Check tokens"
 slack_verifying:
   text: "Verifying…"
 slack_step2_title:
@@ -220,13 +220,13 @@ slack_qr_desc:
 slack_code_copied:
   text: "Pairing command copied"
 slack_open_bot_dm:
-  text: "Open Bot DM"
+  text: "Open the chat with the bot"
 slack_waiting_pair:
   text: "Waiting for your pairing DM…"
 slack_change_tokens:
   text: "Use different tokens"
 slack_pair_confirmed_reply:
-  text: "Paired with Ezer! You can now send tasks and images in this Slack DM."
+  text: "Paired with Ezer. You can send tasks and images here now."
 slack_pair_success:
   text: "Slack app paired"
 slack_status_connected:
@@ -251,7 +251,7 @@ slack_status_connecting:
 slack_status_connecting_detail:
   text: "Connecting to Slack…"
 slack_account_section:
-  text: "Workspace & Permissions"
+  text: "Workspace"
 slack_workspace_label:
   text: "Workspace"
 slack_owner_label:
@@ -265,7 +265,7 @@ slack_send_test:
 slack_sending_test:
   text: "Sending test…"
 slack_test_message:
-  text: "Hello from Ezer! Your Slack channel is connected and ready."
+  text: "This is a test from Ezer. Slack is connected."
 slack_test_sent:
   text: "Test message sent"
 slack_test_failed:
@@ -276,7 +276,7 @@ slack_unbind_confirm:
   text: "Ezer will no longer get or answer messages there. The saved token is deleted, so you have to paste it again to reconnect."
   critical: true
 slack_capabilities_title:
-  text: "Capabilities & Security"
+  text: "What it can do"
 slack_error_bot_token_format:
   text: "Bot Token must start with xoxb-."
 slack_error_app_token_format:
@@ -310,7 +310,7 @@ slack_step1_item3_title:
 slack_step1_item3_sub:
   text: "Under Basic Information → App-Level Tokens, create an xapp- token with connections:write. Under OAuth & Permissions, copy the xoxb- Bot Token."
 slack_tokens_label:
-  text: "App & Bot Tokens"
+  text: "App and bot tokens"
 slack_pair_step1_title:
   text: "1. Copy pairing code"
 slack_pair_step2_title:
@@ -412,7 +412,7 @@ telegram_copy_pair_link:
 telegram_pair_failed:
   text: "Pairing failed or timed out. Please try again."
 telegram_pair_welcome:
-  text: "Connected to Ezer! Send any task, question, or image here."
+  text: "Connected to Ezer. Send any task, question, or image here."
 telegram_connection:
   text: "Connection"
 telegram_receive:
@@ -426,7 +426,7 @@ telegram_test_send:
 telegram_open_bot_chat:
   text: "Open chat"
 telegram_test_message:
-  text: "Hello from Ezer! Telegram delivery is working."
+  text: "This is a test from Ezer. Telegram is connected."
 telegram_test_ok:
   text: "Test message sent to Telegram"
 telegram_unbind:
@@ -485,3 +485,5 @@ channel_group_anyone_ask_body:
   critical: true
 channel_group_anyone_ask_yes:
   text: "Allow"
+channel_test_needs_on:
+  text: "Turn on receiving messages first"

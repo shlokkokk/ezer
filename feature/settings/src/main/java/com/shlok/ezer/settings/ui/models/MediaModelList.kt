@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shlok.ezer.settings.Ability
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.ui.components.FooterNote
@@ -35,7 +34,9 @@ import com.shlok.ezer.ui.components.RadioRow
 import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.theme.EzerIcons
+import com.shlok.ezer.ui.components.Link
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.settings
 
@@ -80,7 +81,7 @@ internal fun MediaModelGroups(
                 RadioRow(
                     m, selected = on, first = i == 0, onClick = { onPick(g, m) },
                     below = below?.let { (text, bad) ->
-                        { Text(text, fontSize = 13.sp, lineHeight = 18.sp, color = if (bad) EzerTheme.colors.bad else EzerTheme.colors.ink3) }
+                        { Text(text, style = EzerType.Caption, color = if (bad) EzerTheme.colors.bad else EzerTheme.colors.ink3) }
                     },
                     modifier = Modifier.testTag("media-model-$m"),
                 ) { if (on && copy != null && onTest != null) MediaTryPill(test, copy.idle, copy.running, onTest) }
@@ -88,11 +89,7 @@ internal fun MediaModelGroups(
             var name by rememberSaveable(g.id) { mutableStateOf("") }
             InputRow(ModelsCopy.MODEL_NAME, name, { name = it }, g.example, first = shown.isEmpty(),
                 modifier = Modifier.testTag("media-manual-${g.id}")) {
-                Text(
-                    ModelsCopy.USE,
-                    Modifier.clickable(enabled = name.isNotBlank()) { onPick(g, name.trim()); name = "" }.testTag("media-manual-use-${g.id}"),
-                    color = if (name.isNotBlank()) EzerTheme.colors.accent else EzerTheme.colors.ink3, fontSize = 15.sp,
-                )
+                Link(ModelsCopy.USE, { onPick(g, name.trim()); name = "" }, Modifier.testTag("media-manual-use-${g.id}"), name.isNotBlank())
             }
             g.onDelete?.let { delete ->
                 if (copy != null) ListRow(EzerIcons.Trash, copy.deleteService, titleColor = EzerTheme.colors.bad, tone = TileTone.Bad, onClick = {
@@ -126,7 +123,7 @@ internal fun MediaTryPill(test: MediaTest, idle: String, running: String, onTest
                 MediaTest.Ok -> S.settings.mediaTestOk
                 is MediaTest.Failed -> S.settings.mediaTestFailed
             },
-            fontSize = 13.5.sp, color = fg, maxLines = 1,
+            style = EzerType.Label, color = fg, maxLines = 1,
         )
     }
 }

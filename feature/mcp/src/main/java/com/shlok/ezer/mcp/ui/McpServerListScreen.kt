@@ -91,7 +91,7 @@ internal object McpCategory {
         if (preset.transport == "stdio") LOCAL else (fineToCoarse[preset.category] ?: PROD)
 
     fun icon(category: String): ImageVector = when (category) {
-        AI -> EzerIcons.Spark
+        AI -> EzerIcons.Cube
         DATA -> EzerIcons.Chart
         DEV -> EzerIcons.Code
         COMM -> EzerIcons.Chats

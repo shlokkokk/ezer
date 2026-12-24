@@ -107,7 +107,7 @@ fun PluginsScreen(
                 GroupCard {
                     plugins.forEachIndexed { i, record ->
                         ListRow(
-                            EzerIcons.Spark,
+                            EzerIcons.Cube,
                             record.name,
                             subtitle = "${S.tools.pluginsVersion(version = record.version)} · " +
                                 S.tools.pluginsSkillCount(count = record.skillNames.size),
