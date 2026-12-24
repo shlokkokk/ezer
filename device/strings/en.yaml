@@ -190,7 +190,7 @@ fail_helper:
 fail_helper_body:
   text: "Retrying usually fixes it."
 fail_unknown:
-  text: "Something went wrong"
+  text: "Setup stopped before it was finished"
 fail_unknown_body:
   text: "Retry first; if that doesn’t work, pair again."
 phone_repair:

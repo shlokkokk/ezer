@@ -77,6 +77,8 @@ import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.EzerLogo
 import com.shlok.ezer.ui.theme.EzerColors
+import com.shlok.ezer.ui.components.DrawnCheck
+import com.shlok.ezer.ui.components.justTurned
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -371,7 +373,9 @@ private val CapsuleView.Shown.counted get() = count >= 2 || (kind == CapsuleKind
 
 @Composable
 private fun Leading(view: CapsuleView.Shown) {
+    val worked = justTurned(view.kind == CapsuleKind.Done)
     if (view.kind == CapsuleKind.KeptPage) return LiveDot(EzerTheme.colors)
+    if (view.kind == CapsuleKind.Done) return DrawnCheck(EzerTheme.colors.ok, Modifier.size(16.dp), draws = worked)
     val (icon, tint) = signOf(view) ?: return
     Icon(icon, null, Modifier.size(16.dp), tint = tint)
 }
