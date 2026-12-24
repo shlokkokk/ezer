@@ -183,7 +183,12 @@ class BuiltinShellEngine(
         scope.launch {
             helper.collect { h ->
                 if (h != null) {
-                    synchronized(this@BuiltinShellEngine) { failures = 0; retryJob?.cancel(); pendingImmediate = false }
+                    synchronized(this@BuiltinShellEngine) {
+                        failures = 0
+                        // A start that is running ends by itself. Shizuku with root still has to change to a helper without it.
+                        if (!launchLock.isLocked) retryJob?.cancel()
+                        pendingImmediate = false
+                    }
                     lastError = null
                     autoOn?.reset()
                     if (!platform.paired() && platform.rootStart() == RootStart.Off && !shizukuStart) {

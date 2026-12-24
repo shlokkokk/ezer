@@ -110,6 +110,8 @@ class BuiltinShellEngineTest {
         var shizuku = ShizukuPlatformState.Unavailable
         val shizukuResults = ArrayDeque<BuiltinShellFailure?>()
         var deliverOnShizukuLaunch = true
+        /** Shizuku runs as root: its helper starts another one without root and is left. */
+        var swapMs: Long? = null
 
         override fun shizukuState() = shizuku
         override suspend fun launchHelperViaShizuku(): BuiltinShellFailure? {
@@ -117,6 +119,7 @@ class BuiltinShellEngineTest {
             val failure = shizukuResults.removeFirstOrNull()
             if (failure != null) return failure
             if (deliverOnShizukuLaunch) helper.value = "shizuku"
+            swapMs?.let { delay(it); helper.value = "shell"; calls += "swapped" }
             return null
         }
     }
@@ -1054,6 +1057,18 @@ class BuiltinShellEngineTest {
         assertEquals(0, suCalls())
         assertFalse(platform.usb)
         assertEquals(null, e.lastError)
+    }
+
+    @Test
+    fun aShizukuWithRootFinishesTheChangeToAHelperWithoutIt() = runTest {
+        platform.shizuku = ShizukuPlatformState(installed = true, running = true, permissionGranted = true)
+        platform.swapMs = 500
+        val e = engine()
+        e.start()
+        advanceTimeBy(60_000)
+        assertEquals(listOf("shizuku", "swapped"), platform.calls)
+        assertEquals("shell", helper.value)
+        assertEquals(BuiltinShellStatus.Running, e.status.value)
     }
 
     @Test
