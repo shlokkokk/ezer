@@ -40,6 +40,9 @@ fun ActionOutcome.execution(): ToolExecution = when (this) {
 }
 
 internal object Refusals {
+    /** Marks a step held back only because the owner wants to be asked first. It has nothing to do with money. */
+    const val ASK_FIRST = "ask_first"
+
     const val SINGLE_USE = "One approval lets through only the next matching action, and that action uses it up whether it succeeds or not."
     const val OWN_APP = "own_app"
     const val PAYMENT_TAKEOVER = "The user completes payment with their own hands; do not use request_confirmation: after opening the payment page, call hand_to_user(reason=payment), " +
@@ -75,6 +78,13 @@ internal object Refusals {
     fun unavailable(): JsonObject = buildJsonObject {
         put("ok", false); put("error", "approval_unavailable"); put("message", Feedback["approval.unavailable"])
         put("executed", false); put("recoverable", false); put("counts_as_failure", false)
+    }
+
+    /** The owner wants to be asked first. A single step shows the card by itself, so the model only has to do it alone, or again. */
+    fun askFirst(code: String, hit: Irreversible): JsonObject = buildJsonObject {
+        put("ok", false); put("error", code); put(ASK_FIRST, true); put("action", hit.action.name); put("matched", hit.matched)
+        put("message", Feedback[if (code == "confirmation_mismatch") "ask_first.changed" else "ask_first.alone"])
+        put("executed", false); put("recoverable", true); put("counts_as_failure", false)
     }
 
     private fun required(hit: Irreversible) = buildJsonObject {

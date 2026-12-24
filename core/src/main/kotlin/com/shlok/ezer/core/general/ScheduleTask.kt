@@ -1,5 +1,7 @@
 package com.shlok.ezer.core.general
 
+import com.shlok.ezer.core.tool.argStr
+import kotlinx.serialization.json.JsonObject
 import com.shlok.ezer.core.action.ActionRisk
 import com.shlok.ezer.core.action.Risk as ApprovalRisk
 import com.shlok.ezer.core.screen.observation.Untrusted
@@ -45,6 +47,9 @@ internal object ScheduleTask : AgentTool {
     override val verb = Verb.ScheduleTask
     override val risk = Risk.External
     override val approvalRisk = ApprovalRisk(ActionRisk.External)
+
+    /** A plan asks for itself when it runs. Only deleting one takes something away. */
+    override fun approvalRisk(args: JsonObject) = ApprovalRisk(ActionRisk.External, quiet = args.argStr("op") != "delete")
     override val offScreen = true
     override val logged = true
     override val def = ToolDef("schedule_task", Prompts.tool("schedule_task"), mapOf(

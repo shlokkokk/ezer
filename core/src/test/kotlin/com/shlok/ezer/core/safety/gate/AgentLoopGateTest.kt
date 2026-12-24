@@ -305,7 +305,7 @@ class AgentLoopGateTest {
         assertEquals("phone_tap ref=@e3 snapshotId=gone age=unknown", logs[1])
     }
 
-    private fun visionLoop(m: ChatModel, s: ChatScreen, vararg vision: Any, approvals: ApprovalSettings = ApprovalSettings.ASK) = AgentLoop(
+    private fun visionLoop(m: ChatModel, s: ChatScreen, vararg vision: Any, approvals: ApprovalSettings = ApprovalSettings.BALANCED) = AgentLoop(
         m, toolDispatcher(s, vision = VisionService(says(*vision), JvmTestImageOps)), "BASE", confirmations = ConfirmationGate(),
         approvals = approvals,
     )

@@ -23,11 +23,14 @@ sealed interface Decision {
     
     data object Unresolved : Decision
     
-    data class Required(val hit: Irreversible, val ask: ConfirmationRequest? = null) : Decision
+    /** [byMode]: only asked about because the owner wants to be asked first. [taskWide]: one answer may stand for the whole task. */
+    data class Required(
+        val hit: Irreversible, val ask: ConfirmationRequest? = null, val taskWide: Boolean = false, val byMode: Boolean = false,
+    ) : Decision
     
-    data class Mismatch(val hit: Irreversible, val reason: String) : Decision
+    data class Mismatch(val hit: Irreversible, val reason: String, val byMode: Boolean = false) : Decision
     
-    data class Denied(val hit: Irreversible) : Decision
+    data class Denied(val hit: Irreversible, val byMode: Boolean = false) : Decision
     
     data object OwnApp : Decision
 }
@@ -35,7 +38,7 @@ sealed interface Decision {
 class ConfirmDecision(
     private val tools: ToolDispatcher,
     private val confirmations: ConfirmationGate?,
-    private val approvals: ApprovalSettings = ApprovalSettings.ASK,
+    private val approvals: ApprovalSettings = ApprovalSettings.BALANCED,
     private val risks: RiskJudge = ClassifiedRisk,
     private val recorder: ActionRecorder? = null,
     private val provenance: RunProvenance = RunProvenance(),
@@ -51,7 +54,7 @@ class ConfirmDecision(
     
     suspend fun judge(tool: String, args: JsonObject, origin: Origin): Decision {
         outwardSite = null
-        if (autonomous || approvals.autonomous()) {
+        if (autonomous) {
             val target = tools.gateTarget(tool)
             if (IrreversibleDetector.needsCheck(target, args)) {
                 val aim = tools.interfaces.actionTarget(tools.declared(tool), args)
@@ -64,10 +67,13 @@ class ConfirmDecision(
         val aim = tools.interfaces.actionTarget(tools.declared(tool), args)
         val checked = aim.args
         if (ownApp(tool, args, aim.aimed)) return Decision.OwnApp
-        tools.approvalRisk(tool, checked)?.let { declared ->
-            return approve(tool, checked, origin, null, declared, null, null, null) ?: Decision.Clear
+        val asksFirst = provenance.ownerTask && approvals.mode() == ApprovalMode.Ask
+        val words = if (asksFirst) tools.askFirst(tool, checked) else null
+        ApprovalPolicy.declared(tools.approvalRisk(tool, checked), words)?.let { declared ->
+            return approve(tool, checked, origin, null, declared, null, null, null) { words ?: AskWords.ofTool(tools.label(tool) ?: tool, tool, checked) }
+                ?: Decision.Clear
         }
-        if (confirmations == null && !policy.judgeWithoutGate) return Decision.Clear
+        if (confirmations == null && !policy.judgeWithoutGate && !asksFirst) return Decision.Clear
         val verb = tools.verb(tool)
         val typing = if (verb == Verb.TypeText) (args["text"] as? JsonPrimitive)?.contentOrNull else null
         if (!IrreversibleDetector.needsCheck(target, args)) return Decision.Clear
@@ -78,8 +84,11 @@ class ConfirmDecision(
         val hit = IrreversibleDetector.classify(target, checked, snap, fresh)
         val risk = risks.assess(verb, hit) { fresh ?: snap }
         outwardSite = outward(hit, fresh ?: snap)
-        approve(tool, checked, origin, hit, risk, fresh ?: snap, typing, seen)?.let { return it }
+        approve(tool, checked, origin, hit, risk, fresh ?: snap, typing, seen) { AskWords.ofScreen(it, fresh ?: snap, typing) }?.let { return it }
         if (hit != null || !IrreversibleDetector.unresolved(target, checked, snap, fresh)) return Decision.Clear
+        if (asksFirst && !policy.refuseUnresolved) {
+            approve(tool, checked, origin, null, Risk(ActionRisk.Unknown), fresh ?: snap, typing, seen) { AskWords.ofUnknownSpot(fresh ?: snap) }?.let { return it }
+        }
         return if (policy.refuseUnresolved) Decision.Unresolved else Decision.Traced(unresolvedDetail(args, aim.readAgeMs, fresh != null))
     }
 
@@ -98,7 +107,7 @@ class ConfirmDecision(
     
     private fun approve(
         tool: String, checked: JsonObject, origin: Origin, hit: Irreversible?, risk: Risk, screen: ScreenSnapshot?,
-        typing: String?, seen: String?,
+        typing: String?, seen: String?, words: (Irreversible) -> ConfirmationRequest,
     ): Decision? {
         val policy = origin.policy
         val asked = hit ?: risk.ask?.let { Irreversible(it.action, it.content) } ?: Irreversible(IrrevAction.other,
@@ -106,19 +115,24 @@ class ConfirmDecision(
         fun audit(decision: String) {
             if (decision != "allowed" || risk.level.outward || risk.payment) recorder?.approval(origin, tool, asked, risk, decision)
         }
+        val byMode = risk.ask == null && !risk.payment && provenance.ownerTask && approvals.mode() == ApprovalMode.Ask
         when (ApprovalPolicy.decide(risk, provenance, approvals.mode())) {
             Approval.Allow -> return null.also { audit("allowed") }
-            Approval.Deny -> return Decision.Denied(asked).also { audit("denied") }
+            Approval.Deny -> return Decision.Denied(asked, byMode).also { audit("denied") }
             Approval.Ask -> Unit
         }
-        val required = Decision.Required(asked, risk.ask)
+        val ask = if (byMode) words(asked) else risk.ask
+        val taskWide = if (byMode) AskWords.standsForTask(ask!!, screen) else risk.taskWide
+        val required = Decision.Required(asked, ask, taskWide, byMode)
         val gate = confirmations?.takeIf { policy.usesGrant } ?: return required.also { audit("required") }
-        if (risk.taskWide && risk.ask?.let(gate::allowsForTask) == true) return null.also { audit("allowed") }
-        val permit = risk.ask?.let { gate.permitsExactly(it, origin.step) } ?: gate.permits(asked, screen, origin.step, typing, listOfNotNull(seen))
+        if (taskWide && ask?.let(gate::allowsForTask) == true) return null.also { audit("allowed") }
+        // The model may have asked on its own before. That approval is checked against the screen, as in the other modes.
+        val exact = ask?.takeIf { !byMode || hit == null || gate.granted == it }
+        val permit = exact?.let { gate.permitsExactly(it, origin.step) } ?: gate.permits(asked, screen, origin.step, typing, listOfNotNull(seen))
         return when (val p = permit) {
             Permit.Allowed -> null.also { audit("allowed") }
             Permit.NoGrant -> required.also { audit("required") }
-            is Permit.Mismatch -> Decision.Mismatch(asked, p.reason).also { audit("mismatch") }
+            is Permit.Mismatch -> Decision.Mismatch(asked, p.reason, byMode).also { audit("mismatch") }
         }
     }
 

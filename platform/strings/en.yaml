@@ -101,7 +101,7 @@ confirm_order:
 confirm_submit:
   text: "Submit"
 confirm_other:
-  text: "Other action"
+  text: "Make a change"
 confirm_root:
   text: "Root command"
 confirm_root_where:
@@ -114,6 +114,9 @@ confirm_in_app:
   args: { app: text }
 confirm_target:
   text: "To: {target}"
+  args: { target: text }
+confirm_about:
+  text: "About: {target}"
   args: { target: text }
 confirm_content:
   text: "Content: {content}"

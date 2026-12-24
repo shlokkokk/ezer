@@ -58,4 +58,18 @@ class ConfirmationCopyTest {
         assertTrue(detail, detail.endsWith("x".repeat(300)))
         assertFalse(detail, "To:" in detail)
     }
+
+    /** Ezer does these itself, so there is no app to name, and nothing else on the screen shows what would be cut off. */
+    @Test fun whatEzerDoesItselfIsShownWhole() {
+        val r = ConfirmationRequest(IrrevAction.other, "", "Run command\ncommand: pm uninstall " + "x".repeat(300), null, "ezer:phone_command")
+        assertEquals("Needs your OK: Make a change", ConfirmationCopy.title(r))
+        val detail = ConfirmationCopy.detail(r, r.app)
+        assertFalse(detail, "ezer:" in detail)
+        assertTrue(detail, detail.endsWith("x".repeat(300)))
+    }
+
+    @Test fun onlyAMessageGoesToSomebody() {
+        assertTrue("To: Zhang San" in ConfirmationCopy.body(req(), "Chat"))
+        assertTrue("About: Delete this chat?" in ConfirmationCopy.body(req(action = IrrevAction.delete, target = "Delete this chat?"), "Chat"))
+    }
 }

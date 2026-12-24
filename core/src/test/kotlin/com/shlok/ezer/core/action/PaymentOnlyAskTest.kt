@@ -106,8 +106,8 @@ private fun FakeModel.result(i: Int): JsonObject =
     Json.parseToJsonElement(requests[i].last { it.role == Role.Tool }.parts.filterIsInstance<Part.ToolResult>().first().content).jsonObject
 private fun JsonObject.s(k: String) = this[k]!!.jsonPrimitive.content
 
-private class Settable(var auto: Boolean = false) : ApprovalSettings {
-    override fun autonomous() = auto
+private class Settable(var mode: ApprovalMode = ApprovalMode.Balanced) : ApprovalSettings {
+    override fun mode() = mode
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -226,19 +226,20 @@ class PaymentOnlyAskTest {
         assertEquals(listOf("@e3"), s.taps)
     }
 
-    @Test fun switchingToAutonomousMidRunStopsAskingEvenForPaymentFromTheNextStep() = runTest {
+    @Test fun autonomousStillAsksBeforeAPayment() = runTest {
         val s = Chat(page = checkoutPage)
         val approvals = Settable()
         val m = FakeModel(OBSERVE, tap("@e3"), tap("@e3"), FINISH)
         val flipping = object : ChatModel by m {
             override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply {
-                if (m.requests.size == 2) approvals.auto = true
+                if (m.requests.size == 2) approvals.mode = ApprovalMode.Autonomous
                 return m.complete(system, messages, tools)
             }
         }
         AgentLoop(flipping, toolDispatcher(s), "BASE", confirmations = ConfirmationGate(), approvals = approvals).run("t")
         assertEquals("confirmation_required", m.result(2).s("error"))
-        assertEquals(listOf("@e3"), s.taps)
+        assertEquals("confirmation_required", m.result(3).s("error"))
+        assertTrue(s.taps.isEmpty())
     }
 
     @Test fun batchStepsSendButStopAtPayment() = runTest {

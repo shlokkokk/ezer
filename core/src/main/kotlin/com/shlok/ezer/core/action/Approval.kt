@@ -11,7 +11,8 @@ enum class ActionRisk { Read, Change, External, Irreversible, Unknown;
     val outward: Boolean get() = this == External || this == Irreversible || this == Unknown
 }
 
-data class Risk(val level: ActionRisk, val payment: Boolean = false, val ask: ConfirmationRequest? = null) {
+/** [quiet]: it goes to the outside only to open, look up or do what the owner already agreed to, so [ApprovalMode.Ask] does not ask either. */
+data class Risk(val level: ActionRisk, val payment: Boolean = false, val ask: ConfirmationRequest? = null, val quiet: Boolean = false) {
     
     val taskWide: Boolean get() = ask != null && !payment
 }
@@ -23,13 +24,11 @@ enum class ConfirmChoice { Once, Task, Deny;
 
 fun interface ApprovalSettings {
     
-    fun autonomous(): Boolean
-
-    fun mode(): ApprovalMode = ApprovalMode.Balanced
+    fun mode(): ApprovalMode
 
     companion object {
         
-        val ASK = ApprovalSettings { false }
+        val BALANCED = ApprovalSettings { ApprovalMode.Balanced }
     }
 }
 
@@ -55,6 +54,10 @@ enum class ApprovalMode {
 }
 
 object ApprovalPolicy {
+    /** What a call says about itself. [askFirst] are its words for [ApprovalMode.Ask]: a call that has some is asked about there, however mild it calls itself. */
+    fun declared(own: Risk?, askFirst: ConfirmationRequest?): Risk? =
+        if (askFirst != null && own?.level?.outward != true) (own ?: Risk(ActionRisk.Irreversible)).copy(level = ActionRisk.Irreversible) else own
+
     fun decide(risk: Risk, run: RunProvenance = RunProvenance(), mode: ApprovalMode = ApprovalMode.Balanced): Approval {
         val byUser = run.origin == RunOrigin.Ui && run.attendance != Attendance.Unattended
         return when {
@@ -67,7 +70,7 @@ object ApprovalPolicy {
     }
 
     private fun asks(risk: Risk, byUser: Boolean, mode: ApprovalMode): Boolean = when (mode) {
-        ApprovalMode.Ask -> risk.ask != null || risk.level.outward
+        ApprovalMode.Ask -> risk.ask != null || risk.level.outward && !risk.quiet
         ApprovalMode.Balanced -> risk.ask != null
         // A question about something harmless exists only because the owner switched it on, such as asking before a picture is saved.
         ApprovalMode.Autonomous -> risk.ask != null && !(byUser && risk.level.outward)

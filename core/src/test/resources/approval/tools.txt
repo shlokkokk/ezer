@@ -1,0 +1,102 @@
+What Ask first does with a call. asks, by the screen: asks when the button or key says so, goes ahead: never asks.
+audio_generate                                                        goes ahead
+audio_save                                                            asks
+channel_send_owner                                                    goes ahead
+copy_device_file                                                      goes ahead
+copy_media_to_workspace                                               goes ahead
+do_each                                                               goes ahead
+edit_file                                                             goes ahead
+ezer_confirm_login                                                    goes ahead
+ezer_copy                                                             goes ahead
+ezer_favorites                                                        goes ahead
+ezer_login_site                                                       goes ahead
+ezer_notify                                                           goes ahead
+ezer_open_file                                                        goes ahead
+ezer_open_in_browser                                                  goes ahead
+ezer_open_screen                                                      goes ahead
+ezer_search_in_browser                                                goes ahead
+hand_to_user                                                          goes ahead
+image_edit                                                            goes ahead
+image_generate                                                        goes ahead
+image_save                                                            asks
+job_stop                                                              goes ahead
+miniapp_run                                                           goes ahead
+miniapp_save                                                          goes ahead
+miniapp_undo                                                          goes ahead
+phone_add_calendar_event                                              goes ahead
+phone_app_after_task                                                  goes ahead
+phone_back                                                            goes ahead
+phone_calendar_bulk_insert                                            goes ahead
+phone_call_answer                                                     goes ahead
+phone_call_dial                                                       goes ahead
+phone_call_hangup                                                     goes ahead
+phone_call_takeover                                                   goes ahead
+phone_clear_text                                                      goes ahead
+phone_collect                                                         goes ahead
+phone_data_write {"kind":"sms_insert"}                                goes ahead
+phone_data_write {"kind":"sms_mark_read"}                             goes ahead
+phone_data_write {"kind":"sms_delete"}                                asks
+phone_data_write {"kind":"call_log_delete"}                           asks
+phone_data_write {"kind":"contact_save"}                              goes ahead
+phone_data_write {"kind":"contact_delete"}                            asks
+phone_data_write {"kind":"calendar_save"}                             goes ahead
+phone_data_write {"kind":"calendar_delete"}                           asks
+phone_data_write {"kind":"health_write"}                              goes ahead
+phone_data_write {"kind":"clipboard"}                                 goes ahead
+phone_data_write {"kind":"system_setting"}                            asks
+phone_data_write {"kind":"toggle"}                                    goes ahead
+phone_data_write {"kind":"app"}                                       asks
+phone_data_write {"kind":"screen"}                                    goes ahead
+phone_diagnose                                                        goes ahead
+phone_dialog                                                          goes ahead
+phone_find                                                            goes ahead
+phone_gesture                                                         goes ahead
+phone_launch_app                                                      goes ahead
+phone_open_link                                                       goes ahead
+phone_present_to_user                                                 goes ahead
+phone_press_key                                                       by the screen
+phone_run                                                             goes ahead
+phone_scroll                                                          by the screen
+phone_set_alarm                                                       goes ahead
+phone_set_timer                                                       goes ahead
+phone_set_wheel                                                       goes ahead
+phone_share_audio                                                     goes ahead
+phone_share_image                                                     goes ahead
+phone_share_text                                                      goes ahead
+phone_share_video                                                     goes ahead
+phone_show_alarms                                                     goes ahead
+phone_swipe                                                           by the screen
+phone_system_command {"command":"dumpsys battery"}                    goes ahead
+phone_system_command {"command":"pm uninstall com.x"}                 asks
+phone_take_user_app                                                   goes ahead
+phone_tap                                                             by the screen
+phone_type_text                                                       by the screen
+root_run_command {"command":"ls /data"}                               goes ahead
+root_run_command {"command":"rm /data/x"}                             asks
+run_bundled_script                                                    goes ahead
+run_command                                                           goes ahead
+schedule_task {"op":"create"}                                         goes ahead
+schedule_task {"op":"delete"}                                         asks
+settings_set                                                          asks
+share_file                                                            goes ahead
+sms_send {"to":"10086","text":"hi"}                                   asks
+spawn_agent                                                           goes ahead
+update_device_directory_description                                   goes ahead
+video_generate                                                        goes ahead
+video_save                                                            goes ahead
+web_back                                                              goes ahead
+web_clear_text                                                        goes ahead
+web_diagnose                                                          goes ahead
+web_interact                                                          by the screen
+web_keep_open                                                         goes ahead
+web_navigate                                                          goes ahead
+web_press_key                                                         by the screen
+web_script                                                            goes ahead
+web_scroll                                                            by the screen
+web_site_mode                                                         goes ahead
+web_swipe                                                             by the screen
+web_tabs                                                              goes ahead
+web_tap                                                               by the screen
+web_type_text                                                         by the screen
+web_upload                                                            asks
+write_file                                                            goes ahead

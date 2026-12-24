@@ -101,7 +101,7 @@ private class CallAgentTool(
                 "dial" -> {
                     val (number, simId, task) = dialArgs(a)
                     if (preauthorizedCallNumber != null && samePhoneNumber(number, preauthorizedCallNumber)) {
-                        return ApprovalRisk(ActionRisk.External)
+                        return ApprovalRisk(ActionRisk.External, quiet = true)
                     }
                     val content = buildString {
                         append(label).append(' ').append(number).append(" (SIM ").append(simId ?: "auto-selected when only one is available").append(')')
@@ -114,7 +114,8 @@ private class CallAgentTool(
                     }
                     ConfirmationRequest(IrrevAction.other, number, content, null, capability)
                 }
-                "answer", "hangup" -> return ApprovalRisk(ActionRisk.Irreversible)
+                // A call does not wait for an answer on a card, and both belong to a call the owner asked for.
+                "answer", "hangup" -> return ApprovalRisk(ActionRisk.Irreversible, quiet = true)
                 else -> null
             }
         } catch (_: ArgError) {

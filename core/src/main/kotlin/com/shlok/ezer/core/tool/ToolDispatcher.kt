@@ -357,6 +357,10 @@ class ToolDispatcher internal constructor(
     fun approvalRisk(name: String, args: JsonObject = JsonObject(emptyMap())): com.shlok.ezer.core.action.Risk? =
         registry.declared(name)?.approvalRisk(args)
 
+    fun label(name: String): String? = registry.declared(name)?.label
+
+    fun askFirst(name: String, args: JsonObject): com.shlok.ezer.core.safety.gate.ConfirmationRequest? = registry.declared(name)?.askFirst(args)
+
     
     
     fun noteUserScreen(screen: com.shlok.ezer.core.screen.user.UserScreen) {

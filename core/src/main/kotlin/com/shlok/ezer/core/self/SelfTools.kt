@@ -154,7 +154,7 @@ internal object EzerOpenInBrowser : SelfTool {
     override val verb = Verb.SelfOpenBrowser
     override val label = "Open in your browser"
     override val risk = Risk.External
-    override val approvalRisk = ApprovalRisk(ActionRisk.External)
+    override val approvalRisk = ApprovalRisk(ActionRisk.External, quiet = true)
     override val logged = true
     override val def = ToolDef(
         "ezer_open_in_browser",
@@ -187,7 +187,7 @@ internal object EzerSearchInBrowser : SelfTool {
     override val verb = Verb.SelfSearch
     override val label = "Search in your browser"
     override val risk = Risk.External
-    override val approvalRisk = ApprovalRisk(ActionRisk.External)
+    override val approvalRisk = ApprovalRisk(ActionRisk.External, quiet = true)
     override val logged = true
     override val def = ToolDef(
         "ezer_search_in_browser",
@@ -269,7 +269,7 @@ internal object EzerLoginSite : SelfTool {
     override val verb = Verb.SelfLogin
     override val label = "Sign in to a site"
     override val risk = Risk.External
-    override val approvalRisk = ApprovalRisk(ActionRisk.External)
+    override val approvalRisk = ApprovalRisk(ActionRisk.External, quiet = true)
     override val logged = true
     override val def = ToolDef(
         "ezer_login_site",

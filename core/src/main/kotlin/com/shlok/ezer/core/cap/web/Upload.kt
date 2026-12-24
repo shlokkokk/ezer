@@ -1,5 +1,8 @@
 package com.shlok.ezer.core.cap.web
 
+import com.shlok.ezer.core.safety.gate.ConfirmationRequest
+import com.shlok.ezer.core.safety.gate.IrrevAction
+import com.shlok.ezer.core.action.AskWords
 import com.shlok.ezer.core.safety.gate.GateTarget
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.prompt.Prompts
@@ -38,6 +41,8 @@ internal object Upload : WebTool {
                 put("minItems", 1); put("maxItems", UPLOAD_MAX_FILES); put("items", buildJsonObject { put("type", "string") })
             },
         ), listOf("ref", "snapshotId", "paths"))
+
+    override fun askFirst(args: JsonObject) = ConfirmationRequest(IrrevAction.submit, "", AskWords.lines(label, JsonObject(args.filterKeys { it == "paths" })), null, "ezer:web")
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val ref = a.ref()!!

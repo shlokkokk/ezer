@@ -652,6 +652,15 @@ No detailed record of this turn is kept any more (only recent tasks keep one); w
 ## approval.unavailable
 This step needs the user's OK, or is not done for a task started from here, and nobody can be asked in this run, so it was not run. Do not try it another way; finish the rest and say in your answer which step was not done and that it is waiting for the user.
 
+## ask_first.alone
+The user wants to be asked before a step like this, and this one was not run, nor anything after it. Do it on its own as a single tool call: the user is asked by itself then. Do not ask in text.
+
+## ask_first.in_steps
+Step {{step}} of {{of}} ({{what}}) was not run, nor the steps after it: the user wants to be asked before a step like this. Do it on its own as a single tool call: the user is asked by itself then. Do not ask in text.
+
+## ask_first.changed
+The screen changed while the user was being asked, so the step was not run. Look at the screen, then do it again if it is still right: the user is asked again.
+
 ## root.denied
 su refused to run the command: root access for Ezer was denied or taken back in the root manager. Do not try again; tell the user, or do the task without root.
 

@@ -112,7 +112,7 @@ class AgentLoop(
     
     internal val confirmations: ConfirmationGate? = ConfirmationGate(),
     
-    internal val approvals: ApprovalSettings = ApprovalSettings.ASK,
+    internal val approvals: ApprovalSettings = ApprovalSettings.BALANCED,
     
     confirmTimeoutMs: Long? = null,
     
@@ -696,8 +696,8 @@ class AgentLoop(
                     recordReply(Redactor.args(tools.verb(first.name), first.argsJson, secretField = true))
                 }
 
-                override suspend fun approve(request: ConfirmationRequest, taskWide: Boolean): ToolExecution =
-                    user.confirm(Outcome.Confirm(request, request.app, taskWide, payment = false), step, running)
+                override suspend fun approve(request: ConfirmationRequest, taskWide: Boolean, byMode: Boolean): ToolExecution =
+                    user.confirm(Outcome.Confirm(request, request.app, taskWide, payment = false, byMode), step, running)
             })
             val ran = when (action) {
                 is ActionOutcome.Cancelled -> return TaskState.Cancelled

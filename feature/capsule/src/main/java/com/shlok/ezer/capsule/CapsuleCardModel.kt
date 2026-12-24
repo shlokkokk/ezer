@@ -144,7 +144,7 @@ object CapsuleCards {
             is TaskState.WaitingConfirmation -> (ex?.status as? ExchangeStatus.NeedsConfirmation)
                 ?.let { CardContent.Confirm(it.title, it.body, it.key, it.taskWide) }
                 ?: CardContent.Confirm(
-                    ConfirmationCopy.title(s.request), ConfirmationCopy.detail(s.request, s.request.app),
+                    ConfirmationCopy.title(s.request), ConfirmationCopy.detail(s.request, s.copyName ?: s.request.app),
                     ConfirmationNotifier.requestKey(s), s.taskWide,
                 )
             is TaskState.WaitingInput -> CardContent.Question(s.prompt.trim(), s.options.orEmpty().filter(String::isNotBlank))

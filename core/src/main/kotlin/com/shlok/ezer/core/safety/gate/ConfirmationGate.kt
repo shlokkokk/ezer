@@ -33,16 +33,20 @@ class ConfirmationGate {
     private val declined = mutableSetOf<Pair<IrrevAction, String>>()
     
     private var pendingTaskWide = false
+    private var pendingAlone = false
+    private val declinedAlone = mutableSetOf<ConfirmationRequest>()
     
     private val taskGrants = mutableSetOf<SameKind>()
 
     
-    @Synchronized fun declare(req: ConfirmationRequest, foregroundApp: String?, taskWide: Boolean = false): DeclareResult {
+    /** [alone]: a no counts for exactly this request. Otherwise it counts for the same action anywhere in the app. */
+    @Synchronized fun declare(req: ConfirmationRequest, foregroundApp: String?, taskWide: Boolean = false, alone: Boolean = false): DeclareResult {
         if (req.action == IrrevAction.pay) return DeclareResult.Unsupported
-        if (req.action to req.app in declined) return DeclareResult.Declined
+        if (req in declinedAlone || !alone && req.action to req.app in declined) return DeclareResult.Declined
         if (foregroundApp == null || foregroundApp != req.app) return DeclareResult.Mismatch
         pending = req
         pendingTaskWide = taskWide
+        pendingAlone = alone
         return DeclareResult.Pending
     }
 
@@ -59,7 +63,7 @@ class ConfirmationGate {
         val req = pending ?: return
         pending = null
         if (!choice.approved) {
-            declined += req.action to req.app
+            if (pendingAlone) declinedAlone += req else declined += req.action to req.app
             return
         }
         if (choice == ConfirmChoice.Task && pendingTaskWide) taskGrants += sameKind(req) else grant = req
@@ -111,6 +115,7 @@ class ConfirmationGate {
         pending = null
         grant = null
         declined.clear()
+        declinedAlone.clear()
         taskGrants.clear()
     }
 

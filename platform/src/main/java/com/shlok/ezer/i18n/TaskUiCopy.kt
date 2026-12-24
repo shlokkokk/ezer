@@ -104,17 +104,22 @@ object ConfirmationUiCopy {
 
     private fun root(r: ConfirmationRequest) = r.app == ROOT_CONFIRM_APP
 
+    /** Ezer does it itself, without an app on a screen: there is no app to name, and nothing else shows what is cut off. */
+    private fun own(r: ConfirmationRequest) = r.app.startsWith("ezer:")
+
     fun title(r: ConfirmationRequest) = S.platform.confirmTitle(action = if (root(r)) S.platform.confirmRoot else actionLabel(r.action))
 
     fun body(r: ConfirmationRequest, appName: String): String = fields(r, appName, CONTENT_MAX).joinToString(" · ")
 
-    fun detail(r: ConfirmationRequest, appName: String): String = fields(r, appName, if (root(r)) Int.MAX_VALUE else DETAIL_MAX).joinToString("\n")
+    fun detail(r: ConfirmationRequest, appName: String): String = fields(r, appName, if (root(r) || own(r)) Int.MAX_VALUE else DETAIL_MAX).joinToString("\n")
 
     private fun fields(r: ConfirmationRequest, appName: String, contentMax: Int): List<String> {
         val content = plain(r.content).let { if (it.length > contentMax) it.takeWhole(contentMax) + "…" else it }
         return listOfNotNull(
-            S.platform.confirmInApp(app = if (root(r)) S.platform.confirmRootWhere else plain(appName)),
-            plain(r.target).takeIf { it.isNotEmpty() }?.let { S.platform.confirmTarget(target = it) },
+            if (own(r)) null else S.platform.confirmInApp(app = if (root(r)) S.platform.confirmRootWhere else plain(appName)),
+            plain(r.target).takeIf { it.isNotEmpty() }?.let {
+                if (r.action == IrrevAction.send) S.platform.confirmTarget(target = it) else S.platform.confirmAbout(target = it)
+            },
             content.takeIf { it.isNotEmpty() }?.let { S.platform.confirmContent(content = it) },
             r.amount?.let(::plain)?.takeIf { it.isNotEmpty() }?.let { S.platform.paymentAmount(amount = it) },
         )

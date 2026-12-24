@@ -1,6 +1,7 @@
 package com.shlok.ezer.core.tool
 
 import com.shlok.ezer.core.screen.observation.Observation
+import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.GateTarget
 import com.shlok.ezer.core.action.Risk as ApprovalRisk
 import kotlinx.serialization.json.JsonObject
@@ -83,6 +84,12 @@ internal interface AgentTool : ToolInfo {
     val approvalRisk: ApprovalRisk? get() = null
     
     fun approvalRisk(args: JsonObject): ApprovalRisk? = approvalRisk
+
+    /**
+     * What the owner reads in [com.shlok.ezer.core.action.ApprovalMode.Ask] before this call runs. For calls that send, delete or change
+     * something without a button on the screen that says so. Null: nothing to ask, or the screen or [approvalRisk] says it.
+     */
+    fun askFirst(args: JsonObject): ConfirmationRequest? = null
     val concurrency: Concurrency get() = Concurrency.Serial
     
     val gateTarget: GateTarget? get() = null

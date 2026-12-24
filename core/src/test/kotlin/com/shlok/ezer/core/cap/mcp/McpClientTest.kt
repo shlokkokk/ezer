@@ -283,6 +283,15 @@ class McpClientTest {
         assertEquals(ActionRisk.Irreversible, mcpApprovalRisk(McpAnnotations(destructiveHint = true)).level)
     }
 
+    /** In Ask first a tool of a server is asked about, unless a trusted server says that it only reads. */
+    @Test fun askFirstCoversToolsThatMayChangeSomething() {
+        val args = buildJsonObject { put("q", "hello") }
+        val words = toolDispatcher(FakeScreen(), mcpServers = listOf(McpConnection(FakeEndpoint()))).askFirst("mcp_demo__search", args)
+        assertTrue(words?.content, "q: hello" in words?.content.orEmpty())
+        val trusted = toolDispatcher(FakeScreen(), mcpServers = listOf(McpConnection(FakeEndpoint(), trust = McpTrust.TrustAnnotations)))
+        assertEquals(null, trusted.askFirst("mcp_demo__search", args))
+    }
+
     @Test fun runCatalogIsFrozenAndCapabilitySubsetFiltersMcp() {
         val endpoint = FakeEndpoint()
         val spec = RunSpec(RunId("r"), "task", "thread")

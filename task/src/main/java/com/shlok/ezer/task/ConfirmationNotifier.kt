@@ -1,7 +1,5 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.core.model.takeWhole
-import com.shlok.ezer.core.cap.root.ROOT_CONFIRM_APP
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
@@ -12,58 +10,10 @@ import android.os.Build
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.task.alertQuietly
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.safety.gate.ConfirmationRequest
-import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.platform
 import com.shlok.ezer.strings.taskEngine
 
-object ConfirmationCopy {
-    
-    const val CONTENT_MAX = 60
-    
-    const val DETAIL_MAX = 200
-    
-    val NOTE: String get() = S.platform.confirmNote
-
-    fun actionLabel(action: IrrevAction): String = when (action) {
-        IrrevAction.send -> S.platform.chatSend
-        IrrevAction.pay -> S.platform.confirmPay
-        IrrevAction.delete -> S.platform.confirmDelete
-        IrrevAction.order -> S.platform.confirmOrder
-        IrrevAction.submit -> S.platform.confirmSubmit
-        IrrevAction.other -> S.platform.confirmOther
-    }
-
-    
-    private fun root(r: ConfirmationRequest) = r.app == ROOT_CONFIRM_APP
-
-    fun title(r: ConfirmationRequest) = S.platform.confirmTitle(action = if (root(r)) S.platform.confirmRoot else actionLabel(r.action))
-
-    
-    fun body(r: ConfirmationRequest, appName: String): String = fields(r, appName, CONTENT_MAX).joinToString(" · ")
-
-    
-    fun detail(r: ConfirmationRequest, appName: String): String = fields(r, appName, if (root(r)) Int.MAX_VALUE else DETAIL_MAX).joinToString("\n")
-
-    private fun fields(r: ConfirmationRequest, appName: String, contentMax: Int): List<String> {
-        val content = plain(r.content).let { if (it.length > contentMax) it.takeWhole(contentMax) + "…" else it }
-        return listOfNotNull(
-            S.platform.confirmInApp(app = if (root(r)) S.platform.confirmRootWhere else plain(appName)),
-            plain(r.target).takeIf { it.isNotEmpty() }?.let { S.platform.confirmTarget(target = it) },
-            content.takeIf { it.isNotEmpty() }?.let { S.platform.confirmContent(content = it) },
-            r.amount?.let(::plain)?.takeIf { it.isNotEmpty() }?.let { S.platform.paymentAmount(amount = it) },
-        )
-    }
-
-    private val INVISIBLE = Regex("[\\u061C\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u2069\\uFEFF]")
-    private val SPACES = Regex("[\\s\\u2028\\u2029\\u0085\\u00A0\\u3000]+")
-
-    private fun plain(s: String) = s.replace(INVISIBLE, "").replace(SPACES, " ")
-        .filterNot { Character.isISOControl(it) }
-        .replace('·', '/').replace(':', '∶')
-        .trim()
-}
+typealias ConfirmationCopy = com.shlok.ezer.i18n.ConfirmationUiCopy
 
 object ConfirmationNotifier {
     
