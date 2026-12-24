@@ -17,6 +17,9 @@ import kotlinx.serialization.json.contentOrNull
 
 enum class RunOutcome(val wire: String) {
     Done("done"), Partial("partial"), NotPossible("not_possible"),
+
+    /** The user only wanted to see what would happen. No model says this. */
+    Preview("preview"),
     
     Unknown("unknown");
 
@@ -87,7 +90,7 @@ class OutcomeJudge(
         private fun of(json: String): JudgedOutcome? {
             val o = runCatching { Json.parseToJsonElement(json) as? JsonObject }.getOrNull() ?: return null
             val outcome = RunOutcome.ofWire((o["outcome"] as? JsonPrimitive)?.contentOrNull?.trim()?.lowercase())
-                ?.takeIf { it != RunOutcome.Unknown } ?: return null
+                ?.takeIf { it != RunOutcome.Unknown && it != RunOutcome.Preview } ?: return null
             return JudgedOutcome(outcome, (o["reason"] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty())
         }
     }

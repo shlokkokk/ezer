@@ -17,5 +17,5 @@ class TaskApprovalTest {
     }
 
     @Test fun modesGoFromAskingMostToAskingLeast() =
-        assertEquals(listOf("Ask", "Balanced", "Autonomous"), ApprovalMode.entries.map { it.name })
+        assertEquals(listOf("Preview", "Ask", "Balanced", "Autonomous"), ApprovalMode.entries.map { it.name })
 }

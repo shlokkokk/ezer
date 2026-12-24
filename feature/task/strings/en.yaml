@@ -779,3 +779,8 @@ receipt_undone:
   text: "Undone"
 receipt_undo_failed:
   text: "Could not undo. It may be changed or gone already."
+receipt_would:
+  text: "Would do: {what}"
+  args: { what: text }
+outcome_preview:
+  text: "Preview, nothing was done"

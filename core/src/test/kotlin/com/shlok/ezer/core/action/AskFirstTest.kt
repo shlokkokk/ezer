@@ -5,8 +5,10 @@ import com.shlok.ezer.core.agent.FakeModel
 import com.shlok.ezer.core.agent.SpeedFlags
 import com.shlok.ezer.core.agent.SystemPrompt
 import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.agent.previewOnly
 import com.shlok.ezer.core.agent.startNothingMore
 import com.shlok.ezer.core.assembly.allTools
+import com.shlok.ezer.core.assembly.knownTools
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
@@ -21,6 +23,9 @@ import com.shlok.ezer.core.run.RunInbox
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.run.RunSpec
+import com.shlok.ezer.core.run.record.Receipt
+import com.shlok.ezer.core.run.record.RunEvent
+import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.screen.uistate.ActionResult
@@ -293,5 +298,67 @@ class AskFirstTest {
         assertEquals(TaskState.Cancelled, l.run("t"))
         assertEquals(emptyList<String>(), s.taps)
         assertEquals("And the model is not asked again", 2, script.requests.size)
+    }
+}
+
+/** [ApprovalMode.Preview]: everything is prepared and nothing is done. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class PreviewRunTest {
+    private val events = mutableListOf<RunEvent>()
+
+    private fun loop(m: FakeModel, s: Page, approvals: ApprovalSettings = TaskApproval { ApprovalMode.Preview }) =
+        AgentLoop(m, toolDispatcher(s), "BASE", confirmations = ConfirmationGate(), approvals = approvals, flags = SpeedFlags(batchSteps = true),
+            sink = object : RunSink { override fun event(e: RunEvent) { events += e } })
+
+    private suspend fun TestScope.run(l: AgentLoop) {
+        val run = async { l.run("t") }
+        advanceUntilIdle()
+        assertFalse("A preview never waits for an answer", l.state.value is TaskState.WaitingConfirmation)
+        run.await()
+    }
+
+    private val receipt get() = Receipt.of(events, knownTools())
+
+    @Test fun aMessageIsNotedAndNotSent() = runTest {
+        val s = Page(chatWith("Pari")); val m = FakeModel(LOOK, tap("@e3"), DONE)
+        val l = loop(m, s)
+        run(l)
+        assertTrue(s.taps.isEmpty())
+        assertEquals("preview_only", m.answerTo(2).s("error"))
+        val line = receipt.lines.single()
+        assertEquals(listOf(Receipt.Kind.Sent, Receipt.Result.Previewed, "Pari", "See you tomorrow"), listOf(line.kind, line.result, line.to, line.what))
+        assertTrue(l.previewOnly)
+        assertTrue(events.any { it is RunEvent.State && it.name == RunEvent.State.PREVIEW })
+    }
+
+    @Test fun nothingInsideSeveralStepsGoesOutEither() = runTest {
+        val s = Page(chatWith("Pari"))
+        run(loop(FakeModel(LOOK, call("do_steps", """{"steps":[{"tool":"phone_tap","args":{"ref":"@e4","snapshotId":"s1"}},{"tool":"phone_tap","args":{"ref":"@e3","snapshotId":"s1"}}]}"""), DONE), s))
+        assertFalse("@e3" in s.taps)
+    }
+
+    @Test fun theWayThereIsDoneForReal() = runTest {
+        val s = Page(chatWith("Pari"))
+        run(loop(FakeModel(LOOK, tap("@e4"), DONE), s))
+        assertEquals(listOf("@e4"), s.taps)
+        assertTrue(receipt.lines.isEmpty())
+    }
+
+    @Test fun aDeletionIsNotDone() = runTest {
+        val s = Page(question)
+        run(loop(FakeModel(LOOK, tap("@e3"), DONE), s))
+        assertTrue(s.taps.isEmpty())
+        assertEquals(Receipt.Kind.Deleted, receipt.lines.single().kind)
+    }
+
+    /** Switched on in the middle: nothing more goes out, but the task had been a real one. */
+    @Test fun aTaskThatBecomesAPreviewIsNotCalledOne() = runTest {
+        var now = ApprovalMode.Balanced
+        val s = Page(chatWith("Pari"))
+        val l = loop(FakeModel(LOOK, tap("@e3"), DONE), s, approvals = TaskApproval { now })
+        now = ApprovalMode.Preview
+        run(l)
+        assertTrue(s.taps.isEmpty())
+        assertFalse(l.previewOnly)
     }
 }

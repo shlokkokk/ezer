@@ -99,7 +99,7 @@ internal class RunTeardown(
     suspend fun settleOutcome(end: TaskState, conversations: ConversationAccess): JudgedOutcome? {
         val k = kit() ?: return null
         if (end !is TaskState.Succeeded || !k.agent.handsOn) return null
-        val judged = OutcomeJudge(k.light ?: k.model, k.model).judge(k.agent.taskText ?: goal, end.answer, k.priorTurns)
+        val judged = if (k.agent.previewOnly) JudgedOutcome(RunOutcome.Preview) else OutcomeJudge(k.light ?: k.model, k.model).judge(k.agent.taskText ?: goal, end.answer, k.priorTurns)
         val runId = state._runId.value
         if (runId != null) withContext(Dispatchers.IO) {
             k.runRecords?.append(runId, judged.event(System.currentTimeMillis()))
@@ -118,6 +118,7 @@ internal class RunTeardown(
     suspend fun learnAfter(end: TaskState, outcome: RunOutcome?, conversations: ConversationAccess) {
         rememberTask()
         val k = kit() ?: return
+        if (k.agent.previewOnly) return
         val runId = state._runId.value
         val learning = RunLearning(
             k.switches, k.memory, memoryRuntime.skills(), k.catalog,

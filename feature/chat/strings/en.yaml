@@ -907,3 +907,9 @@ stop_all_body:
   critical: true
 stop_all_yes:
   text: "Stop all"
+preview_done:
+  text: "Only a preview. Nothing was sent or changed."
+preview_do_it:
+  text: "Do it now"
+preview_do_it_text:
+  text: "Do it now, for real."

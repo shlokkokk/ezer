@@ -1,6 +1,8 @@
 package com.shlok.ezer.core.run.record
 
 import com.shlok.ezer.core.action.ActionRisk
+import com.shlok.ezer.core.action.ConfirmDecision.Companion.STAYS
+import com.shlok.ezer.core.action.PREVIEWED
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Place
@@ -25,8 +27,8 @@ data class Receipt(val lines: List<Line>, val opened: List<Place>) {
 
     enum class Kind { Sent, Submitted, Ordered, Paid, Deleted, Outside, Changed, Remembered, Scheduled, ByUser }
 
-    /** [Unsure]: it ran, and nothing on the screen changed. Saying "sent" would be a guess. */
-    enum class Result { Done, Unsure, Failed, Refused }
+    /** [Unsure]: it ran, and nothing on the screen changed. Saying "sent" would be a guess. [Previewed]: only a preview, so it was not done. */
+    enum class Result { Done, Unsure, Failed, Refused, Previewed }
 
     /** Only what can really be taken back: a sent message cannot. */
     sealed interface Undo {
@@ -48,6 +50,8 @@ data class Receipt(val lines: List<Line>, val opened: List<Place>) {
                 is RunEvent.Observed -> if (e.kind == ObsKind.Read.wire && e.place?.kind in SEEN) { place = e.place; opened += e.place!! }
                 is RunEvent.Confirmation -> {
                     if (e.decision == null || e.decision in APPROVED) target = e.target?.takeIf(String::isNotBlank)?.let { lines.size to it }
+                    if (e.decision == PREVIEWED) lines += Line(if (tools.verb(e.tool) in STAYS) Kind.Changed else kindOf(e.action, e.amount != null), Result.Previewed,
+                        e.atMs, e.tool, e.content, e.target, place)
                     if (e.decision in SAID_NO) lines += Line(kindOf(e.action, false), Result.Refused, e.atMs, null, e.content, e.target, place)
                 }
                 is RunEvent.Approval -> {

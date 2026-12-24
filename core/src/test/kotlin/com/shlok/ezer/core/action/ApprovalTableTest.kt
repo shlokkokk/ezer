@@ -46,7 +46,7 @@ class ApprovalTableTest {
         val today = ApprovalPolicy.decide(risk, run)
         for (mode in ApprovalMode.entries) {
             val decided = ApprovalPolicy.decide(risk, run, mode)
-            if (risk.payment || !run.ownerTask) assertEquals("$mode $run $risk", today, decided)
+            if (risk.payment || !run.ownerTask) assertTrue("$mode $run $risk", decided == today || mode == ApprovalMode.Preview && decided == Approval.Preview)
             if (run.origin != RunOrigin.Ui || run.attendance == Attendance.Unattended) {
                 assertTrue("$mode gives $run more than today for $risk", today == Approval.Allow || decided != Approval.Allow)
             }
@@ -58,6 +58,14 @@ class ApprovalTableTest {
         val today = ApprovalPolicy.decide(risk, run)
         if (today != Approval.Allow) assertEquals("Ask $run $risk", today, ApprovalPolicy.decide(risk, run, ApprovalMode.Ask))
         if (today == Approval.Allow) assertEquals("Autonomous $run $risk", today, ApprovalPolicy.decide(risk, run, ApprovalMode.Autonomous))
+    }
+
+    /** A preview does nothing Ask would ask about, and never waits for an answer. Tasks from elsewhere are asked about instead. */
+    @Test fun aPreviewDoesNothingThatAskWouldAskAbout() = everyCase { risk, run ->
+        val asked = ApprovalPolicy.decide(risk, run, ApprovalMode.Ask)
+        val decided = ApprovalPolicy.decide(risk, run, ApprovalMode.Preview)
+        val here = run.ownerTask && ApprovalPolicy.byUser(run)
+        assertEquals("$run $risk", if (here && asked != Approval.Allow) Approval.Preview else asked, decided)
     }
 
     private fun everyCase(check: (Risk, RunProvenance) -> Unit) {

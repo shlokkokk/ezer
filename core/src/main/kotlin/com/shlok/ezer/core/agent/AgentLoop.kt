@@ -273,7 +273,7 @@ class AgentLoop(
         emit(RunEvent.TaskStarted(now(), Redactor.text(task), model.name,
             origin = runProvenance.origin.takeIf { it != RunOrigin.Ui }?.name?.lowercase(),
             stepLimit = maxSteps.takeIf { it != Int.MAX_VALUE }))
-        personaLabel?.let { emit(RunEvent.State(now(), "persona", it)) }
+        noteStart()
         var end: TaskState? = null
         replay?.reset()
         lastEnd = null

@@ -1,6 +1,7 @@
 package com.shlok.ezer.core.action
 
 import com.shlok.ezer.core.run.record.StepTiming
+import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.Irreversible
 import com.shlok.ezer.core.run.record.Redactor
 import com.shlok.ezer.core.run.record.RunEvent
@@ -9,6 +10,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import com.shlok.ezer.core.tool.Verb
+
+/** The answer to a step of a preview: noted, not done. */
+const val PREVIEWED = "previewed"
 
 class ActionRecorder(
     private val sink: RunSink,
@@ -34,6 +38,12 @@ class ActionRecorder(
 
     fun confirmation(hit: Irreversible, decision: String) =
         event(RunEvent.Confirmation(clock(), hit.action.name, RunEvent.clip(Redactor.text(hit.matched)), null, null, decision))
+
+    fun previewed(tool: String, would: ConfirmationRequest) {
+        fun clean(s: String) = RunEvent.clip(Redactor.text(s))
+        event(RunEvent.Confirmation(clock(), would.action.name, clean(would.target).ifEmpty { null },
+            clean(would.content), would.amount?.let(::clean), PREVIEWED, tool))
+    }
 
     
     var lastChangeMark: Int? = null

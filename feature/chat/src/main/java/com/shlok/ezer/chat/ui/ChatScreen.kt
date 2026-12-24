@@ -414,6 +414,7 @@ fun ChatScreen(
                         )
                         if (setupRow == i) item("ps$i") { PhoneSetupLine(openPhoneSetup) }
                     }
+                    previewRow(ui, vm, check)
                     callMarkRows(calls.tail, highlightKey, reduceMotion)
                     deskNeedRows(ui.deskTasks.filter { it.taskId !in desk.carded }, highlightKey, reduceMotion, vm::answerDeskTask, vm::cancelDeskTask, vm)
                     if (setupRow == -1) item("phone-setup") { PhoneSetupLine(openPhoneSetup) }

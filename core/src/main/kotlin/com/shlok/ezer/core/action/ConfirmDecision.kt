@@ -35,6 +35,9 @@ sealed interface Decision {
     data class Mismatch(val hit: Irreversible, val reason: String, val byMode: Boolean = false) : Decision
     
     data class Denied(val hit: Irreversible, val byMode: Boolean = false) : Decision
+
+    /** [ApprovalMode.Preview]: [would] is what this step would have done. */
+    data class Preview(val hit: Irreversible, val would: ConfirmationRequest) : Decision
     
     data object OwnApp : Decision
 
@@ -68,7 +71,10 @@ class ConfirmDecision(
         val checked = aim.args
         if (ownApp(tool, args, aim.aimed)) return Decision.OwnApp
         outside(Irreversible(IrrevAction.other, tool)) { it.link(checked, policy.usesGrant) }?.let { return it }
-        val asksFirst = provenance.ownerTask && approvals.mode() == ApprovalMode.Ask
+        val mode = ApprovalPolicy.modeOf(approvals.mode(), provenance)
+        if (mode == ApprovalMode.Preview) stays(tool, checked)?.let { return it }
+        // A preview shows what asking first would show.
+        val asksFirst = provenance.ownerTask && mode <= ApprovalMode.Ask
         val words = if (asksFirst) tools.askFirst(tool, checked) else null
         tools.recipient(tool, checked)?.let { to ->
             person(Irreversible(IrrevAction.send, to.number)) { guard ->
@@ -129,6 +135,18 @@ class ConfirmDecision(
     private suspend fun outside(hit: Irreversible, check: suspend (OutsideGuard) -> Outside?): Decision? =
         if (!provenance.ownerTask) null else tools.outside?.let { check(it) }?.let { Decision.OutsideTarget(hit, it) }
 
+    /** What only changes this phone, and would still be there after a preview. A purchase the model wants to ask about ends here too. */
+    private fun stays(tool: String, args: JsonObject): Decision.Preview? {
+        val verb = tools.verb(tool)
+        fun arg(key: String) = (args[key] as? JsonPrimitive)?.contentOrNull.orEmpty()
+        val payment = verb == Verb.HandToUser && arg("reason") == "payment"
+        if (verb !in STAYS && verb != Verb.RequestConfirmation && !payment || verb == Verb.ScheduleTask && arg("op") == "list") return null
+        val action = if (payment) IrrevAction.pay else IrrevAction.entries.find { it.name == arg("action") && verb == Verb.RequestConfirmation } ?: IrrevAction.other
+        val would = if (verb in STAYS) AskWords.ofTool(tools.label(tool) ?: tool, tool, args)
+        else ConfirmationRequest(action, arg("target"), arg("content").ifEmpty { arg("item") }, arg("amount").ifEmpty { null }, arg("app"))
+        return Decision.Preview(Irreversible(action, tool), would)
+    }
+
     /** Whether the user saw a card about this step, with all of it. */
     private fun cards(risk: Risk) = ApprovalPolicy.decide(risk, provenance, approvals.mode()) == Approval.Ask
 
@@ -154,10 +172,11 @@ class ConfirmDecision(
         fun audit(decision: String) {
             if (decision != "allowed" || risk.level.outward || risk.payment) recorder?.approval(origin, tool, asked, risk, decision)
         }
-        val byMode = risk.ask == null && !risk.payment && provenance.ownerTask && approvals.mode() == ApprovalMode.Ask
+        val byMode = risk.ask == null && !risk.payment && provenance.ownerTask && ApprovalPolicy.modeOf(approvals.mode(), provenance) == ApprovalMode.Ask
         when (ApprovalPolicy.decide(risk, provenance, approvals.mode())) {
             Approval.Allow -> return null.also { audit("allowed") }
             Approval.Deny -> return Decision.Denied(asked, byMode).also { audit("denied") }
+            Approval.Preview -> return Decision.Preview(asked, risk.ask ?: words(asked))
             Approval.Ask -> Unit
         }
         val ask = if (byMode) words(asked) else risk.ask
@@ -187,7 +206,12 @@ class ConfirmDecision(
     }
 
     companion object {
-        
+        /** Calls whose result stays on this phone after the task. Files in the workspace are not among them: the task prepares things there. */
+        val STAYS = setOf(
+            Verb.SetAlarm, Verb.SetTimer, Verb.AddCalendarEvent, Verb.BulkAddCalendarEvents, Verb.PhoneDataWrite, Verb.SettingsSet,
+            Verb.SkillSave, Verb.SkillImport, Verb.MiniAppSave, Verb.MemorySave, Verb.ScheduleTask,
+        )
+
         fun mayBeIrreversible(tools: ToolDispatcher, tool: String, args: JsonObject): Boolean {
             val target = tools.gateTarget(tool)
             if (!IrreversibleDetector.needsCheck(target, args)) return false

@@ -11,6 +11,15 @@ You choose how often Ezer asks before it does something, under **Settings › Sa
 
 **Paying is always asked about, every time, in every mode.** Free bookings and sign-ups, cancelling an order, requesting a refund and removing items from a cart are not paying. The payment itself is done by you.
 
+## Preview
+
+For one chat you can also choose **Preview**: Ezer goes through the task for real, opens the app, finds the person and writes the text, but stops before anything is sent, posted, bought, deleted or saved on the phone. At the end it lists what it would do, and "Do it now" sends the task again for real, with the choice this chat had before.
+
+- What only exists after a step that was not done, such as an order number, cannot be previewed. Ezer says where the preview ends.
+- Text that was typed into a message box is taken out again. If the app keeps drafts, look at it once.
+- Nothing is learned from a preview, and no memory is saved.
+- Only tasks you start on the phone are previews. A scheduled task or a message from Telegram in that chat asks first instead.
+
 ## The question
 
 - The card shows what is about to happen: who gets it, the exact text, or what would be deleted. For an order it says where, what and how much.

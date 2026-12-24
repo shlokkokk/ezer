@@ -98,6 +98,7 @@ object Conversation {
         val answered = t.status == "succeeded" || t.status == "unverified"
         val result = when {
             answered && t.result == RunOutcome.Partial.wire -> "only partly done: ${t.outcome.clip(clip)}"
+            answered && t.result == RunOutcome.Preview.wire -> "only a preview, nothing of it was really done: ${t.outcome.clip(clip)}"
             answered && t.result == RunOutcome.NotPossible.wire -> "not done: ${t.outcome.clip(clip)}"
             t.status == "succeeded" -> "result: ${t.outcome.clip(clip)}"
             t.status == "unverified" -> "result (could not be verified): ${t.outcome.clip(clip)}"

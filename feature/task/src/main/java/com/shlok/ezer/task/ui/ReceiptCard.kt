@@ -60,6 +60,7 @@ internal object ReceiptCopy {
         val text = when (l.result) {
             Result.Failed -> S.task.receiptFailed(what = plain(l))
             Result.Refused -> S.task.receiptRefused(what = plain(l))
+            Result.Previewed -> S.task.receiptWould(what = plain(l))
             else -> done(l)
         }
         return if (l.times > 1) S.task.receiptTimes(line = text, times = l.times) else text
@@ -116,6 +117,7 @@ internal fun ReceiptCard(receipt: Receipt, undo: ReceiptUndo) {
                 val (icon, tint) = when (l.result) {
                     Result.Done -> EzerIcons.Check to c.ok
                     Result.Unsure -> EzerIcons.Info to c.warn
+                    Result.Previewed -> EzerIcons.Eye to c.ink2
                     Result.Failed, Result.Refused -> EzerIcons.Close to c.ink3
                 }
                 Icon(icon, null, Modifier.size(18.dp), tint = tint)

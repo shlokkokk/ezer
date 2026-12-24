@@ -215,6 +215,7 @@ class RunTimelineViewModel(
                 is RunEvent.Confirmation -> tag(
                     when (e.decision) {
                         "approved", "approved_for_task" -> Tag(S.task.tagApproved, TagTone.Ok)
+                        com.shlok.ezer.core.action.PREVIEWED -> Tag(S.task.outcomePreview, TagTone.Warn)
                         "declined", "declined_before" -> Tag(S.task.tagDeclined, TagTone.Bad)
                         else -> Tag(S.task.tagNeedsOk, TagTone.Warn)
                     },
@@ -393,6 +394,7 @@ class RunTimelineViewModel(
         private fun outcomeLabel(outcome: String?, judged: String?) = when {
             outcome != "succeeded" && outcome != "unverified" -> outcomeLabel(outcome)
             judged == "partial" -> S.task.outcomePartial
+            judged == "preview" -> S.task.outcomePreview
             judged == "not_possible" -> S.task.outcomeNotPossible
             else -> outcomeLabel(outcome)
         }

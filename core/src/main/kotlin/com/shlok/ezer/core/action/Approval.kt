@@ -29,6 +29,9 @@ fun interface ApprovalSettings {
     /** The user wants to see every message before it goes out. */
     val asksFirst: Boolean get() = mode() == ApprovalMode.Ask
 
+    /** The whole task is a preview. One that became a preview on the way has done real things before. */
+    val previews: Boolean get() = mode() == ApprovalMode.Preview
+
     companion object {
         
         val BALANCED = ApprovalSettings { ApprovalMode.Balanced }
@@ -40,6 +43,9 @@ sealed interface Approval {
     data object Allow : Approval
     
     data object Ask : Approval
+
+    /** Not done, and noted as what would have been done. */
+    data object Preview : Approval
     
     data object Deny : Approval
 }
@@ -49,6 +55,9 @@ sealed interface Approval {
  * In order from the one that asks most to the one that asks least: [TaskApproval] compares them.
  */
 enum class ApprovalMode {
+    /** Does nothing that leaves the phone or stays on it, and says what it would have done. Only for tasks the owner started on the phone. */
+    Preview,
+
     /** Asks before anything leaves the phone, is deleted or cannot be undone. */
     Ask,
 
@@ -68,11 +77,18 @@ enum class ApprovalMode {
 class TaskApproval(private val now: () -> ApprovalMode) : ApprovalSettings {
     private val start = now()
     override fun mode(): ApprovalMode = minOf(start, now())
+    override val previews: Boolean get() = start == ApprovalMode.Preview
 }
 
 object ApprovalPolicy {
     /** Started by the owner on the phone, who is there. */
     fun byUser(run: RunProvenance): Boolean = run.origin == RunOrigin.Ui && run.attendance != Attendance.Unattended
+
+    /**
+     * What [mode] means for [run]. A plan or a message from another app is never only a preview: the owner would wait for something that
+     * was never going to happen. It asks first instead, as the nearest careful way.
+     */
+    fun modeOf(mode: ApprovalMode, run: RunProvenance): ApprovalMode = if (mode == ApprovalMode.Preview && !(run.ownerTask && byUser(run))) ApprovalMode.Ask else mode
 
     /** What a call says about itself. [askFirst] are its words for [ApprovalMode.Ask]: a call that has some is asked about there, however mild it calls itself. */
     fun declared(own: Risk?, askFirst: ConfirmationRequest?): Risk? =
@@ -80,6 +96,7 @@ object ApprovalPolicy {
 
     fun decide(risk: Risk, run: RunProvenance = RunProvenance(), mode: ApprovalMode = ApprovalMode.Balanced): Approval {
         val byUser = byUser(run)
+        if (modeOf(mode, run) == ApprovalMode.Preview) return if (risk.payment || asks(risk, byUser, ApprovalMode.Ask)) Approval.Preview else Approval.Allow
         return when {
             risk.payment -> if (byUser) Approval.Ask else Approval.Deny
             !run.ownerTask -> if (risk.ask != null || risk.level == ActionRisk.Irreversible) Approval.Deny else Approval.Allow
@@ -90,7 +107,7 @@ object ApprovalPolicy {
     }
 
     private fun asks(risk: Risk, byUser: Boolean, mode: ApprovalMode): Boolean = when (mode) {
-        ApprovalMode.Ask -> risk.ask != null || risk.level.outward && !risk.quiet
+        ApprovalMode.Preview, ApprovalMode.Ask -> risk.ask != null || risk.level.outward && !risk.quiet
         ApprovalMode.Balanced -> risk.ask != null
         // A question about something harmless exists only because the owner switched it on, such as asking before a picture is saved.
         ApprovalMode.Autonomous -> risk.ask != null && !(byUser && risk.level.outward)

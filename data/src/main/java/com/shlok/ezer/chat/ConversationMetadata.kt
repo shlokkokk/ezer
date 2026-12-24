@@ -76,6 +76,8 @@ internal object ConversationMetadata {
         }.isSuccess
     }
 
+    private fun mode(o: JsonObject, key: String): ApprovalMode? = o[key]?.let { ApprovalMode.saved(str(o, key) ?: "?") }
+
     fun readSettings(f: File): ConversationSettings = runCatching {
         if (!f.isFile) return@runCatching ConversationSettings()
         val o = Json.parseToJsonElement(f.readText()) as? JsonObject ?: return@runCatching ConversationSettings()
@@ -87,7 +89,7 @@ internal object ConversationMetadata {
                 else -> null
             }
         }
-        ConversationSettings(main, str(o, "effort")?.takeIf(String::isNotEmpty), o["approval"]?.let { ApprovalMode.saved(str(o, "approval") ?: "?") })
+        ConversationSettings(main, str(o, "effort")?.takeIf(String::isNotEmpty), mode(o, "approval"), mode(o, "beforePreview"))
     }.getOrDefault(ConversationSettings())
 
     fun writeSettings(f: File, settings: ConversationSettings, ensureDir: () -> Unit): Boolean = runCatching {
@@ -107,6 +109,7 @@ internal object ConversationMetadata {
                 }
                 settings.effort?.let { put("effort", it) }
                 settings.approval?.let { put("approval", it.name) }
+                settings.beforePreview?.let { put("beforePreview", it.name) }
             }
             AtomicFiles.write(f, json.toString(), durable = false)
             true

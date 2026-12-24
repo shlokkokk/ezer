@@ -56,7 +56,7 @@ object Eligibility {
         else -> null
     }
 
-    private val DECLINED = setOf("declined", "declined_before")
+    private val DECLINED = setOf("declined", "declined_before", com.shlok.ezer.core.action.PREVIEWED)
 }
 
 data class ActionLine(

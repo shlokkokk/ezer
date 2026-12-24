@@ -652,6 +652,9 @@ No detailed record of this turn is kept any more (only recent tasks keep one); w
 ## approval.unavailable
 This step needs the user's OK, or is not done for a task started from here, and nobody can be asked in this run, so it was not run. Do not try it another way; finish the rest and say in your answer which step was not done and that it is waiting for the user.
 
+## preview
+Preview: this step was not run, and what it would have done is noted for the user. Do not try it another way. Go on with the rest, and list it in your answer as something you would do.
+
 ## ask_first.alone
 The user wants to be asked before a step like this, and this one was not run, nor anything after it. Do it on its own as a single tool call: the user is asked by itself then. Do not ask in text.
 
