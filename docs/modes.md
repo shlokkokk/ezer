@@ -20,6 +20,18 @@ You choose how often Ezer asks before it does something, under **Settings › Sa
 - No answer in time means no. Ezer goes on with the rest and tells you what it did not do.
 - The question appears in the chat, on the floating capsule and as a notification.
 
+## Who a message goes to
+
+Before a message goes out, Ezer compares the open chat with the name you said. This works the same in all three modes.
+
+- One person fits: it is sent.
+- Two or more fit, even if one of them is spelled exactly like you said: Ezer asks once, with the names, the numbers and the text. It remembers your choice for that app and asks again only when somebody new fits.
+- Nobody is called that, but a name comes close: Ezer asks whether you mean that person.
+- You said a number: only that number counts.
+- Nobody answers: nothing is sent, and Ezer tells you.
+
+Ezer looks at the contacts of this phone when it may read them, and at the names the app shows. See and remove your choices under Settings > Safety and privacy > People you picked. Mail is not covered: there the address decides.
+
 ## Changing it while a task runs
 
 A stricter choice counts at once, also for the task that is running. A freer one counts from the next task. "On its own" is confirmed once more when you choose it, and it does not come along when you restore a backup: Ezer goes back to Balanced and you choose again.

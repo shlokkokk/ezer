@@ -116,6 +116,7 @@ Repository root:
 | `capability/`, `assembly/`, `cap/<capability>/` | Capability interfaces; assembly layer; each capability (including the protocol clients in `cap/telegram/`, `cap/discord/`, `cap/slack/`) |
 | `screen/` | Screen reading: `uistate/`, `observation/`, `map/` (screen maps, §20), `user/` (screens sent by the user), `vision/`, `visual/` |
 | `safety/` | `gate/` (confirmation gate, irreversibility checks), `guard/` (including script source checks `JsSource`), `verify/` (verification and sources) |
+| `person/` | Whether an open chat belongs to the person the user means (`RightPerson` compares names and numbers, `PersonGuard` asks and remembers for one task, `PeoplePort` gives the contacts); checked in `ConfirmDecision` before every send |
 | `learn/` | `memory/`, `knowledge/`, `skills/`, `teach/`, `replay/` |
 | `model/` | Model calls; `chatgpt/`, `oauth/` (account sign-in), `decision/`, `usage/` (usage); `Pcm16`, small utilities for 16-bit PCM and WAV (writing headers, reading WAV, resampling, volume), shared by voice models and the app's voice, calls and recording |
 | `device/` | Device access; `adb/`, `shell/` (built-in phone helper), `access/` (app access list) |

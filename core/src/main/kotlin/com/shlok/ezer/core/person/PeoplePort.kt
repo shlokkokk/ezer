@@ -1,0 +1,21 @@
+package com.shlok.ezer.core.person
+
+/** The people the phone knows, and how a question about them is worded. */
+interface PeoplePort {
+    /** Everybody in the contacts, one entry for each number. Empty when Ezer may not read them. */
+    suspend fun contacts(): List<Person>
+
+    /** Who the user meant by [said] in [app] before, and who else fitted then. */
+    fun remembered(said: String, app: String): Chosen?
+    fun remember(said: String, app: String, chosen: Chosen)
+
+    /** [text] is what will be sent. [similar]: nobody is called [said], the names only come close. */
+    fun question(said: String, similar: Boolean, text: String): String
+
+    /** One line for one person. Different people get different lines. */
+    fun option(person: Person): String
+    val nobody: String
+}
+
+/** [among]: everybody who fitted when the user chose. Somebody new who fits means asking again. */
+data class Chosen(val person: Person, val among: List<Person>)
