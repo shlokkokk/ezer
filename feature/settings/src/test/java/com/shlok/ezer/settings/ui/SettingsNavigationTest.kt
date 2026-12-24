@@ -1,27 +1,48 @@
 package com.shlok.ezer.settings.ui
 
+import androidx.compose.runtime.saveable.SaverScope
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SettingsNavigationTest {
-    
+    private fun trail(vararg pages: SettingsPage) = SettingsTrail(pages.toList())
+
     @Test
-    fun aPageOpenedDirectlyReturnsToWhereItWasOpenedFrom() {
-        for ((page, section) in listOf(SettingsPage.Recommendations to SettingsPage.Assistant, SettingsPage.PhoneOps to SettingsPage.Home)) {
-            assertEquals("$page opened directly it goes back out of settings", null, page.backTo(page))
-            assertEquals("$page opened from its section returns there", section, page.backTo(null))
-        }
+    fun aPageOpenedDirectlyGoesBackOutOfSettings() {
+        for (page in SettingsPage.entries) assertEquals("$page", null, SettingsTrail.from(page).back())
+        assertEquals(SettingsPage.Home, SettingsTrail.from(null).page)
     }
 
     @Test
-    fun aPageJumpedToReturnsToWhereTheJumpStarted() {
-        val jump = SettingsJump(SettingsPage.PhoneOps, SettingsPage.Root)
-        assertEquals(SettingsPage.PhoneOps, SettingsPage.Root.backTo(null, jump))
-        assertEquals(SettingsPage.Advanced, SettingsPage.Root.backTo(null))
-        assertEquals(SettingsPage.Proactive, SettingsPage.Permissions.backTo(null, SettingsJump(SettingsPage.Proactive, SettingsPage.Permissions)))
-        assertEquals(SettingsPage.Plugins, SettingsPage.EnvVars.backTo(null, SettingsJump(SettingsPage.Plugins, SettingsPage.EnvVars)))
-        assertEquals(SettingsPage.Safety, SettingsPage.Permissions.backTo(null, SettingsJump(SettingsPage.Safety, SettingsPage.Permissions)))
+    fun backReturnsAlongTheWayTaken() {
+        val way = listOf(SettingsPage.Assistant, SettingsPage.Proactive, SettingsPage.Permissions, SettingsPage.SelfCheck)
+        var t = way.fold(SettingsTrail.from(null)) { trail, page -> trail.open(page) }
+        for (page in way.dropLast(1).reversed() + SettingsPage.Home) {
+            t = t.back()!!
+            assertEquals(page, t.page)
+        }
+        assertEquals(null, t.back())
+    }
+
+    @Test
+    fun aSearchResultReturnsToTheSearch() {
+        for (page in SettingsPage.entries - SettingsPage.Home) assertEquals("$page", SettingsPage.Home, SettingsTrail.from(null).open(page).back()!!.page)
+    }
+
+    @Test
+    fun goingToAPageThatIsOpenReturnsToIt() {
+        val t = trail(SettingsPage.Home, SettingsPage.PhoneOps, SettingsPage.Permissions)
+        assertEquals(trail(SettingsPage.Home, SettingsPage.PhoneOps), t.open(SettingsPage.PhoneOps))
+        assertEquals(t, t.open(SettingsPage.Permissions))
+    }
+
+    @Test
+    fun theWaySurvivesARestartAndPagesThatAreGone() {
+        val t = trail(SettingsPage.Home, SettingsPage.PhoneOps, SettingsPage.Permissions)
+        val scope = SaverScope { true }
+        assertEquals(t, SettingsTrail.Saver.restore(with(SettingsTrail.Saver) { scope.save(t) }!!))
+        assertEquals(trail(SettingsPage.Home), SettingsTrail.Saver.restore(listOf("NoSuchPage")))
     }
 
     /** Every page there is, with the one page it goes back to. A new page has to be added here. */

@@ -60,6 +60,11 @@ internal fun PermissionsScreen(
         if (result.isNotEmpty() && result.values.any { !it }) openFirst(context, appDetails(context))
     }
 
+    // Android shows nothing when a granted permission is asked for again, so that tap opens the app's own page instead.
+    fun ask(row: PermissionRow, names: Collection<String>) {
+        if (row.level == PermissionLevel.On) openFirst(context, appDetails(context)) else request.launch(names.toTypedArray())
+    }
+
     fun fallback(p: SystemPermission, row: PermissionRow) {
         when (p) {
             SystemPermission.Accessibility -> openFirst(context, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
@@ -69,8 +74,8 @@ internal fun PermissionsScreen(
                 else openFirst(context, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS), appDetails(context))
             SystemPermission.ExactAlarm -> openFirst(context, TriggerRuntime.exactAlarmSettings(context), appDetails(context))
             SystemPermission.NotificationAccess -> openFirst(context, Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-            SystemPermission.Phone -> request.launch(SystemPermissions.PHONE.toTypedArray())
-            SystemPermission.Contacts -> request.launch(SystemPermissions.CONTACTS.toTypedArray())
+            SystemPermission.Phone -> ask(row, SystemPermissions.PHONE)
+            SystemPermission.Contacts -> ask(row, SystemPermissions.CONTACTS)
         }
     }
 

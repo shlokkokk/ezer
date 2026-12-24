@@ -117,11 +117,11 @@ private fun rowShape(i: Int, n: Int): RoundedCornerShape {
 }
 
 @Composable
-internal fun ModelListRow(o: ModelOption, roles: List<ModelRole>, first: Boolean, onClick: () -> Unit) {
+internal fun ModelListRow(o: ModelOption, roles: List<ModelRole>, first: Boolean, onClick: (() -> Unit)?) {
     Column {
         if (!first) Hairline(start = 16.dp)
         Row(
-            Modifier.fillMaxWidth().clickable(onClick = onClick).testTag("model-${o.id}").padding(horizontal = EzerTheme.rowInset, vertical = 11.dp),
+            Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).testTag("model-${o.id}").padding(horizontal = EzerTheme.rowInset, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Column(Modifier.weight(1f)) {
@@ -129,7 +129,7 @@ internal fun ModelListRow(o: ModelOption, roles: List<ModelRole>, first: Boolean
                 Box(Modifier.padding(top = 4.dp)) { Tags(o, accent = false) }
             }
             roles.forEach { StatusPill(ModelsCopy.roleName(it), PillTone.Accent) }
-            RowChevron()
+            if (onClick != null) RowChevron()
         }
     }
 }

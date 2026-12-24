@@ -138,11 +138,11 @@ internal fun VendorProvidersSection(
             val vendor = VoiceVendors.forService(s.id)?.let { Vendors.byVoice(it.id) }
             val abilities = vendor?.abilities?.filter { it in VOICE } ?: listOf(Ability.Listen, Ability.Speak)
             ListRow(EzerIcons.Sound, s.name, abilityLine(abilities), onClick = actions.openVoiceCatalog,
-                modifier = Modifier.testTag("vendor-row-voice-${s.id}")) { RowChevron() }
+                modifier = Modifier.testTag("vendor-row-voice-${s.id}")) { if (actions.openVoiceCatalog != null) RowChevron() }
         }
         added.searches.forEach { p ->
             ListRow(EzerIcons.Search, Vendors.bySearch(p)?.name ?: p.wire, abilityLine(listOf(Ability.Search)),
-                onClick = actions.openWebSearch, modifier = Modifier.testTag("vendor-row-search-${p.wire}")) { RowChevron() }
+                onClick = actions.openWebSearch, modifier = Modifier.testTag("vendor-row-search-${p.wire}")) { if (actions.openWebSearch != null) RowChevron() }
         }
     }
     ProbeNote(ui, actions)

@@ -411,7 +411,7 @@ fun ModelSetupScreen(
                     pickManual = { pid, model -> vm.pickManual(role, pid, model) { picking = null } },
                     choose = { vm.choose(role, it); picking = null },
                     chooseGroup = { vm.chooseGroup(role, it); picking = null },
-                    manageGroups = { picking = null; groupsOpen = true },
+                    manageGroups = { groupsOpen = true },
                     addProvider = { providersFilter = VendorFilter.Chat; showProviders = true },
                 ),
                 onBack = { picking = null },
