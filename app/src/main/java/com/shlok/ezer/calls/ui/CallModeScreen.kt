@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.voice.R as VoiceR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.settings.VoiceSettings
 import com.shlok.ezer.voice.ui.listenUnusableForCalls
@@ -85,7 +86,7 @@ internal fun callThinkSummary(
                 val pName = store.provider(cfg.providerId)?.let { providerLabel(it) }
                 if (!pName.isNullOrBlank()) "$pName · ${cfg.model}" else cfg.model
             } else {
-                stringResource(R.string.voice_hub_none)
+                stringResource(VoiceR.string.voice_hub_none)
             }
         }
         ThinkModel.Main -> stringResource(R.string.call_mode_think_main)
@@ -130,7 +131,7 @@ fun CallModeScreen(
     val s = snapshot.selections
     val engine = s.resolvedEngine
     val c = EzerTheme.colors
-    Page(stringResource(R.string.voice_hub_call_mode), onBack) {
+    Page(stringResource(VoiceR.string.voice_hub_call_mode), onBack) {
         PageIntro(stringResource(R.string.call_mode_lead))
         GroupCard {
             RadioRow(
@@ -152,7 +153,7 @@ fun CallModeScreen(
             GroupCard {
                 ListRow(
                     EzerIcons.Mic, stringResource(R.string.call_mode_listen),
-                    (s.stt as? SttSelection.Model)?.let { snapshot.nameOf(it.ref) } ?: stringResource(R.string.voice_source_device),
+                    (s.stt as? SttSelection.Model)?.let { snapshot.nameOf(it.ref) } ?: stringResource(VoiceR.string.voice_source_device),
                     first = true, onClick = onOpenStt,
                     detail = if (listenBad) stringResource(R.string.call_mode_listen_device) else null, detailColor = c.warn,
                     modifier = Modifier.testTag("call-mode-listen"),
@@ -169,16 +170,16 @@ fun CallModeScreen(
                     onClick = onOpenThink,
                     modifier = Modifier.testTag("call-mode-think"),
                 ) {
-                    if (!thinkReady) StatusPill(stringResource(R.string.voice_hub_setup), PillTone.Warn)
+                    if (!thinkReady) StatusPill(stringResource(VoiceR.string.voice_hub_setup), PillTone.Warn)
                     RowChevron()
                 }
-                val speakName = snapshot.nameOf(s.tts) ?: stringResource(R.string.voice_hub_none)
+                val speakName = snapshot.nameOf(s.tts) ?: stringResource(VoiceR.string.voice_hub_none)
                 ListRow(
                     EzerIcons.Sound, stringResource(R.string.call_mode_speak),
                     if (s.tts != null && voice.voice.isNotBlank()) "$speakName · ${VoiceVoices.label(voice.voice)}" else speakName,
                     onClick = onOpenTts, modifier = Modifier.testTag("call-mode-speak"),
                 ) {
-                    if (s.tts == null) StatusPill(stringResource(R.string.voice_hub_setup), PillTone.Warn)
+                    if (s.tts == null) StatusPill(stringResource(VoiceR.string.voice_hub_setup), PillTone.Warn)
                     RowChevron()
                 }
             }
@@ -204,9 +205,9 @@ fun CallModeScreen(
             GroupLabel(stringResource(R.string.call_mode_realtime_model))
             GroupCard(note = stringResource(R.string.call_mode_realtime_note)) {
                 val name = snapshot.nameOf(s.realtime)
-                ListRow(EzerIcons.Handset, stringResource(R.string.call_mode_realtime_model), name ?: stringResource(R.string.voice_hub_none),
+                ListRow(EzerIcons.Handset, stringResource(R.string.call_mode_realtime_model), name ?: stringResource(VoiceR.string.voice_hub_none),
                     first = true, onClick = onOpenRealtime, modifier = Modifier.testTag("call-mode-realtime-model")) {
-                    if (name == null) StatusPill(stringResource(R.string.voice_hub_setup), PillTone.Warn)
+                    if (name == null) StatusPill(stringResource(VoiceR.string.voice_hub_setup), PillTone.Warn)
                     RowChevron()
                 }
             }

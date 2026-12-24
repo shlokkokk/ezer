@@ -1,5 +1,6 @@
 package com.shlok.ezer.ui
 
+import com.shlok.ezer.design.R as DesignR
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
@@ -55,7 +56,7 @@ class SidebarDestinationsDeviceTest {
     @Test fun sidebarPagesStayBesideNavigationAndBackRestoresChatDraft() {
         compose.runOnUiThread { (context.applicationContext as EzerApp).chat.newConversation() }
         compose.onNodeWithTag("composer-field").performTextReplacement("Keep this foldable draft")
-        open(R.string.drawer_browser)
+        open(DesignR.string.drawer_browser)
         compose.onNodeWithTag("browser-search").assertIsDisplayed()
         compose.runOnUiThread { compose.activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
         compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("permanent-navigation")).fetchSemanticsNodes().isEmpty() }
@@ -67,7 +68,7 @@ class SidebarDestinationsDeviceTest {
         instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
         compose.onNodeWithTag("composer-field").assertTextEquals("Keep this foldable draft")
         compose.onNodeWithTag("permanent-navigation").assertIsDisplayed()
-        open(R.string.drawer_browser)
+        open(DesignR.string.drawer_browser)
         open(R.string.chat_new)
         compose.onNodeWithTag("composer-field").assertIsDisplayed()
     }

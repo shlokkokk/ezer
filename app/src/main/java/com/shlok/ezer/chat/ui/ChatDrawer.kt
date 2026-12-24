@@ -166,15 +166,15 @@ fun ChatDrawer(
         }
         Spacer(Modifier.height(10.dp))
         val entries = listOf(
-            DrawerEntry("connect", EzerIcons.Link, stringResource(R.string.mcp_title), "drawer-connect-ai", onConnectAi),
+            DrawerEntry("connect", EzerIcons.Link, stringResource(DesignR.string.mcp_title), "drawer-connect-ai", onConnectAi),
             DrawerEntry("channels", EzerIcons.Chats, stringResource(R.string.messaging_channels_title), "drawer-channels", onChannels),
             DrawerEntry("saved", EzerIcons.Star, stringResource(R.string.recommendations_title), "drawer-saved-tasks", onSavedTasks),
             DrawerEntry("plans", EzerIcons.Clock, stringResource(R.string.drawer_plans), "drawer-plans", onPlans),
             DrawerEntry("files", EzerIcons.Doc, stringResource(R.string.file_library_title), "drawer-files", onFiles),
-            DrawerEntry("browser", EzerIcons.Globe, stringResource(R.string.drawer_browser), "drawer-browser", onBrowser),
-            DrawerEntry("mini", EzerIcons.Cube, stringResource(R.string.miniapp_flag_title), "drawer-miniapps", onMiniApps),
+            DrawerEntry("browser", EzerIcons.Globe, stringResource(DesignR.string.drawer_browser), "drawer-browser", onBrowser),
+            DrawerEntry("mini", EzerIcons.Cube, stringResource(DesignR.string.miniapp_flag_title), "drawer-miniapps", onMiniApps),
             DrawerEntry("calls", EzerIcons.Handset, stringResource(R.string.drawer_calls), "drawer-calls", onCalls),
-            DrawerEntry("teach", EzerIcons.Hand, stringResource(R.string.teach_title), "drawer-teach", onTeach),
+            DrawerEntry("teach", EzerIcons.Hand, stringResource(DesignR.string.teach_title), "drawer-teach", onTeach),
             DrawerEntry("project", EzerIcons.FolderPlus, stringResource(R.string.drawer_new_project), "drawer-new-project", onNewProject),
         ).filter { it.key != "project" || !showProjectsSection }
         if (searchActive && !selecting) SearchArchiveFilterRow(searchFilter, onSearchFilterChange)

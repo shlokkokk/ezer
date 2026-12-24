@@ -106,14 +106,14 @@ accessibility service back on.
 
 ## Code
 
-- `app/src/main/java/com/shlok/ezer/backup/BackupEngine.kt`: the ZIP
+- `feature/tools/src/main/java/com/shlok/ezer/backup/BackupEngine.kt`: the ZIP
   engine, the excluded directories, the encrypted-file registry, the size cap and
   the manifest. Pure JVM, no Android APIs, so unit tests run it with a fake `KeyCipher`.
-- `app/src/main/java/com/shlok/ezer/backup/BackupPrefs.kt`: the single
+- `feature/tools/src/main/java/com/shlok/ezer/backup/BackupPrefs.kt`: the single
   registry of SharedPreferences values stored as base64 ciphertext (the whole value,
   or every value of a JSON object such as image/video service keys), and the XML
   transform that decrypts them on export and re-encrypts them on import.
-- `app/src/main/java/com/shlok/ezer/backup/ui/BackupScreen.kt`: the Settings
+- `feature/tools/src/main/java/com/shlok/ezer/backup/ui/BackupScreen.kt`: the Settings
   screen (export via the system file picker; import asks for Replace all or
   Overwrite matching files when the engine requires it).
 - `app/src/test/java/com/shlok/ezer/backup/BackupEngineTest.kt`:

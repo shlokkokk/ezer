@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -92,7 +93,7 @@ internal object WebSearchCopy {
 
     
     fun value(config: WebSearchConfig): String = when {
-        !config.enabled -> tr(R.string.state_off)
+        !config.enabled -> tr(DesignR.string.state_off)
         config.provider == WebSearchProvider.Google && !config.grounding.available ->
             tr(R.string.web_search_google_unavailable_value)
         else -> name(config.provider)

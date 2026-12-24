@@ -33,7 +33,7 @@ object NetProxyCopy {
     val INVALID: String get() = tr(R.string.net_proxy_invalid)
 
     
-    fun value(proxy: String): String = NetProxyStore.display(proxy).ifEmpty { tr(R.string.settings_not_set) }
+    fun value(proxy: String): String = NetProxyStore.display(proxy).ifEmpty { tr(DesignR.string.settings_not_set) }
 
     
     fun subtitle(proxy: String, browser: WebProxy.Mode?): String? {

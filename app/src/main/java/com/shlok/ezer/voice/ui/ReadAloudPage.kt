@@ -21,6 +21,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shlok.ezer.R
+import com.shlok.ezer.voice.R as VoiceR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.model.TtsRequest
 import com.shlok.ezer.i18n.tr
@@ -129,7 +130,7 @@ internal fun ReadAloudPage(
         }
     }
 
-    Page(tr(R.string.voice_hub_tts), onBack) {
+    Page(tr(VoiceR.string.voice_hub_tts), onBack) {
         if (catalog.shutDownNotice.isNotEmpty()) {
             GroupCard(Modifier.testTag("voice-tts-shut-down")) {
                 Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
@@ -144,7 +145,7 @@ internal fun ReadAloudPage(
         PageIntro(tr(R.string.read_aloud_hint))
         GroupCard {
             RadioRow(
-                tr(R.string.models_off), selected = off, first = true,
+                tr(DesignR.string.models_off), selected = off, first = true,
                 onClick = { stopAudition(); voiceVm.stopAllProbes(); settings.setEnabled(false) },
                 subtitle = tr(R.string.read_aloud_off_note), modifier = Modifier.testTag("read-aloud-off"),
             )
@@ -165,7 +166,7 @@ internal fun ReadAloudPage(
                 onTest = {
                     stopAudition()
                     voiceVm.tryChoice(
-                        option, tr(R.string.voice_try_sample),
+                        option, tr(VoiceR.string.voice_try_sample),
                         TtsRequest(voiceSample(context), state.voice.ifBlank { null }, state.speed),
                     )
                 },
@@ -186,7 +187,7 @@ internal fun ReadAloudPage(
             GroupCard {
                 option(
                     system, tr(R.string.voice_system_tts),
-                    listOf(tr(R.string.voice_trait_offline), tr(R.string.voice_trait_free)).joinToString(" · "),
+                    listOf(tr(R.string.voice_trait_offline), tr(VoiceR.string.voice_trait_free)).joinToString(" · "),
                     first = true, mono = false,
                 )
             }
@@ -222,8 +223,8 @@ internal fun ReadAloudPage(
 
 @Composable
 private fun traitText(trait: VoiceTrait): String? = when (trait) {
-    VoiceTrait.StreamingRead -> tr(R.string.voice_trait_streaming_read)
-    VoiceTrait.WholeRead -> tr(R.string.voice_trait_whole_read)
+    VoiceTrait.StreamingRead -> tr(VoiceR.string.voice_trait_streaming_read)
+    VoiceTrait.WholeRead -> tr(VoiceR.string.voice_trait_whole_read)
     else -> null
 }
 
@@ -251,7 +252,7 @@ private fun TtsRow(
                 else -> MediaTest.Running
             }
             MediaTryPill(
-                test, tr(R.string.voice_try_tts), tr(R.string.voice_try_reading),
+                test, tr(VoiceR.string.voice_try_tts), tr(R.string.voice_try_reading),
                 onTest = { if (probe.isActive) viewModel.stopProbe(option.ref) else onTest() },
                 stoppable = true, tag = "read-aloud-try",
             )
@@ -273,8 +274,8 @@ private fun VoiceRows(
         )
     } else {
         var voicesOpen by remember { mutableStateOf(false) }
-        ListRow(null, tr(R.string.voice_voice), onClick = { voicesOpen = true }, modifier = Modifier.testTag("tts-voice")) {
-            RowValue(state.voice.ifBlank { tr(R.string.voice_voice_default) }.let { VoiceVoices.label(model, it) })
+        ListRow(null, tr(VoiceR.string.voice_voice), onClick = { voicesOpen = true }, modifier = Modifier.testTag("tts-voice")) {
+            RowValue(state.voice.ifBlank { tr(VoiceR.string.voice_voice_default) }.let { VoiceVoices.label(model, it) })
             RowChevron()
         }
         if (voicesOpen) {

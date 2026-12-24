@@ -1,5 +1,6 @@
 package com.shlok.ezer.capsule
 
+import com.shlok.ezer.design.R as DesignR
 import androidx.annotation.StringRes
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
@@ -143,7 +144,7 @@ object CapsuleLauncher {
         return when (item.kind) {
             CapsuleKind.Running, CapsuleKind.Held -> progress()
             CapsuleKind.Done -> result(R.string.capsule_done)
-            CapsuleKind.Failed -> result(R.string.capsule_failed)
+            CapsuleKind.Failed -> result(DesignR.string.capsule_failed)
             CapsuleKind.Cancelled -> result(R.string.capsule_stopped)
             CapsuleKind.KeptPage -> tr(R.string.capsule_arc_kept_page)
             CapsuleKind.Notice -> trPlural(R.plurals.capsule_arc_notices, item.count)
@@ -222,6 +223,6 @@ object CapsuleLauncher {
         LaunchEntry.Teach -> tr(R.string.capsule_arc_teach)
         LaunchEntry.OpenEzer -> tr(R.string.capsule_arc_open_ezer)
         LaunchEntry.Saved -> tr(R.string.recommendations_title)
-        LaunchEntry.MiniApp -> tr(R.string.miniapp_flag_title)
+        LaunchEntry.MiniApp -> tr(DesignR.string.miniapp_flag_title)
     }
 }

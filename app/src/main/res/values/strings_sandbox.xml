@@ -2,7 +2,6 @@
 <resources>
     <string name="sandbox_network">Allow scripts to go online</string>
     <string name="sandbox_network_sub">Can look things up, and can also send chat files out</string>
-    <string name="sandbox_isolation_unavailable">This device can’t keep scripts offline: Ezer can only work with files and run scripts when “Allow scripts to go online” is on</string>
     <string name="sandbox_reset_title">Reset the environment?</string>
     <string name="sandbox_reset_body">Deletes the environment Ezer uses for files and scripts, plus the files created in each chat (including ones you attached), then sets it up again automatically. Chats and settings aren’t affected.</string>
     <string name="sandbox_broken">Setup didn’t finish: %1$s</string>

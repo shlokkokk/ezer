@@ -200,14 +200,6 @@
             </intent-filter>
         </activity>
 
-        <activity
-            android:name=".self.SelfNotificationActivity"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:noHistory="true"
-            android:taskAffinity=""
-            android:theme="@android:style/Theme.NoDisplay" />
-
         
         <activity-alias
             android:name=".HealthPermissionsRationale"
@@ -219,70 +211,6 @@
                 <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity-alias>
-
-        
-        <activity
-            android:name=".ui.viewer.FileViewerActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|density"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.Ezer" />
-
-        
-        <activity
-            android:name=".miniapp.MiniAppActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|density"
-            android:documentLaunchMode="intoExisting"
-            android:exported="false"
-            android:taskAffinity="${applicationId}.miniapp"
-            android:theme="@style/Theme.Ezer"
-            android:windowSoftInputMode="adjustResize" />
-
-        
-        <activity
-            android:name=".miniapp.MiniAppImportActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|density"
-            android:exported="true"
-            android:label="@string/miniapp_import_title"
-            android:taskAffinity="${applicationId}.miniapp"
-            android:theme="@style/Theme.Ezer">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:scheme="content" />
-                <data android:host="*" />
-                <data android:mimeType="application/zip" />
-                <data android:mimeType="application/octet-stream" />
-                <data android:pathPattern=".*\\.ezerapp" />
-                <data android:pathPattern=".*\\..*\\.ezerapp" />
-                <data android:pathPattern=".*\\..*\\..*\\.ezerapp" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="application/zip" />
-                <data android:mimeType="application/octet-stream" />
-            </intent-filter>
-        </activity>
-
-        
-        <activity
-            android:name=".ui.terminal.TerminalActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|uiMode|density"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize"
-            android:theme="@style/Theme.Ezer" />
-
-
-        
-        <activity
-            android:name=".selfcheck.SelfCheckTargetActivity"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"
-            android:launchMode="singleInstance"
-            android:taskAffinity=""
-            android:windowSoftInputMode="stateHidden" />
 
         <!-- Android Quick Settings binds this service; ordinary apps cannot toggle the capsule through it. -->
         <service android:name=".capsule.CapsuleTileService"
@@ -357,21 +285,6 @@
 
         
         <service
-            android:name=".proactive.NoticeListenerService"
-            android:enabled="false"
-            android:exported="false"
-            android:label="@string/app_name"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.service.notification.disabled_filter_types"
-                android:value="ongoing" />
-        </service>
-
-        
-        <service
             android:name=".calls.EzerInCallService"
             android:exported="true"
             android:permission="android.permission.BIND_INCALL_SERVICE">
@@ -405,45 +318,6 @@
             android:exported="false"
             android:foregroundServiceType="microphone" />
 
-        
-        <service
-            android:name=".discord.DiscordService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Keeps the user-enabled Discord bot gateway connection available so private DMs can be handed to the app's existing task service" />
-        </service>
-
-        <service
-            android:name=".slack.SlackService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Keeps the user-enabled Slack Socket Mode connection available so private DMs can be handed to the app's existing task service" />
-        </service>
-
-        <service
-            android:name=".telegram.TelegramService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Keeps the user-enabled Telegram bot long-polling available so private messages can be handed to the app's existing task service" />
-        </service>
-
-        
-        <service
-            android:name=".mcp.McpService"
-            android:exported="true"
-            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Keeps user-enabled computer access available through a private-network or USB endpoint, or an outbound connection to the user's remote gateway, so authorized clients can hand tasks to the app" />
-        </service>
-
 
 
 
@@ -460,22 +334,6 @@
                 android:resource="@xml/report_files" />
         </provider>
 
-        
-        <provider
-            android:name=".miniapp.MiniAppFilesProvider"
-            android:authorities="${applicationId}.miniappfiles"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/miniapp_files" />
-        </provider>
-
-        
-        <receiver
-            android:name=".setup.PairingCodeReceiver"
-            android:exported="false" />
-
 
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
@@ -484,21 +342,6 @@
             android:exported="true"
             android:multiprocess="false"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
-
-        
-        <receiver
-            android:name=".setup.BootRestoreReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-                <action android:name="android.intent.action.TIME_SET" />
-                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
-            </intent-filter>
-        </receiver>
-
-        <receiver android:name=".teach.TeachReceiver" android:exported="false" />
     </application>
 
 </manifest>

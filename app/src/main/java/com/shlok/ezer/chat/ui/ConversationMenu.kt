@@ -88,7 +88,7 @@ internal fun ConversationMenu(
         bounds, progress, pane = stringResource(R.string.drawer_actions), tag = "drawer-menu",
         entries = listOfNotNull(
             MenuEntry(stringResource(R.string.drawer_select), EzerIcons.ListChecks, "drawer-menu-select", onClick = onSelect),
-            if (item.archived) null else MenuEntry(stringResource(if (item.pinned) R.string.unpin else R.string.pin), EzerIcons.Pin, "drawer-menu-pin", onClick = onPin),
+            if (item.archived) null else MenuEntry(stringResource(if (item.pinned) DesignR.string.unpin else DesignR.string.pin), EzerIcons.Pin, "drawer-menu-pin", onClick = onPin),
             when {
                 item.archived -> MenuEntry(stringResource(R.string.drawer_unarchive), EzerIcons.Archive, "drawer-menu-unarchive", onClick = onUnarchive)
                 item.saved && !item.running -> MenuEntry(stringResource(R.string.drawer_archive), EzerIcons.Archive, "drawer-menu-archive", onClick = onArchive)

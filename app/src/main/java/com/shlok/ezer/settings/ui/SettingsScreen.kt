@@ -507,7 +507,7 @@ internal fun SettingsContent(
 
         GroupCard {
             ListRow(EzerIcons.Spark, stringResource(R.string.settings_model), first = true, onClick = onOpenModels) {
-                RowValue(mainModel ?: stringResource(R.string.settings_not_set))
+                RowValue(mainModel ?: stringResource(DesignR.string.settings_not_set))
                 RowChevron()
             }
         }
@@ -523,16 +523,16 @@ internal fun SettingsContent(
                     RowValue(value, tone); RowChevron()
                 }
             }
-            ListRow(EzerIcons.Ripple, stringResource(R.string.proactive_title), onClick = onOpenProactive) {
-                RowValue(stringResource(if (summaries.readNotices) R.string.state_on else R.string.state_off)); RowChevron()
+            ListRow(EzerIcons.Ripple, stringResource(DesignR.string.proactive_title), onClick = onOpenProactive) {
+                RowValue(stringResource(if (summaries.readNotices) DesignR.string.state_on else DesignR.string.state_off)); RowChevron()
             }
             summaries.mcpServersCount?.let { count ->
-                ListRow(EzerIcons.Link, stringResource(R.string.mcp_servers_title), onClick = onOpenMcpServers) {
+                ListRow(EzerIcons.Link, stringResource(DesignR.string.mcp_servers_title), onClick = onOpenMcpServers) {
                     RowValue(stringResource(R.string.mcp_servers_count, count)); RowChevron()
                 }
             }
             onOpenSkills?.let { open ->
-                ListRow(EzerIcons.Wrench, stringResource(R.string.memory_skills), onClick = open, modifier = Modifier.testTag("settings-skills")) {
+                ListRow(EzerIcons.Wrench, stringResource(DesignR.string.memory_skills), onClick = open, modifier = Modifier.testTag("settings-skills")) {
                     summaries.skillsCount?.let { count -> RowValue(pluralStringResource(R.plurals.settings_skills_count, count, count)) }
                     RowChevron()
                 }
@@ -546,9 +546,9 @@ internal fun SettingsContent(
                 RowChevron()
             }
             summaries.computerAccess?.let { on ->
-                ListRow(EzerIcons.Link, stringResource(R.string.mcp_title), onClick = onOpenComputerAccess) {
+                ListRow(EzerIcons.Link, stringResource(DesignR.string.mcp_title), onClick = onOpenComputerAccess) {
                     RowValue(if (on && summaries.connectedAis > 0) stringResource(R.string.connect_ais_in_use, summaries.connectedAis)
-                        else stringResource(if (on) R.string.state_on else R.string.state_off))
+                        else stringResource(if (on) DesignR.string.state_on else DesignR.string.state_off))
                     RowChevron()
                 }
             }
@@ -566,7 +566,7 @@ internal fun SettingsContent(
             }
             onOpenMemory?.let { open ->
                 ListRow(
-                    EzerIcons.Book, stringResource(R.string.memory_memory), first = onOpenPersonas == null, onClick = open,
+                    EzerIcons.Book, stringResource(DesignR.string.memory_memory), first = onOpenPersonas == null, onClick = open,
                     modifier = Modifier.testTag("settings-memory"),
                 ) {
                     summaries.memoryCount?.let { count -> RowValue(pluralStringResource(R.plurals.settings_memory_count, count, count)) }
@@ -591,7 +591,7 @@ internal fun SettingsContent(
         CardGap()
         GroupCard {
             onOpenBackup?.let {
-                ListRow(EzerIcons.Data, stringResource(R.string.backup_title), first = true, onClick = it) { RowChevron() }
+                ListRow(EzerIcons.Data, stringResource(DesignR.string.backup_title), first = true, onClick = it) { RowChevron() }
             }
             ListRow(EzerIcons.Sliders, stringResource(R.string.settings_advanced), first = onOpenBackup == null, onClick = onOpenAdvanced) { RowChevron() }
         }
@@ -634,7 +634,7 @@ fun AdvancedSettingsContent(
                 var first = true
                 fun take(): Boolean = first.also { first = false }
                 pluginsCount?.let {
-                    ListRow(EzerIcons.Cube, stringResource(R.string.plugins_title), first = take(), onClick = onOpenPlugins) {
+                    ListRow(EzerIcons.Cube, stringResource(DesignR.string.plugins_title), first = take(), onClick = onOpenPlugins) {
                         RowValue(trPlural(R.plurals.plugins_count, it)); RowChevron()
                     }
                 }

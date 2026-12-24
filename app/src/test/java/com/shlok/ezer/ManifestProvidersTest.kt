@@ -55,11 +55,7 @@ class ManifestProvidersTest {
     
     @Test
     fun computerAccessServiceIsOnlyStartableWithShellLevelPermission() {
-        val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
-            .newDocumentBuilder().parse(File("src/main/AndroidManifest.xml"))
-        val services = doc.getElementsByTagName("service")
-        val s = (0 until services.length).map { services.item(it) as Element }
-            .single { it.getAttributeNS(androidNs, "name") == ".mcp.McpService" }
+        val s = component("service", "com.shlok.ezer.mcp.McpService")
         assertEquals("true", s.getAttributeNS(androidNs, "exported"))
         assertEquals("android.permission.INTERACT_ACROSS_USERS_FULL", s.getAttributeNS(androidNs, "permission"))
         assertEquals("specialUse", s.getAttributeNS(androidNs, "foregroundServiceType"))
@@ -68,11 +64,7 @@ class ManifestProvidersTest {
 
     @Test
     fun standbyRecoveryServiceOnlyAcceptsSystemJobBinding() {
-        val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
-            .newDocumentBuilder().parse(File("src/main/AndroidManifest.xml"))
-        val services = doc.getElementsByTagName("service")
-        val service = (0 until services.length).map { services.item(it) as Element }
-            .single { it.getAttributeNS(androidNs, "name") == ".calls.CallStandbyRecoveryJob" }
+        val service = component("service", "com.shlok.ezer.calls.CallStandbyRecoveryJob")
         assertEquals("false", service.getAttributeNS(androidNs, "exported"))
         assertEquals("android.permission.BIND_JOB_SERVICE", service.getAttributeNS(androidNs, "permission"))
     }
@@ -148,15 +140,15 @@ class ManifestProvidersTest {
     
     @Test
     fun selfCheckTargetIsOnlyStartableWithShellLevelPermission() {
-        val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
-            .newDocumentBuilder().parse(File("src/main/AndroidManifest.xml"))
-        val activities = doc.getElementsByTagName("activity")
-        val a = (0 until activities.length).map { activities.item(it) as Element }
-            .single { it.getAttributeNS(androidNs, "name") == ".selfcheck.SelfCheckTargetActivity" }
+        val a = allMainManifests().flatMap { manifest ->
+            val activities = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+                .newDocumentBuilder().parse(manifest).getElementsByTagName("activity")
+            (0 until activities.length).map { activities.item(it) as Element }
+        }.single { it.getAttributeNS(androidNs, "name").endsWith(".selfcheck.SelfCheckTargetActivity") }
         assertEquals("true", a.getAttributeNS(androidNs, "exported"))
         assertEquals("android.permission.INTERACT_ACROSS_USERS_FULL", a.getAttributeNS(androidNs, "permission"))
         assertEquals(0, a.getElementsByTagName("intent-filter").length)
-        assertEquals(com.shlok.ezer.cap.phone.shell.SystemIntents.OWN_PAGE_CLASS, "com.shlok.ezer" + a.getAttributeNS(androidNs, "name"))
+        assertEquals(com.shlok.ezer.cap.phone.shell.SystemIntents.OWN_PAGE_CLASS, a.getAttributeNS(androidNs, "name"))
         assertEquals("true", a.getAttributeNS(androidNs, "excludeFromRecents"))
         assertTrue(a.hasAttributeNS(androidNs, "taskAffinity"))
         assertEquals("", a.getAttributeNS(androidNs, "taskAffinity"))
@@ -177,11 +169,7 @@ class ManifestProvidersTest {
     }
 
     @Test fun capsuleTileIsBoundOnlyByAndroidQuickSettings() {
-        val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
-            .newDocumentBuilder().parse(File("src/main/AndroidManifest.xml"))
-        val services = doc.getElementsByTagName("service")
-        val tile = (0 until services.length).map { services.item(it) as Element }
-            .single { it.getAttributeNS(androidNs, "name") == ".capsule.CapsuleTileService" }
+        val tile = component("service", "com.shlok.ezer.capsule.CapsuleTileService")
         assertEquals("false", tile.getAttributeNS(androidNs, "enabled"))
         assertEquals("true", tile.getAttributeNS(androidNs, "exported"))
         assertEquals("@string/capsule_tile_label", tile.getAttributeNS(androidNs, "label"))
@@ -250,4 +238,15 @@ class ManifestProvidersTest {
         val c = Class.forName(com.shlok.ezer.core.device.shell.HelperHandoff.HELPER_CLASS, false, javaClass.classLoader)
         assertTrue(c.methods.any { it.name == "main" && java.lang.reflect.Modifier.isStatic(it.modifiers) })
     }
+
+    /** The one [tag] with this class name, in whichever module declares it. Only `:app` may write names short. */
+    private fun component(tag: String, className: String): Element = allMainManifests().flatMap { manifest ->
+        val nodes = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+            .newDocumentBuilder().parse(manifest).getElementsByTagName(tag)
+        val inApp = manifest.canonicalFile == File("src/main/AndroidManifest.xml").canonicalFile
+        (0 until nodes.length).map { nodes.item(it) as Element }.filter {
+            val name = it.getAttributeNS(androidNs, "name")
+            name == className || inApp && name.startsWith(".") && "com.shlok.ezer$name" == className
+        }
+    }.single()
 }

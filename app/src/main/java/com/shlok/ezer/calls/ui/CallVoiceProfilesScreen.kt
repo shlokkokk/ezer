@@ -14,6 +14,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.voice.R as VoiceR
 import com.shlok.ezer.calls.*
 import com.shlok.ezer.ui.components.*
 import com.shlok.ezer.ui.theme.EzerIcons
@@ -162,7 +163,7 @@ private fun CallVoiceProfileDialog(
                     apiKey,
                     { apiKey = it },
                     Modifier.fillMaxWidth().testTag("call-voice-credential"),
-                    label = { Text(stringResource(R.string.voice_field_api_key)) },
+                    label = { Text(stringResource(VoiceR.string.voice_field_api_key)) },
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     singleLine = true,

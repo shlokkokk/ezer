@@ -6,7 +6,7 @@ Path abbreviations: `core/…` = `core/src/main/kotlin/com/shlok/ezer/core/`, `a
 
 ## 1. Modules and layers
 
-The repository has nine Gradle modules:
+The repository has nineteen Gradle modules:
 
 - `:core`: pure Kotlin (JVM), with no Android dependency. The main loop, tools, platform-independent parts of capabilities, context, verification, memory, knowledge, triggers and run records live here, and can run on a computer with unit tests and fake models. Prompts and built-in knowledge and skills are its resources (`core/src/main/resources/`).
 - `:platform`: small Android helpers every feature may use: logs and crash records (`diag/`), UI language and text (`i18n/`), downloads (`download/`), and helpers for contexts, links and file viewing (`platform/`). It depends only on `:core`. Texts these packages need live in its own `res/values/`; code in another module imports its `R` class under the name PlatformR.
@@ -15,7 +15,17 @@ The repository has nine Gradle modules:
 - `:data`: everything that owns files on the phone: chats and projects (`chat/`), settings, model services and keys (`settings/`), run records (`record/`) and app knowledge files (`knowledge/`). No screens. Pages of these packages are still in `:app`.
 - `:device`: everything that touches the phone itself: screen reading and taps, the built-in phone helper, the web engine, the Linux sandbox (`cap/`), accessibility (`a11y/`), device profiles (`device/`), media ports (`media/`) and pocket mode (`pocket/`). It knows no chat, task or page. The native binaries and assets it loads are still in `:app`.
 - `:task`: the task service and everything a running task needs: task center, phone seats, triggers and learning after a run (`task/`), and handing the phone to the user (`takeover/`). It knows no page. The result and playback pages in `task/ui/` are still in `:app`.
+- `:voice`: speech recognition, read aloud, voice models and accounts, and hold to talk (`voice/`). The voice settings pages in `voice/ui/` are still in `:app`.
 - `:feature:about`: the About page, app updates and the diagnostics text (`about/`). The app collects the diagnostics values, because they come from every part of it.
+- `:feature:tools`: pages that stand on their own: backup, chat export, plugins, phone check, terminal and the file viewer.
+- `:feature:memory`: memory, personal skills (`memory/`) and Teach Ezer (`teach/`).
+- `:feature:channels`: the remote channels Telegram, Discord and Slack, and what they share (`channel/`).
+- `:feature:mcp`: computer access: Use Ezer from other AIs, and the pages for MCP servers (`mcp/`).
+- `:feature:miniapp`: mini apps on the phone: their window, data sources, export and import (`miniapp/`).
+- `:feature:browser`: the user's own browser (`browser/`).
+- `:feature:proactive`: learning from notifications (`proactive/`).
+- `:feature:setup`: phone control pairing and restoring it after a restart (`setup/`).
+- `:feature:self`: what Ezer may read and open about itself (`self/`).
 - `:app`: the Android host. UI, foreground services, and what is not yet its own module.
 
 Build rules shared by the modules (SDK levels, Java level, lint, unit test setup, Compose, Hilt) live in `build-logic/`, an included build. A module applies `ezer.android.library`, `ezer.android.feature` or `ezer.jvm.library` and only adds its namespace and dependencies.
@@ -100,21 +110,9 @@ In `:app` (`app/…`) each top-level package is a feature, with its pages in its
 | `frontdesk/` | The Android side of the front desk: one front desk per chat (`DeskRegistry`), dispatch port, related memory, fallback notifications (§18) |
 | `task/ui/` | Pages for results, run timeline, playback and plans |
 | `calls/`, `voicecall/` | AI phone calls; in-app voice calls (§19) |
-| `voice/` | Voice: voice catalog, recognition and read aloud, hold to talk, and how text to be spoken is segmented (`SpeechSplit.kt`: split while receiving in calls, by length for reading whole answers); `voice/ondevice/` is on-device offline recognition (§16) |
-| `channel/` | The remote channel registry `RemoteChannels`, the channel runtime interface `ChannelRuntime`, and the keep-alive service, task routing, inbox rules and network switching shared by channels (§2 "Delivery") |
-| `telegram/`, `discord/`, `slack/` | Telegram bot, Discord bot and Slack app channels (private messages only by default; with the group switch on, messages mentioning it in groups too) (§2 "Delivery", "Group @mentions") |
-| `proactive/` | Listening, judging and summarizing for proactive notification learning (§21) |
-| `teach/` | Teach Ezer (§11) |
 | `capsule/`, `assistant/` | Floating capsule and fan launcher; the panel summoned when Ezer is the default digital assistant |
-| `browser/` | The user's browser |
-| `mcp/` | Runtime and pages for Use Ezer from other AIs (MCP server) and MCP servers (client) |
-| `miniapp/` | The Android side of mini apps (see below) |
-| `memory/`, `skills/` | Storage and pages for memory and personal skills |
 | `settings/` | Settings pages |
-| `export/`, `files/`, `backup/` | Chat export (HTML backend in `export/html/`, PDF saved through system printing); file pages; backup |
-| `plugin/` | Plugin installation, registration and pages |
-| `terminal/` | Session management for the user terminal (`TerminalHub`, opening shells per workspace, bypassing the model); pages in `ui/terminal/` |
-| `self/`, `selfcheck/` | Android implementation of self tools; compatibility self-check |
+| `files/` | File pages |
 
 In `:data` (`data/…`):
 
@@ -124,6 +122,66 @@ In `:data` (`data/…`):
 | `settings/` | Providers and keys, `FeatureFlags`, and the stores behind the settings pages |
 | `record/` | Run record storage and trace export |
 | `knowledge/` | File storage for app knowledge, experience routes and screen maps |
+
+In `:feature:tools` (`feature/tools/…`):
+
+| Package | Contents |
+|---|---|
+| `export/`, `backup/` | Chat export (HTML backend in `export/html/`, PDF saved through system printing); backup |
+| `plugin/` | Plugin installation, registration and pages |
+| `terminal/` | Session management for the user terminal (`TerminalHub`, opening shells per workspace, bypassing the model); pages in `ui/terminal/` |
+| `selfcheck/` | Phone check: tries the app's own phone control on a test page |
+| `ui/viewer/` | File viewer |
+
+In `:feature:memory` (`feature/memory/…`):
+
+| Package | Contents |
+|---|---|
+| `memory/` | Pages for memory and personal skills |
+| `teach/` | Teach Ezer (§11) |
+
+In `:feature:channels` (`feature/channels/…`):
+
+| Package | Contents |
+|---|---|
+| `channel/` | The remote channel registry `RemoteChannels`, the channel runtime interface `ChannelRuntime`, and the keep-alive service, task routing, inbox rules and network switching shared by channels (§2 "Delivery") |
+| `telegram/`, `discord/`, `slack/` | Telegram bot, Discord bot and Slack app channels (private messages only by default; with the group switch on, messages mentioning it in groups too) (§2 "Delivery", "Group @mentions") |
+
+In `:feature:mcp` (`feature/mcp/…`):
+
+| Package | Contents |
+|---|---|
+| `mcp/` | Runtime and pages for Use Ezer from other AIs (MCP server) and MCP servers (client) |
+
+In `:feature:miniapp` (`feature/miniapp/…`):
+
+| Package | Contents |
+|---|---|
+| `miniapp/` | The Android side of mini apps (see below) |
+
+In `:feature:browser` (`feature/browser/…`):
+
+| Package | Contents |
+|---|---|
+| `browser/` | The user's browser |
+
+In `:feature:proactive` (`feature/proactive/…`):
+
+| Package | Contents |
+|---|---|
+| `proactive/` | Listening, judging and summarizing for proactive notification learning (§21) |
+
+In `:feature:self` (`feature/self/…`):
+
+| Package | Contents |
+|---|---|
+| `self/` | Android implementation of self tools |
+
+In `:voice` (`voice/…`):
+
+| Package | Contents |
+|---|---|
+| `voice/` | Voice: voice catalog, recognition and read aloud, hold to talk, and how text to be spoken is segmented (`SpeechSplit.kt`: split while receiving in calls, by length for reading whole answers); `voice/ondevice/` is on-device offline recognition (§16) |
 
 In `:task` (`task/…`):
 
@@ -241,16 +299,16 @@ Inbound messages are first written to a pending ledger before advancing the sync
 Task records keep the source `ChannelPeer`, and questions, results and `RunRecovery` all route by source.
 The channel interfaces `Channel` and `ChannelGateway` (owner identity, mapping question IDs, accepting button confirmations only on channels with buttons, `Channel.confirms`; replying "1" in text counts as approval on any channel, only from the bound owner) are in `core/run/`.
 
-`TelegramChannel` (`app/telegram/`, protocol client in `core/cap/telegram/`): a Telegram bot the user creates, receiving by default only private text and images from the bound owner, and with the group switch on, messages mentioning it in groups too (see "Group @mentions" below); the bot token is encrypted on the device, and pairing has the user send a one-time `/start` pairing code to the bot in Telegram; a dedicated foreground service long-polls `getUpdates`, going through `ChannelGateway`, `TaskCenter` deduplication and `Outbox` as well, with `confirms=false`.
+`TelegramChannel` (`feature/channels/telegram/`, protocol client in `core/cap/telegram/`): a Telegram bot the user creates, receiving by default only private text and images from the bound owner, and with the group switch on, messages mentioning it in groups too (see "Group @mentions" below); the bot token is encrypted on the device, and pairing has the user send a one-time `/start` pairing code to the bot in Telegram; a dedicated foreground service long-polls `getUpdates`, going through `ChannelGateway`, `TaskCenter` deduplication and `Outbox` as well, with `confirms=false`.
 When the token is rejected (401/404, `isRevokedToken`), receiving is turned off, the state returns to "Needs re-binding" and the keep-alive service stops, with no endless retries.
 
-`DiscordChannel` (`app/discord/`, protocol client in `core/cap/discord/`) has the same shape as Telegram: a Discord bot the user creates, receiving by default only text and images the bound owner sends in direct messages, while messages mentioning it in server channels need the group switch on (see "Group @mentions" below); pairing has the user send a one-time `!pair` code to the bot in a direct message.
+`DiscordChannel` (`feature/channels/discord/`, protocol client in `core/cap/discord/`) has the same shape as Telegram: a Discord bot the user creates, receiving by default only text and images the bound owner sends in direct messages, while messages mentioning it in server channels need the group switch on (see "Group @mentions" below); pairing has the user send a one-time `!pair` code to the bot in a direct message.
 It does not poll but connects to the Gateway WebSocket, requesting only the `DIRECT_MESSAGES` intent by default: direct message content is not restricted by the privileged Message Content intent, so the user does not need to enable it in the developer portal; with the group switch on, the server message intent is added when connecting (INTENT_GUILD_MESSAGES in DiscordGateway).
 When the server asks to reconnect or the session ends, it reconnects with resume information (pairing waits too, so it never gets stuck when a session ends); a rejected token (REST 401, Gateway 4004) is handled as for Telegram.
 After each connection it catches up on the owner's direct messages missed while offline (`DiscordChannel.catchUp`): it fetches direct message history after the highest message ID received (`after=`), up to 100 at a time starting right after that message (the array is newest first), paging forward with `after=` from the newest message of a full page, then processes them oldest first through the same `handleIncoming` as live messages, deduplicated by message ID; right after pairing, before any message is received, it does not catch up.
 REST and the long connection both go through `NetProxy` with the user's proxy settings.
 
-`SlackChannel` (`app/slack/`, protocol client in `core/cap/slack/`) has the same shape as Discord: the user creates a Slack app from the manifest given in the app, receiving by default only text and images the bound owner sends in direct messages with the app, while mentions in channels (`app_mention`) need the group switch on (see "Group @mentions" below); pairing likewise sends a one-time `!pair` code in a direct message (pairing codes and commands are shared by channels in `core/run/ChannelPairing.kt`).
+`SlackChannel` (`feature/channels/slack/`, protocol client in `core/cap/slack/`) has the same shape as Discord: the user creates a Slack app from the manifest given in the app, receiving by default only text and images the bound owner sends in direct messages with the app, while mentions in channels (`app_mention`) need the group switch on (see "Group @mentions" below); pairing likewise sends a one-time `!pair` code in a direct message (pairing codes and commands are shared by channels in `core/run/ChannelPairing.kt`).
 It uses Socket Mode (an app-level token calls `apps.connections.open` for the WebSocket address), so no public server is needed; the manifest requests the scopes direct messages need (`im:history` to receive, `chat:write` to reply, `files:read`/`files:write` to receive and send images) plus `app_mentions:read` for mentions in channels, subscribes to `message.im` and `app_mention`, and enables the Messages tab of App Home so the user can message the app.
 In the first receive round after each connection it catches up on the owner's direct messages missed while offline (`SlackChannel.catchUp`): it fetches `conversations.history` after the highest ts received (`oldest=`), up to 100 at a time newest first, and while there are more (`has_more`) it pages back using the oldest ts of the page as `latest`, then processes them oldest first through the same `stageIncoming` as live events, deduplicated by ts (history messages have no event IDs); thread replies are not in the history API and cannot be caught up.
 When Slack sends `disconnect` or closes normally, it reconnects immediately (pairing waits too); a rejected token (`invalid_auth`, `token_revoked` and so on) is handled as for Discord; Socket Mode being off shows as a connection failure with a hint to turn it on, after which backoff retries connect by themselves.
@@ -258,13 +316,13 @@ REST and the long connection both go through `NetProxy`.
 
 **Group @mentions** (`ChannelGroupPolicy.kt`, shared by Telegram, Discord and Slack): three switches, all off by default: allow replies to @mentions in servers and groups (`allowGroupMentions`, owner only), allow anyone in the group to use it by @mention (`allowAnyone`), and allow others to control the phone for tasks (`allowNonOwnerPhoneTasks`); turning off an upper switch turns off those below. `ChannelGroups` persists the switches per channel (one each in `TelegramStore`, `DiscordStore`, `SlackStore`) and decides whether the group member is the owner and whether messages are currently accepted; `ChannelLinkRuntime.setGroupPolicy` changes the switches and reconnects once when whether group messages are accepted changes (Discord gateway intents and Slack @ events are decided at connect time). `ChannelGroupMentions` recognizes group messages that @mention Ezer and strips the marker: Telegram recognizes @username or replies to the bot's messages, Discord and Slack recognize the bot mention marker; a bare mention with nothing else is ignored. Each person in a group has their own chat (chats are split by "group + speaker", see group in ChannelPeer), and whether others' mentions may use the owner's phone and data is decided by `allowsPhoneTasks`; when not allowed, that turn is chat only.
 
-**Shared channel layer** (`app/channel/`): Telegram, Discord and Slack each write only their protocol part (how to receive, send and pair), and the following are written once and shared: `ChannelKeepAliveService` is the base class of the keep-alive foreground service (stopping and returning `START_NOT_STICKY` when it cannot enter the foreground or the channel is off, with a unified notification icon and channel), and subclasses only provide the channel id, notification ID, close action and notification text; `channelTaskGateway` is the unified route into the task system (new tasks, answering questions, stopping, pausing replies); `ChannelInbox` holds the inbox rules (while a task waits for an answer, new messages carry the question ID; "stop" without a quoted reply carries no ID; if the question changes while images are being received it only confirms and is not taken as an answer; when images cannot be received it replies with one `Notice` and confirms without starting a task), with pending records all using `PendingChannelMessage`; `ChannelLinkRuntime` is the base class of channel runtimes: the receive switch, starting and stopping the keep-alive service, the listening loop, disconnect backoff (`ChannelBackoff`, starting at 1 second, doubling, capped at 30 seconds, reset on connect), turning off receiving and returning to "Needs re-binding" when credentials are rejected, and `ChannelNetworkWatch` reconnecting when the default network changes; subclasses only write how one session connects (`runSession`) and how to detect rejected credentials. `ChannelImagePolicy` (`ChannelImages.kt`) is the unified rule for inbound images: at most 10 per message, each no larger than the smaller of the "attachment size limit" and the protocol limit; if any image cannot be downloaded or exceeds the limit, the whole message is refused (with one explanatory reply); when the message itself has no images but the quoted message does, the quoted images are used (Telegram, Discord; Slack direct message thread reply events do not carry the original message's files, so it cannot). Outbound text always goes through `core/run/ChannelText.kt`: `ChannelText.format` converts formatting by `ChannelMarkup` (Discord as is, Slack to mrkdwn, Telegram to plain text, leaving code block content untouched), and `ChannelText.split` splits by the per-message limit (looking in turn for blank lines, line breaks, sentence-ending punctuation and spaces, never splitting surrogate pairs on a hard cut; on plain text channels, a split at a line break keeps the leading indent on the next message); each channel's text send interface (`DiscordApi.sendMessage`, `SlackApi.postMessage`, `TelegramApi.sendMessage`) calls `ChannelText.prepare`.
+**Shared channel layer** (`feature/channels/channel/`): Telegram, Discord and Slack each write only their protocol part (how to receive, send and pair), and the following are written once and shared: `ChannelKeepAliveService` is the base class of the keep-alive foreground service (stopping and returning `START_NOT_STICKY` when it cannot enter the foreground or the channel is off, with a unified notification icon and channel), and subclasses only provide the channel id, notification ID, close action and notification text; `channelTaskGateway` is the unified route into the task system (new tasks, answering questions, stopping, pausing replies); `ChannelInbox` holds the inbox rules (while a task waits for an answer, new messages carry the question ID; "stop" without a quoted reply carries no ID; if the question changes while images are being received it only confirms and is not taken as an answer; when images cannot be received it replies with one `Notice` and confirms without starting a task), with pending records all using `PendingChannelMessage`; `ChannelLinkRuntime` is the base class of channel runtimes: the receive switch, starting and stopping the keep-alive service, the listening loop, disconnect backoff (`ChannelBackoff`, starting at 1 second, doubling, capped at 30 seconds, reset on connect), turning off receiving and returning to "Needs re-binding" when credentials are rejected, and `ChannelNetworkWatch` reconnecting when the default network changes; subclasses only write how one session connects (`runSession`) and how to detect rejected credentials. `ChannelImagePolicy` (`ChannelImages.kt`) is the unified rule for inbound images: at most 10 per message, each no larger than the smaller of the "attachment size limit" and the protocol limit; if any image cannot be downloaded or exceeds the limit, the whole message is refused (with one explanatory reply); when the message itself has no images but the quoted message does, the quoted images are used (Telegram, Discord; Slack direct message thread reply events do not carry the original message's files, so it cannot). Outbound text always goes through `core/run/ChannelText.kt`: `ChannelText.format` converts formatting by `ChannelMarkup` (Discord as is, Slack to mrkdwn, Telegram to plain text, leaving code block content untouched), and `ChannelText.split` splits by the per-message limit (looking in turn for blank lines, line breaks, sentence-ending punctuation and spaces, never splitting surrogate pairs on a hard cut; on plain text channels, a split at a line break keeps the leading indent on the next message); each channel's text send interface (`DiscordApi.sendMessage`, `SlackApi.postMessage`, `TelegramApi.sendMessage`) calls `ChannelText.prepare`.
 The shared layer contains no network client: each channel's protocol client (`core/cap/<channel>/`) uses OkHttp directly, sharing only the user's proxy settings through `NetProxy`.
 All channels use the shared `ChannelConnectionState` for connection state.
 
 **Sending to the owner**: `ChannelRuntime.ownerDeliveryPeer()` is each channel's target for proactively messaging the owner (Telegram uses the owner's private chat, Discord and Slack the direct message channel). `ownerTargets` is ordered by `ChannelActivity` (where the owner last started a task or answered), with the first being the default channel. The model's `channel_send_owner` (older names are recognized through `LegacyNames`) goes through `AndroidChannelOwnerPort` and can take `channel` to pick a channel; scheduled reminders and call summaries are pushed as a `Notice` through `pushToOwnerChannel`, doing nothing when no channel is bound, while local notifications work as usual.
 
-**Channel registry**: remote channels in the app are all registered in `EzerApp.channels` (`RemoteChannels`, `app/channel/RemoteChannels.kt`), and each channel's runtime implements `ChannelRuntime`: the send/receive interface `channel`, the keep-alive service `service`, whether remote unlock is supported `remoteUnlock` with a per-call `canUnlock(peer)` check, `ensureRunning` and `stop`.
+**Channel registry**: remote channels in the app are all registered in `EzerApp.channels` (`RemoteChannels`, `feature/channels/channel/RemoteChannels.kt`), and each channel's runtime implements `ChannelRuntime`: the send/receive interface `channel`, the keep-alive service `service`, whether remote unlock is supported `remoteUnlock` with a per-call `canUnlock(peer)` check, `ensureRunning` and `stop`.
 The task service and `RunRecovery` find the send/receive interface by channel id (`channelFor`), unlock decisions ask "can this channel unlock" (`unlockCheck`), each is started at launch (`ensureRunning`), and when closing Ezer after importing a backup (`EzerRestart.closeForRestore`) each is stopped along with its service (`stopAll`), all by iterating the registry rather than hardcoding channels one by one.
 Channel keep-alive services are always started through `startChannelService`: on Android 12+ starting a foreground service from the background throws, which is caught here and handed to the channel to mark its state failed.
 Adding a channel: implement `ChannelRuntime` and add a line to `EzerApp.channels`; also add a line each to the settings page entries (`SettingsNavigation`/`SettingsScreen`/`SettingsSearchIndex`), the keep-alive service in the manifest (extending `ChannelKeepAliveService`) and the encrypted credentials in the backup list (`BackupEngine`).
@@ -470,7 +528,7 @@ Routes are only recorded from accomplished runs (`LearnGate`, taken from persist
   Before handing to the task service, a handoff record is left in the run ledger (`triggerHandoff`: queued, carrying this occurrence's slot ID); due runs, run now, redispatch after restart, and actions after a condition passes all go through the single exit `TriggerRuntime.startTrigger`; the task service replaces it in the same write when registering this run (the takeover convention of `RunStore.save`). If the process is killed between dispatch and registration, the ledger holds either the handoff record or the new run; handoff records and new runs still queued are redispatched as queued, and those already started are marked result unknown.
   Plans whose current window has already been recorded are not claimed again, and `rearm` does not set an alarm for them (the condition matches the ledger check at claim time, see `slotTaken`): scheduling by an expired due time would fire immediately, fail to claim, and spin forever.
   Exact alarms are used when possible; without permission, a notification the first time guides the user to turn it on in system settings, and the `schedule_task` result also tells the model "may not be on time"; the plans page shows a hint.
-  Rescheduling happens on boot, time changes, time zone changes and exact alarm permission changes (`app/setup/BootRestoreReceiver.kt`), and also at app start.
+  Rescheduling happens on boot, time changes, time zone changes and exact alarm permission changes (`feature/setup/setup/BootRestoreReceiver.kt`), and also at app start.
   The device time zone is recorded in `triggers` (`TriggerRuntime.syncTimeZone`): on time zone changes and at app start (catching changes made while closed; the first time it only records the current one) it compares with the recorded one, and if changed, local-time plans following the old device time zone are recomputed in the new zone (`TriggerEngine.rezone`), while those explicitly pinned to another zone are left alone.
 - **Mini app data sources**: scheduled and web condition data sources schedule an ordinary plan when turned on (`MiniAppFeeds`), with `miniappId` and `miniappFeed` in `TriggerDefinition` recording which data source of which mini app; turning the data source off, deleting the mini app, or changing versions withdraws or reschedules by these two. Notification data sources schedule no plan and are written into the mini app by notification dispatch. Plan files and the mini app registry are in the same backup, so IDs still match after restore.
 - **Results go back to the original chat**: due tasks run in the chat that created them, results, reminders and failure notes are written back to that chat, and tapping the notification opens it.
@@ -510,7 +568,7 @@ Routes are only recorded from accomplished runs (`LearnGate`, taken from persist
   Once saved it goes straight to trial, marked "Written at your request" on the skills page (`source: user` in `meta.json`), and becomes permanent after one success; renaming and deleting stay in settings.
   Runs that saved a skill do not start a learned draft (`Eligibility`).
   What the user said this time (`UserUtterances`) no longer follows the memory switch: it is only in memory and cleared at the start of each task; with memory off, the memory_* tools are still not offered and it is not used to extract memories.
-- **Importing skills from elsewhere** (`core/learn/skills/`: `SkillFetch`, `SkillDiscovery`, `SkillImporter`, `SkillDeps`, `SkillYaml`; `app/memory/SkillImportFlow.kt`, `app/memory/ui/SkillImportScreen.kt`): compatible with the Agent Skills standard (`SKILL.md` directories used by Claude, Codex and others), and also recognizes common nonstandard forms.
+- **Importing skills from elsewhere** (`core/learn/skills/`: `SkillFetch`, `SkillDiscovery`, `SkillImporter`, `SkillDeps`, `SkillYaml`; `feature/memory/memory/SkillImportFlow.kt`, `feature/memory/memory/ui/SkillImportScreen.kt`): compatible with the Agent Skills standard (`SKILL.md` directories used by Claude, Codex and others), and also recognizes common nonstandard forms.
   - Sources: in "Skills › Import skill", paste a GitHub repository (`owner/repo[@tag]`, repository / directory / file links, raw links), any https link (zip, tar.gz, `.skill`, a single md) or the full text, or pick a file or folder; SKILL.md, `.skill` and zips containing SKILL.md shared from the system open this page directly; when the user gives a link in a chat, the model uses `skill_import`. Network access uses Ezer's proxy settings (`SkillSources`). For GitHub it asks the API once for the commit, then downloads the whole repository zip from codeload.
   - Finding skills: a directory containing `SKILL.md` is one skill (directories listed in `.claude-plugin/marketplace.json` and `plugin.json` take priority); a single md without SKILL.md (Cursor's `.mdc`, `AGENTS.md`, `CLAUDE.md` and so on) is treated as one skill; header YAML is read with snakeyaml-engine, and what cannot be parsed is repaired by lenient rules (`fixes` records what was repaired, visible in the preview). Names are normalized per the standard and renamed on collision with built-in or existing ones; importing the same path from the same source again counts as an update.
   - Storage: saved as is: SKILL.md unchanged, all attachments (scripts, reference files) included, with `origin` in `meta.json` recording the source (kind, link, ref, commit, path, license, fingerprint, fixes and warnings at import, whether changed locally). These are personal skills too, but skip the five-section validation of `SkillDrafter.validate` and never start learned update drafts. Sources that happen to be in Ezer's format are treated as Ezer skills. Hits on `SensitiveFilter` only warn in the preview, without refusing.
@@ -522,7 +580,7 @@ Routes are only recorded from accomplished runs (`LearnGate`, taken from persist
 - **Editing accepted skills directly** (`MemoryViewModel.editSkill`): tapping a personal skill offers "Edit full text", with the editor prefilled with the current SKILL.md and `SkillDrafter.validate` run before saving, keeping the reason in the editor on failure; the header name is aligned with the directory name, source, outcomes and status are unchanged, the old version is archived first by `PersonalSkills.update`, and "Restore previous version" works as usual; tapping it again after a restore returns to the version before the restore (`PersonalSkillFiles.revisions` lists only versions whose archive directories still exist).
 - **Learning personal skills** (`core/learn/skills/`, `task/task/RunLearning.kt`): after a task succeeds (`LearnGate`, not requiring the final verification to have run), a personal skill is drafted when conditions hold (enough actions, no skipped takeover, the user did not finish it themselves, no denied confirmation, not produced by replay, see `Eligibility`); when drafting, existing personal skills (including pending drafts) are listed line by line for the model, and if this task is the same kind as one of them the model writes `updates: <name>` in the header, while code only checks that it exists: pointing to an accepted one drafts it as an update (overwriting it when accepted, checked against the source fingerprint), pointing to a pending draft replaces that draft, and names that do not match are treated as new (a new one cannot take an existing name); drafts are accepted straight into trial (without waiting for user confirmation, appearing in "My skills" on the skills page, with a mention on the result card), become permanent on success during trial, and are disabled on failure; permanent skills are also disabled when 2 of the last 3 runs went badly (`SkillOutcomes`; runs whose outcome was not decided do not count).
   It always learns, with no switch (`MemorySwitches`); guest mode and evaluation turn it off per run.
-- **Teach Ezer** (`core/learn/teach/`, `app/teach/`, [`teach.md`](teach.md)): reachable from the chat "+" and the idle capsule.
+- **Teach Ezer** (`core/learn/teach/`, `feature/memory/teach/`, [`teach.md`](teach.md)): reachable from the chat "+" and the idle capsule.
   Only after a goal is confirmed and "Start demonstration" is tapped does it record taps, long presses, typing, scrolling and window switches from accessibility events; consecutive scrolls and typing are merged.
   While recording and paused, an accessibility overlay at the top of the screen (`TeachChip`, the same window type as the floating capsule, requesting no notification or overlay permission) says learning or paused and can pause or finish; if it cannot be added it does not start, and if it disappears midway or accessibility disconnects it stops and records nothing more.
   Notifications are only an extra hint.
@@ -568,7 +626,7 @@ Routes are only recorded from accomplished runs (`LearnGate`, taken from persist
   After a task ends, `MemoryExtractor` extracts from the user's original words in the background (runs that read web pages are not extracted; it also requires that the run was started from the chat UI and handed over an answer, `RunLearning`).
   Memory injected at the start (`MemoryContext`): when total memory is within `FULL_MAX_TOKENS` everything is given (pinned first, the rest newest updated first), and only when over does it fall back to pinned plus retrieved relevant entries (BM25 in `MemoryIndex`); in full mode procedures are all given too, and in retrieval mode at most `MAX_PROCEDURES` procedures by relevance; the product path (`AgentLoop`) uses automatic mode, and `Mode.Relevant` keeps the old behavior.
   There is also a separate user profile (`ProfileStore`, tool `profile_edit`, changes taking effect from the next task).
-  Memory, profile and task summaries are stored in plain text (`app/memory/EncryptedMemoryFile.kt` through `PlainData.codec`) and move with Android system backup when switching phones (see "Backup").
+  Memory, profile and task summaries are stored in plain text (`feature/memory/memory/EncryptedMemoryFile.kt` through `PlainData.codec`) and move with Android system backup when switching phones (see "Backup").
   Memory has no switch: it is always used, always recorded and task summaries always kept, with only guest mode and evaluation turning it off per run (`MemorySwitches`); the previously saved `memory_settings.json` is no longer read. The memory page has no clear all; entries are deleted one by one; task summaries are not listed on the page, only for Ezer to look up (`task_memory_search` and so on).
 - **Models**: four interfaces: OpenAI compatible (Chat Completions), OpenAI Responses, Anthropic and Gemini (`core/model/`); signing in with a ChatGPT account to use plan quota is also possible (see "Responses and ChatGPT sign-in" below).
   Models have three uses, `ModelRole`: main model, vision model and lightweight model.
@@ -829,7 +887,7 @@ A screen map (`core/screen/map/`) is a page structure graph per app: nodes are s
 
 ## 21. Proactive notification learning
 
-Once Settings › "Read notifications" is on, Ezer reads notifications from the apps the user checked (`app/proactive/NoticeListenerService.kt`, runtime `ProactiveRuntime`), with the logic for judging, reminding and summarizing in `core/proactive/`.
+Once Settings › "Read notifications" is on, Ezer reads notifications from the apps the user checked (`feature/proactive/proactive/NoticeListenerService.kt`, runtime `ProactiveRuntime`), with the logic for judging, reminding and summarizing in `core/proactive/`.
 
 - **Filtering** (`NoticeFilter`): first the package name (on the allowlist, not Ezer itself, not blocked by app access), and content from apps not on the allowlist is never even read; then notification traits and whether there is content, entering the in-memory inbox (`NoticeInbox`) after deduplication. Notifications during the lock screen are caught up after unlocking (`CatchUp`).
 - **Judging** (`NoticeTriage`, batching and cooldown in `TriagePlanner`): the model is asked once per batch per app, judging each as ignore, record or worth a reminder; notification text is always wrapped as untrusted data, with an empty tool list and no retries. Ones worth a reminder only show a count on the capsule, and are written as a message from Ezer in the chat only when the user opens them (`NoticeTalk`, no model call).
@@ -840,7 +898,7 @@ Once Settings › "Read notifications" is on, Ezer reads notifications from the 
 
 ## 22. Plugins
 
-A plugin is a local zip package, installed through the system file picker on the "Plugins" page under "Extensions" in Settings › Advanced (`app/plugin/`, page `plugin/ui/PluginsScreen.kt`); there is no online marketplace or URL install.
+A plugin is a local zip package, installed through the system file picker on the "Plugins" page under "Extensions" in Settings › Advanced (`feature/tools/plugin/`, page `plugin/ui/PluginsScreen.kt`); there is no online marketplace or URL install.
 
 - **Install** (`PluginInstaller`): extracts to `files/plugins/<id>/`; guards against zip-slip, absolute paths and excessive extraction, extracting to `.staging` first and swapping in atomically after validation, with rollback when an upgrade fails.
   Install info and enable switches are stored in `files/plugins/registry.json` (`PluginRegistry`); plugins are enabled by default when installed, and upgrades with the same id keep the existing switch.
@@ -857,7 +915,7 @@ History of those who used it is not lost: at startup `data/chat/PersonalHistoryI
 
 ## 24. Backup
 
-Backup in Settings › Backup and data (`app/backup/`, page `backup/ui/BackupScreen.kt`) exports app data to a zip and imports it from a zip; the user guide is [Backup, export and import](../backup-export-import.md).
+Backup in Settings › Backup and data (`feature/tools/backup/`, page `backup/ui/BackupScreen.kt`) exports app data to a zip and imports it from a zip; the user guide is [Backup, export and import](../backup-export-import.md).
 
 - **Format** (`BackupEngine`, `BackupManifest`): an unencrypted zip with `manifest.json` at the root recording the format version, and entries under two directories, `files/` and `shared_prefs/`; the whole package is at most 128 MB.
 - **Contents**: walks the whole `filesDir` and `shared_prefs`; excludes the sandbox, file library attachments, voice packs, call recordings and run screenshots (`BackupEngine.excludedDirs`, too large or useless on a new phone; voice packs are downloaded again after restore).

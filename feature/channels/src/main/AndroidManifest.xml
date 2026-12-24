@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <application>
+        <service
+            android:name="com.shlok.ezer.discord.DiscordService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the user-enabled Discord bot gateway connection available so private DMs can be handed to the app's existing task service" />
+        </service>
+
+        <service
+            android:name="com.shlok.ezer.slack.SlackService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the user-enabled Slack Socket Mode connection available so private DMs can be handed to the app's existing task service" />
+        </service>
+
+        <service
+            android:name="com.shlok.ezer.telegram.TelegramService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the user-enabled Telegram bot long-polling available so private messages can be handed to the app's existing task service" />
+        </service>
+    </application>
+</manifest>

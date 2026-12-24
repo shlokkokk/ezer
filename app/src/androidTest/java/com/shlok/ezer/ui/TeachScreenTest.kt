@@ -12,7 +12,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.EnglishUi
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.memory.R as MemoryR
 import com.shlok.ezer.teach.TeachNotice
 import com.shlok.ezer.ui.theme.EzerTheme
 import org.junit.Assert.assertEquals
@@ -60,7 +60,7 @@ class TeachScreenTest {
         compose.setContent { EzerTheme { TeachSummaryPage(view(), {}, {}, {}) } }
         compose.onNodeWithText("Entry point").assertIsDisplayed()
         compose.onNodeWithText("What counts as done", substring = true).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(str(R.string.teach_folded_n, 2)).assertIsDisplayed()
+        compose.onNodeWithText(str(MemoryR.string.teach_folded_n, 2)).assertIsDisplayed()
         compose.onNodeWithTag("teach-accept").assertHasClickAction()
     }
 
@@ -71,7 +71,7 @@ class TeachScreenTest {
 
     @Test fun summaryWithoutModelExplainsTheLocalSummary() {
         compose.setContent { EzerTheme { TeachSummaryPage(view(basic = true), {}, {}, {}) } }
-        compose.onNodeWithText(str(R.string.teach_basic_note)).assertIsDisplayed()
+        compose.onNodeWithText(str(MemoryR.string.teach_basic_note)).assertIsDisplayed()
     }
 
     @Test fun acceptButtonCallsBack() {
@@ -110,7 +110,7 @@ class TeachScreenTest {
                 Summarizing(failed = true, notice = TeachNotice.NoSteps, onRetry = { retried++ }, onDiscard = { discarded++ })
             }
         }
-        compose.onNodeWithText(str(R.string.teach_no_steps_again)).assertIsDisplayed()
+        compose.onNodeWithText(str(MemoryR.string.teach_no_steps_again)).assertIsDisplayed()
         compose.onNodeWithTag("teach-retry").assertHasClickAction().performClick()
         compose.onNodeWithTag("teach-discard").assertHasClickAction().performClick()
         assertEquals(1, retried)

@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.platform.AppLaunch
@@ -83,7 +84,7 @@ fun DeveloperOptionsScreen(
                 ListRow(null, tr(R.string.metrics_title), onClick = onOpenRunStats) { RowChevron() }
             }
             if (onOpenProactiveDiag != null) {
-                ListRow(null, tr(R.string.proactive_diag_title), onClick = onOpenProactiveDiag, modifier = Modifier.testTag("dev-proactive-diag")) { RowChevron() }
+                ListRow(null, tr(DesignR.string.proactive_diag_title), onClick = onOpenProactiveDiag, modifier = Modifier.testTag("dev-proactive-diag")) { RowChevron() }
             }
         }
         if (onMiniAppSelfTest != null || gallery != null) {

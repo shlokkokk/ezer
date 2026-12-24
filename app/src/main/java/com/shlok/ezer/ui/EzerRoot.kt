@@ -1,5 +1,6 @@
 package com.shlok.ezer.ui
 
+import com.shlok.ezer.design.R as DesignR
 import android.os.Build
 import com.shlok.ezer.platform.InAppLinks
 import android.widget.Toast
@@ -301,12 +302,11 @@ internal fun EzerRoot(
     val selfRequest by app.selfUi.request.collectAsState()
     LaunchedEffect(selfRequest?.id) {
         val r = selfRequest ?: return@LaunchedEffect
-        when {
-            r.url != null -> openSelfUrl(r.url, r.newTab, r.show)
-            r.loginHost != null -> openSelfLogin(r.loginHost)
-            r.file != null -> openSelfFile(r.file)
-            r.screen != null -> nav.push(r.screen.route())
-        }
+        // Exactly one of these runs: the first that is set.
+        r.url?.let { openSelfUrl(it, r.newTab, r.show) }
+            ?: r.loginHost?.let { openSelfLogin(it) }
+            ?: r.file?.let { openSelfFile(it) }
+            ?: r.screen?.let { nav.push(it.route()) }
         app.selfUi.consumed(r.id)
     }
     val release = remember { Build.VERSION.RELEASE }
@@ -578,9 +578,9 @@ internal fun EzerRoot(
             } ?: run {
                 BackHandler(onBack = closeMemory)
                 val title = when {
-                    part == MemoryPart.Memory -> R.string.memory_memory
-                    openMemory?.import == null -> R.string.memory_skills
-                    else -> R.string.skills_import
+                    part == MemoryPart.Memory -> DesignR.string.memory_memory
+                    openMemory?.import == null -> DesignR.string.memory_skills
+                    else -> com.shlok.ezer.feature.memory.R.string.skills_import
                 }
                 SubPage(stringResource(title), closeMemory) {}
             }

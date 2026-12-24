@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="calls_title">AI calls</string>
     <string name="calls_action_failed">The call action failed. Check readiness and retry.</string>
     <string name="calls_ai_active">AI is handling the call</string>
     <string name="calls_answer_pending">Automatic answer is pending</string>

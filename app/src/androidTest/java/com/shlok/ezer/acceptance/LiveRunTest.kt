@@ -1,5 +1,6 @@
 package com.shlok.ezer.acceptance
 
+import com.shlok.ezer.design.R as DesignR
 import android.app.UiAutomation
 import android.content.Context
 import android.graphics.Bitmap
@@ -414,7 +415,7 @@ class LiveRunTest {
         note("model=${cfg.model} url=$url goal=$goal")
 
         compose.onNodeWithContentDescription(appString(R.string.chat_menu)).performClick()
-        compose.awaitOne(appString(R.string.drawer_browser)).performClick()
+        compose.awaitOne(appString(DesignR.string.drawer_browser)).performClick()
         compose.waitForIdle()
         val browser = UserBrowser.of(context)
         compose.runOnUiThread { browser.open(url!!)?.let { error("cannot open $url: $it") } }

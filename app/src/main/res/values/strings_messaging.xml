@@ -6,5 +6,4 @@
     <string name="messaging_channels_connected_count">%1$d connected</string>
     <string name="messaging_channels_none_connected">Not connected</string>
     <string name="messaging_telegram_subtitle">Control Ezer via private Telegram bot DMs</string>
-    <string name="channel_unsupported_message">Ezer can’t handle this kind of message yet. Please send text or images.</string>
 </resources>

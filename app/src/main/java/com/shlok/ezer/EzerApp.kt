@@ -293,7 +293,7 @@ class EzerApp : Application(), com.shlok.ezer.platform.AppInfo.Owner, WebOwner, 
     override val mcpServers by lazy { mcpServerStore(this) }
     
     override val plugins by lazy {
-        com.shlok.ezer.plugin.PluginRegistry(filesDir, scope,
+        com.shlok.ezer.plugin.PluginRegistry(filesDir, scope, BuildConfig.VERSION_NAME,
             log = { msg, e -> EzerLog.w("EzerPlugin", msg, e) })
     }
 

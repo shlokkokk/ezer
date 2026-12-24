@@ -1,5 +1,6 @@
 package com.shlok.ezer.calls.ui
 
+import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -181,7 +182,7 @@ internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismi
                                 SearchField(query, { query = it }, stringResource(R.string.calls_contacts_search))
                             }
                             if (contacts.rows.isNotEmpty() && visible.isEmpty()) item {
-                                EmptyNote(stringResource(R.string.browser_find_no_matches))
+                                EmptyNote(stringResource(DesignR.string.browser_find_no_matches))
                             }
                             items(visible, key = { "${it.id}/${it.key}" }) { contact ->
                                 val checked = contact.key in draft.keys

@@ -283,7 +283,7 @@ internal fun LibraryFileRow(
                     Modifier.width(56.dp).height(48.dp).clip(EzerShapes.Tile).clickable(enabled = !working, onClick = onMore),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(EzerIcons.More, stringResource(R.string.more), Modifier.size(20.dp), tint = c.ink3)
+                    Icon(EzerIcons.More, stringResource(DesignR.string.more), Modifier.size(20.dp), tint = c.ink3)
                 }
             }
             Spacer(Modifier.width(4.dp))

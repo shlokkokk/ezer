@@ -51,7 +51,6 @@
     <string name="drawer_phone_not_ready">Phone control isn’t ready</string>
     <string name="all_ready">All set</string>
     <string name="drawer_plans">Scheduled tasks</string>
-    <string name="drawer_browser">Browser</string>
     <string name="drawer_all_features">More</string>
     <string name="drawer_nav_pinned_hint">Show in sidebar</string>
     <string name="drawer_nav_more_hint">Kept in More</string>
@@ -228,7 +227,6 @@
     <string name="task_fill_apply">Fill input</string>
     <string name="chat_audio">Audio</string>
     <string name="chat_audio_play">Play</string>
-    <string name="chat_audio_stop">Stop</string>
     <string name="plus_clipboard">Clipboard</string>
     <string name="plus_sub_teach">Show it once and Ezer learns</string>
     <string name="plus_skills_empty">No personal skills yet. Skills Ezer learns from finished tasks appear here.</string>

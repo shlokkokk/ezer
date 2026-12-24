@@ -11,4 +11,4 @@ The sherpa-onnx AAR ships native libraries for four ABIs; `packaging.jniLibs.exc
 
 Verify: `shasum -a 256 app/libs/sherpa-onnx-2.0.3-static.aar`
 
-`:device` compiles against the Tesseract AAR but does not pack it. `:app` packs both files, so each is in the APK once.
+`:device` compiles against the Tesseract AAR and `:voice` against the sherpa-onnx AAR, but neither packs it. `:app` packs both files, so each is in the APK once.

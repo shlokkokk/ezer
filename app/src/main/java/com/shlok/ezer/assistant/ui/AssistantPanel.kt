@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.voice.R as VoiceR
 import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
@@ -173,7 +174,7 @@ private fun Heard(ui: AssistantUi, talk: HoldTalk, onOpenEzer: () -> Unit) {
             (s.stable + s.tail).ifBlank { stringResource(R.string.voice_listening) + "…" },
             style = EzerType.Body, color = colors.ink, maxLines = 4, overflow = TextOverflow.Ellipsis,
         )
-        HoldToTalk.State.Converting -> Text(stringResource(R.string.voice_converting), style = EzerType.Caption, color = colors.ink3)
+        HoldToTalk.State.Converting -> Text(stringResource(VoiceR.string.voice_converting), style = EzerType.Caption, color = colors.ink3)
         else -> ui.note?.let {
             Text(
                 it, style = EzerType.Caption, color = colors.warn,

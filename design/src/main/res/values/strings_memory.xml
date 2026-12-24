@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search">Search</string>
+
+    <string name="ok_yes">OK</string>
+    <string name="memory_memory">Memory</string>
+    <string name="memory_skills">Skills</string>
+    <string name="unpin">Unpin</string>
+    <string name="pin">Pin</string>
+</resources>

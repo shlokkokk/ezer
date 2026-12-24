@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share">Share</string>
+
+    <string name="more">More</string>
+
+    <string name="browser_find_no_matches">No matches</string>
+</resources>

@@ -1,5 +1,6 @@
 package com.shlok.ezer.task.ui
 
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.LocalFocusTarget
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -57,7 +58,7 @@ internal fun ScreenOffGroup(settings: DeviceAccessSettings, onOpenPermission: (S
             onClick = { onOpenPermission(missing.first()) },
             modifier = Modifier.testTag("plan-screen-off-permissions"),
         ) {
-            RowValue(tr(R.string.perm_go), ValueTone.Link)
+            RowValue(tr(DesignR.string.perm_go), ValueTone.Link)
             RowChevron()
         }
     }

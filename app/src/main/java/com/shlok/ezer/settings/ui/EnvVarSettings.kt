@@ -105,7 +105,7 @@ fun EnvVarSettingsScreen(store: EnvVarStore, onBack: () -> Unit) {
     var deletingKey by remember { mutableStateOf<String?>(null) }
     var revealedKeys by remember { mutableStateOf(emptySet<String>()) }
 
-    PageScaffold(stringResource(R.string.env_vars_title), onBack) {
+    PageScaffold(stringResource(DesignR.string.env_vars_title), onBack) {
         if (entries.isEmpty()) {
             StateCard(
                 icon = EzerIcons.Code,
@@ -123,7 +123,7 @@ fun EnvVarSettingsScreen(store: EnvVarStore, onBack: () -> Unit) {
                 size = ButtonSize.Medium,
             )
         } else {
-            GroupLabel("${stringResource(R.string.env_vars_title)} · ${entries.size}")
+            GroupLabel("${stringResource(DesignR.string.env_vars_title)} · ${entries.size}")
             GroupCard {
                 entries.forEachIndexed { index, (name, value) ->
                     EnvVarRow(
@@ -335,7 +335,7 @@ private fun EnvVarEditorDialog(
                 enabled = validation.canSave,
                 modifier = Modifier.testTag("env-var-dialog-confirm"),
             ) {
-                Text(stringResource(if (mode is EnvVarEditorMode.Edit) DesignR.string.save else R.string.add))
+                Text(stringResource(if (mode is EnvVarEditorMode.Edit) DesignR.string.save else DesignR.string.add))
             }
         },
         dismissButton = {

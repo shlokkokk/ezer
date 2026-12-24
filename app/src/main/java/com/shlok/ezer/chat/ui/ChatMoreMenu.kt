@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.clickable
 import com.shlok.ezer.ui.components.EzerSheet
 import androidx.compose.foundation.layout.Box
@@ -54,7 +55,7 @@ internal fun ChatMoreMenu(
 ) {
     val c = EzerTheme.colors
     var open by remember { mutableStateOf(false) }
-    val label = stringResource(R.string.more)
+    val label = stringResource(DesignR.string.more)
     Box {
         if (bare) {
             TopBarIcon(EzerIcons.More, label, "chat-more") { open = true }

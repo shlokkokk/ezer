@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
 import com.shlok.ezer.R
 import com.shlok.ezer.task.R as TaskR
@@ -129,7 +130,7 @@ object StatusCopy {
             }
             AccessibilityState.On -> error("not a problem")
         }
-        Problem.NoModel -> BannerCopy(tr(R.string.banner_no_model), tr(R.string.banner_no_model_detail), tr(R.string.add))
+        Problem.NoModel -> BannerCopy(tr(R.string.banner_no_model), tr(R.string.banner_no_model_detail), tr(DesignR.string.add))
         Problem.NotificationsOff -> BannerCopy(tr(R.string.banner_notif_off), tr(R.string.banner_notif_off_detail), tr(R.string.allow))
         is Problem.AttentionLowered -> BannerCopy(headsUpTitle(p), headsUpBody(p) + "\n" + headsUpPath(p), HEADS_UP_ACTION)
         Problem.FocusMayLeak -> BannerCopy(tr(R.string.banner_focus), tr(R.string.banner_focus_detail), tr(R.string.learn_more))
@@ -168,7 +169,7 @@ object StatusCopy {
         }
         Problem.NoModel -> Explanation(
             tr(R.string.explain_no_model), tr(R.string.explain_no_model_body),
-            tr(R.string.add), Fix.AddModel,
+            tr(DesignR.string.add), Fix.AddModel,
         )
         Problem.FocusMayLeak -> Explanation(
             tr(R.string.explain_focus),
