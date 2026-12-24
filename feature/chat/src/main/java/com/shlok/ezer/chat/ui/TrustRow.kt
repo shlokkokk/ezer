@@ -36,7 +36,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /** Under a finished task: the offer to stop asking about somebody the owner said yes to again and again. */
-internal fun LazyListScope.trustRow(ui: ChatUiState) {
+internal fun LazyListScope.trustRow(ui: ChatUi) {
     val chat = ui.conversationId ?: return
     if (ui.exchanges.lastOrNull()?.status !is ExchangeStatus.Done) return
     item("trust") {
