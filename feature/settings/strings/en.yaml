@@ -801,6 +801,46 @@ phone_shizuku_perm_needed:
   text: "Running · Permission needed"
 phone_shizuku_ready:
   text: "Running · Permission granted"
+phone_shizuku_step_install:
+  text: "Install Shizuku"
+phone_shizuku_install_body:
+  text: "Get it from its official site, install it, then come back here."
+phone_shizuku_get:
+  text: "Get Shizuku"
+phone_shizuku_step_start:
+  text: "Start Shizuku"
+phone_shizuku_start_wireless:
+  text: "1. Stay on Wi-Fi. In Android’s Developer options, turn on Wireless debugging."
+phone_shizuku_start_pair:
+  text: "2. In Shizuku, tap Pairing. Then open Wireless debugging and tap “Pair device with pairing code”."
+phone_shizuku_start_code:
+  text: "3. Type the six digits into Shizuku’s notification. Shizuku needs to be allowed to show notifications."
+phone_shizuku_start_start:
+  text: "4. Go back to Shizuku and start it."
+phone_shizuku_start_again:
+  text: "Paired before? Then only 1 and 4 are needed."
+phone_shizuku_open:
+  text: "Open Shizuku"
+phone_shizuku_settings:
+  text: "Android settings"
+phone_shizuku_step_allow:
+  text: "Allow Ezer"
+phone_shizuku_allow_body:
+  text: "Tap Allow and confirm in Shizuku’s window. If no window comes up, open Shizuku and turn Ezer on in its list of authorized apps."
+phone_shizuku_allow:
+  text: "Allow"
+phone_shizuku_step_connect:
+  text: "Connect"
+phone_shizuku_step_connected:
+  text: "Connected"
+phone_shizuku_connecting:
+  text: "Ezer connects by itself. This takes a few seconds."
+phone_shizuku_retry:
+  text: "Try again"
+phone_shizuku_restart_note:
+  text: "After a phone restart, start Shizuku again. Ezer then connects by itself."
+phone_shizuku_guide:
+  text: "Full guide"
 phone_transport_wireless:
   text: "Wireless debugging"
 phone_transport_shizuku:

@@ -2,6 +2,7 @@ package com.shlok.ezer.ui.components
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.offset
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.DisposableEffect
@@ -12,6 +13,7 @@ import com.shlok.ezer.ui.theme.LocalRowInset
 import com.shlok.ezer.ui.theme.LocalPageMargin
 import android.os.Build
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import android.os.PowerManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -197,11 +199,40 @@ fun StateCard(
         ) {
             val fg = tone.colors(c).second
             Icon(icon, null, Modifier.size(24.dp), tint = if (tone == TileTone.Neutral || tone == TileTone.Ok) c.ink2 else fg)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(title, style = EzerType.BodyStrong, color = c.ink)
-                if (!subtitle.isNullOrEmpty()) Text(subtitle, style = EzerType.Caption, color = c.ink3)
+            TextWithAction(
+                Modifier.weight(1f),
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(title, style = EzerType.BodyStrong, color = c.ink)
+                        if (!subtitle.isNullOrEmpty()) Text(subtitle, style = EzerType.Caption, color = c.ink3)
+                    }
+                },
+                action = { Row(verticalAlignment = Alignment.CenterVertically, content = trailing) },
+            )
+        }
+    }
+}
+
+/** The action sits beside the text, or below it when large text would leave the words less than half of the width. */
+@Composable
+private fun TextWithAction(modifier: Modifier, text: @Composable () -> Unit, action: @Composable () -> Unit) {
+    val large = LocalDensity.current.fontScale >= LARGE_TEXT
+    Layout(listOf(text, action), modifier) { (texts, actions), limits ->
+        val loose = limits.copy(minWidth = 0, minHeight = 0)
+        val button = actions.first().measure(loose)
+        val gap = if (button.width > 0) 12.dp.roundToPx() else 0
+        val beside = limits.maxWidth - button.width - gap
+        val below = large && button.width > 0 && beside < limits.maxWidth / 2
+        val words = texts.first().measure(loose.copy(maxWidth = if (below) limits.maxWidth else beside.coerceAtLeast(0)))
+        val height = if (below) words.height + gap + button.height else maxOf(words.height, button.height)
+        layout(limits.maxWidth, height) {
+            if (below) {
+                words.placeRelative(0, 0)
+                button.placeRelative(0, words.height + gap)
+            } else {
+                words.placeRelative(0, (height - words.height) / 2)
+                button.placeRelative(limits.maxWidth - button.width, (height - button.height) / 2)
             }
-            trailing()
         }
     }
 }
