@@ -63,9 +63,9 @@ import com.shlok.ezer.settings.ui.JevSettingsScreen
 import com.shlok.ezer.settings.ui.UsageCopy
 import com.shlok.ezer.contracts.Onboarding
 import com.shlok.ezer.contracts.OnboardingStep
-import com.shlok.ezer.ui.NavSlide
+import com.shlok.ezer.ui.components.NavSlide
 import com.shlok.ezer.ui.components.Page
-import com.shlok.ezer.ui.rememberPageStates
+import com.shlok.ezer.ui.components.rememberPageStates
 import com.shlok.ezer.ui.openInBrowser
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.design

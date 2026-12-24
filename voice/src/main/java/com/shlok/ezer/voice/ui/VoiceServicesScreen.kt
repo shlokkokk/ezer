@@ -75,8 +75,8 @@ import com.shlok.ezer.voice.model.VoiceModel
 import com.shlok.ezer.voice.model.VoiceVendor
 import com.shlok.ezer.voice.model.VoiceVendors
 import com.shlok.ezer.ui.components.Page
-import com.shlok.ezer.ui.NavSlide
-import com.shlok.ezer.ui.rememberPageStates
+import com.shlok.ezer.ui.components.NavSlide
+import com.shlok.ezer.ui.components.rememberPageStates
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.voiceEngine

@@ -1,6 +1,6 @@
 package com.shlok.ezer.plugin.ui
 
-import com.shlok.ezer.ui.SubPages
+import com.shlok.ezer.ui.components.SubPages
 import androidx.activity.compose.BackHandler
 import com.shlok.ezer.ui.components.EzerDialog
 import androidx.activity.compose.rememberLauncherForActivityResult
