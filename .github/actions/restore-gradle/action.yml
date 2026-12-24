@@ -1,0 +1,24 @@
+name: Restore Gradle work
+description: Brings back what earlier runs on main downloaded and built, for one job of ci.yml.
+# setup-gradle's own cache starts empty after every change to a build file and has one entry for all jobs, so it is off.
+inputs:
+  job:
+    description: Name of the job. Each job builds different things and keeps its own entries.
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache/restore@v6
+      with:
+        path: |
+          ~/.gradle/wrapper
+          ~/.gradle/caches/modules-2
+        key: gradle-downloads-${{ inputs.job }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
+        restore-keys: gradle-downloads-${{ inputs.job }}-
+    # Pull requests only: a run on main builds everything itself, so a wrong entry cannot live on.
+    - if: github.event_name == 'pull_request'
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/.gradle/caches/build-cache-1
+        key: gradle-outputs-${{ inputs.job }}-${{ github.sha }}
+        restore-keys: gradle-outputs-${{ inputs.job }}-
