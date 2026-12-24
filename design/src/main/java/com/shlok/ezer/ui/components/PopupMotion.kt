@@ -2,7 +2,9 @@ package com.shlok.ezer.ui.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,6 +35,19 @@ fun Modifier.popsIn(): Modifier {
         translationY = 16.dp.toPx() * (1f - size.value)
         alpha = shown.value
     }
+}
+
+/**
+ * The content of a dialog that covers the whole screen: it rises from below and goes back down there, so that it is clear
+ * the page under it is still where it was.
+ */
+@Composable
+fun FullPage(content: @Composable () -> Unit) {
+    PopupLeaves(sheet = true)
+    val reduce = EzerTheme.reduceMotion
+    val risen = remember { Animatable(if (reduce) 1f else 0f) }
+    LaunchedEffect(Unit) { risen.animateTo(1f, EzerMotion.standard(reduce)) }
+    Box(Modifier.fillMaxSize().graphicsLayer { translationY = size.height * (1f - risen.value) }) { content() }
 }
 
 /**

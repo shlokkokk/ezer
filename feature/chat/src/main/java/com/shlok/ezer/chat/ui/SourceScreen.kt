@@ -1,5 +1,7 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.components.popsIn
+import com.shlok.ezer.ui.components.PopupLeaves
 import com.shlok.ezer.ui.components.rememberLoaded
 import com.shlok.ezer.ui.components.LoadedContent
 import androidx.compose.ui.window.DialogProperties
@@ -114,8 +116,9 @@ private fun SourceShot(vm: SourceViewModel, id: Int) {
 @Composable
 private fun ZoomedShot(image: ImageBitmap, onClose: () -> Unit) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        PopupLeaves()
         Box(
-            Modifier.fillMaxSize().background(Color.Black).clickable(onClickLabel = S.design.collapse, onClick = onClose),
+            Modifier.popsIn().fillMaxSize().background(Color.Black).clickable(onClickLabel = S.design.collapse, onClick = onClose),
             contentAlignment = Alignment.Center,
         ) {
             Image(image, S.chat.sourceImage, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)

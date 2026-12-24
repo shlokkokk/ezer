@@ -1,5 +1,7 @@
 package com.shlok.ezer.task.ui
 
+import com.shlok.ezer.ui.components.popsIn
+import com.shlok.ezer.ui.components.PopupLeaves
 import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
@@ -173,7 +175,8 @@ fun TaskPlaybackScreen(vm: TaskReportViewModel, initialScreenshotId: Int?, onBac
                     }
                 }
                 if (fullscreen) Dialog(onDismissRequest = { fullscreen = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-                    Column(Modifier.fillMaxSize().background(c.bg).systemBarsPadding().padding(12.dp)) {
+                    PopupLeaves()
+                    Column(Modifier.popsIn().fillMaxSize().background(c.bg).systemBarsPadding().padding(12.dp)) {
                         TextButton({ fullscreen = false }, Modifier.align(Alignment.End)) { Text(S.design.reportClose) }
                         AnimatedPlaybackImage(vm, frame, Modifier.weight(1f).fillMaxWidth().testTag("playback-fullscreen").playbackGestures(
                             onTap = {}, onDrag = { playing = false }, onSwipe = { seek(current + it) }

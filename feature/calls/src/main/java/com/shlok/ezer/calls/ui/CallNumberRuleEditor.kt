@@ -1,5 +1,6 @@
 package com.shlok.ezer.calls.ui
 
+import com.shlok.ezer.ui.components.FullPage
 import com.shlok.ezer.ui.components.rememberLeave
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.*
@@ -68,7 +69,7 @@ internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismi
     )
     val close = { if (!busy) leave() }
 
-    Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) { FullPage {
         val contacts = if (showNumbers && !manual) rememberCallContacts() else null
         val permission = if (strangers) rememberCallContacts(loadRows = false) else null
         val visible = remember(contacts?.rows, query) {
@@ -216,5 +217,5 @@ internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismi
                 }
             }
         }
-    }
+    } }
 }

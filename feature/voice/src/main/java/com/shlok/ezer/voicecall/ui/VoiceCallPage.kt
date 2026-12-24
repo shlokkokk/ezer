@@ -266,7 +266,7 @@ private fun CallDialog(content: @Composable () -> Unit) {
                 isAppearanceLightNavigationBars = !dark
             }
         }
-        content()
+        com.shlok.ezer.ui.components.FullPage(content)
     }
 }
 
