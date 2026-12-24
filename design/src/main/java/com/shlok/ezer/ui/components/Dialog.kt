@@ -46,7 +46,7 @@ fun EzerDialog(
     val c = EzerTheme.colors
     AlertDialog(
         onDismissRequest = onDismissRequest,
-        modifier = modifier,
+        modifier = modifier.popsIn(),
         title = title?.let { content ->
             {
                 CompositionLocalProvider(
@@ -67,6 +67,7 @@ fun EzerDialog(
             }
         },
         confirmButton = {
+            PopupLeaves()
             if (actions != null) {
                 actions()
             } else {

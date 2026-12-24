@@ -1,5 +1,6 @@
 package com.shlok.ezer.task.ui
 
+import com.shlok.ezer.ui.components.EzerMenu
 import android.content.ClipData
 import com.shlok.ezer.ui.components.EzerDialog
 import android.content.ClipboardManager
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -118,7 +118,7 @@ internal fun ReportExportMenu(runId: String, report: TaskReport?) {
     val txt = rememberLauncherForActivityResult(CreateDocument(TaskReportExport.Format.Text.mime)) { save(it, TaskReportExport.Format.Text) }
     Box {
         TextButton({ open = true }, enabled = report != null && !saving && !sharing) { Text(S.task.reportExport, style = EzerType.Caption) }
-        DropdownMenu(open, { open = false }) {
+        EzerMenu(open, { open = false }) {
             DropdownMenuItem(text = { Text(S.task.reportCopyMarkdown) }, onClick = {
                 open = false
                 report?.let { copy(TaskReportExport.markdown(it)) }

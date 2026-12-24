@@ -1,6 +1,8 @@
 package com.shlok.ezer.chat.ui
 
-import androidx.compose.ui.draw.rotate
+import com.shlok.ezer.ui.theme.EzerMotion
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -62,9 +64,9 @@ import com.shlok.ezer.strings.platform
 import com.shlok.ezer.strings.chat
 
 @Composable
-internal fun ProjectsHeader(onNewProject: () -> Unit) {
+internal fun ProjectsHeader(modifier: Modifier = Modifier, onNewProject: () -> Unit) {
     val c = EzerTheme.colors
-    Row(Modifier.fillMaxWidth().padding(end = SectionActionEnd), verticalAlignment = Alignment.Bottom) {
+    Row(modifier.fillMaxWidth().padding(end = SectionActionEnd), verticalAlignment = Alignment.Bottom) {
         Box(Modifier.weight(1f)) { SectionLabel(S.chat.drawerProjects) }
         Row(
             Modifier.clip(NavShape).clickable(role = Role.Button, onClick = onNewProject)
@@ -87,12 +89,14 @@ internal fun ProjectGroupHeader(
     onToggle: () -> Unit,
     onNewChat: () -> Unit,
     onActions: (Rect) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
+    val turn by animateFloatAsState(if (collapsed) 0f else 90f, EzerMotion.standard(EzerTheme.reduceMotion), label = "project-fold")
     val c = EzerTheme.colors
     val haptic = LocalHapticFeedback.current
     val bounds = remember { mutableStateOf(Rect.Zero) }
     Row(
-        Modifier.drawerArrives().padding(horizontal = DrawerRowOuter).fillMaxWidth()
+        modifier.drawerArrives().padding(horizontal = DrawerRowOuter).fillMaxWidth()
             .onGloballyPositioned { bounds.value = Rect(it.positionInWindow(), it.size.toSize()) }
             .clip(NavShape)
             .combinedClickable(
@@ -111,7 +115,7 @@ internal fun ProjectGroupHeader(
         Spacer(Modifier.width(DrawerIconGap))
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(project.name, Modifier.weight(1f, fill = false).testTag("project-name"), style = ConversationTitleCurrent, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Icon(EzerIcons.Chevron, null, Modifier.size(12.dp).rotate(if (collapsed) 0f else 90f), tint = c.ink3)
+            Icon(EzerIcons.Chevron, null, Modifier.size(12.dp).graphicsLayer { rotationZ = turn }, tint = c.ink3)
             if (collapsed && count > 0) Text("$count", style = EzerType.Hint, color = c.ink3, maxLines = 1, softWrap = false)
         }
         Box(

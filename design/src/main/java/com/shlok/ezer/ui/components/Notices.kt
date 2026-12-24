@@ -1,5 +1,15 @@
 package com.shlok.ezer.ui.components
 
+import com.shlok.ezer.ui.theme.EzerMotion
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.AnimatedContent
 import android.content.Context
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -104,23 +114,38 @@ fun BoxScope.EzerNoticeHost() {
             activity.lifecycle.removeObserver(whenHidden)
         }
     }
-    val notice = queue.current ?: return
     // A dialog, sheet or menu has a window of its own that covers this one. Most close right after the tap that caused the notice.
-    if (!LocalWindowInfo.current.isWindowFocused) {
-        LaunchedEffect(notice.id) {
+    val focused = LocalWindowInfo.current.isWindowFocused
+    val accessibility = LocalAccessibilityManager.current
+    val waiting = queue.current
+    LaunchedEffect(waiting?.id, focused, queue.crowded) {
+        if (waiting == null) return@LaunchedEffect
+        if (!focused) {
             delay(COVERED_MS)
             queue.leaveTo(activity)
+            return@LaunchedEffect
         }
-        return
-    }
-    val accessibility = LocalAccessibilityManager.current
-    LaunchedEffect(notice.id, queue.crowded) {
-        val time = if (queue.crowded) CROWDED_MS else if (notice.long) LONG_MS else SHORT_MS
+        val time = if (queue.crowded) CROWDED_MS else if (waiting.long) LONG_MS else SHORT_MS
         delay(accessibility?.calculateRecommendedTimeoutMillis(time, containsText = true) ?: time)
-        queue.dismiss(notice.id)
+        queue.dismiss(waiting.id)
     }
-    Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(start = 24.dp, end = 24.dp, bottom = 88.dp)) {
-        NoticePill(notice.text)
+    val reduce = EzerTheme.reduceMotion
+    AnimatedContent(
+        waiting.takeIf { focused },
+        Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(start = 24.dp, end = 24.dp, bottom = 88.dp),
+        transitionSpec = {
+            ContentTransform(
+                fadeIn(EzerMotion.quick(reduce)) + scaleIn(EzerMotion.expressive(reduce), initialScale = 0.9f) +
+                    slideInVertically(EzerMotion.expressive(reduce)) { it / 2 },
+                fadeOut(EzerMotion.quick(reduce)) + slideOutVertically(EzerMotion.quick(reduce)) { it / 3 },
+                sizeTransform = null,
+            )
+        },
+        contentAlignment = Alignment.BottomCenter, contentKey = { it?.text }, label = "notice",
+    ) { notice ->
+        // One that is on its way out is not read again.
+        val leaving = transition.targetState != EnterExitState.Visible
+        if (notice != null) Box(if (leaving) Modifier.clearAndSetSemantics {} else Modifier) { NoticePill(notice.text) }
     }
 }
 

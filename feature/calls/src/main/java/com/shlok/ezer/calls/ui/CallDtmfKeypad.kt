@@ -1,5 +1,7 @@
 package com.shlok.ezer.calls.ui
 
+import com.shlok.ezer.ui.components.popsIn
+import com.shlok.ezer.ui.components.PopupLeaves
 import com.shlok.ezer.ui.components.EzerTextField
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.EzerButton
@@ -77,7 +79,8 @@ internal fun CallDtmfKeypadDialog(
     }
 
     Dialog(onDismissRequest = onDismiss) {
-        Surface(shape = EzerShapes.Card, color = colors.surface) {
+        PopupLeaves()
+        Surface(Modifier.popsIn(), shape = EzerShapes.Card, color = colors.surface) {
             Column(
                 Modifier.fillMaxWidth()
                     .heightIn(max = (LocalConfiguration.current.screenHeightDp - 48).coerceAtLeast(160).dp)
