@@ -100,6 +100,7 @@ internal fun KeyPoolSection(
     keys: List<String>, showKeys: Boolean,
     onToggleShow: () -> Unit, onRemove: ((String) -> Unit)?, onAdd: (() -> Unit)?,
     rejected: Set<String> = emptySet(), onReactivate: () -> Unit = {},
+    onReplaceOnly: (() -> Unit)? = null,
 ) {
     val c = EzerTheme.colors
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -145,6 +146,17 @@ internal fun KeyPoolSection(
                 ListRow(null, S.settings.modelKeyNumber(number = i + 1), subtitle = displayKey, first = i == 0) {
                     if (k in rejected) RowValue(S.settings.modelKeyRejected, ValueTone.Bad)
                     else RowValue(S.settings.modelKeyActive, ValueTone.Ok)
+                    if (keys.size == 1 && onReplaceOnly != null) {
+                        Text(
+                            S.settings.modelKeyReplace,
+                            color = c.ink,
+                            style = EzerType.Caption,
+                            modifier = Modifier
+                                .clickable(onClick = onReplaceOnly)
+                                .padding(start = 12.dp, top = 12.dp, bottom = 12.dp)
+                                .testTag("replace-key"),
+                        )
+                    }
                     if (keys.size > 1 && onRemove != null) {
                         Text(
                             S.settings.modelKeyRemove,
@@ -239,6 +251,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
                 onAdd = { addingKey = true },
                 rejected = ui.rejectedProviderKeys[p.id].orEmpty(),
                 onReactivate = actions.reactivateKeys,
+                onReplaceOnly = { changingKey = true },
             )
         }
 

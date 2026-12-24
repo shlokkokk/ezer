@@ -1435,6 +1435,8 @@ model_providers_none:
 model_providers_keys_in_pool:
   text: "{providers} · {keys} in pool"
   args: { providers: text, keys: text }
+model_key_replace:
+  text: "Change"
 model_key_remove:
   text: "Remove"
 model_keys_count:

@@ -71,7 +71,7 @@ internal data class TeachSummaryView(
 )
 
 @Composable
-fun TeachScreen(runtime: TeachRuntime, onBack: () -> Unit) {
+fun TeachScreen(runtime: TeachRuntime, onBack: () -> Unit, onBackToChat: () -> Unit) {
     val ui by runtime.ui.collectAsStateWithLifecycle()
     val session = ui.session
     PageBackground { Column(Modifier.fillMaxSize()) {
@@ -96,8 +96,8 @@ fun TeachScreen(runtime: TeachRuntime, onBack: () -> Unit) {
             TeachPhase.Saved -> if (showDone(session, ui.hint)) TeachDonePage(
                 name = ui.acceptedName ?: metaValue(draft, "display") ?: session.goal,
                 description = metaValue(draft, "description").orEmpty(),
-                onBackToChat = onBack,
-                onTeachAgain = { teachAgain(runtime, session.goal) },
+                onBackToChat = onBackToChat,
+                onTeachAgain = { teachAgain(runtime, "") },
             ) else Intro(ui.hint.orEmpty(), runtime)
         }
     } }

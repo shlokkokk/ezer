@@ -96,7 +96,7 @@ connect_way_config_field:
 connect_need_remote:
   text: "Turn on remote connection first"
 connect_go_open:
-  text: "Turn on"
+  text: "Set up"
 connect_near_group:
   text: "Computer nearby"
 connect_far_group:
@@ -433,7 +433,7 @@ connect_package_body:
 connect_package_confirm:
   text: "Download and connect"
 connect_help:
-  text: "Get an API key"
+  text: "Official documentation and keys"
 connect_official:
   text: "Official documentation"
 connect_about:

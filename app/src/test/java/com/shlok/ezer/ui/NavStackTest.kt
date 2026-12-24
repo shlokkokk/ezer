@@ -3,6 +3,7 @@ package com.shlok.ezer.ui
 import androidx.compose.runtime.saveable.SaverScope
 import com.shlok.ezer.settings.ui.SettingsPage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -225,4 +226,13 @@ class NavStackTest {
         checkNotNull(with(NavStack.Saver) { SaverScope { true }.save(nav) })
 
     private fun restore(names: ArrayList<String>): NavStack = checkNotNull(NavStack.Saver.restore(names))
+
+    @Test
+    fun aPageOpenTwiceKeepsTwoPlacesAndTheChatOne() {
+        val once = listOf(AppRoute.Chat, AppRoute.Settings())
+        val twice = once + AppRoute.CallMode + AppRoute.Settings()
+        assertNotEquals(savedPlace(once), savedPlace(twice))
+        assertEquals(savedPlace(once), savedPlace(twice.take(2)))
+        assertEquals(savedPlace(listOf(AppRoute.Chat)), savedPlace(once + AppRoute.Chat))
+    }
 }

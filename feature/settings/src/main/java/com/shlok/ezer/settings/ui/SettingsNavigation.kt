@@ -1,5 +1,7 @@
 package com.shlok.ezer.settings.ui
 
+import androidx.compose.runtime.saveable.listSaver
+
 enum class SettingsPage { Home, Advanced, AppAccess, PhoneOps, MessagingChannels, Telegram, Discord, Slack, AppPace, Capsule, CapsuleEntries, Language, Recommendations, Sandbox, Plugins, EnvVars, SelfCheck, ComputerAccess, McpServers, Root, Developer, DeviceDirectories, RunStats, Proactive, ProactiveDiag, Backup, WebSearch, Permissions, Assistant, VoiceCalls, Connections, Safety, App }
 
 internal fun SettingsPage.parent(): SettingsPage = when (this) {
@@ -19,15 +21,33 @@ internal fun SettingsPage.parent(): SettingsPage = when (this) {
     SettingsPage.RunStats -> SettingsPage.Developer
 }
 
-internal fun SettingsPage.backTo(entry: SettingsPage?, jump: SettingsJump? = null): SettingsPage? = when {
-    this == entry -> null
-    jump != null && jump.to == this -> jump.from
-    else -> parent()
+/** The pages opened one after another, the shown one last. Back always returns to the page it was opened from. */
+internal data class SettingsTrail(val pages: List<SettingsPage>) {
+    val page: SettingsPage get() = pages.last()
+
+    /** A page that is already open further back is returned to, so the trail never runs in circles. */
+    fun open(next: SettingsPage): SettingsTrail {
+        val at = pages.indexOf(next)
+        return SettingsTrail(if (at < 0) pages + next else pages.take(at + 1))
+    }
+
+    /** Null when back leaves settings. */
+    fun back(): SettingsTrail? = if (pages.size > 1) SettingsTrail(pages.dropLast(1)) else null
+
+    companion object {
+        fun from(first: SettingsPage?) = SettingsTrail(listOf(first ?: SettingsPage.Home))
+
+        val Saver = listSaver<SettingsTrail, String>(
+            save = { trail -> trail.pages.map { it.name } },
+            restore = { names -> SettingsTrail(names.mapNotNull { n -> SettingsPage.entries.find { it.name == n } }.ifEmpty { listOf(SettingsPage.Home) }) },
+        )
+    }
 }
 
-internal data class SettingsJump(val from: SettingsPage, val to: SettingsPage)
+/** What the slide shows: the same page can lie at a different depth, depending on where it was opened. */
+internal data class ShownPage(val page: SettingsPage, val depth: Int)
 
-/** Depth in the settings hierarchy for directional NavSlide transitions. */
+/** How deep the page lies when opened through its sections. */
 internal fun SettingsPage.depth(): Int = when (this) {
     SettingsPage.Home -> 0
     else -> 1 + parent().depth()
