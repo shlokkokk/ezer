@@ -1,5 +1,7 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 import com.shlok.ezer.chat.ChatTarget
 
 import com.shlok.ezer.cap.sandbox.ImportResult
@@ -271,7 +273,7 @@ class DeskChatOpsTest {
         runCurrent()
         val shown = h.vm.ui.value.exchanges.single()
         assertEquals("the answer", shown.deskReply)
-        assertEquals(ExchangeStatus.Failed(com.shlok.ezer.strings.S.chat.notSaved), shown.status)
+        assertEquals(ExchangeStatus.Failed(S.chat.notSaved), shown.status)
     }
 
     @Test fun anEditedMessageIsNeverMissingFromTheDisk() = runTest {
