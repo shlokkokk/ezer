@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -55,12 +55,12 @@ fun ImageModelScreen(
     onAsk: (VendorDirectoryRequest.Ask) -> Unit = {},
 ) {
     val context = LocalContext.current
-    val state by settings.state.collectAsState()
-    val providers by store.providers.collectAsState()
+    val state by settings.state.collectAsStateWithLifecycle()
+    val providers by store.providers.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val c = EzerTheme.colors
     val trials = remember(scope) { MediaTrials<ImageChoice>(scope) }
-    val tests by trials.states.collectAsState()
+    val tests by trials.states.collectAsStateWithLifecycle()
     val eligible = providers.filter(Provider::canGenerateImages)
     val choice = state.choice?.takeIf { selected ->
         eligible.any { it.id == selected.providerId } || state.services.any { it.id == selected.providerId }

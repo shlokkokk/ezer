@@ -21,7 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -71,8 +71,8 @@ fun RecommendedTasksScreen(store: RecommendedTaskStore, onBack: () -> Unit, onUs
     remember(store) {
         store.apply { ensureLoaded(seed = { TaskUiCopy.recommendationSeeds() }, retired = { TaskUiCopy.retiredRecommendationSeeds(appContext) }) }
     }
-    val tasks by store.tasks.collectAsState()
-    val unreadable by store.unreadable.collectAsState()
+    val tasks by store.tasks.collectAsStateWithLifecycle()
+    val unreadable by store.unreadable.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<RecommendedTask?>(null) }
     var deleting by remember { mutableStateOf<RecommendedTask?>(null) }
     var deleteError by remember { mutableStateOf<RecommendedTaskError?>(null) }

@@ -34,7 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -138,10 +138,10 @@ internal fun DeviceFileBrowser(vm: ChatViewModel, conversationId: String, attach
     val directories = remember(context) { DeviceDirectoryStore.get(context) }
     val importStore = remember(context) { DeviceImportStore.get(context) }
     val hub = remember(context) { PhoneServices.of(context).hub }
-    val shell by hub.shell.collectAsState()
+    val shell by hub.shell.collectAsStateWithLifecycle()
     val download by remember(directories) {
         directories.changes().map { directories.download().enabled }
-    }.collectAsState(initial = directories.download().enabled)
+    }.collectAsStateWithLifecycle(initialValue = directories.download().enabled)
     val files = remember(context) {
         AndroidDeviceFiles(
             hub,
@@ -155,7 +155,7 @@ internal fun DeviceFileBrowser(vm: ChatViewModel, conversationId: String, attach
     }
     val records by remember(importStore) {
         importStore.recordsFlow().catch { emit(emptyList()) }
-    }.collectAsState(initial = emptyList())
+    }.collectAsStateWithLifecycle(initialValue = emptyList())
     val workspaceId = remember(context, conversationId) { workspaceKeyOf(context, conversationId).wire }
     DeviceFileBrowserDialog(
         files = files,

@@ -2,7 +2,7 @@ package com.shlok.ezer.voice.ui
 
 import com.shlok.ezer.design.R as DesignR
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -55,8 +55,8 @@ fun SystemTtsRows(
     first: Boolean = true,
 ) {
     val context = LocalContext.current
-    val state by settings.state.collectAsState()
-    val catalog by voiceModels.catalog.state.collectAsState()
+    val state by settings.state.collectAsStateWithLifecycle()
+    val catalog by voiceModels.catalog.state.collectAsStateWithLifecycle()
     val engine = remember(catalog) { voiceModels.tts.systemEngine() }
     val engines by produceState(emptyList<SystemTtsEngineInfo>()) { value = SystemTtsDiscovery.engines(context) }
     val voices by produceState<List<SystemTtsVoiceInfo>?>(null, engine) {

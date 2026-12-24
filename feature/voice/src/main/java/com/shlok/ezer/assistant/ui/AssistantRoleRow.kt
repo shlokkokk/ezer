@@ -2,7 +2,7 @@ package com.shlok.ezer.assistant.ui
 
 import android.widget.Toast
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,7 +30,7 @@ fun AssistantRoleRow() {
     val context = LocalContext.current
     var held by remember { mutableStateOf(AssistantRole.held(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { held = AssistantRole.held(context) }
-    val shell by remember { PhoneServices.of(context).shellControl.status }.collectAsState()
+    val shell by remember { PhoneServices.of(context).shellControl.status }.collectAsStateWithLifecycle()
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     GroupCard {

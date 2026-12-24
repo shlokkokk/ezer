@@ -42,7 +42,7 @@ import com.shlok.ezer.ui.components.EzerTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -124,12 +124,12 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
     val context = LocalContext.current
     val phone = remember { PhoneServices.of(context) }
     val pairing = phone.pairing
-    val discovery by phone.shellControl.pairingDiscovery.collectAsState()
-    val scanning by phone.shellManager.scanningPorts.collectAsState()
+    val discovery by phone.shellControl.pairingDiscovery.collectAsStateWithLifecycle()
+    val scanning by phone.shellManager.scanningPorts.collectAsStateWithLifecycle()
     val shell = status.builtinShell
     var repairStarted by rememberSaveable { mutableStateOf(false) }
     if (repair && !repairStarted) { repairStarted = true; pairing.startRepair() }
-    val repairing by pairing.repairing.collectAsState()
+    val repairing by pairing.repairing.collectAsStateWithLifecycle()
     var confirmed by rememberSaveable(stateSaver = StepSetSaver) { mutableStateOf(emptySet<SetupStep>()) }
     var revisit by rememberSaveable { mutableStateOf<SetupStep?>(null) }
     var askedNotifications by rememberSaveable { mutableStateOf(false) }
@@ -153,7 +153,7 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
     val navigationScope = rememberCoroutineScope()
     var navigation by remember { mutableStateOf<Job?>(null) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val activityState by lifecycle.currentStateFlow.collectAsState()
+    val activityState by lifecycle.currentStateFlow.collectAsStateWithLifecycle()
     val profileLookup = remember { CompletableDeferred<DeveloperOptionsProfile?>() }
     var developerProfile by remember { mutableStateOf<DeveloperOptionsProfile?>(null) }
     LaunchedEffect(Unit) {

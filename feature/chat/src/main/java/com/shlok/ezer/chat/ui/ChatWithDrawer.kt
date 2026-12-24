@@ -29,7 +29,7 @@ import androidx.compose.material3.DrawerValue
 
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberUpdatedState
@@ -118,7 +118,7 @@ fun ChatWithDrawer(
     ) {
     val adaptive = LocalAdaptiveLayout.current
     val permanent = adaptive.hasNavigation
-    val ui by vm.ui.collectAsState()
+    val ui by vm.ui.collectAsStateWithLifecycle()
     val runId = ui.exchanges.lastOrNull()?.runId
     var preferConversations by rememberSaveable(ui.conversationId, runId) { mutableStateOf(false) }
     val screenAvailable = chatActive && permanent && frames != null && ui.pip.visible
@@ -134,8 +134,8 @@ fun ChatWithDrawer(
             onReopened()
         }
     }
-    val others by vm.otherRunning.collectAsState()
-    val runningByShown by vm.runningByShown.collectAsState()
+    val others by vm.otherRunning.collectAsStateWithLifecycle()
+    val runningByShown by vm.runningByShown.collectAsStateWithLifecycle()
     fun close(then: () -> Unit = {}) {
         scope.launch {
             if (reduceMotion) drawer.snapTo(DrawerValue.Closed) else drawer.close()
@@ -179,7 +179,7 @@ fun ChatWithDrawer(
     var archivedView by remember { mutableStateOf(false) }
     
     var confirmingMany by remember { mutableStateOf<List<String>?>(null) }
-    val deleteBatch by vm.deleteBatch.collectAsState()
+    val deleteBatch by vm.deleteBatch.collectAsStateWithLifecycle()
     
     var archiveBatch by remember { mutableStateOf<ArchiveBatch?>(null) }
     LaunchedEffect(archiveBatch) {
@@ -245,7 +245,7 @@ fun ChatWithDrawer(
     }
     var revision by remember { mutableIntStateOf(0) }
     LaunchedEffect(conversationChanges) { conversationChanges.collect { revision++ } }
-    val deleted by vm.deleted.collectAsState()
+    val deleted by vm.deleted.collectAsStateWithLifecycle()
     
     var acting by remember { mutableStateOf<DrawerConversationAction?>(null) }
     var actingProject by remember { mutableStateOf<Pair<Project, Rect>?>(null) }
@@ -302,8 +302,8 @@ fun ChatWithDrawer(
         }
     }
     val menuOpen = acting != null || actingProject != null
-    val projects by vm.projects.collectAsState()
-    val collapsedProjects by vm.collapsedProjects.collectAsState()
+    val projects by vm.projects.collectAsStateWithLifecycle()
+    val collapsedProjects by vm.collapsedProjects.collectAsStateWithLifecycle()
     val drawerColors = EzerTheme.colors
     BoxWithConstraints(Modifier.fillMaxSize().clipToBounds().background(EzerTheme.colors.bg)) {
         val drawerWidth = minOf(DrawerWidth, maxWidth * 0.85f, (maxWidth - 48.dp).coerceAtLeast(0.dp))
@@ -322,7 +322,7 @@ fun ChatWithDrawer(
                 val history by produceState(emptyList<ConversationSummary>(), open, revision) {
                     value = withContext(Dispatchers.IO) { readHistory() }
                 }
-                val drafts by vm.draftConversations.collectAsState()
+                val drafts by vm.draftConversations.collectAsStateWithLifecycle()
                 val cached by produceState(emptyList<ConversationSummary>(), history, drafts, revision) {
                     value = withContext(Dispatchers.IO) { vm.withDrafts(history) }
                 }
@@ -504,7 +504,7 @@ fun ChatWithDrawer(
             },
             sideContent = if (screenDocked) ({
                 val run = ui.conversationId?.let(operationRun)
-                val liveFrame by frames!!.collectAsState()
+                val liveFrame by frames!!.collectAsStateWithLifecycle()
                 var lastFrame by remember(ui.conversationId, runId) { mutableStateOf<Bitmap?>(null) }
                 LaunchedEffect(liveFrame) { liveFrame?.let { lastFrame = it } }
                 val previewFrame = liveFrame ?: lastFrame.takeIf { ui.pip.mode == PipMode.Done }

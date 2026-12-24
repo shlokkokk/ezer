@@ -19,7 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -96,7 +96,7 @@ fun MemoryDataScreen(
 @Composable
 fun MemoryScreen(vm: MemoryViewModel, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
-    val ui by vm.ui.collectAsState()
+    val ui by vm.ui.collectAsStateWithLifecycle()
     var searching by rememberSaveable { mutableStateOf(false) }
     SubPage(
         stringResource(DesignR.string.memory_memory), onBack,
@@ -127,7 +127,7 @@ fun SkillsScreen(
         SkillImportScreen(vm, onBack = { importing = false }, request = importRequest)
         return
     }
-    val ui by vm.ui.collectAsState()
+    val ui by vm.ui.collectAsStateWithLifecycle()
     SubPage(stringResource(DesignR.string.memory_skills), onBack) {
         SkillsSection(vm, ui.skills, onImport = { importing = true }, onTeach = onTeach)
     }

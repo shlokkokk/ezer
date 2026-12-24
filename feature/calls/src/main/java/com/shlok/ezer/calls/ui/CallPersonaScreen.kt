@@ -14,7 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -59,8 +59,8 @@ internal fun personaSummary(cfg: CallPersonaConfig): String =
 
 @Composable
 internal fun CallPersonaScreen(store: CallPersonaStore, onBack: () -> Unit) {
-    val cfg by store.state.collectAsState()
-    val loadFailed by store.loadFailed.collectAsState()
+    val cfg by store.state.collectAsStateWithLifecycle()
+    val loadFailed by store.loadFailed.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var editingCard by remember { mutableStateOf<PersonaCard?>(null) }
     var cardActions by remember { mutableStateOf<PersonaCard?>(null) }

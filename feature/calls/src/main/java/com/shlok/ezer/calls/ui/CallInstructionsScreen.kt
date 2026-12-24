@@ -1,5 +1,6 @@
 package com.shlok.ezer.calls.ui
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -56,8 +57,8 @@ internal fun expiryPresetOf(expiresAtMs: Long?, nowMs: Long, zone: ZoneId = Zone
 
 @Composable
 internal fun CallInstructionsScreen(store: CallInstructionStore, onBack: () -> Unit) {
-    val rules by store.items.collectAsState()
-    val storageError by store.error.collectAsState()
+    val rules by store.items.collectAsStateWithLifecycle()
+    val storageError by store.error.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val c = EzerTheme.colors
     var draft by remember { mutableStateOf<CallInstruction?>(null) }

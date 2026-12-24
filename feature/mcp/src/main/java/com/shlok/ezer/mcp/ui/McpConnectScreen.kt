@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,7 +43,7 @@ fun McpConnectScreen(
     onDone: () -> Unit,
     onBack: () -> Unit,
 ) {
-    val stage by connector.stage.collectAsState()
+    val stage by connector.stage.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val langTag = remember(context) { AppLanguage.resolved(context).tag ?: "en" }
     val logos = remember(context) { McpLogos.load(context) }

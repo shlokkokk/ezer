@@ -25,7 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -111,12 +111,12 @@ fun ModelSetupScreen(
             voiceAccounts = voiceAccounts,
         )
     }
-    val ui by vm.state.collectAsState()
+    val ui by vm.state.collectAsStateWithLifecycle()
     val voiceSettings = if (onOpenVoice != null) (context.applicationContext as? VoiceSettings.Owner)?.voiceSettings else null
-    val voiceState = voiceSettings?.state?.collectAsState()?.value
+    val voiceState = voiceSettings?.state?.collectAsStateWithLifecycle()?.value
     val voiceChoice = voiceState?.choice
     val liveVoiceCatalog = if (onOpenCallMode != null) {
-        remember { com.shlok.ezer.voice.model.VoiceModelEnvironment.get(context) }.catalog.state.collectAsState().value
+        remember { com.shlok.ezer.voice.model.VoiceModelEnvironment.get(context) }.catalog.state.collectAsStateWithLifecycle().value
     } else null
     var picking by rememberSaveable { mutableStateOf<ModelRole?>(null) }
     var pickingFallbackRole by rememberSaveable { mutableStateOf<ModelRole?>(null) }
@@ -136,7 +136,7 @@ fun ModelSetupScreen(
         vm.openForm()
     }
     var accountsSheet by rememberSaveable { mutableStateOf(false) }
-    val requested by VendorDirectoryRequest.pending.collectAsState()
+    val requested by VendorDirectoryRequest.pending.collectAsStateWithLifecycle()
     LaunchedEffect(requested) {
         val ask = requested ?: return@LaunchedEffect
         VendorDirectoryRequest.pending.value = null

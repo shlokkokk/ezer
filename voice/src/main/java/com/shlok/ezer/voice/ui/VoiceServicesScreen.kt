@@ -22,7 +22,7 @@ import com.shlok.ezer.voice.model.VoiceModelOrigin
 import com.shlok.ezer.voice.model.VoiceModelRefresher
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -101,8 +101,8 @@ fun VoiceServicesScreen(store: ProviderStore, onBack: () -> Unit, onOpenCustom: 
     val context = LocalContext.current
     val voiceModels = remember { VoiceModelEnvironment.get(context) }
     val viewModel = rememberVoiceCatalogViewModel(voiceModels)
-    val snapshot by voiceModels.catalog.state.collectAsState()
-    val providers by store.providers.collectAsState()
+    val snapshot by voiceModels.catalog.state.collectAsStateWithLifecycle()
+    val providers by store.providers.collectAsStateWithLifecycle()
     var vendorForm by rememberSaveable { mutableStateOf<String?>(null) }
     var detail by rememberSaveable { mutableStateOf<String?>(null) }
     var preset by rememberSaveable { mutableStateOf<PresetKind?>(null) }
@@ -615,8 +615,8 @@ private fun PresetResult(
     voiceModels: VoiceModelEnvironment, onDone: () -> Unit,
 ) {
     val c = EzerTheme.colors
-    val probes by viewModel.probes.collectAsState()
-    val transcripts by viewModel.transcripts.collectAsState()
+    val probes by viewModel.probes.collectAsStateWithLifecycle()
+    val transcripts by viewModel.transcripts.collectAsStateWithLifecycle()
     val voiceSettings = VoiceSettings.get(LocalContext.current)
     val sample = stringResource(R.string.voice_try_sample)
     Page(stringResource(R.string.voice_result_title), onDone) {

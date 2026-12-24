@@ -30,7 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -142,7 +142,7 @@ class MiniAppActivity : ComponentActivity() {
     @Composable
     private fun Screen(first: MiniAppEntry, dark: Boolean) {
         var entry by remember { mutableStateOf(first) }
-        val version = mini.changes.collectAsState().value[appId]
+        val version = mini.changes.collectAsStateWithLifecycle().value[appId]
         LaunchedEffect(version, resumes) {
             val now = withContext(Dispatchers.IO) { mini.store.entry(appId) }
             if (now == null) gone() else entry = now

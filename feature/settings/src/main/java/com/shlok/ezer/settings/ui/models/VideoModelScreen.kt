@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -62,7 +62,7 @@ fun VideoModelScreen(
 ) {
     val context = LocalContext.current
     var keyFor by rememberSaveable { mutableStateOf<String?>(null) }
-    val asked by VideoVendorRequest.pending.collectAsState()
+    val asked by VideoVendorRequest.pending.collectAsStateWithLifecycle()
     LaunchedEffect(asked) {
         val id = asked ?: return@LaunchedEffect
         VideoVendorRequest.pending.value = null
@@ -83,12 +83,12 @@ fun VideoModelScreen(
 
 @Composable
 private fun VideoModelPage(store: ProviderStore, settings: VideoSettings, onBack: () -> Unit, onAsk: (VendorDirectoryRequest.Ask) -> Unit) {
-    val state by settings.state.collectAsState()
-    val providers by store.providers.collectAsState()
+    val state by settings.state.collectAsStateWithLifecycle()
+    val providers by store.providers.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val c = EzerTheme.colors
     val trials = remember(scope) { MediaTrials<VideoChoice>(scope) }
-    val tests by trials.states.collectAsState()
+    val tests by trials.states.collectAsStateWithLifecycle()
     val compatible = VideoProviders.compatible(providers)
     val selection = VideoProviders.resolve(state.choice, providers, state.services)
     val target = when (selection) {

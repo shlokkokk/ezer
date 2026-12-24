@@ -18,7 +18,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -93,10 +93,10 @@ internal fun TerminalRoute(
 
     val closed = remember { MutableStateFlow(TerminalSession.Phase.Closed) }
     val noExit = remember { MutableStateFlow<Int?>(null) }
-    val phase by (session?.phase ?: closed).collectAsState()
-    val exitCode by (session?.exitCode ?: noExit).collectAsState()
+    val phase by (session?.phase ?: closed).collectAsStateWithLifecycle()
+    val exitCode by (session?.exitCode ?: noExit).collectAsStateWithLifecycle()
     val network = session?.network ?: SandboxState.get(context).networkAllowed
-    val running = TaskCenterState.of(context).activeConversations.collectAsState().value.any {
+    val running = TaskCenterState.of(context).activeConversations.collectAsStateWithLifecycle().value.any {
         WorkspaceKey.parse(workspaceLookup.workspaceWireOf(it)) == targetKey
     }
 
@@ -147,7 +147,7 @@ private fun TerminalScreen(
     val finished = phase != TerminalSession.Phase.Running
 
     val modifierController = remember(session) { TerminalModifierController() }
-    val modifiers by modifierController.state.collectAsState()
+    val modifiers by modifierController.state.collectAsStateWithLifecycle()
     val handle = remember(session, modifierController) {
         session?.let { createTerminalWebView(context, it, modifierController) }
     }

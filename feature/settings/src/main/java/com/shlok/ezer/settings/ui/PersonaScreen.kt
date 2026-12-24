@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -125,8 +125,8 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
 
 @Composable
 internal fun personaSummaryValue(store: PersonaStore): String {
-    val personas by store.personas.collectAsState()
-    val activeId by store.activeId.collectAsState()
+    val personas by store.personas.collectAsStateWithLifecycle()
+    val activeId by store.activeId.collectAsStateWithLifecycle()
     val active = personas.firstOrNull { it.id == activeId }
     return when {
         active == null || active.changesNothing -> stringResource(R.string.persona_default)

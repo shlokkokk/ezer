@@ -14,7 +14,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,7 +67,7 @@ fun ScreenOffGroup(settings: DeviceAccessSettings, onOpenPermission: (String) ->
 @Composable
 private fun rememberScreenOffReadiness(settings: DeviceAccessSettings): ScreenOffReadiness {
     val context = LocalContext.current
-    val config by settings.config.collectAsState()
+    val config by settings.config.collectAsStateWithLifecycle()
     var resumes by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) {
         resumes++

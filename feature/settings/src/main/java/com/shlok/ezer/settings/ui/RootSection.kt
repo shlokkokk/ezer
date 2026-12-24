@@ -5,7 +5,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,7 +38,7 @@ fun RootScreen(helperRow: Boolean, onBack: () -> Unit) {
     val context = LocalContext.current
     val root = remember { PhoneServices.of(context).shellManager.root }
     LaunchedEffect(Unit) { root.refresh() }
-    val state by root.state.collectAsState()
+    val state by root.state.collectAsStateWithLifecycle()
     PageScaffold(PhoneSetupCopy.ROOT_GROUP, onBack) {
         if (state.suPresent) RootSection(state, helperRow, root::requestStart, root::setCommands)
     }

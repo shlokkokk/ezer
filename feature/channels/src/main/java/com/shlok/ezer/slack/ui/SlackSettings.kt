@@ -18,7 +18,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,8 +69,8 @@ import kotlinx.coroutines.withContext
 
 @Composable
 fun SlackEntryStatus(runtime: SlackRuntime): String {
-    val account by runtime.account.collectAsState()
-    val state by runtime.state.collectAsState()
+    val account by runtime.account.collectAsStateWithLifecycle()
+    val state by runtime.state.collectAsStateWithLifecycle()
     val current = state
     return when {
         account == null -> stringResource(R.string.slack_entry_unbound)
@@ -94,8 +94,8 @@ fun SlackSettingsScreen(
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
 
-    val account by runtime.account.collectAsState()
-    val state by runtime.state.collectAsState()
+    val account by runtime.account.collectAsStateWithLifecycle()
+    val state by runtime.state.collectAsStateWithLifecycle()
 
     var rawBotToken by rememberSaveable { mutableStateOf("") }
     var rawAppToken by rememberSaveable { mutableStateOf("") }
@@ -511,7 +511,7 @@ fun SlackSettingsScreen(
                 )
             }
 
-            val groupPolicy by runtime.groupPolicy.collectAsState()
+            val groupPolicy by runtime.groupPolicy.collectAsStateWithLifecycle()
             ChannelGroupMentionSection(
                 policy = groupPolicy,
                 onPolicyChange = { next ->

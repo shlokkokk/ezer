@@ -36,7 +36,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -103,22 +103,22 @@ fun BrowserScreen(
         locationPermissionId = null
         if (id != null) browser.answerGeolocation(id, granted.values.any { it })
     }
-    val page by browser.page.collectAsState()
-    val dialog by browser.dialog.collectAsState()
-    val notice by browser.notice.collectAsState()
-    val filePick by browser.filePick.collectAsState()
-    val pagePermission by browser.pagePermission.collectAsState()
-    val geoPermission by browser.geoPermission.collectAsState()
-    val appLink by browser.appLink.collectAsState()
-    val registry by browser.sites.entries.collectAsState()
-    val recentPages by browser.recent.entries.collectAsState()
-    val edits by browser.favorites.edits.collectAsState()
-    val bookmarks by browser.bookmarks.entries.collectAsState()
-    val looks by browser.looks.entries.collectAsState()
-    val tabs by browser.tabs.collectAsState()
-    val find by browser.find.collectAsState()
-    val fullscreen by browser.fullscreen.collectAsState()
-    val searchEngines by browser.searchEngine.choices.collectAsState()
+    val page by browser.page.collectAsStateWithLifecycle()
+    val dialog by browser.dialog.collectAsStateWithLifecycle()
+    val notice by browser.notice.collectAsStateWithLifecycle()
+    val filePick by browser.filePick.collectAsStateWithLifecycle()
+    val pagePermission by browser.pagePermission.collectAsStateWithLifecycle()
+    val geoPermission by browser.geoPermission.collectAsStateWithLifecycle()
+    val appLink by browser.appLink.collectAsStateWithLifecycle()
+    val registry by browser.sites.entries.collectAsStateWithLifecycle()
+    val recentPages by browser.recent.entries.collectAsStateWithLifecycle()
+    val edits by browser.favorites.edits.collectAsStateWithLifecycle()
+    val bookmarks by browser.bookmarks.entries.collectAsStateWithLifecycle()
+    val looks by browser.looks.entries.collectAsStateWithLifecycle()
+    val tabs by browser.tabs.collectAsStateWithLifecycle()
+    val find by browser.find.collectAsStateWithLifecycle()
+    val fullscreen by browser.fullscreen.collectAsStateWithLifecycle()
+    val searchEngines by browser.searchEngine.choices.collectAsStateWithLifecycle()
     val activity = remember(context) { context.findActivity() }
     var moreOpen by rememberSaveable { mutableStateOf(false) }
     var bookmarksOpen by rememberSaveable { mutableStateOf(false) }

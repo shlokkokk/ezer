@@ -26,7 +26,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -87,7 +87,7 @@ internal fun ConversationUsageContent(
         val usage = if (id == null) flowOf(ConversationUsage()) else ConversationStore.shared(context).observeUsage(id)
         usage.map { Result.success(it) }.catch { emit(Result.failure(it)) }
     }
-    val result by updates.collectAsState(initial = null)
+    val result by updates.collectAsStateWithLifecycle(initialValue = null)
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
         .padding(start = 20.dp, end = 20.dp, bottom = 20.dp).testTag("conversation-usage-sheet")) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -125,11 +125,11 @@ private fun ConversationTokens(usage: ConversationUsage) {
 
 @Composable
 private fun CurrentModelSection(store: ProviderStore, mainOverride: ModelChoice?) {
-    val roles by store.roles.collectAsState()
-    val configs by store.configs.collectAsState()
-    val groups by store.groups.collectAsState()
-    val providers by store.providers.collectAsState()
-    val revisions by store.providerKeyRevisions.collectAsState()
+    val roles by store.roles.collectAsStateWithLifecycle()
+    val configs by store.configs.collectAsStateWithLifecycle()
+    val groups by store.groups.collectAsStateWithLifecycle()
+    val providers by store.providers.collectAsStateWithLifecycle()
+    val revisions by store.providerKeyRevisions.collectAsStateWithLifecycle()
     val current = remember(roles, configs, groups, providers, mainOverride) { currentModelAllowance(store, mainOverride) }
         ?: return
     GroupLabel(stringResource(R.string.chat_current_model), Modifier.padding(top = 12.dp))

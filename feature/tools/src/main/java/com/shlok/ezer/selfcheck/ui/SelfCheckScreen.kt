@@ -18,7 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -159,16 +159,16 @@ fun SelfCheckScreen(status: SystemStatus, onBack: () -> Unit) {
     val context = LocalContext.current
     val taskState = remember(context) { com.shlok.ezer.task.TaskCenterState.of(context) }
     val current = rememberUpdatedState(status)
-    val taskBusy by taskState.busy.collectAsState()
+    val taskBusy by taskState.busy.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var runner by remember { mutableStateOf<SelfCheckRunner?>(null) }
     var job by remember { mutableStateOf<Job?>(null) }
     var screenOffJob by remember { mutableStateOf<Job?>(null) }
     var screenOffRunning by remember { mutableStateOf(false) }
     val screenOffResults = remember { MutableStateFlow(emptyList<Pair<Int, CheckOutcome>>()) }
-    val screenOffReport by screenOffResults.collectAsState()
+    val screenOffReport by screenOffResults.collectAsStateWithLifecycle()
     val idle = remember { MutableStateFlow(SelfCheckState()) }
-    val state by (runner?.state ?: idle).collectAsState()
+    val state by (runner?.state ?: idle).collectAsStateWithLifecycle()
     SelfCheckContent(
         state = state,
         taskBusy = taskBusy,

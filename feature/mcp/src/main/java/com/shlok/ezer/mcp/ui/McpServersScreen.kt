@@ -4,7 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -26,11 +26,11 @@ private data class McpDest(
 fun McpServersScreen(store: McpServerStore, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val connector = remember { McpConnectorState(store, store.catalog, scope) }
-    val servers by store.servers.collectAsState()
+    val servers by store.servers.collectAsStateWithLifecycle()
     val lastKnown = remember { mutableStateMapOf<String, McpServerConfig>() }
     SideEffect { servers.forEach { lastKnown[it.id] = it } }
 
-    val health by store.health.collectAsState()
+    val health by store.health.collectAsStateWithLifecycle()
     var testing by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         if (store.servers.value.any { it.enabled }) {

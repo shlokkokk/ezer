@@ -6,7 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
@@ -108,7 +108,7 @@ internal fun UpdateDownloadControls(release: ReleaseInfo) {
         }
     }
 
-    val autoOn by automaticUpdates.enabled.collectAsState()
+    val autoOn by automaticUpdates.enabled.collectAsStateWithLifecycle()
     val autoOnWifi = remember(autoOn, state, refresh) { automaticUpdates.willFetch(release) }
     UpdateDownloadActions(state, busy, error, size = release.apkSize, autoOnWifi = autoOnWifi,
         onDownload = { run { withContext(Dispatchers.IO) { updater.download(release) } } },

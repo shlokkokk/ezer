@@ -9,7 +9,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,9 +54,9 @@ fun McpServerManageScreen(
     val context = LocalContext.current
     val langTag = remember(context) { AppLanguage.resolved(context).tag ?: "en" }
     val logos = remember(context) { McpLogos.load(context) }
-    val servers by store.servers.collectAsState()
-    val savedTokenIds by store.savedTokenIds.collectAsState()
-    val health by store.health.collectAsState()
+    val servers by store.servers.collectAsStateWithLifecycle()
+    val savedTokenIds by store.savedTokenIds.collectAsStateWithLifecycle()
+    val health by store.health.collectAsStateWithLifecycle()
     val current = servers.firstOrNull { it.id == config.id } ?: config
     val state = health[current.id]
     val scope = rememberCoroutineScope()

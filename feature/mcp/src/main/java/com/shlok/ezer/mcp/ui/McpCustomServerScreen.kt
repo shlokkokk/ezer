@@ -23,7 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -91,7 +91,7 @@ fun McpCustomServerScreen(
     var signingIn by remember(key) { mutableStateOf(false) }
     var confirmingDelete by remember(key) { mutableStateOf(false) }
     var savedId by remember(key) { mutableStateOf(initial?.id) }
-    val savedTokenIds by store.savedTokenIds.collectAsState()
+    val savedTokenIds by store.savedTokenIds.collectAsStateWithLifecycle()
     val hasSavedToken = savedId != null && savedId in savedTokenIds
     val scope = rememberCoroutineScope()
     val context = LocalContext.current

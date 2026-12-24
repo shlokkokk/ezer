@@ -1,5 +1,6 @@
 package com.shlok.ezer.calls.ui
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -105,7 +106,7 @@ internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismi
                         }
                     }
                     if (showTypes) item {
-                        val service by ScreenAccessibility.instance.collectAsState()
+                        val service by ScreenAccessibility.instance.collectAsStateWithLifecycle()
                         val context = LocalContext.current
                         if (service == null) TextButton(onClick = {
                             context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))

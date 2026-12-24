@@ -16,7 +16,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -126,9 +126,9 @@ fun ChatScreen(
         }?.tasks
             ?: MutableStateFlow<List<RecommendedTask>>(emptyList())
     }
-    val recommendedTasks by recommendedTasksFlow.collectAsState()
-    val ui by vm.ui.collectAsState()
-    val projects by vm.projects.collectAsState()
+    val recommendedTasks by recommendedTasksFlow.collectAsStateWithLifecycle()
+    val ui by vm.ui.collectAsStateWithLifecycle()
+    val projects by vm.projects.collectAsStateWithLifecycle()
     val currentProject = remember(projects, ui.projectId) { ui.projectId?.let { pid -> projects.firstOrNull { it.id == pid } } }
     var deviceBrowserConversation by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(ui.conversationId, deviceBrowserConversation) {
@@ -137,15 +137,15 @@ fun ChatScreen(
     deviceBrowserConversation?.takeIf { it == ui.conversationId }?.let { id ->
         DeviceFileBrowser(vm, id, ui.attachments.size) { deviceBrowserConversation = null }
     }
-    val pendingJump by vm.jump.collectAsState()
-    val callLog by remember(ui.conversationId) { vm.calls(ui.conversationId) }.collectAsState(emptyList())
+    val pendingJump by vm.jump.collectAsStateWithLifecycle()
+    val callLog by remember(ui.conversationId) { vm.calls(ui.conversationId) }.collectAsStateWithLifecycle(emptyList())
     val calls = remember(ui.exchanges, callLog) { callMarks(ui.exchanges, callLog) }
-    val others by vm.otherRunning.collectAsState()
-    val keptAny by vm.keptPage.collectAsState()
+    val others by vm.otherRunning.collectAsStateWithLifecycle()
+    val keptAny by vm.keptPage.collectAsStateWithLifecycle()
     val kept = keptAny?.takeIf { it.conversationId == ui.conversationId }
-    val live by frames.collectAsState()
-    val webLive by webOpen.collectAsState()
-    val pipInputLive by pipInput.collectAsState()
+    val live by frames.collectAsStateWithLifecycle()
+    val webLive by webOpen.collectAsStateWithLifecycle()
+    val pipInputLive by pipInput.collectAsStateWithLifecycle()
     var lastFrame by remember { mutableStateOf<Bitmap?>(null) }
     var lastFrameWasWeb by remember { mutableStateOf(false) }
     LaunchedEffect(live, webLive, ui.pip.mode) {
@@ -157,7 +157,7 @@ fun ChatScreen(
     }
     val frame = live ?: lastFrame.takeIf { ui.pip.visible && ui.pip.mode == PipMode.Done }
     val webContent = if (ui.pip.mode == PipMode.Done) lastFrameWasWeb else webLive
-    val screenTasks by screens.collectAsState()
+    val screenTasks by screens.collectAsStateWithLifecycle()
     val deskPip = if (ui.pip.visible) null else ui.deskTasks
         .filter { (it.state == DeskTaskPhase.Running || it.state == DeskTaskPhase.NeedsYou) && it.taskId in screenTasks }
         .sortedWith(compareBy<DeskTaskView> { if (it.state == DeskTaskPhase.NeedsYou) 0 else 1 }.thenByDescending { it.updatedAt })
@@ -602,7 +602,7 @@ fun ChatScreen(
             frame = frame,
             webContent = webContent,
             pipInput = pipInputLive,
-            soundOn = pipSoundOn.collectAsState().value,
+            soundOn = pipSoundOn.collectAsStateWithLifecycle().value,
             reduceMotion = reduceMotion,
             topInset = topHeight.toFloat(),
             bottomInset = composerHeight.toFloat(),

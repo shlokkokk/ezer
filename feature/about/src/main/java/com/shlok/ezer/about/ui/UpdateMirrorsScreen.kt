@@ -18,7 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -74,9 +74,9 @@ fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
         }
         return
     }
-    val mirrors by store.mirrors.collectAsState()
-    val enabled by store.enabled.collectAsState()
-    val unreadable by store.unreadable.collectAsState()
+    val mirrors by store.mirrors.collectAsStateWithLifecycle()
+    val enabled by store.enabled.collectAsStateWithLifecycle()
+    val unreadable by store.unreadable.collectAsStateWithLifecycle()
     var adding by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<UpdateMirror?>(null) }
     var deleting by remember { mutableStateOf<UpdateMirror?>(null) }

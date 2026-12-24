@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -164,8 +164,8 @@ internal fun EzerRoot(
             else -> activityFix(fix)
         }
     }
-    val status by monitor.status.collectAsState()
-    val roles by store.roles.collectAsState()
+    val status by monitor.status.collectAsStateWithLifecycle()
+    val roles by store.roles.collectAsStateWithLifecycle()
     val hasMain = roles.hasMain
     val check = Prerequisites.check(status, hasMain)
     val personasOn = FeatureFlags.get(context).persona()
@@ -208,11 +208,11 @@ internal fun EzerRoot(
         )
     }
     val voiceCall = rememberVoiceCallController(voiceCallDeps)
-    val updateState by app.updates.state.collectAsState()
-    val autoUpdate by app.automaticUpdates.enabled.collectAsState()
-    val readyUpdate by app.automaticUpdates.ready.collectAsState()
-    val mirrorEnabled by app.updateMirrors.enabled.collectAsState()
-    val mirrors by app.updateMirrors.mirrors.collectAsState()
+    val updateState by app.updates.state.collectAsStateWithLifecycle()
+    val autoUpdate by app.automaticUpdates.enabled.collectAsStateWithLifecycle()
+    val readyUpdate by app.automaticUpdates.ready.collectAsStateWithLifecycle()
+    val mirrorEnabled by app.updateMirrors.enabled.collectAsStateWithLifecycle()
+    val mirrors by app.updateMirrors.mirrors.collectAsStateWithLifecycle()
     LaunchedEffect(requestedConversation) {
         if (requestedConversation != null) {
             app.chat.openRequestedOrTell(context, requestedConversation)
@@ -275,7 +275,7 @@ internal fun EzerRoot(
         InAppLinks.open = open
         onDispose { if (InAppLinks.open === open) InAppLinks.open = null }
     }
-    val selfRequest by app.selfUi.request.collectAsState()
+    val selfRequest by app.selfUi.request.collectAsStateWithLifecycle()
     LaunchedEffect(selfRequest?.id) {
         val r = selfRequest ?: return@LaunchedEffect
         // Exactly one of these runs: the first that is set.
@@ -288,7 +288,7 @@ internal fun EzerRoot(
     val release = remember { Build.VERSION.RELEASE }
     val memoryRuntime = remember { MemoryRuntime.of(context) }
     val phoneSetup = remember { PhoneServices.of(context).setupPrompt }
-    val openMemory by memoryRuntime.openRequest.collectAsState()
+    val openMemory by memoryRuntime.openRequest.collectAsStateWithLifecycle()
     LaunchedEffect(openMemory) { if (openMemory != null) nav.push(AppRoute.Skills) }
     LaunchedEffect(openTeach) {
         if (openTeach) {
@@ -323,7 +323,7 @@ internal fun EzerRoot(
             Onboarding.start(onboardingInputs())?.let(::goOnboarding)
         }
     }
-    val phoneSetupNeed by phoneSetup.needed.collectAsState()
+    val phoneSetupNeed by phoneSetup.needed.collectAsStateWithLifecycle()
     BackHandler(enabled = nav.canGoBack) { nav.back() }
     val back: () -> Unit = { nav.back() }
     val screenStates = rememberPageStates(keep = { it == AppRoute.Chat.name })
@@ -649,7 +649,7 @@ internal fun EzerRoot(
         nav.push(if (gate == com.shlok.ezer.voicecall.ui.VoiceCallGateStage.NeedListenSpeak) AppRoute.CallMode else AppRoute.Calls())
     })
 
-    val restored by BackupRestoreGate.restored.collectAsState()
+    val restored by BackupRestoreGate.restored.collectAsStateWithLifecycle()
     restored?.let { manifest ->
         BackupRestoredDialog(manifest, onCloseApp = { com.shlok.ezer.EzerRestart.closeForRestore(context) })
     }

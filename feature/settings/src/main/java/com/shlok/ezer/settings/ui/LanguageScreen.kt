@@ -43,7 +43,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shlok.ezer.i18n.AppLanguage
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -69,9 +69,9 @@ import com.shlok.ezer.ui.theme.EzerType
 fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val flags = remember { FeatureFlags.get(context) }
-    val themeMode by remember(flags) { flags.themeModeChanges() }.collectAsState(flags.themeMode())
-    val themeAccent by remember(flags) { flags.themeAccentChanges() }.collectAsState(flags.themeAccent())
-    val skin by remember(flags) { flags.skinChanges() }.collectAsState(flags.skin())
+    val themeMode by remember(flags) { flags.themeModeChanges() }.collectAsStateWithLifecycle(flags.themeMode())
+    val themeAccent by remember(flags) { flags.themeAccentChanges() }.collectAsStateWithLifecycle(flags.themeAccent())
+    val skin by remember(flags) { flags.skinChanges() }.collectAsStateWithLifecycle(flags.skin())
     val scope = rememberCoroutineScope()
     val pickSkin = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch {
@@ -83,7 +83,7 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
             }
         }
     }
-    val logoVersion by remember(flags) { flags.logoVersionChanges() }.collectAsState(flags.logoVersion())
+    val logoVersion by remember(flags) { flags.logoVersionChanges() }.collectAsStateWithLifecycle(flags.logoVersion())
     val pickLogo = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch {
             val importedVersion = LogoImage.import(context, uri)

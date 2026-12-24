@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -124,7 +124,7 @@ internal fun AdvancedModelsContent(ui: ModelSetupUi, actions: ModelSetupActions)
         GroupLabel(stringResource(R.string.settings_advanced_other))
         GroupCard {
             val context = androidx.compose.ui.platform.LocalContext.current
-            val decision by remember { com.shlok.ezer.settings.DecisionSettings.get(context) }.state.collectAsState()
+            val decision by remember { com.shlok.ezer.settings.DecisionSettings.get(context) }.state.collectAsStateWithLifecycle()
             ListRow(EzerIcons.Route, stringResource(R.string.models_decision), first = true, onClick = openDecision,
                 modifier = Modifier.testTag("models-decision")) {
                 RowValue(stringResource(if (decision.enabled) DesignR.string.state_on else R.string.state_turned_off))
@@ -172,14 +172,14 @@ internal fun GenerateSection(onImage: (() -> Unit)?, onVideo: (() -> Unit)?) {
     GroupLabel(stringResource(R.string.models_group_generate))
     GroupCard {
         if (onImage != null) {
-            val state by remember { com.shlok.ezer.settings.ImageModelSettings.get(context) }.state.collectAsState()
+            val state by remember { com.shlok.ezer.settings.ImageModelSettings.get(context) }.state.collectAsStateWithLifecycle()
             ListRow(ModelsCopy.IMAGE_ICON, stringResource(R.string.role_image), first = true, onClick = onImage) {
                 RowValue(ModelsCopy.mediaModelValue(state.choice?.model))
                 RowChevron()
             }
         }
         if (onVideo != null) {
-            val state by remember { com.shlok.ezer.settings.VideoSettings.get(context) }.state.collectAsState()
+            val state by remember { com.shlok.ezer.settings.VideoSettings.get(context) }.state.collectAsStateWithLifecycle()
             ListRow(ModelsCopy.VIDEO_ICON, stringResource(R.string.role_video), first = onImage == null, onClick = onVideo) {
                 RowValue(ModelsCopy.mediaModelValue(state.choice?.model))
                 RowChevron()

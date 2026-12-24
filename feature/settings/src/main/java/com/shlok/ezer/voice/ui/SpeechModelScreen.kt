@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -134,8 +134,8 @@ fun SpeechModelScreen(
             stt = voiceModels.stt,
         )
     }
-    val ui by vm.state.collectAsState()
-    val probe by vm.speechProbe.collectAsState()
+    val ui by vm.state.collectAsStateWithLifecycle()
+    val probe by vm.speechProbe.collectAsStateWithLifecycle()
     LaunchedEffect(ui.sttCatalog != null) {
         if (ui.sttCatalog == null) vm.ensureListed()
         vm.clearSpeechProbe()

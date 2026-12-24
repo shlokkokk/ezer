@@ -14,7 +14,7 @@ import com.shlok.ezer.ui.components.EzerTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -99,7 +99,7 @@ object SandboxCopy {
 fun AdvancedSettings(onOpenTerminal: (WorkspaceUsage) -> Unit = {}) {
     val context = LocalContext.current
     val state = remember { SandboxState.get(context) }
-    val status by state.status.collectAsState()
+    val status by state.status.collectAsStateWithLifecycle()
     var network by remember { mutableStateOf(state.networkAllowed) }
     val conversations = remember { ConversationOps.of(context) }
     val usageReader = remember {

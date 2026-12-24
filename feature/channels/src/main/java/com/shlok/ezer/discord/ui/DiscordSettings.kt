@@ -18,7 +18,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,8 +68,8 @@ import kotlinx.coroutines.withContext
 
 @Composable
 fun DiscordEntryStatus(runtime: DiscordRuntime): String {
-    val account by runtime.account.collectAsState()
-    val state by runtime.state.collectAsState()
+    val account by runtime.account.collectAsStateWithLifecycle()
+    val state by runtime.state.collectAsStateWithLifecycle()
     return when {
         account == null -> stringResource(R.string.discord_entry_unbound)
         state is ChannelConnectionState.NeedsBinding -> stringResource(R.string.discord_entry_auth_failed)
@@ -90,8 +90,8 @@ fun DiscordSettingsScreen(
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
 
-    val account by runtime.account.collectAsState()
-    val state by runtime.state.collectAsState()
+    val account by runtime.account.collectAsStateWithLifecycle()
+    val state by runtime.state.collectAsStateWithLifecycle()
 
     var rawToken by rememberSaveable { mutableStateOf("") }
     var showToken by rememberSaveable { mutableStateOf(false) }
@@ -464,7 +464,7 @@ fun DiscordSettingsScreen(
                 )
             }
 
-            val groupPolicy by runtime.groupPolicy.collectAsState()
+            val groupPolicy by runtime.groupPolicy.collectAsStateWithLifecycle()
             ChannelGroupMentionSection(
                 policy = groupPolicy,
                 onPolicyChange = { next ->

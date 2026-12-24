@@ -10,7 +10,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,14 +56,14 @@ fun ProactiveScreen(
 ) {
     val context = LocalContext.current
     val runtime = ProactiveRuntime.of(context)
-    val enabled by runtime.enabled.collectAsState()
-    val connected by runtime.isConnected.collectAsState()
-    val allowed by runtime.allowed.state.collectAsState()
-    val appsAuto by runtime.appsAuto.collectAsState()
-    val inbox by runtime.inbox.state.collectAsState()
-    val triage by runtime.triageState.collectAsState()
-    val learnState by runtime.learnState.collectAsState()
-    val limit by runtime.triageLimit.collectAsState()
+    val enabled by runtime.enabled.collectAsStateWithLifecycle()
+    val connected by runtime.isConnected.collectAsStateWithLifecycle()
+    val allowed by runtime.allowed.state.collectAsStateWithLifecycle()
+    val appsAuto by runtime.appsAuto.collectAsStateWithLifecycle()
+    val inbox by runtime.inbox.state.collectAsStateWithLifecycle()
+    val triage by runtime.triageState.collectAsStateWithLifecycle()
+    val learnState by runtime.learnState.collectAsStateWithLifecycle()
+    val limit by runtime.triageLimit.collectAsStateWithLifecycle()
     var target by remember { mutableStateOf<TriageTarget?>(null) }
     var targetRead by remember { mutableStateOf(0) }
     LaunchedEffect(enabled, targetRead) { target = if (enabled) runtime.triageTarget() else null }
@@ -75,8 +75,8 @@ fun ProactiveScreen(
         unsaved = !runtime.setAppReading(pkg, read) || runtime.allowed.dirty
     }
     val phone = remember { PhoneServices.of(context) }
-    val shellStatus by phone.shellControl.status.collectAsState()
-    val helperShell by phone.hub.shell.collectAsState()
+    val shellStatus by phone.shellControl.status.collectAsStateWithLifecycle()
+    val helperShell by phone.hub.shell.collectAsStateWithLifecycle()
     val helperUsable = helperShell != null || shellStatus != BuiltinShellStatus.NotPaired
     var granting by remember { mutableStateOf(false) }
     val uiScope = rememberCoroutineScope()
@@ -113,7 +113,7 @@ fun ProactiveScreen(
     }
     var usageTick by remember { mutableStateOf(0) }
     if (enabled) {
-        val version by remember { runtime.usageVersion() }.collectAsState()
+        val version by remember { runtime.usageVersion() }.collectAsStateWithLifecycle()
         LaunchedEffect(version) { usageTick++ }
     }
     val (tokens, calls) = remember(enabled, usageTick, triage, learnState) { if (enabled) runtime.triageUsage() else 0L to 0L }
@@ -145,7 +145,7 @@ fun ProactiveScreen(
                 else -> ListRow(null, stringResource(R.string.proactive_status_working, inbox.received))
             }
         }
-        val hints by runtime.hints.collectAsState()
+        val hints by runtime.hints.collectAsStateWithLifecycle()
         if (enabled && hints.unseen > 0) NoticeHintEntry(hints)
 
         val reading = allowed.filterNot(NoticeFilter::isSelf)

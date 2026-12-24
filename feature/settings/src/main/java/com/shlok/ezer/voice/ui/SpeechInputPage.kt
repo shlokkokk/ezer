@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -55,7 +55,7 @@ internal fun SpeechInputPage(
     val environment = remember { VoiceModelEnvironment.get(context) }
     val voiceVm = rememberVoiceCatalogViewModel(environment)
     val packsVm = remember { VoicePacksViewModel.forApp(context, scope) }
-    val packCards by packsVm.cards.collectAsState()
+    val packCards by packsVm.cards.collectAsStateWithLifecycle()
     val resumed = rememberResumeCount()
     LaunchedEffect(resumed) { packsVm.refresh() }
     val catalog = requireNotNull(ui.sttCatalog)
@@ -156,8 +156,8 @@ private fun SttRow(
     badge: String? = null, tag: String? = null,
 ) {
     val c = EzerTheme.colors
-    val probes by viewModel.probes.collectAsState()
-    val transcripts by viewModel.transcripts.collectAsState()
+    val probes by viewModel.probes.collectAsStateWithLifecycle()
+    val transcripts by viewModel.transcripts.collectAsStateWithLifecycle()
     val fp = option?.takeIf { it.offer == null }?.let { viewModel.probeFingerprint(it.ref) }
     val probe = fp?.let { probes[it] } ?: VoiceProbeUi.Idle
     val heard = fp?.let { transcripts[it] }.orEmpty()
