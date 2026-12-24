@@ -1,7 +1,6 @@
 package com.shlok.ezer.files.ui
 
 import android.text.format.DateFormat as AndroidDateFormat
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -137,16 +136,7 @@ internal fun LibraryFilterPill(
             )
             Icon(EzerIcons.Chevron, null, Modifier.size(13.dp).rotate(90f), tint = if (active) c.ink else c.ink3)
         }
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = onDismiss,
-            offset = DpOffset(0.dp, 6.dp),
-            shape = EzerShapes.Card,
-            containerColor = c.surface,
-            tonalElevation = 0.dp,
-            shadowElevation = 10.dp,
-            border = BorderStroke(0.5.dp, c.edge),
-        ) {
+        EzerMenu(expanded, onDismiss, offset = DpOffset(0.dp, 6.dp)) {
             Column(Modifier.padding(6.dp).widthIn(min = 200.dp, max = 280.dp), content = content)
         }
     }

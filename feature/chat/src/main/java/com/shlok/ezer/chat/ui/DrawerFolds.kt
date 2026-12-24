@@ -74,7 +74,7 @@ internal fun FoldHeader(text: String, count: Int, folded: Boolean, onToggle: () 
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val state = if (folded) S.chat.drawerDockClosed else S.chat.drawerDockOpen
     Row(
-        modifier.padding(horizontal = DrawerRowOuter).fillMaxWidth().padding(top = 8.dp).clip(NavShape)
+        modifier.drawerArrives().padding(horizontal = DrawerRowOuter).fillMaxWidth().padding(top = 8.dp).clip(NavShape)
             .then(if (enabled) Modifier.clickable(role = Role.Button, onClick = onToggle).semantics { stateDescription = state } else Modifier)
             .semantics { heading() }
             .heightIn(min = 48.dp).padding(horizontal = DrawerRowInner).testTag("drawer-group"),

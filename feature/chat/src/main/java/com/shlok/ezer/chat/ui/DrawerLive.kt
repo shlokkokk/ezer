@@ -45,7 +45,7 @@ internal fun LiveRow(item: DrawerConversation, onOpen: () -> Unit, onStop: (() -
     val c = EzerTheme.colors
     val reduce = EzerTheme.reduceMotion
     Row(
-        modifier.padding(horizontal = DrawerRowOuter + 4.dp, vertical = 4.dp).fillMaxWidth()
+        modifier.drawerArrives().padding(horizontal = DrawerRowOuter + 4.dp, vertical = 4.dp).fillMaxWidth()
             .clip(EzerShapes.Card).border(1.dp, c.edge, EzerShapes.Card)
             .clickable(role = Role.Button, onClick = onOpen).testTag("conversation-row")
             .heightIn(min = 64.dp).padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),

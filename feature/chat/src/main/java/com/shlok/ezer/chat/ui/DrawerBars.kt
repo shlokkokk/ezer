@@ -83,7 +83,7 @@ internal fun ArchiveEmpty() {
 internal fun ArchiveEntry(count: Int, onClick: () -> Unit) {
     val c = EzerTheme.colors
     Row(
-        Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp)
+        Modifier.drawerArrives().fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp)
             .clip(NavShape).clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp)
             .testTag("drawer-archive"),

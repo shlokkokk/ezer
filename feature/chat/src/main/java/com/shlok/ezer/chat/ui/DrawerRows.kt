@@ -92,7 +92,7 @@ internal fun ConversationEntry(
     val row: @Composable () -> Unit = {
         val touch = remember { MutableInteractionSource() }
         Column(
-            Modifier.padding(start = DrawerRowOuter + indent, end = DrawerRowOuter).fillMaxWidth()
+            Modifier.drawerArrives().padding(start = DrawerRowOuter + indent, end = DrawerRowOuter).fillMaxWidth()
                 .onGloballyPositioned { bounds.value = Rect(it.positionInWindow(), it.size.toSize()) }
                 .pressScale(enabled = !selecting, interactionSource = touch)
                 .background(c.bg, NavShape)
