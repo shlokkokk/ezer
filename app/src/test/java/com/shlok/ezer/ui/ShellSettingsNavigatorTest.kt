@@ -1,8 +1,11 @@
 package com.shlok.ezer.ui
 
+import com.shlok.ezer.calls.ui.CallPlace
 import com.shlok.ezer.settings.ui.SettingsModelRoute
 import com.shlok.ezer.settings.ui.SettingsPage
 import com.shlok.ezer.settings.ui.SettingsRoute
+import com.shlok.ezer.settings.ui.SettingsSearchIndex
+import com.shlok.ezer.settings.ui.models.ModelsPlace
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,6 +22,9 @@ class ShellSettingsNavigatorTest {
 
     private val pages: Map<SettingsRoute, AppRoute> = mapOf(
         SettingsRoute.Models to AppRoute.Models,
+        SettingsRoute.ModelsAt(ModelsPlace.Decision) to AppRoute.Models,
+        SettingsRoute.WebSearch to AppRoute.Settings(SettingsPage.WebSearch),
+        SettingsRoute.CallsAt("Persona") to AppRoute.Calls(),
         SettingsRoute.Memory to AppRoute.Memory,
         SettingsRoute.Skills to AppRoute.Skills,
         SettingsRoute.Files to AppRoute.Files("current chat"),
@@ -73,6 +79,22 @@ class ShellSettingsNavigatorTest {
         assertEquals(AppRoute.Settings(SettingsPage.Capsule), nav.current)
         nav.back()
         assertEquals(AppRoute.Models, nav.current)
+    }
+
+    @Test fun webSearchLiesAboveTheModelsPage() {
+        listOf(SettingsRoute.Models, SettingsRoute.WebSearch).forEach(navigator::open)
+        assertEquals(listOf(AppRoute.Chat, AppRoute.Settings(), AppRoute.Models, AppRoute.Settings(SettingsPage.WebSearch)), nav.stack)
+    }
+
+    @Test fun whatOtherFeaturesAddToTheSearchOpensAndHasItsOwnId() {
+        val known = SettingsSearchIndex.entries.map { it.id }
+        val all = known + settingsOfOtherFeatures.map { it.id }
+        assertEquals(all.distinct(), all)
+        for (extra in settingsOfOtherFeatures) {
+            assertTrue("${extra.id} leads nowhere", (extra.page == null) != (extra.route == null))
+            (extra.route as? SettingsRoute.CallsAt)?.let { CallPlace.valueOf(it.place) }
+            assertTrue(extra.id, extra.title().isNotBlank() && extra.path.all { it().isNotBlank() })
+        }
     }
 
     @Test fun filesOpenOnTheCurrentConversation() {

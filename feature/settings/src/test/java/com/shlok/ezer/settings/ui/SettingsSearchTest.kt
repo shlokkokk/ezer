@@ -57,6 +57,17 @@ class SettingsSearchTest {
     }
 
     @Test
+    fun whatWasOpenedLastComesFirstWhenItsTitleMatches() {
+        fun first(query: String, vararg recent: String) = SettingsSearch.search(sample, query, recent.toList()).first()
+        assertEquals("files", first("files").item.entry.id)
+        assertEquals("sandbox", first("files", "plans", "sandbox", "files").item.entry.id)
+        assertTrue(first("files", "sandbox").again)
+        assertEquals("only one is marked", 1, SettingsSearch.search(sample, "files", listOf("sandbox", "files")).count { it.again })
+        assertEquals("a match in the path alone does not jump ahead", "checklists", first("saved", "during_work").item.entry.id)
+        assertTrue(SettingsSearch.search(sample, "running", listOf("files")).none { it.again })
+    }
+
+    @Test
     fun highlightsEveryMatchedWordInTitleAndPath() {
         val hit = SettingsSearch.search(sample, "comp run").single()
         assertEquals("sandbox", hit.item.entry.id)

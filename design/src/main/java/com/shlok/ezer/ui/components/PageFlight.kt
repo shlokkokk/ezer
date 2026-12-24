@@ -140,7 +140,7 @@ internal class PageFlight(private val scope: CoroutineScope) {
 internal val LocalPageFlight = compositionLocalOf<PageFlight?> { null }
 
 /** True while this page, and every page around it, is the one being shown or opened. */
-internal val LocalPageShown = compositionLocalOf { true }
+val LocalPageShown = compositionLocalOf { true }
 
 /** From 0 to 1 while the page arrives. Read it only while drawing. */
 internal val LocalPageArrival = compositionLocalOf<State<Float>?> { null }

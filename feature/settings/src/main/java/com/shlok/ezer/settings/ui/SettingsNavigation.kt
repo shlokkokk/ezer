@@ -37,6 +37,12 @@ internal data class SettingsTrail(val pages: List<SettingsPage>) {
     companion object {
         fun from(first: SettingsPage?) = SettingsTrail(listOf(first ?: SettingsPage.Home))
 
+        /** Empty means none is waiting. */
+        val WaitingSaver = listSaver<SettingsTrail?, String>(
+            save = { trail -> trail?.pages.orEmpty().map { it.name } },
+            restore = { names -> names.mapNotNull { n -> SettingsPage.entries.find { it.name == n } }.takeIf { it.isNotEmpty() }?.let(::SettingsTrail) },
+        )
+
         val Saver = listSaver<SettingsTrail, String>(
             save = { trail -> trail.pages.map { it.name } },
             restore = { names -> SettingsTrail(names.mapNotNull { n -> SettingsPage.entries.find { it.name == n } }.ifEmpty { listOf(SettingsPage.Home) }) },

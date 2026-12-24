@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -53,18 +56,24 @@ internal fun SettingsContent(
     searchQuery: String = "",
     onSearchQuery: (String) -> Unit = {},
     searchAvailable: Set<SettingsRequirement> = emptySet(),
-    onOpenSearchResult: (SettingsDestination) -> Unit = {},
+    searchExtras: List<SettingsSearchExtra> = emptyList(),
+    /** Ids of what was opened from the search before, the newest first. */
+    searchRecent: List<String> = emptyList(),
+    onOpenSearchResult: (SettingsSearchEntry) -> Unit = {},
     scrollState: ScrollState = rememberScrollState(),
 ) {
     val check = Prerequisites.check(status, hasMainModel = mainModel != null)
     if (searchQuery.isNotEmpty()) BackHandler { onSearchQuery("") }
     PageScaffold(S.design.settingsTitle, onBack, scrollState = scrollState, viewportModifier = Modifier.imePadding()) {
-        SettingsSearchBar(searchQuery, onSearchQuery)
+        var searching by remember { mutableStateOf(false) }
+        val entries = remember(searchAvailable, searchExtras) { SettingsSearchIndex.available(searchAvailable, searchExtras) }
+        SettingsSearchBar(searchQuery, onSearchQuery, onFocus = { searching = it })
         Spacer(Modifier.height(12.dp))
         if (searchQuery.isNotBlank()) {
-            SettingsSearchResults(searchQuery, remember(searchAvailable) { SettingsSearchIndex.available(searchAvailable) }, onOpenSearchResult)
+            SettingsSearchResults(searchQuery, entries, searchRecent, onOpenSearchResult)
             return@PageScaffold
         }
+        if (searching) SettingsSearchAgain(searchRecent, entries, onOpenSearchResult)
 
         StatusSummary(check, onProblem)
 

@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.settings.ui.models.ModelsPlace
 import java.text.Normalizer
 
 enum class SettingsModelRoute { Usage, Speech, Voice, CallMode, VoiceServices, Image, Video, VoicePacks, RealtimeVoice, CallThink }
@@ -7,6 +8,10 @@ enum class SettingsModelRoute { Usage, Speech, Voice, CallMode, VoiceServices, I
 internal sealed interface SettingsDestination {
     data class Page(val page: SettingsPage, val item: String? = null) : SettingsDestination
     data object Models : SettingsDestination
+    data class ModelsAt(val place: ModelsPlace) : SettingsDestination
+
+    /** Named by the shell. */
+    data class Extra(val extra: SettingsSearchExtra) : SettingsDestination
     data class ModelRoute(val route: SettingsModelRoute) : SettingsDestination
     data object Plans : SettingsDestination
     data object Files : SettingsDestination
@@ -58,15 +63,25 @@ internal data class SettingsSearchHit(
     val item: SettingsSearchItem,
     val titleMatches: List<IntRange>,
     val pathMatches: List<IntRange>,
+    /** The one that was opened last among all that match. */
+    val again: Boolean = false,
 )
 
 internal object SettingsSearch {
-    fun search(items: List<SettingsSearchItem>, query: String): List<SettingsSearchHit> {
+    /**
+     * The best match first. Before all others comes the one that was opened last, see [recent], if its title has what was typed:
+     * who looks for the same thing again should not have to look twice.
+     */
+    fun search(items: List<SettingsSearchItem>, query: String, recent: List<String> = emptyList()): List<SettingsSearchHit> {
         val words = fold(query).split(WHITESPACE).filter { it.isNotEmpty() }
         if (words.isEmpty()) return emptyList()
         return items.mapNotNull { item -> score(item, words) }
             .sortedWith(compareBy<Pair<SettingsSearchHit, Int>> { it.second }.thenBy { it.first.item.title.length })
             .map { it.first }
+            .let { hits ->
+                val again = hits.filter { it.titleMatches.isNotEmpty() && it.item.entry.id in recent }.minByOrNull { recent.indexOf(it.item.entry.id) }
+                if (again == null) hits else listOf(again.copy(again = true)) + (hits - again)
+            }
     }
 
     private fun score(item: SettingsSearchItem, words: List<String>): Pair<SettingsSearchHit, Int>? {

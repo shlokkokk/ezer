@@ -1,5 +1,6 @@
 package com.shlok.ezer.ui
 
+import com.shlok.ezer.calls.ui.CallPlace
 import com.shlok.ezer.settings.ui.SettingsModelRoute
 import com.shlok.ezer.settings.ui.SettingsNavigator
 import com.shlok.ezer.settings.ui.SettingsPage
@@ -15,6 +16,11 @@ internal class ShellSettingsNavigator(
     override fun open(route: SettingsRoute) {
         when (route) {
             SettingsRoute.Models -> nav.push(AppRoute.Models)
+            is SettingsRoute.ModelsAt -> {
+                route.place.ask()
+                nav.push(AppRoute.Models)
+            }
+            SettingsRoute.WebSearch -> nav.push(AppRoute.Settings(SettingsPage.WebSearch))
             SettingsRoute.Memory -> nav.push(AppRoute.Memory)
             SettingsRoute.Skills -> nav.push(AppRoute.Skills)
             SettingsRoute.Files -> nav.push(AppRoute.Files(filesConversation()))
@@ -24,6 +30,10 @@ internal class ShellSettingsNavigator(
             SettingsRoute.Personas -> nav.push(AppRoute.Persona)
             SettingsRoute.Voice -> nav.push(AppRoute.VoiceModel)
             SettingsRoute.Calls -> nav.push(AppRoute.Calls())
+            is SettingsRoute.CallsAt -> {
+                CallPlace.entries.find { it.name == route.place }?.ask()
+                nav.push(AppRoute.Calls())
+            }
             SettingsRoute.Capsule -> nav.push(AppRoute.Settings(SettingsPage.Capsule))
             is SettingsRoute.Conversation -> {
                 openConversation(route.conversationId)

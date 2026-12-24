@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.settings.ui.models.ModelsPlace
 import com.shlok.ezer.contracts.SettingsFocusKey
 import com.shlok.ezer.settings.ui.SettingsDestination.ModelRoute
 import com.shlok.ezer.settings.ui.SettingsDestination.Page
@@ -38,6 +39,9 @@ internal object SettingsSearchIndex {
         path: List<() -> String> = listOf(MODEL),
     ) = SettingsSearchEntry(id, ModelRoute(route), title, path, SettingsRequirement.ModelSubPages)
 
+    private fun modelsAt(id: String, place: ModelsPlace, title: () -> String, vararg aliases: () -> String) =
+        SettingsSearchEntry(id, SettingsDestination.ModelsAt(place), title, listOf(MODEL), aliases = aliases.toList())
+
     val entries: List<SettingsSearchEntry> = listOf(
         SettingsSearchEntry("section_assistant", Page(SettingsPage.Assistant), ASSISTANT),
         SettingsSearchEntry("models", SettingsDestination.Models, MODEL),
@@ -45,6 +49,14 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry("section_connections", Page(SettingsPage.Connections), CONNECTIONS),
         SettingsSearchEntry("section_safety", Page(SettingsPage.Safety), SAFETY),
         SettingsSearchEntry("section_app", Page(SettingsPage.App), APP),
+        modelsAt("model_main", ModelsPlace.Main, S.settings::roleMain, S.settings::searchBackupModel),
+        modelsAt("model_vision", ModelsPlace.Vision, S.settings::roleVision, S.settings::searchBackupModel),
+        modelsAt("model_light", ModelsPlace.Light, S.settings::roleLight, S.settings::searchBackupModel),
+        modelsAt("model_decision", ModelsPlace.Decision, S.settings::modelsDecision),
+        modelsAt("model_groups", ModelsPlace.Groups, S.settings::modelsGroups),
+        modelsAt("model_providers", ModelsPlace.Providers, S.settings::modelsProviders, S.settings::modelKeysTitle),
+        SettingsSearchEntry("voice_auto_read", ModelRoute(SettingsModelRoute.Voice), S.settings::voiceAutoRead, listOf(VOICE, S.voiceEngine::hubTts), SettingsRequirement.ModelSubPages),
+        SettingsSearchEntry("voice_speed", ModelRoute(SettingsModelRoute.Voice), S.settings::voiceSpeed, listOf(VOICE, S.voiceEngine::hubTts), SettingsRequirement.ModelSubPages),
         modelRoute("usage", SettingsModelRoute.Usage, S.settings::usageTitle),
         modelRoute("voice_stt", SettingsModelRoute.Speech, S.voiceEngine::hubStt, listOf(VOICE)),
         modelRoute("voice_tts", SettingsModelRoute.Voice, S.voiceEngine::hubTts, listOf(VOICE)),
@@ -150,8 +162,9 @@ internal object SettingsSearchIndex {
     )
 
     
-    fun available(have: Set<SettingsRequirement>): List<SettingsSearchEntry> =
-        entries.filter { e -> e.requires.let { it == null || it in have } }
+    fun available(have: Set<SettingsRequirement>, extras: List<SettingsSearchExtra> = emptyList()): List<SettingsSearchEntry> =
+        entries.filter { e -> e.requires.let { it == null || it in have } } +
+            extras.map { SettingsSearchEntry(it.id, SettingsDestination.Extra(it), it.title, it.path) }
 
     
     fun resolve(entries: List<SettingsSearchEntry>): List<SettingsSearchItem> =

@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.ui.components.NavSlide
+import com.shlok.ezer.ui.components.PageBack
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -60,56 +61,29 @@ fun CallSettingsScreen(runtime: CallRuntime, onInstructions: (() -> Unit)? = nul
     openStandbyChecklist: Boolean = false, onStandbyChecklistOpened: () -> Unit = {},
     
     onOpenPermission: ((String) -> Unit)? = null) {
-    var instructionsOpen by rememberSaveable { mutableStateOf(false) }
-    var templatesOpen by rememberSaveable { mutableStateOf(false) }
-    var personaOpen by rememberSaveable { mutableStateOf(false) }
-    var voiceProfilesOpen by rememberSaveable { mutableStateOf(false) }
+    val start = remember { CallPlace.take() }
+    var open by rememberSaveable { mutableStateOf(start?.takeIf { it.own }) }
     var handledFocusRequest by rememberSaveable { mutableIntStateOf(0) }
     val workspaceState = rememberSaveableStateHolder()
     val taskDraft = rememberSaveable(saver = CallTaskDraft.Saver) { CallTaskDraft() }
     LaunchedEffect(focusRequest) {
         if (focusRequest > 0 && focusRequest != handledFocusRequest) {
-            instructionsOpen = false
-            templatesOpen = false
-            personaOpen = false
-            voiceProfilesOpen = false
+            open = null
             handledFocusRequest = focusRequest
         }
     }
-    LaunchedEffect(openStandbyChecklist) {
-        if (openStandbyChecklist) {
-            instructionsOpen = false
-            templatesOpen = false
-            personaOpen = false
-            voiceProfilesOpen = false
-        }
-    }
-    BackHandler(enabled = voiceProfilesOpen || instructionsOpen || templatesOpen || personaOpen) {
-        voiceProfilesOpen = false
-        instructionsOpen = false
-        templatesOpen = false
-        personaOpen = false
-    }
-    val subPage = when {
-        voiceProfilesOpen && runtime.realtimeMigrated -> 1
-        voiceProfilesOpen -> 2
-        instructionsOpen -> 3
-        templatesOpen -> 4
-        personaOpen -> 5
-        else -> 0
-    }
-    NavSlide(subPage, depth = { if (it == 0) 0 else 1 }) { page ->
+    LaunchedEffect(openStandbyChecklist) { if (openStandbyChecklist) open = null }
+    val close: () -> Unit = { open = null }
+    NavSlide(open, depth = { if (it == null) 0 else 1 }, back = if (open == null) null else PageBack(null, close)) { page ->
         when (page) {
-            1 -> CallVoiceScreen(
-                runtime, onBack = { voiceProfilesOpen = false }, onOpenServices = onOpenVoiceCatalog,
-            )
-            2 -> CallVoiceProfilesScreen(runtime) { voiceProfilesOpen = false }
-            3 -> CallInstructionsScreen(runtime.instructions) { instructionsOpen = false }
-            4 -> CallTemplatesScreen(runtime.templates) { templatesOpen = false }
-            5 -> CallPersonaScreen(runtime.personas) { personaOpen = false }
+            CallPlace.Voice -> if (runtime.realtimeMigrated) CallVoiceScreen(runtime, onBack = close, onOpenServices = onOpenVoiceCatalog)
+            else CallVoiceProfilesScreen(runtime, close)
+            CallPlace.Rules -> CallInstructionsScreen(runtime.instructions, close)
+            CallPlace.Templates -> CallTemplatesScreen(runtime.templates, close)
+            CallPlace.Persona -> CallPersonaScreen(runtime.personas, close)
             else -> workspaceState.SaveableStateProvider("call-workspace") {
-                CallSettingsWorkspace(runtime, taskDraft, onBack, onInstructions ?: { instructionsOpen = true },
-                    { voiceProfilesOpen = true }, { templatesOpen = true }, { personaOpen = true }, standalone, onHelperSetup, onAbout, updateAvailable, focusRequest, initialHistoryCallId,
+                CallSettingsWorkspace(runtime, taskDraft, onBack, onInstructions ?: { open = CallPlace.Rules },
+                    { open = CallPlace.Voice }, { open = CallPlace.Templates }, { open = CallPlace.Persona }, start, standalone, onHelperSetup, onAbout, updateAvailable, focusRequest, initialHistoryCallId,
                     openStandbyChecklist, onStandbyChecklistOpened, onOpenPermission)
             }
         }
@@ -121,7 +95,7 @@ private fun CallSettingsWorkspace(
     runtime: CallRuntime, taskDraft: CallTaskDraft,
     onBack: () -> Unit, onInstructions: () -> Unit, onVoiceProfiles: () -> Unit, onTemplates: () -> Unit,
     onPersona: () -> Unit,
-    standalone: Boolean, onHelperSetup: () -> Unit, onAbout: () -> Unit, updateAvailable: Boolean,
+    start: CallPlace?, standalone: Boolean, onHelperSetup: () -> Unit, onAbout: () -> Unit, updateAvailable: Boolean,
     focusRequest: Int,
     initialHistoryCallId: String?,
     openStandbyChecklist: Boolean,
@@ -155,9 +129,9 @@ private fun CallSettingsWorkspace(
     var handledTaskNavigation by rememberSaveable { mutableIntStateOf(0) }
     var pendingReuse by remember { mutableStateOf<Pair<String, CallTaskBrief>?>(null) }
     var dialog by rememberSaveable { mutableStateOf<CallDialog?>(null) }
-    var audioOpen by rememberSaveable { mutableStateOf(false) }
-    var settingsOpen by rememberSaveable { mutableStateOf(false) }
-    var checklistOpen by rememberSaveable { mutableStateOf(false) }
+    var audioOpen by rememberSaveable { mutableStateOf(start == CallPlace.Audio) }
+    var settingsOpen by rememberSaveable { mutableStateOf(start == CallPlace.Preferences || start == CallPlace.Voice) }
+    var checklistOpen by rememberSaveable { mutableStateOf(start == CallPlace.Checklist || start == CallPlace.Audio) }
     val idle = state.phase == CallPhase.IDLE
     val pendingLockedDial = state.lockedDialRequestId
     val failureText = S.calls.actionFailed

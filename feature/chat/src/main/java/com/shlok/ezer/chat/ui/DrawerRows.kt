@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.components.FoundText
 import com.shlok.ezer.ui.components.pressScale
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.LocalIndication
@@ -147,7 +148,7 @@ internal fun ConversationRowContent(
     showProjectMark: Boolean = false,
 ) {
     val c = EzerTheme.colors
-    val title = remember(item.title, terms, c.accent) { highlighted(item.title, terms, c.accent) }
+    val inTitle = remember(item.title, terms) { matchRanges(item.title, terms) }
     val showProjectName = showProjectMark && !item.projectName.isNullOrBlank()
     Column {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -156,7 +157,10 @@ internal fun ConversationRowContent(
             if (showProjectMark && item.projectId != null && !showProjectName) Icon(EzerIcons.Folder, S.design.chatProjectShared, Modifier.size(14.dp).testTag("conversation-project"), tint = c.ink3)
             if (item.branch) Icon(EzerIcons.Route, S.chat.branchOrigin, Modifier.size(14.dp).testTag("conversation-branch"), tint = c.ink3)
             if (item.archived && showArchivedMark) Icon(EzerIcons.Archive, S.chat.drawerArchived, Modifier.size(14.dp).testTag("conversation-archived"), tint = c.ink3)
-            Text(title, Modifier.weight(1f, fill = item.site == null), style = if (item.current) ConversationTitleCurrent else ConversationTitle, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            FoundText(
+                item.title, inTitle, Modifier.weight(1f, fill = item.site == null), style = if (item.current) ConversationTitleCurrent else ConversationTitle,
+                color = if (inTitle.isEmpty()) c.ink else c.ink2, maxLines = 1,
+            )
             if (item.site != null) {
                 Text(
                     webPageLabel, Modifier.background(c.accentSoft, RoundedCornerShape(EzerRadius.BubbleTail)).padding(horizontal = 6.dp).testTag("conversation-web"),
@@ -185,8 +189,9 @@ internal fun ConversationRowContent(
                     if (sub.isNotEmpty()) Text("·", style = ConversationTime, color = c.ink3)
                 }
                 if (sub.isNotEmpty()) {
-                    val styled = remember(sub, terms, c.accent) { highlighted(sub, terms, c.accent) }
-                    Text(styled, Modifier.weight(1f, fill = !showProjectName), style = ConversationTime, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    val inSub = remember(sub, terms) { matchRanges(sub, terms) }
+                    // The line is only below the title, unless the words are found here alone.
+                    FoundText(sub, inSub, Modifier.weight(1f, fill = !showProjectName), style = ConversationTime, color = c.ink3, maxLines = 1, pen = inTitle.isEmpty())
                 }
             }
         }

@@ -1,6 +1,7 @@
 package com.shlok.ezer.settings.ui
 
 import androidx.compose.runtime.Composable
+import com.shlok.ezer.settings.ui.models.ModelsPlace
 
 /**
  * Pure navigation routes that settings screens can request from the app shell
@@ -8,6 +9,10 @@ import androidx.compose.runtime.Composable
  */
 sealed interface SettingsRoute {
     data object Models : SettingsRoute
+
+    /** A page below the models page, which lies under it. */
+    data class ModelsAt(val place: ModelsPlace) : SettingsRoute
+    data object WebSearch : SettingsRoute
     data object Memory : SettingsRoute
     data object Skills : SettingsRoute
     data object Files : SettingsRoute
@@ -17,6 +22,9 @@ sealed interface SettingsRoute {
     data object Personas : SettingsRoute
     data object Voice : SettingsRoute
     data object Calls : SettingsRoute
+
+    /** A page below "AI phone calls". Only the shell knows them, so it also names it. */
+    data class CallsAt(val place: String) : SettingsRoute
     data object Capsule : SettingsRoute
     data class Conversation(val conversationId: String) : SettingsRoute
     data class ModelRoute(val route: SettingsModelRoute) : SettingsRoute
@@ -78,4 +86,15 @@ data class SettingsSlots(
     val onOpenTerminal: (com.shlok.ezer.cap.sandbox.WorkspaceUsage) -> Unit = {},
     val grantNoticeAccess: suspend () -> Boolean = { false },
     val onOpenUrl: (String) -> Unit = {},
+    /** Settings on pages of other features, so the search finds them too. */
+    val search: List<SettingsSearchExtra> = emptyList(),
+)
+
+/** One thing to find: on a [page] of the settings, or behind a [route]. [path] names the pages above it. */
+data class SettingsSearchExtra(
+    val id: String,
+    val title: () -> String,
+    val path: List<() -> String>,
+    val page: SettingsPage? = null,
+    val route: SettingsRoute? = null,
 )

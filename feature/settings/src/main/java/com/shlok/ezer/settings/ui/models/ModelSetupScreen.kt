@@ -109,16 +109,17 @@ fun ModelSetupScreen(
     val liveVoiceCatalog = if (onOpenVoiceCatalog != null) {
         remember { com.shlok.ezer.voice.model.VoiceModelEnvironment.get(context) }.catalog.state.collectAsStateWithLifecycle().value
     } else null
+    val start = remember { if (onboarding) null else ModelsPlace.take() }
     var picking by rememberSaveable { mutableStateOf<ModelRole?>(null) }
     var pickingFallbackRole by rememberSaveable { mutableStateOf<ModelRole?>(null) }
     var pickingFallbackSlot by rememberSaveable { mutableStateOf<Int?>(null) }
-    var groupsOpen by rememberSaveable { mutableStateOf(false) }
+    var groupsOpen by rememberSaveable { mutableStateOf(start == ModelsPlace.Groups) }
     var groupEditing by rememberSaveable { mutableStateOf<String?>(null) }
     var openProvider by rememberSaveable { mutableStateOf<String?>(null) }
     var allModels by rememberSaveable { mutableStateOf(false) }
-    var openDecision by rememberSaveable { mutableStateOf(false) }
-    var roleOpen by rememberSaveable { mutableStateOf<ModelRole?>(null) }
-    var showProviders by rememberSaveable { mutableStateOf(false) }
+    var openDecision by rememberSaveable { mutableStateOf(start == ModelsPlace.Decision) }
+    var roleOpen by rememberSaveable { mutableStateOf(start?.role) }
+    var showProviders by rememberSaveable { mutableStateOf(start == ModelsPlace.Providers) }
     var providersFilter by rememberSaveable { mutableStateOf<VendorFilter?>(null) }
     var formOnly by rememberSaveable { mutableStateOf<List<String>?>(null) }
     fun openKeyForm(presets: List<String>, preset: String) {
