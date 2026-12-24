@@ -158,7 +158,7 @@ fun NoticePill(text: String, modifier: Modifier = Modifier) {
         modifier.widthIn(max = 420.dp).background(c.ink, EzerShapes.Card).padding(horizontal = EzerTheme.rowInset, vertical = 11.dp)
             .testTag("notice").semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         horizontalArrangement = Arrangement.Center,
-    ) { Text(text, style = EzerType.Label, color = c.bg) }
+    ) { Text(tapPaths(text, c.bg), style = EzerType.Label, color = c.bg) }
 }
 
 private const val SHORT_MS = 2_500L

@@ -9,6 +9,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import com.shlok.ezer.ui.components.tapPaths
 import kotlin.math.abs
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -136,7 +137,7 @@ fun TaskPlaybackScreen(vm: TaskReportViewModel, initialScreenshotId: Int?, onBac
                                 Text(listOf("0.5×", "1×", "2×")[speedIndex], style = EzerType.Caption)
                             }
                         }
-                        step.failure?.let { Text(it, style = EzerType.Hint, color = c.bad) }
+                        step.failure?.let { Text(tapPaths(it), style = EzerType.Hint, color = c.bad) }
                         if (r.stages.isNotEmpty()) LazyRow(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 2.dp), state = stageScroll, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             itemsIndexed(r.stages) { i, s ->
                                 Text("${i + 1} · ${s.title}", Modifier.widthIn(max = 180.dp).clip(EzerShapes.Tile)

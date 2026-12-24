@@ -54,7 +54,7 @@ fun EzerSheet(
         shape = EzerShapes.SheetTop,
         dragHandle = dragHandle,
         scrimColor = scrimColor,
-        content = { PopupLeaves(sheet = true); Contained { content() } },
+        content = { PopupLeaves(sheet = true); PathsLeave(onDismissRequest) { Contained { content() } } },
     )
 }
 

@@ -22,6 +22,7 @@ import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.ui.MarkdownText
 import com.shlok.ezer.ui.components.showNotice
+import com.shlok.ezer.ui.components.tapPaths
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
@@ -87,7 +88,7 @@ private fun DeskReply(ex: Exchange, key: String, conversationId: String?, reduce
             }
         }
         (ex.status as? ExchangeStatus.Failed)?.let { failed ->
-            Text(replyFailedLine(failed.reason), Modifier.padding(top = 2.dp), style = EzerType.Caption, color = c.ink3)
+            Text(tapPaths(replyFailedLine(failed.reason)), Modifier.padding(top = 2.dp), style = EzerType.Caption, color = c.ink3)
         }
     }
 }

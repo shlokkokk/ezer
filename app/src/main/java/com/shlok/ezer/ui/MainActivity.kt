@@ -133,6 +133,7 @@ class MainActivity : ComponentActivity() {
                 androidx.compose.runtime.CompositionLocalProvider(
                     com.shlok.ezer.ui.theme.LocalLogoVersion provides com.shlok.ezer.settings.rememberLogoVersion(),
                     com.shlok.ezer.chat.ui.LocalChatSlots provides com.shlok.ezer.rememberEzerChatSlots(),
+                    com.shlok.ezer.ui.components.LocalSettingsPaths provides androidx.compose.runtime.remember { com.shlok.ezer.ui.components.SettingsPaths() },
                 ) {
                     EzerTheme(appearance = appearance, dark = dark, reduceMotion = animationsOff(this)) {
                         ProvideOwnerCheck { Box(Modifier.fillMaxSize()) {

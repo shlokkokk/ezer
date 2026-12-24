@@ -137,6 +137,7 @@ Open the call record to review, edit, save and copy the draft. It stays encrypte
 
 ## Search everything
 
+- Where a message names a page of the settings, such as "Settings › Models", tap it to go there. Back brings you back to the message.
 - The search box in the sidebar finds more than chats: files, memories, skills, schedules, mini apps and settings too. Part of a word is enough, and accents do not matter ("munchen" finds "München").
 - A file opens in the chat it belongs to, and a setting opens on its page with the row marked.
 - What was said in your chats is prepared on the phone in the background, so the answer comes at once. Deleted chats are gone from the search right away. Codes, passwords and keys are never stored for it.

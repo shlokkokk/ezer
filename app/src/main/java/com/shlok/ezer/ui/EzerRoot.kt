@@ -324,6 +324,10 @@ internal fun EzerRoot(
         }
     }
     val onboardingState = remember { OnboardingState(context) }
+    val settingsNavigator = remember(nav, app) {
+        ShellSettingsNavigator(nav, filesConversation = { app.chat.ui.value.conversationId }, openConversation = { app.chat.openConversation(it) })
+    }
+    OpensSettingsPaths(nav, setup = onboarding != null, settingsNavigator)
     fun onboardingInputs() = Onboarding.Inputs(
         hasMainModel = store.roles.value.hasMain,
         modelSetupDone = onboardingState.modelSetupDone(),
@@ -461,13 +465,6 @@ internal fun EzerRoot(
                 }
         }
         is AppRoute.Settings -> {
-            val settingsNavigator = remember(nav, app) {
-                ShellSettingsNavigator(
-                    nav,
-                    filesConversation = { app.chat.ui.value.conversationId },
-                    openConversation = { app.chat.openConversation(it) },
-                )
-            }
             val settingsSlots = com.shlok.ezer.rememberEzerSettingsSlots(context, onFix)
             SettingsScreen(store, status, release, onFix, onBack = back, onOpenMemory = { nav.push(AppRoute.Memory) }, onOpenSkills = { nav.push(AppRoute.Skills) },
                 onUseSavedTask = { prompt -> if (app.chat.openSharedDraft(SharedDraft("", prompt), inCurrentConversation = false)) nav.reset() },
