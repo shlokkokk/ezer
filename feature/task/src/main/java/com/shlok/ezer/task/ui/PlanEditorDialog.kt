@@ -1,5 +1,6 @@
 package com.shlok.ezer.task.ui
 
+import com.shlok.ezer.ui.components.rememberLeave
 import com.shlok.ezer.i18n.ClockFormat
 import com.shlok.ezer.ui.components.EzerTextField
 import androidx.compose.runtime.setValue
@@ -119,6 +120,9 @@ fun PlanEditorDialog(
     var pickingZone by remember(original?.id) { mutableStateOf(false) }
     var conditionExpanded by remember(original?.id) { mutableStateOf(draft.condition.isNotBlank()) }
 
+    val started = remember(original?.id) { draft }
+    val leave = rememberLeave(draft != started, onLeave = onDismiss)
+
     val nowMs = System.currentTimeMillis()
     val pickerZone = runCatching { ZoneId.of(draft.zone.trim()) }.getOrElse { ZoneId.systemDefault() }
     val todayInZone = Instant.ofEpochMilli(nowMs).atZone(pickerZone).toLocalDate()
@@ -186,7 +190,7 @@ fun PlanEditorDialog(
     }
 
     Dialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = leave,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         PageBackground {
@@ -194,7 +198,7 @@ fun PlanEditorDialog(
                 TopBar(
                     title = title,
                     left = EzerIcons.Close,
-                    onLeft = onDismiss,
+                    onLeft = leave,
                     leftLabel = S.design.cancel,
                     right = {
                         EzerButton(

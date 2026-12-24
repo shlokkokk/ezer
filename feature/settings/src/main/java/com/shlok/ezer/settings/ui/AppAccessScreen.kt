@@ -1,5 +1,7 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.Question
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
@@ -120,6 +122,7 @@ fun AppAccessScreen(
                 Modifier.padding(bottom = 12.dp).testTag("appaccess-error"),
             )
         }
+        val ask = rememberAsk()
         if (!state.available) {
             StateCard(
                 icon = EzerIcons.Exclaim,
@@ -135,7 +138,7 @@ fun AppAccessScreen(
                     first = true,
                     titleColor = c.bad,
                     tone = TileTone.Bad,
-                    onClick = { save { accessStore.reset() } },
+                    onClick = { ask(Question(S.settings.appaccessResetTitle, S.settings.appaccessResetBody, S.settings.reset)) { save { accessStore.reset() } } },
                     modifier = Modifier.testTag("appaccess-reset"),
                 )
             }

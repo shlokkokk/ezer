@@ -137,6 +137,7 @@ internal fun SpeechInputPage(
                 }
             }
         }
+        VoiceBackups(VoiceCapability.STT, catalog, ui.providers, voiceVm) { onAsk(VendorDirectoryRequest.Ask(Ability.Listen)) }
         MediaAddProvider(Ability.Listen, VendorFilter.Voice, ui.providers, noneConnected = false, onAsk = onAsk)
     }
 }

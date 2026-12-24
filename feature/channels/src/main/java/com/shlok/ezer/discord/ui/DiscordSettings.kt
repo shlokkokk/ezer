@@ -478,7 +478,7 @@ fun DiscordSettingsScreen(
     if (confirmUnbind) {
         EzerDialog(
             onDismissRequest = { confirmUnbind = false },
-            title = { Text(S.channels.discordUnbind) },
+            title = { Text(S.channels.discordUnbindTitle) },
             text = { Text(S.channels.discordUnbindConfirm) },
             confirmButton = {
                 TextButton(

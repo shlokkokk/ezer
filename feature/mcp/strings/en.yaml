@@ -484,3 +484,24 @@ catalog_section:
   args: { count: number }
 catalog_added:
   text: "Added"
+connect_ai_remove_title:
+  text: "Remove {app}?"
+  args: { app: text }
+connect_ai_remove_body:
+  text: "It can no longer use Ezer until you connect it again. Its conversations stay."
+  critical: true
+manage_delete_title:
+  text: "Delete “{server}”?"
+  args: { server: text }
+wifi_ask_title:
+  text: "Let computers on your Wi-Fi control this phone?"
+wifi_ask_body:
+  text: "Any computer that has your token can use Ezer. The connection is not encrypted, so use it only on a network you trust."
+  critical: true
+relay_ask_title:
+  text: "Turn on remote access?"
+relay_ask_body:
+  text: "AI connected through your gateway can use Ezer on this phone from anywhere."
+  critical: true
+turn_on_yes:
+  text: "Turn on"

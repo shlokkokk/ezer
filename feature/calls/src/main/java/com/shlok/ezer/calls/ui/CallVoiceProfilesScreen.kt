@@ -1,5 +1,7 @@
 package com.shlok.ezer.calls.ui
 
+import com.shlok.ezer.ui.components.rememberLeave
+import com.shlok.ezer.ui.components.named
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shlok.ezer.voice.*
 
@@ -117,8 +119,8 @@ internal fun CallVoiceProfilesScreen(runtime: CallRuntime, onBack: () -> Unit) {
     deleting?.let { profile ->
         EzerDialog(
             onDismissRequest = { deleting = null },
-            title = { Text(S.calls.voiceDelete) },
-            text = { Text(S.calls.voiceDeleteConfirm(setup = profile.name)) },
+            title = { Text(S.calls.voiceDeleteTitle(setup = profile.name.named())) },
+            text = { Text(S.calls.voiceDeleteConfirm) },
             confirmButton = {
                 TextButton(onClick = { perform { runtime.deleteVoiceProfile(profile.id).also { if (it.ok) deleting = null } } }, enabled = !busy) {
                     Text(S.calls.voiceDelete, color = MaterialTheme.colorScheme.error)
@@ -143,11 +145,14 @@ private fun CallVoiceProfileDialog(
     var model by remember(profile) { mutableStateOf(profile?.model ?: OpenAiCallProtocol.MODEL) }
     var speaker by remember(profile) { mutableStateOf(profile?.speaker ?: OpenAiCallProtocol.VOICE) }
     var apiKey by remember(profile) { mutableStateOf("") }
+    val leave = rememberLeave(
+        apiKey.isNotBlank() || name != (profile?.name ?: defaultName) || model != (profile?.model ?: OpenAiCallProtocol.MODEL) ||
+            speaker != (profile?.speaker ?: OpenAiCallProtocol.VOICE), onLeave = onDismiss)
     val id = profile?.id.orEmpty()
     val configured = profile?.credentialsConfigured == true
     val valid = name.isNotBlank() && endpoint.startsWith("wss://") && model.isNotBlank()
     EzerDialog(
-        onDismissRequest = { if (!externalBusy) onDismiss() },
+        onDismissRequest = { if (!externalBusy) leave() },
         title = { Text(if (profile == null) S.calls.voiceAdd else S.calls.voiceEdit) },
         text = {
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -185,6 +190,6 @@ private fun CallVoiceProfileDialog(
                 modifier = Modifier.testTag("call-voice-save"),
             ) { Text(S.calls.save) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !externalBusy) { Text(S.calls.cancel) } },
+        dismissButton = { TextButton(onClick = leave, enabled = !externalBusy) { Text(S.calls.cancel) } },
     )
 }

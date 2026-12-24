@@ -148,7 +148,7 @@ drawer_day_earlier:
 drawer_delete_title:
   text: "Delete this chat?"
 drawer_delete_body:
-  text: "“{title}” and the files in it will be deleted."
+  text: "“{title}” and the files in it will be deleted. This cannot be undone."
   args: { title: text }
   critical: true
 drawer_delete_running:
@@ -380,7 +380,7 @@ usage_view_details:
 follow_up_edit:
   text: "Edit"
 follow_up_cancel:
-  text: "Cancel"
+  text: "Remove message"
 follow_up_start_now:
   text: "Start now"
 follow_up_idle_hint:
@@ -436,29 +436,25 @@ video:
   text: "Video"
 video_play:
   text: "Play"
-editing_message:
-  text: "Editing message"
 edit_cancel:
   text: "Cancel editing"
-edit_save_title:
-  text: "Save edited message"
 edit_resend_warning_later:
-  text: "Resending will remove this reply and all later messages in the conversation."
+  text: "Ezer reads your new message and answers it. This answer and all later messages are removed."
   critical: true
 edit_resend_warning_reply:
-  text: "Resending will replace the current reply."
+  text: "Ezer reads your new message and answers it. The answer that is there now is replaced."
 edit_save_and_resend:
-  text: "Save & resend"
+  text: "Answer again"
 edit_save_only:
-  text: "Save only"
+  text: "Only fix the text"
 edited_badge:
   text: "Edited"
 edited_resend:
-  text: "Resend"
+  text: "Answer again"
 resend_edited_title:
-  text: "Resend edited message"
+  text: "Answer again?"
 hide_edits:
-  text: "Hide edits"
+  text: "Hide"
 drawer_update:
   text: "Update"
 plus_no_attach:
@@ -641,7 +637,8 @@ device_dirs_write_failed:
 device_dirs_internal:
   text: "Internal storage"
 device_dirs_remove_hint:
-  text: "Remove Ezer’s access to this folder? Files you already imported will still be available."
+  text: "Ezer can no longer open this folder. Files you already added to chats stay."
+  critical: true
 device_dirs_allow_write:
   text: "Allow writing"
 device_dirs_provider_read_only:
@@ -860,3 +857,29 @@ kept_row_close:
   text: "Close"
 kept_chat_sub:
   text: "1 web page running in the background"
+follow_up_cancel_title:
+  text: "Remove this message?"
+follow_up_cancel_body:
+  text: "“{message}” will not be sent to Ezer."
+  args: { message: text }
+  critical: true
+follow_up_cancel_yes:
+  text: "Remove"
+device_dirs_remove_title:
+  text: "Remove “{folder}”?"
+  args: { folder: text }
+stop_task_title:
+  text: "Stop this task?"
+stop_task_body:
+  text: "“{task}” stops where it is. What it already did stays."
+  args: { task: text }
+  critical: true
+stop_task_yes:
+  text: "Stop task"
+stop_all_title:
+  text: "Stop everything in this chat?"
+stop_all_body:
+  text: "The answer and every task at work in this chat stop. What they already did stays."
+  critical: true
+stop_all_yes:
+  text: "Stop all"

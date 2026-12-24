@@ -1,5 +1,6 @@
 package com.shlok.ezer.voice.ui
 
+import com.shlok.ezer.ui.components.EzerSwitch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -313,43 +314,6 @@ fun VoiceCatalogSnapshot.modelOf(ref: VoiceModelRef?): VoiceModel? =
 @Composable
 fun VoiceCatalogSnapshot.nameOf(ref: VoiceModelRef?): String? = modelOf(ref)?.let { voiceModelDisplayName(it) }
 
-@Composable
-fun VoiceHubSection(
-    snapshot: VoiceCatalogSnapshot,
-    providers: List<Provider>,
-    readAloudOn: Boolean,
-    onStt: () -> Unit,
-    onTts: () -> Unit,
-    onCallMode: () -> Unit,
-) {
-    val selections = snapshot.selections
-    val sttLine = when (val stt = selections.stt) {
-        SttSelection.Off -> S.voiceEngine.hubOff
-        SttSelection.Auto -> S.voiceEngine.sourceDevice
-        is SttSelection.Model -> snapshot.nameOf(stt.ref) ?: S.voiceEngine.hubNone
-    }
-    val ttsName = snapshot.nameOf(selections.tts)
-    val realtimeName = snapshot.nameOf(selections.realtime)
-    GroupLabel(S.voiceEngine.hubGroup)
-    GroupCard(Modifier.testTag("voice-hub"), note = S.voiceEngine.hubFooter) {
-        ListRow(EzerIcons.Mic, S.voiceEngine.hubStt, sttLine, first = true, onClick = onStt,
-            modifier = Modifier.testTag("voice-hub-stt")) { RowChevron() }
-        ListRow(EzerIcons.Sound, S.voiceEngine.hubTts,
-            if (readAloudOn) ttsName ?: S.voiceEngine.hubNone else S.voiceEngine.hubOff,
-            onClick = onTts, modifier = Modifier.testTag("voice-hub-tts")) { RowChevron() }
-        val engine = selections.resolvedEngine
-        val needsSetup = when (engine) {
-            CallEngine.Standard -> selections.listenUnusableForCalls() || selections.tts == null
-            CallEngine.Realtime -> realtimeName == null
-        }
-        ListRow(EzerIcons.Handset, S.voiceEngine.hubCallMode, callModeLine(snapshot, engine),
-            onClick = onCallMode, modifier = Modifier.testTag("voice-hub-call-mode")) {
-            if (needsSetup) StatusPill(S.voiceEngine.hubSetup, PillTone.Warn)
-            RowChevron()
-        }
-    }
-}
-
 /**
  * True when a call could not hear with this listen choice: device recognition only hears the microphone, and
  * offline voice packs are too slow for a call (calls use cloud speech-to-text only).
@@ -419,6 +383,12 @@ fun RealtimeVoiceScreen(store: ProviderStore, onBack: () -> Unit, onOpenCalls: (
                     onPick = { voice -> voiceModels.catalog.upsertModel(selectedModel.copy(realtime = binding.copy(speaker = voice))) },
                     onDismiss = { voicesOpen = false },
                 )
+            }
+        }
+        VoiceBackups(VoiceCapability.REALTIME, snapshot, providers, viewModel, onOpenServices)
+        if (selected != null) GroupCard(note = S.voiceEngine.backupsThenStepsNote) {
+            ListRow(null, S.voiceEngine.backupsThenSteps, first = true) {
+                EzerSwitch(snapshot.selections.realtimeThenStandard, voiceModels.catalog::setRealtimeThenStandard, Modifier.testTag("realtime-then-steps"))
             }
         }
         GroupLabel(S.voiceEngine.realtimeAlsoUsed)

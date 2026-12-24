@@ -1,6 +1,7 @@
 package com.shlok.ezer.chat.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.performTouchInput
@@ -165,10 +166,44 @@ class ChatLookTest {
         compose.onNodeWithTag("drawer-teach").assertDoesNotExist()
     }
 
+    @Composable
+    private fun Editing(dismissed: () -> Unit = {}) = PageBackground {
+        Column(Modifier.fillMaxSize()) {
+            Column(Modifier.weight(1f).padding(horizontal = 20.dp)) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalResendEditedTurn provides { taps += "again $it" }) {
+                    UserBubble("Book a table for four on Saturday", null, key = "m", edited = true, editHistory = listOf("Book a table for two", "Book a table for two on Friday"), turnIndex = 0)
+                }
+            }
+            Composer(
+                Modifier, text = "Book a table for four on Sunday", onText = {}, mode = ComposerMode.Idle, hasHistory = true, onSend = { taps += "save" }, onStop = {}, onPlus = {},
+                editing = EditingMessage(0, "Book a table for four on Saturday", hasLaterTurns = false, hasReply = true, hasNonTextPayload = false, stashedDraft = ChatUi().draft()),
+                onCancelEdit = dismissed,
+            )
+        }
+    }
+
+    @Test fun editingLight() = looks("chat-editing-light", before = { compose.onNodeWithTag("user-edited-history-0").performClick() }) { Editing() }
+
+    @Test fun editingDark() = looks("chat-editing-dark", GalleryLook(dark = true)) { Editing() }
+
+    @Test
+    fun aChangedMessageShowsWhatItSaidAndTheSendButtonSaves() {
+        compose.setContent { GalleryFrame(GalleryLook()) { Editing { taps += "cancel" } } }
+        compose.onNodeWithText("Book a table for two").assertDoesNotExist()
+        compose.onNodeWithTag("user-edited-history-0").performClick()
+        compose.onNodeWithText("Book a table for two").assertIsDisplayed()
+        compose.onNodeWithTag("user-edited-resend-0").performClick()
+        compose.onNodeWithTag("composer-save-edit").assertTouchHeightIsEqualTo(48.dp).performClick()
+        compose.onNodeWithTag("composer-edit-cancel").assertHeightIsAtLeast(48.dp).performClick()
+        assertEquals(listOf("again 0", "save", "cancel"), taps)
+    }
+
     @Test
     fun aRunningTaskCanBeStoppedFromTheMenu() {
         compose.setContent { GalleryFrame(GalleryLook()) { Drawer() } }
         compose.onNodeWithTag("drawer-live-stop").assertHeightIsAtLeast(48.dp).performClick()
+        assertEquals(emptyList<String>(), taps)
+        compose.onNodeWithTag("confirm-yes").performClick()
         assertEquals(listOf("stop r"), taps)
     }
 

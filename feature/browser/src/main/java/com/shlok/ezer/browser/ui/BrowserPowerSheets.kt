@@ -1,5 +1,8 @@
 package com.shlok.ezer.browser.ui
 
+import com.shlok.ezer.ui.components.ConfirmDialog
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.Question
 import androidx.compose.foundation.background
 import com.shlok.ezer.ui.components.EzerSheet
 import com.shlok.ezer.ui.components.EmptyNote
@@ -196,13 +199,9 @@ fun HistorySheet(
         }
     }
     if (clearing) {
-        EzerDialog(
-            onDismissRequest = { clearing = false },
-            title = { Text(S.browser.clearHistoryQ) },
-            confirmButton = {
-                TextButton(onClick = { clearing = false; editing = false; onClear() }) { Text(S.design.clear) }
-            },
-            dismissButton = { TextButton(onClick = { clearing = false }) { Text(S.design.cancel) } },
+        ConfirmDialog(
+            Question(S.browser.clearHistoryQ, S.browser.clearHistoryBody, S.design.clear),
+            onConfirm = { clearing = false; editing = false; onClear() }, onDismiss = { clearing = false },
         )
     }
 }
@@ -212,7 +211,8 @@ fun HistorySheet(
 fun ClearDataSheet(onDismiss: () -> Unit, onClear: (history: Boolean, siteData: Boolean, cache: Boolean) -> Unit) {
     val c = EzerTheme.colors
     var history by rememberSaveable { mutableStateOf(true) }
-    var siteData by rememberSaveable { mutableStateOf(true) }
+    var siteData by rememberSaveable { mutableStateOf(false) }
+    val ask = rememberAsk()
     var cache by rememberSaveable { mutableStateOf(true) }
     EzerSheet(
         onDismissRequest = onDismiss,
@@ -231,7 +231,10 @@ fun ClearDataSheet(onDismiss: () -> Unit, onClear: (history: Boolean, siteData: 
             Row(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text(S.design.cancel) }
                 TextButton(
-                    onClick = { onClear(history, siteData, cache) },
+                    onClick = {
+                        val lost = if (siteData) S.browser.clearDataBodySites else S.browser.clearDataBody
+                        ask(Question(S.browser.clearDataTitle, lost, S.design.clear)) { onClear(history, siteData, cache) }
+                    },
                     enabled = history || siteData || cache,
                     modifier = Modifier.weight(1f),
                 ) { Text(S.design.clear) }

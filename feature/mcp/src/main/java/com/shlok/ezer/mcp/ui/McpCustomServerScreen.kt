@@ -1,5 +1,6 @@
 package com.shlok.ezer.mcp.ui
 
+import com.shlok.ezer.ui.components.rememberLeave
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -130,6 +131,8 @@ fun McpCustomServerScreen(
         )
     }
 
+    var kept by remember(key) { mutableStateOf(config().copy(id = "")) }
+
     fun save(): McpServerConfig? {
         val cfg = config()
         val result = if (savedId == null) {
@@ -163,8 +166,11 @@ fun McpCustomServerScreen(
             return null
         }
         feedback = null
+        kept = cfg.copy(id = "")
+        token = ""
         return cfg
     }
+    val leave = rememberLeave(!busy && (token.isNotBlank() || config().copy(id = "") != kept), back = true, onLeave = onBack)
 
     KeyboardDismissArea {
         PageBackground {
@@ -172,7 +178,7 @@ fun McpCustomServerScreen(
                 TopBar(
                     if (initial == null) S.mcp.catalogCustomServer else name.ifBlank { initial.name },
                     EzerIcons.Back,
-                    onBack,
+                    leave,
                     S.design.back,
                 )
                 Column(

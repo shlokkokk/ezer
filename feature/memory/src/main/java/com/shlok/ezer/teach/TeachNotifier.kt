@@ -16,7 +16,6 @@ object TeachNotifier {
     const val PAUSE = "com.shlok.ezer.teach.PAUSE"
     const val RESUME = "com.shlok.ezer.teach.RESUME"
     const val END = "com.shlok.ezer.teach.END"
-    const val DISCARD = "com.shlok.ezer.teach.DISCARD"
     private const val CHANNEL = "teach"
     private const val ID = 7
 
@@ -42,7 +41,8 @@ object TeachNotifier {
         if (learning) builder.addAction(action(context, PAUSE, S.memory.teachPause, 1))
         else builder.addAction(action(context, RESUME, S.memory.teachResume, 2))
         builder.addAction(action(context, END, S.memory.teachEnd, 3))
-        builder.addAction(action(context, DISCARD, S.memory.teachDiscard, 4))
+        // Discarding asks first, and that needs the page.
+        builder.addAction(Notification.Action.Builder(Icon.createWithResource(context, DesignR.drawable.ic_notification), S.memory.teachDiscard, open(context)).build())
         nm.notify(ID, builder.build())
     }
 

@@ -58,6 +58,10 @@ class SettingsTapsTest {
         keys = keys + "sk-second-key-0002"
         compose.onNodeWithTag("replace-key").assertDoesNotExist()
         compose.onNodeWithTag("remove-key-1").performClick()
+        compose.onNodeWithTag("confirm-no").performClick()
+        assertEquals(listOf("change"), taps)
+        compose.onNodeWithTag("remove-key-1").performClick()
+        compose.onNodeWithTag("confirm-yes").performClick()
         assertEquals(listOf("change", "sk-second-key-0002"), taps)
     }
 }

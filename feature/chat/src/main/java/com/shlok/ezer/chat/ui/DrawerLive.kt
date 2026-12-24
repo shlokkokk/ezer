@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.components.rememberAsk
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.SizeTransform
@@ -44,6 +45,7 @@ import com.shlok.ezer.ui.theme.EzerType
 internal fun LiveRow(item: DrawerConversation, onOpen: () -> Unit, onStop: (() -> Unit)?, modifier: Modifier = Modifier) {
     val c = EzerTheme.colors
     val reduce = EzerTheme.reduceMotion
+    val ask = rememberAsk()
     Row(
         modifier.drawerArrives().padding(horizontal = DrawerRowOuter + 4.dp, vertical = 4.dp).fillMaxWidth()
             .clip(EzerShapes.Card).border(1.dp, c.edge, EzerShapes.Card)
@@ -67,6 +69,6 @@ internal fun LiveRow(item: DrawerConversation, onOpen: () -> Unit, onStop: (() -
                 }, label = "live-step",
             ) { step -> Text(step, Modifier.fillMaxWidth(), style = EzerType.Hint, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
-        if (onStop != null) BarIconButton(EzerIcons.Stop, S.chat.drawerLiveStop(title = item.title), onStop, modifier = Modifier.testTag("drawer-live-stop"))
+        if (onStop != null) BarIconButton(EzerIcons.Stop, S.chat.drawerLiveStop(title = item.title), { ask(stopTaskQuestion(item.title), onStop) }, modifier = Modifier.testTag("drawer-live-stop"))
     }
 }

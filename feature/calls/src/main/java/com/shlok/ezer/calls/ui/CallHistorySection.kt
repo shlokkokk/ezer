@@ -226,7 +226,7 @@ internal fun CallHistorySection(
 
     if (pendingClear) EzerDialog(
         onDismissRequest = { pendingClear = false },
-        title = { Text(S.calls.historyClear) },
+        title = { Text(S.calls.historyClearTitle) },
         text = { Text(S.calls.historyClearConfirm) },
         confirmButton = {
             TextButton(onClick = {
@@ -244,7 +244,7 @@ internal fun CallHistorySection(
     val toDelete = history.firstOrNull { it.id == pendingDelete }
     if (toDelete != null) EzerDialog(
         onDismissRequest = { pendingDelete = null },
-        title = { Text(S.calls.historyDelete) },
+        title = { Text(S.calls.historyDeleteTitle) },
         text = {
             val locale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
             val formatter = remember(locale) { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale) }

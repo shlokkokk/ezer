@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.components.rememberLeave
 import com.shlok.ezer.ui.theme.EzerMotion
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.animateFloatAsState
@@ -179,10 +180,12 @@ internal fun ProjectNameDialog(
 
 @Composable
 internal fun ProjectEnvDialog(project: Project, store: ProjectEnvStore, onDismiss: () -> Unit) {
-    var value by remember(project.id) { mutableStateOf(TextFieldValue(ProjectEnvStore.format(store.get(project.id)))) }
+    val saved = remember(project.id) { ProjectEnvStore.format(store.get(project.id)) }
+    var value by remember(project.id) { mutableStateOf(TextFieldValue(saved)) }
     var badLine by remember(project.id) { mutableStateOf<String?>(null) }
+    val leave = rememberLeave(value.text != saved, onLeave = onDismiss)
     EzerDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = leave,
         title = { Text(S.chat.drawerProjectEnvTitle(project = project.name)) },
         text = {
             KeyboardDismissArea {
@@ -208,7 +211,7 @@ internal fun ProjectEnvDialog(project: Project, store: ProjectEnvStore, onDismis
                 Text(S.design.save)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(S.design.cancel) } },
+        dismissButton = { TextButton(onClick = leave) { Text(S.design.cancel) } },
     )
 }
 
