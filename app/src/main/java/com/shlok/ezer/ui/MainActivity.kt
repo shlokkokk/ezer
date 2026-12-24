@@ -1,5 +1,8 @@
 package com.shlok.ezer.ui
 
+import com.shlok.ezer.strings.app
+import com.shlok.ezer.strings.APP_NAME
+import com.shlok.ezer.ui.components.StartScene
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -111,6 +114,7 @@ class MainActivity : ComponentActivity() {
             !openCapsuleSettings &&
             requestedSharedDraft == null &&
             !isShareIntent(intent)
+        val firstStart = coldMainLaunch && FirstStart.take(this)
         setContent {
             val appearance = com.shlok.ezer.settings.rememberAppearance()
             val dark = appearance.isDark(androidx.compose.foundation.isSystemInDarkTheme())
@@ -147,7 +151,10 @@ class MainActivity : ComponentActivity() {
                         }
                         EzerNoticeHost()
                         if (showSplash) {
-                            SplashOverlay(onFinished = { showSplash = false })
+                            StartScene(
+                                first = firstStart && !EzerTheme.reduceMotion,
+                                name = APP_NAME, tagline = S.app.splashTagline, onFinished = { showSplash = false },
+                            )
                         }
                     }
                 }

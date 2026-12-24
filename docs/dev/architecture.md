@@ -137,7 +137,7 @@ Packages of the Android modules. The files of `:feature:chat` are under `feature
 | Module | Package | Contents |
 |---|---|---|
 | `:app` | root | `Stores.kt` makes everything that owns a file, once, through Hilt; `Services.kt` does the same for the other long-lived objects; `AppOwners.kt` lists what the application answers to other modules; `EzerApp` starts the app; `Startup.kt` lists what a start does, in order; the assembly and slot files (`EzerAppAssembly.kt`, `EzerChatSlots.kt`, `EzerSettingsSlots.kt`) connect features that may not know each other |
-| `:app` | `ui/` | `MainActivity`, `EzerRoot` with the page stack, splash |
+| `:app` | `ui/` | `MainActivity`, `EzerRoot` with the page stack; the start is `StartScene()` in `:design`, long only the first time ever (`FirstStart`) |
 | `:feature:chat` | `chat/` | The chat page connects to the front desk (`chat/ui/DeskChatOps.kt`) |
 | `:feature:chat` | `files/` | File pages |
 | `:feature:settings` | `settings/ui/` | Settings pages and model setup (`settings/ui/models/`) |
