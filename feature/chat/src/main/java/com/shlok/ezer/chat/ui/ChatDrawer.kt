@@ -79,6 +79,7 @@ internal fun ChatDrawer(
     onPlans: () -> Unit = {},
     onMiniApps: () -> Unit = {},
     onFiles: () -> Unit = {},
+    onElsewhere: (Elsewhere) -> Unit = {},
     onSavedTasks: () -> Unit = {},
     onBrowser: () -> Unit = {},
     onTeach: () -> Unit = {},
@@ -209,12 +210,15 @@ internal fun ChatDrawer(
                         list.requestScrollToItem(0)
                     }
                 }
+                val found = rememberElsewhere(searchActive && !selecting, terms)
+                var allFound by remember(query) { mutableStateOf(false) }
                 CompositionLocalProvider(LocalDrawerReveal provides reveal) {
                 LazyColumn(
                     Modifier.fillMaxSize(), state = list,
                     contentPadding = PaddingValues(bottom = if (barShown) barHeight + 12.dp else 12.dp),
                 ) {
                     if (searchActive) {
+                        if (searchFilter == SearchArchiveFilter.All) elsewhere(found.orEmpty(), terms, allFound, onAll = { allFound = true }, onOpen = onElsewhere)
                         item("h-search") { SectionLabel(S.chat.drawerSearchResults) }
                         if (search?.searching != false) item("searching") { SearchHint(S.chat.drawerSearching) }
                         items(search?.hits.orEmpty(), key = { "s-${it.id}" }) {
@@ -224,7 +228,7 @@ internal fun ChatDrawer(
                                 showArchivedMark = searchFilter != SearchArchiveFilter.Archived, showProjectMark = true,
                             )
                         }
-                        if (search != null && !search.searching && search.hits.isEmpty()) {
+                        if (search != null && !search.searching && search.hits.isEmpty() && found?.isEmpty() != false) {
                             item("search-empty") { SearchEmpty(query) }
                         }
                         if (search?.truncated == true) {

@@ -240,6 +240,11 @@ fun SettingsScreen(
         if (found == SettingsDestination.Proxy) editingProxy = true
     }
 
+    LaunchedEffect(Unit) {
+        val asked = SettingsFinder.take() ?: return@LaunchedEffect
+        SettingsSearchIndex.available(searchAvailable, slots.search).find { it.id == asked }?.let(openSearchResult)
+    }
+
     fun visible(page: SettingsPage) = when {
         !showDeveloper && (page == SettingsPage.Developer || page == SettingsPage.RunStats || page == SettingsPage.ProactiveDiag) -> SettingsPage.Home
         page == SettingsPage.Root && !rootState.suPresent -> SettingsPage.App

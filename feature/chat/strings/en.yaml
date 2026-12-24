@@ -224,14 +224,29 @@ drawer_search_filter_active:
 drawer_search_filter_archived:
   text: "Archived"
 drawer_search_hint:
-  text: "Search chats"
+  text: "Search everything"
 drawer_search_results:
   text: "Search results"
 drawer_search_empty:
-  text: "No chats match “{query}”"
+  text: "Nothing matches “{query}”"
   args: { query: text }
 drawer_search_empty_hint:
-  text: "Searches titles and chat text"
+  text: "Looks in chats, files, memories, skills, schedules, mini apps and settings"
+drawer_elsewhere:
+  text: "Not in chats"
+drawer_elsewhere_more:
+  text: "Show {count} more"
+  args: { count: number }
+elsewhere_file:
+  text: "File"
+elsewhere_schedule:
+  text: "Schedule"
+elsewhere_skill:
+  text: "Skill"
+elsewhere_mini_app:
+  text: "Mini app"
+elsewhere_memory:
+  text: "Memory"
 drawer_searching:
   text: "Searching…"
 drawer_search_clear:

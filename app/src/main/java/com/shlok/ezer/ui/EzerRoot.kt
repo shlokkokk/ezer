@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -608,7 +609,11 @@ internal fun EzerRoot(
                 if (permanent && nav.current != AppRoute.Chat) nav.reset()
                 nav.pushFromDrawer(route)
             }
-            ChatWithDrawer(
+            val openPage by androidx.compose.runtime.rememberUpdatedState<(AppRoute) -> Unit>(::openFromSidebar)
+            val elsewhere: suspend () -> List<com.shlok.ezer.chat.ui.Elsewhere> = remember(app, nav) {
+                { com.shlok.ezer.elsewhereOf(context, { openPage(it) }) { id, at -> nav.reset(); app.chat.openConversationAt(id, at) } }
+            }
+            CompositionLocalProvider(com.shlok.ezer.chat.ui.LocalElsewhere provides elsewhere) { ChatWithDrawer(
                 vm = app.chat,
                 check = check,
                 reduceMotion = EzerTheme.reduceMotion,
@@ -639,7 +644,7 @@ internal fun EzerRoot(
                     openDrawerAction[0] = openDrawer
                     movablePage(page)
                 },
-            )
+            ) }
         } else {
             openDrawerAction[0] = {}
             movablePage(page)

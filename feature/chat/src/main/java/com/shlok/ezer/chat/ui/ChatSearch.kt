@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.Role
+import com.shlok.ezer.core.general.text.FoldedText
 import com.shlok.ezer.ui.components.SegmentedControl
 import com.shlok.ezer.ui.components.keepsKeyboard
 import com.shlok.ezer.ui.theme.EzerIcons
@@ -152,16 +153,8 @@ internal fun SearchEmpty(query: String) {
 internal fun matchRanges(text: String, terms: List<String>): List<IntRange> {
     if (text.isEmpty() || terms.isEmpty()) return emptyList()
     val found = ArrayList<IntRange>()
-    for (term in terms) {
-        if (term.isEmpty()) continue
-        var from = 0
-        while (from <= text.length - term.length) {
-            val i = text.indexOf(term, from, ignoreCase = true)
-            if (i < 0) break
-            found += i until i + term.length
-            from = i + term.length
-        }
-    }
+    val folded = FoldedText.of(text)
+    for (term in terms) found += folded.find(FoldedText.fold(term))
     if (found.isEmpty()) return emptyList()
     found.sortBy { it.first }
     val merged = ArrayList<IntRange>(found.size)
