@@ -35,4 +35,16 @@ class LogZipTest {
         val seconds = (System.nanoTime() - started) / 1e9
         assertTrue("took $seconds s", seconds < 20)
     }
+
+    @Test fun extrasComeOnlyIntoTheFullLogAndCannotBreakIt() {
+        val log = folder.newFile("app.log").apply { writeText("a line\n") }
+        fun names(full: Boolean) = ByteArrayOutputStream().also { LogZip.write(it, null, listOf(log), emptyList(), full) }.let { entries(it.toByteArray()).keys }
+        try {
+            LogZip.extras = { LogZip.text(it, "tasks/one.txt", "x"); error("broken task") }
+            assertEquals(setOf("logs/app.log", "tasks/one.txt"), names(full = true))
+            assertEquals(setOf("logs/app.log"), names(full = false))
+        } finally {
+            LogZip.extras = null
+        }
+    }
 }

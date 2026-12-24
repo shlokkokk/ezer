@@ -145,6 +145,7 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
         return try {
             wm().addView(frame, params)
             windows += window
+            EzerLog.d(TAG) { "a floating window ${window.hashCode()} opened, touchable $touchable, secure $secure" }
             window
         } catch (e: RuntimeException) {
             EzerLog.w(TAG, "overlay unavailable", e)
@@ -224,9 +225,11 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
         windows.remove(window)
     }
 
-    private companion object {
-        const val TAG = "EzerOverlay"
-        const val FALLBACK_INSET_DP = 24
+    companion object {
+        /** Set by test builds: gets a floating window and answers with what hears its touches. */
+        @Volatile var touchRecorder: ((View) -> (MotionEvent) -> Unit)? = null
+        private const val TAG = "EzerOverlay"
+        private const val FALLBACK_INSET_DP = 24
     }
 }
 
@@ -418,6 +421,7 @@ class OverlayWindow internal constructor(
     fun close() {
         if (!isOpen) return
         isOpen = false
+        EzerLog.d("EzerOverlay") { "the floating window ${hashCode()} closes, it was ${frame.width} x ${frame.height}" }
         frame.release()
         host.forget(this)
         runCatching { host.wm().removeViewImmediate(frame) }
@@ -455,6 +459,7 @@ internal class OverlayFrame(context: Context) : FrameLayout(context) {
     /** The last finger came down through a window of another app that lay on top. Android sets this, never for our own windows. */
     var covered = false
         private set
+    private val recorder = OverlayHost.touchRecorder?.invoke(this)
     var drag: OverlayDrag? = null
     var handle: Rect? = null
     private var hold: OverlayHold? = null
@@ -514,6 +519,7 @@ internal class OverlayFrame(context: Context) : FrameLayout(context) {
             outside()
             return true
         }
+        recorder?.invoke(e)
         if (e.actionMasked == MotionEvent.ACTION_DOWN) {
             covered = e.flags and MotionEvent.FLAG_WINDOW_IS_OBSCURED != 0
             onTouch?.invoke(e)

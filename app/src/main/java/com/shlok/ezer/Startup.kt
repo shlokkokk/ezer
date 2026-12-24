@@ -1,5 +1,6 @@
 package com.shlok.ezer
 
+import com.shlok.ezer.ui.components.TapRecorder
 import android.content.Context
 import android.text.format.DateFormat
 import com.shlok.ezer.cap.phone.a11y.ArabicScriptOcr
@@ -30,6 +31,7 @@ import com.shlok.ezer.diag.AppHistory
 import com.shlok.ezer.diag.CrashGuard
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.diag.FreezeWatch
+import com.shlok.ezer.diag.LogRedaction
 import com.shlok.ezer.diag.LogZip
 import com.shlok.ezer.diag.StartupReport
 import com.shlok.ezer.diag.StartupTimer
@@ -84,7 +86,10 @@ internal fun runStartup(
 /** Everything `EzerApp.onCreate` does, in order. Later steps rely on earlier ones, so a new step needs a reason for its place. */
 internal fun EzerApp.startupSteps(): List<StartupStep> = listOf(
     StartupStep("module links") { linkModules(this) },
-    StartupStep("log init") { EzerLog.init(filesDir) },
+    StartupStep("log init") {
+        EzerLog.detailed = BuildConfig.DEBUG
+        EzerLog.init(filesDir)
+    },
     StartupStep("crash guard") { CrashGuard.install(this) { if (BuildConfig.DEBUG) keepLogOutside() } },
     StartupStep("app history") { startHistory() },
     StartupStep("strict mode") { if (BuildConfig.DEBUG && android.app.Application.getProcessName() == packageName) reportSlowMainThread() },
@@ -201,7 +206,17 @@ private fun EzerApp.startHistory() {
         }
     }
     appScope.launch { taskState.busy.drop(1).collect { EzerLog.i(AppHistory.TAG, "${if (it) "a task runs" else "no task runs"}, ${AppHistory.memory()}") } }
-    if (BuildConfig.DEBUG) appScope.launch(Dispatchers.IO) { keepLogOutside() }
+    if (BuildConfig.DEBUG) {
+        registerActivityLifecycleCallbacks(TapRecorder)
+        com.shlok.ezer.cap.phone.a11y.OverlayHost.touchRecorder = { window -> TapRecorder.Touches { window }::on }
+        appScope.launch(Dispatchers.IO) { com.shlok.ezer.diag.SettingChanges.watch(this@startHistory) }
+        LogZip.extras = { zip ->
+            com.shlok.ezer.cap.phone.watch.SystemLines.latest(com.shlok.ezer.cap.phone.PhoneServices.of(this).sharedShell).takeIf { it.isNotEmpty() }
+                ?.let { LogZip.text(zip, "logs/android.txt", LogRedaction.sanitize(it)) }
+            com.shlok.ezer.task.RecentRuns.add(zip, runRecords, detailedTraces.store, java.io.File(cacheDir, "log-runs"))
+        }
+        appScope.launch(Dispatchers.IO) { keepLogOutside() }
+    }
 }
 
 /**
@@ -212,7 +227,7 @@ private fun EzerApp.keepLogOutside() {
     val crashes = CrashGuard.records(this).list()
     val copy = java.io.File(getExternalFilesDir(EzerLog.DIR) ?: return, "ezer-log.zip")
     if (crashes.isEmpty() || crashes.first().atMs <= copy.lastModified()) return
-    copy.outputStream().use { LogZip.write(it, null, EzerLog.files(), crashes.map { c -> c.file }) }
+    copy.outputStream().use { LogZip.write(it, null, EzerLog.files(), crashes.map { c -> c.file }, full = false) }
 }
 
 private fun reportSlowMainThread() {

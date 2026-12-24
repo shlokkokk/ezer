@@ -140,6 +140,8 @@ diagnostics_log_share:
   text: "Share full log"
 diagnostics_log_note:
   text: "A file with app starts, pages opened, crashes, freezes and errors. Keys, addresses and emails are masked."
+diagnostics_log_note_test:
+  text: "Test build: also holds your last tasks with every step, what was asked and answered, the apps used and all timings. No pictures. Send it only to someone you trust."
 diagnostics_log_failed:
   text: "Could not put the log together"
 diagnostics_loading:

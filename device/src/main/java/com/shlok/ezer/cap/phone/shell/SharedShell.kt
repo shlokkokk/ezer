@@ -24,6 +24,10 @@ class SharedShell(private val onMain: (() -> Unit) -> Unit = ::onMainThread, pri
         }
     }
 
+    /** The helper when it is connected right now. Asking does not connect it. */
+    @Synchronized
+    fun connected(): com.shlok.ezer.shell.IEzerShell? = connection?.shell?.value
+
     /** Counts [job] as a user until it has ended, also when it is cancelled before it starts. */
     fun holdFor(job: Job) {
         acquire()

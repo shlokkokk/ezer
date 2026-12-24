@@ -1,5 +1,7 @@
 package com.shlok.ezer.ui.components
 
+import androidx.compose.runtime.DisposableEffect
+import com.shlok.ezer.diag.EzerLog
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -61,6 +63,11 @@ fun PopupLeaves(sheet: Boolean = false) {
     SideEffect {
         window.setWindowAnimations(if (reduce) 0 else if (sheet) R.style.EzerSheetWindow else R.style.EzerDialogWindow)
     }
+    if (EzerLog.detailed) DisposableEffect(window) {
+        TapRecorder.watch(window)
+        EzerLog.d(TapRecorder.TAG) { if (sheet) "a sheet opens" else "a popup opens" }
+        onDispose { EzerLog.d(TapRecorder.TAG) { if (sheet) "the sheet closes" else "the popup closes" } }
+    }
 }
 
 /** The one look of a menu that opens from a button. */
@@ -74,7 +81,7 @@ fun EzerMenu(
 ) {
     val c = EzerTheme.colors
     DropdownMenu(
-        expanded, onDismissRequest, modifier.border(0.5.dp, c.edge, EzerShapes.Card), offset = offset,
+        expanded, onDismissRequest, modifier.border(0.5.dp, c.edge, EzerShapes.Card).recordsTaps(), offset = offset,
         shape = EzerShapes.Card, containerColor = c.surface, tonalElevation = 0.dp, shadowElevation = 8.dp, content = content,
     )
 }

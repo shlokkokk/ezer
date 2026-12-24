@@ -9,11 +9,15 @@ import java.util.zip.ZipOutputStream
 object LogZip {
     const val DIAGNOSTICS = "diagnostics.txt"
 
-    /** [diagnostics] is masked by whoever made it. */
-    fun write(out: OutputStream, diagnostics: String?, logs: List<File>, crashes: List<File>) {
+    /** What test builds add: the last tasks with every step. Whoever sets it masks what it writes. */
+    @Volatile var extras: ((ZipOutputStream) -> Unit)? = null
+
+    /** [diagnostics] is masked by whoever made it. Without [full], as right after a crash, the [extras] stay out. */
+    fun write(out: OutputStream, diagnostics: String?, logs: List<File>, crashes: List<File>, full: Boolean = true) {
         ZipOutputStream(out).use { zip ->
             diagnostics?.let { text(zip, DIAGNOSTICS, it) }
             add(zip, logs, crashes)
+            if (full) extras?.let { more -> runCatching { more(zip) }.onFailure { EzerLog.w("EzerDiagnostics", "the last tasks could not be added", it) } }
         }
     }
 

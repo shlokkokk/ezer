@@ -19,7 +19,17 @@ import kotlin.concurrent.thread
 
 @SuppressLint("PrivateApi", "MissingPermission")
 internal class ShellSystemAudio(private val context: Context) {
-    
+    /** Null when it did not work. [info] then says why. */
+    fun record(seconds: Int, info: Bundle): ParcelFileDescriptor? = try {
+        val (fd, meta) = open(seconds)
+        info.putAll(meta)
+        fd
+    } catch (t: Throwable) {
+        EzerLog.w(TAG, "recordSystemAudio failed", t)
+        info.putString("error", t.message ?: t.javaClass.simpleName)
+        null
+    }
+
     fun open(seconds: Int): Pair<ParcelFileDescriptor, Bundle> {
         val secs = seconds.coerceIn(1, MAX_SECONDS)
         var source = "playback_capture"

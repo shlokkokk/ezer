@@ -79,4 +79,29 @@ class EzerLogTest {
         EzerLog.flush()
         assertTrue("a crash writes at once", story().contains("last words"))
     }
+
+    @Test fun detailIsWrittenOnlyInTestBuildsAndNotEvenMadeElsewhere() {
+        EzerLog.init(files)
+        EzerLog.d("T") { error("must not be asked for") }
+        EzerLog.detailed = true
+        EzerLog.d("T") { "a step" }
+        assertTrue(story(), story().trim().endsWith("I/T: a step"))
+    }
+
+    @Test fun aListenerHearsEveryLineAndCannotBreakTheLog() {
+        val heard = mutableListOf<String>()
+        EzerLog.listener = { heard += it; error("broken listener") }
+        EzerLog.init(files)
+        EzerLog.i("T", "one")
+        EzerLog.w("T", "two")
+        assertEquals(listOf("I/T: one", "W/T: two"), heard.map { it.substringAfter(' ').substringAfter(' ') })
+        assertEquals(2, story().trim().lines().size)
+    }
+
+    @Test fun onlyTheNewestReportsStay() {
+        EzerLog.init(files)
+        repeat(EzerLog.REPORTS + 1) { n -> EzerLog.report("report $n")!!.setLastModified(1_000_000L * (n + 1)) }
+        val reports = EzerLog.files().filter { it.name.startsWith("start-") }.map { it.readText() }.toSet()
+        assertEquals((1..EzerLog.REPORTS).map { "report $it" }.toSet(), reports)
+    }
 }

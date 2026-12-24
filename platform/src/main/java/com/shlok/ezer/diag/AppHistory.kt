@@ -10,11 +10,13 @@ import android.os.Debug
 /** Writes into the log which pages open and close and when the phone runs low on memory. */
 class AppHistory : Application.ActivityLifecycleCallbacks, ComponentCallbacks2 {
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) =
-        page(activity, if (savedInstanceState == null) "opened" else "opened again with its saved state")
+        page(activity, if (savedInstanceState == null) "opened" else "opened again with its saved state").also { SlowFrames.watch(activity) }
 
     override fun onActivityDestroyed(activity: Activity) = page(activity, if (activity.isFinishing) "closed" else "ended by the system")
 
     private fun page(activity: Activity, what: String) = EzerLog.i(TAG, "${activity.javaClass.simpleName} $what")
+
+    private fun step(activity: Activity, what: String) = EzerLog.d(TAG) { "${activity.javaClass.simpleName} $what" }
 
     override fun onTrimMemory(level: Int) {
         // Being out of sight is a level too, and says nothing about memory.
@@ -25,10 +27,10 @@ class AppHistory : Application.ActivityLifecycleCallbacks, ComponentCallbacks2 {
     override fun onLowMemory() = EzerLog.i(TAG, "the phone is out of memory, ${memory()}")
 
     override fun onConfigurationChanged(newConfig: Configuration) = Unit
-    override fun onActivityStarted(activity: Activity) = Unit
-    override fun onActivityResumed(activity: Activity) = Unit
-    override fun onActivityPaused(activity: Activity) = Unit
-    override fun onActivityStopped(activity: Activity) = Unit
+    override fun onActivityStarted(activity: Activity) = step(activity, "is visible")
+    override fun onActivityResumed(activity: Activity) = step(activity, "is in front")
+    override fun onActivityPaused(activity: Activity) = step(activity, "is no longer in front")
+    override fun onActivityStopped(activity: Activity) = step(activity, "is out of sight")
     override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
 
     companion object {
