@@ -70,8 +70,8 @@ internal fun DrawerSearchField(
     val focus = LocalFocusManager.current
     val requester = remember { FocusRequester() }
     val source = interactionSource ?: remember { MutableInteractionSource() }
-    val now by SearchNow.asked.collectAsStateWithLifecycle()
-    LaunchedEffect(now) { if (now && runCatching { requester.requestFocus() }.isSuccess) SearchNow.done() }
+    val now by SearchNow.step.collectAsStateWithLifecycle()
+    LaunchedEffect(now) { if (now == SearchNow.Step.Write && runCatching { requester.requestFocus() }.isSuccess) SearchNow.done() }
     Row(
         modifier
             .height(DrawerBottomHeight)
