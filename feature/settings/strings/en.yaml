@@ -17,6 +17,8 @@ terminal_open_action:
   text: "Open terminal"
 appaccess_title:
   text: "App access"
+appaccess_row_sub:
+  text: "Which apps Ezer may open"
 appaccess_intro:
   text: "Choose which apps Ezer can open and operate."
 appaccess_unavailable:
@@ -860,6 +862,8 @@ plans_screen_off_battery_restricted:
   text: "Restricted"
 permissions:
   text: "Permissions"
+permissions_row_sub:
+  text: "What Android lets Ezer do"
 perm_intro:
   text: "System permissions Ezer keeps using. While the built-in helper is connected, Ezer turns on what it can by itself."
 perm_group_work:
@@ -1025,10 +1029,8 @@ pack_manage:
   text: "Language file"
 model:
   text: "Models"
-advanced:
-  text: "Advanced"
 sandbox:
-  text: "Runtime"
+  text: "Files and scripts"
 developer:
   text: "Developer options"
 pill_unsupported:
@@ -1044,7 +1046,7 @@ sandbox_not_prepared:
 a11y:
   text: "Accessibility service"
 pace:
-  text: "Operating pace"
+  text: "Working speed"
 pace_all_apps:
   text: "All apps"
 pace_fast:
@@ -1092,9 +1094,9 @@ net_proxy_browser_unsupported:
 net_proxy_browser_socks_auth:
   text: "The in-app browser can’t use a SOCKS proxy that needs a user name and password, so it connects directly."
 net_proxy_unreachable:
-  text: "Couldn’t reach the network proxy, or it didn’t pass the request on. Check that the proxy is running and that the address in Settings › App › Advanced › Network proxy is right."
+  text: "Couldn’t reach the network proxy, or it didn’t pass the request on. Check that the proxy is running and that the address in Settings › App › Network proxy is right."
 net_proxy_auth_failed:
-  text: "The network proxy rejected the user name or password. Check them in Settings › App › Advanced › Network proxy."
+  text: "The network proxy rejected the user name or password. Check them in Settings › App › Network proxy."
 sandbox_usage:
   text: "Space used"
 sandbox_usage_total_value:
@@ -1183,14 +1185,38 @@ mcp_servers_count:
   args: { count: number }
 section_assistant:
   text: "Assistant"
+section_assistant_sub:
+  text: "Personality, memory, skills"
 section_voice:
   text: "Voice and calls"
+section_voice_sub:
+  text: "Talking, reading aloud, phone calls"
 section_connections:
   text: "Connections"
+section_connections_sub:
+  text: "Telegram, other AIs, MCP servers"
 section_safety:
   text: "Safety and privacy"
+section_safety_sub:
+  text: "What Ezer may see and use"
 section_app:
   text: "App"
+section_app_sub:
+  text: "Look, language, backup"
+messaging_channels_row_sub:
+  text: "Telegram, Discord, Slack"
+computer_access_row_sub:
+  text: "Let other AIs use this phone"
+mcp_servers_row_sub:
+  text: "More tools that Ezer can use"
+proactive_row_sub:
+  text: "Reads them and offers help"
+models_sub:
+  text: "Which AI does what"
+phone_ops_sub:
+  text: "How Ezer works in your apps"
+capsule_sub:
+  text: "On top of other apps"
 phone_calls:
   text: "AI phone calls"
 call_thinking:
@@ -1198,9 +1224,7 @@ call_thinking:
 path_sidebar:
   text: "Sidebar"
 extensions:
-  text: "Extensions"
-advanced_other:
-  text: "Other"
+  text: "Tools"
 search_hint:
   text: "Search settings"
 search_empty:
@@ -1216,7 +1240,7 @@ skills_count:
 appearance_images_group:
   text: "Images"
 sandbox_sub:
-  text: "Where Ezer handles files and runs scripts"
+  text: "Keeps files, runs scripts"
 sandbox_aliases:
   text: "sandbox computing environment"
 model_setup_title:

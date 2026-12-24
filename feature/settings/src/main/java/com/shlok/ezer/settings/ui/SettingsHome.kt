@@ -70,38 +70,38 @@ internal fun SettingsContent(
 
         fun tag(page: SettingsPage) = Modifier.testTag("settings-section-${page.name}")
         GroupCard {
-            ListRow(EzerIcons.Person, S.settings.sectionAssistant, first = true, onClick = { onOpenSection(SettingsPage.Assistant) }, modifier = tag(SettingsPage.Assistant)) {
+            ListRow(EzerIcons.Person, S.settings.sectionAssistant, S.settings.sectionAssistantSub, first = true, onClick = { onOpenSection(SettingsPage.Assistant) }, modifier = tag(SettingsPage.Assistant)) {
                 RowChevron()
             }
-            ListRow(EzerIcons.Cube, S.settings.model, onClick = onOpenModels, modifier = Modifier.testTag("settings-section-Models")) {
+            ListRow(EzerIcons.Cube, S.settings.model, S.settings.modelsSub, onClick = onOpenModels, modifier = Modifier.testTag("settings-section-Models")) {
                 RowValue(mainModel ?: S.design.settingsNotSet)
                 RowChevron()
             }
-            ListRow(EzerIcons.Wave, S.settings.sectionVoice, onClick = { onOpenSection(SettingsPage.VoiceCalls) }, modifier = tag(SettingsPage.VoiceCalls)) {
+            ListRow(EzerIcons.Wave, S.settings.sectionVoice, S.settings.sectionVoiceSub, onClick = { onOpenSection(SettingsPage.VoiceCalls) }, modifier = tag(SettingsPage.VoiceCalls)) {
                 RowChevron()
             }
         }
 
         GroupCard {
-            ListRow(EzerIcons.Phone, S.device.settingsPhoneOps, first = true, onClick = { onOpenSection(SettingsPage.PhoneOps) }, modifier = tag(SettingsPage.PhoneOps)) {
+            ListRow(EzerIcons.Phone, S.device.settingsPhoneOps, S.settings.phoneOpsSub, first = true, onClick = { onOpenSection(SettingsPage.PhoneOps) }, modifier = tag(SettingsPage.PhoneOps)) {
                 val missing = permissions?.takeIf { it.second == ValueTone.Warn && phoneOpsReady(status) }
                 if (missing != null) RowValue(missing.first, missing.second) else PhoneOpsPill(status)
                 RowChevron()
             }
-            ListRow(EzerIcons.Ring, S.design.capsuleSettingsTitle, onClick = { onOpenSection(SettingsPage.Capsule) }, modifier = tag(SettingsPage.Capsule)) {
+            ListRow(EzerIcons.Ring, S.design.capsuleSettingsTitle, S.settings.capsuleSub, onClick = { onOpenSection(SettingsPage.Capsule) }, modifier = tag(SettingsPage.Capsule)) {
                 if (summaries.capsuleModeLabel.isNotEmpty()) RowValue(summaries.capsuleModeLabel)
                 RowChevron()
             }
-            ListRow(EzerIcons.Link, S.settings.sectionConnections, onClick = { onOpenSection(SettingsPage.Connections) }, modifier = tag(SettingsPage.Connections)) {
+            ListRow(EzerIcons.Link, S.settings.sectionConnections, S.settings.sectionConnectionsSub, onClick = { onOpenSection(SettingsPage.Connections) }, modifier = tag(SettingsPage.Connections)) {
                 RowChevron()
             }
         }
 
         GroupCard {
-            ListRow(EzerIcons.Shield, S.settings.sectionSafety, first = true, onClick = { onOpenSection(SettingsPage.Safety) }, modifier = tag(SettingsPage.Safety)) {
+            ListRow(EzerIcons.Shield, S.settings.sectionSafety, S.settings.sectionSafetySub, first = true, onClick = { onOpenSection(SettingsPage.Safety) }, modifier = tag(SettingsPage.Safety)) {
                 RowChevron()
             }
-            ListRow(EzerIcons.Gear, S.settings.sectionApp, onClick = { onOpenSection(SettingsPage.App) }, modifier = tag(SettingsPage.App)) {
+            ListRow(EzerIcons.Gear, S.settings.sectionApp, S.settings.sectionAppSub, onClick = { onOpenSection(SettingsPage.App) }, modifier = tag(SettingsPage.App)) {
                 if (updateVersion != null) summaries.aboutTrailing?.let { it() }
                 RowChevron()
             }

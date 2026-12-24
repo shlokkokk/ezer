@@ -200,6 +200,7 @@ fun SettingsScreen(
     var language by remember { mutableStateOf(AppLanguage.tag(context)) }
     var speed by remember { mutableStateOf(flags.speedFlags()) }
     val deviceDirectories = remember { com.shlok.ezer.settings.DeviceDirectoryStore.get(context) }
+    val blockedApps = remember { com.shlok.ezer.settings.AppAccessStore.of(context).state }.collectAsStateWithLifecycle().value.blocked.size
     val envVars = remember { com.shlok.ezer.settings.EnvVarStore.get(context) }
     val showDeveloper = com.shlok.ezer.platform.AppInfo.of(context).detailedTraces
     val summaries = slots.rowSummaries?.invoke(updateVersion, com.shlok.ezer.platform.AppInfo.of(context).versionName) ?: SettingsRowSummaries(
@@ -250,7 +251,7 @@ fun SettingsScreen(
 
     val visiblePage = when {
         !showDeveloper && (page == SettingsPage.Developer || page == SettingsPage.RunStats || page == SettingsPage.ProactiveDiag) -> SettingsPage.Home
-        page == SettingsPage.Root && !rootState.suPresent -> SettingsPage.Advanced
+        page == SettingsPage.Root && !rootState.suPresent -> SettingsPage.App
         else -> page
     }
     CompositionLocalProvider(LocalFocusTarget provides focusHost) {
@@ -272,7 +273,7 @@ fun SettingsScreen(
             onOpenPersonas = onOpenPersonas?.let { { effectiveNavigator.open(SettingsRoute.Personas) } },
             onOpenMemory = onOpenMemory?.let { { effectiveNavigator.open(SettingsRoute.Memory) } },
             onOpenSkills = onOpenSkills?.let { { effectiveNavigator.open(SettingsRoute.Skills) } },
-            showDeveloper = showDeveloper, scrollState = pageScrolls.of(SettingsPage.Assistant),
+            scrollState = pageScrolls.of(SettingsPage.Assistant),
         )
         SettingsPage.VoiceCalls -> VoiceCallsSettings(
             onBack = back, onOpen = effectiveNavigator::open, scrollState = pageScrolls.of(SettingsPage.VoiceCalls),
@@ -281,22 +282,19 @@ fun SettingsScreen(
             summaries, onBack = back, onOpenPage = { open(it) }, scrollState = pageScrolls.of(SettingsPage.Connections),
         )
         SettingsPage.Safety -> SafetySettings(
-            permissions = permissionsSummary(status), onBack = back,
+            permissions = permissionsSummary(status), blockedApps = blockedApps, onBack = back,
             onOpenPage = ::open,
             scrollState = pageScrolls.of(SettingsPage.Safety),
         )
-        SettingsPage.App -> AppSettings(
+        // Links to the former "Advanced" page end here, where its rows are now.
+        SettingsPage.App, SettingsPage.Advanced -> AppSettings(
             summaries, language, onBack = back, onOpenPage = { open(it) },
-            onOpenAbout = { effectiveNavigator.open(SettingsRoute.About) }, scrollState = pageScrolls.of(SettingsPage.App),
-        )
-        SettingsPage.Advanced -> AdvancedSettingsContent(
-            proxy = proxy, proxyNote = proxy?.let { NetProxyCopy.subtitle(it, browserProxy) }, onOpenProxy = { editingProxy = true },
-            sandbox = sandboxStatus, onOpenSandbox = { open(SettingsPage.Sandbox) },
-            pluginsCount = summaries.pluginsCount, onOpenPlugins = { open(SettingsPage.Plugins) },
-            showRoot = rootState.suPresent, rootCommands = rootState.commands, onOpenRoot = { open(SettingsPage.Root) },
-            showDeveloper = showDeveloper, onOpenDeveloper = { open(SettingsPage.Developer) },
-            onBack = back,
-            scrollState = pageScrolls.of(SettingsPage.Advanced),
+            onOpenAbout = { effectiveNavigator.open(SettingsRoute.About) },
+            tools = AppToolRows(
+                proxy, proxy?.let { NetProxyCopy.subtitle(it, browserProxy) }, sandboxStatus, summaries.pluginsCount,
+                root = rootState.suPresent, rootCommands = rootState.commands, developer = showDeveloper,
+            ),
+            onOpenProxy = { editingProxy = true }, scrollState = pageScrolls.of(SettingsPage.App),
         )
         SettingsPage.AppAccess -> AppAccessScreen(onBack = back)
         SettingsPage.MessagingChannels -> MessagingChannelsScreen(
@@ -350,8 +348,6 @@ fun SettingsScreen(
                 onOpenFolders = { open(SettingsPage.DeviceDirectories) },
                 permissions = permissionsSummary(status), onOpenPermissions = { open(SettingsPage.Permissions) },
                 onOpenSelfCheck = { open(SettingsPage.SelfCheck) },
-                blockedApps = remember { com.shlok.ezer.settings.AppAccessStore.of(context).state }.collectAsStateWithLifecycle().value.blocked.size,
-                onOpenAppAccess = { open(SettingsPage.AppAccess) },
                 operatingPace = operatingPace, onOpenPace = { open(SettingsPage.AppPace) },
                 pocketAvailable = remember { com.shlok.ezer.pocket.PocketGuardManager.sensorsAvailable(context) },
                 screenOff = {
@@ -449,70 +445,6 @@ fun SettingsScreen(
         )
     }
 
-}
-
-@Composable
-fun AdvancedSettingsContent(
-    onBack: () -> Unit,
-    proxy: String? = null,
-    proxyNote: String? = null,
-    onOpenProxy: () -> Unit = {},
-    sandbox: SandboxStatus? = null,
-    onOpenSandbox: () -> Unit = {},
-    pluginsCount: Int? = null,
-    onOpenPlugins: () -> Unit = {},
-    showRoot: Boolean = false,
-    rootCommands: Boolean = false,
-    onOpenRoot: () -> Unit = {},
-    showDeveloper: Boolean = false,
-    onOpenDeveloper: () -> Unit = {},
-    scrollState: ScrollState = rememberScrollState(),
-) {
-    PageScaffold(S.settings.advanced, onBack, scrollState = scrollState) {
-        val sandboxRow = sandbox?.takeIf { it !is SandboxStatus.Unsupported }
-        if (pluginsCount != null || sandboxRow != null || showRoot) {
-            GroupLabel(S.settings.extensions)
-            GroupCard {
-                var first = true
-                fun take(): Boolean = first.also { first = false }
-                pluginsCount?.let {
-                    ListRow(EzerIcons.Cube, S.design.pluginsTitle, first = take(), onClick = onOpenPlugins) {
-                        RowValue(S.settings.pluginsCount(count = it)); RowChevron()
-                    }
-                }
-                if (sandboxRow != null) {
-                    ListRow(EzerIcons.Terminal, S.settings.sandbox, S.settings.sandboxSub, first = take(), onClick = onOpenSandbox) {
-                        RowValue(sandboxValue(sandboxRow)); RowChevron()
-                    }
-                }
-                if (showRoot) {
-                    ListRow(EzerIcons.Key, PhoneSetupCopy.ROOT_GROUP, PhoneSetupCopy.rootEntryLine(rootCommands), first = take(), onClick = onOpenRoot) {
-                        RowChevron()
-                    }
-                }
-            }
-        }
-        GroupLabel(S.settings.advancedOther)
-        GroupCard {
-            var first = true
-            fun take(): Boolean = first.also { first = false }
-            proxy?.let {
-                ListRow(EzerIcons.Cloud, NetProxyCopy.TITLE, proxyNote, first = take(), onClick = onOpenProxy) {
-                    RowValue(NetProxyCopy.value(it)); RowChevron()
-                }
-            }
-            if (showDeveloper) {
-                ListRow(EzerIcons.Code, S.settings.developer, first = take(), onClick = onOpenDeveloper) { RowChevron() }
-            }
-        }
-    }
-}
-
-private fun sandboxValue(s: SandboxStatus): String = when (s) {
-    is SandboxStatus.Ready -> S.settings.sandboxReady
-    is SandboxStatus.Installing -> S.settings.sandboxPreparing
-    is SandboxStatus.Broken -> S.settings.pillNeedsAttention
-    else -> S.settings.sandboxNotPrepared
 }
 
 internal fun notificationsFix(status: SystemStatus): Fix = when {

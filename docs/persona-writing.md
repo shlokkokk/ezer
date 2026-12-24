@@ -133,5 +133,5 @@ A persona can currently only be set by hand on the phone, so give the user three
 
 Then tell the user where to enter it and how to confirm it works:
 
-- Where: Ezer › Settings › Assistant › Persona. Enter the nickname, pick the base style and the options on the page, paste the instructions into the text box. Changes apply without a Save button: options are saved when tapped, the nickname and instructions when you leave the page.
+- Where: Ezer › Settings › Assistant › Personality. Enter the nickname, pick the base style and the options on the page, paste the instructions into the text box. Changes apply without a Save button: options are saved when tapped, the nickname and instructions when you leave the page.
 - Confirm: send a message; the run details for that turn (expand "More details") show which persona was used.

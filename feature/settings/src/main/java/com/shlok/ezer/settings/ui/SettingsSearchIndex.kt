@@ -19,7 +19,6 @@ internal object SettingsSearchIndex {
     private val SAFETY = S.settings::sectionSafety
     private val APP = S.settings::sectionApp
     private val PERMISSIONS = S.settings::permissions
-    private val ADVANCED = S.settings::advanced
     
     private val SIDEBAR = S.settings::pathSidebar
 
@@ -69,19 +68,19 @@ internal object SettingsSearchIndex {
         pageItem(SettingsPage.PhoneOps, SettingsFocusKey.SPLASH_SKIP, S.settings::splashSkip, listOf(PHONE)),
         pageItem(SettingsPage.PhoneOps, SettingsFocusKey.LOCK_SCREEN_TASKS, S.design::deviceLocalTitle, listOf(PHONE, S.design::plansScreenOffTitle)),
         pageItem(SettingsPage.PhoneOps, SettingsFocusKey.LOCK_SCREEN_CREDENTIAL, S.design::deviceAccessCredential, listOf(PHONE, S.design::plansScreenOffTitle)),
-        SettingsSearchEntry("permissions", Page(SettingsPage.Permissions), S.settings::permissions, listOf(PHONE)),
-        pageItem(SettingsPage.Permissions, SettingsFocusKey.ACCESSIBILITY, S.settings::a11y, listOf(PHONE, PERMISSIONS)),
-        pageItem(SettingsPage.Permissions, SettingsFocusKey.PERM_NOTIFICATIONS, S.settings::permNotifications, listOf(PHONE, PERMISSIONS)),
-        pageItem(SettingsPage.Permissions, SettingsFocusKey.SCREEN_OFF_BATTERY, S.settings::permBattery, listOf(PHONE, PERMISSIONS)),
-        pageItem(SettingsPage.Permissions, SettingsFocusKey.SCREEN_OFF_ALARM, S.settings::plansScreenOffAlarm, listOf(PHONE, PERMISSIONS)),
-        pageItem(SettingsPage.Permissions, SettingsFocusKey.PERM_NOTIFICATION_ACCESS, S.settings::permListener, listOf(PHONE, PERMISSIONS)),
-        pageItem(SettingsPage.Permissions, SettingsFocusKey.PERM_PHONE, S.settings::permPhone, listOf(PHONE, PERMISSIONS)),
-        pageItem(SettingsPage.Permissions, SettingsFocusKey.PERM_CONTACTS, S.settings::permContacts, listOf(PHONE, PERMISSIONS)),
+        SettingsSearchEntry("permissions", Page(SettingsPage.Permissions), S.settings::permissions, listOf(SAFETY)),
+        pageItem(SettingsPage.Permissions, SettingsFocusKey.ACCESSIBILITY, S.settings::a11y, listOf(SAFETY, PERMISSIONS)),
+        pageItem(SettingsPage.Permissions, SettingsFocusKey.PERM_NOTIFICATIONS, S.settings::permNotifications, listOf(SAFETY, PERMISSIONS)),
+        pageItem(SettingsPage.Permissions, SettingsFocusKey.SCREEN_OFF_BATTERY, S.settings::permBattery, listOf(SAFETY, PERMISSIONS)),
+        pageItem(SettingsPage.Permissions, SettingsFocusKey.SCREEN_OFF_ALARM, S.settings::plansScreenOffAlarm, listOf(SAFETY, PERMISSIONS)),
+        pageItem(SettingsPage.Permissions, SettingsFocusKey.PERM_NOTIFICATION_ACCESS, S.settings::permListener, listOf(SAFETY, PERMISSIONS)),
+        pageItem(SettingsPage.Permissions, SettingsFocusKey.PERM_PHONE, S.settings::permPhone, listOf(SAFETY, PERMISSIONS)),
+        pageItem(SettingsPage.Permissions, SettingsFocusKey.PERM_CONTACTS, S.settings::permContacts, listOf(SAFETY, PERMISSIONS)),
         SettingsSearchEntry("device_directories", Page(SettingsPage.DeviceDirectories), S.settings::deviceDirsEntry, listOf(PHONE, S.settings::phoneOpsGroupWork)),
-        SettingsSearchEntry("app_access", Page(SettingsPage.AppAccess), S.settings::appaccessTitle, listOf(PHONE)),
+        SettingsSearchEntry("app_access", Page(SettingsPage.AppAccess), S.settings::appaccessTitle, listOf(SAFETY)),
         SettingsSearchEntry("proactive", Page(SettingsPage.Proactive), S.design::proactiveTitle, listOf(ASSISTANT)),
         SettingsSearchEntry("proactive_apps", Page(SettingsPage.Proactive), S.design::proactiveAppsTitle, listOf(ASSISTANT, S.design::proactiveTitle)),
-        SettingsSearchEntry("proactive_diag", Page(SettingsPage.ProactiveDiag), S.design::proactiveDiagTitle, listOf(ASSISTANT), SettingsRequirement.Developer),
+        SettingsSearchEntry("proactive_diag", Page(SettingsPage.ProactiveDiag), S.design::proactiveDiagTitle, listOf(APP, S.settings::developer), SettingsRequirement.Developer),
         SettingsSearchEntry("messaging_channels", Page(SettingsPage.MessagingChannels), S.design::messagingChannelsTitle, listOf(CONNECTIONS)),
         SettingsSearchEntry("telegram", Page(SettingsPage.Telegram), S.design::telegramTitle, listOf(CONNECTIONS, S.design::messagingChannelsTitle)),
         SettingsSearchEntry("discord", Page(SettingsPage.Discord), S.design::discordTitle, listOf(CONNECTIONS, S.design::messagingChannelsTitle)),
@@ -117,25 +116,24 @@ internal object SettingsSearchIndex {
 
         SettingsSearchEntry("backup", Page(SettingsPage.Backup), S.design::backupTitle, listOf(APP)),
 
-        SettingsSearchEntry("advanced", Page(SettingsPage.Advanced), ADVANCED, listOf(APP)),
         SettingsSearchEntry("computer_access", Page(SettingsPage.ComputerAccess), S.design::mcpTitle, listOf(CONNECTIONS)),
         SettingsSearchEntry("mcp_servers", Page(SettingsPage.McpServers), S.design::mcpServersTitle, listOf(CONNECTIONS), SettingsRequirement.McpServers),
         SettingsSearchEntry("skills", SettingsDestination.Skills, S.design::memorySkills, listOf(ASSISTANT), SettingsRequirement.Memory),
         SettingsSearchEntry("memory", SettingsDestination.Memory, S.design::memoryMemory, listOf(ASSISTANT), SettingsRequirement.Memory),
-        SettingsSearchEntry("plugins", Page(SettingsPage.Plugins), S.design::pluginsTitle, listOf(APP, ADVANCED, S.settings::extensions)),
-        SettingsSearchEntry("root", Page(SettingsPage.Root), S.device::phoneRootGroup, listOf(APP, ADVANCED, S.settings::extensions), SettingsRequirement.Root),
-        SettingsSearchEntry("env_vars", Page(SettingsPage.EnvVars), S.design::envVarsTitle, listOf(SAFETY)),
-        SettingsSearchEntry("proxy", SettingsDestination.Proxy, S.settings::netProxy, listOf(APP, ADVANCED, S.settings::advancedOther)),
+        SettingsSearchEntry("plugins", Page(SettingsPage.Plugins), S.design::pluginsTitle, listOf(APP)),
+        SettingsSearchEntry("root", Page(SettingsPage.Root), S.device::phoneRootGroup, listOf(APP), SettingsRequirement.Root),
+        SettingsSearchEntry("env_vars", Page(SettingsPage.EnvVars), S.design::envVarsTitle, listOf(APP, S.design::pluginsTitle)),
+        SettingsSearchEntry("proxy", SettingsDestination.Proxy, S.settings::netProxy, listOf(APP)),
         SettingsSearchEntry(
-            "sandbox", Page(SettingsPage.Sandbox), S.settings::sandbox, listOf(APP, ADVANCED, S.settings::extensions), SettingsRequirement.Sandbox,
+            "sandbox", Page(SettingsPage.Sandbox), S.settings::sandbox, listOf(APP), SettingsRequirement.Sandbox,
             aliases = listOf(S.settings::sandboxAliases),
         ),
-        pageItem(SettingsPage.Sandbox, SettingsFocusKey.SANDBOX_NETWORK, S.settings::sandboxNetwork, listOf(APP, ADVANCED, S.settings::sandbox), SettingsRequirement.Sandbox),
-        pageItem(SettingsPage.Sandbox, SettingsFocusKey.SANDBOX_USAGE, S.settings::sandboxUsage, listOf(APP, ADVANCED, S.settings::sandbox), SettingsRequirement.Sandbox),
-        pageItem(SettingsPage.Sandbox, SettingsFocusKey.SANDBOX_RESET, S.settings::sandboxReset, listOf(APP, ADVANCED, S.settings::sandbox), SettingsRequirement.Sandbox),
+        pageItem(SettingsPage.Sandbox, SettingsFocusKey.SANDBOX_NETWORK, S.settings::sandboxNetwork, listOf(APP, S.settings::sandbox), SettingsRequirement.Sandbox),
+        pageItem(SettingsPage.Sandbox, SettingsFocusKey.SANDBOX_USAGE, S.settings::sandboxUsage, listOf(APP, S.settings::sandbox), SettingsRequirement.Sandbox),
+        pageItem(SettingsPage.Sandbox, SettingsFocusKey.SANDBOX_RESET, S.settings::sandboxReset, listOf(APP, S.settings::sandbox), SettingsRequirement.Sandbox),
         SettingsSearchEntry("self_check", Page(SettingsPage.SelfCheck), S.design::selfcheckTitle, listOf(PHONE), SettingsRequirement.Recovery),
-        SettingsSearchEntry("developer", Page(SettingsPage.Developer), S.settings::developer, listOf(APP, ADVANCED, S.settings::advancedOther), SettingsRequirement.Developer),
-        SettingsSearchEntry("run_stats", Page(SettingsPage.RunStats), S.design::metricsTitle, listOf(APP, ADVANCED, S.settings::developer), SettingsRequirement.Developer),
+        SettingsSearchEntry("developer", Page(SettingsPage.Developer), S.settings::developer, listOf(APP), SettingsRequirement.Developer),
+        SettingsSearchEntry("run_stats", Page(SettingsPage.RunStats), S.design::metricsTitle, listOf(APP, S.settings::developer), SettingsRequirement.Developer),
 
         SettingsSearchEntry("about", SettingsDestination.About, S.design::settingsAbout, listOf(APP)),
 
@@ -148,6 +146,7 @@ internal object SettingsSearchIndex {
     
     val unindexedPages: Map<SettingsPage, String> = mapOf(
         SettingsPage.Home to "Settings home itself; the search box lives on this page",
+        SettingsPage.Advanced to "Its rows moved to the app page; only the saved name is left",
     )
 
     
