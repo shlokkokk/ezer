@@ -17,8 +17,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerShapes
 
-internal const val MENU_IN_MS = 200
-internal const val MENU_OUT_MS = 140
 internal val DrawerWidth = 360.dp
 
 internal class DrawerCardShape(private val progress: Float) : Shape {

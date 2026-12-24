@@ -5,4 +5,13 @@
         <item name="android:windowBackground">@color/ezer_bg</item>
     </style>
     <color name="ezer_bg">#F7F7F8</color>
+
+    <style name="EzerDialogWindow">
+        <item name="android:windowEnterAnimation">@anim/popup_stays</item>
+        <item name="android:windowExitAnimation">@anim/dialog_leaves</item>
+    </style>
+    <style name="EzerSheetWindow">
+        <item name="android:windowEnterAnimation">@anim/popup_stays</item>
+        <item name="android:windowExitAnimation">@anim/sheet_leaves</item>
+    </style>
 </resources>

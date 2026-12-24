@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -167,12 +168,12 @@ internal fun LongPressMenu(
             MenuCard {
                 entries.forEachIndexed { i, e ->
                     if (i > 0) MenuDivider(c.hair)
-                    MenuItem(e.text, e.icon, e.tag, e.color ?: c.ink, e.onClick)
+                    MenuItem(e.text, e.icon, e.tag, e.color ?: c.ink, Modifier.settles(progress, i, entries.size), e.onClick)
                 }
             }
         },
         modifier = Modifier.fillMaxSize()
-            .drawBehind { drawRect(dim.copy(alpha = dim.alpha * progress())) }
+            .drawBehind { drawRect(dim.copy(alpha = dim.alpha * progress().coerceIn(0f, 1f))) }
             .pointerInput(Unit) { detectTapGestures { onDismiss() } }
             .semantics {
                 paneTitle = pane
@@ -200,8 +201,8 @@ internal fun LongPressMenu(
             }
             menu.placeWithLayer(menuX, at.menuTop.roundToInt()) {
                 val p = progress()
-                alpha = p
-                scaleX = 0.92f + 0.08f * p
+                alpha = p.coerceIn(0f, 1f)
+                scaleX = 0.8f + 0.2f * p
                 scaleY = scaleX
                 transformOrigin = TransformOrigin(if (alignEnd) 1f else 0f, if (at.above) 1f else 0f)
             }
@@ -235,17 +236,31 @@ private fun MenuCard(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun MenuItem(text: String, icon: ImageVector, tag: String, color: Color, onClick: () -> Unit) {
+private fun MenuItem(text: String, icon: ImageVector, tag: String, color: Color, content: Modifier, onClick: () -> Unit) {
+    val over = LocalMenuSlide.current?.over == tag
+    val c = EzerTheme.colors
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+        Modifier.fillMaxWidth().slideEntry(tag, onClick).background(if (over) c.fill else Color.Transparent).heightIn(min = 48.dp)
             .clickable(role = Role.Button, onClick = onClick)
             .testTag(tag)
-            .padding(horizontal = EzerTheme.rowInset),
+            .padding(horizontal = EzerTheme.rowInset).then(content),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text, Modifier.weight(1f), style = EzerType.Body, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Icon(icon, null, Modifier.padding(start = 12.dp).size(EzerSize.Icon), tint = color)
     }
+}
+
+/** Entries come in one after another behind the card. */
+private fun Modifier.settles(progress: () -> Float, at: Int, count: Int): Modifier = graphicsLayer {
+    val p = menuEntryProgress(progress(), at, count)
+    alpha = p
+    translationY = -10.dp.toPx() * (1f - p)
+}
+
+internal fun menuEntryProgress(progress: Float, at: Int, count: Int): Float {
+    val wait = 0.5f * at / count.coerceAtLeast(1)
+    return ((progress - wait) / (1f - wait)).coerceIn(0f, 1f)
 }
 
 @Composable

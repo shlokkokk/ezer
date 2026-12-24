@@ -19,7 +19,6 @@ import com.shlok.ezer.chat.DeleteImpact
 import com.shlok.ezer.chat.Project
 import com.shlok.ezer.chat.ProjectDeleteImpact
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -254,14 +253,14 @@ fun ChatWithDrawer(
     }
     LaunchedEffect(acting, actingProject) {
         if (acting != null || actingProject != null) {
-            if (reduceMotion) lift.snapTo(1f) else lift.animateTo(1f, tween(MENU_IN_MS, easing = EzerMotion.Decelerate))
+            lift.animateTo(1f, EzerMotion.expressive(reduceMotion))
         }
     }
     
     fun closeMenu(then: () -> Unit = {}) {
         then()
         scope.launch {
-            if (reduceMotion) lift.snapTo(0f) else lift.animateTo(0f, tween(MENU_OUT_MS, easing = EzerMotion.Decelerate))
+            lift.animateTo(0f, EzerMotion.quick(reduceMotion))
             acting = null
             actingProject = null
         }
@@ -297,7 +296,7 @@ fun ChatWithDrawer(
     val projects by vm.projects.collectAsStateWithLifecycle()
     val collapsedProjects by vm.collapsedProjects.collectAsStateWithLifecycle()
     val drawerColors = EzerTheme.colors
-    BoxWithConstraints(Modifier.fillMaxSize().clipToBounds().background(EzerTheme.colors.bg)) {
+    MenuSlideHost(Modifier.fillMaxSize().clipToBounds().background(EzerTheme.colors.bg)) {
         val drawerWidth = minOf(DrawerWidth, maxWidth * 0.85f, (maxWidth - 48.dp).coerceAtLeast(0.dp))
         AdaptiveChatNavigation(
             layout = adaptive,

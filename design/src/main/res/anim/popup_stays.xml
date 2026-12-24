@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Compose animates a dialog coming in. The window only has to be there. -->
+<alpha xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="1" android:fromAlpha="1" android:toAlpha="1" />

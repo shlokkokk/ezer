@@ -9,7 +9,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.gestures.scrollBy
 import android.graphics.Bitmap
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -354,7 +353,7 @@ fun ChatScreen(
     }
     LaunchedEffect(menu) {
         if (menu != null) {
-            if (reduceMotion) lift.snapTo(1f) else lift.animateTo(1f, tween(MENU_IN_MS, easing = EzerMotion.Decelerate))
+            lift.animateTo(1f, EzerMotion.expressive(reduceMotion))
         }
     }
     LaunchedEffect(ui.pendingSharedDraft, ui.sharedDraft) {
@@ -371,7 +370,7 @@ fun ChatScreen(
     fun closeMenu(then: () -> Unit = {}) {
         then()
         scope.launch {
-            if (reduceMotion) lift.snapTo(0f) else lift.animateTo(0f, tween(MENU_OUT_MS, easing = EzerMotion.Decelerate))
+            lift.animateTo(0f, EzerMotion.quick(reduceMotion))
             menu = null
         }
     }
