@@ -332,7 +332,7 @@ private fun TableBlock(t: MdBlock.Table, style: TextStyle) {
                 placeables.chunked(cols).forEachIndexed { r, row ->
                     var x = 0
                     row.forEachIndexed { c, p ->
-                        p.place(x, y)
+                        p.placeRelative(x, y)
                         x += widths[c]
                     }
                     y += heights[r]
