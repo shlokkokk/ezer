@@ -17,7 +17,7 @@ class UiPagesDocumentedTest {
     
     private val routes by lazy {
         val text = sources.findSourceFile("ui/Navigation.kt").readText()
-        ENUM.find(text)?.groupValues?.get(1).orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }
+        PAGE.findAll(text.substringAfter("sealed interface AppRoute {").substringBefore("\n}")).map { it.groupValues[1] }.toList()
     }
 
     
@@ -30,7 +30,7 @@ class UiPagesDocumentedTest {
     private val pages by lazy { routes + activities }
 
     @Test fun pagesAreFound() {
-        assertTrue("Could not read the Route enum (did `app/ui/Navigation.kt` change shape?)", routes.size >= 20)
+        assertTrue("Could not read the AppRoute pages (did `app/ui/Navigation.kt` change shape?)", routes.size >= 30)
         assertTrue("Could not read activities from the manifest", activities.size >= 9)
         assertTrue("Could not read docs under docs/dev", docs.length > 10_000)
     }
@@ -57,7 +57,7 @@ class UiPagesDocumentedTest {
     }
 
     private companion object {
-        private val ENUM = Regex("""enum class Route \{([^}]*)}""")
+        private val PAGE = Regex("""\bdata (?:object|class) (\w+)""")
 
         
         // `:app` writes the names short, modules in full. Activities of libraries are not Ezer pages.

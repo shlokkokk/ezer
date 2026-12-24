@@ -8,44 +8,36 @@ import com.shlok.ezer.settings.ui.SettingsRoute
 /** The one table from what a settings screen asks for to the page the shell shows. */
 internal class ShellSettingsNavigator(
     private val nav: NavStack,
-    /** Picks the conversation whose files are listed first. Runs before the files page opens. */
-    private val prepareFiles: () -> Unit,
+    /** The conversation whose files are listed first. */
+    private val filesConversation: () -> String?,
     private val openConversation: (String) -> Unit,
-    /** Tells the settings screen which of its own pages to show. */
-    private val showSettingsPage: (SettingsPage) -> Unit,
 ) : SettingsNavigator {
     override fun open(route: SettingsRoute) {
         when (route) {
-            SettingsRoute.Models -> nav.push(Route.Models)
-            SettingsRoute.Memory -> nav.push(Route.Memory)
-            SettingsRoute.Skills -> nav.push(Route.Skills)
-            SettingsRoute.Files -> {
-                prepareFiles()
-                nav.push(Route.Files)
-            }
-            SettingsRoute.Plans -> nav.push(Route.Plans)
-            SettingsRoute.MiniApps -> nav.push(Route.MiniApps)
-            SettingsRoute.About -> nav.push(Route.About)
-            SettingsRoute.Personas -> nav.push(Route.Persona)
-            SettingsRoute.Voice -> nav.push(Route.VoiceModel)
-            SettingsRoute.Calls -> nav.push(Route.Calls)
-            SettingsRoute.Capsule -> {
-                showSettingsPage(SettingsPage.Capsule)
-                nav.push(Route.Settings)
-            }
+            SettingsRoute.Models -> nav.push(AppRoute.Models)
+            SettingsRoute.Memory -> nav.push(AppRoute.Memory)
+            SettingsRoute.Skills -> nav.push(AppRoute.Skills)
+            SettingsRoute.Files -> nav.push(AppRoute.Files(filesConversation()))
+            SettingsRoute.Plans -> nav.push(AppRoute.Plans)
+            SettingsRoute.MiniApps -> nav.push(AppRoute.MiniApps)
+            SettingsRoute.About -> nav.push(AppRoute.About)
+            SettingsRoute.Personas -> nav.push(AppRoute.Persona)
+            SettingsRoute.Voice -> nav.push(AppRoute.VoiceModel)
+            SettingsRoute.Calls -> nav.push(AppRoute.Calls())
+            SettingsRoute.Capsule -> nav.push(AppRoute.Settings(SettingsPage.Capsule))
             is SettingsRoute.Conversation -> {
                 openConversation(route.conversationId)
                 nav.reset()
             }
             is SettingsRoute.ModelRoute -> nav.push(
                 when (route.route) {
-                    SettingsModelRoute.Usage -> Route.Usage
-                    SettingsModelRoute.Speech -> Route.SpeechModel
-                    SettingsModelRoute.Voice -> Route.VoiceModel
-                    SettingsModelRoute.CallMode -> Route.CallMode
-                    SettingsModelRoute.VoiceServices -> Route.VoiceServices
-                    SettingsModelRoute.Image -> Route.ImageModel
-                    SettingsModelRoute.Video -> Route.VideoModel
+                    SettingsModelRoute.Usage -> AppRoute.Usage
+                    SettingsModelRoute.Speech -> AppRoute.SpeechModel
+                    SettingsModelRoute.Voice -> AppRoute.VoiceModel
+                    SettingsModelRoute.CallMode -> AppRoute.CallMode
+                    SettingsModelRoute.VoiceServices -> AppRoute.VoiceServices
+                    SettingsModelRoute.Image -> AppRoute.ImageModel
+                    SettingsModelRoute.Video -> AppRoute.VideoModel
                 },
             )
         }
