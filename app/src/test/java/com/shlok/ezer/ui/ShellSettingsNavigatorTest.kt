@@ -37,6 +37,9 @@ class ShellSettingsNavigatorTest {
         SettingsRoute.ModelRoute(SettingsModelRoute.VoiceServices) to AppRoute.VoiceServices,
         SettingsRoute.ModelRoute(SettingsModelRoute.Image) to AppRoute.ImageModel,
         SettingsRoute.ModelRoute(SettingsModelRoute.Video) to AppRoute.VideoModel,
+        SettingsRoute.ModelRoute(SettingsModelRoute.VoicePacks) to AppRoute.VoicePacks,
+        SettingsRoute.ModelRoute(SettingsModelRoute.RealtimeVoice) to AppRoute.RealtimeVoice,
+        SettingsRoute.ModelRoute(SettingsModelRoute.CallThink) to AppRoute.CallThink,
     )
 
     @Test fun everyRouteHasAnExpectedPage() {

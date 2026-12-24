@@ -6,6 +6,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.device
 import com.shlok.ezer.strings.settings
 
 class SettingsSearchIndexTest {
@@ -50,6 +52,7 @@ class SettingsSearchIndexTest {
             "developer", "run_stats", "root", "sandbox", "sandbox_network", "sandbox_usage", "sandbox_reset",
             "self_check", "mcp_servers", "personas", "memory", "skills",
             "usage", "voice_stt", "voice_tts", "call_mode", "voice_services", "image_model", "video_model",
+            "voice_packs", "realtime_voice", "call_think",
             "live_task_updates", "shizuku", "helper",
         )) {
             assertFalse("$id should not appear unconditionally", id in none)
@@ -91,7 +94,7 @@ class SettingsSearchIndexTest {
         assertTrue(SettingsSearch.search(items, "lock screen").any { it.item.entry.id == "lock_screen_tasks" })
         assertTrue(SettingsSearch.search(items, "\u5b9a\u65f6").isEmpty())
         val sandbox = items.single { it.entry.id == "sandbox" }
-        assertTrue(sandbox.path.startsWith(S.settings.advanced))
+        assertTrue(sandbox.path.startsWith(S.settings.sectionApp + " › " + S.settings.advanced))
     }
 
     
@@ -114,7 +117,7 @@ class SettingsSearchIndexTest {
     
     @Test
     fun sidebarFeaturesAreFoundUnderTheSidebar() {
-        val sidebar = listOf("plans", "miniapps", "files", "recommendations")
+        val sidebar = listOf("plans", "miniapps", "files")
         for (id in sidebar) {
             val e = entries.single { it.id == id }
             assertEquals(id, S.settings::pathSidebar, e.path.first())
@@ -123,6 +126,30 @@ class SettingsSearchIndexTest {
     }
 
     
+    /** Every setting that could be found before the eight sections, and the section that holds it now. */
+    @Test
+    fun everyOldEntryIsInASection() {
+        val sections = mapOf(
+            S.settings.sectionAssistant to "personas memory skills recommendations proactive proactive_apps proactive_diag",
+            S.settings.model to "models usage image_model video_model web_search",
+            S.settings.sectionVoice to "voice_stt voice_tts call_mode voice_services",
+            S.device.settingsPhoneOps to "phone_ops helper shizuku splash_skip lock_screen_tasks lock_screen_credential permissions accessibility " +
+                "perm_notifications screen_off_battery screen_off_alarm perm_notification_access perm_phone perm_contacts device_directories " +
+                "app_access operating_pace app_pace self_check",
+            S.design.capsuleSettingsTitle to "capsule capsule_idle_opacity capsule_card_size capsule_hide_at_edge capsule_hide_fullscreen " +
+                "capsule_quick_settings capsule_entries capsule_hold_to_talk",
+            S.settings.sectionConnections to "messaging_channels telegram discord slack computer_access mcp_servers",
+            S.settings.sectionSafety to "env_vars",
+            S.settings.sectionApp to "language appearance accent_color background_skin custom_logo app_language backup advanced plugins root proxy " +
+                "sandbox sandbox_network sandbox_usage sandbox_reset developer run_stats about",
+        )
+        val byId = entries.associateBy { it.id }
+        for ((section, ids) in sections) for (id in ids.split(" ")) {
+            val e = requireNotNull(byId[id]) { "$id is gone" }
+            assertEquals(id, section, (e.path.firstOrNull() ?: e.title)())
+        }
+    }
+
     @Test
     fun pathsNeverNameHomeGroups() {
         val groupNames = setOf("Capabilities", "Remote", "Preferences", "System", "Data and privacy")

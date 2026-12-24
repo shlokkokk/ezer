@@ -138,14 +138,14 @@ internal class AudioSave(private val ask: Boolean) : AgentTool {
 
 private fun failure(e: Throwable): ToolExecution = when (e) {
     is TtsError.Unsupported -> fail("audio_unsupported", e.message ?: "This voice model does not support that request.")
-    is ModelError.IllegalHeader -> fail("audio_key_invalid", "The voice model API key contains invalid characters. Check Settings › Voice model.", recoverable = false)
+    is ModelError.IllegalHeader -> fail("audio_key_invalid", "The voice model API key contains invalid characters. Check Settings › Voice and calls › Read replies aloud.", recoverable = false)
     is TtsError.BadAudio -> fail("audio_bad_response", e.message ?: "The voice service returned something that is not audio.")
     is TtsError.TooLarge -> fail("audio_too_large", "The audio is larger than 20 MB.")
-    is ModelError.Auth -> fail("audio_auth_failed", "The voice service rejected the API key. Check Settings › Voice model.", recoverable = false)
+    is ModelError.Auth -> fail("audio_auth_failed", "The voice service rejected the API key. Check Settings › Voice and calls › Read replies aloud.", recoverable = false)
     is ModelError.QuotaExceeded -> fail("audio_quota_exceeded", "The voice service's quota is used up. Tell the user; do not retry.", recoverable = false)
     is ModelError.RateLimited -> fail("audio_rate_limited", "The voice service is rate limiting. Wait a little, then try once more.")
     is ModelError.ContentRefused -> fail("audio_content_filtered", "The voice service refused this text. Rephrase it or ask the user.")
-    is ModelError.ModelNotFound -> fail("audio_model_missing", "The voice service does not have this model. Check Settings › Voice model.", recoverable = false)
+    is ModelError.ModelNotFound -> fail("audio_model_missing", "The voice service does not have this model. Check Settings › Voice and calls › Read replies aloud.", recoverable = false)
     is ModelError.ModelNotAvailable -> fail("audio_model_unavailable", "This account cannot use this voice model.", recoverable = false)
     is ModelError.Network, is ModelError.Proxy -> fail("audio_network_failed", "Could not reach the voice service. Check the network or proxy.")
     is ModelError.Server -> fail("audio_server_error", "The voice service had a server error. Try again later.")

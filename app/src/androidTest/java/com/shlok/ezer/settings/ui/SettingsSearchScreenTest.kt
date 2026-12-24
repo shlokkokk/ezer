@@ -62,7 +62,7 @@ class SettingsSearchScreenTest {
         home(setOf(SettingsRequirement.Sandbox))
         compose.onNodeWithTag("settings-search-input").performTextInput("Compute environment")
         compose.onNodeWithTag("settings-search-sandbox").assertIsDisplayed()
-        compose.onNodeWithText("Language & appearance").assertDoesNotExist()
+        compose.onNodeWithText("Voice and calls").assertDoesNotExist()
         compose.onNodeWithTag("settings-search-sandbox").performClick()
         assertEquals(listOf<SettingsDestination>(SettingsDestination.Page(SettingsPage.Sandbox)), opened)
     }
@@ -97,14 +97,14 @@ class SettingsSearchScreenTest {
         compose.onNodeWithTag("settings-search-input").performTextInput("Notifications")
         compose.onNodeWithTag("settings-search-perm_notifications").assertIsDisplayed()
         compose.onNodeWithTag("settings-search-clear").performClick()
-        compose.onNodeWithText("Language & appearance").assertExists()
+        compose.onNodeWithText("Voice and calls").assertExists()
         assertEquals("", query)
 
         compose.onNodeWithTag("settings-search-input").performTextInput("Notifications")
         compose.waitForIdle()
         Espresso.closeSoftKeyboard()
         Espresso.pressBack()
-        compose.onNodeWithText("Language & appearance").assertExists()
+        compose.onNodeWithText("Voice and calls").assertExists()
         assertEquals("", query)
     }
 

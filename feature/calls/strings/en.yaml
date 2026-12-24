@@ -1663,7 +1663,7 @@ call_think_move_down:
 call_think_search_models:
   text: "Search provider or model"
 call_think_no_providers:
-  text: "No model providers configured yet. Add one in Settings › Model."
+  text: "No model providers configured yet. Add one in Settings › Models."
 call_think_no_matching_models:
   text: "No matching models"
 voice_title:

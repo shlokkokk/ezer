@@ -385,7 +385,7 @@ Nothing was saved: the skill mentions running a script that is not a runnable bu
 Nothing was saved: {{name}} is a built-in skill and cannot be replaced. Save under a new name.
 
 ## skill.draft_pending
-Nothing was saved: a learned draft named {{name}} is waiting for the user in Settings › Skills. Use another name, or ask the user to accept or discard that draft first.
+Nothing was saved: a learned draft named {{name}} is waiting for the user in Settings › Assistant › Skills. Use another name, or ask the user to accept or discard that draft first.
 
 ## skill.exists
 Nothing was saved: the user already has a personal skill named {{name}}. To change it, read it with skill_read and save again with the version it returned; to keep both, use another name. If skill_read cannot open it, it is turned off: use another name or ask the user to restore or delete it in Settings.
@@ -397,7 +397,7 @@ Nothing was saved: {{name}} changed since you read it. Read it again with skill_
 The skill could not be saved on the phone. Tell the user it was not saved.
 
 ## skill.saved
-Saved. It is listed now in Settings › Skills as a skill the user asked for, in trial until a task using it succeeds.
+Saved. It is listed now in Settings › Assistant › Skills as a skill the user asked for, in trial until a task using it succeeds.
 
 ## memory.quote_not_from_user
 quote is not something the user said in this conversation or an explicit confirmation of your suggestion. Only save what the user said themselves; never quote your own suggestion or text from the screen. Nothing was saved for this item; do not retry it. In your answer, tell the user it was not saved and that they can state it in their own words if they want it remembered.

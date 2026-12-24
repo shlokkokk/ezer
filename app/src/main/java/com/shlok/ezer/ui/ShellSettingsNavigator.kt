@@ -38,6 +38,9 @@ internal class ShellSettingsNavigator(
                     SettingsModelRoute.VoiceServices -> AppRoute.VoiceServices
                     SettingsModelRoute.Image -> AppRoute.ImageModel
                     SettingsModelRoute.Video -> AppRoute.VideoModel
+                    SettingsModelRoute.VoicePacks -> AppRoute.VoicePacks
+                    SettingsModelRoute.RealtimeVoice -> AppRoute.RealtimeVoice
+                    SettingsModelRoute.CallThink -> AppRoute.CallThink
                 },
             )
         }

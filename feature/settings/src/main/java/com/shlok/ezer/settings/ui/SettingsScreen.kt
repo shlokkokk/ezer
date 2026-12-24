@@ -249,6 +249,7 @@ fun SettingsScreen(
             SettingsDestination.Plans -> effectiveNavigator.open(SettingsRoute.Plans)
             SettingsDestination.Files -> effectiveNavigator.open(SettingsRoute.Files)
             SettingsDestination.MiniApps -> effectiveNavigator.open(SettingsRoute.MiniApps)
+            SettingsDestination.Calls -> effectiveNavigator.open(SettingsRoute.Calls)
             SettingsDestination.Personas -> effectiveNavigator.open(SettingsRoute.Personas)
             SettingsDestination.Memory -> effectiveNavigator.open(SettingsRoute.Memory)
             SettingsDestination.Skills -> effectiveNavigator.open(SettingsRoute.Skills)
@@ -270,24 +271,33 @@ fun SettingsScreen(
             mainModel = roles.main?.let { id -> configs.firstOrNull { it.id == id } }?.let(ProviderConnection::displayName)
                 ?: roles.mainGroup?.let { id -> groups.firstOrNull { it.id == id }?.name },
             onBack = onBack, onProblem = onProblem, onOpenModels = { effectiveNavigator.open(SettingsRoute.Models) },
-            onOpenPhoneOps = { page = SettingsPage.PhoneOps },
-            permissions = permissionsSummary(status), onOpenPermissions = { page = SettingsPage.Permissions },
-            onOpenMessagingChannels = { page = SettingsPage.MessagingChannels },
-            summaries = summaries,
-            onOpenProactive = { page = SettingsPage.Proactive },
-            onOpenComputerAccess = { page = SettingsPage.ComputerAccess },
-            onOpenMcpServers = { page = SettingsPage.McpServers },
-            onOpenMemory = onOpenMemory?.let { { effectiveNavigator.open(SettingsRoute.Memory) } },
-            onOpenSkills = onOpenSkills?.let { { effectiveNavigator.open(SettingsRoute.Skills) } },
-            onOpenCapsule = { page = SettingsPage.Capsule },
-            language = language, onOpenLanguage = { page = SettingsPage.Language },
-            onOpenBackup = { page = SettingsPage.Backup },
-            onOpenPersonas = onOpenPersonas?.let { { effectiveNavigator.open(SettingsRoute.Personas) } },
-            onOpenAdvanced = { page = SettingsPage.Advanced },
-            versionName = com.shlok.ezer.platform.AppInfo.of(context).versionName, updateVersion = updateVersion, onOpenAbout = { effectiveNavigator.open(SettingsRoute.About) },
+            onOpenSection = { page = it },
+            permissions = permissionsSummary(status), summaries = summaries, updateVersion = updateVersion,
             searchQuery = searchQuery, onSearchQuery = { searchQuery = it },
             searchAvailable = searchAvailable, onOpenSearchResult = openSearchResult,
             scrollState = pageScrolls.of(SettingsPage.Home),
+        )
+        SettingsPage.Assistant -> AssistantSettings(
+            summaries, onBack = back, onOpenPage = { page = it },
+            onOpenPersonas = onOpenPersonas?.let { { effectiveNavigator.open(SettingsRoute.Personas) } },
+            onOpenMemory = onOpenMemory?.let { { effectiveNavigator.open(SettingsRoute.Memory) } },
+            onOpenSkills = onOpenSkills?.let { { effectiveNavigator.open(SettingsRoute.Skills) } },
+            showDeveloper = showDeveloper, scrollState = pageScrolls.of(SettingsPage.Assistant),
+        )
+        SettingsPage.VoiceCalls -> VoiceCallsSettings(
+            onBack = back, onOpen = effectiveNavigator::open, scrollState = pageScrolls.of(SettingsPage.VoiceCalls),
+        )
+        SettingsPage.Connections -> ConnectionsSettings(
+            summaries, onBack = back, onOpenPage = { page = it }, scrollState = pageScrolls.of(SettingsPage.Connections),
+        )
+        SettingsPage.Safety -> SafetySettings(
+            permissions = permissionsSummary(status), onBack = back,
+            onOpenPage = { to -> if (to.parent() != SettingsPage.Safety) setJump(SettingsJump(SettingsPage.Safety, to)); page = to },
+            scrollState = pageScrolls.of(SettingsPage.Safety),
+        )
+        SettingsPage.App -> AppSettings(
+            summaries, language, onBack = back, onOpenPage = { page = it },
+            onOpenAbout = { effectiveNavigator.open(SettingsRoute.About) }, scrollState = pageScrolls.of(SettingsPage.App),
         )
         SettingsPage.Advanced -> AdvancedSettingsContent(
             proxy = proxy, proxyNote = proxy?.let { NetProxyCopy.subtitle(it, browserProxy) }, onOpenProxy = { editingProxy = true },
@@ -348,6 +358,7 @@ fun SettingsScreen(
                 onSplashSkip = { flags.setSplashSkip(it); splashSkip = it },
                 folders = folderRoots,
                 onOpenFolders = { page = SettingsPage.DeviceDirectories },
+                permissions = permissionsSummary(status), onOpenPermissions = { page = SettingsPage.Permissions },
                 onOpenSelfCheck = { page = SettingsPage.SelfCheck },
                 blockedApps = remember { com.shlok.ezer.settings.AppAccessStore.of(context).state }.collectAsStateWithLifecycle().value.blocked.size,
                 onOpenAppAccess = { page = SettingsPage.AppAccess },
@@ -366,7 +377,8 @@ fun SettingsScreen(
         SettingsPage.Capsule -> slots.capsule?.invoke(back) { page = SettingsPage.CapsuleEntries }
         SettingsPage.CapsuleEntries -> slots.capsuleEntries?.invoke(back)
         SettingsPage.Plugins -> slots.plugins?.invoke(
-            back, envVars.changes.collectAsStateWithLifecycle(envVars.all()).value.size, { page = SettingsPage.EnvVars },
+            back, envVars.changes.collectAsStateWithLifecycle(envVars.all()).value.size,
+            { setJump(SettingsJump(SettingsPage.Plugins, SettingsPage.EnvVars)); page = SettingsPage.EnvVars },
         )
         SettingsPage.EnvVars -> EnvVarSettingsScreen(envVars, onBack = back)
         SettingsPage.WebSearch -> webSearch?.let { initial ->
@@ -392,7 +404,9 @@ fun SettingsScreen(
             grounding = visionConfig?.let { GroundingSetting(it.model, it.capabilities.groundingVerified) },
             onGrounding = { verified -> scope.launch { withContext(Dispatchers.IO) { store.setVisionGroundingVerified(verified) } } },
             onOpenRunStats = { page = SettingsPage.RunStats },
-            onOpenProactiveDiag = { page = SettingsPage.ProactiveDiag },
+            onOpenProactiveDiag = {
+                setJump(SettingsJump(SettingsPage.Developer, SettingsPage.ProactiveDiag)); page = SettingsPage.ProactiveDiag
+            },
             onMiniAppSelfTest = slots.onMiniAppSelfTest,
             traceRows = slots.developerTraceRows,
             scrollState = pageScrolls.of(SettingsPage.Developer),
@@ -446,160 +460,6 @@ fun SettingsScreen(
     }
 
 }
-
-@Composable
-internal fun SettingsContent(
-    status: SystemStatus,
-    androidRelease: String,
-    
-    mainModel: String?,
-    onBack: () -> Unit,
-    onProblem: (Problem) -> Unit,
-    onOpenModels: () -> Unit,
-    onOpenPhoneOps: () -> Unit = {},
-    
-    permissions: Pair<String, ValueTone>? = null,
-    onOpenPermissions: () -> Unit = {},
-    onOpenMessagingChannels: () -> Unit = {},
-    summaries: SettingsRowSummaries = SettingsRowSummaries(),
-    onOpenProactive: () -> Unit = {},
-    onOpenComputerAccess: () -> Unit = {},
-    onOpenMcpServers: () -> Unit = {},
-    onOpenMemory: (() -> Unit)? = null,
-    onOpenSkills: (() -> Unit)? = null,
-    onOpenCapsule: () -> Unit = {},
-    
-    language: String? = null,
-    onOpenLanguage: () -> Unit = {},
-    onOpenBackup: (() -> Unit)? = null,
-    onOpenPersonas: (() -> Unit)? = null,
-    onOpenAdvanced: () -> Unit = {},
-    
-    versionName: String = "",
-    updateVersion: String? = null,
-    onOpenAbout: () -> Unit = {},
-    
-    
-    searchQuery: String = "",
-    onSearchQuery: (String) -> Unit = {},
-    
-    searchAvailable: Set<SettingsRequirement> = emptySet(),
-    onOpenSearchResult: (SettingsDestination) -> Unit = {},
-    
-    scrollState: ScrollState = rememberScrollState(),
-) {
-    val check = Prerequisites.check(status, hasMainModel = mainModel != null)
-    if (searchQuery.isNotEmpty()) BackHandler { onSearchQuery("") }
-    PageScaffold(S.design.settingsTitle, onBack, scrollState = scrollState, viewportModifier = Modifier.imePadding()) {
-        SettingsSearchBar(searchQuery, onSearchQuery)
-        Spacer(Modifier.height(12.dp))
-        if (searchQuery.isNotBlank()) {
-            SettingsSearchResults(searchQuery, remember(searchAvailable) { SettingsSearchIndex.available(searchAvailable) }, onOpenSearchResult)
-            return@PageScaffold
-        }
-
-        StatusSummary(check, onProblem)
-
-        GroupCard {
-            ListRow(EzerIcons.Spark, S.settings.model, first = true, onClick = onOpenModels) {
-                RowValue(mainModel ?: S.design.settingsNotSet)
-                RowChevron()
-            }
-        }
-
-        CardGap()
-        GroupCard {
-            ListRow(EzerIcons.Phone, S.device.settingsPhoneOps, first = true, onClick = onOpenPhoneOps) {
-                PhoneOpsPill(status)
-                RowChevron()
-            }
-            permissions?.let { (value, tone) ->
-                ListRow(EzerIcons.Shield, S.settings.permissions, onClick = onOpenPermissions, modifier = Modifier.testTag("settings-permissions")) {
-                    RowValue(value, tone); RowChevron()
-                }
-            }
-            ListRow(EzerIcons.Ripple, S.design.proactiveTitle, onClick = onOpenProactive) {
-                RowValue(if (summaries.readNotices) S.design.stateOn else S.design.stateOff); RowChevron()
-            }
-            summaries.mcpServersCount?.let { count ->
-                ListRow(EzerIcons.Link, S.design.mcpServersTitle, onClick = onOpenMcpServers) {
-                    RowValue(S.settings.mcpServersCount(count = count)); RowChevron()
-                }
-            }
-            onOpenSkills?.let { open ->
-                ListRow(EzerIcons.Wrench, S.design.memorySkills, onClick = open, modifier = Modifier.testTag("settings-skills")) {
-                    summaries.skillsCount?.let { count -> RowValue(S.settings.skillsCount(count = count)) }
-                    RowChevron()
-                }
-            }
-        }
-
-        CardGap()
-        GroupCard {
-            ListRow(EzerIcons.Chats, S.design.messagingChannelsTitle, first = true, onClick = onOpenMessagingChannels) {
-                MessagingChannelsSummary(summaries.connectedChannels)
-                RowChevron()
-            }
-            summaries.computerAccess?.let { on ->
-                ListRow(EzerIcons.Link, S.design.mcpTitle, onClick = onOpenComputerAccess) {
-                    RowValue(if (on && summaries.connectedAis > 0) S.settings.connectAisInUse(count = summaries.connectedAis)
-                        else (if (on) S.design.stateOn else S.design.stateOff))
-                    RowChevron()
-                }
-            }
-        }
-
-        if (onOpenPersonas != null || onOpenMemory != null) {
-        CardGap()
-        GroupCard {
-            onOpenPersonas?.let { open ->
-                val personas = (LocalContext.current.applicationContext as? com.shlok.ezer.settings.PersonaStore.Owner)?.personas
-                ListRow(EzerIcons.Person, S.design.personaTitle, first = true, onClick = open) {
-                    if (personas != null) RowValue(personaSummaryValue(personas))
-                    RowChevron()
-                }
-            }
-            onOpenMemory?.let { open ->
-                ListRow(
-                    EzerIcons.Book, S.design.memoryMemory, first = onOpenPersonas == null, onClick = open,
-                    modifier = Modifier.testTag("settings-memory"),
-                ) {
-                    summaries.memoryCount?.let { count -> RowValue(S.settings.memoryCount(count = count)) }
-                    RowChevron()
-                }
-            }
-        }
-        }
-
-        CardGap()
-        GroupCard {
-            ListRow(EzerIcons.Ring, S.design.capsuleSettingsTitle, first = true, onClick = onOpenCapsule) {
-                if (summaries.capsuleModeLabel.isNotEmpty()) RowValue(summaries.capsuleModeLabel)
-                RowChevron()
-            }
-            LanguageAppearanceRow(language, onOpenLanguage)
-        }
-
-        CardGap()
-        GroupCard {
-            onOpenBackup?.let {
-                ListRow(EzerIcons.Data, S.design.backupTitle, first = true, onClick = it) { RowChevron() }
-            }
-            ListRow(EzerIcons.Sliders, S.settings.advanced, first = onOpenBackup == null, onClick = onOpenAdvanced) { RowChevron() }
-        }
-
-        CardGap()
-        GroupCard {
-            ListRow(EzerIcons.Info, S.design.settingsAbout, first = true, onClick = onOpenAbout) {
-                summaries.aboutTrailing?.let { it() }
-                RowChevron()
-            }
-        }
-    }
-}
-
-@Composable
-private fun CardGap() = Spacer(Modifier.height(12.dp))
 
 @Composable
 fun AdvancedSettingsContent(
@@ -658,35 +518,11 @@ fun AdvancedSettingsContent(
     }
 }
 
-@Composable
-private fun PhoneOpsPill(status: SystemStatus) {
-    when {
-        status.sdkInt < Prerequisites.MIN_SDK -> StatusPill(S.settings.pillUnsupported, PillTone.Neutral)
-        status.builtinShell == BuiltinShellStatus.Running && status.accessibility == AccessibilityState.On -> StatusPill(S.settings.pillAvailable, PillTone.Ok)
-        else -> StatusPill(S.settings.pillNeedsAttention, PillTone.Warn)
-    }
-}
-
 private fun sandboxValue(s: SandboxStatus): String = when (s) {
     is SandboxStatus.Ready -> S.settings.sandboxReady
     is SandboxStatus.Installing -> S.settings.sandboxPreparing
     is SandboxStatus.Broken -> S.settings.pillNeedsAttention
     else -> S.settings.sandboxNotPrepared
-}
-
-@Composable
-private fun StatusSummary(check: Prerequisites.Check, onProblem: (Problem) -> Unit) {
-    val problem = check.headline
-    if (problem != null) {
-        val copy = StatusCopy.banner(problem)
-        StateCard(
-            EzerIcons.Exclaim, copy.title, copy.detail,
-            if (problem in check.blockers) TileTone.Bad else TileTone.Warn,
-            Modifier.testTag("settings-status"),
-        ) {
-            EzerButton(copy.link, { onProblem(problem) }, kind = ButtonKind.Tonal, size = ButtonSize.Small)
-        }
-    }
 }
 
 internal fun notificationsFix(status: SystemStatus): Fix = when {

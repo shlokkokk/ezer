@@ -69,7 +69,7 @@ class AndroidTranscribePort(
     ): Transcript {
         val store = ProviderStore.get(context)
         val provider = store.provider(choice.providerId) ?: throw TranscribeError.Unsupported("the configured speech provider was removed")
-        if (!Transcriber.supports(provider)) throw TranscribeError.Unsupported("this provider cannot transcribe files; choose a provider speech model in Settings › Speech to text")
+        if (!Transcriber.supports(provider)) throw TranscribeError.Unsupported("this provider cannot transcribe files; choose a provider speech model in Settings › Voice and calls › Voice input")
         val transcriber = Transcriber(ProviderStore.modelHttp, ClientHeaders.of("Ezer", provider.sessionHeader, ModelSession.fresh()))
         val pool = store.keyRotation(provider.id)
         val text = withKeyRotationOnFailure(pool?.nextKey ?: { store.providerKeys(provider.id).firstOrNull() }, pool?.keyLedger) { key ->

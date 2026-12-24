@@ -35,7 +35,7 @@ speech_bailian_other_model:
 speech_bailian_privacy:
   text: "Saving connects once to check the key, without sending audio. While you hold to talk, audio goes to Alibaba Cloud and is billed by duration. The key is encrypted on this phone."
 speech_bailian_missing:
-  text: "Set the Bailian API key in Settings › Model › Voice input."
+  text: "Set the Bailian API key in Settings › Voice and calls › Voice input."
 speech_bailian_remove:
   text: "Remove saved API key"
 speech_live_save:
@@ -139,29 +139,29 @@ provider_failed:
 unavailable_title:
   text: "Voice input isn’t ready"
 unavailable_no_engine:
-  text: "This phone has no built-in speech recognition, and no speech-to-text model has been picked. Pick a provider’s speech model in Settings › Model › Voice input and it will work."
+  text: "This phone has no built-in speech recognition, and no speech-to-text model has been picked. Pick a provider’s speech model in Settings › Voice and calls › Voice input and it will work."
 unavailable_system_gone:
-  text: "Speech to text is set to the phone’s built-in recognition, but this phone doesn’t have it now. Pick another one in Settings › Model › Voice input."
+  text: "Speech to text is set to the phone’s built-in recognition, but this phone doesn’t have it now. Pick another one in Settings › Voice and calls › Voice input."
 unavailable_system_silent:
-  text: "The phone’s built-in speech recognition didn’t respond, so no words came through. Pick a provider’s speech model in Settings › Model › Voice input and it will work."
+  text: "The phone’s built-in speech recognition didn’t respond, so no words came through. Pick a provider’s speech model in Settings › Voice and calls › Voice input and it will work."
 unavailable_system_failed:
-  text: "The phone’s built-in speech recognition couldn’t start. Try again, or choose another recognition method in Settings › Model › Voice input."
+  text: "The phone’s built-in speech recognition couldn’t start. Try again, or choose another recognition method in Settings › Voice and calls › Voice input."
 service_permission_title:
   text: "The phone’s speech recognition can’t record yet"
 service_permission_body:
-  text: "“{app}” is the app that does speech recognition on this phone, and it hasn’t been allowed to record audio, so it can’t hear you. Ezer’s own microphone permission is fine. Open its permission page and turn on the microphone, then come back and hold to talk again. You can also choose another recognition method in Settings › Model › Voice input."
+  text: "“{app}” is the app that does speech recognition on this phone, and it hasn’t been allowed to record audio, so it can’t hear you. Ezer’s own microphone permission is fine. Open its permission page and turn on the microphone, then come back and hold to talk again. You can also choose another recognition method in Settings › Voice and calls › Voice input."
   args: { app: text }
 service_settings_failed:
   text: "Couldn’t open the settings page for “{app}”. Find it in the system’s app list and turn on the microphone."
   args: { app: text }
 unavailable_provider_gone:
-  text: "The provider of the chosen speech model has been removed. Pick another one in Settings › Model › Voice input."
+  text: "The provider of the chosen speech model has been removed. Pick another one in Settings › Voice and calls › Voice input."
 unavailable_off:
-  text: "Speech to text is turned off. Pick one in Settings › Model › Voice input."
+  text: "Speech to text is turned off. Pick one in Settings › Voice and calls › Voice input."
 unavailable_pack_missing:
-  text: "Voice pack needs downloading. The offline voice pack you picked isn’t on this phone; download it in Settings › Model › Voice input and it works right away, no need to pick it again."
+  text: "Voice pack needs downloading. The offline voice pack you picked isn’t on this phone; download it in Settings › Voice and calls › Voice input and it works right away, no need to pick it again."
 unavailable_on_device_unsupported:
-  text: "This device doesn’t support offline recognition. Pick another recognition method in Settings › Model › Voice input."
+  text: "This device doesn’t support offline recognition. Pick another recognition method in Settings › Voice and calls › Voice input."
 go_pick:
   text: "Pick one"
 permission_title:

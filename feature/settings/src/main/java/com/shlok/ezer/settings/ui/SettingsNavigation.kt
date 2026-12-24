@@ -1,21 +1,22 @@
 package com.shlok.ezer.settings.ui
 
-enum class SettingsPage { Home, Advanced, AppAccess, PhoneOps, MessagingChannels, Telegram, Discord, Slack, AppPace, Capsule, CapsuleEntries, Language, Recommendations, Sandbox, Plugins, EnvVars, SelfCheck, ComputerAccess, McpServers, Root, Developer, DeviceDirectories, RunStats, Proactive, ProactiveDiag, Backup, WebSearch, Permissions }
+enum class SettingsPage { Home, Advanced, AppAccess, PhoneOps, MessagingChannels, Telegram, Discord, Slack, AppPace, Capsule, CapsuleEntries, Language, Recommendations, Sandbox, Plugins, EnvVars, SelfCheck, ComputerAccess, McpServers, Root, Developer, DeviceDirectories, RunStats, Proactive, ProactiveDiag, Backup, WebSearch, Permissions, Assistant, VoiceCalls, Connections, Safety, App }
 
 internal fun SettingsPage.parent(): SettingsPage = when (this) {
     SettingsPage.Home -> SettingsPage.Home
-    SettingsPage.Advanced, SettingsPage.PhoneOps,
-    SettingsPage.MessagingChannels, SettingsPage.Capsule,
-    SettingsPage.Language, SettingsPage.Recommendations,
-    SettingsPage.Proactive, SettingsPage.Backup, SettingsPage.WebSearch,
-    SettingsPage.ComputerAccess, SettingsPage.McpServers, SettingsPage.Permissions -> SettingsPage.Home
+    SettingsPage.Assistant, SettingsPage.VoiceCalls, SettingsPage.PhoneOps, SettingsPage.Capsule,
+    SettingsPage.Connections, SettingsPage.Safety, SettingsPage.App, SettingsPage.WebSearch -> SettingsPage.Home
+    SettingsPage.Recommendations, SettingsPage.Proactive, SettingsPage.ProactiveDiag -> SettingsPage.Assistant
+    SettingsPage.MessagingChannels, SettingsPage.ComputerAccess, SettingsPage.McpServers -> SettingsPage.Connections
+    SettingsPage.EnvVars -> SettingsPage.Safety
+    SettingsPage.Language, SettingsPage.Backup, SettingsPage.Advanced -> SettingsPage.App
     SettingsPage.Telegram, SettingsPage.Discord, SettingsPage.Slack -> SettingsPage.MessagingChannels
     SettingsPage.CapsuleEntries -> SettingsPage.Capsule
     SettingsPage.Sandbox, SettingsPage.Plugins,
     SettingsPage.Root, SettingsPage.Developer -> SettingsPage.Advanced
-    SettingsPage.EnvVars -> SettingsPage.Plugins
-    SettingsPage.DeviceDirectories, SettingsPage.AppAccess, SettingsPage.SelfCheck, SettingsPage.AppPace -> SettingsPage.PhoneOps
-    SettingsPage.RunStats, SettingsPage.ProactiveDiag -> SettingsPage.Developer
+    SettingsPage.DeviceDirectories, SettingsPage.AppAccess, SettingsPage.SelfCheck, SettingsPage.AppPace,
+    SettingsPage.Permissions -> SettingsPage.PhoneOps
+    SettingsPage.RunStats -> SettingsPage.Developer
 }
 
 internal fun SettingsPage.backTo(entry: SettingsPage?, jump: SettingsJump? = null): SettingsPage? = when {

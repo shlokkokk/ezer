@@ -34,6 +34,7 @@ import org.junit.runner.RunWith
 import com.shlok.ezer.chat.ui.ChatDrawer
 import com.shlok.ezer.chat.ui.DrawerSections
 import com.shlok.ezer.settings.ui.SettingsContent
+import com.shlok.ezer.settings.ui.SettingsRowSummaries
 import com.shlok.ezer.ui.awaitOne
 
 @RunWith(AndroidJUnit4::class)
@@ -304,7 +305,8 @@ class AboutScreenTest {
                 SettingsContent(
                     status = SystemStatus(34, BuiltinShellStatus.Running, AccessibilityState.On, notificationsAllowed = true),
                     androidRelease = "14", mainModel = "DeepSeek", onBack = {}, onProblem = {}, onOpenModels = {},
-                    versionName = "0.1.0", updateVersion = "0.2.0",
+                    updateVersion = "0.2.0",
+                    summaries = SettingsRowSummaries(aboutTrailing = { TrailingValue(AboutCopy.settingsValue("0.2.0", "0.1.0")) }),
                 )
             }
         }

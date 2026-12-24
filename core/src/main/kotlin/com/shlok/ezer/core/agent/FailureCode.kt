@@ -137,8 +137,8 @@ object FailureTexts {
         FailureCode.ModelRateLimited -> "The model service is rate limiting and requests were still too frequent after retrying. Try again later, or check the account's rate limits."
         FailureCode.Network -> "Could not connect to the model service, even after retrying. Check the network and the Base URL."
         FailureCode.ProxyUnreachable ->
-            "Could not reach the network proxy, or the proxy did not forward this request, even after retrying. Check that the proxy is running and that the address and port in Settings › Network proxy are correct; clear it if you do not need a proxy."
-        FailureCode.ProxyAuthFailed -> "The network proxy rejected the username or password (HTTP 407). Check the username and password in the proxy address in Settings › Network proxy."
+            "Could not reach the network proxy, or the proxy did not forward this request, even after retrying. Check that the proxy is running and that the address and port in Settings › App › Advanced › Network proxy are correct; clear it if you do not need a proxy."
+        FailureCode.ProxyAuthFailed -> "The network proxy rejected the username or password (HTTP 407). Check the username and password in the proxy address in Settings › App › Advanced › Network proxy."
         is FailureCode.Server ->
             if (code.detail != null) "The model service returned an error (HTTP ${code.status}: ${code.detail}). Try again later."
             else "The model service returned an error (HTTP ${code.status}). Try again later."

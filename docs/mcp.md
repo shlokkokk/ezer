@@ -53,7 +53,7 @@ adb shell cat /sdcard/Android/data/com.shlok.ezer/files/mcp-usb.json
 
 Once it's on:
 
-- A "Computer access is on" notification stays in the shade, and it stays on while Ezer is in the background. While remote connection is off, the card at the top of Settings › Use from other AIs on the phone says "Only reachable nearby".
+- A "Computer access is on" notification stays in the shade, and it stays on while Ezer is in the background. While remote connection is off, the card at the top of Settings › Connections › Use from other AIs on the phone says "Only reachable nearby".
 - **After you unplug and replug the cable** (or adb on the computer restarts), run `adb forward tcp:8765 tcp:8765` again. The token stays the same.
 - Running the command in step 1 again while it's on keeps the token, so clients you already set up keep working.
 - **It turns off when the phone restarts.** Run the command in step 1 again; the token is new then, so update it in your client config.
@@ -64,7 +64,7 @@ To turn it off (any of these; the old token stops working at once and the connec
 adb shell sh /sdcard/Android/data/com.shlok.ezer/files/connect-computer.sh off
 ```
 
-Or switch off "Connect through USB" in Settings › Use from other AIs › Other ways to connect on the phone, or tap "Turn off" on the notification (which also turns off the Wi-Fi mode if it's on).
+Or switch off "Connect through USB" in Settings › Connections › Use from other AIs › Other ways to connect on the phone, or tap "Turn off" on the notification (which also turns off the Wi-Fi mode if it's on).
 
 What the script does can also be done with plain commands (after turning it on, the connection info file takes a second or two to appear):
 
@@ -78,7 +78,7 @@ adb shell am start-foreground-service -n com.shlok.ezer/.mcp.McpService -a com.s
 
 ### Turning it on
 
-1. In Ezer, open Settings › Use from other AIs › Other ways to connect and turn on "Connect through Wi-Fi" under "Computer nearby". Network access is off by default.
+1. In Ezer, open Settings › Connections › Use from other AIs › Other ways to connect and turn on "Connect through Wi-Fi" under "Computer nearby". Network access is off by default.
 2. While it is on, a "Computer access is on" notification stays in the shade to show Ezer is listening in the background; its "Turn off" button switches it off right there.
 3. Once it is on, the phone's addresses (such as `http://192.168.1.5:8765`) are listed under "Connect through Wi-Fi"; tap the one the computer can reach to copy it, then go back to the Use from other AIs page and copy "Header value" under "Enter the address and token" in "Connect a new AI" (or copy the whole "MCP config"). In your MCP client, add the address with `/mcp` appended and the header `Authorization: Bearer <token>`, for example
 
@@ -123,7 +123,7 @@ curl -s http://192.168.1.23:8765/mcp \
 
 ## Remote access
 
-Remote connection is turned on from the card at the top of Settings › Use from other AIs, which shows its current state. It uses **Tailscale** (no server) by default; to switch to a **self-hosted gateway**, open "Other ways to connect › Self-hosted gateway" and tap **Use your own server (self-hosted gateway)** (while Tailscale is on, sign out of Tailscale first), and **Use Tailscale instead** switches back before the gateway is paired. Either way the phone authenticates every request: it needs the access token (shared with Wi-Fi access) or a web AI authorization.
+Remote connection is turned on from the card at the top of Settings › Connections › Use from other AIs, which shows its current state. It uses **Tailscale** (no server) by default; to switch to a **self-hosted gateway**, open "Other ways to connect › Self-hosted gateway" and tap **Use your own server (self-hosted gateway)** (while Tailscale is on, sign out of Tailscale first), and **Use Tailscale instead** switches back before the gateway is paired. Either way the phone authenticates every request: it needs the access token (shared with Wi-Fi access) or a web AI authorization.
 
 ### Use Tailscale (no server)
 
@@ -143,7 +143,7 @@ For public remote access you can also deploy the optional self-hosted gateway. I
 
 These AIs run on someone else's servers, cannot take a custom header and only support sign-in authorization (OAuth). Once remote access is ready (Tailscale shows an address, or the gateway is paired and **Allow remote access** is on):
 
-1. On the phone, open **Settings › Use from other AIs › Connect a new AI** and copy the URL (`https://….ts.net/mcp` or `https://your-domain/mcp`) under "Just the URL, then a code on its sign-in page"; the authorization code is below it.
+1. On the phone, open **Settings › Connections › Use from other AIs › Connect a new AI** and copy the URL (`https://….ts.net/mcp` or `https://your-domain/mcp`) under "Just the URL, then a code on its sign-in page"; the authorization code is below it.
 2. Paste it into the AI's "add connector" screen (the name varies by product) and connect.
 3. The authorization page comes from Ezer on the phone, forwarded by Tailscale or the gateway. Check the site you will return to, enter the 6-digit code shown on the phone and choose **Allow**.
 
