@@ -163,6 +163,7 @@ internal fun SafetySettings(
             RowChevron()
         }
         ListRow(EzerIcons.Person, S.settings.peopleTitle, S.settings.peopleRowSub, onClick = { onOpenPage(SettingsPage.People) }) { RowChevron() }
+        ListRow(EzerIcons.Check, S.settings.trustedTitle, S.settings.trustedRowSub, onClick = { onOpenPage(SettingsPage.Trusted) }) { RowChevron() }
     }
 }
 

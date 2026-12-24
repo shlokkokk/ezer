@@ -19,6 +19,28 @@ appaccess_title:
   text: "App access"
 appaccess_row_sub:
   text: "Which apps {assistant} may open"
+trusted_title:
+  text: "No longer asked about"
+trusted_row_sub:
+  text: "People {assistant} may write to without asking"
+trusted_intro:
+  text: "With “Ask first” on, {assistant} still writes to these people without a question. It ends by itself after 90 days. Payments, mail, posts and deletions are never on this list."
+trusted_empty:
+  text: "Nobody yet. After you said yes to the same person in {count, plural, one {# task} other {# tasks}}, {assistant} offers to stop asking."
+trusted_line:
+  text: "{app}, until {day}"
+  args: { app: text, day: text }
+trusted_forget:
+  text: "Ask about {name} again"
+  args: { name: text }
+trusted_forget_title:
+  text: "Ask about {name} again?"
+  args: { name: text }
+trusted_forget_body:
+  text: "The next message to them in {app} is shown to you first."
+  args: { app: text }
+trusted_forget_yes:
+  text: "Ask again"
 people_title:
   text: "People you picked"
 people_row_sub:

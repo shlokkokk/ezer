@@ -297,6 +297,7 @@ fun SettingsScreen(
         )
         SettingsPage.AppAccess -> AppAccessScreen(onBack = back)
         SettingsPage.People -> PeopleScreen(onBack = back)
+        SettingsPage.Trusted -> TrustedScreen(onBack = back)
         SettingsPage.MessagingChannels -> MessagingChannelsScreen(
             telegramBadge = summaries.telegramBadge,
             onOpenTelegram = { open(SettingsPage.Telegram) },

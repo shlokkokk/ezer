@@ -103,7 +103,7 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
         maxSteps = env.evalHooks.maxSteps ?: runSpec.stepBudget ?: AgentLoop.UNLIMITED_STEPS,
         reviewFinalAnswer = false,
         inputTimeoutMs = TaskService.INPUT_TIMEOUT_MS,
-        confirmations = ConfirmationGate(),
+        confirmations = ConfirmationGate(com.shlok.ezer.core.safety.gate.TaskTrust(com.shlok.ezer.settings.trust(service), conversationId)),
         approvals = a.approvals(this),
         deskNote = brief ?: com.shlok.ezer.core.general.peopleNote(runSpec.people),
         deskWords = withContext(Dispatchers.IO) {

@@ -94,6 +94,7 @@ internal object SettingsSearchIndex {
         SettingsSearchEntry("device_directories", Page(SettingsPage.DeviceDirectories), S.settings::deviceDirsEntry, listOf(PHONE, S.settings::phoneOpsGroupWork)),
         SettingsSearchEntry("app_access", Page(SettingsPage.AppAccess), S.settings::appaccessTitle, listOf(SAFETY)),
         SettingsSearchEntry("people", Page(SettingsPage.People), S.settings::peopleTitle, listOf(SAFETY)),
+        SettingsSearchEntry("trusted", Page(SettingsPage.Trusted), S.settings::trustedTitle, listOf(SAFETY)),
         SettingsSearchEntry("proactive", Page(SettingsPage.Proactive), S.design::proactiveTitle, listOf(ASSISTANT)),
         SettingsSearchEntry("proactive_apps", Page(SettingsPage.Proactive), S.design::proactiveAppsTitle, listOf(ASSISTANT, S.design::proactiveTitle)),
         SettingsSearchEntry("proactive_diag", Page(SettingsPage.ProactiveDiag), S.design::proactiveDiagTitle, listOf(APP, S.settings::developer), SettingsRequirement.Developer),

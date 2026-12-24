@@ -62,9 +62,13 @@ class ConfirmDecision(
     var outwardSite: String? = null
         private set
 
+    /** No card was shown, because the owner trusts Ezer with this person. What a card would have made visible is then checked. */
+    private var byTrust = false
+
     
     suspend fun judge(tool: String, args: JsonObject, origin: Origin): Decision {
         outwardSite = null
+        byTrust = false
         val policy = origin.policy
         val target = tools.gateTarget(tool)
         val aim = tools.interfaces.actionTarget(tools.declared(tool), args)
@@ -111,7 +115,7 @@ class ConfirmDecision(
             now
         }?.let { return it }
         approve(tool, checked, origin, hit, risk, fresh ?: snap, typing, seen) { AskWords.ofScreen(it, fresh ?: snap, typing) }?.let { return it }
-        if ((hit?.action == IrrevAction.send || hit?.action == IrrevAction.submit) && shown != null && !asksFirst) {
+        if ((hit?.action == IrrevAction.send || hit?.action == IrrevAction.submit) && shown != null && (!asksFirst || byTrust)) {
             val text = AskWords.written(shown, typing)
             outside(hit) { guard ->
                 guard.screen(shown, text, policy.usesGrant, message = hit.action == IrrevAction.send) ?: aim.now()?.takeIf { AskWords.written(it, typing) != text }?.let { Outside(AskWords.title(it.elements).orEmpty(), answered = false) }
@@ -184,6 +188,7 @@ class ConfirmDecision(
         val required = Decision.Required(asked, ask, taskWide, byMode)
         val gate = confirmations?.takeIf { policy.usesGrant } ?: return required.also { audit("required") }
         if (taskWide && ask?.let(gate::allowsForTask) == true) return null.also { audit("allowed") }
+        if (byMode && taskWide && gate.trusts(ask!!)) return null.also { byTrust = true; audit("allowed") }
         if (byMode && AskWords.oneField(screen) && gate.takeListed(ask!!, screen)) return null.also { audit("allowed") }
         // The model may have asked on its own before. That approval is checked against the screen, as in the other modes.
         val exact = ask?.takeIf { !byMode || hit == null || gate.granted == it }

@@ -913,3 +913,13 @@ preview_do_it:
   text: "Do it now"
 preview_do_it_text:
   text: "Do it now, for real."
+trust_title:
+  text: "You said yes to {name} in {app} {count, plural, one {# time} other {# times}}. Stop asking?"
+  args: { name: text, app: text }
+trust_body:
+  text: "Messages to {name} in this app then go out without a question, for 90 days. Everything else is still asked. You can take it back in Settings › Safety and privacy."
+  args: { name: text }
+trust_stop:
+  text: "Stop asking"
+trust_keep:
+  text: "Keep asking"
