@@ -51,6 +51,7 @@
     <string name="duration_s">%1$d s</string>
     <string name="duration_m_s">%1$d min %2$d s</string>
     <string name="timeline_title">How it went</string>
+    <string name="timeline_sources">Where the answer came from</string>
     <plurals name="timeline_total_steps">
         <item quantity="one">%1$d step</item>
         <item quantity="other">%1$d steps</item>

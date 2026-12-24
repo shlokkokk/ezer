@@ -82,11 +82,16 @@ data class TimelineHeader(
     val confirmedIds: Set<Int>? = null,
 )
 
+/** Which pages about a finished run have something to show. All false while it is still running. */
+data class TimelinePages(val report: Boolean = false, val replay: Boolean = false, val sources: Boolean = false)
+
 sealed interface TimelineUi {
     data object Loading : TimelineUi
     
     data object Expired : TimelineUi
-    data class Ready(val header: TimelineHeader, val steps: List<TimelineStep>) : TimelineUi
+    data class Ready(
+        val header: TimelineHeader, val steps: List<TimelineStep>, val pages: TimelinePages = TimelinePages(),
+    ) : TimelineUi
 
     companion object {
         val EXPIRED_TEXT: String get() = tr(R.string.timeline_expired)
@@ -133,8 +138,16 @@ class RunTimelineViewModel(
             usedMemory = resolveMemory(events.filterIsInstance<RunEvent.MemoryUsed>().lastOrNull()?.ids.orEmpty()),
             metrics = metrics,
         )
-        return TimelineUi.Ready(header, steps(events, toolLabels::label))
+        return TimelineUi.Ready(header, steps(events, toolLabels::label), if (header.running) TimelinePages() else pages(events))
     }
+
+    private fun pages(events: List<RunEvent>) = TimelinePages(
+        report = true,
+        replay = TaskReportViewModel.playbackSteps(events).any { step ->
+            step.frames.any { frame -> screen(frame.screenshotId)?.length()?.let { it > 0 } == true }
+        },
+        sources = events.filterIsInstance<RunEvent.Sources>().lastOrNull()?.items.orEmpty().isNotEmpty(),
+    )
 
     fun screen(screenshotId: Int): File? = store.screen(runId, screenshotId)
 
