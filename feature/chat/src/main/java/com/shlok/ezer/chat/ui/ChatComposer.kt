@@ -114,6 +114,8 @@ internal fun Composer(
     
     mainModel: MainModelUi = MainModelUi(),
     onMainModel: () -> Unit = {},
+    approval: ApprovalUi = ApprovalUi(),
+    onApproval: () -> Unit = {},
     onResetMainModel: () -> Unit = {},
     editRequest: Int = 0,
     
@@ -232,7 +234,7 @@ internal fun Composer(
                 val canSend = if (editing != null) EditableMessageParts.canSave(editing.originalGoal, text)
                 else AttachTray.canSend(text, attachments, importing)
                 val chipShown = mainModel.available && mainModel.label != null && (mainModel.override != null || mainModel.fallback)
-                val oneLine = !fieldFocused && text.isEmpty() && attachments.isEmpty() && quote == null && editing == null && !chipShown
+                val oneLine = !fieldFocused && text.isEmpty() && attachments.isEmpty() && quote == null && editing == null && !chipShown && !approval.labelled
                 ComposerLayout(oneLine, reduceMotion, Modifier.weight(1f)) {
                     Box(Modifier.fillMaxWidth()) {
                         val converting = vState is HoldToTalk.State.Converting
@@ -277,7 +279,8 @@ internal fun Composer(
                                 Icon(EzerIcons.Plus, label, Modifier.size(20.dp), tint = c.ink)
                             }
                         }
-                        MainModelChip(mainModel, onClick = onMainModel, onReset = onResetMainModel, Modifier.padding(start = 2.dp))
+                        MainModelChip(mainModel, onClick = onMainModel, onReset = onResetMainModel, Modifier.padding(start = 2.dp).weight(1f, fill = false))
+                        ApprovalChip(approval, onApproval, Modifier.padding(horizontal = 6.dp))
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (vh != null) {
@@ -328,8 +331,8 @@ private fun ComposerLayout(oneLine: Boolean, reduceMotion: Boolean, modifier: Mo
     )
     androidx.compose.ui.layout.Layout(content, modifier) { ms, cs ->
         val w = cs.maxWidth
-        val lead = ms[1].measure(cs.copy(minWidth = 0, minHeight = 0))
         val trail = ms[2].measure(cs.copy(minWidth = 0, minHeight = 0))
+        val lead = ms[1].measure(cs.copy(minWidth = 0, minHeight = 0, maxWidth = (w - trail.width).coerceAtLeast(0)))
         val row = maxOf(lead.height, trail.height, EzerSize.IconButton.roundToPx())
         val twoStart = 14.dp.roundToPx()
         val twoEnd = 8.dp.roundToPx()

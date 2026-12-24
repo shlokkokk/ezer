@@ -6,6 +6,7 @@ object SettingsFocusKey {
     const val ACCESSIBILITY = "accessibility"
     const val SHIZUKU = "shizuku"
     const val WIRELESS = "wireless_debugging"
+    const val APPROVAL = "approval"
     const val SPLASH_SKIP = "splash_skip"
     const val LOCK_SCREEN_TASKS = "lock_screen_tasks"
     const val LOCK_SCREEN_CREDENTIAL = "lock_screen_credential"
@@ -47,6 +48,7 @@ object SettingsFocusKey {
         ACCESSIBILITY,
         SHIZUKU,
         WIRELESS,
+        APPROVAL,
         SPLASH_SKIP,
         APPEARANCE,
         ACCENT_COLOR,

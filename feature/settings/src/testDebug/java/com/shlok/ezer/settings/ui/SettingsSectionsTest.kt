@@ -22,6 +22,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.shlok.ezer.contracts.AccessibilityState
+import com.shlok.ezer.core.action.ApprovalMode
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.settings.Problem
 import com.shlok.ezer.settings.SystemStatus
@@ -138,7 +139,20 @@ class SettingsSectionsTest {
 
     @Test fun appLooks() { show { AppSettings(summaries, "English", onBack = {}, onOpenPage = {}, onOpenAbout = {}, tools = tools) }; looks("app-light") }
 
-    @Test fun safetyLooks() { show { SafetySettings("1 to fix" to ValueTone.Warn, blockedApps = 2, onBack = {}, onOpenPage = {}) }; looks("safety-light") }
+    @Test fun safetyLooks() { show { SafetySettings("1 to fix" to ValueTone.Warn, blockedApps = 2, onBack = {}, onOpenPage = {}, approval = ApprovalMode.Balanced) }; looks("safety-light") }
+
+    @Test fun askingLessIsConfirmedAndAskingMoreIsNot() {
+        val picked = mutableListOf<ApprovalMode>()
+        show { SafetySettings(null, blockedApps = 0, onBack = {}, onOpenPage = {}, approval = ApprovalMode.Balanced, onApproval = { picked += it }) }
+        compose.onNodeWithTag("approval-Autonomous").performClick()
+        compose.onNodeWithTag("confirm-no").performClick()
+        assertEquals(emptyList<ApprovalMode>(), picked)
+        compose.onNodeWithTag("approval-Autonomous").performClick()
+        compose.onNodeWithTag("approval-yes").performClick()
+        compose.onNodeWithTag("approval-Ask").performClick()
+        compose.onNodeWithTag("approval-Balanced").performClick()
+        assertEquals(listOf(ApprovalMode.Autonomous, ApprovalMode.Ask), picked)
+    }
 
     @Test fun connectionsLooks() { show { ConnectionsSettings(summaries, onBack = {}, onOpenPage = {}) }; looks("connections-light") }
 

@@ -173,6 +173,7 @@ class ChatViewModel(
     internal val workspaceResolver: WorkspaceResolver? = null,
     
     internal val mainModels: MainModelCatalog? = null,
+    internal val approvals: com.shlok.ezer.settings.ApprovalPrefs? = null,
     
     desk: DeskChatDeps? = null,
 ) {
@@ -254,23 +255,17 @@ class ChatViewModel(
     private val materializedMainChoices = mutableSetOf<String>()
 
     internal fun refreshMainModel() {
+        refreshApproval()
         val catalog = mainModels
         if (catalog == null) {
             _ui.update { it.copy(mainModel = MainModelUi()) }
             return
         }
         val id = _ui.value.conversationId
-        val saved = when {
-            store.hasPendingMainChoice(id) -> store.pendingMainChoice(id)
-            id != null && (id in materializedMainChoices || store.exists(id)) -> runCatching { store.settings(id).main }.getOrNull()
-            else -> null
-        }
+        val chosen = chatSettings(id)
+        val saved = chosen?.main
         val usable = catalog.usable(saved)
-        val effort = when {
-            store.hasPendingMainChoice(id) -> store.pendingSettings(id)?.effort
-            id != null && (id in materializedMainChoices || store.exists(id)) -> runCatching { store.settings(id).effort }.getOrNull()
-            else -> null
-        }
+        val effort = chosen?.effort
         val global = catalog.globalLabel()
         val options = catalog.options()
         val model = MainModelUi(
@@ -289,6 +284,14 @@ class ChatViewModel(
     }
 
     
+    /** What this chat chose for itself, also before its first message is saved. */
+    internal fun chatSettings(id: String?): ConversationSettings? = when {
+        store.hasPendingMainChoice(id) -> store.pendingSettings(id)
+        id != null && (id in materializedMainChoices || store.exists(id)) -> runCatching { store.settings(id) }.getOrNull()
+        else -> null
+    }
+
+    
     fun chooseMainModel(choice: ModelChoice?) {
         val catalog = mainModels ?: return
         if (choice != null && catalog.usable(choice) == null) return
@@ -302,7 +305,7 @@ class ChatViewModel(
         updateSettings { it.copy(effort = effort) }
     }
 
-    private fun updateSettings(change: (ConversationSettings) -> ConversationSettings) {
+    internal fun updateSettings(change: (ConversationSettings) -> ConversationSettings) {
         val id = _ui.value.conversationId
         if (id != null && (id in materializedMainChoices || store.exists(id))) {
             if (!store.setSettings(id, change(store.settings(id)))) return
@@ -397,6 +400,7 @@ class ChatViewModel(
         scope.launch { activeConversations.collect { live.fillGoal() } }
         scope.launch { summarizing.collect { set -> _ui.update { ui -> ui.copy(exchanges = ui.exchanges.map { session.withSummarizing(it, set) }) } } }
         mainModels?.let { catalog -> scope.launch { catalog.changes.collect { refreshMainModel() } } }
+        approvals?.let { prefs -> scope.launch { prefs.changes().collect { refreshApproval() } } }
         sharedDrafts?.readAll()?.forEach { draft ->
             drafts.update { it + (draft.conversationId to ComposerDraft(input = draft.text,
                 attachments = session.sharedAttachments(draft), sharedDraft = draft)) }

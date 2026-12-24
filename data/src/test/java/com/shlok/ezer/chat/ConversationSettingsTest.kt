@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat
 
+import com.shlok.ezer.core.action.ApprovalMode
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.settings.ModelChoice
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -54,6 +55,23 @@ class ConversationSettingsTest {
         assertEquals("low", s.runReasoningEffort("draft"))
         assertTrue(s.setSettings(id, ConversationSettings(ModelChoice.Model("cfg-1"))))
         assertNull(ConversationStore(dir).runReasoningEffort(id))
+    }
+
+    @Test fun theWayToAskRoundTripsAndDamagedMeansAsking() {
+        val dir = tmp.newFolder("c")
+        val s = store(dir)
+        val id = s.newConversation()
+        assertNull(s.runApproval(id))
+        for (mode in ApprovalMode.entries) {
+            assertTrue(s.setSettings(id, ConversationSettings(approval = mode)))
+            assertEquals(mode, ConversationStore(dir).runApproval(id))
+        }
+        for (damaged in listOf("\"Later\"", "7", "{}")) {
+            File(dir, "$id.settings.json").writeText("""{"approval":$damaged}""")
+            assertEquals(damaged, ApprovalMode.Ask, ConversationStore(dir).runApproval(id))
+        }
+        s.setPendingSettings("draft", ConversationSettings(approval = ApprovalMode.Ask))
+        assertEquals("A choice before the first message counts", ApprovalMode.Ask, s.runApproval("draft"))
     }
 
     @Test fun followingSettingsDeletesTheSidecarWithoutWritingADefault() {

@@ -467,6 +467,10 @@ source_trigger:
   text: "Scheduled task"
 model_chip_follow:
   text: "Default"
+approval_sheet_title:
+  text: "When Ezer asks in this chat"
+approval_sheet_note:
+  text: "Asking more counts right away. Asking less counts from the next task."
 model_sheet_title:
   text: "Main model for this chat"
 model_sheet_note:

@@ -188,6 +188,7 @@ fun ChatScreen(
     var showExport by rememberSaveable(ui.conversationId) { mutableStateOf(false) }
     var showPlus by rememberSaveable { mutableStateOf(false) }
     var showMainModel by rememberSaveable(ui.conversationId) { mutableStateOf(false) }
+    var showApproval by rememberSaveable(ui.conversationId) { mutableStateOf(false) }
     var showThinking by rememberSaveable(ui.conversationId) { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -485,7 +486,7 @@ fun ChatScreen(
             editing = ui.editing,
             onCancelEdit = leaveEdit,
             mainModel = ui.mainModel,
-            onMainModel = { showMainModel = true },
+            onMainModel = { showMainModel = true }, approval = ui.approval, onApproval = { showApproval = true },
             onResetMainModel = { vm.chooseMainModel(null) },
             voice = voice,
             onVoiceText = { vm.input(HoldToTalk.join(vm.ui.value.input, it)) },
@@ -533,6 +534,7 @@ fun ChatScreen(
                 onDismiss = { showMainModel = false },
             )
         }
+        if (showApproval) ApprovalSheet(ui.approval, onPick = vm::chooseApproval, onDismiss = { showApproval = false })
         if (showThinking) {
             ThinkingLevelDialog(ui = ui.mainModel, onPick = vm::chooseReasoningEffort, onDismiss = { showThinking = false })
         }
@@ -543,6 +545,7 @@ fun ChatScreen(
                 mainModel = ui.mainModel,
                 onMainModel = { showPlus = false; showMainModel = true },
                 onThinking = { showPlus = false; showThinking = true },
+                approval = ui.approval, onApproval = { showPlus = false; showApproval = true },
                 onDismiss = { showPlus = false },
                 onPicked = { uris ->
                     vm.attach(uris, ui.conversationId)

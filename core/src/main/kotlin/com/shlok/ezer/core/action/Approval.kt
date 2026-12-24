@@ -41,7 +41,10 @@ sealed interface Approval {
     data object Deny : Approval
 }
 
-/** How often Ezer asks before it acts. It only ever concerns the tasks of the owner, and never what is paid. */
+/**
+ * How often Ezer asks before it acts. It only ever concerns the tasks of the owner, and never what is paid.
+ * In order from the one that asks most to the one that asks least: [TaskApproval] compares them.
+ */
 enum class ApprovalMode {
     /** Asks before anything leaves the phone, is deleted or cannot be undone. */
     Ask,
@@ -50,7 +53,18 @@ enum class ApprovalMode {
     Balanced,
 
     /** Asks before paying and does the rest, in tasks the owner started on the phone. All other tasks stay as in [Balanced]. */
-    Autonomous,
+    Autonomous;
+
+    companion object {
+        /** Nothing saved is the usual way. Something nobody can read means asking, never doing more than was chosen. */
+        fun saved(name: String?): ApprovalMode = if (name == null) Balanced else entries.firstOrNull { it.name == name } ?: Ask
+    }
+}
+
+/** The mode of one task. What [now] says when it becomes stricter counts at once, and never more freedom than there was at the start. */
+class TaskApproval(private val now: () -> ApprovalMode) : ApprovalSettings {
+    private val start = now()
+    override fun mode(): ApprovalMode = minOf(start, now())
 }
 
 object ApprovalPolicy {

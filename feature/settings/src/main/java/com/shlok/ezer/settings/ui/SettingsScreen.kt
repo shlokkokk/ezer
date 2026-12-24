@@ -203,6 +203,8 @@ fun SettingsScreen(
     var language by remember { mutableStateOf(AppLanguage.tag(context)) }
     var speed by remember { mutableStateOf(flags.speedFlags()) }
     val deviceDirectories = remember { com.shlok.ezer.settings.DeviceDirectoryStore.get(context) }
+    val approvals = remember { com.shlok.ezer.settings.ApprovalPrefs.get(context) }
+    val approval by remember { approvals.changes() }.collectAsStateWithLifecycle(remember { approvals.mode() })
     val blockedApps = remember { com.shlok.ezer.settings.AppAccessStore.of(context).state }.collectAsStateWithLifecycle().value.blocked.size
     val envVars = remember { com.shlok.ezer.settings.EnvVarStore.get(context) }
     val showDeveloper = com.shlok.ezer.platform.AppInfo.of(context).detailedTraces
@@ -276,6 +278,7 @@ fun SettingsScreen(
             permissions = permissionsSummary(status), blockedApps = blockedApps, onBack = back,
             onOpenPage = ::open,
             scrollState = pageScrolls.of(SettingsPage.Safety),
+            approval = approval, onApproval = approvals::setMode,
         )
         // Links to the former "Advanced" page end here, where its rows are now.
         SettingsPage.App, SettingsPage.Advanced -> AppSettings(

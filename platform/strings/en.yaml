@@ -121,6 +121,26 @@ confirm_about:
 confirm_content:
   text: "Content: {content}"
   args: { content: text }
+approval_title:
+  text: "When Ezer asks"
+approval_ask:
+  text: "Ask first"
+approval_ask_about:
+  text: "Shows you each message, post or deletion before it happens. Example: asks before it sends “On my way”."
+approval_balanced:
+  text: "Balanced"
+approval_balanced_about:
+  text: "Does what you asked. Asks before calls, uninstalling and clearing data. Example: sends “On my way” right away."
+approval_autonomous:
+  text: "On its own"
+approval_autonomous_about:
+  text: "Also calls and uninstalls without asking, in tasks you start here. Example: “Call Mum” rings right away."
+approval_autonomous_question:
+  text: "Let Ezer work on its own?"
+approval_autonomous_body:
+  text: "It calls people and removes apps without asking when a task needs it, and that can’t always be undone. It still asks before paying. Tasks on a schedule or from other apps keep asking."
+approval_autonomous_yes:
+  text: "Allow"
 confirm_people:
   text: "{count, plural, one {# message} other {# messages}}: {names}"
   args: { count: count, names: text }

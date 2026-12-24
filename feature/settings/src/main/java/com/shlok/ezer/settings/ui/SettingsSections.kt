@@ -2,7 +2,16 @@ package com.shlok.ezer.settings.ui
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
+import com.shlok.ezer.contracts.SettingsFocusKey
+import com.shlok.ezer.core.action.ApprovalMode
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.ui.components.ApprovalRows
+import com.shlok.ezer.ui.components.focusHighlightTarget
+import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.core.cap.sandbox.SandboxStatus
 import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
 import com.shlok.ezer.ui.components.GroupLabel
@@ -136,7 +145,14 @@ internal fun SafetySettings(
     onBack: () -> Unit,
     onOpenPage: (SettingsPage) -> Unit,
     scrollState: ScrollState = rememberScrollState(),
+    approval: ApprovalMode? = null,
+    onApproval: (ApprovalMode) -> Unit = {},
 ) = PageScaffold(S.settings.sectionSafety, onBack, scrollState = scrollState) {
+    approval?.let {
+        GroupLabel(S.platform.approvalTitle, Modifier.focusHighlightTarget(SettingsFocusKey.APPROVAL))
+        GroupCard { ApprovalRows(it, onApproval) }
+        Text(S.settings.approvalNote, Modifier.padding(vertical = 8.dp), style = EzerType.Caption, color = EzerTheme.colors.ink3)
+    }
     GroupCard {
         ListRow(EzerIcons.Shield, S.settings.permissions, S.settings.permissionsRowSub, first = true, onClick = { onOpenPage(SettingsPage.Permissions) }) {
             permissions?.let { (value, tone) -> RowValue(value, tone) }

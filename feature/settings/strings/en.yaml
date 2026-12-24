@@ -1269,6 +1269,8 @@ section_connections_sub:
   text: "Telegram, other AIs, MCP servers"
 section_safety:
   text: "Safety and privacy"
+approval_note:
+  text: "Ezer always asks before it pays. A chat can have its own choice: tap + in the chat."
 section_safety_sub:
   text: "What Ezer may see and use"
 section_app:
