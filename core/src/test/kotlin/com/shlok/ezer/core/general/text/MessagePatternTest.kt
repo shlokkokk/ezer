@@ -1,9 +1,9 @@
-package com.shlok.ezer.core.text
+package com.shlok.ezer.core.general.text
 
-import com.shlok.ezer.core.text.MessagePattern.Part.Count
-import com.shlok.ezer.core.text.MessagePattern.Part.Plural
-import com.shlok.ezer.core.text.MessagePattern.Part.Value
-import com.shlok.ezer.core.text.MessagePattern.Part.Words
+import com.shlok.ezer.core.general.text.MessagePattern.Part.Count
+import com.shlok.ezer.core.general.text.MessagePattern.Part.Plural
+import com.shlok.ezer.core.general.text.MessagePattern.Part.Value
+import com.shlok.ezer.core.general.text.MessagePattern.Part.Words
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

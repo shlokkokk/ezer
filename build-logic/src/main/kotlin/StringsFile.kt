@@ -1,4 +1,4 @@
-import com.shlok.ezer.core.text.MessagePattern
+import com.shlok.ezer.core.general.text.MessagePattern
 import org.snakeyaml.engine.v2.api.LoadSettings
 import org.snakeyaml.engine.v2.api.lowlevel.Compose
 import org.snakeyaml.engine.v2.common.ScalarStyle

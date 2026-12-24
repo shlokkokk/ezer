@@ -7,7 +7,7 @@ kotlin {
 }
 
 // The message syntax has one implementation. It checks the English texts at build time, and language packs on the phone.
-kotlin.sourceSets.main { kotlin.srcDir("../core/src/main/kotlin/com/shlok/ezer/core/text") }
+kotlin.sourceSets.main { kotlin.srcDir("../core/src/main/kotlin/com/shlok/ezer/core/general/text") }
 
 // compileOnly: the root build already loads these plugins, and a second copy would clash.
 dependencies {

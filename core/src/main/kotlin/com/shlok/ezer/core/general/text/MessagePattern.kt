@@ -1,4 +1,4 @@
-package com.shlok.ezer.core.text
+package com.shlok.ezer.core.general.text
 
 /**
  * A text with places for values, in the part of the ICU message syntax that Ezer allows: `{name}` and
