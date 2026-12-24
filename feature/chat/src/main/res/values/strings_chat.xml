@@ -11,6 +11,7 @@
     <string name="share_draft_replace_body">This shared content will replace your current draft.</string>
     <string name="chat_working_on">Working in %1$s</string>
     <string name="chat_working">Working</string>
+    <string name="chat_not_found">This chat no longer exists</string>
     <string name="share_draft_failed">Couldn’t add this share to the conversation</string>
     <string name="chat_wait_unlock">Waiting for you to unlock</string>
     <string name="chat_placeholder_answer">Answer Ezer’s question</string>

@@ -441,6 +441,8 @@ class ChatViewModel(
     fun projectDeleteImpact(projectId: String): ProjectDeleteImpact = chats.projectDeleteImpact(projectId)
     fun deleteProject(projectId: String) = chats.deleteProject(projectId)
     fun openConversation(id: String) = chats.openConversation(id)
+
+    fun openRequested(id: String): Boolean = chats.openRequested(id)
     fun newConversation(projectId: String? = null) = chats.newConversation(projectId)
     fun currentRunning(): Boolean = chats.currentRunning()
     fun deleteImpact(id: String): DeleteImpact = chats.deleteImpact(id)

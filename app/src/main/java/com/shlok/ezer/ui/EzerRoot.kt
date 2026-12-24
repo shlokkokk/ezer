@@ -235,7 +235,7 @@ internal fun EzerRoot(
     val mirrors by app.updateMirrors.mirrors.collectAsState()
     LaunchedEffect(requestedConversation) {
         if (requestedConversation != null) {
-            app.chat.openConversation(requestedConversation)
+            app.chat.openRequestedOrTell(context, requestedConversation)
             nav.reset()
             onConversationOpened()
         }
