@@ -83,6 +83,7 @@ import com.shlok.ezer.strings.device
 import com.shlok.ezer.strings.settings
 
 private const val SHIZUKU_SETUP_GUIDE_URL = "https://shizuku.rikka.app/guide/setup/"
+private const val SHIZUKU_SITE_URL = "https://shizuku.rikka.app/"
 
 @Composable
 fun SettingsScreen(
@@ -325,12 +326,14 @@ fun SettingsScreen(
                         .setPrimaryClip(android.content.ClipData.newPlainText(PhoneSetupCopy.USB_TITLE, usbCommand))
                     context.showNotice(PhoneSetupCopy.USB_COPIED)
                 },
-                onGrantShizuku = {
-                    if (!shellManager.shizuku.openGrantPermissionOrApp(context)) {
-                        slots.onOpenUrl(SHIZUKU_SETUP_GUIDE_URL)
-                    }
-                },
-                onOpenShizukuGuide = { slots.onOpenUrl(SHIZUKU_SETUP_GUIDE_URL) },
+                shizukuActions = ShizukuActions(
+                    onGet = { slots.onOpenUrl(SHIZUKU_SITE_URL) },
+                    onOpen = { if (!shellManager.shizuku.openShizukuApp(context)) slots.onOpenUrl(SHIZUKU_SETUP_GUIDE_URL) },
+                    onWirelessDebugging = { onFix(Fix.OpenWirelessDebugging) },
+                    onAllow = { if (!shellManager.shizuku.openGrantPermissionOrApp(context)) slots.onOpenUrl(SHIZUKU_SETUP_GUIDE_URL) },
+                    onRetry = { onFix(Fix.RetryPhoneHelper) },
+                    onGuide = { slots.onOpenUrl(SHIZUKU_SETUP_GUIDE_URL) },
+                ),
                 onOpenRoot = { open(SettingsPage.Root) },
                 splashSkip = splashSkip,
                 onSplashSkip = { flags.setSplashSkip(it); splashSkip = it },
