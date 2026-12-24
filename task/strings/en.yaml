@@ -426,3 +426,10 @@ person_text:
   args: { text: text }
 person_nobody:
   text: "None of these"
+person_always:
+  text: "You chose to be asked before every message. When this plan runs you may not be there. May it write to {names} without asking?"
+  args: { names: text }
+person_always_yes:
+  text: "Always allow"
+person_always_no:
+  text: "Ask me each time"

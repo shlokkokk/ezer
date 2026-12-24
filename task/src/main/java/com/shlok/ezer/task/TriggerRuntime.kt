@@ -160,6 +160,9 @@ object TriggerRuntime {
 
     @Synchronized fun list(context: Context): List<TriggerDefinition> = store(context).all()
 
+    /** The plan that started the run with this key, as it is now. */
+    @Synchronized fun plan(context: Context, key: String): TriggerDefinition? = store(context).run { windows().firstOrNull { it.key == key }?.let { get(it.triggerId) } }
+
     
     @Synchronized fun failureStreakBefore(context: Context, key: String): Int = com.shlok.ezer.core.trigger.failureStreakBefore(store(context).windows(), key)
 

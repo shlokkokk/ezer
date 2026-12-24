@@ -670,6 +670,12 @@ Nothing was sent. The user was asked who "{{said}}" is and gave the answer in th
 ## person.elsewhere
 Nothing was sent: this is somebody else. By "{{said}}" the user means {{meant}}. Open that chat, by the number when there is one, look at the title, write the text there and send it. Clear the text you left here. In your answer, call the chat exactly what the app calls it.
 
+## plan.people
+The user settled whom this task writes to or calls: {{people}}. Nobody else with a similar name is meant. When there is a number, open the chat by the number if the app can do that, instead of searching for the name.
+
+## plan.people_open
+The plan is saved, but it is not settled who the names in notChosen are: they are not in the contacts, or the user did not pick one. Tell the user, and say they can choose the person in the plan under Scheduled tasks. If nobody chooses, the message is not sent when the plan runs and the user is asked then.
+
 ## root.denied
 su refused to run the command: root access for Ezer was denied or taken back in the root manager. Do not try again; tell the user, or do the task without root.
 

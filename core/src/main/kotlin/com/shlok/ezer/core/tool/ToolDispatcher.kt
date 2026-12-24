@@ -120,7 +120,9 @@ class ToolDispatcher internal constructor(
     
     val utterances: UserUtterances? get() = ctx.config.utterances
 
-    internal val persons: PersonGuard? = ctx.config.people?.let { p -> PersonGuard(p, { utterances?.all.orEmpty() }, { utterances?.before.orEmpty() }, { ctx.ask }) }
+    internal val persons: PersonGuard? = ctx.config.people?.let { p -> PersonGuard(p, { utterances?.all.orEmpty() }, { utterances?.before.orEmpty() }, ctx.config.runSpec?.people.orEmpty()) { ctx.ask } }.also { ctx.persons = it }
+
+    internal val sendsAllowed: Boolean get() = ctx.config.runSpec?.sendsAllowed == true
 
     fun recipient(name: String, args: JsonObject): Recipient? = registry.declared(name)?.recipient(args)
 

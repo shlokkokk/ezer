@@ -96,6 +96,9 @@ internal class ToolContext(
     var sub: SubActions? = null
     
     var ask: AskPort? = null
+
+    /** Settles whom a new plan writes to. */
+    var persons: com.shlok.ezer.core.person.PersonGuard? = null
     
     var selfNotifies = 0
     

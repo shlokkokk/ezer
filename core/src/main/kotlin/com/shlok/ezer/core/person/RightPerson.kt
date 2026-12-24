@@ -118,6 +118,12 @@ object RightPerson {
         return if (owners.size == 1) PersonCheck.Wrong(asked, owners.single()) else PersonCheck.Unclear(asked, listOf(here), similar = true)
     }
 
+    /** Everybody who goes by the words of [said]. */
+    fun called(said: String, people: List<Person>): List<Person> = words(said).let { part -> if (part.isEmpty()) emptyList() else people.filter { words(it.name).has(part) } }
+
+    /** People whose name is almost [said]. */
+    fun nearly(said: String, people: List<Person>): List<Person> = words(said).firstOrNull()?.let { s -> people.filter { close(s, words(it.name)) }.take(MOST) }.orEmpty()
+
     fun isNumber(line: String): Boolean = line.none(Char::isLetter) && digits(line).length >= 5
 
     /** A number the user gave as the one to write to, not one that is part of what to say. */

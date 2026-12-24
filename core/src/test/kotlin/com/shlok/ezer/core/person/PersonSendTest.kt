@@ -68,6 +68,7 @@ class PersonSendTest {
         override fun question(said: String, similar: Boolean, text: String) = "Which $said? $text"
         override fun option(person: Person) = person.name
         override val nobody = "None of these"
+        override fun alwaysSend(people: List<Person>) = Triple("Always?", "Yes", "No")
     }
 
     private var seq = 0
@@ -121,6 +122,31 @@ class PersonSendTest {
         l.answerInput("Pari -")
         advanceUntilIdle(); run.await()
         assertEquals(emptyList<String>(), s.sentTo)
+    }
+
+    private val dash = Person("Pari -", listOf("+91 91234 56789"), "2")
+    private fun plan(people: List<Person>, allowed: Boolean = false) = RunSpec(RunId("r"), "say hello to pari", "c",
+        provenance = RunProvenance(RunOrigin.Trigger, Attendance.Unattended), people = people, sendsAllowed = allowed)
+
+    @Test fun aPlanThatKnowsThePersonNeverStopsToAsk() = runTest {
+        val s = Chat("Pari -"); val spec = plan(listOf(dash))
+        answering(loop(FakeModel(call("phone_observe"), send(), answerReply("Done")), s, ApprovalMode.Balanced, spec), spec = spec)
+        assertEquals(listOf("Pari -"), s.sentTo)
+    }
+
+    @Test fun aPlanNeverWritesToTheOtherOne() = runTest {
+        val s = Chat("Pari"); val spec = plan(listOf(dash)); val m = FakeModel(call("phone_observe"), send(), answerReply("Not sent"))
+        answering(loop(m, s, ApprovalMode.Autonomous, spec), spec = spec)
+        assertEquals(emptyList<String>(), s.sentTo)
+        assertTrue(m.lastAnswer(), "Pari -, +91 91234 56789" in m.lastAnswer())
+    }
+
+    @Test fun aPlanAllowedOnceWritesInAskFirstWithoutAsking() = runTest {
+        for (allowed in listOf(true, false)) {
+            val s = Chat("Pari -"); val spec = plan(listOf(dash), allowed)
+            answering(loop(FakeModel(call("phone_observe"), send(), answerReply("Done")), s, ApprovalMode.Ask, spec), spec = spec)
+            assertEquals(if (allowed) listOf("Pari -") else emptyList(), s.sentTo)
+        }
     }
 
     @Test fun withNobodyThereNothingIsSent() = runTest {

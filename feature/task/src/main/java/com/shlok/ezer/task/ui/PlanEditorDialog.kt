@@ -253,6 +253,11 @@ fun PlanEditorDialog(
                             }
                         }
 
+                        if (!draft.reminder) {
+                            val editorContext = LocalContext.current
+                            val asksFirst = remember { com.shlok.ezer.chat.approvalMode(editorContext, original?.threadId ?: newThreadId) == com.shlok.ezer.core.action.ApprovalMode.Ask }
+                            PlanPeopleField(draft, asksFirst) { draft = it }
+                        }
                         GroupLabel(S.task.plansTime)
                         GroupCard {
                             Column(Modifier.padding(14.dp)) {

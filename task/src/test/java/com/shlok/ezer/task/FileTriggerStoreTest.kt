@@ -25,6 +25,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FileTriggerStoreTest {
+    @Test fun whomAPlanWritesToSurvivesARestart() {
+        val file = Files.createTempDirectory("trigger-people").resolve("triggers.json").toFile()
+        val dash = com.shlok.ezer.core.person.Person("Pari -", listOf("+91 91234 56789"), "2")
+        val plan = TriggerDefinition("plan", "thread", "text pari and ved", 1_000_000, people = listOf(dash), openPeople = listOf("ved"), sendsAllowed = true)
+        FileTriggerStore(file).upsert(plan)
+        assertEquals(plan, FileTriggerStore(file).get("plan"))
+        assertEquals("Opening and saving it in the editor keeps them", listOf(plan.people, plan.openPeople, plan.sendsAllowed),
+            editedTrigger(plan.toPlanDraft(), plan, "x", "x", 0).let { listOf(it.people, it.openPeople, it.sendsAllowed) })
+    }
+
     @Test fun savingTextKeepsTheDelayedStartOfDailyAndWeeklyReminders() {
         val now = Instant.parse("2026-12-14T08:00:00Z").toEpochMilli()
         val early = Instant.parse("2026-12-14T09:00:00Z").toEpochMilli()

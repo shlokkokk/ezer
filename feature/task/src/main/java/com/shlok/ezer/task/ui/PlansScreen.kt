@@ -245,15 +245,19 @@ private fun PlanRow(plan: TriggerDefinition, title: String, last: TriggerWindow?
     val subtitle = plan.conditionGoal?.let {
         (if (plan.notifyWhen == ConditionNotify.EachTimeMet) S.task.plansConditionEach(condition = it, schedule = repeat) else S.task.plansCondition(condition = it, schedule = repeat))
     } ?: repeat
-    val shownSubtitle = listOfNotNull(miniApp?.let { S.task.miniappPlanBelongs(app = it) }, subtitle).joinToString(" · ")
+    val to = (plan.people.map { it.name } + plan.openPeople).takeIf { it.isNotEmpty() }?.let { S.task.plansToNames(names = it.joinToString(S.data.listSep)) }
+    val shownSubtitle = listOfNotNull(miniApp?.let { S.task.miniappPlanBelongs(app = it) }, to, subtitle).joinToString(" · ")
     val c = EzerTheme.colors
+    val choose = plan.enabled && plan.openPeople.isNotEmpty()
     val detailColor = when {
+        choose -> c.warn
         last?.state == TriggerWindowState.Delivered -> c.ok
         last?.state == TriggerWindowState.Failed -> c.bad
         !plan.enabled && last?.state == TriggerWindowState.Unknown -> c.warn
         else -> c.ink3
     }
     val detail = when {
+        choose -> S.task.plansToChoose
         last != null -> lastResult(plan, last, is24Hour)
         !plan.enabled -> status
         else -> S.task.plansNeverRun

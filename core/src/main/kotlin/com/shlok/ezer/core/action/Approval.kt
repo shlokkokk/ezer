@@ -26,6 +26,9 @@ fun interface ApprovalSettings {
     
     fun mode(): ApprovalMode
 
+    /** The user wants to see every message before it goes out. */
+    val asksFirst: Boolean get() = mode() == ApprovalMode.Ask
+
     companion object {
         
         val BALANCED = ApprovalSettings { ApprovalMode.Balanced }

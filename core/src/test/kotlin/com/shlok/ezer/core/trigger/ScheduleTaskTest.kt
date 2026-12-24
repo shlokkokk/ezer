@@ -2,6 +2,7 @@ package com.shlok.ezer.core.trigger
 
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.model.Part
+import com.shlok.ezer.core.person.Person
 import com.shlok.ezer.core.run.Attendance
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunOrigin
@@ -52,6 +53,41 @@ class ScheduleTaskTest {
         val newCondition = EditingAdmin(plan)
         edit(newCondition, """{"op":"edit","triggerId":"plan","condition":"always"}""")
         assertEquals(null, newCondition.plan.preauthorizedCallNumber)
+    }
+
+    private object Contacts : com.shlok.ezer.core.person.PeoplePort {
+        override suspend fun contacts() = listOf(Person("Mom", listOf("+91 95555 55555"), "7"))
+        override fun remembered(said: String, app: String) = null
+        override fun remember(said: String, app: String, chosen: com.shlok.ezer.core.person.Chosen) = Unit
+        override fun question(said: String, similar: Boolean, text: String) = "Which $said?"
+        override fun option(person: Person) = person.name
+        override val nobody = "None"
+        override fun alwaysSend(people: List<Person>) = Triple("Always?", "Yes", "No")
+    }
+
+    @Test fun aPlanIsSavedWithItsPeopleAndSaysWhoIsOpen() = runBlocking {
+        var saved: TriggerDefinition? = null
+        val tools = toolDispatcher(FakeScreen(), conversationId = "conversation", scheduleTrigger = { saved = it; Scheduled(true) },
+            utterances = com.shlok.ezer.core.learn.memory.UserUtterances(), people = Contacts)
+        val r = tools.execute(Part.ToolCall("c", "schedule_task",
+            """{"goal":"text mom and ved good night","to":["mom","ved"],"repeatAt":"23:00"}"""), ActionPass()).content
+        assertEquals(listOf("Mom"), saved!!.people.map { it.name })
+        assertEquals(listOf("ved"), saved!!.openPeople)
+        assertFalse(saved!!.sendsAllowed)
+        assertTrue(r.toString(), "Mom, +91 95555 55555" in r.toString() && "people_note" in r)
+    }
+
+    @Test fun anotherGoalOrOtherPeopleTakeBackWhatWasAllowed() = runBlocking {
+        val mom = Person("Mom", listOf("+91 95555 55555"), "7")
+        val plan = TriggerDefinition("plan", "conversation", "text mom good night", Long.MAX_VALUE, calendarTime = "09:00", calendarZone = "UTC",
+            people = listOf(mom), sendsAllowed = true)
+        suspend fun edit(json: String) = EditingAdmin(plan).also { admin ->
+            toolDispatcher(FakeScreen(), conversationId = "conversation", scheduleAdmin = admin,
+                utterances = com.shlok.ezer.core.learn.memory.UserUtterances(), people = Contacts).execute(Part.ToolCall("e", "schedule_task", json), ActionPass())
+        }.plan
+        edit("""{"op":"edit","triggerId":"plan","repeatAt":"10:00"}""").let { assertEquals(listOf(mom) to true, it.people to it.sendsAllowed) }
+        edit("""{"op":"edit","triggerId":"plan","goal":"text mom to pay"}""").let { assertEquals(listOf(mom) to false, it.people to it.sendsAllowed) }
+        edit("""{"op":"edit","triggerId":"plan","to":[]}""").let { assertEquals(emptyList<Person>() to false, it.people to it.sendsAllowed) }
     }
 
     @Test fun partialEditUsesTheLatestPlanAndKeepsAnUnchangedCalendarStart() = runBlocking {

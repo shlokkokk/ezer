@@ -105,7 +105,7 @@ internal suspend fun TaskRun.assembleAgent(a: RunAssembly, m: RunModels, ph: Run
         inputTimeoutMs = TaskService.INPUT_TIMEOUT_MS,
         confirmations = ConfirmationGate(),
         approvals = com.shlok.ezer.core.action.TaskApproval { com.shlok.ezer.chat.approvalMode(service, conversationId) },
-        deskNote = brief,
+        deskNote = brief ?: com.shlok.ezer.core.general.peopleNote(runSpec.people),
         deskWords = withContext(Dispatchers.IO) {
             val store = com.shlok.ezer.contracts.ConversationOps.of(service)
             store.deskParent(conversationId)?.let { parent ->

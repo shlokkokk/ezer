@@ -6,9 +6,9 @@ import com.shlok.ezer.core.tool.AskPort
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-/** [Go]: this chat is the right one. [chose]: the user was asked just now, with the whole text in front of them. */
+/** [Go]: this chat is the right one. [Go.chose]: the user was asked just now, with the whole text in front of them. [Go.planned]: it is one of the plan. */
 sealed interface PersonVerdict {
-    data class Go(val chose: Boolean = false) : PersonVerdict
+    data class Go(val chose: Boolean = false, val planned: Boolean = false) : PersonVerdict
     data class Elsewhere(val said: String, val meant: Person) : PersonVerdict
     data class Unknown(val said: String, val people: List<Person>, val answer: String?) : PersonVerdict
 }
@@ -18,7 +18,7 @@ sealed interface PersonVerdict {
  * from the names alone, in every approval mode. See [RightPerson].
  */
 internal class PersonGuard(private val port: PeoplePort, private val words: () -> List<String>, private val earlier: () -> List<String>,
-    private val ask: () -> AskPort?) {
+    private val plan: List<Person> = emptyList(), private val ask: () -> AskPort?) {
     private var contacts: List<Person>? = null
     private val seen = LinkedHashMap<String, LinkedHashSet<String>>()
     private val chosen = HashMap<Pair<String, String>, Person>()
@@ -73,6 +73,7 @@ internal class PersonGuard(private val port: PeoplePort, private val words: () -
         val user = if (RightPerson.said(title, now) == null) earlier().filter { RightPerson.said(title, listOf(it)) != null }.ifEmpty { now } else now
         val known = known(title, user, app)
         val here = Person(title, listOfNotNull(number))
+        planned(here, RightPerson.said(title, user), known)?.let { return it }
         when (val first = RightPerson.check(title, user, known, { chosen[it to app] }, number)) {
             PersonCheck.Fits -> {
                 val said = RightPerson.said(title, user)
@@ -94,6 +95,35 @@ internal class PersonGuard(private val port: PeoplePort, private val words: () -
                 return if (RightPerson.isAt(person, here) && proved(person, here, known)) PersonVerdict.Go(chose = true) else PersonVerdict.Elsewhere(first.said, person)
             }
         }
+    }
+
+    /** What the plan says about this chat. Null when it says nothing, as for a group the task also names. */
+    private fun planned(here: Person, said: String?, known: List<Person>): PersonVerdict? {
+        if (plan.isEmpty()) return null
+        if (plan.any { RightPerson.isAt(it, here) && proved(it, here, known) }) return PersonVerdict.Go(planned = true)
+        val meant = said?.let { RightPerson.called(it, plan).firstOrNull() }
+            // A number without a name can belong to any name in the task, and a chat the task does not name must be of the plan.
+            ?: plan.firstOrNull { RightPerson.isNumber(it.name) }
+            ?: plan.first().takeIf { said == null && known.any { p -> p.contact != null && RightPerson.isAt(p, here) } }
+        return meant?.let { PersonVerdict.Elsewhere(said ?: here.name, it) }
+    }
+
+    /** In a mode where every message is asked about, nobody may be there to answer when a plan runs. */
+    suspend fun mayAlwaysSend(people: List<Person>): Boolean {
+        val (question, yes, no) = port.alwaysSend(people)
+        return ask()?.awaitAnswer(question, listOf(yes, no))?.trim() == yes
+    }
+
+    /** Who is meant by [said] in a plan that is being made. Null when that stays open. */
+    suspend fun settle(said: String): Person? {
+        val people = all()
+        if (RightPerson.isNumber(said)) return people.filter { it.has(said) }.let { o -> o.singleOrNull()?.copy(numbers = listOf(said.trim())) ?: Person(said.trim(), listOf(said.trim())) }
+        val fits = RightPerson.called(said, people)
+        fits.singleOrNull()?.let { return it }
+        val near = fits.ifEmpty { RightPerson.nearly(said, people) }.ifEmpty { return null }
+        val lines = near.associateBy(port::option)
+        val answer = ask()?.awaitAnswer(port.question(said, fits.isEmpty(), ""), lines.keys.toList() + port.nobody)?.trim() ?: return null
+        return lines[answer] ?: named(answer, near) ?: answer.takeIf { RightPerson.isNumber(it) }?.let { Person(it, listOf(it)) }
     }
 
     /** An answer in the user's own words counts when it can only be one of them. "1" is the first line, as in a chat channel. */

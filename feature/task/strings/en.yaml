@@ -702,3 +702,27 @@ plans_delete_body:
   critical: true
 recommendations_reset_title:
   text: "Clear all saved tasks?"
+plans_to:
+  text: "To"
+plans_to_hint:
+  text: "Name or number"
+plans_to_foot:
+  text: "Only needed when the task writes to or calls somebody. If a name fits several people, this one is meant."
+plans_to_names:
+  text: "To {names}"
+  args: { names: text }
+plans_to_choose:
+  text: "Choose who"
+plans_to_remove:
+  text: "Remove {name}"
+  args: { name: text }
+plans_to_allow:
+  text: "Show my contacts"
+plans_to_allow_sub:
+  text: "A number works without this"
+plans_to_nobody:
+  text: "Nobody with this name in your contacts. Type the number instead."
+plans_to_always:
+  text: "Send without asking"
+plans_to_always_sub:
+  text: "You chose to be asked before every message. This plan may write to these people anyway."

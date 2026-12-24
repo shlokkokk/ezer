@@ -57,6 +57,7 @@ internal object ScheduleTask : AgentTool {
             listOf("create", "list", "edit", "pause", "resume", "delete", "run_now", "reschedule")),
         "triggerId" to str("Plan ID returned by list or create; required for edit/pause/resume/delete/run_now/reschedule."),
         "goal" to str("What to do when the time arrives."),
+        "to" to strArray("Everybody this task will write to or call: each name or number exactly as the user said it. Required whenever the task sends a message or calls. The phone looks them up now and asks the user when several fit, so that nothing is unclear when the task runs. For edit, [] removes them.", 20),
         "at" to str("Optional first time as ISO 8601 with timezone. Required on create unless repeatAt or repeatTimes is given."),
         "intervalMinutes" to int("Repeat interval in minutes. For edit only, 0 clears the interval and makes it a one-time plan.", 0, 525600),
         "repeatAt" to str("Daily local clock HH:mm, e.g. 09:00. Alternative to repeatTimes. For edit only, an empty string clears calendar repetition."),
@@ -90,6 +91,7 @@ internal object ScheduleTask : AgentTool {
                         put("id", plan.id); put("threadId", plan.threadId); put("goal", plan.goal); put("enabled", plan.enabled)
                         put("nextAtMs", plan.nextAtMs); put("nextAt", Instant.ofEpochMilli(plan.nextAtMs).toString())
                         plan.reminderText?.let { put("reminder", it) }
+                        PlanPeople(plan.people, plan.openPeople, plan.sendsAllowed).list(this)
                         plan.intervalMs?.let { put("intervalMinutes", it / 60_000) }
                         if (plan.calendarTimes.isNotEmpty()) {
                             put("repeatTimes", buildJsonArray { plan.calendarClocks().forEach { add(JsonPrimitive(it)) } })
@@ -116,13 +118,19 @@ internal object ScheduleTask : AgentTool {
             })
             val id = a.str("triggerId") ?: return ToolExecution(okObj { put("changed", false); put("reason", "missing_trigger_id") })
             if (op == "edit") {
-                val edited = try { admin.edit(thread, id) { current -> editedPlan(a, current) } } catch (e: PlanValidationException) {
+                val people = PlanPeople.settle(a.strList("to", 0, 20, itemMax = 80), ctx)
+                val edited = try { admin.edit(thread, id) { current ->
+                    // What the user allowed was for the old text and the old people.
+                    editedPlan(a, current).let { p -> if (p.goal == current.goal && people == null) p else p.copy(sendsAllowed = people?.allowed == true) }
+                        .let { p -> if (people == null) p else p.copy(people = people.people, openPeople = people.open) }
+                } } catch (e: PlanValidationException) {
                     return ToolExecution(okObj { put("changed", false); put("reason", "invalid_plan"); put("detail", e.reason.name) })
                 } ?: return ToolExecution(okObj { put("changed", false); put("reason", "plan_not_found") })
                 val updated = edited.plan
                 val saved = edited.scheduled
                 return ToolExecution(committed = true, content = okObj {
                     put("changed", true); put("triggerId", id); put("enabled", updated.enabled)
+                    people?.report(this)
                     put("goal", updated.goal)
                     updated.reminderText?.let { put("reminder", it) }
                     listOfNotNull(
@@ -216,9 +224,11 @@ internal object ScheduleTask : AgentTool {
         val create = ctx.config.scheduleTrigger ?: return ToolExecution(okObj {
             put("scheduled", false); put("reason", "unavailable")
         })
-        val saved = create(trigger)
+        val people = if (reminder == null) PlanPeople.settle(a.strList("to", 0, 20, itemMax = 80), ctx) else null
+        val saved = create(people?.let { trigger.copy(people = it.people, openPeople = it.open, sendsAllowed = it.allowed) } ?: trigger)
         return ToolExecution(committed = true, content = okObj {
             put("scheduled", true); put("triggerId", trigger.id); put("atMs", at)
+            people?.report(this)
             if (!saved.onTime) {
                 put("exactAlarm", false)
                 put("userNotified", saved.userNotified)

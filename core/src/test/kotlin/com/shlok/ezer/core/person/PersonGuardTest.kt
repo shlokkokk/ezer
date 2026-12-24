@@ -20,6 +20,7 @@ class PersonGuardTest {
         override fun question(said: String, similar: Boolean, text: String) = "Which $said? $text"
         override fun option(person: Person) = listOfNotNull(person.name, person.numbers.firstOrNull()).joinToString(" · ")
         override val nobody = "None of these"
+        override fun alwaysSend(people: List<Person>) = Triple("Always?", "Yes", "No")
     }
 
     private val questions = mutableListOf<Pair<String, List<String>>>()
@@ -90,6 +91,38 @@ class PersonGuardTest {
         assertEquals(PersonVerdict.Go(), g.check(chat("Pari"), "hi", true))
         g.saw(listOf(list("+91 98765 43210")))
         assertEquals("The other one was opened since", PersonVerdict.Elsewhere("pari", twin), g.check(chat("Pari"), "hi", true))
+    }
+
+    private fun planned(phone: Phone, task: String, vararg people: Person) = PersonGuard(phone, { listOf(task) }, { emptyList() }, people.toList()) { null }
+
+    @Test fun aPlanDecidesOnlyAboutItsPeople() = runTest {
+        val phone = Phone(listOf(pari, dash, Person("Mom", listOf("+91 95555 55555"), "7")))
+        val g = planned(phone, "text pari hi, tell mom too, and post it in Family", dash)
+        assertEquals(PersonVerdict.Go(planned = true), g.check(chat("Pari -"), "hi", false))
+        assertEquals(PersonVerdict.Elsewhere("pari", dash), g.check(chat("Pari"), "hi", false))
+        assertEquals("Named in the task and only one", PersonVerdict.Go(), g.check(chat("Mom"), "hi", false))
+        assertEquals("A group the task names", PersonVerdict.Go(), g.check(chat("Family"), "hi", false))
+        assertEquals("A contact nobody spoke of", PersonVerdict.Elsewhere("Mom", dash), planned(phone, "say hi", dash).check(chat("Mom"), "hi", false))
+    }
+
+    @Test fun aPlanWithOnlyANumberGoesOnlyToThatNumber() = runTest {
+        val to = Person("+91 97777 77777", listOf("+91 97777 77777"))
+        val g = planned(Phone(listOf(Person("Ved", listOf("+91 96666 66666"), "4"))), "text ved good night", to)
+        assertEquals(PersonVerdict.Elsewhere("ved", to), g.check(chat("Ved"), "hi", false))
+        assertEquals(PersonVerdict.Go(planned = true), g.check(chat("+91 97777 77777"), "hi", false))
+    }
+
+    @Test fun whoAPlanMeansIsSettledWhenItIsMade() = runTest {
+        val phone = Phone(listOf(pari, dash, Person("Mom", listOf("+91 95555 55555"), "7")))
+        assertEquals("Mom", guard(phone, "").settle("mom")?.name)
+        assertEquals("No question for one that fits", 0, questions.size)
+        assertEquals(dash, guard(phone, "") { it[1] }.settle("pari"))
+        assertEquals(null, guard(phone, "") { "None of these" }.settle("pari"))
+        assertEquals("Nobody there", null, guard(phone, "").settle("pari"))
+        assertEquals("Almost", "Mom", guard(phone, "") { it[0] }.settle("mum")?.name)
+        assertEquals("Not in the contacts", null, guard(phone, "").settle("ved"))
+        assertEquals("Mom", guard(phone, "").settle("95555 55555")?.name)
+        assertEquals(Person("+91 97777 77777", listOf("+91 97777 77777")), guard(phone, "").settle("+91 97777 77777"))
     }
 
     @Test fun nothingIsAskedWhereNobodyCanAnswer() = runTest {

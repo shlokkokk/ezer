@@ -188,10 +188,11 @@ internal suspend fun TaskRun.assemblePrompt(a: RunAssembly, priorTurns: List<Tur
     val personaLabel = if (persona != null && (personaLayer != null || assistant != PersonaPrompt.DEFAULT_NICKNAME)) {
         Redactor.text("${persona.name} · v${persona.revision}")
     } else null
+    val plan = triggerWindowKey?.let { TriggerRuntime.plan(service, it) }
     val runSpec = RunSpec(RunId(key), goal, conversationId,
         priorTurns,
         provenance, if (conditionCheck) setOf("web", "sandbox") else null, readOnly = conditionCheck,
-        preauthorizedCallNumber = preauthorizedCallNumber,
+        preauthorizedCallNumber = preauthorizedCallNumber, people = plan?.people.orEmpty(), sendsAllowed = plan?.sendsAllowed == true,
         miniappScope = miniappScope.takeIf { !conditionCheck }, miniappFeed = miniappFeed.takeIf { !conditionCheck },
         guest = guest, replay = !env.evalHooks.skipReplay)
     return RunPrompt(userScreens, basePrompt, personaLabel, runSpec)

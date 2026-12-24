@@ -67,7 +67,7 @@ class ConfirmDecision(
         tools.recipient(tool, checked)?.let { to ->
             person(Irreversible(IrrevAction.send, to.number)) { guard ->
                 guard.check(to.number, to.app, to.text, policy.usesGrant).also {
-                    if (it == PersonVerdict.Go(chose = true)) (words ?: tools.approvalRisk(tool, checked)?.ask)?.let { ask -> confirmations?.allowExactly(ask) }
+                    if (it.allowsText()) (words ?: tools.approvalRisk(tool, checked)?.ask)?.let { ask -> confirmations?.allowExactly(ask) }
                 }
             }?.let { return it }
         }
@@ -90,11 +90,9 @@ class ConfirmDecision(
         if (hit?.action == IrrevAction.send && shown != null) person(hit) { guard ->
             val text = AskWords.written(shown, typing)
             val first = guard.check(shown, text, policy.usesGrant)
-            if (first != PersonVerdict.Go(chose = true)) return@person first
             // The user may have taken minutes to answer: another chat can be open by now.
-            val now = aim.now()?.let { guard.check(it, text, mayAsk = false) } ?: first
-            // The question showed the whole text, so the answer is also the yes to this message.
-            if (asksFirst && now is PersonVerdict.Go) confirmations?.allowOnce(AskWords.ofScreen(hit, shown, typing))
+            val now = if (first != PersonVerdict.Go(chose = true)) first else aim.now()?.let { guard.check(it, text, mayAsk = false) } ?: first
+            if (asksFirst && first.allowsText() && now is PersonVerdict.Go) confirmations?.allowOnce(AskWords.ofScreen(hit, shown, typing))
             now
         }?.let { return it }
         approve(tool, checked, origin, hit, risk, fresh ?: snap, typing, seen) { AskWords.ofScreen(it, fresh ?: snap, typing) }?.let { return it }
@@ -112,6 +110,9 @@ class ConfirmDecision(
     
     private suspend fun person(hit: Irreversible, check: suspend (PersonGuard) -> PersonVerdict): Decision? =
         if (!provenance.ownerTask) null else tools.persons?.let { check(it) }?.takeIf { it !is PersonVerdict.Go }?.let { Decision.WrongPerson(hit, it) }
+
+    /** The question about the person showed the whole text, so its answer is also the yes. For a plan the user may have given it beforehand. */
+    private fun PersonVerdict.allowsText() = this is PersonVerdict.Go && (chose || planned && tools.sendsAllowed)
 
     
     private fun ownApp(tool: String, args: JsonObject, screen: ScreenSnapshot?): Boolean {

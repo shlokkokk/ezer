@@ -212,8 +212,8 @@ class AgentLoop(
     internal val utterances get() = tools.utterances
 
     internal val user = UserExchange(tools, confirmations, confirmTimeoutMs, inputTimeoutMs, { utterances }, { _state.value = it }, ::emit, ::now, copyName)
-    
     internal val askPort = object : AskPort {
+        override val asksFirst get() = approvals.asksFirst
         override suspend fun awaitAnswer(prompt: String, options: List<String>?) = user.awaitAnswer(prompt, options).also { _state.value = gateState }
     }
     init { tools.ctx.ask = askPort }
