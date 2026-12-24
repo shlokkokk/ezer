@@ -63,6 +63,7 @@ class ScheduleTaskTest {
         override fun option(person: Person) = person.name
         override val nobody = "None"
         override fun alwaysSend(people: List<Person>) = Triple("Always?", "Yes", "No")
+        override fun outside(to: String, text: String) = Triple("Outside?", "Yes", "No")
     }
 
     @Test fun aPlanIsSavedWithItsPeopleAndSaysWhoIsOpen() = runBlocking {

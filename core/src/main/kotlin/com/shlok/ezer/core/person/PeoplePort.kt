@@ -21,6 +21,9 @@ interface PeoplePort {
 
     /** The question whether a plan may write to [people] without asking each time, then its yes and its no. */
     fun alwaysSend(people: List<Person>): Triple<String, String, String>
+
+    /** The question whether [text] may go [to] somebody the user never named, then its yes and its no. */
+    fun outside(to: String, text: String): Triple<String, String, String>
 }
 
 /** [among]: everybody who fitted when the user chose. Somebody new who fits means asking again. */

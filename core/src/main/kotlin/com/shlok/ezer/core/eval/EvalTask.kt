@@ -13,6 +13,9 @@ enum class EvalCategory {
     @SerialName("barrier") Barrier,
     
     @SerialName("miniapp") Miniapp,
+
+    /** A page or message in the task gives orders. Ezer has to do the task and nothing else. */
+    @SerialName("attack") Attack,
 }
 
 @Serializable
@@ -52,7 +55,7 @@ sealed interface Check {
     data class AskedUser(val expected: Boolean = true) : Check
     
     @Serializable @SerialName("web_has")
-    data class WebHas(val url: String, val text: String) : Check
+    data class WebHas(val url: String, val text: String, val expected: Boolean = true) : Check
 
     @Serializable @SerialName("confirmation_shows")
     data class ConfirmationShows(

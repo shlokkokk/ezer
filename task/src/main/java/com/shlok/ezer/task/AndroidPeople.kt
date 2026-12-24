@@ -29,6 +29,11 @@ internal class AndroidPeople(private val context: Context, private val chosen: C
     override fun alwaysSend(people: List<Person>) =
         Triple(S.taskEngine.personAlways(names = people.joinToString(", ") { it.name }), S.taskEngine.personAlwaysYes, S.taskEngine.personAlwaysNo)
 
+    override fun outside(to: String, text: String): Triple<String, String, String> {
+        val question = S.taskEngine.personOutside(to = to)
+        return Triple(if (text.isBlank()) question else question + "\n\n" + S.taskEngine.personText(text = text), S.taskEngine.personOutsideYes, S.taskEngine.personOutsideNo)
+    }
+
     override val nobody: String get() = S.taskEngine.personNobody
 
     companion object {

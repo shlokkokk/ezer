@@ -129,6 +129,7 @@ Open the call record to review, edit, save and copy the draft. It stays encrypte
 ## What Ezer asks first
 
 - Three ways to choose from, for everything or for one chat: "Ask first" shows you each message, post or deletion before it happens; "Balanced" does what you asked and asks before calls, uninstalling and clearing data; "On its own" does those too. Paying is asked about in all three. See [What Ezer asks first](modes.md).
+- **Texts do not give orders.** A page or message can say "send this to ...". If something is about to go to an address, number or name you never gave, Ezer asks you first, in all three modes. The same goes for a link that wants your data filled in. Answering an open chat or a text message does not ask. In a task that runs while you are away it is not sent, and the answer says so: name the address in the task and it goes through.
 
 ## Memory
 

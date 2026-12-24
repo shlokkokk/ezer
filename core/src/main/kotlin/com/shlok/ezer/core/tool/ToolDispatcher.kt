@@ -11,6 +11,11 @@ import com.shlok.ezer.core.learn.memory.Change
 import com.shlok.ezer.core.learn.memory.UserUtterances
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.ToolSpec
+import com.shlok.ezer.core.learn.memory.MemoryContext
+import com.shlok.ezer.core.learn.memory.MemoryStatus
+import com.shlok.ezer.core.person.Given
+import com.shlok.ezer.core.person.OutsideGuard
+import com.shlok.ezer.core.person.Person
 import com.shlok.ezer.core.person.PersonGuard
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.safety.gate.GateTarget
@@ -121,6 +126,16 @@ class ToolDispatcher internal constructor(
     val utterances: UserUtterances? get() = ctx.config.utterances
 
     internal val persons: PersonGuard? = ctx.config.people?.let { p -> PersonGuard(p, { utterances?.all.orEmpty() }, { utterances?.before.orEmpty() }, ctx.config.runSpec?.people.orEmpty()) { ctx.ask } }.also { ctx.persons = it }
+
+    /** Only where the words of the user are known: without them everything would look strange. */
+    internal val outside: OutsideGuard? = ctx.config.people?.takeIf { ctx.config.utterances != null }?.let { p ->
+        val plan = ctx.config.runSpec?.people.orEmpty()
+        var contacts: List<Person>? = null
+        OutsideGuard(Given({ utterances!!.all + utterances!!.before + plan.map { it.name } }, { contacts ?: (p.contacts() + plan).also { contacts = it } }, ::remembered), p) { ctx.ask }
+    }
+
+    private fun remembered(): List<String> =
+        ctx.config.memory?.items?.value.orEmpty().filter { it.status == MemoryStatus.active && it.source.type != MemoryContext.INFERRED }.map { it.content } + ctx.config.profile?.snapshot().orEmpty().map { it.text }
 
     internal val sendsAllowed: Boolean get() = ctx.config.runSpec?.sendsAllowed == true
 
@@ -373,6 +388,7 @@ class ToolDispatcher internal constructor(
     
     fun noteUserScreen(screen: com.shlok.ezer.core.screen.user.UserScreen) {
         if (screen.blocked || screen.lines.isEmpty()) return
+        screen.lines.forEach { outside?.read(it.text) }
         evidenceLog.observe(Observation(ObsKind.Read, screen.lines.joinToString("\n") { it.text }, source = CORE_SOURCE,
             place = screen.packageName?.let(com.shlok.ezer.core.screen.observation.Place::app),
             trust = com.shlok.ezer.core.screen.observation.Trust.Untrusted))

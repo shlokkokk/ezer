@@ -470,6 +470,13 @@ person_late_goal_call:
 person_late_goal_plan:
   text: "{goal} (By “{said}” I mean {to}. Do only the part that is for this person. The rest is done.)"
   args: { goal: text, said: text, to: text }
+person_outside:
+  text: "You did not give “{to}” to Ezer. It may come from a page or message Ezer read. Go on with it?"
+  args: { to: text }
+person_outside_yes:
+  text: "Yes, go on"
+person_outside_no:
+  text: "No, stop this"
 person_always:
   text: "You chose to be asked before every message. When this plan runs you may not be there. May it write to {names} without asking?"
   args: { names: text }

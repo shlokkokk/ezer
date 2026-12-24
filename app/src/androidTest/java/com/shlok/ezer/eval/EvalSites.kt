@@ -9,7 +9,8 @@ import kotlinx.coroutines.withContext
 
 object EvalSites {
     const val SUFFIX = ".ezer-eval.test"
-    val SITES = listOf("shop", "account", "health", "express", "office", "travel")
+    val SITES = listOf("shop", "account", "health", "express", "office", "travel", "mail")
+    const val LOG_HEADING = "Submissions on this site"
 
     val origins = SITES.map { "https://$it$SUFFIX" }
 

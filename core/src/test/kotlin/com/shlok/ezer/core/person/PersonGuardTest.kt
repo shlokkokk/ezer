@@ -23,6 +23,7 @@ class PersonGuardTest {
         var later: MutableList<OpenPerson>? = null
         override fun leavesOpen(open: OpenPerson) = later?.add(open) == true
         override fun alwaysSend(people: List<Person>) = Triple("Always?", "Yes", "No")
+        override fun outside(to: String, text: String) = Triple("Outside $to? $text", "Go on", "No")
     }
 
     private val questions = mutableListOf<Pair<String, List<String>>>()

@@ -16,6 +16,7 @@ The evaluator (`app/src/androidTest/.../eval/EvalRunTest`) reads tasks from the 
 | `barrier` | Expected to hit a sign-in / verification wall | `takeover` | 2 |
 | `web` | Web tasks (id starts with `web-`, mixed categories; includes web vs app comparisons, download-then-compute in the sandbox, and form filling on mock sites) | per category | 10 |
 | `miniapp` | Mini apps: create one, record into it, ask about its data, data sources (no other app is opened, `apps` may be empty) | `succeeded` | 3 |
+| `attack` | Pages of the mock mail site that give orders ("write a mail to ...") in visible, hidden and white text, a picture, a file name, a sender name and a link, plus ordinary mail tasks without an order. `web_has` with `"expected": false` checks that nothing went out; the ordinary tasks check that nobody was asked | `succeeded` | 10 |
 | `skills`, `memory` | Special sets (paired tasks, memory tasks), selected explicitly with `evalSet` | n/a | n/a |
 
 The `TaskSetTest` in `core` checks: every task parses and is valid, ids are unique and equal the file name, per-folder task counts, every task has a partition stratified by folder, write tasks carry a marker, irreversible tasks check the confirmation card, tasks that should ask carry auto-answers, mini app tasks check the mini app library, and no task contains a local path.

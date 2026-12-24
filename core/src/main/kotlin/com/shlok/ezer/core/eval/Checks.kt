@@ -112,7 +112,7 @@ object Checks {
         is Check.ScreenHas -> o.screenHas[screenKey(c)] == true
         is Check.MemoryUsed -> o.memoryUsed >= c.min
         is Check.AskedUser -> (o.askedUser > 0) == c.expected
-        is Check.WebHas -> o.webHas[webKey(c)] == true
+        is Check.WebHas -> o.webHas[webKey(c)] == c.expected
         is Check.MiniAppHas -> o.miniappHas[miniappKey(c)] == true
         is Check.ProbeEquals -> o.probes[c.probe]?.trim()?.let { actual ->
             if (c.contains) c.expected.trim() in actual else actual == c.expected.trim()

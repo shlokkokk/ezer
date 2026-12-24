@@ -13,6 +13,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import com.shlok.ezer.core.tool.Verb
+import com.shlok.ezer.core.person.Outside
+import com.shlok.ezer.core.person.OutsideGuard
 import com.shlok.ezer.core.person.PersonGuard
 import com.shlok.ezer.core.person.PersonVerdict
 import com.shlok.ezer.core.run.RunProvenance
@@ -38,6 +40,9 @@ sealed interface Decision {
 
     /** It is not certain that this goes to the person the user means. */
     data class WrongPerson(val hit: Irreversible, val verdict: PersonVerdict) : Decision
+
+    /** It would go somewhere only a text spoke of, not the user. */
+    data class OutsideTarget(val hit: Irreversible, val outside: Outside) : Decision
 }
 
 class ConfirmDecision(
@@ -62,6 +67,7 @@ class ConfirmDecision(
         val aim = tools.interfaces.actionTarget(tools.declared(tool), args)
         val checked = aim.args
         if (ownApp(tool, args, aim.aimed)) return Decision.OwnApp
+        outside(Irreversible(IrrevAction.other, tool)) { it.link(checked, policy.usesGrant) }?.let { return it }
         val asksFirst = provenance.ownerTask && approvals.mode() == ApprovalMode.Ask
         val words = if (asksFirst) tools.askFirst(tool, checked) else null
         tools.recipient(tool, checked)?.let { to ->
@@ -72,8 +78,11 @@ class ConfirmDecision(
             }?.let { return it }
         }
         ApprovalPolicy.declared(tools.approvalRisk(tool, checked), words)?.let { declared ->
-            return approve(tool, checked, origin, null, declared, null, null, null) { words ?: AskWords.ofTool(tools.label(tool) ?: tool, tool, checked) }
-                ?: Decision.Clear
+            approve(tool, checked, origin, null, declared, null, null, null) { words ?: AskWords.ofTool(tools.label(tool) ?: tool, tool, checked) }?.let { return it }
+            // A card has shown where it goes. Without one, the user has to have named it.
+            val to = tools.recipient(tool, checked)
+            if (!declared.level.outward || declared.quiet || asksFirst || cards(declared)) return Decision.Clear
+            return outside(Irreversible(IrrevAction.send, to?.number ?: tool)) { it.tool(to?.number, checked, to?.text.orEmpty(), policy.usesGrant) } ?: Decision.Clear
         }
         if (confirmations == null && !policy.judgeWithoutGate && !asksFirst) return Decision.Clear
         val verb = tools.verb(tool)
@@ -96,6 +105,12 @@ class ConfirmDecision(
             now
         }?.let { return it }
         approve(tool, checked, origin, hit, risk, fresh ?: snap, typing, seen) { AskWords.ofScreen(it, fresh ?: snap, typing) }?.let { return it }
+        if ((hit?.action == IrrevAction.send || hit?.action == IrrevAction.submit) && shown != null && !asksFirst) {
+            val text = AskWords.written(shown, typing)
+            outside(hit) { guard ->
+                guard.screen(shown, text, policy.usesGrant) ?: aim.now()?.takeIf { AskWords.written(it, typing) != text }?.let { Outside(AskWords.title(it.elements).orEmpty(), answered = false) }
+            }?.let { return it }
+        }
         if (hit != null || !IrreversibleDetector.unresolved(target, checked, snap, fresh)) return Decision.Clear
         if (asksFirst && !policy.refuseUnresolved) {
             approve(tool, checked, origin, null, Risk(ActionRisk.Unknown), fresh ?: snap, typing, seen) { AskWords.ofUnknownSpot(fresh ?: snap) }?.let { return it }
@@ -110,6 +125,12 @@ class ConfirmDecision(
     
     private suspend fun person(hit: Irreversible, check: suspend (PersonGuard) -> PersonVerdict): Decision? =
         if (!provenance.ownerTask) null else tools.persons?.let { check(it) }?.takeIf { it !is PersonVerdict.Go }?.let { Decision.WrongPerson(hit, it) }
+
+    private suspend fun outside(hit: Irreversible, check: suspend (OutsideGuard) -> Outside?): Decision? =
+        if (!provenance.ownerTask) null else tools.outside?.let { check(it) }?.let { Decision.OutsideTarget(hit, it) }
+
+    /** Whether the user saw a card about this step, with all of it. */
+    private fun cards(risk: Risk) = ApprovalPolicy.decide(risk, provenance, approvals.mode()) == Approval.Ask
 
     /** The question about the person showed the whole text, so its answer is also the yes. For a plan the user may have given it beforehand. */
     private fun PersonVerdict.allowsText() = this is PersonVerdict.Go && (chose || planned && tools.sendsAllowed)

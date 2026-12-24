@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.action
 
+import com.shlok.ezer.core.person.Outside
 import com.shlok.ezer.core.person.PersonVerdict
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.safety.guard.GuardVerdict
@@ -43,6 +44,7 @@ fun ActionOutcome.execution(): ToolExecution = when (this) {
 
 internal object Refusals {
     const val PERSON = "person_unclear"
+    const val OUTSIDE = "outside_target"
     /** Marks a step held back only because the owner wants to be asked first. It has nothing to do with money. */
     const val ASK_FIRST = "ask_first"
 
@@ -96,6 +98,12 @@ internal object Refusals {
             }
             is PersonVerdict.Go -> error("nothing was refused")
         }
+    }
+
+    /** It would go somewhere the user never named, and they did not say yes to it. */
+    fun outside(o: Outside): JsonObject = buildJsonObject {
+        put("ok", false); put("error", OUTSIDE); put("to", o.to); put("executed", false); put("recoverable", true); put("counts_as_failure", false)
+        put("message", Feedback[if (o.answered) "outside.declined" else "outside.not_asked"])
     }
 
     /** The owner wants to be asked first. A single step shows the card by itself, so the model only has to do it alone, or again. */
