@@ -6,6 +6,7 @@ plugins {
 
 android {
     namespace = "com.shlok.ezer.design"
+    testFixtures { enable = true }
 }
 
 dependencies {
@@ -19,5 +20,9 @@ dependencies {
     implementation(libs.commonmark.ext.gfm.tables)
     implementation(libs.commonmark.ext.gfm.strikethrough)
     implementation(libs.zxing.core)
+    testFixturesImplementation(platform(libs.compose.bom))
+    testFixturesImplementation(libs.compose.ui)
+    testFixturesImplementation(libs.compose.ui.test.junit4)
+    testFixturesImplementation(libs.junit)
     testImplementation(testFixtures(project(":platform")))
 }

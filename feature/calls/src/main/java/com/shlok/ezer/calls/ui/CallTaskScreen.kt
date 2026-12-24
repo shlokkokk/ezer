@@ -1,5 +1,6 @@
 package com.shlok.ezer.calls.ui
 
+import com.shlok.ezer.ui.components.nameWhenEmpty
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.rememberScrollState
@@ -376,7 +377,7 @@ private fun CallFieldRow(
     val single = maxLines == 1
     CallFieldRowFrame(icon, value.isEmpty(), placeholder, single, error) {
         BasicTextField(
-            value, onValue, Modifier.fillMaxWidth().testTag(tag), enabled = enabled,
+            value, onValue, Modifier.fillMaxWidth().testTag(tag).nameWhenEmpty(value, placeholder), enabled = enabled,
             singleLine = single, minLines = minLines, maxLines = maxLines,
             textStyle = EzerType.Body.copy(color = EzerTheme.colors.ink, textDirection = TextDirection.Content),
             cursorBrush = SolidColor(EzerTheme.colors.accent),
@@ -440,7 +441,7 @@ private fun CallQuestionsField(
                         onPendingChange(parts.last())
                     }
                 },
-                modifier = Modifier.fillMaxWidth().testTag("call-task-questions"),
+                modifier = Modifier.fillMaxWidth().testTag("call-task-questions").nameWhenEmpty(pending, S.calls.taskQuestions),
                 enabled = enabled,
                 singleLine = true,
                 textStyle = EzerType.Body.copy(color = c.ink, textDirection = TextDirection.Content),
@@ -504,7 +505,7 @@ private fun CallFieldRow(
 ) {
     CallFieldRowFrame(icon, value.text.isEmpty(), placeholder, single = true, error, trailing, note) {
         BasicTextField(
-            value, onValue, Modifier.fillMaxWidth().testTag(tag), enabled = enabled, singleLine = true,
+            value, onValue, Modifier.fillMaxWidth().testTag(tag).nameWhenEmpty(value.text, placeholder), enabled = enabled, singleLine = true,
             textStyle = EzerType.Body.copy(color = EzerTheme.colors.ink, textDirection = TextDirection.Ltr),
             cursorBrush = SolidColor(EzerTheme.colors.accent),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),

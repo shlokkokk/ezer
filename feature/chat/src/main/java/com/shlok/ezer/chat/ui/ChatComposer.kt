@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.components.nameWhenEmpty
 import androidx.compose.foundation.layout.widthIn
 import com.shlok.ezer.ui.components.FieldBar
 import com.shlok.ezer.contracts.AttachmentFailure
@@ -242,7 +243,7 @@ internal fun Composer(
                         BasicTextField(
                             shownValue,
                             { v -> fieldValue = v; if (v.text != text) onText(v.text) },
-                            Modifier.fillMaxWidth().testTag("composer-field").focusRequester(field)
+                            Modifier.fillMaxWidth().testTag("composer-field").nameWhenEmpty(text, ChatCopy.placeholder(mode, hasHistory)).focusRequester(field)
                                 .alpha(if (converting) 0f else 1f)
                                 .onFocusChanged { fieldFocused = it.isFocused; onFieldFocusChanged(it.isFocused) },
                             textStyle = EzerType.Body.copy(color = c.ink, textDirection = TextDirection.Content),

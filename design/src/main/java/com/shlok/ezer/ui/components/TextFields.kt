@@ -1,5 +1,7 @@
 package com.shlok.ezer.ui.components
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -194,3 +196,7 @@ fun SecretToggle(revealed: Boolean, onToggle: () -> Unit, modifier: Modifier = M
         Icon(if (revealed) EzerIcons.EyeOff else EzerIcons.Eye, label, Modifier.size(18.dp), tint = EzerTheme.colors.ink3)
     }
 }
+
+/** An empty field shows its hint as a text of its own, so a screen reader needs it as the name of the field. */
+fun Modifier.nameWhenEmpty(value: CharSequence, hint: String): Modifier =
+    if (value.isEmpty()) semantics { contentDescription = hint } else this

@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui.models
 
+import com.shlok.ezer.ui.components.nameWhenEmpty
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -80,7 +81,7 @@ internal fun AccountIdField(f: AddForm, setAccountId: (String) -> Unit) {
             androidx.compose.foundation.text.BasicTextField(
                 value = f.accountId,
                 onValueChange = setAccountId,
-                modifier = Modifier.fillMaxWidth().testTag("setup-account-id"),
+                modifier = Modifier.fillMaxWidth().testTag("setup-account-id").nameWhenEmpty(f.accountId, S.settings.modelSetupAccountId),
                 singleLine = true,
                 textStyle = EzerType.Body.copy(color = c.ink, fontFamily = FontFamily.Monospace),
                 cursorBrush = androidx.compose.ui.graphics.SolidColor(c.accent),
@@ -134,7 +135,7 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
                     val accepted = com.shlok.ezer.core.model.ApiKeyText.accept(raw)
                     setApiKey(accepted.text)
                 },
-                modifier = Modifier.fillMaxWidth().testTag("setup-api-key"),
+                modifier = Modifier.fillMaxWidth().testTag("setup-api-key").nameWhenEmpty(f.apiKey, if (f.keyRequired) ModelSetupCopy.KEY_POOL_HINT else ModelSetupCopy.KEY_OPTIONAL),
                 minLines = 2,
                 maxLines = 5,
                 textStyle = EzerType.Body.copy(

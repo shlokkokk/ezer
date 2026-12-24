@@ -435,7 +435,7 @@ fun ListRow(
             CompositionLocalProvider(LocalRowSwitch provides rowSwitch.takeIf { onClick == null }) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(RowGap),
+                    horizontalArrangement = RowEnds,
                     content = trailing,
                 )
             }
@@ -445,7 +445,18 @@ fun ListRow(
 
 private val RowGap = 14.dp
 
+/** Below its title a value starts where the title does, and the arrow stays at the end. Next to the title there is nothing to spread. */
+private object RowEnds : Arrangement.Horizontal by Arrangement.SpaceBetween {
+    override val spacing = RowGap
+}
+
 private const val TrailingMaxFraction = 0.52f
+
+/** From this text size on, a long value goes below the title of its row. */
+private const val LARGE_TEXT = 1.3f
+
+/** The title keeps space below itself, which the value under it uses in part. */
+private val STACK_LIFT = 8.dp
 
 @Composable
 private fun RowSlots(
@@ -470,6 +481,19 @@ private fun RowSlots(
             val titleNeed = titleItem.maxIntrinsicWidth(Constraints.Infinity)
             val cap = ((avail * TrailingMaxFraction).roundToInt() - gapW).coerceAtLeast(0)
             val spare = (avail - gapW - titleNeed).coerceAtLeast(0)
+            // With large text a value next to the title would be cut off, so it goes below.
+            if (fontScale >= LARGE_TEXT && trailNeed > maxOf(cap, spare)) {
+                val below = loose.copy(minWidth = 0, maxWidth = avail)
+                val top = titleItem.measure(below.copy(minWidth = avail))
+                val bottom = trailItem!!.measure(below.copy(minWidth = avail))
+                val lift = STACK_LIFT.roundToPx()
+                val h = (top.height + bottom.height).coerceIn(constraints.minHeight, constraints.maxHeight)
+                return@Layout layout(constraints.maxWidth, h) {
+                    iconP?.placeRelative(0, (h - iconP.height) / 2)
+                    top.placeRelative(iconW, 0)
+                    bottom.placeRelative(iconW, top.height - lift)
+                }
+            }
             trailP = trailItem?.measure(loose.copy(maxWidth = trailNeed.coerceAtMost(maxOf(cap, spare))))
             val used = (trailP?.width ?: 0).let { if (it > 0) it + gapPx else 0 }
             val titleW = (avail - used).coerceAtLeast(0)
@@ -622,7 +646,7 @@ fun InputRow(
         Box(Modifier.weight(1f)) {
             if (value.isEmpty()) Text(placeholder, style = EzerType.Body, color = c.ink3, maxLines = 1)
             BasicTextField(
-                value, onChange, modifier.fillMaxWidth(), singleLine = true,
+                value, onChange, modifier.fillMaxWidth().nameWhenEmpty(value, label), singleLine = true,
                 textStyle = EzerType.Body.copy(color = c.ink, textDirection = androidx.compose.ui.text.style.TextDirection.Content),
                 cursorBrush = SolidColor(c.accent),
                 keyboardOptions = KeyboardOptions(keyboardType = keyboard, autoCorrectEnabled = false),

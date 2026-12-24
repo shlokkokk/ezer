@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui.models
 
+import com.shlok.ezer.ui.components.nameWhenEmpty
 import com.shlok.ezer.ui.components.rememberAsk
 import com.shlok.ezer.ui.components.Question
 import com.shlok.ezer.ui.components.keepsKeyboard
@@ -305,7 +306,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
                                         key = accepted.text
                                         notice = accepted.notice
                                     },
-                                    Modifier.fillMaxWidth().testTag("new-key"), singleLine = false, maxLines = 4,
+                                    Modifier.fillMaxWidth().testTag("new-key").nameWhenEmpty(key, ModelSetupCopy.KEY_POOL_HINT), singleLine = false, maxLines = 4,
                                     textStyle = EzerType.Body.copy(color = c.ink), cursorBrush = SolidColor(c.accent),
                                     visualTransformation = PasswordVisualTransformation(),
                                 )
@@ -391,7 +392,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
                                     newKeyText = accepted.text
                                     notice = accepted.notice
                                 },
-                                Modifier.fillMaxWidth().testTag("add-key-input"),
+                                Modifier.fillMaxWidth().testTag("add-key-input").nameWhenEmpty(newKeyText, S.settings.modelKeyHint),
                                 singleLine = false,
                                 maxLines = 5,
                                 textStyle = EzerType.Body.copy(

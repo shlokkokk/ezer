@@ -1,5 +1,6 @@
 package com.shlok.ezer.ui.viewer
 
+import com.shlok.ezer.ui.components.nameWhenEmpty
 import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -277,7 +278,7 @@ private fun ViewerFindBar(find: FindState, onQuery: (String) -> Unit, onClose: (
                 }
                 BasicTextField(
                     text, { text = it },
-                    Modifier.fillMaxWidth().padding(horizontal = 8.dp).focusRequester(focus).testTag("viewer-find-input"),
+                    Modifier.fillMaxWidth().padding(horizontal = 8.dp).focusRequester(focus).testTag("viewer-find-input").nameWhenEmpty(text, S.tools.viewerFindHint),
                     singleLine = true,
                     textStyle = EzerType.Body.copy(color = c.ink),
                     cursorBrush = SolidColor(c.accent),

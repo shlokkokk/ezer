@@ -32,6 +32,7 @@ import com.shlok.ezer.ui.MarkdownText
 import com.shlok.ezer.ui.components.PageBackground
 import com.shlok.ezer.ui.components.pageSides
 import com.shlok.ezer.ui.gallery.GalleryFrame
+import com.shlok.ezer.ui.gallery.assertForEveryone
 import com.shlok.ezer.ui.gallery.GalleryLook
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -118,6 +119,25 @@ class ChatLookTest {
 
     @Test @Config(qualifiers = "w800dp-h360dp-land")
     fun emptyOnItsSide() = looks("chat-empty-landscape") { Empty() }
+
+    /** Titles of chats and tasks end in dots, everything else can be read in full. */
+    private fun forEveryone(look: GalleryLook, page: @Composable () -> Unit) {
+        compose.setContent { GalleryFrame(look) { Box(Modifier.fillMaxSize().background(EzerTheme.colors.bg)) { page() } } }
+        compose.waitForIdle()
+        compose.assertForEveryone(
+            "Dinner with Mia on Friday", "Compare flight prices", "Reading results on the second site", "Packing list for the summer", "Turn the photos into an album",
+        )
+    }
+
+    @Test fun emptyForEveryone() = forEveryone(GalleryLook(largeText = true)) { Empty() }
+
+    @Test fun talkForEveryone() = forEveryone(GalleryLook(largeText = true)) { Talk() }
+
+    @Test fun drawerForEveryone() = forEveryone(GalleryLook(largeText = true)) { Drawer() }
+
+    @Test fun drawerForEveryoneRightToLeft() = forEveryone(GalleryLook(rightToLeft = true)) { Drawer() }
+
+    @Test fun editingForEveryone() = forEveryone(GalleryLook(largeText = true)) { Editing() }
 
     @Test fun talkLight() = looks("chat-talk-light") { Talk() }
 

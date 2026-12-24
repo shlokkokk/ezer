@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -112,7 +113,7 @@ private fun Asked(example: WelcomeCopy.Example, index: Int) {
 private fun Step(number: Int, title: String, body: String) {
     val c = EzerTheme.colors
     Row(Modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.size(24.dp).background(c.accentSoft, CircleShape), contentAlignment = Alignment.Center) {
+        Box(Modifier.defaultMinSize(24.dp, 24.dp).background(c.accentSoft, CircleShape).padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
             Text("$number", style = EzerType.Label, color = c.accent)
         }
         Column(Modifier.weight(1f)) {

@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.components.nameWhenEmpty
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -89,7 +90,7 @@ internal fun DrawerSearchField(
             }
             BasicTextField(
                 query, onQueryChange,
-                Modifier.fillMaxWidth().testTag("drawer-search").focusRequester(requester)
+                Modifier.fillMaxWidth().testTag("drawer-search").nameWhenEmpty(query, S.chat.drawerSearchHint).focusRequester(requester)
                     .onFocusChanged { onFocusChange(it.isFocused) },
                 singleLine = true,
                 textStyle = SearchText.copy(color = c.ink),

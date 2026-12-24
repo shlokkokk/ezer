@@ -1,5 +1,6 @@
 package com.shlok.ezer.browser.ui
 
+import com.shlok.ezer.ui.components.nameWhenEmpty
 import com.shlok.ezer.ui.components.ConfirmDialog
 import com.shlok.ezer.ui.components.rememberAsk
 import com.shlok.ezer.ui.components.Question
@@ -265,7 +266,7 @@ fun BrowserFindBar(find: FindState, onQuery: (String) -> Unit, onPrev: () -> Uni
             Icon(EzerIcons.Search, null, Modifier.size(16.dp), tint = c.ink3)
             BasicTextField(
                 text, { text = it },
-                Modifier.weight(1f).padding(horizontal = 8.dp).focusRequester(focus).testTag("browser-find-input"),
+                Modifier.weight(1f).padding(horizontal = 8.dp).focusRequester(focus).testTag("browser-find-input").nameWhenEmpty(text, S.browser.find),
                 singleLine = true,
                 textStyle = EzerType.Body.copy(color = c.ink, textDirection = androidx.compose.ui.text.style.TextDirection.Content),
                 cursorBrush = SolidColor(c.accent),

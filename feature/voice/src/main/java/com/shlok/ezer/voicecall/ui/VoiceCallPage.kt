@@ -45,7 +45,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -69,7 +68,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
@@ -107,7 +105,6 @@ import kotlin.math.abs
 import kotlin.math.sin
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.voice
-import com.shlok.ezer.strings.platform
 import com.shlok.ezer.strings.voiceEngine
 
 @Composable
@@ -575,36 +572,6 @@ private fun RoundToggle(
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, label, Modifier.size(EzerSize.Icon), tint = if (on) c.bg else c.ink)
-    }
-}
-
-@Composable
-private fun TypeLine(onSend: (String) -> Unit, modifier: Modifier = Modifier) {
-    val c = EzerTheme.colors
-    var text by remember { mutableStateOf("") }
-    Row(
-        modifier.fillMaxWidth().background(c.fill, EzerShapes.Composer).padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.weight(1f)) {
-            if (text.isEmpty()) Text(S.voice.voicecallInputHint, style = EzerType.Body, color = c.ink3, maxLines = 1)
-            BasicTextField(
-                text, { text = it }, Modifier.fillMaxWidth().testTag("voicecall-input"),
-                textStyle = EzerType.Body.copy(color = c.ink), cursorBrush = SolidColor(c.accent), maxLines = 3,
-            )
-        }
-        val canSend = text.isNotBlank()
-        Box(
-            Modifier.size(34.dp).clip(CircleShape).background(if (canSend) c.accent else Color.Transparent)
-                .clickable(enabled = canSend, onClickLabel = S.platform.chatSend) {
-                    onSend(text)
-                    text = ""
-                }
-                .testTag("voicecall-send"),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(EzerIcons.Up, S.platform.chatSend, Modifier.size(18.dp), tint = if (canSend) c.onAccent else c.ink3)
-        }
     }
 }
 

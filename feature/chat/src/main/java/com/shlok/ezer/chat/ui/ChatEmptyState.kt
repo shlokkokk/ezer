@@ -117,6 +117,6 @@ private fun IdeaRow(idea: Idea, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Icon(idea.icon, null, Modifier.size(22.dp), tint = c.ink3)
-        Text(idea.task.title, Modifier.weight(1f), style = EzerType.Body, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(idea.task.title, Modifier.weight(1f), style = EzerType.Body, color = c.ink, maxLines = 4, overflow = TextOverflow.Ellipsis)
     }
 }

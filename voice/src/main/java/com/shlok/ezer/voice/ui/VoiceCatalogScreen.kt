@@ -1,5 +1,6 @@
 package com.shlok.ezer.voice.ui
 
+import com.shlok.ezer.ui.components.nameWhenEmpty
 import androidx.compose.foundation.background
 import com.shlok.ezer.ui.components.EzerSheet
 import com.shlok.ezer.ui.components.EmptyNote
@@ -853,7 +854,7 @@ private fun SheetField(
             BasicTextField(
                 value = value,
                 onValueChange = onChange,
-                modifier = Modifier.weight(1f).testTag(tag),
+                modifier = Modifier.weight(1f).testTag(tag).nameWhenEmpty(value, label),
                 singleLine = true,
                 textStyle = EzerType.Body.copy(color = c.ink),
                 cursorBrush = SolidColor(c.accent),

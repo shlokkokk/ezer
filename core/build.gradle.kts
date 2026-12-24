@@ -104,6 +104,7 @@ val repoTestClasses = listOf(
     "**/core/FileLengthTest*",
     "**/core/SingleStoreTest*",
     "**/core/TypeScaleTest*",
+    "**/core/NamedFieldsTest*",
     "**/core/HiddenScreensTest*",
     "**/core/AskFirstTest*",
     "**/docs/ReadmeSectionsTest*",

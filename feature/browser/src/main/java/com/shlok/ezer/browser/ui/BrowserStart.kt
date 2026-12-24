@@ -1,5 +1,6 @@
 package com.shlok.ezer.browser.ui
 
+import com.shlok.ezer.ui.components.nameWhenEmpty
 import com.shlok.ezer.ui.components.named
 import com.shlok.ezer.ui.components.rememberAsk
 import com.shlok.ezer.ui.components.Question
@@ -217,7 +218,7 @@ private fun BigSearchField(value: String, onChange: (String) -> Unit, onGo: () -
             if (value.isEmpty()) Text(BROWSER_SEARCH_HINT, style = BigText, color = c.ink3, maxLines = 1)
             BasicTextField(
                 value, onChange,
-                Modifier.fillMaxWidth().testTag("browser-search").onFocusChanged { focused = it.isFocused },
+                Modifier.fillMaxWidth().testTag("browser-search").nameWhenEmpty(value, BROWSER_SEARCH_HINT).onFocusChanged { focused = it.isFocused },
                 singleLine = true,
                 textStyle = BigText.copy(color = c.ink, textDirection = androidx.compose.ui.text.style.TextDirection.Content),
                 cursorBrush = SolidColor(c.accent),

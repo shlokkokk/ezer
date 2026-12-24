@@ -1,5 +1,6 @@
 package com.shlok.ezer.assistant.ui
 
+import com.shlok.ezer.ui.components.nameWhenEmpty
 import com.shlok.ezer.strings.APP_NAME
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -107,7 +108,7 @@ internal fun AssistantPanel(
                         textStyle = EzerType.Body.copy(color = colors.ink),
                         cursorBrush = SolidColor(colors.accent),
                         maxLines = 5,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 22.dp).testTag("assistant-input"),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 22.dp).testTag("assistant-input").nameWhenEmpty(ui.draft, S.voice.assistantHint),
                     )
                 }
                 MicButton(talk, onMicTap, onHoldStart, onHoldEnd)

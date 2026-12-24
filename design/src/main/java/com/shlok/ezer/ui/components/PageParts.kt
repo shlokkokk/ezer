@@ -103,7 +103,7 @@ fun SearchField(
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (value.isEmpty()) Text(placeholder, style = EzerType.Body, color = c.ink3)
             BasicTextField(
-                value, onValueChange, modifier.fillMaxWidth(), singleLine = true,
+                value, onValueChange, modifier.fillMaxWidth().nameWhenEmpty(value, placeholder), singleLine = true,
                 textStyle = EzerType.Body.copy(color = c.ink, textDirection = androidx.compose.ui.text.style.TextDirection.Content), cursorBrush = SolidColor(c.accent),
                 keyboardOptions = if (onSubmit != null) KeyboardOptions(imeAction = ImeAction.Go) else KeyboardOptions.Default,
                 keyboardActions = KeyboardActions(onGo = { onSubmit?.invoke() }),

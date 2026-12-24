@@ -1,5 +1,6 @@
 package com.shlok.ezer.browser.ui
 
+import com.shlok.ezer.ui.components.nameWhenEmpty
 import com.shlok.ezer.ui.components.EzerSheet
 import android.graphics.BitmapFactory
 import android.util.LruCache
@@ -221,7 +222,7 @@ private fun AddressEditor(url: String, modifier: Modifier, onGo: (String) -> Uni
         Icon(EzerIcons.Lock, null, Modifier.size(14.dp), tint = c.ink3)
         BasicTextField(
             text, { text = it },
-            Modifier.weight(1f).focusRequester(focus).testTag("browser-address"),
+            Modifier.weight(1f).focusRequester(focus).testTag("browser-address").nameWhenEmpty(text.text, BROWSER_SEARCH_HINT),
             singleLine = true,
             textStyle = EzerType.Body.copy(color = c.ink, textDirection = androidx.compose.ui.text.style.TextDirection.Content),
             cursorBrush = SolidColor(c.accent),
