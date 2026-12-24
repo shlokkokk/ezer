@@ -54,6 +54,14 @@ class StringsTest {
         assertEquals("In Maps", arabic.format("a.c", "In {app}", "app" to "Maps"))
     }
 
+    @Test fun theNameOfTheAssistantNeedsNoPattern() {
+        val none = MessageFormatter { _, _, _ -> error("not needed") }
+        assertEquals("Ask Jarvis. It's ready!", StringsSnapshot(Locale.ENGLISH, formatter = none).format("a.b", "Ask {assistant}. It's ready!", "assistant" to "Jarvis"))
+        assertEquals("Demande à O'Neil", StringsSnapshot(Locale.FRENCH, mapOf("a.b" to "Demande à {assistant}"), none).format("a.b", "Ask {assistant}", "assistant" to "O'Neil"))
+        assertEquals("اسأل \u2068Jarvis\u2069", language("ar", "a.b" to "اسأل {assistant}").format("a.b", "Ask {assistant}", "assistant" to "Jarvis"))
+        assertEquals("Quoted signs are left to ICU", "Say {assistant} to Jarvis", Strings.current.format("a.b", "Say '{assistant}' to {assistant}", "assistant" to "Jarvis"))
+    }
+
     /** Our reader decides at build time what is right. It must mean the same as ICU, which shows the text. */
     @Test fun ourReaderAndIcuUnderstandATextTheSameWay() {
         val random = Random(7)
