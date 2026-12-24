@@ -4,6 +4,7 @@ import com.shlok.ezer.chat.DeleteBatch
 import com.shlok.ezer.chat.DeleteImpact
 import com.shlok.ezer.chat.Project
 import com.shlok.ezer.chat.ProjectDeleteImpact
+import com.shlok.ezer.chat.hasSaved
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -107,6 +108,15 @@ internal class ChatConversationOps(private val vm: ChatViewModel, private val se
     }
 
     
+    /** Opens the chat a notification or another app asked for. False when there is no such chat: the open one stays. */
+    fun openRequested(requested: String): Boolean {
+        val id = store.shownConversation(requested)
+        val there = id == _ui.value.conversationId || id in activeConversations.value || id in drafts.value ||
+            (id !in _deleted.value && store.hasSaved(id))
+        if (there) openConversation(id)
+        return there
+    }
+
     fun openConversation(requested: String) {
         val id = store.shownConversation(requested)
         if (_ui.value.conversationId == id) return

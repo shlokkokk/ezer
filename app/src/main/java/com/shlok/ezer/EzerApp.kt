@@ -339,7 +339,7 @@ class EzerApp : Application(), com.shlok.ezer.platform.AppInfo.Owner, WebOwner, 
     }
 
     
-    override val speech: com.shlok.ezer.voice.SpeechSettings by lazy { com.shlok.ezer.voice.SpeechSettings.get(this) }
+    override val speech: com.shlok.ezer.voice.SpeechSettings by lazy { com.shlok.ezer.voice.SpeechSettings.create(this) }
 
     
     override val voice: com.shlok.ezer.voice.VoiceInput by lazy { com.shlok.ezer.voice.VoiceInput(this, speech, providers) }

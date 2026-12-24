@@ -182,3 +182,6 @@ internal fun ConversationStore.setArchivedImpl(conversationId: String, archived:
     if (ok) _changes.tryEmit(conversationId)
     return ok
 }
+
+/** Like [ConversationStore.exists], for an id from outside: one with other characters than an id has is never a chat. */
+fun ConversationStore.hasSaved(id: String): Boolean = id.isNotEmpty() && safe(id) == id && exists(id)

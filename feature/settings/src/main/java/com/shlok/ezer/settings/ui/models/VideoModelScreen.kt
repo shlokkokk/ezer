@@ -54,9 +54,13 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.CancellationException
 
 @Composable
-fun VideoModelScreen(store: ProviderStore, onBack: () -> Unit, onAsk: (VendorDirectoryRequest.Ask) -> Unit = {}) {
+fun VideoModelScreen(
+    store: ProviderStore,
+    onBack: () -> Unit,
+    settings: VideoSettings = VideoSettings.get(LocalContext.current),
+    onAsk: (VendorDirectoryRequest.Ask) -> Unit = {},
+) {
     val context = LocalContext.current
-    val settings = remember { VideoSettings.get(context) }
     var keyFor by rememberSaveable { mutableStateOf<String?>(null) }
     val asked by VideoVendorRequest.pending.collectAsState()
     LaunchedEffect(asked) {

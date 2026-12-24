@@ -90,7 +90,10 @@ import com.shlok.ezer.ui.MarkdownText
 private const val LIVE_REFRESH_MS = 1_000L
 
 @Composable
-fun RunTimelineScreen(vm: RunTimelineViewModel, onBack: () -> Unit) {
+fun RunTimelineScreen(
+    vm: RunTimelineViewModel, onBack: () -> Unit,
+    onReport: () -> Unit, onReplay: () -> Unit, onSources: () -> Unit,
+) {
     BackHandler(onBack = onBack)
     val ui by produceState<TimelineUi>(TimelineUi.Loading, vm) {
         while (true) {
@@ -163,6 +166,13 @@ fun RunTimelineScreen(vm: RunTimelineViewModel, onBack: () -> Unit) {
                             } catch (_: ActivityNotFoundException) {
                                 Toast.makeText(context, R.string.timeline_export_failed, Toast.LENGTH_SHORT).show()
                             }
+                        }
+                    }
+                    if (u.pages.report) item("pages") {
+                        GroupCard {
+                            ListRow(null, stringResource(R.string.report_title), onClick = onReport) { RowChevron() }
+                            if (u.pages.replay) ListRow(null, stringResource(R.string.playback_title), onClick = onReplay) { RowChevron() }
+                            if (u.pages.sources) ListRow(null, stringResource(R.string.timeline_sources), onClick = onSources) { RowChevron() }
                         }
                     }
                     item("trace") { RunTraceSection(vm.runId) }

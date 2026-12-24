@@ -179,8 +179,6 @@ internal fun EzerRoot(
     var runId by rememberSaveable { mutableStateOf<String?>(null) }
     var reportRunId by rememberSaveable { mutableStateOf<String?>(null) }
     var playbackScreenshotId by rememberSaveable { mutableStateOf<Int?>(null) }
-    var sourceRunId by rememberSaveable { mutableStateOf<String?>(null) }
-    var sourceLegacyText by rememberSaveable { mutableStateOf<String?>(null) }
     val status by monitor.status.collectAsState()
     val roles by store.roles.collectAsState()
     val hasMain = roles.hasMain
@@ -235,7 +233,7 @@ internal fun EzerRoot(
     val mirrors by app.updateMirrors.mirrors.collectAsState()
     LaunchedEffect(requestedConversation) {
         if (requestedConversation != null) {
-            app.chat.openConversation(requestedConversation)
+            app.chat.openRequestedOrTell(context, requestedConversation)
             nav.reset()
             onConversationOpened()
         }
@@ -565,7 +563,7 @@ internal fun EzerRoot(
             opened
         })
         Route.Memory, Route.Skills -> {
-            val part = if (nav.current == Route.Skills) MemoryPart.Skills else MemoryPart.Memory
+            val part = if (route == Route.Skills) MemoryPart.Skills else MemoryPart.Memory
             val vm by rememberMemoryViewModel(memoryRuntime)
             val closeMemory: () -> Unit = { memoryRuntime.requestOpen(null); nav.back() }
             vm?.let { m ->
@@ -591,7 +589,9 @@ internal fun EzerRoot(
                     app.runRecords, it, resolveMemory = app.chat::usedMemoryTexts,
                     alive = { run -> app.taskState.runs.value.any { r -> r.runId.value == run } },
                 ) } }
-            if (vm != null) RunTimelineScreen(vm, back) else LaunchedEffect(Unit) { nav.back() }
+            val open = { page: Route -> reportRunId = id; playbackScreenshotId = null; nav.push(page) }
+            if (vm != null) RunTimelineScreen(vm, back, { open(Route.Report) }, { open(Route.Playback) }, { open(Route.Source) })
+            else LaunchedEffect(Unit) { nav.back() }
         }
         Route.Report, Route.Playback -> {
             val id = reportRunId
@@ -599,13 +599,11 @@ internal fun EzerRoot(
             if (vm == null) LaunchedEffect(Unit) { nav.back() }
             else if (route == Route.Report) TaskReportScreen(vm, back,
                 onReplay = { playbackScreenshotId = it; nav.push(Route.Playback) },
-                onTimeline = { runId = id; nav.push(Route.Run) })
+                onTimeline = { runId = id; nav.bringToTop(Route.Run) })
             else TaskPlaybackScreen(vm, playbackScreenshotId, back)
         }
         Route.Source -> {
-            val vm = remember(sourceRunId, sourceLegacyText) {
-                SourceViewModel(app.runRecords, sourceRunId, sourceLegacyText) { AppLabels.label(context, it) }
-            }
+            val vm = remember(reportRunId) { SourceViewModel(app.runRecords, reportRunId, null) { AppLabels.label(context, it) } }
             SourceScreen(vm, back)
         }
         Route.Plans -> PlansScreen(context, onBack = back, onOpenConversation = {

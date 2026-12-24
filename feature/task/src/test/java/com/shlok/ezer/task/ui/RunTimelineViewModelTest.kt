@@ -4,6 +4,7 @@ import com.shlok.ezer.core.safety.guard.GuardCode
 import com.shlok.ezer.i18n.EnglishTexts
 import com.shlok.ezer.core.safety.guard.GuardVerdict
 import com.shlok.ezer.core.safety.guard.Severity
+import com.shlok.ezer.core.safety.verify.AnswerSource
 import com.shlok.ezer.core.run.record.Redactor
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.learn.replay.Anchors
@@ -75,6 +76,34 @@ class RunTimelineViewModelTest {
         assertFalse(gone.header.running)
         val other = RunTimelineViewModel(store, h.runId, alive = { it == "another-run" }).load() as TimelineUi.Ready
         assertFalse("another task running does not count this time", other.header.running)
+    }
+
+    @Test fun aFinishedRunOffersOnlyThePagesItHasSomethingFor() {
+        val plain = run("what time is it") { event(RunEvent.TaskEnded(clock, "succeeded", "noon")) }
+        assertEquals(TimelinePages(report = true), ready(plain).pages)
+
+        val full = run("find a cafe") {
+            media(1, byteArrayOf(1, 2, 3))
+            event(RunEvent.TaskPlayback(clock, 1, "phone_tap", "a", 1, null))
+            event(RunEvent.Sources(clock, listOf(AnswerSource(1, "read", null, "Cafe", 1, listOf(1)))))
+            event(RunEvent.TaskEnded(clock, "succeeded", "latte recommended"))
+        }
+        assertEquals(TimelinePages(report = true, replay = true, sources = true), ready(full).pages)
+    }
+
+    @Test fun replayIsNotOfferedWhenItsScreenshotsAreGone() {
+        val id = run("find a cafe") {
+            event(RunEvent.TaskPlayback(clock, 1, "phone_tap", "a", 1, 2))
+            event(RunEvent.TaskEnded(clock, "succeeded", "latte recommended"))
+        }
+        assertEquals(TimelinePages(report = true), ready(id).pages)
+    }
+
+    @Test fun aRunningTaskOffersNoReportYet() {
+        val h = store.open("open settings")
+        store.append(h.runId, RunEvent.ModelReply(clock, 1, "", null, null, 500, 10, 0, 900, repliedAtMs = clock))
+        val live = RunTimelineViewModel(store, h.runId, alive = { it == h.runId }).load() as TimelineUi.Ready
+        assertEquals(TimelinePages(), live.pages)
     }
 
     @Test fun usedMemoryAppearsInProcessHeader() {

@@ -237,6 +237,34 @@ class ChatViewModelTest {
     }
 
     
+    @Test fun aRequestedChatOpensOnlyWhenItIsThere() = runTest {
+        val store = ConversationStore(tmp.newFolder())
+        listOf("a", "b", "ab").forEach { store.append(it, Turn("question $it", "answer", "succeeded")) }
+        val vm = vm(store)
+        vm.openConversation("a")
+        vm.input("draft A")
+        listOf("gone", "", "../ab", "a/b", "a b").forEach { id ->
+            assertFalse(id, vm.openRequested(id))
+            assertEquals("a", vm.ui.value.conversationId)
+            assertEquals("draft A", vm.ui.value.input)
+        }
+        assertTrue(vm.openRequested("b"))
+        assertEquals("b", vm.ui.value.conversationId)
+        assertTrue(vm.openRequested("b"))
+        assertTrue(vm.openRequested("a"))
+        assertEquals("draft A", vm.ui.value.input)
+        vm.deleteConversation("b")
+        runCurrent()
+        assertFalse(vm.openRequested("b"))
+    }
+
+    @Test fun aRequestedChatWithARunningTaskOpensBeforeItIsSaved() = runTest {
+        val vm = vm()
+        active.value = listOf("running")
+        assertTrue(vm.openRequested("running"))
+        assertEquals("running", vm.ui.value.conversationId)
+    }
+
     @Test fun switchingConversationsEndsThePreviousEditAndKeepsBothDrafts() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val a = store.newConversation()

@@ -45,7 +45,7 @@ class OtlpSendDeviceTest {
             MockWebServer().use { receiver ->
                 val vm = RunTimelineViewModel(runs, runId)
                 fun showTimeline() {
-                    compose.activityRule.scenario.onActivity { it.setContent { RunTimelineScreen(vm, onBack = {}) } }
+                    compose.activityRule.scenario.onActivity { it.setContent { RunTimelineScreen(vm, onBack = {}, onReport = {}, onReplay = {}, onSources = {}) } }
                     compose.waitUntil(5_000) { compose.onAllNodes(hasScrollToIndexAction()).fetchSemanticsNodes().isNotEmpty() }
                     compose.onNode(hasScrollToIndexAction()).performScrollToKey("trace")
                     compose.awaitOne("Detailed trace")

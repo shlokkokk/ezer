@@ -161,6 +161,8 @@ class ChatScreenDeviceTest {
         val id = ConversationStore.shared(context).newConversation()
         ConversationStore(context).setDeskParent(id, "desk-test-parent-$id")
         compose.runOnUiThread {
+            // A chat without a message is only there while it is the open one.
+            vm.switchTo(id)
             val intent = android.content.Intent(compose.activity.intent).putExtra(MainActivity.EXTRA_OPEN_CONVERSATION, id)
             InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(compose.activity, intent)
         }

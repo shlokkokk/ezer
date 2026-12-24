@@ -48,9 +48,13 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.CancellationException
 
 @Composable
-fun ImageModelScreen(store: ProviderStore, onBack: () -> Unit, onAsk: (VendorDirectoryRequest.Ask) -> Unit = {}) {
+fun ImageModelScreen(
+    store: ProviderStore,
+    onBack: () -> Unit,
+    settings: ImageModelSettings = ImageModelSettings.get(LocalContext.current),
+    onAsk: (VendorDirectoryRequest.Ask) -> Unit = {},
+) {
     val context = LocalContext.current
-    val settings = remember { ImageModelSettings.get(context) }
     val state by settings.state.collectAsState()
     val providers by store.providers.collectAsState()
     val scope = rememberCoroutineScope()
