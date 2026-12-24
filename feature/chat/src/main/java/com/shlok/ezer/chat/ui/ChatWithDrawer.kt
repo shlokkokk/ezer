@@ -51,7 +51,7 @@ import com.shlok.ezer.chat.ConversationSearch
 import com.shlok.ezer.chat.ConversationSummary
 import com.shlok.ezer.i18n.conversationTime
 import com.shlok.ezer.settings.Prerequisites
-import com.shlok.ezer.ui.components.GlassBlurSupported
+import com.shlok.ezer.ui.components.rememberGlassBlur
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
@@ -296,6 +296,7 @@ fun ChatWithDrawer(
     /** How much of the menu shows, from 0 to 1. A back swipe takes it away again. */
     fun shown(): Float = pulled() * (1f - backProgress.value)
     val menuOpen = acting != null || actingProject != null
+    val glassBlur = rememberGlassBlur(menuOpen)
     val projects by vm.projects.collectAsStateWithLifecycle()
     val collapsedProjects by vm.collapsedProjects.collectAsStateWithLifecycle()
     val drawerColors = EzerTheme.colors
@@ -305,7 +306,7 @@ fun ChatWithDrawer(
             layout = adaptive,
             modifier = if (!menuOpen) Modifier else Modifier
                 .then(
-                    if (GlassBlurSupported) Modifier.graphicsLayer {
+                    if (glassBlur) Modifier.graphicsLayer {
                         val r = MenuBlur.toPx() * lift.value
                         renderEffect = if (r >= 0.5f) BlurEffect(r, r, TileMode.Clamp) else null
                     } else Modifier,

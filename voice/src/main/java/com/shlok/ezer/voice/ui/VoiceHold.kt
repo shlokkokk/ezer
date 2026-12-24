@@ -87,7 +87,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import com.shlok.ezer.ui.components.appDetailsIntent
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
-import com.shlok.ezer.ui.components.GlassBlurSupported
+import com.shlok.ezer.ui.components.rememberGlassBlur
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.floatShadow
 import com.shlok.ezer.ui.theme.EzerIcons
@@ -639,10 +639,11 @@ fun VoicePlaceholder(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun Modifier.voiceDim(on: Boolean, reduceMotion: Boolean): Modifier {
     val p by animateFloatAsState(if (on) 1f else 0f, if (reduceMotion) snap() else tween(250), label = "voice-dim")
+    val glassBlur = rememberGlassBlur(on)
     if (p == 0f) return this
     return graphicsLayer {
         alpha = 1f - 0.55f * p
-        if (GlassBlurSupported) {
+        if (glassBlur) {
             val r = 1.5.dp.toPx() * p
             renderEffect = if (r >= 0.5f) BlurEffect(r, r, TileMode.Clamp) else null
         }

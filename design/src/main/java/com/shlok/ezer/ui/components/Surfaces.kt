@@ -11,6 +11,8 @@ import com.shlok.ezer.ui.theme.LocalFlatGroup
 import com.shlok.ezer.ui.theme.LocalRowInset
 import com.shlok.ezer.ui.theme.LocalPageMargin
 import android.os.Build
+import androidx.compose.ui.platform.LocalContext
+import android.os.PowerManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -242,7 +244,16 @@ fun NoticeBanner(
 }
 
 /** Blurring what lies behind needs Android 12. Only the message menu does it, to bring one message to the front. */
-val GlassBlurSupported: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+private val GlassBlurSupported: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+/** Whether to blur when [open] turns true. Blur is costly to draw, so the battery saver does without it and gets a darker page instead. */
+@Composable
+fun rememberGlassBlur(open: Boolean): Boolean {
+    val context = LocalContext.current
+    return remember(open) {
+        GlassBlurSupported && context.getSystemService(PowerManager::class.java)?.isPowerSaveMode != true
+    }
+}
 
 /** The outlined box around a text field with buttons, such as the message box. It never lets the text behind it through. */
 @Composable
