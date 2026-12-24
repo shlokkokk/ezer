@@ -291,6 +291,15 @@ class PackageDependencyTest {
         )
     }
 
+    /** `fun a(app): A = a(app)` compiles, because the function hides the top-level one it meant, and never ends. */
+    @Test fun noServiceProviderCallsItself() {
+        val provider = Regex("""@Provides[^\n]*?\bfun (\w+)\([^)]*\): [^=\n]+=\s*(\w+)\(""")
+        val found = appKtFiles.flatMap { f -> provider.findAll(f.readText()).map { appRelPath(f) to it.groupValues }.toList() }
+        assertTrue("No provider found: the pattern no longer fits the code", found.size > 40)
+        val bad = found.filter { (_, g) -> g[1] == g[2] }.map { (path, g) -> "$path: ${g[1]}" }
+        assertTrue("Write the full name of the function that is meant:\n" + bad.joinToString("\n"), bad.isEmpty())
+    }
+
     @Test fun ezerAppCastsCanOnlyShrink() {
         val castRegex = Regex("""\bas\??\s+(?:com\.shlok\.ezer\.)?EzerApp\b""")
         val goldenFile = File(sources.root, "core/src/test/resources/repo-rules/ezer-app-casts.txt")
