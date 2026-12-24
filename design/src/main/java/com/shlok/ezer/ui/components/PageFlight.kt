@@ -187,7 +187,7 @@ internal fun Modifier.fliesToTitle(title: String, spot: PageFlight.Spot): Modifi
 internal val EnterExitState.arrived: Float get() = if (this == EnterExitState.Visible) 1f else 0f
 
 /** How far a row that lies [down] (0 top, 1 bottom) still is from its place. The title goes first, rows further down later. */
-internal fun cascade(arrival: Float, down: Float): Float {
+fun cascade(arrival: Float, down: Float): Float {
     val start = down.coerceIn(0f, 1f) * 0.35f + 0.2f
     val left = 1f - ((arrival - start) / (1f - start)).coerceIn(0f, 1f)
     return left * left

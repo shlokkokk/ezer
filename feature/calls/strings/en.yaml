@@ -74,7 +74,7 @@ call_instructions_edit:
 call_instructions_delete:
   text: "Delete"
 call_instructions_delete_confirm:
-  text: "Delete this instruction? It will no longer apply to future calls."
+  text: "It will no longer apply to calls."
   critical: true
 call_instructions_expiry:
   text: "Valid for"
@@ -428,7 +428,7 @@ history_all:
 history_clear:
   text: "Clear all"
 history_clear_confirm:
-  text: "Delete all call records and their transcripts saved on this phone? This cannot be undone."
+  text: "Every call record, its text and its recording will be deleted from this phone. This cannot be undone."
   critical: true
 history_cleared:
   text: "Call history cleared"
@@ -437,7 +437,7 @@ history_clear_failed:
 history_delete:
   text: "Delete record"
 history_delete_confirm:
-  text: "Delete this record and its saved transcript from this phone? This cannot be undone."
+  text: "The record, its text and its recording will be deleted from this phone. This cannot be undone."
   critical: true
 history_deleted:
   text: "Record deleted"
@@ -1349,8 +1349,7 @@ voice_select:
 voice_delete:
   text: "Delete configuration"
 voice_delete_confirm:
-  text: "Delete {setup} and its locally stored credentials? Existing call records are not deleted."
-  args: { setup: text }
+  text: "Its saved keys will be deleted too. Your call records stay."
   critical: true
 voice_test:
   text: "Test connection"
@@ -1625,13 +1624,6 @@ call_think_own_primary:
   text: "Primary model"
 call_think_pick_model:
   text: "Pick a model"
-call_think_backups_title:
-  text: "Backup models"
-call_think_add_backup:
-  text: "Add backup model"
-call_think_backups_note:
-  text: "Up to {most} backup models, tried in order if the primary fails."
-  args: { most: number }
 call_think_failover_section:
   text: "Failover"
 call_think_use_fallback:
@@ -1656,10 +1648,6 @@ call_think_test_ok:
   args: { model: text, milliseconds: number }
 call_think_not_configured:
   text: "No Think model is configured yet"
-call_think_move_up:
-  text: "Move up"
-call_think_move_down:
-  text: "Move down"
 call_think_search_models:
   text: "Search provider or model"
 call_think_no_providers:
@@ -1678,3 +1666,49 @@ audio_direct_note:
   text: "Ezer plays and records the call audio directly. Works on most phones."
 audio_redirect_note:
   text: "Routes call audio through the speaker and microphone. Try this if the other side cannot hear Ezer."
+call_voice_backup:
+  text: "{failed} failed. Trying {next}"
+  args: { failed: text, next: text }
+call_persona_delete_title:
+  text: "Delete “{persona}”?"
+  args: { persona: text }
+call_persona_delete_body:
+  text: "The persona and everything written in it will be deleted. Calls will no longer use it."
+  critical: true
+call_persona_profile_delete_title:
+  text: "Delete “{detail}”?"
+  args: { detail: text }
+call_persona_profile_delete_body:
+  text: "Ezer will no longer know this during calls."
+  critical: true
+recording_delete_title:
+  text: "Delete this recording?"
+recording_delete_body:
+  text: "The sound of this call will be deleted from this phone. The text stays. This cannot be undone."
+  critical: true
+call_instructions_delete_title:
+  text: "Delete this instruction?"
+call_templates_delete_body:
+  text: "You can no longer use it for new calls. Past calls stay."
+  critical: true
+voice_delete_title:
+  text: "Delete “{setup}”?"
+  args: { setup: text }
+history_clear_title:
+  text: "Delete all call records?"
+history_delete_title:
+  text: "Delete this call record?"
+disable_title:
+  text: "Turn off AI calls?"
+disable_body:
+  text: "Ezer stops answering and making calls. Your call settings and records stay."
+  critical: true
+disable_yes:
+  text: "Turn off"
+recording_enable_title:
+  text: "Record AI calls?"
+recording_enable_body:
+  text: "Both sides are recorded and kept on this phone. In many places you have to tell the other person first."
+  critical: true
+recording_enable_yes:
+  text: "Record calls"

@@ -117,7 +117,6 @@ fun VoiceCallPage(
     onOpenTask: (VoiceCallFeedItem.Task) -> Unit = {},
     
     calls: List<ConversationCall> = emptyList(),
-    
     onOpenRecord: (callId: String) -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -162,6 +161,7 @@ fun VoiceCallPage(
                 else -> c.ink3
             },
         ) {
+            SwitchNotice(session)
             WatchedScreen(call, items, screens)
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 CallFeed(

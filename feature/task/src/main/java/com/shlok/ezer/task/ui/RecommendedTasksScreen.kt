@@ -1,5 +1,6 @@
 package com.shlok.ezer.task.ui
 
+import com.shlok.ezer.ui.components.rememberLeave
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -172,6 +173,7 @@ fun RecommendedTasksScreen(store: RecommendedTaskStore, onBack: () -> Unit, onUs
     deleting?.let { task ->
         EzerDialog(
             onDismissRequest = { deleting = null },
+            danger = true,
             title = { Text(S.task.recommendationsDeleteTitle) },
             text = {
                 Column {
@@ -193,7 +195,8 @@ fun RecommendedTasksScreen(store: RecommendedTaskStore, onBack: () -> Unit, onUs
     if (resetting) {
         EzerDialog(
             onDismissRequest = { resetting = false },
-            title = { Text(S.task.recommendationsReset) },
+            danger = true,
+            title = { Text(S.task.recommendationsResetTitle) },
             text = { Text(S.task.recommendationsResetBody) },
             confirmButton = {
                 TextButton({
@@ -222,6 +225,8 @@ fun RecommendedTaskDialog(store: RecommendedTaskStore, initial: RecommendedTask?
     var error by remember { mutableStateOf<RecommendedTaskError?>(null) }
     var saving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val leave = rememberLeave(
+        !saving && (prompt.text != (initial?.prompt ?: seedPrompt) || fillIn != (initial?.fillIn == true) || (initial != null && title != initial.title)), onLeave = onDismiss)
 
     fun save() {
         if (saving) return
@@ -239,7 +244,7 @@ fun RecommendedTaskDialog(store: RecommendedTaskStore, initial: RecommendedTask?
     }
 
     EzerDialog(
-        onDismissRequest = { if (!saving) onDismiss() },
+        onDismissRequest = { if (!saving) leave() },
         title = { Text(if (initial == null) S.task.recommendationsAdd else S.task.recommendationsEdit) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -274,7 +279,7 @@ fun RecommendedTaskDialog(store: RecommendedTaskStore, initial: RecommendedTask?
                 Text(S.design.save)
             }
         },
-        dismissButton = { TextButton({ if (!saving) onDismiss() }) { Text(S.design.cancel) } },
+        dismissButton = { TextButton({ if (!saving) leave() }) { Text(S.design.cancel) } },
         properties = DialogProperties(dismissOnClickOutside = false),
     )
     if (addingField) EzerDialog(

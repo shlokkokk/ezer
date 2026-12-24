@@ -1,5 +1,6 @@
 package com.shlok.ezer.task
 
+import com.shlok.ezer.core.model.ModelSwitches
 import android.content.Context
 import com.shlok.ezer.core.model.decision.DecisionModel
 import com.shlok.ezer.core.model.ChatModel
@@ -38,8 +39,10 @@ class TaskEnvironment {
     
     @Volatile var decisionModelFactory: (Context) -> DecisionModel? = defaultDecisionModelFactory
 
-    fun decisionModel(context: Context): DecisionModel? =
-        if (modelFactory !== defaultModelFactory && decisionModelFactory === defaultDecisionModelFactory) null
+    fun decisionModel(context: Context, switches: ModelSwitches? = null): DecisionModel? =
+        if (decisionModelFactory === defaultDecisionModelFactory) {
+            if (modelFactory !== defaultModelFactory) null else DecisionSettings.get(context).createModel(switches)
+        }
         else decisionModelFactory(context)
 
     

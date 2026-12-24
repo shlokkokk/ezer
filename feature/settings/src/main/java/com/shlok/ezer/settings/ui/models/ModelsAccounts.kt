@@ -1,5 +1,9 @@
 package com.shlok.ezer.settings.ui.models
 
+import com.shlok.ezer.strings.settings
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.Question
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -22,6 +26,7 @@ import com.shlok.ezer.ui.theme.EzerTheme
 @Composable
 internal fun ChatGptConnection(ui: ModelSetupUi, state: ListState?, actions: ProviderDetailActions) {
     val c = EzerTheme.colors
+    val ask = rememberAsk()
     val account = ui.chatGptAccount
     val signedIn = account?.signedIn == true
     GroupCard(note = if (signedIn) ModelsCopy.CHATGPT_PLAN_NOTE else null) {
@@ -36,7 +41,7 @@ internal fun ChatGptConnection(ui: ModelSetupUi, state: ListState?, actions: Pro
         account?.email?.takeIf { it.isNotEmpty() }?.let { email -> ListRow(null, ModelsCopy.CHATGPT_ACCOUNT) { RowValue(email) } }
         ListRow(null, ModelsCopy.CHATGPT_MANAGE_USAGE, titleColor = c.ink, onClick = actions.manageUsage) { RowChevron() }
         if (signedIn) {
-            ListRow(null, ModelsCopy.CHATGPT_SIGN_OUT, titleColor = c.bad, onClick = actions.signOut)
+            ListRow(null, ModelsCopy.CHATGPT_SIGN_OUT, titleColor = c.bad, onClick = { ask(signOutQuestion("ChatGPT")) { actions.signOut() } })
         } else {
             ListRow(
                 null, if (ui.chatGptSignIn == ListState.Running) ModelsCopy.CHATGPT_WAITING else ModelsCopy.CHATGPT_CONTINUE,
@@ -51,6 +56,7 @@ internal fun ChatGptConnection(ui: ModelSetupUi, state: ListState?, actions: Pro
 @Composable
 internal fun AccountConnection(ui: ModelSetupUi, p: Provider, state: ListState?, actions: ProviderDetailActions) {
     val c = EzerTheme.colors
+    val ask = rememberAsk()
     val kind = if (p.kind == ProviderConfig.Kind.Xai) SignInKind.Xai else SignInKind.OpenRouter
     val account = if (kind == SignInKind.Xai) ui.xaiAccount else ui.openRouterAccount
     val signedIn = account?.signedIn == true
@@ -77,7 +83,7 @@ internal fun AccountConnection(ui: ModelSetupUi, p: Provider, state: ListState?,
         }
         ListRow(null, ModelsCopy.accountManage(kind), titleColor = c.ink, first = !(signedIn && !isMain && ui.options(p).isNotEmpty()), onClick = actions.manageUsage) { RowChevron() }
         if (signedIn) {
-            ListRow(null, ModelsCopy.CHATGPT_SIGN_OUT, note = ModelsCopy.SIGN_OUT_NOTE, titleColor = c.bad, onClick = actions.signOut)
+            ListRow(null, ModelsCopy.CHATGPT_SIGN_OUT, note = ModelsCopy.SIGN_OUT_NOTE, titleColor = c.bad, onClick = { ask(signOutQuestion(if (kind == SignInKind.Xai) "xAI" else "OpenRouter")) { actions.signOut() } })
         } else {
             ListRow(null, if (waiting) ModelsCopy.SIGN_IN_RUNNING else ModelsCopy.signInStart(kind), titleColor = c.ink, onClick = actions.signIn)
         }
@@ -88,3 +94,6 @@ internal fun AccountConnection(ui: ModelSetupUi, p: Provider, state: ListState?,
     }
     failure?.let { FooterNote(it, color = c.bad) }
 }
+
+private fun signOutQuestion(account: String) =
+    Question(S.settings.signOutTitle(account = account), S.settings.signOutBody, S.settings.signOutYes)

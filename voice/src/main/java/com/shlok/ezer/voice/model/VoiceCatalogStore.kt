@@ -220,7 +220,7 @@ class VoiceCatalogStore(
         val current = mutable.value
         if (ref != null && !fallbackUsable(ref, capability, current.models)) return false
         if (ref != null && ref == primaryOf(current.selections, capability)) return false
-        val next = VoiceFallbacks.set(fallbacksOf(current.selections, capability) ?: return false, slot, ref) ?: return false
+        val next = VoiceFallbacks.set(fallbacksOf(current.selections, capability), slot, ref) ?: return false
         commit { it.copy(selections = tidyFallbacks(withFallbacks(it.selections, capability, next), it.models)) }
         return true
     }
@@ -228,7 +228,7 @@ class VoiceCatalogStore(
     
     @Synchronized
     fun moveFallback(capability: VoiceCapability, from: Int, to: Int): Boolean {
-        val chain = fallbacksOf(mutable.value.selections, capability) ?: return false
+        val chain = fallbacksOf(mutable.value.selections, capability)
         val next = VoiceFallbacks.moved(chain, from, to) ?: return false
         commit { it.copy(selections = withFallbacks(it.selections, capability, next)) }
         return true
@@ -236,7 +236,13 @@ class VoiceCatalogStore(
 
     @Synchronized
     fun setRealtimeSelection(ref: VoiceModelRef?) {
-        commit { it.copy(selections = it.selections.copy(realtime = ref)) }
+        commit { it.copy(selections = it.selections.copy(realtime = ref, realtimeFallbacks = it.selections.realtimeFallbacks - setOfNotNull(ref))) }
+    }
+
+    /** Whether an in-app call goes on step by step once every live model failed. */
+    @Synchronized
+    fun setRealtimeThenStandard(on: Boolean) {
+        commit { it.copy(selections = it.selections.copy(realtimeThenStandard = on)) }
     }
 
     /** Null makes calls follow the shared Realtime selection again and drops the call-only voice. */
@@ -420,6 +426,7 @@ class VoiceCatalogStore(
                 callTts = s.callTts?.renamed(),
                 sttFallbacks = s.sttFallbacks.map { it.renamed() },
                 ttsFallbacks = s.ttsFallbacks.map { it.renamed() },
+                realtimeFallbacks = s.realtimeFallbacks.map { it.renamed() },
             )
             val pruned = pruneSelections(selections, models)
             val ttsStopped = s.tts?.stopped() == true
@@ -554,17 +561,17 @@ class VoiceCatalogStore(
         }
     }
 
-    private fun fallbacksOf(selections: VoiceSelections, capability: VoiceCapability): List<VoiceModelRef>? = when (capability) {
+    private fun fallbacksOf(selections: VoiceSelections, capability: VoiceCapability): List<VoiceModelRef> = when (capability) {
         VoiceCapability.STT -> selections.sttFallbacks
         VoiceCapability.TTS -> selections.ttsFallbacks
-        VoiceCapability.REALTIME -> null
+        VoiceCapability.REALTIME -> selections.realtimeFallbacks
     }
 
     private fun withFallbacks(selections: VoiceSelections, capability: VoiceCapability, chain: List<VoiceModelRef>): VoiceSelections =
         when (capability) {
             VoiceCapability.STT -> selections.copy(sttFallbacks = chain)
             VoiceCapability.TTS -> selections.copy(ttsFallbacks = chain)
-            VoiceCapability.REALTIME -> selections
+            VoiceCapability.REALTIME -> selections.copy(realtimeFallbacks = chain)
         }
 
     private fun primaryOf(selections: VoiceSelections, capability: VoiceCapability): VoiceModelRef? = when (capability) {
@@ -584,6 +591,9 @@ class VoiceCatalogStore(
         },
         ttsFallbacks = VoiceFallbacks.normalized(selections.ttsFallbacks, selections.tts, VoiceCapability.TTS) {
             fallbackUsable(it, VoiceCapability.TTS, models)
+        },
+        realtimeFallbacks = VoiceFallbacks.normalized(selections.realtimeFallbacks, selections.realtime, VoiceCapability.REALTIME) {
+            fallbackUsable(it, VoiceCapability.REALTIME, models)
         },
     )
 

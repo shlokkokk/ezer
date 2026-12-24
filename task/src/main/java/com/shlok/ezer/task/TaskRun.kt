@@ -462,6 +462,7 @@ class TaskRun(
     }
 
     private val mediaPorts = TaskRunMediaPorts(this)
+    internal val modelSwitches get() = mediaPorts.switches
     internal val audioSettings get() = mediaPorts.audioSettings
     internal val transcribePort get() = mediaPorts.transcribePort
     internal val imageSettings get() = mediaPorts.imageSettings

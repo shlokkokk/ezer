@@ -1,5 +1,7 @@
 package com.shlok.ezer.voice.ui
 
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.Question
 import androidx.compose.foundation.clickable
 import com.shlok.ezer.ui.components.ActionSheet
 import com.shlok.ezer.ui.components.ListRow
@@ -269,10 +271,13 @@ private fun BailianFunAsr(
     )
     probe.error?.let { FooterNote(it, Modifier.padding(top = 8.dp).testTag("speech-live-failed"), color = c.bad) }
     if (configured) {
+        val ask = rememberAsk()
         Box(Modifier.fillMaxWidth().padding(top = 6.dp), contentAlignment = Alignment.Center) {
             Text(
                 S.voiceEngine.speechBailianRemove,
-                Modifier.clip(EzerShapes.Pill).clickable(onClick = { onClear(region) }).padding(horizontal = EzerTheme.rowInset, vertical = 12.dp)
+                Modifier.clip(EzerShapes.Pill).clickable(onClick = {
+                    ask(Question(S.voiceEngine.speechBailianRemoveTitle, S.voiceEngine.speechBailianRemoveBody, S.voiceEngine.speechBailianRemoveYes)) { onClear(region) }
+                }).padding(horizontal = EzerTheme.rowInset, vertical = 12.dp)
                     .testTag("speech-bailian-remove"),
                 style = EzerType.Body, color = c.bad,
             )

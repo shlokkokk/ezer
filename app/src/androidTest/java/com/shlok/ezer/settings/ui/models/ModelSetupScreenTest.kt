@@ -1,6 +1,5 @@
 package com.shlok.ezer.settings.ui.models
 
-import com.shlok.ezer.ezerModelVoiceSlots
 import com.shlok.ezer.core.agent.ContextLimits
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -73,9 +72,9 @@ class ModelSetupScreenTest {
     private val actions = ModelSetupActions(
         selectPreset = { calls += "preset $it" }, testAndSave = { calls += "test" }, openForm = { calls += "open form" },
         saveUntested = { calls += "save untested" },
-        openProvider = { calls += "provider $it" }, pickRole = { calls += "role $it" }, next = { calls += "next" },
+        openProvider = { calls += "provider $it" }, openRole = { calls += "role $it" }, next = { calls += "next" },
         openUsage = { calls += "usage" }, openDecision = { calls += "decision" }, openSignIn = { calls += "signin $it" },
-        openAdvanced = { calls += "advanced" }, openWebSearch = { calls += "web search" },
+        openWebSearch = { calls += "web search" },
         openDirectory = { calls += "directory $it" },
         directory = VendorDirectoryActions(pick = { calls += "vendor ${it.id}" }, signIn = { calls += "accounts" }, local = {}, custom = {}),
     )
@@ -93,7 +92,7 @@ class ModelSetupScreenTest {
     )
 
     private fun show(ui: ModelSetupUi, onboarding: Boolean = true) =
-        compose.setContent { EzerTheme { ModelSetupContent(ui, onboarding = onboarding, voice = ezerModelVoiceSlots, actions = actions, onBack = {}) } }
+        compose.setContent { EzerTheme { ModelSetupContent(ui, onboarding = onboarding, actions = actions, onBack = {}) } }
 
     @Test fun welcomeStarts() {
         compose.setContent { EzerTheme { WelcomeScreen { calls += "start" } } }
@@ -139,86 +138,10 @@ class ModelSetupScreenTest {
         PAGE_ROLES.forEach { compose.onNodeWithText(ModelsCopy.roleLabel(it)).assertIsDisplayed() }
         compose.onNodeWithText(ModelsCopy.OFF).assertIsDisplayed()
         compose.onNodeWithText(ModelsCopy.OFF_NOTE).assertIsDisplayed()
-        compose.onNodeWithTag("role-light").assertDoesNotExist()
-        compose.onNodeWithTag("models-decision").assertDoesNotExist()
+        compose.onNodeWithTag("role-light").performScrollTo().performClick()
         compose.onNodeWithTag("models-web-search").performScrollTo().performClick()
-        compose.onNodeWithTag("models-advanced").performScrollTo().performClick()
-        assertEquals(listOf("web search", "advanced"), calls)
-    }
-
-    
-    @Test fun advancedPageHoldsLightModelAndDecision() {
-        val ui = connected(RoleChoices(main = "c1", vision = RoleChoice.Off, light = RoleChoice.SameAsMain))
-        compose.setContent { EzerTheme { androidx.compose.foundation.layout.Column { AdvancedModelsContent(ui, actions) } } }
-        compose.onNodeWithText(ModelsCopy.SAME_AS_MAIN).assertIsDisplayed()
-        compose.onNodeWithTag("role-light").performClick()
-        compose.onNodeWithTag("models-decision").performClick()
-        assertEquals(listOf("role Light", "decision"), calls)
-    }
-
-    @Test fun settingsShowsSelectedTtsModelInTheSameRoleCardStyle() {
-        val provider = deepseek
-        val ui = connected().copy(providers = listOf(provider, qwen))
-        compose.setContent {
-            EzerTheme {
-                ModelSetupContent(
-                    ui, onboarding = false, voice = ezerModelVoiceSlots, actions = ModelSetupActions(openVoice = { calls += "voice" }),
-                    voiceChoice = VoiceChoice(provider.id, "tts-a", TtsProtocol.OpenAiSpeech), onBack = {},
-                )
-            }
-        }
-        compose.onNodeWithTag("role-voice").performScrollTo()
-            .assertTextContains("tts-a", substring = true).assertTextContains("DeepSeek", substring = true).performClick()
-        assertEquals(listOf("voice"), calls)
-    }
-
-    @Test fun liveMigratedCatalogShowsVoiceGroupWithoutViewModelCatalog() {
-        val snapshot = com.shlok.ezer.voice.model.VoiceCatalogSnapshot(
-            services = listOf(com.shlok.ezer.voice.model.SttSelectionController.SYSTEM_STT_SERVICE),
-            models = listOf(com.shlok.ezer.voice.model.SttSelectionController.SYSTEM_STT_MODEL),
-            legacyMigrationComplete = true,
-        )
-        compose.setContent {
-            EzerTheme {
-                ModelSetupContent(
-                    connected(), onboarding = false, voice = ezerModelVoiceSlots,
-                    actions = ModelSetupActions(
-                        openSpeech = {}, openVoice = {}, openCallMode = {}, openVoiceCatalog = {},
-                    ),
-                    liveVoiceCatalog = snapshot,
-                    onBack = {},
-                )
-            }
-        }
-        compose.onNodeWithTag("role-voice").assertDoesNotExist()
-        compose.onNodeWithTag("voice-hub-call-mode").performScrollTo().assertExists()
-    }
-
-    @Test fun migratedCatalogShowsOneVoiceGroupWithThreeUses() {
-        val snapshot = com.shlok.ezer.voice.model.VoiceCatalogSnapshot(
-            services = listOf(com.shlok.ezer.voice.model.SttSelectionController.SYSTEM_STT_SERVICE),
-            models = listOf(com.shlok.ezer.voice.model.SttSelectionController.SYSTEM_STT_MODEL),
-            legacyMigrationComplete = true,
-        )
-        val ui = connected().copy(sttCatalog = snapshot)
-        compose.setContent {
-            EzerTheme {
-                ModelSetupContent(
-                    ui, onboarding = false, voice = ezerModelVoiceSlots,
-                    actions = ModelSetupActions(
-                        openSpeech = { calls += "stt" }, openVoice = { calls += "tts" },
-                        openCallMode = { calls += "callMode" }, openVoiceCatalog = { calls += "services" },
-                    ),
-                    onBack = {},
-                )
-            }
-        }
-        compose.onNodeWithTag("role-voice").assertDoesNotExist()
-        compose.onNodeWithTag("voice-hub-stt").performScrollTo().performClick()
-        compose.onNodeWithTag("voice-hub-tts").performScrollTo().performClick()
-        compose.onNodeWithTag("voice-hub-call-mode").performScrollTo().performClick()
-        compose.onNodeWithTag("voice-hub-services").assertDoesNotExist()
-        assertEquals(listOf("stt", "tts", "callMode"), calls)
+        compose.onNodeWithTag("models-decision").performScrollTo().performClick()
+        assertEquals(listOf("role Light", "web search", "decision"), calls)
     }
 
     @Test fun voiceSettingsShowsSavedChoiceWithoutModelList() {
@@ -245,7 +168,7 @@ class ModelSetupScreenTest {
 
     @Test fun settingsPageOpensTokenUsageButOnboardingDoesNotShowIt() {
         var onboarding by mutableStateOf(false)
-        compose.setContent { EzerTheme { ModelSetupContent(connected(), onboarding = onboarding, voice = ezerModelVoiceSlots, actions = actions, onBack = {}) } }
+        compose.setContent { EzerTheme { ModelSetupContent(connected(), onboarding = onboarding, actions = actions, onBack = {}) } }
         compose.onNodeWithText(UsageCopy.TITLE).performScrollTo().performClick()
         assertEquals(listOf("usage"), calls)
         onboarding = true
@@ -281,14 +204,12 @@ class ModelSetupScreenTest {
         val id = "local-model"
         val p = store.connect("Local", deepseek.kind, "https://local.test/v1", null, listOf(ListedModel(id)))
         assertTrue(store.use(ModelRole.Main, p.id, id, caps))
-        compose.setContent { EzerTheme { ModelSetupScreen(store, onboarding = false, voice = ezerModelVoiceSlots, onBack = {}, onDone = {}) } }
+        compose.setContent { EzerTheme { ModelSetupScreen(store, onboarding = false, onBack = {}, onDone = {}) } }
         for (role in ModelRole.entries) {
-            val viaAdvanced = role !in PAGE_ROLES
-            if (viaAdvanced) compose.onNodeWithTag("models-advanced").performScrollTo().performClick()
             compose.onNodeWithTag("role-${role.name.lowercase()}").performScrollTo().performClick()
+            compose.onNodeWithTag("role-model").performScrollTo().performClick()
             openFormAndGoBack(ModelsCopy.roleName(role))
-            compose.onNodeWithContentDescription("Back").performClick()
-            if (viaAdvanced) compose.onNodeWithContentDescription("Back").performClick()
+            repeat(2) { compose.onNodeWithContentDescription("Back").performClick() }
         }
     }
 
@@ -297,16 +218,12 @@ class ModelSetupScreenTest {
         val id = "local-model"
         val p = store.connect("Local", deepseek.kind, "https://local.test/v1", null, listOf(ListedModel(id)))
         for (role in ModelRole.entries) assertTrue(store.use(role, p.id, id, caps))
-        compose.setContent { EzerTheme { ModelSetupScreen(store, onboarding = false, voice = ezerModelVoiceSlots, onBack = {}, onDone = {}) } }
-        compose.onNodeWithTag("models-advanced").performScrollTo().performClick()
+        compose.setContent { EzerTheme { ModelSetupScreen(store, onboarding = false, onBack = {}, onDone = {}) } }
         for (role in ModelRole.entries) {
-            compose.onNodeWithTag("models-fallbacks").performScrollTo().performClick()
-            compose.onNodeWithText("${ModelsCopy.roleName(role)} Failover Chain").performScrollTo().performClick()
-            compose.onNodeWithTag("role-fallback-${role.name.lowercase()}-0").performScrollTo().performClick()
+            compose.onNodeWithTag("role-${role.name.lowercase()}").performScrollTo().performClick()
+            compose.onNodeWithTag("role-backup-add").performScrollTo().performClick()
             openFormAndGoBack(ModelsCopy.fallbackLabel(role, 0))
-            compose.onNodeWithContentDescription("Back").performClick()
-            compose.awaitOne("Backup models").assertIsDisplayed()
-            compose.onNodeWithContentDescription("Back").performClick()
+            repeat(2) { compose.onNodeWithContentDescription("Back").performClick() }
         }
     }
 
@@ -314,15 +231,14 @@ class ModelSetupScreenTest {
         val store = ProviderStore(tmp.root, AesGcmKeyCipher { error("Fixture has no API key") })
         val provider = store.connect("Test", deepseek.kind, "https://example.test/v1", null, listOf(ListedModel("m")))
         store.use(ModelRole.Main, provider.id, "m", caps.copy(contextTokens = 32_000))
-        compose.setContent { EzerTheme { ModelSetupScreen(store, onboarding = false, voice = ezerModelVoiceSlots, onBack = {}, onDone = {}) } }
-        compose.onNodeWithTag("models-advanced").performScrollTo().performClick()
+        compose.setContent { EzerTheme { ModelSetupScreen(store, onboarding = false, onBack = {}, onDone = {}) } }
+        compose.onNodeWithTag("role-main").performScrollTo().performClick()
         val open = compose.onNodeWithTag("context-main")
         val window = compose.onNodeWithTag("context-window")
         val trigger = compose.onNodeWithTag("context-trigger")
         val readTimeout = compose.onNodeWithTag("context-read-timeout")
         val save = compose.onNodeWithTag("context-save")
         val preview = compose.onNodeWithTag("context-effective")
-        compose.onNodeWithTag("context-light").assertDoesNotExist()
         open.performScrollTo().performClick()
         preview.assertTextContains("18000", substring = true)
         for (invalid in listOf("0", "-1", "1e6", "2147483648")) {
@@ -566,7 +482,7 @@ class ModelSetupScreenTest {
     @Test fun addedVendorInDirectoryOpensItsDetail() {
         val store = navStore()
         store.connect("DeepSeek", deepseek.kind, deepseek.baseUrl, null, listOf(ListedModel("deepseek-chat")))
-        compose.setContent { EzerTheme { ModelSetupScreen(store, onboarding = false, voice = ezerModelVoiceSlots, onBack = {}, onDone = {}) } }
+        compose.setContent { EzerTheme { ModelSetupScreen(store, onboarding = false, onBack = {}, onDone = {}) } }
         compose.onNodeWithText(ModelsCopy.PROVIDERS).performScrollTo().performClick()
         compose.onNodeWithTag("provider-DeepSeek").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("vendor-add").assertDoesNotExist()

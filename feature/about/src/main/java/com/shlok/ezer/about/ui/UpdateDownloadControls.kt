@@ -1,5 +1,7 @@
 package com.shlok.ezer.about.ui
 
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.Question
 import android.content.Intent
 import android.text.format.Formatter
 import androidx.compose.foundation.background
@@ -157,11 +159,14 @@ internal fun UpdateDownloadActions(
         EzerButton(text, if (state.phase == DownloadPhase.Ready) onInstall else onDownload,
             Modifier.fillMaxWidth().padding(top = 14.dp), enabled = !busy)
     }
+    val ask = rememberAsk()
     if (active) {
         Text(
             S.about.updateCancel,
             Modifier.fillMaxWidth().padding(top = 6.dp).clip(EzerShapes.Tile)
-                .clickable(enabled = !busy, role = Role.Button, onClick = onCancel).padding(vertical = 8.dp),
+                .clickable(enabled = !busy, role = Role.Button) {
+                    ask(Question(S.about.updateCancelTitle, S.about.updateCancelBody, S.about.updateCancelYes), onCancel)
+                }.padding(vertical = 8.dp),
             style = EzerType.Caption, color = EzerTheme.colors.ink3, textAlign = TextAlign.Center,
         )
     }

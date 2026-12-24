@@ -1,5 +1,8 @@
 package com.shlok.ezer.plugin.ui
 
+import com.shlok.ezer.ui.components.named
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.Question
 import com.shlok.ezer.ui.components.SubPages
 import androidx.activity.compose.BackHandler
 import com.shlok.ezer.ui.components.EzerDialog
@@ -154,6 +157,7 @@ private fun PluginDetail(record: PluginRecord, registry: PluginRegistry, onBack:
     var viewingRules by remember { mutableStateOf(false) }
     val manifest = remember(record.id) { registry.manifest(record.id) }
     val hasRules = manifest?.promptTransform != null
+    val ask = rememberAsk()
     PageScaffold(record.name, onBack) {
         GroupCard {
             ListRow(
@@ -189,8 +193,10 @@ private fun PluginDetail(record: PluginRecord, registry: PluginRegistry, onBack:
             GroupCard {
                 ListRow(EzerIcons.Doc, S.tools.pluginsRulesView, first = true, onClick = { viewingRules = true })
                 ListRow(EzerIcons.Wrench, S.tools.pluginsRulesRestore, onClick = {
-                    scope.launch(Dispatchers.IO) {
-                        registry.pluginDir(record.id)?.let { File(it, "persona.conf").writeText(DEFAULT_PERSONA_CONF) }
+                    ask(Question(S.tools.pluginsRulesRestoreTitle, S.tools.pluginsRulesRestoreBody(plugin = record.name.named()), S.tools.pluginsRulesRestoreYes)) {
+                        scope.launch(Dispatchers.IO) {
+                            registry.pluginDir(record.id)?.let { File(it, "persona.conf").writeText(DEFAULT_PERSONA_CONF) }
+                        }
                     }
                 })
             }
@@ -208,7 +214,8 @@ private fun PluginDetail(record: PluginRecord, registry: PluginRegistry, onBack:
     if (confirmUninstall) {
         EzerDialog(
             onDismissRequest = { confirmUninstall = false },
-            title = { Text(S.tools.pluginsUninstall) },
+            danger = true,
+            title = { Text(S.tools.pluginsUninstallTitle(plugin = record.name.named())) },
             text = { Text(S.tools.pluginsUninstallBody) },
             confirmButton = {
                 TextButton({

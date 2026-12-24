@@ -1,5 +1,6 @@
 package com.shlok.ezer.voice.model
 
+import com.shlok.ezer.voice.model.adapters.callProtocol
 import com.shlok.ezer.core.agent.FailoverPolicy
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.settings.movedFallbacks
@@ -25,7 +26,7 @@ object VoiceFallbacks {
     fun eligible(model: VoiceModel, capability: VoiceCapability): Boolean = when (capability) {
         VoiceCapability.STT -> model.stt?.protocol in UTTERANCE_STT_PROTOCOLS
         VoiceCapability.TTS -> model.tts != null
-        VoiceCapability.REALTIME -> false
+        VoiceCapability.REALTIME -> model.realtime?.callProtocol()?.supportsInAppCall == true
     }
 
     

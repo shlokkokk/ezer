@@ -1,5 +1,10 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.ui.components.rememberLeave
+import com.shlok.ezer.ui.components.SheetAction
+import com.shlok.ezer.ui.components.ActionSheet
+import com.shlok.ezer.ui.components.BackupList
+import com.shlok.ezer.ui.components.BackupItem
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -86,7 +91,10 @@ fun JevSettingsScreen(settings: DecisionSettings, onBack: () -> Unit) {
     val rejectedKeys by settings.rejectedKeys.collectAsStateWithLifecycle(emptySet())
     var busy by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<JevNotice?>(null) }
-    BackHandler(onBack = onBack)
+    val stored by settings.state.collectAsStateWithLifecycle()
+    var storedKey by remember(settings) { mutableStateOf(keyInput.explicit) }
+    val leave = rememberLeave(!busy && (config != stored || keyInput.explicit != storedKey), onLeave = onBack)
+    BackHandler(onBack = leave)
 
     fun edit(next: DecisionConfig) {
         if (!busy) {
@@ -146,6 +154,7 @@ fun JevSettingsScreen(settings: DecisionSettings, onBack: () -> Unit) {
                             savedIsGoogle = JevPreset.of(config) == JevPreset.Google,
                             storedGemini = settings.storedGeminiApiKey(),
                         )
+                        storedKey = keyInput.explicit
                         notice = JevNotice.Saved
                     } catch (e: CancellationException) { throw e }
                     catch (_: Exception) { notice = JevNotice.SaveFailed }
@@ -170,12 +179,57 @@ fun JevSettingsScreen(settings: DecisionSettings, onBack: () -> Unit) {
                     finally { busy = false }
                 }
             }
-        }, onBack = onBack,
+        }, onBack = leave,
         keys = savedKeys,
         rejectedKeys = rejectedKeys intersect savedKeys.toSet(),
         onReactivate = settings::reactivateKeys,
+        backups = { DecisionBackups(settings) },
     )
 }
+
+/** The decision services that take over, out of those a saved account can pay for. */
+@Composable
+private fun DecisionBackups(settings: DecisionSettings) {
+    val scope = rememberCoroutineScope()
+    val main by settings.state.collectAsStateWithLifecycle()
+    val backups by settings.backups.collectAsStateWithLifecycle()
+    if (!main.enabled) return
+    var picking by remember { mutableStateOf<Int?>(null) }
+    fun change(edit: (MutableList<Pair<DecisionConfig, String>>) -> Unit) {
+        scope.launch(Dispatchers.IO) {
+            runCatching { settings.saveBackups(settings.backupsWithKeys().toMutableList().also(edit)) }
+        }
+    }
+    BackupList(
+        backups.map { c -> BackupItem("${c.endpoint} ${c.model}", c.model, JevPreset.of(c).takeIf { it != JevPreset.Custom }?.name ?: c.endpoint) },
+        DecisionSettings.MAX_BACKUPS, "decision-backup",
+        onPick = { picking = it },
+        onRemove = { slot -> change { if (slot in it.indices) it.removeAt(slot) } },
+        onMove = { from, to -> change { if (from in it.indices && to in it.indices) it.add(to, it.removeAt(from)) } },
+    )
+    val slot = picking ?: return
+    val offered = remember(main, slot) { decisionOffers(settings, main) }
+    ActionSheet(
+        S.settings.jevBackupPick,
+        offered.map { (preset, config) ->
+            SheetAction("${preset.name} · ${config.model}") {
+                picking = null
+                change { all ->
+                    val at = all.removeAll { (c, _) -> c.endpoint == config.endpoint && c.model == config.model }.let { minOf(slot, all.size) }
+                    if (at < all.size && slot < backups.size) all[at] = config to "" else all.add(config to "")
+                }
+            }
+        }.ifEmpty { listOf(SheetAction(S.settings.jevBackupNone, searchable = false) { picking = null }) },
+        onDismiss = { picking = null },
+    )
+}
+
+/** The known services, without the one in use, whose key is already saved with an account. */
+internal fun decisionOffers(settings: DecisionSettings, main: DecisionConfig): List<Pair<JevPreset, DecisionConfig>> =
+    JevPreset.entries.mapNotNull { p ->
+        val config = DecisionConfig(enabled = true, endpoint = p.endpoint ?: return@mapNotNull null, model = p.model ?: return@mapNotNull null, protocol = p.protocol ?: return@mapNotNull null)
+        (p to config).takeIf { (config.endpoint != main.endpoint || config.model != main.model) && settings.canSave(config, "") }
+    }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -190,6 +244,7 @@ fun JevSettingsContent(
     keys: List<String> = emptyList(),
     rejectedKeys: Set<String> = emptySet(),
     onReactivate: () -> Unit = {},
+    backups: @Composable () -> Unit = {},
 ) {
     var showKey by remember { mutableStateOf(false) }
     PageScaffold(S.settings.jevTitle, onBack, Modifier.imePadding()) {
@@ -243,5 +298,6 @@ fun JevSettingsContent(
         FooterNote(S.settings.jevTestNote)
         notice?.let { FooterNote(it.text(), Modifier.testTag("jev-result"),
             color = if (it.good) EzerTheme.colors.ok else EzerTheme.colors.warn) }
+        backups()
     }
 }

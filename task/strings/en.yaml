@@ -215,6 +215,9 @@ chip_take_over:
   text: "Take over"
 channel_task_accepted:
   text: "Ezer is thinking…"
+model_switched:
+  text: "{failed} failed. Trying {next}"
+  args: { failed: text, next: text }
 step_note:
   text: "Step {step}: {note}"
   args: { step: number, note: text }

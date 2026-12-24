@@ -1,5 +1,7 @@
 package com.shlok.ezer.task.ui
 
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.Question
 import android.app.KeyguardManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -83,6 +85,7 @@ fun DeviceAccessSection(settings: DeviceAccessSettings, unlockSupported: Boolean
     val blocked = config.localBlocked || config.blocked
     val missingRequiredCredential = on && deviceSecure && config.kind == null && !blocked && !unsupported
     fun openEditor() { if (!busy) { kind = config.kind ?: CredentialKind.Pin; editing = true } }
+    val ask = rememberAsk()
     val sub = when {
         !on -> null
         unsupported -> S.task.deviceAccessUnlockUnsupported
@@ -118,7 +121,9 @@ fun DeviceAccessSection(settings: DeviceAccessSettings, unlockSupported: Boolean
             Modifier.testTag("device-access-virtual-display-enabled"), enabled = !busy)
     }
     if (on && config.kind != null) RowActions {
-        EzerButton(S.task.deviceAccessClear, { change({ settings.clearCredential() }) }, kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = !busy)
+        EzerButton(S.task.deviceAccessClear, {
+            ask(Question(S.task.deviceAccessClearTitle, S.task.deviceAccessClearBody, S.task.deviceAccessClearYes)) { change({ settings.clearCredential() }) }
+        }, kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = !busy)
     }
     if (failed && !editing) FooterNote(S.task.deviceAccessSaveFailed)
     if (editing) {

@@ -190,12 +190,20 @@ fun ProviderStore.fallbackChain(
     val models = ArrayList<ChatModel>()
     val choices = effectiveRoles(mainOverride, mainEffort, effortCap)
     val rolePrimaryId = choices.resolve(role)
-    for (id in choices.fallbacks(role)) {
+    val borrowed = choices[role] == RoleChoice.SameAsMain
+    for (id in choices.activeFallbacks(role)) {
         if (id == rolePrimaryId) continue
+        // Picked for Main, so it may be blind. A model picked as a backup for images is taken at its word.
+        if (borrowed && role == ModelRole.Vision && !canSeeImages(id)) continue
         val m = modelForRoleConfig(role, id, session, choices.reasoningEffort(role)) ?: continue
         models += m
     }
     return models
+}
+
+private fun ProviderStore.canSeeImages(configId: String): Boolean {
+    val cfg = configById(configId) ?: return false
+    return ModelOptions.seesImages(cfg.capabilities.vision, provider(cfg.providerId)?.visionOverrides?.get(cfg.model), usedForVision = false)
 }
 
 fun ProviderStore.mainFallbackChain(

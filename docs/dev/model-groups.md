@@ -6,7 +6,7 @@ Single-model configuration is unchanged. Groups are only used when you want back
 
 ## Configuration
 
-- Settings › Models › Advanced settings › Model groups: create, edit, delete.
+- Settings › Models › Model groups: create, edit, delete.
 - Each group has a name, a strategy and a member list; members can be enabled or disabled and reordered.
 - A group can be selected for any of the three roles and is listed alongside specific models on the role picker.
 - A main model group requires every enabled member to support tool calling; a vision group requires at least one member that can see images. Light groups are not restricted, and members without tool support are skipped when tools are needed.

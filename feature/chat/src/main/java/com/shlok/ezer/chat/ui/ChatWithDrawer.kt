@@ -19,7 +19,6 @@ import com.shlok.ezer.chat.DeleteImpact
 import com.shlok.ezer.chat.Project
 import com.shlok.ezer.chat.ProjectDeleteImpact
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -189,17 +188,9 @@ fun ChatWithDrawer(
         }
     }
     
-    var archiveUndo by remember { mutableStateOf<ArchiveUndo?>(null) }
-    LaunchedEffect(archiveUndo) {
-        if (archiveUndo != null) {
-            delay(4_000)
-            archiveUndo = null
-        }
-    }
-    
-    fun archiveWithUndo(id: String, title: String) {
-        if (vm.archiveConversation(id)) archiveUndo = ArchiveUndo(id, title)
-    }
+    val undo = rememberDrawerUndo(open, vm::deleteConversation)
+    fun archiveWithUndo(id: String, title: String): Boolean =
+        vm.archiveConversation(id).also { if (it) undo.put(ArchiveUndo(id, title), vm::deleteConversation) }
     LaunchedEffect(deleteBatch) {
         val batch = deleteBatch ?: return@LaunchedEffect
         if (batch.finished) {
@@ -215,7 +206,6 @@ fun ChatWithDrawer(
             exitSelection()
             archivedView = false
             archiveBatch = null
-            archiveUndo = null
             search?.clear()
         }
     }
@@ -245,7 +235,8 @@ fun ChatWithDrawer(
     }
     var revision by remember { mutableIntStateOf(0) }
     LaunchedEffect(conversationChanges) { conversationChanges.collect { revision++ } }
-    val deleted by vm.deleted.collectAsStateWithLifecycle()
+    val gone by vm.deleted.collectAsStateWithLifecycle()
+    val deleted = gone + undo.leaving
     
     var acting by remember { mutableStateOf<DrawerConversationAction?>(null) }
     var actingProject by remember { mutableStateOf<Pair<Project, Rect>?>(null) }
@@ -262,14 +253,14 @@ fun ChatWithDrawer(
     }
     LaunchedEffect(acting, actingProject) {
         if (acting != null || actingProject != null) {
-            if (reduceMotion) lift.snapTo(1f) else lift.animateTo(1f, tween(MENU_IN_MS, easing = EzerMotion.Decelerate))
+            lift.animateTo(1f, EzerMotion.expressive(reduceMotion))
         }
     }
     
     fun closeMenu(then: () -> Unit = {}) {
         then()
         scope.launch {
-            if (reduceMotion) lift.snapTo(0f) else lift.animateTo(0f, tween(MENU_OUT_MS, easing = EzerMotion.Decelerate))
+            lift.animateTo(0f, EzerMotion.quick(reduceMotion))
             acting = null
             actingProject = null
         }
@@ -294,18 +285,21 @@ fun ChatWithDrawer(
             archivedView = false
             confirmingMany = null
             archiveBatch = null
-            archiveUndo = null
+            undo.finish(vm::deleteConversation)
             query = ""
             searchOutcome = null
             searchFilter = SearchArchiveFilter.All
             drawer.snapTo(DrawerValue.Closed)
         }
     }
+    fun pulled(): Float = drawer.currentOffset.let { if (drawerWidthPx > 0 && it.isFinite()) ((drawerWidthPx + it) / drawerWidthPx).coerceIn(0f, 1f) else 0f }
+    /** How much of the menu shows, from 0 to 1. A back swipe takes it away again. */
+    fun shown(): Float = pulled() * (1f - backProgress.value)
     val menuOpen = acting != null || actingProject != null
     val projects by vm.projects.collectAsStateWithLifecycle()
     val collapsedProjects by vm.collapsedProjects.collectAsStateWithLifecycle()
     val drawerColors = EzerTheme.colors
-    BoxWithConstraints(Modifier.fillMaxSize().clipToBounds().background(EzerTheme.colors.bg)) {
+    MenuSlideHost(Modifier.fillMaxSize().clipToBounds().background(EzerTheme.colors.bg)) {
         val drawerWidth = minOf(DrawerWidth, maxWidth * 0.85f, (maxWidth - 48.dp).coerceAtLeast(0.dp))
         AdaptiveChatNavigation(
             layout = adaptive,
@@ -408,10 +402,9 @@ fun ChatWithDrawer(
                 ChatDrawer(
                     check, sections,
                     modifier = (if (permanent) Modifier else Modifier.width(drawerWidth)).onSizeChanged { drawerWidthPx = it.width }.offset {
-                        val offset = drawer.currentOffset
-                        val reveal = if (offset.isFinite()) (drawerWidthPx + offset).coerceIn(0f, drawerWidthPx.toFloat()) else 0f
-                        IntOffset(-(reveal * backProgress.value).roundToInt(), 0)
+                        IntOffset(-(drawerWidthPx * pulled() * backProgress.value).roundToInt(), 0)
                     },
+                    reveal = if (permanent || reduceMotion) null else ::shown,
                     containerColor = Color.Transparent,
                     permanent = permanent,
                     open = open,
@@ -481,11 +474,19 @@ fun ChatWithDrawer(
                     },
                     deleteBatch = deleteBatch,
                     archiveBatch = archiveBatch,
-                    archiveUndo = archiveUndo,
-                    onUndoArchive = {
-                        val undo = archiveUndo
-                        archiveUndo = null
-                        undo?.let { vm.unarchiveConversation(it.id) }
+                    archiveUndo = undo.last,
+                    onUndoArchive = { undo.take()?.takeIf { !it.deleted }?.let { vm.unarchiveConversation(it.id) } },
+                    onStop = vm::stopIn,
+                    onSwipe = { item, act ->
+                        val id = item.id
+                        val impact = id?.takeIf { act == SwipeAct.Delete }?.let(vm::deleteImpact)
+                        when {
+                            id == null -> false
+                            impact == null -> archiveWithUndo(id, item.title)
+                            // Something else depends on it, or it is the one on the screen: ask first.
+                            item.current || impact != DeleteImpact(false, 0) -> { confirming = item to impact; false }
+                            else -> { undo.put(ArchiveUndo(id, item.title, deleted = true), vm::deleteConversation); true }
+                        }
                     },
                     archived = archivedRows,
                     archivedView = archivedView,
@@ -518,11 +519,7 @@ fun ChatWithDrawer(
                 ChatNavigationDrawer(
                     drawerContent = navigation,
                     drawerState = drawer,
-                    contentOffset = {
-                        val offset = drawer.currentOffset
-                        val reveal = if (offset.isFinite()) (drawerWidthPx + offset).coerceIn(0f, drawerWidthPx.toFloat()) else 0f
-                        reveal * (1f - backProgress.value)
-                    },
+                    contentOffset = { drawerWidthPx * shown() },
                     onDismiss = { close() },
                     gesturesEnabled = !menuOpen,
                 ) { detail() }
@@ -530,13 +527,9 @@ fun ChatWithDrawer(
         ) {
             Box(
                 (if (permanent) Modifier else Modifier.offset {
-                    val offset = drawer.currentOffset
-                    val push = if (offset.isFinite()) (drawerWidthPx + offset).coerceIn(0f, drawerWidthPx.toFloat()) else 0f
-                    IntOffset((push * (1f - backProgress.value)).roundToInt(), 0)
+                    IntOffset((drawerWidthPx * shown()).roundToInt(), 0)
                 }.fillMaxSize().graphicsLayer {
-                    val offset = drawer.currentOffset
-                    val progress = if (drawerWidthPx > 0 && offset.isFinite())
-                        ((drawerWidthPx + offset) / drawerWidthPx).coerceIn(0f, 1f) * (1f - backProgress.value) else 0f
+                    val progress = shown()
                     scaleY = 1f - 0.04f * progress
                     shape = DrawerCardShape(progress)
                     clip = progress > 0f
@@ -545,9 +538,7 @@ fun ChatWithDrawer(
                     spotShadowColor = drawerColors.floatShadow.copy(alpha = 0.18f)
                 }.background(EzerTheme.colors.bg).drawWithContent {
                     drawContent()
-                    val offset = drawer.currentOffset
-                    val progress = if (drawerWidthPx > 0 && offset.isFinite())
-                        ((drawerWidthPx + offset) / drawerWidthPx).coerceIn(0f, 1f) * (1f - backProgress.value) else 0f
+                    val progress = shown()
                     if (drawerColors.isDark && progress > 0f) drawRoundRect(
                         color = drawerColors.edge.copy(alpha = drawerColors.edge.alpha * progress),
                         cornerRadius = CornerRadius(32.dp.toPx() * progress, 32.dp.toPx() * progress / (1f - 0.04f * progress)),
@@ -564,9 +555,7 @@ fun ChatWithDrawer(
                     }
                 }
                 if (!permanent) Box(Modifier.fillMaxSize().drawBehind {
-                    val offset = drawer.currentOffset
-                    val progress = if (drawerWidthPx > 0 && offset.isFinite())
-                        ((drawerWidthPx + offset) / drawerWidthPx).coerceIn(0f, 1f) * (1f - backProgress.value) else 0f
+                    val progress = shown()
                     drawRect(color = drawerColors.bg, alpha = 0.45f * progress)
                 })
             }
@@ -584,7 +573,7 @@ fun ChatWithDrawer(
                 onDelete = { closeMenu { confirming = item to vm.deleteImpact(id) } },
                 onSelect = {
                     closeMenu {
-                        archiveUndo = null
+                        undo.finish(vm::deleteConversation)
                         selectionSearch = searchAtLongPress
                         selected = setOf(id)
                         selecting = true

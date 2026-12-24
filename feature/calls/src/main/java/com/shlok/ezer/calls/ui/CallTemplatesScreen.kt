@@ -1,5 +1,6 @@
 package com.shlok.ezer.calls.ui
 
+import com.shlok.ezer.ui.components.rememberLeave
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -200,7 +201,8 @@ private fun TemplateEditor(
     }
     val numberBad = number.isNotBlank() && com.shlok.ezer.calls.CallPolicy.outgoingNumber(number) == null
     val taskTooLong = task.trim().length > CallTemplateStore.MAX_TASK_CHARS
-    EzerDialog(onDismissRequest = onDismiss, Modifier.imePadding().testTag("call-template-editor"),
+    val leave = rememberLeave(!saving && (name != row.name || task != row.task || scene != row.sceneKind || number != row.number), onLeave = onDismiss)
+    EzerDialog(onDismissRequest = leave, Modifier.imePadding().testTag("call-template-editor"),
         properties = DialogProperties(decorFitsSystemWindows = false, dismissOnClickOutside = false),
         title = { Text(if (row.id.isBlank()) S.calls.callTemplatesAdd else S.calls.callTemplatesEdit) },
         text = {
@@ -250,11 +252,12 @@ private fun TemplateEditor(
                 Text(S.design.save)
             }
         },
-        dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(S.design.cancel) } })
+        dismissButton = { TextButton(leave, enabled = !saving) { Text(S.design.cancel) } })
 
     if (confirmDelete && onDelete != null) {
         EzerDialog(onDismissRequest = { confirmDelete = false },
             title = { Text(S.calls.callTemplatesDeleteConfirm(template = row.name)) },
+            text = { Text(S.calls.callTemplatesDeleteBody) },
             confirmButton = {
                 TextButton({ confirmDelete = false; onDelete() }, Modifier.testTag("call-template-delete-confirm")) {
                     Text(S.calls.callTemplatesDelete, color = c.bad)

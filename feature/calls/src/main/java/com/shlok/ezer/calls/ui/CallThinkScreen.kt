@@ -16,6 +16,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -39,8 +40,9 @@ import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.ensureConfigId
 import com.shlok.ezer.settings.fallbackChain
 import com.shlok.ezer.settings.providerLabel
+import com.shlok.ezer.ui.components.BackupItem
+import com.shlok.ezer.ui.components.BackupList
 import com.shlok.ezer.ui.components.Page
-import com.shlok.ezer.ui.components.ActionSheet
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.FooterNote
@@ -54,7 +56,6 @@ import com.shlok.ezer.ui.components.PillTone
 import com.shlok.ezer.ui.components.RadioRow
 import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.SearchField
-import com.shlok.ezer.ui.components.SheetAction
 import com.shlok.ezer.ui.components.StatusPill
 import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.theme.EzerIcons
@@ -68,7 +69,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.design
-import com.shlok.ezer.strings.platform
 import com.shlok.ezer.strings.voiceEngine
 import com.shlok.ezer.strings.calls
 
@@ -103,7 +103,7 @@ fun CallThinkScreen(
     val scope = rememberCoroutineScope()
 
     var pickerMode by remember { mutableStateOf<PickerMode?>(null) }
-    var editingBackupIndex by remember { mutableStateOf<Int?>(null) }
+    var replacing by remember { mutableIntStateOf(0) }
     var testStatus by remember { mutableStateOf<TestStatus>(TestStatus.Idle) }
 
     val mainCfg = remember(configs, roles) { roles.resolve(ModelRole.Main)?.let { id -> configs.firstOrNull { it.id == id } } }
@@ -172,7 +172,7 @@ fun CallThinkScreen(
                 GroupLabel(S.calls.callThinkOwnPrimary)
                 GroupCard {
                     ListRow(
-                        EzerIcons.Spark,
+                        EzerIcons.Cube,
                         ownCfg?.model ?: S.calls.callThinkPickModel,
                         subtitle = ownCfg?.let { store.provider(it.providerId)?.let { p -> providerLabel(p) } },
                         first = true,
@@ -184,30 +184,16 @@ fun CallThinkScreen(
                     }
                 }
 
-                GroupLabel(S.calls.callThinkBackupsTitle)
-                GroupCard(note = S.calls.callThinkBackupsNote(most = VoiceSelections.MAX_THINK_FALLBACKS)) {
-                    ownBackups.forEachIndexed { index, cfg ->
-                        ListRow(
-                            null,
-                            cfg.model,
-                            subtitle = store.provider(cfg.providerId)?.let { providerLabel(it) },
-                            first = index == 0,
-                            onClick = { editingBackupIndex = index },
-                            modifier = Modifier.testTag("call-think-backup-$index"),
-                        ) { RowChevron() }
-                    }
-                    if (ownCfg != null && ownBackups.size < VoiceSelections.MAX_THINK_FALLBACKS) {
-                        ListRow(
-                            EzerIcons.Plus,
-                            S.calls.callThinkAddBackup,
-                            first = ownBackups.isEmpty(),
-                            titleColor = c.ink,
-                            tone = TileTone.Accent,
-                            onClick = { pickerMode = PickerMode.OwnBackup },
-                            modifier = Modifier.testTag("call-think-add-backup"),
-                        )
-                    }
-                }
+                if (ownCfg != null) BackupList(
+                    s.thinkOwnFallbacks.map { id ->
+                        val cfg = configs.firstOrNull { it.id == id }
+                        BackupItem(id, cfg?.model ?: id, cfg?.let { store.provider(it.providerId)?.let { p -> providerLabel(p) } }.orEmpty(), missing = cfg == null)
+                    },
+                    VoiceSelections.MAX_THINK_FALLBACKS, "call-think-backup",
+                    onPick = { replacing = it; pickerMode = PickerMode.OwnBackup },
+                    onRemove = catalog::removeThinkFallback,
+                    onMove = { from, to -> catalog.moveThinkFallback(from, to) },
+                )
             }
         }
 
@@ -232,7 +218,7 @@ fun CallThinkScreen(
             }
             if (s.think != ThinkModel.Own) {
                 ListRow(
-                    EzerIcons.Spark,
+                    EzerIcons.Cube,
                     S.calls.callThinkManageModels,
                     onClick = onOpenModels,
                     modifier = Modifier.testTag("call-think-manage-models"),
@@ -301,38 +287,6 @@ fun CallThinkScreen(
         }
     }
 
-    editingBackupIndex?.let { index ->
-        val cfg = ownBackups.getOrNull(index)
-        if (cfg != null) {
-            val actions = buildList {
-                if (index > 0) {
-                    add(SheetAction(S.calls.callThinkMoveUp) {
-                        val fromRaw = s.thinkOwnFallbacks.indexOf(cfg.id)
-                        val toRaw = s.thinkOwnFallbacks.indexOf(ownBackups[index - 1].id)
-                        if (fromRaw >= 0 && toRaw >= 0) catalog.moveThinkFallback(fromRaw, toRaw)
-                    })
-                }
-                if (index < ownBackups.lastIndex) {
-                    add(SheetAction(S.calls.callThinkMoveDown) {
-                        val fromRaw = s.thinkOwnFallbacks.indexOf(cfg.id)
-                        val toRaw = s.thinkOwnFallbacks.indexOf(ownBackups[index + 1].id)
-                        if (fromRaw >= 0 && toRaw >= 0) catalog.moveThinkFallback(fromRaw, toRaw)
-                    })
-                }
-                add(SheetAction(S.platform.confirmDelete, destructive = true) {
-                    // Find actual index in s.thinkOwnFallbacks in case stale IDs were filtered
-                    val rawIndex = s.thinkOwnFallbacks.indexOf(cfg.id)
-                    if (rawIndex >= 0) catalog.removeThinkFallback(rawIndex)
-                })
-            }
-            ActionSheet(
-                formatConfigLabel(store, cfg),
-                actions,
-                onDismiss = { editingBackupIndex = null },
-            )
-        }
-    }
-
     pickerMode?.let { mode ->
         val excludedKeys = remember(mode, ownCfg, ownBackups) {
             if (mode == PickerMode.OwnPrimary) emptySet()
@@ -356,7 +310,9 @@ fun CallThinkScreen(
                     if (mode == PickerMode.OwnPrimary) {
                         catalog.setThinkOwnModel(cfgId)
                     } else {
-                        catalog.addThinkFallback(cfgId)
+                        val before = catalog.state.value.selections.thinkOwnFallbacks.size
+                        if (replacing < before) catalog.removeThinkFallback(replacing)
+                        if (catalog.addThinkFallback(cfgId) && replacing < before) catalog.moveThinkFallback(before - 1, replacing)
                     }
                     testStatus = TestStatus.Idle
                 }

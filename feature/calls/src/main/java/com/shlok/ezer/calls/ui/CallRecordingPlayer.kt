@@ -1,5 +1,7 @@
 package com.shlok.ezer.calls.ui
 
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.Question
 import android.media.MediaPlayer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -50,6 +52,7 @@ internal fun CallRecordingPlayer(id: String, access: CallRecordingAccess) {
     }
     DisposableEffect(id) { onDispose { stop() } }
     if (!present) return
+    val ask = rememberAsk()
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         EzerButton(
             text = (if (player != null) S.calls.recordingStop else S.calls.recordingPlay),
@@ -85,8 +88,10 @@ internal fun CallRecordingPlayer(id: String, access: CallRecordingAccess) {
         EzerButton(
             text = S.calls.recordingDelete,
             onClick = {
-                stop()
-                scope.launch { access.delete(id); present = false }
+                ask(Question(S.calls.recordingDeleteTitle, S.calls.recordingDeleteBody, S.calls.recordingDelete)) {
+                    stop()
+                    scope.launch { access.delete(id); present = false }
+                }
             },
             kind = ButtonKind.Text,
             size = ButtonSize.Small,

@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.cap.transcribe
 
+import com.shlok.ezer.core.model.BackupStopped
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
@@ -69,6 +70,7 @@ internal object AudioTranscribe : AgentTool {
 }
 
 private fun failure(e: Throwable): ToolExecution = when (e) {
+    is BackupStopped -> fail("transcribe_stopped_by_user", "The speech model ${e.failed} failed and the user stopped the backup model. Do not try again unless the user asks.", recoverable = false)
     is TranscribeError.Unsupported -> fail("transcribe_unsupported", e.message ?: "No file transcription model is configured.")
     is TranscribeError.TooLarge -> fail("transcribe_too_large", "The audio is larger than 25 MB; split it into parts first.")
     is TranscribeError.BadAudio -> fail("transcribe_bad_audio", e.message ?: "The file is not an audio file Ezer can read.")

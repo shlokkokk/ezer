@@ -1,21 +1,22 @@
 package com.shlok.ezer.calls.ui
+import com.shlok.ezer.voice.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import com.shlok.ezer.calls.*
+import com.shlok.ezer.ui.components.*
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.Question
 import com.shlok.ezer.ui.components.rememberPageStates
 import com.shlok.ezer.strings.APP_NAME
-import com.shlok.ezer.voice.*
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.BackHandler
-import com.shlok.ezer.ui.theme.LocalSkinBackdrop
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
@@ -29,19 +30,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.calls.*
 import com.shlok.ezer.ui.components.NavSlide
-import com.shlok.ezer.ui.components.*
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
-import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.LocalEzerColors
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -141,6 +136,7 @@ private fun CallSettingsWorkspace(
     LaunchedEffect(runtime) { withContext(Dispatchers.IO) { runCatching { runtime.instructions.load() } } }
     val activeInstructions = instructionRows.count { it.enabled && (it.expiresAtMs == null || it.expiresAtMs > System.currentTimeMillis()) }
     val scope = rememberCoroutineScope()
+    val ask = rememberAsk()
     var busy by remember { mutableStateOf(false) }
     var controlBusy by remember { mutableStateOf(false) }
     var settingsBusy by remember { mutableStateOf(false) }
@@ -275,11 +271,14 @@ private fun CallSettingsWorkspace(
                     config, state, voiceNeedsChange = CallSetupStep.Voice in missing,
                     canConfigure = canConfigure, voiceSummary = voiceSummary,
                     stopBusy = controlBusy || settingsBusy,
-                    onStop = { perform(priority = true) { runtime.stop() } },
+                    onStop = { ask(Question(S.calls.disableTitle, S.calls.disableBody, S.calls.disableYes)) { perform(priority = true) { runtime.stop() } } },
                     onVoiceProfiles = onVoiceProfiles,
                     onDefaultSim = { id -> scope.launch { save { it.copy(defaultOutgoingSimId = id) } } },
                     onSummaryEnabled = { enabled -> scope.launch { save { it.copy(summaryEnabled = enabled) } } },
-                    onRecordAudio = { enabled -> scope.launch { save { it.copy(recordAudio = enabled) } } },
+                    onRecordAudio = { on ->
+                        val set = { scope.launch { save { it.copy(recordAudio = on) } }; Unit }
+                        if (on) ask(Question(S.calls.recordingEnableTitle, S.calls.recordingEnableBody, S.calls.recordingEnableYes, danger = false), set) else set()
+                    },
                 )
             }
         }
@@ -856,42 +855,3 @@ private fun phaseLabel(phase: CallPhase): String = (when (phase) {
     CallPhase.UNKNOWN -> S.calls.systemActive
     CallPhase.IDLE -> S.calls.noCurrent
 })
-
-@Composable
-private fun greetingText(config: CallConfig): String =
-    if (CallPolicy.migrateDefaultGreeting(config.greeting) == CallPolicy.DEFAULT_GREETING) S.calls.defaultGreeting
-    else config.greeting
-
-@Composable
-private fun CallGreetingDialog(config: CallConfig, onDismiss: () -> Unit, onSave: suspend (String) -> Boolean) {
-    val localizedDefaultGreeting = S.calls.defaultGreeting
-    val initial = greetingText(config)
-    var greeting by rememberSaveable { mutableStateOf(initial) }
-    var busy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-    EzerDialog(
-        onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text(S.calls.greeting) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                EzerTextField(greeting, { greeting = it }, modifier = Modifier.fillMaxWidth().testTag("call-greeting-input"),
-                    maxLines = 3, enabled = !busy,
-                    supportingText = { Text(S.calls.greetingHint) })
-                if (error) Text(S.calls.actionFailed, color = MaterialTheme.colorScheme.error)
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = !busy, onClick = {
-                busy = true
-                scope.launch {
-                    try {
-                        val saved = if (greeting.trim() == localizedDefaultGreeting.trim()) CallPolicy.DEFAULT_GREETING else greeting
-                        if (onSave(saved)) onDismiss() else error = true
-                    } finally { busy = false }
-                }
-            }) { Text(S.calls.save) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text(S.calls.cancel) } },
-    )
-}

@@ -525,7 +525,7 @@ fun SlackSettingsScreen(
     if (confirmUnbind) {
         EzerDialog(
             onDismissRequest = { confirmUnbind = false },
-            title = { Text(S.channels.slackUnbind) },
+            title = { Text(S.channels.slackUnbindTitle) },
             text = { Text(S.channels.slackUnbindConfirm) },
             confirmButton = {
                 TextButton(

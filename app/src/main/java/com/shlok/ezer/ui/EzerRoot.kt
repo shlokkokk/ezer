@@ -61,7 +61,6 @@ import com.shlok.ezer.chat.ui.ChatWithDrawer
 import com.shlok.ezer.chat.ui.SourceScreen
 import com.shlok.ezer.chat.ui.SourceViewModel
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
-import com.shlok.ezer.ezerModelVoiceSlots
 import com.shlok.ezer.files.ui.FileLibraryScreen
 import com.shlok.ezer.memory.MemoryRuntime
 import com.shlok.ezer.memory.ui.MemoryDataScreen
@@ -87,6 +86,7 @@ import com.shlok.ezer.contracts.Onboarding
 import com.shlok.ezer.setup.ui.OnboardingState
 import com.shlok.ezer.contracts.OnboardingStep
 import com.shlok.ezer.setup.ui.WelcomeScreen
+import com.shlok.ezer.task.modelSwitches
 import com.shlok.ezer.task.screenConversations
 import com.shlok.ezer.task.ui.PlansScreen
 import com.shlok.ezer.task.ui.RunTimelineScreen
@@ -361,7 +361,7 @@ internal fun EzerRoot(
         AppRoute.ModelSetup -> {
             val inOnboarding = onboarding == OnboardingStep.Model
             ModelSetupScreen(
-                store, onboarding = inOnboarding, voice = ezerModelVoiceSlots,
+                store, onboarding = inOnboarding,
                 onBack = { if (inOnboarding) goOnboarding(OnboardingStep.Welcome) else nav.back() },
                 onDone = {
                     if (inOnboarding) {
@@ -390,6 +390,7 @@ internal fun EzerRoot(
                             webOpen = app.tasks.webScreenOpen,
                             pipInput = app.taskState.pipInput,
                             screens = remember(app) { app.taskState.screenConversations(app.appScope) },
+                            switches = remember(app) { app.taskState.modelSwitches(app.appScope) },
                             pipSoundOn = app.taskState.pipSoundOn,
                             reduceMotion = EzerTheme.reduceMotion,
                             onOpenDrawer = openDrawer,
@@ -468,7 +469,7 @@ internal fun EzerRoot(
                 slots = settingsSlots,
             )
         }
-        AppRoute.Models -> ModelsScreen(store, voice = ezerModelVoiceSlots, onBack = back, onOpenSpeech = { nav.push(AppRoute.SpeechModel) }, onOpenVoice = { nav.push(AppRoute.VoiceModel) }, onOpenImage = { nav.push(AppRoute.ImageModel) }, onOpenVideo = { nav.push(AppRoute.VideoModel) }, onOpenUsage = { nav.push(AppRoute.Usage) }, onOpenVoiceCatalog = { nav.push(AppRoute.VoiceServices) }, onOpenCallMode = { nav.push(AppRoute.CallMode) },
+        AppRoute.Models -> ModelsScreen(store, onBack = back, onOpenImage = { nav.push(AppRoute.ImageModel) }, onOpenVideo = { nav.push(AppRoute.VideoModel) }, onOpenUsage = { nav.push(AppRoute.Usage) }, onOpenVoiceCatalog = { nav.push(AppRoute.VoiceServices) },
             onOpenWebSearch = { nav.push(AppRoute.Settings(SettingsPage.WebSearch)) })
         AppRoute.VoiceModel -> VoiceModelScreen(store, onBack = back, onAsk = { ask ->
             com.shlok.ezer.settings.ui.models.VendorDirectoryRequest.pending.value = ask

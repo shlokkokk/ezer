@@ -1,5 +1,11 @@
 package com.shlok.ezer.chat.ui
 
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.Column
 import com.shlok.ezer.ui.theme.EzerShapes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -27,6 +33,8 @@ import com.shlok.ezer.strings.design
 
 @Composable
 internal fun DrawerBottomBar(
+    entries: List<DrawerEntry>,
+    onHeight: (Dp) -> Unit,
     searching: Boolean,
     canSearch: Boolean,
     query: String,
@@ -38,10 +46,20 @@ internal fun DrawerBottomBar(
     modifier: Modifier = Modifier,
 ) {
     val c = EzerTheme.colors
-    Row(
+    val density = LocalDensity.current
+    var closed by remember { mutableIntStateOf(0) }
+    Column(
         modifier.fillMaxWidth()
             .background(c.bg)
             .drawBehind { drawLine(c.hair, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx()) }
+            .onSizeChanged {
+                // The smallest height is the closed one: opening the dock must not push the chats.
+                if (closed == 0 || it.height < closed) { closed = it.height; onHeight(with(density) { it.height.toDp() }) }
+            },
+    ) {
+    if (!searching) DrawerDock(entries, Modifier.padding(top = 2.dp))
+    Row(
+        Modifier.fillMaxWidth()
             .padding(start = DrawerRowOuter, end = DrawerRowOuter, top = 8.dp, bottom = 8.dp)
             .testTag("drawer-bottom"),
         verticalAlignment = Alignment.CenterVertically,
@@ -64,5 +82,5 @@ internal fun DrawerBottomBar(
             SettingsButton(dot = settingsDot, onClick = onSettings)
         }
     }
+    }
 }
-

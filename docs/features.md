@@ -104,7 +104,7 @@ Open the call record to review, edit, save and copy the draft. It stays encrypte
 - When something is done, the result is written in full in the conversation; when it did not work out, Ezer says why and what you can do next.
 - One message can start several things. Tasks that operate phone apps each use a background screen; beyond the number Ezer runs at once (usually 2; 1 below Android 14 or on low-memory devices) they wait in line and start when the earlier ones finish. Chat and web-only tasks don't count toward the limit.
 - When you leave the chat, results and the reasons things did not work out are still written back to the conversation; finishing, failing and needing you also send a notification.
-- Choose the model Ezer replies with under "Settings › Voice and calls › Call mode", in "Think"; chat and calls both follow it. Under "Model source" pick Own model, Use Main model or Use Light model; without a light model it uses the main model. An own model can have "Backup models" that take over in order if the primary fails; with the main or light model, turn on "Use failover chain too" to use the fallbacks set for it in Models.
+- Choose the model Ezer replies with under "Settings › Voice and calls › Call mode", in "Think"; chat and calls both follow it. Under "Model source" pick Own model, Use Main model or Use Light model; without a light model it uses the main model. An own model can have backups under "If this fails" that take over in order if the primary fails; with the main or light model, turn on "Use failover chain too" to use the fallbacks set for it in Models.
 - Tap "+" in a chat: "Change model" picks a main model just for this chat, and "Thinking effort" sets its effort (only when the current main model has levels). It applies to the next task in this chat; a running task keeps its model.
 - Typing in the full details of one thing adds to that thing directly: Ezer reads it before its next step.
 - Every step in the details can be opened to see exactly what it tapped or typed and how that turned out.
@@ -122,7 +122,7 @@ Open the call record to review, edit, save and copy the draft. It stays encrypte
 
 - Under Settings › Voice and calls › Read replies aloud, pick the voice: the phone's system text-to-speech, or a model from a connected provider that can read aloud. Tap "Listen" on the selected row to try it; its voice and speed are right below it. Pick "None" at the top if you don't want Ezer to make any sound: it then neither reads replies nor speaks on its own.
 - Turn on "Read every answer aloud" and Ezer reads each answer once it is written; it is off by default. Replies are read to the end however long they are, and models that can stream start speaking while the rest is still being made.
-- Which model takes over when the read-aloud model fails is set under Settings › Models › Advanced settings › Backup models.
+- Which model takes over when the read-aloud model fails is set on the read-aloud page, under "If this fails".
 
 ## What Ezer asks first
 
@@ -152,7 +152,7 @@ Open the call record to review, edit, save and copy the draft. It stays encrypte
 
 ## Model groups
 
-- Put several models, from different providers if you like, into a group and pick the group like a single model for the main, vision or light role. Create one under Settings › Models › Advanced settings › Model groups: give it a name, pick a strategy, add members and order them.
+- Put several models, from different providers if you like, into a group and pick the group like a single model for the main, vision or light role. Create one under Settings › Models › Model groups: give it a name, pick a strategy, add members and order them.
 - The default strategy, "Switch in order", uses the next member only when the previous one fails (rate limits, errors, failed sign-in and so on); the same request is never sent to several providers in parallel. You can also pick "Rotate by conversation" or "Fastest recently". "Keep one model per conversation" is on by default, switching only on failure to avoid changing the prompt prefix.
 - A main-model group can only hold models that can call tools; a vision group needs at least one model that can see images. If a member fails, that request (screenshots included) may go to another provider in the group. See [Models and sign-in](models.md#model-groups).
 

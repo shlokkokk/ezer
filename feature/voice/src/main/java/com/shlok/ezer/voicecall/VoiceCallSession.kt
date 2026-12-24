@@ -54,6 +54,8 @@ class VoiceCallSession(
     private val foregroundResumed: StateFlow<Boolean>,
     private val connect: suspend (attempt: Int) -> CallRealtimeSession,
     private val greeting: String,
+    /** Asked for another model when one fails. Null means the call has only one. */
+    private val line: VoiceCallLine? = null,
     private val echoWindow: RingBuffer<String> = RingBuffer(ECHO_WINDOW_CAPACITY_CHARS),
     private val requestGate: VoiceCallRequest = VoiceCallRequest(echoWindow),
     
@@ -75,6 +77,10 @@ class VoiceCallSession(
 ) {
     private val _state = MutableStateFlow<VoiceCallState>(VoiceCallState.Connecting)
     val state: StateFlow<VoiceCallState> = _state
+    private val _switching = MutableStateFlow<VoiceCallSwitch?>(null)
+
+    /** Set while the call connects to a backup model. */
+    val switching: StateFlow<VoiceCallSwitch?> = _switching
     private val _micLevel = MutableStateFlow(0f)
     val micLevel: StateFlow<Float> = _micLevel
     private val _speakerLevel = MutableStateFlow(0f)
@@ -151,6 +157,7 @@ class VoiceCallSession(
                 return
             }
             terminal = true
+            _switching.value = null
             _state.value = endedFor(reason)
             runJob
         }
@@ -173,6 +180,7 @@ class VoiceCallSession(
             retryScheduled = true
             oldJob = runJob
             attempt = failed.attempt
+            line?.restart()
         }
         val job = scope.launch {
             oldJob?.join()
@@ -186,10 +194,53 @@ class VoiceCallSession(
         synchronized(lock) { runJob = job }
     }
 
+    /** Why the model before the one connecting now failed; stopping the backup shows this. */
+    private var switchedFor: VoiceCallError? = null
+
+    /** The user does not want the backup model: the call stops at the error that started it. */
+    fun stopSwitching() {
+        val job = synchronized(lock) {
+            val error = switchedFor ?: return
+            if (terminal || _switching.value == null) return
+            terminal = true
+            switchedFor = null
+            _switching.value = null
+            _state.value = VoiceCallState.Failed(error, switchAttempt)
+            runJob
+        }
+        job?.cancel()
+    }
+
+    private var switchAttempt = 0
+
+    /** Goes on with the next model. The job that failed closes its session and the sound before the next one starts. */
+    private fun moveOn(error: VoiceCallError, attempt: Int): Boolean {
+        if (!error.anotherModelMayHelp) return false
+        val failed: Job?
+        synchronized(lock) {
+            if (terminal) return true
+            val switch = line?.moveOn() ?: return false
+            failed = runJob
+            switchedFor = error
+            switchAttempt = attempt + 1
+            _switching.value = switch
+            _state.value = VoiceCallState.Connecting
+            runJob = scope.launch {
+                failed?.join()
+                runAttempt(attempt + 1)
+            }
+        }
+        failed?.cancel()
+        return true
+    }
+
     private fun fail(error: VoiceCallError, attempt: Int) {
+        if (moveOn(error, attempt)) return
         val job = synchronized(lock) {
             if (terminal) return
             terminal = true
+            switchedFor = null
+            _switching.value = null
             _state.value = VoiceCallState.Failed(error, attempt)
             runJob
         }
@@ -221,7 +272,12 @@ class VoiceCallSession(
             if (!realtime.setMuted(false)) throw VoiceCallFailure(VoiceCallError.Provider)
             playTone()
             greetOnce(realtime)
-            _state.value = VoiceCallState.Active(nowMillis())
+            synchronized(lock) {
+                if (terminal) return
+                _state.value = VoiceCallState.Active(nowMillis())
+                switchedFor = null
+                _switching.value = null
+            }
             live = realtime
             runActive(realtime)
         } catch (cancelled: CancellationException) {
