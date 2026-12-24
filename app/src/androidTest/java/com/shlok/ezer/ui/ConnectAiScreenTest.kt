@@ -120,10 +120,12 @@ class ConnectAiScreenTest {
         compose.onNodeWithText("Open AutoTrader").assertIsDisplayed()
         compose.onNodeWithText("Pinterest").assertDoesNotExist()
         tag("connect-ai-remove").performClick()
+        compose.onNodeWithTag("confirm-yes").performClick()
         assertEquals(listOf("token:t1"), removed)
         compose.runOnIdle { ui.value = ready.copy(selected = "oauth:c2") }
         compose.onNodeWithText("Pinterest").assertIsDisplayed()
         tag("connect-ai-remove").performClick()
+        compose.onNodeWithTag("confirm-yes").performClick()
         compose.runOnIdle { ui.value = ready.copy(selected = "token:usb:ezer-cli") }
         compose.onNodeWithTag("connect-ai-remove").assertDoesNotExist()
         compose.onNodeWithText("It’s connected over a USB cable; unplug it to disconnect.").performScrollTo().assertIsDisplayed()

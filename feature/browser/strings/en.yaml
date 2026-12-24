@@ -62,7 +62,8 @@ download_cancel:
 download_delete:
   text: "Delete"
 download_delete_q:
-  text: "Delete this download?"
+  text: "Delete “{file}”?"
+  args: { file: text }
 download_open_failed:
   text: "No app can open this file"
 permission_ask:
@@ -249,3 +250,31 @@ engine_custom_hint:
   text: "Put %s where the search words go, e.g. https://example.com/search?q=%s"
 engine_custom_invalid:
   text: "Enter a name and an http(s) URL with exactly one %s"
+clear_data_title:
+  text: "Clear browsing data?"
+clear_data_body:
+  text: "What you picked will be deleted from Ezer’s browser. This cannot be undone."
+  critical: true
+clear_data_body_sites:
+  text: "You will be signed out of every website, also the ones Ezer uses for tasks. This cannot be undone."
+  critical: true
+clear_history_body:
+  text: "Every page you visited will be forgotten. You stay signed in to websites."
+  critical: true
+download_delete_body:
+  text: "The file will be deleted from this phone."
+  critical: true
+download_cancel_q:
+  text: "Cancel this download?"
+download_cancel_body:
+  text: "“{file}” is not finished. The part that is already here will be deleted."
+  args: { file: text }
+  critical: true
+engine_remove_title:
+  text: "Remove “{engine}”?"
+  args: { engine: text }
+engine_remove_body:
+  text: "To use it again you have to type in its address."
+  critical: true
+engine_remove:
+  text: "Remove"

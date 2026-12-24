@@ -1,5 +1,7 @@
 package com.shlok.ezer.mcp.ui
 
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.Question
 import com.shlok.ezer.ui.components.EzerDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -104,6 +106,7 @@ internal fun RelayControls(config: RelayConfig, state: RelayState, busy: Boolean
     var gateway by remember { mutableStateOf("") }
     var code by remember { mutableStateOf("") }
     var confirm by remember { mutableStateOf(false) }
+    val ask = rememberAsk()
     if (!config.paired) {
         GroupCard {
             ListRow(EzerIcons.Link, S.mcp.relayPairTitle, note = S.mcp.relayPairSub, first = true)
@@ -129,7 +132,9 @@ internal fun RelayControls(config: RelayConfig, state: RelayState, busy: Boolean
         }
         GroupCard {
             ListRow(EzerIcons.Link, S.mcp.relayEnable, status, first = true) {
-                EzerSwitch(config.enabled, onEnabled, Modifier.testTag("relay-enabled"), enabled = !busy)
+                EzerSwitch(config.enabled, { on ->
+                    if (on) ask(Question(S.mcp.relayAskTitle, S.mcp.relayAskBody, S.mcp.turnOnYes)) { onEnabled(true) } else onEnabled(false)
+                }, Modifier.testTag("relay-enabled"), enabled = !busy)
             }
             ListRow(null, S.mcp.relayGateway, config.gateway)
             RowActions {

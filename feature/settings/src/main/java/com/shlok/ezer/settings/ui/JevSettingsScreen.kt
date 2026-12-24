@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.ui.components.rememberLeave
 import com.shlok.ezer.ui.components.SheetAction
 import com.shlok.ezer.ui.components.ActionSheet
 import com.shlok.ezer.ui.components.BackupList
@@ -90,7 +91,10 @@ fun JevSettingsScreen(settings: DecisionSettings, onBack: () -> Unit) {
     val rejectedKeys by settings.rejectedKeys.collectAsStateWithLifecycle(emptySet())
     var busy by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<JevNotice?>(null) }
-    BackHandler(onBack = onBack)
+    val stored by settings.state.collectAsStateWithLifecycle()
+    var storedKey by remember(settings) { mutableStateOf(keyInput.explicit) }
+    val leave = rememberLeave(!busy && (config != stored || keyInput.explicit != storedKey), onLeave = onBack)
+    BackHandler(onBack = leave)
 
     fun edit(next: DecisionConfig) {
         if (!busy) {
@@ -150,6 +154,7 @@ fun JevSettingsScreen(settings: DecisionSettings, onBack: () -> Unit) {
                             savedIsGoogle = JevPreset.of(config) == JevPreset.Google,
                             storedGemini = settings.storedGeminiApiKey(),
                         )
+                        storedKey = keyInput.explicit
                         notice = JevNotice.Saved
                     } catch (e: CancellationException) { throw e }
                     catch (_: Exception) { notice = JevNotice.SaveFailed }
@@ -174,7 +179,7 @@ fun JevSettingsScreen(settings: DecisionSettings, onBack: () -> Unit) {
                     finally { busy = false }
                 }
             }
-        }, onBack = onBack,
+        }, onBack = leave,
         keys = savedKeys,
         rejectedKeys = rejectedKeys intersect savedKeys.toSet(),
         onReactivate = settings::reactivateKeys,

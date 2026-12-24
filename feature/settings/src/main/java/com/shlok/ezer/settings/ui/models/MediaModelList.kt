@@ -1,5 +1,9 @@
 package com.shlok.ezer.settings.ui.models
 
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.ui.components.named
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.Question
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -60,6 +64,7 @@ internal fun MediaModelGroups(
     
     idleNote: String? = null,
 ) {
+    val ask = rememberAsk()
     groups.forEach { g ->
         GroupLabel(g.name)
         GroupCard {
@@ -90,7 +95,10 @@ internal fun MediaModelGroups(
                 )
             }
             g.onDelete?.let { delete ->
-                if (copy != null) ListRow(EzerIcons.Trash, copy.deleteService, titleColor = EzerTheme.colors.bad, tone = TileTone.Bad, onClick = delete)
+                if (copy != null) ListRow(EzerIcons.Trash, copy.deleteService, titleColor = EzerTheme.colors.bad, tone = TileTone.Bad, onClick = {
+                    val body = if (g.id == selectedGroup) S.settings.mediaServiceDeleteBodyUsed else S.settings.mediaServiceDeleteBody
+                    ask(Question(S.settings.mediaServiceDeleteTitle(service = g.name.named()), body, S.platform.confirmDelete), delete)
+                })
             }
         }
     }

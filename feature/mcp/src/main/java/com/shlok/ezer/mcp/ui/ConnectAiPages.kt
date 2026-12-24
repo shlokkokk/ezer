@@ -1,5 +1,8 @@
 package com.shlok.ezer.mcp.ui
 
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.ConfirmDialog
+import com.shlok.ezer.ui.components.Question
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -490,16 +493,15 @@ internal fun ColumnScope.ConnectAiDetail(ui: ConnectAiUi, a: ConnectActions, now
         val label = aiLabel(ai)
         GroupCard {
             ListRow(null, S.mcp.connectAiRemove(app = label), first = true, titleColor = EzerTheme.colors.bad,
-                onClick = { if (sharing.isEmpty()) a.removeAi(ai.key) else confirm = true }, modifier = Modifier.testTag("connect-ai-remove"))
+                onClick = { confirm = true }, modifier = Modifier.testTag("connect-ai-remove"))
         }
         FooterNote(S.mcp.connectRemoveFoot)
         if (confirm) {
             val others = sharing.map { aiLabel(it) }.joinToString(S.mcp.connectListSep)
-            EzerDialog(onDismissRequest = { confirm = false },
-                title = { Text(S.mcp.connectAiRemove(app = label)) },
-                text = { Text(S.mcp.connectSharedBody(others = others)) },
-                confirmButton = { TextButton({ confirm = false; a.removeAi(ai.key) }) { Text(S.mcp.relayWebRemove) } },
-                dismissButton = { TextButton({ confirm = false }) { Text(S.design.cancel) } })
+            ConfirmDialog(
+                Question(S.mcp.connectAiRemoveTitle(app = label), if (sharing.isEmpty()) S.mcp.connectAiRemoveBody else S.mcp.connectSharedBody(others = others), S.mcp.relayWebRemove),
+                onConfirm = { confirm = false; a.removeAi(ai.key) }, onDismiss = { confirm = false },
+            )
         }
     } else FooterNote(S.mcp.connectUsbUnplug)
 }
@@ -604,10 +606,13 @@ private fun Way(icon: ImageVector, title: String, tag: String, content: @Composa
 
 @Composable
 internal fun ColumnScope.ConnectOther(ui: ConnectAiUi, a: ConnectActions) {
+    val ask = rememberAsk()
     GroupLabel(S.mcp.connectNearGroup)
     GroupCard(note = if (ui.wifi) S.mcp.wifiFoot else null) {
         ListRow(EzerIcons.Usb, S.mcp.usbTitle, S.mcp.usbSub, first = true) { EzerSwitch(ui.usb, a.usb, Modifier.testTag("mcp-usb")) }
-        ListRow(EzerIcons.Wifi, S.mcp.networkTitle, S.mcp.wifiSub) { EzerSwitch(ui.wifi, a.wifi, Modifier.testTag("mcp-enabled")) }
+        ListRow(EzerIcons.Wifi, S.mcp.networkTitle, S.mcp.wifiSub) { EzerSwitch(ui.wifi, { on ->
+                if (on) ask(Question(S.mcp.wifiAskTitle, S.mcp.wifiAskBody, S.mcp.turnOnYes)) { a.wifi(true) } else a.wifi(false)
+            }, Modifier.testTag("mcp-enabled")) }
         (ui.server as? McpServerState.Failed)?.takeIf { ui.local }?.let { f ->
             ListRow(EzerIcons.Exclaim, S.mcp.failed(message = f.message), tone = TileTone.Bad) {
                 Pill(S.mcp.changePort, a.fixPort)

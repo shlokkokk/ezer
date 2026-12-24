@@ -306,3 +306,35 @@ teach_step3_note:
   text: "Ezer shows the skill it made; it is only used after you accept"
 teach_good_for:
   text: "Worth teaching: your own way of doing things, entries buried deep in an app, and tasks that take several taps every time"
+delete_title:
+  text: "Delete this memory?"
+delete_body:
+  text: "Ezer will forget “{memory}”. This cannot be undone."
+  args: { memory: text }
+  critical: true
+skills_restore_title:
+  text: "Restore the previous version?"
+skills_restore_body:
+  text: "The current text of “{skill}” will be replaced by the version before it."
+  args: { skill: text }
+  critical: true
+skills_restore:
+  text: "Restore"
+skills_delete_title:
+  text: "Delete “{skill}”?"
+  args: { skill: text }
+skills_delete_body:
+  text: "The skill and its earlier versions will be removed from this phone. This cannot be undone."
+  critical: true
+teach_discard_title:
+  text: "Discard this demonstration?"
+teach_discard_body:
+  text: "Everything you showed Ezer this time will be deleted. This cannot be undone."
+  critical: true
+teach_redo_title:
+  text: "Show it again?"
+teach_redo_body:
+  text: "The skill Ezer wrote from this demonstration will be deleted and you start over."
+  critical: true
+teach_redo_yes:
+  text: "Start over"

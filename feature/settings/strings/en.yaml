@@ -913,10 +913,10 @@ env_vars_empty_sub:
 env_vars_edit:
   text: "Edit variable"
 env_vars_delete_title:
-  text: "Delete variable?"
-env_vars_delete_body:
-  text: "Remove “{variable}”? Plugin scripts and prompt hooks will no longer receive it."
+  text: "Delete “{variable}”?"
   args: { variable: text }
+env_vars_delete_body:
+  text: "Plugins and prompt scripts will no longer get it."
   critical: true
 env_vars_value_hidden:
   text: "Hidden value"
@@ -1015,7 +1015,7 @@ pack_delete_title:
   text: "Delete {language}?"
   args: { language: text }
 pack_delete_body:
-  text: "The translation is removed from this phone. Ezer is shown in English then."
+  text: "This translation will be removed from this phone. Translating again costs model use."
   critical: true
 pack_use:
   text: "Use this language"
@@ -1774,3 +1774,34 @@ jev_backup_none:
   text: "Add a Google, TypeSafe or OpenRouter account under Providers first"
 voice_calls_steps:
   text: "Step by step"
+model_key_remove_title:
+  text: "Remove API key {number}?"
+  args: { number: number }
+model_key_remove_body:
+  text: "To use it again you have to paste it in once more."
+  critical: true
+media_service_delete_title:
+  text: "Delete “{service}”?"
+  args: { service: text }
+media_service_delete_body:
+  text: "This service and its API key will be removed from this phone."
+  critical: true
+media_service_delete_body_used:
+  text: "This service and its API key will be removed from this phone. It is in use now, so you have to choose another model."
+  critical: true
+sign_out_title:
+  text: "Sign out of {account}?"
+  args: { account: text }
+sign_out_body:
+  text: "Everything in Ezer that uses this account stops working until you sign in again."
+  critical: true
+sign_out_yes:
+  text: "Sign out"
+appaccess_reset_title:
+  text: "Reset app access?"
+appaccess_reset_body:
+  text: "Every app you blocked will be allowed again, and saved screen sharing permissions will be removed."
+  critical: true
+pack_delete_body_used:
+  text: "This translation will be removed from this phone and Ezer switches to English. Translating again costs model use."
+  critical: true

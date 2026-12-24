@@ -1,5 +1,7 @@
 package com.shlok.ezer.voice.ui
 
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.Question
 import android.content.Context
 import android.text.format.Formatter
 import androidx.compose.foundation.background
@@ -125,8 +127,8 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
     deleting?.let { entry ->
         EzerDialog(
             onDismissRequest = { deleting = null },
-            title = { Text(S.voiceEngine.packDeleteTitle) },
-            text = { Text(S.voiceEngine.packDeleteBody(pack = entry.displayName)) },
+            title = { Text(S.voiceEngine.packDeleteTitle(pack = entry.displayName)) },
+            text = { Text(S.voiceEngine.packDeleteBody) },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text(S.design.cancel) } },
             confirmButton = {
                 TextButton(
@@ -165,6 +167,7 @@ private fun VoicePackRow(
         VoicePackStatus.Corrupt -> languages
         VoicePackStatus.NotInstalled -> S.voiceEngine.packMeta(languages = languages, size = size(context, entry.totalBytes))
     }
+    val ask = rememberAsk()
     Column(
         Modifier.fillMaxWidth().testTag("voice-pack-$id")
             .then(if (first) Modifier else Modifier.topDivider(c.hair))
@@ -182,7 +185,8 @@ private fun VoicePackRow(
                 when {
                     downloading -> PackPill(
                         fraction?.let { S.voiceEngine.packCancelPercent(percent = (it * 100).toInt()) } ?: S.voiceEngine.packCancel,
-                        "voice-pack-cancel-$id", onCancel,
+                        "voice-pack-cancel-$id",
+                        { ask(Question(S.voiceEngine.packCancelTitle, S.voiceEngine.packCancelBody(pack = entry.displayName), S.voiceEngine.packCancelYes), onCancel) },
                     )
                     card.status == VoicePackStatus.Installed -> PackPill(S.voiceEngine.packDelete, "voice-pack-delete-$id", onDelete, c.bad)
                     card.status == VoicePackStatus.UpdateAvailable -> {

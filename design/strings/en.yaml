@@ -304,3 +304,12 @@ backups_removed:
   args: { model: text }
 backups_missing:
   text: "No longer available"
+discard_title:
+  text: "Discard your changes?"
+discard_body:
+  text: "What you changed has not been saved."
+  critical: true
+discard:
+  text: "Discard"
+keep_editing:
+  text: "Keep editing"

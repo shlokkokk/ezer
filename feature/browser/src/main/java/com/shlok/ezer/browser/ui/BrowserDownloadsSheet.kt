@@ -1,5 +1,9 @@
 package com.shlok.ezer.browser.ui
 
+import com.shlok.ezer.ui.components.named
+import com.shlok.ezer.ui.components.ConfirmDialog
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.Question
 import android.content.ActivityNotFoundException
 import com.shlok.ezer.ui.components.EzerSheet
 import com.shlok.ezer.ui.components.EmptyNote
@@ -65,6 +69,7 @@ fun DownloadsSheet(downloads: BrowserDownloads, onDismiss: () -> Unit) {
     val c = EzerTheme.colors
     var items by remember { mutableStateOf<List<BrowserDownload>>(emptyList()) }
     var loaded by remember { mutableStateOf(false) }
+    val ask = rememberAsk()
     var deleting by remember { mutableStateOf<BrowserDownload?>(null) }
     val toast: (String) -> Unit = { context.showNotice(it) }
 
@@ -95,8 +100,10 @@ fun DownloadsSheet(downloads: BrowserDownloads, onDismiss: () -> Unit) {
                         onOpen = { openDownload(context, downloads, item).let { if (it != null) toast(it) } },
                         onShare = { shareDownload(context, downloads, item).let { if (it != null) toast(it) } },
                         onCancel = {
-                            downloads.remove(item.id)
-                            items = items.filterNot { it.id == item.id }
+                            ask(Question(S.browser.downloadCancelQ, S.browser.downloadCancelBody(file = item.title.named()), S.browser.downloadCancel)) {
+                                downloads.remove(item.id)
+                                items = items.filterNot { it.id == item.id }
+                            }
                         },
                         onDelete = { deleting = item },
                     )
@@ -107,18 +114,14 @@ fun DownloadsSheet(downloads: BrowserDownloads, onDismiss: () -> Unit) {
     }
 
     deleting?.let { item ->
-        EzerDialog(
-            onDismissRequest = { deleting = null },
-            title = { Text(S.browser.downloadDeleteQ) },
-            text = { Text(item.title) },
-            confirmButton = {
-                TextButton(onClick = {
-                    downloads.remove(item.id)
-                    items = items.filterNot { it.id == item.id }
-                    deleting = null
-                }) { Text(S.browser.downloadDelete) }
+        ConfirmDialog(
+            Question(S.browser.downloadDeleteQ(file = item.title.named()), S.browser.downloadDeleteBody, S.browser.downloadDelete),
+            onConfirm = {
+                downloads.remove(item.id)
+                items = items.filterNot { it.id == item.id }
+                deleting = null
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text(S.design.cancel) } },
+            onDismiss = { deleting = null },
         )
     }
 }

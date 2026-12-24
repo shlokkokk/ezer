@@ -1,5 +1,6 @@
 package com.shlok.ezer.task.ui
 
+import com.shlok.ezer.ui.components.named
 import com.shlok.ezer.i18n.ClockFormat
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -192,8 +193,8 @@ fun PlansScreen(
         )
     }
     deleting?.let { plan ->
-        EzerDialog(onDismissRequest = { deleting = null }, title = { Text(S.task.plansDeleteTitle) },
-            text = { Text(feedTitles[plan.id] ?: plan.goal) },
+        EzerDialog(onDismissRequest = { deleting = null }, title = { Text(S.task.plansDeleteTitle(task = (feedTitles[plan.id] ?: plan.goal).named())) },
+            text = { Text(S.task.plansDeleteBody) },
             confirmButton = { TextButton(onClick = { act { TriggerRuntime.remove(context, plan.id) }; deleting = null }) {
                 Text(S.platform.confirmDelete, color = EzerTheme.colors.bad)
             } }, dismissButton = { TextButton(onClick = { deleting = null }) { Text(S.design.cancel) } })

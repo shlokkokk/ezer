@@ -1,5 +1,8 @@
 package com.shlok.ezer.browser.ui
 
+import com.shlok.ezer.ui.components.named
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.Question
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -263,6 +266,7 @@ private fun EnginePicker(
 ) {
     val c = EzerTheme.colors
     val engines: List<SearchEngineSpec> = SearchEngine.entries + custom
+    val ask = rememberAsk()
     EzerDialog(
         onDismissRequest = onDismiss,
         title = { Text(S.browser.engineChoose) },
@@ -276,7 +280,9 @@ private fun EnginePicker(
                                 val remove = S.browser.engineCustomRemove(engine = e.displayName)
                                 Box(
                                     Modifier.size(36.dp).clip(CircleShape)
-                                        .clickable(role = Role.Button, onClickLabel = remove) { onRemove(e) }
+                                        .clickable(role = Role.Button, onClickLabel = remove) {
+                                            ask(Question(S.browser.engineRemoveTitle(engine = e.displayName.named()), S.browser.engineRemoveBody, S.browser.engineRemove)) { onRemove(e) }
+                                        }
                                         .testTag("browser-engine-remove"),
                                     contentAlignment = Alignment.Center,
                                 ) { Icon(EzerIcons.Close, remove, Modifier.size(16.dp), tint = c.ink3) }

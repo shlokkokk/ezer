@@ -169,6 +169,8 @@ class ChatLookTest {
     fun aRunningTaskCanBeStoppedFromTheMenu() {
         compose.setContent { GalleryFrame(GalleryLook()) { Drawer() } }
         compose.onNodeWithTag("drawer-live-stop").assertHeightIsAtLeast(48.dp).performClick()
+        assertEquals(emptyList<String>(), taps)
+        compose.onNodeWithTag("confirm-yes").performClick()
         assertEquals(listOf("stop r"), taps)
     }
 

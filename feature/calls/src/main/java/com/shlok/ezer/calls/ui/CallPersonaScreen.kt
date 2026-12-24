@@ -1,5 +1,10 @@
 package com.shlok.ezer.calls.ui
 
+import com.shlok.ezer.ui.components.rememberLeave
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.named
+import com.shlok.ezer.ui.components.Question
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -150,7 +155,8 @@ internal fun CallPersonaScreen(store: CallPersonaStore, onBack: () -> Unit) {
     cardActions?.let { card ->
         val actions = buildList {
             add(SheetAction(S.calls.callPersonaCardEdit, EzerIcons.Edit) { cardActions = null; editingCard = card })
-            if (cfg.personas.size > 1) add(SheetAction(S.calls.callPersonaCardDelete, EzerIcons.Trash, destructive = true) {
+            if (cfg.personas.size > 1) add(SheetAction(S.calls.callPersonaCardDelete, EzerIcons.Trash, destructive = true,
+                question = Question(S.calls.callPersonaDeleteTitle(persona = card.name.named()), S.calls.callPersonaDeleteBody, S.platform.confirmDelete)) {
                 cardActions = null
                 run { store.deleteCard(card.id) }
             })
@@ -186,7 +192,10 @@ private fun CardEditor(
     var whoami by remember(card) { mutableStateOf(card.whoami) }
     var thinking by remember(card) { mutableStateOf(card.thinking) }
     var okay by remember(card) { mutableStateOf(card.okay) }
-    EzerDialog(onDismissRequest = onDismiss, Modifier.imePadding().testTag("call-persona-card-editor"),
+    val leave = rememberLeave(
+        !saving && card != card.copy(name = name, who = who, examples = examples, hear = hear, wait = wait, whoami = whoami, thinking = thinking, okay = okay),
+        onLeave = onDismiss)
+    EzerDialog(onDismissRequest = leave, Modifier.imePadding().testTag("call-persona-card-editor"),
         properties = DialogProperties(decorFitsSystemWindows = false, dismissOnClickOutside = false),
         title = { Text(if (card.id.isBlank()) S.calls.callPersonaCardAdd else S.calls.callPersonaCardEdit) },
         text = {
@@ -215,7 +224,7 @@ private fun CardEditor(
                 Text(S.design.save)
             }
         },
-        dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(S.design.cancel) } },
+        dismissButton = { TextButton(leave, enabled = !saving) { Text(S.design.cancel) } },
     )
 }
 
@@ -227,7 +236,9 @@ private fun OwnerEditor(
     val c = EzerTheme.colors
     var key by remember(item) { mutableStateOf(item.key) }
     var value by remember(item) { mutableStateOf(item.value) }
-    EzerDialog(onDismissRequest = onDismiss, Modifier.imePadding().testTag("call-persona-profile-editor"),
+    val ask = rememberAsk()
+    val leave = rememberLeave(!saving && (key != item.key || value != item.value), onLeave = onDismiss)
+    EzerDialog(onDismissRequest = leave, Modifier.imePadding().testTag("call-persona-profile-editor"),
         properties = DialogProperties(decorFitsSystemWindows = false, dismissOnClickOutside = false),
         title = { Text(if (isNew) S.calls.callPersonaProfileAdd else S.calls.callPersonaProfileEdit) },
         text = {
@@ -238,7 +249,9 @@ private fun OwnerEditor(
                     Modifier.testTag("call-persona-profile-value"), enabled = !saving,
                     label = { Text(S.calls.callPersonaProfileValue) }, minLines = 1, maxLines = 4)
                 saveError?.let { Text(it, style = EzerType.Hint, color = c.bad) }
-                if (onDelete != null) TextButton(onDelete, Modifier.testTag("call-persona-profile-delete"), enabled = !saving) {
+                if (onDelete != null) TextButton({
+                    ask(Question(S.calls.callPersonaProfileDeleteTitle(detail = item.key.named()), S.calls.callPersonaProfileDeleteBody, S.platform.confirmDelete), onDelete)
+                }, Modifier.testTag("call-persona-profile-delete"), enabled = !saving) {
                     Text(S.calls.callPersonaProfileDelete, color = c.bad)
                 }
             }
@@ -247,7 +260,7 @@ private fun OwnerEditor(
             TextButton({ onSave(item.copy(key = key, value = value)) }, Modifier.testTag("call-persona-profile-save"),
                 enabled = !saving && key.isNotBlank()) { Text(S.design.save) }
         },
-        dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(S.design.cancel) } },
+        dismissButton = { TextButton(leave, enabled = !saving) { Text(S.design.cancel) } },
     )
 }
 
@@ -257,7 +270,8 @@ private fun OwnerNameEditor(
 ) {
     val c = EzerTheme.colors
     var name by remember(current) { mutableStateOf(current) }
-    EzerDialog(onDismissRequest = onDismiss, Modifier.imePadding().testTag("call-persona-owner-name-editor"),
+    val leave = rememberLeave(!saving && name != current, onLeave = onDismiss)
+    EzerDialog(onDismissRequest = leave, Modifier.imePadding().testTag("call-persona-owner-name-editor"),
         title = { Text(S.calls.callPersonaOwnerName) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -272,6 +286,6 @@ private fun OwnerNameEditor(
                 Text(S.design.save)
             }
         },
-        dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(S.design.cancel) } },
+        dismissButton = { TextButton(leave, enabled = !saving) { Text(S.design.cancel) } },
     )
 }
