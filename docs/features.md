@@ -217,8 +217,12 @@ The apps and websites that already have usage knowledge are listed in the collap
 - The report of a task says what it did: what was sent and to whom, what was changed or deleted, what you refused and what failed. It comes from the record, not from the words of the model. A saved memory or a planned task can be undone right there. A sent message cannot, so it offers nothing.
 - **Reply from the notification:** the notification of a finished task has "Reply". What you type goes into the same chat as the next message. On a locked phone Android asks you to unlock first. If the chat was deleted, it says "Not sent" and shows your text.
 - Each task ends with a one-line summary: total time, model round trips, tokens used, and time to first feedback. "Token usage" in Settings breaks usage down by day, provider and model.
+<<<<<<< HEAD
 - **Tasks by week:** the same page shows for the last eight weeks how many tasks were done, failed or stopped by you, how long they took and the tokens. It says from which day on it counts.
 - **Limit for one task**: under Settings › Token usage you choose how many tokens one task may use. A task that reaches it stops and says so; "go on" continues with the same amount again. Helpers, backup models and retries count, and calls without numbers from the provider are guessed. It can end a little above, by one answer. The page also shows how much your last tasks needed.
+=======
+- **Limit for one task**: under Settings › Models › Token usage you choose how many tokens one task may use. A task that reaches it stops and says so; "go on" continues with the same amount again. Helpers, backup models and retries count, and calls without numbers from the provider are guessed. It can end a little above, by one answer. The page also shows how much your last tasks needed.
+>>>>>>> feat/6i-1-notification-reply
 
 ## Linux sandbox
 
