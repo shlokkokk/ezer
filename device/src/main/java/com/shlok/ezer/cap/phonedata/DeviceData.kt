@@ -239,7 +239,7 @@ internal class DeviceData(private val context: Context, private val shell: Shell
         val key = args.s("target") ?: args.s("key") ?: return failResult("missing_target", "target is the setting key.")
         val value = args.s("value")
         val before = setting(ns, key)
-        val cmd = if (value == null) "settings delete $ns $key" else "settings put $ns $key ${PermissionCommands.quote(value)}"
+        val cmd = if (value == null) "settings delete $ns ${PermissionCommands.quote(key)}" else "settings put $ns ${PermissionCommands.quote(key)} ${PermissionCommands.quote(value)}"
         if (!shell.ok(cmd)) runCatching {
             when (ns) {
                 "secure" -> Settings.Secure.putString(resolver, key, value)
@@ -300,10 +300,12 @@ internal class DeviceData(private val context: Context, private val shell: Shell
 
     suspend fun app(args: JsonObject): JsonObject {
         val pkg = args.s("target") ?: return failResult("missing_target", "target is the package name.")
+        if (!isName(pkg)) return failResult("bad_target", "target is the package name, such as com.example.app.")
         val op = args.s("op") ?: return failResult("missing_op", "op is force_stop, disable, enable, uninstall, clear_data, grant or revoke.")
         val u = shell.user
         if (op == "grant" || op == "revoke") {
             val perm = args.s("value") ?: return failResult("missing_value", "value is the permission name.")
+            if (!isName(perm)) return failResult("bad_value", "value is the permission name, such as android.permission.CAMERA.")
             fun granted() = JsonPrimitive(pm.checkPermission(perm, pkg) == PackageManager.PERMISSION_GRANTED)
             val before = granted()
             shell.run("pm $op --user $u $pkg $perm") ?: return failResult("shell_unavailable", "Changing permissions needs the built-in helper.")
@@ -429,3 +431,8 @@ internal fun <T> retryStorageQuery(query: () -> T): T = try {
 } catch (_: Exception) {
     query()
 }
+
+/** A package or permission name. It becomes part of a command, so nothing else may get through. */
+internal fun isName(text: String): Boolean = NAME.matches(text)
+
+private val NAME = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+)*")
