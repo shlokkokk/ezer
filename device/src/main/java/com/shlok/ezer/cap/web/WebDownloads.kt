@@ -318,9 +318,9 @@ class WebDownloads(
 
     private fun done(entry: Entry): Unit = synchronized(entry) {
         if (entry.status != RUNNING) return
-        entry.status = DONE
         entry.gated?.close()
         entry.gated = null
+        entry.status = DONE
     }
 
     private fun failed(name: String, mime: String?, error: String): String = failedEntry(name, mime, error).file
@@ -332,10 +332,11 @@ class WebDownloads(
     private fun fail(entry: Entry, error: String) {
         synchronized(entry) {
             if (entry.status != RUNNING) return
-            entry.status = FAILED
-            entry.error = if (entry.stopped) "cancelled" else error
+            // The status comes last: whoever reads "failed" must not find the half file any more.
             entry.gated?.let { g -> runCatching { g.delete() }; g.close() }
             entry.gated = null
+            entry.error = if (entry.stopped) "cancelled" else error
+            entry.status = FAILED
         }
         synchronized(entries) {
             if (entry.counted) {
