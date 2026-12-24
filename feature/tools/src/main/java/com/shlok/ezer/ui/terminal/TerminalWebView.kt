@@ -21,6 +21,7 @@ import android.view.inputmethod.InputMethodManager
 import android.view.inputmethod.SurroundingText
 import android.view.inputmethod.TextAttribute
 import android.webkit.JavascriptInterface
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -29,6 +30,7 @@ import androidx.annotation.RequiresApi
 import androidx.webkit.WebViewAssetLoader
 import com.shlok.ezer.feature.tools.R
 import com.shlok.ezer.i18n.tr
+import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.terminal.TerminalSession
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -219,6 +221,7 @@ internal fun createTerminalWebView(
     context: Context,
     session: TerminalSession,
     modifiers: TerminalModifierController,
+    onPageGone: () -> Unit,
 ): TerminalWebViewHandle {
     val assetLoader = WebViewAssetLoader.Builder()
         .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(context))
@@ -248,6 +251,13 @@ internal fun createTerminalWebView(
                 assetLoader.shouldInterceptRequest(request.url)
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = true
+
+            /** Android ends the whole app when nobody answers here. */
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                EzerLog.w("EzerTerminal", "page of the terminal gone (crashed=${detail.didCrash()})")
+                onPageGone()
+                return true
+            }
         }
         setOnTouchListener { v, event ->
             if (event.actionMasked == MotionEvent.ACTION_DOWN) {

@@ -4,6 +4,7 @@ import com.shlok.ezer.diag.EzerLog
 import android.content.Context
 import android.view.View
 import android.webkit.ConsoleMessage
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -49,7 +50,15 @@ class WebUiProbe(context: Context) : UiProbe {
             web.layout(0, 0, w, h)
             MiniAppWebSetup.install(web, PROBE_ID, dir, manifest, bridge = null, probeMode = true)
             val inner = web.webViewClient
+            val gone = CompletableDeferred<Unit>()
             web.webViewClient = object : WebViewClient() {
+                /** Android ends the whole app when nobody answers here. */
+                override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                    EzerLog.w(TAG, "render process gone (crashed=${detail.didCrash()})")
+                    gone.complete(Unit)
+                    return true
+                }
+
                 override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
                     inner.shouldInterceptRequest(view, request)
 
@@ -79,7 +88,7 @@ class WebUiProbe(context: Context) : UiProbe {
                 }
             }
             web.loadUrl(MiniAppWebSetup.entryUrl(manifest))
-            delay(WAIT_MS)
+            if (withTimeoutOrNull(WAIT_MS) { gone.await() } != null) return errors.distinct() + "the page used too much memory or crashed"
             errors += collected(web) ?: listOf("the page did not respond within ${WAIT_MS / 1000} s (a script may be stuck in a loop)")
         } finally {
             web.stopLoading()
