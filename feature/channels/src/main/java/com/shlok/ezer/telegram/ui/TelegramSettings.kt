@@ -352,7 +352,25 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                     S.channels.telegramReceive,
                     first = true,
                 ) {
-                    EzerSwitch(receiving, null, Modifier.testTag("telegram-enabled"), enabled = !actionBusy)
+                    EzerSwitch(
+                        receiving,
+                        { target ->
+                            actionBusy = true
+                            actionFeedback = null
+                            scope.launch {
+                                try {
+                                    withContext(Dispatchers.IO) { runtime.setEnabled(target) }
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (_: Exception) {
+                                    actionFeedback = actionFailedText to false
+                                } finally {
+                                    actionBusy = false
+                                }
+                            }
+                        },
+                        Modifier.testTag("telegram-enabled"), enabled = !actionBusy,
+                    )
                 }
                 ListRow(EzerIcons.Spark, S.channels.telegramBotLabel) {
                     RowValue("@${boundAccount.botUsername}")
