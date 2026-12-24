@@ -237,10 +237,11 @@ fun ChatScreen(
     var scrollToBottomJob by remember(ui.conversationId) { mutableStateOf<Job?>(null) }
     var previousScrollMarker by rememberSaveable { mutableStateOf<String?>(null) }
     var previousConversation by rememberSaveable { mutableStateOf<String?>(null) }
-    val tailThresholdPx = with(density) { 240.dp.roundToPx() }
+    val tailThresholdPx = with(density) { TailReach.roundToPx() }
+    val stick = remember(listState) { TailStick(listState) }
     LaunchedEffect(listState, tailThresholdPx) {
         var wasScrolling = false
-        snapshotFlow { listState.isScrollInProgress to listState.nearTail(tailThresholdPx) }.collect { (scrolling, nearTail) ->
+        snapshotFlow { (listState.isScrollInProgress && !stick.moving) to listState.nearTail(tailThresholdPx) }.collect { (scrolling, nearTail) ->
             if (!scrollingToBottom && (scrolling || wasScrolling)) followingTail = nearTail
             wasScrolling = scrolling
         }
@@ -321,17 +322,8 @@ fun ChatScreen(
             else listState.animateScrollToItem(rowCount - 1)
         }
     }
-    LaunchedEffect(last?.draft?.length) {
-        if (last?.draft.isNullOrEmpty() || !followingTail || listState.isScrollInProgress) return@LaunchedEffect
-        val layout = listState.layoutInfo
-        val end = layout.totalItemsCount - 1
-        val draft = layout.visibleItemsInfo.firstOrNull { it.index == end } ?: return@LaunchedEffect
-        val tailGap = draft.offset + draft.size - layout.viewportEndOffset
-        if (tailGap > with(density) { 240.dp.roundToPx() }) return@LaunchedEffect
-        val viewport = layout.viewportEndOffset - layout.viewportStartOffset
-        val offset = (draft.size - viewport + with(density) { 12.dp.roundToPx() }).coerceAtLeast(0)
-        listState.scrollToItem(end, offset)
-    }
+    val writing = !last?.draft.isNullOrEmpty()
+    LaunchedEffect(stick, writing, followingTail) { if (writing && followingTail) stick.hold() }
 
     var lastComposerHeight by remember { mutableIntStateOf(composerHeight) }
     LaunchedEffect(composerHeight) {

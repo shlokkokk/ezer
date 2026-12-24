@@ -224,11 +224,4 @@ internal fun ChatViewModel.submitComposer(
     }
 }
 
-internal fun androidx.compose.foundation.lazy.LazyListState.nearTail(thresholdPx: Int): Boolean {
-    val layout = layoutInfo
-    val end = layout.totalItemsCount - 1
-    val tail = layout.visibleItemsInfo.firstOrNull { it.index == end } ?: return false
-    return tail.offset + tail.size - layout.viewportEndOffset <= thresholdPx
-}
-
 internal data class CardFlash(val conversationId: String?, val key: String, val at: Long)
