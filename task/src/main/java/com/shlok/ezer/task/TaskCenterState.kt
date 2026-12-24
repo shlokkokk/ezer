@@ -8,6 +8,7 @@ import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.remote.RemoteSteer
 import com.shlok.ezer.takeover.Takeover
+import com.shlok.ezer.core.model.ModelSwitch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 
@@ -99,10 +101,10 @@ class TaskCenterState(lowRam: Boolean) {
     val _activities = MutableStateFlow<List<RunEvent.Activity>>(emptyList())
     val activities: StateFlow<List<RunEvent.Activity>> = _activities.asStateFlow()
     
-    val _switches = MutableStateFlow<List<com.shlok.ezer.core.model.ModelSwitch>>(emptyList())
+    val _switches = MutableStateFlow<List<ModelSwitch>>(emptyList())
 
     /** Jobs of the shown task that run on a backup model right now. */
-    val switches: StateFlow<List<com.shlok.ezer.core.model.ModelSwitch>> = _switches.asStateFlow()
+    val switches: StateFlow<List<ModelSwitch>> = _switches.asStateFlow()
     val _steers = MutableStateFlow<List<SteerNote>>(emptyList())
     val steers: StateFlow<List<SteerNote>> = _steers.asStateFlow()
     
@@ -138,3 +140,13 @@ fun TaskCenterState.screenConversations(scope: CoroutineScope): StateFlow<Set<St
             combine(run.displayId, run.webOpen) { display, web -> run.conversationId.takeIf { display >= 0 || web } }
         }) { ids -> ids.filterNotNull().toSet() }
     }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+/** Jobs that go on with a backup model right now, by the conversation they run in. */
+@OptIn(ExperimentalCoroutinesApi::class)
+fun TaskCenterState.modelSwitches(scope: CoroutineScope): StateFlow<Map<String, List<ModelSwitch>>> =
+    runs.flatMapLatest { list ->
+        if (list.isEmpty()) flowOf(emptyMap())
+        else combine(list.map { run -> run.runState.switches.map { run.conversationId to it } }) { all ->
+            all.filter { it.second.isNotEmpty() }.groupBy({ it.first }) { it.second }.mapValues { it.value.flatten() }
+        }
+    }.stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyMap())

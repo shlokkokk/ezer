@@ -85,6 +85,7 @@ import com.shlok.ezer.contracts.Onboarding
 import com.shlok.ezer.setup.ui.OnboardingState
 import com.shlok.ezer.contracts.OnboardingStep
 import com.shlok.ezer.setup.ui.WelcomeScreen
+import com.shlok.ezer.task.modelSwitches
 import com.shlok.ezer.task.screenConversations
 import com.shlok.ezer.task.ui.PlansScreen
 import com.shlok.ezer.task.ui.RunTimelineScreen
@@ -388,6 +389,7 @@ internal fun EzerRoot(
                             webOpen = app.tasks.webScreenOpen,
                             pipInput = app.taskState.pipInput,
                             screens = remember(app) { app.taskState.screenConversations(app.appScope) },
+                            switches = remember(app) { app.taskState.modelSwitches(app.appScope) },
                             pipSoundOn = app.taskState.pipSoundOn,
                             reduceMotion = EzerTheme.reduceMotion,
                             onOpenDrawer = openDrawer,

@@ -53,6 +53,7 @@ import com.shlok.ezer.voice.HoldToTalk
 import com.shlok.ezer.voice.VoiceSource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import com.shlok.ezer.core.model.ModelSwitch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -109,6 +110,7 @@ fun ChatScreen(
     openDeskRun: (taskId: String, phase: com.shlok.ezer.core.frontdesk.DeskTaskPhase) -> Unit = { _, _ -> },
     
     openCallSettings: () -> Unit = {},
+    switches: StateFlow<Map<String, List<ModelSwitch>>> = MutableStateFlow(emptyMap()),
     saveTaskDialog: @Composable (store: RecommendedTaskStore, prompt: String, onDismiss: () -> Unit) -> Unit = { _, _, _ -> },
     fillTaskDialog: @Composable (title: String, prompt: String, onDismiss: () -> Unit, onFill: (String) -> Unit) -> Unit = { _, _, _, _ -> },
 ) {
@@ -500,6 +502,7 @@ fun ChatScreen(
             editRequest = editRequest,
             deskHidden = deskHidden,
             onTaskOpen = { if (!jumpToTask(it)) openDeskTask(it) },
+            notice = { ModelSwitchNotice(switches, ui) },
         )
 
         val composerBottomDp = with(density) { composerHeight.toDp() }

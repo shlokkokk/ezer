@@ -140,6 +140,8 @@ internal fun Composer(
     deskHidden: List<com.shlok.ezer.core.frontdesk.DeskTaskView> = emptyList(),
     
     onTaskOpen: (String) -> Unit = {},
+    /** Lies on top of everything else, such as which backup model is at work. */
+    notice: @Composable () -> Unit = {},
 ) {
     val c = EzerTheme.colors
     var fieldFocused by remember { mutableStateOf(false) }
@@ -187,6 +189,7 @@ internal fun Composer(
             Modifier.align(Alignment.TopCenter).widthIn(max = EzerTheme.dims.contentMax + EzerTheme.dims.margin * 2)
                 .fillMaxWidth().padding(horizontal = EzerTheme.dims.margin),
         ) {
+            notice()
             DeskPill(deskHidden, reduceMotion, onTaskOpen)
             FollowUpTray(
                 queued, active = mode != ComposerMode.Idle,
