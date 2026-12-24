@@ -16,6 +16,7 @@
     <exclude domain="file" path="settings/mcp-token.bin" />
     <!-- Tokens for external MCP servers -->
     <exclude domain="file" path="settings/mcp-server-secrets.bin" />
+    <exclude domain="file" path="settings/mcp-server-secrets.bin.aside" />
     <!-- Remote relay credentials -->
     <exclude domain="file" path="settings/remote-relay.bin" />
     <!-- Web AI authorization -->
