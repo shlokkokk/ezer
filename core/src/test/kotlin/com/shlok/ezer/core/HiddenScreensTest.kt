@@ -25,6 +25,8 @@ class HiddenScreensTest {
             "VoiceCallController.kt", "VoiceCallPage.kt", "VoiceCallBar.kt",
             // The live picture of a task, also shown in a small window.
             "AgentPip.kt", "InteractiveOperationScreen.kt",
+            // The home screen widget: the launcher shows it, there is no page.
+            "HomeWidget.kt",
             // Cards and looks that floating windows and pages share.
             "ChatCards.kt", "DeskNeedCard.kt", "DeskTaskCard.kt", "AppearanceReader.kt", "LogoReader.kt",
         )
