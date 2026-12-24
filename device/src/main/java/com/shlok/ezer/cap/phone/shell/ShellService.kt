@@ -478,19 +478,9 @@ class ShellService(
 
     private val systemAudio by lazy { ShellSystemAudio(context) }
 
-    override fun recordSystemAudio(seconds: Int, info: Bundle): android.os.ParcelFileDescriptor? = try {
-        val (fd, meta) = systemAudio.open(seconds)
-        info.putAll(meta)
-        fd
-    } catch (t: Throwable) {
-        EzerLog.w(TAG, "recordSystemAudio failed", t)
-        info.putString("error", t.message ?: t.javaClass.simpleName)
-        null
-    }
+    override fun recordSystemAudio(seconds: Int, info: Bundle): ParcelFileDescriptor? = systemAudio.record(seconds, info)
 
-    private val colourWatch = ShellColourWatch()
-
-    override fun watchColours(seconds: Int, width: Int, height: Int): ParcelFileDescriptor? = colourWatch.open(seconds, width, height)
+    override fun watchColours(seconds: Int, width: Int, height: Int): ParcelFileDescriptor? = ShellColourWatch.open(seconds, width, height)
 
     public override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
         if (code in FIRST_CALL_TRANSACTION..LAST_CALL_TRANSACTION &&

@@ -1,7 +1,6 @@
 package com.shlok.ezer.cap.phone.a11y
 
 import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.ui.components.TapRecorder
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.platform.TouchFeedback
 import android.annotation.SuppressLint
@@ -226,9 +225,11 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
         windows.remove(window)
     }
 
-    private companion object {
-        const val TAG = "EzerOverlay"
-        const val FALLBACK_INSET_DP = 24
+    companion object {
+        /** Set by test builds: gets a floating window and answers with what hears its touches. */
+        @Volatile var touchRecorder: ((View) -> (MotionEvent) -> Unit)? = null
+        private const val TAG = "EzerOverlay"
+        private const val FALLBACK_INSET_DP = 24
     }
 }
 
@@ -458,7 +459,7 @@ internal class OverlayFrame(context: Context) : FrameLayout(context) {
     /** The last finger came down through a window of another app that lay on top. Android sets this, never for our own windows. */
     var covered = false
         private set
-    private val touches = TapRecorder.Touches { this }
+    private val recorder = OverlayHost.touchRecorder?.invoke(this)
     var drag: OverlayDrag? = null
     var handle: Rect? = null
     private var hold: OverlayHold? = null
@@ -518,7 +519,7 @@ internal class OverlayFrame(context: Context) : FrameLayout(context) {
             outside()
             return true
         }
-        touches.on(e)
+        recorder?.invoke(e)
         if (e.actionMasked == MotionEvent.ACTION_DOWN) {
             covered = e.flags and MotionEvent.FLAG_WINDOW_IS_OBSCURED != 0
             onTouch?.invoke(e)

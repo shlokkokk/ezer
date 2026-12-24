@@ -133,7 +133,7 @@ class StartWatch private constructor(private val context: Context, private val s
                 EzerLog.listener = null
                 val system = runCatching { shell?.runCommand(SystemLines.command(EzerLog.stamp(startedAt - BEFORE_MS)))?.getString("output") }.getOrNull()
                 val head = listOf(
-                    "The start of a task, ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}",
+                    "The start of a task, ${Build.MODEL}, Android ${Build.VERSION.RELEASE}",
                     if (system == null) "Android's own log could not be read." else "With Android's own log.",
                     if (flashes.isEmpty()) "No flash was seen." else "Flashes:\n" + flashes.joinToString("\n"), "",
                 )
