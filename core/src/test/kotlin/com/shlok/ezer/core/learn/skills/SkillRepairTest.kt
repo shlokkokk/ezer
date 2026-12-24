@@ -30,7 +30,7 @@ class SkillRepairTest {
     }
 
     private fun repair(answer: String, skill: PersonalSkill = this.skill): DraftResult = runBlocking {
-        val model = FakeModel(listOf(ModelReply(listOf(Part.Text(answer)), StopReason.EndTurn, null)))
+        val model = FakeModel(ModelReply(listOf(Part.Text(answer)), StopReason.EndTurn, null))
         SkillDrafter(model).repair(DraftInput("r1", "say hi", "", emptyList(), events(2), tools, knownTools()), skill, GuideCatalog.loadBundled())
     }
 

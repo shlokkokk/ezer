@@ -137,7 +137,7 @@ class McpRpcTest {
         assertEquals("ezer", result["_meta"]!!.jsonObject[McpRpc.META_SERVER]!!.jsonObject["name"]!!.jsonPrimitive.content)
 
         val l = post("""{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{${modernMeta()}}}""", modernHeaders("tools/list"))
-        assertEquals(3, l.json()["result"]!!.jsonObject["tools"]!!.jsonArray.size)
+        assertEquals(4, l.json()["result"]!!.jsonObject["tools"]!!.jsonArray.size)
 
         for (r in listOf(result, l.json()["result"]!!.jsonObject)) {
             assertTrue(r["ttlMs"]!!.jsonPrimitive.content.toLong() >= 0)
