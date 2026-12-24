@@ -66,12 +66,19 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      # Default cache policy: writable on the default branch, read-only on other branches (including PRs).
+      # Gradle's downloads and finished build steps are kept by restore-gradle and save-gradle, see there.
       - uses: gradle/actions/setup-gradle@v6
         with:
-          cache-provider: basic
+          cache-disabled: true
+      - uses: ./.github/actions/restore-gradle
+        with:
+          job: core
       - name: Unit tests
         run: tools/check.sh core
+      - uses: ./.github/actions/save-gradle
+        if: github.ref == 'refs/heads/main'
+        with:
+          job: core
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v7
@@ -106,11 +113,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         if: needs.changes.outputs.cli == 'true'
         with:
-          cache-provider: basic
+          cache-disabled: true
+      - uses: ./.github/actions/restore-gradle
+        if: needs.changes.outputs.cli == 'true'
+        with:
+          job: cli
       # Exact commands are in tools/check.sh (the same script used locally).
       - name: CLI contract and tool tests
         if: needs.changes.outputs.cli == 'true'
         run: tools/check.sh cli
+      - uses: ./.github/actions/save-gradle
+        if: github.ref == 'refs/heads/main' && needs.changes.outputs.cli == 'true'
+        with:
+          job: cli
       - name: Upload test reports
         if: failure() && needs.changes.outputs.cli == 'true'
         uses: actions/upload-artifact@v7
@@ -153,11 +168,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         if: needs.changes.outputs.android == 'true'
         with:
-          cache-provider: basic
+          cache-disabled: true
+      - uses: ./.github/actions/restore-gradle
+        if: needs.changes.outputs.android == 'true'
+        with:
+          job: app
       # Unit tests, debug build and device test compilation (not executed); lint runs in parallel in app-lint.
       - name: Unit tests, debug build and device test compilation
         if: needs.changes.outputs.android == 'true'
         run: tools/check.sh app-build
+      - uses: ./.github/actions/save-gradle
+        if: github.ref == 'refs/heads/main' && needs.changes.outputs.android == 'true'
+        with:
+          job: app
       - name: Upload test reports
         if: failure() && needs.changes.outputs.android == 'true'
         uses: actions/upload-artifact@v7
@@ -199,10 +222,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         if: needs.changes.outputs.android == 'true'
         with:
-          cache-provider: basic
+          cache-disabled: true
+      - uses: ./.github/actions/restore-gradle
+        if: needs.changes.outputs.android == 'true'
+        with:
+          job: app-lint
       - name: Android Lint
         if: needs.changes.outputs.android == 'true'
         run: tools/check.sh app-lint
+      - uses: ./.github/actions/save-gradle
+        if: github.ref == 'refs/heads/main' && needs.changes.outputs.android == 'true'
+        with:
+          job: app-lint
       - name: Upload lint report
         if: failure() && needs.changes.outputs.android == 'true'
         uses: actions/upload-artifact@v7
@@ -237,11 +268,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         if: needs.changes.outputs.relay == 'true'
         with:
-          cache-provider: basic
+          cache-disabled: true
+      - uses: ./.github/actions/restore-gradle
+        if: needs.changes.outputs.relay == 'true'
+        with:
+          job: relay
       # Go unit tests and the full Kotlin → gateway → tunnel path; commands in tools/check.sh.
       - name: Relay unit and integration tests
         if: needs.changes.outputs.relay == 'true'
         run: tools/check.sh relay
+      - uses: ./.github/actions/save-gradle
+        if: github.ref == 'refs/heads/main' && needs.changes.outputs.relay == 'true'
+        with:
+          job: relay
       - name: Upload test reports
         if: failure() && needs.changes.outputs.relay == 'true'
         uses: actions/upload-artifact@v7
