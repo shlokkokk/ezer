@@ -11,7 +11,9 @@ import kotlin.math.abs
 data class ConfirmationRequest(
     val action: IrrevAction, val target: String, val content: String, val amount: String?, val app: String,
     val people: List<PersonText> = emptyList(),
-)
+) {
+    val spends: Boolean get() = amount != null || action == IrrevAction.order || action == IrrevAction.pay
+}
 
 /** One message of a list: who gets it, by the name of the chat or the number, and its exact text. */
 data class PersonText(val to: String, val text: String)

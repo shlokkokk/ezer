@@ -36,7 +36,7 @@ sealed interface ExchangeStatus {
     data class NeedsInput(val prompt: String, val options: List<String>?) : ExchangeStatus
     
     
-    data class NeedsConfirmation(val title: String, val body: String, val key: Int, val taskWide: Boolean = false) : ExchangeStatus
+    data class NeedsConfirmation(val title: String, val body: String, val key: Int, val taskWide: Boolean = false, val spends: Boolean = false) : ExchangeStatus
     
     data class Paused(val why: String, val resumable: Boolean = true) : ExchangeStatus
     

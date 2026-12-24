@@ -22,6 +22,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.shlok.ezer.core.agent.RunProgress
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.model.ModelSwitch
+import com.shlok.ezer.task.ConfirmationCopy
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.SAFE_TAP_MS
 import com.shlok.ezer.ui.components.rememberSafeTap
@@ -109,6 +110,7 @@ class CapsuleLookTest {
         val actions = object : CardActions by NoActions { override fun stop(runKey: String) { stopped += runKey } }
         val asks = CardView.Detail(chat.run!!, CardContent.Confirm("Needs your OK: send", "In Chat · To: Pari · Content: On my way", 1, taskWide = true))
         compose.setContent { GalleryFrame(GalleryLook()) { CapsuleCard(asks, null, false, actions, { null }, Modifier.testTag("card")) } }
+        compose.onNodeWithText(ConfirmationCopy.NOTE).assertDoesNotExist()
         compose.onNodeWithTag("capsule-confirm-stop").performClick()
         assertEquals(listOf("a"), stopped)
         compose.onNodeWithTag("card").captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "capsule-card-confirm.png"))

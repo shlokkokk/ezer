@@ -121,14 +121,9 @@ private fun TeachShelf(onTeach: () -> Unit, onVoiceChat: () -> Unit) {
 internal fun FooterLinks(actions: CardActions, primary: Pair<String, () -> Unit>?) {
     FlowRow(
         Modifier.fillMaxWidth().padding(top = 6.dp),
-        horizontalArrangement = Arrangement.Center,
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
-        primary?.let { (text, onClick) ->
-            Row(Modifier.align(Alignment.CenterVertically), verticalAlignment = Alignment.CenterVertically) {
-                TextLink(text, onClick = onClick)
-                Text("·", style = Sub, color = EzerTheme.colors.ink3)
-            }
-        }
+        primary?.let { (text, onClick) -> Box(Modifier.align(Alignment.CenterVertically)) { TextLink(text, onClick = onClick) } }
         Box(Modifier.align(Alignment.CenterVertically)) {
             TextLink(CardCopy.HIDE_CAPSULE, EzerTheme.colors.ink3, actions::hideCapsule)
         }

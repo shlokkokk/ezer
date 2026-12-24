@@ -244,7 +244,7 @@ internal fun Detail(
                             is CardContent.Confirm -> {
                                 Text(content.title, style = Strong, color = c.warn)
                                 Text(content.body, style = Body, color = c.ink2)
-                                Text(ConfirmationCopy.NOTE, style = Sub, color = c.ink3)
+                                if (content.spends) Text(ConfirmationCopy.NOTE, style = Sub, color = c.ink3)
                             }
                             is CardContent.Question -> Text(content.prompt, style = Body, color = c.ink)
                             is CardContent.Held -> Text(content.why, style = Body, color = c.ink2)
