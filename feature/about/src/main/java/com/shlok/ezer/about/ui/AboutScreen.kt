@@ -134,6 +134,7 @@ fun AboutScreen(
         }
         GroupCard {
             ListRow(EzerIcons.Bug, AboutCopy.FEEDBACK, first = true, onClick = { sheet = AboutSheet.Feedback }) { RowChevron() }
+            ListRow(EzerIcons.Lines, AboutCopy.FULL_LOG, AboutCopy.FULL_LOG_SUB, onClick = { sheet = AboutSheet.Diagnostics }, modifier = Modifier.testTag("about-log")) { RowChevron() }
             ListRow(EzerIcons.XMark, AboutCopy.FOLLOW, EzerLinks.X_HANDLE, onClick = { onOpenUrl(EzerLinks.X) }) { RowChevron() }
             ListRow(EzerIcons.Code, AboutCopy.REPO, onClick = onOpenRepo) { RowChevron() }
             ListRow(EzerIcons.Book, AboutCopy.GUIDE, onClick = { onOpenUrl(EzerLinks.README) }) { RowChevron() }

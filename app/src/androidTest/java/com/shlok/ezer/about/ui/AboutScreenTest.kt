@@ -84,7 +84,7 @@ class AboutScreenTest {
         compose.onNodeWithText("Version 0.1.0").assertIsDisplayed()
         compose.onNodeWithText("Beta").assertIsDisplayed()
         compose.onNodeWithText("· Build abc1234").assertIsDisplayed()
-        for (t in listOf("Check for updates", "Release notes", "Send feedback", "Follow on X", "Send feedback", "Source code", "Guide", AboutCopy.DATA_NOTE, AboutCopy.AUTHOR)) {
+        for (t in listOf("Check for updates", "Release notes", "Send feedback", "Full log", "Follow on X", "Source code", "Guide", AboutCopy.DATA_NOTE, AboutCopy.AUTHOR)) {
             scrollTo(t)
             compose.onNodeWithText(t).assertIsDisplayed()
         }

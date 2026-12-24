@@ -136,6 +136,10 @@ diagnostics_copy_button:
   text: "Copy"
 diagnostics_share:
   text: "Share"
+full_log:
+  text: "Full log"
+full_log_sub:
+  text: "What Ezer did, to find a problem"
 diagnostics_log_share:
   text: "Share full log"
 diagnostics_log_note:

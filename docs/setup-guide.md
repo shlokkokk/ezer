@@ -306,7 +306,7 @@ Good to know:
 | Ezer's accessibility switch is greyed out / "Restricted setting" | Recommended: skip that step; Ezer turns it on after pairing. To do it by hand: try turning it on once so the system blocks it, then go to Settings › Apps › Ezer, tap ⋮ at the top right › Allow restricted settings, and go back to Accessibility settings to turn Ezer on. |
 | Accessibility still off after pairing | Wait a few seconds; Ezer turns it on by itself. If it's still off, turn it on by hand as in the row above. |
 | "An app is obscuring a permission request" when turning on accessibility | Close other apps' floating windows or bubbles (chat bubbles, floating buttons), then go back to Accessibility settings and turn Ezer on. |
-| Stuck and nothing above fits | Tap "Copy diagnostics" at the bottom of the wizard (also inside the failed step, and under About Ezer › Send feedback). Look it over, then tap "Copy" or "Share" and attach it to a GitHub issue. It has the version, phone model, the state of each step and the last error; no API keys, chat content or screen content. |
+| Stuck and nothing above fits | Tap "Copy diagnostics" at the bottom of the wizard (also inside the failed step, and under Settings › App › About › Full log). Look it over, then tap "Copy" or "Share" and attach it to a GitHub issue. It has the version, phone model, the state of each step and the last error; no API keys, chat content or screen content. |
 
 ## Set up but not working well: run the compatibility self-check
 

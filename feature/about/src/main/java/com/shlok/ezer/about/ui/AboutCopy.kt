@@ -37,6 +37,8 @@ object AboutCopy {
     val DIAGNOSTICS_COPY: String get() = S.about.diagnosticsCopyButton
     val DIAGNOSTICS_SHARE: String get() = S.about.diagnosticsShare
     val DIAGNOSTICS_COPIED: String get() = S.design.diagnosticsCopied
+    val FULL_LOG: String get() = S.about.fullLog
+    val FULL_LOG_SUB: String get() = S.about.fullLogSub
     val DIAGNOSTICS_LOG_SHARE: String get() = S.about.diagnosticsLogShare
     val DIAGNOSTICS_LOG_NOTE: String get() = if (EzerLog.detailed) S.about.diagnosticsLogNoteTest else S.about.diagnosticsLogNote
     val DIAGNOSTICS_LOG_FAILED: String get() = S.about.diagnosticsLogFailed

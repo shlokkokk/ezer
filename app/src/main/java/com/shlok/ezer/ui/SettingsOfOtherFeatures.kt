@@ -48,6 +48,7 @@ internal val settingsOfOtherFeatures: List<SettingsSearchExtra> = listOf(
     SettingsSearchExtra("backup_export", S.tools::backupExport, listOf(APP, S.design::backupTitle), SettingsPage.Backup),
     SettingsSearchExtra("backup_import", S.tools::backupImport, listOf(APP, S.design::backupTitle), SettingsPage.Backup),
     SettingsSearchExtra("auto_update", S.about::autoUpdate, listOf(APP, S.design::settingsAbout), route = SettingsRoute.About),
+    SettingsSearchExtra("full_log", S.about::fullLog, listOf(APP, S.design::settingsAbout), route = SettingsRoute.About),
     SettingsSearchExtra("assistant_role", S.voice::assistantRoleTitle, listOf(S.design::capsuleSettingsTitle), SettingsPage.Capsule),
     SettingsSearchExtra("mcp_relay", S.mcp::relayRow, listOf(S.settings::sectionConnections, S.design::mcpTitle), SettingsPage.ComputerAccess),
     SettingsSearchExtra("mcp_custom", S.mcp::catalogCustom, listOf(S.settings::sectionConnections, S.design::mcpServersTitle), SettingsPage.McpServers),
