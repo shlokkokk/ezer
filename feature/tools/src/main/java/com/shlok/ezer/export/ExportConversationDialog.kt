@@ -52,7 +52,6 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -60,7 +59,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.shlok.ezer.platform.findActivity
-import com.shlok.ezer.feature.tools.R
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.core.agent.AttachmentLines
 import com.shlok.ezer.core.export.ExportBlockId
@@ -99,6 +97,8 @@ import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.tools
 
 private val EXPORT_FORMATS = listOf("markdown", "json", "html", "pdf")
 private val MonoPreviewStyle = EzerType.Hint.copy(fontFamily = FontFamily.Monospace)
@@ -166,11 +166,11 @@ fun ExportConversationDialog(
         }
         val list = buildList {
             records.forEachIndexed { index, (turn, _) ->
-                add(ExportCandidate(ExportIds.user(index), resources.getString(R.string.export_label_user), preview(turn.userText)))
+                add(ExportCandidate(ExportIds.user(index), S.tools.exportLabelUser, preview(turn.userText)))
                 turn.steers.forEachIndexed { i, steer ->
-                    add(ExportCandidate(ExportIds.steer(index, i), resources.getString(R.string.export_label_steer), preview(steer)))
+                    add(ExportCandidate(ExportIds.steer(index, i), S.tools.exportLabelSteer, preview(steer)))
                 }
-                add(ExportCandidate(ExportIds.answer(index), resources.getString(R.string.export_label_ezer), preview(turn.outcome)))
+                add(ExportCandidate(ExportIds.answer(index), S.tools.exportLabelEzer, preview(turn.outcome)))
             }
         }
         exportPreview = ExportSnapshot(ConversationExportSource(context, conversationId, records), list, files, screens)
@@ -268,7 +268,7 @@ fun ExportConversationDialog(
     val json = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json"), ::start)
     val html = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/html"), ::start)
     val zip = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip"), ::start)
-    val suggested = suggestedName(title, bundle, format, stringResource(R.string.export_filename_fallback), pii)
+    val suggested = suggestedName(title, bundle, format, S.tools.exportFilenameFallback, pii)
     val c = EzerTheme.colors
     val screenHeight = LocalConfiguration.current.screenHeightDp.dp
     val maxBodyHeight = minOf(screenHeight * 0.56f, screenHeight - 320.dp).coerceIn(160.dp, 500.dp)
@@ -322,7 +322,7 @@ fun ExportConversationDialog(
     EzerDialog(
         onDismissRequest = ::dismiss,
         modifier = Modifier.safeDrawingPadding(),
-        title = { Text(stringResource(R.string.export_title)) },
+        title = { Text(S.tools.exportTitle) },
         text = {
             when {
                 running -> {
@@ -343,22 +343,22 @@ fun ExportConversationDialog(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Icon(EzerIcons.Check, null, Modifier.size(18.dp), tint = c.ok)
-                            Text(stringResource(R.string.export_done), style = EzerType.BodyStrong, color = c.ok)
+                            Text(S.tools.exportDone, style = EzerType.BodyStrong, color = c.ok)
                         }
                         outcome?.takeIf { it.warnings.isNotEmpty() }?.let {
-                            NoticeBanner(stringResource(R.string.export_warnings, it.warnings.size), tone = TileTone.Warn)
+                            NoticeBanner(S.tools.exportWarnings(count = it.warnings.size), tone = TileTone.Warn)
                         }
                     }
                 }
                 failure != null -> {
                     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-                        NoticeBanner(stringResource(R.string.export_failed, failure.orEmpty()))
+                        NoticeBanner(S.tools.exportFailed(reason = failure.orEmpty()))
                     }
                 }
                 else -> {
                     LazyColumn(Modifier.fillMaxWidth().heightIn(max = maxBodyHeight).testTag("export-config-list")) {
                         item(key = "format") {
-                            Text(stringResource(R.string.export_format), style = EzerType.Label, color = c.ink3)
+                            Text(S.tools.exportFormat, style = EzerType.Label, color = c.ink3)
                             Spacer(Modifier.height(6.dp))
                             SegmentedControl(
                                 options = EXPORT_FORMATS.map { exportFormatLabel(it) },
@@ -368,18 +368,18 @@ fun ExportConversationDialog(
                             )
                             if (pdf) {
                                 Spacer(Modifier.height(6.dp))
-                                Text(stringResource(R.string.export_pdf_note), Modifier.testTag("export-pdf-note"), style = EzerType.Hint, color = c.ink3)
+                                Text(S.tools.exportPdfNote, Modifier.testTag("export-pdf-note"), style = EzerType.Hint, color = c.ink3)
                             }
                         }
                         item(key = "options") {
                             Spacer(Modifier.height(14.dp))
                             Column(Modifier.fillMaxWidth().clip(EzerShapes.Card).background(c.fill)) {
-                                ListRow(null, stringResource(R.string.export_include_tool_steps), first = true, onClick = { toolSteps = !toolSteps }) { EzerSwitch(toolSteps, { toolSteps = it }) }
-                                ListRow(null, stringResource(R.string.export_include_attachments), first = false, onClick = { attachments = !attachments }) { EzerSwitch(attachments, { attachments = it }) }
-                                ListRow(null, stringResource(R.string.export_include_screens), first = false, onClick = { screens = !screens }) { EzerSwitch(screens, { screens = it }) }
-                                ListRow(null, stringResource(R.string.export_include_timestamps), first = false, onClick = { timestamps = !timestamps }) { EzerSwitch(timestamps, { timestamps = it }) }
-                                ListRow(null, stringResource(R.string.export_include_model), first = false, onClick = { model = !model }) { EzerSwitch(model, { model = it }) }
-                                ListRow(null, stringResource(R.string.export_redact_pii), first = false, onClick = { pii = !pii }) { EzerSwitch(pii, { pii = it }) }
+                                ListRow(null, S.tools.exportIncludeToolSteps, first = true, onClick = { toolSteps = !toolSteps }) { EzerSwitch(toolSteps, { toolSteps = it }) }
+                                ListRow(null, S.tools.exportIncludeAttachments, first = false, onClick = { attachments = !attachments }) { EzerSwitch(attachments, { attachments = it }) }
+                                ListRow(null, S.tools.exportIncludeScreens, first = false, onClick = { screens = !screens }) { EzerSwitch(screens, { screens = it }) }
+                                ListRow(null, S.tools.exportIncludeTimestamps, first = false, onClick = { timestamps = !timestamps }) { EzerSwitch(timestamps, { timestamps = it }) }
+                                ListRow(null, S.tools.exportIncludeModel, first = false, onClick = { model = !model }) { EzerSwitch(model, { model = it }) }
+                                ListRow(null, S.tools.exportRedactPii, first = false, onClick = { pii = !pii }) { EzerSwitch(pii, { pii = it }) }
                             }
                             if (bundle) {
                                 Spacer(Modifier.height(8.dp))
@@ -389,7 +389,7 @@ fun ExportConversationDialog(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     Icon(EzerIcons.Info, null, Modifier.size(16.dp), tint = c.accent)
-                                    Text(stringResource(R.string.export_bundle_note), style = EzerType.Hint, color = c.ink2)
+                                    Text(S.tools.exportBundleNote, style = EzerType.Hint, color = c.ink2)
                                 }
                             }
                         }
@@ -401,9 +401,9 @@ fun ExportConversationDialog(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(stringResource(R.string.export_messages), style = EzerType.Label, color = c.ink3)
+                                    Text(S.tools.exportMessages, style = EzerType.Label, color = c.ink3)
                                     if (all.isNotEmpty()) {
-                                        Text(stringResource(R.string.export_selected_count, selected.size, all.size), style = EzerType.Hint, color = c.ink3)
+                                        Text(S.tools.exportSelectedCount(selected = selected.size, total = all.size), style = EzerType.Hint, color = c.ink3)
                                     }
                                 }
                                 if (all.isNotEmpty()) {
@@ -418,7 +418,7 @@ fun ExportConversationDialog(
                                         contentAlignment = Alignment.Center,
                                     ) {
                                         Text(
-                                            stringResource(R.string.export_select_all),
+                                            S.tools.exportSelectAll,
                                             style = EzerType.Caption.copy(fontWeight = FontWeight.SemiBold),
                                             color = c.accent,
                                             maxLines = 1,
@@ -437,7 +437,7 @@ fun ExportConversationDialog(
                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 ) {
                                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = c.accent, trackColor = c.hair)
-                                    Text(stringResource(R.string.export_preparing), style = EzerType.Caption, color = c.ink2)
+                                    Text(S.tools.exportPreparing, style = EzerType.Caption, color = c.ink2)
                                 }
                             }
                             all.isEmpty() -> item(key = "empty") {
@@ -445,7 +445,7 @@ fun ExportConversationDialog(
                                     Modifier.fillMaxWidth().background(c.fill, EzerShapes.Card).padding(horizontal = 14.dp, vertical = 16.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Text(stringResource(R.string.export_no_messages), style = EzerType.Body, color = c.ink3)
+                                    Text(S.tools.exportNoMessages, style = EzerType.Body, color = c.ink3)
                                 }
                             }
                             else -> itemsIndexed(all, key = { _, item -> item.id.value }) { index, item ->
@@ -464,10 +464,10 @@ fun ExportConversationDialog(
         },
         confirmButton = {
             if (finished) {
-                TextButton(onClick = ::dismiss) { Text(stringResource(R.string.export_close)) }
+                TextButton(onClick = ::dismiss) { Text(S.tools.exportClose) }
             } else if (running) {
                 TextButton(onClick = { job?.cancel() }) {
-                    Text(stringResource(R.string.export_cancel))
+                    Text(S.tools.exportCancel)
                 }
             }
         },
@@ -485,7 +485,7 @@ fun ExportConversationDialog(
                             Text(progressText(progress), style = EzerType.Body, color = c.ink)
                         }
                         EzerButton(
-                            text = stringResource(R.string.export_cancel),
+                            text = S.tools.exportCancel,
                             onClick = { previewJob?.cancel() },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).testTag("export-preview-cancel"),
                             kind = ButtonKind.Tonal,
@@ -503,7 +503,7 @@ fun ExportConversationDialog(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             EzerButton(
-                                text = stringResource(R.string.export_preview),
+                                text = S.tools.exportPreview,
                                 onClick = ::startPreview,
                                 modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 44.dp).testTag("export-preview"),
                                 kind = ButtonKind.Tonal,
@@ -512,7 +512,7 @@ fun ExportConversationDialog(
                                 maxLines = 2,
                             )
                             EzerButton(
-                                text = stringResource(R.string.export_button),
+                                text = S.tools.exportButton,
                                 onClick = ::launchExport,
                                 modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 44.dp).testTag("export-confirm"),
                                 kind = ButtonKind.Primary,
@@ -531,7 +531,7 @@ fun ExportConversationDialog(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                stringResource(R.string.export_cancel),
+                                S.tools.exportCancel,
                                 style = EzerType.Body,
                                 color = c.ink2,
                                 maxLines = 1,
@@ -561,14 +561,12 @@ fun ExportConversationDialog(
 }
 
 @Composable
-private fun exportFormatLabel(id: String): String = stringResource(
-    when (id) {
-        "json" -> R.string.export_format_json
-        "html" -> R.string.export_format_html
-        "pdf" -> R.string.export_format_pdf
-        else -> R.string.export_format_markdown
-    },
-)
+private fun exportFormatLabel(id: String): String = (when (id) {
+        "json" -> S.tools.exportFormatJson
+        "html" -> S.tools.exportFormatHtml
+        "pdf" -> S.tools.exportFormatPdf
+        else -> S.tools.exportFormatMarkdown
+    })
 
 @Composable
 internal fun ExportPreviewDialog(
@@ -596,7 +594,7 @@ internal fun ExportPreviewDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        stringResource(R.string.export_preview),
+                        S.tools.exportPreview,
                         modifier = Modifier.weight(1f, fill = false),
                         style = EzerType.Title,
                         color = c.ink,
@@ -606,7 +604,7 @@ internal fun ExportPreviewDialog(
                     CapabilityTag(formatLabel)
                 }
                 EzerButton(
-                    text = stringResource(R.string.export_close),
+                    text = S.tools.exportClose,
                     onClick = onDismiss,
                     modifier = Modifier.minimumInteractiveComponentSize().testTag("export-preview-close"),
                     kind = ButtonKind.Tonal,
@@ -628,7 +626,7 @@ internal fun ExportPreviewDialog(
                 ) {
                     Icon(EzerIcons.Exclaim, null, Modifier.size(16.dp), tint = c.warn)
                     Text(
-                        stringResource(R.string.export_warnings, preview.warnings.size),
+                        S.tools.exportWarnings(count = preview.warnings.size),
                         style = EzerType.Caption,
                         color = c.warn,
                     )
@@ -645,7 +643,7 @@ internal fun ExportPreviewDialog(
                 ) {
                     Icon(EzerIcons.Info, null, Modifier.size(16.dp), tint = c.ink2)
                     Text(
-                        stringResource(R.string.export_preview_truncated),
+                        S.tools.exportPreviewTruncated,
                         style = EzerType.Caption,
                         color = c.ink2,
                     )
@@ -740,11 +738,11 @@ private fun toggle(selected: Set<ExportBlockId>, id: ExportBlockId): Set<ExportB
 
 @Composable
 private fun progressText(progress: ExportProgress?): String = when (progress?.phase) {
-    ExportPhase.Preparing -> stringResource(R.string.export_preparing)
-    ExportPhase.Rendering -> stringResource(R.string.export_rendering)
-    ExportPhase.Packaging -> stringResource(R.string.export_packaging)
-    ExportPhase.Delivering -> stringResource(R.string.export_delivering)
-    null -> stringResource(R.string.export_preparing)
+    ExportPhase.Preparing -> S.tools.exportPreparing
+    ExportPhase.Rendering -> S.tools.exportRendering
+    ExportPhase.Packaging -> S.tools.exportPackaging
+    ExportPhase.Delivering -> S.tools.exportDelivering
+    null -> S.tools.exportPreparing
 }
 
 

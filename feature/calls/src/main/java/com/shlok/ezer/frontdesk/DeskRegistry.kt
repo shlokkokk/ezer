@@ -1,7 +1,5 @@
 package com.shlok.ezer.frontdesk
 
-import com.shlok.ezer.feature.calls.R
-import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.chat.AndroidBranchWorkspace
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.RetryAttachmentStatus
@@ -20,7 +18,6 @@ import com.shlok.ezer.core.frontdesk.DeskWords
 import com.shlok.ezer.core.frontdesk.FrontDesk
 import com.shlok.ezer.core.frontdesk.ReportPolicy
 import com.shlok.ezer.core.frontdesk.deskBackground
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.task.SteerNote
 import com.shlok.ezer.task.SteerState
 import com.shlok.ezer.task.TaskCenterState
@@ -38,6 +35,9 @@ import kotlinx.coroutines.withContext
 import java.util.UUID
 import kotlin.coroutines.CoroutineContext
 import android.content.Context
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
+import com.shlok.ezer.strings.calls
 
 internal suspend fun carryInboxFiles(workspace: AndroidBranchWorkspace, parent: String, child: String): List<Pair<String, Long>> =
     workspace.copyWholeInbox(parent, child)
@@ -65,8 +65,8 @@ class DeskRegistry(
             { words, child, brief -> TaskService.start(app, words, child, brief = brief) },
             { TaskCenterState.of(app).parallelLimit.value.max },
             scope,
-            { tr(R.string.desk_task_not_started) },
-            { tr(TaskR.string.task_interrupted) },
+            { S.calls.deskTaskNotStarted },
+            { S.taskEngine.interrupted },
             carryFiles = { parent, child -> runBlocking { carryInboxFiles(AndroidBranchWorkspace(app), parent, child) } },
             carryResult = { source, child -> runBlocking { DeskResultFiles.carry(app, ConversationStore.shared(app), source, child) } },
             documentsOf = { id -> DeskResultFiles.documents(app, ConversationStore.shared(app), id) },

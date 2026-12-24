@@ -61,12 +61,13 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.R
 import com.shlok.ezer.feature.capsule.R as CapsuleR
 import com.shlok.ezer.design.R as DesignR
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.hypot
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.app
 
 private val SplashBg = Color(0xFF181C22)
 private val SplashPillBg = Color(0xFF0E1116)
@@ -295,7 +296,7 @@ fun SplashOverlay(
 
         // Tagline positioned below center without shifting the hero box off-center
         Text(
-            text = stringResource(R.string.splash_tagline),
+            text = S.app.splashTagline,
             color = Color.White.copy(alpha = 0.62f * taglineAlpha.value * contentExitAlpha.value),
             fontSize = 13.sp,
             fontWeight = FontWeight.Medium,

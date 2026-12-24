@@ -56,7 +56,7 @@ class ChannelOwnerSenderTest {
     }
 
     private class FakeRuntime(override val channel: Channel, private val peer: ChannelPeer) : ChannelRuntime {
-        override val titleRes = 0
+        override val title = ""
         override val service = android.app.Service::class.java
         override fun ensureRunning() {}
         override fun sync() = true

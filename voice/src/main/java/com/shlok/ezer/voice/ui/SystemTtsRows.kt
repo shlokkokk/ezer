@@ -1,6 +1,5 @@
 package com.shlok.ezer.voice.ui
 
-import com.shlok.ezer.design.R as DesignR
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
@@ -11,9 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import com.shlok.ezer.voice.R
 import com.shlok.ezer.i18n.AppLanguage
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.VoiceSettings
 import com.shlok.ezer.ui.components.ActionSheet
 import com.shlok.ezer.ui.components.ListRow
@@ -28,6 +25,9 @@ import com.shlok.ezer.voice.SystemTtsVoiceInfo
 import com.shlok.ezer.voice.model.TtsSelectionController
 import com.shlok.ezer.voice.model.VoiceModelEnvironment
 import java.util.Locale
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.voiceEngine
 
 internal fun chooseSystemTtsEngine(tts: TtsSelectionController, settings: VoiceSettings, engine: String): Boolean {
     val changed = try {
@@ -69,30 +69,30 @@ fun SystemTtsRows(
     val labels = engineLabels(engines)
 
     ListRow(
-        null, tr(R.string.voice_tts_engine), first = first, onClick = { enginesOpen = true },
+        null, S.voiceEngine.ttsEngine, first = first, onClick = { enginesOpen = true },
         modifier = Modifier.testTag("tts-engine"),
     ) {
-        RowValue(if (engine.isBlank()) tr(R.string.voice_engine_default) else labels[engine] ?: engine)
+        RowValue(if (engine.isBlank()) S.voiceEngine.engineDefault else labels[engine] ?: engine)
         RowChevron()
     }
     if (enginesOpen) {
-        val actions = listOf(SheetAction(tr(R.string.voice_engine_default)) {
+        val actions = listOf(SheetAction(S.voiceEngine.engineDefault) {
             if (chooseSystemTtsEngine(voiceModels.tts, settings, "")) onChanged()
         }) + engines.map { info ->
             SheetAction(labels[info.packageName] ?: info.label) {
                 if (chooseSystemTtsEngine(voiceModels.tts, settings, info.packageName)) onChanged()
             }
         }
-        ActionSheet(tr(R.string.voice_tts_engine), actions) { enginesOpen = false }
+        ActionSheet(S.voiceEngine.ttsEngine, actions) { enginesOpen = false }
     }
 
     val current = voices?.firstOrNull { it.name == state.voice }
-    ListRow(null, tr(R.string.voice_voice), onClick = { voicesOpen = true }, modifier = Modifier.testTag("tts-voice")) {
-        RowValue(if (state.voice.isBlank()) tr(R.string.voice_voice_default) else current?.displayName ?: state.voice)
+    ListRow(null, S.voiceEngine.voice, onClick = { voicesOpen = true }, modifier = Modifier.testTag("tts-voice")) {
+        RowValue(if (state.voice.isBlank()) S.voiceEngine.voiceDefault else current?.displayName ?: state.voice)
         RowChevron()
     }
     if (voicesOpen) {
-        val actions = listOf(SheetAction(tr(R.string.voice_voice_default), searchable = false) {
+        val actions = listOf(SheetAction(S.voiceEngine.voiceDefault, searchable = false) {
             settings.setVoice("")
             onChanged()
         }) + voices.orEmpty().map { voice ->
@@ -102,7 +102,7 @@ fun SystemTtsRows(
                 trailing = onAudition?.let { play ->
                     SheetTrailing(
                         if (playing) EzerIcons.Stop else EzerIcons.Sound,
-                        if (playing) tr(DesignR.string.chat_audio_stop) else tr(R.string.voice_audition, voice.displayName),
+                        if (playing) S.design.chatAudioStop else S.voiceEngine.audition(voice = voice.displayName),
                     ) { play(voice) }
                 },
             ) {
@@ -110,7 +110,7 @@ fun SystemTtsRows(
                 onChanged()
             }
         }
-        ActionSheet(tr(R.string.voice_voice), actions, searchHint = tr(DesignR.string.search)) {
+        ActionSheet(S.voiceEngine.voice, actions, searchHint = S.design.search) {
             voicesOpen = false
             onVoicesClosed()
         }

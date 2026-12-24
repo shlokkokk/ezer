@@ -1,6 +1,5 @@
 package com.shlok.ezer.settings.ui.models
 
-import com.shlok.ezer.feature.settings.R as SettingsR
 import com.shlok.ezer.core.model.ApiKeyText
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ChatModel
@@ -16,8 +15,7 @@ import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.ToolSpec
-import com.shlok.ezer.i18n.EnglishTexts
-import com.shlok.ezer.i18n.tr
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.settings.AesGcmKeyCipher
 import com.shlok.ezer.settings.BaseUrlUpdate
 import com.shlok.ezer.settings.ClientSetup
@@ -66,10 +64,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.settings
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ModelSetupViewModelTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     @get:Rule val tmp = TemporaryFolder()
 
@@ -175,7 +175,7 @@ class ModelSetupViewModelTest {
         runCurrent()
         assertEquals(0, picked)
         assertEquals("a", store.configFor(ModelRole.Main)?.model)
-        assertEquals(ListState.Failed(tr(SettingsR.string.model_probe_no_tools_pick, "b")), vm.state.value.manualPick[p.id])
+        assertEquals(ListState.Failed(S.settings.modelProbeNoToolsPick(model = "b")), vm.state.value.manualPick[p.id])
         reply = { throw ModelError.ModelNotFound("b") }
         vm.pick(ModelRole.Main, p.id, "b"); runCurrent()
         assertEquals("a", store.configFor(ModelRole.Main)?.model)
@@ -203,7 +203,7 @@ class ModelSetupViewModelTest {
         assertTrue((vm.state.value.manualPick[p.id] as ListState.Failed).message.contains("“typo”"))
         reply = { ModelReply(listOf(Part.Text("hi")), StopReason.EndTurn, null) }
         vm.pickManual(ModelRole.Light, p.id, "typo2"); runCurrent()
-        assertEquals(ListState.Failed(tr(SettingsR.string.model_probe_no_tools_pick, "typo2")), vm.state.value.manualPick[p.id])
+        assertEquals(ListState.Failed(S.settings.modelProbeNoToolsPick(model = "typo2")), vm.state.value.manualPick[p.id])
         assertEquals("a", store.configFor(ModelRole.Light)?.model)
         assertTrue(store.provider(p.id)!!.typedModels.isEmpty())
         vm.pick(ModelRole.Light, p.id, "b"); runCurrent()
@@ -469,7 +469,7 @@ class ModelSetupViewModelTest {
         assertFalse(vm.state.value.showForm)
         val tried = built.single().first
         assertEquals(
-            tr(SettingsR.string.model_saved_no_main, tr(SettingsR.string.model_probe_no_tools_pick, tried)),
+            S.settings.modelSavedNoMain(reason = S.settings.modelProbeNoToolsPick(model = tried)),
             vm.state.value.probeNote,
         )
         assertEquals(p.id, vm.state.value.pickToProbe)
@@ -571,7 +571,7 @@ class ModelSetupViewModelTest {
         assertTrue(form.isCloudflare)
         assertFalse("Cloudflare shown alone Account ID input field", form.urlEditable)
         assertFalse(form.canTest)
-        assertEquals(tr(SettingsR.string.model_url_account_id), form.urlProblem)
+        assertEquals(S.settings.modelUrlAccountId, form.urlProblem)
 
         val actualUrl = "https://api.cloudflare.com/client/v4/accounts/my_acc_123/ai/v1"
         vm.setAccountId("my_acc_123")
@@ -1040,16 +1040,16 @@ class ModelSetupViewModelTest {
     @Test fun baseUrlProblemAcceptsLanHostnamesAndFlagsMalformedUrls() {
         assertNull(baseUrlProblem("http://machine.local:11434/v1"))
         assertNull(baseUrlProblem("http://nas:8000/v1"))
-        assertEquals(tr(SettingsR.string.model_url_scheme), baseUrlProblem("machine.local:11434"))
-        assertEquals(tr(SettingsR.string.provider_url_invalid), baseUrlProblem("http://"))
-        assertEquals(tr(SettingsR.string.provider_url_invalid), baseUrlProblem("http://bad host/v1"))
+        assertEquals(S.settings.modelUrlScheme, baseUrlProblem("machine.local:11434"))
+        assertEquals(S.settings.providerUrlInvalid, baseUrlProblem("http://"))
+        assertEquals(S.settings.providerUrlInvalid, baseUrlProblem("http://bad host/v1"))
         for (bad in listOf(
             "http://nas.local:11434/v1?profile=lan",
             "http://nas.local:11434/v1?",
             "http://nas.local:11434/v1#api",
             "http://nas.local:11434/v1#",
         )) {
-            assertEquals(bad, tr(SettingsR.string.provider_url_invalid), baseUrlProblem(bad))
+            assertEquals(bad, S.settings.providerUrlInvalid, baseUrlProblem(bad))
             val form = AddForm.of(ProviderPresets.custom).copy(baseUrl = bad, apiKey = "k")
             assertFalse(bad, form.canTest)
             assertFalse(bad, form.canSaveUntested)

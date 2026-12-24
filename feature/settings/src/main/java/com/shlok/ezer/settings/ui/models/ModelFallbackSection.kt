@@ -1,14 +1,14 @@
 package com.shlok.ezer.settings.ui.models
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
-import com.shlok.ezer.feature.settings.R
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.settings.MAX_FALLBACKS
 import com.shlok.ezer.settings.ProviderConfig
 import com.shlok.ezer.settings.RoleChoice
 import com.shlok.ezer.ui.components.FallbackChainCard
 import com.shlok.ezer.ui.components.FallbackChainItem
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.settings
 
 /** Backup models for a role: seamless failover if the primary model hits limits or goes down. */
 @Composable
@@ -33,14 +33,14 @@ internal fun FallbackSection(
         missing = cfg == null,
     )
     FallbackChainCard(
-        title = stringResource(R.string.model_fallback_chain_title, roleLabel),
+        title = S.settings.modelFallbackChainTitle(role = roleLabel),
         primary = ui.configFor(role)?.let(::item),
         fallbacks = ui.roles.fallbacks(role).map { id -> item(ui.configs.firstOrNull { it.id == id }) },
         max = MAX_FALLBACKS,
         tagPrefix = "role-fallback-${role.name.lowercase()}",
         icon = ModelsCopy.FALLBACK_ICON,
-        removeBody = { model -> stringResource(R.string.model_fallback_remove_body, model, roleLabel) },
-        footer = stringResource(R.string.model_fallback_footer_note, roleLabel),
+        removeBody = { model -> S.settings.modelFallbackRemoveBody(model = model, role = roleLabel) },
+        footer = S.settings.modelFallbackFooterNote(role = roleLabel),
         onPick = { slot -> onPickFallback(role, slot) },
         onRemove = { slot -> onClearFallback(role, slot) },
         onMove = { from, to -> onMoveFallback(role, from, to) },

@@ -1,7 +1,7 @@
 package com.shlok.ezer.cap.sandbox
 
 import org.junit.Rule
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.workspace.SandboxTree
 import com.shlok.ezer.core.cap.sandbox.SANDBOX_PACKAGES
 import com.shlok.ezer.core.cap.sandbox.SandboxStatus
@@ -19,7 +19,7 @@ import java.nio.file.LinkOption
 import java.security.MessageDigest
 
 class BundledRuntimeTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private val sources = com.shlok.ezer.core.RepoSources()
     private val asset = sources.findAsset(BundledRuntime.ASSET)

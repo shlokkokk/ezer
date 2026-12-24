@@ -19,7 +19,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -27,7 +26,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import com.shlok.ezer.feature.calls.R
 import com.shlok.ezer.calls.instructions.CallInstruction
 import com.shlok.ezer.calls.instructions.CallInstructionStore
 import com.shlok.ezer.ui.components.*
@@ -43,6 +41,8 @@ import java.text.DateFormat
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Date
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
 
 internal enum class ExpiryPreset(val tag: String) { Forever("forever"), Tonight("today"), TwoHours("two-hours") }
 
@@ -66,13 +66,13 @@ internal fun CallInstructionsScreen(store: CallInstructionStore, onBack: () -> U
     var saving by remember { mutableStateOf(false) }
     var editorError by remember { mutableStateOf<String?>(null) }
     var feedback by remember { mutableStateOf<String?>(null) }
-    val savedLabel = stringResource(R.string.call_instructions_saved)
-    val failedLabel = stringResource(R.string.call_instructions_failed)
+    val savedLabel = S.calls.callInstructionsSaved
+    val failedLabel = S.calls.callInstructionsFailed
     val presets = listOf(
-        "delivery" to CallInstruction("", stringResource(R.string.call_instructions_delivery),
-            stringResource(R.string.call_instructions_delivery_when), stringResource(R.string.call_instructions_delivery_reply)),
-        "business" to CallInstruction("", stringResource(R.string.call_instructions_business),
-            stringResource(R.string.call_instructions_business_when), stringResource(R.string.call_instructions_business_reply)),
+        "delivery" to CallInstruction("", S.calls.callInstructionsDelivery,
+            S.calls.callInstructionsDeliveryWhen, S.calls.callInstructionsDeliveryReply),
+        "business" to CallInstruction("", S.calls.callInstructionsBusiness,
+            S.calls.callInstructionsBusinessWhen, S.calls.callInstructionsBusinessReply),
     )
 
     fun open(row: CallInstruction) { editorError = null; draft = row }
@@ -90,19 +90,19 @@ internal fun CallInstructionsScreen(store: CallInstructionStore, onBack: () -> U
         }
     }
 
-    PageScaffold(stringResource(R.string.call_instructions_title), onBack,
+    PageScaffold(S.calls.callInstructionsTitle, onBack,
         Modifier.testTag("call-instructions").imePadding()) {
-        PageIntro(stringResource(R.string.call_instructions_intro))
+        PageIntro(S.calls.callInstructionsIntro)
         storageError?.let { NoticeBanner(it.display(), Modifier.padding(bottom = 12.dp)) }
-        EzerButton(stringResource(R.string.call_instructions_add), { open(CallInstruction("", "", "", "")) },
+        EzerButton(S.calls.callInstructionsAdd, { open(CallInstruction("", "", "", "")) },
             Modifier.fillMaxWidth().padding(bottom = 12.dp).testTag("call-instruction-add"))
         if (storageError == null) feedback?.let {
             if (it == failedLabel) NoticeBanner(it, Modifier.padding(bottom = 12.dp))
             else FooterNote(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = c.ok)
         }
         if (rules.isEmpty()) {
-            GroupLabel(stringResource(R.string.call_instructions_presets))
-            GroupCard(Modifier.testTag("call-instruction-presets"), note = stringResource(R.string.call_instructions_empty)) {
+            GroupLabel(S.calls.callInstructionsPresets)
+            GroupCard(Modifier.testTag("call-instruction-presets"), note = S.calls.callInstructionsEmpty) {
                 presets.forEachIndexed { i, (key, preset) ->
                     ListRow(null, preset.title, preset.situation, first = i == 0, onClick = { open(preset) },
                         modifier = Modifier.testTag("call-instruction-preset-$key")) { RowChevron() }
@@ -131,21 +131,21 @@ internal fun CallInstructionsScreen(store: CallInstructionStore, onBack: () -> U
     }
     deleting?.let { target ->
         EzerDialog(onDismissRequest = { deleting = null }, Modifier.testTag("call-instruction-delete-dialog"),
-            title = { Text(stringResource(R.string.call_instructions_delete)) },
+            title = { Text(S.calls.callInstructionsDelete) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (target.title.isNotBlank()) Text(target.title, style = EzerType.BodyStrong, color = c.ink)
-                    Text(stringResource(R.string.call_instructions_delete_confirm))
+                    Text(S.calls.callInstructionsDeleteConfirm)
                 }
             },
             confirmButton = {
                 TextButton({ deleting = null; mutate { store.remove(target.id) } }, Modifier.testTag("call-instruction-delete-confirm")) {
-                    Text(stringResource(R.string.call_instructions_delete), color = c.bad)
+                    Text(S.calls.callInstructionsDelete, color = c.bad)
                 }
             },
             dismissButton = {
                 TextButton({ deleting = null }, Modifier.testTag("call-instruction-delete-cancel")) {
-                    Text(stringResource(R.string.call_instructions_cancel))
+                    Text(S.calls.callInstructionsCancel)
                 }
             })
     }
@@ -176,10 +176,10 @@ private fun RuleCard(rule: CallInstruction, onToggle: (Boolean) -> Unit, onEdit:
         Hairline(start = 0.dp)
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(onEdit, Modifier.testTag("call-instruction-edit-${rule.id}")) {
-                Text(stringResource(R.string.call_instructions_edit), style = action, color = c.ink)
+                Text(S.calls.callInstructionsEdit, style = action, color = c.ink)
             }
             TextButton(onDelete, Modifier.testTag("call-instruction-delete-${rule.id}")) {
-                Text(stringResource(R.string.call_instructions_delete), style = action, color = c.bad)
+                Text(S.calls.callInstructionsDelete, style = action, color = c.bad)
             }
         }
     }
@@ -190,7 +190,7 @@ private fun ExpiryLine(expiresAtMs: Long, modifier: Modifier = Modifier) {
     val c = EzerTheme.colors
     val locale = LocalConfiguration.current.locales[0]
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (expiresAtMs <= System.currentTimeMillis()) StatusPill(stringResource(R.string.call_instructions_expired), PillTone.Warn)
+        if (expiresAtMs <= System.currentTimeMillis()) StatusPill(S.calls.callInstructionsExpired, PillTone.Warn)
         else Icon(EzerIcons.Clock, null, Modifier.size(14.dp), tint = c.ink3)
         Text(DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale).format(Date(expiresAtMs)),
             style = EzerType.Hint, color = c.ink3)
@@ -212,7 +212,7 @@ private fun InstructionEditor(
     val tooLong = response.length > 800
     EzerDialog(onDismissRequest = onDismiss, Modifier.imePadding().testTag("call-instruction-editor"),
         properties = DialogProperties(decorFitsSystemWindows = false, dismissOnClickOutside = false),
-        title = { Text(stringResource(if (row.id.isBlank()) R.string.call_instructions_add else R.string.call_instructions_edit)) },
+        title = { Text(if (row.id.isBlank()) S.calls.callInstructionsAdd else S.calls.callInstructionsEdit) },
         text = {
             val titleFocus = remember { FocusRequester() }
             val window = LocalWindowInfo.current
@@ -226,22 +226,22 @@ private fun InstructionEditor(
             }
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 EzerTextField(title, { title = it.take(64); onChange() }, Modifier.focusRequester(titleFocus).testTag("call-instruction-title-input"),
-                    enabled = !saving, label = { Text(stringResource(R.string.call_instructions_heading)) }, singleLine = true)
+                    enabled = !saving, label = { Text(S.calls.callInstructionsHeading) }, singleLine = true)
                 EzerTextField(situation, { situation = it.take(200); onChange() }, Modifier.testTag("call-instruction-situation-input"),
-                    enabled = !saving, label = { Text(stringResource(R.string.call_instructions_situation)) }, maxLines = 3)
+                    enabled = !saving, label = { Text(S.calls.callInstructionsSituation) }, maxLines = 3)
                 EzerTextField(response, { response = it; onChange() }, Modifier.testTag("call-instruction-response-input"),
-                    enabled = !saving, label = { Text(stringResource(R.string.call_instructions_response)) },
+                    enabled = !saving, label = { Text(S.calls.callInstructionsResponse) },
                     supportingText = { Text("${response.length} / 800") }, isError = tooLong, minLines = 3, maxLines = 7)
-                if (tooLong) Text(stringResource(R.string.call_instructions_review_limit), style = EzerType.Hint, color = c.bad)
-                Text(stringResource(R.string.call_instructions_expiry), style = EzerType.Label, color = c.ink2)
+                if (tooLong) Text(S.calls.callInstructionsReviewLimit, style = EzerType.Hint, color = c.bad)
+                Text(S.calls.callInstructionsExpiry, style = EzerType.Label, color = c.ink2)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     ExpiryPreset.entries.forEach { p ->
                         val label = when (p) {
-                            ExpiryPreset.Forever -> R.string.call_instructions_forever
-                            ExpiryPreset.Tonight -> R.string.call_instructions_today
-                            ExpiryPreset.TwoHours -> R.string.call_instructions_two_hours
+                            ExpiryPreset.Forever -> S.calls.callInstructionsForever
+                            ExpiryPreset.Tonight -> S.calls.callInstructionsToday
+                            ExpiryPreset.TwoHours -> S.calls.callInstructionsTwoHours
                         }
-                        SelectChip(stringResource(label), preset == p,
+                        SelectChip(label, preset == p,
                             { preset = p; expiry = p.expiresAt(System.currentTimeMillis()); onChange() },
                             Modifier.testTag("call-instruction-expiry-${p.tag}"), small = true, enabled = !saving)
                     }
@@ -254,12 +254,12 @@ private fun InstructionEditor(
             TextButton({ onSave(row.copy(title = title, situation = situation, response = response, expiresAtMs = expiry)) },
                 Modifier.testTag("call-instruction-save"),
                 enabled = !saving && title.isNotBlank() && situation.isNotBlank() && response.isNotBlank() && !tooLong) {
-                Text(stringResource(R.string.call_instructions_save))
+                Text(S.calls.callInstructionsSave)
             }
         },
         dismissButton = {
             TextButton(onDismiss, Modifier.testTag("call-instruction-cancel"), enabled = !saving) {
-                Text(stringResource(R.string.call_instructions_cancel))
+                Text(S.calls.callInstructionsCancel)
             }
         })
 }

@@ -1,7 +1,5 @@
 package com.shlok.ezer.ui.components
 
-import com.shlok.ezer.design.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.RowScope
@@ -29,6 +27,8 @@ import com.shlok.ezer.ui.theme.EzerSpace
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
 
 @Composable
 fun PageScaffold(
@@ -54,7 +54,7 @@ fun PageScaffold(
     }
     PageBackground(modifier) {
         Column(Modifier.fillMaxSize()) {
-            TopBar(title, EzerIcons.Back, onBack, stringResource(R.string.back), right = actions)
+            TopBar(title, EzerIcons.Back, onBack, S.design.back, right = actions)
             Column(
                 Modifier.weight(1f).fillMaxWidth().then(viewportModifier)
                     .onPlaced { placed.complete(Unit) }

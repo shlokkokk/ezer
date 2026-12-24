@@ -2,12 +2,10 @@ package com.shlok.ezer.task
 
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.i18n.AppLanguage
-import com.shlok.ezer.i18n.tr
 import android.app.NotificationManager
 import android.os.RemoteException
 import android.util.Log
 import android.widget.Toast
-import com.shlok.ezer.task.R
 import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.contracts.TaskMemoryAccess
@@ -40,13 +38,15 @@ import com.shlok.ezer.task.TaskService.Companion.start
 import com.shlok.ezer.task.TaskService.Companion.cancel
 import com.shlok.ezer.task.TaskService.Companion.answer
 import com.shlok.ezer.task.TaskService.Companion.describe
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
 
 internal fun TaskService.teachingBlocks(): Boolean =
     com.shlok.ezer.contracts.TeachBlockOwner.ofOrNull(application)?.teachingBlocksTasks() == true
 
 /** A start rejected before a TaskRun exists still has to close its external owners. */
 internal fun TaskService.finishRejectedStart(triggerKey: String?, mcpExternalId: String?) {
-    val reason = tr(R.string.teach_blocked_task)
+    val reason = S.taskEngine.teachBlockedTask
     triggerKey?.let { TriggerRuntime.actionFailed(this, it, reason) }
     mcpExternalId?.let {
         RemoteTaskHub.of(application).ended(
@@ -63,7 +63,7 @@ internal fun TaskService.begin(newGoal: String, requestedConversation: String?,
     if (teachingBlocks()) {
         finishRejectedStart(triggerKey, mcpExternalId)
         if (provenance.origin == RunOrigin.Ui) {
-            android.widget.Toast.makeText(this, tr(R.string.teach_blocked_task), android.widget.Toast.LENGTH_LONG).show()
+            android.widget.Toast.makeText(this, S.taskEngine.teachBlockedTask, android.widget.Toast.LENGTH_LONG).show()
         }
         return
     }
@@ -109,7 +109,7 @@ internal fun TaskService.startNew(newGoal: String, requestedConversation: String
         finishRejectedStart(triggerKey, mcpExternalId)
         if (followUp != null) center.followUps.add(followUp)
         else if (provenance.origin == RunOrigin.Ui) {
-            android.widget.Toast.makeText(this, tr(R.string.teach_blocked_task), android.widget.Toast.LENGTH_LONG).show()
+            android.widget.Toast.makeText(this, S.taskEngine.teachBlockedTask, android.widget.Toast.LENGTH_LONG).show()
         }
         return
     }
@@ -236,13 +236,13 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationOps) {
             TaskState.Failed(e.message.orEmpty(), FailKind.Environment)
         } catch (e: com.shlok.ezer.core.device.access.AppAccessDenied) {
             val reason = when (e.code) {
-                "app_blocked" -> tr(R.string.task_app_blocked, e.packageName ?: tr(R.string.task_app_this_app))
-                "app_access_protected" -> tr(R.string.task_app_protected)
-                else -> tr(R.string.task_app_unverified)
+                "app_blocked" -> S.taskEngine.appBlocked(app = e.packageName ?: S.taskEngine.appThisApp)
+                "app_access_protected" -> S.taskEngine.appProtected
+                else -> S.taskEngine.appUnverified
             }
             TaskState.Failed(reason, FailKind.Environment)
         } catch (e: Exception) {
-            TaskState.Failed(tr(R.string.task_error, e.message ?: e::class.simpleName), FailKind.Environment)
+            TaskState.Failed(S.taskEngine.error(reason = e.message ?: e.javaClass.simpleName), FailKind.Environment)
         }
         val end = if (run.shellDied && result !is TaskState.Succeeded) TaskState.Failed(SHELL_DIED, FailKind.Environment) else result
         val draft = if (end == TaskState.Cancelled) run.draftText() else null
@@ -257,11 +257,11 @@ internal fun TaskService.launch(run: TaskRun, store: ConversationOps) {
         if (end is TaskState.Failed && !run.conditionCheck) run.runId.value?.let { summarizeFailure(run, it, end.reason, store) }
         if (run.conditionCheck) {
             val outcome = if (end is TaskState.Succeeded) ConditionOutcome.parse(end.answer)
-                else ConditionOutcome.Error((end as? TaskState.Failed)?.reason ?: tr(R.string.task_condition_interrupted))
+                else ConditionOutcome.Error((end as? TaskState.Failed)?.reason ?: S.taskEngine.conditionInterrupted)
             TriggerRuntime.checked(service, run.triggerWindowKey.orEmpty(), run.triggerActionGoal.orEmpty(),
                 run.triggerThreadId.orEmpty(), outcome)
             if (outcome is ConditionOutcome.Error) {
-                val failure = TaskState.Failed(tr(R.string.task_check_unfinished, outcome.reason), FailKind.Environment)
+                val failure = TaskState.Failed(S.taskEngine.checkUnfinished(reason = outcome.reason), FailKind.Environment)
                 recordTurn(store, run, failure, run.runId.value, audios = run.audios.value, videos = run.videos.value)
                 runCatching { notifyResult(run, prepareResult(run, failure, RunDeliveryIds.condition(run.key))) }
                     .onFailure { EzerLog.w(TAG, "condition failure notification failed", it) }

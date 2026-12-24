@@ -1,7 +1,6 @@
 package com.shlok.ezer.task
 
 import com.shlok.ezer.contracts.TaskVoiceAccess
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.imageModel
 import com.shlok.ezer.settings.videoModel
@@ -57,7 +56,7 @@ internal class TaskRunMediaPorts(private val run: TaskRun) {
             com.shlok.ezer.media.AndroidVideoGenerationPort(
                 run.service, run.conversationId, model,
                 com.shlok.ezer.settings.ProviderStore.modelHttp,
-                onProgress = { stage -> run.statusNote(tr(videoStageText(stage))) },
+                onProgress = { stage -> run.statusNote(videoStageText(stage)) },
                 onGenerated = run::addVideo,
             )
         }

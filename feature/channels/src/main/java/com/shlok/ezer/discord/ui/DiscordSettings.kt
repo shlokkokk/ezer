@@ -28,14 +28,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.channels.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.channel.ui.ChannelDetails
 import com.shlok.ezer.channel.ui.ChannelGroupMentionSection
 import com.shlok.ezer.core.cap.discord.DiscordApi
@@ -65,18 +62,21 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.channels
 
 @Composable
 fun DiscordEntryStatus(runtime: DiscordRuntime): String {
     val account by runtime.account.collectAsStateWithLifecycle()
     val state by runtime.state.collectAsStateWithLifecycle()
     return when {
-        account == null -> stringResource(R.string.discord_entry_unbound)
-        state is ChannelConnectionState.NeedsBinding -> stringResource(R.string.discord_entry_auth_failed)
-        !account!!.enabled -> stringResource(R.string.discord_entry_paused)
-        state is ChannelConnectionState.Connected -> stringResource(R.string.discord_entry_connected)
-        state is ChannelConnectionState.Failed -> stringResource(R.string.discord_entry_network_error)
-        else -> stringResource(R.string.discord_entry_reconnecting)
+        account == null -> S.channels.discordEntryUnbound
+        state is ChannelConnectionState.NeedsBinding -> S.channels.discordEntryAuthFailed
+        !account!!.enabled -> S.channels.discordEntryPaused
+        state is ChannelConnectionState.Connected -> S.channels.discordEntryConnected
+        state is ChannelConnectionState.Failed -> S.channels.discordEntryNetworkError
+        else -> S.channels.discordEntryReconnecting
     }
 }
 
@@ -104,7 +104,7 @@ fun DiscordSettingsScreen(
     var sendingTest by remember { mutableStateOf(false) }
 
     val resources = androidx.compose.ui.platform.LocalResources.current
-    val confirmedMsg = stringResource(R.string.discord_pair_confirmed_reply)
+    val confirmedMsg = S.channels.discordPairConfirmedReply
 
     LaunchedEffect(pairing, verifiedBot) {
         val currentPairing = pairing ?: return@LaunchedEffect
@@ -115,15 +115,15 @@ fun DiscordSettingsScreen(
             pairing = null
             verifiedBot = null
             rawToken = ""
-            context.showNotice(resources.getString(R.string.discord_pair_success))
+            context.showNotice(S.channels.discordPairSuccess)
         } catch (e: CancellationException) {
             throw e
         } catch (_: DiscordAuthException) {
             pairing = null
-            pairingError = resources.getString(R.string.discord_error_invalid_token)
+            pairingError = S.channels.discordErrorInvalidToken
         } catch (e: Exception) {
             pairing = null
-            pairingError = e.message ?: resources.getString(R.string.discord_error_pairing_failed)
+            pairingError = e.message ?: S.channels.discordErrorPairingFailed
         }
     }
 
@@ -138,12 +138,12 @@ fun DiscordSettingsScreen(
         runCatching {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }.onFailure {
-            context.showNotice(resources.getString(R.string.discord_open_link_failed))
+            context.showNotice(S.channels.discordOpenLinkFailed)
         }
     }
 
     PageScaffold(
-        title = stringResource(DesignR.string.discord_title),
+        title = S.design.discordTitle,
         onBack = {
             pairing = null
             verifiedBot = null
@@ -154,17 +154,17 @@ fun DiscordSettingsScreen(
         val bound = account
         if (bound == null) {
             if (verifiedBot == null || pairing == null) {
-                GroupLabel(stringResource(R.string.discord_step1_title))
+                GroupLabel(S.channels.discordStep1Title)
                 GroupCard {
                     ListRow(
                         icon = EzerIcons.Plus,
-                        title = stringResource(R.string.discord_step1_item1_title),
-                        subtitle = stringResource(R.string.discord_step1_item1_sub),
+                        title = S.channels.discordStep1Item1Title,
+                        subtitle = S.channels.discordStep1Item1Sub,
                         first = true,
                         onClick = { openUrl(DiscordApi.DEVELOPER_PORTAL_URL) },
                     ) {
                         EzerButton(
-                            stringResource(R.string.discord_open_short),
+                            S.channels.discordOpenShort,
                             onClick = { openUrl(DiscordApi.DEVELOPER_PORTAL_URL) },
                             kind = ButtonKind.Tonal,
                             size = ButtonSize.Small,
@@ -172,12 +172,12 @@ fun DiscordSettingsScreen(
                     }
                     ListRow(
                         icon = EzerIcons.Key,
-                        title = stringResource(R.string.discord_step1_item3_title),
-                        subtitle = stringResource(R.string.discord_step1_item3_sub),
+                        title = S.channels.discordStep1Item3Title,
+                        subtitle = S.channels.discordStep1Item3Sub,
                     )
                 }
 
-                GroupLabel(stringResource(R.string.discord_token_label))
+                GroupLabel(S.channels.discordTokenLabel)
                 GroupCard {
                     Column(
                         Modifier.fillMaxWidth().padding(16.dp),
@@ -190,8 +190,8 @@ fun DiscordSettingsScreen(
                                 verifyError = null
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text(stringResource(R.string.discord_token_label)) },
-                            placeholder = { Text(stringResource(R.string.discord_token_placeholder)) },
+                            label = { Text(S.channels.discordTokenLabel) },
+                            placeholder = { Text(S.channels.discordTokenPlaceholder) },
                             singleLine = true,
                             visualTransformation = if (showToken) VisualTransformation.None else PasswordVisualTransformation(),
                             trailingIcon = {
@@ -201,9 +201,9 @@ fun DiscordSettingsScreen(
                                             rawToken = pasted.trim()
                                             verifyError = null
                                         }
-                                    }) { Text(stringResource(R.string.discord_paste)) }
+                                    }) { Text(S.channels.discordPaste) }
                                     TextButton(onClick = { showToken = !showToken }) {
-                                        Text(stringResource(if (showToken) DesignR.string.hide else DesignR.string.show))
+                                        Text(if (showToken) S.design.hide else S.design.show)
                                     }
                                 }
                             },
@@ -215,12 +215,12 @@ fun DiscordSettingsScreen(
                             Text(err, style = EzerType.Caption, color = c.bad)
                         }
                         EzerButton(
-                            text = stringResource(if (verifying) R.string.discord_verifying else R.string.discord_verify_token),
+                            text = (if (verifying) S.channels.discordVerifying else S.channels.discordVerifyToken),
                             enabled = !verifying && rawToken.isNotBlank(),
                             onClick = {
                                 val cleaned = DiscordApi.sanitizeToken(rawToken)
                                 if (!DiscordApi.isValidTokenFormat(cleaned)) {
-                                    verifyError = resources.getString(R.string.discord_error_token_format)
+                                    verifyError = S.channels.discordErrorTokenFormat
                                     return@EzerButton
                                 }
                                 verifying = true
@@ -232,9 +232,9 @@ fun DiscordSettingsScreen(
                                         verifiedBot = identity
                                         pairing = runtime.generatePairingSession(identity)
                                     } catch (_: DiscordAuthException) {
-                                        verifyError = resources.getString(R.string.discord_error_invalid_token)
+                                        verifyError = S.channels.discordErrorInvalidToken
                                     } catch (e: Exception) {
-                                        verifyError = e.message ?: resources.getString(R.string.discord_error_verify_failed)
+                                        verifyError = e.message ?: S.channels.discordErrorVerifyFailed
                                     } finally {
                                         verifying = false
                                     }
@@ -247,7 +247,7 @@ fun DiscordSettingsScreen(
             } else {
                 val bot = verifiedBot!!
                 val session = pairing!!
-                GroupLabel(stringResource(R.string.discord_step2_title))
+                GroupLabel(S.channels.discordStep2Title)
                 GroupCard {
                     Column(
                         Modifier.fillMaxWidth().padding(16.dp),
@@ -255,14 +255,14 @@ fun DiscordSettingsScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(
-                            stringResource(R.string.discord_bot_verified, bot.user.displayLabel()),
+                            S.channels.discordBotVerified(bot = bot.user.displayLabel()),
                             style = EzerType.Body,
                             color = c.ink,
                             modifier = Modifier.fillMaxWidth(),
                         )
                         QrCodeImage(
                             content = session.inviteUrl,
-                            description = stringResource(R.string.discord_qr_desc),
+                            description = S.channels.discordQrDesc,
                             modifier = Modifier.widthIn(max = 220.dp).fillMaxWidth(0.55f),
                         )
                         Text(
@@ -274,13 +274,13 @@ fun DiscordSettingsScreen(
                     Hairline(start = 16.dp)
                     ListRow(
                         icon = EzerIcons.Plus,
-                        title = stringResource(R.string.discord_pair_step1_title),
-                        subtitle = stringResource(R.string.discord_pair_step1_sub),
+                        title = S.channels.discordPairStep1Title,
+                        subtitle = S.channels.discordPairStep1Sub,
                         first = true,
                         onClick = { openUrl(session.inviteUrl) },
                     ) {
                         EzerButton(
-                            stringResource(R.string.discord_add_bot_short),
+                            S.channels.discordAddBotShort,
                             onClick = { openUrl(session.inviteUrl) },
                             kind = ButtonKind.Tonal,
                             size = ButtonSize.Small,
@@ -288,18 +288,18 @@ fun DiscordSettingsScreen(
                     }
                     ListRow(
                         icon = EzerIcons.Copy,
-                        title = stringResource(R.string.discord_pair_step2_title),
+                        title = S.channels.discordPairStep2Title,
                         subtitle = ChannelPairing.command(session.code),
                         onClick = {
                             clipboard.setText(AnnotatedString(ChannelPairing.command(session.code)))
-                            context.showNotice(resources.getString(R.string.discord_code_copied))
+                            context.showNotice(S.channels.discordCodeCopied)
                         },
                     ) {
                         EzerButton(
-                            stringResource(DesignR.string.chat_copy),
+                            S.design.chatCopy,
                             onClick = {
                                 clipboard.setText(AnnotatedString(ChannelPairing.command(session.code)))
-                                context.showNotice(resources.getString(R.string.discord_code_copied))
+                                context.showNotice(S.channels.discordCodeCopied)
                             },
                             kind = ButtonKind.Tonal,
                             size = ButtonSize.Small,
@@ -307,15 +307,15 @@ fun DiscordSettingsScreen(
                     }
                     ListRow(
                         icon = EzerIcons.Message,
-                        title = stringResource(R.string.discord_pair_step3_title),
-                        subtitle = stringResource(R.string.discord_pair_step3_sub),
+                        title = S.channels.discordPairStep3Title,
+                        subtitle = S.channels.discordPairStep3Sub,
                         onClick = {
                             clipboard.setText(AnnotatedString(ChannelPairing.command(session.code)))
                             openUrl(session.dmUrl)
                         },
                     ) {
                         EzerButton(
-                            stringResource(R.string.discord_open_dm_short),
+                            S.channels.discordOpenDmShort,
                             onClick = {
                                 clipboard.setText(AnnotatedString(ChannelPairing.command(session.code)))
                                 openUrl(session.dmUrl)
@@ -335,7 +335,7 @@ fun DiscordSettingsScreen(
                         ) {
                             CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                             Text(
-                                stringResource(R.string.discord_waiting_pair),
+                                S.channels.discordWaitingPair,
                                 style = EzerType.Caption,
                                 color = c.ink3,
                             )
@@ -346,7 +346,7 @@ fun DiscordSettingsScreen(
                                 verifiedBot = null
                             },
                         ) {
-                            Text(stringResource(R.string.discord_change_token))
+                            Text(S.channels.discordChangeToken)
                         }
                     }
                 }
@@ -354,28 +354,28 @@ fun DiscordSettingsScreen(
         } else {
             val (statusTitle, statusBody, statusTone) = when (state) {
                 is ChannelConnectionState.Connected -> Triple(
-                    stringResource(R.string.discord_status_connected),
-                    stringResource(R.string.discord_status_connected_detail, bound.botDisplayName.ifBlank { "@${bound.botUsername}" }),
+                    S.channels.discordStatusConnected,
+                    S.channels.discordStatusConnectedDetail(bot = bound.botDisplayName.ifBlank { "@${bound.botUsername}" }),
                     TileTone.Ok,
                 )
                 is ChannelConnectionState.NeedsBinding -> Triple(
-                    stringResource(R.string.discord_status_auth_failed),
-                    stringResource(R.string.discord_error_invalid_token),
+                    S.channels.discordStatusAuthFailed,
+                    S.channels.discordErrorInvalidToken,
                     TileTone.Bad,
                 )
                 is ChannelConnectionState.Off -> Triple(
-                    stringResource(R.string.discord_status_paused),
-                    stringResource(R.string.discord_status_paused_detail),
+                    S.channels.discordStatusPaused,
+                    S.channels.discordStatusPausedDetail,
                     TileTone.Neutral,
                 )
                 is ChannelConnectionState.Failed -> Triple(
-                    stringResource(R.string.discord_status_network_error),
-                    stringResource(R.string.discord_status_network_error_detail),
+                    S.channels.discordStatusNetworkError,
+                    S.channels.discordStatusNetworkErrorDetail,
                     TileTone.Warn,
                 )
                 else -> Triple(
-                    stringResource(R.string.discord_status_connecting),
-                    stringResource(R.string.discord_status_connecting_detail),
+                    S.channels.discordStatusConnecting,
+                    S.channels.discordStatusConnectingDetail,
                     TileTone.Accent,
                 )
             }
@@ -388,26 +388,26 @@ fun DiscordSettingsScreen(
             )
 
             if (state is ChannelConnectionState.NeedsBinding) {
-                EzerButton(stringResource(R.string.discord_open_portal), { openUrl(DiscordApi.DEVELOPER_PORTAL_URL) }, Modifier.fillMaxWidth().padding(bottom = 12.dp), kind = ButtonKind.Secondary)
+                EzerButton(S.channels.discordOpenPortal, { openUrl(DiscordApi.DEVELOPER_PORTAL_URL) }, Modifier.fillMaxWidth().padding(bottom = 12.dp), kind = ButtonKind.Secondary)
             }
 
-            GroupLabel(stringResource(R.string.discord_account_section))
+            GroupLabel(S.channels.discordAccountSection)
             GroupCard {
                 ListRow(
                     icon = EzerIcons.Spark,
-                    title = stringResource(R.string.discord_bot_label),
+                    title = S.channels.discordBotLabel,
                     detail = bound.botDisplayName.ifBlank { "@${bound.botUsername}" },
                     first = true,
                     onClick = { openUrl(DiscordApi.dmProfileUrl(bound.botUserId)) },
                 )
                 ListRow(
                     icon = EzerIcons.Message,
-                    title = stringResource(R.string.discord_owner_label),
+                    title = S.channels.discordOwnerLabel,
                     detail = bound.ownerUsername.ifBlank { bound.ownerUserId },
                 )
                 ListRow(
                     icon = EzerIcons.Message,
-                    title = stringResource(R.string.discord_receive_title),
+                    title = S.channels.discordReceiveTitle,
                     onClick = {
                         val target = !bound.enabled
                         scope.launch {
@@ -426,21 +426,21 @@ fun DiscordSettingsScreen(
                 }
             }
 
-            GroupLabel(stringResource(R.string.discord_actions_section))
+            GroupLabel(S.channels.discordActionsSection)
             GroupCard {
                 ListRow(
                     icon = EzerIcons.Message,
-                    title = stringResource(if (sendingTest) R.string.discord_sending_test else R.string.discord_send_test),
+                    title = (if (sendingTest) S.channels.discordSendingTest else S.channels.discordSendTest),
                     first = true,
                     onClick = if (!sendingTest && bound.enabled) ({
                         sendingTest = true
-                        val testText = resources.getString(R.string.discord_test_message)
+                        val testText = S.channels.discordTestMessage
                         scope.launch {
                             try {
                                 runtime.sendTestMessage(testText)
-                                context.showNotice(resources.getString(R.string.discord_test_sent))
+                                context.showNotice(S.channels.discordTestSent)
                             } catch (e: Exception) {
-                                context.showNotice(e.message ?: resources.getString(R.string.discord_test_failed))
+                                context.showNotice(e.message ?: S.channels.discordTestFailed)
                             } finally {
                                 sendingTest = false
                             }
@@ -449,12 +449,12 @@ fun DiscordSettingsScreen(
                 )
                 ListRow(
                     icon = EzerIcons.Refresh,
-                    title = stringResource(R.string.discord_open_bot_dm),
+                    title = S.channels.discordOpenBotDm,
                     onClick = { openUrl(DiscordApi.dmProfileUrl(bound.botUserId)) },
                 )
                 ListRow(
                     icon = EzerIcons.Exclaim,
-                    title = stringResource(R.string.discord_unbind),
+                    title = S.channels.discordUnbind,
                     titleColor = c.bad,
                     onClick = { confirmUnbind = true },
                 )
@@ -467,26 +467,26 @@ fun DiscordSettingsScreen(
                     scope.launch { withContext(Dispatchers.IO) { runtime.setGroupPolicy(next) } }
                 },
                 setupSteps = listOf(
-                    stringResource(R.string.discord_group_step1_title) to stringResource(R.string.discord_group_step1_sub),
-                    stringResource(R.string.discord_group_step2_title) to stringResource(R.string.discord_group_step2_sub),
-                    stringResource(R.string.discord_group_step3_title) to stringResource(R.string.discord_group_step3_sub),
+                    S.channels.discordGroupStep1Title to S.channels.discordGroupStep1Sub,
+                    S.channels.discordGroupStep2Title to S.channels.discordGroupStep2Sub,
+                    S.channels.discordGroupStep3Title to S.channels.discordGroupStep3Sub,
                 ),
             )
         }
 
-        val supported = stringResource(R.string.discord_supported)
+        val supported = S.channels.discordSupported
         ChannelDetails(
-            listOf(stringResource(R.string.discord_footer), stringResource(R.string.discord_pair_why)),
-            stringResource(R.string.discord_capabilities_title),
-            listOf(R.string.discord_cap_text, R.string.discord_cap_images, R.string.discord_cap_long_replies, R.string.discord_cap_phone).map { stringResource(it) to supported },
+            listOf(S.channels.discordFooter, S.channels.discordPairWhy),
+            S.channels.discordCapabilitiesTitle,
+            listOf(S.channels.discordCapText, S.channels.discordCapImages, S.channels.discordCapLongReplies, S.channels.discordCapPhone).map { it to supported },
         )
     }
 
     if (confirmUnbind) {
         EzerDialog(
             onDismissRequest = { confirmUnbind = false },
-            title = { Text(stringResource(R.string.discord_unbind)) },
-            text = { Text(stringResource(R.string.discord_unbind_confirm)) },
+            title = { Text(S.channels.discordUnbind) },
+            text = { Text(S.channels.discordUnbindConfirm) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -495,10 +495,10 @@ fun DiscordSettingsScreen(
                             withContext(Dispatchers.IO) { runtime.unbind() }
                         }
                     },
-                ) { Text(stringResource(R.string.discord_unbind), color = c.bad) }
+                ) { Text(S.channels.discordUnbind, color = c.bad) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmUnbind = false }) { Text(stringResource(DesignR.string.cancel)) }
+                TextButton(onClick = { confirmUnbind = false }) { Text(S.design.cancel) }
             },
         )
     }

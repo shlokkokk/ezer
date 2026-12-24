@@ -1,11 +1,6 @@
 package com.shlok.ezer.browser.ui
 
-import com.shlok.ezer.feature.browser.R
-import com.shlok.ezer.task.R as TaskR
-import com.shlok.ezer.device.R as DeviceR
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.EzerSheet
-import com.shlok.ezer.i18n.tr
 import android.graphics.BitmapFactory
 import android.util.LruCache
 import androidx.compose.foundation.Image
@@ -95,9 +90,14 @@ import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerRadius
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.browser
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.taskEngine
 
-val BROWSER_DESKTOP_TAG: String get() = tr(R.string.browser_desktop)
-val BROWSER_LOGIN_DONE: String get() = tr(R.string.browser_login_done)
+val BROWSER_DESKTOP_TAG: String get() = S.browser.desktop
+val BROWSER_LOGIN_DONE: String get() = S.browser.loginDone
 
 internal val MiniShape = EzerShapes.Tile
 internal val InitialSmall = EzerType.Caption.copy(fontWeight = FontWeight.Bold)
@@ -159,15 +159,15 @@ fun BrowserPageBar(
                     onSubmit(input)
                 }
                 Text(
-                    tr(DesignR.string.cancel), Modifier.clip(EzerShapes.Pill).clickable(role = Role.Button) { editing = false; focus.clearFocus() }
+                    S.design.cancel, Modifier.clip(EzerShapes.Pill).clickable(role = Role.Button) { editing = false; focus.clearFocus() }
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                     style = EzerType.Body, color = c.accent,
                 )
             } else {
-                BarIconButton(EzerIcons.Close, tr(R.string.browser_close_page), onClose)
+                BarIconButton(EzerIcons.Close, S.browser.closePage, onClose)
                 AddressPill(page, face, engines, Modifier.weight(1f)) { editing = true }
-                if (page.loading) BarIconButton(EzerIcons.Stop, tr(TaskR.string.chat_stop), onStop)
-                else BarIconButton(EzerIcons.Refresh, tr(DesignR.string.refresh), onReload)
+                if (page.loading) BarIconButton(EzerIcons.Stop, S.taskEngine.chatStop, onStop)
+                else BarIconButton(EzerIcons.Refresh, S.design.refresh, onReload)
             }
         }
         val progress = page.takeIf { it.loading }?.progress
@@ -186,14 +186,14 @@ private fun AddressPill(page: BrowserPage, face: SiteFace?, engines: List<Search
     val shown = query ?: face?.name ?: page.url
     Row(
         modifier.height(40.dp).clip(EzerShapes.Pill).background(c.fill)
-            .clickable(onClickLabel = tr(R.string.browser_edit_url), role = Role.Button, onClick = onClick)
+            .clickable(onClickLabel = S.browser.editUrl, role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp).testTag("browser-address-pill"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
     ) {
         when {
             query != null -> Icon(EzerIcons.Search, null, Modifier.size(14.dp), tint = c.ink3)
-            page.url.startsWith("https://") -> Icon(EzerIcons.Lock, tr(R.string.browser_secure), Modifier.size(14.dp), tint = c.ink3)
+            page.url.startsWith("https://") -> Icon(EzerIcons.Lock, S.browser.secure, Modifier.size(14.dp), tint = c.ink3)
         }
         Text(shown, Modifier.weight(1f, fill = false), style = EzerType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (page.desktop) {
@@ -248,11 +248,11 @@ fun BrowserToolbar(
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BarIconButton(EzerIcons.Back, tr(DesignR.string.back), onBackPage, enabled = page.canBack)
-            BarIconButton(EzerIcons.Forward, tr(R.string.browser_forward), onForward, enabled = page.canForward)
-            BarIconButton(EzerIcons.Home, tr(R.string.browser_home), onHome)
-            BarIconButton(EzerIcons.Share, tr(DesignR.string.share), onShare)
-            BarIconButton(EzerIcons.More, tr(DesignR.string.more), onMore)
+            BarIconButton(EzerIcons.Back, S.design.back, onBackPage, enabled = page.canBack)
+            BarIconButton(EzerIcons.Forward, S.browser.forward, onForward, enabled = page.canForward)
+            BarIconButton(EzerIcons.Home, S.browser.home, onHome)
+            BarIconButton(EzerIcons.Share, S.design.share, onShare)
+            BarIconButton(EzerIcons.More, S.design.more, onMore)
         }
     }
 }
@@ -261,8 +261,8 @@ fun BrowserToolbar(
 fun LoginBanner(desktop: Boolean, onDone: () -> Unit) {
     val c = EzerTheme.colors
     val text = buildAnnotatedString {
-        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(tr(R.string.browser_login_for_ezer)) }
-        append(tr(R.string.browser_login_for_ezer_sub, if (desktop) tr(R.string.browser_desktop) else tr(R.string.browser_mobile)))
+        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(S.browser.loginForEzer) }
+        append(S.browser.loginForEzerSub(version = if (desktop) S.browser.desktop else S.browser.mobile))
     }
     Row(
         Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp)
@@ -316,31 +316,31 @@ fun BrowserMoreSheet(
             }
             fun act(f: () -> Unit): () -> Unit = { onDismiss(); f() }
             Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
-                ListRow(EzerIcons.Refresh, tr(DesignR.string.refresh), first = true, onClick = act(onReload))
-                ListRow(EzerIcons.Search, tr(R.string.browser_find), onClick = act(onFind))
-                ListRow(EzerIcons.Copy, tr(R.string.browser_copy_link), onClick = act(onCopy))
-                ListRow(EzerIcons.External, tr(R.string.browser_open_outside), onClick = act(onOpenOutside))
+                ListRow(EzerIcons.Refresh, S.design.refresh, first = true, onClick = act(onReload))
+                ListRow(EzerIcons.Search, S.browser.find, onClick = act(onFind))
+                ListRow(EzerIcons.Copy, S.browser.copyLink, onClick = act(onCopy))
+                ListRow(EzerIcons.External, S.browser.openOutside, onClick = act(onOpenOutside))
                 ListRow(
                     EzerIcons.Bookmark,
-                    if (bookmarked) tr(R.string.browser_bookmark_remove) else tr(R.string.browser_bookmark_add),
+                    if (bookmarked) S.browser.bookmarkRemove else S.browser.bookmarkAdd,
                     onClick = act(onToggleBookmark),
                 )
-                ListRow(EzerIcons.Download, tr(R.string.browser_downloads), onClick = act(onDownloads))
+                ListRow(EzerIcons.Download, S.browser.downloads, onClick = act(onDownloads))
                 ListRow(
-                    EzerIcons.Apps, tr(R.string.browser_tabs), detail = tabsCount.takeIf { it > 0 }?.toString(),
+                    EzerIcons.Apps, S.browser.tabs, detail = tabsCount.takeIf { it > 0 }?.toString(),
                     onClick = act(onTabs),
                 )
-                ListRow(EzerIcons.Clock, tr(R.string.browser_history), onClick = act(onHistory))
+                ListRow(EzerIcons.Clock, S.browser.history, onClick = act(onHistory))
                 if (host != null) {
-                    ListRow(EzerIcons.Star, if (favorite) tr(R.string.browser_unfavorite) else tr(R.string.browser_favorite), onClick = act(onToggleFavorite))
+                    ListRow(EzerIcons.Star, if (favorite) S.browser.unfavorite else S.browser.favorite, onClick = act(onToggleFavorite))
                     ListRow(
                         if (desktop) EzerIcons.Phone else EzerIcons.Desktop,
-                        if (desktop) tr(R.string.browser_to_mobile) else tr(R.string.browser_to_desktop),
-                        subtitle = if (desktop) tr(R.string.browser_keep_mobile) else tr(R.string.browser_keep_desktop),
+                        if (desktop) S.browser.toMobile else S.browser.toDesktop,
+                        subtitle = if (desktop) S.browser.keepMobile else S.browser.keepDesktop,
                         onClick = act(onToggleDesktop),
                     )
                 }
-                ListRow(EzerIcons.Trash, tr(R.string.browser_clear_data), onClick = act(onClearData))
+                ListRow(EzerIcons.Trash, S.browser.clearData, onClick = act(onClearData))
             }
             Spacer(Modifier.height(4.dp))
         }
@@ -368,10 +368,10 @@ fun BookmarksSheet(
                 Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 4.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(tr(R.string.browser_bookmarks), Modifier.weight(1f), style = EzerType.Title, color = c.ink)
+                Text(S.browser.bookmarks, Modifier.weight(1f), style = EzerType.Title, color = c.ink)
                 if (bookmarks.isNotEmpty()) {
                     Text(
-                        if (editing) tr(DeviceR.string.done) else tr(R.string.browser_edit),
+                        if (editing) S.device.done else S.browser.edit,
                         Modifier.clip(EzerShapes.Pill).clickable(role = Role.Button) { editing = !editing }.padding(horizontal = 10.dp, vertical = 8.dp),
                         style = EzerType.BodyStrong, color = c.accent,
                     )
@@ -379,7 +379,7 @@ fun BookmarksSheet(
             }
             if (bookmarks.isEmpty()) {
                 Text(
-                    tr(R.string.browser_bookmark_empty), Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+                    S.browser.bookmarkEmpty, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
                     style = EzerType.Body, color = c.ink3,
                 )
             }
@@ -399,7 +399,7 @@ fun BookmarksSheet(
                         },
                         trailing = {
                             if (editing) {
-                                val remove = tr(R.string.browser_remove_site, b.title.ifBlank { site })
+                                val remove = S.browser.removeSite(site = b.title.ifBlank { site })
                                 Box(
                                     Modifier.size(36.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = remove) { onRemove(b) },
                                     contentAlignment = Alignment.Center,
@@ -425,13 +425,13 @@ private fun RenameBookmarkDialog(bookmark: PageBookmark, onSave: (String) -> Uni
     var title by rememberSaveable(bookmark.url) { mutableStateOf(bookmark.title) }
     EzerDialog(
         onDismissRequest = onDismiss,
-        title = { Text(tr(R.string.browser_bookmark_rename)) },
+        title = { Text(S.browser.bookmarkRename) },
         text = {
-            EzerTextField(title, { title = it }, singleLine = true, placeholder = { Text(tr(R.string.browser_bookmark_name)) })
+            EzerTextField(title, { title = it }, singleLine = true, placeholder = { Text(S.browser.bookmarkName) })
         },
         confirmButton = {
-            TextButton(onClick = { title.trim().takeIf { it.isNotEmpty() }?.let(onSave) }) { Text(tr(DesignR.string.save)) }
+            TextButton(onClick = { title.trim().takeIf { it.isNotEmpty() }?.let(onSave) }) { Text(S.design.save) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(tr(DesignR.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(S.design.cancel) } },
     )
 }

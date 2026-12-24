@@ -1,6 +1,5 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.task.R
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.core.cap.transcribe.TranscribeError
 import com.shlok.ezer.core.cap.transcribe.TranscribePort
@@ -20,6 +19,8 @@ import com.shlok.ezer.settings.VoiceSettingsState
 import com.shlok.ezer.settings.ttsModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
 
 /** Resolve file-transcription exposure when phone tools are assembled; a stale voice selection only removes this tool. */
 internal fun taskTranscribePort(
@@ -123,8 +124,8 @@ internal fun TaskRun.buildAudioPort(
         resolveWorkspace = { workspaceKey },
     )
 
-internal fun videoStageText(stage: VideoJobStage): Int = when (stage) {
-    VideoJobStage.Submitted -> R.string.task_video_submitted
-    VideoJobStage.Queued -> R.string.task_video_queued
-    VideoJobStage.Running -> R.string.task_video_running
+internal fun videoStageText(stage: VideoJobStage): String = when (stage) {
+    VideoJobStage.Submitted -> S.taskEngine.videoSubmitted
+    VideoJobStage.Queued -> S.taskEngine.videoQueued
+    VideoJobStage.Running -> S.taskEngine.videoRunning
 }

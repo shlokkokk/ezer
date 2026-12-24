@@ -107,7 +107,7 @@ class RepoRulesTest {
     /** When two modules use one resource name, the build silently keeps only one of them. */
     @Test fun resourceNamesAreUniqueAcrossModules() {
         val owners = sources.modules.flatMap { module -> module.resDirs.flatMap(::resourceNames).distinct().map { it to module.gradlePath } }
-        assertTrue("Too few resources found (${owners.size})", owners.size > 1000)
+        assertTrue("Too few resources found (${owners.size})", owners.size > 25) // Pictures, themes and the few words Android reads itself. All other texts are in strings/en.yaml.
         val bad = duplicateOwners(owners)
         assertTrue("The same resource name exists in more than one module. Keep it in the lowest module that needs it:\n" + bad.joinToString("\n"), bad.isEmpty())
     }

@@ -1,6 +1,5 @@
 package com.shlok.ezer.capsule
 
-import com.shlok.ezer.design.R as DesignR
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -45,7 +44,6 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -53,9 +51,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.feature.capsule.R
-import com.shlok.ezer.voice.R as VoiceR
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.ui.components.Spinner
 import com.shlok.ezer.core.model.takeWhole
 import com.shlok.ezer.i18n.elapsedClock
@@ -65,6 +60,10 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.voice.HoldTalk
 import com.shlok.ezer.voice.HoldToTalk
 import com.shlok.ezer.voice.TalkDrop
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.capsule
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.voiceEngine
 
 object CapsuleVoice {
     
@@ -74,24 +73,24 @@ object CapsuleVoice {
     fun sent(kind: CardInputKind, text: String): String {
         val head = text.trim().let { if (it.length > SENT_CHARS) it.takeWhole(SENT_CHARS) + "…" else it }
         return when (kind) {
-            CardInputKind.Steer -> tr(R.string.capsule_voice_steered, head)
-            CardInputKind.Answer -> tr(R.string.capsule_voice_answered, head)
-            CardInputKind.Continue, CardInputKind.Start -> tr(R.string.capsule_voice_sent, head)
+            CardInputKind.Steer -> S.capsule.voiceSteered(words = head)
+            CardInputKind.Answer -> S.capsule.voiceAnswered(words = head)
+            CardInputKind.Continue, CardInputKind.Start -> S.capsule.voiceSent(words = head)
         }
     }
 
     
     fun title(card: CardView?): String {
-        val input = card?.let(CapsuleCards::input)?.kind ?: return tr(DesignR.string.voice_listening)
+        val input = card?.let(CapsuleCards::input)?.kind ?: return S.design.voiceListening
         val goal = when (card) {
             is CardView.Detail -> card.run.run.goal
             is CardView.Chat -> card.run?.run?.goal ?: card.title.takeIf { card.target != null }
             is CardView.Kept -> null
         }?.takeIf { it.isNotBlank() }
         return when (input) {
-            CardInputKind.Steer -> goal?.let { tr(DesignR.string.voice_steer_to, it) } ?: tr(DesignR.string.voice_listening)
-            CardInputKind.Answer -> tr(R.string.capsule_voice_answer_title)
-            CardInputKind.Continue, CardInputKind.Start -> goal?.let { tr(R.string.capsule_voice_continue_title, it) } ?: tr(DesignR.string.voice_listening)
+            CardInputKind.Steer -> goal?.let { S.design.voiceSteerTo(task = it) } ?: S.design.voiceListening
+            CardInputKind.Answer -> S.capsule.voiceAnswerTitle
+            CardInputKind.Continue, CardInputKind.Start -> goal?.let { S.capsule.voiceContinueTitle(title = it) } ?: S.design.voiceListening
         }
     }
 }
@@ -170,14 +169,14 @@ private fun Targets(talk: HoldTalk, show: Boolean, onCancel: (() -> Unit)?, onPl
         horizontalArrangement = Arrangement.spacedBy(56.dp),
     ) {
         Target(
-            EzerIcons.Close, stringResource(R.string.capsule_voice_cancel), hot = show && talk.aim == TalkDrop.Cancel, bad = true,
+            EzerIcons.Close, S.capsule.voiceCancel, hot = show && talk.aim == TalkDrop.Cancel, bad = true,
             onClick = onCancel?.takeIf { show },
         ) {
             at[0] = it
             if (!at[1].isEmpty) onPlaced(at[0], at[1])
         }
         Target(
-            EzerIcons.Edit, stringResource(R.string.capsule_voice_edit), hot = show && talk.aim == TalkDrop.Edit, bad = false,
+            EzerIcons.Edit, S.capsule.voiceEdit, hot = show && talk.aim == TalkDrop.Edit, bad = false,
             modifier = if (onCancel != null) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier,
         ) {
             at[1] = it
@@ -252,8 +251,8 @@ private fun Panel(talk: HoldTalk, state: HoldToTalk.State, below: Boolean, tapSe
         val heard = listening?.let { it.stable + it.tail }.orEmpty()
         val ghost = when {
             converting -> ""
-            listening?.live == true -> stringResource(VoiceR.string.voice_say_now)
-            else -> stringResource(VoiceR.string.voice_recording)
+            listening?.live == true -> S.voiceEngine.sayNow
+            else -> S.voiceEngine.recording
         }
         if (converting && heard.isEmpty()) {
             Row(
@@ -261,7 +260,7 @@ private fun Panel(talk: HoldTalk, state: HoldToTalk.State, below: Boolean, tapSe
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             ) {
                 Spinner(Modifier.size(15.dp), spinning = !EzerTheme.reduceMotion, track = c.accentSoft, head = c.accent)
-                Text(stringResource(VoiceR.string.voice_converting), style = SaidText, color = c.ink2, maxLines = 1)
+                Text(S.voiceEngine.converting, style = SaidText, color = c.ink2, maxLines = 1)
             }
         } else {
             val style = if (cancel) SaidText.copy(textDecoration = TextDecoration.LineThrough) else SaidText
@@ -276,12 +275,12 @@ private fun Panel(talk: HoldTalk, state: HoldToTalk.State, below: Boolean, tapSe
         }
         if (converting) return@Column
         val foot = when {
-            !talk.byTouch && tapSends -> stringResource(R.string.capsule_arc_talk_foot)
-            !talk.byTouch -> stringResource(R.string.capsule_voice_foot_a11y)
-            cancel -> stringResource(R.string.capsule_voice_foot_cancel)
-            edit -> stringResource(R.string.capsule_voice_foot_edit)
-            listening?.live == true -> stringResource(if (below) R.string.capsule_voice_foot_send_down else R.string.capsule_voice_foot_send_up)
-            else -> stringResource(if (below) R.string.capsule_voice_foot_convert_down else R.string.capsule_voice_foot_convert_up)
+            !talk.byTouch && tapSends -> S.capsule.arcTalkFoot
+            !talk.byTouch -> S.capsule.voiceFootA11y
+            cancel -> S.capsule.voiceFootCancel
+            edit -> S.capsule.voiceFootEdit
+            listening?.live == true -> (if (below) S.capsule.voiceFootSendDown else S.capsule.voiceFootSendUp)
+            else -> (if (below) S.capsule.voiceFootConvertDown else S.capsule.voiceFootConvertUp)
         }
         Text(foot, Modifier.fillMaxWidth().padding(top = 8.dp), style = FootText, color = c.ink3, maxLines = 2)
     }

@@ -1,7 +1,7 @@
 package com.shlok.ezer.browser
 
 import org.junit.Rule
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -9,7 +9,7 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 
 class StartPageModelTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private val zone = ZoneId.of("Asia/Shanghai")
     private fun at(y: Int, mo: Int, d: Int, h: Int, mi: Int) = LocalDateTime.of(y, mo, d, h, mi).atZone(zone).toInstant().toEpochMilli()

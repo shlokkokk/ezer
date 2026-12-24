@@ -1,4 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="sandbox_isolation_unavailable">This device can’t keep scripts offline: Ezer can only work with files and run scripts when “Allow scripts to go online” is on</string>
-</resources>

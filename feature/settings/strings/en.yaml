@@ -1,0 +1,1721 @@
+sentence_sep:
+  text: " "
+model_reasoning_title:
+  text: "Thinking effort · {role}"
+  args: { role: text }
+model_reasoning_note:
+  text: "Higher effort can help with difficult tasks, but may take longer and use more tokens. Default lets the provider decide."
+model_reasoning_unknown:
+  text: "This provider has not listed the available levels. An unsupported choice may cause tasks to fail; choose Default if that happens."
+speech_live_save_failed:
+  text: "Could not encrypt and save the speech credentials. Try again."
+speech_live_group:
+  text: "Live speech services"
+speech_funasr_choose_note:
+  text: "Self-hosted server or Alibaba Cloud Bailian"
+terminal_open_action:
+  text: "Open terminal"
+appaccess_title:
+  text: "App access"
+appaccess_intro:
+  text: "Choose which apps Ezer can open and operate."
+appaccess_unavailable:
+  text: "App access settings can’t be read, so every app is allowed for now. Reset to set them up again."
+appaccess_reset:
+  text: "Reset app access"
+appaccess_search:
+  text: "Search apps"
+appaccess_blocked:
+  text: "Blocked"
+appaccess_revoke_share:
+  text: "Revoke screen sharing for {app}"
+  args: { app: text }
+appaccess_error_save:
+  text: "Couldn’t save"
+appaccess_error_load:
+  text: "Couldn’t read the app list"
+appaccess_unavailable_title:
+  text: "App access unavailable"
+appaccess_loading:
+  text: "Loading apps…"
+appaccess_empty_search:
+  text: "No matching apps"
+appaccess_clear_search:
+  text: "Clear search"
+appaccess_empty_apps:
+  text: "No launchable apps found"
+appaccess_all_apps:
+  text: "All apps"
+appaccess_blocked_count:
+  text: "{count} blocked"
+  args: { count: number }
+dev_deep_links:
+  text: "Open the target page directly"
+dev_deep_links_sub:
+  text: "Jump straight there via a link"
+dev_grounding:
+  text: "Vision grounding verified"
+dev_grounding_sub:
+  text: "Turn on once vision model {model} has been tested to locate things accurately; when off, the positions it marks need other evidence before Ezer taps them."
+  args: { model: text }
+dev_experiments:
+  text: "Experiments"
+dev_run_log:
+  text: "Run records"
+dev_tools:
+  text: "Tools"
+dev_component_gallery:
+  text: "Component gallery"
+dev_component_gallery_sub:
+  text: "Every shared button, row and field, in each theme"
+device_dirs_entry:
+  text: "Folder access"
+device_dirs_count:
+  text: "{count, plural, one {# folder} other {# folders}}"
+discord_entry_subtitle:
+  text: "Control Ezer via private Discord DMs with your own bot"
+jev_title:
+  text: "Decision model"
+jev_enabled:
+  text: "Use the decision model"
+jev_privacy:
+  text: "When on, your request and recent conversation are sent to this provider. If it fails, Ezer goes back to the existing model."
+jev_provider:
+  text: "Provider"
+jev_endpoint:
+  text: "Endpoint"
+jev_model:
+  text: "Model ID"
+jev_endpoint_note:
+  text: "Enter the full endpoint URL; HTTPS is required except for local services."
+jev_google_endpoint_note:
+  text: "Leave the key empty to reuse your Gemini key from Model. $0.10 per 1M input tokens; output is free."
+jev_invalid:
+  text: "Enter a valid endpoint and model ID. Enabling or testing also requires an API key."
+jev_aiplatform_unsupported:
+  text: "Google Cloud AI Platform endpoints (aiplatform.googleapis.com) are not supported. Use the Gemini Developer API (generativelanguage.googleapis.com) with a Gemini API key."
+jev_apply_note:
+  text: "After saving, it applies from new tasks on."
+jev_test:
+  text: "Test connection"
+jev_test_note:
+  text: "Sends only a fixed greeting, not your conversations, screens or memories."
+jev_details:
+  text: "The Google preset uses the Gemini Developer API (generativelanguage.googleapis.com) with model gemini-decision-1; up to 1,000 questions, 256K context. The API key is stored encrypted on this phone. Main, vision and light models are still set up separately and aren’t affected here."
+jev_test_success:
+  text: "Connection works; the synthetic choice was correct."
+jev_test_failed:
+  text: "Test failed. Check the endpoint, model, API key and network."
+jev_saved:
+  text: "Saved. New tasks will use these settings."
+jev_save_failed:
+  text: "Could not save. Your previous saved settings are unchanged."
+connect_ais_in_use:
+  text: "{count} in use"
+  args: { count: number }
+messaging_channels_intro:
+  text: "Connect Telegram, Discord, or Slack to message Ezer and run tasks remotely from any device."
+messaging_channels_section:
+  text: "Platforms"
+messaging_channels_connected_count:
+  text: "{count} connected"
+  args: { count: number }
+messaging_channels_none_connected:
+  text: "Not connected"
+messaging_telegram_subtitle:
+  text: "Control Ezer via private Telegram bot DMs"
+dev_miniapp_selftest:
+  text: "Mini app self-test"
+dev_miniapp_selftest_sub:
+  text: "Database and UI trial run"
+dev_miniapp_selftest_running:
+  text: "Checking…"
+dev_miniapp_selftest_passed:
+  text: "All checks passed"
+dev_miniapp_selftest_failed:
+  text: "{count} failed: {checks}"
+  args: { count: number, checks: text }
+model_context_title:
+  text: "Context and compaction"
+model_context_note:
+  text: "Blank fields use automatic values. Settings apply on the next task to all roles using this provider and model."
+model_context_window:
+  text: "Context window (tokens)"
+model_context_trigger:
+  text: "Compaction trigger (tokens)"
+model_context_read_timeout:
+  text: "Read timeout (seconds)"
+model_context_integer:
+  text: "Enter a positive whole number."
+model_context_range:
+  text: "Allowed range (tokens) · {least}–{most}"
+  args: { least: number, most: number }
+model_context_effective:
+  text: "Effective budget (tokens) · Window {window} · Trigger {trigger}"
+  args: { window: number, trigger: number }
+model_context_save_failed:
+  text: "Could not save these settings. Reopen the model and try again."
+models_lead:
+  text: "Pick which model does each job under “Roles”; models come from the providers connected below."
+models_roles:
+  text: "Roles"
+models_providers:
+  text: "Providers"
+models_providers_count:
+  text: "{providers, plural, one {# provider} other {# providers}}"
+models_add_provider:
+  text: "Add provider"
+models_key_note:
+  text: "API keys are stored only on this phone, encrypted."
+models_main_add_first:
+  text: "Add a provider first"
+models_main_pick:
+  text: "Tap to choose one"
+models_same_as_main:
+  text: "Use main model"
+models_main_not_picked:
+  text: "Main model not chosen yet"
+models_off_note:
+  text: "Reads the screen as text only"
+models_vision_same_note:
+  text: "Choose this if the main model can see images"
+models_light_same_note:
+  text: "Same as the main model, nothing else to pick"
+models_pick_from:
+  text: "Choose from connected providers"
+models_filter_hint:
+  text: "Type part of a model name"
+models_no_match:
+  text: "No model names match."
+models_model_name:
+  text: "Model name"
+models_use:
+  text: "Use"
+models_role_empty:
+  text: "No models to choose from yet. Add a provider first."
+models_picker_note:
+  text: "Tags come from the provider and are for reference only; the choice is yours."
+models_listing:
+  text: "Listing models…"
+models_connection:
+  text: "Connection"
+models_status:
+  text: "Status"
+models_list_failed:
+  text: "Couldn’t list models"
+models_url:
+  text: "URL"
+models_change:
+  text: "Change"
+models_change_key:
+  text: "Change API key"
+models_models:
+  text: "Models"
+models_models_note:
+  text: "Tap a model to choose its role."
+models_no_list_note:
+  text: "This provider does not return a model list. In the field above, enter a model ID from the provider’s documentation."
+models_untested_note:
+  text: "This provider was saved without testing. Tap Refresh to fetch its model list."
+models_not_listed:
+  text: "This provider’s models haven’t been listed yet."
+models_in_use:
+  text: "In use"
+models_response_speed:
+  text: "Response speed"
+models_response_speed_note:
+  text: "Default uses the server setting. Fast and Ultrafast depend on your model and account and may increase cost or plan usage."
+models_sees_images:
+  text: "Can see images"
+models_sees_note_user:
+  text: "Set by you. When the main model can see, screenshots go straight to it."
+models_sees_note_vision:
+  text: "Used as the vision model, so it counts as able to see images."
+models_sees_note_listed:
+  text: "As the provider’s model list says. You can change it."
+models_sees_note_unconfirmed:
+  text: "Unconfirmed: the model list doesn’t say. If it can see images, turn this on and screenshots go straight to it, without a separate vision call."
+models_delete:
+  text: "Delete this provider"
+role_main:
+  text: "Main model"
+role_vision:
+  text: "Vision model"
+role_light:
+  text: "Light model"
+role_main_what:
+  text: "Thinking and doing"
+role_vision_what:
+  text: "Looks at screenshots"
+role_light_what:
+  text: "Small jobs like checks and notes"
+role_main_hint:
+  text: "Pick a model with tool calling so tasks go reliably."
+main_fallback_name:
+  text: "Fallback model {number}"
+  args: { number: number }
+main_fallback_what:
+  text: "Takes over when the main model is unavailable"
+main_fallback_pick:
+  text: "Pick a fallback model"
+main_fallback_clear:
+  text: "No fallback"
+main_fallback_failed:
+  text: "Could not set the fallback model"
+main_fallback_is_main:
+  text: "This is the current main model, so it cannot also be its fallback"
+role_vision_hint:
+  text: "Optional: without it Ezer reads the screen as text."
+role_light_hint:
+  text: "Cheap and fast is best."
+models_delete_title:
+  text: "Delete “{provider}”?"
+  args: { provider: text }
+models_delete_body:
+  text: "Its API key will be deleted too. "
+models_delete_unused:
+  text: "It isn’t used for any role."
+models_delete_used:
+  text: "{roles} uses it; you’ll need to choose again after deleting."
+  args: { roles: text }
+models_delete_voice:
+  text: "Voice models {models} will also be deleted."
+  args: { models: text }
+models_more:
+  text: "{count, plural, one {# more, type a name to filter} other {# more, type a name to filter}}"
+models_view_all:
+  text: "{count, plural, one {See all # model} other {See all # models}}"
+models_all_title:
+  text: "{provider} · All models"
+  args: { provider: text }
+models_all_note:
+  text: "{count, plural, one {# in total, models in use first. Refresh at the top right to fetch the list again.} other {# in total, models in use first. Refresh at the top right to fetch the list again.}}"
+models_use_as:
+  text: "{model} · Use as"
+  args: { model: text }
+models_openai_compat:
+  text: "OpenAI-compatible"
+models_no_list:
+  text: "No model list"
+models_count:
+  text: "{count, plural, one {# model} other {# models}}"
+models_used_by:
+  text: "used as {roles}"
+  args: { roles: text }
+chatgpt_use_plan_title:
+  text: "Use your ChatGPT plan"
+chatgpt_use_plan_body:
+  text: "Uses the usage in your ChatGPT Plus / Pro plan. Ezer doesn’t charge anything extra."
+chatgpt_continue:
+  text: "Continue with ChatGPT"
+chatgpt_waiting:
+  text: "Finish signing in in your browser, then come back to Ezer."
+chatgpt_welcome_title:
+  text: "You’re using your ChatGPT plan"
+chatgpt_got_it:
+  text: "Got it"
+chatgpt_account:
+  text: "Account"
+chatgpt_signed_in:
+  text: "Signed in"
+chatgpt_signed_out:
+  text: "Signed out"
+chatgpt_sign_out:
+  text: "Sign out"
+chatgpt_manage_usage:
+  text: "Manage usage"
+chatgpt_plan_note:
+  text: "On Plus, the 5-hour limit is shared with your other apps that use the plan."
+chatgpt_revoke_unconfirmed:
+  text: "Signed out on this phone, but ChatGPT didn’t confirm it. You can also disconnect Ezer in your ChatGPT settings."
+chatgpt_fail_denied:
+  text: "Sign-in was cancelled. If the page said the required permission isn’t available: using your plan needs ChatGPT Plus or Pro. With a free account, add another provider’s API key instead."
+chatgpt_fail_mismatch:
+  text: "The sign-in reply didn’t match this attempt. Please try again."
+chatgpt_fail_no_client:
+  text: "ChatGPT didn’t finish registering Ezer. Please try again."
+chatgpt_fail_timed_out:
+  text: "Sign-in timed out. Please try again."
+chatgpt_fail_exchange:
+  text: "ChatGPT rejected this sign-in (error: {code}). Please try again."
+  args: { code: text }
+chatgpt_fail_code_expired:
+  text: "The sign-in code expired or was already used. Please sign in again."
+chatgpt_fail_region:
+  text: "OpenAI doesn’t support the region your network is in. Try another network."
+chatgpt_fail_blocked:
+  text: "OpenAI’s protection blocked the request. Try another network or try again later."
+chatgpt_fail_id_token:
+  text: "Couldn’t verify your ChatGPT account. Please try again."
+chatgpt_fail_no_plan:
+  text: "Ezer wasn’t allowed to use your ChatGPT plan. Sign in again and allow plan usage (needs Plus or Pro)."
+chatgpt_fail_network:
+  text: "Couldn’t reach ChatGPT. Check your network and try again."
+chatgpt_page_title:
+  text: "Ezer"
+chatgpt_page_done:
+  text: "Signed in. Return to Ezer."
+chatgpt_page_back:
+  text: "Return to Ezer"
+chatgpt_no_browser:
+  text: "No browser found to sign in with."
+models_unverified:
+  text: "Not tested; tasks may fail"
+models_unverified_note:
+  text: "The models in use ({models}) have yet to pass a test. To check one, tap its test button."
+  args: { models: text }
+models_retest:
+  text: "Test again"
+models_retest_model:
+  text: "Test {model}"
+  args: { model: text }
+models_retest_confirm_title:
+  text: "Test model?"
+models_retest_confirm_body:
+  text: "Ezer will send one tool-calling test request to model {model} at {provider}."
+  args: { model: text, provider: text }
+account_signin_copied:
+  text: "Copied"
+account_signin_notif_title:
+  text: "Signing in to your account"
+account_signin_notif_body:
+  text: "Waiting for you to finish signing in in the browser"
+account_fail_denied:
+  text: "Sign-in was cancelled."
+account_fail_expired:
+  text: "The sign-in code expired or was already used. Please try again."
+account_fail_timed_out:
+  text: "Sign-in timed out. Please try again."
+account_fail_rejected:
+  text: "Sign-in was rejected (error: {code}). Please try again."
+  args: { code: text }
+account_fail_no_sub:
+  text: "This account does not have a usable xAI subscription."
+account_fail_network:
+  text: "Could not reach the sign-in service. Check the network and try again."
+account_fail_issuer:
+  text: "The sign-in address was not allowed, so nothing was sent."
+account_signed_in_note_xai:
+  text: "Usage is shared with other clients on this account."
+account_signed_out_note:
+  text: "To revoke the grant on xAI too, disconnect it in your xAI account settings."
+account_manage_xai:
+  text: "Open xAI account"
+signin_row_chatgpt:
+  text: "Uses your Plus / Pro plan"
+signin_row_xai:
+  text: "Uses your SuperGrok or X Premium+ subscription"
+signin_row_openrouter:
+  text: "One account for hundreds of models, paid from your own balance"
+signin_running:
+  text: "Signing in…"
+signin_continue:
+  text: "Continue"
+signin_use_key:
+  text: "Use an API key instead"
+signin_stored_note:
+  text: "Sign-in details are stored encrypted on this phone only and are never written to logs."
+signin_xai_title:
+  text: "Sign in with xAI"
+signin_xai_body:
+  text: "No separate API credit to buy. Requests go straight to xAI."
+signin_xai_risk:
+  text: "This borrows the sign-in entry of xAI’s command-line tool, and xAI may restrict it. If you see 403, use an API key instead."
+signin_xai_starting:
+  text: "Opening the xAI confirmation page…"
+signin_xai_code_title:
+  text: "Confirm in your browser"
+signin_xai_code_body:
+  text: "The xAI confirmation page is open. Check that the code there matches the one below, then approve."
+signin_xai_code_valid:
+  text: "Valid for {minutes} min"
+  args: { minutes: number }
+signin_xai_code_copy_reopen:
+  text: "Copy the code and reopen the page"
+signin_xai_code_waiting:
+  text: "Waiting for you to confirm in the browser…"
+signin_xai_403_note:
+  text: "If calls fail with 403, your subscription tier can't use this API. Use an xAI API key instead."
+signin_xai_403_link:
+  text: "Seeing 403?"
+signin_openrouter_title:
+  text: "Sign in with OpenRouter"
+signin_openrouter_body:
+  text: "Approve on OpenRouter; usage comes out of your OpenRouter balance."
+signin_openrouter_note:
+  text: "The key is stored only on this phone, encrypted."
+signin_openrouter_authorize:
+  text: "Authorize on OpenRouter"
+signin_openrouter_waiting:
+  text: "Approve in the browser, then come back to Ezer."
+signin_openrouter_manage:
+  text: "Open OpenRouter's Keys page"
+signin_openrouter_signed_in_note:
+  text: "Usage comes out of your OpenRouter balance."
+signin_openrouter_signed_out_note:
+  text: "This key still exists on OpenRouter; you can delete it on the Keys page."
+signin_set_main:
+  text: "Set as main model"
+signin_set_main_note:
+  text: "Ezer uses it to get things done"
+signin_sign_out_note:
+  text: "Only clears the sign-in on this phone"
+signin_busy:
+  text: "Another sign-in is in progress. Finish or cancel it first."
+role_speech:
+  text: "Speech to text"
+speech_hint:
+  text: "Choose what turns your speech into text when you hold to talk."
+speech_system_note:
+  text: "Shows words as you speak; can work offline"
+speech_system_note_online:
+  text: "Shows words as you speak; needs internet"
+speech_system_none_note:
+  text: "This phone has no usable speech recognition"
+speech_tag_ok:
+  text: "Available"
+speech_tag_none:
+  text: "None"
+speech_system_silent_note:
+  text: "Didn’t respond on this phone last time. Pick it again to retry"
+speech_tag_silent:
+  text: "No response"
+speech_tag_speech:
+  text: "Speech"
+speech_off_note:
+  text: "The text box and capsule can’t be held to talk"
+speech_footer:
+  text: "Only models that look like speech models are listed. If yours is missing, type its name; a short clip is transcribed as a test when you pick it."
+role_voice:
+  text: "Voice model"
+role_voice_what:
+  text: "Lets Ezer speak and read answers aloud"
+voice_enable:
+  text: "Allow Ezer to speak"
+voice_enable_note:
+  text: "Speech is only made when you tap Read aloud, unless auto-read is on"
+voice_no_providers:
+  text: "Add a provider under “Model” first."
+voice_protocol:
+  text: "API"
+voice_protocol_openai:
+  text: "OpenAI Speech"
+voice_protocol_gemini:
+  text: "Gemini TTS"
+voice_name:
+  text: "Voice"
+voice_speed:
+  text: "Speed"
+voice_auto_read:
+  text: "Read every answer aloud"
+voice_speak_tool:
+  text: "Let Ezer speak on its own"
+read_aloud_hint:
+  text: "Which voice Ezer uses to read replies."
+read_aloud_off_note:
+  text: "Ezer won't read replies or speak on its own"
+voice_system_tts:
+  text: "System text-to-speech"
+voice_speak_tool_note:
+  text: "Ezer says something when it thinks it should"
+read_aloud_when:
+  text: "When to read"
+voice_try_reading:
+  text: "Reading…"
+voice_test:
+  text: "Say a test line"
+voice_testing:
+  text: "Making a test line…"
+voice_test_ok:
+  text: "Playing the test line."
+voice_test_failed:
+  text: "The test failed: {reason}"
+  args: { reason: text }
+voice_footer:
+  text: "Answers are sent to the speech service when you read them. Auto-read and speaking on its own are off by default."
+voice_loading:
+  text: "Preparing the voice…"
+voice_play_failed:
+  text: "Could not play the voice: {message}"
+  args: { message: text }
+role_image:
+  text: "Image model"
+image_hint:
+  text: "Pick a model that can make pictures, and Ezer can create images in the conversation. Images stay in that conversation’s workspace."
+image_none:
+  text: "Don’t use"
+image_none_sub:
+  text: "Ezer won’t make pictures"
+image_service_delete:
+  text: "Delete this image service"
+image_test_failed:
+  text: "The test failed: {reason}"
+  args: { reason: text }
+models_groups:
+  text: "Model groups"
+models_group_lead:
+  text: "A group tries its models in order when one fails. You can use a group anywhere you pick a model."
+models_group_empty:
+  text: "No model groups yet. Create one to list a fallback model."
+models_group_footer:
+  text: "A group only sends the request to another provider after a failure. This version never runs the same request in parallel."
+models_group_new:
+  text: "New model group"
+models_group_edit:
+  text: "Edit “{group}”"
+  args: { group: text }
+models_group_name:
+  text: "Name"
+models_group_name_hint:
+  text: "e.g. Main with fallback"
+models_group_strategy:
+  text: "Strategy"
+models_group_strategy_failover:
+  text: "Switch in order"
+models_group_strategy_failover_note:
+  text: "Use the next model only when the previous one fails."
+models_group_strategy_weighted:
+  text: "Rotate by conversation"
+models_group_strategy_weighted_note:
+  text: "New conversations are assigned by weight, then stay on that model."
+models_group_strategy_latency:
+  text: "Fastest recently"
+models_group_strategy_latency_note:
+  text: "Prefer the model with the best recent success rate and latency."
+models_group_strategy_cost:
+  text: "Cheapest"
+models_group_strategy_cost_note:
+  text: "Prefer the cheapest member. Requires a cost rank per member."
+models_group_sticky:
+  text: "Keep one model per conversation"
+models_group_sticky_note:
+  text: "Avoids changing the prompt prefix; only switch when a model fails."
+models_group_members:
+  text: "Members"
+models_group_member_count:
+  text: "{count} models"
+  args: { count: number }
+models_group_no_members:
+  text: "No members yet. Add at least one model."
+models_group_all_members_added:
+  text: "All available models are already in this group."
+models_group_priority:
+  text: "Priority {number}"
+  args: { number: number }
+models_group_up:
+  text: "Up"
+models_group_down:
+  text: "Down"
+models_group_remove:
+  text: "Remove"
+models_group_add_member:
+  text: "Add model"
+models_group_add:
+  text: "Add"
+models_group_main_needs_tools:
+  text: "Only models that can call tools can be in a main-model group."
+models_group_vision_needs_eyes:
+  text: "A vision group needs at least one model that can see images."
+models_group_privacy:
+  text: "If a model fails, the request (including screenshots) may be sent to another provider in this group."
+models_group_save_failed:
+  text: "Couldn’t save: check the members and tool support."
+models_group_delete:
+  text: "Delete this group"
+models_group_delete_title:
+  text: "Delete “{group}”?"
+  args: { group: text }
+models_group_delete_body:
+  text: "Roles using it will go back to unset, none, or the main model."
+models_group_used_by:
+  text: "Used as {roles}"
+  args: { roles: text }
+models_group_member_context:
+  text: "Context"
+model_not_chat_capable:
+  text: "Ezer can’t use this model for chat. You can still mark it as speech-only below."
+role_video:
+  text: "Video model"
+video_hint:
+  text: "Pick a model that can make videos, and Ezer can turn your description into a short video. Say the length and aspect ratio in the chat; each video is billed by the provider."
+video_none:
+  text: "Don’t use"
+video_none_sub:
+  text: "Ezer won’t make videos"
+video_service_delete:
+  text: "Delete this video service"
+video_test_failed:
+  text: "Test failed: {reason}"
+  args: { reason: text }
+video_test_no_key:
+  text: "no usable API Key"
+video_test_note:
+  text: "Makes one shortest video for real; the service bills it and it can take a few minutes."
+video_choice_stale:
+  text: "The service you chose before can no longer generate videos (it was removed or its address changed). Pick one below; until then Ezer won’t generate videos."
+provider_nickname_label:
+  text: "Account nickname"
+provider_rename_title:
+  text: "Rename account"
+provider_nickname_hint:
+  text: "Optional, e.g. Work or Personal"
+provider_edit_url_title:
+  text: "Edit base URL"
+provider_url_edit_hint:
+  text: "e.g. http://machine.local:11434/v1"
+provider_url_invalid:
+  text: "Enter a valid http:// or https:// URL"
+provider_url_duplicate:
+  text: "A provider with this address already exists"
+provider_url_save_failed:
+  text: "Couldn’t save the URL; try again"
+models_group_generate:
+  text: "Generate"
+models_decision:
+  text: "Decision model"
+models_fallbacks:
+  text: "Backup models"
+models_advanced:
+  text: "Advanced settings"
+models_advanced_sub:
+  text: "Light model, thinking effort, backup models and more"
+models_advanced_run:
+  text: "How models run"
+models_advanced_failover:
+  text: "When a model fails"
+models_advanced_note:
+  text: "Ezer works fine without changing anything here."
+models_advanced_reasoning:
+  text: "Thinking effort"
+models_group_web:
+  text: "Web"
+image_try:
+  text: "Try"
+image_trying:
+  text: "Drawing"
+video_try:
+  text: "Try"
+video_trying:
+  text: "Generating"
+media_test_ok:
+  text: "✓ Works"
+media_test_failed:
+  text: "Failed"
+image_none_connected:
+  text: "None of your providers can make pictures yet."
+video_none_connected:
+  text: "None of your providers can make videos yet."
+media_add_provider_sub:
+  text: "Opens the directory filtered to “{filter}”"
+  args: { filter: text }
+persona_default:
+  text: "Default"
+persona_default_sub:
+  text: "Ezer’s usual voice"
+persona_prompt:
+  text: "Instructions"
+persona_prompt_hint:
+  text: "Tone, length, phrasing, formatting…"
+persona_counter:
+  text: "{length} characters"
+  args: { length: number }
+persona_prompt_too_long:
+  text: "Instructions are too long (max {most} characters)."
+  args: { most: number }
+persona_save_failed:
+  text: "Couldn’t save the persona."
+persona_style_base:
+  text: "Base style and tone"
+persona_base_crisp:
+  text: "Crisp"
+persona_base_warm:
+  text: "Friendly"
+persona_base_playful:
+  text: "Playful"
+persona_opt_emoji:
+  text: "Emoji"
+persona_opt_length:
+  text: "Answer length"
+persona_opt_progress:
+  text: "Progress notes"
+persona_level_less:
+  text: "Less"
+persona_level_default:
+  text: "Default"
+persona_level_more:
+  text: "More"
+persona_length_less:
+  text: "Shorter"
+persona_length_more:
+  text: "Longer"
+persona_progress_less:
+  text: "Brief"
+persona_progress_more:
+  text: "Detailed"
+persona_base_crisp_sub:
+  text: "Leads with the result, short sentences, no pleasantries"
+persona_base_warm_sub:
+  text: "Natural, like someone you know; not gushing"
+persona_base_playful_sub:
+  text: "Lighter, with a bit of wit"
+persona_opt_length_about:
+  text: "How long the answer is once the job is done."
+persona_opt_progress_about:
+  text: "How much the line next to each step says while it works."
+persona_my_style:
+  text: "My style"
+persona_adjusted:
+  text: "Adjusted"
+persona_applies_note:
+  text: "Only changes how Ezer talks; applies from the next message."
+persona_nickname:
+  text: "Nickname"
+persona_nickname_about:
+  text: "The name Ezer uses for itself. Leave empty for Ezer. The app is still called Ezer."
+persona_nickname_invalid:
+  text: "Up to {most} characters: letters, digits and spaces only."
+  args: { most: number }
+phone_step_dev_assisted_action:
+  text: "Turn on for me"
+phone_step_dev_assisted_body:
+  text: "Ezer finds it and turns it on for you."
+phone_step_a11y_assisted_body:
+  text: "Once it’s on, Ezer taps through the next steps for you."
+phone_step_a11y_confirm_body:
+  text: "Ezer’s accessibility is on."
+phone_assist_failed:
+  text: "Couldn’t finish automatically. Tap through the rest yourself."
+phone_step_wireless_assisted_body:
+  text: "Just stay on Wi-Fi. Ezer turns on Wireless debugging and opens pairing for you."
+phone_step_pair_assisted_body:
+  text: "Ezer opens the pairing window and reads the code itself."
+phone_pair_assisted_action:
+  text: "Open pairing"
+phone_wireless_off:
+  text: "Wireless debugging off"
+phone_shizuku_group:
+  text: "Shizuku"
+phone_shizuku_not_installed:
+  text: "Not installed"
+phone_shizuku_not_running:
+  text: "Installed · Not running"
+phone_shizuku_perm_needed:
+  text: "Running · Permission needed"
+phone_shizuku_ready:
+  text: "Running · Permission granted"
+phone_transport_wireless:
+  text: "Wireless debugging"
+phone_transport_shizuku:
+  text: "Shizuku"
+phone_ops_group_work:
+  text: "While working"
+phone_via_usb:
+  text: "USB debugging"
+phone_wireless_paired:
+  text: "Paired"
+phone_wireless_not_paired:
+  text: "Not paired"
+phone_start_usb:
+  text: "Start from a computer (USB)"
+phone_helper_via:
+  text: "Connected via {way}"
+  args: { way: text }
+phone_connection:
+  text: "Connection"
+phone_ops_ready:
+  text: "Ezer can use this phone"
+phone_hero_title:
+  text: "Let Ezer use the apps on your phone"
+phone_hero_lead:
+  text: "Turn on accessibility and Ezer does the rest"
+phone_hero_action:
+  text: "Turn on accessibility"
+phone_ready_title:
+  text: "Accessibility is on"
+phone_ready_lead:
+  text: "Next, Ezer taps through system settings for you. When the system asks, tap “Allow”."
+phone_ready_action:
+  text: "Start automatic setup"
+phone_running_title:
+  text: "Setting up"
+phone_running_stop:
+  text: "Stop, I’ll do it myself"
+phone_run_dev:
+  text: "Developer options"
+phone_run_usb:
+  text: "USB debugging"
+phone_run_wireless:
+  text: "Wireless debugging"
+phone_run_connect:
+  text: "Pair and connect"
+phone_run_computer:
+  text: "Start from a computer"
+phone_manual:
+  text: "Set up manually"
+phone_retry_assist:
+  text: "Try automatic setup again"
+phone_computer_title:
+  text: "Start once from a computer"
+phone_computer_lead:
+  text: "This phone has no “Wireless debugging”"
+phone_computer_done:
+  text: "Developer options and USB debugging"
+phone_computer_run:
+  text: "Connect to a computer with a cable and run this once"
+phone_computer_hint:
+  text: "When the phone asks “Allow USB debugging?”, tick “Always allow”"
+phone_computer_waiting:
+  text: "Waiting for the command on the computer…"
+plans_screen_off_alarm:
+  text: "Exact alarms"
+plans_screen_off_battery_optimized:
+  text: "Optimized"
+plans_screen_off_battery_restricted:
+  text: "Restricted"
+permissions:
+  text: "Permissions"
+perm_intro:
+  text: "System permissions Ezer keeps using. While the built-in helper is connected, Ezer turns on what it can by itself."
+perm_group_work:
+  text: "Ezer needs these to work"
+perm_group_features:
+  text: "Used by features"
+perm_a11y_sub:
+  text: "See the screen and tap to operate this phone"
+perm_notifications:
+  text: "Notifications"
+perm_notifications_sub:
+  text: "Show task progress and results"
+perm_battery:
+  text: "Unrestricted battery"
+perm_battery_sub:
+  text: "Keep working after the screen turns off"
+perm_alarm_sub:
+  text: "Start scheduled tasks on time"
+perm_listener:
+  text: "Notification access"
+perm_listener_sub:
+  text: "Read notifications"
+perm_phone:
+  text: "Phone"
+perm_phone_sub:
+  text: "AI calls answer and place calls"
+perm_contacts:
+  text: "Contacts"
+perm_contacts_sub:
+  text: "AI calls recognize who is calling"
+perm_unused:
+  text: "Not in use"
+perm_unused_foot:
+  text: "“Not in use” means the feature that needs it is off; it doesn't count as missing. Turn it on when you turn on that feature."
+perm_all_on:
+  text: "All on"
+perm_missing:
+  text: "{count, plural, one {# to fix} other {# to fix}}"
+plugins_count:
+  text: "{count, plural, one {# plugin} other {# plugins}}"
+env_vars_add:
+  text: "Add variable"
+env_vars_name:
+  text: "Name"
+env_vars_value:
+  text: "Value"
+env_vars_empty:
+  text: "No environment variables yet"
+env_vars_empty_sub:
+  text: "Variables added here are passed to plugin scripts and prompt hooks when they run."
+env_vars_edit:
+  text: "Edit variable"
+env_vars_delete_title:
+  text: "Delete variable?"
+env_vars_delete_body:
+  text: "Remove “{variable}”? Plugin scripts and prompt hooks will no longer receive it."
+  args: { variable: text }
+env_vars_value_hidden:
+  text: "Hidden value"
+env_vars_name_placeholder:
+  text: "e.g. EZER_TRANSLATE_KEY"
+env_vars_name_invalid:
+  text: "Name cannot contain “=” or line breaks."
+env_vars_overwrite_hint:
+  text: "A variable with this name already exists and will be replaced."
+pocket_mode_summary:
+  text: "In a pocket, the screen goes black to prevent accidental touches, and locks when the task is done"
+sandbox_network:
+  text: "Allow scripts to go online"
+sandbox_network_sub:
+  text: "Can look things up, and can also send chat files out"
+sandbox_reset_title:
+  text: "Reset the environment?"
+sandbox_reset_body:
+  text: "Deletes the environment Ezer uses for files and scripts, plus the files created in each chat (including ones you attached), then sets it up again automatically. Chats and settings aren’t affected."
+sandbox_broken:
+  text: "Setup didn’t finish: {reason}"
+  args: { reason: text }
+sandbox_reset_sub:
+  text: "For when something’s wrong: deletes it and sets it up again"
+sandbox_reset:
+  text: "Reset environment"
+reset:
+  text: "Reset"
+language_title:
+  text: "Language"
+language_prompt_title:
+  text: "Language"
+language_prompt_hint:
+  text: "Choose the language Ezer uses for thinking, step narration, and replies."
+language_search_hint:
+  text: "Search language"
+language_prompt_confirm:
+  text: "Confirm"
+language_prompt_dismiss:
+  text: "Not now"
+language_system:
+  text: "Follow system"
+language_uyghur:
+  text: "ئۇيغۇرچە"
+language_uyghur_latin:
+  text: "Uyghurche"
+language_english:
+  text: "English"
+language_japanese:
+  text: "日本語"
+language_korean:
+  text: "한국어"
+language_spanish:
+  text: "Español"
+language_portuguese:
+  text: "Português"
+language_russian:
+  text: "Русский"
+language_indonesian:
+  text: "Bahasa Indonesia"
+language_arabic:
+  text: "العربية"
+language_persian:
+  text: "فارسی"
+language_turkish:
+  text: "Türkçe"
+language_vietnamese:
+  text: "Tiếng Việt"
+language_appearance:
+  text: "Language & appearance"
+model:
+  text: "Model"
+advanced:
+  text: "Advanced"
+sandbox:
+  text: "Runtime"
+developer:
+  text: "Developer options"
+pill_unsupported:
+  text: "Not supported"
+pill_available:
+  text: "Ready"
+pill_needs_attention:
+  text: "Needs attention"
+sandbox_ready:
+  text: "Ready"
+sandbox_preparing:
+  text: "Preparing"
+sandbox_not_prepared:
+  text: "Not set up"
+a11y:
+  text: "Accessibility service"
+pace:
+  text: "Operating pace"
+pace_all_apps:
+  text: "All apps"
+pace_fast:
+  text: "Fast (default)"
+pace_fast_short:
+  text: "Fast"
+pace_fast_detail:
+  text: "No pause between steps"
+pace_standard:
+  text: "Standard"
+pace_standard_detail:
+  text: "Types like a person, short pauses"
+pace_human:
+  text: "Human-like"
+pace_human_detail:
+  text: "Looks at each screen a moment before tapping"
+pace_per_app:
+  text: "Per-app pace"
+pace_per_app_sub:
+  text: "Slow down apps that ask to verify when it's too fast"
+pace_per_app_search:
+  text: "Search apps"
+pace_per_app_custom:
+  text: "Set per app"
+pace_per_app_others:
+  text: "Other apps · follow global ({pace})"
+  args: { pace: text }
+pace_follow_global:
+  text: "Follow global"
+pace_follow_global_now:
+  text: "Follow global ({pace})"
+  args: { pace: text }
+net_proxy:
+  text: "Network proxy"
+net_proxy_hint:
+  text: "Used for Ezer’s model requests (chat, model lists, account sign-in), in-app update downloads, the in-app browser, and commands in Files & computing environment while network access is on there. Addresses on this phone or your local network (localhost, 192.168.x.x, 10.x.x.x, names ending in .local) always connect directly, so local models keep working. It may include user:password@, stored encrypted on this phone. Leave empty for a direct connection."
+net_proxy_summary:
+  text: "Model requests, updates, the in-app browser and file-environment commands go through this proxy."
+net_proxy_invalid:
+  text: "Write it as http://host:port (socks5, socks5h and https work too), optionally with user:password@ before the host."
+net_proxy_container_only:
+  text: "https:// proxies are only used by commands in Files & computing environment; Ezer’s own connections stay direct. Use http:// or socks5:// to cover everything."
+net_proxy_browser_unsupported:
+  text: "This phone’s WebView can’t use a separate proxy, so the in-app browser connects directly."
+net_proxy_browser_socks_auth:
+  text: "The in-app browser can’t use a SOCKS proxy that needs a user name and password, so it connects directly."
+net_proxy_unreachable:
+  text: "Couldn’t reach the network proxy, or it didn’t pass the request on. Check that the proxy is running and that the address in Settings › Advanced › Network proxy is right."
+net_proxy_auth_failed:
+  text: "The network proxy rejected the user name or password. Check them in Settings › Advanced › Network proxy."
+sandbox_usage:
+  text: "Space used"
+sandbox_usage_total_value:
+  text: "Total {size}"
+  args: { size: text }
+sandbox_usage_runtime:
+  text: "Runtime"
+sandbox_usage_skills:
+  text: "Skills"
+sandbox_usage_workspaces:
+  text: "Chat workspaces"
+sandbox_usage_deleted_chat:
+  text: "Deleted chat"
+sandbox_usage_busy:
+  text: "A task is running in this chat; it can’t be cleared now"
+sandbox_usage_clear_body:
+  text: "Files in the workspace of “{chat}” will be deleted: attachments you sent, screens you shared and files tasks wrote. The chat itself stays, but those files in it won’t open any more."
+  args: { chat: text }
+sandbox_usage_clear_all:
+  text: "Clear all workspaces"
+appearance_title:
+  text: "Language and appearance"
+appearance_group:
+  text: "Appearance"
+appearance_system:
+  text: "Follow the system"
+appearance_system_detail:
+  text: "Light or dark, whichever the phone is in"
+appearance_light:
+  text: "Always light"
+appearance_dark:
+  text: "Always dark"
+accent_group:
+  text: "Accent color"
+accent_default:
+  text: "Default"
+accent_blue:
+  text: "Blue"
+accent_indigo:
+  text: "Indigo"
+accent_purple:
+  text: "Purple"
+accent_pink:
+  text: "Pink"
+accent_teal:
+  text: "Teal"
+accent_graphite:
+  text: "Graphite"
+skin_group:
+  text: "Background image"
+skin_clear:
+  text: "Use the plain background"
+skin_failed:
+  text: "Couldn't read that image"
+skin_change:
+  text: "Choose another image"
+logo_group:
+  text: "Logo"
+logo_reset:
+  text: "Use the default logo"
+logo_about:
+  text: "The floating capsule and the logo inside the app use this image. The home screen icon stays the same."
+skin_scrim:
+  text: "Dim the image"
+skin_position:
+  text: "Image position"
+skin_blur:
+  text: "Blur"
+skin_blur_off:
+  text: "None"
+skin_blur_light:
+  text: "Light"
+skin_blur_strong:
+  text: "Strong"
+skin_accent_follow:
+  text: "Accent color from the image"
+skin_accent_follow_sub:
+  text: "Uses the main color in the image instead of the accent color above, when it has one"
+mcp_servers_count:
+  text: "{count} servers"
+  args: { count: number }
+path_sidebar:
+  text: "Sidebar"
+extensions:
+  text: "Extensions"
+advanced_other:
+  text: "Other"
+search_hint:
+  text: "Search settings"
+search_empty:
+  text: "No matching settings"
+splash_skip:
+  text: "Skip splash ads"
+splash_skip_sub:
+  text: "When you open an app yourself, Ezer taps Skip"
+memory_count:
+  text: "{count, plural, one {# item} other {# items}}"
+skills_count:
+  text: "{count, plural, one {# skill} other {# skills}}"
+appearance_images_group:
+  text: "Images"
+sandbox_sub:
+  text: "Where Ezer handles files and runs scripts"
+sandbox_aliases:
+  text: "sandbox computing environment"
+model_setup_title:
+  text: "Set up a model"
+model_setup_lead:
+  text: "Ezer thinks with your own model service. Connect a provider first; once it's connected, the main model is picked for you."
+model_setup_onboarding_note:
+  text: "Only the main model is required; the vision model can wait."
+model_kind:
+  text: "API type"
+model_base_url:
+  text: "Base URL"
+model_provider_name:
+  text: "Name"
+model_provider_name_hint:
+  text: "Optional, defaults to the host"
+model_key_hint:
+  text: "Paste the key from your provider"
+model_key_optional:
+  text: "Optional for local services"
+model_key_pool_hint:
+  text: "Paste your API key here\n(Separate multiple keys with commas or new lines to rotate them automatically)"
+model_key_clear:
+  text: "Clear"
+model_key_invisible_removed:
+  text: "Removed invisible characters from the key."
+model_key_illegal_chars:
+  text: "This key has characters that cannot be used. Paste only the key itself."
+model_key_website:
+  text: "Get an API key"
+model_test_save:
+  text: "Test and save"
+model_testing:
+  text: "Testing…"
+next:
+  text: "Next"
+model_failed:
+  text: "Connection failed: {reason}"
+  args: { reason: text }
+model_list_fail_auth:
+  text: "The API key is invalid or lacks permission"
+model_list_fail_quota:
+  text: "The account quota is used up"
+model_list_fail_rate_limited:
+  text: "Too many requests. Try again later"
+model_list_fail_network:
+  text: "Cannot reach this address. Check the network and the endpoint URL"
+model_list_fail_not_supported:
+  text: "This service does not provide a model list"
+model_list_fail_server:
+  text: "The service had a temporary error. Try again later"
+model_list_fail_bad_response:
+  text: "Could not understand the response. Check the endpoint URL and API type"
+cap_vision:
+  text: "Vision"
+cap_vision_unconfirmed:
+  text: "Vision · unconfirmed"
+cap_no_tools:
+  text: "No tool calling"
+cap_tools:
+  text: "Tool calling"
+cap_tools_unconfirmed:
+  text: "Tool calling · unconfirmed"
+cap_reasoning:
+  text: "Reasoning"
+model_need_url:
+  text: "Enter the base URL"
+model_url_scheme:
+  text: "The base URL must start with http:// or https://"
+model_url_account_id:
+  text: "Replace '{'account_id'}' with your Cloudflare Account ID"
+model_setup_account_id:
+  text: "Account ID"
+model_setup_account_id_placeholder:
+  text: "Enter your Cloudflare Account ID"
+model_url_unencrypted:
+  text: "This address isn’t encrypted; your API key and chats could be seen by others on the network."
+model_probe_failed:
+  text: "Asking {model} to call a test tool failed: {reason}"
+  args: { model: text, reason: text }
+model_probe_timeout:
+  text: "{model} didn’t answer a test tool call within {seconds} seconds"
+  args: { model: text, seconds: number }
+model_self_hosted_note:
+  text: "If the server runs on your computer, use the computer’s local network address and let the server accept network connections."
+preset_custom:
+  text: "Custom"
+model_manual_name:
+  text: "Model name"
+model_no_catalog_note:
+  text: "This provider returned no models. Enter a model ID, choose “Don’t test, save anyway”, then set its role in the provider details."
+model_manual_on:
+  text: "Enter a model name yourself"
+model_manual_off:
+  text: "Don’t enter a model name"
+model_manual_catalog_note:
+  text: "Enter the model ID from the provider’s documentation. After saving, choose its role in the provider details."
+model_save_untested:
+  text: "Don’t test, save anyway"
+model_save_untested_title:
+  text: "Save without testing?"
+model_save_untested_body:
+  text: "Not tested: this provider may not connect or may not call tools. After saving, you can test it again from the provider’s page."
+model_save_untested_confirm:
+  text: "Save anyway"
+model_saved_untested:
+  text: "{providerName} was saved without testing. You can refresh the model list from the provider’s page."
+  args: { providerName: text }
+cap_typed:
+  text: "Typed in"
+model_example_gemini:
+  text: "e.g. gemini-flash-latest"
+model_example_anthropic:
+  text: "e.g. claude-sonnet-4-5"
+model_example_openai:
+  text: "e.g. gpt-5-mini"
+model_example_compat:
+  text: "e.g. deepseek-chat"
+model_example_grok:
+  text: "e.g. grok-4"
+model_probe_not_found:
+  text: "Model “{model}” doesn’t exist. Enter the full model ID from the provider’s docs ({example})."
+  args: { model: text, example: text }
+model_probe_no_tools_pick:
+  text: "{model} didn’t call the tool. Ezer needs a model that can call tools to get things done; pick another main model."
+  args: { model: text }
+model_preset_match:
+  text: "This is {provider}’s official address. Its preset fills in the address and interface type for you."
+  args: { provider: text }
+model_preset_kind_mismatch:
+  text: "The interface type doesn’t match either: {provider} uses the {theirs} interface, but {yours} is selected."
+  args: { provider: text, theirs: text, yours: text }
+model_use_preset:
+  text: "Use the {provider} preset"
+  args: { provider: text }
+model_probe_not_available:
+  text: "This account hasn’t activated “{model}” or has no access to it (the provider says: {detail}). Pick another model, or activate it in the provider’s console."
+  args: { model: text, detail: text }
+model_saved_no_main:
+  text: "The provider was saved, but no main model is set: {reason}"
+  args: { reason: text }
+model_pick_main:
+  text: "Choose main model"
+model_fallback_remove_body:
+  text: "Remove {model} from the {role} failover chain?"
+  args: { model: text, role: text }
+model_fallback_chain_title:
+  text: "{role} Failover Chain"
+  args: { role: text }
+model_fallback_footer_note:
+  text: "If {role} hits rate limits or quota, Ezer automatically switches down the chain in order so tasks finish without interruption."
+  args: { role: text }
+model_keys_title:
+  text: "API Keys"
+model_keys_pool_one:
+  text: "API Key Pool · 1 key"
+model_keys_pool_many:
+  text: "API Key Pool · {keys} · auto-rotating"
+  args: { keys: text }
+model_keys_hide:
+  text: "Hide Keys"
+model_keys_show:
+  text: "Show Keys"
+model_key_not_configured:
+  text: "No key configured"
+model_key_not_configured_hint:
+  text: "Add a key to connect this provider"
+model_key_required:
+  text: "Required"
+model_key_number:
+  text: "Key {number}"
+  args: { number: number }
+model_key_active:
+  text: "Active"
+model_key_rejected:
+  text: "Rejected"
+model_key_reactivate:
+  text: "Enable again"
+model_key_add:
+  text: "Add API Key"
+model_key_add_first_hint:
+  text: "Paste your key to connect"
+model_key_add_another_hint:
+  text: "Add another key to the rotation pool"
+model_keys_rotate_note:
+  text: "Keys rotate automatically. Any key that hits a 429 rate-limit or timeout is skipped until it recovers, with zero downtime."
+model_keys_add_more_note:
+  text: "Add more keys to enable automatic failover rotation."
+model_key_add_note:
+  text: "Paste one key, or multiple keys separated by commas or new lines to add them all at once."
+model_keys_detected_add:
+  text: "{keys} detected. All will be added to the rotation pool"
+  args: { keys: text }
+model_key_one_ready:
+  text: "1 key ready to add"
+model_provider_line_pool:
+  text: "{provider} · Key Pool ({keys})"
+  args: { provider: text, keys: text }
+model_keys_detected_setup:
+  text: "{keys} detected. The pool will auto-rotate on rate-limit or timeout"
+  args: { keys: text }
+model_providers_none:
+  text: "No providers connected"
+model_providers_keys_in_pool:
+  text: "{providers} · {keys} in pool"
+  args: { providers: text, keys: text }
+model_key_remove:
+  text: "Remove"
+model_keys_count:
+  text: "{count, plural, one {# key} other {# keys}}"
+model_keys_detected_change:
+  text: "{count, plural, one {✓ Key Pool: # API key detected (auto-rotating on 429/timeout)} other {✓ Key Pool: # API keys detected (auto-rotating on 429/timeout)}}"
+model_key_add_count:
+  text: "{count, plural, one {Add # Key} other {Add # Keys}}"
+slack_entry_subtitle:
+  text: "Control Ezer via private Slack DMs using Socket Mode"
+notif_lowered:
+  text: "{lowered, plural, one {# won’t pop up} other {# won’t pop up}}"
+state_turned_off:
+  text: "Off"
+heads_up_title:
+  text: "“{channel}” notifications won’t pop up"
+  note: "The name of a kind of notification"
+  args: { channel: text }
+heads_up_lead_attention:
+  text: "When you need to take over or approve"
+heads_up_lead_result:
+  text: "When a task finishes"
+heads_up_also:
+  text: "The same goes for “{channel}”. "
+  args: { channel: text }
+heads_up_body:
+  text: "{reason}, these notifications now land quietly in the shade and are easy to miss. {also}Tap “{button}” and turn on “Pop on screen”."
+  args: { reason: text, also: text, button: text }
+heads_up_path:
+  text: "Settings › Apps › Ezer › Notifications › {channel} › Pop on screen (some phones call it “Banner” or “Floating notification”)"
+  args: { channel: text }
+banner_too_old:
+  text: "Phone control unavailable"
+banner_too_old_detail:
+  text: "Chat, web and sandbox tasks are available; phone control needs Android 12 or later"
+learn_more:
+  text: "Learn more"
+banner_not_paired:
+  text: "Phone control isn’t set up"
+banner_not_paired_detail:
+  text: "Set it up so Ezer can use apps on your phone"
+banner_wireless_off:
+  text: "Wireless debugging is off"
+banner_wireless_off_detail:
+  text: "Turn it on and Ezer will connect automatically"
+banner_connecting:
+  text: "Connecting phone control"
+banner_connecting_detail:
+  text: "Just a few seconds"
+view:
+  text: "View"
+banner_paused:
+  text: "Phone control paused"
+banner_failed:
+  text: "Phone control has a problem"
+fix_it:
+  text: "Fix"
+banner_a11y_off:
+  text: "Accessibility service is off"
+banner_a11y_off_detail:
+  text: "Ezer uses it to read and control its virtual screen"
+turn_on_go:
+  text: "Turn on"
+banner_a11y_not_running:
+  text: "Accessibility service isn’t running"
+banner_a11y_not_running_detail:
+  text: "Turn it off and on again"
+banner_a11y_restricted_detail:
+  text: "Allow restricted settings in Ezer’s app info"
+banner_a11y_locked:
+  text: "The phone hasn’t been unlocked since it started, so the accessibility service isn’t running"
+banner_a11y_locked_detail:
+  text: "It comes back once you unlock the phone, no settings to change"
+banner_no_model:
+  text: "No usable model yet"
+banner_no_model_detail:
+  text: "Add a model that supports tool calling"
+banner_notif_off:
+  text: "Notifications not allowed"
+banner_notif_off_detail:
+  text: "You won’t see progress or “Needs you” alerts"
+allow:
+  text: "Allow"
+banner_focus:
+  text: "On Android 12–13, background work may steal focus from your screen"
+banner_focus_detail:
+  text: "Android 14+ recommended"
+explain_too_old:
+  text: "Phone control requires Android 12 or later"
+explain_too_old_body:
+  text: "Ezer uses apps on a separate virtual screen. That needs Android 12 or later; this phone runs Android {androidRelease}. You can still use chat, web and sandbox tasks."
+  args: { androidRelease: text }
+explain_a11y_off:
+  text: "Turn on the accessibility service"
+explain_a11y_off_body:
+  text: "Ezer uses the accessibility service to read and control its own virtual screen. Find Ezer under Accessibility in system settings (on some phones it’s under “Downloaded apps” or “Installed services”) and turn it on."
+explain_a11y_not_running_body:
+  text: "System settings show Ezer’s accessibility service as on, but it isn’t actually running (this often happens after Ezer is force-stopped). Turn Ezer off in accessibility settings, then on again."
+explain_a11y_restricted_off_body:
+  text: "If Android blocks you from turning on Ezer, open Ezer’s app info and choose “Allow restricted settings” from the menu if that option is available. Then return to Accessibility and turn on Ezer."
+explain_a11y_restricted_body:
+  text: "Android may block accessibility for apps installed outside an app store until restricted settings are allowed. Open Ezer’s app info, open its menu, and choose “Allow restricted settings” if it is available. Then turn Ezer off and on again under Accessibility."
+explain_no_model:
+  text: "Add a model"
+explain_no_model_body:
+  text: "Ezer needs a large language model with tool calling to think and act. Just enter the provider’s URL, the model name and an API key."
+explain_focus:
+  text: "Android 14 or later recommended"
+explain_focus_body:
+  text: "On Android 12–13, background work may affect focus on your screen: when Ezer opens an app or scrolls on the virtual screen, the field you’re typing in may briefly lose focus and need another tap. From Android 14 the virtual screen has its own focus. This phone runs Android {androidRelease}; tasks still work normally."
+  args: { androidRelease: text }
+explain_notif_body:
+  text: "Once allowed, task progress and “Needs you” alerts show in the shade and on the lock screen. Ezer works without them, you just won’t see these alerts."
+usage_24h:
+  text: "24 hours"
+usage_7d:
+  text: "7 days"
+usage_30d:
+  text: "30 days"
+usage_90d:
+  text: "90 days"
+usage_custom:
+  text: "Custom"
+usage_title:
+  text: "Token usage"
+usage_none:
+  text: "None yet"
+usage_empty_title:
+  text: "No usage in this period"
+usage_empty_body:
+  text: "Ask Ezer to do something and the tokens used will be recorded here."
+usage_note:
+  text: "Numbers are as reported by your providers and stay on this phone only."
+usage_total:
+  text: "Total"
+usage_trend:
+  text: "Trend"
+usage_by_provider:
+  text: "By provider"
+usage_by_provider_hint:
+  text: "Tap one to see its models"
+usage_by_model:
+  text: "By model"
+usage_all_providers:
+  text: "All providers"
+usage_others:
+  text: "Other"
+usage_deleted:
+  text: " (deleted)"
+usage_change_dates:
+  text: "Change dates"
+usage_last_7d:
+  text: "{tokens} in 7 days"
+  args: { tokens: text }
+usage_missing:
+  text: "{count, plural, one {# call had no usage reported by the provider and isn’t counted.} other {# calls had no usage reported by the provider and aren’t counted.}}"
+usage_hourly:
+  text: "Hourly"
+usage_daily:
+  text: "Daily"
+usage_weekly:
+  text: "Weekly"
+usage_past_24h:
+  text: "Past 24 hours"
+usage_until_today:
+  text: "{start} – today"
+  args: { start: text }
+usage_now:
+  text: "Now"
+usage_today:
+  text: "Today"
+usage_input:
+  text: "Input"
+usage_output:
+  text: "Output"
+usage_calls:
+  text: "Calls"
+vendor_ability_chat:
+  text: "Chat"
+vendor_ability_image:
+  text: "Images"
+vendor_ability_video:
+  text: "Video"
+vendor_ability_listen:
+  text: "Listen"
+vendor_ability_speak:
+  text: "Speak"
+vendor_ability_realtime:
+  text: "Realtime"
+vendor_ability_search:
+  text: "Search"
+vendor_filter_all:
+  text: "All"
+vendor_filter_voice:
+  text: "Voice"
+vendor_can:
+  text: "Can do: {abilities}"
+  args: { abilities: text }
+vendor_device:
+  text: "This phone · free"
+vendor_search_hint:
+  text: "Search providers"
+vendor_added:
+  text: "Added"
+vendor_separate:
+  text: "{abilities} needs its own setup"
+  args: { abilities: text }
+vendor_signin:
+  text: "Sign in with an account"
+vendor_local:
+  text: "Local models"
+vendor_custom:
+  text: "Custom endpoint"
+vendor_custom_sub:
+  text: "Relay or self-hosted: enter the URL and key"
+vendor_none:
+  text: "No matches"
+vendor_unconnected:
+  text: "Can do this, not added yet"
+vendor_custom_url:
+  text: "Custom URL"
+vendor_custom_url_hint:
+  text: "Relay or proxy: enter the address yourself"
+vendor_test_reads_all:
+  text: "Reads every model this key can use"
+vendor_step_listing:
+  text: "Reading the model list…"
+vendor_step_listed:
+  text: "Models found: {count}"
+  args: { count: number }
+vendor_step_catalog:
+  text: "No model list here, using Ezer’s built-in list ({count})"
+  args: { count: number }
+vendor_step_trying:
+  text: "Trying whether {model} can call tools"
+  args: { model: text }
+vendor_saved_title:
+  text: "Saved · models: {count}"
+  args: { count: number }
+vendor_saved_catalog:
+  text: "This provider has no model list, so Ezer’s built-in list is used."
+vendor_saved_main:
+  text: "Main model: {model}"
+  args: { model: text }
+vendor_group_chat:
+  text: "Chat · {count}"
+  args: { count: number }
+vendor_group_other:
+  text: "Other uses · {count}"
+  args: { count: number }
+vendor_empty:
+  text: "No providers yet"
+vendor_signin_note:
+  text: "Use a subscription or balance you already pay for. No API key needed."
+voice_tts_shut_down:
+  text: "{models} has been shut down by the provider. Read-aloud now uses the system voice; pick another model below if you prefer."
+  args: { models: text }
+models_voice_catalog:
+  text: "Speech models"
+voice_packs_entry_sub:
+  text: "Works offline once downloaded"
+voice_pack_status_not_installed:
+  text: "Not downloaded"
+voice_packs_entry_manage:
+  text: "Download, delete"
+voice_packs_entry_more:
+  text: "{count} more available"
+  args: { count: number }
+voice_packs_installed:
+  text: "{count} downloaded"
+  args: { count: number }
+voice_fallback_footer_stt:
+  text: "If voice input is rate-limited, the service is overloaded or it doesn't answer in time, Ezer sends the same recording to the next model in order. Only models that transcribe after you finish speaking can be backups."
+voice_fallback_footer_tts:
+  text: "If reading aloud is rate-limited, the service is overloaded or it doesn't answer in time, Ezer tries the next model in order before playback starts. Backups use their own default voice."
+voice_fallback_pick_title:
+  text: "Backup for {role}"
+  args: { role: text }
+voice_fallback_none:
+  text: "No other model can be a backup yet"
+voice_fallback_pick_option:
+  text: "{voice} · {source}"
+  args: { voice: text, source: text }
+voice_this_phone:
+  text: "This phone"
+voice_system_stt:
+  text: "System recognition"
+voice_trait_offline:
+  text: "Offline"
+voice_trait_paid:
+  text: "Billed by usage"
+voice_try_listening:
+  text: "Listening…"
+voice_heard:
+  text: "Heard: “{heard}”"
+  args: { heard: text }
+web_search_title:
+  text: "Web search"
+web_search_sub:
+  text: "Lets Ezer look things up online"
+web_search_sub_google:
+  text: "Built into your Gemini main model"
+web_search_sub_you:
+  text: "100 free searches a day without a key"
+web_search_sub_key:
+  text: "Needs an API key"
+web_search_sub_deepseek:
+  text: "Can share the key with chat"
+web_search_sub_ollama:
+  text: "Needs an API key (a free account works)"
+web_search_sub_searxng:
+  text: "Your own instance, with JSON output on"
+web_search_provider:
+  text: "Search service"
+web_search_searxng_url:
+  text: "Instance URL"
+web_search_api_key_required:
+  text: "API key (required)"
+web_search_missing_key:
+  text: "{service} needs an API key to work."
+  args: { service: text }
+web_search_get_key:
+  text: "Get an API key"
+web_search_api_key:
+  text: "API key (optional)"
+web_search_invalid_endpoint:
+  text: "Enter an HTTP or HTTPS URL without query parameters."
+web_search_google_unavailable_provider:
+  text: "Google Search grounding is not available on {providerName}. It requires a Gemini main model."
+  args: { providerName: text }
+web_search_google_unavailable_none:
+  text: "Google Search grounding requires a Gemini main model in Settings › Model."
+web_search_google_unavailable_value:
+  text: "Unavailable"
+web_search_google_needs_gemini:
+  text: "Available once your main model is Gemini"

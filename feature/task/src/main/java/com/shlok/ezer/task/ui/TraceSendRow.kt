@@ -12,15 +12,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.findViewTreeViewModelStoreOwner
 import androidx.lifecycle.viewModelScope
-import com.shlok.ezer.feature.task.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.run.trace.TraceArchive
 import com.shlok.ezer.record.OtlpReceipt
 import com.shlok.ezer.record.OtlpSender
@@ -30,6 +27,9 @@ import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.task
 
 /** Keeps the in-flight request and its receipt for this run across activity recreation. */
 internal class TraceSendState : ViewModel() {
@@ -61,14 +61,14 @@ internal fun TraceSendRow(archive: TraceArchive) {
         ViewModelProvider(owner)["otlp-send:${archive.runId}", TraceSendState::class.java]
     }
     var dialog by remember(archive.runId) { mutableStateOf(false) }
-    ListRow(null, stringResource(R.string.trace_send), note = stringResource(R.string.trace_network_hint),
+    ListRow(null, S.task.traceSend, note = S.task.traceNetworkHint,
         onClick = if (sender.busy) null else ({ dialog = true })) { RowChevron() }
     val message = when (val r = sender.receipt) {
-        OtlpReceipt.Accepted -> stringResource(R.string.trace_sent)
-        OtlpReceipt.AcceptedWithWarning -> stringResource(R.string.trace_sent_warning)
-        is OtlpReceipt.Rejected -> stringResource(R.string.trace_rejected, r.spans)
-        is OtlpReceipt.HttpError -> stringResource(R.string.trace_http_error, r.code)
-        null -> if (sender.failed) stringResource(R.string.trace_send_failed) else null
+        OtlpReceipt.Accepted -> S.task.traceSent
+        OtlpReceipt.AcceptedWithWarning -> S.task.traceSentWarning
+        is OtlpReceipt.Rejected -> S.task.traceRejected(count = r.spans)
+        is OtlpReceipt.HttpError -> S.task.traceHttpError(code = r.code.toString())
+        null -> if (sender.failed) S.task.traceSendFailed else null
     }
     if (message != null) Text(message, Modifier.padding(horizontal = 16.dp, vertical = 6.dp), style = EzerType.Hint)
     if (dialog) {
@@ -78,24 +78,24 @@ internal fun TraceSendRow(archive: TraceArchive) {
         var value by remember { mutableStateOf("") }
         val validAddress = OtlpSender.endpoint(address) != null
         val validHeader = OtlpSender.validHeader(name, value)
-        EzerDialog(onDismissRequest = { dialog = false }, title = { Text(stringResource(R.string.trace_send)) },
+        EzerDialog(onDismissRequest = { dialog = false }, title = { Text(S.task.traceSend) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     EzerTextField(address, { address = it }, Modifier.testTag("trace-endpoint"), singleLine = true, isError = address.isNotBlank() && !validAddress,
-                        label = { Text(stringResource(R.string.trace_endpoint)) },
-                        supportingText = { Text(stringResource(R.string.trace_endpoint_hint)) })
+                        label = { Text(S.task.traceEndpoint) },
+                        supportingText = { Text(S.task.traceEndpointHint) })
                     EzerTextField(name, { name = it }, Modifier.testTag("trace-auth-name"), singleLine = true, isError = !validHeader,
-                        label = { Text(stringResource(R.string.trace_header_name)) })
+                        label = { Text(S.task.traceHeaderName) })
                     EzerTextField(value, { value = it }, Modifier.testTag("trace-auth-value"), singleLine = true, isError = !validHeader,
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
-                        label = { Text(stringResource(R.string.trace_header_value)) })
+                        label = { Text(S.task.traceHeaderValue) })
                 }
             },
             confirmButton = { TextButton(enabled = validAddress && validHeader, onClick = {
                 dialog = false
                 sender.send(archive, address, name, value)
-            }) { Text(stringResource(R.string.trace_send)) } },
-            dismissButton = { TextButton(onClick = { dialog = false }) { Text(stringResource(DesignR.string.cancel)) } })
+            }) { Text(S.task.traceSend) } },
+            dismissButton = { TextButton(onClick = { dialog = false }) { Text(S.design.cancel) } })
     }
 }

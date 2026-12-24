@@ -12,13 +12,14 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
 
 @RunWith(AndroidJUnit4::class)
 class MarkdownCodeBlockTest {
@@ -35,8 +36,8 @@ class MarkdownCodeBlockTest {
 
     @Test
     fun codeBlockShowsLanguageAndCopiesOnlyCode() {
-        val copyLabel = context.getString(DesignR.string.chat_copy)
-        val copiedLabel = context.getString(DesignR.string.chat_copied)
+        val copyLabel = S.design.chatCopy
+        val copiedLabel = S.design.chatCopied
         compose.setContent {
             EzerTheme {
                 SelectionContainer {
@@ -57,7 +58,7 @@ class MarkdownCodeBlockTest {
 
     @Test
     fun unlabeledCodeBlockStillShowsCopyButton() {
-        val copyLabel = context.getString(DesignR.string.chat_copy)
+        val copyLabel = S.design.chatCopy
         compose.setContent {
             EzerTheme {
                 MarkdownText("```\necho hello\n```", EzerType.Body)

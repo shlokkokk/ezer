@@ -9,7 +9,7 @@ import com.shlok.ezer.core.miniapp.MiniAppMark
 import com.shlok.ezer.core.frontdesk.ActionKind
 import com.shlok.ezer.core.frontdesk.DeskEvent
 import com.shlok.ezer.core.frontdesk.DeskReport
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.chat.DeskReports
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -21,7 +21,7 @@ import org.junit.rules.TemporaryFolder
 
 class DeskNotifierTest {
     @get:Rule val tmp = TemporaryFolder()
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     @Test fun sinkAppendsTurnAndNotifies() = runBlocking {
         val store = ConversationStore(tmp.newFolder())

@@ -1,7 +1,5 @@
 package com.shlok.ezer.browser.ui
 
-import com.shlok.ezer.feature.browser.R
-import com.shlok.ezer.i18n.tr
 import android.content.Context
 import android.graphics.Rect
 import android.view.ActionMode
@@ -10,6 +8,8 @@ import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.browser
 
 /** Holds the page: reports touches, and adds "ask" to the text selection menu. */
 class PageFrame(context: Context, private val onTouch: () -> Unit, private val onAsk: (done: () -> Unit) -> Unit) : FrameLayout(context) {
@@ -39,7 +39,7 @@ class PageFrame(context: Context, private val onTouch: () -> Unit, private val o
         }
 
         private fun addAsk(menu: Menu) {
-            if (menu.findItem(ASK_ID) == null) menu.add(Menu.NONE, ASK_ID, 0, tr(R.string.browser_ask_menu)).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+            if (menu.findItem(ASK_ID) == null) menu.add(Menu.NONE, ASK_ID, 0, S.browser.askMenu).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
         }
     }
 

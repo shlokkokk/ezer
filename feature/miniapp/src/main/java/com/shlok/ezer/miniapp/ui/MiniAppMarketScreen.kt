@@ -23,9 +23,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import com.shlok.ezer.feature.miniapp.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.miniapp.AppOrigin
 import com.shlok.ezer.miniapp.MarketApp
 import com.shlok.ezer.miniapp.MiniAppImportActivity
@@ -50,6 +47,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.miniapp
 
 @Composable
 fun MiniAppsPage(onBack: () -> Unit, onNew: () -> Unit) {
@@ -67,8 +67,8 @@ fun MiniAppsPage(onBack: () -> Unit, onNew: () -> Unit) {
         onBack = onBack,
         onNew = onNew,
         extraActions = listOf(
-            MiniAppsAction(stringResource(R.string.miniapp_import), EzerIcons.Download, "miniapps-import") { pick.launch("*/*") },
-            MiniAppsAction(stringResource(R.string.miniapp_directory), EzerIcons.Lines, "miniapps-directory") { market = true },
+            MiniAppsAction(S.miniapp.import, EzerIcons.Download, "miniapps-import") { pick.launch("*/*") },
+            MiniAppsAction(S.miniapp.directory, EzerIcons.Lines, "miniapps-directory") { market = true },
         ),
     )
 }
@@ -85,35 +85,35 @@ internal fun MiniAppMarketScreen(onBack: () -> Unit) {
     var fetching by remember { mutableStateOf<String?>(null) }
     var problem by remember { mutableStateOf<String?>(null) }
 
-    SubPage(stringResource(R.string.miniapp_market_title), onBack) {
+    SubPage(S.miniapp.marketTitle, onBack) {
         val current = repo
-        GroupLabel(stringResource(R.string.miniapp_market_repo))
+        GroupLabel(S.miniapp.marketRepo)
         GroupCard {
-            ListRow(null, current?.ifEmpty { stringResource(R.string.miniapp_market_repo_none) } ?: "", first = true, onClick = { editing = true }) {
+            ListRow(null, current?.ifEmpty { S.miniapp.marketRepoNone } ?: "", first = true, onClick = { editing = true }) {
                 RowChevron()
             }
         }
         when {
             current == null -> LoadingNote()
             current.isEmpty() -> {
-                EmptyNote(stringResource(R.string.miniapp_market_no_repo))
-                RowActions { EzerButton(stringResource(R.string.miniapp_market_set_repo), { editing = true }, size = ButtonSize.Small) }
+                EmptyNote(S.miniapp.marketNoRepo)
+                RowActions { EzerButton(S.miniapp.marketSetRepo, { editing = true }, size = ButtonSize.Small) }
             }
             else -> {
                 val index = key(current, refresh) { load { market.list(current) } }
-                GroupLabel(stringResource(R.string.miniapp_market_apps))
+                GroupLabel(S.miniapp.marketApps)
                 GroupCard {
                     when {
-                        index.error != null -> ErrorNote(stringResource(R.string.miniapp_market_failed), onRetry = { refresh++ })
+                        index.error != null -> ErrorNote(S.miniapp.marketFailed, onRetry = { refresh++ })
                         index.value == null -> LoadingNote()
-                        index.value.isEmpty() -> EmptyNote(stringResource(R.string.miniapp_market_empty))
+                        index.value.isEmpty() -> EmptyNote(S.miniapp.marketEmpty)
                         else -> index.value.forEachIndexed { i, app ->
                             ListRow(
                                 null, app.title, app.description.ifBlank { null }, first = i == 0,
                                 detail = Formatter.formatShortFileSize(context, app.bytes),
                             ) {
                                 EzerButton(
-                                    stringResource(R.string.miniapp_market_get),
+                                    S.miniapp.marketGet,
                                     {
                                         fetching = app.name
                                         problem = null
@@ -131,7 +131,7 @@ internal fun MiniAppMarketScreen(onBack: () -> Unit) {
                     }
                 }
                 problem?.let { FooterNote(it, color = EzerTheme.colors.bad) }
-                FooterNote(stringResource(R.string.miniapp_market_note))
+                FooterNote(S.miniapp.marketNote)
             }
         }
     }
@@ -151,7 +151,7 @@ private suspend fun get(context: android.content.Context, market: MiniAppMarket,
 } catch (e: CancellationException) {
     throw e
 } catch (_: Exception) {
-    context.getString(R.string.miniapp_market_download_failed)
+    S.miniapp.marketDownloadFailed
 }
 
 private class Load<T>(val value: T? = null, val error: Exception? = null)
@@ -173,17 +173,17 @@ private fun MiniAppRepoDialog(initial: String, onDismiss: () -> Unit, onSave: (S
     val trimmed = value.trim()
     EzerDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.miniapp_market_repo)) },
+        title = { Text(S.miniapp.marketRepo) },
         text = {
             EzerTextField(
                 value, { value = it }, Modifier.fillMaxWidth().testTag("miniapp-repo-field"), singleLine = true,
                 label = { Text("GitHub") }, placeholder = { Text("owner/repository") },
-                supportingText = { Text(stringResource(R.string.miniapp_market_repo_hint)) },
+                supportingText = { Text(S.miniapp.marketRepoHint) },
             )
         },
         confirmButton = {
-            TextButton({ onSave(trimmed) }, enabled = trimmed.isEmpty() || MiniAppMarket.validRepo(trimmed)) { Text(stringResource(DesignR.string.save)) }
+            TextButton({ onSave(trimmed) }, enabled = trimmed.isEmpty() || MiniAppMarket.validRepo(trimmed)) { Text(S.design.save) }
         },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
+        dismissButton = { TextButton(onDismiss) { Text(S.design.cancel) } },
     )
 }

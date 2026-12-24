@@ -43,9 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.chat.R
 import com.shlok.ezer.cap.web.KeptPage
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
@@ -62,6 +60,8 @@ import kotlinx.coroutines.launch
 import com.shlok.ezer.ui.MarkdownModel
 import com.shlok.ezer.ui.MarkdownText
 import com.shlok.ezer.ui.components.UserMessage
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 
 @Composable
 internal fun JumpHighlight(active: Boolean, reduceMotion: Boolean, content: @Composable () -> Unit) {
@@ -145,7 +145,7 @@ internal fun UserBubble(
             val hasHistory = editHistory.isNotEmpty()
             if (edited || hasHistory) {
                 Text(
-                    stringResource(if (showEdits && hasHistory) R.string.chat_hide_edits else R.string.chat_edited_badge),
+                    if (showEdits && hasHistory) S.chat.hideEdits else S.chat.editedBadge,
                     Modifier
                         .padding(bottom = 3.dp, end = 4.dp)
                         .then(
@@ -223,7 +223,7 @@ internal fun UserBubble(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Icon(EzerIcons.Refresh, null, Modifier.size(12.dp), tint = c.accent)
-                        Text(stringResource(R.string.chat_edited_resend), style = EzerType.Hint, color = c.accent)
+                        Text(S.chat.editedResend, style = EzerType.Hint, color = c.accent)
                     }
                 }
             }

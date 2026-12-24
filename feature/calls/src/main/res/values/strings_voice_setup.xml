@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="calls_voice_title">Call voice</string>
-    <string name="calls_voice_shared_note">This voice is shared with voice calls in chat.</string>
-    <string name="calls_audio_title">Phone call audio</string>
-    <string name="calls_audio_lead">How Ezer hears and speaks during a phone call. Phones differ, so pick the route that works on this one.</string>
-    <string name="calls_audio_direct_note">Ezer plays and records the call audio directly. Works on most phones.</string>
-    <string name="calls_audio_redirect_note">Routes call audio through the speaker and microphone. Try this if the other side cannot hear Ezer.</string>
-</resources>

@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -42,13 +41,14 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.feature.chat.R
 import androidx.compose.ui.semantics.Role
 import com.shlok.ezer.ui.components.SegmentedControl
 import com.shlok.ezer.ui.components.keepsKeyboard
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 
 enum class SearchArchiveFilter { All, Active, Archived }
 
@@ -67,7 +67,7 @@ internal fun DrawerSearchField(
     interactionSource: MutableInteractionSource? = null,
 ) {
     val c = EzerTheme.colors
-    val clear = stringResource(R.string.drawer_search_clear)
+    val clear = S.chat.drawerSearchClear
     val focus = LocalFocusManager.current
     val requester = remember { FocusRequester() }
     val source = interactionSource ?: remember { MutableInteractionSource() }
@@ -85,7 +85,7 @@ internal fun DrawerSearchField(
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
             if (query.isEmpty()) {
-                Text(stringResource(R.string.drawer_search_hint), style = SearchText, color = c.ink3, maxLines = 1)
+                Text(S.chat.drawerSearchHint, style = SearchText, color = c.ink3, maxLines = 1)
             }
             BasicTextField(
                 query, onQueryChange,
@@ -114,9 +114,9 @@ internal fun DrawerSearchField(
 internal fun SearchArchiveFilterRow(selected: SearchArchiveFilter, onSelect: (SearchArchiveFilter) -> Unit) {
     SegmentedControl(
         options = listOf(
-            stringResource(R.string.drawer_search_filter_all),
-            stringResource(R.string.drawer_search_filter_active),
-            stringResource(R.string.drawer_search_filter_archived),
+            S.chat.drawerSearchFilterAll,
+            S.chat.drawerSearchFilterActive,
+            S.chat.drawerSearchFilterArchived,
         ),
         selected = SearchArchiveFilter.entries.indexOf(selected),
         onSelect = { onSelect(SearchArchiveFilter.entries[it]) },
@@ -143,11 +143,11 @@ internal fun SearchEmpty(query: String) {
     ) {
         Icon(EzerIcons.Search, null, Modifier.size(22.dp), tint = c.ink3)
         Text(
-            stringResource(R.string.drawer_search_empty, query), style = EzerType.Body, color = c.ink2,
+            S.chat.drawerSearchEmpty(query = query), style = EzerType.Body, color = c.ink2,
             textAlign = TextAlign.Center,
         )
         Text(
-            stringResource(R.string.drawer_search_empty_hint), style = EzerType.Hint, color = c.ink3,
+            S.chat.drawerSearchEmptyHint, style = EzerType.Hint, color = c.ink3,
             textAlign = TextAlign.Center,
         )
     }

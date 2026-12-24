@@ -3,13 +3,11 @@ package com.shlok.ezer.task
 import com.shlok.ezer.diag.EzerLog
 import android.app.Service.STOP_FOREGROUND_REMOVE
 
-import com.shlok.ezer.i18n.tr
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
 import android.util.Log
-import com.shlok.ezer.task.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.contracts.SharedAttachment
@@ -34,6 +32,8 @@ import com.shlok.ezer.task.TaskService.Companion.REQUEST_CLOSE_KEPT
 import com.shlok.ezer.task.TaskService.Companion.TAG
 import com.shlok.ezer.task.TaskService.Companion.cancel
 import com.shlok.ezer.task.TaskService.Companion.answer
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
 
 internal fun TaskService.summarizeStop(run: TaskRun, runId: String, draft: String?, store: ConversationOps) {
     TaskMemoryAccess.of(this).scope.launch(store.meter(run.conversationId)) {
@@ -133,14 +133,14 @@ internal fun TaskService.keptNotification(page: com.shlok.ezer.cap.web.KeptPage)
     )
     return Notification.Builder(this, CHANNEL_PROGRESS)
         .setSmallIcon(DesignR.drawable.ic_notification)
-        .setContentTitle(tr(R.string.kept_notif_title))
+        .setContentTitle(S.taskEngine.keptNotifTitle)
         .setContentText(page.host)
         .setOngoing(true)
         .setOnlyAlertOnce(true)
         .setWhen(page.closesAt).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
         .setContentIntent(openApp(page.conversationId))
-        .addAction(Notification.Action.Builder(null, tr(R.string.kept_close), close).build())
-        .addAction(Notification.Action.Builder(null, tr(R.string.kept_open_chat), openApp(page.conversationId)).build())
+        .addAction(Notification.Action.Builder(null, S.taskEngine.keptClose, close).build())
+        .addAction(Notification.Action.Builder(null, S.taskEngine.keptOpenChat, openApp(page.conversationId)).build())
         .build()
 }
 

@@ -1,5 +1,6 @@
 package com.shlok.ezer.slack
 
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.channel.ChannelGroupPolicy
 import com.shlok.ezer.channel.groupPeer
 import com.shlok.ezer.core.cap.slack.SLACK_MENTION
@@ -35,7 +36,7 @@ class SlackStoreAndChannelTest {
     val tmp = TemporaryFolder()
 
     @get:Rule
-    val texts = com.shlok.ezer.i18n.EnglishTexts()
+    val texts = com.shlok.ezer.strings.EnglishStrings()
 
     private val passthroughCipher = object : KeyCipher {
         override fun encrypt(plain: ByteArray) = plain

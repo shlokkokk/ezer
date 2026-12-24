@@ -2,9 +2,6 @@ package com.shlok.ezer.chat.ui
 
 import androidx.compose.foundation.layout.Spacer
 import com.shlok.ezer.ui.components.SquircleShape
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.design.R as DesignR
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.background
@@ -61,6 +58,9 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.WordmarkWeight
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.chat
 
 @Composable
 fun ChatDrawer(
@@ -158,7 +158,7 @@ fun ChatDrawer(
             Spacer(Modifier.width(10.dp))
             Text("Ezer", style = EzerType.Title.copy(fontSize = 20.sp, fontWeight = WordmarkWeight), color = c.ink)
             Spacer(Modifier.weight(1f))
-            if (selecting) HeaderAction(stringResource(DesignR.string.cancel), "drawer-select-cancel", c.ink2, onExitSelect)
+            if (selecting) HeaderAction(S.design.cancel, "drawer-select-cancel", c.ink2, onExitSelect)
             else {
                 onUpdate?.let { UpdateButton(it); Spacer(Modifier.width(10.dp)) }
                 NewChatButton(haze, onClick = onNew)
@@ -166,16 +166,16 @@ fun ChatDrawer(
         }
         Spacer(Modifier.height(10.dp))
         val entries = listOf(
-            DrawerEntry("connect", EzerIcons.Link, stringResource(DesignR.string.mcp_title), "drawer-connect-ai", onConnectAi),
-            DrawerEntry("channels", EzerIcons.Chats, stringResource(DesignR.string.messaging_channels_title), "drawer-channels", onChannels),
-            DrawerEntry("saved", EzerIcons.Star, stringResource(DesignR.string.recommendations_title), "drawer-saved-tasks", onSavedTasks),
-            DrawerEntry("plans", EzerIcons.Clock, stringResource(DesignR.string.drawer_plans), "drawer-plans", onPlans),
-            DrawerEntry("files", EzerIcons.Doc, stringResource(DesignR.string.file_library_title), "drawer-files", onFiles),
-            DrawerEntry("browser", EzerIcons.Globe, stringResource(DesignR.string.drawer_browser), "drawer-browser", onBrowser),
-            DrawerEntry("mini", EzerIcons.Cube, stringResource(DesignR.string.miniapp_flag_title), "drawer-miniapps", onMiniApps),
-            DrawerEntry("calls", EzerIcons.Handset, stringResource(R.string.drawer_calls), "drawer-calls", onCalls),
-            DrawerEntry("teach", EzerIcons.Hand, stringResource(DesignR.string.teach_title), "drawer-teach", onTeach),
-            DrawerEntry("project", EzerIcons.FolderPlus, stringResource(R.string.drawer_new_project), "drawer-new-project", onNewProject),
+            DrawerEntry("connect", EzerIcons.Link, S.design.mcpTitle, "drawer-connect-ai", onConnectAi),
+            DrawerEntry("channels", EzerIcons.Chats, S.design.messagingChannelsTitle, "drawer-channels", onChannels),
+            DrawerEntry("saved", EzerIcons.Star, S.design.recommendationsTitle, "drawer-saved-tasks", onSavedTasks),
+            DrawerEntry("plans", EzerIcons.Clock, S.design.drawerPlans, "drawer-plans", onPlans),
+            DrawerEntry("files", EzerIcons.Doc, S.design.fileLibraryTitle, "drawer-files", onFiles),
+            DrawerEntry("browser", EzerIcons.Globe, S.design.drawerBrowser, "drawer-browser", onBrowser),
+            DrawerEntry("mini", EzerIcons.Cube, S.design.miniappFlagTitle, "drawer-miniapps", onMiniApps),
+            DrawerEntry("calls", EzerIcons.Handset, S.chat.drawerCalls, "drawer-calls", onCalls),
+            DrawerEntry("teach", EzerIcons.Hand, S.design.teachTitle, "drawer-teach", onTeach),
+            DrawerEntry("project", EzerIcons.FolderPlus, S.chat.drawerNewProject, "drawer-new-project", onNewProject),
         ).filter { it.key != "project" || !showProjectsSection }
         if (searchActive && !selecting) SearchArchiveFilterRow(searchFilter, onSearchFilterChange)
         val normalList = rememberLazyListState()
@@ -213,8 +213,8 @@ fun ChatDrawer(
                     contentPadding = PaddingValues(bottom = if (barShown) 84.dp else 12.dp),
                 ) {
                     if (searchActive) {
-                        item("h-search") { SectionLabel(stringResource(R.string.drawer_search_results)) }
-                        if (search?.searching != false) item("searching") { SearchHint(stringResource(R.string.drawer_searching)) }
+                        item("h-search") { SectionLabel(S.chat.drawerSearchResults) }
+                        if (search?.searching != false) item("searching") { SearchHint(S.chat.drawerSearching) }
                         items(search?.hits.orEmpty(), key = { "s-${it.id}" }) {
                             ConversationEntry(
                                 it, onOpen, onActions, terms,
@@ -226,7 +226,7 @@ fun ChatDrawer(
                             item("search-empty") { SearchEmpty(query) }
                         }
                         if (search?.truncated == true) {
-                            item("search-more") { SearchHint(stringResource(R.string.drawer_search_truncated, ConversationSearch.MAX_HITS)) }
+                            item("search-more") { SearchHint(S.chat.drawerSearchTruncated(count = ConversationSearch.MAX_HITS)) }
                         }
                     } else if (archivedView) {
                         item("h-archive") { ArchiveHeader(archived.size, onExitArchive) }
@@ -246,13 +246,13 @@ fun ChatDrawer(
                                 Column {
                                     DrawerNavList(entries, Modifier.padding(top = 2.dp, bottom = 4.dp))
                                     if (permanent) onShowScreen?.let {
-                                        Column(Modifier.padding(horizontal = 12.dp)) { NavEntry(EzerIcons.Screens, stringResource(R.string.screens_preview), onClick = it) }
+                                        Column(Modifier.padding(horizontal = 12.dp)) { NavEntry(EzerIcons.Screens, S.chat.screensPreview, onClick = it) }
                                     }
                                 }
                             }
                         }
                         if (sections.running.isNotEmpty()) {
-                            item("h-running") { SectionLabel(stringResource(DesignR.string.drawer_running)) }
+                            item("h-running") { SectionLabel(S.design.drawerRunning) }
                             items(sections.running, key = { "r-${it.id}" }) {
                                 ConversationEntry(it, onOpen, onActions, selecting = selecting, selected = it.id in selected, onToggleSelect = onToggleSelect, showProjectMark = true)
                             }
@@ -275,7 +275,7 @@ fun ChatDrawer(
                                     if (group.rows.isEmpty()) {
                                         item("proj-empty-${group.project.id}") {
                                             Text(
-                                                stringResource(R.string.drawer_project_empty),
+                                                S.chat.drawerProjectEmpty,
                                                 Modifier.padding(start = ProjectContentStart, end = 20.dp, top = 2.dp, bottom = 6.dp),
                                                 style = EzerType.Hint, color = c.ink3,
                                             )
@@ -292,7 +292,7 @@ fun ChatDrawer(
                             }
                         }
                         if (sections.pinned.isNotEmpty()) {
-                            item("h-pinned") { SectionLabel(stringResource(R.string.drawer_pinned)) }
+                            item("h-pinned") { SectionLabel(S.chat.drawerPinned) }
                             items(sections.pinned, key = { "p-${it.id}" }) {
                                 ConversationEntry(
                                     it, onOpen, onActions, selecting = selecting, selected = it.id in selected,
@@ -301,7 +301,7 @@ fun ChatDrawer(
                             }
                         }
                         if (sections.recent.isNotEmpty()) {
-                            item("h-recent") { SectionLabel(stringResource(R.string.drawer_recent)) }
+                            item("h-recent") { SectionLabel(S.chat.drawerRecent) }
                             items(sections.recent, key = { "c-${it.id}" }) {
                                 ConversationEntry(
                                     it, onOpen, onActions, selecting = selecting, selected = it.id in selected,

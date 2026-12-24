@@ -1,129 +1,130 @@
 package com.shlok.ezer.settings.ui
 
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.voice.R as VoiceR
-import com.shlok.ezer.device.R as DeviceR
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.settings.ui.SettingsDestination.ModelRoute
 import com.shlok.ezer.settings.ui.SettingsDestination.Page
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.voiceEngine
+import com.shlok.ezer.strings.settings
 
 internal object SettingsSearchIndex {
-    private val MODEL = R.string.settings_model
-    private val PERMISSIONS = R.string.settings_permissions
-    private val ADVANCED = R.string.settings_advanced
+    private val MODEL = S.settings::model
+    private val PERMISSIONS = S.settings::permissions
+    private val ADVANCED = S.settings::advanced
     
-    private val SIDEBAR = R.string.settings_path_sidebar
+    private val SIDEBAR = S.settings::pathSidebar
 
     private fun pageItem(
         page: SettingsPage,
         key: String,
-        title: Int,
-        path: List<Int>,
+        title: () -> String,
+        path: List<() -> String>,
         requires: SettingsRequirement? = null,
-        aliases: List<Int> = emptyList(),
+        aliases: List<() -> String> = emptyList(),
     ) = SettingsSearchEntry(key, Page(page, key), title, path, requires, aliases)
 
     private fun modelRoute(
         id: String,
         route: SettingsModelRoute,
-        title: Int,
-        path: List<Int> = listOf(MODEL),
+        title: () -> String,
+        path: List<() -> String> = listOf(MODEL),
     ) = SettingsSearchEntry(id, ModelRoute(route), title, path, SettingsRequirement.ModelSubPages)
 
     val entries: List<SettingsSearchEntry> = listOf(
         SettingsSearchEntry("models", SettingsDestination.Models, MODEL),
-        modelRoute("usage", SettingsModelRoute.Usage, R.string.usage_title),
-        modelRoute("voice_stt", SettingsModelRoute.Speech, VoiceR.string.voice_hub_stt, listOf(MODEL, VoiceR.string.voice_hub_group)),
-        modelRoute("voice_tts", SettingsModelRoute.Voice, VoiceR.string.voice_hub_tts, listOf(MODEL, VoiceR.string.voice_hub_group)),
-        modelRoute("call_mode", SettingsModelRoute.CallMode, VoiceR.string.voice_hub_call_mode, listOf(MODEL, VoiceR.string.voice_hub_group)),
-        modelRoute("voice_services", SettingsModelRoute.VoiceServices, VoiceR.string.voice_hub_services, listOf(MODEL, R.string.models_providers)),
-        modelRoute("image_model", SettingsModelRoute.Image, R.string.role_image),
-        modelRoute("video_model", SettingsModelRoute.Video, R.string.role_video),
-        SettingsSearchEntry("web_search", Page(SettingsPage.WebSearch), R.string.web_search_title, listOf(MODEL)),
+        modelRoute("usage", SettingsModelRoute.Usage, S.settings::usageTitle),
+        modelRoute("voice_stt", SettingsModelRoute.Speech, S.voiceEngine::hubStt, listOf(MODEL, S.voiceEngine::hubGroup)),
+        modelRoute("voice_tts", SettingsModelRoute.Voice, S.voiceEngine::hubTts, listOf(MODEL, S.voiceEngine::hubGroup)),
+        modelRoute("call_mode", SettingsModelRoute.CallMode, S.voiceEngine::hubCallMode, listOf(MODEL, S.voiceEngine::hubGroup)),
+        modelRoute("voice_services", SettingsModelRoute.VoiceServices, S.voiceEngine::hubServices, listOf(MODEL, S.settings::modelsProviders)),
+        modelRoute("image_model", SettingsModelRoute.Image, S.settings::roleImage),
+        modelRoute("video_model", SettingsModelRoute.Video, S.settings::roleVideo),
+        SettingsSearchEntry("web_search", Page(SettingsPage.WebSearch), S.settings::webSearchTitle, listOf(MODEL)),
 
-        SettingsSearchEntry("phone_ops", Page(SettingsPage.PhoneOps), DeviceR.string.settings_phone_ops, emptyList()),
+        SettingsSearchEntry("phone_ops", Page(SettingsPage.PhoneOps), S.device::settingsPhoneOps, emptyList()),
         SettingsSearchEntry(
-            "helper", Page(SettingsPage.PhoneOps, SettingsFocusKey.WIRELESS), R.string.phone_connection, listOf(DeviceR.string.settings_phone_ops),
+            "helper", Page(SettingsPage.PhoneOps, SettingsFocusKey.WIRELESS), S.settings::phoneConnection, listOf(S.device::settingsPhoneOps),
             SettingsRequirement.Recovery,
-            aliases = listOf(DesignR.string.selfcheck_check_helper, R.string.phone_transport_wireless, R.string.phone_start_usb),
+            aliases = listOf(S.design::selfcheckCheckHelper, S.settings::phoneTransportWireless, S.settings::phoneStartUsb),
         ),
-        pageItem(SettingsPage.PhoneOps, SettingsFocusKey.SHIZUKU, R.string.phone_shizuku_group, listOf(DeviceR.string.settings_phone_ops, R.string.phone_connection), SettingsRequirement.Recovery),
-        pageItem(SettingsPage.PhoneOps, SettingsFocusKey.SPLASH_SKIP, R.string.settings_splash_skip, listOf(DeviceR.string.settings_phone_ops)),
-        pageItem(SettingsPage.PhoneOps, SettingsFocusKey.LOCK_SCREEN_TASKS, DesignR.string.device_local_title, listOf(DeviceR.string.settings_phone_ops, DesignR.string.plans_screen_off_title)),
-        pageItem(SettingsPage.PhoneOps, SettingsFocusKey.LOCK_SCREEN_CREDENTIAL, DesignR.string.device_access_credential, listOf(DeviceR.string.settings_phone_ops, DesignR.string.plans_screen_off_title)),
-        SettingsSearchEntry("permissions", Page(SettingsPage.Permissions), R.string.settings_permissions, emptyList()),
-        pageItem(SettingsPage.Permissions, SettingsFocusKey.ACCESSIBILITY, R.string.settings_a11y, listOf(PERMISSIONS)),
-        pageItem(SettingsPage.Permissions, SettingsFocusKey.PERM_NOTIFICATIONS, R.string.perm_notifications, listOf(PERMISSIONS)),
-        pageItem(SettingsPage.Permissions, SettingsFocusKey.SCREEN_OFF_BATTERY, R.string.perm_battery, listOf(PERMISSIONS)),
-        pageItem(SettingsPage.Permissions, SettingsFocusKey.SCREEN_OFF_ALARM, R.string.plans_screen_off_alarm, listOf(PERMISSIONS)),
-        pageItem(SettingsPage.Permissions, SettingsFocusKey.PERM_NOTIFICATION_ACCESS, R.string.perm_listener, listOf(PERMISSIONS)),
-        pageItem(SettingsPage.Permissions, SettingsFocusKey.PERM_PHONE, R.string.perm_phone, listOf(PERMISSIONS)),
-        pageItem(SettingsPage.Permissions, SettingsFocusKey.PERM_CONTACTS, R.string.perm_contacts, listOf(PERMISSIONS)),
-        SettingsSearchEntry("device_directories", Page(SettingsPage.DeviceDirectories), R.string.device_dirs_entry, listOf(DeviceR.string.settings_phone_ops, R.string.phone_ops_group_work)),
-        SettingsSearchEntry("app_access", Page(SettingsPage.AppAccess), R.string.appaccess_title, listOf(DeviceR.string.settings_phone_ops)),
-        SettingsSearchEntry("proactive", Page(SettingsPage.Proactive), DesignR.string.proactive_title, emptyList()),
-        SettingsSearchEntry("proactive_apps", Page(SettingsPage.Proactive), DesignR.string.proactive_apps_title, listOf(DesignR.string.proactive_title)),
-        SettingsSearchEntry("proactive_diag", Page(SettingsPage.ProactiveDiag), DesignR.string.proactive_diag_title, listOf(ADVANCED, R.string.settings_developer), SettingsRequirement.Developer),
-        SettingsSearchEntry("messaging_channels", Page(SettingsPage.MessagingChannels), DesignR.string.messaging_channels_title, emptyList()),
-        SettingsSearchEntry("telegram", Page(SettingsPage.Telegram), DesignR.string.telegram_title, listOf(DesignR.string.messaging_channels_title)),
-        SettingsSearchEntry("discord", Page(SettingsPage.Discord), DesignR.string.discord_title, listOf(DesignR.string.messaging_channels_title)),
-        SettingsSearchEntry("slack", Page(SettingsPage.Slack), DesignR.string.slack_title, listOf(DesignR.string.messaging_channels_title)),
+        pageItem(SettingsPage.PhoneOps, SettingsFocusKey.SHIZUKU, S.settings::phoneShizukuGroup, listOf(S.device::settingsPhoneOps, S.settings::phoneConnection), SettingsRequirement.Recovery),
+        pageItem(SettingsPage.PhoneOps, SettingsFocusKey.SPLASH_SKIP, S.settings::splashSkip, listOf(S.device::settingsPhoneOps)),
+        pageItem(SettingsPage.PhoneOps, SettingsFocusKey.LOCK_SCREEN_TASKS, S.design::deviceLocalTitle, listOf(S.device::settingsPhoneOps, S.design::plansScreenOffTitle)),
+        pageItem(SettingsPage.PhoneOps, SettingsFocusKey.LOCK_SCREEN_CREDENTIAL, S.design::deviceAccessCredential, listOf(S.device::settingsPhoneOps, S.design::plansScreenOffTitle)),
+        SettingsSearchEntry("permissions", Page(SettingsPage.Permissions), S.settings::permissions, emptyList()),
+        pageItem(SettingsPage.Permissions, SettingsFocusKey.ACCESSIBILITY, S.settings::a11y, listOf(PERMISSIONS)),
+        pageItem(SettingsPage.Permissions, SettingsFocusKey.PERM_NOTIFICATIONS, S.settings::permNotifications, listOf(PERMISSIONS)),
+        pageItem(SettingsPage.Permissions, SettingsFocusKey.SCREEN_OFF_BATTERY, S.settings::permBattery, listOf(PERMISSIONS)),
+        pageItem(SettingsPage.Permissions, SettingsFocusKey.SCREEN_OFF_ALARM, S.settings::plansScreenOffAlarm, listOf(PERMISSIONS)),
+        pageItem(SettingsPage.Permissions, SettingsFocusKey.PERM_NOTIFICATION_ACCESS, S.settings::permListener, listOf(PERMISSIONS)),
+        pageItem(SettingsPage.Permissions, SettingsFocusKey.PERM_PHONE, S.settings::permPhone, listOf(PERMISSIONS)),
+        pageItem(SettingsPage.Permissions, SettingsFocusKey.PERM_CONTACTS, S.settings::permContacts, listOf(PERMISSIONS)),
+        SettingsSearchEntry("device_directories", Page(SettingsPage.DeviceDirectories), S.settings::deviceDirsEntry, listOf(S.device::settingsPhoneOps, S.settings::phoneOpsGroupWork)),
+        SettingsSearchEntry("app_access", Page(SettingsPage.AppAccess), S.settings::appaccessTitle, listOf(S.device::settingsPhoneOps)),
+        SettingsSearchEntry("proactive", Page(SettingsPage.Proactive), S.design::proactiveTitle, emptyList()),
+        SettingsSearchEntry("proactive_apps", Page(SettingsPage.Proactive), S.design::proactiveAppsTitle, listOf(S.design::proactiveTitle)),
+        SettingsSearchEntry("proactive_diag", Page(SettingsPage.ProactiveDiag), S.design::proactiveDiagTitle, listOf(ADVANCED, S.settings::developer), SettingsRequirement.Developer),
+        SettingsSearchEntry("messaging_channels", Page(SettingsPage.MessagingChannels), S.design::messagingChannelsTitle, emptyList()),
+        SettingsSearchEntry("telegram", Page(SettingsPage.Telegram), S.design::telegramTitle, listOf(S.design::messagingChannelsTitle)),
+        SettingsSearchEntry("discord", Page(SettingsPage.Discord), S.design::discordTitle, listOf(S.design::messagingChannelsTitle)),
+        SettingsSearchEntry("slack", Page(SettingsPage.Slack), S.design::slackTitle, listOf(S.design::messagingChannelsTitle)),
 
-        pageItem(SettingsPage.PhoneOps, SettingsFocusKey.OPERATING_PACE, R.string.settings_pace, listOf(DeviceR.string.settings_phone_ops, R.string.phone_ops_group_work)),
-        SettingsSearchEntry("app_pace", Page(SettingsPage.AppPace), R.string.settings_pace_per_app, listOf(DeviceR.string.settings_phone_ops, R.string.settings_pace)),
+        pageItem(SettingsPage.PhoneOps, SettingsFocusKey.OPERATING_PACE, S.settings::pace, listOf(S.device::settingsPhoneOps, S.settings::phoneOpsGroupWork)),
+        SettingsSearchEntry("app_pace", Page(SettingsPage.AppPace), S.settings::pacePerApp, listOf(S.device::settingsPhoneOps, S.settings::pace)),
 
-        SettingsSearchEntry("capsule", Page(SettingsPage.Capsule), DesignR.string.capsule_settings_title, emptyList()),
-        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_IDLE_OPACITY, DesignR.string.capsule_idle_opacity, listOf(DesignR.string.capsule_settings_title)),
-        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_CARD_SIZE, DesignR.string.capsule_card_size, listOf(DesignR.string.capsule_settings_title)),
-        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_HIDE_AT_EDGE, DesignR.string.capsule_hide_at_edge, listOf(DesignR.string.capsule_settings_title)),
-        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_HIDE_FULLSCREEN, DesignR.string.capsule_hide_fullscreen, listOf(DesignR.string.capsule_settings_title)),
-        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_QUICK_SETTINGS, DesignR.string.capsule_tile_enabled, listOf(DesignR.string.capsule_settings_title)),
-        SettingsSearchEntry("capsule_entries", Page(SettingsPage.CapsuleEntries), DesignR.string.capsule_entries_title, listOf(DesignR.string.capsule_settings_title)),
-        pageItem(SettingsPage.CapsuleEntries, SettingsFocusKey.CAPSULE_HOLD_TO_TALK, DesignR.string.capsule_entries_hold_to_talk, listOf(DesignR.string.capsule_settings_title, DesignR.string.capsule_entries_title)),
+        SettingsSearchEntry("capsule", Page(SettingsPage.Capsule), S.design::capsuleSettingsTitle, emptyList()),
+        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_IDLE_OPACITY, S.design::capsuleIdleOpacity, listOf(S.design::capsuleSettingsTitle)),
+        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_CARD_SIZE, S.design::capsuleCardSize, listOf(S.design::capsuleSettingsTitle)),
+        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_HIDE_AT_EDGE, S.design::capsuleHideAtEdge, listOf(S.design::capsuleSettingsTitle)),
+        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_HIDE_FULLSCREEN, S.design::capsuleHideFullscreen, listOf(S.design::capsuleSettingsTitle)),
+        pageItem(SettingsPage.Capsule, SettingsFocusKey.CAPSULE_QUICK_SETTINGS, S.design::capsuleTileEnabled, listOf(S.design::capsuleSettingsTitle)),
+        SettingsSearchEntry("capsule_entries", Page(SettingsPage.CapsuleEntries), S.design::capsuleEntriesTitle, listOf(S.design::capsuleSettingsTitle)),
+        pageItem(SettingsPage.CapsuleEntries, SettingsFocusKey.CAPSULE_HOLD_TO_TALK, S.design::capsuleEntriesHoldToTalk, listOf(S.design::capsuleSettingsTitle, S.design::capsuleEntriesTitle)),
 
-        SettingsSearchEntry("language", Page(SettingsPage.Language), R.string.settings_language_appearance, emptyList()),
+        SettingsSearchEntry("language", Page(SettingsPage.Language), S.settings::languageAppearance, emptyList()),
         pageItem(
             SettingsPage.Language,
             SettingsFocusKey.APPEARANCE,
-            R.string.appearance_group,
-            listOf(R.string.settings_language_appearance),
-            aliases = listOf(R.string.appearance_light, R.string.appearance_dark),
+            S.settings::appearanceGroup,
+            listOf(S.settings::languageAppearance),
+            aliases = listOf(S.settings::appearanceLight, S.settings::appearanceDark),
         ),
-        pageItem(SettingsPage.Language, SettingsFocusKey.ACCENT_COLOR, R.string.accent_group, listOf(R.string.settings_language_appearance)),
-        pageItem(SettingsPage.Language, SettingsFocusKey.BACKGROUND_SKIN, R.string.skin_group, listOf(R.string.settings_language_appearance)),
-        pageItem(SettingsPage.Language, SettingsFocusKey.CUSTOM_LOGO, R.string.logo_group, listOf(R.string.settings_language_appearance)),
-        pageItem(SettingsPage.Language, SettingsFocusKey.APP_LANGUAGE, R.string.language_title, listOf(R.string.settings_language_appearance)),
+        pageItem(SettingsPage.Language, SettingsFocusKey.ACCENT_COLOR, S.settings::accentGroup, listOf(S.settings::languageAppearance)),
+        pageItem(SettingsPage.Language, SettingsFocusKey.BACKGROUND_SKIN, S.settings::skinGroup, listOf(S.settings::languageAppearance)),
+        pageItem(SettingsPage.Language, SettingsFocusKey.CUSTOM_LOGO, S.settings::logoGroup, listOf(S.settings::languageAppearance)),
+        pageItem(SettingsPage.Language, SettingsFocusKey.APP_LANGUAGE, S.settings::languageTitle, listOf(S.settings::languageAppearance)),
 
-        SettingsSearchEntry("personas", SettingsDestination.Personas, DesignR.string.persona_title, emptyList(), SettingsRequirement.Personas),
+        SettingsSearchEntry("personas", SettingsDestination.Personas, S.design::personaTitle, emptyList(), SettingsRequirement.Personas),
 
-        SettingsSearchEntry("backup", Page(SettingsPage.Backup), DesignR.string.backup_title, emptyList()),
+        SettingsSearchEntry("backup", Page(SettingsPage.Backup), S.design::backupTitle, emptyList()),
 
         SettingsSearchEntry("advanced", Page(SettingsPage.Advanced), ADVANCED, emptyList()),
-        SettingsSearchEntry("computer_access", Page(SettingsPage.ComputerAccess), DesignR.string.mcp_title, emptyList()),
-        SettingsSearchEntry("mcp_servers", Page(SettingsPage.McpServers), DesignR.string.mcp_servers_title, emptyList(), SettingsRequirement.McpServers),
-        SettingsSearchEntry("skills", SettingsDestination.Skills, DesignR.string.memory_skills, emptyList(), SettingsRequirement.Memory),
-        SettingsSearchEntry("memory", SettingsDestination.Memory, DesignR.string.memory_memory, emptyList(), SettingsRequirement.Memory),
-        SettingsSearchEntry("plugins", Page(SettingsPage.Plugins), DesignR.string.plugins_title, listOf(ADVANCED, R.string.settings_extensions)),
-        SettingsSearchEntry("root", Page(SettingsPage.Root), DeviceR.string.phone_root_group, listOf(ADVANCED, R.string.settings_extensions), SettingsRequirement.Root),
-        SettingsSearchEntry("env_vars", Page(SettingsPage.EnvVars), DesignR.string.env_vars_title, listOf(ADVANCED, R.string.settings_extensions, DesignR.string.plugins_title)),
-        SettingsSearchEntry("proxy", SettingsDestination.Proxy, R.string.net_proxy, listOf(ADVANCED, R.string.settings_advanced_other)),
+        SettingsSearchEntry("computer_access", Page(SettingsPage.ComputerAccess), S.design::mcpTitle, emptyList()),
+        SettingsSearchEntry("mcp_servers", Page(SettingsPage.McpServers), S.design::mcpServersTitle, emptyList(), SettingsRequirement.McpServers),
+        SettingsSearchEntry("skills", SettingsDestination.Skills, S.design::memorySkills, emptyList(), SettingsRequirement.Memory),
+        SettingsSearchEntry("memory", SettingsDestination.Memory, S.design::memoryMemory, emptyList(), SettingsRequirement.Memory),
+        SettingsSearchEntry("plugins", Page(SettingsPage.Plugins), S.design::pluginsTitle, listOf(ADVANCED, S.settings::extensions)),
+        SettingsSearchEntry("root", Page(SettingsPage.Root), S.device::phoneRootGroup, listOf(ADVANCED, S.settings::extensions), SettingsRequirement.Root),
+        SettingsSearchEntry("env_vars", Page(SettingsPage.EnvVars), S.design::envVarsTitle, listOf(ADVANCED, S.settings::extensions, S.design::pluginsTitle)),
+        SettingsSearchEntry("proxy", SettingsDestination.Proxy, S.settings::netProxy, listOf(ADVANCED, S.settings::advancedOther)),
         SettingsSearchEntry(
-            "sandbox", Page(SettingsPage.Sandbox), R.string.settings_sandbox, listOf(ADVANCED, R.string.settings_extensions), SettingsRequirement.Sandbox,
-            aliases = listOf(R.string.settings_sandbox_aliases),
+            "sandbox", Page(SettingsPage.Sandbox), S.settings::sandbox, listOf(ADVANCED, S.settings::extensions), SettingsRequirement.Sandbox,
+            aliases = listOf(S.settings::sandboxAliases),
         ),
-        pageItem(SettingsPage.Sandbox, SettingsFocusKey.SANDBOX_NETWORK, R.string.sandbox_network, listOf(ADVANCED, R.string.settings_sandbox), SettingsRequirement.Sandbox),
-        pageItem(SettingsPage.Sandbox, SettingsFocusKey.SANDBOX_USAGE, R.string.sandbox_usage, listOf(ADVANCED, R.string.settings_sandbox), SettingsRequirement.Sandbox),
-        pageItem(SettingsPage.Sandbox, SettingsFocusKey.SANDBOX_RESET, R.string.sandbox_reset, listOf(ADVANCED, R.string.settings_sandbox), SettingsRequirement.Sandbox),
-        SettingsSearchEntry("self_check", Page(SettingsPage.SelfCheck), DesignR.string.selfcheck_title, listOf(DeviceR.string.settings_phone_ops), SettingsRequirement.Recovery),
-        SettingsSearchEntry("developer", Page(SettingsPage.Developer), R.string.settings_developer, listOf(ADVANCED, R.string.settings_advanced_other), SettingsRequirement.Developer),
-        SettingsSearchEntry("run_stats", Page(SettingsPage.RunStats), DesignR.string.metrics_title, listOf(ADVANCED, R.string.settings_developer), SettingsRequirement.Developer),
+        pageItem(SettingsPage.Sandbox, SettingsFocusKey.SANDBOX_NETWORK, S.settings::sandboxNetwork, listOf(ADVANCED, S.settings::sandbox), SettingsRequirement.Sandbox),
+        pageItem(SettingsPage.Sandbox, SettingsFocusKey.SANDBOX_USAGE, S.settings::sandboxUsage, listOf(ADVANCED, S.settings::sandbox), SettingsRequirement.Sandbox),
+        pageItem(SettingsPage.Sandbox, SettingsFocusKey.SANDBOX_RESET, S.settings::sandboxReset, listOf(ADVANCED, S.settings::sandbox), SettingsRequirement.Sandbox),
+        SettingsSearchEntry("self_check", Page(SettingsPage.SelfCheck), S.design::selfcheckTitle, listOf(S.device::settingsPhoneOps), SettingsRequirement.Recovery),
+        SettingsSearchEntry("developer", Page(SettingsPage.Developer), S.settings::developer, listOf(ADVANCED, S.settings::advancedOther), SettingsRequirement.Developer),
+        SettingsSearchEntry("run_stats", Page(SettingsPage.RunStats), S.design::metricsTitle, listOf(ADVANCED, S.settings::developer), SettingsRequirement.Developer),
 
-        SettingsSearchEntry("about", SettingsDestination.About, DesignR.string.settings_about, emptyList()),
+        SettingsSearchEntry("about", SettingsDestination.About, S.design::settingsAbout, emptyList()),
 
-        SettingsSearchEntry("plans", SettingsDestination.Plans, DesignR.string.drawer_plans, listOf(SIDEBAR)),
-        SettingsSearchEntry("miniapps", SettingsDestination.MiniApps, DesignR.string.miniapp_flag_title, listOf(SIDEBAR)),
-        SettingsSearchEntry("files", SettingsDestination.Files, DesignR.string.file_library_title, listOf(SIDEBAR)),
-        SettingsSearchEntry("recommendations", Page(SettingsPage.Recommendations), DesignR.string.recommendations_title, listOf(SIDEBAR)),
+        SettingsSearchEntry("plans", SettingsDestination.Plans, S.design::drawerPlans, listOf(SIDEBAR)),
+        SettingsSearchEntry("miniapps", SettingsDestination.MiniApps, S.design::miniappFlagTitle, listOf(SIDEBAR)),
+        SettingsSearchEntry("files", SettingsDestination.Files, S.design::fileLibraryTitle, listOf(SIDEBAR)),
+        SettingsSearchEntry("recommendations", Page(SettingsPage.Recommendations), S.design::recommendationsTitle, listOf(SIDEBAR)),
     )
 
     
@@ -136,9 +137,9 @@ internal object SettingsSearchIndex {
         entries.filter { e -> e.requires.let { it == null || it in have } }
 
     
-    fun resolve(entries: List<SettingsSearchEntry>, text: (Int) -> String): List<SettingsSearchItem> =
+    fun resolve(entries: List<SettingsSearchEntry>): List<SettingsSearchItem> =
         entries.map { e ->
-            SettingsSearchItem(e, text(e.title), e.path.joinToString(PATH_SEPARATOR) { text(it) }, e.aliases.map(text))
+            SettingsSearchItem(e, e.title(), e.path.joinToString(PATH_SEPARATOR) { it() }, e.aliases.map { it() })
         }
 
     private const val PATH_SEPARATOR = " › "

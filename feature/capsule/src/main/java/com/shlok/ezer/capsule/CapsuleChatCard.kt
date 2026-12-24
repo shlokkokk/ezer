@@ -1,8 +1,5 @@
 package com.shlok.ezer.capsule
 
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.feature.capsule.R
-import com.shlok.ezer.i18n.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -62,6 +59,9 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.capsule
+import com.shlok.ezer.strings.design
 
 @Composable
 internal fun ChatCard(
@@ -90,14 +90,14 @@ internal fun ChatCard(
 @Composable
 private fun TeachShelf(onTeach: () -> Unit, onVoiceChat: () -> Unit) {
     var open by remember { mutableStateOf(false) }
-    val name = tr(DesignR.string.teach_menu)
-    val expandLabel = tr(R.string.teach_shelf_expand)
-    val collapseLabel = tr(R.string.teach_shelf_collapse)
+    val name = S.design.teachMenu
+    val expandLabel = S.capsule.teachShelfExpand
+    val collapseLabel = S.capsule.teachShelfCollapse
     val action = if (open) collapseLabel else expandLabel
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         if (open) Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             TextLink(name, onClick = onTeach)
-            TextLink(tr(DesignR.string.voicecall_menu), onClick = onVoiceChat)
+            TextLink(S.design.voicecallMenu, onClick = onVoiceChat)
         }
         Box(
             Modifier.testTag("capsule-teach-shelf").widthIn(min = 48.dp).height(28.dp).clip(EzerShapes.Pill)
@@ -207,7 +207,7 @@ internal fun ThreadList(thread: ChatThread, conversationId: String?, actions: Ca
                         MarkdownText(item.text, Body.copy(color = c.ink), Modifier.fillMaxWidth().padding(bottom = 8.dp), streaming = item.streaming)
                     } else Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
                         MarkdownText(item.text, Body.copy(color = c.ink2), Modifier.fillMaxWidth(), streaming = false)
-                        Text(tr(R.string.steer_interrupted_reply), Modifier.padding(top = 2.dp), style = Sub, color = c.ink3)
+                        Text(S.capsule.steerInterruptedReply, Modifier.padding(top = 2.dp), style = Sub, color = c.ink3)
                     }
                 }
             }

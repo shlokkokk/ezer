@@ -7,13 +7,13 @@ import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.run.RunOrigin
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 
 class TaskChipLabelTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
     private val running = TaskState.Running(3, "private note", reason = "private reason")
     private val stage = TaskStage(1, 3, "buy", "Rail · buy tickets")
     private fun label(state: TaskState) = taskChip(RunOrigin.Ui, state, stage)

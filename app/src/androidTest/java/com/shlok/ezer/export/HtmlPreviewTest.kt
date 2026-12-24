@@ -10,7 +10,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.shlok.ezer.feature.tools.R as ToolsR
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -21,6 +20,8 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import java.io.File
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.tools
 
 @Suppress("DEPRECATION")
 @RunWith(AndroidJUnit4::class)
@@ -120,7 +121,7 @@ class HtmlPreviewTest {
         }
         compose.waitForIdle()
 
-        compose.onNodeWithText(context.getString(ToolsR.string.export_close)).performClick()
+        compose.onNodeWithText(S.tools.exportClose).performClick()
         compose.waitForIdle()
 
         assertFalse(directory.exists())
@@ -133,8 +134,8 @@ class HtmlPreviewTest {
         compose.setContent { ExportPreviewDialog(preview, "pdf") {} }
         compose.waitForIdle()
 
-        compose.onNodeWithText(context.getString(ToolsR.string.export_format_pdf)).assertExists()
-        compose.onNodeWithText(context.getString(ToolsR.string.export_format_html)).assertDoesNotExist()
+        compose.onNodeWithText(S.tools.exportFormatPdf).assertExists()
+        compose.onNodeWithText(S.tools.exportFormatHtml).assertDoesNotExist()
     }
 
     private fun newSession(): HtmlPreviewSession {

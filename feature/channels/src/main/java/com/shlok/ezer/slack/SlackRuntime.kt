@@ -1,9 +1,7 @@
 package com.shlok.ezer.slack
 
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.diag.EzerLog
 import android.content.Context
-import com.shlok.ezer.feature.channels.R
 import com.shlok.ezer.channel.ChannelConnectionState
 import com.shlok.ezer.channel.ChannelLinkRuntime
 import com.shlok.ezer.core.cap.slack.SlackApi
@@ -15,7 +13,6 @@ import com.shlok.ezer.core.cap.slack.SlackSocketDisabledException
 import com.shlok.ezer.core.run.ChannelPairing
 import com.shlok.ezer.core.net.NetProxy
 import com.shlok.ezer.core.run.ChannelPeer
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.contracts.AttachmentRules
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -30,6 +27,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.channels
 
 data class SlackPairingSession(
     val code: String,
@@ -57,7 +57,7 @@ class SlackRuntime(
         store = store,
         images = androidSlackImages(context, api) { AttachmentRules.MAX_BYTES },
         imageDownloadLimit = { AttachmentRules.MAX_BYTES },
-        imageFailureText = { tr(R.string.slack_image_download_failed) },
+        imageFailureText = { S.channels.slackImageDownloadFailed },
         activeAsk = ::activeAsk,
         reportImageFailure = ::reportNotice,
     )
@@ -66,7 +66,7 @@ class SlackRuntime(
 
     override val service = SlackService::class.java
     override val remoteUnlock = true
-    override val titleRes = DesignR.string.slack_title
+    override val title get() = S.design.slackTitle
     override fun canUnlock(peer: ChannelPeer) = store.canUnlock(peer)
     override val groups get() = store.groups
 

@@ -1,10 +1,5 @@
 package com.shlok.ezer.memory.ui
 
-import com.shlok.ezer.feature.memory.R
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.platform.R as PlatformR
-import com.shlok.ezer.i18n.tr
-import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import androidx.compose.ui.platform.LocalContext
 import com.shlok.ezer.ui.components.keepsKeyboard
@@ -55,6 +50,10 @@ import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.memory.ui.SkillRow
 import com.shlok.ezer.memory.ui.SkillsUi
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.memory
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.platform
 
 @Composable
 internal fun SkillsSection(
@@ -70,14 +69,14 @@ internal fun SkillsSection(
     val scope = rememberCoroutineScope()
     fun toggle(id: String) { viewing = if (viewing == id) null else id }
 
-    GroupLabel(stringResource(R.string.skills_mine))
+    GroupLabel(S.memory.skillsMine)
     GroupCard {
-        if (ui.installed.isEmpty()) EmptyNote(stringResource(R.string.skills_empty))
+        if (ui.installed.isEmpty()) EmptyNote(S.memory.skillsEmpty)
         ui.installed.forEachIndexed { i, s ->
-            val state = when { s.suspended -> stringResource(R.string.skills_suspended); s.trial -> stringResource(R.string.skills_trial); else -> null }
-            val detail = listOfNotNull(stringResource(R.string.skills_user_created).takeIf { s.userCreated },
-                s.origin?.let { stringResource(R.string.skill_import_from, it) } ?: stringResource(R.string.skills_imported).takeIf { s.imported },
-                stringResource(R.string.skill_import_edited).takeIf { s.edited }, state, s.recent.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.skills_recent, it.joinToString(" · ")) }).joinToString(" · ")
+            val state = when { s.suspended -> S.memory.skillsSuspended; s.trial -> S.memory.skillsTrial; else -> null }
+            val detail = listOfNotNull(S.memory.skillsUserCreated.takeIf { s.userCreated },
+                s.origin?.let { S.memory.skillImportFrom(source = it) } ?: S.memory.skillsImported.takeIf { s.imported },
+                S.memory.skillImportEdited.takeIf { s.edited }, state, s.recent.takeIf { it.isNotEmpty() }?.let { S.memory.skillsRecent(skills = it.joinToString(" · ")) }).joinToString(" · ")
             Column(Modifier.testTag("skill-row")) {
                 ListRow(null, s.display, s.description.ifBlank { null }, first = i == 0, detail = detail, onClick = { acting = s }) {
                     EzerSwitch(!s.suspended, { on -> if (on) vm.restoreSkill(s.name) else vm.suspendSkill(s.name) })
@@ -86,10 +85,10 @@ internal fun SkillsSection(
             }
         }
         onTeach?.let {
-            ListRow(EzerIcons.Hand, stringResource(DesignR.string.teach_title), stringResource(R.string.skills_teach_sub),
+            ListRow(EzerIcons.Hand, S.design.teachTitle, S.memory.skillsTeachSub,
                 onClick = it, modifier = Modifier.testTag("skills-teach")) { RowChevron() }
         }
-        ListRow(EzerIcons.Plus, stringResource(R.string.skills_import), titleColor = EzerTheme.colors.ink, tone = TileTone.Accent, onClick = onImport,
+        ListRow(EzerIcons.Plus, S.memory.skillsImport, titleColor = EzerTheme.colors.ink, tone = TileTone.Accent, onClick = onImport,
             modifier = Modifier.testTag("skills-import")) { RowChevron() }
     }
 
@@ -97,9 +96,9 @@ internal fun SkillsSection(
         ActionSheet(
             s.display,
             listOfNotNull(
-                SheetAction(if (viewing == s.id) stringResource(R.string.skills_hide_full) else stringResource(R.string.skills_view_full)) { toggle(s.id) },
-                SheetAction(stringResource(R.string.skills_edit_full)) { editingSkill = s },
-                SheetAction(stringResource(DesignR.string.share)) {
+                SheetAction(if (viewing == s.id) S.memory.skillsHideFull else S.memory.skillsViewFull) { toggle(s.id) },
+                SheetAction(S.memory.skillsEditFull) { editingSkill = s },
+                SheetAction(S.design.share) {
                     if (!s.standard) {
                         val send = Intent(Intent.ACTION_SEND).setType("text/plain")
                             .putExtra(Intent.EXTRA_SUBJECT, s.display).putExtra(Intent.EXTRA_TEXT, SkillImport.shareable(s.markdown))
@@ -119,9 +118,9 @@ internal fun SkillsSection(
                         }
                     }
                 },
-                if (s.canUpdate) SheetAction(stringResource(R.string.skill_check_update)) { updating = s } else null,
-                if (s.canRestore) SheetAction(stringResource(R.string.skills_restore_prev)) { vm.restorePreviousSkill(s.name) } else null,
-                SheetAction(stringResource(PlatformR.string.confirm_delete), destructive = true) { vm.deleteSkill(s.name) },
+                if (s.canUpdate) SheetAction(S.memory.skillCheckUpdate) { updating = s } else null,
+                if (s.canRestore) SheetAction(S.memory.skillsRestorePrev) { vm.restorePreviousSkill(s.name) } else null,
+                SheetAction(S.platform.confirmDelete, destructive = true) { vm.deleteSkill(s.name) },
             ),
             onDismiss = { acting = null },
         )
@@ -134,7 +133,7 @@ internal fun SkillsSection(
         var problem by remember(sk.name) { mutableStateOf<String?>(null) }
         EzerDialog(
             onDismissRequest = { editingSkill = null },
-            title = { Text(stringResource(R.string.skills_edit_full)) },
+            title = { Text(S.memory.skillsEditFull) },
             text = {
                 KeyboardDismissArea {
                     Column {
@@ -145,10 +144,10 @@ internal fun SkillsSection(
             },
             confirmButton = {
                 TextButton({ problem = vm.editSkill(sk.name, text); if (problem == null) editingSkill = null }, enabled = text.isNotBlank()) {
-                    Text(stringResource(DesignR.string.save))
+                    Text(S.design.save)
                 }
             },
-            dismissButton = { TextButton({ editingSkill = null }) { Text(stringResource(DesignR.string.cancel)) } },
+            dismissButton = { TextButton({ editingSkill = null }) { Text(S.design.cancel) } },
         )
     }
 }
@@ -157,9 +156,9 @@ internal fun SkillsSection(
 private fun SkillBody(r: SkillRow, expanded: Boolean) = ChangesAndText(r.changedLines, expanded) {
     val body = remember(r.markdown) { if (r.standard) SkillMeta.of(r.markdown).body.ifBlank { r.markdown } else skillPreviewBody(r.markdown) }
     val notes = listOfNotNull(
-        r.origin?.let { stringResource(R.string.skill_import_from, it) },
-        r.files.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.skill_import_files) + ": " + it.take(20).joinToString(", ") + if (it.size > 20) " …" else "" },
-        r.fixes.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.skill_import_fixes) + ": " + it.joinToString(", ", transform = ::fixLabel) },
+        r.origin?.let { S.memory.skillImportFrom(source = it) },
+        r.files.takeIf { it.isNotEmpty() }?.let { S.memory.skillImportFiles + ": " + it.take(20).joinToString(", ") + if (it.size > 20) " …" else "" },
+        r.fixes.takeIf { it.isNotEmpty() }?.let { S.memory.skillImportFixes + ": " + it.joinToString(", ", transform = ::fixLabel) },
     )
     notes.forEach { Text(it, Modifier.padding(top = 4.dp), style = EzerType.Hint, color = EzerTheme.colors.ink3) }
     SkillReadingView(body)
@@ -176,27 +175,27 @@ private fun UpdateDialog(vm: MemoryViewModel, row: SkillRow, onDone: () -> Unit)
         } catch (e: CancellationException) {
             throw e
         } catch (e: IllegalArgumentException) {
-            tr(R.string.skill_import_unsupported)
+            S.memory.skillImportUnsupported
         } catch (e: IOException) {
-            tr(R.string.skill_import_failed, e.message ?: e.javaClass.simpleName)
+            S.memory.skillImportFailed(reason = e.message ?: e.javaClass.simpleName)
         }
     }
     val update = state as? SkillImportFlow.Update
     EzerDialog(
         onDismissRequest = onDone,
-        title = { Text(stringResource(R.string.skill_check_update)) },
+        title = { Text(S.memory.skillCheckUpdate) },
         text = {
             Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                 when (val st = state) {
-                    null -> Text(stringResource(DesignR.string.loading), style = EzerType.Body)
-                    false -> Text(stringResource(R.string.skill_update_none), style = EzerType.Body)
+                    null -> Text(S.design.loading, style = EzerType.Body)
+                    false -> Text(S.memory.skillUpdateNone, style = EzerType.Body)
                     is String -> Text(st, style = EzerType.Body, color = EzerTheme.colors.bad)
                     is SkillImportFlow.Update -> {
-                        Text(stringResource(R.string.skill_update_available), style = EzerType.Hint, color = EzerTheme.colors.ink3)
+                        Text(S.memory.skillUpdateAvailable, style = EzerType.Hint, color = EzerTheme.colors.ink3)
                         st.changed.take(200).forEach { Text(it, style = EzerType.Hint, color = if (it.startsWith("+")) EzerTheme.colors.ok else EzerTheme.colors.bad) }
-                        if (st.files.isNotEmpty()) Text(stringResource(R.string.skill_update_files, st.files.take(30).joinToString(", ")),
+                        if (st.files.isNotEmpty()) Text(S.memory.skillUpdateFiles(files = st.files.take(30).joinToString(", ")),
                             Modifier.padding(top = 6.dp), style = EzerType.Hint, color = EzerTheme.colors.ink2)
-                        if (row.edited) Text(stringResource(R.string.skill_update_overwrites), Modifier.padding(top = 6.dp), style = EzerType.Hint, color = EzerTheme.colors.warn)
+                        if (row.edited) Text(S.memory.skillUpdateOverwrites, Modifier.padding(top = 6.dp), style = EzerType.Hint, color = EzerTheme.colors.warn)
                     }
                 }
             }
@@ -206,13 +205,13 @@ private fun UpdateDialog(vm: MemoryViewModel, row: SkillRow, onDone: () -> Unit)
                 scope.launch {
                     withContext(Dispatchers.IO) { vm.skill(row.name)?.let { flow.applyUpdate(it, update) } }
                     vm.importedSkills(0)
-                    vm.say(tr(R.string.skill_update_done))
+                    vm.say(S.memory.skillUpdateDone)
                     onDone()
                 }
-            }) { Text(stringResource(R.string.skill_update_apply)) }
-            else TextButton(onDone) { Text(stringResource(DesignR.string.ok_yes)) }
+            }) { Text(S.memory.skillUpdateApply) }
+            else TextButton(onDone) { Text(S.design.okYes) }
         },
-        dismissButton = { if (update != null) TextButton(onDone) { Text(stringResource(DesignR.string.cancel)) } },
+        dismissButton = { if (update != null) TextButton(onDone) { Text(S.design.cancel) } },
     )
 }
 
@@ -228,7 +227,7 @@ private fun ChangesAndText(changed: List<String>, expanded: Boolean, content: @C
     if (changed.isEmpty() && !expanded) return
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
         if (changed.isNotEmpty()) {
-            Text(stringResource(R.string.skills_changed_lines), style = EzerType.Hint, color = c.ink3)
+            Text(S.memory.skillsChangedLines, style = EzerType.Hint, color = c.ink3)
             changed.forEach { Text(it, style = EzerType.Hint, color = if (it.startsWith("+")) c.ok else c.bad) }
         }
         if (expanded) content()

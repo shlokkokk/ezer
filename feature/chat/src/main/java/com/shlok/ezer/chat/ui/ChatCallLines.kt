@@ -13,14 +13,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.chat.R
 import com.shlok.ezer.chat.ConversationCall
 import com.shlok.ezer.i18n.callTime
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 
 internal fun LazyListScope.callMarkRows(marks: List<CallMark>, highlightKey: String?, reduceMotion: Boolean) {
     marks.forEach { mark ->
@@ -35,11 +35,11 @@ private fun CallMarkLine(mark: CallMark, highlighted: Boolean, reduceMotion: Boo
     val call = mark.call
     val duration = ChatCopy.clock(call.durationMs ?: 0L)
     val text = when (mark) {
-        is CallMark.Start -> stringResource(R.string.voicecall_log_start, callTime(context, call.startMs))
+        is CallMark.Start -> S.chat.voicecallLogStart(time = callTime(context, call.startMs))
         is CallMark.End ->
-            if (call.endReason == ConversationCall.END_IDLE) stringResource(R.string.voicecall_log_end_idle, duration)
-            else stringResource(R.string.voicecall_log_end, duration)
-        is CallMark.Silent -> stringResource(R.string.voicecall_log_silent, duration)
+            if (call.endReason == ConversationCall.END_IDLE) S.chat.voicecallLogEndIdle(duration = duration)
+            else S.chat.voicecallLogEnd(duration = duration)
+        is CallMark.Silent -> S.chat.voicecallLogSilent(duration = duration)
     }
     JumpHighlight(highlighted, reduceMotion) {
         Row(

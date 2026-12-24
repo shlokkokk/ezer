@@ -81,7 +81,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -95,9 +94,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.shlok.ezer.feature.tools.R
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.platform.FileViewer
 import com.shlok.ezer.platform.ViewerKind
 import com.shlok.ezer.ui.FindHighlight
@@ -128,6 +124,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.tools
 
 private const val TEXT_CAP = 1 shl 20
 
@@ -167,18 +166,18 @@ fun FileViewerScreen(uri: Uri, name: String, kind: ViewerKind?, onBack: () -> Un
 
     PageBackground {
         Column(Modifier.fillMaxSize().imePadding()) {
-            TopBar(name, EzerIcons.Back, onBack, stringResource(DesignR.string.back), right = {
+            TopBar(name, EzerIcons.Back, onBack, S.design.back, right = {
                 if (text != null) {
-                    BarIconButton(EzerIcons.Search, stringResource(R.string.viewer_find), {
+                    BarIconButton(EzerIcons.Search, S.tools.viewerFind, {
                         if (find.active) closeFind() else find.open()
                     })
-                    BarIconButton(EzerIcons.Copy, stringResource(R.string.viewer_copy), { copyText(context, name, text, truncated) })
+                    BarIconButton(EzerIcons.Copy, S.tools.viewerCopy, { copyText(context, name, text, truncated) })
                 }
                 if (com.shlok.ezer.chat.KeptFiles.isKept(context, uri)) {
-                    BarIconButton(EzerIcons.Download, stringResource(R.string.viewer_save_to_phone), { saveToPhone(context, uri, name) })
+                    BarIconButton(EzerIcons.Download, S.tools.viewerSaveToPhone, { saveToPhone(context, uri, name) })
                 }
-                BarIconButton(EzerIcons.Share, stringResource(DesignR.string.share), { FileViewer.share(context, uri, name) })
-                BarIconButton(EzerIcons.External, stringResource(R.string.viewer_open_elsewhere), openElsewhere)
+                BarIconButton(EzerIcons.Share, S.design.share, { FileViewer.share(context, uri, name) })
+                BarIconButton(EzerIcons.External, S.tools.viewerOpenElsewhere, openElsewhere)
             })
             if (find.active && text != null) {
                 ViewerFindBar(find, onQuery = find::updateQuery, onClose = closeFind)
@@ -186,11 +185,11 @@ fun FileViewerScreen(uri: Uri, name: String, kind: ViewerKind?, onBack: () -> Un
             Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
                 val result = loaded
                 when (kind) {
-                    null -> Failure(stringResource(R.string.viewer_unsupported), openElsewhere, Modifier.testTag("viewer.unsupported"))
+                    null -> Failure(S.tools.viewerUnsupported, openElsewhere, Modifier.testTag("viewer.unsupported"))
                     ViewerKind.Pdf -> PdfView(uri, openElsewhere)
                     else -> when {
                         result == null -> Loading()
-                        result.isFailure -> Failure(stringResource(R.string.viewer_read_error), openElsewhere)
+                        result.isFailure -> Failure(S.tools.viewerReadError, openElsewhere)
                         else -> when (val l = result.getOrThrow()) {
                             is Loaded.Html -> HtmlView(l.html)
                             is Loaded.Picture -> PictureView(l.bitmap)
@@ -239,11 +238,11 @@ private fun copyText(context: Context, name: String, text: String, truncated: Bo
         context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(name, text))
     }.isSuccess
     val message = when {
-        !copied -> R.string.viewer_copy_failed
-        truncated -> R.string.viewer_copied_part
-        else -> R.string.viewer_copied
+        !copied -> S.tools.viewerCopyFailed
+        truncated -> S.tools.viewerCopiedPart
+        else -> S.tools.viewerCopied
     }
-    context.showNotice(context.getString(message))
+    context.showNotice(message)
 }
 
 @Composable
@@ -269,7 +268,7 @@ private fun ViewerFindBar(find: FindState, onQuery: (String) -> Unit, onClose: (
             Icon(EzerIcons.Search, null, Modifier.size(16.dp), tint = c.ink3)
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                 if (text.isEmpty()) {
-                    Text(stringResource(R.string.viewer_find_hint), style = EzerType.Body, color = c.ink3, maxLines = 1)
+                    Text(S.tools.viewerFindHint, style = EzerType.Body, color = c.ink3, maxLines = 1)
                 }
                 BasicTextField(
                     text, { text = it },
@@ -284,7 +283,7 @@ private fun ViewerFindBar(find: FindState, onQuery: (String) -> Unit, onClose: (
         }
         val count = when {
             find.query.isEmpty() -> ""
-            find.count == 0 -> stringResource(R.string.viewer_find_no_matches)
+            find.count == 0 -> S.tools.viewerFindNoMatches
             find.more -> "${find.index + 1}/${find.count}+"
             else -> "${find.index + 1}/${find.count}"
         }
@@ -294,9 +293,9 @@ private fun ViewerFindBar(find: FindState, onQuery: (String) -> Unit, onClose: (
                 modifier = Modifier.padding(horizontal = 2.dp).testTag("viewer-find-count"),
             )
         }
-        FindAction(EzerIcons.Back, stringResource(R.string.viewer_find_prev), "viewer-find-prev", find::prev)
-        FindAction(EzerIcons.Forward, stringResource(R.string.viewer_find_next), "viewer-find-next", find::next)
-        FindAction(EzerIcons.Close, stringResource(R.string.viewer_find_close), "viewer-find-close", onClose)
+        FindAction(EzerIcons.Back, S.tools.viewerFindPrev, "viewer-find-prev", find::prev)
+        FindAction(EzerIcons.Forward, S.tools.viewerFindNext, "viewer-find-next", find::next)
+        FindAction(EzerIcons.Close, S.tools.viewerFindClose, "viewer-find-close", onClose)
     }
 }
 
@@ -464,7 +463,7 @@ private fun PdfView(uri: Uri, openElsewhere: () -> Unit) {
     val d = doc
     when {
         d == null -> Loading()
-        d.isFailure -> Failure(stringResource(R.string.viewer_read_error), openElsewhere)
+        d.isFailure -> Failure(S.tools.viewerReadError, openElsewhere)
         else -> PdfPages(d.getOrThrow())
     }
 }
@@ -517,7 +516,7 @@ private fun PdfPage(doc: PdfDoc, index: Int, size: IntSize) {
         }
         bitmap?.let { b ->
             val image = remember(b) { b.asImageBitmap() }
-            Image(image, stringResource(R.string.viewer_page, index + 1), Modifier.fillMaxSize())
+            Image(image, S.tools.viewerPage(number = index + 1), Modifier.fillMaxSize())
         }
     }
 }
@@ -575,19 +574,19 @@ private fun Failure(message: String, openElsewhere: () -> Unit, modifier: Modifi
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(message, style = EzerType.Body, color = EzerTheme.colors.ink2, textAlign = TextAlign.Center)
-        EzerButton(stringResource(R.string.viewer_open_elsewhere), openElsewhere, kind = ButtonKind.Secondary, size = ButtonSize.Medium)
+        EzerButton(S.tools.viewerOpenElsewhere, openElsewhere, kind = ButtonKind.Secondary, size = ButtonSize.Medium)
     }
 }
 
 @Composable
 private fun TruncatedNote(modifier: Modifier = Modifier) {
-    Text(stringResource(R.string.viewer_truncated), modifier, style = EzerType.Caption, color = EzerTheme.colors.ink3)
+    Text(S.tools.viewerTruncated, modifier, style = EzerType.Caption, color = EzerTheme.colors.ink3)
 }
 
 private fun saveToPhone(context: Context, uri: Uri, name: String) {
     val app = context.applicationContext
     kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main).launch {
         val ok = runCatching { com.shlok.ezer.cap.sandbox.ShareExporter(app).exportUri(uri, name) }.isSuccess
-        app.showNotice(tr(if (ok) R.string.viewer_saved_to_phone else R.string.viewer_save_failed))
+        app.showNotice(if (ok) S.tools.viewerSavedToPhone else S.tools.viewerSaveFailed)
     }
 }

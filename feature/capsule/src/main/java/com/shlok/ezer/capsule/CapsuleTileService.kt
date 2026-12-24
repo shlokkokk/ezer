@@ -9,14 +9,14 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.widget.Toast
-import com.shlok.ezer.feature.capsule.R
 import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.capsule.CapsulePrefs
 import com.shlok.ezer.task.TaskService
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.combine
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.capsule
 
 /** System-bound only; changes the existing capsule preference, never system permissions or tasks. */
 class CapsuleTileService : TileService() {
@@ -54,7 +54,7 @@ class CapsuleTileService : TileService() {
         when (CapsuleTilePolicy.action(flags.capsuleMode(), ScreenAccessibility.instance.value != null)) {
             CapsuleTileAction.TurnOff, CapsuleTileAction.TurnOn -> flags.toggleCapsule()
             CapsuleTileAction.OpenApp -> {
-                Toast.makeText(this, tr(R.string.capsule_tile_setup), Toast.LENGTH_LONG).show()
+                Toast.makeText(this, S.capsule.tileSetup, Toast.LENGTH_LONG).show()
                 val intent = TaskService.openAppIntent(this)
                 if (Build.VERSION.SDK_INT >= 34) startActivityAndCollapse(PendingIntent.getActivity(
                     this, 7410, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
@@ -69,14 +69,14 @@ class CapsuleTileService : TileService() {
 
     private fun refresh(mode: CapsuleMode, ready: Boolean) {
         val tile = qsTile ?: return
-        tile.label = tr(R.string.capsule_tile_label)
+        tile.label = S.capsule.tileLabel
         tile.icon = Icon.createWithResource(this, DesignR.drawable.ic_notification)
         tile.state = if (mode != CapsuleMode.Off && ready) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.subtitle = tr(when {
-            mode == CapsuleMode.Off -> R.string.capsule_mode_off
-            !ready -> R.string.capsule_tile_setup
-            mode == CapsuleMode.DuringTasks -> R.string.capsule_mode_tasks
-            else -> R.string.capsule_mode_always
+        tile.subtitle = (when {
+            mode == CapsuleMode.Off -> S.capsule.modeOff
+            !ready -> S.capsule.tileSetup
+            mode == CapsuleMode.DuringTasks -> S.capsule.modeTasks
+            else -> S.capsule.modeAlways
         })
         tile.updateTile()
     }

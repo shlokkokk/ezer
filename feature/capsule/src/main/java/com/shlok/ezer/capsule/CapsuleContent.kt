@@ -1,7 +1,6 @@
 package com.shlok.ezer.capsule
 
 import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.i18n.tr
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
@@ -74,7 +73,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shlok.ezer.feature.capsule.R
-import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.i18n.ScreenCopy
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.EzerButton
@@ -84,6 +82,9 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlin.math.ceil
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.capsule
+import com.shlok.ezer.strings.device
 
 internal val CapsuleShadowRoom = 8.dp
 private val CapsuleHeight = 40.dp
@@ -106,18 +107,18 @@ private val BarDetail = TextStyle(fontSize = 11.5.sp, lineHeight = 15.sp)
 private val CountText = TextStyle(fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.SemiBold)
 
 object CapsuleCopy {
-    val STOP: String get() = tr(R.string.capsule_stop)
-    val EXPAND: String get() = tr(R.string.capsule_expand)
-    val SWAP_SIDE: String get() = tr(R.string.capsule_swap_side)
+    val STOP: String get() = S.capsule.stop
+    val EXPAND: String get() = S.capsule.expand
+    val SWAP_SIDE: String get() = S.capsule.swapSide
     const val IDLE = "Ezer"
 
     
     fun describe(view: CapsuleView.Shown): String = when {
         view.kind == CapsuleKind.Idle -> IDLE
-        view.kind == CapsuleKind.Notice -> tr(R.string.notice_hint_capsule_desc, view.count)
-        view.kind.needsYou -> tr(R.string.capsule_desc_needs, view.text)
-        view.kind == CapsuleKind.Running -> tr(R.string.capsule_desc_running, view.text)
-        view.kind == CapsuleKind.Held || view.kind == CapsuleKind.Cancelled -> tr(R.string.capsule_desc_other, view.text)
+        view.kind == CapsuleKind.Notice -> S.capsule.noticeHintCapsuleDesc(count = view.count)
+        view.kind.needsYou -> S.capsule.descNeeds(state = view.text)
+        view.kind == CapsuleKind.Running -> S.capsule.descRunning(step = view.text)
+        view.kind == CapsuleKind.Held || view.kind == CapsuleKind.Cancelled -> S.capsule.descOther(state = view.text)
         else -> "Ezer ${view.text}"
     }
 }
@@ -547,7 +548,7 @@ private fun TakeoverBar(view: CapsuleView.Shown, onStop: () -> Unit, onHandBack:
         ) {
             Text(CapsuleCopy.STOP, style = CapsuleText.copy(fontWeight = FontWeight.Normal), color = c.ink2, maxLines = 1)
         }
-        EzerButton(stringResource(DeviceR.string.action_hand_back), onHandBack, size = ButtonSize.Small)
+        EzerButton(S.device.actionHandBack, onHandBack, size = ButtonSize.Small)
     }
 }
 

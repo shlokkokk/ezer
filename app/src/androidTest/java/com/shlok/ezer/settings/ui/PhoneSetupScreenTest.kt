@@ -17,7 +17,6 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.shlok.ezer.feature.settings.R as SettingsR
 import com.shlok.ezer.core.device.shell.BuiltinShellFailure
 import com.shlok.ezer.core.device.shell.BuiltinShellFix
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
@@ -33,6 +32,8 @@ import androidx.compose.ui.test.hasText
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.settings
 
 @RunWith(AndroidJUnit4::class)
 class PhoneSetupScreenTest {
@@ -95,7 +96,7 @@ class PhoneSetupScreenTest {
         compose.onNodeWithText(PhoneSetupCopy.step(SetupStep.DeveloperOptions).title).assertDoesNotExist()
         compose.onNodeWithTag("setup-action").performClick()
         compose.onNodeWithTag("setup-more").performClick()
-        compose.onNodeWithText(InstrumentationRegistry.getInstrumentation().targetContext.getString(SettingsR.string.phone_manual)).performClick()
+        compose.onNodeWithText(S.settings.phoneManual).performClick()
         compose.onNodeWithTag("setup-later").performClick()
         assertEquals(listOf("step Accessibility", "manual", "close"), calls)
     }
@@ -115,8 +116,8 @@ class PhoneSetupScreenTest {
         show(a11yFirst.copy(accessibility = true), screen = SetupScreen.Running, progress = AutoProgress(developerOptions = true, computer = true))
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         compose.onNodeWithTag("setup-run-list").assertIsDisplayed()
-        compose.onNodeWithText(ctx.getString(SettingsR.string.phone_run_computer)).assertIsDisplayed()
-        compose.onNodeWithText(ctx.getString(SettingsR.string.phone_run_wireless)).assertDoesNotExist()
+        compose.onNodeWithText(S.settings.phoneRunComputer).assertIsDisplayed()
+        compose.onNodeWithText(S.settings.phoneRunWireless).assertDoesNotExist()
         compose.onNodeWithTag("setup-stop-assist").performClick()
         assertEquals(listOf("manual"), calls)
     }
@@ -231,7 +232,7 @@ class PhoneSetupScreenTest {
     @Test
     fun supportedDeveloperStepOffersAutomaticAndManualRoutes() {
         show(SetupInputs(false, false, BuiltinShellStatus.NotPaired), assistDeveloperOptions = true)
-        val action = InstrumentationRegistry.getInstrumentation().targetContext.getString(SettingsR.string.phone_step_dev_assisted_action)
+        val action = S.settings.phoneStepDevAssistedAction
         compose.onNodeWithText(action).performScrollTo().assertIsDisplayed().performClick()
         compose.onNodeWithTag("setup-dev-manual").performScrollTo().performClick()
         assertEquals(listOf("step DeveloperOptions", "manual developer"), calls)
@@ -288,7 +289,7 @@ class PhoneSetupScreenTest {
     @Test
     fun wirelessStepOffersAssistedPairingWithManualNext() {
         show(SetupInputs(true, false, BuiltinShellStatus.NotPaired), assistPairing = true)
-        val action = InstrumentationRegistry.getInstrumentation().targetContext.getString(SettingsR.string.phone_pair_assisted_action)
+        val action = S.settings.phonePairAssistedAction
         compose.onNodeWithText(action).performScrollTo().assertIsDisplayed().performClick()
         compose.onNodeWithTag("setup-confirm").performScrollTo().performClick()
         assertEquals(listOf("step WirelessDebugging", "confirm WirelessDebugging"), calls)

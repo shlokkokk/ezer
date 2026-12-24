@@ -1,9 +1,5 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.platform.R as PlatformR
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,7 +12,6 @@ import com.shlok.ezer.ui.components.EzerDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableStateOf
 import com.shlok.ezer.chat.DeleteImpact
-import com.shlok.ezer.i18n.trPlural
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,6 +56,10 @@ import androidx.compose.ui.text.input.TextFieldValue
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerRadius
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.chat
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -98,7 +97,7 @@ internal fun ConversationEntry(
                         selecting -> Modifier
                         deletable -> Modifier.combinedClickable(
                             onClickLabel = null,
-                            onLongClickLabel = stringResource(R.string.drawer_actions),
+                            onLongClickLabel = S.chat.drawerActions,
                             onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onActions(item, bounds.value) },
                             onClick = { if (item.enabled) onOpen(item) },
                         )
@@ -145,10 +144,10 @@ internal fun ConversationRowContent(
     Column {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             if (item.running) Box(Modifier.size(7.dp).background(c.accent, CircleShape))
-            if (item.pinned) Icon(EzerIcons.Pin, stringResource(R.string.drawer_pinned_mark), Modifier.size(14.dp).testTag("conversation-pin"), tint = c.ink3)
-            if (showProjectMark && item.projectId != null && !showProjectName) Icon(EzerIcons.Folder, stringResource(DesignR.string.chat_project_shared), Modifier.size(14.dp).testTag("conversation-project"), tint = c.ink3)
-            if (item.branch) Icon(EzerIcons.Route, stringResource(R.string.chat_branch_origin), Modifier.size(14.dp).testTag("conversation-branch"), tint = c.ink3)
-            if (item.archived && showArchivedMark) Icon(EzerIcons.Archive, stringResource(R.string.drawer_archived), Modifier.size(14.dp).testTag("conversation-archived"), tint = c.ink3)
+            if (item.pinned) Icon(EzerIcons.Pin, S.chat.drawerPinnedMark, Modifier.size(14.dp).testTag("conversation-pin"), tint = c.ink3)
+            if (showProjectMark && item.projectId != null && !showProjectName) Icon(EzerIcons.Folder, S.design.chatProjectShared, Modifier.size(14.dp).testTag("conversation-project"), tint = c.ink3)
+            if (item.branch) Icon(EzerIcons.Route, S.chat.branchOrigin, Modifier.size(14.dp).testTag("conversation-branch"), tint = c.ink3)
+            if (item.archived && showArchivedMark) Icon(EzerIcons.Archive, S.chat.drawerArchived, Modifier.size(14.dp).testTag("conversation-archived"), tint = c.ink3)
             Text(title, Modifier.weight(1f, fill = item.site == null), style = if (item.current) ConversationTitleCurrent else ConversationTitle, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (item.site != null) {
                 Text(
@@ -169,7 +168,7 @@ internal fun ConversationRowContent(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 if (showProjectName) {
-                    Icon(EzerIcons.Folder, stringResource(DesignR.string.chat_project_shared), Modifier.size(12.dp).testTag("conversation-project"), tint = c.ink2)
+                    Icon(EzerIcons.Folder, S.design.chatProjectShared, Modifier.size(12.dp).testTag("conversation-project"), tint = c.ink2)
                     Text(
                         item.projectName!!,
                         Modifier.weight(1f, fill = false),
@@ -194,7 +193,7 @@ internal fun RenameConversationDialog(title: String, onSave: (String) -> Unit, o
     val ok = value.text.isNotBlank()
     EzerDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.drawer_rename_title)) },
+        title = { Text(S.chat.drawerRenameTitle) },
         text = {
             KeyboardDismissArea {
                 EzerTextField(
@@ -207,31 +206,31 @@ internal fun RenameConversationDialog(title: String, onSave: (String) -> Unit, o
         },
         confirmButton = {
             TextButton(onClick = { onSave(value.text.trim()) }, Modifier.testTag("confirm-rename-conversation"), enabled = ok) {
-                Text(stringResource(DesignR.string.save))
+                Text(S.design.save)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(S.design.cancel) } },
     )
 }
 
 @Composable
 internal fun DeleteConversationDialog(title: String, impact: DeleteImpact, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     val body = listOfNotNull(
-        stringResource(R.string.drawer_delete_body, title),
-        if (impact.runningTask) stringResource(R.string.drawer_delete_running) else null,
-        if (impact.schedules > 0) trPlural(R.plurals.drawer_delete_schedules, impact.schedules) else null,
-        if (impact.keptChildren > 0) trPlural(R.plurals.drawer_delete_children, impact.keptChildren, impact.keptChildren) else null,
+        S.chat.drawerDeleteBody(title = title),
+        if (impact.runningTask) S.chat.drawerDeleteRunning else null,
+        if (impact.schedules > 0) S.chat.drawerDeleteSchedules(schedules = impact.schedules) else null,
+        if (impact.keptChildren > 0) S.chat.drawerDeleteChildren(count = impact.keptChildren) else null,
     ).joinToString("\n")
     EzerDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.drawer_delete_title)) },
+        title = { Text(S.chat.drawerDeleteTitle) },
         text = { Text(body, Modifier.testTag("delete-conversation-body")) },
         confirmButton = {
             TextButton(onClick = onConfirm, Modifier.testTag("confirm-delete-conversation")) {
-                Text(stringResource(PlatformR.string.confirm_delete), color = EzerTheme.colors.bad)
+                Text(S.platform.confirmDelete, color = EzerTheme.colors.bad)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(S.design.cancel) } },
     )
 }
 
@@ -242,23 +241,23 @@ internal fun DeleteManyConversationsDialog(
     keptChildren: Int = 0,
 ) {
     val body = listOfNotNull(
-        trPlural(R.plurals.drawer_delete_many_body, count, count),
-        if (runningTasks > 0) trPlural(R.plurals.drawer_delete_many_running, runningTasks, runningTasks) else null,
-        if (schedules > 0) trPlural(R.plurals.drawer_delete_many_schedules, schedules, schedules) else null,
-        if (keptChildren > 0) trPlural(R.plurals.drawer_delete_many_children, keptChildren, keptChildren) else null,
+        S.chat.drawerDeleteManyBody(count = count),
+        if (runningTasks > 0) S.chat.drawerDeleteManyRunning(count = runningTasks) else null,
+        if (schedules > 0) S.chat.drawerDeleteManySchedules(schedules = schedules) else null,
+        if (keptChildren > 0) S.chat.drawerDeleteManyChildren(count = keptChildren) else null,
     ).joinToString("\n")
     EzerDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.drawer_delete_many_title)) },
+        title = { Text(S.chat.drawerDeleteManyTitle) },
         text = { Text(body, Modifier.testTag("delete-many-conversation-body")) },
         confirmButton = {
             TextButton(onClick = onConfirm, Modifier.testTag("confirm-delete-many-conversation")) {
-                Text(stringResource(PlatformR.string.confirm_delete), color = EzerTheme.colors.bad)
+                Text(S.platform.confirmDelete, color = EzerTheme.colors.bad)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, Modifier.testTag("dismiss-delete-many-conversation")) {
-                Text(stringResource(DesignR.string.cancel))
+                Text(S.design.cancel)
             }
         },
     )

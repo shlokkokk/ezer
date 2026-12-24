@@ -9,7 +9,6 @@ import com.shlok.ezer.core.miniapp.PageValues
 import com.shlok.ezer.core.model.takeWhole
 import com.shlok.ezer.core.run.record.Redactor
 import com.shlok.ezer.core.screen.user.UserScreenMessage
-import java.util.Locale
 
 class ExportDocumentBuilder(
     private val source: ExportSource,
@@ -176,7 +175,7 @@ class ExportDocumentBuilder(
     private fun clip(text: String?, content: ExportContent): String? {
         val redacted = text?.let { redact(it, content) } ?: return null
         if (redacted.length <= MAX_TOOL_TEXT) return redacted
-        return redacted.takeWhole(MAX_TOOL_TEXT) + " …(" + String.format(Locale.ROOT, labels.truncated, redacted.length) + ")"
+        return redacted.takeWhole(MAX_TOOL_TEXT) + " …(" + labels.truncated(redacted.length) + ")"
     }
 
     private data class ParsedMessage(

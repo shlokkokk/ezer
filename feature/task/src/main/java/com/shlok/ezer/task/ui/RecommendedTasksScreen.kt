@@ -34,15 +34,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import com.shlok.ezer.feature.task.R
-import com.shlok.ezer.device.R as DeviceR
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.settings.RecommendedTask
 import com.shlok.ezer.settings.TaskTemplate
 import com.shlok.ezer.settings.RecommendedTaskError
@@ -64,12 +60,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.shlok.ezer.i18n.TaskUiCopy
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.task
 
 @Composable
 fun RecommendedTasksScreen(store: RecommendedTaskStore, onBack: () -> Unit, onUse: (String) -> Unit = {}) {
     val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
     remember(store) {
-        store.apply { ensureLoaded(seed = { TaskUiCopy.recommendationSeeds() }, retired = { TaskUiCopy.retiredRecommendationSeeds(appContext) }) }
+        store.apply { ensureLoaded(seed = { TaskUiCopy.recommendationSeeds() }, retired = { TaskUiCopy.RETIRED_SEEDS }) }
     }
     val tasks by store.tasks.collectAsStateWithLifecycle()
     val unreadable by store.unreadable.collectAsStateWithLifecycle()
@@ -97,18 +97,18 @@ fun RecommendedTasksScreen(store: RecommendedTaskStore, onBack: () -> Unit, onUs
     var editMode by rememberSaveable { mutableStateOf(false) }
     val canEdit = !unreadable && tasks.isNotEmpty()
     if (!canEdit && editMode) editMode = false
-    PageScaffold(stringResource(DesignR.string.recommendations_title), onBack, scrollState = scroll,
+    PageScaffold(S.design.recommendationsTitle, onBack, scrollState = scroll,
         viewportModifier = Modifier.onGloballyPositioned { reorder.viewport = it.boundsInWindow() },
         actions = if (canEdit) ({
             TextButton({ editMode = !editMode }, Modifier.testTag("recommendations-edit-mode")) {
-                Text(stringResource(if (editMode) DeviceR.string.done else R.string.recommendations_edit_list), style = EzerType.BodyStrong, color = c.ink)
+                Text(if (editMode) S.device.done else S.task.recommendationsEditList, style = EzerType.BodyStrong, color = c.ink)
             }
         }) else null) {
         if (unreadable) {
-            FooterNote(stringResource(R.string.recommendations_unreadable), color = c.bad)
-            if (resetError) FooterNote(stringResource(R.string.recommendations_save_failed), color = c.bad)
+            FooterNote(S.task.recommendationsUnreadable, color = c.bad)
+            if (resetError) FooterNote(S.task.recommendationsSaveFailed, color = c.bad)
             EzerButton(
-                stringResource(R.string.recommendations_reset),
+                S.task.recommendationsReset,
                 { resetting = true },
                 modifier = Modifier.padding(top = 4.dp),
                 kind = ButtonKind.Secondary,
@@ -116,13 +116,13 @@ fun RecommendedTasksScreen(store: RecommendedTaskStore, onBack: () -> Unit, onUs
             )
         } else {
             val listNote = listOfNotNull(
-                if (tasks.size >= RecommendedTaskStore.MAX_TASKS) stringResource(R.string.recommendations_too_many, RecommendedTaskStore.MAX_TASKS) else null,
-                if (editMode) stringResource(R.string.recommendations_drag_hint) else null,
-                if (!editMode) stringResource(R.string.recommendations_footer) else null,
+                if (tasks.size >= RecommendedTaskStore.MAX_TASKS) S.task.recommendationsTooMany(most = RecommendedTaskStore.MAX_TASKS) else null,
+                if (editMode) S.task.recommendationsDragHint else null,
+                if (!editMode) S.task.recommendationsFooter else null,
             ).joinToString("\n").ifEmpty { null }
             GroupCard(note = listNote) {
                 if (tasks.isEmpty()) {
-                    ListRow(EzerIcons.Message, stringResource(DesignR.string.recommendations_empty), first = true)
+                    ListRow(EzerIcons.Message, S.design.recommendationsEmpty, first = true)
                 } else {
                     tasks.forEachIndexed { index, task ->
                         key(task.id) {
@@ -152,7 +152,7 @@ fun RecommendedTasksScreen(store: RecommendedTaskStore, onBack: () -> Unit, onUs
                     }
                 }
                 if (tasks.size < RecommendedTaskStore.MAX_TASKS) {
-                    ListRow(EzerIcons.Plus, stringResource(R.string.recommendations_add), first = false, onClick = { if (!reorder.busy) adding = true })
+                    ListRow(EzerIcons.Plus, S.task.recommendationsAdd, first = false, onClick = { if (!reorder.busy) adding = true })
                 }
             }
             reorderError?.let { FooterNote(recommendationError(it), color = c.bad) }
@@ -172,10 +172,10 @@ fun RecommendedTasksScreen(store: RecommendedTaskStore, onBack: () -> Unit, onUs
     deleting?.let { task ->
         EzerDialog(
             onDismissRequest = { deleting = null },
-            title = { Text(stringResource(R.string.recommendations_delete_title)) },
+            title = { Text(S.task.recommendationsDeleteTitle) },
             text = {
                 Column {
-                    Text(stringResource(R.string.recommendations_delete_body))
+                    Text(S.task.recommendationsDeleteBody)
                     deleteError?.let { Text(recommendationError(it), Modifier.padding(top = 8.dp), color = c.bad) }
                 }
             },
@@ -185,16 +185,16 @@ fun RecommendedTasksScreen(store: RecommendedTaskStore, onBack: () -> Unit, onUs
                         val result = withContext(Dispatchers.IO) { store.delete(task.id) }
                         if (result == null) deleting = null else deleteError = result
                     }
-                }, Modifier.testTag("recommendations-delete")) { Text(stringResource(R.string.recommendations_delete)) }
+                }, Modifier.testTag("recommendations-delete")) { Text(S.task.recommendationsDelete) }
             },
-            dismissButton = { TextButton({ deleting = null }) { Text(stringResource(DesignR.string.cancel)) } },
+            dismissButton = { TextButton({ deleting = null }) { Text(S.design.cancel) } },
         )
     }
     if (resetting) {
         EzerDialog(
             onDismissRequest = { resetting = false },
-            title = { Text(stringResource(R.string.recommendations_reset)) },
-            text = { Text(stringResource(R.string.recommendations_reset_body)) },
+            title = { Text(S.task.recommendationsReset) },
+            text = { Text(S.task.recommendationsResetBody) },
             confirmButton = {
                 TextButton({
                     resetting = false
@@ -202,9 +202,9 @@ fun RecommendedTasksScreen(store: RecommendedTaskStore, onBack: () -> Unit, onUs
                         val error = withContext(Dispatchers.IO) { store.discardUnreadable() }
                         resetError = error != null
                     }
-                }, Modifier.testTag("recommendations-reset")) { Text(stringResource(R.string.recommendations_reset)) }
+                }, Modifier.testTag("recommendations-reset")) { Text(S.task.recommendationsReset) }
             },
-            dismissButton = { TextButton({ resetting = false }) { Text(stringResource(DesignR.string.cancel)) } },
+            dismissButton = { TextButton({ resetting = false }) { Text(S.design.cancel) } },
         )
     }
 }
@@ -240,19 +240,19 @@ fun RecommendedTaskDialog(store: RecommendedTaskStore, initial: RecommendedTask?
 
     EzerDialog(
         onDismissRequest = { if (!saving) onDismiss() },
-        title = { Text(stringResource(if (initial == null) R.string.recommendations_add else R.string.recommendations_edit)) },
+        title = { Text(if (initial == null) S.task.recommendationsAdd else S.task.recommendationsEdit) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 EzerTextField(
                     title, { title = it; error = null },
-                    label = { Text(stringResource(R.string.recommendations_title_label)) },
+                    label = { Text(S.task.recommendationsTitleLabel) },
                     singleLine = true,
                     enabled = !saving,
                     modifier = Modifier.fillMaxWidth().testTag("saved-task-title"),
                 )
                 EzerTextField(
                     prompt, { prompt = it; error = null },
-                    label = { Text(stringResource(R.string.recommendations_prompt_label)) },
+                    label = { Text(S.task.recommendationsPromptLabel) },
                     minLines = 4,
                     maxLines = 8,
                     enabled = !saving,
@@ -261,9 +261,9 @@ fun RecommendedTaskDialog(store: RecommendedTaskStore, initial: RecommendedTask?
                 )
                 TextButton({ addingField = true }, enabled = !saving, modifier = Modifier.testTag("task-field-add")) {
                     Icon(EzerIcons.Plus, null, Modifier.size(EzerSize.SmallIcon))
-                    Text(stringResource(R.string.task_field_add), Modifier.padding(start = 6.dp))
+                    Text(S.task.fieldAdd, Modifier.padding(start = 6.dp))
                 }
-                Text(stringResource(R.string.task_field_hint), Modifier.padding(horizontal = 12.dp), style = EzerType.Caption, color = EzerTheme.colors.ink3)
+                Text(S.task.fieldHint, Modifier.padding(horizontal = 12.dp), style = EzerType.Caption, color = EzerTheme.colors.ink3)
                 error?.let {
                     Text(recommendationError(it), Modifier.padding(top = 8.dp), color = EzerTheme.colors.bad)
                 }
@@ -271,22 +271,22 @@ fun RecommendedTaskDialog(store: RecommendedTaskStore, initial: RecommendedTask?
         },
         confirmButton = {
             TextButton({ save() }, Modifier.testTag("recommendations-save"), enabled = !saving) {
-                Text(stringResource(DesignR.string.save))
+                Text(S.design.save)
             }
         },
-        dismissButton = { TextButton({ if (!saving) onDismiss() }) { Text(stringResource(DesignR.string.cancel)) } },
+        dismissButton = { TextButton({ if (!saving) onDismiss() }) { Text(S.design.cancel) } },
         properties = DialogProperties(dismissOnClickOutside = false),
     )
     if (addingField) EzerDialog(
         onDismissRequest = { addingField = false },
-        title = { Text(stringResource(R.string.task_field_add)) },
+        title = { Text(S.task.fieldAdd) },
         text = {
             EzerTextField(
                 fieldName, { fieldName = it }, singleLine = true, enabled = !saving,
-                label = { Text(stringResource(R.string.task_field_name)) },
+                label = { Text(S.task.fieldName) },
                 isError = fieldName.isNotEmpty() && !TaskTemplate.validName(fieldName.trim()),
                 supportingText = if (fieldName.isNotEmpty() && !TaskTemplate.validName(fieldName.trim())) ({
-                    Text(stringResource(R.string.task_field_name_invalid))
+                    Text(S.task.fieldNameInvalid)
                 }) else null,
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("task-field-name"),
             )
@@ -302,10 +302,10 @@ fun RecommendedTaskDialog(store: RecommendedTaskStore, initial: RecommendedTask?
                 addingField = false
                 error = null
             }, enabled = !saving && TaskTemplate.validName(fieldName.trim()), modifier = Modifier.testTag("task-field-insert")) {
-                Text(stringResource(R.string.task_field_insert))
+                Text(S.task.fieldInsert)
             }
         },
-        dismissButton = { TextButton({ addingField = false }) { Text(stringResource(DesignR.string.cancel)) } },
+        dismissButton = { TextButton({ addingField = false }) { Text(S.design.cancel) } },
     )
 
 }
@@ -315,7 +315,7 @@ private fun MinusButton(onClick: () -> Unit) {
     val c = EzerTheme.colors
     Box(
         Modifier.padding(start = 12.dp).size(EzerSize.IconButton).clip(CircleShape)
-            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.recommendations_delete), onClick = onClick)
+            .clickable(role = Role.Button, onClickLabel = S.task.recommendationsDelete, onClick = onClick)
             .testTag("recommendations-minus"),
         contentAlignment = Alignment.Center,
     ) {
@@ -327,13 +327,13 @@ private fun MinusButton(onClick: () -> Unit) {
 
 @Composable
 private fun recommendationError(error: RecommendedTaskError): String = when (error) {
-    RecommendedTaskError.BlankTitle -> stringResource(R.string.recommendations_title_required)
-    RecommendedTaskError.BlankPrompt -> stringResource(R.string.recommendations_prompt_required)
-    RecommendedTaskError.TooLong -> stringResource(R.string.recommendations_too_long)
-    RecommendedTaskError.TooManyFields -> stringResource(DesignR.string.task_fields_too_many, TaskTemplate.MAX_FIELDS)
-    RecommendedTaskError.TooMany -> stringResource(R.string.recommendations_too_many, RecommendedTaskStore.MAX_TASKS)
-    RecommendedTaskError.SaveFailed -> stringResource(R.string.recommendations_save_failed)
-    RecommendedTaskError.Unreadable -> stringResource(R.string.recommendations_unreadable)
+    RecommendedTaskError.BlankTitle -> S.task.recommendationsTitleRequired
+    RecommendedTaskError.BlankPrompt -> S.task.recommendationsPromptRequired
+    RecommendedTaskError.TooLong -> S.task.recommendationsTooLong
+    RecommendedTaskError.TooManyFields -> S.design.taskFieldsTooMany(most = TaskTemplate.MAX_FIELDS)
+    RecommendedTaskError.TooMany -> S.task.recommendationsTooMany(most = RecommendedTaskStore.MAX_TASKS)
+    RecommendedTaskError.SaveFailed -> S.task.recommendationsSaveFailed
+    RecommendedTaskError.Unreadable -> S.task.recommendationsUnreadable
 }
 
 internal fun promptPreview(prompt: String): String {

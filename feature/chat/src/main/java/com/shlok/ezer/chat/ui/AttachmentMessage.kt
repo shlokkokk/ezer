@@ -1,12 +1,11 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.data.R as DataR
 import com.shlok.ezer.core.agent.AttachmentLines
-import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.i18n.trPlural
 import com.shlok.ezer.platform.ViewerKind
 import com.shlok.ezer.platform.ViewerKinds
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
+import com.shlok.ezer.strings.chat
 
 object AttachmentMessage {
     
@@ -35,11 +34,11 @@ object AttachmentMessage {
 
     
     fun label(p: Parsed): String = when {
-        p.photos.isNotEmpty() && p.files.isNotEmpty() -> tr(DataR.string.attach_photos_and_files)
-        p.photos.size == 1 -> tr(DataR.string.attach_photo)
-        p.photos.isNotEmpty() -> trPlural(DataR.plurals.attach_n_photos, p.photos.size)
+        p.photos.isNotEmpty() && p.files.isNotEmpty() -> S.data.attachPhotosAndFiles
+        p.photos.size == 1 -> S.data.attachPhoto
+        p.photos.isNotEmpty() -> S.data.attachNPhotos(count = p.photos.size)
         p.files.size == 1 -> p.files[0].name
-        p.files.isNotEmpty() -> tr(DataR.string.attach_file_and_more, p.files[0].name, p.files.size)
+        p.files.isNotEmpty() -> S.data.attachFileAndMore(file = p.files[0].name, count = p.files.size)
         else -> ""
     }
 
@@ -59,7 +58,7 @@ object PhotoGrid {
 object FileBadge {
     enum class Kind { Pdf, Sheet, Doc, Slides, Archive, Other }
 
-    fun text(name: String): String = ext(name).uppercase().take(4).ifEmpty { tr(R.string.attach_files) }
+    fun text(name: String): String = ext(name).uppercase().take(4).ifEmpty { S.chat.attachFiles }
 
     fun kind(name: String): Kind = when (ext(name)) {
         "pdf" -> Kind.Pdf

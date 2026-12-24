@@ -7,10 +7,11 @@ import android.app.RemoteInput
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import com.shlok.ezer.feature.calls.R
 import com.shlok.ezer.task.TaskService
 import com.shlok.ezer.contracts.AppIntentExtras
 import com.shlok.ezer.platform.AppLaunch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
 
 internal class OwnerAskNotifier(
     private val context: Context,
@@ -65,13 +66,13 @@ internal class OwnerAskNotifier(
         }
 
         private fun post(context: Context, token: String, question: String, conversationId: String?): Boolean = runCatching {
-            val input = RemoteInput.Builder(KEY_REPLY).setLabel(context.getString(R.string.calls_owner_ask_hint)).build()
+            val input = RemoteInput.Builder(KEY_REPLY).setLabel(S.calls.ownerAskHint).build()
             val replyIntent = Intent(context, OwnerReplyReceiver::class.java).setAction(ACTION_REPLY)
                 .putExtra(EXTRA_TOKEN, token).putExtra(EXTRA_CONVERSATION, conversationId)
             val reply = PendingIntent.getBroadcast(
                 context, NOTIFICATION_ID, replyIntent, PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
-            val action = Notification.Action.Builder(null, context.getString(R.string.calls_owner_ask_reply), reply)
+            val action = Notification.Action.Builder(null, S.calls.ownerAskReply, reply)
                 .addRemoteInput(input)
                 .setAllowGeneratedReplies(false)
                 .setSemanticAction(Notification.Action.SEMANTIC_ACTION_REPLY)
@@ -82,7 +83,7 @@ internal class OwnerAskNotifier(
                 .putExtra(AppIntentExtras.EXTRA_OPEN_CALLS, true), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             val notification = Notification.Builder(context, CallNotifications.OWNER_ASK_CHANNEL)
                 .setSmallIcon(android.R.drawable.sym_action_call)
-                .setContentTitle(context.getString(R.string.calls_owner_ask_title))
+                .setContentTitle(S.calls.ownerAskTitle)
                 .setContentText(question)
                 .setStyle(Notification.BigTextStyle().bigText(question))
                 .setCategory(Notification.CATEGORY_MESSAGE)

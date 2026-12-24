@@ -7,8 +7,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
-import com.shlok.ezer.platform.R
-import com.shlok.ezer.i18n.tr
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.platform
 
 /** Opens files in the built-in viewer, or hands them to another app. */
 object FileViewer {
@@ -29,7 +29,7 @@ object FileViewer {
     fun openElsewhere(context: Context, uri: Uri, name: String) {
         val intent = Intent(Intent.ACTION_VIEW).setDataAndType(uri, mimeOf(context, uri))
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-        start(context, Intent.createChooser(intent, name), tr(R.string.viewer_no_open_app))
+        start(context, Intent.createChooser(intent, name), S.platform.viewerNoOpenApp)
     }
 
     fun share(context: Context, uri: Uri, name: String, exclude: List<ComponentName> = emptyList()) {
@@ -37,7 +37,7 @@ object FileViewer {
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         val chooser = Intent.createChooser(intent, name)
         if (exclude.isNotEmpty()) chooser.putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, exclude.toTypedArray())
-        start(context, chooser, tr(R.string.viewer_no_share_app))
+        start(context, chooser, S.platform.viewerNoShareApp)
     }
 
 

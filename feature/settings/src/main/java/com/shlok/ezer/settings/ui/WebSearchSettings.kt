@@ -1,6 +1,5 @@
 package com.shlok.ezer.settings.ui
 
-import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,12 +14,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.settings.R
 import com.shlok.ezer.core.search.WebSearchProvider
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.GroundingStatus
 import com.shlok.ezer.settings.WebSearchConfig
 import com.shlok.ezer.settings.WebSearchEntry
@@ -32,6 +28,9 @@ import com.shlok.ezer.ui.components.EzerTextField
 import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.RadioRow
 import com.shlok.ezer.ui.theme.EzerIcons
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.settings
 
 internal object WebSearchCopy {
     
@@ -46,28 +45,26 @@ internal object WebSearchCopy {
     }
 
     
-    fun note(p: WebSearchProvider): String = tr(
-        when (p) {
-            WebSearchProvider.Google -> R.string.web_search_sub_google
-            WebSearchProvider.You -> R.string.web_search_sub_you
-            WebSearchProvider.Jina, WebSearchProvider.Exa -> R.string.web_search_sub_key
-            WebSearchProvider.DeepSeek -> R.string.web_search_sub_deepseek
-            WebSearchProvider.SearXNG -> R.string.web_search_sub_searxng
-            WebSearchProvider.Ollama -> R.string.web_search_sub_ollama
-        },
-    )
+    fun note(p: WebSearchProvider): String = (when (p) {
+            WebSearchProvider.Google -> S.settings.webSearchSubGoogle
+            WebSearchProvider.You -> S.settings.webSearchSubYou
+            WebSearchProvider.Jina, WebSearchProvider.Exa -> S.settings.webSearchSubKey
+            WebSearchProvider.DeepSeek -> S.settings.webSearchSubDeepseek
+            WebSearchProvider.SearXNG -> S.settings.webSearchSubSearxng
+            WebSearchProvider.Ollama -> S.settings.webSearchSubOllama
+        })
 
     fun groundingUnavailableMessage(grounding: GroundingStatus): String =
         if (grounding.providerName.isNullOrBlank()) {
-            tr(R.string.web_search_google_unavailable_none)
+            S.settings.webSearchGoogleUnavailableNone
         } else {
-            tr(R.string.web_search_google_unavailable_provider, grounding.providerName)
+            S.settings.webSearchGoogleUnavailableProvider(providerName = grounding.providerName.orEmpty())
         }
 
-    fun keyLabel(p: WebSearchProvider): String = tr(if (p.keyRequired) R.string.web_search_api_key_required else R.string.web_search_api_key)
+    fun keyLabel(p: WebSearchProvider): String = (if (p.keyRequired) S.settings.webSearchApiKeyRequired else S.settings.webSearchApiKey)
 
     
-    fun endpointLabel(): String = tr(R.string.web_search_searxng_url)
+    fun endpointLabel(): String = S.settings.webSearchSearxngUrl
 
     const val ENDPOINT_PLACEHOLDER = "https://searx.example.org"
 
@@ -76,8 +73,8 @@ internal object WebSearchCopy {
         why: WebSearchProvider.Problem,
         grounding: GroundingStatus = GroundingStatus(),
     ): String = when (why) {
-        WebSearchProvider.Problem.Endpoint -> tr(R.string.web_search_invalid_endpoint)
-        WebSearchProvider.Problem.Key -> tr(R.string.web_search_missing_key, name(p))
+        WebSearchProvider.Problem.Endpoint -> S.settings.webSearchInvalidEndpoint
+        WebSearchProvider.Problem.Key -> S.settings.webSearchMissingKey(service = name(p))
         WebSearchProvider.Problem.UnsupportedProvider -> groundingUnavailableMessage(grounding)
     }
 
@@ -93,9 +90,9 @@ internal object WebSearchCopy {
 
     
     fun value(config: WebSearchConfig): String = when {
-        !config.enabled -> tr(DesignR.string.state_off)
+        !config.enabled -> S.design.stateOff
         config.provider == WebSearchProvider.Google && !config.grounding.available ->
-            tr(R.string.web_search_google_unavailable_value)
+            S.settings.webSearchGoogleUnavailableValue
         else -> name(config.provider)
     }
 }
@@ -111,9 +108,9 @@ fun WebSearchScreen(initial: WebSearchConfig, onSave: (WebSearchConfig) -> Unit,
     val problem = config.problem
     LaunchedEffect(config) { if (config != initial && problem == null) onSave(config) }
     val context = androidx.compose.ui.platform.LocalContext.current
-    PageScaffold(stringResource(R.string.web_search_title), onBack) {
+    PageScaffold(S.settings.webSearchTitle, onBack) {
         GroupCard {
-            ListRow(EzerIcons.Search, stringResource(R.string.web_search_title), stringResource(R.string.web_search_sub), first = true) {
+            ListRow(EzerIcons.Search, S.settings.webSearchTitle, S.settings.webSearchSub, first = true) {
                 EzerSwitch(
                     enabled,
                     { next ->
@@ -128,14 +125,14 @@ fun WebSearchScreen(initial: WebSearchConfig, onSave: (WebSearchConfig) -> Unit,
             }
         }
         if (!enabled) return@PageScaffold
-        GroupLabel(stringResource(R.string.web_search_provider))
+        GroupLabel(S.settings.webSearchProvider)
         GroupCard(Modifier.testTag("web-search-provider")) {
             fun usable(p: WebSearchProvider) = p != WebSearchProvider.Google || grounding.available
             WebSearchProvider.entries.sortedBy { !usable(it) }.forEachIndexed { i, p ->
                 val usable = usable(p)
                 RadioRow(
                     WebSearchCopy.name(p), p == provider, { provider = p },
-                    subtitle = if (usable) WebSearchCopy.note(p) else stringResource(R.string.web_search_google_needs_gemini),
+                    subtitle = if (usable) WebSearchCopy.note(p) else S.settings.webSearchGoogleNeedsGemini,
                     first = i == 0, enabled = usable,
                     modifier = Modifier.testTag("web-search-provider-${p.wire}"),
                 )
@@ -167,7 +164,7 @@ fun WebSearchScreen(initial: WebSearchConfig, onSave: (WebSearchConfig) -> Unit,
                         )
                         WebSearchCopy.keyPage(provider)?.let { page ->
                             TextButton({ runCatching { com.shlok.ezer.ui.openInBrowser(context, page) } }, Modifier.testTag("web-search-get-key")) {
-                                Text(stringResource(R.string.web_search_get_key))
+                                Text(S.settings.webSearchGetKey)
                             }
                         }
                     }

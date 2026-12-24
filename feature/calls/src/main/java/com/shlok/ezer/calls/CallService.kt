@@ -9,25 +9,26 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import com.shlok.ezer.feature.calls.R
-import com.shlok.ezer.voice.R as VoiceR
-import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.contracts.AppIntentExtras
 import com.shlok.ezer.platform.AppLaunch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.voiceEngine
+import com.shlok.ezer.strings.calls
 
 /** Telecom keeps its bound InCallService alive; we need a cancellable notification, not an idle FGS. */
 internal fun callCompletedTitle(context: Context, number: String?, direction: CallDirection): String {
-    val caller = number?.takeIf { it.isNotBlank() } ?: context.getString(R.string.calls_completed_notification_text)
-    val titleRes = if (direction == CallDirection.OUTGOING) R.string.calls_completed_notification_title_outgoing
-        else R.string.calls_completed_notification_title
-    return "${context.getString(titleRes)} · $caller"
+    val caller = number?.takeIf { it.isNotBlank() } ?: S.calls.completedNotificationText
+    val title = if (direction == CallDirection.OUTGOING) S.calls.completedNotificationTitleOutgoing
+        else S.calls.completedNotificationTitle
+    return "$title · $caller"
 }
 
 internal fun callSummaryText(context: Context, value: CallSummary): String? = buildList {
-    value.purpose?.takeIf(String::isNotBlank)?.let { add("${context.getString(R.string.calls_summary_purpose)}: $it") }
+    value.purpose?.takeIf(String::isNotBlank)?.let { add("${S.calls.summaryPurpose}: $it") }
     value.highlights.take(3).forEach { add("• $it") }
     value.actions.filter { it.status == CallFollowUp.Status.PENDING }.take(2)
         .forEach { add("• ${it.text}") }
@@ -39,14 +40,14 @@ internal class CallNotifications(private val context: Context) {
     fun ready(): Boolean = runCatching {
         val notificationManager = manager ?: return false
         notificationManager.createNotificationChannel(
-            NotificationChannel(CHANNEL, context.getString(VoiceR.string.calls_title), NotificationManager.IMPORTANCE_DEFAULT).apply {
+            NotificationChannel(CHANNEL, S.voiceEngine.callsTitle, NotificationManager.IMPORTANCE_DEFAULT).apply {
                 setSound(null, null)
                 enableVibration(false)
                 setShowBadge(false)
             },
         )
         notificationManager.createNotificationChannel(
-            NotificationChannel(COMPLETED_CHANNEL, context.getString(R.string.calls_completed_notification_channel), NotificationManager.IMPORTANCE_DEFAULT).apply {
+            NotificationChannel(COMPLETED_CHANNEL, S.calls.completedNotificationChannel, NotificationManager.IMPORTANCE_DEFAULT).apply {
                 setShowBadge(true)
                 lockscreenVisibility = Notification.VISIBILITY_PRIVATE
             },
@@ -59,7 +60,7 @@ internal class CallNotifications(private val context: Context) {
     fun ownerAskReady(): Boolean = runCatching {
         val notificationManager = manager ?: return false
         notificationManager.createNotificationChannel(
-            NotificationChannel(OWNER_ASK_CHANNEL, context.getString(R.string.calls_owner_ask_channel), NotificationManager.IMPORTANCE_HIGH).apply {
+            NotificationChannel(OWNER_ASK_CHANNEL, S.calls.ownerAskChannel, NotificationManager.IMPORTANCE_HIGH).apply {
                 setShowBadge(true)
                 lockscreenVisibility = Notification.VISIBILITY_PRIVATE
             },
@@ -82,7 +83,7 @@ internal class CallNotifications(private val context: Context) {
             .setOnlyAlertOnce(true).setOngoing(true).setVisibility(Notification.VISIBILITY_PRIVATE)
             .setContentIntent(openCalls)
             .addAction(Notification.Action.Builder(null,
-                context.getString(if (ringing) R.string.calls_cancel_ai_answer else PlatformR.string.calls_takeover), takeOver).build())
+                if (ringing) S.calls.cancelAiAnswer else S.platform.callsTakeover, takeOver).build())
         manager?.notify(ID, builder.build()) ?: return false
         true
     }.getOrDefault(false)
@@ -91,7 +92,7 @@ internal class CallNotifications(private val context: Context) {
         runCatching {
             if (!ready()) return
             manager?.notify(ID, Notification.Builder(context, CHANNEL)
-                .setContentTitle(context.getString(DesignR.string.app_name)).setContentText(context.getString(R.string.calls_notification_handoff))
+                .setContentTitle(context.getString(DesignR.string.app_name)).setContentText(S.calls.notificationHandoff)
                 .setSmallIcon(android.R.drawable.sym_action_call).setAutoCancel(true)
                 .setVisibility(Notification.VISIBILITY_PRIVATE).setTimeoutAfter(12_000L).build())
         }
@@ -128,13 +129,13 @@ internal class CallNotifications(private val context: Context) {
         val title = callCompletedTitle(context, number, direction)
         val summaryText = summary?.let { callSummaryText(context, it) }
         val body = summaryText ?: when {
-            summaryPending -> context.getString(R.string.calls_summary_generating)
-            summaryFailed -> context.getString(R.string.calls_summary_failed)
-            else -> context.getString(R.string.calls_completed_notification_text)
+            summaryPending -> S.calls.summaryGenerating
+            summaryFailed -> S.calls.summaryFailed
+            else -> S.calls.completedNotificationText
         }
         val publicNotification = Notification.Builder(context, COMPLETED_CHANNEL)
-            .setContentTitle(context.getString(R.string.calls_completed_notification_title))
-            .setContentText(context.getString(R.string.calls_completed_notification_text))
+            .setContentTitle(S.calls.completedNotificationTitle)
+            .setContentText(S.calls.completedNotificationText)
             .setSmallIcon(android.R.drawable.sym_action_call).build()
         notificationManager.notify(notificationId, Notification.Builder(context, COMPLETED_CHANNEL)
             .setContentTitle(title)
@@ -161,17 +162,17 @@ internal class CallNotifications(private val context: Context) {
                     .setData(Uri.fromParts(AUDIO_CHECK_SCHEME, if (ok) AUDIO_OK else AUDIO_BAD, null))
                 val pending = PendingIntent.getBroadcast(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
                 return Notification.Action.Builder(null,
-                    context.getString(if (ok) R.string.calls_audio_check_ok else R.string.calls_audio_check_bad), pending).build()
+                    if (ok) S.calls.audioCheckOk else S.calls.audioCheckBad, pending).build()
             }
             val openRecord = PendingIntent.getActivity(context, AUDIO_CHECK_ID, AppLaunch.mainPage(context)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 .putExtra(AppIntentExtras.EXTRA_OPEN_CALLS, true)
                 .putExtra(AppIntentExtras.EXTRA_CALL_HISTORY_ID, callId),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            val text = context.getString(R.string.calls_audio_check_text)
+            val text = S.calls.audioCheckText
             notificationManager.notify(AUDIO_CHECK_ID, Notification.Builder(context, COMPLETED_CHANNEL)
                 .setSmallIcon(android.R.drawable.sym_action_call)
-                .setContentTitle(context.getString(R.string.calls_audio_check_title))
+                .setContentTitle(S.calls.audioCheckTitle)
                 .setContentText(text)
                 .setStyle(Notification.BigTextStyle().bigText(text))
                 .setContentIntent(openRecord)
@@ -186,10 +187,10 @@ internal class CallNotifications(private val context: Context) {
         runCatching {
             val notificationManager = manager ?: return@runCatching
             if (!turnedOff) return@runCatching notificationManager.cancel(AUDIO_CHECK_ID)
-            val text = context.getString(R.string.calls_audio_check_off, context.getString(R.string.calls_audio_title))
+            val text = S.calls.audioCheckOff(page = S.calls.audioTitle)
             notificationManager.notify(AUDIO_CHECK_ID, Notification.Builder(context, COMPLETED_CHANNEL)
                 .setSmallIcon(android.R.drawable.sym_action_call)
-                .setContentTitle(context.getString(R.string.calls_audio_check_title))
+                .setContentTitle(S.calls.audioCheckTitle)
                 .setContentText(text)
                 .setStyle(Notification.BigTextStyle().bigText(text))
                 .setOnlyAlertOnce(true)

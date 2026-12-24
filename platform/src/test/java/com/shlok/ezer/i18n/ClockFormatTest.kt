@@ -12,7 +12,6 @@ class ClockFormatTest {
 
     @After fun reset() {
         ClockFormat.uses24Hour = { true }
-        UiText.source = null
     }
 
     @Test
@@ -26,11 +25,9 @@ class ClockFormatTest {
     @Test
     fun clockUsesSystemHourCycleAndUiLanguage() {
         val at = 21L * 3_600_000 + 30 * 60_000 // 1970-01-01 21:30 UTC
-        UiText.source = ResFileTexts.english
         ClockFormat.uses24Hour = { false }
         assertEquals("9:30 PM", plain(ClockFormat.clock(at, ZoneOffset.UTC)))
         assertEquals("1970-01-01 9:30 PM", plain(ClockFormat.dateTime(at, ZoneOffset.UTC)))
-        UiText.source = ResFileTexts.english
         assertEquals("9:30 PM", ClockFormat.clock(at, ZoneOffset.UTC))
         ClockFormat.uses24Hour = { true }
         assertEquals("21:30", ClockFormat.clock(at, ZoneOffset.UTC))

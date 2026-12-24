@@ -14,9 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.chat.R
 import com.shlok.ezer.chat.ConversationCall
 import com.shlok.ezer.i18n.callTime
 import com.shlok.ezer.i18n.elapsedClock
@@ -25,6 +23,8 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,17 +35,17 @@ internal fun CallRecordsSheet(calls: List<ConversationCall>, current: String, on
         onDismissRequest = onDismiss,
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp).testTag("voicecall-records-sheet")) {
-            Text(stringResource(R.string.voicecall_records), Modifier.padding(horizontal = 16.dp), style = EzerType.BodyStrong, color = c.ink)
+            Text(S.chat.voicecallRecords, Modifier.padding(horizontal = 16.dp), style = EzerType.BodyStrong, color = c.ink)
             Text(
-                stringResource(if (calls.isEmpty()) R.string.voicecall_records_empty else R.string.voicecall_records_hint),
+                if (calls.isEmpty()) S.chat.voicecallRecordsEmpty else S.chat.voicecallRecordsHint,
                 Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = EzerType.Caption, color = c.ink3,
             )
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
                 itemsIndexed(calls.asReversed(), key = { _, it -> it.id }) { i, call ->
                     val live = call.endMs == null && call.id == current
                     val detail = when {
-                        live -> stringResource(R.string.voicecall_log_live)
-                        call.endMs != null && !call.spoke -> "${elapsedClock(call.durationMs ?: 0L)} · ${stringResource(R.string.voicecall_records_silent)}"
+                        live -> S.chat.voicecallLogLive
+                        call.endMs != null && !call.spoke -> "${elapsedClock(call.durationMs ?: 0L)} · ${S.chat.voicecallRecordsSilent}"
                         else -> call.durationMs?.let(::elapsedClock)
                     }
                     ListRow(

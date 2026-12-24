@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="miniapp_import_card">Import as mini app</string>
-    <string name="miniapp_import_card_failed">Couldn\'t read this file</string>
-</resources>

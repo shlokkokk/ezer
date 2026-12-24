@@ -1,10 +1,8 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.device.DeviceAccess
 import android.app.Notification
 import android.app.NotificationManager
-import com.shlok.ezer.task.R
 import com.shlok.ezer.design.R as DesignR
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -18,6 +16,8 @@ import com.shlok.ezer.task.TaskService.Companion.RELOCK_IDLE_GRACE_MS
 import com.shlok.ezer.task.TaskService.Companion.RELOCK_POLL_TRIES
 import com.shlok.ezer.task.TaskService.Companion.RELOCK_POLL_MS
 import com.shlok.ezer.task.TaskService.Companion.cancel
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
 
 internal fun TaskService.noteTaskUnlock() = taskRelock.unlocked(
     com.shlok.ezer.cap.phone.a11y.ScreenAccessibility.mainInteractionCount())
@@ -74,9 +74,9 @@ internal fun TaskService.startUnlockGuard(): Boolean {
     if (!manager.areNotificationsEnabled() || channel.importance == NotificationManager.IMPORTANCE_NONE) return false
     return runCatching {
         manager.notify(ID_RELOCK, Notification.Builder(this, CHANNEL_ATTENTION).setSmallIcon(DesignR.drawable.ic_notification)
-            .setContentTitle(tr(R.string.relock_guard_title))
-            .setContentText(tr(R.string.relock_guard_body))
-            .setStyle(Notification.BigTextStyle().bigText(tr(R.string.relock_guard_body)))
+            .setContentTitle(S.taskEngine.relockGuardTitle)
+            .setContentText(S.taskEngine.relockGuardBody)
+            .setStyle(Notification.BigTextStyle().bigText(S.taskEngine.relockGuardBody))
             .setContentIntent(openApp()).setOngoing(true).build())
         true
     }.getOrDefault(false)
@@ -91,9 +91,9 @@ internal fun TaskService.notifyRelockFailed() {
     runCatching {
         getSystemService(NotificationManager::class.java).notify(ID_RELOCK,
             Notification.Builder(this, CHANNEL_ATTENTION).setSmallIcon(DesignR.drawable.ic_notification)
-                .setContentTitle(tr(R.string.relock_failed_title))
-                .setContentText(tr(R.string.relock_failed_body))
-                .setStyle(Notification.BigTextStyle().bigText(tr(R.string.relock_failed_body)))
+                .setContentTitle(S.taskEngine.relockFailedTitle)
+                .setContentText(S.taskEngine.relockFailedBody)
+                .setStyle(Notification.BigTextStyle().bigText(S.taskEngine.relockFailedBody))
                 .setContentIntent(openApp()).setOngoing(true).build())
     }
 }
@@ -102,15 +102,15 @@ internal fun TaskService.notifyUnlockRecoveryNeeded(conversationId: String, stat
     ensureChannels(this)
     val safeStatus = status.takeIf { it.matches(Regex("[a-z_]{1,50}")) }.orEmpty()
     val message = if (safeStatus == DeviceAccess.KEYS_REFUSED) unlockKeysRefusedMessage()
-        else tr(R.string.unlock_recovery_body) + if (safeStatus.isBlank()) "" else " ($safeStatus)"
+        else S.taskEngine.unlockRecoveryBody + if (safeStatus.isBlank()) "" else " ($safeStatus)"
     runCatching {
         getSystemService(NotificationManager::class.java).notify(nextResultId(),
             Notification.Builder(this, CHANNEL_ATTENTION).setSmallIcon(DesignR.drawable.ic_notification)
-                .setContentTitle(tr(R.string.unlock_recovery_title)).setContentText(message)
+                .setContentTitle(S.taskEngine.unlockRecoveryTitle).setContentText(message)
                 .setStyle(Notification.BigTextStyle().bigText(message))
                 .setContentIntent(openApp(conversationId)).setAutoCancel(true).build())
     }
 }
 
 internal fun unlockKeysRefusedMessage(): String =
-    tr(R.string.device_unlock_keys_refused, tr(com.shlok.ezer.cap.phone.setup.ShellGrantHints.hintFor()))
+    S.taskEngine.deviceUnlockKeysRefused(hint = com.shlok.ezer.cap.phone.setup.ShellGrantHints.hintFor())

@@ -4,7 +4,7 @@ import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.frontdesk.DeskTools
 import com.shlok.ezer.core.run.Delivery
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.chat.DeskReports
 import com.shlok.ezer.task.ownResultNotice
 import kotlinx.coroutines.CoroutineScope
@@ -29,7 +29,7 @@ import org.junit.rules.TemporaryFolder
 
 class DeskResultNoticeTest {
     @get:Rule val tmp = TemporaryFolder()
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private class FakeRun(override val conversationId: String, override val key: String, initial: TaskState) : DeskRun {
         val flow = MutableStateFlow(initial)

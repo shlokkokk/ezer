@@ -46,12 +46,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.cap.sandbox.AndroidSandbox
 import com.shlok.ezer.cap.sandbox.SandboxDirs
@@ -95,6 +92,9 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import java.text.DateFormat
 import java.util.Date
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.chat
 
 internal data class DeviceBreadcrumb(val name: String, val path: String)
 
@@ -224,7 +224,7 @@ internal fun DeviceFileBrowserScreen(
     var managing by rememberSaveable { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var previousSearch by remember { mutableStateOf<FolderSearch?>(null) }
-    var notice by remember { mutableStateOf<Int?>(null) }
+    var notice by remember { mutableStateOf<(() -> String)?>(null) }
     val dateFormatter = remember { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT) }
     val listState = rememberLazyListState()
 
@@ -257,11 +257,11 @@ internal fun DeviceFileBrowserScreen(
         when {
             file in selected -> selected = selected - file
             selected.size < selectionLimit -> selected = selected + file
-            else -> context.showNotice(resources.getString(R.string.attach_full, AttachTray.LIMIT))
+            else -> context.showNotice(S.chat.attachFull(most = AttachTray.LIMIT))
         }
     }
 
-    val folderName = stringResource(R.string.device_dirs_folder)
+    val folderName = S.chat.deviceDirsFolder
     fun openFolder(entry: DeviceFileEntry) {
         if (location.search != null) previousSearch = FolderSearch(location, entry.path)
         val base = if (location.path == null && location.search != null) {
@@ -332,8 +332,8 @@ internal fun DeviceFileBrowserScreen(
                 error = result.failed.isNotEmpty() && result.searched.isEmpty()
                 notice = when {
                     error -> null
-                    result.skipped.containsValue("explicit_selection_required") -> R.string.device_browser_truncated
-                    result.truncated || result.skipped.isNotEmpty() || result.failed.isNotEmpty() -> R.string.device_browser_partial
+                    result.skipped.containsValue("explicit_selection_required") -> S.chat::deviceBrowserTruncated
+                    result.truncated || result.skipped.isNotEmpty() || result.failed.isNotEmpty() -> S.chat::deviceBrowserPartial
                     else -> null
                 }
             } else {
@@ -346,7 +346,7 @@ internal fun DeviceFileBrowserScreen(
                     }
                 }
                 cursor = page.nextCursor
-                if (page.truncated && cursor == null) notice = R.string.device_browser_partial
+                if (page.truncated && cursor == null) notice = S.chat::deviceBrowserPartial
             }
         } catch (e: CancellationException) {
             throw e
@@ -362,12 +362,12 @@ internal fun DeviceFileBrowserScreen(
                 .testTag("device-browser-dialog"),
         ) {
             TopBar(
-                stringResource(if (showHistory) R.string.device_browser_history else R.string.device_browser_title),
-                EzerIcons.Back, ::handleBack, stringResource(DesignR.string.back),
+                if (showHistory) S.chat.deviceBrowserHistory else S.chat.deviceBrowserTitle,
+                EzerIcons.Back, ::handleBack, S.design.back,
                 right = {
                     BarIconButton(
                         if (showHistory) EzerIcons.Folder else EzerIcons.Clock,
-                        stringResource(if (showHistory) R.string.device_browser_show_files else R.string.device_browser_history),
+                        if (showHistory) S.chat.deviceBrowserShowFiles else S.chat.deviceBrowserHistory,
                         onClick = { showHistory = !showHistory },
                         modifier = Modifier.testTag("device-browser-history-toggle"),
                     )
@@ -404,44 +404,44 @@ internal fun DeviceFileBrowserScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            stringResource(R.string.device_browser_roots), Modifier.weight(1f),
+                            S.chat.deviceBrowserRoots, Modifier.weight(1f),
                             style = EzerType.Label, color = EzerTheme.colors.ink3,
                         )
                         if (manageFolders != null) {
                             TextButton(onClick = { managing = true }) {
-                                Text(stringResource(R.string.device_browser_manage), style = EzerType.Label)
+                                Text(S.chat.deviceBrowserManage, style = EzerType.Label)
                             }
                         }
                     }
                 }
                 notice?.let {
-                    NoticeBanner(stringResource(it), Modifier.padding(horizontal = 16.dp, vertical = 4.dp), TileTone.Warn)
+                    NoticeBanner(it(), Modifier.padding(horizontal = 16.dp, vertical = 4.dp), TileTone.Warn)
                 }
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     when {
                         error && entries.isEmpty() -> ErrorNote(
-                            stringResource(R.string.device_browser_retry),
+                            S.chat.deviceBrowserRetry,
                             Modifier.testTag("device-browser-retry"),
                             onRetry = { request++ },
                         )
-                        loading && entries.isEmpty() -> LoadingNote(stringResource(R.string.file_library_loading))
+                        loading && entries.isEmpty() -> LoadingNote(S.chat.fileLibraryLoading)
                         noFolders -> {
                             Column(
                                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 24.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 FolderTile()
-                                EmptyNote(stringResource(R.string.device_browser_no_folders))
+                                EmptyNote(S.chat.deviceBrowserNoFolders)
                                 if (manageFolders != null) {
                                     EzerButton(
-                                        stringResource(R.string.device_browser_manage),
+                                        S.chat.deviceBrowserManage,
                                         onClick = { managing = true }, size = ButtonSize.Medium,
                                     )
                                 }
                             }
                         }
                         entries.isEmpty() && cursor == null -> EmptyNote(
-                            stringResource(if (location.search != null) R.string.file_library_empty else R.string.device_browser_empty),
+                            if (location.search != null) S.chat.fileLibraryEmpty else S.chat.deviceBrowserEmpty,
                         )
                         else -> {
                             LazyColumn(
@@ -459,7 +459,7 @@ internal fun DeviceFileBrowserScreen(
                                     val rootPath = entry.path.rootPath()
                                     val root = roots[rootPath]
                                     val locationHint = when {
-                                        location.atRoot && entry.path == FolderFiles.DOWNLOAD -> stringResource(R.string.device_browser_download)
+                                        location.atRoot && entry.path == FolderFiles.DOWNLOAD -> S.chat.deviceBrowserDownload
                                         location.atRoot -> entry.displayLocation?.let { folderLabel(it, entry.name) }
                                         location.search == null -> null
                                         location.path != null -> relativeSubdir(entry.path, location.path)
@@ -482,7 +482,7 @@ internal fun DeviceFileBrowserScreen(
                                 }
                                 if (error) {
                                     item {
-                                        ErrorNote(stringResource(R.string.device_browser_retry), onRetry = { request++ })
+                                        ErrorNote(S.chat.deviceBrowserRetry, onRetry = { request++ })
                                     }
                                 } else if (loading) {
                                     item { LoadingNote() }
@@ -490,7 +490,7 @@ internal fun DeviceFileBrowserScreen(
                                     item {
                                         Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
                                             EzerButton(
-                                                text = stringResource(R.string.device_browser_more),
+                                                text = S.chat.deviceBrowserMore,
                                                 onClick = { loading = true; append = true; request++ },
                                                 kind = ButtonKind.Tonal,
                                                 size = ButtonSize.Medium,
@@ -534,7 +534,7 @@ private fun DeviceBreadcrumbBar(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         BreadcrumbChip(
-            label = stringResource(R.string.device_browser_roots),
+            label = S.chat.deviceBrowserRoots,
             current = false,
             onClick = onSelectRoot,
         )
@@ -594,14 +594,14 @@ private fun DeviceSearchBar(
     ) {
         Box(Modifier.weight(1f)) {
             SearchField(
-                query, onQueryChange, stringResource(R.string.device_browser_search),
+                query, onQueryChange, S.chat.deviceBrowserSearch,
                 modifier = Modifier.testTag("device-browser-search"),
                 onSubmit = onSearch, onClear = onClear, clearTag = "device-browser-search-clear",
             )
         }
         if (query.isNotBlank() && query.trim() != activeQuery) {
             EzerButton(
-                stringResource(R.string.device_browser_search), onSearch,
+                S.chat.deviceBrowserSearch, onSearch,
                 modifier = Modifier.testTag("device-browser-search-submit"),
                 size = ButtonSize.Small, enabled = !loading,
             )
@@ -706,10 +706,10 @@ private fun DeviceImportHistoryBody(
     val c = EzerTheme.colors
     Column(modifier) {
         if (records.isEmpty()) {
-            EmptyNote(stringResource(R.string.device_browser_no_history))
+            EmptyNote(S.chat.deviceBrowserNoHistory)
         } else {
             Text(
-                stringResource(R.string.device_browser_history_hint),
+                S.chat.deviceBrowserHistoryHint,
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 style = EzerType.Caption, color = c.ink3,
             )
@@ -760,12 +760,12 @@ private fun DeviceBrowserBottomBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             EzerButton(
-                stringResource(R.string.device_browser_cancel), onCancel,
+                S.chat.deviceBrowserCancel, onCancel,
                 Modifier.testTag("device-browser-cancel"), kind = ButtonKind.Tonal,
             )
             EzerButton(
-                if (selectedCount > 0) stringResource(R.string.device_browser_add, selectedCount)
-                else stringResource(R.string.file_library_add),
+                if (selectedCount > 0) S.chat.deviceBrowserAdd(count = selectedCount)
+                else S.chat.fileLibraryAdd,
                 onAdd, Modifier.weight(1f).testTag("device-browser-add"),
                 kind = if (selectedCount > 0) ButtonKind.Primary else ButtonKind.Tonal,
                 enabled = canAdd,

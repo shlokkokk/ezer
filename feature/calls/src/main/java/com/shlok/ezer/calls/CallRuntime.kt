@@ -14,7 +14,6 @@ import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.telephony.TelephonyManager
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
-import com.shlok.ezer.feature.calls.R
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.calls.instructions.CallInstructionStore
 import com.shlok.ezer.calls.templates.CallTemplateStore
@@ -48,6 +47,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.UUID
 import android.app.Application
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
 
 data class CallActionResult(val ok: Boolean, val text: CallText) {
     constructor(ok: Boolean, message: String) : this(ok, CallText.raw(message))
@@ -168,7 +169,7 @@ class CallRuntime(internal val app: Application, internal val appVisible: StateF
             ScreenAccessibility.instance.collect { service ->
                 if (settings.state.value.incomingScope == IncomingScope.TYPES) {
                     if (service == null && work?.let { it.automatic && !it.answerSent } == true) {
-                        cancelWork(CallText.raw(app.getString(R.string.calls_type_accessibility)))
+                        cancelWork(CallText.raw(S.calls.typeAccessibility))
                     }
                     publish()
                 }
@@ -351,7 +352,7 @@ class CallRuntime(internal val app: Application, internal val appVisible: StateF
                 readSims()
                 if (error != null) return@withLock report(error)
                 probeAudio()
-                detail = CallText.raw(app.getString(R.string.calls_prepare_done))
+                detail = CallText.raw(S.calls.prepareDone)
                 ok(detail ?: CallText.raw(""))
             } finally {
                 configuring = false
@@ -392,7 +393,7 @@ class CallRuntime(internal val app: Application, internal val appVisible: StateF
             if (!saved || !restored || !audioRestored) {
                 report(CallMsg.STOP_NOT_RESTORED())
             } else {
-                detail = CallText.raw(app.getString(R.string.calls_turned_off_dialer_works))
+                detail = CallText.raw(S.calls.turnedOffDialerWorks)
                 publish()
                 ok(detail ?: CallText.raw(""))
             }
@@ -564,8 +565,8 @@ internal fun CallRuntime.moveCallNotesToInstructions() {
     val notes = settings.state.value.systemPrompt.trim()
     if (notes.isEmpty()) return
     runCatching {
-        val title = app.getString(R.string.calls_notes_moved_title)
-        val situation = app.getString(R.string.calls_notes_moved_situation)
+        val title = S.calls.notesMovedTitle
+        val situation = S.calls.notesMovedSituation
         notes.chunked(CallNotesChunk).forEach { part ->
             instructions.save(com.shlok.ezer.calls.instructions.CallInstruction("", title, situation, part))
         }

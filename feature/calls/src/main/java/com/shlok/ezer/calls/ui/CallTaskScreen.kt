@@ -1,6 +1,5 @@
 package com.shlok.ezer.calls.ui
 
-import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.rememberScrollState
@@ -14,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
@@ -37,7 +35,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.feature.calls.R
 import com.shlok.ezer.calls.CallActionResult
 import com.shlok.ezer.calls.CallConfig
 import com.shlok.ezer.calls.CallPolicy
@@ -50,6 +47,9 @@ import com.shlok.ezer.core.calls.PhoneCallScene
 import com.shlok.ezer.ui.components.*
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.calls
 
 /** A private draft in the workspace, never a saved call profile or background request. */
 @Stable
@@ -213,7 +213,7 @@ internal fun CallTaskScreen(
     val preferred = state.simOptions.firstOrNull { it.id == config.defaultOutgoingSimId }
     val sim = CallPolicy.chooseOutgoingSim(state.simOptions, draft.simOverride, config.defaultOutgoingSimId)
         ?: state.simOptions.singleOrNull()
-    val missingSim = stringResource(R.string.calls_task_pick_sim)
+    val missingSim = S.calls.taskPickSim
     val brief = remember(draft.goal, questions, draft.context, draft.constraints, draft.scene) {
         runCatching { CallTaskBrief(draft.goal, questions, draft.context, draft.constraints, draft.scene).validatedSnapshot() }.getOrNull()
     }
@@ -222,27 +222,26 @@ internal fun CallTaskScreen(
     val numberError = draft.number.isNotBlank() && number == null
     var pickProblem by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(draft.number) { pickProblem = null }
-    val noPicker = stringResource(R.string.calls_pick_contact_none)
-    val unusable = stringResource(R.string.calls_pick_contact_unusable)
+    val noPicker = S.calls.pickContactNone
     val pickContact = rememberPhoneContactPicker { picked ->
         when {
             picked == null -> pickProblem = noPicker
-            picked.number == null -> pickProblem = unusable.format(picked.raw)
+            picked.number == null -> pickProblem = S.calls.pickContactUnusable(contact = picked.raw)
             else -> draft.putNumber(picked.number, picked.name)
         }
     }
     GroupCard(Modifier.testTag("call-task-fields")) {
-        CallFieldRow(EzerIcons.Phone, draft.numberInput, { draft.numberInput = it }, stringResource(R.string.calls_number),
+        CallFieldRow(EzerIcons.Phone, draft.numberInput, { draft.numberInput = it }, S.calls.number,
             editable, "call-number", error = when {
-                numberError -> stringResource(R.string.calls_task_number_hint)
+                numberError -> S.calls.taskNumberHint
                 else -> pickProblem
             }, note = draft.contactName.ifEmpty { null }) {
             Row {
                 IconButton(onClick = pickContact, enabled = editable, modifier = Modifier.testTag("call-pick-contact")) {
-                    Icon(EzerIcons.Person, stringResource(R.string.calls_pick_contact), tint = EzerTheme.colors.ink3)
+                    Icon(EzerIcons.Person, S.calls.pickContact, tint = EzerTheme.colors.ink3)
                 }
                 IconButton(onClick = { dialPadOpen = !dialPadOpen }, enabled = editable, modifier = Modifier.testTag("call-dial-keypad-toggle")) {
-                    Icon(EzerIcons.Keyboard, stringResource(if (dialPadOpen) R.string.calls_hide_dialpad else R.string.calls_show_dialpad),
+                    Icon(EzerIcons.Keyboard, if (dialPadOpen) S.calls.hideDialpad else S.calls.showDialpad,
                         tint = if (dialPadOpen) EzerTheme.colors.accent else EzerTheme.colors.ink3)
                 }
             }
@@ -253,9 +252,9 @@ internal fun CallTaskScreen(
                 onKey = draft::pressDialKey, onBackspace = draft::pressDialBackspace)
         }
         Hairline()
-        CallFieldRow(EzerIcons.Doc, draft.goal, { draft.goal = it }, stringResource(R.string.calls_task_goal_example),
+        CallFieldRow(EzerIcons.Doc, draft.goal, { draft.goal = it }, S.calls.taskGoalExample,
             editable, "call-task-goal", minLines = if (draft.goal.isEmpty()) 2 else 1, maxLines = 6,
-            error = if (goalLength > maxGoal) stringResource(R.string.calls_task_limit, goalLength, maxGoal) else null)
+            error = if (goalLength > maxGoal) S.calls.taskLimit(length = goalLength, most = maxGoal) else null)
         if (templates != null) CallTemplatePickerRow(templates, draft, editable, onTemplates)
     }
 
@@ -264,9 +263,9 @@ internal fun CallTaskScreen(
     if (hasAnyContent || pendingUndo != null) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             if (pendingUndo != null) TextButton(onClick = { draft.undoClear(pendingUndo); cleared = null }, enabled = editable,
-                modifier = Modifier.testTag("call-task-undo-clear")) { Text(stringResource(DesignR.string.undo)) }
+                modifier = Modifier.testTag("call-task-undo-clear")) { Text(S.design.undo) }
             else TextButton(onClick = { cleared = draft.clearText(); pendingQuestion = "" }, enabled = editable,
-                modifier = Modifier.testTag("call-task-clear")) { Text(stringResource(R.string.calls_clear_draft)) }
+                modifier = Modifier.testTag("call-task-clear")) { Text(S.calls.clearDraft) }
         }
     }
 
@@ -276,7 +275,7 @@ internal fun CallTaskScreen(
     val showExtras = extrasOpen || anyExtra
     GroupCard {
         ListRow(if (showExtras) EzerIcons.ListChecks else EzerIcons.Plus,
-            stringResource(R.string.calls_task_more), first = true, titleColor = EzerTheme.colors.ink,
+            S.calls.taskMore, first = true, titleColor = EzerTheme.colors.ink,
             onClick = { if (!anyExtra) extrasOpen = !extrasOpen }.takeIf { !anyExtra },
             modifier = Modifier.testTag("call-task-more")) {
             if (filledExtras > 0) RowValue("$filledExtras/3")
@@ -290,41 +289,40 @@ internal fun CallTaskScreen(
                 onPendingChange = { pendingQuestion = it },
                 onQuestionsChange = { draft.questions = it.joinToString("\n") },
                 enabled = editable,
-                error = if (badQuestions) stringResource(R.string.calls_task_questions_limit,
-                    CallTaskBrief.MAX_QUESTIONS, CallTaskBrief.MAX_QUESTION_CHARS) else null,
+                error = if (badQuestions) S.calls.taskQuestionsLimit(most = CallTaskBrief.MAX_QUESTIONS, mostCharacters = CallTaskBrief.MAX_QUESTION_CHARS) else null,
             )
             Hairline()
-            CallFieldRow(EzerIcons.Message, draft.context, { draft.context = it }, stringResource(R.string.calls_task_context),
+            CallFieldRow(EzerIcons.Message, draft.context, { draft.context = it }, S.calls.taskContext,
                 editable, "call-task-context", minLines = 1, maxLines = 5,
                 error = if (contextLength > CallTaskBrief.MAX_CONTEXT_CHARS)
-                    stringResource(R.string.calls_task_limit, contextLength, CallTaskBrief.MAX_CONTEXT_CHARS) else null)
+                    S.calls.taskLimit(length = contextLength, most = CallTaskBrief.MAX_CONTEXT_CHARS) else null)
             Hairline()
-            CallFieldRow(EzerIcons.Key, draft.constraints, { draft.constraints = it }, stringResource(R.string.calls_task_constraints),
+            CallFieldRow(EzerIcons.Key, draft.constraints, { draft.constraints = it }, S.calls.taskConstraints,
                 editable, "call-task-constraints", minLines = 1, maxLines = 5,
                 error = if (constraintsLength > CallTaskBrief.MAX_CONSTRAINT_CHARS)
-                    stringResource(R.string.calls_task_limit, constraintsLength, CallTaskBrief.MAX_CONSTRAINT_CHARS) else null)
+                    S.calls.taskLimit(length = constraintsLength, most = CallTaskBrief.MAX_CONSTRAINT_CHARS) else null)
         }
     }
 
     if (state.simOptions.size > 1) GroupCard(Modifier.padding(top = 12.dp)) {
         val simValue = when {
             sim != null -> sim.label
-            config.defaultOutgoingSimId != null && draft.simOverride == null -> stringResource(R.string.calls_sim_unavailable)
-            else -> stringResource(R.string.calls_not_set)
+            config.defaultOutgoingSimId != null && draft.simOverride == null -> S.calls.simUnavailable
+            else -> S.calls.notSet
         }
-        ListRow(EzerIcons.Phone, stringResource(R.string.calls_sim), first = true,
+        ListRow(EzerIcons.Phone, S.calls.sim, first = true,
             onClick = if (editable) ({ showSims = true }) else null, modifier = Modifier.testTag("call-task-sim")) {
             RowValue(simValue, if (sim == null) ValueTone.Warn else ValueTone.Plain)
             RowChevron()
         }
     }
 
-    if (!ready) EzerButton(stringResource(R.string.calls_device_and_permissions), onSetup,
+    if (!ready) EzerButton(S.calls.deviceAndPermissions, onSetup,
         Modifier.fillMaxWidth().padding(bottom = 10.dp), kind = ButtonKind.Tonal)
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically) {
         EzerButton(
-            stringResource(R.string.calls_task_review),
+            S.calls.taskReview,
             {
                 if (number != null && brief != null) {
                     review = CallTaskSubmission(number, sim?.id, sim?.label ?: missingSim, voiceSummary, brief, draft.contactName)
@@ -334,7 +332,7 @@ internal fun CallTaskScreen(
             enabled = editable && number != null && brief != null,
         )
         voiceBriefing?.let { voice ->
-            val voiceLabel = stringResource(R.string.calls_voice_briefing_start)
+            val voiceLabel = S.calls.voiceBriefingStart
             val canVoice = ready && canDial && editable && !voice.busy && number != null && sim != null
             Box(
                 Modifier.size(EzerSize.Button).background(EzerTheme.colors.fill, CircleShape).clip(CircleShape)
@@ -349,7 +347,7 @@ internal fun CallTaskScreen(
         }
     }
     Spacer(Modifier.height(4.dp))
-    FooterNote(stringResource(R.string.calls_task_one_off))
+    FooterNote(S.calls.taskOneOff)
 
     if (showSims) CallTaskSimDialog(
         state.simOptions, config.defaultOutgoingSimId, draft.simOverride,
@@ -411,7 +409,7 @@ private fun CallQuestionsField(
     CallFieldRowFrame(
         icon = EzerIcons.Doc,
         empty = pending.isEmpty(),
-        placeholder = stringResource(R.string.calls_task_questions),
+        placeholder = S.calls.taskQuestions,
         single = questions.isEmpty(),
         error = error,
         trailing = if (canAdd) ({
@@ -419,7 +417,7 @@ private fun CallQuestionsField(
                 onClick = ::commitPending,
                 modifier = Modifier.size(32.dp).testTag("call-task-question-add"),
             ) {
-                Icon(EzerIcons.Plus, stringResource(R.string.calls_task_question_add), Modifier.size(18.dp), tint = c.accent)
+                Icon(EzerIcons.Plus, S.calls.taskQuestionAdd, Modifier.size(18.dp), tint = c.accent)
             }
         }) else null,
     ) {
@@ -482,7 +480,7 @@ private fun CallQuestionsField(
                                     )
                                     Icon(
                                         EzerIcons.Close,
-                                        stringResource(R.string.calls_task_question_remove, item),
+                                        S.calls.taskQuestionRemove(item = item),
                                         Modifier.size(16.dp).clip(CircleShape).clickable(enabled = enabled, role = Role.Button) {
                                             onQuestionsChange(questions.filterIndexed { i, _ -> i != index })
                                         }.padding(2.dp),
@@ -552,7 +550,7 @@ private fun CallDialPad(enabled: Boolean, canDelete: Boolean, onKey: (Char) -> U
         when (key) {
             CallDialKey.Backspace -> CallDialKeyButton(onBackspace, enabled && canDelete, "call-dial-backspace",
                 minHeight = 48.dp, verticalPadding = 2.dp) {
-                Text(stringResource(R.string.calls_delete_digit), style = EzerType.Body)
+                Text(S.calls.deleteDigit, style = EzerType.Body)
             }
             is CallDialKey.Symbol -> CallDialKeyButton({ onKey(key.char) }, enabled, "call-dial-key-${key.char}",
                 minHeight = 48.dp, verticalPadding = 2.dp) {
@@ -569,25 +567,25 @@ private fun CallTaskSimDialog(
     val remembered = options.firstOrNull { it.id == preferred }
     val platformDefault = options.singleOrNull { it.isDefault }
     EzerDialog(
-        onDismissRequest = onDismiss, title = { Text(stringResource(R.string.calls_sim)) },
+        onDismissRequest = onDismiss, title = { Text(S.calls.sim) },
         text = {
             Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
                 if (remembered != null) RadioRow(
-                    stringResource(R.string.calls_sim_preferred, remembered.label), selectedOverride == null,
+                    S.calls.simPreferred(sim = remembered.label), selectedOverride == null,
                     onClick = { onChoose(null) }, first = true,
                 )
                 if (platformDefault != null && options.size > 1) RadioRow(
-                    stringResource(R.string.calls_default), selectedOverride == "default",
+                    S.calls.default, selectedOverride == "default",
                     onClick = { onChoose("default") }, first = remembered == null, subtitle = platformDefault.label,
                 )
                 options.forEachIndexed { index, option ->
                     RadioRow(option.label, selectedOverride == option.id, onClick = { onChoose(option.id) },
                         first = index == 0 && remembered == null && platformDefault == null)
                 }
-                if (options.isEmpty()) Text(stringResource(R.string.calls_task_pick_sim))
+                if (options.isEmpty()) Text(S.calls.taskPickSim)
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.calls_cancel)) } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(S.calls.cancel) } },
     )
 }
 
@@ -596,23 +594,23 @@ private fun CallTaskReviewDialog(submission: CallTaskSubmission, canDial: Boolea
     var locked by remember { mutableStateOf(false) }
     EzerDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.calls_task_review)) },
+        title = { Text(S.calls.taskReview) },
         modifier = Modifier.testTag("call-task-review-dialog"),
         text = {
             Column(Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                TaskReviewField(stringResource(R.string.calls_number), "\u2066${submission.number}\u2069" +
+                TaskReviewField(S.calls.number, "\u2066${submission.number}\u2069" +
                     submission.contact.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty())
-                TaskReviewField(stringResource(R.string.calls_sim), submission.simLabel)
-                TaskReviewField(stringResource(R.string.calls_voice_title), submission.voiceName)
-                TaskReviewField(stringResource(R.string.calls_task_goal), submission.brief.goal)
+                TaskReviewField(S.calls.sim, submission.simLabel)
+                TaskReviewField(S.calls.voiceTitle, submission.voiceName)
+                TaskReviewField(S.calls.taskGoal, submission.brief.goal)
                 if (submission.brief.questions.isNotEmpty()) {
-                    TaskReviewField(stringResource(R.string.calls_task_questions),
+                    TaskReviewField(S.calls.taskQuestions,
                         submission.brief.questions.mapIndexed { index, question -> "${index + 1}. $question" }.joinToString("\n"))
                 }
-                if (submission.brief.context.isNotBlank()) TaskReviewField(stringResource(R.string.calls_task_context), submission.brief.context)
-                if (submission.brief.constraints.isNotBlank()) TaskReviewField(stringResource(R.string.calls_task_constraints), submission.brief.constraints)
-                submission.brief.sceneKind?.let { TaskReviewField(stringResource(R.string.call_templates_scene), sceneLabel(it)) }
+                if (submission.brief.context.isNotBlank()) TaskReviewField(S.calls.taskContext, submission.brief.context)
+                if (submission.brief.constraints.isNotBlank()) TaskReviewField(S.calls.taskConstraints, submission.brief.constraints)
+                submission.brief.sceneKind?.let { TaskReviewField(S.calls.callTemplatesScene, sceneLabel(it)) }
                 if (canDial) {
                     for (mode in listOf(false, true)) {
                         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -621,27 +619,27 @@ private fun CallTaskReviewDialog(submission: CallTaskSubmission, canDial: Boolea
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             RadioButton(selected = locked == mode, onClick = null)
-                            Text(stringResource(if (mode) R.string.calls_task_dial_locked else R.string.calls_task_dial_now))
+                            Text(if (mode) S.calls.taskDialLocked else S.calls.taskDialNow)
                         }
                     }
                 }
-                Text(stringResource(when {
-                    !canDial -> R.string.calls_task_review_blocked
-                    locked -> R.string.calls_task_dial_locked_note
-                    else -> R.string.calls_task_confirm_note
-                }),
+                Text(when {
+                    !canDial -> S.calls.taskReviewBlocked
+                    locked -> S.calls.taskDialLockedNote
+                    else -> S.calls.taskConfirmNote
+                },
                     style = MaterialTheme.typography.bodySmall, color = EzerTheme.colors.ink3)
             }
         },
         confirmButton = {
             TextButton(onClick = { onDial(locked) }, enabled = canDial,
                 modifier = Modifier.testTag(if (locked) "call-dial-locked" else "call-dial")) {
-                Text(stringResource(if (locked) R.string.calls_task_dial_locked_confirm else R.string.calls_task_confirm_dial))
+                Text(if (locked) S.calls.taskDialLockedConfirm else S.calls.taskConfirmDial)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.testTag("call-task-review-cancel")) {
-                Text(stringResource(R.string.calls_task_back_to_edit))
+                Text(S.calls.taskBackToEdit)
             }
         },
     )

@@ -1,82 +1,77 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.task.R
 import com.shlok.ezer.core.agent.FailureCode
 import com.shlok.ezer.core.agent.GuardWhy
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.i18n.tr
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
 
 fun failureText(code: FailureCode): String = when (code) {
-    is FailureCode.StepLimit -> tr(R.string.task_fail_step_limit, code.maxSteps)
-    FailureCode.CloseoutNoResult -> tr(R.string.task_fail_closeout_no_result)
-    is FailureCode.NoNewData -> tr(R.string.task_fail_no_new_data, code.limit)
-    FailureCode.NoAnswer -> tr(R.string.task_fail_no_answer)
-    FailureCode.ToolCallAsText -> tr(R.string.task_fail_tool_call_as_text)
-    is FailureCode.ModelException -> tr(R.string.task_fail_model_exception, code.detail)
-    is FailureCode.GuardStop -> tr(R.string.task_fail_guard_stop, code.code.wire, guardWhy(code.why))
-    FailureCode.ModelAuth -> tr(R.string.task_fail_auth)
-    FailureCode.IllegalHeader -> tr(R.string.task_fail_illegal_header)
-    FailureCode.QuotaExceeded -> tr(R.string.task_fail_quota)
-    FailureCode.ProactiveBudget -> tr(R.string.task_fail_proactive_budget)
+    is FailureCode.StepLimit -> S.taskEngine.failStepLimit(most = code.maxSteps)
+    FailureCode.CloseoutNoResult -> S.taskEngine.failCloseoutNoResult
+    is FailureCode.NoNewData -> S.taskEngine.failNoNewData(count = code.limit)
+    FailureCode.NoAnswer -> S.taskEngine.failNoAnswer
+    FailureCode.ToolCallAsText -> S.taskEngine.failToolCallAsText
+    is FailureCode.ModelException -> S.taskEngine.failModelException(detail = code.detail)
+    is FailureCode.GuardStop -> S.taskEngine.failGuardStop(code = code.code.wire, reason = guardWhy(code.why))
+    FailureCode.ModelAuth -> S.taskEngine.failAuth
+    FailureCode.IllegalHeader -> S.taskEngine.failIllegalHeader
+    FailureCode.QuotaExceeded -> S.taskEngine.failQuota
+    FailureCode.ProactiveBudget -> S.taskEngine.failProactiveBudget
     is FailureCode.ModelNotFound -> {
-        val check = tr(if (code.model.isEmpty()) R.string.task_fail_check_generic else R.string.task_fail_check_named)
+        val check = (if (code.model.isEmpty()) S.taskEngine.failCheckGeneric else S.taskEngine.failCheckNamed)
         when {
-            code.detail.isNotEmpty() && code.model.isNotEmpty() -> tr(R.string.task_fail_not_found_said_named, code.model, code.detail, check)
-            code.detail.isNotEmpty() -> tr(R.string.task_fail_not_found_said, code.detail, check)
-            code.model.isEmpty() -> tr(R.string.task_fail_not_found_generic, check)
-            else -> tr(R.string.task_fail_not_found_named, code.model, check)
+            code.detail.isNotEmpty() && code.model.isNotEmpty() -> S.taskEngine.failNotFoundSaidNamed(model = code.model, detail = code.detail, check = check)
+            code.detail.isNotEmpty() -> S.taskEngine.failNotFoundSaid(detail = code.detail, check = check)
+            code.model.isEmpty() -> S.taskEngine.failNotFoundGeneric(check = check)
+            else -> S.taskEngine.failNotFoundNamed(model = code.model, check = check)
         }
     }
-    is FailureCode.ModelNotAvailable -> tr(R.string.task_fail_not_available, code.model.ifEmpty { tr(R.string.task_fail_current_model) })
-    is FailureCode.ToolsUnsupported -> tr(R.string.task_fail_tools_unsupported, code.model.ifEmpty { tr(R.string.task_fail_current_model) })
-    FailureCode.ContextTooLong -> tr(R.string.task_fail_context_too_long)
-    FailureCode.ContentRefused -> tr(R.string.task_fail_content_refused)
-    is FailureCode.ReasoningEffortRejected -> tr(R.string.task_fail_effort_rejected, code.detail)
+    is FailureCode.ModelNotAvailable -> S.taskEngine.failNotAvailable(model = code.model.ifEmpty { S.taskEngine.failCurrentModel })
+    is FailureCode.ToolsUnsupported -> S.taskEngine.failToolsUnsupported(model = code.model.ifEmpty { S.taskEngine.failCurrentModel })
+    FailureCode.ContextTooLong -> S.taskEngine.failContextTooLong
+    FailureCode.ContentRefused -> S.taskEngine.failContentRefused
+    is FailureCode.ReasoningEffortRejected -> S.taskEngine.failEffortRejected(detail = code.detail)
     is FailureCode.ServiceTierRejected ->
-        if (code.detail.isEmpty()) tr(R.string.task_fail_tier_rejected) else tr(R.string.task_fail_tier_rejected_detail, code.detail)
-    FailureCode.ModelRateLimited -> tr(R.string.task_model_rate_limited)
-    FailureCode.Network -> tr(R.string.task_fail_network)
-    FailureCode.ProxyUnreachable -> tr(R.string.task_fail_proxy_unreachable)
-    FailureCode.ProxyAuthFailed -> tr(R.string.task_fail_proxy_auth)
+        if (code.detail.isEmpty()) S.taskEngine.failTierRejected else S.taskEngine.failTierRejectedDetail(detail = code.detail)
+    FailureCode.ModelRateLimited -> S.taskEngine.modelRateLimited
+    FailureCode.Network -> S.taskEngine.failNetwork
+    FailureCode.ProxyUnreachable -> S.taskEngine.failProxyUnreachable
+    FailureCode.ProxyAuthFailed -> S.taskEngine.failProxyAuth
     is FailureCode.Server ->
-        code.detail?.let { tr(R.string.task_fail_server_detail, code.status, it) } ?: tr(R.string.task_fail_server, code.status)
-    FailureCode.StreamCut -> tr(R.string.task_fail_stream_cut)
+        code.detail?.let { S.taskEngine.failServerDetail(status = code.status.toString(), detail = it) } ?: S.taskEngine.failServer(status = code.status.toString())
+    FailureCode.StreamCut -> S.taskEngine.failStreamCut
     is FailureCode.BadResponse -> {
-        val head = if (code.detail.isEmpty()) tr(R.string.task_fail_bad_response_head)
-            else tr(R.string.task_fail_bad_response_head_detail, code.detail)
-        tr(if (code.inStream) R.string.task_fail_bad_response_stream else R.string.task_fail_bad_response_config, head)
+        val head = if (code.detail.isEmpty()) S.taskEngine.failBadResponseHead
+            else S.taskEngine.failBadResponseHeadDetail(detail = code.detail)
+        (if (code.inStream) S.taskEngine.failBadResponseStream(problem = head) else S.taskEngine.failBadResponseConfig(problem = head))
     }
-    FailureCode.ChatGptLimitReached -> tr(R.string.task_fail_chatgpt_limit)
+    FailureCode.ChatGptLimitReached -> S.taskEngine.failChatgptLimit
     is FailureCode.ChatGptNotEligible ->
-        if (code.detail.isEmpty()) tr(R.string.task_fail_chatgpt_not_eligible) else tr(R.string.task_fail_chatgpt_not_eligible_detail, code.detail)
-    is FailureCode.SignInExpired -> tr(R.string.task_fail_sign_in_expired, code.account)
+        if (code.detail.isEmpty()) S.taskEngine.failChatgptNotEligible else S.taskEngine.failChatgptNotEligibleDetail(detail = code.detail)
+    is FailureCode.SignInExpired -> S.taskEngine.failSignInExpired(account = code.account)
     is FailureCode.AccountPlanNotAllowed ->
-        if (code.detail.isEmpty()) tr(R.string.task_fail_plan_not_allowed, code.account)
-        else tr(R.string.task_fail_plan_not_allowed_detail, code.account, code.detail)
-    is FailureCode.ChainFailed -> tr(
-        R.string.task_fail_chain, failureText(code.primary),
-        code.trail.joinToString("; ") { tr(R.string.task_fail_chain_link, it.name, it.tag.trim()) },
-    )
+        if (code.detail.isEmpty()) S.taskEngine.failPlanNotAllowed(account = code.account)
+        else S.taskEngine.failPlanNotAllowedDetail(account = code.account, detail = code.detail)
+    is FailureCode.ChainFailed -> S.taskEngine.failChain(problem = failureText(code.primary), tries = code.trail.joinToString("; ") { S.taskEngine.failChainLink(model = it.name, result = it.tag.trim()) })
     is FailureCode.GroupUnavailable ->
-        if (code.detail.isEmpty()) tr(R.string.task_fail_group_unavailable, code.group)
-        else tr(R.string.task_fail_group_unavailable_detail, code.group, code.detail)
+        if (code.detail.isEmpty()) S.taskEngine.failGroupUnavailable(group = code.group)
+        else S.taskEngine.failGroupUnavailableDetail(group = code.group, detail = code.detail)
     is FailureCode.GroupExhausted ->
-        if (code.detail.isEmpty()) tr(R.string.task_fail_group_exhausted, code.group)
-        else tr(R.string.task_fail_group_exhausted_detail, code.group, code.detail)
-    FailureCode.Cancelled -> tr(R.string.task_fail_cancelled)
-    FailureCode.Aborted -> tr(R.string.task_fail_aborted)
+        if (code.detail.isEmpty()) S.taskEngine.failGroupExhausted(group = code.group)
+        else S.taskEngine.failGroupExhaustedDetail(group = code.group, detail = code.detail)
+    FailureCode.Cancelled -> S.taskEngine.failCancelled
+    FailureCode.Aborted -> S.taskEngine.failAborted
 }
 
-private fun guardWhy(why: GuardWhy): String = tr(
-    when (why) {
-        GuardWhy.NoProgressUnresponsive -> R.string.task_fail_guard_unresponsive
-        GuardWhy.NoProgress -> R.string.task_fail_guard_no_progress
-        GuardWhy.Circling -> R.string.task_fail_guard_circling
-        GuardWhy.ReadLoop -> R.string.task_fail_guard_read_loop
-        GuardWhy.TooManyFailures -> R.string.task_fail_guard_failures
-        GuardWhy.SandboxLoop -> R.string.task_fail_guard_sandbox_loop
-    },
-)
+private fun guardWhy(why: GuardWhy): String = (when (why) {
+        GuardWhy.NoProgressUnresponsive -> S.taskEngine.failGuardUnresponsive
+        GuardWhy.NoProgress -> S.taskEngine.failGuardNoProgress
+        GuardWhy.Circling -> S.taskEngine.failGuardCircling
+        GuardWhy.ReadLoop -> S.taskEngine.failGuardReadLoop
+        GuardWhy.TooManyFailures -> S.taskEngine.failGuardFailures
+        GuardWhy.SandboxLoop -> S.taskEngine.failGuardSandboxLoop
+    })
 
 internal fun localizeTaskFailure(state: TaskState): TaskState {
     if (state !is TaskState.Failed) return state

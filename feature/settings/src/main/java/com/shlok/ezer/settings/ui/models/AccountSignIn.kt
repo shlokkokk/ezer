@@ -26,8 +26,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.ProviderConfig
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.ui.components.ButtonKind
@@ -44,6 +42,8 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerShapes
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.settings
 
 enum class SignInKind(val account: AccountProvider?, val label: String, val tag: String) {
     ChatGpt(null, "ChatGPT", "chatgpt"),
@@ -106,9 +106,9 @@ internal fun AccountsSheet(ui: ModelSetupUi, onOpen: (SignInKind) -> Unit, openP
     val c = EzerTheme.colors
     EzerSheet(onDismissRequest = dismiss) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 20.dp).testTag("accounts-sheet")) {
-            Text(tr(R.string.vendor_signin), Modifier.fillMaxWidth(), style = EzerType.Title, color = c.ink, textAlign = TextAlign.Center)
+            Text(S.settings.vendorSignin, Modifier.fillMaxWidth(), style = EzerType.Title, color = c.ink, textAlign = TextAlign.Center)
             Text(
-                tr(R.string.vendor_signin_note), Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
+                S.settings.vendorSigninNote, Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp),
                 style = EzerType.Caption, color = c.ink2, textAlign = TextAlign.Center,
             )
             AccountSignInGroup(ui, onOpen, openProvider)
@@ -221,6 +221,6 @@ private fun Note(text: String, bg: Color, fg: Color, modifier: Modifier = Modifi
 
 private fun copyAndReopen(context: Context, code: String, url: String) {
     context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("code", code))
-    context.showNotice(tr(R.string.account_signin_copied))
+    context.showNotice(S.settings.accountSigninCopied)
     if (url.isNotBlank()) com.shlok.ezer.ui.openInSystemBrowser(context, url)
 }

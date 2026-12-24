@@ -8,7 +8,7 @@ import com.shlok.ezer.core.selfcheck.DeviceFacts
 import com.shlok.ezer.core.selfcheck.SelfCheck
 import com.shlok.ezer.core.selfcheck.SelfCheckReport
 import com.shlok.ezer.core.selfcheck.SelfCheckState
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.selfcheck.ui.SelfCheckCopy
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -16,7 +16,7 @@ import org.junit.Rule
 import org.junit.Test
 
 class SelfCheckCopyTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private val jargon = listOf("shell", "Binder", "uid", "adb", "SDK", "ABI")
 

@@ -1,4 +1,6 @@
 package com.shlok.ezer.calls
+import com.shlok.ezer.strings.calls
+import com.shlok.ezer.strings.S
 import com.shlok.ezer.voice.*
 
 enum class CallAudioMode { DIRECT, REDIRECT }
@@ -57,12 +59,8 @@ internal object CallPolicy {
     const val MAX_SECONDS = 600
     
     const val CLOSING_LEAD_MS = 15_000L
-    /** Fallback closing line for JVM unit tests without Android Resources. */
-    const val CLOSING_LINE = "Our time is almost up, let's wrap up here. Goodbye."
 
-    fun closingLine(languageTag: String? = null): String {
-        return runCatching { com.shlok.ezer.i18n.tr(com.shlok.ezer.feature.calls.R.string.calls_closing_line) }.getOrElse { CLOSING_LINE }
-    }
+    fun closingLine(): String = S.calls.closingLine
 
     
     const val HANGUP_ATTEMPTS = 3
@@ -178,14 +176,7 @@ internal object CallPolicy {
     fun spokenGreeting(configured: String, hasTask: Boolean, languageTag: String? = null): String {
         if (configured.isBlank()) return ""
         val greeting = migrateDefaultGreeting(configured)
-        if (greeting == DEFAULT_GREETING) {
-            return runCatching {
-                com.shlok.ezer.i18n.tr(
-                    if (hasTask) com.shlok.ezer.feature.calls.R.string.calls_task_greeting
-                    else com.shlok.ezer.feature.calls.R.string.calls_default_greeting,
-                )
-            }.getOrElse { if (hasTask) TASK_GREETING else DEFAULT_GREETING }
-        }
+        if (greeting == DEFAULT_GREETING) return if (hasTask) S.calls.taskGreeting else S.calls.defaultGreeting
         return greeting
     }
 

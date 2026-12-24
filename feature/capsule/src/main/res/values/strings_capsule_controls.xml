@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="capsule_edge_reveal">Show capsule</string>
     <string name="capsule_tile_label">Ezer capsule</string>
-    <string name="capsule_tile_setup">Open Ezer and set up phone control to use the floating capsule.</string>
 </resources>

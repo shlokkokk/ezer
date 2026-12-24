@@ -1,8 +1,5 @@
 package com.shlok.ezer.i18n
 
-import android.content.Context
-import android.content.res.Configuration
-import com.shlok.ezer.platform.R
 import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.core.agent.GateReason
 import com.shlok.ezer.core.agent.QuoteMessage
@@ -16,50 +13,44 @@ import com.shlok.ezer.core.screen.user.UserScreenMessage
 import java.math.RoundingMode
 import java.text.NumberFormat
 import java.util.Currency
-import java.util.Locale
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.platform
 
 /** Shared task/run formatting and recommendation seed copy used across `task` and `chat`. */
 object TaskUiCopy {
-    fun plainGoal(raw: String, screenFallback: () -> String = { tr(R.string.screen_tag) }): String {
+    fun plainGoal(raw: String, screenFallback: () -> String = { S.platform.screenTag }): String {
         val text = QuoteMessage.words(AttachedPage.words(PageValues.plain(raw)))
         val p = UserScreenMessage.parse(text)
         return if (!p.hasScreen) text else p.words.ifEmpty { screenFallback() }
     }
 
     fun recommendationSeeds(): List<Pair<String, String>> = listOf(
-        tr(R.string.chat_example_alarms_title) to tr(R.string.chat_example_alarms),
-        tr(R.string.chat_example_schedule_title) to tr(R.string.chat_example_schedule),
+        S.platform.chatExampleAlarmsTitle to S.platform.chatExampleAlarms,
+        S.platform.chatExampleScheduleTitle to S.platform.chatExampleSchedule,
     )
 
-    fun retiredRecommendationSeeds(context: Context): List<Pair<String, String>> {
-        val ids = listOf(
-            R.string.chat_example_pdf_title to R.string.chat_example_pdf,
-            R.string.chat_example_github_star_title to R.string.chat_example_github_star,
-            R.string.chat_example_follow_title to R.string.chat_example_follow,
-            R.string.chat_example_group_summary_title to R.string.chat_example_group_summary,
-        )
-        return AppLanguage.entries.mapNotNull { it.tag }.flatMap { tag ->
-            val config = Configuration(context.resources.configuration)
-            config.setLocale(Locale.forLanguageTag(tag))
-            val res = context.createConfigurationContext(config).resources
-            ids.mapNotNull { (t, p) -> runCatching { res.getString(t) to res.getString(p) }.getOrNull() }
-        }.distinct()
-    }
+    /** Example tasks of older versions, to find the copies nobody changed. They were always saved in English. */
+    val RETIRED_SEEDS: List<Pair<String, String>> = listOf(
+        "Summarize a PDF" to "Summarize the PDF you send into a short digest.",
+        "Star a GitHub project" to "Open https://github.com/shlokkokk/Ezer and star the project.",
+        "Follow a creator" to "Open X, search for NASA (@NASA), and follow the account.",
+        "Summarize a group chat" to "Open WhatsApp and summarize today's unread messages, highlighting anything that needs my reply.",
+    )
 
     fun effectLabel(effect: String?): String = when (effect) {
-        "changed", "done", "place_changed" -> tr(R.string.result_effective)
-        "small_change" -> tr(R.string.effect_small_change)
-        "unchanged", "no_effect" -> tr(R.string.result_unchanged)
-        "completed" -> tr(R.string.result_completed)
+        "changed", "done", "place_changed" -> S.platform.resultEffective
+        "small_change" -> S.platform.effectSmallChange
+        "unchanged", "no_effect" -> S.platform.resultUnchanged
+        "completed" -> S.platform.resultCompleted
         null, "" -> ""
-        else -> declinedLabel(effect) ?: tr(R.string.step_failed)
+        else -> declinedLabel(effect) ?: S.platform.stepFailed
     }
 
     fun declinedLabel(code: String?): String? = when (code) {
-        "quote_not_from_user", "content_not_from_user" -> tr(R.string.step_declined_not_said)
-        "inference_not_requested" -> tr(R.string.step_declined_not_requested)
-        "sensitive" -> tr(R.string.step_declined_sensitive)
-        "edit_not_requested" -> tr(R.string.step_declined_not_asked)
+        "quote_not_from_user", "content_not_from_user" -> S.platform.stepDeclinedNotSaid
+        "inference_not_requested" -> S.platform.stepDeclinedNotRequested
+        "sensitive" -> S.platform.stepDeclinedSensitive
+        "edit_not_requested" -> S.platform.stepDeclinedNotAsked
         else -> null
     }
 
@@ -75,8 +66,8 @@ object TaskUiCopy {
         val lower = formatter.format(min)
         val upper = formatter.format(max)
         val amount = if (lower == upper) lower else "$lower–$upper"
-        val result = tr(R.string.chat_task_cost_estimate, amount)
-        return if (estimate.partial) tr(R.string.chat_task_cost_partial, result) else result
+        val result = S.platform.chatTaskCostEstimate(amount = amount)
+        return if (estimate.partial) S.platform.chatTaskCostPartial(result = result) else result
     }
 
     val LOCKED_GATE_REASON = GateReason("waiting_unlock")
@@ -100,20 +91,20 @@ object TaskUiCopy {
 object ConfirmationUiCopy {
     const val CONTENT_MAX = 60
     const val DETAIL_MAX = 200
-    val NOTE: String get() = tr(R.string.confirm_note)
+    val NOTE: String get() = S.platform.confirmNote
 
     fun actionLabel(action: IrrevAction): String = when (action) {
-        IrrevAction.send -> tr(R.string.chat_send)
-        IrrevAction.pay -> tr(R.string.confirm_pay)
-        IrrevAction.delete -> tr(R.string.confirm_delete)
-        IrrevAction.order -> tr(R.string.confirm_order)
-        IrrevAction.submit -> tr(R.string.confirm_submit)
-        IrrevAction.other -> tr(R.string.confirm_other)
+        IrrevAction.send -> S.platform.chatSend
+        IrrevAction.pay -> S.platform.confirmPay
+        IrrevAction.delete -> S.platform.confirmDelete
+        IrrevAction.order -> S.platform.confirmOrder
+        IrrevAction.submit -> S.platform.confirmSubmit
+        IrrevAction.other -> S.platform.confirmOther
     }
 
     private fun root(r: ConfirmationRequest) = r.app == ROOT_CONFIRM_APP
 
-    fun title(r: ConfirmationRequest) = tr(R.string.confirm_title, if (root(r)) tr(R.string.confirm_root) else actionLabel(r.action))
+    fun title(r: ConfirmationRequest) = S.platform.confirmTitle(action = if (root(r)) S.platform.confirmRoot else actionLabel(r.action))
 
     fun body(r: ConfirmationRequest, appName: String): String = fields(r, appName, CONTENT_MAX).joinToString(" · ")
 
@@ -122,10 +113,10 @@ object ConfirmationUiCopy {
     private fun fields(r: ConfirmationRequest, appName: String, contentMax: Int): List<String> {
         val content = plain(r.content).let { if (it.length > contentMax) it.takeWhole(contentMax) + "…" else it }
         return listOfNotNull(
-            tr(R.string.confirm_in_app, if (root(r)) tr(R.string.confirm_root_where) else plain(appName)),
-            plain(r.target).takeIf { it.isNotEmpty() }?.let { tr(R.string.confirm_target, it) },
-            content.takeIf { it.isNotEmpty() }?.let { tr(R.string.confirm_content, it) },
-            r.amount?.let(::plain)?.takeIf { it.isNotEmpty() }?.let { tr(R.string.payment_amount, it) },
+            S.platform.confirmInApp(app = if (root(r)) S.platform.confirmRootWhere else plain(appName)),
+            plain(r.target).takeIf { it.isNotEmpty() }?.let { S.platform.confirmTarget(target = it) },
+            content.takeIf { it.isNotEmpty() }?.let { S.platform.confirmContent(content = it) },
+            r.amount?.let(::plain)?.takeIf { it.isNotEmpty() }?.let { S.platform.paymentAmount(amount = it) },
         )
     }
 

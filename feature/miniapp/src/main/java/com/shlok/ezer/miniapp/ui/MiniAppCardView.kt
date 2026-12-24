@@ -1,6 +1,5 @@
 package com.shlok.ezer.miniapp.ui
 
-import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,11 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.miniapp.R
 import com.shlok.ezer.core.miniapp.ActionResult
 import com.shlok.ezer.core.miniapp.MiniAppMark
 import com.shlok.ezer.miniapp.MiniAppActivity
@@ -40,6 +37,9 @@ import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.miniapp
 
 internal sealed interface MiniAppChatItem {
     val id: String
@@ -79,7 +79,7 @@ private fun AppCard(item: MiniAppChatItem.Card, onOpen: () -> Unit) {
     val c = EzerTheme.colors
     Row(
         Modifier.fillMaxWidth().cardSurface(c, EzerShapes.Card).clip(EzerShapes.Card)
-            .clickable(onClickLabel = stringResource(R.string.miniapp_chat_open, item.name), role = Role.Button, onClick = onOpen)
+            .clickable(onClickLabel = S.miniapp.chatOpen(app = item.name), role = Role.Button, onClick = onOpen)
             .testTag("chat-miniapp-${item.id}")
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -88,7 +88,7 @@ private fun AppCard(item: MiniAppChatItem.Card, onOpen: () -> Unit) {
         MiniAppIcon(item.id, item.name, version = 0, size = 36.dp)
         Column(Modifier.weight(1f)) {
             Text(item.name, style = EzerType.Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(stringResource(DesignR.string.miniapp_flag_title), style = EzerType.Hint, color = c.ink3, maxLines = 1)
+            Text(S.design.miniappFlagTitle, style = EzerType.Hint, color = c.ink3, maxLines = 1)
         }
         DirectionalIcon(EzerIcons.Chevron, null, Modifier.size(16.dp), tint = c.ink3)
     }
@@ -99,7 +99,7 @@ private fun WroteLine(item: MiniAppChatItem.Wrote) {
     val c = EzerTheme.colors
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val text = stringResource(R.string.miniapp_chat_wrote, item.name)
+    val text = S.miniapp.chatWrote(app = item.name)
     var undone by rememberSaveable(item.id, item.batch) { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     Row(
@@ -110,16 +110,16 @@ private fun WroteLine(item: MiniAppChatItem.Wrote) {
         Text(
             text, style = EzerType.Hint, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false).clip(EzerShapes.Micro)
-                .clickable(onClickLabel = stringResource(R.string.miniapp_chat_open, item.name), role = Role.Button) {
+                .clickable(onClickLabel = S.miniapp.chatOpen(app = item.name), role = Role.Button) {
                     MiniAppActivity.open(context, item.id)
                 },
         )
         Text("·", style = EzerType.Hint, color = c.ink3)
         if (undone) {
-            Text(stringResource(R.string.miniapp_ui_undone), style = EzerType.Hint, color = c.ink3, modifier = Modifier.testTag("chat-miniapp-undone"))
+            Text(S.miniapp.uiUndone, style = EzerType.Hint, color = c.ink3, modifier = Modifier.testTag("chat-miniapp-undone"))
         } else {
             Text(
-                stringResource(R.string.miniapp_chat_undo), style = EzerType.Hint, color = c.accent,
+                S.miniapp.chatUndo, style = EzerType.Hint, color = c.accent,
                 modifier = Modifier.clip(EzerShapes.Micro).clickable(enabled = !busy, role = Role.Button) {
                     busy = true
                     scope.launch {
@@ -128,7 +128,7 @@ private fun WroteLine(item: MiniAppChatItem.Wrote) {
                         }
                         busy = false
                         if (undoneBy(r)) undone = true
-                        else context.showNotice(R.string.miniapp_chat_undo_failed)
+                        else context.showNotice(S.miniapp.chatUndoFailed)
                     }
                 }.testTag("chat-miniapp-undo").padding(horizontal = 2.dp),
             )

@@ -13,14 +13,11 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import com.shlok.ezer.feature.task.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.run.trace.TraceArchive
 import com.shlok.ezer.core.run.trace.TraceRow
 import com.shlok.ezer.ui.components.GroupCard
@@ -37,6 +34,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.task
 
 private const val TRACE_REFRESH_MS = 1_000L
 
@@ -63,8 +63,8 @@ private fun TraceDetails(archive: TraceArchive, all: List<TraceRow>) {
     val root = all.firstOrNull()
     var expanded by rememberSaveable(archive.runId) { mutableStateOf(false) }
     GroupCard {
-        ListRow(EzerIcons.Code, stringResource(R.string.trace_title),
-            stringResource(if (root == null || root.status == "partial") R.string.trace_partial else R.string.trace_recorded),
+        ListRow(EzerIcons.Code, S.task.traceTitle,
+            if (root == null || root.status == "partial") S.task.tracePartial else S.task.traceRecorded,
             first = true, onClick = { expanded = !expanded }) { RowChevron() }
         if (expanded && root != null) {
             val worst = all.maxByOrNull { it.uncached ?: -1 }
@@ -78,26 +78,24 @@ private fun TraceDetails(archive: TraceArchive, all: List<TraceRow>) {
 @Composable
 private fun TraceEntryRow(archive: TraceArchive, row: TraceRow, worst: Boolean) {
     var open by rememberSaveable(row.id) { mutableStateOf(false) }
-    val unknown = stringResource(DesignR.string.trace_unknown)
+    val unknown = S.design.traceUnknown
     val attempt = row.attempt
-    val title = if (attempt == null) stringResource(R.string.trace_tool, row.step ?: 0, row.name)
-        else stringResource(R.string.trace_attempt, row.step ?: 0, attempt, row.name)
-    val status = stringResource(when (row.status) {
-        "ok" -> R.string.trace_ok
-        "error" -> R.string.trace_error
-        "cancelled" -> R.string.trace_cancelled
-        else -> R.string.trace_partial
+    val title = if (attempt == null) S.task.traceTool(step = row.step ?: 0, tool = row.name)
+        else S.task.traceAttempt(step = row.step ?: 0, attempt = attempt, call = row.name)
+    val status = (when (row.status) {
+        "ok" -> S.task.traceOk
+        "error" -> S.task.traceError
+        "cancelled" -> S.task.traceCancelled
+        else -> S.task.tracePartial
     })
     val detail = buildString {
         append(status).append(" · ").append(row.durationMs).append(" ms")
-        if (attempt != null) appendLine().append(stringResource(R.string.trace_counts,
-            row.input?.toString() ?: unknown, row.cached?.toString() ?: unknown, row.uncached?.toString() ?: unknown,
-            row.output?.toString() ?: unknown))
-        if (worst) append(" · ").append(stringResource(R.string.trace_largest))
-        row.difference?.let { appendLine().append(stringResource(R.string.trace_diff, it)) }
+        if (attempt != null) appendLine().append(S.task.traceCounts(input = row.input?.toString() ?: unknown, cached = row.cached?.toString() ?: unknown, uncached = row.uncached?.toString() ?: unknown, output = row.output?.toString() ?: unknown))
+        if (worst) append(" · ").append(S.task.traceLargest)
+        row.difference?.let { appendLine().append(S.task.traceDiff(place = it)) }
         row.contextChange?.let { appendLine().append(it) }
         row.toolCallId?.let { appendLine().append(it) }
-        if (attempt != null && !row.captured) appendLine().append(stringResource(R.string.trace_no_body))
+        if (attempt != null && !row.captured) appendLine().append(S.task.traceNoBody)
     }
     ListRow(null, title, detail, onClick = if (row.captured) ({ open = !open }) else null) {
         if (row.captured) RowChevron()
@@ -125,7 +123,7 @@ private fun TraceExportControls(archive: TraceArchive) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var includeBody by rememberSaveable(archive.runId) { mutableStateOf(false) }
-    var result by rememberSaveable(archive.runId) { mutableIntStateOf(0) }
+    var result by rememberSaveable(archive.runId) { mutableStateOf<Boolean?>(null) }
     val zip = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         if (uri != null) scope.launch {
             result = saveTrace(archive, true) { context.contentResolver.openOutputStream(uri) }
@@ -136,21 +134,23 @@ private fun TraceExportControls(archive: TraceArchive) {
             result = saveTrace(archive, false) { context.contentResolver.openOutputStream(uri) }
         }
     }
-    ListRow(null, stringResource(R.string.trace_attach), note = stringResource(R.string.trace_attach_hint),
+    ListRow(null, S.task.traceAttach, note = S.task.traceAttachHint,
         onClick = { includeBody = !includeBody }) { EzerSwitch(includeBody, null) }
-    ListRow(EzerIcons.Doc, stringResource(R.string.trace_save), onClick = {
+    ListRow(EzerIcons.Doc, S.task.traceSave, onClick = {
         if (includeBody) zip.launch("ezer-trace-${archive.runId}.zip") else proto.launch("ezer-trace-${archive.runId}.pb")
     }) { RowChevron() }
-    if (result != 0) Text(stringResource(result), Modifier.padding(horizontal = 16.dp, vertical = 6.dp), style = EzerType.Hint)
+    result?.let { saved ->
+        Text(if (saved) S.task.traceSaved else S.task.traceFailed, Modifier.padding(horizontal = 16.dp, vertical = 6.dp), style = EzerType.Hint)
+    }
 }
 
-private suspend fun saveTrace(archive: TraceArchive, includeBody: Boolean, open: () -> java.io.OutputStream?): Int =
+private suspend fun saveTrace(archive: TraceArchive, includeBody: Boolean, open: () -> java.io.OutputStream?): Boolean =
     withContext(Dispatchers.IO) {
         try {
             (open() ?: throw IOException("No destination")).use { archive.save(it, includeBody) }
-            R.string.trace_saved
+            true
         } catch (e: CancellationException) { throw e }
-        catch (_: Exception) { R.string.trace_failed }
+        catch (_: Exception) { false }
     }
 
 @Composable
@@ -165,18 +165,18 @@ fun TraceSettingsRows() {
         traceEnabled = traces.enabled
     }
 
-    ListRow(null, stringResource(R.string.trace_switch), stringResource(R.string.trace_switch_detail), first = true, onClick = { onTrace(!traceEnabled) }) {
+    ListRow(null, S.task.traceSwitch, S.task.traceSwitchDetail, first = true, onClick = { onTrace(!traceEnabled) }) {
         EzerSwitch(traceEnabled, ::onTrace, Modifier.testTag("dev-trace"))
     }
-    ListRow(null, stringResource(R.string.trace_storage_limit), stringResource(R.string.trace_storage_hint), onClick = { editingLimit = true }) {
-        RowValue(stringResource(R.string.trace_storage_value, traceLimitMiB))
+    ListRow(null, S.task.traceStorageLimit, S.task.traceStorageHint, onClick = { editingLimit = true }) {
+        RowValue(S.task.traceStorageValue(size = traceLimitMiB))
     }
     if (editingLimit) {
         var text by rememberSaveable { mutableStateOf(traceLimitMiB.toString()) }
         val limit = text.toIntOrNull()?.takeIf { it > 0 }
         EzerDialog(
             onDismissRequest = { editingLimit = false },
-            title = { Text(stringResource(R.string.trace_storage_limit)) },
+            title = { Text(S.task.traceStorageLimit) },
             text = {
                 EzerTextField(text, { text = it }, singleLine = true, label = { Text("MiB") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
@@ -188,9 +188,9 @@ fun TraceSettingsRows() {
                         traceLimitMiB = traces.limitMiB
                     }
                     editingLimit = false
-                }) { Text(stringResource(DesignR.string.save)) }
+                }) { Text(S.design.save) }
             },
-            dismissButton = { TextButton(onClick = { editingLimit = false }) { Text(stringResource(DesignR.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { editingLimit = false }) { Text(S.design.cancel) } },
         )
     }
 }

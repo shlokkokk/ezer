@@ -2,7 +2,7 @@ package com.shlok.ezer.chat.ui
 
 import com.shlok.ezer.chat.ChatTarget
 
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.task.TaskGate
 
 import com.shlok.ezer.contracts.AttachmentFailure
@@ -27,7 +27,6 @@ import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.GateReason
 import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.chat.StepRow
 import com.shlok.ezer.chat.StepState
@@ -35,7 +34,6 @@ import com.shlok.ezer.chat.answerParts
 import com.shlok.ezer.chat.splitEvidence
 import com.shlok.ezer.chat.steerLabel
 import com.shlok.ezer.chat.steersAroundDraft
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.agent.Turn
@@ -78,10 +76,12 @@ import com.shlok.ezer.files.ui.LibraryFileHandle
 import com.shlok.ezer.files.ui.LibraryStaged
 import com.shlok.ezer.ui.components.Page
 import com.shlok.ezer.settings.ui.models.refresh
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.platform
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ChatViewModelTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     @get:Rule val tmp = TemporaryFolder()
 
@@ -975,7 +975,7 @@ class ChatViewModelTest {
         emit(TaskState.Succeeded("found it"))
         val steps = vm.ui.value.exchanges.single().steps
         assertEquals(StepRow(1, "Called Team notes via MCP", "", StepState.Ok), steps[0])
-        assertEquals(StepRow(2, "Called Team notes via MCP", tr(PlatformR.string.step_failed), StepState.Ok), steps[1])
+        assertEquals(StepRow(2, "Called Team notes via MCP", S.platform.stepFailed, StepState.Ok), steps[1])
         assertFalse(steps.joinToString().contains("some_error") || steps.joinToString().contains("mcp_demo"))
     }
 

@@ -1,10 +1,5 @@
 package com.shlok.ezer.capsule
 
-import com.shlok.ezer.feature.capsule.R
-import com.shlok.ezer.task.R as TaskR
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.platform.R as PlatformR
-import com.shlok.ezer.i18n.tr
 import android.graphics.Bitmap
 import android.graphics.Rect
 import androidx.compose.animation.core.Animatable
@@ -49,6 +44,11 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.voice.HoldToTalk
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withTimeoutOrNull
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.capsule
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.taskEngine
 
 internal val CardShape = RoundedCornerShape(22.dp)
 internal val ScreenShape = RoundedCornerShape(14.dp)
@@ -62,29 +62,29 @@ internal val Strong = Body.copy(fontWeight = FontWeight.SemiBold)
 internal val Step = TextStyle(fontSize = 13.sp, lineHeight = 18.sp)
 
 object CardCopy {
-    val STOP: String get() = tr(TaskR.string.chat_stop)
-    val TAKE_OVER: String get() = tr(TaskR.string.action_take_over)
-    val RESUME: String get() = tr(TaskR.string.chat_continue)
-    val APPROVE_ONCE_ONLY: String get() = tr(R.string.card_approve_once)
-    val APPROVE_FOR_TASK: String get() = tr(TaskR.string.confirm_allow_task)
-    val DECLINE: String get() = tr(TaskR.string.action_decline)
-    val SEE_PROCESS: String get() = tr(R.string.card_see_process)
-    val BACK_TO_EZER: String get() = tr(R.string.card_back_to_ezer)
-    val SEND: String get() = tr(PlatformR.string.chat_send)
-    val NEW_CHAT: String get() = tr(DesignR.string.chat_new)
-    val CONTINUE_LAST: String get() = tr(R.string.card_continue_last)
-    val COLLAPSE: String get() = tr(DesignR.string.collapse)
-    val SCREEN: String get() = tr(R.string.card_screen)
-    val SCREEN_LABEL: String get() = tr(R.string.card_screen_label)
-    val ZOOMED: String get() = tr(R.string.card_zoomed)
-    val ZOOM_HINT: String get() = tr(R.string.card_zoom_hint)
-    val HIDE_CAPSULE: String get() = tr(R.string.capsule_hide)
+    val STOP: String get() = S.taskEngine.chatStop
+    val TAKE_OVER: String get() = S.taskEngine.actionTakeOver
+    val RESUME: String get() = S.taskEngine.chatContinue
+    val APPROVE_ONCE_ONLY: String get() = S.capsule.cardApproveOnce
+    val APPROVE_FOR_TASK: String get() = S.taskEngine.confirmAllowTask
+    val DECLINE: String get() = S.taskEngine.actionDecline
+    val SEE_PROCESS: String get() = S.capsule.cardSeeProcess
+    val BACK_TO_EZER: String get() = S.capsule.cardBackToEzer
+    val SEND: String get() = S.platform.chatSend
+    val NEW_CHAT: String get() = S.design.chatNew
+    val CONTINUE_LAST: String get() = S.capsule.cardContinueLast
+    val COLLAPSE: String get() = S.design.collapse
+    val SCREEN: String get() = S.capsule.cardScreen
+    val SCREEN_LABEL: String get() = S.capsule.cardScreenLabel
+    val ZOOMED: String get() = S.capsule.cardZoomed
+    val ZOOM_HINT: String get() = S.capsule.cardZoomHint
+    val HIDE_CAPSULE: String get() = S.capsule.hide
 
     
     
     fun hiddenHint(tile: Boolean = false): String =
-        if (tile) tr(R.string.capsule_hidden_hint_tile, tr(DesignR.string.settings_title), tr(DesignR.string.capsule_settings_title), tr(R.string.capsule_tile_label))
-        else tr(R.string.capsule_hidden_hint, tr(DesignR.string.settings_title), tr(DesignR.string.capsule_settings_title))
+        if (tile) S.capsule.hiddenHintTile(settings = S.design.settingsTitle, page = S.design.capsuleSettingsTitle, tile = S.capsule.tileLabel)
+        else S.capsule.hiddenHint(settings = S.design.settingsTitle, page = S.design.capsuleSettingsTitle)
 }
 
 interface CardActions {

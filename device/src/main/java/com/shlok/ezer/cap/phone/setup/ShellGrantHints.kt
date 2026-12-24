@@ -1,16 +1,15 @@
 package com.shlok.ezer.cap.phone.setup
 
-import androidx.annotation.StringRes
-import com.shlok.ezer.device.R
 import com.shlok.ezer.core.device.VendorFamily
 import com.shlok.ezer.device.DeviceProfiles
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.device
 
 object ShellGrantHints {
-    @StringRes
-    fun hintFor(family: VendorFamily = DeviceProfiles.family): Int =
+    fun hintFor(family: VendorFamily = DeviceProfiles.family): String =
         when (family) {
-            VendorFamily.Oplus -> R.string.rec_hint_oplus
-            VendorFamily.Xiaomi -> R.string.rec_hint_xiaomi
-            else -> R.string.rec_hint_generic
+            VendorFamily.Oplus -> S.device.recHintOplus
+            VendorFamily.Xiaomi -> S.device.recHintXiaomi
+            else -> S.device.recHintGeneric
         }
 }

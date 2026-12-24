@@ -1,14 +1,9 @@
 package com.shlok.ezer.settings.ui.models
 
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.device.R as DeviceR
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.model.chatgpt.ChatGptAuth
 import com.shlok.ezer.core.model.oauth.OpenRouterAuth
 import com.shlok.ezer.voice.SystemSpeech
 import com.shlok.ezer.settings.ChatGptSignIns
-import com.shlok.ezer.i18n.tr
-import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
@@ -72,6 +67,10 @@ import com.shlok.ezer.ui.NavSlide
 import com.shlok.ezer.ui.components.Page
 import com.shlok.ezer.ui.rememberPageStates
 import com.shlok.ezer.ui.openInBrowser
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.settings
 
 @Composable
 fun ModelSetupScreen(
@@ -268,8 +267,8 @@ fun ModelSetupScreen(
             val vendor = com.shlok.ezer.settings.Vendors.byPreset(presets.first())
             val title = when {
                 vendor != null -> vendor.name
-                presets.all { AddForm.presetFor(it).selfHosted } -> stringResource(R.string.vendor_local)
-                presets == listOf(com.shlok.ezer.settings.ProviderPresets.custom.label) -> stringResource(R.string.vendor_custom)
+                presets.all { AddForm.presetFor(it).selfHosted } -> S.settings.vendorLocal
+                presets == listOf(com.shlok.ezer.settings.ProviderPresets.custom.label) -> S.settings.vendorCustom
                 else -> ModelsCopy.ADD_PROVIDER
             }
             Page(title, onBack = close) {
@@ -326,13 +325,13 @@ fun ModelSetupScreen(
         }
         is ModelSubPage.Advanced -> {
             BackHandler { advancedOpen = false }
-            Page(stringResource(R.string.models_advanced), onBack = { advancedOpen = false }) {
+            Page(S.settings.modelsAdvanced, onBack = { advancedOpen = false }) {
                 AdvancedModelsContent(ui, actions)
             }
         }
         is ModelSubPage.Fallbacks -> {
             BackHandler { fallbacksOpen = false }
-            Page(stringResource(R.string.models_fallbacks), onBack = { fallbacksOpen = false }) {
+            Page(S.settings.modelsFallbacks, onBack = { fallbacksOpen = false }) {
                 for (r in ModelRole.entries) FallbackSection(ui, r, actions.pickRoleFallback, actions.clearFallback, actions.moveFallback)
                 (liveVoiceCatalog?.takeIf { it.legacyMigrationComplete } ?: ui.sttCatalog)?.let { voice.fallbacks(it, ui.providers) }
             }
@@ -550,7 +549,7 @@ fun ModelSetupContent(
     }
     PageBackground {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).windowInsetsPadding(WindowInsets.ime)) {
-            TopBar(if (onboarding) ModelSetupCopy.TITLE else ModelsCopy.TITLE, EzerIcons.Back, onBack, stringResource(DesignR.string.back))
+            TopBar(if (onboarding) ModelSetupCopy.TITLE else ModelsCopy.TITLE, EzerIcons.Back, onBack, S.design.back)
             Column(Modifier.weight(1f).verticalScroll(scrollState).padding(horizontal = 16.dp)) {
                 if (onboarding) {
                     PageIntro(ModelSetupCopy.LEAD)
@@ -594,7 +593,7 @@ fun ModelSetupContent(
                     }
                     WebSearchSection(actions.openWebSearch)
                     GroupCard {
-                        ListRow(EzerIcons.Sliders, stringResource(R.string.models_advanced), stringResource(R.string.models_advanced_sub),
+                        ListRow(EzerIcons.Sliders, S.settings.modelsAdvanced, S.settings.modelsAdvancedSub,
                             first = true, onClick = actions.openAdvanced, modifier = Modifier.testTag("models-advanced")) { RowChevron() }
                     }
                 }
@@ -605,7 +604,7 @@ fun ModelSetupContent(
                     ProgressDots(Onboarding.DOTS, Onboarding.dot(OnboardingStep.Model), Modifier.padding(bottom = 14.dp))
                     EzerButton(ModelSetupCopy.NEXT, actions.next, Modifier.fillMaxWidth().testTag("setup-next"), enabled = ui.canNext)
                     EzerButton(
-                        stringResource(DeviceR.string.phone_later), actions.next, Modifier.fillMaxWidth().testTag("setup-later"),
+                        S.device.phoneLater, actions.next, Modifier.fillMaxWidth().testTag("setup-later"),
                         kind = ButtonKind.Text, size = ButtonSize.Medium,
                     )
                 }
@@ -615,73 +614,71 @@ fun ModelSetupContent(
 }
 
 object ModelSetupCopy {
-    val TITLE: String get() = tr(R.string.model_setup_title)
-    val LEAD: String get() = tr(R.string.model_setup_lead)
-    val ONBOARDING_NOTE: String get() = tr(R.string.model_setup_onboarding_note)
-    val CANCEL: String get() = tr(DesignR.string.cancel)
-    val KIND: String get() = tr(R.string.model_kind)
-    val BASE_URL: String get() = tr(R.string.model_base_url)
-    val NAME: String get() = tr(R.string.model_provider_name)
-    val NAME_HINT: String get() = tr(R.string.model_provider_name_hint)
+    val TITLE: String get() = S.settings.modelSetupTitle
+    val LEAD: String get() = S.settings.modelSetupLead
+    val ONBOARDING_NOTE: String get() = S.settings.modelSetupOnboardingNote
+    val CANCEL: String get() = S.design.cancel
+    val KIND: String get() = S.settings.modelKind
+    val BASE_URL: String get() = S.settings.modelBaseUrl
+    val NAME: String get() = S.settings.modelProviderName
+    val NAME_HINT: String get() = S.settings.modelProviderNameHint
     const val API_KEY = "API Key"
-    val KEY_OPTIONAL: String get() = tr(R.string.model_key_optional)
+    val KEY_OPTIONAL: String get() = S.settings.modelKeyOptional
     
-    val KEY_POOL_HINT: String get() = tr(R.string.model_key_pool_hint)
-    val KEY_INVISIBLE_REMOVED: String get() = tr(R.string.model_key_invisible_removed)
-    val KEY_ILLEGAL: String get() = tr(R.string.model_key_illegal_chars)
-    val KEY_WEBSITE: String get() = tr(R.string.model_key_website)
-    val TEST_AND_SAVE: String get() = tr(R.string.model_test_save)
-    val TESTING: String get() = tr(R.string.model_testing)
-    val PICK_MAIN: String get() = tr(R.string.model_pick_main)
-    val SELF_HOSTED_NOTE: String get() = tr(R.string.model_self_hosted_note)
-    val MODEL_NAME: String get() = tr(R.string.model_manual_name)
-    val MANUAL_ON: String get() = tr(R.string.model_manual_on)
-    val MANUAL_OFF: String get() = tr(R.string.model_manual_off)
-    val SAVE_UNTESTED: String get() = tr(R.string.model_save_untested)
-    val SAVE_UNTESTED_TITLE: String get() = tr(R.string.model_save_untested_title)
-    val SAVE_UNTESTED_BODY: String get() = tr(R.string.model_save_untested_body)
-    val SAVE_UNTESTED_CONFIRM: String get() = tr(R.string.model_save_untested_confirm)
+    val KEY_POOL_HINT: String get() = S.settings.modelKeyPoolHint
+    val KEY_INVISIBLE_REMOVED: String get() = S.settings.modelKeyInvisibleRemoved
+    val KEY_ILLEGAL: String get() = S.settings.modelKeyIllegalChars
+    val KEY_WEBSITE: String get() = S.settings.modelKeyWebsite
+    val TEST_AND_SAVE: String get() = S.settings.modelTestSave
+    val TESTING: String get() = S.settings.modelTesting
+    val PICK_MAIN: String get() = S.settings.modelPickMain
+    val SELF_HOSTED_NOTE: String get() = S.settings.modelSelfHostedNote
+    val MODEL_NAME: String get() = S.settings.modelManualName
+    val MANUAL_ON: String get() = S.settings.modelManualOn
+    val MANUAL_OFF: String get() = S.settings.modelManualOff
+    val SAVE_UNTESTED: String get() = S.settings.modelSaveUntested
+    val SAVE_UNTESTED_TITLE: String get() = S.settings.modelSaveUntestedTitle
+    val SAVE_UNTESTED_BODY: String get() = S.settings.modelSaveUntestedBody
+    val SAVE_UNTESTED_CONFIRM: String get() = S.settings.modelSaveUntestedConfirm
 
     
-    fun modelExample(kind: ProviderConfig.Kind): String = tr(
-        when (kind) {
-            ProviderConfig.Kind.Gemini -> R.string.model_example_gemini
-            ProviderConfig.Kind.Anthropic -> R.string.model_example_anthropic
-            ProviderConfig.Kind.OpenAiResponses, ProviderConfig.Kind.ChatGpt -> R.string.model_example_openai
-            ProviderConfig.Kind.Xai -> R.string.model_example_grok
-            ProviderConfig.Kind.OpenAiCompat -> R.string.model_example_compat
-        },
-    )
+    fun modelExample(kind: ProviderConfig.Kind): String = (when (kind) {
+            ProviderConfig.Kind.Gemini -> S.settings.modelExampleGemini
+            ProviderConfig.Kind.Anthropic -> S.settings.modelExampleAnthropic
+            ProviderConfig.Kind.OpenAiResponses, ProviderConfig.Kind.ChatGpt -> S.settings.modelExampleOpenai
+            ProviderConfig.Kind.Xai -> S.settings.modelExampleGrok
+            ProviderConfig.Kind.OpenAiCompat -> S.settings.modelExampleCompat
+        })
 
     
     fun presetSuggestion(f: AddForm): String {
         val preset = f.suggestedPreset ?: return ""
-        val match = tr(R.string.model_preset_match, preset.label)
+        val match = S.settings.modelPresetMatch(provider = preset.label)
         return if (!f.presetKindMismatch) match
-        else match + tr(R.string.sentence_sep) + tr(R.string.model_preset_kind_mismatch, preset.label, ModelsCopy.kindLabel(preset.kind), ModelsCopy.kindLabel(f.kind))
+        else match + S.settings.sentenceSep + S.settings.modelPresetKindMismatch(provider = preset.label, theirs = ModelsCopy.kindLabel(preset.kind), yours = ModelsCopy.kindLabel(f.kind))
     }
 
-    fun usePreset(label: String) = tr(R.string.model_use_preset, label)
-    val NEXT: String get() = tr(R.string.next)
+    fun usePreset(label: String) = S.settings.modelUsePreset(provider = label)
+    val NEXT: String get() = S.settings.next
 
-    fun failed(reason: String) = tr(R.string.model_failed, reason)
+    fun failed(reason: String) = S.settings.modelFailed(reason = reason)
 
     
     fun tags(o: ModelOption, forVision: Boolean = false): List<Pair<String, Boolean>> = buildList {
         val caps = o.capabilities
         val visionKnown = o.visionKnown || o.visionByUser != null
-        if (o.typed) add(tr(R.string.cap_typed) to false)
+        if (o.typed) add(S.settings.capTyped to false)
         if (forVision) {
-            add((if (visionKnown) tr(R.string.cap_vision) else tr(R.string.cap_vision_unconfirmed)) to false)
+            add((if (visionKnown) S.settings.capVision else S.settings.capVisionUnconfirmed) to false)
         } else {
             when {
-                !caps.toolCalls -> add(tr(R.string.cap_no_tools) to false)
-                o.toolCallsKnown -> add(tr(R.string.cap_tools) to true)
-                else -> add(tr(R.string.cap_tools_unconfirmed) to false)
+                !caps.toolCalls -> add(S.settings.capNoTools to false)
+                o.toolCallsKnown -> add(S.settings.capTools to true)
+                else -> add(S.settings.capToolsUnconfirmed to false)
             }
-            if (caps.vision && visionKnown) add(tr(R.string.cap_vision) to false)
+            if (caps.vision && visionKnown) add(S.settings.capVision to false)
         }
-        if (caps.reasoning) add(tr(R.string.cap_reasoning) to false)
+        if (caps.reasoning) add(S.settings.capReasoning to false)
         if (o.contextKnown) add(ModelOptions.contextLabel(caps.contextTokens) to false)
     }
 }

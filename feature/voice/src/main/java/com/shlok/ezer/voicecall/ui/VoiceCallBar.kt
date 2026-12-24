@@ -21,15 +21,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.voice.R
 import com.shlok.ezer.i18n.elapsedClock
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.voicecall.VoiceCallState
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.voice
 
 @Composable
 fun VoiceCallController.liveCall(): VoiceCallHolder? {
@@ -58,7 +58,7 @@ fun VoiceCallBar(call: VoiceCallHolder, onClick: () -> Unit) {
     ) {
         Icon(EzerIcons.Wave, null, Modifier.size(15.dp), tint = Color.White)
         Spacer(Modifier.width(8.dp))
-        Text(stringResource(R.string.voicecall_bar), style = EzerType.Label, color = Color.White, maxLines = 1)
+        Text(S.voice.voicecallBar, style = EzerType.Label, color = Color.White, maxLines = 1)
         if (clock.isNotEmpty()) {
             Spacer(Modifier.width(8.dp))
             Text(clock, style = EzerType.Label, color = Color.White.copy(alpha = 0.85f), maxLines = 1)

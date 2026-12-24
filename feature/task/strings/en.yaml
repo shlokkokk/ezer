@@ -1,0 +1,691 @@
+recommendations_drag_hint:
+  text: "Drag the handle on the right to reorder; tap the minus on the left to delete."
+recommendations_add:
+  text: "Add task"
+recommendations_edit:
+  text: "Edit task"
+recommendations_title_label:
+  text: "Title"
+recommendations_prompt_label:
+  text: "Prompt"
+recommendations_delete:
+  text: "Delete"
+recommendations_delete_title:
+  text: "Delete this saved task?"
+recommendations_delete_body:
+  text: "It will be removed from the home screen and saved tasks."
+recommendations_save_failed:
+  text: "Could not save. Try again."
+recommendations_title_required:
+  text: "Enter a title"
+recommendations_prompt_required:
+  text: "Enter a prompt"
+recommendations_too_long:
+  text: "The title or prompt is too long"
+recommendations_too_many:
+  text: "You can save up to {most} saved tasks"
+  args: { most: number }
+recommendations_unreadable:
+  text: "Saved saved tasks could not be read, so they cannot be changed yet."
+recommendations_reset:
+  text: "Clear and start over"
+recommendations_reset_body:
+  text: "The unreadable file will be replaced with an empty list."
+recommendations_footer:
+  text: "Tap a task to start a new chat with it in the input; you send it when ready. To change, delete or reorder, tap Edit."
+chat_view_process:
+  text: "See how it went"
+field_add:
+  text: "Blank to fill each time"
+field_hint:
+  text: "For example city: each time you use this task, you are asked what to fill in first."
+field_name:
+  text: "Field name"
+field_name_invalid:
+  text: "Use 1–40 characters, without braces or line breaks."
+field_insert:
+  text: "Insert"
+fill_apply:
+  text: "Fill input"
+recommendations_edit_list:
+  text: "Edit"
+device_access_pin_saved:
+  text: "PIN saved · tap to replace"
+device_access_password_saved:
+  text: "Password saved · tap to replace"
+device_access_blocked:
+  text: "Unlock paused · check and save the credential again on this phone"
+device_access_clear:
+  text: "Remove saved credential"
+device_access_pin:
+  text: "PIN"
+device_access_password:
+  text: "Password"
+device_access_value:
+  text: "Credential"
+device_access_value_hint:
+  text: "Enter your current screen lock"
+device_access_repeat:
+  text: "Confirm"
+device_access_repeat_hint:
+  text: "Enter it again"
+device_access_pin_hint:
+  text: "Use the current 4–16 digit PIN. Saving again allows one new attempt after a failure."
+device_access_password_hint:
+  text: "Use the current 4–64 character password: English letters, numbers, spaces and common ASCII symbols. Other characters and pattern locks are not supported."
+device_access_save_failed:
+  text: "Could not save. Check the phone storage and try again."
+device_local_sub:
+  text: "When the phone is locked, Ezer’s own tasks and tasks from chat apps and computers can keep going"
+device_virtual_display_title:
+  text: "Work on the virtual display while locked"
+device_virtual_display_sub:
+  text: "Tasks keep using apps on Ezer’s hidden display, without waking or unlocking the phone"
+device_local_credential_missing:
+  text: "No lock screen password saved yet. Tap to save it"
+device_access_unlock_unsupported:
+  text: "Not available on this phone · below Android 13, Ezer can't enter a screen lock PIN or password, so it can't run while the phone is locked. Unlock it yourself first"
+metrics_model:
+  text: "Model thinking"
+metrics_observe:
+  text: "Reading the screen"
+metrics_act:
+  text: "Actions"
+metrics_other:
+  text: "Other (waits, retries)"
+metrics_sub:
+  text: "Time, model round trips and tokens of recent runs"
+metrics_empty:
+  text: "No run stats yet. Ask Ezer to do something and it’ll be recorded here."
+metrics_note:
+  text: "Only the last {most} runs on this phone are counted. Time starts when Ezer begins working; first feedback is when you first see what it’s doing."
+  args: { most: number }
+metrics_copy:
+  text: "Copy JSON"
+metrics_share:
+  text: "Share JSON"
+metrics_last_10:
+  text: "Last 10"
+metrics_runs:
+  text: "{count, plural, one {#} other {#}}"
+duration_h_m:
+  text: "{hours} h {minutes} min"
+  args: { hours: number, minutes: number }
+metrics_total:
+  text: "{time} total"
+  args: { time: text }
+metrics_round_trips:
+  text: "{modelCalls, plural, one {# model round trip} other {# model round trips}}"
+metrics_first_feedback_at:
+  text: "first feedback {time}"
+  args: { time: text }
+metrics_retry_wait:
+  text: "Of which retry waits"
+metrics_no_usage:
+  text: "No usage reported"
+metrics_all_calls:
+  text: "All logical model calls"
+metrics_all_http_calls:
+  text: "All HTTP requests"
+metrics_all_calls_value:
+  text: "{count, plural, one {# (incl. side calls and retries)} other {# (incl. side calls and retries)}}"
+metrics_steps:
+  text: "Steps"
+metrics_observe_act:
+  text: "Reads / actions"
+metrics_observe_act_value:
+  text: "{looks} / {actions}"
+  args: { looks: number, actions: number }
+metrics_counted:
+  text: "Counted"
+metrics_n_runs:
+  text: "{runs, plural, one {# run} other {# runs}}"
+metrics_success_rate:
+  text: "Success rate"
+metrics_success_value:
+  text: "{percent} ({succeeded}/{runs})"
+  args: { percent: text, succeeded: number, runs: number }
+metrics_median_time:
+  text: "Median time"
+metrics_median_feedback:
+  text: "Median first feedback"
+metrics_avg_round_trips:
+  text: "Avg. model round trips"
+metrics_avg_round_trips_value:
+  text: "{average}"
+  args: { average: text }
+metrics_avg_tokens:
+  text: "Avg. tokens"
+metrics_copied:
+  text: "{count, plural, one {Copied the summary of # run} other {Copied the summaries of # runs}}"
+metrics_export_failed:
+  text: "Couldn’t export; the data may be too large. Try a smaller range."
+metrics_where_time:
+  text: "See where the time went"
+metrics_overview:
+  text: "Overview"
+metrics_time_split:
+  text: "Where the time went"
+metrics_export:
+  text: "Export"
+metrics_summary_of:
+  text: "{runs, plural, one {Summary of these # run} other {Summary of these # runs}}"
+metrics_summary_sub:
+  text: "One entry per run, for your own analysis"
+chat_steps_n:
+  text: "{steps, plural, one {# step} other {# steps}}"
+miniapp_plan_belongs:
+  text: "Part of {app}"
+  args: { app: text }
+plans_empty:
+  text: "No scheduled tasks yet\nTap + to create one, or tell Ezer in a chat when to remind you or do something for you."
+plans_footer:
+  text: "You can also say “every day at 8…” or “tell me when the price drops” in a chat."
+plans_open_chat:
+  text: "Open chat"
+plans_run_now:
+  text: "Run now"
+plans_edit_time:
+  text: "Edit"
+plans_edit_title:
+  text: "Edit scheduled task"
+plans_need_future:
+  text: "Enter a valid time in the future"
+plans_create_title:
+  text: "New scheduled task"
+plans_add:
+  text: "New scheduled task"
+plans_task_mode:
+  text: "Run a task"
+plans_reminder_mode:
+  text: "Reminder only"
+plans_content_task:
+  text: "What should Ezer do?"
+plans_content_reminder:
+  text: "Reminder text"
+plans_repeat_interval:
+  text: "Interval"
+plans_repeat_weekly:
+  text: "Weekly"
+plans_interval_minutes:
+  text: "Repeat every (minutes)"
+plans_pick_time:
+  text: "Pick a time"
+plans_add_time:
+  text: "Add a time"
+plans_remove_time:
+  text: "Remove this time"
+plans_condition_optional:
+  text: "Condition (optional)"
+plans_notify_change:
+  text: "On change"
+plans_notify_each:
+  text: "Every time"
+plans_cooldown_minutes:
+  text: "Minimum minutes between runs (optional)"
+plans_when_idle:
+  text: "Wait until Ezer is free"
+plans_execution_window:
+  text: "Only run during"
+plans_window_anytime:
+  text: "Any time"
+plans_window_off_peak:
+  text: "Off-peak"
+plans_window_custom:
+  text: "Custom"
+plans_window_from:
+  text: "From"
+plans_window_to:
+  text: "Until"
+plans_window_custom_hint:
+  text: "Time zone: {executionZone}. An earlier end time means the window crosses midnight."
+  args: { executionZone: text }
+plans_error_window:
+  text: "Enter a valid window; start and end must differ"
+plans_error_content:
+  text: "Enter a task or reminder"
+plans_error_content_long:
+  text: "Use at most 4,000 characters, or 2,000 for a reminder"
+plans_error_condition_long:
+  text: "Use at most 2,000 characters for the condition"
+plans_error_reminder_condition:
+  text: "A fixed reminder can’t have a condition"
+plans_error_time:
+  text: "Enter a valid date and time"
+plans_error_interval:
+  text: "Enter an interval from 1 to 525,600 minutes"
+plans_error_clock:
+  text: "Enter valid HH:mm times, separated by commas"
+plans_error_zone:
+  text: "Enter a valid time zone ID"
+plans_error_weekdays:
+  text: "Select at least one day"
+plans_error_cooldown:
+  text: "Enter a cooldown from 1 to 525,600 minutes"
+plans_delete_title:
+  text: "Delete this scheduled task?"
+plans_done:
+  text: "Done"
+plans_checked:
+  text: "Checked"
+plans_result_pending:
+  text: "Result needs checking"
+plans_every_day:
+  text: "Every day"
+plans_every_minutes:
+  text: "{count, plural, one {Every # minute} other {Every # minutes}}"
+plans_once:
+  text: "Once"
+plans_once_at:
+  text: "{time} · once"
+  args: { time: text }
+plans_condition:
+  text: "Runs only if: {condition} · {schedule}"
+  args: { condition: text, schedule: text }
+plans_last:
+  text: "Last {time} · {window}"
+  args: { time: text, window: text }
+plans_failed_reason:
+  text: "Failed: {reason}"
+  args: { reason: text }
+plans_never_run:
+  text: "Hasn’t run yet"
+plans_delivered:
+  text: "Done"
+plans_unchanged:
+  text: "Condition unchanged"
+plans_not_met:
+  text: "Condition not met yet"
+plans_cooldown:
+  text: "Within cooldown"
+plans_condition_each:
+  text: "Runs whenever: {condition} · {schedule}"
+  args: { condition: text, schedule: text }
+plans_last_value:
+  text: "Last {time} · {window} · {result}"
+  args: { time: text, window: text, result: text }
+plans_running_now:
+  text: "Running"
+plans_run_history:
+  text: "Run history"
+plans_copy:
+  text: "Make a copy"
+plans_date:
+  text: "Date"
+plans_time:
+  text: "Time"
+plans_today:
+  text: "Today"
+plans_tomorrow:
+  text: "Tomorrow"
+plans_quick_tonight:
+  text: "Tonight {time}"
+  args: { time: text }
+plans_quick_tomorrow_morning:
+  text: "Tomorrow {time}"
+  args: { time: text }
+plans_weekdays_workdays:
+  text: "Weekdays"
+plans_weekdays_weekends:
+  text: "Weekends"
+plans_smart_condition:
+  text: "Run only when a condition is met"
+plans_condition_placeholder:
+  text: "e.g. Unread emails > 0, or price is below 50"
+plans_more_options:
+  text: "More options"
+plans_more_sub:
+  text: "Condition, time window, time zone, wait until idle, allow a call"
+plans_more_sub_reminder:
+  text: "Time zone, wait until idle"
+plans_timezone:
+  text: "Time zone"
+plans_timezone_search:
+  text: "Search city, region, or GMT offset"
+plans_timezone_empty:
+  text: "No matching time zones"
+plans_screen_off_row:
+  text: "May not run on time with the screen off"
+plans_next_in:
+  text: "Runs {time} (in {left})"
+  args: { time: text, left: text }
+plans_time_past_hint:
+  text: "Selected time is in the past"
+plans_use_tomorrow:
+  text: "Use tomorrow"
+plans_started_toast:
+  text: "Scheduled task started"
+plans_when_idle_sub:
+  text: "Delay if you’re already running a task"
+plans_quick_in:
+  text: "In {time}"
+  args: { time: text }
+plans_screen_off_foot:
+  text: "Reminders, web and sandbox steps run with the screen off without unlocking. Pattern locks can't be unlocked automatically."
+plans_preauth_call_title:
+  text: "Allow calling one number directly"
+plans_preauth_call_sub:
+  text: "When this task needs to call, it won’t ask you again. Only this number."
+plans_preauth_call_number:
+  text: "Approved number"
+plans_preauth_call_number_hint:
+  text: "e.g. +1 202 555 0123"
+plans_preauth_call_foot:
+  text: "Only this exact number can be dialed automatically when this schedule fires. Any other number still requires live confirmation."
+plans_preauth_call_invalid:
+  text: "Enter a phone number: 7–15 digits, optionally starting with +"
+plans_screen_off_pending:
+  text: "{count, plural, one {# item to fix} other {# items to fix}}"
+perm_screen_off_hint:
+  text: "{count, plural, one {# permission is off, so tasks may stop with the screen off} other {# permissions are off, so tasks may stop with the screen off}}"
+report_title:
+  text: "Task report"
+report_no_answer:
+  text: "No final answer was saved for this task."
+report_screens:
+  text: "Key screenshots"
+report_view_step:
+  text: "Step {number} · Open replay"
+  args: { number: number }
+report_local_note:
+  text: "Saved locally with the run record. Screenshots may contain page content; only the latest 30 runs are retained."
+playback_title:
+  text: "Operation replay"
+playback_empty:
+  text: "No screenshots were recorded for this task."
+playback_legacy:
+  text: "Older record: screenshots only, without action markers."
+playback_approximate:
+  text: "Arrow indicates scroll direction, not exact touch points."
+playback_marks:
+  text: "Red circle: tap · Arrow: swipe"
+playback_progress:
+  text: "Replay progress"
+playback_pause:
+  text: "Pause"
+playback_play:
+  text: "Play"
+playback_previous:
+  text: "Previous"
+playback_next:
+  text: "Next"
+playback_image:
+  text: "Recorded task screenshot"
+playback_missing:
+  text: "Screenshot unavailable"
+report_export:
+  text: "Export"
+report_copy_markdown:
+  text: "Copy as Markdown"
+report_copy_text:
+  text: "Copy as plain text"
+report_share:
+  text: "Share report"
+report_share_text:
+  text: "Plain text"
+report_share_txt:
+  text: "TXT file"
+report_share_md:
+  text: "Markdown file"
+report_share_docx:
+  text: "Word file"
+report_share_failed:
+  text: "Could not share. Try again, or export the report first."
+report_share_too_long:
+  text: "The report is too long for text sharing. Share it as a TXT, Markdown or Word file instead."
+report_copied:
+  text: "Report copied"
+report_saved:
+  text: "Report saved"
+report_save_failed:
+  text: "Could not save. Check the record and destination, then retry."
+report_final_page:
+  text: "Final recorded page"
+playback_stage_start:
+  text: "Start"
+playback_stage_input:
+  text: "Input and search"
+playback_skipped:
+  text: "Unavailable frames skipped: {count}."
+  args: { count: number }
+playback_no_mark:
+  text: "No action marker was recorded for this operation."
+playback_error_unknown:
+  text: "Error: no specific reason was recorded."
+playback_result:
+  text: "Operation result"
+playback_element_click:
+  text: "Circle shows the estimated element location, not an actual touch point."
+timeline_expired:
+  text: "This record has expired"
+tag_approved:
+  text: "You approved"
+tag_declined:
+  text: "You declined"
+tag_needs_ok:
+  text: "Needed your OK"
+tag_takeover:
+  text: "Asked you to take over"
+tag_barrier:
+  text: "Hit an obstacle"
+timing_unrecorded:
+  text: "Time not recorded"
+timing_total:
+  text: "about {time}"
+  args: { time: text }
+timing_model:
+  text: "model {time}"
+  args: { time: text }
+timing_tool:
+  text: "action {time}"
+  args: { time: text }
+timing_retry:
+  text: "incl. retries {time}"
+  args: { time: text }
+duration_ms:
+  text: "{milliseconds} ms"
+  args: { milliseconds: number }
+duration_seconds_decimal:
+  text: "{seconds} s"
+  args: { seconds: text }
+result_error_detail:
+  text: "Error: {reason}"
+  args: { reason: text }
+result_error:
+  text: "Error"
+result_error_prefix:
+  text: "Error"
+guard_stop:
+  text: "Guard stopped"
+guard_warn:
+  text: "Guard warning"
+guard_with_what:
+  text: "{action}: {target}"
+  args: { action: text, target: text }
+guard_no_progress:
+  text: "Screen isn’t changing"
+guard_failures:
+  text: "Actions keep failing"
+err_ref_expired:
+  text: "Screen changed; needs a fresh look"
+err_no_app:
+  text: "No app open yet"
+err_invalid_args:
+  text: "Invalid arguments"
+err_op_failed:
+  text: "Action failed"
+err_unknown_tool:
+  text: "No such tool"
+err_protected:
+  text: "Screen is protected and can’t be seen"
+err_confirm_required:
+  text: "Needs your OK first"
+err_confirm_mismatch:
+  text: "Doesn’t match what you approved"
+err_confirm_declined:
+  text: "You didn’t approve"
+err_not_applied:
+  text: "Text didn’t go in"
+verify_failed:
+  text: "Check failed"
+err_parallel_skipped:
+  text: "Only one action at a time"
+err_no_screenshot:
+  text: "Couldn’t take a screenshot"
+err_vision:
+  text: "Couldn’t read the image"
+err_payment:
+  text: "Payment is up to you"
+err_no_evidence:
+  text: "Result has no evidence"
+err_double_click:
+  text: "Double-tap not supported"
+err_app_blocked:
+  text: "App is disabled"
+err_app_unverified:
+  text: "Couldn’t identify the app"
+err_app_protected:
+  text: "Protected app can’t be automated"
+verify_none:
+  text: "Not checked"
+outcome_partial:
+  text: "Only partly done"
+outcome_not_possible:
+  text: "Didn’t get it done"
+outcome_succeeded:
+  text: "Done"
+outcome_unverified:
+  text: "Done, couldn’t verify"
+outcome_failed:
+  text: "Not finished"
+outcome_unfinished:
+  text: "Didn’t end"
+duration_s:
+  text: "{seconds} s"
+  args: { seconds: number }
+duration_m_s:
+  text: "{minutes} min {seconds} s"
+  args: { minutes: number, seconds: number }
+timeline_title:
+  text: "How it went"
+timeline_sources:
+  text: "Where the answer came from"
+timeline_total_steps:
+  text: "{count, plural, one {# step} other {# steps}}"
+timeline_criteria:
+  text: "What counts as done"
+timeline_check:
+  text: "Check"
+timeline_duration:
+  text: "Time taken"
+timeline_more:
+  text: "More details"
+timeline_cost:
+  text: "Cost"
+timeline_model_calls:
+  text: "Model calls"
+timeline_memory_used:
+  text: "Memory used"
+items:
+  text: "{count, plural, one {# item} other {# items}}"
+timeline_timing_note:
+  text: "Step times count model waits and tool runs, not time spent waiting for you."
+timeline_viewed_times:
+  text: "{count, plural, one {Viewed # time} other {Viewed # times}}"
+timeline_step_screen:
+  text: "Screen at step {step}"
+  args: { step: number }
+timeline_export:
+  text: "Export usage records"
+timeline_export_hint:
+  text: "Save the token usage of each model reply and context compaction events as JSONL."
+timeline_exported:
+  text: "Usage records saved"
+timeline_export_failed:
+  text: "Couldn’t export the usage records. Check that the record is available and the destination is writable."
+timeline_export_run:
+  text: "Export this run record"
+timeline_export_run_hint:
+  text: "Pack this run’s steps (sensitive data masked), Ezer’s recent warnings and crash records into a zip and share it. Screenshots are not included."
+timeline_export_run_failed:
+  text: "Couldn’t export this run record. The record may have been cleared."
+timeline_running:
+  text: "Running"
+timeline_step_limit:
+  text: "Steps"
+timeline_step_limit_value:
+  text: "{used} / {most}"
+  args: { used: number, most: number }
+trace_switch:
+  text: "Record detailed trace"
+trace_switch_detail:
+  text: "Includes request bodies, which may be private"
+trace_storage_limit:
+  text: "Trace storage limit"
+trace_storage_hint:
+  text: "Oldest is deleted first when full"
+trace_storage_value:
+  text: "{size} MiB"
+  args: { size: number }
+trace_title:
+  text: "Detailed trace"
+trace_partial:
+  text: "Partial record"
+trace_recorded:
+  text: "Recorded on this device"
+trace_ok:
+  text: "OK"
+trace_error:
+  text: "Error"
+trace_cancelled:
+  text: "Cancelled"
+trace_attempt:
+  text: "Step {step} · Attempt {attempt} · {call}"
+  args: { step: number, attempt: number, call: text }
+trace_tool:
+  text: "Step {step} · {tool}"
+  args: { step: number, tool: text }
+trace_counts:
+  text: "Input {input} · Cached {cached} · Uncached {uncached} · Output {output}"
+  args: { input: text, cached: text, uncached: text, output: text }
+trace_largest:
+  text: "Most uncached input"
+trace_diff:
+  text: "First difference: {place}"
+  args: { place: text }
+trace_no_body:
+  text: "Request body not captured"
+trace_attach:
+  text: "Include redacted text"
+trace_attach_hint:
+  text: "Local ZIP only. Review the request text above before saving."
+trace_save:
+  text: "Save this trace"
+trace_saved:
+  text: "Trace saved"
+trace_failed:
+  text: "Trace export failed"
+trace_send:
+  text: "Send via OTLP/HTTP"
+trace_network_hint:
+  text: "Send this trace’s metadata only."
+trace_endpoint:
+  text: "Traces endpoint"
+trace_endpoint_hint:
+  text: "Use HTTPS for public addresses. HTTP is allowed on localhost and the local network."
+trace_header_name:
+  text: "Auth header name"
+trace_header_value:
+  text: "Auth header value (optional)"
+trace_sent:
+  text: "Trace accepted"
+trace_sent_warning:
+  text: "Trace accepted with a receiver warning"
+trace_rejected:
+  text: "Receiver rejected {count} spans"
+  args: { count: number }
+trace_http_error:
+  text: "Receiver returned HTTP {code}"
+  args: { code: text }
+trace_send_failed:
+  text: "Could not send trace"

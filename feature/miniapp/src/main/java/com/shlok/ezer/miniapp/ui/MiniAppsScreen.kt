@@ -1,6 +1,5 @@
 package com.shlok.ezer.miniapp.ui
 
-import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,7 +23,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.shlok.ezer.feature.miniapp.R
 import com.shlok.ezer.core.miniapp.MiniAppEntry
 import com.shlok.ezer.miniapp.MiniAppActivity
 import com.shlok.ezer.miniapp.MiniApps
@@ -46,6 +43,9 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.miniapp
 
 class MiniAppsAction(val label: String, val icon: ImageVector, val tag: String, val onClick: () -> Unit)
 
@@ -66,9 +66,9 @@ fun MiniAppsScreen(onBack: () -> Unit, onNew: () -> Unit, extraActions: List<Min
     val apps by produceState<List<MiniAppEntry>?>(null, changes, resumes) {
         value = withContext(Dispatchers.IO) { runCatching { recent(mini.store.list()) }.getOrDefault(emptyList()) }
     }
-    val actions = listOf(MiniAppsAction(stringResource(R.string.miniapp_new), EzerIcons.Plus, "miniapps-new", onNew)) + extraActions
+    val actions = listOf(MiniAppsAction(S.miniapp.new, EzerIcons.Plus, "miniapps-new", onNew)) + extraActions
 
-    PageScaffold(stringResource(DesignR.string.miniapp_flag_title), onBack, modifier = Modifier.testTag("miniapps-page")) {
+    PageScaffold(S.design.miniappFlagTitle, onBack, modifier = Modifier.testTag("miniapps-page")) {
         val list = apps
         if (list != null && list.isNotEmpty()) {
             Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -83,7 +83,7 @@ fun MiniAppsScreen(onBack: () -> Unit, onNew: () -> Unit, extraActions: List<Min
         GroupCard {
             actions.forEachIndexed { i, a -> ListRow(a.icon, a.label, first = i == 0, onClick = a.onClick, modifier = Modifier.testTag(a.tag)) }
         }
-        if (list != null && list.isEmpty()) FooterNote(stringResource(R.string.miniapp_list_empty))
+        if (list != null && list.isEmpty()) FooterNote(S.miniapp.listEmpty)
     }
 }
 

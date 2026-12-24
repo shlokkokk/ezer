@@ -13,7 +13,6 @@ import com.shlok.ezer.core.frontdesk.DeskEvent
 import com.shlok.ezer.core.frontdesk.DeskReport
 import com.shlok.ezer.core.frontdesk.DeskSink
 import com.shlok.ezer.core.frontdesk.ReportPolicy
-import com.shlok.ezer.i18n.trPlural
 import com.shlok.ezer.task.TaskService
 import com.shlok.ezer.chat.DeskReports
 import com.shlok.ezer.ui.MarkdownModel

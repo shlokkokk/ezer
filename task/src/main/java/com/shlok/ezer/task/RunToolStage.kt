@@ -2,8 +2,6 @@ package com.shlok.ezer.task
 
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.core.safety.gate.ConfirmationGate
-import com.shlok.ezer.task.R
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.screen.uistate.IdleScroll
 import com.shlok.ezer.core.screen.uistate.PlacePace
 import kotlin.random.Random
@@ -31,6 +29,8 @@ import java.io.File
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.assembly.pagePacing
 import com.shlok.ezer.core.cap.web.WEB
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
 
 private const val DEVICE_FILES_CAPABILITY = "device_files"
 
@@ -78,7 +78,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
             val store = com.shlok.ezer.settings.McpServerStore.of(service.application)
             val names = store.servers.value.associate { it.id to it.name }
             (runState._state.value as? TaskState.Running)?.let {
-                publish(it.copy(note = tr(R.string.mcp_servers_run_failed, failures.joinToString(", ") { f -> names[f.first] ?: f.first })))
+                publish(it.copy(note = S.taskEngine.mcpServersRunFailed(servers = failures.joinToString(", ") { f -> names[f.first] ?: f.first })))
             }
         }
     }

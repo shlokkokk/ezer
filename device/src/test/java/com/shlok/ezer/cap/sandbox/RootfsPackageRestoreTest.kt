@@ -2,7 +2,7 @@ package com.shlok.ezer.cap.sandbox
 
 import com.shlok.ezer.core.cap.sandbox.SandboxStatus
 import com.shlok.ezer.core.workspace.SandboxTree
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -14,7 +14,7 @@ import java.io.File
 
 class RootfsPackageRestoreTest {
     @get:Rule val tmp = TemporaryFolder()
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private lateinit var dirs: SandboxDirs
     private lateinit var state: SandboxState

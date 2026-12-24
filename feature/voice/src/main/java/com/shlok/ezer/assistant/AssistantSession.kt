@@ -1,6 +1,5 @@
 package com.shlok.ezer.assistant
 
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.diag.EzerLog
 import android.content.Context
 import android.content.Intent
@@ -19,14 +18,12 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import com.shlok.ezer.feature.voice.R
 import com.shlok.ezer.assistant.ui.AssistantPanel
 import com.shlok.ezer.cap.phone.a11y.OverlayOwners
 import com.shlok.ezer.cap.phone.a11y.applyShareChoice
 import com.shlok.ezer.ui.components.screenThumbnail
 import com.shlok.ezer.core.screen.user.CapturedScreen
 import com.shlok.ezer.i18n.AppLanguage
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.voice.HoldTalk
 import com.shlok.ezer.voice.HoldToTalk
@@ -43,6 +40,9 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.voice
+import com.shlok.ezer.strings.design
 
 internal class AssistantUi {
     
@@ -194,7 +194,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
             building?.await()
             val shot = ui.screen?.shot?.takeIf { ui.attach && ui.shareBlocked == null }
             if (words.isEmpty() && shot == null) return@launch
-            val label = words.ifEmpty { tr(R.string.assistant_this_screen) }
+            val label = words.ifEmpty { S.voice.assistantThisScreen }
             val ok = com.shlok.ezer.contracts.CapsuleControlOwner.ofOrNull(context)?.handInToCapsule(shot, words) { line ->
                 Toast.makeText(context, line(label), Toast.LENGTH_SHORT).show()
             } == true
@@ -219,8 +219,8 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         ui.note = null
         when (talk.begin("", byTouch)) {
             HoldTalk.Begin.Started -> Unit
-            HoldTalk.Begin.NoPermission -> note(tr(DesignR.string.capsule_voice_need_mic), opensEzer = true)
-            is HoldTalk.Begin.Unavailable -> note(tr(DesignR.string.capsule_voice_not_ready), opensEzer = true)
+            HoldTalk.Begin.NoPermission -> note(S.design.capsuleVoiceNeedMic, opensEzer = true)
+            is HoldTalk.Begin.Unavailable -> note(S.design.capsuleVoiceNotReady, opensEzer = true)
         }
     }
 
@@ -235,9 +235,9 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
             }
             is HoldToTalk.State.Problem -> when (val why = state.why) {
                 null -> note(VoiceCopy.NO_MATCH, opensEzer = false)
-                SpeechFailure.NoPermission -> note(tr(DesignR.string.capsule_voice_need_mic), opensEzer = true)
-                is SpeechFailure.ServiceNoPermission -> note(tr(DesignR.string.capsule_voice_service_need_mic), opensEzer = true)
-                is SpeechFailure.Unavailable -> note(tr(DesignR.string.capsule_voice_not_ready), opensEzer = true)
+                SpeechFailure.NoPermission -> note(S.design.capsuleVoiceNeedMic, opensEzer = true)
+                is SpeechFailure.ServiceNoPermission -> note(S.design.capsuleVoiceServiceNeedMic, opensEzer = true)
+                is SpeechFailure.Unavailable -> note(S.design.capsuleVoiceNotReady, opensEzer = true)
                 else -> note(VoiceCopy.failure(why), opensEzer = false)
             }
             else -> Unit

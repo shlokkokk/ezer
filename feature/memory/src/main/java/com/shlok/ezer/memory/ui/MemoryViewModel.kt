@@ -1,9 +1,5 @@
 package com.shlok.ezer.memory.ui
 
-import com.shlok.ezer.design.R as DesignR
-import java.util.Locale
-import com.shlok.ezer.feature.memory.R
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.learn.memory.MemoryIndex
 import com.shlok.ezer.core.learn.memory.MemoryItem
 import com.shlok.ezer.core.learn.memory.MemoryKind
@@ -31,6 +27,9 @@ import java.util.Date
 import com.shlok.ezer.i18n.uiLocale
 import com.shlok.ezer.core.assembly.knownTools
 import com.shlok.ezer.core.tool.Verb
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.memory
+import com.shlok.ezer.strings.design
 
 data class Row(
     val id: String, val kind: MemoryKind, val content: String, val keywords: List<String>, val source: String,
@@ -85,10 +84,10 @@ class MemoryViewModel(
         val result = if (id == null) store.add(kind, content, keywords, source, userAsked = true) else store.update(id, content, keywords, source, userAsked = true)
         return when ((result.exceptionOrNull() as? MemoryRejected)?.code) {
             null -> null
-            "too_long" -> tr(R.string.memory_too_long)
-            "memory_full" -> tr(R.string.memory_full)
-            "unavailable" -> tr(R.string.memory_unavailable)
-            else -> tr(R.string.memory_not_changed)
+            "too_long" -> S.memory.tooLong
+            "memory_full" -> S.memory.full
+            "unavailable" -> S.memory.unavailable
+            else -> S.memory.notChanged
         }
     }
 
@@ -114,7 +113,7 @@ class MemoryViewModel(
     
     fun importedSkills(count: Int) {
         skillsChanged()
-        if (count > 0) local.update { it.copy(message = tr(R.string.skill_import_added, count)) }
+        if (count > 0) local.update { it.copy(message = S.memory.skillImportAdded(count = count)) }
     }
 
     fun skill(name: String): PersonalSkill? = skills?.get(name)
@@ -137,14 +136,14 @@ class MemoryViewModel(
 
     
     fun editSkill(name: String, text: String): String? {
-        val p = skills ?: return tr(R.string.skill_bad_format)
+        val p = skills ?: return S.memory.skillBadFormat
         if (p.get(name)?.standardImport == true) {
-            p.update(name) { it.copy(markdown = text, origin = it.origin?.copy(edited = true)) } ?: return tr(R.string.skill_changed)
+            p.update(name) { it.copy(markdown = text, origin = it.origin?.copy(edited = true)) } ?: return S.memory.skillChanged
             skillsChanged()
             return null
         }
-        SkillDrafter.validate(text, toolNames, scriptTool, runnableScripts, userAsked = true)?.let { return SKILL_PROBLEMS[it] ?: tr(R.string.skill_bad_format) }
-        p.update(name) { it.copy(markdown = PersonalSkills.withName(text, name)) } ?: return tr(R.string.skill_changed)
+        SkillDrafter.validate(text, toolNames, scriptTool, runnableScripts, userAsked = true)?.let { return SKILL_PROBLEMS[it] ?: S.memory.skillBadFormat }
+        p.update(name) { it.copy(markdown = PersonalSkills.withName(text, name)) } ?: return S.memory.skillChanged
         skillsChanged()
         return null
     }
@@ -152,7 +151,7 @@ class MemoryViewModel(
     fun restorePreviousSkill(name: String) {
         val p = skills ?: return
         val revision = p.revisions(name).firstOrNull() ?: return
-        if (!p.restore(revision.id)) local.update { it.copy(message = tr(R.string.skill_restore_failed)) }
+        if (!p.restore(revision.id)) local.update { it.copy(message = S.memory.skillRestoreFailed) }
         skillsChanged()
     }
 
@@ -164,21 +163,21 @@ class MemoryViewModel(
 
     companion object {
         private val SKILL_PROBLEMS get() = mapOf(
-            "invalid_name" to tr(R.string.skill_invalid_name),
-            "missing_description" to tr(R.string.skill_missing_description),
-            "missing_section" to tr(R.string.skill_missing_section),
-            "too_long" to tr(R.string.skill_too_long),
-            "unknown_tool" to tr(R.string.skill_unknown_tool),
-            "builtin_name" to tr(R.string.skill_builtin_name),
-            "draft_pending" to tr(R.string.skill_draft_pending),
+            "invalid_name" to S.memory.skillInvalidName,
+            "missing_description" to S.memory.skillMissingDescription,
+            "missing_section" to S.memory.skillMissingSection,
+            "too_long" to S.memory.skillTooLong,
+            "unknown_tool" to S.memory.skillUnknownTool,
+            "builtin_name" to S.memory.skillBuiltinName,
+            "draft_pending" to S.memory.skillDraftPending,
         )
 
         fun sourceLine(s: MemorySource): String =
-            if (s.type == "manual") tr(R.string.memory_manual)
-            else SimpleDateFormat(tr(R.string.date_pattern_md), uiLocale()).format(Date(s.atMs)).let { day ->
-                if (s.type == com.shlok.ezer.core.learn.memory.MemoryContext.INFERRED) tr(R.string.memory_inferred, day, s.quote.orEmpty())
-                else if (s.channel != null && s.channel != "Ui") tr(R.string.memory_said_via, day, s.channel, s.quote.orEmpty())
-                else tr(R.string.memory_said, day, s.quote.orEmpty())
+            if (s.type == "manual") S.memory.manual
+            else SimpleDateFormat(S.memory.datePatternMd, uiLocale()).format(Date(s.atMs)).let { day ->
+                if (s.type == com.shlok.ezer.core.learn.memory.MemoryContext.INFERRED) S.memory.inferred(day = day, words = s.quote.orEmpty())
+                else if (s.channel != null && s.channel != "Ui") S.memory.saidVia(day = day, channel = s.channel.orEmpty(), words = s.quote.orEmpty())
+                else S.memory.said(day = day, words = s.quote.orEmpty())
             }
     }
 }
@@ -222,10 +221,10 @@ data class SkillsUi(val installed: List<SkillRow> = emptyList()) {
         }
 
         private fun outcomeLabel(o: String) = when (o) {
-            "verified" -> tr(DesignR.string.verify_passed)
-            "unverified" -> tr(DesignR.string.verify_unverified)
-            "verifier_rejected" -> tr(R.string.verify_returned)
-            else -> tr(DesignR.string.capsule_failed)
+            "verified" -> S.design.verifyPassed
+            "unverified" -> S.design.verifyUnverified
+            "verifier_rejected" -> S.memory.verifyReturned
+            else -> S.design.capsuleFailed
         }
     }
 }

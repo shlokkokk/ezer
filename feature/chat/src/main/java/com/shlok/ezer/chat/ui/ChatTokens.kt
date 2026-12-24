@@ -1,8 +1,5 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.i18n.uiLocale
 import com.shlok.ezer.core.model.usage.TaskCost
 import java.math.RoundingMode
 import java.text.NumberFormat

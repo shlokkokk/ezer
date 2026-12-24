@@ -1,7 +1,5 @@
 package com.shlok.ezer.chat
 
-import com.shlok.ezer.data.R
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.learn.memory.MemoryNote
 import com.shlok.ezer.core.run.record.RunEvent
@@ -9,6 +7,8 @@ import com.shlok.ezer.core.learn.skills.SkillNote
 import com.shlok.ezer.contracts.SteerNote
 import com.shlok.ezer.contracts.SteerState
 import com.shlok.ezer.contracts.unconsumed
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
 
 enum class StepState { Ok, Run, Wait, Dim }
 
@@ -47,9 +47,9 @@ sealed interface ExchangeStatus {
         val unconfirmed: List<String> = emptyList(), val reviewed: Boolean = true,
     ) : ExchangeStatus {
         val unverifiedLine: String? get() = when {
-            unconfirmed.isNotEmpty() -> tr(R.string.chat_unconfirmed, unconfirmed.joinToString(tr(R.string.list_sep)))
+            unconfirmed.isNotEmpty() -> S.data.chatUnconfirmed(parts = unconfirmed.joinToString(S.data.listSep))
             verified || !reviewed -> null
-            else -> note?.let { tr(R.string.chat_unverified_because, it) } ?: tr(R.string.chat_unverified)
+            else -> note?.let { S.data.chatUnverifiedBecause(reason = it) } ?: S.data.chatUnverified
         }
     }
     data class Failed(val reason: String) : ExchangeStatus
@@ -121,10 +121,10 @@ enum class FollowUpMode { Steer, Queue }
 
 fun steerLabel(state: SteerState, paused: Boolean = false): String? = when (state) {
     SteerState.Pending, SteerState.Withdrawn -> null
-    SteerState.Received -> tr(if (paused) R.string.steer_received_paused else R.string.steer_received)
-    SteerState.Joined -> tr(R.string.steer_joined)
-    SteerState.Next -> tr(R.string.steer_next)
-    SteerState.Cancelled -> tr(R.string.steer_cancelled)
+    SteerState.Received -> (if (paused) S.data.steerReceivedPaused else S.data.steerReceived)
+    SteerState.Joined -> S.data.steerJoined
+    SteerState.Next -> S.data.steerNext
+    SteerState.Cancelled -> S.data.steerCancelled
 }
 
 fun steersAroundDraft(steers: List<SteerNote>): Pair<List<SteerNote>, List<SteerNote>> {

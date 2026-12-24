@@ -1,6 +1,4 @@
 package com.shlok.ezer.chat.ui
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.chat.BranchOrigin
 import com.shlok.ezer.chat.RetryAttachmentResult
 import com.shlok.ezer.chat.RetryAttachmentStatus
@@ -15,6 +13,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.core.screen.user.UserScreenMessage
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
 
 internal class ChatBranchOps(private val vm: ChatViewModel, private val session: ChatSession) {
     private val _ui = session._ui
@@ -90,7 +90,7 @@ internal class ChatBranchOps(private val vm: ChatViewModel, private val session:
         if (!allowed(ui.exchanges, turn, branchBlocked())) return null
         val targetId = store.newConversation()
         val base = withContext(io) { store.title(sourceId) }?.takeIf { it.isNotBlank() }
-            ?: ChatCopy.title(ui.exchanges).ifBlank { tr(DesignR.string.chat_new) }
+            ?: ChatCopy.title(ui.exchanges).ifBlank { S.design.chatNew }
         val origin = BranchOrigin(sourceId, turn, afterTurn, at = clock())
         val created = withContext(io) {
             if (afterTurn) store.branch(sourceId, targetId, turn, branchTitle(base), origin)

@@ -19,16 +19,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.design.R
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerMotion
 import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
 
 @Composable
 fun ScrollToBottomButton(
@@ -48,7 +48,7 @@ fun ScrollToBottomButton(
         enter = if (reduceMotion) fadeIn(tween(150)) else fadeIn(tween(180)) + scaleIn(tween(180, easing = EzerMotion.Decelerate), initialScale = 0.85f),
         exit = if (reduceMotion) fadeOut(tween(120)) else fadeOut(tween(150)) + scaleOut(tween(150), targetScale = 0.85f),
     ) {
-        val label = stringResource(R.string.chat_scroll_to_bottom)
+        val label = S.design.chatScrollToBottom
         GlassSurface(
             modifier = Modifier.size(buttonSize).testTag(tag),
             backdrop = backdrop,

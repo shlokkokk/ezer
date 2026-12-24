@@ -1,19 +1,20 @@
 package com.shlok.ezer.calls
 
-import com.shlok.ezer.feature.calls.R
 import com.shlok.ezer.contracts.ChannelTaskAccess
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.modelFor
 import kotlinx.coroutines.CancellationException
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
 
 suspend fun CallRuntime.setHistoryHandled(id: String, handled: Boolean): CallActionResult = onMain {
     historyResult(records.setHandled(id, handled), if (handled) CallMsg.HISTORY_MARKED_HANDLED() else CallMsg.HISTORY_MARKED_PENDING())
 }
 
 suspend fun CallRuntime.saveFollowUpDraft(id: String, text: String): CallActionResult = onMain {
-    if (text.length > CallHistory.MAX_DRAFT_LENGTH) return@onMain fail(CallText.raw(app.getString(R.string.calls_draft_save_failed)))
-    historyResult(records.saveFollowUpDraft(id, text), CallText.raw(app.getString(R.string.calls_draft_saved)))
+    if (text.length > CallHistory.MAX_DRAFT_LENGTH) return@onMain fail(CallText.raw(S.calls.draftSaveFailed))
+    historyResult(records.saveFollowUpDraft(id, text), CallText.raw(S.calls.draftSaved))
 }
 
 suspend fun CallRuntime.deleteHistory(id: String): CallActionResult = onMain {
@@ -32,13 +33,13 @@ internal fun CallRuntime.historyResult(result: CallHistory.Result, message: Call
 
 suspend fun CallRuntime.retrySummary(id: String): CallActionResult {
     if (!settings.state.value.summaryEnabled) {
-        return CallActionResult(false, CallText.raw(app.getString(R.string.calls_summary_cloud_consent)))
+        return CallActionResult(false, CallText.raw(S.calls.summaryCloudConsent))
     }
     val record = records.state.value.firstOrNull { it.id == id }
         ?: return CallActionResult(false, CallMsg.HISTORY_MISSING())
     if (record.transcript.isEmpty()) return CallActionResult(false, CallMsg.SUMMARY_NO_TRANSCRIPT())
     return if (records.retryFailedSummary(id) { summarizeCall(id, it.transcript) }) CallActionResult(true, CallMsg.SUMMARY_UPDATED())
-    else CallActionResult(false, CallText.raw(app.getString(R.string.calls_summary_failed)))
+    else CallActionResult(false, CallText.raw(S.calls.summaryFailed))
 }
 
 internal suspend fun CallRuntime.summarizeCall(id: String, transcript: List<CallTranscriptLine>): Boolean {

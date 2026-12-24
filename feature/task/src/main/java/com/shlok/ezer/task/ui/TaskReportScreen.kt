@@ -12,14 +12,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.feature.task.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.*
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -29,6 +26,9 @@ import com.shlok.ezer.ui.theme.EzerShapes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.shlok.ezer.ui.MarkdownText
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.task
 
 @Composable
 internal fun rememberReport(vm: TaskReportViewModel): Pair<Boolean, TaskReport?> {
@@ -45,7 +45,7 @@ fun TaskReportScreen(vm: TaskReportViewModel, onBack: () -> Unit, onReplay: (Int
     val c = EzerTheme.colors
     PageBackground {
         Column(Modifier.fillMaxSize()) {
-            TopBar(stringResource(R.string.report_title), EzerIcons.Back, onBack, stringResource(DesignR.string.back),
+            TopBar(S.task.reportTitle, EzerIcons.Back, onBack, S.design.back,
                 right = { ReportExportMenu(vm.runId, report) })
             val r = report
             if (r == null) {
@@ -63,12 +63,12 @@ fun TaskReportScreen(vm: TaskReportViewModel, onBack: () -> Unit, onReplay: (Int
                             r.header.duration?.let { Text(it, Modifier.padding(end = 12.dp), style = EzerType.Hint, color = c.ink2) }
                         }
                         if (r.header.criteria.isNotEmpty()) Text(r.header.criteria.joinToString(" · "), style = EzerType.Caption, color = c.ink2)
-                        if (r.answer.isBlank()) Text(stringResource(R.string.report_no_answer), style = EzerType.Body, color = c.ink2)
+                        if (r.answer.isBlank()) Text(S.task.reportNoAnswer, style = EzerType.Body, color = c.ink2)
                         else MarkdownText(TaskReportExport.displayMarkdown(r.answer, r.header.goal), EzerType.Body.copy(color = c.ink, lineHeight = 25.sp), Modifier.fillMaxWidth(), reportStyle = true)
                     }
                 }
                 if (r.pages.isNotEmpty()) {
-                    item("screens-heading") { Text(stringResource(R.string.report_screens), style = EzerType.BodyStrong, color = c.ink) }
+                    item("screens-heading") { Text(S.task.reportScreens, style = EzerType.BodyStrong, color = c.ink) }
                     itemsIndexed(r.pages, key = { _, p -> "page-${p.screenshotId}" }) { _, page ->
                         Row(Modifier.fillMaxWidth().clip(EzerShapes.Card).background(c.surface)
                             .clickable { onReplay(page.screenshotId) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically,
@@ -76,15 +76,15 @@ fun TaskReportScreen(vm: TaskReportViewModel, onBack: () -> Unit, onReplay: (Int
                             StaticPlaybackImage(vm, page.screenshotId, Modifier.size(46.dp, 72.dp))
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(page.title, style = EzerType.BodyStrong, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                Text(stringResource(R.string.report_view_step, page.stepIndex + 1), style = EzerType.Hint, color = c.ink2)
+                                Text(S.task.reportViewStep(number = page.stepIndex + 1), style = EzerType.Hint, color = c.ink2)
                             }
                             Icon(EzerIcons.Chevron, null, Modifier.size(14.dp), tint = c.ink3)
                         }
                     }
                 }
-                item("replay") { EzerButton(stringResource(R.string.playback_title), { onReplay(null) }, Modifier.fillMaxWidth(), kind = ButtonKind.Primary) }
-                item("timeline") { EzerButton(stringResource(R.string.chat_view_process), onTimeline, Modifier.fillMaxWidth(), kind = ButtonKind.Tonal, size = ButtonSize.Small) }
-                item("privacy") { Text(stringResource(R.string.report_local_note), style = EzerType.Hint, color = c.ink2) }
+                item("replay") { EzerButton(S.task.playbackTitle, { onReplay(null) }, Modifier.fillMaxWidth(), kind = ButtonKind.Primary) }
+                item("timeline") { EzerButton(S.task.chatViewProcess, onTimeline, Modifier.fillMaxWidth(), kind = ButtonKind.Tonal, size = ButtonSize.Small) }
+                item("privacy") { Text(S.task.reportLocalNote, style = EzerType.Hint, color = c.ink2) }
             }
         }
     }

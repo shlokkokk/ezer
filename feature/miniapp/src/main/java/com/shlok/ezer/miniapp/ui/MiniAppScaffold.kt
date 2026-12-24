@@ -29,10 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.miniapp.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.miniapp.Suggestion
 import com.shlok.ezer.ui.components.BarIconButton
 import com.shlok.ezer.ui.components.ButtonKind
@@ -44,6 +41,9 @@ import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.miniapp
 
 data class MiniAppMenuItem(
     val label: String,
@@ -71,10 +71,10 @@ fun MiniAppScaffold(
             title = title,
             left = EzerIcons.Back,
             onLeft = onBack,
-            leftLabel = stringResource(DesignR.string.back),
+            leftLabel = S.design.back,
             right = {
-                BarIconButton(EzerIcons.Message, stringResource(R.string.miniapp_ask_ezer), onAsk)
-                BarIconButton(EzerIcons.Edit, stringResource(R.string.miniapp_edit), onEdit)
+                BarIconButton(EzerIcons.Message, S.miniapp.askEzer, onAsk)
+                BarIconButton(EzerIcons.Edit, S.miniapp.edit, onEdit)
                 if (menu.isNotEmpty()) MoreMenu(menu)
             },
         )
@@ -91,9 +91,9 @@ private fun SuggestionStrip(s: Suggestion, onAccept: (Suggestion) -> Unit, onDis
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(stringResource(R.string.miniapp_suggestion, s.text), Modifier.weight(1f), style = EzerType.Caption, color = c.ink, maxLines = 3)
-        EzerButton(stringResource(R.string.miniapp_suggestion_no), { onDismiss(s) }, kind = ButtonKind.Text, size = ButtonSize.Small)
-        EzerButton(stringResource(R.string.miniapp_suggestion_yes), { onAccept(s) }, size = ButtonSize.Small)
+        Text(S.miniapp.suggestion(suggestion = s.text), Modifier.weight(1f), style = EzerType.Caption, color = c.ink, maxLines = 3)
+        EzerButton(S.miniapp.suggestionNo, { onDismiss(s) }, kind = ButtonKind.Text, size = ButtonSize.Small)
+        EzerButton(S.miniapp.suggestionYes, { onAccept(s) }, size = ButtonSize.Small)
     }
 }
 
@@ -101,7 +101,7 @@ private fun SuggestionStrip(s: Suggestion, onAccept: (Suggestion) -> Unit, onDis
 private fun MoreMenu(items: List<MiniAppMenuItem>) {
     var open by remember { mutableStateOf(false) }
     Box {
-        BarIconButton(EzerIcons.More, stringResource(DesignR.string.more), { open = true })
+        BarIconButton(EzerIcons.More, S.design.more, { open = true })
         DropdownMenu(open, { open = false }) {
             items.forEach { item ->
                 val tint = if (item.destructive) EzerTheme.colors.bad else EzerTheme.colors.ink

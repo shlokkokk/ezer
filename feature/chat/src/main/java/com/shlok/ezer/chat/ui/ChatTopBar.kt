@@ -1,6 +1,5 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,11 +23,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.chat.R
 import com.shlok.ezer.chat.Project
 import com.shlok.ezer.ui.components.GlassBackdrop
 import com.shlok.ezer.ui.components.GlassSurface
@@ -37,6 +34,9 @@ import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.WordmarkWeight
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.chat
 
 @Composable
 internal fun ChatTopBar(
@@ -65,14 +65,14 @@ internal fun ChatTopBar(
                 GlassSurface(backdrop = backdrop, modifier = Modifier.align(Alignment.CenterStart), shape = TopBarShape) {
                     Row(Modifier.padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (showMenuButton) {
-                            TopBarIcon(EzerIcons.Menu, stringResource(R.string.chat_menu), "chat-menu", badge = othersRunning, onClick = onOpenDrawer)
+                            TopBarIcon(EzerIcons.Menu, S.chat.menu, "chat-menu", badge = othersRunning, onClick = onOpenDrawer)
                         }
-                        TopBarIcon(EzerIcons.New, stringResource(DesignR.string.chat_new), "chat-new", onClick = onNewChat)
+                        TopBarIcon(EzerIcons.New, S.design.chatNew, "chat-new", onClick = onNewChat)
                     }
                 }
                 GlassSurface(backdrop = backdrop, modifier = Modifier.align(Alignment.Center), shape = TopBarShape) {
                     Row(
-                        Modifier.clip(TopBarShape).clickable(role = Role.Button, onClickLabel = stringResource(R.string.chat_usage_title)) { onShowUsage() }
+                        Modifier.clip(TopBarShape).clickable(role = Role.Button, onClickLabel = S.chat.usageTitle) { onShowUsage() }
                             .testTag("chat-usage-title").height(EzerSize.IconButton + 4.dp).padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -83,7 +83,7 @@ internal fun ChatTopBar(
                 GlassSurface(backdrop = backdrop, modifier = Modifier.align(Alignment.CenterEnd), shape = TopBarShape) {
                     Row(Modifier.padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (onVoiceCall != null) {
-                            TopBarIcon(EzerIcons.Wave, stringResource(DesignR.string.voicecall_menu), "chat-call", onClick = onVoiceCall)
+                            TopBarIcon(EzerIcons.Wave, S.design.voicecallMenu, "chat-call", onClick = onVoiceCall)
                         }
                         ChatMoreMenu(
                             backdrop,
@@ -107,7 +107,7 @@ internal fun ChatTopBar(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
-                            Icon(EzerIcons.Folder, stringResource(DesignR.string.chat_project_shared), Modifier.size(12.dp), tint = c.ink2)
+                            Icon(EzerIcons.Folder, S.design.chatProjectShared, Modifier.size(12.dp), tint = c.ink2)
                             Text(currentProject.name, style = EzerType.Hint, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }

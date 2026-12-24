@@ -8,7 +8,6 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.telecom.TelecomManager
-import com.shlok.ezer.feature.calls.R
 import com.shlok.ezer.voice.CallPlaybackTruncation
 import com.shlok.ezer.calls.CallTaskBrief
 import com.shlok.ezer.voice.LiveVoiceClient
@@ -18,7 +17,6 @@ import com.shlok.ezer.voice.LiveVoiceEvent
 import com.shlok.ezer.voice.LiveVoiceSession
 import com.shlok.ezer.voice.OpenAiCallProtocol
 import com.shlok.ezer.i18n.AppLanguage
-import com.shlok.ezer.i18n.tr
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -37,6 +35,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
 
 enum class VoiceBriefingActivity { IDLE, CONNECTING, LISTENING, CLOSING, AUTHORIZED }
 
@@ -99,7 +99,7 @@ class VoiceBriefingController internal constructor(
                     .getOrDefault(false)
         },
         languageTag = { AppLanguage.resolved(context).tag },
-        greetingText = { tr(R.string.calls_voice_briefing_greeting) },
+        greetingText = { S.calls.voiceBriefingGreeting },
     )
 
     private val mutable = MutableStateFlow(VoiceBriefingState())

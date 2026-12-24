@@ -43,11 +43,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.voice.R
-import com.shlok.ezer.voice.R as VoiceR
-import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.assistant.AssistantUi
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
@@ -55,6 +51,12 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.voice.HoldTalk
 import com.shlok.ezer.voice.HoldToTalk
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.voice
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.voiceEngine
 
 private const val HOLD_MS = 300L
 
@@ -89,7 +91,7 @@ internal fun AssistantPanel(
                 Text(stringResource(DesignR.string.app_name), style = EzerType.BodyStrong, color = colors.ink)
                 Spacer(Modifier.weight(1f))
                 Icon(
-                    EzerIcons.Close, stringResource(DesignR.string.cancel), tint = colors.ink3,
+                    EzerIcons.Close, S.design.cancel, tint = colors.ink3,
                     modifier = Modifier.size(22.dp).clickable(onClick = onDismiss),
                 )
             }
@@ -100,7 +102,7 @@ internal fun AssistantPanel(
                     Modifier.weight(1f).clip(EzerShapes.Chip).background(colors.fill)
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                 ) {
-                    if (ui.draft.isEmpty()) Text(stringResource(R.string.assistant_hint), style = EzerType.Body, color = colors.ink3)
+                    if (ui.draft.isEmpty()) Text(S.voice.assistantHint, style = EzerType.Body, color = colors.ink3)
                     BasicTextField(
                         ui.draft, { ui.draft = it },
                         textStyle = EzerType.Body.copy(color = colors.ink),
@@ -116,7 +118,7 @@ internal fun AssistantPanel(
                         .clickable(enabled = canSend, onClick = onSend).testTag("assistant-send"),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(EzerIcons.Up, stringResource(PlatformR.string.chat_send), tint = if (canSend) colors.onAccent else colors.ink3, modifier = Modifier.size(20.dp))
+                    Icon(EzerIcons.Up, S.platform.chatSend, tint = if (canSend) colors.onAccent else colors.ink3, modifier = Modifier.size(20.dp))
                 }
             }
         }
@@ -127,21 +129,21 @@ internal fun AssistantPanel(
 private fun ScreenRow(ui: AssistantUi, onShareChoice: (Int) -> Unit) {
     val colors = EzerTheme.colors
     if (ui.collecting) {
-        Text(stringResource(R.string.assistant_screen_reading), style = EzerType.Caption, color = colors.ink3)
+        Text(S.voice.assistantScreenReading, style = EzerType.Caption, color = colors.ink3)
         return
     }
     val screen = ui.screen ?: return
     val app = screen.shot.screen.app
     ui.shareBlocked?.let { (_, label) ->
-        Text(stringResource(R.string.assistant_share_blocked, label), style = EzerType.Caption, color = colors.ink2)
+        Text(S.voice.assistantShareBlocked(app = label), style = EzerType.Caption, color = colors.ink2)
         Row {
-            TextButton({ onShareChoice(1) }) { Text(stringResource(DeviceR.string.appaccess_share_allow)) }
-            TextButton({ onShareChoice(2) }) { Text(stringResource(DeviceR.string.appaccess_share_unblock)) }
+            TextButton({ onShareChoice(1) }) { Text(S.device.appaccessShareAllow) }
+            TextButton({ onShareChoice(2) }) { Text(S.device.appaccessShareUnblock) }
         }
         return
     }
     if (screen.shot.screen.blocked) {
-        Text(stringResource(R.string.assistant_screen_blocked, app), style = EzerType.Caption, color = colors.ink3)
+        Text(S.voice.assistantScreenBlocked(app = app), style = EzerType.Caption, color = colors.ink3)
         return
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -155,12 +157,12 @@ private fun ScreenRow(ui: AssistantUi, onShareChoice: (Int) -> Unit) {
             Spacer(Modifier.width(10.dp))
         }
         Text(
-            stringResource(if (ui.attach) R.string.assistant_screen_of else R.string.assistant_screen_dropped, app),
+            if (ui.attach) S.voice.assistantScreenOf(app = app) else S.voice.assistantScreenDropped(app = app),
             style = EzerType.Caption, color = if (ui.attach) colors.ink2 else colors.ink3,
             maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
         )
         TextButton({ ui.attach = !ui.attach }) {
-            Text(stringResource(if (ui.attach) R.string.assistant_screen_remove else R.string.assistant_screen_add))
+            Text(if (ui.attach) S.voice.assistantScreenRemove else S.voice.assistantScreenAdd)
         }
     }
 }
@@ -171,10 +173,10 @@ private fun Heard(ui: AssistantUi, talk: HoldTalk, onOpenEzer: () -> Unit) {
     val state by talk.hold.state.collectAsState()
     when (val s = state) {
         is HoldToTalk.State.Listening -> Text(
-            (s.stable + s.tail).ifBlank { stringResource(DesignR.string.voice_listening) + "…" },
+            (s.stable + s.tail).ifBlank { S.design.voiceListening + "…" },
             style = EzerType.Body, color = colors.ink, maxLines = 4, overflow = TextOverflow.Ellipsis,
         )
-        HoldToTalk.State.Converting -> Text(stringResource(VoiceR.string.voice_converting), style = EzerType.Caption, color = colors.ink3)
+        HoldToTalk.State.Converting -> Text(S.voiceEngine.converting, style = EzerType.Caption, color = colors.ink3)
         else -> ui.note?.let {
             Text(
                 it, style = EzerType.Caption, color = colors.warn,
@@ -188,7 +190,7 @@ private fun Heard(ui: AssistantUi, talk: HoldTalk, onOpenEzer: () -> Unit) {
 private fun MicButton(talk: HoldTalk, onTap: () -> Unit, onHoldStart: () -> Unit, onHoldEnd: () -> Unit) {
     val colors = EzerTheme.colors
     val listening = talk.active && !talk.released
-    val desc = stringResource(R.string.assistant_mic)
+    val desc = S.voice.assistantMic
     Box(
         Modifier.size(40.dp).clip(CircleShape).background(if (listening) colors.accent else colors.fill)
             .semantics { contentDescription = desc }

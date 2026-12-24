@@ -1,9 +1,7 @@
 package com.shlok.ezer.discord
 
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.diag.EzerLog
 import android.content.Context
-import com.shlok.ezer.feature.channels.R
 import com.shlok.ezer.channel.ChannelLinkRuntime
 import com.shlok.ezer.core.cap.discord.DiscordApi
 import com.shlok.ezer.core.cap.discord.DiscordAuthException
@@ -13,7 +11,6 @@ import com.shlok.ezer.core.cap.discord.DiscordMessage
 import com.shlok.ezer.core.run.ChannelPairing
 import com.shlok.ezer.core.net.NetProxy
 import com.shlok.ezer.core.run.ChannelPeer
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.contracts.AttachmentRules
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -26,6 +23,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.channels
 
 data class DiscordPairingSession(
     val code: String,
@@ -54,7 +54,7 @@ class DiscordRuntime(
         store = store,
         images = androidDiscordImages(context, api) { AttachmentRules.MAX_BYTES },
         imageDownloadLimit = { AttachmentRules.MAX_BYTES },
-        imageFailureText = { tr(R.string.discord_image_download_failed) },
+        imageFailureText = { S.channels.discordImageDownloadFailed },
         activeAsk = ::activeAsk,
         reportImageFailure = ::reportNotice,
     )
@@ -63,7 +63,7 @@ class DiscordRuntime(
 
     override val service = DiscordService::class.java
     override val remoteUnlock = true
-    override val titleRes = DesignR.string.discord_title
+    override val title get() = S.design.discordTitle
     override fun canUnlock(peer: ChannelPeer) = store.canUnlock(peer)
     override val groups get() = store.groups
 

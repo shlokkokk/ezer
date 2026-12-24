@@ -1,18 +1,17 @@
 package com.shlok.ezer.capsule
 
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.feature.capsule.R
-import com.shlok.ezer.task.R as TaskR
-import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.cap.web.KeptPage
-import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.i18n.trPlural
 import com.shlok.ezer.task.ConfirmationCopy
 import com.shlok.ezer.task.ConfirmationNotifier
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.i18n.TaskStatusCopy
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.capsule
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.taskEngine
 
 data class CardRun(
     val run: CapsuleRun,
@@ -74,7 +73,7 @@ object CapsuleCards {
     
     const val STEPS = 50
 
-    val QUEUED_AHEAD: String get() = tr(R.string.card_queued_ahead)
+    val QUEUED_AHEAD: String get() = S.capsule.cardQueuedAhead
 
     
     fun of(runs: List<CardRun>, follow: String? = null, idle: CardView.Chat? = null, kept: KeptPage? = null): CardView? {
@@ -92,10 +91,10 @@ object CapsuleCards {
     
     fun taskCard(r: CardRun): Boolean = r.kind.active && r.run.onScreen
 
-    val HINT_STEER: String get() = tr(DesignR.string.chat_placeholder_busy)
-    val HINT_ANSWER: String get() = tr(R.string.card_hint_answer)
-    val HINT_CONTINUE: String get() = tr(R.string.card_hint_continue)
-    val HINT_START: String get() = tr(DesignR.string.chat_empty_prompt)
+    val HINT_STEER: String get() = S.design.chatPlaceholderBusy
+    val HINT_ANSWER: String get() = S.capsule.cardHintAnswer
+    val HINT_CONTINUE: String get() = S.capsule.cardHintContinue
+    val HINT_START: String get() = S.design.chatEmptyPrompt
 
     
     fun input(card: CardView): CardInput? = when (card) {
@@ -137,7 +136,7 @@ object CapsuleCards {
                 body = listOfNotNull(s.message.trim().ifEmpty { null }, TaskStatusCopy.paymentLines(s.item, s.amount, s.address)).joinToString("\n"),
                 queueLine = when {
                     r.ahead > 0 -> QUEUED_AHEAD
-                    r.behind > 0 -> trPlural(R.plurals.capsule_behind, r.behind)
+                    r.behind > 0 -> S.capsule.behind(behind = r.behind)
                     else -> null
                 },
                 canTakeOver = r.ahead == 0 && r.kind == CapsuleKind.NeedTakeover,
@@ -149,7 +148,7 @@ object CapsuleCards {
                     ConfirmationNotifier.requestKey(s), s.taskWide,
                 )
             is TaskState.WaitingInput -> CardContent.Question(s.prompt.trim(), s.options.orEmpty().filter(String::isNotBlank))
-            is TaskState.Held -> CardContent.Held(s.reason.why.trim().ifEmpty { tr(R.string.capsule_hold) }, s.reason.resumable)
+            is TaskState.Held -> CardContent.Held(s.reason.why.trim().ifEmpty { S.capsule.hold }, s.reason.resumable)
             is TaskState.Succeeded -> CardContent.Result(CapsuleKind.Done)
             is TaskState.Failed -> CardContent.Result(CapsuleKind.Failed)
             TaskState.Cancelled -> CardContent.Result(CapsuleKind.Cancelled)
@@ -166,18 +165,18 @@ object CapsuleCards {
 
     
     fun status(kind: CapsuleKind): String = when (kind) {
-        CapsuleKind.HandedOver -> tr(R.string.capsule_handed_over)
-        CapsuleKind.NeedTakeover -> tr(DeviceR.string.takeover_title)
-        CapsuleKind.NeedConfirm -> tr(TaskR.string.chat_wait_approval)
-        CapsuleKind.NeedAnswer -> tr(TaskR.string.chat_wait_answer)
-        CapsuleKind.NeedStep -> tr(DeviceR.string.takeover_title)
-        CapsuleKind.Held -> tr(R.string.capsule_hold)
-        CapsuleKind.Running -> tr(R.string.capsule_running)
-        CapsuleKind.Done -> tr(R.string.capsule_done)
-        CapsuleKind.Failed -> tr(DesignR.string.capsule_failed)
-        CapsuleKind.Cancelled -> tr(R.string.capsule_stopped)
-        CapsuleKind.KeptPage -> tr(R.string.kept_capsule)
-        CapsuleKind.Notice -> tr(R.string.notice_hint_title)
+        CapsuleKind.HandedOver -> S.capsule.handedOver
+        CapsuleKind.NeedTakeover -> S.device.takeoverTitle
+        CapsuleKind.NeedConfirm -> S.taskEngine.chatWaitApproval
+        CapsuleKind.NeedAnswer -> S.taskEngine.chatWaitAnswer
+        CapsuleKind.NeedStep -> S.device.takeoverTitle
+        CapsuleKind.Held -> S.capsule.hold
+        CapsuleKind.Running -> S.capsule.running
+        CapsuleKind.Done -> S.capsule.done
+        CapsuleKind.Failed -> S.design.capsuleFailed
+        CapsuleKind.Cancelled -> S.capsule.stopped
+        CapsuleKind.KeptPage -> S.capsule.keptCapsule
+        CapsuleKind.Notice -> S.capsule.noticeHintTitle
         CapsuleKind.Idle -> "Ezer"
     }
 

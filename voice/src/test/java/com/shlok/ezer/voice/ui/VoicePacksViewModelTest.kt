@@ -1,10 +1,9 @@
 package com.shlok.ezer.voice.ui
 
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.download.DownloadPhase
 import com.shlok.ezer.download.DownloadProgress
 import com.shlok.ezer.i18n.AppLanguage
-import com.shlok.ezer.i18n.ResFileTexts
-import com.shlok.ezer.i18n.UiText
 import com.shlok.ezer.voice.SpeechEngineSpec
 import com.shlok.ezer.voice.SpeechFailure
 import com.shlok.ezer.voice.model.VoiceModelError
@@ -26,12 +25,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
-import org.junit.After
-import org.junit.Before
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class VoicePacksViewModelTest {
+    @get:Rule val strings = EnglishStrings()
+
 
     private fun entry(id: String, recommendedFor: List<String> = emptyList()) = VoicePackEntry(
         id = id, version = 1, backend = "fake", family = "f", displayName = id,
@@ -183,32 +183,19 @@ class VoicePacksViewModelTest {
         assertEquals(VoicePackStatus.NotInstalled, vm.cards.value.single().status)
     }
 
-    private var savedTexts: com.shlok.ezer.i18n.UiTexts? = null
-
-    @Before fun saveTexts() {
-        savedTexts = UiText.source
-    }
-
-    @After fun restoreTexts() {
-        UiText.source = savedTexts
-    }
-
     private fun onDeviceFailure(kind: OnDeviceSttException.Kind) =
         VoiceCopy.failure(SpeechFailure.Provider(VoiceModelError.from(OnDeviceSttException(kind, "native detail"), packId = "p")))
 
     @Test fun onDeviceFailureShowsCorruptPackCopy() {
-        UiText.source = ResFileTexts.english
         assertEquals("The voice pack is damaged. Please download it again.", onDeviceFailure(OnDeviceSttException.Kind.Corrupt))
         val wrapped = VoiceModelError.OnDeviceFailed("On-device recognition failed", RuntimeException(OnDeviceSttException(OnDeviceSttException.Kind.Corrupt, "bad")))
         assertEquals("The voice pack is damaged. Please download it again.", VoiceCopy.failure(SpeechFailure.Provider(wrapped)))
-        UiText.source = ResFileTexts.english
         assertFalse(onDeviceFailure(OnDeviceSttException.Kind.Corrupt).contains("native detail"))
         assertEquals(VoiceCopy.unavailable(SpeechEngineSpec.Why.VoicePackMissing), VoiceCopy.failure(SpeechFailure.Provider(VoiceModelError.PackMissing("x"))))
     }
 
     
     @Test fun otherOnDeviceFailuresShowGenericRetryCopy() {
-        UiText.source = ResFileTexts.english
         for (kind in listOf(OnDeviceSttException.Kind.Timeout, OnDeviceSttException.Kind.OutOfMemory, OnDeviceSttException.Kind.Unsupported, OnDeviceSttException.Kind.Failed)) {
             assertEquals(kind.name, "Offline recognition failed. Try again.", onDeviceFailure(kind))
         }
@@ -218,7 +205,6 @@ class VoicePacksViewModelTest {
             VoiceModelError.OnDeviceFailed("On-device model was released", IllegalStateException("released")),
         )
         plain.forEach { assertEquals(it.detail, "Offline recognition failed. Try again.", VoiceCopy.failure(SpeechFailure.Provider(it))) }
-        UiText.source = ResFileTexts.english
         val english = onDeviceFailure(OnDeviceSttException.Kind.Timeout)
         assertFalse(english.contains("native detail"))
         assertFalse(english == VoiceCopy.failure(SpeechFailure.Provider(VoiceModelError.from(OnDeviceSttException(OnDeviceSttException.Kind.Corrupt, "x"), "p"))))

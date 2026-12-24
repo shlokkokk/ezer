@@ -18,11 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.voice.R as VoiceR
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.model.TtsRequest
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.TtsProtocol
 import com.shlok.ezer.settings.VoiceChoice
@@ -49,6 +45,10 @@ import kotlinx.coroutines.launch
 import com.shlok.ezer.ui.components.Page
 import com.shlok.ezer.settings.ui.models.VendorDirectoryRequest
 import com.shlok.ezer.voice.streamable
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.voiceEngine
+import com.shlok.ezer.strings.settings
 
 @Composable
 fun VoiceModelScreen(store: ProviderStore, onBack: () -> Unit, onAsk: (VendorDirectoryRequest.Ask) -> Unit = {}) {
@@ -79,26 +79,26 @@ internal fun VoiceModelContent(store: ProviderStore, settings: VoiceSettings, on
     }
 
     val previewScope = key(choice?.providerId, choice?.model) { rememberCoroutineScope() }
-    Page(tr(R.string.role_voice), onBack) {
+    Page(S.settings.roleVoice, onBack) {
         GroupCard {
             ListRow(
-                null, tr(R.string.voice_enable), note = tr(R.string.voice_enable_note), first = true,
+                null, S.settings.voiceEnable, note = S.settings.voiceEnableNote, first = true,
                 trailing = { EzerSwitch(state.enabled, settings::setEnabled) },
             )
         }
 
         if (providers.isEmpty()) {
-            FooterNote(tr(R.string.voice_no_providers))
+            FooterNote(S.settings.voiceNoProviders)
         }
 
         choice?.let {
             GroupCard {
                 InputRow(
-                    tr(R.string.voice_name), choice.voice, onChange = { saveChoice(choice.copy(voice = it)) },
+                    S.settings.voiceName, choice.voice, onChange = { saveChoice(choice.copy(voice = it)) },
                     placeholder = "alloy / Kore", first = true,
                 )
                 NumericSettingRow(
-                    label = tr(R.string.voice_speed),
+                    label = S.settings.voiceSpeed,
                     value = choice.speed.toString(),
                     placeholder = "1.0",
                     keyboard = KeyboardType.Decimal,
@@ -110,14 +110,14 @@ internal fun VoiceModelContent(store: ProviderStore, settings: VoiceSettings, on
                     },
                 )
             }
-            GroupLabel(tr(R.string.voice_protocol))
+            GroupLabel(S.settings.voiceProtocol)
             GroupCard {
                 RadioRow(
-                    tr(R.string.voice_protocol_openai), choice.protocol == TtsProtocol.OpenAiSpeech, first = true,
+                    S.settings.voiceProtocolOpenai, choice.protocol == TtsProtocol.OpenAiSpeech, first = true,
                     onClick = { saveChoice(choice.copy(protocol = TtsProtocol.OpenAiSpeech)) },
                 )
                 RadioRow(
-                    tr(R.string.voice_protocol_gemini), choice.protocol == TtsProtocol.GeminiTts,
+                    S.settings.voiceProtocolGemini, choice.protocol == TtsProtocol.GeminiTts,
                     onClick = { saveChoice(choice.copy(protocol = TtsProtocol.GeminiTts)) },
                 )
             }
@@ -125,18 +125,18 @@ internal fun VoiceModelContent(store: ProviderStore, settings: VoiceSettings, on
 
         GroupCard {
             ListRow(
-                null, tr(R.string.voice_auto_read), first = true,
+                null, S.settings.voiceAutoRead, first = true,
                 trailing = { EzerSwitch(state.autoRead, settings::setAutoRead) },
             )
             ListRow(
-                null, tr(R.string.voice_speak_tool),
+                null, S.settings.voiceSpeakTool,
                 trailing = { EzerSwitch(state.speakTool, settings::setSpeakTool) },
             )
         }
 
         val isPlaying = playback is VoicePlayback.Loading || playback is VoicePlayback.Playing
         EzerButton(
-            if (isPlaying) tr(DesignR.string.chat_audio_stop) else tr(R.string.voice_test),
+            if (isPlaying) S.design.chatAudioStop else S.settings.voiceTest,
             onClick = {
                 if (isPlaying) {
                     player.stop()
@@ -147,22 +147,22 @@ internal fun VoiceModelContent(store: ProviderStore, settings: VoiceSettings, on
                 val caps = settings.capabilities() ?: return@EzerButton
                 val tts = store.ttsModel(choice, caps) ?: return@EzerButton
                 previewScope.launch {
-                    test = tr(R.string.voice_testing)
+                    test = S.settings.voiceTesting
                     try {
                         player.play(
                             tts,
                             TtsRequest(
-                                voiceSample(context),
+                                voiceSample(),
                                 choice.voice.ifBlank { null },
                                 choice.speed,
                                 "wav",
                             ),
                             streaming = streamable(choice.speed),
-                        ) { test = tr(R.string.voice_test_ok) }
+                        ) { test = S.settings.voiceTestOk }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        test = tr(R.string.voice_test_failed, e.message ?: e.javaClass.simpleName)
+                        test = S.settings.voiceTestFailed(reason = e.message ?: e.javaClass.simpleName)
                     }
                 }
             },
@@ -172,15 +172,15 @@ internal fun VoiceModelContent(store: ProviderStore, settings: VoiceSettings, on
         )
         playback.let { p ->
             val line = when (p) {
-                VoicePlayback.Playing -> tr(VoiceR.string.voice_playing)
-                VoicePlayback.Loading -> tr(R.string.voice_loading)
-                is VoicePlayback.Error -> tr(R.string.voice_play_failed, p.message)
+                VoicePlayback.Playing -> S.voiceEngine.playing
+                VoicePlayback.Loading -> S.settings.voiceLoading
+                is VoicePlayback.Error -> S.settings.voicePlayFailed(message = p.message)
                 VoicePlayback.Idle -> null
             }
             line?.let { FooterNote(it, Modifier.padding(top = 8.dp)) }
         }
         test?.let { FooterNote(it, Modifier.padding(top = 8.dp)) }
-        FooterNote(tr(R.string.voice_footer), Modifier.padding(top = 10.dp))
+        FooterNote(S.settings.voiceFooter, Modifier.padding(top = 10.dp))
     }
 }
 
@@ -222,12 +222,12 @@ internal fun NumericSettingRow(
                     },
                     enabled = parseValid(draft),
                 ) {
-                    Text(tr(VoiceR.string.voice_result_done))
+                    Text(S.voiceEngine.resultDone)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { editing = false }) {
-                    Text(tr(DesignR.string.cancel))
+                    Text(S.design.cancel)
                 }
             },
         )

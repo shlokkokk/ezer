@@ -38,12 +38,9 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.RadioRow
@@ -52,6 +49,9 @@ import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.settings.ui.models.pick
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.settings
 
 /**
  * Filter matching a query against localized name, language tag, and common synonyms.
@@ -109,11 +109,11 @@ internal fun LanguagePromptDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.imePadding(),
         properties = DialogProperties(decorFitsSystemWindows = false),
-        title = { Text(stringResource(R.string.language_prompt_title)) },
+        title = { Text(S.settings.languagePromptTitle) },
         text = {
             Column(Modifier.animateContentSize()) {
                 Text(
-                    stringResource(R.string.language_prompt_hint),
+                    S.settings.languagePromptHint,
                     Modifier.padding(bottom = 10.dp),
                 )
                 // Dynamic Search Field
@@ -132,7 +132,7 @@ internal fun LanguagePromptDialog(
                     Icon(EzerIcons.Search, null, Modifier.size(16.dp), tint = colors.ink3)
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                         if (query.isEmpty()) {
-                            Text(stringResource(R.string.language_search_hint), style = EzerType.Caption, color = colors.ink3, maxLines = 1)
+                            Text(S.settings.languageSearchHint, style = EzerType.Caption, color = colors.ink3, maxLines = 1)
                         }
                         BasicTextField(
                             value = query,
@@ -170,7 +170,7 @@ internal fun LanguagePromptDialog(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                stringResource(DesignR.string.sheet_no_matches),
+                                S.design.sheetNoMatches,
                                 style = EzerType.Caption,
                                 color = colors.ink3,
                             )
@@ -196,7 +196,7 @@ internal fun LanguagePromptDialog(
                 focusManager.clearFocus()
                 onConfirm(selected)
             }) {
-                Text(stringResource(R.string.language_prompt_confirm))
+                Text(S.settings.languagePromptConfirm)
             }
         },
         dismissButton = {
@@ -204,7 +204,7 @@ internal fun LanguagePromptDialog(
                 focusManager.clearFocus()
                 onDismiss()
             }) {
-                Text(stringResource(R.string.language_prompt_dismiss))
+                Text(S.settings.languagePromptDismiss)
             }
         },
     )

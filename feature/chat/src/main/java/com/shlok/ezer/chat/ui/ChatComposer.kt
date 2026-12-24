@@ -47,16 +47,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.task.R as TaskR
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.ui.components.GlassBackdrop
 import com.shlok.ezer.ui.components.GlassBar
@@ -67,7 +62,6 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.voice.HoldToTalk
 import com.shlok.ezer.voice.VoiceSource
-import com.shlok.ezer.i18n.trPlural
 import com.shlok.ezer.voice.ui.VoiceBarCover
 import com.shlok.ezer.voice.ui.VoiceConverting
 import com.shlok.ezer.voice.ui.VoiceFloat
@@ -78,6 +72,11 @@ import com.shlok.ezer.voice.ui.rememberVoiceHold
 import com.shlok.ezer.voice.ui.voiceState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.taskEngine
+import com.shlok.ezer.strings.chat
 
 @Composable
 internal fun Composer(
@@ -201,29 +200,28 @@ internal fun Composer(
                 Column(Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (importing) Text(AttachCopy.IMPORTING, style = EzerType.Caption, color = c.ink3)
                     if (rejected.isNotEmpty() || overLimit > 0) {
-                        val attachmentLimitLabel = trPlural(R.plurals.settings_attachment_file_limit_mb_n,
-                            (AttachmentRules.MAX_BYTES shr 20).toInt())
+                        val attachmentLimitLabel = S.chat.settingsAttachmentFileLimitMbN(count = (AttachmentRules.MAX_BYTES shr 20).toInt())
                         val why = listOfNotNull(
                             rejected.takeIf { it.isNotEmpty() }?.map { failure ->
                                 when (failure.reason) {
-                                    AttachmentFailureReason.TOO_LARGE -> stringResource(R.string.chat_attach_too_large, failure.name, attachmentLimitLabel)
-                                    AttachmentFailureReason.LOW_DEVICE_SPACE -> stringResource(R.string.chat_attach_low_device_space, failure.name)
-                                    AttachmentFailureReason.WORKSPACE_LIMIT -> stringResource(R.string.chat_attach_workspace_limit, failure.name)
-                                    AttachmentFailureReason.IO_ERROR -> stringResource(R.string.chat_attach_io_error, failure.name)
+                                    AttachmentFailureReason.TOO_LARGE -> S.chat.attachTooLarge(file = failure.name, most = attachmentLimitLabel)
+                                    AttachmentFailureReason.LOW_DEVICE_SPACE -> S.chat.attachLowDeviceSpace(file = failure.name)
+                                    AttachmentFailureReason.WORKSPACE_LIMIT -> S.chat.attachWorkspaceLimit(file = failure.name)
+                                    AttachmentFailureReason.IO_ERROR -> S.chat.attachIoError(file = failure.name)
                                 }
                             }?.joinToString("\n"),
                             overLimit.takeIf { it > 0 }?.let(AttachCopy::overLimit),
                         ).joinToString("\n")
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(why, Modifier.weight(1f), style = EzerType.Caption, color = c.warn)
-                            TextLink(stringResource(DesignR.string.ok_got_it), onDismissRejected)
+                            TextLink(S.design.okGotIt, onDismissRejected)
                         }
                     }
                 }
             }
             if (vh != null) {
-                val title = if (busy && !steerTarget.isNullOrBlank()) stringResource(DesignR.string.voice_steer_to, steerTarget)
-                else stringResource(DesignR.string.voice_listening)
+                val title = if (busy && !steerTarget.isNullOrBlank()) S.design.voiceSteerTo(task = steerTarget)
+                else S.design.voiceListening
                 VoiceFloat(vh, vState, title, backdrop, reduceMotion)
             }
             Box(Modifier.fillMaxWidth()) {
@@ -263,7 +261,7 @@ internal fun Composer(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (showAttach) {
                             val label = AttachCopy.ADD
-                            val blockedHint = stringResource(R.string.attach_blocked_running)
+                            val blockedHint = S.chat.attachBlockedRunning
                             Box(
                                 Modifier.size(EzerSize.IconButton).clip(CircleShape)
                                     .clickable(enabled = !importing, onClickLabel = label, onClick = {
@@ -280,7 +278,7 @@ internal fun Composer(
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (vh != null) {
-                            val hint = stringResource(R.string.voice_hold_to_talk)
+                            val hint = S.chat.voiceHoldToTalk
                             Box(
                                 Modifier.size(EzerSize.IconButton).testTag("composer-mic").holdToTalk(vh) { if (vh.engineUsable) vh.toast = hint else vh.explainUnavailable() },
                                 contentAlignment = Alignment.Center,
@@ -291,10 +289,10 @@ internal fun Composer(
                         if ((busy || working) && !canSend) {
                             Box(
                                 Modifier.size(EzerSize.IconButton).clip(CircleShape)
-                                    .clickable(onClickLabel = stringResource(TaskR.string.chat_stop), onClick = onStop),
+                                    .clickable(onClickLabel = S.taskEngine.chatStop, onClick = onStop),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(EzerIcons.Stop, stringResource(TaskR.string.chat_stop), Modifier.size(26.dp), tint = c.ink)
+                                Icon(EzerIcons.Stop, S.taskEngine.chatStop, Modifier.size(26.dp), tint = c.ink)
                             }
                         }
                         if (!(busy || working) || canSend) {
@@ -302,10 +300,10 @@ internal fun Composer(
                                 Modifier.size(EzerSize.IconButton)
                                     .clip(CircleShape)
                                     .background(if (canSend) c.ink else c.neutralSoft)
-                                    .clickable(enabled = canSend, onClickLabel = stringResource(PlatformR.string.chat_send)) { onSend() },
+                                    .clickable(enabled = canSend, onClickLabel = S.platform.chatSend) { onSend() },
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(EzerIcons.Up, stringResource(PlatformR.string.chat_send), Modifier.size(20.dp), tint = if (canSend) c.bg else c.ink3)
+                                Icon(EzerIcons.Up, S.platform.chatSend, Modifier.size(20.dp), tint = if (canSend) c.bg else c.ink3)
                             }
                         }
                     }

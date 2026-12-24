@@ -78,8 +78,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.design.R
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.ui.theme.EzerColors
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerMotion
@@ -90,6 +88,8 @@ import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
 
 @Composable
 fun GroupLabel(text: String, modifier: Modifier = Modifier) {
@@ -122,7 +122,7 @@ fun DetailNote(summary: String, detail: String, modifier: Modifier = Modifier) {
                     tint = EzerTheme.colors.ink2,
                 )
                 Text(
-                    tr(R.string.details), Modifier.padding(start = 2.dp),
+                    S.design.details, Modifier.padding(start = 2.dp),
                     style = EzerType.Hint.copy(fontWeight = FontWeight.SemiBold), color = EzerTheme.colors.ink2,
                 )
             }

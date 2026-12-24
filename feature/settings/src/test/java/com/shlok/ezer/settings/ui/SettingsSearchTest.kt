@@ -6,7 +6,7 @@ import org.junit.Test
 
 class SettingsSearchTest {
     private fun item(id: String, title: String, path: String = "", aliases: List<String> = emptyList()) =
-        SettingsSearchItem(SettingsSearchEntry(id, SettingsDestination.Models, 0), title, path, aliases)
+        SettingsSearchItem(SettingsSearchEntry(id, SettingsDestination.Models, { "" }), title, path, aliases)
 
     private val sample = listOf(
         item("plans", "Scheduled tasks", "Capabilities"),

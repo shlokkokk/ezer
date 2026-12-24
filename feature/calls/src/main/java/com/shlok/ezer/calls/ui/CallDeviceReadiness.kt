@@ -28,11 +28,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.shlok.ezer.feature.calls.R
 import com.shlok.ezer.calls.CallConfig
 import com.shlok.ezer.calls.CallNotifications
 import com.shlok.ezer.calls.CallRuntime
@@ -46,6 +44,8 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerSpace
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
 
 private val phonePermissions = listOf(Manifest.permission.READ_PHONE_STATE, Manifest.permission.CALL_PHONE)
 
@@ -71,8 +71,8 @@ internal data class CallDeviceReadiness(
 
 internal data class CallDeviceControls(
     val readiness: CallDeviceReadiness,
-    val phoneActionLabel: Int,
-    val notificationActionLabel: Int,
+    val phoneActionLabel: String,
+    val notificationActionLabel: String,
     val phoneAction: () -> Unit,
     val notificationAction: () -> Unit,
     val batteryAction: () -> Unit,
@@ -138,8 +138,8 @@ internal fun rememberCallDeviceControls(
     val requestNotification = status.notificationBlock == CallNotificationBlock.Permission && !notificationDenied
     return CallDeviceControls(
         readiness = status,
-        phoneActionLabel = if (phoneDenied) R.string.calls_device_open_app_settings else R.string.calls_device_allow_phone,
-        notificationActionLabel = if (requestNotification) R.string.calls_device_allow_notifications else R.string.calls_notification_settings,
+        phoneActionLabel = if (phoneDenied) S.calls.deviceOpenAppSettings else S.calls.deviceAllowPhone,
+        notificationActionLabel = if (requestNotification) S.calls.deviceAllowNotifications else S.calls.notificationSettings,
         phoneAction = onOpenPermission?.let { { it(SettingsFocusKey.PERM_PHONE) } } ?: {
             val missing = readCallDeviceReadiness(context).missingPhonePermissions
             when {
@@ -195,11 +195,11 @@ private fun readCallDeviceReadiness(context: Context): CallDeviceReadiness {
     return CallDeviceReadiness(missing, notificationBlock, batteryPolicy)
 }
 
-internal fun backgroundStandbyStatus(config: CallConfig, state: CallRuntimeState): Int = when {
-    !config.autoAnswer -> R.string.calls_background_auto_off
-    state.backgroundStandbyStarting -> R.string.calls_background_starting
-    state.backgroundStandbyRunning -> R.string.calls_background_running
-    else -> R.string.calls_background_not_running
+internal fun backgroundStandbyStatus(config: CallConfig, state: CallRuntimeState): String = when {
+    !config.autoAnswer -> S.calls.backgroundAutoOff
+    state.backgroundStandbyStarting -> S.calls.backgroundStarting
+    state.backgroundStandbyRunning -> S.calls.backgroundRunning
+    else -> S.calls.backgroundNotRunning
 }
 
 @Composable
@@ -211,10 +211,10 @@ internal fun CallBackgroundStandbyRow(
     val canAct = stopped && config.autoAnswer
     val action = if (canAct && canStart) onStart else onBlocked.takeIf { canAct }
     ListRow(
-        EzerIcons.Shield, stringResource(R.string.calls_background_service),
-        stringResource(backgroundStandbyStatus(config, state)),
+        EzerIcons.Shield, S.calls.backgroundService,
+        backgroundStandbyStatus(config, state),
         tone = if (state.backgroundStandbyRunning) TileTone.Ok else TileTone.Neutral,
-        detail = action?.let { stringResource(if (canStart) R.string.calls_background_start else R.string.calls_device_and_permissions) },
+        detail = action?.let { (if (canStart) S.calls.backgroundStart else S.calls.deviceAndPermissions) },
         detailColor = EzerTheme.colors.ink, onClick = action,
     ) { if (action != null) RowChevron() }
 }
@@ -222,16 +222,14 @@ internal fun CallBackgroundStandbyRow(
 @Composable
 internal fun CallLockedDialPendingRow(state: CallRuntimeState, enabled: Boolean, onCancel: () -> Unit) {
     val status = when {
-        state.lockedDialPreparing -> stringResource(R.string.calls_device_locked_dial_preparing)
-        state.lockedDialRemainingSeconds != null -> stringResource(
-            R.string.calls_device_locked_dial_remaining, state.lockedDialRemainingSeconds,
-        )
+        state.lockedDialPreparing -> S.calls.deviceLockedDialPreparing
+        state.lockedDialRemainingSeconds != null -> S.calls.deviceLockedDialRemaining(seconds = state.lockedDialRemainingSeconds)
         else -> null
     }
     GroupCard(Modifier.padding(horizontal = EzerSpace.Page).testTag("call-locked-dial-pending")) {
-        ListRow(EzerIcons.Phone, stringResource(R.string.calls_device_locked_dial_pending), status, first = true) {
+        ListRow(EzerIcons.Phone, S.calls.deviceLockedDialPending, status, first = true) {
             TextButton(onClick = onCancel, enabled = enabled, modifier = Modifier.testTag("call-locked-dial-cancel")) {
-                Text(stringResource(R.string.calls_device_locked_dial_cancel))
+                Text(S.calls.deviceLockedDialCancel)
             }
         }
     }

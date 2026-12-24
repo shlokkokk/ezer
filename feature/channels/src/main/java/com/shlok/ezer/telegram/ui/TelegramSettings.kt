@@ -27,13 +27,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.channels.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.channel.ui.ChannelDetails
 import com.shlok.ezer.channel.ui.ChannelGroupMentionSection
 import com.shlok.ezer.core.cap.telegram.TelegramApi
@@ -68,21 +65,24 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.channels
 
 @Composable
 fun TelegramEntryStatus(state: ChannelConnectionState, bound: Boolean) {
     val (text, tone) = when (state) {
-        ChannelConnectionState.Connected -> R.string.telegram_status_connected to PillTone.Ok
-        ChannelConnectionState.Connecting -> R.string.telegram_status_connecting to PillTone.Accent
-        ChannelConnectionState.Off -> R.string.telegram_status_paused to PillTone.Neutral
-        is ChannelConnectionState.Failed -> R.string.telegram_status_failed to PillTone.Warn
+        ChannelConnectionState.Connected -> S.channels.telegramStatusConnected to PillTone.Ok
+        ChannelConnectionState.Connecting -> S.channels.telegramStatusConnecting to PillTone.Accent
+        ChannelConnectionState.Off -> S.channels.telegramStatusPaused to PillTone.Neutral
+        is ChannelConnectionState.Failed -> S.channels.telegramStatusFailed to PillTone.Warn
         ChannelConnectionState.NeedsBinding -> if (bound) {
-            R.string.telegram_status_rebind to PillTone.Warn
+            S.channels.telegramStatusRebind to PillTone.Warn
         } else {
-            R.string.telegram_status_disconnected to PillTone.Neutral
+            S.channels.telegramStatusDisconnected to PillTone.Neutral
         }
     }
-    StatusPill(stringResource(text), tone)
+    StatusPill(text, tone)
 }
 
 private data class PairingSession(
@@ -112,13 +112,13 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
     var actionFeedback by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
     var confirmUnbind by remember { mutableStateOf(false) }
 
-    val welcomeText = stringResource(R.string.telegram_pair_welcome)
-    val invalidTokenText = stringResource(R.string.telegram_token_invalid)
-    val verifyFailedText = stringResource(R.string.telegram_verify_failed)
-    val pairFailedText = stringResource(R.string.telegram_pair_failed)
-    val testMessageText = stringResource(R.string.telegram_test_message)
-    val testOkText = stringResource(R.string.telegram_test_ok)
-    val actionFailedText = stringResource(R.string.telegram_action_failed)
+    val welcomeText = S.channels.telegramPairWelcome
+    val invalidTokenText = S.channels.telegramTokenInvalid
+    val verifyFailedText = S.channels.telegramVerifyFailed
+    val pairFailedText = S.channels.telegramPairFailed
+    val testMessageText = S.channels.telegramTestMessage
+    val testOkText = S.channels.telegramTestOk
+    val actionFailedText = S.channels.telegramActionFailed
 
     LaunchedEffect(state) {
         account = runtime.store.account()
@@ -190,35 +190,35 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
 
     val bound = account != null
 
-    PageScaffold(stringResource(DesignR.string.telegram_title), onBack, Modifier.imePadding()) {
+    PageScaffold(S.design.telegramTitle, onBack, Modifier.imePadding()) {
 
         val (statusTitle, statusSub, statusIcon, statusTone) = when (val s = state) {
             ChannelConnectionState.Connected -> Quad(
-                stringResource(R.string.telegram_state_connected),
+                S.channels.telegramStateConnected,
                 account?.let { "@${it.botUsername}" }.orEmpty(),
                 EzerIcons.Check,
                 TileTone.Ok,
             )
             ChannelConnectionState.Connecting -> Quad(
-                stringResource(R.string.telegram_state_connecting),
-                stringResource(R.string.telegram_state_connecting_sub),
+                S.channels.telegramStateConnecting,
+                S.channels.telegramStateConnectingSub,
                 EzerIcons.Refresh,
                 TileTone.Accent,
             )
             ChannelConnectionState.Off -> Quad(
-                stringResource(R.string.telegram_state_paused),
-                stringResource(R.string.telegram_state_paused_sub),
+                S.channels.telegramStatePaused,
+                S.channels.telegramStatePausedSub,
                 EzerIcons.Chats,
                 TileTone.Neutral,
             )
             is ChannelConnectionState.Failed -> Quad(
-                stringResource(R.string.telegram_state_failed),
+                S.channels.telegramStateFailed,
                 s.message,
                 EzerIcons.Exclaim,
                 TileTone.Warn,
             )
             ChannelConnectionState.NeedsBinding -> Quad(
-                stringResource(R.string.telegram_state_unbound),
+                S.channels.telegramStateUnbound,
                 "",
                 EzerIcons.Chats,
                 TileTone.Neutral,
@@ -228,7 +228,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
 
         val currentPairing = pairing
         if (currentPairing != null) {
-            GroupLabel(stringResource(R.string.telegram_pair_step2_label))
+            GroupLabel(S.channels.telegramPairStep2Label)
             EzerCard(Modifier.padding(bottom = 12.dp)) {
                 Column(
                     Modifier.fillMaxWidth().padding(20.dp),
@@ -238,19 +238,19 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                     Spacer(Modifier.height(12.dp))
                     QrCodeImage(
                         currentPairing.deepLink,
-                        stringResource(R.string.telegram_pair_qr_hint),
+                        S.channels.telegramPairQrHint,
                         Modifier.size(216.dp).testTag("telegram-qr"),
                     )
                     Spacer(Modifier.height(14.dp))
                     Text(
-                        stringResource(R.string.telegram_pair_qr_hint),
+                        S.channels.telegramPairQrHint,
                         style = EzerType.Hint,
                         color = c.ink2,
                         textAlign = TextAlign.Center,
                     )
                     Spacer(Modifier.height(14.dp))
                     EzerButton(
-                        stringResource(R.string.telegram_open_in_telegram),
+                        S.channels.telegramOpenInTelegram,
                         onClick = { openUrl(currentPairing.deepLink) },
                         modifier = Modifier.fillMaxWidth().testTag("telegram-open-pair"),
                     )
@@ -260,7 +260,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         EzerButton(
-                            stringResource(R.string.telegram_copy_pair_link),
+                            S.channels.telegramCopyPairLink,
                             onClick = {
                                 clipboard.setText(AnnotatedString(currentPairing.deepLink))
                                 actionFeedback = currentPairing.deepLink to true
@@ -270,7 +270,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                             size = ButtonSize.Small,
                         )
                         EzerButton(
-                            stringResource(DesignR.string.cancel),
+                            S.design.cancel,
                             onClick = ::cancelPairing,
                             modifier = Modifier.weight(1f),
                             kind = ButtonKind.Secondary,
@@ -280,7 +280,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                 }
             }
         } else if (!bound) {
-            GroupLabel(stringResource(R.string.telegram_setup_guide_label))
+            GroupLabel(S.channels.telegramSetupGuideLabel)
             GroupCard {
                 val openBotFather = {
                     clipboard.setText(AnnotatedString("/newbot"))
@@ -288,13 +288,13 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                 }
                 ListRow(
                     EzerIcons.Plus,
-                    stringResource(R.string.telegram_step1_title),
-                    subtitle = stringResource(R.string.telegram_step1_sub),
+                    S.channels.telegramStep1Title,
+                    subtitle = S.channels.telegramStep1Sub,
                     first = true,
                     onClick = openBotFather,
                 ) {
                     EzerButton(
-                        stringResource(R.string.telegram_open_botfather),
+                        S.channels.telegramOpenBotfather,
                         onClick = openBotFather,
                         kind = ButtonKind.Tonal,
                         size = ButtonSize.Small,
@@ -303,15 +303,15 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                 }
                 ListRow(
                     EzerIcons.Key,
-                    stringResource(R.string.telegram_step2_title),
-                    subtitle = stringResource(R.string.telegram_step2_sub),
+                    S.channels.telegramStep2Title,
+                    subtitle = S.channels.telegramStep2Sub,
                 )
             }
 
-            GroupLabel(stringResource(R.string.telegram_token_label))
+            GroupLabel(S.channels.telegramTokenLabel)
             GroupCard {
                 InputRow(
-                    label = stringResource(R.string.telegram_bot_token),
+                    label = S.channels.telegramBotToken,
                     value = tokenInput,
                     onChange = { tokenInput = it; setupError = null },
                     placeholder = "123456789:ABCdef...",
@@ -326,9 +326,9 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                                 tokenInput = pasted.trim()
                                 setupError = null
                             }
-                        }) { Text(stringResource(R.string.telegram_paste)) }
+                        }) { Text(S.channels.telegramPaste) }
                         TextButton(onClick = { showToken = !showToken }) {
-                            Text(stringResource(if (showToken) DesignR.string.hide else DesignR.string.show))
+                            Text(if (showToken) S.design.hide else S.design.show)
                         }
                     }
                 }
@@ -337,19 +337,19 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
             setupError?.let { FooterNote(it, Modifier.testTag("telegram-setup-error"), color = c.bad) }
 
             EzerButton(
-                stringResource(if (verifying) R.string.telegram_verifying else R.string.telegram_verify_and_pair),
+                if (verifying) S.channels.telegramVerifying else S.channels.telegramVerifyAndPair,
                 onClick = ::startVerificationAndPairing,
                 modifier = Modifier.fillMaxWidth().testTag("telegram-verify-pair"),
                 enabled = !verifying && tokenInput.isNotBlank(),
             )
         } else {
             val boundAccount = account!!
-            GroupLabel(stringResource(R.string.telegram_connection))
+            GroupLabel(S.channels.telegramConnection)
             GroupCard {
                 val receiving = state !is ChannelConnectionState.Off && state !is ChannelConnectionState.NeedsBinding
                 ListRow(
                     EzerIcons.Message,
-                    stringResource(R.string.telegram_receive),
+                    S.channels.telegramReceive,
                     first = true,
                     onClick = if (actionBusy) null else ({
                         val target = !receiving
@@ -370,10 +370,10 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                 ) {
                     EzerSwitch(receiving, null, Modifier.testTag("telegram-enabled"), enabled = !actionBusy)
                 }
-                ListRow(EzerIcons.Spark, stringResource(R.string.telegram_bot_label)) {
+                ListRow(EzerIcons.Spark, S.channels.telegramBotLabel) {
                     RowValue("@${boundAccount.botUsername}")
                 }
-                ListRow(EzerIcons.Chats, stringResource(R.string.telegram_owner_label)) {
+                ListRow(EzerIcons.Chats, S.channels.telegramOwnerLabel) {
                     val ownerText = boundAccount.ownerUsername?.let { "@$it" }
                         ?: boundAccount.ownerDisplayName
                         ?: boundAccount.ownerUserId.toString()
@@ -382,7 +382,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                 Hairline(start = 16.dp)
                 RowActions(Modifier.padding(top = 12.dp)) {
                     EzerButton(
-                        stringResource(R.string.telegram_test_send),
+                        S.channels.telegramTestSend,
                         onClick = {
                             if (actionBusy) return@EzerButton
                             actionBusy = true
@@ -406,7 +406,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                         modifier = Modifier.testTag("telegram-test-send"),
                     )
                     EzerButton(
-                        stringResource(R.string.telegram_open_bot_chat),
+                        S.channels.telegramOpenBotChat,
                         onClick = { openUrl("https://t.me/${boundAccount.botUsername}") },
                         size = ButtonSize.Small,
                         kind = ButtonKind.Tonal,
@@ -419,7 +419,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                 modifier = Modifier.fillMaxWidth().testTag("telegram-unbind"),
                 enabled = !actionBusy,
             ) {
-                Text(stringResource(R.string.telegram_unbind), color = c.bad)
+                Text(S.channels.telegramUnbind, color = c.bad)
             }
 
             val groupPolicy by runtime.groupPolicy.collectAsStateWithLifecycle()
@@ -429,9 +429,9 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                     scope.launch { withContext(Dispatchers.IO) { runtime.setGroupPolicy(next) } }
                 },
                 setupSteps = listOf(
-                    stringResource(R.string.telegram_group_step1_title) to stringResource(R.string.telegram_group_step1_sub),
-                    stringResource(R.string.telegram_group_step2_title) to stringResource(R.string.telegram_group_step2_sub),
-                    stringResource(R.string.telegram_group_step3_title) to stringResource(R.string.telegram_group_step3_sub),
+                    S.channels.telegramGroupStep1Title to S.channels.telegramGroupStep1Sub,
+                    S.channels.telegramGroupStep2Title to S.channels.telegramGroupStep2Sub,
+                    S.channels.telegramGroupStep3Title to S.channels.telegramGroupStep3Sub,
                 ),
                 enabled = !actionBusy,
             )
@@ -441,26 +441,26 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
             FooterNote(msg, color = if (ok) c.ok else c.bad)
         }
 
-        val supported = stringResource(R.string.telegram_supported)
+        val supported = S.channels.telegramSupported
         ChannelDetails(
             listOf(
-                stringResource(R.string.telegram_setup_guide_note),
-                stringResource(R.string.telegram_token_privacy_note),
-                stringResource(R.string.telegram_footer),
-                stringResource(R.string.telegram_group_admin_alt),
+                S.channels.telegramSetupGuideNote,
+                S.channels.telegramTokenPrivacyNote,
+                S.channels.telegramFooter,
+                S.channels.telegramGroupAdminAlt,
             ),
-            stringResource(R.string.telegram_capabilities),
+            S.channels.telegramCapabilities,
             listOf(
-                R.string.telegram_cap_text, R.string.telegram_cap_images, R.string.telegram_cap_long_replies, R.string.telegram_cap_phone,
-            ).map { stringResource(it) to supported },
+                S.channels.telegramCapText, S.channels.telegramCapImages, S.channels.telegramCapLongReplies, S.channels.telegramCapPhone,
+            ).map { it to supported },
         )
     }
 
     if (confirmUnbind) {
         EzerDialog(
             onDismissRequest = { confirmUnbind = false },
-            title = { Text(stringResource(R.string.telegram_unbind)) },
-            text = { Text(stringResource(R.string.telegram_unbind_confirm)) },
+            title = { Text(S.channels.telegramUnbind) },
+            text = { Text(S.channels.telegramUnbindConfirm) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmUnbind = false
@@ -475,10 +475,10 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                             actionBusy = false
                         }
                     }
-                }) { Text(stringResource(R.string.telegram_unbind), color = c.bad) }
+                }) { Text(S.channels.telegramUnbind, color = c.bad) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmUnbind = false }) { Text(stringResource(DesignR.string.cancel)) }
+                TextButton(onClick = { confirmUnbind = false }) { Text(S.design.cancel) }
             },
         )
     }

@@ -1,9 +1,6 @@
 package com.shlok.ezer.cap.sandbox
 
 import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.device.R
-import com.shlok.ezer.platform.R as PlatformR
-import com.shlok.ezer.i18n.tr
 import android.content.Context
 import android.os.Build
 import com.shlok.ezer.core.cap.sandbox.RootfsExtractor
@@ -26,6 +23,9 @@ import java.nio.file.StandardOpenOption
 import java.nio.file.attribute.PosixFilePermissions
 import java.security.DigestInputStream
 import java.security.MessageDigest
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.device
 
 class RuntimeBundle(
     val version: String,
@@ -44,11 +44,11 @@ class RuntimeBundle(
 }
 
 internal val InstallStep.label: String get() = when (this) {
-    InstallStep.Check -> tr(R.string.install_check)
-    InstallStep.Extract -> tr(R.string.install_extract)
-    InstallStep.Configure -> tr(R.string.install_configure)
-    InstallStep.Skills -> tr(R.string.install_skills)
-    InstallStep.Done -> tr(PlatformR.string.result_completed)
+    InstallStep.Check -> S.device.installCheck
+    InstallStep.Extract -> S.device.installExtract
+    InstallStep.Configure -> S.device.installConfigure
+    InstallStep.Skills -> S.device.installSkills
+    InstallStep.Done -> S.platform.resultCompleted
 }
 
 private val TRANSIENT_APK_ERRORS = listOf(
@@ -119,7 +119,7 @@ class RootfsInstaller(
                     state.markStep(s, bundle.version)
                 }
             } catch (e: CancellationException) {
-                state.markBroken(tr(R.string.install_interrupted))
+                state.markBroken(S.device.installInterrupted)
                 throw e
             } catch (e: Exception) {
                 state.markBroken(e.message ?: e.javaClass.simpleName)
@@ -139,7 +139,7 @@ class RootfsInstaller(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            state.markBroken(tr(R.string.sandbox_reset_failed, e.message ?: e.javaClass.simpleName))
+            state.markBroken(S.device.sandboxResetFailed(reason = e.message ?: e.javaClass.simpleName))
         } finally {
             state.cleared()
         }
@@ -168,10 +168,10 @@ class RootfsInstaller(
                 while (raw.read(buf) >= 0) Unit
             }
             val actual = digest.digest().joinToString("") { "%02x".format(it) }
-            if (actual != bundle.sha256) throw IOException(tr(R.string.install_checksum))
+            if (actual != bundle.sha256) throw IOException(S.device.installChecksum)
         } catch (e: Exception) {
             RootfsExtractor.deleteTree(fresh)
-            throw IOException(tr(R.string.install_unpack_failed, e.message), e)
+            throw IOException(S.device.installUnpackFailed(message = e.message ?: e.javaClass.simpleName), e)
         }
         if (Files.exists(dirs.rootfs.toPath(), LinkOption.NOFOLLOW_LINKS)) {
             dirs.ensureHome()
@@ -185,14 +185,14 @@ class RootfsInstaller(
     }
 
     private suspend fun check() {
-        if ("arm64-v8a" !in abis()) throw IOException(tr(R.string.install_unsupported))
+        if ("arm64-v8a" !in abis()) throw IOException(S.device.installUnsupported)
         val free = freeBytes()
         val need = 2 * bundle.maxBytes
-        if (free < need) throw IOException(tr(R.string.install_no_space, need shr 20, free / (1 shl 20)))
+        if (free < need) throw IOException(S.device.installNoSpace(needed = need shr 20, free = free / (1 shl 20)))
         val (code, out) = selfTest()
         val lines = out.lines().map { it.trim() }
         if (code != 0 || lines.firstOrNull() != "ezerrun ok") {
-            throw IOException(tr(R.string.install_cannot_start, lines.lastOrNull { it.isNotEmpty() } ?: tr(R.string.install_exit_code, code)))
+            throw IOException(S.device.installCannotStart(reason = lines.lastOrNull { it.isNotEmpty() } ?: S.device.installExitCode(code = code.toString())))
         }
         state.recordIsolation(lines.firstOrNull { it.startsWith("seccomp unavailable") }?.removePrefix("seccomp unavailable:")?.trim())
     }
@@ -200,7 +200,7 @@ class RootfsInstaller(
     private suspend fun configure() {
         writeInRootfs("etc/hosts", "127.0.0.1 localhost\n::1 localhost\n")
         writeInRootfs("etc/resolv.conf", dnsServers().ifEmpty { FALLBACK_DNS }.joinToString("") { "nameserver $it\n" })
-        val client = clientScript() ?: throw IOException(tr(R.string.install_no_client))
+        val client = clientScript() ?: throw IOException(S.device.installNoClient)
         writeInRootfs("usr/local/bin/ezer", client, executable = true)
         prepareDev(dirs.rootfs)
         writeProcStandIns()

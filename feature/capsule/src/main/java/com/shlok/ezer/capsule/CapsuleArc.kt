@@ -69,14 +69,14 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.feature.capsule.R
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerMotion
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.animationsOff
 import kotlin.math.ceil
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.capsule
 
 @Composable
 internal fun CapsuleController.ArcOverlay() {
@@ -400,8 +400,8 @@ internal fun arcLabel(item: ArcItem): String = when (item) {
     is ArcItem.Status -> CapsuleLauncher.statusLabel(item)
     is ArcItem.Result -> CapsuleLauncher.statusLabel(item.status)
     is ArcItem.Slot -> item.label
-    ArcItem.Settings -> tr(R.string.capsule_arc_settings)
-    ArcItem.Hide -> tr(R.string.capsule_arc_hide)
+    ArcItem.Settings -> S.capsule.arcSettings
+    ArcItem.Hide -> S.capsule.arcHide
 }
 
 private fun arcIcon(item: ArcItem): ImageVector = when (item) {

@@ -1,0 +1,473 @@
+takeover_title:
+  text: "Needs you"
+takeover_reason_captcha:
+  text: "CAPTCHA"
+takeover_reason_login:
+  text: "Sign-in"
+takeover_reason_payment:
+  text: "Payment"
+takeover_reason_decision:
+  text: "Your call"
+action_hand_back:
+  text: "Done"
+action_finished_myself:
+  text: "I did it myself"
+action_cancel_task:
+  text: "Cancel task"
+appaccess_share_title:
+  text: "Share the screen of {app}"
+  args: { app: text }
+appaccess_share_body:
+  text: "This app is blocked. Screen sharing lets you share it on purpose; automatic reading and operation stay blocked."
+appaccess_share_allow:
+  text: "Allow screen sharing only"
+appaccess_share_unblock:
+  text: "Remove from blocked"
+appaccess_share_cancel:
+  text: "Cancel sharing"
+chat_go_settings:
+  text: "Open Settings"
+phone_title:
+  text: "Set up phone control"
+phone_intro:
+  text: "Ezer uses apps for you on a separate virtual screen, so you can keep using your phone. For this it borrows Android’s built-in “USB debugging” and “Wireless debugging”: pair once and Ezer connects automatically from then on, no computer needed. Web and file tasks work without this. Don’t change any other switch in Developer options unless Ezer asks you to: some can erase your phone."
+phone_later:
+  text: "Not now"
+phone_bar_title:
+  text: "Phone control"
+phone_skip_note:
+  text: "You can skip this for now and just use web, files and chat; Ezer will remind you the first time it needs an app."
+phone_unavailable:
+  text: "This environment can’t operate the apps on your phone; chat, web, files and calculations work as usual."
+phone_unavailable_reason:
+  text: "Phone control needs Android’s Developer options and Wireless debugging, and neither is available here."
+phone_step_dev:
+  text: "Turn on Developer options"
+phone_step_dev_body:
+  text: "In Settings › About phone, tap “Build number” 7 times."
+phone_step_dev_action:
+  text: "Open About phone"
+phone_done_on:
+  text: "On"
+phone_step_dev_brief:
+  text: "Tap “Build number” 7 times in “About phone”"
+phone_step_usb:
+  text: "Turn on USB debugging"
+phone_step_usb_body:
+  text: "In Developer options, turn on “USB debugging”. Leave the other switches alone."
+phone_open_dev_options:
+  text: "Open Developer options"
+phone_step_usb_brief:
+  text: "Keeps working without Wi-Fi"
+phone_step_a11y:
+  text: "Turn on accessibility"
+phone_step_a11y_body:
+  text: "You can skip this. Ezer turns it on after pairing."
+phone_setup_ezer_working:
+  text: "Ezer is working…"
+phone_setup_confirm_prompt:
+  text: "Confirm the Android prompt"
+phone_step_a11y_action:
+  text: "Turn on"
+phone_step_a11y_brief:
+  text: "Ezer reads the pairing code itself"
+phone_step_wireless:
+  text: "Turn on Wireless debugging"
+phone_step_wireless_body:
+  text: "On Wi-Fi, turn on “Wireless debugging” in Developer options."
+phone_step_wireless_brief:
+  text: "Just be on Wi-Fi; no internet needed"
+phone_step_pair:
+  text: "Pair with a code"
+phone_step_pair_body:
+  text: "In “Wireless debugging”, tap “Pair device with pairing code”."
+phone_step_pair_action:
+  text: "Open Wireless debugging"
+phone_paired:
+  text: "Paired"
+phone_step_pair_brief:
+  text: "Enter the 6-digit code, only once"
+phone_step_connect:
+  text: "Connect automatically"
+phone_step_connect_body:
+  text: "Once paired, Ezer connects and gets ready by itself in a few seconds."
+phone_connected:
+  text: "Connected"
+phone_step_connect_brief:
+  text: "Connects by itself after pairing"
+phone_a11y_skip:
+  text: "Skip"
+phone_a11y_skipped:
+  text: "Skipped"
+phone_app_info:
+  text: "Can’t turn it on? Allow restricted settings in App info first"
+phone_auto_read:
+  text: "When the code appears, wait a few seconds. Ezer reads it itself."
+phone_auto_read_fallback:
+  text: "Nothing after a few seconds? Swipe down and enter the code in “{button}”"
+  args: { button: text }
+phone_turned_on_next:
+  text: "It’s on, next"
+phone_revisit_back:
+  text: "Back to where I was"
+phone_revisit_note:
+  text: "Tap any step above to go back and redo it."
+phone_suspect_dev:
+  text: "Ezer reads “Developer options” as off (some phones report it wrong). Go back and make sure it’s on."
+phone_suspect_wireless_off:
+  text: "“Wireless debugging” seems to be off: Ezer reads it as off. Go back and make sure it’s on and you’re on Wi-Fi."
+phone_suspect_wireless_unreadable:
+  text: "This phone doesn’t let Ezer read the “Wireless debugging” switch. Go back and make sure it’s on and you’re on Wi-Fi."
+phone_suspect_go_back:
+  text: "Back to “{step}”"
+  args: { step: text }
+phone_port_found:
+  text: "Found the pairing window. Enter the code in the notification."
+phone_need_notif:
+  text: "The pairing code goes into a notification, so allow Ezer’s notifications first."
+phone_heads_up_lowered:
+  text: "“Needs you” and “Task results” notifications won’t pop up now, so you may miss when you’re needed. You can continue, or turn them on now."
+phone_manual_toggle:
+  text: "Enter code manually"
+phone_manual_hint:
+  text: "The pairing window closes when you leave it. Use split screen to see the code and type here at the same time."
+phone_code_label:
+  text: "6-digit pairing code"
+phone_port_label:
+  text: "The number after the colon in “IP address & port” in the pairing window"
+phone_port_hint:
+  text: "Only needed if Ezer can’t find the pairing window"
+phone_submit:
+  text: "Pair"
+phone_code_invalid:
+  text: "Enter 6 digits"
+phone_port_invalid:
+  text: "That number isn’t right"
+phone_working:
+  text: "Pairing and connecting, just a few seconds"
+phone_success:
+  text: "Phone control is ready"
+phone_success_note:
+  text: "Keep USB debugging on. After a restart, turn on Wireless debugging and Ezer reconnects automatically."
+phone_start_using:
+  text: "Start using Ezer"
+done:
+  text: "Done"
+fail_wrong_code:
+  text: "Wrong or expired pairing code"
+fail_wrong_code_body:
+  text: "The code changes each time the pairing window opens. Tap “Pair device with pairing code” again and enter the new 6 digits."
+fail_window_closed:
+  text: "The pairing window closed"
+fail_window_closed_body:
+  text: "Keep the window showing the code open while you enter it. Open it again and retry."
+fail_no_wifi:
+  text: "Not connected to Wi-Fi"
+fail_no_wifi_body:
+  text: "Ezer needs Wi-Fi to start phone control (no internet needed). It resumes by itself once you join any Wi-Fi."
+fail_wifi_not_allowed:
+  text: "Wireless debugging isn’t allowed on this Wi-Fi yet"
+fail_wifi_not_allowed_body:
+  text: "Ezer turned on Wireless debugging, but the system didn’t allow it on this Wi-Fi. Turn on “Wireless debugging” once yourself; when asked, tick “Always allow on this network” and tap Allow. After that Ezer can turn it on by itself on this Wi-Fi."
+fail_connect:
+  text: "Couldn’t connect to Wireless debugging"
+fail_connect_body:
+  text: "Couldn’t find the Wireless debugging port. You can: turn “Wireless debugging” off and on again, then retry; switch to a phone hotspot or your home Wi-Fi; or enter the port below."
+fail_not_local:
+  text: "Wireless debugging address isn’t on this phone"
+fail_not_local_body:
+  text: "Ezer can only connect to an address on this phone. Retry; if this keeps happening, copy the diagnostics."
+fail_revoked:
+  text: "Pairing expired"
+fail_revoked_body:
+  text: "The system may have revoked it after a long time unused, or it was removed. Just pair again. Turn on “Disable adb authorization timeout” in Developer options so it won’t expire again."
+fail_key_unreadable:
+  text: "Pairing key can’t be read"
+fail_key_unreadable_body:
+  text: "Ezer can no longer read the key it used for pairing. Pair again once; Ezer will make a new key and the old “ezer@…” entry in Paired devices can be removed."
+fail_helper:
+  text: "Connected, but couldn’t get ready"
+fail_helper_body:
+  text: "Retrying usually fixes it."
+fail_unknown:
+  text: "Something went wrong"
+fail_unknown_body:
+  text: "Retry first; if that doesn’t work, pair again."
+phone_repair:
+  text: "Pair again"
+phone_open_wifi:
+  text: "Open Wi-Fi settings"
+phone_open_wireless:
+  text: "Turn on Wireless debugging"
+phone_reconnect:
+  text: "Reconnect"
+phone_row_sub:
+  text: "Uses wireless debugging to control apps on a virtual screen"
+phone_connecting:
+  text: "Connecting"
+phone_line_running:
+  text: "Connected and able to use apps"
+phone_line_running_no_usb:
+  text: "Connected; stops if Wi-Fi drops unless “USB debugging” is on"
+phone_line_not_paired:
+  text: "Not paired yet; set it up once before using apps"
+phone_line_wireless_off:
+  text: "Paired; connects automatically once Wireless debugging is on"
+phone_line_joined:
+  text: "{title}; {reason}"
+  args: { title: text, reason: text }
+phone_no_wifi_line:
+  text: "No Wi-Fi; resumes once you join any Wi-Fi"
+phone_wifi_not_allowed_line:
+  text: "Turn on Wireless debugging once yourself and tick “Always allow on this network”"
+phone_repair_sub:
+  text: "If it won’t connect, or after changing phone settings"
+phone_degraded:
+  text: "Phone control isn’t ready, so Ezer can’t use apps this time; web and files work as usual."
+phone_channel:
+  text: "Pairing"
+phone_notify_enter_title:
+  text: "Enter pairing code"
+phone_notify_enter_text:
+  text: "Type the 6 digits shown on screen here. No need to leave the pairing window"
+phone_notify_action:
+  text: "Enter code"
+phone_notify_input:
+  text: "6 digits"
+phone_notify_working:
+  text: "Pairing…"
+phone_notify_done_title:
+  text: "Paired"
+phone_notify_done_text:
+  text: "Phone control is set up. You can go back to Ezer now"
+phone_notify_problem:
+  text: "Go back to Ezer to see how to fix it"
+phone_notify_window_found:
+  text: "Pairing window found"
+phone_notify_retry_code:
+  text: "Wrong or expired code: in the pairing window, tap “Pair device with pairing code” again to get a new code, then enter it again"
+phone_notify_retry_window:
+  text: "The pairing window closed or the code expired: tap “Pair device with pairing code” again to get a new code, then enter it again"
+phone_notify_code_invalid:
+  text: "Enter 6 digits, then try again"
+phone_guide_1:
+  text: "Tap “Pair device with pairing code”"
+phone_guide_2:
+  text: "Ezer’s notification pops up at the top of the screen; if not, swipe down to open the notification shade"
+phone_guide_3:
+  text: "Tap “{button}” and type the 6 digits"
+  args: { button: text }
+phone_pairing_channel_off:
+  text: "The pairing code goes into a notification, so turn on Ezer’s “{channel}” notifications first."
+  note: "The name of a kind of notification"
+  args: { channel: text }
+phone_open_pairing_channel:
+  text: "Turn on “{channel}” notifications"
+  args: { channel: text }
+phone_pairing_lowered:
+  text: "Ezer’s “{channel}” notifications won’t pop up at the top of the screen now. Turn on “Pop on screen” so you can enter the code right over the pairing window; otherwise swipe down to the notification shade to enter it."
+  args: { channel: text }
+phone_scanning_ports:
+  text: "Looking for the Wireless debugging port on this phone…"
+phone_connect_port_label:
+  text: "Enter the Wireless debugging port"
+phone_connect_port_hint:
+  text: "On the “Wireless debugging” page, the number after the colon in “IP address & port”, e.g. 41235"
+phone_connect_port_submit:
+  text: "Connect"
+fail_usb_stopped:
+  text: "Phone helper stopped"
+fail_usb_stopped_body:
+  text: "It was started with the USB start command, so it doesn’t come back by itself (for example after the phone restarts). Run the command below again and phone control is back."
+phone_usb_ask:
+  text: "Can’t find Wireless debugging?"
+phone_usb_title:
+  text: "Can’t use Wireless debugging on this phone? Start from a computer instead"
+phone_usb_body:
+  text: "Plug the phone into a computer with a USB cable and run this command on the computer (any other way to run this adb command for the phone works too). Run it again after the phone restarts."
+phone_usb_copy:
+  text: "Copy"
+phone_usb_copied:
+  text: "Command copied"
+phone_usb_again_title:
+  text: "Run the start command again"
+phone_usb_again_body:
+  text: "Plug the phone into a computer with a USB cable and run this command on the computer (any other way to run this adb command for the phone works too). If the phone then asks “Allow USB debugging?”, tick “Always allow” and tap Allow. On most phones the helper then keeps working after you unplug the cable, until the phone restarts, and Ezer starts it again by itself if it stops or Ezer updates. After a restart, plug in and run the command again. On the other phones, plug in and run the command again whenever it stops."
+phone_success_note_usb:
+  text: "Keep USB debugging on. The helper was started with the USB command. On most phones it keeps running after you unplug the cable; if it stops, plug in and run the command again. After a phone restart, open Ezer once and run the command again."
+phone_success_note_local:
+  text: "Keep USB debugging on. Until the phone restarts, Ezer restarts the helper by itself if it stops or after Ezer updates, no cable needed. After a phone restart, open Ezer once, plug in and run the command again."
+fail_root_denied:
+  text: "Root access was denied"
+fail_root_denied_body:
+  text: "Ezer couldn’t start the phone helper with root. Tap “Retry” and allow Ezer when the permission prompt appears, or use Wireless debugging instead."
+fail_root_no_answer:
+  text: "Root didn’t answer"
+fail_root_no_answer_body:
+  text: "Nobody answered the root permission prompt. Tap “Retry” and allow Ezer when it appears."
+fail_root_gone:
+  text: "Root is no longer available"
+fail_root_gone_body:
+  text: "Ezer can’t find su on this phone anymore. Pair Wireless debugging or start the helper from a computer instead."
+fail_root_no_shell:
+  text: "This root can’t start the phone helper"
+fail_root_no_shell_body:
+  text: "su allowed Ezer but couldn’t switch to the limited user the helper runs as. Pair Wireless debugging or start it from a computer instead."
+phone_root_line_starting:
+  text: "Phone helper not running; starting it with root…"
+phone_root_group:
+  text: "Root"
+phone_root_status:
+  text: "Root status"
+phone_root_available:
+  text: "Available"
+phone_root_auto:
+  text: "Automatic"
+phone_root_authorized:
+  text: "Authorized. Ezer can use root to start the helper."
+phone_root_unauthorized:
+  text: "su was found. Helper startup and root commands each need your explicit authorization."
+phone_root_start:
+  text: "Start the phone helper with root"
+phone_root_start_sub:
+  text: "Authorized. No pairing or computer needed; Ezer restarts the helper after a phone restart."
+phone_root_authorize:
+  text: "Tap to authorize. After that, Ezer starts the helper automatically whenever needed."
+phone_root_pending:
+  text: "Waiting for root permission… Allow Ezer in the prompt."
+phone_root_denied_sub:
+  text: "Root was denied. Tap to ask again."
+phone_root_no_answer_sub:
+  text: "Root didn’t answer. Tap to ask again."
+phone_root_no_shell_sub:
+  text: "This root can’t switch to the limited user the helper runs as."
+phone_root_commands_group:
+  text: "Root commands"
+phone_root_commands:
+  text: "Allow Ezer to run root commands"
+phone_root_commands_sub:
+  text: "Off by default. Only for tasks that need it, such as other apps’ data or system files."
+phone_root_commands_on:
+  text: "On. Read-only commands can run directly; commands that change or delete something still follow the current confirmation mode."
+phone_root_commands_denied:
+  text: "Root was denied, so this stays off."
+phone_root_commands_title:
+  text: "Allow root commands?"
+phone_root_commands_warning:
+  text: "Root commands can change or delete anything on the phone, including other apps’ data, and can leave the phone unusable. Turning this on is your permission: Ezer runs root commands without asking each time. In tasks nobody is watching or that didn’t start on the phone (scheduled, from a channel or a computer), root commands that change or delete something aren’t run. Turn this on only if you understand the risk."
+phone_root_commands_confirm:
+  text: "Allow"
+phone_root_commands_note:
+  text: "This is separate from starting the helper. Turning it on does not let Ezer run the helper as root; it only adds root commands to tasks."
+phone_root_note:
+  text: "Ezer found su on this phone. A helper started with root still runs as the same limited user, with the same permissions as one started over Wireless debugging."
+phone_root_entry_on:
+  text: "Automatic helper start; root commands on"
+phone_root_entry_off:
+  text: "Automatic helper start; root commands off"
+fail_shizuku_not_installed:
+  text: "Shizuku isn’t installed"
+fail_shizuku_not_installed_body:
+  text: "Install and start Shizuku, grant permission to Ezer, or switch back to Wireless debugging in Phone control."
+fail_shizuku_not_running:
+  text: "Shizuku is not running"
+fail_shizuku_not_running_body:
+  text: "Shizuku is installed, but its service is not running (for example after a phone restart). Open Shizuku to start it and tap Retry, or pair Wireless debugging in Phone control."
+fail_shizuku_permission:
+  text: "Shizuku permission needed"
+fail_shizuku_permission_body:
+  text: "Shizuku is running, but Ezer doesn’t have permission yet. Open Phone control to grant Shizuku permission, or switch to Wireless debugging."
+fail_shizuku_bind_failed:
+  text: "Couldn’t start helper via Shizuku"
+fail_shizuku_bind_failed_body:
+  text: "Shizuku is running and allowed, but the phone helper didn’t connect. Tap Retry, or restart Shizuku and try again."
+phone_shizuku_line_starting:
+  text: "Phone helper not running; starting it via Shizuku…"
+phone_shizuku_line_running:
+  text: "Connected via Shizuku; works on Wi-Fi or mobile data"
+phone_success_note_shizuku:
+  text: "Started via Shizuku. Works on mobile data without Wi-Fi; after a phone restart, start Shizuku again and Ezer reconnects automatically."
+phone_a11y_skip_manual:
+  text: "Skip, set up myself"
+phone_dev_manual:
+  text: "I’ll do it myself"
+phone_trouble:
+  text: "Having trouble?"
+phone_trouble_dev:
+  text: "Can’t find “Build number”? Try About phone › Software information"
+phone_trouble_lock:
+  text: "If asked to verify your screen lock, enter it as usual"
+phone_trouble_usb_ok:
+  text: "Tap “OK” when asked"
+phone_trouble_usb_cable:
+  text: "No cable needed; once on, Ezer keeps working without Wi-Fi"
+phone_trouble_a11y_overlay:
+  text: "“App is obscuring a permission request”? Close other apps’ floating windows or bubbles"
+phone_trouble_wireless_allow:
+  text: "When asked, tap “Allow” and tick “Always allow on this network”"
+phone_trouble_wireless_wifi:
+  text: "No internet needed, just Wi-Fi"
+phone_success_sub:
+  text: "Ezer can now use apps for you"
+pocket_guard_exit:
+  text: "Slide right to exit"
+rec_hint_oplus:
+  text: "On OPPO, OnePlus and realme phones: in Developer options, turn on “Disable permission monitoring”, then try again."
+rec_hint_xiaomi:
+  text: "On Xiaomi, Redmi and POCO phones: in Developer options, turn on “USB debugging (Security settings)”, then try again."
+rec_hint_generic:
+  text: "In Developer options, look for a security switch related to USB debugging or permission monitoring (such as “USB debugging (Security settings)” or “Disable permission monitoring”), set it to allow debugging to grant permissions, then try again."
+install_check:
+  text: "Checking device"
+install_extract:
+  text: "Unpacking"
+install_configure:
+  text: "Configuring"
+install_skills:
+  text: "Syncing skill scripts"
+install_interrupted:
+  text: "Setup was interrupted; you can retry"
+install_checksum:
+  text: "File checksum mismatch"
+install_unpack_failed:
+  text: "Couldn’t unpack the environment; please reinstall Ezer: {message}"
+  args: { message: text }
+install_unsupported:
+  text: "Not supported on this device (needs arm64)"
+install_no_space:
+  text: "Not enough space: needs {needed} MB ({free} MB free)"
+  args: { needed: number, free: number }
+install_cannot_start:
+  text: "The environment won’t start: {reason}"
+  args: { reason: text }
+install_exit_code:
+  text: "exit code {code}"
+  args: { code: text }
+install_no_client:
+  text: "The ezer command is missing (incomplete package)"
+sandbox_resetting:
+  text: "Resetting"
+sandbox_reset_failed:
+  text: "Reset failed: {reason}"
+  args: { reason: text }
+sandbox_incomplete:
+  text: "Environment files are incomplete; you can reset it in Settings → Advanced"
+sandbox_not_finished:
+  text: "Setup didn’t finish; you can retry"
+settings_phone_ops:
+  text: "Phone control"
+heads_up_action:
+  text: "Turn on"
+explain_notif:
+  text: "Allow notifications"
+notif_channel_prepare:
+  text: "Background setup"
+notif_preparing:
+  text: "Ezer is getting ready"
+web_takeover_login:
+  text: "Sign in in Ezer’s browser, then tap “Done”"
+web_takeover_waiting:
+  text: "Ezer is waiting for you: {reason}"
+  args: { reason: text }
+web_reason_security:
+  text: "Security check"

@@ -1,0 +1,35 @@
+splash_tagline:
+  text: "Background AI Agent"
+calls_owner_ask_line:
+  text: "The other party on the call asks: {question}\nReply here and I'll pass it on."
+  args: { question: text }
+calls_owner_ask_notify_off:
+  text: "Call question notifications are off, so you may miss these. Turn them on in system Settings → Notifications."
+calls_owner_ask_answered:
+  text: "Passed on to the call."
+calls_owner_ask_withdrawn:
+  text: "The call has ended, so this question is withdrawn. No need to reply."
+personal_history_title:
+  text: "Personal Assistant"
+chat_branch_title_suffix:
+  text: " · branch"
+miniapp_new_draft:
+  text: "Build me a mini app: "
+self_notify_channel:
+  text: "Ezer actions"
+self_notify_channel_desc:
+  text: "What Ezer opens or asks you to see"
+self_notify_open:
+  text: "View"
+self_screen_notice:
+  text: "Ezer wants to show you {screen}"
+  args: { screen: text }
+self_file_notice:
+  text: "Ezer has a file to show you"
+self_file_failed:
+  text: "Could not open that file"
+self_browser_notice:
+  text: "Tap to open {site} in your browser"
+  args: { site: text }
+self_browser_failed:
+  text: "Could not open that page"

@@ -1,7 +1,7 @@
 package com.shlok.ezer.ui
 
 import com.shlok.ezer.core.agent.QuoteMessage
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -11,7 +11,7 @@ import com.shlok.ezer.chat.ui.ChatViewModel
 import com.shlok.ezer.i18n.ScreenCopy
 
 class QuoteMessageTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private val ezer = QuoteMessage.Quote(QuoteMessage.From.Ezer, "light rain tomorrow morning\nclearing in the afternoon")
 

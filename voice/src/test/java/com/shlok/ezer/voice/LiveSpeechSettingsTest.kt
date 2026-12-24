@@ -1,7 +1,7 @@
 package com.shlok.ezer.voice
 
 import com.shlok.ezer.core.model.ModelError
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.settings.AesGcmKeyCipher
 import com.shlok.ezer.platform.MemoryPrefs
 import com.shlok.ezer.settings.KeyCipher
@@ -16,7 +16,7 @@ import org.junit.Rule
 import org.junit.Test
 
 class LiveSpeechSettingsTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private fun cipher(): KeyCipher {
         val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()

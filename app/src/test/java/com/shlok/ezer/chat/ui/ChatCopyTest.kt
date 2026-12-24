@@ -1,7 +1,7 @@
 package com.shlok.ezer.chat.ui
 
 import org.junit.Rule
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.chat.BranchOrigin
 import com.shlok.ezer.chat.ConversationSummary
 import com.shlok.ezer.chat.Exchange
@@ -19,7 +19,7 @@ import com.shlok.ezer.settings.ui.SandboxCopy
 import com.shlok.ezer.ui.components.Page
 
 class ChatCopyTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     
     @Test fun recommendationSeedsAreAlarmsAndSchedule() {

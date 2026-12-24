@@ -1,9 +1,5 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.task.R as TaskR
-import com.shlok.ezer.design.R as DesignR
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import android.view.Display
 import android.util.DisplayMetrics
@@ -103,6 +99,10 @@ import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.components.floatShadow
 import androidx.compose.ui.unit.Dp
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.taskEngine
+import com.shlok.ezer.strings.chat
 
 private val CollapsedWidth = 76.dp
 private val ExpandedWidth = 220.dp
@@ -120,7 +120,7 @@ private fun mainScreenAspect(context: Context): Float {
 private const val DEFAULT_ASPECT = 2.2f
 private val Ease = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
 private enum class PipControlAction { TakeOver, HandBack }
-private class PipControlNotice(val text: Int)
+private class PipControlNotice(val whileRunning: Boolean = false, val text: () -> String)
 private const val PIP_CONTROL_NOTICE_MS = 2_000L
 private const val PIP_CONTROL_WAIT_NOTICE_MS = 300L
 
@@ -179,7 +179,7 @@ private fun ClosedPip(needsYou: Boolean, reduceMotion: Boolean, modifier: Modifi
             1f, 0.45f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "closedBreathe",
         ).value
     } else 1f
-    val label = stringResource(if (needsYou) R.string.pip_closed_needs_you else R.string.pip_reopen)
+    val label = (if (needsYou) S.chat.pipClosedNeedsYou else S.chat.pipReopen)
     Row(
         modifier.floatShadow(c, shape).background(c.glass, shape)
             .border(if (needsYou) 2.dp else 0.5.dp, if (needsYou) c.warnSolid.copy(alpha = breath) else c.glassEdge, shape)
@@ -354,11 +354,11 @@ private fun PipWindow(
         if (!canOperate || controlBusy) return@LaunchedEffect
         if (operate && !hadManualControl) {
             hadManualControl = true
-            notice = PipControlNotice(R.string.screen_control_active)
+            notice = PipControlNotice(text = S.chat::screenControlActive)
         } else if (hadManualControl && controlState == ManualControl.State.Automatic) {
             hadManualControl = false
             val resumed = withTimeoutOrNull(500) { snapshotFlow { latestMode }.first { it == PipMode.Running } }
-            if (resumed != null) notice = PipControlNotice(TaskR.string.task_running)
+            if (resumed != null) notice = PipControlNotice(whileRunning = true, S.taskEngine::running)
         }
     }
 
@@ -386,7 +386,7 @@ private fun PipWindow(
             if (controlSession !== session) return@launch
             if (!acquired) {
                 releaseControl(input)
-                context.showNotice(R.string.screen_control_failed)
+                context.showNotice(S.chat.screenControlFailed)
             }
         }
     }
@@ -418,7 +418,7 @@ private fun PipWindow(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
-                    context.showNotice(R.string.screen_control_failed)
+                    context.showNotice(S.chat.screenControlFailed)
                 } finally {
                     controlAction = null
                 }
@@ -436,9 +436,9 @@ private fun PipWindow(
 
     val hint = when {
         !canOperate || handingBack -> null
-        requesting -> R.string.screen_control_wait.takeIf { waitingNotice }
-        notice?.text == TaskR.string.task_running && pip.mode != PipMode.Running -> null
-        else -> notice?.text
+        requesting -> S.chat.screenControlWait.takeIf { waitingNotice }
+        notice?.whileRunning == true && pip.mode != PipMode.Running -> null
+        else -> notice?.text?.invoke()
     }
 
     Box(Modifier.offset { IntOffset(pos.x.roundToInt(), pos.y.roundToInt()) }) {
@@ -521,7 +521,7 @@ private fun PipWindow(
                                 else -> Modifier
                             }),
                     ) {
-                        Image(image, stringResource(R.string.pip_screen), Modifier.fillMaxSize(), alignment = Alignment.Center,
+                        Image(image, S.chat.pipScreen, Modifier.fillMaxSize(), alignment = Alignment.Center,
                             contentScale = ContentScale.Fit)
                     }
                 }
@@ -537,13 +537,13 @@ private fun PipWindow(
             }
             if (pip.expanded) {
                 Row(Modifier.align(Alignment.BottomEnd).padding(6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    PipSizeButton("−", stringResource(R.string.pip_size_smaller), "pip-size-smaller") {
+                    PipSizeButton("−", S.chat.pipSizeSmaller, "pip-size-smaller") {
                         expandedScale = PipSizing.scale(expandedScale / 1.2f)
                     }
-                    PipSizeButton("+", stringResource(R.string.pip_size_larger), "pip-size-larger") {
+                    PipSizeButton("+", S.chat.pipSizeLarger, "pip-size-larger") {
                         expandedScale = PipSizing.scale(expandedScale * 1.2f)
                     }
-                    PipSizeButton("↺", stringResource(R.string.pip_size_reset), "pip-size-reset") { expandedScale = 1f }
+                    PipSizeButton("↺", S.chat.pipSizeReset, "pip-size-reset") { expandedScale = 1f }
                 }
                 val maxButtons = if (showControl) 5 else 3
                 val toolbarWidth = (w - insetDp * 2 - PipToolbarPadding * 2).coerceAtLeast(0.dp)
@@ -556,7 +556,7 @@ private fun PipWindow(
                     if (operateInput != null) {
                         PipButton(
                             icon = EzerIcons.Back,
-                            label = stringResource(R.string.pip_back),
+                            label = S.chat.pipBack,
                             onClick = {
                                 val version = operateInput.controlVersion
                                 scope.launch { operateInput.back(version) }
@@ -567,14 +567,14 @@ private fun PipWindow(
                     }
                     PipButton(
                         icon = if (soundOn) EzerIcons.Sound else EzerIcons.Mute,
-                        label = stringResource(if (soundOn) R.string.pip_mute else R.string.pip_unmute),
+                        label = (if (soundOn) S.chat.pipMute else S.chat.pipUnmute),
                         onClick = onToggleSound,
                         tag = if (soundOn) "pip-mute" else "pip-unmute",
                         size = buttonSize,
                     )
                     PipButton(
                         icon = EzerIcons.EyeOff,
-                        label = stringResource(R.string.pip_close),
+                        label = S.chat.pipClose,
                         onClick = onClose,
                         tag = "pip-close",
                         size = buttonSize,
@@ -583,31 +583,31 @@ private fun PipWindow(
                     if (showControl) {
                         PipButton(
                             icon = EzerIcons.TouchControl,
-                            label = stringResource(if (operate || handingBack) R.string.screen_control_resume else R.string.screen_control_start),
+                            label = (if (operate || handingBack) S.chat.screenControlResume else S.chat.screenControlStart),
                             onClick = ::toggleOperate,
                             size = buttonSize,
                             active = operate || handingBack,
                             enabled = (canOperate || operate) && !controlBusy,
                             loading = controlBusy,
                             onLongClick = {
-                                notice = PipControlNotice(when {
-                                    operate -> R.string.screen_control_active
-                                    pip.mode == PipMode.NeedsYou -> R.string.screen_control_start
-                                    else -> R.string.screen_control_hint
+                                notice = PipControlNotice(text = when {
+                                    operate -> S.chat::screenControlActive
+                                    pip.mode == PipMode.NeedsYou -> S.chat::screenControlStart
+                                    else -> S.chat::screenControlHint
                                 })
                             },
                         )
                     }
                     PipButton(
                         icon = EzerIcons.Close,
-                        label = stringResource(DesignR.string.collapse),
+                        label = S.design.collapse,
                         onClick = onCollapse,
                         size = buttonSize,
                     )
                 }
                 if (hint != null) {
                     Text(
-                        stringResource(hint),
+                        hint,
                         Modifier.align(Alignment.TopEnd)
                             .padding(
                                 start = PipToolbarPadding,

@@ -26,11 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.data.R as DataR
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.ui.MarkdownText
@@ -39,6 +36,9 @@ import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
+import com.shlok.ezer.strings.chat
 
 internal fun LazyListScope.deskExchange(
     index: Int, ex: Exchange, conversationId: String?, reduceMotion: Boolean, highlightKey: String?,
@@ -49,7 +49,7 @@ internal fun LazyListScope.deskExchange(
     if (ex.goal.isNotEmpty()) item("u$index") {
         JumpHighlight(highlightKey == "u$index", reduceMotion) {
             UserBubble(ex.goal, conversationId, key = "u$index", edited = ex.edited, editHistory = ex.editHistory, turnIndex = index,
-                source = via?.let { stringResource(DataR.string.chat_source_via, it) })
+                source = via?.let { S.data.chatSourceVia(source = it) })
         }
     }
     item("r$index") {
@@ -97,7 +97,7 @@ private fun DeskReply(ex: Exchange, key: String, conversationId: String?, reduce
             }
         }
         if (ex.status is ExchangeStatus.Failed) {
-            Text(stringResource(R.string.desk_reply_failed), Modifier.padding(top = 2.dp), style = EzerType.Caption, color = c.ink3)
+            Text(S.chat.deskReplyFailed, Modifier.padding(top = 2.dp), style = EzerType.Caption, color = c.ink3)
         }
     }
 }
@@ -107,7 +107,7 @@ private fun Thinking(reduceMotion: Boolean) {
     val c = EzerTheme.colors
     Row(Modifier.answerSurface(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ThinkingDots(reduceMotion)
-        Text(stringResource(R.string.desk_thinking), style = EzerType.Caption, color = c.ink3, maxLines = 1)
+        Text(S.chat.deskThinking, style = EzerType.Caption, color = c.ink3, maxLines = 1)
     }
 }
 

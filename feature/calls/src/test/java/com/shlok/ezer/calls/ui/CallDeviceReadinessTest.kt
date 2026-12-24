@@ -1,6 +1,5 @@
 package com.shlok.ezer.calls.ui
 
-import com.shlok.ezer.feature.calls.R as CallsR
 import com.shlok.ezer.calls.CallConfig
 import com.shlok.ezer.calls.CallNotifications
 import com.shlok.ezer.calls.CallRuntimeState
@@ -10,6 +9,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
 
 class CallDeviceReadinessTest {
     @Test fun standbyNotificationRepairTargetsItsOwnChannelWithoutBlockingManualCalls() {
@@ -28,11 +29,11 @@ class CallDeviceReadinessTest {
     @Test fun backgroundStandbyStatusRequiresAService() {
         val config = CallConfig(enabled = true, autoAnswer = true)
         val state = CallRuntimeState(prepared = true, audioReady = true)
-        assertEquals(CallsR.string.calls_background_not_running, backgroundStandbyStatus(config, state))
-        assertEquals(CallsR.string.calls_background_starting, backgroundStandbyStatus(config, state.copy(backgroundStandbyStarting = true)))
+        assertEquals(S.calls.backgroundNotRunning, backgroundStandbyStatus(config, state))
+        assertEquals(S.calls.backgroundStarting, backgroundStandbyStatus(config, state.copy(backgroundStandbyStarting = true)))
 
         val service = state.copy(audioReady = false, backgroundStandbyRunning = true)
-        assertEquals(CallsR.string.calls_background_running, backgroundStandbyStatus(config, service))
-        assertEquals(CallsR.string.calls_background_auto_off, backgroundStandbyStatus(config.copy(autoAnswer = false), service))
+        assertEquals(S.calls.backgroundRunning, backgroundStandbyStatus(config, service))
+        assertEquals(S.calls.backgroundAutoOff, backgroundStandbyStatus(config.copy(autoAnswer = false), service))
     }
 }

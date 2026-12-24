@@ -27,9 +27,9 @@ import com.shlok.ezer.device.MainScreen
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import com.shlok.ezer.device.R
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
-import com.shlok.ezer.i18n.tr
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.device
 
 class PocketGuardManager(private val context: Context) : SensorEventListener, GuardLifecycle.Port {
     private val main = Handler(Looper.getMainLooper())
@@ -229,7 +229,7 @@ private class GuardView(context: Context, private val dismiss: () -> Unit) : Vie
     private var currentX = 0f
     private var dragging = false
     init {
-        contentDescription = tr(R.string.pocket_guard_exit)
+        contentDescription = S.device.pocketGuardExit
         isFocusable = true
     }
 
@@ -259,7 +259,7 @@ private class GuardView(context: Context, private val dismiss: () -> Unit) : Vie
         paint.color = Color.WHITE
         paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16f, resources.displayMetrics)
         paint.textAlign = Paint.Align.CENTER
-        val label = tr(R.string.pocket_guard_exit)
+        val label = S.device.pocketGuardExit
         val availableWidth = (right - left - dp(140f)).coerceAtLeast(0f)
         if (paint.measureText(label) > availableWidth && availableWidth > 0f) {
             paint.textSize *= availableWidth / paint.measureText(label)

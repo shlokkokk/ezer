@@ -1,5 +1,6 @@
 package com.shlok.ezer.discord
 
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.cap.discord.DiscordApi
 import com.shlok.ezer.core.cap.discord.DiscordAttachment
 import com.shlok.ezer.core.cap.discord.DiscordMessage
@@ -36,7 +37,7 @@ class DiscordStoreAndChannelTest {
     val tmp = TemporaryFolder()
 
     @get:Rule
-    val texts = com.shlok.ezer.i18n.EnglishTexts()
+    val texts = com.shlok.ezer.strings.EnglishStrings()
 
     private val passthroughCipher = object : KeyCipher {
         override fun encrypt(plain: ByteArray) = plain

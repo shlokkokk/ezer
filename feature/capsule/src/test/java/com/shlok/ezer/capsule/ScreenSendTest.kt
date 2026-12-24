@@ -1,7 +1,7 @@
 package com.shlok.ezer.capsule
 
 import org.junit.Rule
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.i18n.ScreenCopy
 import org.junit.Assert.assertEquals
@@ -9,7 +9,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class ScreenSendTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private fun run(key: String, conversation: String, state: TaskState, kind: CapsuleKind, onScreen: Boolean = false) =
         CardRun(CapsuleRun(key, conversation, state, goal = "g", onScreen = onScreen), kind, "")

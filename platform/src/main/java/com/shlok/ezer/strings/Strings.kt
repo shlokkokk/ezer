@@ -5,6 +5,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+/** The name of the app. It is the same in every language, so it is not a text. */
+public const val APP_NAME: String = "Ezer"
+
 /** The door to every text: `S.about.version("1.2")`. The build adds one group for each module with a `strings/en.yaml`. */
 public object S
 

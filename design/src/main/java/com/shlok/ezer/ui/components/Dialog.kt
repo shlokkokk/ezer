@@ -18,16 +18,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
-import com.shlok.ezer.design.R
 import com.shlok.ezer.ui.MarkdownText
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerShapes
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
 
 @Composable
 fun EzerDialog(
@@ -104,7 +104,7 @@ fun EzerNoticeDialog(
     message: String,
     onDismiss: () -> Unit,
     title: String? = null,
-    confirmText: String = stringResource(R.string.ok_got_it),
+    confirmText: String = S.design.okGotIt,
 ) {
     EzerDialog(
         onDismissRequest = onDismiss,

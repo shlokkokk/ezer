@@ -21,7 +21,7 @@ import com.shlok.ezer.core.frontdesk.DispatchOutcome
 import com.shlok.ezer.core.frontdesk.FrontDesk
 import com.shlok.ezer.core.frontdesk.ReplyContext
 import com.shlok.ezer.core.frontdesk.ReportPolicy
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.settings.SystemStatus
@@ -49,7 +49,7 @@ import kotlin.coroutines.CoroutineContext
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DeskChatStopWorkTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     @get:Rule val tmp = TemporaryFolder()
 

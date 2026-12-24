@@ -5,8 +5,6 @@ import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import com.shlok.ezer.feature.proactive.R
 import com.shlok.ezer.core.proactive.NoticeHints
 import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.task.TaskService
@@ -20,6 +18,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.proactive
 
 object NoticeHintList {
     
@@ -47,8 +47,8 @@ internal fun NoticeHintEntry(state: NoticeHints.State) {
     val scope = rememberCoroutineScope()
     GroupCard {
         ListRow(
-            null, stringResource(R.string.notice_hint_entry, state.unseen),
-            stringResource(R.string.notice_hint_feedback, state.seenTotal, state.dismissedUnseenTotal),
+            null, S.proactive.noticeHintEntry(count = state.unseen),
+            S.proactive.noticeHintFeedback(seen = state.seenTotal, handled = state.dismissedUnseenTotal),
             first = true,
             onClick = {
                 scope.launch {

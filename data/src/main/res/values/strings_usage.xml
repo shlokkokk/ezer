@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="usage_allowance_balance">Account balance: %1$s</string>
-    <string name="usage_allowance_key_limit">Key spending limit remaining: %1$s</string>
-    <string name="usage_allowance_no_key_limit">No spending limit set for this key</string>
-    <string name="usage_allowance_reset_daily">Resets daily</string>
-    <string name="usage_allowance_reset_weekly">Resets weekly</string>
-    <string name="usage_allowance_reset_monthly">Resets monthly</string>
-</resources>

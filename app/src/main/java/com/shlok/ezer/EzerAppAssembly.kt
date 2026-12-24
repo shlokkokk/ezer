@@ -6,7 +6,6 @@ import com.shlok.ezer.cap.sandbox.SandboxState
 import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.chat.ConversationDeleter
 import com.shlok.ezer.chat.ProjectDeleter
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.settings.proactiveTarget
 import com.shlok.ezer.settings.proactiveTargeted
@@ -18,6 +17,8 @@ import com.shlok.ezer.task.TriggerRuntime
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.app
 
 internal fun runRecovery(app: EzerApp): RunRecovery {
     val local = LocalChannel { _, delivery ->
@@ -120,10 +121,10 @@ internal fun ownerQuestions(app: EzerApp): com.shlok.ezer.calls.OwnerQuestions {
     return com.shlok.ezer.calls.OwnerQuestions(
         write = { id, turn -> app.appScope.launch(io) { runCatching { app.conversations.append(id, turn) } } },
         askedLine = { question, notified ->
-            tr(R.string.calls_owner_ask_line, question) + if (notified) "" else "\n" + tr(R.string.calls_owner_ask_notify_off)
+            S.app.callsOwnerAskLine(question = question) + if (notified) "" else "\n" + S.app.callsOwnerAskNotifyOff
         },
-        answeredLine = { tr(R.string.calls_owner_ask_answered) },
-        withdrawnLine = { tr(R.string.calls_owner_ask_withdrawn) },
+        answeredLine = { S.app.callsOwnerAskAnswered },
+        withdrawnLine = { S.app.callsOwnerAskWithdrawn },
     )
 }
 

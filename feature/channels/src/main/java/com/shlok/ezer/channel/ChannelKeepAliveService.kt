@@ -8,7 +8,6 @@ import android.content.Intent
 import android.os.IBinder
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.enterForeground
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.task.TaskService
 
 abstract class ChannelKeepAliveService : Service() {
@@ -17,9 +16,9 @@ abstract class ChannelKeepAliveService : Service() {
     
     protected abstract val notificationId: Int
     protected abstract val turnOffAction: String
-    protected abstract val titleRes: Int
-    protected abstract val bodyRes: Int
-    protected abstract val turnOffRes: Int
+    protected abstract val title: String
+    protected abstract val body: String
+    protected abstract val turnOff: String
 
     private val runtime: ChannelRuntime
         get() = checkNotNull(RemoteChannels.of(application).runtimeFor(channelId)) { "Unregistered channel $channelId" }
@@ -56,12 +55,12 @@ abstract class ChannelKeepAliveService : Service() {
         )
         return Notification.Builder(this, TaskService.CHANNEL_PROGRESS)
             .setSmallIcon(DesignR.drawable.ic_notification)
-            .setContentTitle(tr(titleRes))
-            .setContentText(tr(bodyRes))
+            .setContentTitle(title)
+            .setContentText(body)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(TaskService.openApp(this))
-            .addAction(Notification.Action.Builder(null, tr(turnOffRes), off).build())
+            .addAction(Notification.Action.Builder(null, turnOff, off).build())
             .build()
     }
 

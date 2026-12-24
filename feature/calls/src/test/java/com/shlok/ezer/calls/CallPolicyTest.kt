@@ -180,7 +180,7 @@ class CallPolicyTest {
     }
 
     @Test fun closingLineIsRecognizedAsAnAssistantClosing() {
-        assertTrue(CallFarewellPolicy.isAssistantClosing(CallPolicy.CLOSING_LINE))
+        assertTrue(CallFarewellPolicy.isAssistantClosing(CallPolicy.closingLine()))
     }
 
     @Test fun closingDelayOnlyWhenItFitsBeforeTheCap() {

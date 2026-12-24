@@ -1,9 +1,5 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.platform.R as PlatformR
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.rotate
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -17,7 +13,6 @@ import com.shlok.ezer.chat.Project
 import com.shlok.ezer.chat.ProjectDeleteImpact
 import com.shlok.ezer.chat.ProjectEnvStore
 import com.shlok.ezer.chat.ProjectStore
-import com.shlok.ezer.i18n.trPlural
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,12 +56,16 @@ import androidx.compose.ui.text.input.TextFieldValue
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.chat
 
 @Composable
 internal fun ProjectsHeader(onNewProject: () -> Unit) {
     val c = EzerTheme.colors
     Row(Modifier.fillMaxWidth().padding(end = SectionActionEnd), verticalAlignment = Alignment.Bottom) {
-        Box(Modifier.weight(1f)) { SectionLabel(stringResource(R.string.drawer_projects)) }
+        Box(Modifier.weight(1f)) { SectionLabel(S.chat.drawerProjects) }
         Row(
             Modifier.clip(NavShape).clickable(role = Role.Button, onClick = onNewProject)
                 .padding(start = 10.dp, end = SectionActionInner, top = 8.dp, bottom = 4.dp).testTag("drawer-projects-new"),
@@ -74,7 +73,7 @@ internal fun ProjectsHeader(onNewProject: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             Icon(EzerIcons.Plus, null, Modifier.size(12.dp), tint = c.ink2)
-            Text(stringResource(R.string.drawer_project_new_short), style = EzerType.Hint, color = c.ink2)
+            Text(S.chat.drawerProjectNewShort, style = EzerType.Hint, color = c.ink2)
         }
     }
 }
@@ -97,7 +96,7 @@ internal fun ProjectGroupHeader(
             .onGloballyPositioned { bounds.value = Rect(it.positionInWindow(), it.size.toSize()) }
             .clip(NavShape)
             .combinedClickable(
-                onLongClickLabel = stringResource(R.string.drawer_project_actions),
+                onLongClickLabel = S.chat.drawerProjectActions,
                 onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onActions(bounds.value) },
                 onClick = onToggle,
             )
@@ -117,11 +116,11 @@ internal fun ProjectGroupHeader(
         }
         Box(
             Modifier.size(ProjectAddTarget).clip(CircleShape)
-                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.drawer_project_new_chat), onClick = onNewChat)
+                .clickable(role = Role.Button, onClickLabel = S.chat.drawerProjectNewChat, onClick = onNewChat)
                 .testTag("project-new-chat"),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(EzerIcons.Plus, stringResource(R.string.drawer_project_new_chat), Modifier.size(16.dp), tint = c.ink2)
+            Icon(EzerIcons.Plus, S.chat.drawerProjectNewChat, Modifier.size(16.dp), tint = c.ink2)
         }
     }
 }
@@ -137,7 +136,7 @@ internal fun ProjectNameDialog(
     onDismiss: () -> Unit,
     
     description: String? = null,
-    placeholder: String = stringResource(R.string.drawer_project_name_hint),
+    placeholder: String = S.chat.drawerProjectNameHint,
 ) {
     var value by remember(initial) { mutableStateOf(TextFieldValue(initial, TextRange(0, initial.length))) }
     val focus = remember { FocusRequester() }
@@ -158,7 +157,7 @@ internal fun ProjectNameDialog(
                     placeholder = { Text(placeholder) },
                     singleLine = true,
                     isError = tooLong,
-                    supportingText = if (tooLong) ({ Text(stringResource(R.string.drawer_project_name_too_long, ProjectStore.MAX_NAME)) }) else null,
+                    supportingText = if (tooLong) ({ Text(S.chat.drawerProjectNameTooLong(most = ProjectStore.MAX_NAME)) }) else null,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     keyboardActions = KeyboardActions(onDone = { if (ok) onSave(value.text.trim()) }),
                 )
@@ -167,10 +166,10 @@ internal fun ProjectNameDialog(
         },
         confirmButton = {
             TextButton(onClick = { onSave(value.text.trim()) }, Modifier.testTag(confirmTag), enabled = ok) {
-                Text(stringResource(DesignR.string.save))
+                Text(S.design.save)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(S.design.cancel) } },
     )
 }
 
@@ -180,7 +179,7 @@ internal fun ProjectEnvDialog(project: Project, store: ProjectEnvStore, onDismis
     var badLine by remember(project.id) { mutableStateOf<String?>(null) }
     EzerDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.drawer_project_env_title, project.name)) },
+        title = { Text(S.chat.drawerProjectEnvTitle(project = project.name)) },
         text = {
             KeyboardDismissArea {
                 EzerTextField(
@@ -191,7 +190,7 @@ internal fun ProjectEnvDialog(project: Project, store: ProjectEnvStore, onDismis
                     maxLines = 10,
                     isError = badLine != null,
                     supportingText = {
-                        Text(badLine?.let { stringResource(R.string.drawer_project_env_invalid, it) } ?: stringResource(R.string.drawer_project_env_hint))
+                        Text(badLine?.let { S.chat.drawerProjectEnvInvalid(lines = it) } ?: S.chat.drawerProjectEnvHint)
                     },
                 )
             }
@@ -202,10 +201,10 @@ internal fun ProjectEnvDialog(project: Project, store: ProjectEnvStore, onDismis
                     .onFailure { badLine = it.message.orEmpty() }
                     .onSuccess { vars -> store.set(project.id, vars).onSuccess { onDismiss() }.onFailure { badLine = it.message.orEmpty() } }
             }, Modifier.testTag("confirm-project-env")) {
-                Text(stringResource(DesignR.string.save))
+                Text(S.design.save)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(S.design.cancel) } },
     )
 }
 
@@ -217,20 +216,20 @@ internal fun DeleteProjectDialog(
     onDismiss: () -> Unit,
 ) {
     val body = listOfNotNull(
-        stringResource(R.string.drawer_project_delete_body, project.name),
-        if (impact.runningTasks > 0) trPlural(R.plurals.drawer_delete_many_running, impact.runningTasks, impact.runningTasks) else null,
-        if (impact.schedules > 0) trPlural(R.plurals.drawer_delete_many_schedules, impact.schedules, impact.schedules) else null,
-        if (impact.keptChildren > 0) trPlural(R.plurals.drawer_delete_many_children, impact.keptChildren, impact.keptChildren) else null,
+        S.chat.drawerProjectDeleteBody(project = project.name),
+        if (impact.runningTasks > 0) S.chat.drawerDeleteManyRunning(count = impact.runningTasks) else null,
+        if (impact.schedules > 0) S.chat.drawerDeleteManySchedules(schedules = impact.schedules) else null,
+        if (impact.keptChildren > 0) S.chat.drawerDeleteManyChildren(count = impact.keptChildren) else null,
     ).joinToString("\n")
     EzerDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.drawer_project_delete_title)) },
+        title = { Text(S.chat.drawerProjectDeleteTitle) },
         text = { Text(body, Modifier.testTag("delete-project-body")) },
         confirmButton = {
             TextButton(onClick = onConfirm, Modifier.testTag("confirm-delete-project")) {
-                Text(stringResource(PlatformR.string.confirm_delete), color = EzerTheme.colors.bad)
+                Text(S.platform.confirmDelete, color = EzerTheme.colors.bad)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(S.design.cancel) } },
     )
 }

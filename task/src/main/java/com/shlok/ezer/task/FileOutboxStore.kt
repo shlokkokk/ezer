@@ -1,9 +1,7 @@
 package com.shlok.ezer.task
 
 import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.task.R
 import com.shlok.ezer.core.workspace.AtomicFiles
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.DeliveryRecord
@@ -18,6 +16,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.io.File
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
 
 class FileOutboxStore(
     private val file: File,
@@ -42,7 +42,7 @@ class FileOutboxStore(
                     "ask" -> Delivery.Ask(id, threadId, o.getValue("askId").jsonPrimitive.content,
                         Delivery.Ask.Kind.valueOf(o.getValue("askKind").jsonPrimitive.content), text)
                     "result" -> Delivery.Result(id, threadId, text,
-                        o["restored"]?.jsonPrimitive?.content == "true", o["title"]?.jsonPrimitive?.contentOrNull ?: tr(R.string.notif_result_title))
+                        o["restored"]?.jsonPrimitive?.content == "true", o["title"]?.jsonPrimitive?.contentOrNull ?: S.taskEngine.notifResultTitle)
                     "progress" -> Delivery.Progress(id, threadId, text)
                     "image" -> Delivery.Image(id, threadId, o.getValue("uri").jsonPrimitive.content,
                         o.getValue("name").jsonPrimitive.content, o.getValue("size").jsonPrimitive.content.toLong(),

@@ -1,7 +1,5 @@
 package com.shlok.ezer
 
-import com.shlok.ezer.feature.settings.R as SettingsR
-import com.shlok.ezer.feature.capsule.R as CapsuleR
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -9,7 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.about.ui.AboutCopy
 import com.shlok.ezer.about.ui.TrailingValue
 import com.shlok.ezer.backup.ui.BackupScreen
@@ -68,6 +65,9 @@ import kotlinx.coroutines.withContext
 import androidx.compose.ui.platform.LocalContext
 import com.shlok.ezer.about.ui.DiagnosticsSheet
 import com.shlok.ezer.assistant.ui.AssistantRoleRow
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.capsule
+import com.shlok.ezer.strings.settings
 
 @Composable
 internal fun rememberEzerSettingsSlots(
@@ -159,9 +159,9 @@ internal fun rememberEzerSettingsSlots(
             val capsuleMode by remember(capsulePrefs) { capsulePrefs.capsuleModeChanges() }
                 .collectAsStateWithLifecycle(capsulePrefs.capsuleMode())
             val capsuleLabel = when (capsuleMode) {
-                CapsuleMode.Off -> stringResource(SettingsR.string.state_turned_off)
-                CapsuleMode.DuringTasks -> stringResource(CapsuleR.string.capsule_mode_tasks)
-                CapsuleMode.Always -> stringResource(CapsuleR.string.capsule_mode_always)
+                CapsuleMode.Off -> S.settings.stateTurnedOff
+                CapsuleMode.DuringTasks -> S.capsule.modeTasks
+                CapsuleMode.Always -> S.capsule.modeAlways
             }
             val mcp = remember { McpRuntime.of(context) }
             val mcpNetworkOn by mcp.settings.enabled.collectAsStateWithLifecycle()

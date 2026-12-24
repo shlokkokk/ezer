@@ -73,7 +73,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -86,9 +85,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.shlok.ezer.ui.components.appDetailsIntent
-import com.shlok.ezer.voice.R
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.GlassBackdrop
@@ -115,6 +111,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import com.shlok.ezer.ui.components.Spinner
 import com.shlok.ezer.i18n.elapsedClock
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.voiceEngine
 
 private const val HOLD_MS = 300L
 
@@ -169,10 +168,10 @@ fun HeardText(stable: String, tail: String, style: androidx.compose.ui.text.Text
     }
 }
 
-internal fun onDeviceFailureText(error: VoiceModelError.OnDeviceFailed): Int {
+internal fun onDeviceFailureText(error: VoiceModelError.OnDeviceFailed): String {
     val corrupt = generateSequence<Throwable>(error) { it.cause }.take(8)
         .any { it is OnDeviceSttException && it.kind == OnDeviceSttException.Kind.Corrupt }
-    return if (corrupt) R.string.voice_pack_corrupt_error else R.string.voice_on_device_failed
+    return if (corrupt) S.voiceEngine.packCorruptError else S.voiceEngine.onDeviceFailed
 }
 
 object VoiceCopy {
@@ -201,42 +200,42 @@ object VoiceCopy {
 
     
     fun engine(spec: SpeechEngineSpec): String = when (spec) {
-        is SpeechEngineSpec.FunAsr -> tr(R.string.speech_funasr_model)
+        is SpeechEngineSpec.FunAsr -> S.voiceEngine.speechFunasrModel
         is SpeechEngineSpec.Bailian -> spec.model
-        is SpeechEngineSpec.System -> tr(if (spec.onDevice) R.string.voice_engine_phone_offline else R.string.voice_engine_phone)
+        is SpeechEngineSpec.System -> (if (spec.onDevice) S.voiceEngine.enginePhoneOffline else S.voiceEngine.enginePhone)
         is SpeechEngineSpec.Provider -> spec.model
         is SpeechEngineSpec.Vendor -> spec.model
-        is SpeechEngineSpec.OnDevice -> tr(R.string.voice_engine_on_device)
+        is SpeechEngineSpec.OnDevice -> S.voiceEngine.engineOnDevice
         is SpeechEngineSpec.Unavailable -> ""
     }
 
     
     fun failure(why: SpeechFailure): String = when (why) {
-        SpeechFailure.Busy -> tr(R.string.voice_busy)
-        SpeechFailure.Network -> tr(R.string.voice_network)
-        SpeechFailure.MicUnavailable, SpeechFailure.AudioError -> tr(R.string.voice_mic_unavailable)
+        SpeechFailure.Busy -> S.voiceEngine.busy
+        SpeechFailure.Network -> S.voiceEngine.network
+        SpeechFailure.MicUnavailable, SpeechFailure.AudioError -> S.voiceEngine.micUnavailable
         is SpeechFailure.Provider -> when (why.error) {
             is VoiceModelError.PackMissing -> unavailable(SpeechEngineSpec.Why.VoicePackMissing)
-            is VoiceModelError.OnDeviceFailed -> tr(onDeviceFailureText(why.error))
-            else -> tr(R.string.voice_provider_failed, why.error.message.orEmpty())
+            is VoiceModelError.OnDeviceFailed -> onDeviceFailureText(why.error)
+            else -> S.voiceEngine.providerFailed(reason = why.error.message.orEmpty())
         }
-        SpeechFailure.NoPermission -> tr(R.string.voice_permission_title)
-        is SpeechFailure.ServiceNoPermission -> tr(R.string.voice_service_permission_title)
-        is SpeechFailure.Unavailable -> tr(R.string.voice_unavailable_title)
+        SpeechFailure.NoPermission -> S.voiceEngine.permissionTitle
+        is SpeechFailure.ServiceNoPermission -> S.voiceEngine.servicePermissionTitle
+        is SpeechFailure.Unavailable -> S.voiceEngine.unavailableTitle
     }
 
-    val NO_MATCH get() = tr(R.string.voice_no_match)
+    val NO_MATCH get() = S.voiceEngine.noMatch
 
     fun unavailable(why: SpeechEngineSpec.Why): String = when (why) {
-        SpeechEngineSpec.Why.BailianNotConfigured -> tr(R.string.speech_bailian_missing)
-        SpeechEngineSpec.Why.NoSystemNoModel -> tr(R.string.voice_unavailable_no_engine)
-        SpeechEngineSpec.Why.SystemGone -> tr(R.string.voice_unavailable_system_gone)
-        SpeechEngineSpec.Why.SystemNoResponse -> tr(R.string.voice_unavailable_system_silent)
-        SpeechEngineSpec.Why.SystemFailed -> tr(R.string.voice_unavailable_system_failed)
-        SpeechEngineSpec.Why.ProviderGone -> tr(R.string.voice_unavailable_provider_gone)
-        SpeechEngineSpec.Why.Off -> tr(R.string.voice_unavailable_off)
-        SpeechEngineSpec.Why.VoicePackMissing -> tr(R.string.voice_unavailable_pack_missing)
-        SpeechEngineSpec.Why.OnDeviceUnsupported -> tr(R.string.voice_unavailable_on_device_unsupported)
+        SpeechEngineSpec.Why.BailianNotConfigured -> S.voiceEngine.speechBailianMissing
+        SpeechEngineSpec.Why.NoSystemNoModel -> S.voiceEngine.unavailableNoEngine
+        SpeechEngineSpec.Why.SystemGone -> S.voiceEngine.unavailableSystemGone
+        SpeechEngineSpec.Why.SystemNoResponse -> S.voiceEngine.unavailableSystemSilent
+        SpeechEngineSpec.Why.SystemFailed -> S.voiceEngine.unavailableSystemFailed
+        SpeechEngineSpec.Why.ProviderGone -> S.voiceEngine.unavailableProviderGone
+        SpeechEngineSpec.Why.Off -> S.voiceEngine.unavailableOff
+        SpeechEngineSpec.Why.VoicePackMissing -> S.voiceEngine.unavailablePackMissing
+        SpeechEngineSpec.Why.OnDeviceUnsupported -> S.voiceEngine.unavailableOnDeviceUnsupported
     }
 
     
@@ -249,7 +248,7 @@ object VoiceCopy {
     fun countdown(elapsedMs: Long): String? {
         val left = MAX_MS - elapsedMs
         if (left > COUNTDOWN_MS) return null
-        return tr(R.string.voice_left, ((left + 999) / 1000).toInt().coerceAtLeast(0))
+        return S.voiceEngine.left(seconds = ((left + 999) / 1000).toInt().coerceAtLeast(0))
     }
 }
 
@@ -458,10 +457,10 @@ fun VoiceBarCover(vh: VoiceHold, state: HoldToTalk.State, reduceMotion: Boolean,
     if (!vh.holding || s == null) return
     val c = EzerTheme.colors
     val label = when {
-        s.cancelArmed -> stringResource(R.string.voice_release_cancel)
-        s.sendArmed -> stringResource(R.string.voice_release_send)
-        s.live -> stringResource(R.string.voice_release_fill)
-        else -> stringResource(R.string.voice_release_convert)
+        s.cancelArmed -> S.voiceEngine.releaseCancel
+        s.sendArmed -> S.voiceEngine.releaseSend
+        s.live -> S.voiceEngine.releaseFill
+        else -> S.voiceEngine.releaseConvert
     }
     Row(
         modifier.clip(CircleShape).background(aimTone(s, c.accent)).testTag("voice-bar"),
@@ -534,7 +533,7 @@ private fun CancelHint(armed: Boolean, modifier: Modifier = Modifier) {
     ) {
         val fg = if (armed) c.onAccent else c.ink2
         Icon(EzerIcons.Up, null, Modifier.size(15.dp), tint = fg)
-        Text(stringResource(if (armed) R.string.voice_release_cancel else R.string.voice_slide_send_cancel), style = HintText, color = fg)
+        Text(if (armed) S.voiceEngine.releaseCancel else S.voiceEngine.slideSendCancel, style = HintText, color = fg)
     }
 }
 
@@ -567,7 +566,7 @@ private fun ListenCard(
             val modifier = Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(min = 54.dp).alpha(if (s.cancelArmed) 0.4f else 1f)
             if (heard.isEmpty()) {
                 Text(
-                    stringResource(if (s.live) R.string.voice_say_now else R.string.voice_recording), modifier,
+                    if (s.live) S.voiceEngine.sayNow else S.voiceEngine.recording, modifier,
                     style = style, color = c.ink3, maxLines = 6, overflow = TextOverflow.Ellipsis,
                 )
             } else {
@@ -575,7 +574,7 @@ private fun ListenCard(
             }
             Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 Text(
-                    stringResource(if (s.live) R.string.voice_foot_live else R.string.voice_foot_convert),
+                    if (s.live) S.voiceEngine.footLive else S.voiceEngine.footConvert,
                     Modifier.weight(1f), style = FootText, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 if (!s.unlimited) VoiceCopy.countdown(s.elapsedMs)?.let { Text(it, style = FootText, color = c.warn) }
@@ -627,7 +626,7 @@ fun VoiceConverting(modifier: Modifier = Modifier) {
     val c = EzerTheme.colors
     Row(modifier.testTag("voice-converting"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Spinner(Modifier.size(13.dp), spinning = !EzerTheme.reduceMotion, track = c.accentSoft, head = c.accent)
-        Text(stringResource(R.string.voice_converting), style = EzerType.Body, color = c.ink2, maxLines = 1)
+        Text(S.voiceEngine.converting, style = EzerType.Body, color = c.ink2, maxLines = 1)
     }
 }
 
@@ -675,16 +674,16 @@ fun VoiceSheetHost(
     val go: () -> Unit
     when (sheet) {
         is VoiceSheet.Unavailable -> {
-            title = stringResource(R.string.voice_unavailable_title)
+            title = S.voiceEngine.unavailableTitle
             body = VoiceCopy.unavailable(sheet.why)
-            action = stringResource(if (packFirst) R.string.voice_go_voice_packs else R.string.voice_go_pick)
+            action = (if (packFirst) S.voiceEngine.goVoicePacks else S.voiceEngine.goPick)
             go = if (packFirst) onOpenVoicePacks else onPickSpeech
         }
         is VoiceSheet.ServicePermission -> {
             val service = sheet.service
-            title = stringResource(R.string.voice_service_permission_title)
-            body = stringResource(R.string.voice_service_permission_body, service.label)
-            action = stringResource(R.string.voice_permission_open)
+            title = S.voiceEngine.servicePermissionTitle
+            body = S.voiceEngine.servicePermissionBody(app = service.label)
+            action = S.voiceEngine.permissionOpen
             go = {
                 try {
                     context.startActivity(
@@ -692,15 +691,15 @@ fun VoiceSheetHost(
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
                 } catch (_: RuntimeException) {
-                    vh.toast = tr(R.string.voice_service_settings_failed, service.label)
+                    vh.toast = S.voiceEngine.serviceSettingsFailed(app = service.label)
                 }
             }
         }
         VoiceSheet.Permission, VoiceSheet.MicBlocked -> {
             val blocked = sheet == VoiceSheet.MicBlocked
-            title = stringResource(if (blocked) R.string.voice_mic_blocked_title else R.string.voice_permission_title)
-            body = stringResource(if (blocked) R.string.voice_mic_blocked_body else R.string.voice_permission_body)
-            action = stringResource(R.string.voice_permission_open)
+            title = (if (blocked) S.voiceEngine.micBlockedTitle else S.voiceEngine.permissionTitle)
+            body = (if (blocked) S.voiceEngine.micBlockedBody else S.voiceEngine.permissionBody)
+            action = S.voiceEngine.permissionOpen
             go = {
                 context.startActivity(appDetailsIntent(context))
             }
@@ -713,12 +712,12 @@ fun VoiceSheetHost(
             Text(title, style = EzerType.Title, color = c.ink)
             Text(body, Modifier.padding(top = 8.dp), style = SheetBody, color = c.ink2)
             Row(Modifier.fillMaxWidth().padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                EzerButton(stringResource(DesignR.string.ok_got_it), { vh.sheet = null }, Modifier.weight(1f), kind = ButtonKind.Tonal, size = ButtonSize.Medium)
+                EzerButton(S.design.okGotIt, { vh.sheet = null }, Modifier.weight(1f), kind = ButtonKind.Tonal, size = ButtonSize.Medium)
                 EzerButton(action, { vh.sheet = null; go() }, Modifier.weight(1f), size = ButtonSize.Medium)
             }
             if (packsHere && !packFirst) {
                 EzerButton(
-                    stringResource(R.string.voice_go_voice_packs),
+                    S.voiceEngine.goVoicePacks,
                     { vh.sheet = null; onOpenVoicePacks() },
                     Modifier.fillMaxWidth().padding(top = 10.dp).testTag("voice-sheet-voice-packs"),
                     kind = ButtonKind.Tonal,

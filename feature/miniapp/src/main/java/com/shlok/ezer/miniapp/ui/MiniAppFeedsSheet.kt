@@ -1,6 +1,5 @@
 package com.shlok.ezer.miniapp.ui
 
-import com.shlok.ezer.design.R as DesignR
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
@@ -22,13 +21,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.shlok.ezer.feature.miniapp.R
-import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.core.miniapp.FeedDecl
 import com.shlok.ezer.core.miniapp.FeedState
 import com.shlok.ezer.i18n.uiLocale
@@ -51,6 +47,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.DayOfWeek
 import java.time.format.TextStyle
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.miniapp
 
 enum class FeedControl { Switch, GrantAccess }
 
@@ -97,16 +97,16 @@ fun MiniAppFeedsSheet(appId: String, onDismiss: () -> Unit) {
         busy = true
         scope.launch {
             val ok = withContext(Dispatchers.IO) { runCatching(block).getOrDefault(false) }
-            if (!ok) context.showNotice(R.string.miniapp_feed_enable_failed)
+            if (!ok) context.showNotice(S.miniapp.feedEnableFailed)
             busy = false
             reload++
         }
     }
 
-    MiniAppSheet(stringResource(R.string.miniapp_menu_feeds), "miniapp-feeds", onDismiss) {
+    MiniAppSheet(S.miniapp.menuFeeds, "miniapp-feeds", onDismiss) {
         val v = view ?: return@MiniAppSheet
         if (v.feeds.isEmpty()) {
-            EmptyNote(stringResource(R.string.miniapp_feeds_empty))
+            EmptyNote(S.miniapp.feedsEmpty)
             return@MiniAppSheet
         }
         v.feeds.forEachIndexed { i, f ->
@@ -116,8 +116,8 @@ fun MiniAppFeedsSheet(appId: String, onDismiss: () -> Unit) {
             val apps = shownApps(state, f)
             val c = EzerTheme.colors
             val (detail, detailColor) = when {
-                notification && enabled && !v.authorized -> stringResource(R.string.miniapp_feed_no_access) to c.warn
-                notification -> stringResource(R.string.miniapp_feed_pick_apps) to c.accent
+                notification && enabled && !v.authorized -> S.miniapp.feedNoAccess to c.warn
+                notification -> S.miniapp.feedPickApps to c.accent
                 else -> null to c.ink3
             }
             ListRow(
@@ -139,7 +139,7 @@ fun MiniAppFeedsSheet(appId: String, onDismiss: () -> Unit) {
                         enabled = !busy,
                     )
                     FeedControl.GrantAccess -> EzerButton(
-                        stringResource(R.string.miniapp_feed_grant), { openListenerSettings(context) },
+                        S.miniapp.feedGrant, { openListenerSettings(context) },
                         Modifier.testTag("miniapp-feed-grant-${f.id}"), kind = ButtonKind.Tonal, size = ButtonSize.Small,
                     )
                 }
@@ -173,21 +173,21 @@ internal fun describe(f: FeedDecl, appLabels: List<String>): String {
     val web = f.on.webCheck
     when {
         schedule != null -> {
-            kind = stringResource(R.string.miniapp_feed_kind_schedule)
+            kind = S.miniapp.feedKindSchedule
             detail = when {
-                schedule.dailyAt.isEmpty() -> stringResource(R.string.miniapp_feed_every, schedule.everyMinutes ?: 0)
-                schedule.weekdays.isEmpty() -> stringResource(R.string.miniapp_feed_daily, schedule.dailyAt.joinToString(", "))
-                else -> stringResource(R.string.miniapp_feed_weekly, days(schedule.weekdays), schedule.dailyAt.joinToString(", "))
+                schedule.dailyAt.isEmpty() -> S.miniapp.feedEvery(minutes = schedule.everyMinutes ?: 0)
+                schedule.weekdays.isEmpty() -> S.miniapp.feedDaily(times = schedule.dailyAt.joinToString(", "))
+                else -> S.miniapp.feedWeekly(days = days(schedule.weekdays), times = schedule.dailyAt.joinToString(", "))
             }
         }
         web != null -> {
-            kind = stringResource(R.string.miniapp_feed_kind_web)
-            detail = stringResource(R.string.miniapp_feed_web_every, web.everyMinutes)
+            kind = S.miniapp.feedKindWeb
+            detail = S.miniapp.feedWebEvery(minutes = web.everyMinutes)
         }
         else -> {
-            kind = stringResource(R.string.miniapp_feed_kind_notification)
-            detail = if (appLabels.isEmpty()) stringResource(R.string.miniapp_feed_apps_all)
-            else stringResource(R.string.miniapp_feed_apps, appLabels.joinToString(", "))
+            kind = S.miniapp.feedKindNotification
+            detail = if (appLabels.isEmpty()) S.miniapp.feedAppsAll
+            else S.miniapp.feedApps(apps = appLabels.joinToString(", "))
         }
     }
     return "$kind · $detail"
@@ -218,13 +218,13 @@ private fun AppPickerSheet(chosen: List<String>, onDismiss: () -> Unit, onDone: 
     val apps by produceState<List<PickApp>?>(null) {
         value = withContext(Dispatchers.IO) { runCatching { launcherApps(context, chosen) }.getOrDefault(emptyList()) }
     }
-    MiniAppSheet(stringResource(R.string.miniapp_feed_apps_title), "miniapp-feed-apps", onDismiss) {
+    MiniAppSheet(S.miniapp.feedAppsTitle, "miniapp-feed-apps", onDismiss) {
         val c = EzerTheme.colors
         Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            SearchField(query, { query = it }, stringResource(DesignR.string.search), onClear = { query = "" })
+            SearchField(query, { query = it }, S.design.search, onClear = { query = "" })
         }
         ListRow(
-            null, stringResource(R.string.miniapp_feed_apps_any), first = true,
+            null, S.miniapp.feedAppsAny, first = true,
             onClick = { picked = emptyList() }, modifier = Modifier.testTag("miniapp-feed-apps-any"),
         ) {
             if (picked.isEmpty()) Icon(EzerIcons.Check, null, Modifier.size(20.dp), tint = c.accent)
@@ -241,7 +241,7 @@ private fun AppPickerSheet(chosen: List<String>, onDismiss: () -> Unit, onDone: 
             }
         }
         Box(Modifier.fillMaxWidth().padding(16.dp)) {
-            EzerButton(stringResource(DeviceR.string.done), { onDone(picked) }, Modifier.fillMaxWidth().testTag("miniapp-feed-apps-done"))
+            EzerButton(S.device.done, { onDone(picked) }, Modifier.fillMaxWidth().testTag("miniapp-feed-apps-done"))
         }
     }
 }

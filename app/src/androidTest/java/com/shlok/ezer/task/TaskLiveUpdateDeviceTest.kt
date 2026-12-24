@@ -10,7 +10,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.DeviceTaskState
-import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport.pollUntil
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.core.agent.TaskState
@@ -19,6 +18,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.UUID
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
 
 @RunWith(AndroidJUnit4::class)
 @SdkSuppress(minSdkVersion = 36)
@@ -62,7 +63,7 @@ class TaskLiveUpdateDeviceTest {
             model.awaitCall()
             assertEquals(running.key, awaitLabel("1/3 Check tickets").key)
             model.feed("ask_user", """{"prompt":"Which day do you want to leave?"}""")
-            assertEquals(running.key, awaitLabel(context.getString(TaskR.string.chat_wait_answer)).key)
+            assertEquals(running.key, awaitLabel(S.taskEngine.chatWaitAnswer).key)
             val id = DeviceTaskState.runs.value.single { it.conversationId == thread }.key
             TaskService.answer(context, "Friday", id)
             model.awaitCall()

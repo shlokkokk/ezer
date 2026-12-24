@@ -28,14 +28,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.channels.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.channel.ui.ChannelDetails
 import com.shlok.ezer.channel.ui.ChannelGroupMentionSection
 import com.shlok.ezer.core.cap.slack.SlackApi
@@ -66,6 +63,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.channels
 
 @Composable
 fun SlackEntryStatus(runtime: SlackRuntime): String {
@@ -73,14 +73,14 @@ fun SlackEntryStatus(runtime: SlackRuntime): String {
     val state by runtime.state.collectAsStateWithLifecycle()
     val current = state
     return when {
-        account == null -> stringResource(R.string.slack_entry_unbound)
-        current is ChannelConnectionState.NeedsBinding -> stringResource(R.string.slack_entry_auth_failed)
-        !account!!.enabled -> stringResource(R.string.slack_entry_paused)
-        current is ChannelConnectionState.Connected -> stringResource(R.string.slack_entry_connected)
+        account == null -> S.channels.slackEntryUnbound
+        current is ChannelConnectionState.NeedsBinding -> S.channels.slackEntryAuthFailed
+        !account!!.enabled -> S.channels.slackEntryPaused
+        current is ChannelConnectionState.Connected -> S.channels.slackEntryConnected
         current is ChannelConnectionState.Failed && current.message == SlackRuntime.SOCKET_DISABLED ->
-            stringResource(R.string.slack_entry_socket_disabled)
-        current is ChannelConnectionState.Failed -> stringResource(R.string.slack_entry_network_error)
-        else -> stringResource(R.string.slack_entry_reconnecting)
+            S.channels.slackEntrySocketDisabled
+        current is ChannelConnectionState.Failed -> S.channels.slackEntryNetworkError
+        else -> S.channels.slackEntryReconnecting
     }
 }
 
@@ -110,7 +110,7 @@ fun SlackSettingsScreen(
     var sendingTest by remember { mutableStateOf(false) }
 
     val resources = androidx.compose.ui.platform.LocalResources.current
-    val confirmedMsg = stringResource(R.string.slack_pair_confirmed_reply)
+    val confirmedMsg = S.channels.slackPairConfirmedReply
 
     LaunchedEffect(pairing, verifiedBot) {
         val currentPairing = pairing ?: return@LaunchedEffect
@@ -122,18 +122,18 @@ fun SlackSettingsScreen(
             verifiedBot = null
             rawBotToken = ""
             rawAppToken = ""
-            context.showNotice(resources.getString(R.string.slack_pair_success))
+            context.showNotice(S.channels.slackPairSuccess)
         } catch (e: CancellationException) {
             throw e
         } catch (_: SlackAuthException) {
             pairing = null
-            pairingError = resources.getString(R.string.slack_error_invalid_tokens)
+            pairingError = S.channels.slackErrorInvalidTokens
         } catch (_: SlackSocketDisabledException) {
             pairing = null
-            pairingError = resources.getString(R.string.slack_error_socket_disabled)
+            pairingError = S.channels.slackErrorSocketDisabled
         } catch (e: Exception) {
             pairing = null
-            pairingError = e.message ?: resources.getString(R.string.slack_error_pairing_failed)
+            pairingError = e.message ?: S.channels.slackErrorPairingFailed
         }
     }
 
@@ -148,12 +148,12 @@ fun SlackSettingsScreen(
         runCatching {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }.onFailure {
-            context.showNotice(resources.getString(R.string.slack_open_link_failed))
+            context.showNotice(S.channels.slackOpenLinkFailed)
         }
     }
 
     PageScaffold(
-        title = stringResource(DesignR.string.slack_title),
+        title = S.design.slackTitle,
         onBack = {
             pairing = null
             verifiedBot = null
@@ -164,20 +164,20 @@ fun SlackSettingsScreen(
         val bound = account
         if (bound == null) {
             if (verifiedBot == null || pairing == null) {
-                GroupLabel(stringResource(R.string.slack_step1_title))
+                GroupLabel(S.channels.slackStep1Title)
                 GroupCard {
                     val copyManifest = {
                         clipboard.setText(AnnotatedString(SlackApi.appManifestJson()))
-                        context.showNotice(resources.getString(R.string.slack_manifest_copied))
+                        context.showNotice(S.channels.slackManifestCopied)
                     }
                     ListRow(
                         icon = EzerIcons.Copy,
-                        title = stringResource(R.string.slack_step1_item1_title),
+                        title = S.channels.slackStep1Item1Title,
                         first = true,
                         onClick = copyManifest,
                     ) {
                         EzerButton(
-                            stringResource(DesignR.string.chat_copy),
+                            S.design.chatCopy,
                             onClick = copyManifest,
                             kind = ButtonKind.Tonal,
                             size = ButtonSize.Small,
@@ -185,12 +185,12 @@ fun SlackSettingsScreen(
                     }
                     ListRow(
                         icon = EzerIcons.External,
-                        title = stringResource(R.string.slack_step1_item2_title),
-                        subtitle = stringResource(R.string.slack_step1_item2_sub),
+                        title = S.channels.slackStep1Item2Title,
+                        subtitle = S.channels.slackStep1Item2Sub,
                         onClick = { openUrl(SlackApi.APPS_PORTAL_URL) },
                     ) {
                         EzerButton(
-                            stringResource(R.string.slack_open_short),
+                            S.channels.slackOpenShort,
                             onClick = { openUrl(SlackApi.APPS_PORTAL_URL) },
                             kind = ButtonKind.Tonal,
                             size = ButtonSize.Small,
@@ -198,12 +198,12 @@ fun SlackSettingsScreen(
                     }
                     ListRow(
                         icon = EzerIcons.Key,
-                        title = stringResource(R.string.slack_step1_item3_title),
-                        subtitle = stringResource(R.string.slack_step1_item3_sub),
+                        title = S.channels.slackStep1Item3Title,
+                        subtitle = S.channels.slackStep1Item3Sub,
                     )
                 }
 
-                GroupLabel(stringResource(R.string.slack_tokens_label))
+                GroupLabel(S.channels.slackTokensLabel)
                 GroupCard {
                     Column(
                         Modifier.fillMaxWidth().padding(16.dp),
@@ -216,8 +216,8 @@ fun SlackSettingsScreen(
                                 verifyError = null
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text(stringResource(R.string.slack_bot_token_label)) },
-                            placeholder = { Text(stringResource(R.string.slack_bot_token_placeholder)) },
+                            label = { Text(S.channels.slackBotTokenLabel) },
+                            placeholder = { Text(S.channels.slackBotTokenPlaceholder) },
                             singleLine = true,
                             visualTransformation = if (showBotToken) VisualTransformation.None else PasswordVisualTransformation(),
                             trailingIcon = {
@@ -227,9 +227,9 @@ fun SlackSettingsScreen(
                                             rawBotToken = pasted.trim()
                                             verifyError = null
                                         }
-                                    }) { Text(stringResource(R.string.slack_paste)) }
+                                    }) { Text(S.channels.slackPaste) }
                                     TextButton(onClick = { showBotToken = !showBotToken }) {
-                                        Text(stringResource(if (showBotToken) DesignR.string.hide else DesignR.string.show))
+                                        Text(if (showBotToken) S.design.hide else S.design.show)
                                     }
                                 }
                             },
@@ -241,8 +241,8 @@ fun SlackSettingsScreen(
                                 verifyError = null
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text(stringResource(R.string.slack_app_token_label)) },
-                            placeholder = { Text(stringResource(R.string.slack_app_token_placeholder)) },
+                            label = { Text(S.channels.slackAppTokenLabel) },
+                            placeholder = { Text(S.channels.slackAppTokenPlaceholder) },
                             singleLine = true,
                             visualTransformation = if (showAppToken) VisualTransformation.None else PasswordVisualTransformation(),
                             trailingIcon = {
@@ -252,9 +252,9 @@ fun SlackSettingsScreen(
                                             rawAppToken = pasted.trim()
                                             verifyError = null
                                         }
-                                    }) { Text(stringResource(R.string.slack_paste)) }
+                                    }) { Text(S.channels.slackPaste) }
                                     TextButton(onClick = { showAppToken = !showAppToken }) {
-                                        Text(stringResource(if (showAppToken) DesignR.string.hide else DesignR.string.show))
+                                        Text(if (showAppToken) S.design.hide else S.design.show)
                                     }
                                 }
                             },
@@ -266,17 +266,17 @@ fun SlackSettingsScreen(
                             Text(err, style = EzerType.Caption, color = c.bad)
                         }
                         EzerButton(
-                            text = stringResource(if (verifying) R.string.slack_verifying else R.string.slack_verify_tokens),
+                            text = (if (verifying) S.channels.slackVerifying else S.channels.slackVerifyTokens),
                             enabled = !verifying && rawBotToken.isNotBlank() && rawAppToken.isNotBlank(),
                             onClick = {
                                 val bot = SlackApi.sanitizeToken(rawBotToken)
                                 val app = SlackApi.sanitizeToken(rawAppToken)
                                 if (!SlackApi.isValidBotTokenFormat(bot)) {
-                                    verifyError = resources.getString(R.string.slack_error_bot_token_format)
+                                    verifyError = S.channels.slackErrorBotTokenFormat
                                     return@EzerButton
                                 }
                                 if (!SlackApi.isValidAppTokenFormat(app)) {
-                                    verifyError = resources.getString(R.string.slack_error_app_token_format)
+                                    verifyError = S.channels.slackErrorAppTokenFormat
                                     return@EzerButton
                                 }
                                 verifying = true
@@ -288,9 +288,9 @@ fun SlackSettingsScreen(
                                         verifiedBot = identity
                                         pairing = runtime.generatePairingSession(identity)
                                     } catch (_: SlackAuthException) {
-                                        verifyError = resources.getString(R.string.slack_error_invalid_tokens)
+                                        verifyError = S.channels.slackErrorInvalidTokens
                                     } catch (e: Exception) {
-                                        verifyError = e.message ?: resources.getString(R.string.slack_error_verify_failed)
+                                        verifyError = e.message ?: S.channels.slackErrorVerifyFailed
                                     } finally {
                                         verifying = false
                                     }
@@ -303,7 +303,7 @@ fun SlackSettingsScreen(
             } else {
                 val bot = verifiedBot!!
                 val session = pairing!!
-                GroupLabel(stringResource(R.string.slack_step2_title))
+                GroupLabel(S.channels.slackStep2Title)
                 GroupCard {
                     Column(
                         Modifier.fillMaxWidth().padding(16.dp),
@@ -311,14 +311,14 @@ fun SlackSettingsScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(
-                            stringResource(R.string.slack_bot_verified, bot.user.ifBlank { "Ezer" }, bot.team),
+                            S.channels.slackBotVerified(bot = bot.user.ifBlank { "Ezer" }, workspace = bot.team),
                             style = EzerType.Body,
                             color = c.ink,
                             modifier = Modifier.fillMaxWidth(),
                         )
                         QrCodeImage(
                             content = session.dmUrl,
-                            description = stringResource(R.string.slack_qr_desc),
+                            description = S.channels.slackQrDesc,
                             modifier = Modifier.widthIn(max = 220.dp).fillMaxWidth(0.55f),
                         )
                         Text(
@@ -330,17 +330,17 @@ fun SlackSettingsScreen(
                     Hairline(start = 16.dp)
                     val copyPair = {
                         clipboard.setText(AnnotatedString(ChannelPairing.command(session.code)))
-                        context.showNotice(resources.getString(R.string.slack_code_copied))
+                        context.showNotice(S.channels.slackCodeCopied)
                     }
                     ListRow(
                         icon = EzerIcons.Copy,
-                        title = stringResource(R.string.slack_pair_step1_title),
+                        title = S.channels.slackPairStep1Title,
                         subtitle = ChannelPairing.command(session.code),
                         first = true,
                         onClick = copyPair,
                     ) {
                         EzerButton(
-                            stringResource(DesignR.string.chat_copy),
+                            S.design.chatCopy,
                             onClick = copyPair,
                             kind = ButtonKind.Tonal,
                             size = ButtonSize.Small,
@@ -348,15 +348,15 @@ fun SlackSettingsScreen(
                     }
                     ListRow(
                         icon = EzerIcons.Message,
-                        title = stringResource(R.string.slack_pair_step2_title),
-                        subtitle = stringResource(R.string.slack_pair_step2_sub),
+                        title = S.channels.slackPairStep2Title,
+                        subtitle = S.channels.slackPairStep2Sub,
                         onClick = {
                             clipboard.setText(AnnotatedString(ChannelPairing.command(session.code)))
                             openUrl(session.dmUrl)
                         },
                     ) {
                         EzerButton(
-                            stringResource(R.string.slack_open_dm_short),
+                            S.channels.slackOpenDmShort,
                             onClick = {
                                 clipboard.setText(AnnotatedString(ChannelPairing.command(session.code)))
                                 openUrl(session.dmUrl)
@@ -376,7 +376,7 @@ fun SlackSettingsScreen(
                         ) {
                             CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                             Text(
-                                stringResource(R.string.slack_waiting_pair),
+                                S.channels.slackWaitingPair,
                                 style = EzerType.Caption,
                                 color = c.ink3,
                             )
@@ -387,7 +387,7 @@ fun SlackSettingsScreen(
                                 verifiedBot = null
                             },
                         ) {
-                            Text(stringResource(R.string.slack_change_tokens))
+                            Text(S.channels.slackChangeTokens)
                         }
                     }
                 }
@@ -397,33 +397,33 @@ fun SlackSettingsScreen(
             val socketDisabled = current is ChannelConnectionState.Failed && current.message == SlackRuntime.SOCKET_DISABLED
             val (statusTitle, statusBody, statusTone) = when {
                 current is ChannelConnectionState.Connected -> Triple(
-                    stringResource(R.string.slack_status_connected),
-                    stringResource(R.string.slack_status_connected_detail, bound.teamName.ifBlank { bound.teamId }),
+                    S.channels.slackStatusConnected,
+                    S.channels.slackStatusConnectedDetail(workspace = bound.teamName.ifBlank { bound.teamId }),
                     TileTone.Ok,
                 )
                 current is ChannelConnectionState.NeedsBinding -> Triple(
-                    stringResource(R.string.slack_status_auth_failed),
-                    stringResource(R.string.slack_error_invalid_tokens),
+                    S.channels.slackStatusAuthFailed,
+                    S.channels.slackErrorInvalidTokens,
                     TileTone.Bad,
                 )
                 current is ChannelConnectionState.Off -> Triple(
-                    stringResource(R.string.slack_status_paused),
-                    stringResource(R.string.slack_status_paused_detail),
+                    S.channels.slackStatusPaused,
+                    S.channels.slackStatusPausedDetail,
                     TileTone.Neutral,
                 )
                 socketDisabled -> Triple(
-                    stringResource(R.string.slack_status_socket_disabled),
-                    stringResource(R.string.slack_error_socket_disabled),
+                    S.channels.slackStatusSocketDisabled,
+                    S.channels.slackErrorSocketDisabled,
                     TileTone.Bad,
                 )
                 current is ChannelConnectionState.Failed -> Triple(
-                    stringResource(R.string.slack_status_network_error),
-                    stringResource(R.string.slack_status_network_error_detail),
+                    S.channels.slackStatusNetworkError,
+                    S.channels.slackStatusNetworkErrorDetail,
                     TileTone.Warn,
                 )
                 else -> Triple(
-                    stringResource(R.string.slack_status_connecting),
-                    stringResource(R.string.slack_status_connecting_detail),
+                    S.channels.slackStatusConnecting,
+                    S.channels.slackStatusConnectingDetail,
                     TileTone.Accent,
                 )
             }
@@ -436,25 +436,25 @@ fun SlackSettingsScreen(
             )
 
             if (socketDisabled || current is ChannelConnectionState.NeedsBinding) {
-                EzerButton(stringResource(R.string.slack_open_portal), { openUrl(SlackApi.APPS_PORTAL_URL) }, Modifier.fillMaxWidth().padding(bottom = 12.dp), kind = ButtonKind.Secondary)
+                EzerButton(S.channels.slackOpenPortal, { openUrl(SlackApi.APPS_PORTAL_URL) }, Modifier.fillMaxWidth().padding(bottom = 12.dp), kind = ButtonKind.Secondary)
             }
 
-            GroupLabel(stringResource(R.string.slack_account_section))
+            GroupLabel(S.channels.slackAccountSection)
             GroupCard {
                 ListRow(
                     icon = EzerIcons.Spark,
-                    title = stringResource(R.string.slack_workspace_label),
+                    title = S.channels.slackWorkspaceLabel,
                     detail = bound.teamName.ifBlank { bound.teamId },
                     first = true,
                 )
                 ListRow(
                     icon = EzerIcons.Message,
-                    title = stringResource(R.string.slack_owner_label),
+                    title = S.channels.slackOwnerLabel,
                     detail = bound.ownerUserId,
                 )
                 ListRow(
                     icon = EzerIcons.Message,
-                    title = stringResource(R.string.slack_receive_title),
+                    title = S.channels.slackReceiveTitle,
                     onClick = {
                         val target = !bound.enabled
                         scope.launch {
@@ -473,21 +473,21 @@ fun SlackSettingsScreen(
                 }
             }
 
-            GroupLabel(stringResource(R.string.slack_actions_section))
+            GroupLabel(S.channels.slackActionsSection)
             GroupCard {
                 ListRow(
                     icon = EzerIcons.Message,
-                    title = stringResource(if (sendingTest) R.string.slack_sending_test else R.string.slack_send_test),
+                    title = (if (sendingTest) S.channels.slackSendingTest else S.channels.slackSendTest),
                     first = true,
                     onClick = if (!sendingTest && bound.enabled) ({
                         sendingTest = true
-                        val testText = resources.getString(R.string.slack_test_message)
+                        val testText = S.channels.slackTestMessage
                         scope.launch {
                             try {
                                 runtime.sendTestMessage(testText)
-                                context.showNotice(resources.getString(R.string.slack_test_sent))
+                                context.showNotice(S.channels.slackTestSent)
                             } catch (e: Exception) {
-                                context.showNotice(e.message ?: resources.getString(R.string.slack_test_failed))
+                                context.showNotice(e.message ?: S.channels.slackTestFailed)
                             } finally {
                                 sendingTest = false
                             }
@@ -496,12 +496,12 @@ fun SlackSettingsScreen(
                 )
                 ListRow(
                     icon = EzerIcons.Refresh,
-                    title = stringResource(R.string.slack_open_bot_dm),
+                    title = S.channels.slackOpenBotDm,
                     onClick = { openUrl(SlackApi.dmDeepLink(bound.teamId, bound.botUserId)) },
                 )
                 ListRow(
                     icon = EzerIcons.Exclaim,
-                    title = stringResource(R.string.slack_unbind),
+                    title = S.channels.slackUnbind,
                     titleColor = c.bad,
                     onClick = { confirmUnbind = true },
                 )
@@ -514,26 +514,26 @@ fun SlackSettingsScreen(
                     scope.launch { withContext(Dispatchers.IO) { runtime.setGroupPolicy(next) } }
                 },
                 setupSteps = listOf(
-                    stringResource(R.string.slack_group_step1_title) to stringResource(R.string.slack_group_step1_sub),
-                    stringResource(R.string.slack_group_step2_title) to stringResource(R.string.slack_group_step2_sub),
-                    stringResource(R.string.slack_group_step3_title) to stringResource(R.string.slack_group_step3_sub),
+                    S.channels.slackGroupStep1Title to S.channels.slackGroupStep1Sub,
+                    S.channels.slackGroupStep2Title to S.channels.slackGroupStep2Sub,
+                    S.channels.slackGroupStep3Title to S.channels.slackGroupStep3Sub,
                 ),
             )
         }
 
-        val supported = stringResource(R.string.slack_supported)
+        val supported = S.channels.slackSupported
         ChannelDetails(
-            listOf(stringResource(R.string.slack_footer), stringResource(R.string.slack_group_old_app)),
-            stringResource(R.string.slack_capabilities_title),
-            listOf(R.string.slack_cap_text, R.string.slack_cap_images, R.string.slack_cap_long_replies, R.string.slack_cap_phone).map { stringResource(it) to supported },
+            listOf(S.channels.slackFooter, S.channels.slackGroupOldApp),
+            S.channels.slackCapabilitiesTitle,
+            listOf(S.channels.slackCapText, S.channels.slackCapImages, S.channels.slackCapLongReplies, S.channels.slackCapPhone).map { it to supported },
         )
     }
 
     if (confirmUnbind) {
         EzerDialog(
             onDismissRequest = { confirmUnbind = false },
-            title = { Text(stringResource(R.string.slack_unbind)) },
-            text = { Text(stringResource(R.string.slack_unbind_confirm)) },
+            title = { Text(S.channels.slackUnbind) },
+            text = { Text(S.channels.slackUnbindConfirm) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -542,10 +542,10 @@ fun SlackSettingsScreen(
                             withContext(Dispatchers.IO) { runtime.unbind() }
                         }
                     },
-                ) { Text(stringResource(R.string.slack_unbind), color = c.bad) }
+                ) { Text(S.channels.slackUnbind, color = c.bad) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmUnbind = false }) { Text(stringResource(DesignR.string.cancel)) }
+                TextButton(onClick = { confirmUnbind = false }) { Text(S.design.cancel) }
             },
         )
     }

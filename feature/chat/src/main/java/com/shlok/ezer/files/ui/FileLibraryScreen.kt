@@ -17,14 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.device.R as DeviceR
-import com.shlok.ezer.data.R as DataR
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.ConversationSummary
 import com.shlok.ezer.chat.FileLibrary
@@ -46,6 +41,11 @@ import java.time.ZoneId
 import com.shlok.ezer.chat.ChatTarget
 import com.shlok.ezer.chat.ChatTitleFormat
 import com.shlok.ezer.chat.ui.ChatViewModel
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.chat
 
 internal data class LibraryRow(
     val key: String,
@@ -219,7 +219,7 @@ fun FileLibraryScreen(
     var working by remember { mutableStateOf(false) }
     var shareWorking by remember { mutableStateOf(false) }
     var progress by remember { mutableStateOf(0 to 0) }
-    var error by remember { mutableStateOf<Int?>(null) }
+    var error by remember { mutableStateOf<(() -> String)?>(null) }
     var savedElsewhere by remember { mutableStateOf(false) }
     var selecting by rememberSaveable { mutableStateOf(false) }
     var selectedList by rememberSaveable { mutableStateOf(emptyList<String>()) }
@@ -257,7 +257,7 @@ fun FileLibraryScreen(
             working = true
             val result = LibraryFileActions.addToDraft(context, vm, id, item.handle)
             working = false
-            if (result == LibraryAttachmentResult.Added) savedElsewhere = !onAdded(id) else error = R.string.file_library_error
+            if (result == LibraryAttachmentResult.Added) savedElsewhere = !onAdded(id) else error = S.chat::fileLibraryError
         }
     }
     
@@ -267,14 +267,14 @@ fun FileLibraryScreen(
             fromDrawer -> choosing = item
             initialConversation != null -> add(item, initialConversation)
             vm.ui.value.conversationId == null -> add(item, vm.libraryTargetConversation())
-            else -> error = R.string.file_library_error
+            else -> error = S.chat::fileLibraryError
         }
     }
     fun preview(item: LibraryRow) {
         if (working) return
         scope.launch {
             working = true
-            error = if (!LibraryFileActions.preview(context, item.handle)) R.string.file_library_error else null
+            error = if (!LibraryFileActions.preview(context, item.handle)) S.chat::fileLibraryError else null
             working = false
         }
     }
@@ -283,14 +283,14 @@ fun FileLibraryScreen(
         if (working) return
         val source = item.source ?: return
         if (!onOpenSource(source.conversationId, fileLibraryTarget(source, item.input))) {
-            error = R.string.file_library_open_failed
+            error = S.chat::fileLibraryOpenFailed
         }
     }
     fun shareOne(item: LibraryRow) {
         if (working) return
         scope.launch {
             working = true
-            error = if (!LibraryFileActions.share(context, item.handle)) R.string.file_library_error else null
+            error = if (!LibraryFileActions.share(context, item.handle)) S.chat::fileLibraryError else null
             working = false
         }
     }
@@ -310,7 +310,7 @@ fun FileLibraryScreen(
             val outcome = addBatch(context, vm, targetId, items.map { it.handle }) { done, total -> progress = done to total }
             working = false
             if (outcome.unavailable) {
-                error = R.string.file_library_target_unavailable
+                error = S.chat::fileLibraryTargetUnavailable
                 return@launch
             }
             if (outcome.failed.isEmpty() && outcome.overLimit == 0 && outcome.accepted > 0) {
@@ -343,14 +343,14 @@ fun FileLibraryScreen(
             else -> addSelected(vm.libraryTargetConversation())
         }
     }
-    val sourceLabel = stringResource(when (source) {
-        1 -> R.string.file_library_input
-        2 -> R.string.file_library_output
-        else -> R.string.file_library_sources
+    val sourceLabel = (when (source) {
+        1 -> S.chat.fileLibraryInput
+        2 -> S.chat.fileLibraryOutput
+        else -> S.chat.fileLibrarySources
     })
-    val conversationLabel = conversation?.let { displayTitle(it) ?: stringResource(R.string.file_library_current) }
-        ?: stringResource(R.string.file_library_all)
-    val typeLabel = stringResource(type?.label ?: R.string.file_library_type_all)
+    val conversationLabel = conversation?.let { displayTitle(it) ?: S.chat.fileLibraryCurrent }
+        ?: S.chat.fileLibraryAll
+    val typeLabel = type?.label?.invoke() ?: S.chat.fileLibraryTypeAll
     PageBackground {
         Column(Modifier.fillMaxSize().navigationBarsPadding()) {
             if (selecting) {
@@ -368,7 +368,7 @@ fun FileLibraryScreen(
                         style = EzerType.Hint, color = EzerTheme.colors.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        stringResource(R.string.file_library_file_count, rows.size), Modifier.padding(start = 12.dp),
+                        S.chat.fileLibraryFileCount(count = rows.size), Modifier.padding(start = 12.dp),
                         style = EzerType.Hint, color = EzerTheme.colors.ink3, maxLines = 1,
                     )
                 }
@@ -380,7 +380,7 @@ fun FileLibraryScreen(
                     onSelect = { selecting = true },
                 )
                 Column(Modifier.padding(horizontal = 16.dp)) {
-                    SearchField(query, { query = it }, stringResource(R.string.file_library_search), Modifier.testTag("file-library-search"))
+                    SearchField(query, { query = it }, S.chat.fileLibrarySearch, Modifier.testTag("file-library-search"))
                     FlowRow(
                         Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 10.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -395,7 +395,7 @@ fun FileLibraryScreen(
                             onDismiss = { conversationMenu = false },
                             modifier = Modifier.widthIn(max = pillMaxWidth),
                         ) {
-                            FilterMenuItem(stringResource(R.string.file_library_all), conversation == null) {
+                            FilterMenuItem(S.chat.fileLibraryAll, conversation == null) {
                                 conversation = null
                                 conversationMenu = false
                             }
@@ -406,7 +406,7 @@ fun FileLibraryScreen(
                                 }
                             }
                             if (initialConversation != null && initialConversation !in titles) {
-                                FilterMenuItem(stringResource(R.string.file_library_current), conversation == initialConversation) {
+                                FilterMenuItem(S.chat.fileLibraryCurrent, conversation == initialConversation) {
                                     conversation = initialConversation
                                     conversationMenu = false
                                 }
@@ -420,8 +420,8 @@ fun FileLibraryScreen(
                             onDismiss = { sourceMenu = false },
                             modifier = Modifier.widthIn(max = pillMaxWidth),
                         ) {
-                            listOf(R.string.file_library_sources, R.string.file_library_input, R.string.file_library_output).forEachIndexed { index, text ->
-                                FilterMenuItem(stringResource(text), source == index) {
+                            listOf(S.chat.fileLibrarySources, S.chat.fileLibraryInput, S.chat.fileLibraryOutput).forEachIndexed { index, text ->
+                                FilterMenuItem(text, source == index) {
                                     source = index
                                     sourceMenu = false
                                 }
@@ -435,12 +435,12 @@ fun FileLibraryScreen(
                             onDismiss = { typeMenu = false },
                             modifier = Modifier.widthIn(max = pillMaxWidth).testTag("file-library-type-filter"),
                         ) {
-                            FilterMenuItem(stringResource(R.string.file_library_type_all), type == null) {
+                            FilterMenuItem(S.chat.fileLibraryTypeAll, type == null) {
                                 type = null
                                 typeMenu = false
                             }
                             LibraryFileType.entries.forEach { option ->
-                                FilterMenuItem(stringResource(option.label), type == option) {
+                                FilterMenuItem(option.label(), type == option) {
                                     type = option
                                     typeMenu = false
                                 }
@@ -451,17 +451,17 @@ fun FileLibraryScreen(
             }
             if (loaded?.partial == true && loaded?.failed == false) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(R.string.file_library_partial), Modifier.weight(1f).padding(vertical = 12.dp), style = EzerType.Hint, color = EzerTheme.colors.warn)
-                    TextButton(onClick = { revision++ }) { Text(stringResource(R.string.file_library_retry)) }
+                    Text(S.chat.fileLibraryPartial, Modifier.weight(1f).padding(vertical = 12.dp), style = EzerType.Hint, color = EzerTheme.colors.warn)
+                    TextButton(onClick = { revision++ }) { Text(S.chat.fileLibraryRetry) }
                 }
             }
             when {
-                loaded == null -> LoadingNote(stringResource(R.string.file_library_loading))
+                loaded == null -> LoadingNote(S.chat.fileLibraryLoading)
                 loaded?.failed == true -> ErrorNote(
-                    stringResource(R.string.file_library_load_failed), onRetry = { revision++ },
-                    retryLabel = stringResource(R.string.file_library_retry),
+                    S.chat.fileLibraryLoadFailed, onRetry = { revision++ },
+                    retryLabel = S.chat.fileLibraryRetry,
                 )
-                rows.isEmpty() -> EmptyNote(stringResource(if (allRows.isEmpty()) R.string.file_library_none else R.string.file_library_empty))
+                rows.isEmpty() -> EmptyNote(if (allRows.isEmpty()) S.chat.fileLibraryNone else S.chat.fileLibraryEmpty)
                 else -> {
                     val groups = rows.groupBy { row ->
                         row.at?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate() }
@@ -493,7 +493,7 @@ fun FileLibraryScreen(
                                     working = working,
                                     conversationLabel = item.conversations.joinToString(" · ") { displayTitle(it) ?: it },
                                     fromArchived = item.conversations.any { it in archivedIds },
-                                    sourceLabel = stringResource(if (item.deviceImport) R.string.dev_device_files else if (item.input) R.string.file_library_input else R.string.file_library_output),
+                                    sourceLabel = (if (item.deviceImport) S.chat.devDeviceFiles else if (item.input) S.chat.fileLibraryInput else S.chat.fileLibraryOutput),
                                     divider = index > 0,
                                     onOpen = { preview(item) },
                                     onLongPress = { enterSelection(item) },
@@ -508,7 +508,7 @@ fun FileLibraryScreen(
                     }
                     if (!selecting) {
                         Text(
-                            stringResource(R.string.file_library_file_count, rows.size),
+                            S.chat.fileLibraryFileCount(count = rows.size),
                             Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp),
                             style = EzerType.Hint, color = EzerTheme.colors.ink3, textAlign = TextAlign.Center,
                         )
@@ -531,23 +531,23 @@ fun FileLibraryScreen(
     actionsFor?.let { item ->
         val canOpenInChat = item.source != null
         val openInChatAction = SheetAction(
-            stringResource(R.string.file_library_open_in_chat), icon = EzerIcons.Message,
+            S.chat.fileLibraryOpenInChat, icon = EzerIcons.Message,
         ) { openInChat(item) }
         val actions = if (actionsAvailable == false) buildList {
-            add(SheetAction(stringResource(R.string.file_library_retry), icon = EzerIcons.Refresh) { revision++ })
+            add(SheetAction(S.chat.fileLibraryRetry, icon = EzerIcons.Refresh) { revision++ })
             if (canOpenInChat) add(openInChatAction)
         } else buildList {
-            add(SheetAction(stringResource(R.string.file_library_preview), icon = EzerIcons.Eye) { preview(item) })
-            add(SheetAction(stringResource(R.string.file_library_add), icon = EzerIcons.ListPlus) { addOne(item) })
-            add(SheetAction(stringResource(R.string.file_library_share), icon = EzerIcons.Share) { shareOne(item) })
+            add(SheetAction(S.chat.fileLibraryPreview, icon = EzerIcons.Eye) { preview(item) })
+            add(SheetAction(S.chat.fileLibraryAdd, icon = EzerIcons.ListPlus) { addOne(item) })
+            add(SheetAction(S.chat.fileLibraryShare, icon = EzerIcons.Share) { shareOne(item) })
             if (canOpenInChat) add(openInChatAction)
         }
         ActionSheet(title = item.name, actions = actions, onDismiss = { actionsFor = null })
     }
     choosing?.let { item ->
-        EzerDialog(onDismissRequest = { choosing = null }, title = { Text(stringResource(R.string.file_library_choose)) }, text = {
+        EzerDialog(onDismissRequest = { choosing = null }, title = { Text(S.chat.fileLibraryChoose) }, text = {
             Column(Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState())) {
-                Text(stringResource(R.string.file_library_new), Modifier.fillMaxWidth().clickable {
+                Text(S.chat.fileLibraryNew, Modifier.fillMaxWidth().clickable {
                     choosing = null
                     add(item, store.newConversation())
                 }.padding(vertical = 12.dp))
@@ -555,17 +555,17 @@ fun FileLibraryScreen(
                     choosing = null
                     add(item, id)
                 }.padding(vertical = 12.dp), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                if (currentConversation == null) Text(stringResource(R.string.file_library_current), Modifier.fillMaxWidth().clickable {
+                if (currentConversation == null) Text(S.chat.fileLibraryCurrent, Modifier.fillMaxWidth().clickable {
                     choosing = null
                     add(item, vm.libraryTargetConversation())
                 }.padding(vertical = 12.dp))
             }
-        }, confirmButton = { TextButton(onClick = { choosing = null }) { Text(stringResource(DesignR.string.cancel)) } })
+        }, confirmButton = { TextButton(onClick = { choosing = null }) { Text(S.design.cancel) } })
     }
     if (choosingBatch) {
-        EzerDialog(onDismissRequest = { choosingBatch = false }, title = { Text(stringResource(R.string.file_library_choose)) }, text = {
+        EzerDialog(onDismissRequest = { choosingBatch = false }, title = { Text(S.chat.fileLibraryChoose) }, text = {
             Column(Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState())) {
-                Text(stringResource(R.string.file_library_new), Modifier.fillMaxWidth().clickable {
+                Text(S.chat.fileLibraryNew, Modifier.fillMaxWidth().clickable {
                     choosingBatch = false
                     addSelected(store.newConversation())
                 }.padding(vertical = 12.dp))
@@ -573,29 +573,29 @@ fun FileLibraryScreen(
                     choosingBatch = false
                     addSelected(id)
                 }.padding(vertical = 12.dp), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                if (initialConversation != null && initialConversation !in titles) Text(stringResource(R.string.file_library_current), Modifier.fillMaxWidth().clickable {
+                if (initialConversation != null && initialConversation !in titles) Text(S.chat.fileLibraryCurrent, Modifier.fillMaxWidth().clickable {
                     choosingBatch = false
                     addSelected(initialConversation)
                 }.padding(vertical = 12.dp))
-                if (currentConversation == null) Text(stringResource(R.string.file_library_current), Modifier.fillMaxWidth().clickable {
+                if (currentConversation == null) Text(S.chat.fileLibraryCurrent, Modifier.fillMaxWidth().clickable {
                     choosingBatch = false
                     addSelected(vm.libraryTargetConversation())
                 }.padding(vertical = 12.dp))
             }
-        }, confirmButton = { TextButton(onClick = { choosingBatch = false }) { Text(stringResource(DesignR.string.cancel)) } })
+        }, confirmButton = { TextButton(onClick = { choosingBatch = false }) { Text(S.design.cancel) } })
     }
     batchResult?.let { result ->
         val outcome = result.outcome
         EzerDialog(
             onDismissRequest = { batchResult = null },
-            title = { Text(stringResource(R.string.file_library_batch_title)) },
+            title = { Text(S.chat.fileLibraryBatchTitle) },
             text = {
                 Column {
-                    Text(stringResource(R.string.file_library_batch_summary, outcome.added, outcome.duplicates, outcome.overLimit + outcome.failed.size))
+                    Text(S.chat.fileLibraryBatchSummary(added = outcome.added, already = outcome.duplicates, failed = outcome.overLimit + outcome.failed.size))
                     if (outcome.failed.isNotEmpty()) {
-                        val shown = outcome.failed.take(5).joinToString(stringResource(DataR.string.list_sep))
+                        val shown = outcome.failed.take(5).joinToString(S.data.listSep)
                         Text(
-                            stringResource(R.string.file_library_batch_failed_names, if (outcome.failed.size > 5) "$shown…" else shown),
+                            S.chat.fileLibraryBatchFailedNames(files = if (outcome.failed.size > 5) "$shown…" else shown),
                             Modifier.padding(top = 8.dp),
                         )
                     }
@@ -607,7 +607,7 @@ fun FileLibraryScreen(
                     exitSelection()
                     if (outcome.accepted > 0 && !onAdded(result.targetId)) savedElsewhere = true
                 }, modifier = Modifier.testTag("file-library-batch-done")) {
-                    Text(stringResource(if (outcome.accepted > 0) R.string.file_library_view_draft else DeviceR.string.done))
+                    Text(if (outcome.accepted > 0) S.chat.fileLibraryViewDraft else S.device.done)
                 }
             },
             dismissButton = {
@@ -616,7 +616,7 @@ fun FileLibraryScreen(
                     selectedList = emptyList()
                     selecting = true
                 }, modifier = Modifier.testTag("file-library-batch-continue")) {
-                    Text(stringResource(R.string.file_library_keep_selecting))
+                    Text(S.chat.fileLibraryKeepSelecting)
                 }
             },
         )
@@ -624,26 +624,26 @@ fun FileLibraryScreen(
     shareResult?.let { outcome ->
         EzerDialog(
             onDismissRequest = { shareResult = null },
-            title = { Text(stringResource(R.string.file_library_share)) },
+            title = { Text(S.chat.fileLibraryShare) },
             text = {
                 Column {
-                    Text(stringResource(R.string.file_library_share_summary, outcome.shared, outcome.failed.size))
-                    val shown = outcome.failed.take(5).joinToString(stringResource(DataR.string.list_sep))
+                    Text(S.chat.fileLibraryShareSummary(shared = outcome.shared, failed = outcome.failed.size))
+                    val shown = outcome.failed.take(5).joinToString(S.data.listSep)
                     Text(
-                        stringResource(R.string.file_library_share_failed_names, if (outcome.failed.size > 5) "$shown…" else shown),
+                        S.chat.fileLibraryShareFailedNames(files = if (outcome.failed.size > 5) "$shown…" else shown),
                         Modifier.padding(top = 8.dp),
                     )
                 }
             },
             confirmButton = {
                 TextButton(onClick = { shareResult = null }, modifier = Modifier.testTag("file-library-share-done")) {
-                    Text(stringResource(DeviceR.string.done))
+                    Text(S.device.done)
                 }
             },
         )
     }
     error?.let { message ->
-        EzerDialog(onDismissRequest = { error = null }, text = { Text(stringResource(message)) }, confirmButton = { TextButton(onClick = { error = null }) { Text(stringResource(DeviceR.string.done)) } })
+        EzerDialog(onDismissRequest = { error = null }, text = { Text(message()) }, confirmButton = { TextButton(onClick = { error = null }) { Text(S.device.done) } })
     }
-    if (savedElsewhere) EzerDialog(onDismissRequest = { savedElsewhere = false }, text = { Text(stringResource(R.string.file_library_draft_saved)) }, confirmButton = { TextButton(onClick = { savedElsewhere = false }) { Text(stringResource(DeviceR.string.done)) } })
+    if (savedElsewhere) EzerDialog(onDismissRequest = { savedElsewhere = false }, text = { Text(S.chat.fileLibraryDraftSaved) }, confirmButton = { TextButton(onClick = { savedElsewhere = false }) { Text(S.device.done) } })
 }

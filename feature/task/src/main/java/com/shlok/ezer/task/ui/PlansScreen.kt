@@ -3,13 +3,6 @@ package com.shlok.ezer.task.ui
 import com.shlok.ezer.i18n.ClockFormat
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
-import com.shlok.ezer.feature.task.R
-import com.shlok.ezer.task.R as TaskR
-import com.shlok.ezer.data.R as DataR
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.platform.R as PlatformR
-import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.i18n.trPlural
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
@@ -59,6 +52,12 @@ import com.shlok.ezer.ui.theme.EzerType
 import java.time.Instant
 import com.shlok.ezer.i18n.uiLocale
 import java.time.ZoneId
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.taskEngine
+import com.shlok.ezer.strings.task
 
 @Composable
 fun PlansScreen(
@@ -92,7 +91,7 @@ fun PlansScreen(
     }
     fun act(block: () -> Unit = {}): Boolean =
         runCatching { block(); refresh(); error = null }
-            .onFailure { error = it.message ?: tr(DesignR.string.op_failed) }
+            .onFailure { error = it.message ?: S.design.opFailed }
             .isSuccess
 
     val nowMs = System.currentTimeMillis()
@@ -103,16 +102,16 @@ fun PlansScreen(
     val feedTitles = remember(snapshot) { feedPlanTitles(context, snapshot.triggers) }
 
     SubPage(
-        tr(DesignR.string.drawer_plans), onBack,
+        S.design.drawerPlans, onBack,
         right = {
-            BarIconButton(EzerIcons.Plus, tr(R.string.plans_add), {
+            BarIconButton(EzerIcons.Plus, S.task.plansAdd, {
                 creating = ConversationOps.of(context).newConversation()
             })
         },
     ) {
         error?.let { Text(it, Modifier.padding(bottom = 8.dp), style = EzerType.Caption, color = EzerTheme.colors.bad) }
         if (snapshot.triggers.isEmpty()) {
-            EmptyNote(tr(R.string.plans_empty))
+            EmptyNote(S.task.plansEmpty)
         }
         listOf(on, off).filter { it.isNotEmpty() }.forEachIndexed { k, plans ->
             if (k > 0) Spacer(Modifier.height(12.dp))
@@ -127,25 +126,25 @@ fun PlansScreen(
             }
         }
         if (deviceAccess != null) ScreenOffSummaryRow(deviceAccess, onOpenScreenOff)
-        if (snapshot.triggers.isNotEmpty()) FooterNote(tr(R.string.plans_footer))
+        if (snapshot.triggers.isNotEmpty()) FooterNote(S.task.plansFooter)
     }
 
     acting?.let { plan ->
         ActionSheet(
             feedTitles[plan.id] ?: plan.reminderText ?: plan.goal,
             listOf(
-                SheetAction(tr(R.string.plans_open_chat)) { onOpenConversation(plan.threadId) },
-                SheetAction(tr(R.string.plans_run_history)) {
+                SheetAction(S.task.plansOpenChat) { onOpenConversation(plan.threadId) },
+                SheetAction(S.task.plansRunHistory) {
                     if (act()) viewingHistory = plan.id
                 },
-                SheetAction(tr(R.string.plans_run_now)) {
+                SheetAction(S.task.plansRunNow) {
                     if (act { TriggerRuntime.runNow(context, plan.id) }) {
-                        context.showNotice(tr(R.string.plans_started_toast))
+                        context.showNotice(S.task.plansStartedToast)
                     }
                 },
-                SheetAction(tr(R.string.plans_edit_time)) { editing = plan },
-                SheetAction(tr(R.string.plans_copy)) { copying = plan },
-                SheetAction(tr(PlatformR.string.confirm_delete), destructive = true) { deleting = plan },
+                SheetAction(S.task.plansEditTime) { editing = plan },
+                SheetAction(S.task.plansCopy) { copying = plan },
+                SheetAction(S.platform.confirmDelete, destructive = true) { deleting = plan },
             ),
             onDismiss = { acting = null },
         )
@@ -193,11 +192,11 @@ fun PlansScreen(
         )
     }
     deleting?.let { plan ->
-        EzerDialog(onDismissRequest = { deleting = null }, title = { Text(tr(R.string.plans_delete_title)) },
+        EzerDialog(onDismissRequest = { deleting = null }, title = { Text(S.task.plansDeleteTitle) },
             text = { Text(feedTitles[plan.id] ?: plan.goal) },
             confirmButton = { TextButton(onClick = { act { TriggerRuntime.remove(context, plan.id) }; deleting = null }) {
-                Text(tr(PlatformR.string.confirm_delete), color = EzerTheme.colors.bad)
-            } }, dismissButton = { TextButton(onClick = { deleting = null }) { Text(tr(DesignR.string.cancel)) } })
+                Text(S.platform.confirmDelete, color = EzerTheme.colors.bad)
+            } }, dismissButton = { TextButton(onClick = { deleting = null }) { Text(S.design.cancel) } })
     }
 }
 
@@ -207,10 +206,10 @@ private fun PlanRunHistoryDialog(snapshot: TriggerSnapshot, planId: String, onDi
     val is24Hour = systemUses24Hour()
     EzerDialog(
         onDismissRequest = onDismiss,
-        title = { Text(tr(R.string.plans_run_history)) },
+        title = { Text(S.task.plansRunHistory) },
         text = {
             if (windows.isEmpty()) {
-                Text(tr(R.string.plans_never_run))
+                Text(S.task.plansNeverRun)
             } else {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     windows.forEachIndexed { index, window ->
@@ -224,7 +223,7 @@ private fun PlanRunHistoryDialog(snapshot: TriggerSnapshot, planId: String, onDi
                 }
             }
         },
-        confirmButton = { TextButton(onDismiss) { Text(tr(DesignR.string.ok_got_it)) } },
+        confirmButton = { TextButton(onDismiss) { Text(S.design.okGotIt) } },
     )
 }
 
@@ -232,20 +231,20 @@ private fun PlanRunHistoryDialog(snapshot: TriggerSnapshot, planId: String, onDi
 private fun PlanRow(plan: TriggerDefinition, title: String, last: TriggerWindow?, first: Boolean, canToggle: Boolean,
     miniApp: String?, onClick: () -> Unit, onToggle: (Boolean) -> Unit) {
     val status = when (planRowStatus(plan, last)) {
-        PlanRowStatus.Running -> tr(DesignR.string.drawer_running)
-        PlanRowStatus.RunningNow -> tr(R.string.plans_running_now)
-        PlanRowStatus.Done -> tr(R.string.plans_done)
-        PlanRowStatus.Checked -> tr(R.string.plans_checked)
-        PlanRowStatus.Failed -> tr(PlatformR.string.step_failed)
-        PlanRowStatus.ResultPending -> tr(R.string.plans_result_pending)
-        PlanRowStatus.Paused -> tr(TaskR.string.chat_paused)
+        PlanRowStatus.Running -> S.design.drawerRunning
+        PlanRowStatus.RunningNow -> S.task.plansRunningNow
+        PlanRowStatus.Done -> S.task.plansDone
+        PlanRowStatus.Checked -> S.task.plansChecked
+        PlanRowStatus.Failed -> S.platform.stepFailed
+        PlanRowStatus.ResultPending -> S.task.plansResultPending
+        PlanRowStatus.Paused -> S.taskEngine.chatPaused
     }
     val is24Hour = systemUses24Hour()
     val repeat = planRepeatText(plan, is24Hour)
     val subtitle = plan.conditionGoal?.let {
-        tr(if (plan.notifyWhen == ConditionNotify.EachTimeMet) R.string.plans_condition_each else R.string.plans_condition, it, repeat)
+        (if (plan.notifyWhen == ConditionNotify.EachTimeMet) S.task.plansConditionEach(condition = it, schedule = repeat) else S.task.plansCondition(condition = it, schedule = repeat))
     } ?: repeat
-    val shownSubtitle = listOfNotNull(miniApp?.let { tr(R.string.miniapp_plan_belongs, it) }, subtitle).joinToString(" · ")
+    val shownSubtitle = listOfNotNull(miniApp?.let { S.task.miniappPlanBelongs(app = it) }, subtitle).joinToString(" · ")
     val c = EzerTheme.colors
     val detailColor = when {
         last?.state == TriggerWindowState.Delivered -> c.ok
@@ -256,7 +255,7 @@ private fun PlanRow(plan: TriggerDefinition, title: String, last: TriggerWindow?
     val detail = when {
         last != null -> lastResult(plan, last, is24Hour)
         !plan.enabled -> status
-        else -> tr(R.string.plans_never_run)
+        else -> S.task.plansNeverRun
     }
     ListRow(
         null, title, shownSubtitle, first = first, titleMaxLines = 2,
@@ -304,7 +303,7 @@ internal fun canTogglePlan(plan: TriggerDefinition, windows: List<TriggerWindow>
 
 internal fun formatPlanTime(ms: Long, use24Hour: Boolean): String {
     val zdt = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault())
-    val date = PlanTimeFormat.formatFriendlyDate(zdt.toLocalDate(), java.time.LocalDate.now(zdt.zone), tr(R.string.plans_today), tr(R.string.plans_tomorrow), uiLocale())
+    val date = PlanTimeFormat.formatFriendlyDate(zdt.toLocalDate(), java.time.LocalDate.now(zdt.zone), S.task.plansToday, S.task.plansTomorrow, uiLocale())
     return "$date ${ClockFormat.formatTime(zdt.toLocalTime(), use24Hour, uiLocale())}"
 }
 
@@ -329,34 +328,34 @@ internal fun planRepeatText(plan: TriggerDefinition, use24Hour: Boolean): String
     val zone = plan.calendarZone.takeIf { plan.calendarTime != null && it != ZoneId.systemDefault().id }?.let { " ($it)" }.orEmpty()
     return when {
         plan.calendarTime != null -> {
-            val days = if (plan.calendarDays.isEmpty()) tr(R.string.plans_every_day) else plan.calendarDays.joinToString(tr(DataR.string.list_sep)) {
+            val days = if (plan.calendarDays.isEmpty()) S.task.plansEveryDay else plan.calendarDays.joinToString(S.data.listSep) {
                 if (it in 1..7) java.time.DayOfWeek.of(it).getDisplayName(java.time.format.TextStyle.SHORT, uiLocale()) else "?"
             }
-            "$days ${plan.calendarClocks().joinToString(tr(DataR.string.list_sep))}$zone"
+            "$days ${plan.calendarClocks().joinToString(S.data.listSep)}$zone"
         }
-        plan.intervalMs != null -> trPlural(R.plurals.plans_every_minutes, (plan.intervalMs!! / 60_000).toInt())
-        else -> tr(R.string.plans_once_at, formatPlanTime(upcoming(plan, System.currentTimeMillis(), 1).firstOrNull() ?: plan.nextAtMs, use24Hour))
+        plan.intervalMs != null -> S.task.plansEveryMinutes(count = (plan.intervalMs!! / 60_000).toInt())
+        else -> S.task.plansOnceAt(time = formatPlanTime(upcoming(plan, System.currentTimeMillis(), 1).firstOrNull() ?: plan.nextAtMs, use24Hour))
     }
 }
 
 private fun lastResult(plan: TriggerDefinition, w: TriggerWindow, use24Hour: Boolean): String {
     val value = plan.lastValue?.takeIf { w.state in setOf(TriggerWindowState.Skipped, TriggerWindowState.ActionDispatched, TriggerWindowState.Delivered) }
-    return if (value != null) tr(R.string.plans_last_value, formatPlanTime(w.dueAtMs, use24Hour), windowLabel(w), value)
-    else tr(R.string.plans_last, formatPlanTime(w.dueAtMs, use24Hour), windowLabel(w))
+    return if (value != null) S.task.plansLastValue(time = formatPlanTime(w.dueAtMs, use24Hour), window = windowLabel(w), result = value)
+    else S.task.plansLast(time = formatPlanTime(w.dueAtMs, use24Hour), window = windowLabel(w))
 }
 
 private fun windowLabel(w: TriggerWindow): String = when (w.state) {
-    TriggerWindowState.Delivered -> tr(R.string.plans_delivered)
+    TriggerWindowState.Delivered -> S.task.plansDelivered
     TriggerWindowState.Skipped -> when (w.reason) {
-        CONDITION_NOT_MET -> tr(R.string.plans_not_met)
-        CONDITION_COOLDOWN -> tr(R.string.plans_cooldown)
-        CONDITION_PLAN_EDITED -> tr(R.string.trace_cancelled)
-        CONDITION_PLAN_DISABLED -> tr(R.string.trace_cancelled)
-        else -> tr(R.string.plans_unchanged)
+        CONDITION_NOT_MET -> S.task.plansNotMet
+        CONDITION_COOLDOWN -> S.task.plansCooldown
+        CONDITION_PLAN_EDITED -> S.task.traceCancelled
+        CONDITION_PLAN_DISABLED -> S.task.traceCancelled
+        else -> S.task.plansUnchanged
     }
-    TriggerWindowState.Failed -> failedReason(w)?.let { tr(R.string.plans_failed_reason, it) } ?: tr(PlatformR.string.step_failed)
-    TriggerWindowState.Unknown -> tr(R.string.plans_result_pending)
-    TriggerWindowState.Claimed, TriggerWindowState.Dispatched, TriggerWindowState.ActionDispatched -> tr(R.string.plans_running_now)
+    TriggerWindowState.Failed -> failedReason(w)?.let { S.task.plansFailedReason(reason = it) } ?: S.platform.stepFailed
+    TriggerWindowState.Unknown -> S.task.plansResultPending
+    TriggerWindowState.Claimed, TriggerWindowState.Dispatched, TriggerWindowState.ActionDispatched -> S.task.plansRunningNow
 }
 
 internal fun failedReason(w: TriggerWindow): String? =

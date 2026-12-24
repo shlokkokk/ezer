@@ -1,0 +1,832 @@
+terminal_open:
+  text: "Terminal"
+drawer_projects:
+  text: "Projects"
+drawer_new_project:
+  text: "New project"
+drawer_project_new_title:
+  text: "New project"
+drawer_project_name_hint:
+  text: "Project name"
+drawer_project_name_too_long:
+  text: "Project name is too long (max {most} characters)."
+  args: { most: number }
+drawer_project_rename_title:
+  text: "Rename project"
+drawer_project_new_chat:
+  text: "New chat in project"
+drawer_project_empty:
+  text: "No chats yet"
+drawer_project_delete_title:
+  text: "Delete this project?"
+drawer_project_delete_body:
+  text: "All chats and shared workspace files in {project} will be deleted and cannot be recovered."
+  args: { project: text }
+drawer_project_actions:
+  text: "Project actions"
+drawer_project_env:
+  text: "Environment variables"
+drawer_project_env_title:
+  text: "Environment variables · {project}"
+  args: { project: text }
+drawer_project_env_hint:
+  text: "One NAME=value per line. Every command run in this project, including tasks and subtasks started from its chats, gets them. Stored encrypted on this phone."
+drawer_project_env_invalid:
+  text: "Line {lines} is not valid: use NAME=value; names use letters, digits and _ and cannot be PATH, HOME, proxy or other built-in names."
+  args: { lines: text }
+drawer_project_new_short:
+  text: "New"
+drawer_project_new_desc:
+  text: "Chats in a project share one set of files: what one chat downloads or creates, the next can pick up right away. Good for things you finish over several sittings."
+drawer_project_name_example:
+  text: "Project name, e.g. \"Home budget\""
+pip_size_smaller:
+  text: "Smaller preview"
+pip_size_larger:
+  text: "Larger preview"
+pip_size_reset:
+  text: "Reset preview size"
+greeting_morning:
+  text: "Good morning"
+greeting_noon:
+  text: "Good afternoon"
+greeting_afternoon:
+  text: "Good afternoon"
+greeting_evening:
+  text: "Good evening"
+greeting_night:
+  text: "Up late"
+example_replace_title:
+  text: "Replace current draft?"
+example_replace_body:
+  text: "This task will replace what you’ve already typed."
+example_replace_action:
+  text: "Replace draft"
+share_draft_replace_body:
+  text: "This shared content will replace your current draft."
+working_on:
+  text: "Working in {place}"
+  args: { place: text }
+working:
+  text: "Working"
+not_found:
+  text: "This chat no longer exists"
+share_draft_failed:
+  text: "Couldn’t add this share to the conversation"
+wait_unlock:
+  text: "Waiting for you to unlock"
+placeholder_answer:
+  text: "Answer Ezer’s question"
+placeholder_more:
+  text: "Say something more…"
+cannot_start:
+  text: "Can’t start tasks yet"
+missing:
+  text: "Missing: {parts}"
+  args: { parts: text }
+menu:
+  text: "Menu"
+unlock_body:
+  text: "Your phone is locked. Ezer will continue once you unlock it."
+refuse:
+  text: "Refuse"
+allow_once:
+  text: "Allow this once"
+open:
+  text: "Open"
+drawer_running_task:
+  text: "Running task"
+drawer_phone_not_ready:
+  text: "Phone control isn’t ready"
+all_ready:
+  text: "All set"
+drawer_all_features:
+  text: "More"
+drawer_nav_pinned_hint:
+  text: "Show in sidebar"
+drawer_nav_more_hint:
+  text: "Kept in More"
+drawer_nav_move_up:
+  text: "Move up"
+drawer_nav_move_down:
+  text: "Move down"
+drawer_nav_pin:
+  text: "Show in sidebar"
+drawer_nav_unpin:
+  text: "Remove from sidebar"
+drawer_recent:
+  text: "Recent"
+drawer_delete_title:
+  text: "Delete this chat?"
+drawer_delete_body:
+  text: "“{title}” and the files in it will be deleted."
+  args: { title: text }
+drawer_delete_running:
+  text: "Its running task will be stopped."
+drawer_delete_schedules:
+  text: "{schedules, plural, one {# scheduled task in this chat will be kept.} other {# scheduled tasks in this chat will be kept.}}"
+drawer_delete_children:
+  text: "{count, plural, one {# chat it opened to work on tasks will be kept and will show up in the sidebar.} other {# chats it opened to work on tasks will be kept and will show up in the sidebar.}}"
+drawer_select:
+  text: "Select"
+drawer_select_all:
+  text: "Select all"
+drawer_select_none:
+  text: "Clear"
+drawer_delete_many_title:
+  text: "Delete selected chats?"
+drawer_delete_many_body:
+  text: "{count, plural, one {Will delete # chat and the files in it.} other {Will delete # chats and the files in them.}}"
+drawer_delete_many_running:
+  text: "{count, plural, one {# running task will be stopped.} other {# running tasks will be stopped.}}"
+drawer_delete_many_schedules:
+  text: "{schedules, plural, one {# scheduled task in them will be kept.} other {# scheduled tasks in them will be kept.}}"
+drawer_delete_many_children:
+  text: "{count, plural, one {# chat they opened to work on tasks will be kept and will show up in the sidebar.} other {# chats they opened to work on tasks will be kept and will show up in the sidebar.}}"
+drawer_delete_progress:
+  text: "{total, plural, one {Deleting # chat…} other {Deleting # chats…}}"
+drawer_delete_done:
+  text: "{deleted, plural, one {Deleted # chat.} other {Deleted # chats.}}"
+drawer_delete_partial:
+  text: "{deleted, plural, one {Deleted # chat, {failed} failed.} other {Deleted # chats, {failed} failed.}}"
+  args: { failed: number }
+drawer_actions:
+  text: "Chat options"
+drawer_rename:
+  text: "Rename"
+drawer_rename_title:
+  text: "Rename chat"
+drawer_pinned:
+  text: "Pinned"
+drawer_pinned_mark:
+  text: "Pinned"
+drawer_archive:
+  text: "Archive"
+drawer_unarchive:
+  text: "Unarchive"
+drawer_archived:
+  text: "Archived"
+drawer_archived_count:
+  text: "{count} archived"
+  args: { count: number }
+drawer_archive_empty:
+  text: "No archived chats"
+drawer_archive_done:
+  text: "Archived “{title}”"
+  args: { title: text }
+drawer_archive_this_week:
+  text: "This week"
+drawer_archive_this_month:
+  text: "This month"
+drawer_archive_earlier:
+  text: "Earlier"
+drawer_archived_today:
+  text: "Archived today"
+drawer_archived_days_ago:
+  text: "{days, plural, one {Archived # day ago} other {Archived # days ago}}"
+drawer_search_filter_all:
+  text: "All"
+drawer_search_filter_active:
+  text: "Unarchived"
+drawer_search_filter_archived:
+  text: "Archived"
+drawer_search_hint:
+  text: "Search chats"
+drawer_search_results:
+  text: "Search results"
+drawer_search_empty:
+  text: "No chats match “{query}”"
+  args: { query: text }
+drawer_search_empty_hint:
+  text: "Searches titles and chat text"
+drawer_searching:
+  text: "Searching…"
+drawer_search_clear:
+  text: "Clear search"
+drawer_search_truncated:
+  text: "Showing the first {count} results"
+  args: { count: number }
+source_label:
+  text: "Source"
+attach_add:
+  text: "Add attachment"
+attach_blocked_running:
+  text: "Can’t add attachments while a task is running. Switch to queue mode to attach first"
+attach_camera:
+  text: "Camera"
+attach_album:
+  text: "Photos"
+attach_files:
+  text: "Files"
+attach_recent:
+  text: "Recent photos"
+attach_recent_partial:
+  text: "Photos you let Ezer access"
+attach_all:
+  text: "All photos"
+attach_more:
+  text: "More"
+attach_change:
+  text: "Change access"
+attach_no_photos:
+  text: "No photos yet"
+attach_need_access:
+  text: "To pick photos here, allow Ezer to access your photos"
+attach_grant:
+  text: "Allow photo access"
+attach_grant_hint:
+  text: "You can also tap “Photos” above to use the system photo picker"
+attach_full:
+  text: "Up to {most} attachments at a time"
+  args: { most: number }
+attach_no_camera:
+  text: "No camera app available"
+attach_camera_denied:
+  text: "Camera access was denied, so Ezer can’t take a photo"
+attach_gone:
+  text: "This attachment is no longer there"
+attach_importing:
+  text: "Adding attachments…"
+attach_remove:
+  text: "Remove {file}"
+  args: { file: text }
+attach_over_limit:
+  text: "Up to {most} attachments at a time; {extra} more weren’t added"
+  args: { most: number, extra: number }
+attach_deselect:
+  text: "Deselect"
+attach_select:
+  text: "Select"
+attach_view_large:
+  text: "View full size"
+pip_screen:
+  text: "Ezer’s virtual screen"
+source_none:
+  text: "No source was saved for this answer"
+source_image:
+  text: "Source screen"
+zoom_in:
+  text: "Zoom in"
+message_actions:
+  text: "Message options"
+quote:
+  text: "Quote"
+select_text:
+  text: "Select text"
+branch:
+  text: "Branch from here"
+branch_done:
+  text: "Branch created"
+branch_failed:
+  text: "Couldn’t create branch"
+branch_origin:
+  text: "Branched from another chat"
+branch_attachments_skipped:
+  text: "Not all attachments were copied"
+branch_retry:
+  text: "Ask again from here"
+branch_attachments_readd:
+  text: "Re-add the attachments you want to include"
+attach_too_large:
+  text: "{file}: exceeds the {most} limit"
+  args: { file: text, most: text }
+attach_low_device_space:
+  text: "{file}: not enough device storage; free up space and try again"
+  args: { file: text }
+attach_workspace_limit:
+  text: "{file}: workspace storage limit reached; remove workspace files and try again"
+  args: { file: text }
+attach_io_error:
+  text: "{file}: couldn’t read or copy the file; check that it is available and try again"
+  args: { file: text }
+retry_missing:
+  text: "{file}: file missing"
+  args: { file: text }
+retry_limit:
+  text: "{file}: copy limit reached"
+  args: { file: text }
+retry_failed:
+  text: "{file}: could not copy"
+  args: { file: text }
+select_hint:
+  text: "Press and hold the text to select it"
+quote_remove:
+  text: "Remove quote"
+quoting_ezer:
+  text: "Quoting Ezer: {words}"
+  args: { words: text }
+quoting_you:
+  text: "Quoting you: {words}"
+  args: { words: text }
+edit_message:
+  text: "Edit message"
+withdraw_message:
+  text: "Withdraw message"
+pip_close:
+  text: "Close the small view for this task"
+pip_unmute:
+  text: "Turn sound back on"
+pip_mute:
+  text: "Turn sound off"
+pip_back:
+  text: "Back on the virtual screen"
+pip_reopen:
+  text: "Show screen"
+pip_closed_needs_you:
+  text: "Needs you"
+pip_closed_hint:
+  text: "Closed for this task. Tap “Show screen” at the bottom right, or open “Background screens” in the side menu."
+conversation_tokens:
+  text: "This chat: {tokens}"
+  args: { tokens: text }
+conversation_tokens_partial:
+  text: "This chat: at least {tokens}"
+  args: { tokens: text }
+current_model:
+  text: "Current model"
+usage_view_details:
+  text: "View token usage"
+follow_up_edit:
+  text: "Edit"
+follow_up_cancel:
+  text: "Cancel"
+follow_up_start_now:
+  text: "Start now"
+follow_up_idle_hint:
+  text: "They’ll run one by one when you start a task"
+follow_up_already_started:
+  text: "This one has already started. Stop it directly if needed"
+drawer_archive_many_done:
+  text: "{archived, plural, one {# chat archived} other {# chats archived}}"
+drawer_archive_many_skipped:
+  text: "{skipped, plural, one {# not archived} other {# not archived}}"
+saved_task_save:
+  text: "Save as task"
+audio:
+  text: "Audio"
+audio_play:
+  text: "Play"
+plus_clipboard:
+  text: "Clipboard"
+plus_sub_teach:
+  text: "Show it once and Ezer learns"
+plus_skills_empty:
+  text: "No personal skills yet. Skills Ezer learns from finished tasks appear here."
+plus_clipboard_empty:
+  text: "Nothing to paste from the clipboard"
+plus_skill_directive:
+  text: "Use the “{display}” skill:"
+  args: { display: text }
+drawer_calls:
+  text: "AI calls"
+idea_maps:
+  text: "Navigate to the nearest coffee shop"
+idea_camera:
+  text: "Open the camera and take a photo"
+idea_sms:
+  text: "Text Mom: I'm home"
+idea_news:
+  text: "Search today's tech news"
+idea_dark:
+  text: "Turn on dark mode"
+idea_music:
+  text: "Play some relaxing music"
+idea_email:
+  text: "What do my latest emails say?"
+idea_screenshot:
+  text: "Find my most recent screenshot"
+idea_meeting:
+  text: "Add a meeting tomorrow at 3 pm"
+example_share_title:
+  text: "Share Ezer with a friend"
+example_share:
+  text: "Share the Ezer project link https://github.com/shlokkokk/Ezer with a friend, and tell them it can operate the phone for them."
+video:
+  text: "Video"
+video_play:
+  text: "Play"
+editing_message:
+  text: "Editing message"
+edit_cancel:
+  text: "Cancel editing"
+edit_save_title:
+  text: "Save edited message"
+edit_resend_warning_later:
+  text: "Resending will remove this reply and all later messages in the conversation."
+edit_resend_warning_reply:
+  text: "Resending will replace the current reply."
+edit_save_and_resend:
+  text: "Save & resend"
+edit_save_only:
+  text: "Save only"
+edited_badge:
+  text: "Edited"
+edited_resend:
+  text: "Resend"
+resend_edited_title:
+  text: "Resend edited message"
+hide_edits:
+  text: "Hide edits"
+drawer_nav_drag_hint:
+  text: "Long-press to reorder"
+drawer_update:
+  text: "Update"
+plus_no_attach:
+  text: "This phone can't send photos or files: the runtime Ezer uses for files only supports 64-bit ARM phones."
+source_channel:
+  text: "From a channel"
+source_trigger:
+  text: "Scheduled task"
+model_chip_follow:
+  text: "Default"
+model_sheet_title:
+  text: "Main model for this chat"
+model_sheet_note:
+  text: "Applies to the next task in this chat. A running task keeps its model."
+model_follow_note:
+  text: "Main model: {model}"
+  args: { model: text }
+model_follow_none:
+  text: "No main model selected"
+model_group_members:
+  text: "{count} members"
+  args: { count: number }
+model_more:
+  text: "More models"
+model_unavailable:
+  text: "This choice is no longer available; the next task follows Settings."
+model_switch:
+  text: "Change model"
+model_reset:
+  text: "Use default"
+thinking_switch:
+  text: "Thinking effort"
+thinking_title:
+  text: "Thinking effort for this chat"
+thinking_note:
+  text: "Applies to the next task in this chat. Default follows the main model's effort in Settings."
+desk_tool_added:
+  text: "Added to “{title}”"
+  args: { title: text }
+desk_tool_answered:
+  text: "Answered “{title}”"
+  args: { title: text }
+desk_tool_cancelled:
+  text: "Cancelled “{title}”"
+  args: { title: text }
+desk_reply_failed:
+  text: "Couldn’t reply just now. Say it again?"
+desk_thinking:
+  text: "Thinking"
+desk_phase_running:
+  text: "On it"
+desk_phase_queued:
+  text: "Queued"
+desk_phase_queued_at:
+  text: "Queued · #{place}"
+  args: { place: number }
+desk_phase_needs_you:
+  text: "Needs you"
+desk_phase_done:
+  text: "Done"
+desk_phase_failed:
+  text: "Didn’t work out"
+desk_phase_cancelled:
+  text: "Cancelled"
+desk_tray_expand:
+  text: "Show tasks"
+desk_tray_collapse:
+  text: "Hide tasks"
+time_yesterday:
+  text: "Yesterday {time}"
+  args: { time: text }
+desk_need_choose:
+  text: "Pick one · {question}"
+  args: { question: text }
+desk_need_answer:
+  text: "Needs your answer · {question}"
+  args: { question: text }
+desk_need_takeover:
+  text: "Take over · {title}"
+  args: { title: text }
+desk_need_handle:
+  text: "Needs you · {title}"
+  args: { title: text }
+desk_need_choose_foot:
+  text: "None of these? Type below or hold to talk."
+desk_need_answer_foot:
+  text: "Type below or hold to talk."
+desk_need_takeover_foot:
+  text: "Once you’ve tapped through on the screen, I’ll carry on."
+desk_need_stop:
+  text: "Stop this task"
+desk_tray_stop:
+  text: "Stop"
+menu_tasks:
+  text: "Tasks in this chat"
+desk_tasks_empty:
+  text: "No tasks have been handed off in this chat yet."
+desk_card_earlier:
+  text: "{count} earlier steps"
+  args: { count: number }
+desk_card_detail:
+  text: "See process ›"
+desk_pill_many:
+  text: "{count} in progress"
+  args: { count: number }
+desk_pill_waiting:
+  text: "· {count} need you"
+  args: { count: number }
+desk_card_preparing:
+  text: "Getting ready"
+dev_device_files:
+  text: "Import device files"
+device_browser_title:
+  text: "Device files"
+device_browser_roots:
+  text: "Authorized folders"
+device_browser_retry:
+  text: "Could not load files"
+device_browser_empty:
+  text: "This folder is empty"
+device_browser_more:
+  text: "Load more"
+device_browser_add:
+  text: "Add selected ({count})"
+  args: { count: number }
+device_browser_cancel:
+  text: "Cancel"
+device_browser_history:
+  text: "Conversation imports"
+device_browser_show_files:
+  text: "Browse files"
+device_browser_history_hint:
+  text: "Import history; copies may have been removed. Open the file library to view files."
+device_browser_search:
+  text: "Search files"
+device_browser_truncated:
+  text: "Results may be incomplete. Search a specific folder to include remote files."
+device_browser_manage:
+  text: "Manage folders"
+device_browser_no_folders:
+  text: "Add a folder to browse and attach files from your device."
+device_browser_no_history:
+  text: "No imports in this conversation yet"
+device_browser_partial:
+  text: "Some items may be missing."
+device_browser_download:
+  text: "Top-level files only"
+device_dirs_title:
+  text: "Folder access"
+device_dirs_group:
+  text: "Folders Ezer can read"
+device_dirs_folder:
+  text: "Device folders"
+device_dirs_add:
+  text: "Add folder"
+device_dirs_available:
+  text: "Read only"
+device_dirs_description:
+  text: "Folder description"
+device_dirs_download:
+  text: "Read files in Download"
+device_dirs_download_note:
+  text: "Ezer can read files saved directly in Download. Subfolders are excluded. Requires the built-in helper."
+device_dirs_disconnected:
+  text: "Unavailable until the built-in helper connects"
+device_dirs_unreadable:
+  text: "Can't read"
+device_dirs_repick:
+  text: "Choose again"
+device_dirs_remove:
+  text: "Remove"
+device_dirs_save:
+  text: "Save"
+device_dirs_cancel:
+  text: "Cancel"
+device_dirs_footer:
+  text: "Choose folders for Ezer to browse and search. With write access, Ezer can also save text files there."
+device_dirs_write_failed:
+  text: "Could not save folder settings. Restart the app and try again."
+device_dirs_internal:
+  text: "Internal storage"
+device_dirs_remove_hint:
+  text: "Remove Ezer’s access to this folder? Files you already imported will still be available."
+device_dirs_allow_write:
+  text: "Allow writing"
+device_dirs_provider_read_only:
+  text: "The system only allows read access to this folder."
+export_conversation:
+  text: "Export conversation"
+file_library_search:
+  text: "Search file names"
+file_library_all:
+  text: "All conversations"
+file_library_current:
+  text: "Current conversation"
+file_library_sources:
+  text: "All sources"
+file_library_input:
+  text: "Attachments"
+file_library_output:
+  text: "Created files"
+file_library_loading:
+  text: "Loading files…"
+file_library_empty:
+  text: "No files found"
+file_library_missing:
+  text: "Unavailable"
+file_library_share:
+  text: "Share"
+file_library_add:
+  text: "Add to draft"
+file_library_choose:
+  text: "Choose a conversation"
+file_library_new:
+  text: "New conversation"
+file_library_error:
+  text: "Could not access this file"
+file_library_retry:
+  text: "Retry"
+file_library_partial:
+  text: "Some conversations could not be read."
+file_library_unknown_time:
+  text: "Time unknown"
+file_library_draft_saved:
+  text: "Added to the selected conversation’s draft. Switch to that conversation when it is available."
+file_library_load_failed:
+  text: "Could not load files."
+file_library_select:
+  text: "Select"
+file_library_selected_count:
+  text: "{count} selected"
+  args: { count: number }
+file_library_select_all:
+  text: "Select all"
+file_library_select_none:
+  text: "Clear selection"
+file_library_add_selected:
+  text: "Add to draft ({count})"
+  args: { count: number }
+file_library_adding:
+  text: "Adding {done} of {total}…"
+  args: { done: number, total: number }
+file_library_batch_title:
+  text: "Add to draft"
+file_library_batch_summary:
+  text: "Added {added} · Already in draft {already} · Not added {failed}"
+  args: { added: number, already: number, failed: number }
+file_library_batch_failed_names:
+  text: "Could not add: {files}"
+  args: { files: text }
+file_library_view_draft:
+  text: "View draft"
+file_library_keep_selecting:
+  text: "Keep selecting"
+file_library_target_unavailable:
+  text: "This conversation cannot take files right now."
+file_library_sharing:
+  text: "Preparing {done} of {total}…"
+  args: { done: number, total: number }
+file_library_share_summary:
+  text: "Shared {shared} · Could not share {failed}"
+  args: { shared: number, failed: number }
+file_library_share_failed_names:
+  text: "Could not share: {files}"
+  args: { files: text }
+file_library_file_count:
+  text: "{count} files"
+  args: { count: number }
+file_library_select_title:
+  text: "Select files"
+file_library_preview:
+  text: "Preview"
+file_library_open_in_chat:
+  text: "Show in chat"
+file_library_open_failed:
+  text: "Could not open this conversation"
+file_library_type_all:
+  text: "All file types"
+file_library_type_image:
+  text: "Images"
+file_library_type_pdf:
+  text: "PDFs"
+file_library_type_audio:
+  text: "Audio"
+file_library_type_video:
+  text: "Video"
+file_library_type_other:
+  text: "Other files"
+file_library_none:
+  text: "No files yet"
+folder_grant_writable:
+  text: "Read and write"
+folder_grant_error:
+  text: "Could not access the folder. Choose a readable folder and try again."
+take_a_look:
+  text: "Take a look"
+restore:
+  text: "Restore"
+miniapp_import_card:
+  text: "Import as mini app"
+miniapp_import_card_failed:
+  text: "Couldn't read this file"
+screen_control_hint:
+  text: "Ezer controls · Tap to take over"
+screen_control_wait:
+  text: "Waiting for the current action to finish…"
+screen_control_active:
+  text: "You control · Tap to hand back"
+screen_control_failed:
+  text: "Control is unavailable or the screen changed. Please try again."
+screen_control_resume:
+  text: "Continue Ezer"
+screen_control_start:
+  text: "Take control"
+screen_control_text:
+  text: "Text for the focused field"
+screen_control_send_text:
+  text: "Enter text"
+screen_resize_panes:
+  text: "Resize panes"
+settings_attachment_file_limit_mb_n:
+  text: "{count, plural, one {# MB} other {# MB}}"
+screens_preview:
+  text: "Show the live screen"
+screens_hide_preview:
+  text: "Hide the live screen"
+screens_waiting:
+  text: "Waiting"
+usage_allowance_loading:
+  text: "Checking allowance…"
+usage_allowance_unavailable:
+  text: "Temporarily unavailable"
+usage_allowance_self_hosted:
+  text: "Self-hosted connection"
+usage_allowance_unsupported:
+  text: "Allowance lookup unavailable for this connection"
+usage_title:
+  text: "Conversation usage and context"
+cache_rate:
+  text: "Input cache hit rate"
+cache_coverage:
+  text: "{cached} cached out of {total} input tokens with cache reports"
+  args: { cached: text, total: text }
+request_context:
+  text: "Latest main model request"
+no_context:
+  text: "No context breakdown recorded yet."
+request_size:
+  text: "{model} · Step {step} · Estimated {tokens} / {most} tokens"
+  args: { model: text, step: number, tokens: text, most: text }
+context_instructions:
+  text: "System prompt and tool definitions"
+context_dialogue:
+  text: "Conversation history"
+context_references:
+  text: "Memory, knowledge and skills"
+context_tools:
+  text: "Tool calls, results and images"
+context_runtime:
+  text: "Runtime state and notices"
+voice_placeholder_idle:
+  text: "Type, or hold to talk"
+voice_placeholder_busy:
+  text: "Type to the task, or hold to talk"
+voice_placeholder_answer:
+  text: "Type your answer, or hold to talk"
+voice_hold_to_talk:
+  text: "Hold to talk"
+voicecall_log_start:
+  text: "Voice call · {time}"
+  args: { time: text }
+voicecall_log_end:
+  text: "Call ended · {duration}"
+  args: { duration: text }
+voicecall_log_end_idle:
+  text: "Call ended · {duration} · went quiet"
+  args: { duration: text }
+voicecall_log_silent:
+  text: "Voice call · {duration} · nothing said"
+  args: { duration: text }
+voicecall_log_live:
+  text: "On a call"
+voicecall_records:
+  text: "Voice chat history"
+voicecall_records_hint:
+  text: "Tap one to see it in the chat"
+voicecall_records_empty:
+  text: "No voice chats in this conversation yet"
+voicecall_records_silent:
+  text: "Nothing said"
+voicecall_settings:
+  text: "Voice chat settings"
+kept_row_detail:
+  text: "{site} · closes in {time}"
+  args: { site: text, time: text }
+kept_row_title:
+  text: "This page keeps running in the background"
+kept_row_close:
+  text: "Close"
+kept_chat_sub:
+  text: "1 web page running in the background"

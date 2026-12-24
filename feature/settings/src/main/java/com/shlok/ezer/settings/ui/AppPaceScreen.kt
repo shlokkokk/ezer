@@ -30,12 +30,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.cap.phone.a11y.launchableApps
 import com.shlok.ezer.core.cap.phone.OperatingPace
 import com.shlok.ezer.ui.components.LazyPage
@@ -64,6 +61,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicReference
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.settings
 
 internal data class AppPaceItem(
     val packageName: String,
@@ -155,10 +155,10 @@ fun AppPaceScreen(
         current?.let { appPaceGroups(apps, it, pinned, search) } ?: (emptyList<AppPaceItem>() to emptyList())
     }
     val globalName = paceName(global)
-    val followName = stringResource(R.string.settings_pace_follow_global)
+    val followName = S.settings.paceFollowGlobal
 
-    LazyPage(stringResource(R.string.settings_pace), onBack, state) {
-        label("global") { stringResource(R.string.settings_pace_all_apps) }
+    LazyPage(S.settings.pace, onBack, state) {
+        label("global") { S.settings.paceAllApps }
         card("global") {
             OperatingPace.entries.forEach { p ->
                 row(p.name) { first ->
@@ -167,27 +167,27 @@ fun AppPaceScreen(
                 }
             }
         }
-        label("per-app") { stringResource(R.string.settings_pace_per_app) }
+        label("per-app") { S.settings.pacePerApp }
         item(key = "search", contentType = 3) {
             Column {
-            Text(stringResource(R.string.settings_pace_per_app_sub), Modifier.padding(start = 4.dp, bottom = 8.dp), style = EzerType.Caption, color = EzerTheme.colors.ink3)
+            Text(S.settings.pacePerAppSub, Modifier.padding(start = 4.dp, bottom = 8.dp), style = EzerType.Caption, color = EzerTheme.colors.ink3)
             SearchField(
-                search, { search = it }, stringResource(R.string.settings_pace_per_app_search),
+                search, { search = it }, S.settings.pacePerAppSearch,
                 Modifier.testTag("app-pace-search"),
             )
             Spacer(Modifier.height(12.dp))
             }
         }
         if (current == null) {
-            item(key = "loading") { LoadingNote(stringResource(R.string.appaccess_loading), Modifier.testTag("app-pace-loading")) }
+            item(key = "loading") { LoadingNote(S.settings.appaccessLoading, Modifier.testTag("app-pace-loading")) }
             return@LazyPage
         }
         if (custom.isNotEmpty()) {
-            label("custom") { "${stringResource(R.string.settings_pace_per_app_custom)} · ${custom.size}" }
+            label("custom") { "${S.settings.pacePerAppCustom} · ${custom.size}" }
             card("custom") { custom.forEach { item -> row(item.packageName) { first -> AppPaceRow(item, item.pace?.let { paceName(it) } ?: followName, first) { editing = item } } } }
         }
         if (others.isNotEmpty()) {
-            label("others") { stringResource(R.string.settings_pace_per_app_others, globalName) }
+            label("others") { S.settings.pacePerAppOthers(pace = globalName) }
             card("others") { others.forEach { item -> row(item.packageName) { first -> AppPaceRow(item, item.pace?.let { paceName(it) } ?: followName, first) { editing = item } } } }
         }
     }
@@ -258,7 +258,7 @@ private fun AppPaceEditDialog(
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.fillMaxWidth().clip(EzerShapes.Button).background(c.fill)) {
                     RadioRow(
-                        title = stringResource(R.string.settings_pace_follow_global_now, globalName),
+                        title = S.settings.paceFollowGlobalNow(pace = globalName),
                         selected = current == null,
                         onClick = { onSelect(null) },
                         first = true,
@@ -278,35 +278,29 @@ private fun AppPaceEditDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.testTag("app-pace-edit-cancel")) {
-                Text(stringResource(DesignR.string.cancel))
+                Text(S.design.cancel)
             }
         },
     )
 }
 
 @Composable
-internal fun paceName(p: OperatingPace): String = stringResource(
-    when (p) {
-        OperatingPace.FAST -> R.string.settings_pace_fast_short
-        OperatingPace.STANDARD -> R.string.settings_pace_standard
-        OperatingPace.HUMAN -> R.string.settings_pace_human
-    },
-)
+internal fun paceName(p: OperatingPace): String = (when (p) {
+        OperatingPace.FAST -> S.settings.paceFastShort
+        OperatingPace.STANDARD -> S.settings.paceStandard
+        OperatingPace.HUMAN -> S.settings.paceHuman
+    })
 
 @Composable
-private fun paceLabel(p: OperatingPace): String = stringResource(
-    when (p) {
-        OperatingPace.FAST -> R.string.settings_pace_fast
-        OperatingPace.STANDARD -> R.string.settings_pace_standard
-        OperatingPace.HUMAN -> R.string.settings_pace_human
-    },
-)
+private fun paceLabel(p: OperatingPace): String = (when (p) {
+        OperatingPace.FAST -> S.settings.paceFast
+        OperatingPace.STANDARD -> S.settings.paceStandard
+        OperatingPace.HUMAN -> S.settings.paceHuman
+    })
 
 @Composable
-private fun paceDetail(p: OperatingPace): String = stringResource(
-    when (p) {
-        OperatingPace.FAST -> R.string.settings_pace_fast_detail
-        OperatingPace.STANDARD -> R.string.settings_pace_standard_detail
-        OperatingPace.HUMAN -> R.string.settings_pace_human_detail
-    },
-)
+private fun paceDetail(p: OperatingPace): String = (when (p) {
+        OperatingPace.FAST -> S.settings.paceFastDetail
+        OperatingPace.STANDARD -> S.settings.paceStandardDetail
+        OperatingPace.HUMAN -> S.settings.paceHumanDetail
+    })

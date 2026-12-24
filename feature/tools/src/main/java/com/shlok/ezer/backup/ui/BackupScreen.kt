@@ -26,12 +26,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import com.shlok.ezer.feature.tools.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.backup.BackupImportMode
 import com.shlok.ezer.backup.BackupManifest
 import com.shlok.ezer.ui.components.EzerDialog
@@ -44,6 +41,9 @@ import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import java.time.LocalDate
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.tools
 
 /**
  * Backup & data: export everything to a plain ZIP file, or restore from one.
@@ -73,10 +73,10 @@ fun BackupScreen(onBack: () -> Unit, clearWebData: suspend () -> Unit) {
         if (uri != null) vm.importBackup(uri, BackupImportMode.UNCONFIRMED)
     }
 
-    PageScaffold(stringResource(DesignR.string.backup_title), onBack) {
-        GroupCard(note = stringResource(R.string.backup_restart_note)) {
+    PageScaffold(S.design.backupTitle, onBack) {
+        GroupCard(note = S.tools.backupRestartNote) {
             ListRow(
-                EzerIcons.Share, stringResource(R.string.backup_export), stringResource(R.string.backup_export_sub),
+                EzerIcons.Share, S.tools.backupExport, S.tools.backupExportSub,
                 first = true, onClick = {
                     if (!ui.isBusy) {
                         val name = "ezer-backup-${com.shlok.ezer.platform.AppInfo.of(context).versionName}-${LocalDate.now()}.zip"
@@ -85,10 +85,10 @@ fun BackupScreen(onBack: () -> Unit, clearWebData: suspend () -> Unit) {
                 },
             ) { RowChevron() }
             ListRow(
-                EzerIcons.Download, stringResource(R.string.backup_import),
+                EzerIcons.Download, S.tools.backupImport,
                 onClick = { if (!ui.isBusy) importLauncher.launch(arrayOf("application/zip")) },
             ) { RowChevron() }
-            ListRow(EzerIcons.Info, stringResource(R.string.backup_included_label), onClick = { showContents = true }) { RowChevron() }
+            ListRow(EzerIcons.Info, S.tools.backupIncludedLabel, onClick = { showContents = true }) { RowChevron() }
         }
 
         val sizeSpring = remember { spring<IntSize>(dampingRatio = 0.8f, stiffness = 380f) }
@@ -127,29 +127,29 @@ fun BackupScreen(onBack: () -> Unit, clearWebData: suspend () -> Unit) {
     if (showContents) {
         EzerDialog(
             onDismissRequest = { showContents = false },
-            title = { Text(stringResource(R.string.backup_included_label)) },
+            title = { Text(S.tools.backupIncludedLabel) },
             text = {
-                Text(stringResource(R.string.backup_included_body) + "\n\n" + stringResource(R.string.backup_excluded_body))
+                Text(S.tools.backupIncludedBody + "\n\n" + S.tools.backupExcludedBody)
             },
-            confirmButton = { TextButton({ showContents = false }) { Text(stringResource(DesignR.string.ok_got_it)) } },
+            confirmButton = { TextButton({ showContents = false }) { Text(S.design.okGotIt) } },
         )
     }
 
     ui.pendingImport?.let { pending ->
         val replaceAll = pending.mode == BackupImportMode.REPLACE_ALL
-        val title = if (replaceAll) R.string.backup_import_confirm_title else R.string.backup_overwrite_confirm_title
-        val body = if (replaceAll) R.string.backup_import_confirm_body else R.string.backup_overwrite_confirm_body
-        val action = if (replaceAll) R.string.backup_replace else R.string.backup_overwrite
+        val title = if (replaceAll) S.tools.backupImportConfirmTitle else S.tools.backupOverwriteConfirmTitle
+        val body = if (replaceAll) S.tools.backupImportConfirmBody else S.tools.backupOverwriteConfirmBody
+        val action = if (replaceAll) S.tools.backupReplace else S.tools.backupOverwrite
         EzerDialog(
             onDismissRequest = vm::dismissPendingImport,
-            title = { Text(stringResource(title)) },
-            text = { Text(stringResource(body)) },
+            title = { Text(title) },
+            text = { Text(body) },
             confirmButton = {
-                TextButton(vm::confirmPendingImport) { Text(stringResource(action)) }
+                TextButton(vm::confirmPendingImport) { Text(action) }
             },
             dismissButton = {
                 TextButton(vm::dismissPendingImport) {
-                    Text(stringResource(DesignR.string.cancel))
+                    Text(S.design.cancel)
                 }
             },
         )
@@ -158,13 +158,11 @@ fun BackupScreen(onBack: () -> Unit, clearWebData: suspend () -> Unit) {
 
 @Composable
 private fun BackupProgressCard(operation: BackupOperation) {
-    val title = stringResource(
-        if (operation == BackupOperation.EXPORT) R.string.backup_exporting else R.string.backup_importing,
-    )
+    val title = (if (operation == BackupOperation.EXPORT) S.tools.backupExporting else S.tools.backupImporting)
     StateCard(
         icon = if (operation == BackupOperation.EXPORT) EzerIcons.Share else EzerIcons.Download,
         title = title,
-        subtitle = stringResource(R.string.backup_working_sub),
+        subtitle = S.tools.backupWorkingSub,
         tone = TileTone.Neutral,
         trailing = {
             CircularProgressIndicator(
@@ -188,7 +186,7 @@ private fun BackupNoticeCard(notice: BackupNotice, onDismiss: () -> Unit) {
             IconButton(onClick = onDismiss) {
                 Icon(
                     imageVector = EzerIcons.Close,
-                    contentDescription = stringResource(R.string.backup_dismiss),
+                    contentDescription = S.tools.backupDismiss,
                     modifier = Modifier.size(18.dp),
                     tint = EzerTheme.colors.ink3,
                 )
@@ -201,26 +199,26 @@ private fun BackupNoticeCard(notice: BackupNotice, onDismiss: () -> Unit) {
 private fun noticeText(kind: BackupNoticeKind): Pair<String, String> = when (kind) {
     is BackupNoticeKind.Exported -> {
         val detail = if (kind.skipped > 0) {
-            stringResource(R.string.backup_exported_skipped, kind.count, kind.skipped)
+            S.tools.backupExportedSkipped(count = kind.count, skipped = kind.skipped)
         } else {
-            stringResource(R.string.backup_exported, kind.count)
+            S.tools.backupExported(count = kind.count)
         }
-        stringResource(R.string.backup_exported_title) to detail
+        S.tools.backupExportedTitle to detail
     }
     is BackupNoticeKind.ExportTooLarge -> {
-        stringResource(R.string.backup_too_large_title) to stringResource(R.string.backup_export_too_large, kind.limitMb)
+        S.tools.backupTooLargeTitle to S.tools.backupExportTooLarge(most = kind.limitMb)
     }
     BackupNoticeKind.ExportFailed -> {
-        stringResource(R.string.backup_export_failed_title) to stringResource(R.string.backup_export_failed)
+        S.tools.backupExportFailedTitle to S.tools.backupExportFailed
     }
     is BackupNoticeKind.ImportTooLarge -> {
-        stringResource(R.string.backup_too_large_title) to stringResource(R.string.backup_import_too_large, kind.limitMb)
+        S.tools.backupTooLargeTitle to S.tools.backupImportTooLarge(most = kind.limitMb)
     }
     BackupNoticeKind.ImportFromNewerApp -> {
-        stringResource(R.string.backup_from_newer_app_title) to stringResource(R.string.backup_from_newer_app)
+        S.tools.backupFromNewerAppTitle to S.tools.backupFromNewerApp
     }
     is BackupNoticeKind.ImportFailed -> {
-        stringResource(R.string.backup_import_failed_title) to (kind.detail ?: stringResource(R.string.backup_import_failed))
+        S.tools.backupImportFailedTitle to (kind.detail ?: S.tools.backupImportFailed)
     }
 }
 
@@ -237,16 +235,16 @@ fun BackupRestoredDialog(manifest: BackupManifest, onCloseApp: () -> Unit) {
     EzerDialog(
         onDismissRequest = {},
         properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
-        title = { Text(stringResource(R.string.backup_imported_title)) },
+        title = { Text(S.tools.backupImportedTitle) },
         text = {
             Column {
-                Text(stringResource(R.string.backup_imported_body, manifest.entries.size))
+                Text(S.tools.backupImportedBody(count = manifest.entries.size))
                 Spacer(Modifier.height(8.dp))
-                Text(stringResource(R.string.backup_after_import_body))
+                Text(S.tools.backupAfterImportBody)
             }
         },
         confirmButton = {
-            TextButton(onCloseApp) { Text(stringResource(R.string.backup_close_app)) }
+            TextButton(onCloseApp) { Text(S.tools.backupCloseApp) }
         },
     )
 }

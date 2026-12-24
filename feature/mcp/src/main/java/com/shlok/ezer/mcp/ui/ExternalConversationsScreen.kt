@@ -4,8 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import com.shlok.ezer.feature.mcp.R
 import com.shlok.ezer.chat.ChatTitleFormat
 import com.shlok.ezer.chat.ConversationSummary
 import com.shlok.ezer.i18n.conversationTime
@@ -13,6 +11,8 @@ import com.shlok.ezer.chat.originLabel
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.PageScaffold
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.mcp
 
 @Composable
 internal fun ExternalConversationsScreen(
@@ -22,9 +22,9 @@ internal fun ExternalConversationsScreen(
 ) {
     BackHandler(onBack = onBack)
     val now = System.currentTimeMillis()
-    PageScaffold(stringResource(R.string.mcp_external_title), onBack) {
-        GroupCard(Modifier.testTag("external-conversations"), note = stringResource(R.string.mcp_external_foot)) {
-            if (conversations.isEmpty()) ListRow(null, stringResource(R.string.mcp_external_empty), first = true)
+    PageScaffold(S.mcp.externalTitle, onBack) {
+        GroupCard(Modifier.testTag("external-conversations"), note = S.mcp.externalFoot) {
+            if (conversations.isEmpty()) ListRow(null, S.mcp.externalEmpty, first = true)
             conversations.forEachIndexed { i, s ->
                 val sub = listOfNotNull(originLabel(s.origin), s.updatedAt.takeIf { it != 0L }?.let { conversationTime(it, now) }).joinToString(" · ")
                 ListRow(

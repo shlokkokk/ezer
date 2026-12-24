@@ -1,0 +1,398 @@
+channel_attention:
+  text: "Needs you"
+takeover_title_reason:
+  text: "Needs you: {reason}"
+  args: { reason: text }
+takeover_reason_access_blocked:
+  text: "Security check"
+takeover_handed_over_hint:
+  text: "The app is now on your main screen. Tap “Done” when you're finished; if you've already done the whole thing yourself, tap “I did it myself”."
+takeover_web_busy:
+  text: "A website sign-in is open in Settings. Tap “Done” there first, then tap “I’ll handle it”."
+takeover_move_to_main_failed:
+  text: "Couldn’t move the app to the main screen. Tap “I’ll handle it” to try again."
+takeover_move_back_failed:
+  text: "Couldn’t move the app back to Ezer’s screen. Try again."
+action_take_over:
+  text: "I’ll handle it"
+action_skip:
+  text: "Skip"
+input_title:
+  text: "Needs your answer"
+no_answer_note:
+  text: "If there’s no answer within {minutes} min, Ezer will go on without one."
+  args: { minutes: number }
+input_too_late:
+  text: "Too late: after {minutes} min Ezer went on without an answer."
+  args: { minutes: number }
+action_approve:
+  text: "Approve"
+action_decline:
+  text: "Decline"
+confirmation_locked_hint:
+  text: "Unlock to see the recipient and content"
+action_reply:
+  text: "Reply"
+reply_hint:
+  text: "Type your answer"
+channel_stop_reply:
+  text: "Stopped {count} task(s) in this chat."
+  args: { count: number }
+channel_stop_none:
+  text: "No task is running or queued in this chat."
+chat_waiting_for_you:
+  text: "Waiting for you"
+chat_paused:
+  text: "Paused"
+chat_queued:
+  text: "Queued"
+chat_continue:
+  text: "Continue"
+chat_stop:
+  text: "Stop"
+chat_wait_answer:
+  text: "Waiting for your answer"
+chat_wait_approval:
+  text: "Waiting for your OK"
+confirm_allow_task:
+  text: "Allow for this task"
+device_local_unlock_failed:
+  text: "The task couldn’t wake or unlock the phone. Unlock it yourself, or check “Wake and unlock” and the saved screen-lock credential under Settings › Phone control."
+device_unlock_keys_refused:
+  text: "The task reached the screen-lock PIN or password, but Android refused Ezer’s key presses, so nothing was typed. This doesn’t count as a wrong attempt; the next task will try again. {hint}"
+  args: { hint: text }
+device_local_unlock_paused:
+  text: "Automatic unlock is paused. To resume it, save the screen-lock credential again under Settings › Phone control."
+channel_confirm_ask:
+  text: "Ezer needs your OK first: {action}\nReply 1 to go ahead; any other reply, or no reply, means no."
+  args: { action: text }
+trigger_reminder:
+  text: "Ezer reminder"
+trigger_not_started_body:
+  text: "A scheduled task couldn’t start. Check it on the Scheduled tasks page and run it again."
+trigger_start_failed:
+  text: "Failed to start"
+trigger_not_started:
+  text: "Scheduled task didn’t start"
+trigger_interrupted_body:
+  text: "A scheduled task was interrupted and its result can’t be confirmed. Check what actually happened first; Ezer won’t repeat it automatically."
+trigger_unconfirmed:
+  text: "Scheduled task result needs checking"
+trigger_alarm_title:
+  text: "Scheduled tasks need the “Alarms & reminders” permission"
+trigger_alarm_body:
+  text: "Without it, scheduled tasks may run late or not at all. Tap here to turn it on."
+trigger_deleted:
+  text: "The scheduled task was deleted"
+trigger_busy:
+  text: "This task is still running"
+relock_guard_title:
+  text: "Task unlocked the phone"
+relock_guard_body:
+  text: "Ezer will lock the phone again when the task finishes. If Ezer stops unexpectedly, check that the phone is locked."
+relock_failed_title:
+  text: "Phone may still be unlocked"
+relock_failed_body:
+  text: "Ezer could not confirm that the phone was locked again. Please check and lock it yourself."
+unlock_recovery_title:
+  text: "Unlock to continue the task"
+unlock_recovery_body:
+  text: "The phone locked during the task and automatic unlock did not work. Unlock it yourself and the task will go on."
+mcp_servers_run_failed:
+  text: "MCP servers unavailable: {servers}"
+  args: { servers: text }
+channel_progress:
+  text: "Task progress"
+channel_computer:
+  text: "Computer connection"
+channel_result:
+  text: "Task results"
+notif_result_title:
+  text: "Ezer task result"
+parallel_needs_14:
+  text: "Operating the phone for several tasks at once needs Android 14 or later"
+parallel_low_ram:
+  text: "This phone has little memory, so it operates one app at a time"
+skill_suspended:
+  text: "This skill hasn’t been working lately, so it’s paused: {skill}"
+  args: { skill: text }
+skill_verified:
+  text: "Skill worked, now in regular use: {skill}"
+  args: { skill: text }
+recovered_result:
+  text: "Recovered task result"
+recover_delivery_failed:
+  text: "The last task finished, but its result notification failed. Check the chat."
+recover_maybe_delivered:
+  text: "The last result may already have been delivered. Check the chat first to avoid doing it twice."
+recover_images_failed:
+  text: "{count, plural, one {The last task’s text result was delivered, but # image couldn’t be sent. Check the chat.} other {The last task’s text result was delivered, but # images couldn’t be sent. Check the chat.}}"
+recover_interrupted_turn:
+  text: "The task was interrupted. You can start it again."
+recover_interrupted:
+  text: "{task}: interrupted, you can restart it in the chat"
+  args: { task: text }
+gate_pick_app:
+  text: "“{app}” is asking which one to use. Please choose on screen"
+  args: { app: text }
+gate_pick_system:
+  text: "The system is asking which one to use. Please choose on screen"
+gate_finish_app:
+  text: "“{app}” needs you on screen. Tap Continue when done"
+  args: { app: text }
+gate_finish_unknown:
+  text: "The app just opened needs you on screen. Tap Continue when done"
+gate_moved_away:
+  text: "You opened this app. Tap Continue when you’re done"
+gate_moved_away_gave_up:
+  text: "You opened this app. Nobody tapped Continue for {minutes} minutes, so the task stopped."
+  args: { minutes: number }
+gate_move_back_failed:
+  text: "Couldn’t move the app back to Ezer’s screen. Tap Continue to retry"
+gate_shell_down:
+  text: "Phone control disconnected. Tap Continue once it reconnects (or fix it in Settings)"
+fail_no_main_model:
+  text: "No usable main model yet. Add a model with tool calling in Settings."
+fail_model_untested:
+  text: "The main model hasn’t passed a test on {model} yet. Go to Settings › Model › {model} and tap “Test again” to check it."
+  args: { model: text }
+fail_no_web:
+  text: "Web isn’t available on this device, so the condition check can’t run"
+waiting_display:
+  text: "Queued: starts after the other task finishes"
+waiting_seat:
+  text: "Waiting for “{title}” to finish with the phone"
+  args: { title: text }
+waiting_seat_other:
+  text: "Waiting for another task to finish with the phone"
+no_phone_helper:
+  text: "Phone control isn’t ready. Finish “Set up phone control” in Ezer. Web and file tasks aren’t affected."
+error:
+  text: "Task error: {reason}"
+  args: { reason: text }
+app_blocked:
+  text: "“{app}” is disabled, so Ezer can’t read or operate it. Allow it in Settings › Phone control › App access and try again."
+  args: { app: text }
+app_this_app:
+  text: "This app"
+app_protected:
+  text: "This screen needs you to handle it yourself; Ezer can’t automate it."
+app_unverified:
+  text: "Couldn’t confirm which app is in front, so nothing more was done. Try again, or open the target app first."
+condition_interrupted:
+  text: "Condition check interrupted"
+check_unfinished:
+  text: "Scheduled check didn’t finish: {reason}"
+  args: { reason: text }
+may_make_sound:
+  text: "This app may make sound"
+notif_title:
+  text: "Ezer: {task}"
+  args: { task: text }
+active:
+  text: "{active, plural, one {# task running} other {# tasks running}}"
+behind:
+  text: "{behind, plural, one {# more task needs you} other {# more tasks need you}}"
+interrupted:
+  text: "The task was interrupted. You can start it again"
+takeover_queued:
+  text: "Finish the other task’s takeover first, then this one"
+too_old:
+  text: "Phone app control needs Android 12 or later. Chat, web and sandbox tasks are still available."
+shell_died:
+  text: "The phone control helper disconnected and the virtual screen closed. Try again once it reconnects."
+running:
+  text: "Running"
+chip_thinking:
+  text: "Thinking"
+chip_take_over:
+  text: "Take over"
+channel_task_accepted:
+  text: "Ezer is thinking…"
+step_note:
+  text: "Step {step}: {note}"
+  args: { step: number, note: text }
+wait_unlock:
+  text: "Waiting for unlock"
+wait_unlock_body:
+  text: "Will continue once you unlock your phone"
+done:
+  text: "Task done"
+reason:
+  text: "Reason: {reason}"
+  args: { reason: text }
+not_done:
+  text: "Task not finished"
+stopped:
+  text: "Task stopped"
+stopped_body:
+  text: "You stopped this task"
+gate_user_on_page:
+  text: "You’re using the page, so Ezer paused"
+no_phone_helper_usb:
+  text: "The phone helper has stopped (usually after a phone restart). Open Ezer and run the USB start command again; you can copy it in “Set up phone control”. Web and file tasks aren’t affected."
+screens_needs_you:
+  text: "Needs you"
+trigger_failed_streak:
+  text: "Scheduled task failed {count} times in a row"
+  args: { count: number }
+trigger_failed_streak_hint:
+  text: "You can pause or change this plan on the Scheduled tasks page."
+no_phone_helper_shizuku:
+  text: "Phone control isn’t ready. Start Shizuku and grant Ezer permission (or check Phone control in Settings). Web and file tasks aren’t affected."
+video_submitted:
+  text: "Video job submitted"
+video_queued:
+  text: "Video job queued"
+video_running:
+  text: "Generating video…"
+skill_learned_trial:
+  text: "Ezer learned a skill, now on trial: {description}"
+  args: { description: text }
+model_rate_limited:
+  text: "The model service is rate limiting requests, even after retrying. Please try again later or check your account’s rate limits."
+fail_step_limit:
+  text: "Reached the {most}-step limit; the task is not finished."
+  args: { most: number }
+fail_closeout_no_result:
+  text: "The task’s progress was complete, but the model did not give a result."
+fail_no_new_data:
+  text: "No new data was read {count} times in a row, so the task stopped."
+  args: { count: number }
+fail_no_answer:
+  text: "The model stopped working without giving an answer."
+fail_tool_call_as_text:
+  text: "The server did not recognize the model’s tool call and returned it as plain text, so it could not run."
+fail_model_exception:
+  text: "The model call failed: {detail}"
+  args: { detail: text }
+fail_guard_stop:
+  text: "Stopped safely ({code}): {reason}."
+  args: { code: text, reason: text }
+fail_guard_circling:
+  text: "kept coming back to the same few screens without getting anywhere new"
+fail_guard_unresponsive:
+  text: "the controls on this screen can’t be read and taps and swipes have no effect; this app may not respond to Ezer’s automation"
+fail_guard_no_progress:
+  text: "the screen did not change after several actions"
+fail_guard_read_loop:
+  text: "the page did not change and repeated reading did not find what was needed"
+fail_guard_failures:
+  text: "actions kept failing"
+fail_guard_sandbox_loop:
+  text: "the same command kept failing when repeated unchanged"
+fail_auth:
+  text: "The model service rejected the request: the API key is invalid or lacks permission. Check in Settings that the API key is correct and allowed to use this model."
+fail_illegal_header:
+  text: "The API key contains characters that can’t be used. In Settings › Model, paste only the key itself, without notes, line breaks or emoji."
+fail_quota:
+  text: "The model account’s quota is used up. Check the balance or plan of your provider account."
+fail_proactive_budget:
+  text: "Proactive features reached today’s budget. It resets automatically when the local date changes."
+fail_check_generic:
+  text: "Check the model name and Base URL in Settings › Model."
+fail_check_named:
+  text: "In Settings › Model, check the model name (use the full model ID; for Gemini it looks like gemini-flash-latest) or switch to the matching preset."
+fail_not_found_said_named:
+  text: "Calling model “{model}”, the server replied: {detail}. The model name may be wrong, or the service may be temporarily unavailable. {check}"
+  args: { model: text, detail: text, check: text }
+fail_not_found_said:
+  text: "The server replied: {detail}. The model name may be wrong, or the service may be temporarily unavailable. {check}"
+  args: { detail: text, check: text }
+fail_not_found_generic:
+  text: "Model not found. {check}"
+  args: { check: text }
+fail_not_found_named:
+  text: "Model “{model}” does not exist at this provider. {check}"
+  args: { model: text, check: text }
+fail_current_model:
+  text: "the current model"
+fail_not_available:
+  text: "This account has not enabled or has no access to model “{model}”. Choose another model in Settings › Model, or enable it in the provider’s console."
+  args: { model: text }
+fail_tools_unsupported:
+  text: "Model “{model}” does not support tool calls, and Ezer needs tools to work. Choose a model that can call tools in Settings › Model."
+  args: { model: text }
+fail_context_too_long:
+  text: "The conversation is longer than the model’s context window. Use a model with a longer context, or split the task into smaller parts."
+fail_content_refused:
+  text: "The model refused to process this content. Adjust the task description or try another model."
+fail_effort_rejected:
+  text: "The model does not accept the selected reasoning effort. The server replied: {detail}. In Settings › Model, set reasoning effort to default or a level the server supports."
+  args: { detail: text }
+fail_tier_rejected:
+  text: "OpenAI does not accept the selected response speed. In Settings › Model, open this model and set response speed to default or another available level."
+fail_tier_rejected_detail:
+  text: "OpenAI does not accept the selected response speed. The server replied: {detail}. In Settings › Model, open this model and set response speed to default or another available level."
+  args: { detail: text }
+fail_network:
+  text: "Could not connect to the model service, even after retrying. Check your network and the Base URL."
+fail_proxy_unreachable:
+  text: "Could not reach the network proxy, or the proxy did not forward this request, even after retrying. Check that the proxy is running and that the address and port in Settings › Advanced › Network proxy are correct; clear it if you don’t need a proxy."
+fail_proxy_auth:
+  text: "The network proxy rejected the username or password (HTTP 407). Check the username and password in the proxy address under Settings › Advanced › Network proxy."
+fail_server:
+  text: "The model service returned an error (HTTP {status}). Please try again later."
+  args: { status: text }
+fail_server_detail:
+  text: "The model service returned an error (HTTP {status}: {detail}). Please try again later."
+  args: { status: text, detail: text }
+fail_stream_cut:
+  text: "The connection was cut upstream before the model finished replying, even after retrying. This is usually an unstable network, or a relay or gateway with a short idle timeout (common when the model thinks for a long time). Please try again later."
+fail_bad_response_head:
+  text: "The model returned content that could not be parsed"
+fail_bad_response_head_detail:
+  text: "The model returned content that could not be parsed: {detail}"
+  args: { detail: text }
+fail_bad_response_stream:
+  text: "{problem}. This happened partway through the model’s streamed reply and persisted after retrying; the relay or provider is probably having a temporary problem. Please try again later or use another model."
+  args: { problem: text }
+fail_bad_response_config:
+  text: "{problem}. Check that the Base URL and API type match."
+  args: { problem: text }
+fail_chatgpt_limit:
+  text: "Your ChatGPT usage limit has been reached; try again later. You can check usage in ChatGPT Settings / Usage (chatgpt.com/settings/usage). The Plus 5-hour allowance is shared with other apps signed in with ChatGPT. You can also switch to another model for now."
+fail_chatgpt_not_eligible:
+  text: "This account can’t use its ChatGPT allowance in other apps (it needs Plus or Pro, and your region and account settings must allow it). You can use another model."
+fail_chatgpt_not_eligible_detail:
+  text: "This account can’t use its ChatGPT allowance in other apps (it needs Plus or Pro, and your region and account settings must allow it). The server said: {detail}. You can use another model."
+  args: { detail: text }
+fail_sign_in_expired:
+  text: "Your {account} sign-in has expired. Sign in with {account} again in Settings › Model."
+  args: { account: text }
+fail_plan_not_allowed:
+  text: "Your {account} subscription plan can’t use this API (HTTP 403). Use a {account} API key instead, or choose another model in Settings › Model."
+  args: { account: text }
+fail_plan_not_allowed_detail:
+  text: "Your {account} subscription plan can’t use this API (HTTP 403). The server said: {detail}. Use a {account} API key instead, or choose another model in Settings › Model."
+  args: { account: text, detail: text }
+fail_chain:
+  text: "{problem} This task tried every model in the fallback chain, and all failed: {tries}."
+  args: { problem: text, tries: text }
+fail_chain_link:
+  text: "“{model}” {result}"
+  args: { model: text, result: text }
+fail_group_unavailable:
+  text: "Model group “{group}” has no available model. Check in Settings › Model that group members are enabled and have the right capabilities, or try again later."
+  args: { group: text }
+fail_group_unavailable_detail:
+  text: "Model group “{group}” has no available model ({detail}). Check in Settings › Model that group members are enabled and have the right capabilities, or try again later."
+  args: { group: text, detail: text }
+fail_group_exhausted:
+  text: "All models in group “{group}” have reached their limits. Try again later or adjust the group settings."
+  args: { group: text }
+fail_group_exhausted_detail:
+  text: "All models in group “{group}” have reached their limits ({detail}). Try again later or adjust the group settings."
+  args: { group: text, detail: text }
+fail_cancelled:
+  text: "Cancelled"
+fail_aborted:
+  text: "The task stopped unexpectedly"
+teach_blocked_task:
+  text: "Ezer is learning from you, so this task was not started."
+kept_notif_title:
+  text: "Web page running in the background"
+kept_close:
+  text: "Close page"
+kept_open_chat:
+  text: "Open chat"

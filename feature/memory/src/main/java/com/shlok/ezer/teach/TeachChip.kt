@@ -18,10 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.memory.R
 import com.shlok.ezer.cap.phone.a11y.OverlayPlacement
 import com.shlok.ezer.cap.phone.a11y.OverlayWindow
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
@@ -32,6 +30,8 @@ import com.shlok.ezer.ui.theme.rememberConfiguredAppearance
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerRadius
 import kotlinx.coroutines.flow.MutableStateFlow
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.memory
 
 class TeachChip(
     private val onPause: () -> Unit,
@@ -93,14 +93,14 @@ private fun TeachChipBar(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                stringResource(if (recording) R.string.teach_learning else R.string.teach_paused),
+                if (recording) S.memory.teachLearning else S.memory.teachPaused,
                 style = EzerType.Body,
                 color = c.bg,
             )
-            ChipAction(stringResource(if (recording) R.string.teach_pause else R.string.teach_resume)) {
+            ChipAction(if (recording) S.memory.teachPause else S.memory.teachResume) {
                 if (recording) onPause() else onResume()
             }
-            ChipAction(stringResource(R.string.teach_end), onEnd)
+            ChipAction(S.memory.teachEnd, onEnd)
         }
     }
 }

@@ -1,8 +1,6 @@
 package com.shlok.ezer
 
 import android.net.Uri
-import com.shlok.ezer.R
-import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.cap.sandbox.AndroidSandbox
 import com.shlok.ezer.cap.sandbox.Attachments
 import com.shlok.ezer.cap.sandbox.SandboxDirs
@@ -13,7 +11,6 @@ import com.shlok.ezer.chat.ui.ChatCopy
 import com.shlok.ezer.chat.ui.ChatViewModel
 import com.shlok.ezer.chat.ui.TaskActions
 import com.shlok.ezer.core.cap.sandbox.SandboxStatus
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.AppLearningActions
 import com.shlok.ezer.platform.AppLabels
 import kotlinx.coroutines.CoroutineScope
@@ -22,6 +19,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.app
+import com.shlok.ezer.strings.taskEngine
 
 internal fun chatViewModel(app: EzerApp): ChatViewModel = with(app) {
         ChatViewModel(
@@ -101,7 +101,7 @@ internal fun chatViewModel(app: EzerApp): ChatViewModel = with(app) {
             keptPage = pageKeeper.page,
             closeKept = { pageKeeper.close(com.shlok.ezer.core.cap.web.KeptPageClose.User) },
             branchWorkspace = AndroidBranchWorkspace(app),
-            branchTitle = { base -> ChatCopy.branchTitle(base, tr(R.string.chat_branch_title_suffix)) },
+            branchTitle = { base -> ChatCopy.branchTitle(base, S.app.chatBranchTitleSuffix) },
             sharedDrafts = sharedDrafts,
             sharedDraftUri = { attachment ->
                 sharedDrafts.attachmentFile(attachment.fileName)?.let { file ->
@@ -112,7 +112,7 @@ internal fun chatViewModel(app: EzerApp): ChatViewModel = with(app) {
             },
             teaching = { teach.blocksTasks() },
             onTeachingBlocked = {
-                android.widget.Toast.makeText(app, tr(TaskR.string.teach_blocked_task), android.widget.Toast.LENGTH_LONG).show()
+                android.widget.Toast.makeText(app, S.taskEngine.teachBlockedTask, android.widget.Toast.LENGTH_LONG).show()
             },
             voiceReady = voiceSettings.state.map { it.enabled && it.choice != null }
                 .stateIn(appScope, SharingStarted.Eagerly, voiceSettings.state.value.enabled && voiceSettings.state.value.choice != null),

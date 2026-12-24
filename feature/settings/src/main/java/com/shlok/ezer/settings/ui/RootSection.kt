@@ -13,9 +13,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import com.shlok.ezer.device.R as DeviceR
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.cap.phone.setup.RootControl
 import com.shlok.ezer.core.device.shell.RootGrant
@@ -32,6 +29,9 @@ import com.shlok.ezer.ui.components.ValueTone
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.settings.ui.models.refresh
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.device
 
 @Composable
 fun RootScreen(helperRow: Boolean, onBack: () -> Unit) {
@@ -59,7 +59,7 @@ fun RootSection(
         ) { RowValue(PhoneSetupCopy.ROOT_AVAILABLE, if (state.startGrant == RootGrant.Granted) ValueTone.Ok else ValueTone.Plain) }
     }
     if (helperRow) {
-        GroupLabel(stringResource(DeviceR.string.settings_phone_ops))
+        GroupLabel(S.device.settingsPhoneOps)
         GroupCard(note = PhoneSetupCopy.ROOT_NOTE) {
             val request = state.startGrant != RootGrant.Granted && state.startGrant != RootGrant.Pending
             ListRow(
@@ -91,7 +91,7 @@ fun RootSection(
             confirmButton = {
                 TextButton({ warn = false; onCommands(true) }) { Text(PhoneSetupCopy.ROOT_COMMANDS_CONFIRM, color = EzerTheme.colors.bad) }
             },
-            dismissButton = { TextButton({ warn = false }) { Text(stringResource(DesignR.string.cancel)) } },
+            dismissButton = { TextButton({ warn = false }) { Text(S.design.cancel) } },
         )
     }
 }

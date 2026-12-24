@@ -43,11 +43,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.browser.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.browser.BrowserDownload
 import com.shlok.ezer.browser.BrowserDownloads
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.ui.components.Hairline
 import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.showNotice
@@ -57,6 +54,9 @@ import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerShapes
 import kotlinx.coroutines.delay
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.browser
+import com.shlok.ezer.strings.design
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -81,11 +81,11 @@ fun DownloadsSheet(downloads: BrowserDownloads, onDismiss: () -> Unit) {
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp).testTag("browser-downloads")) {
             Text(
-                tr(R.string.browser_downloads), Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 10.dp),
+                S.browser.downloads, Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 10.dp),
                 style = EzerType.Title, color = c.ink,
             )
             if (loaded && items.isEmpty()) {
-                EmptyNote(tr(R.string.browser_download_empty))
+                EmptyNote(S.browser.downloadEmpty)
             }
             Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
                 items.forEachIndexed { i, item ->
@@ -109,16 +109,16 @@ fun DownloadsSheet(downloads: BrowserDownloads, onDismiss: () -> Unit) {
     deleting?.let { item ->
         EzerDialog(
             onDismissRequest = { deleting = null },
-            title = { Text(tr(R.string.browser_download_delete_q)) },
+            title = { Text(S.browser.downloadDeleteQ) },
             text = { Text(item.title) },
             confirmButton = {
                 TextButton(onClick = {
                     downloads.remove(item.id)
                     items = items.filterNot { it.id == item.id }
                     deleting = null
-                }) { Text(tr(R.string.browser_download_delete)) }
+                }) { Text(S.browser.downloadDelete) }
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text(tr(DesignR.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(S.design.cancel) } },
         )
     }
 }
@@ -147,12 +147,12 @@ private fun DownloadRow(
                 )
             }
             when {
-                item.running -> SheetAction(EzerIcons.Close, tr(R.string.browser_download_cancel), onCancel)
+                item.running -> SheetAction(EzerIcons.Close, S.browser.downloadCancel, onCancel)
                 item.done -> {
-                    SheetAction(EzerIcons.Share, tr(DesignR.string.share), onShare)
-                    SheetAction(EzerIcons.Trash, tr(R.string.browser_download_delete), onDelete)
+                    SheetAction(EzerIcons.Share, S.design.share, onShare)
+                    SheetAction(EzerIcons.Trash, S.browser.downloadDelete, onDelete)
                 }
-                else -> SheetAction(EzerIcons.Trash, tr(R.string.browser_download_delete), onDelete)
+                else -> SheetAction(EzerIcons.Trash, S.browser.downloadDelete, onDelete)
             }
         }
         val percent = item.percent
@@ -175,18 +175,18 @@ private fun SheetAction(icon: ImageVector, label: String, onClick: () -> Unit) {
 private fun statusText(context: Context, item: BrowserDownload): String = when {
     item.done -> {
         val size = Formatter.formatFileSize(context, if (item.total > 0) item.total else item.soFar)
-        "${tr(R.string.browser_download_done)} · $size"
+        "${S.browser.downloadDone} · $size"
     }
-    item.failed -> tr(R.string.browser_download_failed)
+    item.failed -> S.browser.downloadFailed
     item.percent != null -> {
         val size = Formatter.formatFileSize(context, item.soFar) + " / " + Formatter.formatFileSize(context, item.total)
         "${item.percent}% · $size"
     }
-    else -> tr(R.string.browser_download_running)
+    else -> S.browser.downloadRunning
 }
 
 private fun openDownload(context: Context, downloads: BrowserDownloads, item: BrowserDownload): String? {
-    val uri = downloads.contentUri(item.id) ?: return tr(R.string.browser_download_open_failed)
+    val uri = downloads.contentUri(item.id) ?: return S.browser.downloadOpenFailed
     val intent = Intent(Intent.ACTION_VIEW)
         .setDataAndType(uri, item.mime?.takeIf { it.isNotBlank() } ?: "*/*")
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -194,12 +194,12 @@ private fun openDownload(context: Context, downloads: BrowserDownloads, item: Br
         context.startActivity(intent)
         null
     } catch (e: ActivityNotFoundException) {
-        tr(R.string.browser_download_open_failed)
+        S.browser.downloadOpenFailed
     }
 }
 
 private fun shareDownload(context: Context, downloads: BrowserDownloads, item: BrowserDownload): String? {
-    val uri = downloads.contentUri(item.id) ?: return tr(R.string.browser_download_open_failed)
+    val uri = downloads.contentUri(item.id) ?: return S.browser.downloadOpenFailed
     val send = Intent(Intent.ACTION_SEND)
         .setType(item.mime?.takeIf { it.isNotBlank() } ?: "*/*")
         .putExtra(Intent.EXTRA_STREAM, uri)
@@ -208,6 +208,6 @@ private fun shareDownload(context: Context, downloads: BrowserDownloads, item: B
         context.startActivity(Intent.createChooser(send, null))
         null
     } catch (e: ActivityNotFoundException) {
-        tr(R.string.browser_no_share_app)
+        S.browser.noShareApp
     }
 }

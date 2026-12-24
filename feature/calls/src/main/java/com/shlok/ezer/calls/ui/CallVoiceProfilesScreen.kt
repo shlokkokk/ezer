@@ -11,25 +11,25 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.calls.R
-import com.shlok.ezer.voice.R as VoiceR
 import com.shlok.ezer.calls.*
 import com.shlok.ezer.ui.components.*
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.voiceEngine
+import com.shlok.ezer.strings.calls
 
 @Composable
 internal fun CallVoiceProfilesScreen(runtime: CallRuntime, onBack: () -> Unit) {
     val profiles by runtime.voiceProfiles.state.collectAsStateWithLifecycle()
     val config by runtime.settings.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    val failureText = stringResource(R.string.calls_action_failed)
+    val failureText = S.calls.actionFailed
     var busy by remember { mutableStateOf(false) }
     var feedback by remember { mutableStateOf<CallActionResult?>(null) }
     var editing by remember { mutableStateOf<CallVoiceProfile?>(null) }
@@ -53,8 +53,8 @@ internal fun CallVoiceProfilesScreen(runtime: CallRuntime, onBack: () -> Unit) {
         }
     }
 
-    PageScaffold(stringResource(R.string.calls_voice_service), onBack, Modifier.testTag("call-voice-profiles")) {
-        PageIntro(stringResource(R.string.calls_voice_profiles_intro))
+    PageScaffold(S.calls.voiceService, onBack, Modifier.testTag("call-voice-profiles")) {
+        PageIntro(S.calls.voiceProfilesIntro)
         feedback?.let { CallFeedback(it) }
         profiles.forEach { profile ->
             val selected = profile.id == config.activeVoiceProfileId
@@ -66,15 +66,15 @@ internal fun CallVoiceProfilesScreen(runtime: CallRuntime, onBack: () -> Unit) {
                     first = true,
                     onClick = { editing = profile },
                 ) {
-                    if (selected) Icon(EzerIcons.Check, stringResource(R.string.calls_voice_selected), tint = EzerTheme.colors.accent)
+                    if (selected) Icon(EzerIcons.Check, S.calls.voiceSelected, tint = EzerTheme.colors.accent)
                     else RowChevron()
                 }
                 Text(
-                    stringResource(when {
-                        !profile.credentialsConfigured -> R.string.calls_key_missing
-                        !profile.connectionTested -> R.string.calls_voice_status_untested
-                        else -> R.string.calls_voice_status_tested
-                    }),
+                    when {
+                        !profile.credentialsConfigured -> S.calls.keyMissing
+                        !profile.connectionTested -> S.calls.voiceStatusUntested
+                        else -> S.calls.voiceStatusTested
+                    },
                     Modifier.padding(horizontal = 16.dp),
                     style = MaterialTheme.typography.bodySmall,
                     color = if (profile.connectionTested) EzerTheme.colors.ok else EzerTheme.colors.ink3,
@@ -82,20 +82,20 @@ internal fun CallVoiceProfilesScreen(runtime: CallRuntime, onBack: () -> Unit) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     if (!selected) TextButton(onClick = { perform { runtime.selectVoiceProfile(profile.id) } }, enabled = !busy,
                         modifier = Modifier.testTag("call-voice-select-${profile.id}")) {
-                        Text(stringResource(R.string.calls_voice_select))
+                        Text(S.calls.voiceSelect)
                     }
                     TextButton(onClick = { perform { runtime.testVoiceProfile(profile.id) } },
                         enabled = !busy && profile.credentialsConfigured,
                         modifier = Modifier.testTag("call-voice-test-${profile.id}")) {
-                        Text(stringResource(if (busy) R.string.calls_voice_testing else R.string.calls_voice_test))
+                        Text(if (busy) S.calls.voiceTesting else S.calls.voiceTest)
                     }
                     if (!selected) TextButton(onClick = { deleting = profile }, enabled = !busy) {
-                        Text(stringResource(R.string.calls_voice_delete), color = MaterialTheme.colorScheme.error)
+                        Text(S.calls.voiceDelete, color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
         }
-        CallPrimaryButton(stringResource(R.string.calls_voice_add), !busy, { adding = true }, Modifier.testTag("call-voice-add"))
+        CallPrimaryButton(S.calls.voiceAdd, !busy, { adding = true }, Modifier.testTag("call-voice-add"))
     }
 
     if (adding) CallVoiceProfileDialog(null, busy, { adding = false }) { profile, credentials ->
@@ -117,14 +117,14 @@ internal fun CallVoiceProfilesScreen(runtime: CallRuntime, onBack: () -> Unit) {
     deleting?.let { profile ->
         EzerDialog(
             onDismissRequest = { deleting = null },
-            title = { Text(stringResource(R.string.calls_voice_delete)) },
-            text = { Text(stringResource(R.string.calls_voice_delete_confirm, profile.name)) },
+            title = { Text(S.calls.voiceDelete) },
+            text = { Text(S.calls.voiceDeleteConfirm(setup = profile.name)) },
             confirmButton = {
                 TextButton(onClick = { perform { runtime.deleteVoiceProfile(profile.id).also { if (it.ok) deleting = null } } }, enabled = !busy) {
-                    Text(stringResource(R.string.calls_voice_delete), color = MaterialTheme.colorScheme.error)
+                    Text(S.calls.voiceDelete, color = MaterialTheme.colorScheme.error)
                 }
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.calls_cancel)) } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(S.calls.cancel) } },
         )
     }
 }
@@ -136,7 +136,7 @@ private fun CallVoiceProfileDialog(
     onDismiss: () -> Unit,
     onSave: (CallVoiceProfile, LiveVoiceCredentials?) -> Unit,
 ) {
-    val defaultName = stringResource(R.string.calls_voice_default_name)
+    val defaultName = S.calls.voiceDefaultName
     val protocol = profile?.protocol ?: CallVoiceProtocol.OPENAI_REALTIME
     var name by remember(profile) { mutableStateOf(profile?.name ?: defaultName) }
     var endpoint by remember(profile) { mutableStateOf(profile?.endpoint ?: OpenAiCallProtocol.ENDPOINT) }
@@ -148,29 +148,29 @@ private fun CallVoiceProfileDialog(
     val valid = name.isNotBlank() && endpoint.startsWith("wss://") && model.isNotBlank()
     EzerDialog(
         onDismissRequest = { if (!externalBusy) onDismiss() },
-        title = { Text(stringResource(if (profile == null) R.string.calls_voice_add else R.string.calls_voice_edit)) },
+        title = { Text(if (profile == null) S.calls.voiceAdd else S.calls.voiceEdit) },
         text = {
             Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.calls_voice_protocol), style = MaterialTheme.typography.bodySmall, color = EzerTheme.colors.ink3)
+                Text(S.calls.voiceProtocol, style = MaterialTheme.typography.bodySmall, color = EzerTheme.colors.ink3)
                 EzerTextField(name, { name = it.take(CallVoiceProfile.MAX_NAME) }, Modifier.fillMaxWidth().testTag("call-voice-name"),
-                    label = { Text(stringResource(R.string.calls_voice_name)) }, singleLine = true, enabled = !externalBusy)
+                    label = { Text(S.calls.voiceName) }, singleLine = true, enabled = !externalBusy)
                 EzerTextField(endpoint, { endpoint = it.take(CallVoiceProfile.MAX_ENDPOINT) }, Modifier.fillMaxWidth().testTag("call-voice-endpoint"),
-                    label = { Text(stringResource(R.string.calls_voice_endpoint)) }, singleLine = true, enabled = false)
+                    label = { Text(S.calls.voiceEndpoint) }, singleLine = true, enabled = false)
                 EzerTextField(model, { model = it.take(CallVoiceProfile.MAX_MODEL) }, Modifier.fillMaxWidth().testTag("call-voice-model"),
-                    label = { Text(stringResource(R.string.calls_voice_model)) }, singleLine = true, enabled = !externalBusy)
+                    label = { Text(S.calls.voiceModel) }, singleLine = true, enabled = !externalBusy)
                 EzerTextField(speaker, { speaker = it.take(CallPolicy.MAX_SPEAKER_CHARS) }, Modifier.fillMaxWidth(),
-                    label = { Text(stringResource(R.string.calls_speaker)) }, singleLine = true, enabled = !externalBusy)
+                    label = { Text(S.calls.speaker) }, singleLine = true, enabled = !externalBusy)
                 HorizontalDivider()
                 EzerTextField(
                     apiKey,
                     { apiKey = it },
                     Modifier.fillMaxWidth().testTag("call-voice-credential"),
-                    label = { Text(stringResource(VoiceR.string.voice_field_api_key)) },
+                    label = { Text(S.voiceEngine.fieldApiKey) },
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     singleLine = true,
                     enabled = !externalBusy,
-                    supportingText = { Text(stringResource(if (configured) R.string.calls_voice_credentials_keep else R.string.calls_voice_openai_key)) },
+                    supportingText = { Text(if (configured) S.calls.voiceCredentialsKeep else S.calls.voiceOpenaiKey) },
                 )
             }
         },
@@ -183,8 +183,8 @@ private fun CallVoiceProfileDialog(
                 },
                 enabled = valid && !externalBusy,
                 modifier = Modifier.testTag("call-voice-save"),
-            ) { Text(stringResource(R.string.calls_save)) }
+            ) { Text(S.calls.save) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !externalBusy) { Text(stringResource(R.string.calls_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss, enabled = !externalBusy) { Text(S.calls.cancel) } },
     )
 }

@@ -1,5 +1,6 @@
 package com.shlok.ezer.telegram
 
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.cap.telegram.TelegramAccount
 import com.shlok.ezer.core.cap.telegram.TelegramApi
 import com.shlok.ezer.core.run.ChannelInput
@@ -30,7 +31,7 @@ class TelegramStoreAndChannelTest {
     val tmp = TemporaryFolder()
 
     @get:Rule
-    val texts = com.shlok.ezer.i18n.EnglishTexts()
+    val texts = com.shlok.ezer.strings.EnglishStrings()
 
     private lateinit var server: MockWebServer
     private lateinit var store: TelegramStore

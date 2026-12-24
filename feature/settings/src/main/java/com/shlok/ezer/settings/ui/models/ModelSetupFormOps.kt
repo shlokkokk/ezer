@@ -1,6 +1,5 @@
 package com.shlok.ezer.settings.ui.models
 
-import com.shlok.ezer.feature.settings.R
 import com.shlok.ezer.core.model.ApiKeyText
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.KeyPoolManager
@@ -9,7 +8,6 @@ import com.shlok.ezer.core.model.ModelEndpoint
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.ModelListResult
 import com.shlok.ezer.core.model.ModelRole
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.ModelOptions
 import com.shlok.ezer.settings.ProbeResult
 import com.shlok.ezer.settings.Provider
@@ -31,6 +29,8 @@ import kotlinx.coroutines.withTimeout
 import com.shlok.ezer.settings.ui.models.ModelSetupViewModel.ProbeOutcome
 import com.shlok.ezer.settings.ui.models.ModelSetupViewModel.Companion.PROBE_TIMEOUT_MS
 import com.shlok.ezer.settings.ui.models.ModelSetupViewModel.Companion.MAX_NAME
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.settings
 
 fun ModelSetupViewModel.openForm() = _state.update { it.copy(formOpen = true) }
 
@@ -145,7 +145,7 @@ fun ModelSetupViewModel.testAndSave(stay: Boolean = false) {
                 val options = ModelOptions.ofProvider(saved, store.list())
                 withContext(io) { store.provider(saved.id)?.let { use(ModelRole.Main, it, typed, options) } }
             } else {
-                note = tr(R.string.model_saved_no_main, tr(R.string.model_probe_no_tools_pick, typed))
+                note = S.settings.modelSavedNoMain(reason = S.settings.modelProbeNoToolsPick(model = typed))
             }
         } else if (!store.roles.value.hasMain) {
             val options = ModelOptions.ofProvider(saved, store.list())
@@ -157,7 +157,7 @@ fun ModelSetupViewModel.testAndSave(stay: Boolean = false) {
                 if (problem == null) {
                     withContext(io) { store.provider(saved.id)?.let { use(ModelRole.Main, it, candidate, options) } }
                 } else {
-                    note = tr(R.string.model_saved_no_main, problem)
+                    note = S.settings.modelSavedNoMain(reason = problem)
                 }
             }
         }
@@ -199,7 +199,7 @@ fun ModelSetupViewModel.saveWithoutTest() {
         _state.update {
             snapshot(it.copy(
                 form = AddForm.of(ProviderPresets.all.first()), formOpen = false,
-                probeNote = tr(R.string.model_saved_untested, f.providerName),
+                probeNote = S.settings.modelSavedUntested(providerName = f.providerName),
             ))
         }
     }
@@ -234,7 +234,7 @@ internal fun ModelSetupViewModel.listFailure(e: Exception): ModelListResult.Fail
 internal fun ModelSetupViewModel.listMessage(r: ModelListResult.Failed): String = ModelsCopy.listFailure(r)
 
 internal fun ModelSetupViewModel.listFailureText(e: Exception): String = when (e) {
-    is ModelError.IllegalHeader, is IllegalArgumentException -> tr(R.string.model_key_illegal_chars)
+    is ModelError.IllegalHeader, is IllegalArgumentException -> S.settings.modelKeyIllegalChars
     else -> e.message.orEmpty()
 }
 
@@ -250,7 +250,7 @@ internal suspend fun ModelSetupViewModel.probeModel(
             }
         }
     } catch (e: TimeoutCancellationException) {
-        return ProbeOutcome.Failed(tr(R.string.model_probe_timeout, model, (PROBE_TIMEOUT_MS / 1000).toInt()))
+        return ProbeOutcome.Failed(S.settings.modelProbeTimeout(model = model, seconds = (PROBE_TIMEOUT_MS / 1000).toInt()))
     }
     return when (result) {
         ProbeResult.ToolCalled -> ProbeOutcome.Passed
@@ -258,22 +258,22 @@ internal suspend fun ModelSetupViewModel.probeModel(
         is ProbeResult.Failed -> when (val e = result.error) {
             is ModelError.ModelNotAvailable -> {
                 val detail = e.detail.ifEmpty { e.message.orEmpty() }
-                ProbeOutcome.Failed(tr(R.string.model_probe_not_available, model, detail))
+                ProbeOutcome.Failed(S.settings.modelProbeNotAvailable(model = model, detail = detail))
             }
-            is ModelError.ToolsUnsupported -> ProbeOutcome.Failed(tr(R.string.model_probe_no_tools_pick, model))
+            is ModelError.ToolsUnsupported -> ProbeOutcome.Failed(S.settings.modelProbeNoToolsPick(model = model))
             is ModelError.ModelNotFound -> ProbeOutcome.Failed(
-                tr(R.string.model_probe_not_found, model, ModelSetupCopy.modelExample(exampleKind)),
+                S.settings.modelProbeNotFound(model = model, example = ModelSetupCopy.modelExample(exampleKind)),
             )
-            is ModelError.Proxy -> ProbeOutcome.Failed(tr(R.string.model_probe_failed, model, proxyReason(e)))
-            is ModelError.IllegalHeader -> ProbeOutcome.Failed(tr(R.string.model_key_illegal_chars))
-            else -> ProbeOutcome.Failed(tr(R.string.model_probe_failed, model, e.message.orEmpty()))
+            is ModelError.Proxy -> ProbeOutcome.Failed(S.settings.modelProbeFailed(model = model, reason = proxyReason(e)))
+            is ModelError.IllegalHeader -> ProbeOutcome.Failed(S.settings.modelKeyIllegalChars)
+            else -> ProbeOutcome.Failed(S.settings.modelProbeFailed(model = model, reason = e.message.orEmpty()))
         }
     }
 }
 
 internal suspend fun ModelSetupViewModel.probeSaved(p: Provider, model: String): ProbeOutcome {
     val stored = store.provider(p.id)
-        ?: return ProbeOutcome.Failed(tr(R.string.model_probe_not_found, model, ModelSetupCopy.modelExample(p.kind)))
+        ?: return ProbeOutcome.Failed(S.settings.modelProbeNotFound(model = model, example = ModelSetupCopy.modelExample(p.kind)))
     val options = ModelOptions.ofProvider(stored, store.list())
     val caps = options.firstOrNull { it.id == model }?.capabilities ?: ModelOptions.baseOf(stored)
     val listed = stored.models?.firstOrNull { it.id == model }
@@ -291,7 +291,7 @@ internal suspend fun ModelSetupViewModel.verifyMain(p: Provider, model: String):
             withContext(io) { store.markVerified(p.id, model) }
             null
         }
-        is ProbeOutcome.NoToolCall -> tr(R.string.model_probe_no_tools_pick, model)
+        is ProbeOutcome.NoToolCall -> S.settings.modelProbeNoToolsPick(model = model)
         is ProbeOutcome.Failed -> outcome.message
     }
 }
@@ -305,6 +305,6 @@ internal suspend fun ModelSetupViewModel.verifyTyped(p: Provider, model: String,
         is ProbeOutcome.NoToolCall -> if (role == ModelRole.Vision) {
             withContext(io) { store.markVerified(p.id, model) }
             null
-        } else tr(R.string.model_probe_no_tools_pick, model)
+        } else S.settings.modelProbeNoToolsPick(model = model)
         is ProbeOutcome.Failed -> outcome.message
     }

@@ -10,7 +10,6 @@ import android.telecom.PhoneAccount
 import android.telecom.TelecomManager
 import android.telecom.VideoProfile
 import android.util.Log
-import com.shlok.ezer.feature.calls.R
 import com.shlok.ezer.voice.cascade.CallUse
 import com.shlok.ezer.voice.cascade.CascadeCallProvider
 import com.shlok.ezer.calls.persona.PersonaCalls
@@ -32,13 +31,13 @@ import com.shlok.ezer.calls.CallRuntime.Companion.MAX_MEDIA_DIAGNOSTICS
 import com.shlok.ezer.calls.CallRuntime.Companion.FAREWELL_ENDING
 import com.shlok.ezer.calls.CallRuntime.Companion.TOKEN
 import com.shlok.ezer.contracts.ConversationOps
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
 
 internal fun CallRuntime.startWork(attempt: Work) {
     check(work == null)
     work = attempt
-    detail = CallText.raw(app.getString(
-        if (attempt.automatic) R.string.calls_answer_pending else R.string.calls_notification_preparing,
-    ))
+    detail = CallText.raw(if (attempt.automatic) S.calls.answerPending else S.calls.notificationPreparing)
     if (attempt.automatic) {
         attempt.autoDelayEndsAt = SystemClock.elapsedRealtime() + attempt.config.autoAnswerDelaySeconds * 1_000L
     }
@@ -55,7 +54,7 @@ internal suspend fun CallRuntime.waitAutoAnswerDelay(w: Work) {
         publish()
     }
     w.autoDelayEndsAt = null
-    detail = CallText.raw(app.getString(R.string.calls_notification_answer_preparing))
+    detail = CallText.raw(S.calls.notificationAnswerPreparing)
     publish()
 }
 
@@ -182,7 +181,7 @@ internal suspend fun CallRuntime.runWork(w: Work) {
                         settings.state.value.incomingScope == IncomingScope.STRANGERS)) {
                     val number = ringingCall.number
                     if (number == null || !isUnsavedNumber(number) || ringingCall.number != number) {
-                        throw CallProblem(CallText.raw(app.getString(R.string.calls_strangers_note)))
+                        throw CallProblem(CallText.raw(S.calls.strangersNote))
                     }
                 }
                 validateTarget(w)

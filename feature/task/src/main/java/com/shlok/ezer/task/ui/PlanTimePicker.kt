@@ -40,9 +40,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.device.R as DeviceR
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.uiLocale
 import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.theme.EzerShapes
@@ -55,6 +52,9 @@ import java.time.LocalTime
 import java.time.ZoneOffset
 import java.util.Locale
 import kotlin.math.roundToInt
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.device
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -70,9 +70,9 @@ internal fun PlanDatePickerDialog(initial: LocalDate, onDismiss: () -> Unit, onP
                 onClick = {
                     state.selectedDateMillis?.let { onPicked(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
                 },
-            ) { Text(tr(DeviceR.string.done)) }
+            ) { Text(S.device.done) }
         },
-        dismissButton = { TextButton(onDismiss) { Text(tr(DesignR.string.cancel)) } },
+        dismissButton = { TextButton(onDismiss) { Text(S.design.cancel) } },
     ) {
         DatePicker(state, Modifier.testTag("plan-date-picker"), showModeToggle = false)
     }
@@ -134,9 +134,9 @@ internal fun PlanTimePickerDialog(
                         else PlanTimeFormat.from12Hour(hour12Index + 1, minute, amPmIndex == 1),
                     )
                 },
-            ) { Text(tr(DesignR.string.save)) }
+            ) { Text(S.design.save) }
         },
-        dismissButton = { TextButton(onDismiss, modifier = Modifier.fillMaxWidth()) { Text(tr(DesignR.string.cancel)) } },
+        dismissButton = { TextButton(onDismiss, modifier = Modifier.fillMaxWidth()) { Text(S.design.cancel) } },
     )
 }
 

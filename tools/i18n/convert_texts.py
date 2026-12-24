@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from text_audit import ARGUMENT, REPO_ROOT, module_dirs, read  # noqa: E402
 
 FORM_ORDER = ["zero", "one", "two", "few", "many", "other"]
-CALLS = re.compile(r"(?<![\w.])(?:(?:[A-Za-z]+\??\.)*getString|(?:[A-Za-z]+\??\.)*getQuantityString|stringResource|tr|trPlural|pluralStringResource|str)\(")
+CALLS = re.compile(r"(?<![\w.])(?:\w+\??\.)*(?:getString|getQuantityString|stringResource|tr|trPlural|pluralStringResource|str)\(")
 USE = re.compile(r"(?<![\w.])(\w*R)\.(?:string|plurals)\.(\w+)")
 ONE_USE = re.compile(r"(?:id = )?(\w*R)\.(?:string|plurals)\.(\w+)")
 SIMPLE_NAME = re.compile(r"(?:.*\.)?([a-z][A-Za-z0-9]*)(?:\(\))?$")
@@ -419,7 +419,7 @@ def show_new(pattern: str, values: Dict[str, object]) -> str:
 def prove(root: Path, module: str, names: Dict, base: str) -> List[str]:
     """Compares the resources at [base] with en.yaml of now. The plan is used only to know which name is which."""
     old_texts: Dict[str, ET.Element] = {}
-    files = subprocess.run(["git", "ls-tree", "-r", "--name-only", base, "--", f"{module}/src/main/res/values"], cwd=root, check=True, capture_output=True, text=True).stdout.split()
+    files = subprocess.run(["git", "ls-tree", "-r", "--name-only", base, "--", f"{module}/src/main/res/values", f"{module}/src/debug/res/values"], cwd=root, check=True, capture_output=True, text=True).stdout.split()
     for file in files:
         raw = subprocess.run(["git", "show", f"{base}:{file}"], cwd=root, check=True, capture_output=True).stdout
         old_texts.update({e.get("name"): e for e in ET.fromstring(raw) if e.tag in ("string", "plurals")})
@@ -428,6 +428,9 @@ def prove(root: Path, module: str, names: Dict, base: str) -> List[str]:
     compared = 0
     for name, entry in names.items():
         if "stays" in entry:
+            continue
+        if entry["key"] not in new_texts:
+            problems.append(f"{name} was removed")
             continue
         element = old_texts[name]
         fresh = dict(entry)

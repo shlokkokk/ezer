@@ -1,33 +1,34 @@
 package com.shlok.ezer.export
 
 import android.content.Context
-import com.shlok.ezer.feature.tools.R
 import com.shlok.ezer.core.export.ExportLabels
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.tools
 
 object ExportLabelsUi {
     fun of(context: Context) = ExportLabels(
-        user = context.getString(R.string.export_label_user),
-        ezer = context.getString(R.string.export_label_ezer),
-        steer = context.getString(R.string.export_label_steer),
-        answer = context.getString(R.string.export_label_answer),
-        toolSteps = context.getString(R.string.export_label_tool_steps),
-        attachments = context.getString(R.string.export_label_attachments),
-        screens = context.getString(R.string.export_label_screens),
-        files = context.getString(R.string.export_label_files),
-        quote = context.getString(R.string.export_label_quote),
-        page = context.getString(R.string.export_label_page),
-        exportedAt = context.getString(R.string.export_label_exported),
-        model = context.getString(R.string.export_label_model),
-        unknown = context.getString(R.string.export_label_unknown),
-        warnings = context.getString(R.string.export_label_warnings),
-        truncated = context.getString(R.string.export_label_truncated),
-        missingAsset = context.getString(R.string.export_label_missing_asset),
-        tooLarge = context.getString(R.string.export_label_too_large),
-        runRecordMissing = context.getString(R.string.export_label_run_record_missing),
-        unverified = context.getString(R.string.export_label_unverified),
-        notDone = context.getString(R.string.export_label_not_done),
-        cancelled = context.getString(R.string.export_label_cancelled),
-        toolError = context.getString(R.string.export_label_tool_error),
-        step = context.getString(R.string.export_label_step),
+        user = S.tools.exportLabelUser,
+        ezer = S.tools.exportLabelEzer,
+        steer = S.tools.exportLabelSteer,
+        answer = S.tools.exportLabelAnswer,
+        toolSteps = S.tools.exportLabelToolSteps,
+        attachments = S.tools.exportLabelAttachments,
+        screens = S.tools.exportLabelScreens,
+        files = S.tools.exportLabelFiles,
+        quote = S.tools.exportLabelQuote,
+        page = S.tools.exportLabelPage,
+        exportedAt = S.tools.exportLabelExported,
+        model = S.tools.exportLabelModel,
+        unknown = S.tools.exportLabelUnknown,
+        warnings = S.tools.exportLabelWarnings,
+        truncated = { S.tools.exportLabelTruncated(length = it) },
+        missingAsset = { S.tools.exportLabelMissingAsset(file = it) },
+        tooLarge = { S.tools.exportLabelTooLarge(file = it) },
+        runRecordMissing = S.tools.exportLabelRunRecordMissing,
+        unverified = { S.tools.exportLabelUnverified(claim = it) },
+        notDone = { S.tools.exportLabelNotDone(task = it) },
+        cancelled = S.tools.exportLabelCancelled,
+        toolError = S.tools.exportLabelToolError,
+        step = { S.tools.exportLabelStep(number = it) },
     )
 }

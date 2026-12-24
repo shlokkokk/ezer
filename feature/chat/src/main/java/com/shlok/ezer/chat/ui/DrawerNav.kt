@@ -42,7 +42,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -54,12 +53,13 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import com.shlok.ezer.feature.chat.R
 import com.shlok.ezer.ui.components.DirectionalIcon
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import kotlin.math.roundToInt
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 
 internal data class DrawerEntry(val key: String, val icon: ImageVector, val label: String, val tag: String, val onClick: () -> Unit)
 
@@ -129,10 +129,10 @@ internal fun DrawerNavList(entries: List<DrawerEntry>, modifier: Modifier = Modi
         open = !open
         DrawerNavPrefs.setOpen(context, open)
     }
-    val upLabel = stringResource(R.string.drawer_nav_move_up)
-    val downLabel = stringResource(R.string.drawer_nav_move_down)
-    val pinLabel = stringResource(R.string.drawer_nav_pin)
-    val unpinLabel = stringResource(R.string.drawer_nav_unpin)
+    val upLabel = S.chat.drawerNavMoveUp
+    val downLabel = S.chat.drawerNavMoveDown
+    val pinLabel = S.chat.drawerNavPin
+    val unpinLabel = S.chat.drawerNavUnpin
     Box(
         modifier.fillMaxWidth().height(height).clipToBounds().testTag("drawer-nav")
             .pointerInput(Unit) {
@@ -243,14 +243,14 @@ internal fun DrawerNavList(entries: List<DrawerEntry>, modifier: Modifier = Modi
                         val turn by animateFloatAsState(if (open) 90f else 0f, tween(250), label = "nav-chevron")
                         Icon(EzerIcons.Apps, null, Modifier.size(DrawerIconColumn), tint = c.ink)
                         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(stringResource(R.string.drawer_all_features), style = NavText, color = c.ink, maxLines = 1)
+                            Text(S.chat.drawerAllFeatures, style = NavText, color = c.ink, maxLines = 1)
                             DirectionalIcon(EzerIcons.Chevron, null, Modifier.size(12.dp).rotate(turn), tint = c.ink3)
                         }
-                        if (open) Text(stringResource(R.string.drawer_nav_drag_hint), style = EzerType.Hint, color = c.ink3, maxLines = 1)
+                        if (open) Text(S.chat.drawerNavDragHint, style = EzerType.Hint, color = c.ink3, maxLines = 1)
                     } else {
-                        Text("↑ " + stringResource(R.string.drawer_nav_pinned_hint), style = EzerType.Hint, color = c.ink3, maxLines = 1)
+                        Text("↑ " + S.chat.drawerNavPinnedHint, style = EzerType.Hint, color = c.ink3, maxLines = 1)
                         Box(Modifier.weight(1f).height(1.dp).background(c.hair))
-                        Text(stringResource(R.string.drawer_nav_more_hint) + " ↓", style = EzerType.Hint, color = c.ink3, maxLines = 1)
+                        Text(S.chat.drawerNavMoreHint + " ↓", style = EzerType.Hint, color = c.ink3, maxLines = 1)
                     }
                 }
             }

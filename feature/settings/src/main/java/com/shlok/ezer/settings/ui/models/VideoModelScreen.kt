@@ -24,13 +24,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.model.OpenAiVideos
 import com.shlok.ezer.core.model.VideoBackend
 import com.shlok.ezer.core.model.VideoBackends
 import com.shlok.ezer.core.model.VideoRequest
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.Ability
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderStore
@@ -52,6 +49,9 @@ import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.CancellationException
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.settings
 
 @Composable
 fun VideoModelScreen(
@@ -105,12 +105,12 @@ private fun VideoModelPage(store: ProviderStore, settings: VideoSettings, onBack
             MediaGroup(s.id, s.name, b?.models.orEmpty(), b?.modelHint ?: "", onDelete = { settings.removeService(s.id) })
         }
 
-    Page(tr(R.string.role_video), onBack) {
-        Text(tr(R.string.video_hint), Modifier.padding(top = 4.dp, bottom = 12.dp), fontSize = 14.5.sp, lineHeight = 22.sp, color = c.ink2)
-        if (selection is VideoSelection.Stale) FooterNote(tr(R.string.video_choice_stale), Modifier.padding(bottom = 8.dp))
+    Page(S.settings.roleVideo, onBack) {
+        Text(S.settings.videoHint, Modifier.padding(top = 4.dp, bottom = 12.dp), fontSize = 14.5.sp, lineHeight = 22.sp, color = c.ink2)
+        if (selection is VideoSelection.Stale) FooterNote(S.settings.videoChoiceStale, Modifier.padding(bottom = 8.dp))
         GroupCard {
             RadioRow(
-                tr(R.string.video_none), selected = choice == null, first = true, subtitle = tr(R.string.video_none_sub),
+                S.settings.videoNone, selected = choice == null, first = true, subtitle = S.settings.videoNoneSub,
                 onClick = { settings.setChoice(null) },
                 modifier = Modifier.testTag("video-none"),
             )
@@ -129,7 +129,7 @@ private fun VideoModelPage(store: ProviderStore, settings: VideoSettings, onBack
                 val port = store.videoModel(current, settings)
                 val caps = ready.capabilities
                 trials.start(current) {
-                    if (port == null) return@start MediaTest.Failed(tr(R.string.video_test_failed, tr(R.string.video_test_no_key)))
+                    if (port == null) return@start MediaTest.Failed(S.settings.videoTestFailed(reason = S.settings.videoTestNoKey))
                     try {
                         val out = port.generate(
                             VideoRequest(
@@ -138,16 +138,16 @@ private fun VideoModelPage(store: ProviderStore, settings: VideoSettings, onBack
                                 caps.resolutions.minBy { r -> r.filter(Char::isDigit).toIntOrNull() ?: Int.MAX_VALUE },
                             ),
                         )
-                        if (out.url == null && out.bytes == null) MediaTest.Failed(tr(R.string.video_test_failed, "no video")) else MediaTest.Ok
+                        if (out.url == null && out.bytes == null) MediaTest.Failed(S.settings.videoTestFailed(reason = "no video")) else MediaTest.Ok
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        MediaTest.Failed(tr(R.string.video_test_failed, e.message ?: e.javaClass.simpleName))
+                        MediaTest.Failed(S.settings.videoTestFailed(reason = e.message ?: e.javaClass.simpleName))
                     }
                 }
             },
-            copy = MediaTryCopy(tr(R.string.video_try), tr(R.string.video_trying), tr(R.string.video_service_delete)),
-            idleNote = tr(R.string.video_test_note),
+            copy = MediaTryCopy(S.settings.videoTry, S.settings.videoTrying, S.settings.videoServiceDelete),
+            idleNote = S.settings.videoTestNote,
         )
         MediaAddProvider(Ability.Video, VendorFilter.Video, providers, noneConnected = groups.isEmpty(), onAsk = onAsk, ownKeyPage = ::ownVideoKeyPage)
     }
@@ -170,7 +170,7 @@ private fun VideoVendorKeyPage(vendor: Vendor, settings: VideoSettings, onDone: 
     Page(vendor.name, onDone) {
         GroupCard(Modifier.padding(top = 8.dp)) {
             androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-                Text(tr(R.string.models_url), style = EzerType.Body, color = c.ink)
+                Text(S.settings.modelsUrl, style = EzerType.Body, color = c.ink)
                 Text(url, Modifier.padding(top = 4.dp), fontSize = 13.5.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, color = c.ink2)
             }
             InputRow("API Key", key, onChange = { key = it }, placeholder = "sk-…", secret = true, first = false, modifier = Modifier.testTag("video-vendor-key"))
@@ -182,9 +182,9 @@ private fun VideoVendorKeyPage(vendor: Vendor, settings: VideoSettings, onDone: 
                 style = EzerType.Caption, color = c.ink,
             )
         }
-        FooterNote(tr(R.string.models_key_note))
+        FooterNote(S.settings.modelsKeyNote)
         EzerButton(
-            tr(DesignR.string.save),
+            S.design.save,
             onClick = { settings.addService(vendor.name, url, key.trim(), backend.id, backend.models.first()); onDone() },
             enabled = key.isNotBlank(),
             modifier = Modifier.fillMaxWidth().padding(top = 16.dp).testTag("video-vendor-save"),

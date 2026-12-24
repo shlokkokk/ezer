@@ -1,13 +1,13 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.task.R
-import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.core.agent.TaskStage
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.assembly.knownTools
 import com.shlok.ezer.core.run.RunOrigin
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.ToolLabels
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.taskEngine
 
 private val tools by lazy { knownTools() }
 private val labels by lazy { ToolLabels(tools) }
@@ -15,21 +15,20 @@ private val labels by lazy { ToolLabels(tools) }
 internal fun taskChip(origin: RunOrigin, state: TaskState, stage: TaskStage? = null): String? {
     if (origin != RunOrigin.Ui) return null
     val label = when (state) {
-        is TaskState.WaitingConfirmation -> R.string.chat_wait_approval
-        is TaskState.WaitingInput -> R.string.chat_wait_answer
-        is TaskState.WaitingTakeover -> R.string.chip_take_over
+        is TaskState.WaitingConfirmation -> S.taskEngine.chatWaitApproval
+        is TaskState.WaitingInput -> S.taskEngine.chatWaitAnswer
+        is TaskState.WaitingTakeover -> S.taskEngine.chipTakeOver
         is TaskState.Held -> when {
             state.reason.queued -> return null
-            state.reason.waitingSeat -> return stage?.compact ?: tr(R.string.task_running)
-            state.reason == TaskGate.LOCKED -> R.string.task_wait_unlock
-            state.reason.needsYou -> R.string.screens_needs_you
-            else -> R.string.chat_paused
+            state.reason.waitingSeat -> return stage?.compact ?: S.taskEngine.running
+            state.reason == TaskGate.LOCKED -> S.taskEngine.waitUnlock
+            state.reason.needsYou -> S.taskEngine.screensNeedsYou
+            else -> S.taskEngine.chatPaused
         }
         TaskState.Idle, is TaskState.Terminal -> return null
-        is TaskState.Running -> return stage?.compact ?: tr(
-            if (state.step <= 1) PlatformR.string.runtime_preparing else R.string.task_running)
+        is TaskState.Running -> return stage?.compact ?: (if (state.step <= 1) S.platform.runtimePreparing else S.taskEngine.running)
     }
-    return tr(label)
+    return label
 }
 
 internal fun chipDetail(state: TaskState.Running, stage: TaskStage? = null): String {
@@ -37,8 +36,8 @@ internal fun chipDetail(state: TaskState.Running, stage: TaskStage? = null): Str
     val tool = state.tool
     return when {
         state.progress != null || state.step == 0 -> TaskService.describe(state).second
-        tool == null -> tr(R.string.chip_thinking)
-        else -> tr(R.string.task_step_note, state.step, state.narration?.takeIf { it.isNotBlank() }
-            ?: state.reason?.takeIf { it.isNotBlank() } ?: tools[tool]?.let { labels.label(tool) } ?: tr(R.string.task_running))
+        tool == null -> S.taskEngine.chipThinking
+        else -> S.taskEngine.stepNote(step = state.step, note = state.narration?.takeIf { it.isNotBlank() }
+            ?: state.reason?.takeIf { it.isNotBlank() } ?: tools[tool]?.let { labels.label(tool) } ?: S.taskEngine.running)
     }
 }

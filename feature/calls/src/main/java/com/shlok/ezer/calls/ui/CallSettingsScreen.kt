@@ -34,10 +34,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.calls.R
-import com.shlok.ezer.voice.R as VoiceR
 import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.calls.*
 import com.shlok.ezer.ui.NavSlide
 import com.shlok.ezer.ui.components.*
@@ -54,6 +51,11 @@ import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
 import com.shlok.ezer.ui.components.Page
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.voiceEngine
+import com.shlok.ezer.strings.calls
 
 /** The current call and receiving controls come first; the rest expands without changing pages. */
 @Composable
@@ -165,8 +167,8 @@ private fun CallSettingsWorkspace(
     var checklistOpen by rememberSaveable { mutableStateOf(false) }
     val idle = state.phase == CallPhase.IDLE
     val pendingLockedDial = state.lockedDialRequestId
-    val failureText = stringResource(R.string.calls_action_failed)
-    val settingsErrorText = stringResource(R.string.calls_device_system_settings_failed)
+    val failureText = S.calls.actionFailed
+    val settingsErrorText = S.calls.deviceSystemSettingsFailed
     val device = rememberCallDeviceControls(runtime, onOpenPermission) { feedback = CallActionResult(false, settingsErrorText) }
     val ready = state.manualReady && device.readiness.phoneAllowed && device.readiness.callNotificationsAllowed
     val canStartStandby = state.autoAnswerReady && config.autoAnswer && idle && pendingLockedDial == null &&
@@ -269,7 +271,7 @@ private fun CallSettingsWorkspace(
     }
     if (settingsOpen) {
         BackHandler { settingsOpen = false }
-        Page(stringResource(R.string.calls_settings_title), onBack = { settingsOpen = false }) {
+        Page(S.calls.settingsTitle, onBack = { settingsOpen = false }) {
             feedback?.takeIf { idle }?.let { CallFeedback(it) }
             CallPreferencesPage(
                 config, state, voiceNeedsChange = CallSetupStep.Voice in missing,
@@ -288,11 +290,11 @@ private fun CallSettingsWorkspace(
     PageBackground(Modifier.testTag("call-settings")) {
         Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
             if (standalone) TopBar(stringResource(DesignR.string.app_name), EzerIcons.Gear, { settingsOpen = true },
-                stringResource(R.string.calls_settings_title), right = {
-                    BarIconButton(EzerIcons.Info, stringResource(DesignR.string.about_check), onAbout, badge = updateAvailable)
+                S.calls.settingsTitle, right = {
+                    BarIconButton(EzerIcons.Info, S.design.aboutCheck, onAbout, badge = updateAvailable)
                 })
-            else TopBar(stringResource(VoiceR.string.calls_title), EzerIcons.Back, onBack, stringResource(DesignR.string.back), right = {
-                BarIconButton(EzerIcons.Gear, stringResource(R.string.calls_settings_title), { settingsOpen = true })
+            else TopBar(S.voiceEngine.callsTitle, EzerIcons.Back, onBack, S.design.back, right = {
+                BarIconButton(EzerIcons.Gear, S.calls.settingsTitle, { settingsOpen = true })
             })
             if (!idle) {
                 val callId = state.callId
@@ -428,14 +430,14 @@ private fun CallSettingsWorkspace(
     pendingReuse?.let { (number, brief) ->
         EzerDialog(
             onDismissRequest = { pendingReuse = null },
-            title = { Text(stringResource(R.string.calls_task_replace_title)) },
-            text = { Text(stringResource(R.string.calls_task_replace_note)) },
+            title = { Text(S.calls.taskReplaceTitle) },
+            text = { Text(S.calls.taskReplaceNote) },
             confirmButton = {
                 TextButton(enabled = !busy && !controlBusy, onClick = { pendingReuse = null; reuse(number, brief) }) {
-                    Text(stringResource(R.string.calls_task_replace_action))
+                    Text(S.calls.taskReplaceAction)
                 }
             },
-            dismissButton = { TextButton(onClick = { pendingReuse = null }) { Text(stringResource(R.string.calls_cancel)) } },
+            dismissButton = { TextButton(onClick = { pendingReuse = null }) { Text(S.calls.cancel) } },
         )
     }
 
@@ -458,15 +460,15 @@ private fun CallSettingsWorkspace(
 
 private enum class CallDialog { Rules, Bypass, Profile }
 
-private enum class CallWorkspaceTab(val label: Int) {
-    Receive(R.string.calls_nav_receive), Task(R.string.calls_nav_task), History(R.string.calls_tab_history),
+private enum class CallWorkspaceTab(val label: () -> String) {
+    Receive(S.calls::navReceive), Task(S.calls::navTask), History(S.calls::tabHistory),
 }
 
 @Composable
 private fun CallWorkspaceTabs(selected: CallWorkspaceTab, onSelect: (CallWorkspaceTab) -> Unit) {
     CompositionLocalProvider(LocalEzerColors provides callTabColors()) {
         SegmentedControl(
-            CallWorkspaceTab.entries.map { stringResource(it.label) }, selected.ordinal,
+            CallWorkspaceTab.entries.map { it.label() }, selected.ordinal,
             { onSelect(CallWorkspaceTab.entries[it]) },
             Modifier.padding(horizontal = EzerSpace.Page).padding(top = 4.dp, bottom = 4.dp),
             tags = CallWorkspaceTab.entries.map { "call-tab-" + it.name.lowercase() },
@@ -503,7 +505,7 @@ internal fun CurrentCallCard(
         val task = state.activeTask
         EzerDialog(
             onDismissRequest = { showActiveTask = false },
-            title = { Text(stringResource(R.string.calls_record_brief)) },
+            title = { Text(S.calls.recordBrief) },
             text = {
                 Column(Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -513,7 +515,7 @@ internal fun CurrentCallCard(
                     if (task.constraints.isNotBlank()) Text(task.constraints)
                 }
             },
-            confirmButton = { TextButton(onClick = { showActiveTask = false }) { Text(stringResource(R.string.calls_collapse)) } },
+            confirmButton = { TextButton(onClick = { showActiveTask = false }) { Text(S.calls.collapse) } },
             modifier = Modifier.testTag("call-active-task-dialog"),
         )
     }
@@ -533,11 +535,11 @@ internal fun CurrentCallCard(
     val showTakeover = state.canTakeOver && !cancelAuto && !ringing
     val phase = when (state.autoAnswerStage) {
         CallAutoAnswerStage.COUNTDOWN -> state.autoAnswerRemainingSeconds?.let {
-            stringResource(R.string.calls_auto_countdown, it)
-        } ?: stringResource(R.string.calls_answer_pending)
-        CallAutoAnswerStage.PREPARING -> stringResource(R.string.calls_auto_preparing)
-        CallAutoAnswerStage.ANSWERING -> stringResource(R.string.calls_auto_answering)
-        else -> if (state.aiActive) stringResource(R.string.calls_ai_active) else phaseLabel(state.phase)
+            S.calls.autoCountdown(seconds = it)
+        } ?: S.calls.answerPending
+        CallAutoAnswerStage.PREPARING -> S.calls.autoPreparing
+        CallAutoAnswerStage.ANSWERING -> S.calls.autoAnswering
+        else -> if (state.aiActive) S.calls.aiActive else phaseLabel(state.phase)
     }
     EzerCard(modifier.padding(bottom = 6.dp).testTag("call-current")) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
@@ -547,7 +549,7 @@ internal fun CurrentCallCard(
                 Column(Modifier.weight(1f)) {
                     Text(phase, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     val party = state.number?.let { "\u2066$it\u2069" }
-                        ?: stringResource(R.string.calls_unknown_number).takeIf { state.direction == CallDirection.INCOMING }
+                        ?: S.calls.unknownNumber.takeIf { state.direction == CallDirection.INCOMING }
                     val direction = state.direction?.let { directionLabel(it) }
                     val subtitle = listOfNotNull(direction, party).joinToString(" · ")
                     if (subtitle.isNotBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall,
@@ -555,7 +557,7 @@ internal fun CurrentCallCard(
                 }
                 if (state.aiActive || state.liveTranscript.isNotEmpty()) {
                     IconButton(onClick = onTranscript, modifier = Modifier.testTag("call-current-transcript")) {
-                        Icon(EzerIcons.Message, contentDescription = stringResource(R.string.calls_live_transcript),
+                        Icon(EzerIcons.Message, contentDescription = S.calls.liveTranscript,
                             tint = EzerTheme.colors.accent)
                     }
                 }
@@ -571,7 +573,7 @@ internal fun CurrentCallCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(stringResource(callTranscriptSpeakerLabel(latest.role)),
+                    Text(callTranscriptSpeakerLabel(latest.role),
                         style = MaterialTheme.typography.labelMedium, color = EzerTheme.colors.ink3,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 80.dp))
                     Text(latest.text, style = MaterialTheme.typography.bodySmall, color = EzerTheme.colors.ink,
@@ -583,31 +585,31 @@ internal fun CurrentCallCard(
                     verticalAlignment = Alignment.CenterVertically) {
                     if (ringing || showTakeover) {
                         val action = when {
-                            cancelManual -> Triple(R.string.calls_cancel_ai_answer, onTakeover, "call-cancel-ai-answer")
-                            showTakeover -> Triple(PlatformR.string.calls_takeover, onTakeover, "call-takeover")
-                            else -> Triple(PlatformR.string.calls_answer, onAnswer, "call-answer")
+                            cancelManual -> Triple(S.calls.cancelAiAnswer, onTakeover, "call-cancel-ai-answer")
+                            showTakeover -> Triple(S.platform.callsTakeover, onTakeover, "call-takeover")
+                            else -> Triple(S.platform.callsAnswer, onAnswer, "call-answer")
                         }
-                        EzerButton(stringResource(action.first), action.second,
+                        EzerButton(action.first, action.second,
                             Modifier.weight(1.25f).testTag(action.third),
                             enabled = if (cancelManual || showTakeover) canControl else canAnswer, maxLines = 2)
                     }
-                    if (cancelAuto) EzerButton(stringResource(R.string.calls_auto_cancel), onCancelAuto,
+                    if (cancelAuto) EzerButton(S.calls.autoCancel, onCancelAuto,
                         Modifier.weight(1.25f).testTag("call-cancel-auto"),
                         kind = ButtonKind.Secondary, enabled = canControl, maxLines = 2)
                     if (state.canHangUp) TextButton(onClick = onHangup, enabled = canControl,
                         modifier = Modifier.weight(.85f).heightIn(min = 48.dp).testTag("call-hangup"),
                         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
-                    ) { Text(stringResource(R.string.calls_hangup), textAlign = TextAlign.Center,
+                    ) { Text(S.calls.hangup, textAlign = TextAlign.Center,
                         color = if (canControl) MaterialTheme.colorScheme.error else EzerTheme.colors.ink3) }
                 }
             }
             if (canUseKeypad) TextButton(
                 onClick = { keypadCallId = state.callId }, enabled = canControl && !state.dtmfBusy,
                 modifier = Modifier.testTag("call-dtmf-open"),
-            ) { Text(stringResource(R.string.calls_dtmf_title)) }
+            ) { Text(S.calls.dtmfTitle) }
             state.activeTask?.let { task ->
                 TextButton(onClick = { showActiveTask = true }, modifier = Modifier.testTag("call-active-task")) {
-                    Text(stringResource(R.string.calls_record_brief) + ": " + task.goal, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(S.calls.recordBrief + ": " + task.goal, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
             feedback?.let {
@@ -623,13 +625,13 @@ internal fun CurrentCallCard(
 internal fun LiveCallTranscript(callId: String?, lines: List<CallTranscriptLine>) {
     var expanded by rememberSaveable(callId) { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.calls_live_transcript), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+        Text(S.calls.liveTranscript, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
         if (lines.size > 3) TextButton(onClick = { expanded = !expanded }) {
-            Text(stringResource(if (expanded) R.string.calls_collapse else R.string.calls_expand))
+            Text(if (expanded) S.calls.collapse else S.calls.expand)
         }
     }
     if (lines.isEmpty()) {
-        Text(stringResource(R.string.calls_live_waiting), style = MaterialTheme.typography.bodySmall, color = EzerTheme.colors.ink3)
+        Text(S.calls.liveWaiting, style = MaterialTheme.typography.bodySmall, color = EzerTheme.colors.ink3)
     } else Column(Modifier.testTag("call-live-transcript"), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         (if (expanded) lines else lines.takeLast(3)).forEach { line ->
             CallTranscriptText(line)
@@ -657,11 +659,11 @@ internal fun CallReceivePage(
             }
         }
     }
-    val autoLabel = stringResource(R.string.calls_auto_answer)
+    val autoLabel = S.calls.autoAnswer
     val canTurnOn = ready && state.phase == CallPhase.IDLE && config.hasIncomingSelection
     val paused = state.autoAnswerStage == CallAutoAnswerStage.PAUSED
     val contacts = if (config.incomingScope == IncomingScope.STRANGERS) rememberCallContacts(loadRows = false) else null
-    GroupCard(Modifier.testTag("call-incoming-rules"), note = stringResource(R.string.calls_audio_check_note)) {
+    GroupCard(Modifier.testTag("call-incoming-rules"), note = S.calls.audioCheckNote) {
         ListRow(
             EzerIcons.Bell, autoLabel, autoAnswerSummary(config, state), first = true,
             tone = when (state.autoAnswerStage) {
@@ -679,35 +681,35 @@ internal fun CallReceivePage(
                 enabled = controlsEnabled && (config.autoAnswer || canTurnOn),
             )
         }
-        if (paused) ListRow(null, stringResource(R.string.calls_auto_resume), titleColor = EzerTheme.colors.ink,
+        if (paused) ListRow(null, S.calls.autoResume, titleColor = EzerTheme.colors.ink,
             onClick = onResume.takeIf { controlsEnabled }, modifier = Modifier.testTag("call-resume-auto"))
         val standbyStopped = !state.backgroundStandbyRunning && !state.backgroundStandbyStarting
         if (config.autoAnswer && standbyStopped && (canStartStandby || standbyNeedsSetup)) {
             CallBackgroundStandbyRow(config, state, canStartStandby, onStartStandby, onSetup.takeIf { standbyNeedsSetup })
         }
-        ListRow(EzerIcons.Person, stringResource(R.string.calls_rule_scope),
-            stringResource(R.string.calls_rule_delay_summary, config.autoAnswerDelaySeconds), onClick = onRules,
+        ListRow(EzerIcons.Person, S.calls.ruleScope,
+            S.calls.ruleDelaySummary(seconds = config.autoAnswerDelaySeconds), onClick = onRules,
             modifier = Modifier.testTag("call-rules-scope")) { RowValue(rulesSummary(config)); RowChevron() }
-        ListRow(EzerIcons.Heart, stringResource(R.string.calls_bypass_title), onClick = onBypass,
+        ListRow(EzerIcons.Heart, S.calls.bypassTitle, onClick = onBypass,
             modifier = Modifier.testTag("call-rules-important")) {
-            RowValue(if (config.bypassIncomingNumbers.isEmpty()) stringResource(R.string.calls_none_added)
-                else stringResource(R.string.calls_numbers_count, config.bypassIncomingNumbers.size))
+            RowValue(if (config.bypassIncomingNumbers.isEmpty()) S.calls.noneAdded
+                else S.calls.numbersCount(count = config.bypassIncomingNumbers.size))
             RowChevron()
         }
     }
 
-    GroupLabel(stringResource(R.string.calls_how_to_talk))
-    GroupCard(note = stringResource(R.string.calls_privacy_note)) {
-        ListRow(EzerIcons.Message, stringResource(R.string.calls_greeting),
-            greetingText(config).ifBlank { stringResource(R.string.calls_greeting_empty) }, first = true,
+    GroupLabel(S.calls.howToTalk)
+    GroupCard(note = S.calls.privacyNote) {
+        ListRow(EzerIcons.Message, S.calls.greeting,
+            greetingText(config).ifBlank { S.calls.greetingEmpty }, first = true,
             onClick = onProfile, modifier = Modifier.testTag("call-settings-profile")) { RowChevron() }
-        ListRow(EzerIcons.Doc, stringResource(R.string.calls_instructions_entry), onClick = onInstructions,
+        ListRow(EzerIcons.Doc, S.calls.instructionsEntry, onClick = onInstructions,
             modifier = Modifier.testTag("call-instructions")) {
-            if (instructionsCount > 0) RowValue(stringResource(R.string.calls_instructions_count, instructionsCount))
+            if (instructionsCount > 0) RowValue(S.calls.instructionsCount(count = instructionsCount))
             RowChevron()
         }
         if (onPersona != null) {
-            ListRow(EzerIcons.Person, stringResource(R.string.call_persona_title), onClick = onPersona,
+            ListRow(EzerIcons.Person, S.calls.callPersonaTitle, onClick = onPersona,
                 modifier = Modifier.testTag("call-persona-entry")) { RowValue(personaSummary); RowChevron() }
         }
     }
@@ -724,9 +726,9 @@ private fun CallPreferencesPage(
 ) {
     var simOpen by rememberSaveable { mutableStateOf(false) }
     GroupCard {
-        ListRow(EzerIcons.Mic, stringResource(R.string.calls_voice_title), first = true,
+        ListRow(EzerIcons.Mic, S.calls.voiceTitle, first = true,
             onClick = onVoiceProfiles.takeIf { canConfigure }, modifier = Modifier.testTag("call-settings-voice")) {
-            if (voiceNeedsChange) StatusPill(stringResource(R.string.calls_voice_needs_change), PillTone.Warn)
+            if (voiceNeedsChange) StatusPill(S.calls.voiceNeedsChange, PillTone.Warn)
             else RowValue(callVoiceShort(voiceSummary))
             RowChevron()
         }
@@ -739,39 +741,39 @@ private fun CallPreferencesPage(
         val selected = state.simOptions.firstOrNull { it.id == preferred }
         val summary = when {
             selected != null -> selected.label
-            preferred != null -> stringResource(R.string.calls_sim_unavailable)
-            else -> stringResource(R.string.calls_sim_ask_each_time)
+            preferred != null -> S.calls.simUnavailable
+            else -> S.calls.simAskEachTime
         }
         FoldRow(
-            title = stringResource(R.string.calls_default_sim_settings),
+            title = S.calls.defaultSimSettings,
             expanded = simOpen,
             onToggle = { simOpen = !simOpen },
             icon = EzerIcons.Phone,
             trailingText = summary,
             headerModifier = Modifier.testTag("call-settings-sim"),
-            stateLabel = stringResource(if (simOpen) R.string.calls_collapse else R.string.calls_expand),
+            stateLabel = (if (simOpen) S.calls.collapse else S.calls.expand),
         ) {
             HorizontalDivider()
-            RadioRow(stringResource(R.string.calls_sim_ask_each_time), preferred == null,
+            RadioRow(S.calls.simAskEachTime, preferred == null,
                 onClick = { onDefaultSim(null) }, first = true, enabled = canConfigure)
             state.simOptions.forEach { sim ->
                 RadioRow(sim.label, preferred == sim.id, onClick = { onDefaultSim(sim.id) }, enabled = canConfigure,
-                    subtitle = if (sim.isDefault) stringResource(R.string.calls_default) else null)
+                    subtitle = if (sim.isDefault) S.calls.default else null)
             }
         }
         }
     }
 
-    GroupLabel(stringResource(R.string.calls_settings_records))
-    GroupCard(note = stringResource(R.string.calls_summary_cloud_consent)) {
-        ListRow(EzerIcons.Spark, stringResource(R.string.calls_summary_enable), first = true,
+    GroupLabel(S.calls.settingsRecords)
+    GroupCard(note = S.calls.summaryCloudConsent) {
+        ListRow(EzerIcons.Spark, S.calls.summaryEnable, first = true,
             modifier = Modifier.toggleable(config.summaryEnabled, enabled = canConfigure, role = Role.Switch,
                 onValueChange = onSummaryEnabled)) {
             EzerSwitch(config.summaryEnabled, null, modifier = Modifier.testTag("call-summary-enabled"), enabled = canConfigure)
         }
     }
-    GroupCard(note = stringResource(R.string.calls_recording_note)) {
-        ListRow(EzerIcons.Sound, stringResource(R.string.calls_recording_enable), first = true,
+    GroupCard(note = S.calls.recordingNote) {
+        ListRow(EzerIcons.Sound, S.calls.recordingEnable, first = true,
             modifier = Modifier.toggleable(config.recordAudio, enabled = canConfigure, role = Role.Switch,
                 onValueChange = onRecordAudio)) {
             EzerSwitch(config.recordAudio, null, modifier = Modifier.testTag("call-recording-enabled"), enabled = canConfigure)
@@ -780,12 +782,12 @@ private fun CallPreferencesPage(
 
     if (config.enabled) {
         Spacer(Modifier.height(16.dp))
-        GroupCard(note = stringResource(R.string.calls_disable_sub)) {
+        GroupCard(note = S.calls.disableSub) {
             Box(
                 Modifier.fillMaxWidth().clickable(enabled = !stopBusy, role = Role.Button, onClick = onStop)
                     .heightIn(min = 52.dp).testTag("call-disable"),
                 contentAlignment = Alignment.Center,
-            ) { Text(stringResource(R.string.calls_disable_short), style = MaterialTheme.typography.bodyLarge, color = EzerTheme.colors.bad) }
+            ) { Text(S.calls.disableShort, style = MaterialTheme.typography.bodyLarge, color = EzerTheme.colors.bad) }
         }
     }
 }
@@ -795,37 +797,37 @@ internal fun callVoiceShort(summary: String): String = summary.substringBefore("
 @Composable
 private fun autoAnswerSummary(config: CallConfig, state: CallRuntimeState): String? = when (state.autoAnswerStage) {
     CallAutoAnswerStage.OFF -> when {
-        !config.enabled -> stringResource(R.string.calls_system_default)
-        !state.manualReady -> stringResource(R.string.calls_needs_setup)
+        !config.enabled -> S.calls.systemDefault
+        !state.manualReady -> S.calls.needsSetup
         else -> null
     }
-    CallAutoAnswerStage.BLOCKED -> state.autoAnswerBlockedReason?.display() ?: stringResource(R.string.calls_needs_setup)
-    CallAutoAnswerStage.STANDBY -> stringResource(R.string.calls_auto_standby_short)
-    CallAutoAnswerStage.BUSY -> stringResource(R.string.calls_auto_busy)
+    CallAutoAnswerStage.BLOCKED -> state.autoAnswerBlockedReason?.display() ?: S.calls.needsSetup
+    CallAutoAnswerStage.STANDBY -> S.calls.autoStandbyShort
+    CallAutoAnswerStage.BUSY -> S.calls.autoBusy
     CallAutoAnswerStage.PAUSED -> {
         val until = config.autoAnswerPausedUntilMs
-        if (until == null) stringResource(R.string.calls_auto_paused)
+        if (until == null) S.calls.autoPaused
         else {
             val locale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
             val formatter = remember(locale) { DateFormat.getTimeInstance(DateFormat.SHORT, locale) }
-            stringResource(R.string.calls_auto_paused_until, formatter.format(Date(until)))
+            S.calls.autoPausedUntil(time = formatter.format(Date(until)))
         }
     }
     CallAutoAnswerStage.COUNTDOWN, CallAutoAnswerStage.PREPARING, CallAutoAnswerStage.ANSWERING ->
-        stringResource(R.string.calls_answer_pending)
+        S.calls.answerPending
 }
 
 @Composable
 private fun rulesSummary(config: CallConfig): String = when {
-    config.incomingScope == IncomingScope.STRANGERS -> stringResource(R.string.calls_scope_strangers_short)
-    config.incomingScope == IncomingScope.ALL -> stringResource(R.string.calls_scope_all_short)
+    config.incomingScope == IncomingScope.STRANGERS -> S.calls.scopeStrangersShort
+    config.incomingScope == IncomingScope.ALL -> S.calls.scopeAllShort
     config.incomingScope == IncomingScope.TYPES -> {
         val resources = LocalContext.current.resources
-        config.allowedCallTypes.sortedBy { it.ordinal }.joinToString(", ") { resources.getString(it.title) }
-            .ifEmpty { resources.getString(R.string.calls_pick_types) }
+        config.allowedCallTypes.sortedBy { it.ordinal }.joinToString(", ") { it.title() }
+            .ifEmpty { S.calls.pickTypes }
     }
-    config.allowedIncomingNumbers.isEmpty() -> stringResource(R.string.calls_allowlist_empty_short)
-    else -> stringResource(R.string.calls_list_count_short, config.allowedIncomingNumbers.size)
+    config.allowedIncomingNumbers.isEmpty() -> S.calls.allowlistEmptyShort
+    else -> S.calls.listCountShort(count = config.allowedIncomingNumbers.size)
 }
 
 @Composable
@@ -841,30 +843,28 @@ internal fun CallPrimaryButton(text: String, enabled: Boolean, onClick: () -> Un
 }
 
 @Composable
-internal fun directionLabel(direction: CallDirection): String = stringResource(
-    if (direction == CallDirection.INCOMING) R.string.calls_direction_in else R.string.calls_direction_out,
-)
+internal fun directionLabel(direction: CallDirection): String = (if (direction == CallDirection.INCOMING) S.calls.directionIn else S.calls.directionOut)
 
 @Composable
-private fun phaseLabel(phase: CallPhase): String = stringResource(when (phase) {
-    CallPhase.DIALING -> R.string.calls_dialing
-    CallPhase.RINGING -> R.string.calls_ringing
-    CallPhase.CONNECTING -> R.string.calls_connecting
-    CallPhase.ACTIVE -> R.string.calls_connected
-    CallPhase.HOLDING -> R.string.calls_holding
-    CallPhase.DISCONNECTING -> R.string.calls_disconnecting
-    CallPhase.UNKNOWN -> R.string.calls_system_active
-    CallPhase.IDLE -> R.string.calls_no_current
+private fun phaseLabel(phase: CallPhase): String = (when (phase) {
+    CallPhase.DIALING -> S.calls.dialing
+    CallPhase.RINGING -> S.calls.ringing
+    CallPhase.CONNECTING -> S.calls.connecting
+    CallPhase.ACTIVE -> S.calls.connected
+    CallPhase.HOLDING -> S.calls.holding
+    CallPhase.DISCONNECTING -> S.calls.disconnecting
+    CallPhase.UNKNOWN -> S.calls.systemActive
+    CallPhase.IDLE -> S.calls.noCurrent
 })
 
 @Composable
 private fun greetingText(config: CallConfig): String =
-    if (CallPolicy.migrateDefaultGreeting(config.greeting) == CallPolicy.DEFAULT_GREETING) stringResource(R.string.calls_default_greeting)
+    if (CallPolicy.migrateDefaultGreeting(config.greeting) == CallPolicy.DEFAULT_GREETING) S.calls.defaultGreeting
     else config.greeting
 
 @Composable
 private fun CallGreetingDialog(config: CallConfig, onDismiss: () -> Unit, onSave: suspend (String) -> Boolean) {
-    val localizedDefaultGreeting = stringResource(R.string.calls_default_greeting)
+    val localizedDefaultGreeting = S.calls.defaultGreeting
     val initial = greetingText(config)
     var greeting by rememberSaveable { mutableStateOf(initial) }
     var busy by remember { mutableStateOf(false) }
@@ -872,13 +872,13 @@ private fun CallGreetingDialog(config: CallConfig, onDismiss: () -> Unit, onSave
     val scope = rememberCoroutineScope()
     EzerDialog(
         onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text(stringResource(R.string.calls_greeting)) },
+        title = { Text(S.calls.greeting) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 EzerTextField(greeting, { greeting = it }, modifier = Modifier.fillMaxWidth().testTag("call-greeting-input"),
                     maxLines = 3, enabled = !busy,
-                    supportingText = { Text(stringResource(R.string.calls_greeting_hint)) })
-                if (error) Text(stringResource(R.string.calls_action_failed), color = MaterialTheme.colorScheme.error)
+                    supportingText = { Text(S.calls.greetingHint) })
+                if (error) Text(S.calls.actionFailed, color = MaterialTheme.colorScheme.error)
             }
         },
         confirmButton = {
@@ -890,8 +890,8 @@ private fun CallGreetingDialog(config: CallConfig, onDismiss: () -> Unit, onSave
                         if (onSave(saved)) onDismiss() else error = true
                     } finally { busy = false }
                 }
-            }) { Text(stringResource(R.string.calls_save)) }
+            }) { Text(S.calls.save) }
         },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.calls_cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text(S.calls.cancel) } },
     )
 }

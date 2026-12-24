@@ -10,10 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.channels.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.channel.ChannelGroupPolicy
 import com.shlok.ezer.ui.components.DetailNote
 import com.shlok.ezer.ui.components.GroupCard
@@ -23,6 +20,9 @@ import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.EzerSwitch
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.channels
 
 /**
  * Shared 3-toggle Server & Group `@mention` section + platform setup guide for Telegram, Discord, and Slack.
@@ -39,11 +39,11 @@ internal fun ChannelGroupMentionSection(
     val c = EzerTheme.colors
     var confirmPhoneTasks by remember { mutableStateOf(false) }
 
-    GroupLabel(stringResource(R.string.channel_group_section_title))
+    GroupLabel(S.channels.channelGroupSectionTitle)
     GroupCard {
         ListRow(
             icon = EzerIcons.Chats,
-            title = stringResource(R.string.channel_group_allow_title),
+            title = S.channels.channelGroupAllowTitle,
             first = true,
             onClick = if (enabled) ({
                 val next = !policy.allowGroupMentions
@@ -68,8 +68,8 @@ internal fun ChannelGroupMentionSection(
         if (policy.allowGroupMentions) {
             ListRow(
                 icon = EzerIcons.Person,
-                title = stringResource(R.string.channel_group_anyone_title),
-                subtitle = stringResource(R.string.channel_group_anyone_sub),
+                title = S.channels.channelGroupAnyoneTitle,
+                subtitle = S.channels.channelGroupAnyoneSub,
                 onClick = if (enabled) ({
                     val next = !policy.allowAnyone
                     onPolicyChange(
@@ -97,7 +97,7 @@ internal fun ChannelGroupMentionSection(
             if (policy.allowAnyone) {
                 ListRow(
                     icon = EzerIcons.Phone,
-                    title = stringResource(R.string.channel_group_phone_others_title),
+                    title = S.channels.channelGroupPhoneOthersTitle,
                     onClick = if (enabled) ({
                         if (policy.allowNonOwnerPhoneTasks) {
                             onPolicyChange(policy.copy(allowNonOwnerPhoneTasks = false))
@@ -123,7 +123,7 @@ internal fun ChannelGroupMentionSection(
     }
 
     if (policy.allowGroupMentions && setupSteps.isNotEmpty()) {
-        GroupLabel(stringResource(R.string.channel_group_setup_title))
+        GroupLabel(S.channels.channelGroupSetupTitle)
         GroupCard(note = setupNote) {
             setupSteps.forEachIndexed { index, (title, subtitle) ->
                 ListRow(
@@ -139,19 +139,19 @@ internal fun ChannelGroupMentionSection(
     if (confirmPhoneTasks) {
         EzerDialog(
             onDismissRequest = { confirmPhoneTasks = false },
-            title = { Text(stringResource(R.string.channel_group_phone_warn_title)) },
-            text = { Text(stringResource(R.string.channel_group_phone_warn_body)) },
+            title = { Text(S.channels.channelGroupPhoneWarnTitle) },
+            text = { Text(S.channels.channelGroupPhoneWarnBody) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmPhoneTasks = false
                     onPolicyChange(policy.copy(allowNonOwnerPhoneTasks = true))
                 }) {
-                    Text(stringResource(R.string.channel_group_phone_warn_confirm), color = c.bad)
+                    Text(S.channels.channelGroupPhoneWarnConfirm, color = c.bad)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { confirmPhoneTasks = false }) {
-                    Text(stringResource(DesignR.string.cancel))
+                    Text(S.design.cancel)
                 }
             },
         )

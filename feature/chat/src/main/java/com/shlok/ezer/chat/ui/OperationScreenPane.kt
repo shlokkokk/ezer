@@ -18,15 +18,15 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.ui.components.BarIconButton
 import com.shlok.ezer.ui.components.TopBar
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
+import com.shlok.ezer.strings.chat
 
 internal val LocalOperationScreenDocked = staticCompositionLocalOf { false }
 
@@ -36,28 +36,28 @@ internal fun OperationScreenPane(frame: Bitmap?, mode: PipMode, onConversations:
     titleModifier: Modifier = Modifier, statusText: String? = null, onViewport: (Int, Int) -> Unit = { _, _ -> }) {
     val colors = EzerTheme.colors
     val status = when (mode) {
-        PipMode.Running -> TaskR.string.task_running
-        PipMode.NeedsYou -> TaskR.string.screens_needs_you
-        PipMode.Done -> TaskR.string.task_done
+        PipMode.Running -> S.taskEngine.running
+        PipMode.NeedsYou -> S.taskEngine.screensNeedsYou
+        PipMode.Done -> S.taskEngine.done
     }
     Column(modifier.fillMaxSize().background(colors.bg).imePadding().testTag("operation-screen-pane")) {
         TopBar(
-            stringResource(R.string.pip_screen),
-            left = EzerIcons.Menu, leftLabel = stringResource(R.string.chat_menu), onLeft = onConversations,
-            subtitle = statusText ?: stringResource(status),
+            S.chat.pipScreen,
+            left = EzerIcons.Menu, leftLabel = S.chat.menu, onLeft = onConversations,
+            subtitle = statusText ?: status,
             titleModifier = titleModifier,
             subtitleColor = if (mode == PipMode.NeedsYou) colors.warn else colors.ok,
             right = {
-                BarIconButton(EzerIcons.EyeOff, stringResource(R.string.screens_hide_preview), onClose)
+                BarIconButton(EzerIcons.EyeOff, S.chat.screensHidePreview, onClose)
             },
         )
         Box(Modifier.weight(1f).fillMaxSize().padding(4.dp).onSizeChanged { onViewport(it.width, it.height) }.testTag("operation-screen-viewport"), contentAlignment = Alignment.Center) {
             if (frame != null) {
                 val image = remember(frame) { frame.asImageBitmap() }
-                Image(image, stringResource(R.string.pip_screen), Modifier.fillMaxSize().then(imageModifier).testTag("operation-screen-frame"),
+                Image(image, S.chat.pipScreen, Modifier.fillMaxSize().then(imageModifier).testTag("operation-screen-frame"),
                     contentScale = ContentScale.Fit)
             } else {
-                Text(stringResource(R.string.screens_waiting), style = EzerType.Hint, color = colors.ink3)
+                Text(S.chat.screensWaiting, style = EzerType.Hint, color = colors.ink3)
             }
         }
         controls?.invoke()

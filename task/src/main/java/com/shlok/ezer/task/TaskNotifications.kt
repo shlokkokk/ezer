@@ -1,7 +1,5 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.i18n.trPlural
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.RemoteInput
@@ -13,8 +11,6 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.widget.Toast
-import com.shlok.ezer.task.R
-import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.core.agent.TaskState
@@ -54,6 +50,9 @@ import com.shlok.ezer.task.TaskService.Companion.cancel
 import com.shlok.ezer.task.TaskService.Companion.send
 import com.shlok.ezer.task.TaskService.Companion.resultDelivery
 import com.shlok.ezer.task.TaskService.Companion.describe
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.taskEngine
 
 internal fun TaskService.awaitingUser(run: TaskRun, state: TaskState) =
     state !is TaskState.WaitingTakeover || run.takeoverStage.value != Takeover.Stage.None
@@ -74,11 +73,11 @@ internal fun TaskService.progressNotification(run: TaskRun, state: TaskState): N
     val chip = if (Build.VERSION.SDK_INT >= 36) taskChip(run.provenance.origin, state, stage) else null
     val text = if (chip != null && state is TaskState.Running) chipDetail(state, stage)
         else describe(state) { AppLabels.label(this, it) }.second
-    val warning = run.muteFailedFor?.let { "\n" + tr(R.string.task_may_make_sound) }.orEmpty() +
+    val warning = run.muteFailedFor?.let { "\n" + S.taskEngine.mayMakeSound }.orEmpty() +
         (if (state is TaskState.WaitingTakeover && !takeoverFirst(run)) "\n$TAKEOVER_QUEUED" else "")
     val b = Notification.Builder(this, CHANNEL_PROGRESS)
         .setSmallIcon(DesignR.drawable.ic_notification)
-        .setContentTitle(tr(R.string.task_notif_title, TaskUiCopy.plainGoal(run.shownGoal)))
+        .setContentTitle(S.taskEngine.notifTitle(task = TaskUiCopy.plainGoal(run.shownGoal)))
         .setContentText(text + warning)
         .setStyle(Notification.BigTextStyle().bigText(text + warning))
         .setOngoing(true)
@@ -91,18 +90,18 @@ internal fun TaskService.progressNotification(run: TaskRun, state: TaskState): N
         b.extras.putBoolean("android.requestPromotedOngoing", true)
     }
     val active = center.running().size
-    if (active >= 2) b.setSubText(trPlural(R.plurals.task_active, active))
+    if (active >= 2) b.setSubText(S.taskEngine.active(active = active))
     when (state) {
         is TaskState.WaitingTakeover ->
             if (awaitingUser(run, state) && takeoverFirst(run)) takeoverActions(run).forEach(b::addAction)
-            else b.addAction(action(run, tr(R.string.chat_stop), ACTION_CANCEL, 2))
+            else b.addAction(action(run, S.taskEngine.chatStop, ACTION_CANCEL, 2))
         is TaskState.WaitingInput -> {
             b.addAction(replyAction(run, state.options))
-            b.addAction(action(run, tr(R.string.chat_stop), ACTION_CANCEL, 2))
+            b.addAction(action(run, S.taskEngine.chatStop, ACTION_CANCEL, 2))
         }
         else -> {
-            if (state is TaskState.Held && state.reason.resumable) b.addAction(action(run, tr(R.string.chat_continue), ACTION_RESUME, 1))
-            b.addAction(action(run, tr(R.string.chat_stop), ACTION_CANCEL, 2))
+            if (state is TaskState.Held && state.reason.resumable) b.addAction(action(run, S.taskEngine.chatContinue, ACTION_RESUME, 1))
+            b.addAction(action(run, S.taskEngine.chatStop, ACTION_CANCEL, 2))
         }
     }
     return b.build()
@@ -118,7 +117,7 @@ internal fun TaskService.preparingNotification(): Notification = Notification.Bu
     .build()
 
 internal fun TaskService.answerTooLate() = Handler(Looper.getMainLooper()).post {
-    Toast.makeText(this, getString(R.string.input_too_late, INPUT_TIMEOUT_MINUTES), Toast.LENGTH_LONG).show()
+    Toast.makeText(this, S.taskEngine.inputTooLate(minutes = INPUT_TIMEOUT_MINUTES), Toast.LENGTH_LONG).show()
 }
 
 internal fun TaskService.attentionNotification(run: TaskRun, state: TaskState): Notification? {
@@ -134,18 +133,18 @@ internal fun TaskService.attentionNotification(run: TaskRun, state: TaskState): 
     val (title, text) = when (state) {
         is TaskState.WaitingTakeover -> {
             val extra = when (run.takeover?.problem?.value) {
-                Takeover.Problem.MoveToMainFailed -> getString(R.string.takeover_move_to_main_failed)
-                Takeover.Problem.WebBusy -> getString(R.string.takeover_web_busy)
-                Takeover.Problem.MoveBackFailed -> getString(R.string.takeover_move_back_failed)
-                null -> if (run.takeoverStage.value == Takeover.Stage.HandedOver) getString(R.string.takeover_handed_over_hint) else null
+                Takeover.Problem.MoveToMainFailed -> S.taskEngine.takeoverMoveToMainFailed
+                Takeover.Problem.WebBusy -> S.taskEngine.takeoverWebBusy
+                Takeover.Problem.MoveBackFailed -> S.taskEngine.takeoverMoveBackFailed
+                null -> if (run.takeoverStage.value == Takeover.Stage.HandedOver) S.taskEngine.takeoverHandedOverHint else null
             }
             val payment = TaskStatusCopy.paymentLines(state.item, state.amount, state.address)
             val behind = run.takeover?.let(takeoverQueue::behind) ?: 0
-            val waiting = if (behind > 0) trPlural(R.plurals.task_behind, behind) else null
+            val waiting = if (behind > 0) S.taskEngine.behind(behind = behind) else null
             takeoverTitle(state.reason) to listOfNotNull(state.message, payment, extra, waiting).joinToString("\n")
         }
-        is TaskState.WaitingInput -> getString(R.string.input_title) to
-            "${state.prompt}\n${getString(R.string.no_answer_note, INPUT_TIMEOUT_MINUTES)}"
+        is TaskState.WaitingInput -> S.taskEngine.inputTitle to
+            "${state.prompt}\n${S.taskEngine.noAnswerNote(minutes = INPUT_TIMEOUT_MINUTES)}"
         else -> return null
     }
     val b = Notification.Builder(this, CHANNEL_ATTENTION)
@@ -170,25 +169,25 @@ internal fun TaskService.attentionNotification(run: TaskRun, state: TaskState): 
 
 internal fun TaskService.takeoverTitle(reason: String): String {
     val label = when (reason) {
-        "captcha" -> DeviceR.string.takeover_reason_captcha
-        "login" -> DeviceR.string.takeover_reason_login
-        "access_blocked" -> R.string.takeover_reason_access_blocked
-        "payment" -> DeviceR.string.takeover_reason_payment
-        "decision" -> DeviceR.string.takeover_reason_decision
-        else -> return getString(DeviceR.string.takeover_title)
+        "captcha" -> S.device.takeoverReasonCaptcha
+        "login" -> S.device.takeoverReasonLogin
+        "access_blocked" -> S.taskEngine.takeoverReasonAccessBlocked
+        "payment" -> S.device.takeoverReasonPayment
+        "decision" -> S.device.takeoverReasonDecision
+        else -> return S.device.takeoverTitle
     }
-    return getString(R.string.takeover_title_reason, getString(label))
+    return S.taskEngine.takeoverTitleReason(reason = label)
 }
 
 internal fun TaskService.takeoverActions(run: TaskRun): List<Notification.Action> {
-    val cancel = action(run, getString(DeviceR.string.action_cancel_task), ACTION_CANCEL, 2)
+    val cancel = action(run, S.device.actionCancelTask, ACTION_CANCEL, 2)
     return if (run.takeoverStage.value == Takeover.Stage.HandedOver) listOf(
-        takeoverAction(run, getString(DeviceR.string.action_hand_back), ACTION_HAND_BACK, 4),
-        takeoverAction(run, getString(DeviceR.string.action_finished_myself), ACTION_FINISHED_MYSELF, 5),
+        takeoverAction(run, S.device.actionHandBack, ACTION_HAND_BACK, 4),
+        takeoverAction(run, S.device.actionFinishedMyself, ACTION_FINISHED_MYSELF, 5),
         cancel,
     ) else listOf(
-        takeoverAction(run, getString(R.string.action_take_over), ACTION_TAKE_OVER, 3),
-        takeoverAction(run, getString(R.string.action_skip), ACTION_SKIP, 7),
+        takeoverAction(run, S.taskEngine.actionTakeOver, ACTION_TAKE_OVER, 3),
+        takeoverAction(run, S.taskEngine.actionSkip, ACTION_SKIP, 7),
         cancel,
     )
 }
@@ -204,14 +203,14 @@ internal fun TaskService.takeoverAction(run: TaskRun, title: String, action: Str
 }
 
 internal fun TaskService.replyAction(run: TaskRun, options: List<String>?): Notification.Action {
-    val input = RemoteInput.Builder(KEY_REPLY).setLabel(getString(R.string.reply_hint))
+    val input = RemoteInput.Builder(KEY_REPLY).setLabel(S.taskEngine.replyHint)
         .apply { if (!options.isNullOrEmpty()) setChoices(options.toTypedArray()) }
         .build()
     val pi = PendingIntent.getService(
         this, 6 + SLOT_STRIDE * run.slot, Intent(this, TaskService::class.java).setAction(ACTION_ANSWER).putExtra(EXTRA_RUN, run.key),
         PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
-    return Notification.Action.Builder(null, getString(R.string.action_reply), pi).addRemoteInput(input).build()
+    return Notification.Action.Builder(null, S.taskEngine.actionReply, pi).addRemoteInput(input).build()
 }
 
 internal fun TaskService.answerAction(run: TaskRun, option: String, index: Int): Notification.Action {

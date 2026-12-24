@@ -4,8 +4,6 @@ import com.shlok.ezer.diag.EzerLog
 import android.graphics.Bitmap
 import android.view.Gravity
 import android.widget.Toast
-import com.shlok.ezer.feature.capsule.R
-import com.shlok.ezer.data.R as DataR
 import com.shlok.ezer.cap.phone.a11y.MainScreenCapture
 import com.shlok.ezer.cap.phone.a11y.OverlayConceal
 import com.shlok.ezer.cap.phone.a11y.OverlayPlacement
@@ -29,7 +27,6 @@ import com.shlok.ezer.core.screen.uistate.VisibleTextLine
 import com.shlok.ezer.core.screen.user.CapturedScreen
 import com.shlok.ezer.core.screen.user.UserScreen
 import com.shlok.ezer.core.screen.user.UserScreenText
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.media.BitmapImageOps
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.animationsOff
@@ -41,6 +38,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
+import com.shlok.ezer.strings.capsule
 
 internal fun CapsuleController.startRegionCapture() {
     if (capturing) return
@@ -84,7 +84,7 @@ internal suspend fun CapsuleController.runRegionCapture(snapshot: CardInputUi, i
                         if (delivery == RegionDelivery.Restore || edit == null || crop == null) {
                             confirmed = false
                         } else if (fresh.sources.any { !com.shlok.ezer.settings.AppAccessStore.of(context).current().canShare(it) }) {
-                            Toast.makeText(context, tr(DataR.string.appaccess_share_expired), Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, S.data.appaccessShareExpired, Toast.LENGTH_SHORT).show()
                             confirmed = false
                         } else {
                             val recognized = if (snap != null && UserScreenText.needsOcr(snap)) recognizeRegion(bmp) else null
@@ -202,7 +202,7 @@ private suspend fun CapsuleController.editRegion(bitmap: Bitmap, insetTop: Int, 
             val w = window
             window = null
             w?.close()
-            if (rotated) Toast.makeText(context, tr(R.string.region_capture_rotated), Toast.LENGTH_SHORT).show()
+            if (rotated) Toast.makeText(context, S.capsule.regionCaptureRotated, Toast.LENGTH_SHORT).show()
             cont.resume(result)
         }
         val opened = host.open(OverlayPlacement(Gravity.TOP or Gravity.START), secure = true) {

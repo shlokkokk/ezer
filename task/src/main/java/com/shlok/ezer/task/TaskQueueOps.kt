@@ -1,9 +1,7 @@
 package com.shlok.ezer.task
 
 import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.i18n.tr
 import android.os.Build
-import com.shlok.ezer.task.R
 import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.core.agent.Conversation
 import com.shlok.ezer.core.agent.TaskState
@@ -18,6 +16,8 @@ import com.shlok.ezer.task.TaskService.Companion.TAG
 import com.shlok.ezer.task.TaskService.Companion.nextResultId
 import com.shlok.ezer.task.TaskService.Companion.notifyDelivery
 import com.shlok.ezer.task.TaskService.Companion.start
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
 
 internal fun TaskService.localDeliveryChannel() = LocalChannel { _, delivery ->
     if (delivery is Delivery.Ask) {
@@ -106,7 +106,7 @@ internal fun TaskService.acceptChannel(run: TaskRun) {
     if (run.provenance.origin == com.shlok.ezer.core.run.RunOrigin.Trigger) return
     scope.launch(start = CoroutineStart.UNDISPATCHED) {
         outbox.deliver(channelFor(peer), peer,
-            Delivery.Notice(RunDeliveryIds.accepted(run.key), peer.threadId, tr(R.string.channel_task_accepted)))
+            Delivery.Notice(RunDeliveryIds.accepted(run.key), peer.threadId, S.taskEngine.channelTaskAccepted))
     }
 }
 

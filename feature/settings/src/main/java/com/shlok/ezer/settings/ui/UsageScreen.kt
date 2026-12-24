@@ -1,10 +1,5 @@
 package com.shlok.ezer.settings.ui
 
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.platform.R as PlatformR
-import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.i18n.trPlural
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -100,13 +95,16 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
-import com.shlok.ezer.i18n.uiLocale
+import com.shlok.ezer.i18n.dayText
 import com.shlok.ezer.settings.ui.models.pick
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.settings
 
-enum class UsagePreset(private val labelRes: Int) {
-    Day(R.string.usage_24h), Week(R.string.usage_7d), Month(R.string.usage_30d), Quarter(R.string.usage_90d), Custom(R.string.usage_custom);
+enum class UsagePreset(private val shown: () -> String) {
+    Day(S.settings::usage24h), Week(S.settings::usage7d), Month(S.settings::usage30d), Quarter(S.settings::usage90d), Custom(S.settings::usageCustom);
 
-    val label: String get() = tr(labelRes)
+    val label: String get() = shown()
 
     
     fun range(from: LocalDate?, to: LocalDate?): UsageRange = when (this) {
@@ -121,21 +119,21 @@ enum class UsagePreset(private val labelRes: Int) {
 data class ModelRank(val provider: ProviderUsage, val model: ModelUsage, val share: Double)
 
 object UsageCopy {
-    val TITLE: String get() = tr(R.string.usage_title)
-    val NONE: String get() = tr(R.string.usage_none)
-    val EMPTY_TITLE: String get() = tr(R.string.usage_empty_title)
-    val EMPTY_BODY: String get() = tr(R.string.usage_empty_body)
-    val NOTE: String get() = tr(R.string.usage_note)
-    val TOTAL: String get() = tr(R.string.usage_total)
-    val TREND: String get() = tr(R.string.usage_trend)
-    val BY_PROVIDER: String get() = tr(R.string.usage_by_provider)
-    val BY_PROVIDER_HINT: String get() = tr(R.string.usage_by_provider_hint)
-    val BY_MODEL: String get() = tr(R.string.usage_by_model)
-    val ALL: String get() = tr(DesignR.string.usage_all)
-    val ALL_PROVIDERS: String get() = tr(R.string.usage_all_providers)
-    val OTHERS: String get() = tr(R.string.usage_others)
-    val DELETED: String get() = tr(R.string.usage_deleted)
-    val CHANGE_DATES: String get() = tr(R.string.usage_change_dates)
+    val TITLE: String get() = S.settings.usageTitle
+    val NONE: String get() = S.settings.usageNone
+    val EMPTY_TITLE: String get() = S.settings.usageEmptyTitle
+    val EMPTY_BODY: String get() = S.settings.usageEmptyBody
+    val NOTE: String get() = S.settings.usageNote
+    val TOTAL: String get() = S.settings.usageTotal
+    val TREND: String get() = S.settings.usageTrend
+    val BY_PROVIDER: String get() = S.settings.usageByProvider
+    val BY_PROVIDER_HINT: String get() = S.settings.usageByProviderHint
+    val BY_MODEL: String get() = S.settings.usageByModel
+    val ALL: String get() = S.design.usageAll
+    val ALL_PROVIDERS: String get() = S.settings.usageAllProviders
+    val OTHERS: String get() = S.settings.usageOthers
+    val DELETED: String get() = S.settings.usageDeleted
+    val CHANGE_DATES: String get() = S.settings.usageChangeDates
     const val UNIT = TokenFormat.UNIT
 
     
@@ -148,29 +146,27 @@ object UsageCopy {
     fun percent(share: Double): String = TokenFormat.percent(share)
 
     
-    fun settingsValue(weekTokens: Long): String = if (weekTokens <= 0) NONE else tr(R.string.usage_last_7d, tokens(weekTokens))
+    fun settingsValue(weekTokens: Long): String = if (weekTokens <= 0) NONE else S.settings.usageLast7d(tokens = tokens(weekTokens))
 
-    fun calls(n: Long) = trPlural(DesignR.plurals.times, n.toInt())
+    fun calls(n: Long) = S.design.times(count = n.toInt())
 
-    fun missing(n: Long) = trPlural(R.plurals.usage_missing, n.toInt())
+    fun missing(n: Long) = S.settings.usageMissing(count = n.toInt())
 
     fun providerName(p: ProviderUsage) = if (p.deleted) p.name + DELETED else p.name
 
     fun stepLabel(step: UsageStep) = when (step) {
-        UsageStep.Hour -> tr(R.string.usage_hourly)
-        UsageStep.Day -> tr(R.string.usage_daily)
-        UsageStep.Week -> tr(R.string.usage_weekly)
+        UsageStep.Hour -> S.settings.usageHourly
+        UsageStep.Day -> S.settings.usageDaily
+        UsageStep.Week -> S.settings.usageWeekly
     }
 
     
-    fun date(d: LocalDate, today: LocalDate): String =
-        if (d.year == today.year) tr(PlatformR.string.date_month_day, d.monthValue, d.month.getDisplayName(java.time.format.TextStyle.SHORT, uiLocale()), d.dayOfMonth)
-        else tr(PlatformR.string.date_year_month_day, d.year, d.monthValue, d.month.getDisplayName(java.time.format.TextStyle.SHORT, uiLocale()), d.dayOfMonth)
+    fun date(d: LocalDate, today: LocalDate): String = dayText(d, today)
 
     
     fun rangeText(range: UsageRange, today: LocalDate): String = when (range) {
-        UsageRange.Last24Hours -> tr(R.string.usage_past_24h)
-        is UsageRange.LastDays -> tr(R.string.usage_until_today, date(UsageQuery.days(range, today).first, today))
+        UsageRange.Last24Hours -> S.settings.usagePast24h
+        is UsageRange.LastDays -> S.settings.usageUntilToday(start = date(UsageQuery.days(range, today).first, today))
         is UsageRange.Custom -> UsageQuery.days(range, today).let { (from, to) ->
             if (from == to) date(from, today) else "${date(from, today)} – ${date(to, today)}"
         }
@@ -178,9 +174,9 @@ object UsageCopy {
 
     
     fun axis(b: UsageBucket, step: UsageStep, today: LocalDate, last: Boolean = false): String = when {
-        step == UsageStep.Hour && last -> tr(R.string.usage_now)
+        step == UsageStep.Hour && last -> S.settings.usageNow
         step == UsageStep.Hour -> "%d:%02d".format(b.start.hour, b.start.minute)
-        b.start.toLocalDate() == today -> tr(R.string.usage_today)
+        b.start.toLocalDate() == today -> S.settings.usageToday
         else -> "${b.start.monthValue}/${b.start.dayOfMonth}"
     }
 
@@ -357,10 +353,10 @@ private fun TotalsCard(t: UsageTotals) {
                 )
             }
             Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Stat(tr(R.string.usage_input), UsageCopy.tokens(t.input), Modifier.weight(1f))
-                Stat(tr(R.string.usage_output), UsageCopy.tokens(t.output), Modifier.weight(1f))
-                Stat(tr(DesignR.string.usage_cached), UsageCopy.tokens(t.cached), Modifier.weight(1f))
-                Stat(tr(R.string.usage_calls), UsageCopy.calls(t.calls), Modifier.weight(1f))
+                Stat(S.settings.usageInput, UsageCopy.tokens(t.input), Modifier.weight(1f))
+                Stat(S.settings.usageOutput, UsageCopy.tokens(t.output), Modifier.weight(1f))
+                Stat(S.design.usageCached, UsageCopy.tokens(t.cached), Modifier.weight(1f))
+                Stat(S.settings.usageCalls, UsageCopy.calls(t.calls), Modifier.weight(1f))
             }
         }
     }
@@ -634,10 +630,10 @@ private fun UsageRangePicker(today: LocalDate, from: LocalDate?, to: LocalDate?,
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton({ if (start != null && end != null) onPicked(date(start), date(end)) }, enabled = start != null && end != null) {
-                Text(tr(R.string.view))
+                Text(S.settings.view)
             }
         },
-        dismissButton = { TextButton(onDismiss) { Text(tr(DesignR.string.cancel)) } },
+        dismissButton = { TextButton(onDismiss) { Text(S.design.cancel) } },
     ) {
         DateRangePicker(state, Modifier.weight(1f), showModeToggle = false)
     }

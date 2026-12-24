@@ -1,10 +1,8 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.DirectionalIcon
 import android.content.Context
 import android.net.Uri
-import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -34,14 +32,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.task.R as TaskR
-import com.shlok.ezer.device.R as DeviceR
 import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.i18n.ConfirmationUiCopy
@@ -62,6 +56,11 @@ import com.shlok.ezer.voice.VoicePlayback
 import kotlinx.coroutines.launch
 import com.shlok.ezer.i18n.TaskStatusCopy
 import com.shlok.ezer.ui.MarkdownText
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.taskEngine
+import com.shlok.ezer.strings.chat
 
 internal class NeedOps(
     val cancel: () -> Unit, val resume: () -> Unit, val takeOver: () -> Unit, val handBack: () -> Unit,
@@ -79,40 +78,39 @@ internal fun NeedStatusCard(status: ExchangeStatus, stage: Takeover.Stage, ops: 
     when (status) {
         is ExchangeStatus.NeedsTakeover -> {
             val label = takeoverReasonLabel(status.reason)
-            val heading = title ?: if (label != null) stringResource(TaskR.string.takeover_title_reason, stringResource(label)) else stringResource(DeviceR.string.takeover_title)
+            val heading = title ?: if (label != null) S.taskEngine.takeoverTitleReason(reason = label) else S.device.takeoverTitle
             val handedOver = stage == Takeover.Stage.HandedOver
-            val text = if (handedOver) stringResource(TaskR.string.takeover_handed_over_hint) else status.message
+            val text = if (handedOver) S.taskEngine.takeoverHandedOverHint else status.message
             val body = listOfNotNull(text, TaskStatusCopy.paymentLines(status.item, status.amount, status.address)).joinToString("\n")
-            NeedCard(heading, body, footer = { TextLink(stringResource(DeviceR.string.action_cancel_task), ops.cancel) }) {
+            NeedCard(heading, body, footer = { TextLink(S.device.actionCancelTask, ops.cancel) }) {
                 if (handedOver) {
-                    CardButton(stringResource(DeviceR.string.action_finished_myself), onClick = ops.finishedMyself)
-                    CardButton(stringResource(DeviceR.string.action_hand_back), primary = true, onClick = ops.handBack)
+                    CardButton(S.device.actionFinishedMyself, onClick = ops.finishedMyself)
+                    CardButton(S.device.actionHandBack, primary = true, onClick = ops.handBack)
                 } else {
-                    CardButton(stringResource(TaskR.string.action_skip), onClick = ops.skip)
-                    CardButton(stringResource(TaskR.string.action_take_over), primary = true, onClick = ops.takeOver)
+                    CardButton(S.taskEngine.actionSkip, onClick = ops.skip)
+                    CardButton(S.taskEngine.actionTakeOver, primary = true, onClick = ops.takeOver)
                 }
             }
         }
         is ExchangeStatus.NeedsConfirmation -> NeedCard(status.title, status.body + "\n" + ConfirmationUiCopy.NOTE) {
-            CardButton(stringResource(R.string.chat_refuse), onClick = { ops.decline(status.key) })
-            if (status.taskWide) CardButton(stringResource(TaskR.string.confirm_allow_task), onClick = { ops.approveForTask(status.key) })
-            CardButton(stringResource(R.string.chat_allow_once), primary = true, onClick = { ops.approve(status.key) })
+            CardButton(S.chat.refuse, onClick = { ops.decline(status.key) })
+            if (status.taskWide) CardButton(S.taskEngine.confirmAllowTask, onClick = { ops.approveForTask(status.key) })
+            CardButton(S.chat.allowOnce, primary = true, onClick = { ops.approve(status.key) })
         }
-        is ExchangeStatus.Paused -> NeedCard(title ?: stringResource(if (status.resumable) TaskR.string.chat_paused else TaskR.string.chat_waiting_for_you), status.why) {
-            CardButton(stringResource(DeviceR.string.action_cancel_task), onClick = ops.cancel)
-            if (status.resumable) CardButton(stringResource(TaskR.string.chat_continue), primary = true, onClick = ops.resume)
+        is ExchangeStatus.Paused -> NeedCard(title ?: (if (status.resumable) S.taskEngine.chatPaused else S.taskEngine.chatWaitingForYou), status.why) {
+            CardButton(S.device.actionCancelTask, onClick = ops.cancel)
+            if (status.resumable) CardButton(S.taskEngine.chatContinue, primary = true, onClick = ops.resume)
         }
         else -> Unit
     }
 }
 
-@StringRes
-fun takeoverReasonLabel(reason: String): Int? = when (reason) {
-    "captcha" -> DeviceR.string.takeover_reason_captcha
-    "login" -> DeviceR.string.takeover_reason_login
-    "access_blocked" -> TaskR.string.takeover_reason_access_blocked
-    "payment" -> DeviceR.string.takeover_reason_payment
-    "decision" -> DeviceR.string.takeover_reason_decision
+fun takeoverReasonLabel(reason: String): String? = when (reason) {
+    "captcha" -> S.device.takeoverReasonCaptcha
+    "login" -> S.device.takeoverReasonLogin
+    "access_blocked" -> S.taskEngine.takeoverReasonAccessBlocked
+    "payment" -> S.device.takeoverReasonPayment
+    "decision" -> S.device.takeoverReasonDecision
     else -> null
 }
 
@@ -179,13 +177,13 @@ internal fun GeneratedAudioCards(audios: List<com.shlok.ezer.core.agent.Generate
                 }
                 Column(Modifier.weight(1f)) {
                     Text(
-                        a.text?.lineSequence()?.firstOrNull()?.take(80)?.takeIf { it.isNotBlank() } ?: stringResource(R.string.chat_audio),
+                        a.text?.lineSequence()?.firstOrNull()?.take(80)?.takeIf { it.isNotBlank() } ?: S.chat.audio,
                         style = FileName, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         listOfNotNull(
                             a.durationMs?.let { secondsLabel(it) },
-                            stringResource(if (playing) DesignR.string.chat_audio_stop else R.string.chat_audio_play),
+                            if (playing) S.design.chatAudioStop else S.chat.audioPlay,
                         ).joinToString(" · "),
                         style = FileMeta, color = if (playing) c.accent else c.ink3, maxLines = 1,
                     )
@@ -218,14 +216,14 @@ internal fun GeneratedVideoCards(videos: List<com.shlok.ezer.core.agent.Generate
                 Column(Modifier.weight(1f)) {
                     Text(
                         v.prompt?.lineSequence()?.firstOrNull()?.take(80)?.takeIf { it.isNotBlank() }
-                            ?: stringResource(R.string.chat_video),
+                            ?: S.chat.video,
                         style = FileName, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         listOfNotNull(
                             v.durationMs?.let { secondsLabel(it) },
                             v.width.takeIf { it > 0 }?.let { w -> "$w×${v.height}" },
-                            stringResource(R.string.chat_video_play),
+                            S.chat.videoPlay,
                         ).joinToString(" · "),
                         style = FileMeta, color = c.ink3, maxLines = 1,
                     )
@@ -298,7 +296,7 @@ internal fun FileCards(files: List<SharedFile>) {
         for (f in files) {
             Row(
                 Modifier.fillMaxWidth().cardSurface(c, EzerShapes.Card).clip(EzerShapes.Card)
-                    .clickable(onClickLabel = stringResource(R.string.chat_open), role = Role.Button) { openShared(context, f) }
+                    .clickable(onClickLabel = S.chat.open, role = Role.Button) { openShared(context, f) }
                     .padding(horizontal = 14.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,

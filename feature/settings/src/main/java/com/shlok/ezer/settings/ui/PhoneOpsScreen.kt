@@ -1,12 +1,9 @@
 package com.shlok.ezer.settings.ui
 
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
 import com.shlok.ezer.ui.components.EzerSwitch
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.device.R as DeviceR
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,8 +13,6 @@ import com.shlok.ezer.ui.components.StateCard
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
@@ -47,6 +42,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.core.cap.phone.OperatingPace
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.settings
 
 @Composable
 fun PhoneOpsScreen(
@@ -86,7 +85,7 @@ fun PhoneOpsScreen(
 ) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { onRefreshShizuku() }
     val check = Prerequisites.check(status, hasMainModel = true)
-    PageScaffold(stringResource(DeviceR.string.settings_phone_ops), onBack, scrollState = scrollState) {
+    PageScaffold(S.device.settingsPhoneOps, onBack, scrollState = scrollState) {
         val modern = status.sdkInt >= Prerequisites.MIN_SDK
         PhoneOpsStatusCard(status, check.problems, onProblem)
         if (modern) {
@@ -103,9 +102,9 @@ fun PhoneOpsScreen(
             var first = true
             fun takeFirst(): Boolean = first.also { first = false }
             splash?.let { change ->
-                val label = stringResource(R.string.settings_splash_skip)
+                val label = S.settings.splashSkip
                 ListRow(
-                    EzerIcons.TouchControl, label, stringResource(R.string.settings_splash_skip_sub), first = takeFirst(),
+                    EzerIcons.TouchControl, label, S.settings.splashSkipSub, first = takeFirst(),
                     onClick = { change(!splashSkip) },
                     modifier = Modifier.focusHighlightTarget(SettingsFocusKey.SPLASH_SKIP),
                 ) {
@@ -114,7 +113,7 @@ fun PhoneOpsScreen(
             }
             if (modern) {
                 ListRow(
-                    EzerIcons.ListChecks, stringResource(DesignR.string.selfcheck_title), first = takeFirst(),
+                    EzerIcons.ListChecks, S.design.selfcheckTitle, first = takeFirst(),
                     onClick = onOpenSelfCheck, modifier = Modifier.testTag("phone-self-check"),
                 ) { RowChevron() }
             }
@@ -130,28 +129,28 @@ private fun WorkRows(
     pocketAvailable: Boolean,
 ) {
     if (blockedApps == null && folders == null && operatingPace == null) return
-    GroupLabel(stringResource(R.string.phone_ops_group_work))
-    GroupCard(note = if (pocketAvailable) stringResource(R.string.pocket_mode_summary) else null) {
+    GroupLabel(S.settings.phoneOpsGroupWork)
+    GroupCard(note = if (pocketAvailable) S.settings.pocketModeSummary else null) {
         var first = true
         fun takeFirst(): Boolean = first.also { first = false }
         blockedApps?.let { n ->
-            ListRow(EzerIcons.Apps, stringResource(R.string.appaccess_title), first = takeFirst(), onClick = onOpenAppAccess, modifier = Modifier.testTag("phone-app-access")) {
-                if (n > 0) RowValue(stringResource(R.string.appaccess_blocked_count, n))
+            ListRow(EzerIcons.Apps, S.settings.appaccessTitle, first = takeFirst(), onClick = onOpenAppAccess, modifier = Modifier.testTag("phone-app-access")) {
+                if (n > 0) RowValue(S.settings.appaccessBlockedCount(count = n))
                 RowChevron()
             }
         }
         folders?.size?.let { count ->
             ListRow(
-                EzerIcons.Folder, stringResource(R.string.device_dirs_entry), first = takeFirst(),
+                EzerIcons.Folder, S.settings.deviceDirsEntry, first = takeFirst(),
                 onClick = onOpenFolders, modifier = Modifier.testTag("phone-folders"),
             ) {
-                RowValue(if (count == 0) stringResource(DesignR.string.settings_not_set) else pluralStringResource(R.plurals.device_dirs_count, count, count))
+                RowValue(if (count == 0) S.design.settingsNotSet else S.settings.deviceDirsCount(count = count))
                 RowChevron()
             }
         }
         operatingPace?.let { pace ->
             ListRow(
-                EzerIcons.Clock, stringResource(R.string.settings_pace), first = takeFirst(),
+                EzerIcons.Clock, S.settings.pace, first = takeFirst(),
                 onClick = onOpenPace,
                 modifier = Modifier.focusHighlightTarget(SettingsFocusKey.OPERATING_PACE).testTag("work-pace"),
             ) {
@@ -184,7 +183,7 @@ private fun ConnectionRows(
     val installed = shizuku.installed || shizuku.running
     GroupCard {
         FoldRow(
-            title = stringResource(R.string.phone_connection),
+            title = S.settings.phoneConnection,
             expanded = open,
             onToggle = { open = !open },
             icon = EzerIcons.Globe,
@@ -194,21 +193,21 @@ private fun ConnectionRows(
             headerModifier = Modifier.testTag("phone-connection"),
         ) {
         ListRow(
-            EzerIcons.Globe, stringResource(R.string.phone_transport_wireless), onClick = onRepair,
+            EzerIcons.Globe, S.settings.phoneTransportWireless, onClick = onRepair,
             modifier = Modifier.testTag("phone-wireless").focusHighlightTarget(SettingsFocusKey.WIRELESS),
         ) {
             RowValue(
                 when {
-                    helper == BuiltinShellStatus.WirelessDebuggingOff -> stringResource(R.string.phone_wireless_off)
-                    paired -> stringResource(R.string.phone_wireless_paired)
-                    else -> stringResource(R.string.phone_wireless_not_paired)
+                    helper == BuiltinShellStatus.WirelessDebuggingOff -> S.settings.phoneWirelessOff
+                    paired -> S.settings.phoneWirelessPaired
+                    else -> S.settings.phoneWirelessNotPaired
                 },
                 if (paired || helper == BuiltinShellStatus.Running) ValueTone.Plain else ValueTone.Bad,
             )
             RowChevron()
         }
         ListRow(
-            EzerIcons.Desktop, stringResource(R.string.phone_start_usb),
+            EzerIcons.Desktop, S.settings.phoneStartUsb,
             onClick = { usbOpen = !usbOpen }, modifier = Modifier.testTag("helper-start-usb"),
         ) { RowChevron() }
         if (usbOpen) {
@@ -218,20 +217,18 @@ private fun ConnectionRows(
         }
         val bad = !shizuku.ready && shizuku.running
         ListRow(
-            EzerIcons.Shield, stringResource(R.string.phone_shizuku_group),
+            EzerIcons.Shield, S.settings.phoneShizukuGroup,
             tone = if (shizuku.ready) TileTone.Ok else if (bad) TileTone.Bad else TileTone.Neutral,
             onClick = if (installed) onGrantShizuku else onOpenShizukuGuide,
             modifier = Modifier.testTag("phone-shizuku-status").focusHighlightTarget(SettingsFocusKey.SHIZUKU),
         ) {
             RowValue(
-                stringResource(
-                    when {
-                        !installed -> R.string.phone_shizuku_not_installed
-                        !shizuku.running -> R.string.phone_shizuku_not_running
-                        !shizuku.permissionGranted -> R.string.phone_shizuku_perm_needed
-                        else -> R.string.phone_shizuku_ready
-                    }
-                ),
+                when {
+                        !installed -> S.settings.phoneShizukuNotInstalled
+                        !shizuku.running -> S.settings.phoneShizukuNotRunning
+                        !shizuku.permissionGranted -> S.settings.phoneShizukuPermNeeded
+                        else -> S.settings.phoneShizukuReady
+                    },
                 when {
                     shizuku.ready -> ValueTone.Ok
                     bad -> ValueTone.Bad
@@ -258,8 +255,8 @@ private fun PhoneOpsStatusCard(status: SystemStatus, problems: List<Problem>, on
     if (problem == null) {
         val via = if (status.builtinShell == BuiltinShellStatus.Running) helperChannel(status) else null
         StateCard(
-            EzerIcons.Check, stringResource(R.string.phone_ops_ready),
-            via?.let { stringResource(R.string.phone_helper_via, it) }, TileTone.Ok, Modifier.testTag("phone-ops-status").focusHighlightTarget(SettingsFocusKey.ACCESSIBILITY),
+            EzerIcons.Check, S.settings.phoneOpsReady,
+            via?.let { S.settings.phoneHelperVia(way = it) }, TileTone.Ok, Modifier.testTag("phone-ops-status").focusHighlightTarget(SettingsFocusKey.ACCESSIBILITY),
         )
         return
     }
@@ -276,8 +273,8 @@ private fun PhoneOpsStatusCard(status: SystemStatus, problems: List<Problem>, on
 
 @Composable
 internal fun helperChannel(status: SystemStatus): String? = when {
-    status.shizuku.ready -> stringResource(R.string.phone_transport_shizuku)
-    status.helperRestart == HelperRestart.Wireless -> stringResource(R.string.phone_transport_wireless)
-    status.helperRestart == HelperRestart.UsbCommand || status.helperRestart == HelperRestart.LocalPort -> stringResource(R.string.phone_via_usb)
+    status.shizuku.ready -> S.settings.phoneTransportShizuku
+    status.helperRestart == HelperRestart.Wireless -> S.settings.phoneTransportWireless
+    status.helperRestart == HelperRestart.UsbCommand || status.helperRestart == HelperRestart.LocalPort -> S.settings.phoneViaUsb
     else -> null
 }

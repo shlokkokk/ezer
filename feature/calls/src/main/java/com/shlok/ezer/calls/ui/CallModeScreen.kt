@@ -21,11 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.calls.R
-import com.shlok.ezer.voice.R as VoiceR
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.settings.VoiceSettings
 import com.shlok.ezer.voice.ui.listenUnusableForCalls
 import com.shlok.ezer.voice.ui.usableForCalls
@@ -62,13 +58,17 @@ import java.util.Locale
 import kotlin.math.roundToInt
 import com.shlok.ezer.ui.components.Page
 import com.shlok.ezer.voice.ui.nameOf
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.voiceEngine
+import com.shlok.ezer.strings.calls
 
 /** The listen choices a call picker offers: cloud speech-to-text, plus offline packs that can keep up with a call. */
 internal fun callListenOptions(snapshot: VoiceCatalogSnapshot, providers: List<Provider>): List<VoiceOption> =
     voiceOptions(VoiceCapability.STT, snapshot, providers).filter { it.ref.usableForCalls() }
 
-internal fun thinkFallbackHint(think: ThinkModel): Int? = when (think) {
-    ThinkModel.Light -> R.string.call_mode_think_light_note
+internal fun thinkFallbackHint(think: ThinkModel): String? = when (think) {
+    ThinkModel.Light -> S.calls.callModeThinkLightNote
     ThinkModel.Main, ThinkModel.Own -> null
 }
 
@@ -86,11 +86,11 @@ internal fun callThinkSummary(
                 val pName = store.provider(cfg.providerId)?.let { providerLabel(it) }
                 if (!pName.isNullOrBlank()) "$pName · ${cfg.model}" else cfg.model
             } else {
-                stringResource(VoiceR.string.voice_hub_none)
+                S.voiceEngine.hubNone
             }
         }
-        ThinkModel.Main -> stringResource(R.string.call_mode_think_main)
-        ThinkModel.Light -> stringResource(R.string.call_mode_think_light)
+        ThinkModel.Main -> S.calls.callModeThinkMain
+        ThinkModel.Light -> S.calls.callModeThinkLight
     }
     val backupCount = when (s.think) {
         ThinkModel.Own -> s.thinkOwnFallbacks.count { id -> id != s.thinkOwnConfigId && configs.any { it.id == id } }
@@ -102,11 +102,11 @@ internal fun callThinkSummary(
         }
     }
     val subtitle = if (s.thinkUseFallbackChain && backupCount > 0) {
-        "$label · ${stringResource(R.string.call_think_backups_badge, backupCount)}"
+        "$label · ${S.calls.callThinkBackupsBadge(count = backupCount)}"
     } else {
         label
     }
-    val detail = thinkFallbackHint(s.think)?.let { stringResource(it) }
+    val detail = thinkFallbackHint(s.think)
     return subtitle to detail
 }
 
@@ -131,31 +131,31 @@ fun CallModeScreen(
     val s = snapshot.selections
     val engine = s.resolvedEngine
     val c = EzerTheme.colors
-    Page(stringResource(VoiceR.string.voice_hub_call_mode), onBack) {
-        PageIntro(stringResource(R.string.call_mode_lead))
+    Page(S.voiceEngine.hubCallMode, onBack) {
+        PageIntro(S.calls.callModeLead)
         GroupCard {
             RadioRow(
-                stringResource(R.string.call_mode_standard), engine == CallEngine.Standard,
+                S.calls.callModeStandard, engine == CallEngine.Standard,
                 onClick = { catalog.setCallStyle(engine = CallEngine.Standard) },
-                note = stringResource(R.string.call_mode_standard_sub), first = true,
+                note = S.calls.callModeStandardSub, first = true,
                 modifier = Modifier.testTag("call-mode-standard"),
-            ) { StatusPill(stringResource(R.string.call_mode_recommended), PillTone.Ok) }
+            ) { StatusPill(S.calls.callModeRecommended, PillTone.Ok) }
             RadioRow(
-                stringResource(R.string.call_mode_realtime), engine == CallEngine.Realtime,
+                S.calls.callModeRealtime, engine == CallEngine.Realtime,
                 onClick = { catalog.setCallStyle(engine = CallEngine.Realtime) },
-                note = stringResource(R.string.call_mode_realtime_sub),
+                note = S.calls.callModeRealtimeSub,
                 modifier = Modifier.testTag("call-mode-realtime"),
             )
         }
         if (engine == CallEngine.Standard) {
             val listenBad = s.listenUnusableForCalls()
-            GroupLabel(stringResource(R.string.call_mode_steps))
+            GroupLabel(S.calls.callModeSteps)
             GroupCard {
                 ListRow(
-                    EzerIcons.Mic, stringResource(R.string.call_mode_listen),
-                    (s.stt as? SttSelection.Model)?.let { snapshot.nameOf(it.ref) } ?: stringResource(VoiceR.string.voice_source_device),
+                    EzerIcons.Mic, S.calls.callModeListen,
+                    (s.stt as? SttSelection.Model)?.let { snapshot.nameOf(it.ref) } ?: S.voiceEngine.sourceDevice,
                     first = true, onClick = onOpenStt,
-                    detail = if (listenBad) stringResource(R.string.call_mode_listen_device) else null, detailColor = c.warn,
+                    detail = if (listenBad) S.calls.callModeListenDevice else null, detailColor = c.warn,
                     modifier = Modifier.testTag("call-mode-listen"),
                 ) { RowChevron() }
                 val thinkSummary = callThinkSummary(store, configs, roles, s)
@@ -164,30 +164,30 @@ fun CallModeScreen(
                 }
                 ListRow(
                     EzerIcons.Spark,
-                    stringResource(R.string.call_mode_think),
+                    S.calls.callModeThink,
                     subtitle = thinkSummary.first,
                     detail = thinkSummary.second,
                     onClick = onOpenThink,
                     modifier = Modifier.testTag("call-mode-think"),
                 ) {
-                    if (!thinkReady) StatusPill(stringResource(VoiceR.string.voice_hub_setup), PillTone.Warn)
+                    if (!thinkReady) StatusPill(S.voiceEngine.hubSetup, PillTone.Warn)
                     RowChevron()
                 }
-                val speakName = snapshot.nameOf(s.tts) ?: stringResource(VoiceR.string.voice_hub_none)
+                val speakName = snapshot.nameOf(s.tts) ?: S.voiceEngine.hubNone
                 ListRow(
-                    EzerIcons.Sound, stringResource(R.string.call_mode_speak),
+                    EzerIcons.Sound, S.calls.callModeSpeak,
                     if (s.tts != null && voice.voice.isNotBlank()) "$speakName · ${VoiceVoices.label(voice.voice)}" else speakName,
                     onClick = onOpenTts, modifier = Modifier.testTag("call-mode-speak"),
                 ) {
-                    if (s.tts == null) StatusPill(stringResource(VoiceR.string.voice_hub_setup), PillTone.Warn)
+                    if (s.tts == null) StatusPill(S.voiceEngine.hubSetup, PillTone.Warn)
                     RowChevron()
                 }
             }
-            GroupLabel(stringResource(R.string.call_mode_rhythm))
+            GroupLabel(S.calls.callModeRhythm)
             GroupCard {
                 var dragging by remember(s.silenceMs) { mutableFloatStateOf(s.silenceMs.toFloat()) }
-                ListRow(null, stringResource(R.string.call_mode_silence),
-                    stringResource(R.string.call_mode_silence_sub, silenceSeconds(dragging.roundToInt())), first = true)
+                ListRow(null, S.calls.callModeSilence,
+                    S.calls.callModeSilenceSub(seconds = silenceSeconds(dragging.roundToInt())), first = true)
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                     Slider(
                         value = dragging,
@@ -197,17 +197,17 @@ fun CallModeScreen(
                         modifier = Modifier.testTag("call-silence"),
                     )
                 }
-                ListRow(null, stringResource(R.string.call_mode_barge), note = stringResource(R.string.call_mode_barge_sub)) {
+                ListRow(null, S.calls.callModeBarge, note = S.calls.callModeBargeSub) {
                     EzerSwitch(s.bargeIn, { catalog.setCallStyle(bargeIn = it) }, Modifier.testTag("call-barge-in"))
                 }
             }
         } else {
-            GroupLabel(stringResource(R.string.call_mode_realtime_model))
-            GroupCard(note = stringResource(R.string.call_mode_realtime_note)) {
+            GroupLabel(S.calls.callModeRealtimeModel)
+            GroupCard(note = S.calls.callModeRealtimeNote) {
                 val name = snapshot.nameOf(s.realtime)
-                ListRow(EzerIcons.Handset, stringResource(R.string.call_mode_realtime_model), name ?: stringResource(VoiceR.string.voice_hub_none),
+                ListRow(EzerIcons.Handset, S.calls.callModeRealtimeModel, name ?: S.voiceEngine.hubNone,
                     first = true, onClick = onOpenRealtime, modifier = Modifier.testTag("call-mode-realtime-model")) {
-                    if (name == null) StatusPill(stringResource(VoiceR.string.voice_hub_setup), PillTone.Warn)
+                    if (name == null) StatusPill(S.voiceEngine.hubSetup, PillTone.Warn)
                     RowChevron()
                 }
             }
@@ -235,22 +235,22 @@ internal fun customIdleMinutes(text: String): Int? =
 private fun IdleHangup(minutes: Int, onChange: (Int) -> Unit) {
     val choice = idleChoiceOf(minutes)
     var editing by rememberSaveable { mutableStateOf(false) }
-    GroupLabel(stringResource(R.string.call_mode_idle))
-    GroupCard(note = stringResource(R.string.call_mode_idle_note)) {
+    GroupLabel(S.calls.callModeIdle)
+    GroupCard(note = S.calls.callModeIdleNote) {
         VoiceSelections.IDLE_PRESETS.forEachIndexed { i, preset ->
             RadioRow(
-                stringResource(R.string.call_mode_idle_minutes, preset), choice == IdleChoice.Preset(preset),
+                S.calls.callModeIdleMinutes(minutes = preset), choice == IdleChoice.Preset(preset),
                 onClick = { onChange(preset) }, first = i == 0, modifier = Modifier.testTag("call-idle-$preset"),
             )
         }
         RadioRow(
-            stringResource(R.string.call_mode_idle_custom), choice is IdleChoice.Custom,
+            S.calls.callModeIdleCustom, choice is IdleChoice.Custom,
             onClick = { editing = true },
-            subtitle = (choice as? IdleChoice.Custom)?.let { stringResource(R.string.call_mode_idle_custom_sub, it.minutes) },
+            subtitle = (choice as? IdleChoice.Custom)?.let { S.calls.callModeIdleCustomSub(minutes = it.minutes) },
             modifier = Modifier.testTag("call-idle-custom"),
         ) { RowChevron() }
         RadioRow(
-            stringResource(R.string.call_mode_idle_never), choice == IdleChoice.Never,
+            S.calls.callModeIdleNever, choice == IdleChoice.Never,
             onClick = { onChange(VoiceSelections.NEVER_IDLE) }, modifier = Modifier.testTag("call-idle-never"),
         )
     }
@@ -269,22 +269,22 @@ private fun CustomIdleDialog(initial: Int, onDismiss: () -> Unit, onSave: (Int) 
     val value = customIdleMinutes(text)
     EzerDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.call_mode_idle_dialog_title)) },
+        title = { Text(S.calls.callModeIdleDialogTitle) },
         text = {
             EzerTextField(
                 text, { text = it.filter(Char::isDigit).take(3) },
                 modifier = Modifier.fillMaxWidth().testTag("call-idle-custom-input"),
                 singleLine = true,
-                supportingText = { Text(stringResource(R.string.call_mode_idle_dialog_hint)) },
+                supportingText = { Text(S.calls.callModeIdleDialogHint) },
                 isError = text.isNotEmpty() && value == null,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
         },
         confirmButton = {
             TextButton(onClick = { value?.let(onSave) }, enabled = value != null, modifier = Modifier.testTag("call-idle-custom-save")) {
-                Text(stringResource(DesignR.string.save))
+                Text(S.design.save)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(S.design.cancel) } },
     )
 }

@@ -10,9 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import com.shlok.ezer.feature.chat.R
 import com.shlok.ezer.chat.ChatReduce
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.core.agent.TaskState
@@ -25,6 +23,8 @@ import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.flow.MutableStateFlow
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 
 internal fun LazyListScope.deskNeedRows(
     tasks: List<DeskTaskView>, highlightKey: String?, reduceMotion: Boolean,
@@ -52,8 +52,8 @@ internal fun DeskNeedCard(view: DeskTaskView, key: String, onAnswer: (String) ->
         if (status != null) {
             val heading = when (status) {
                 is ExchangeStatus.NeedsConfirmation -> null
-                is ExchangeStatus.NeedsTakeover -> stringResource(R.string.desk_need_takeover, view.title)
-                else -> stringResource(R.string.desk_need_handle, view.title)
+                is ExchangeStatus.NeedsTakeover -> S.chat.deskNeedTakeover(title = view.title)
+                else -> S.chat.deskNeedHandle(title = view.title)
             }
             Box(Modifier.testTag(key)) { NeedStatusCard(status, stage, vm.deskNeedOps(view.taskId), heading) }
             return
@@ -62,25 +62,25 @@ internal fun DeskNeedCard(view: DeskTaskView, key: String, onAnswer: (String) ->
     val options = need.options.orEmpty()
     val asking = need.action == null
     val title = when {
-        asking && options.isNotEmpty() -> R.string.desk_need_choose
-        asking -> R.string.desk_need_answer
-        need.action == ActionKind.Takeover -> R.string.desk_need_takeover
-        else -> R.string.desk_need_handle
+        asking && options.isNotEmpty() -> S.chat.deskNeedChoose(question = view.title)
+        asking -> S.chat.deskNeedAnswer(question = view.title)
+        need.action == ActionKind.Takeover -> S.chat.deskNeedTakeover(title = view.title)
+        else -> S.chat.deskNeedHandle(title = view.title)
     }
     val foot = when {
-        asking && options.isNotEmpty() -> R.string.desk_need_choose_foot
-        asking -> R.string.desk_need_answer_foot
-        need.action == ActionKind.Takeover -> R.string.desk_need_takeover_foot
+        asking && options.isNotEmpty() -> S.chat.deskNeedChooseFoot
+        asking -> S.chat.deskNeedAnswerFoot
+        need.action == ActionKind.Takeover -> S.chat.deskNeedTakeoverFoot
         else -> null
     }
     val body = need.prompt ?: view.line.orEmpty()
     Box(Modifier.testTag(key)) {
         NeedCard(
-            stringResource(title, view.title), body,
+            title, body,
             footer = foot?.let { res ->
                 {
                     Text(
-                        stringResource(res), Modifier.fillMaxWidth(), style = EzerType.Hint, color = EzerTheme.colors.ink3,
+                        res, Modifier.fillMaxWidth(), style = EzerType.Hint, color = EzerTheme.colors.ink3,
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -89,7 +89,7 @@ internal fun DeskNeedCard(view: DeskTaskView, key: String, onAnswer: (String) ->
                 options.forEach { o -> EzerButton(o, { onAnswer(o) }, Modifier.fillMaxWidth(), kind = ButtonKind.Tonal, size = ButtonSize.Medium) }
             }) else null,
             buttons = if (asking) null else ({
-                CardButton(stringResource(R.string.desk_need_stop), onClick = onCancel)
+                CardButton(S.chat.deskNeedStop, onClick = onCancel)
             }),
         )
     }

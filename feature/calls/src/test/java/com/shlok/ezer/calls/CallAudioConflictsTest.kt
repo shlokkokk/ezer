@@ -1,12 +1,13 @@
 package com.shlok.ezer.calls
 
-import com.shlok.ezer.feature.calls.R as CallsR
 import com.shlok.ezer.core.device.DeviceProfile
 import com.shlok.ezer.core.device.VendorFamily
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
 
 class CallAudioConflictsTest {
     private fun record(report: CallAudioReport? = null, failed: Boolean = false) = CallRecord(
@@ -17,7 +18,7 @@ class CallAudioConflictsTest {
 
     @Test
     fun vendorHintFollowsTheDeviceProfileFamily() {
-        val xiaomi = CallsR.string.calls_audio_conflict_hint_xiaomi
+        val xiaomi = S.calls.audioConflictHintXiaomi
         assertEquals(xiaomi, CallAudioConflicts.vendorHint(DeviceProfile.family("Xiaomi", "Redmi")))
         assertEquals(xiaomi, CallAudioConflicts.vendorHint(DeviceProfile.family("unknown", "POCO")))
         assertEquals(null, CallAudioConflicts.vendorHint(DeviceProfile.family("HONOR", "HONOR")))

@@ -7,10 +7,10 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
-import com.shlok.ezer.feature.memory.R
 import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.learn.teach.TeachPhase
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.memory
 
 object TeachNotifier {
     const val PAUSE = "com.shlok.ezer.teach.PAUSE"
@@ -31,18 +31,18 @@ object TeachNotifier {
             return
         }
         val nm = context.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, tr(R.string.teach_channel), NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, S.memory.teachChannel, NotificationManager.IMPORTANCE_LOW))
         val learning = phase == TeachPhase.Recording
         val builder = Notification.Builder(context, CHANNEL)
             .setSmallIcon(DesignR.drawable.ic_notification)
-            .setContentTitle(tr(if (learning) R.string.teach_learning else R.string.teach_paused))
-            .setContentText(tr(R.string.teach_notification))
+            .setContentTitle(if (learning) S.memory.teachLearning else S.memory.teachPaused)
+            .setContentText(S.memory.teachNotification)
             .setOngoing(learning)
             .setContentIntent(open(context))
-        if (learning) builder.addAction(action(context, PAUSE, tr(R.string.teach_pause), 1))
-        else builder.addAction(action(context, RESUME, tr(R.string.teach_resume), 2))
-        builder.addAction(action(context, END, tr(R.string.teach_end), 3))
-        builder.addAction(action(context, DISCARD, tr(R.string.teach_discard), 4))
+        if (learning) builder.addAction(action(context, PAUSE, S.memory.teachPause, 1))
+        else builder.addAction(action(context, RESUME, S.memory.teachResume, 2))
+        builder.addAction(action(context, END, S.memory.teachEnd, 3))
+        builder.addAction(action(context, DISCARD, S.memory.teachDiscard, 4))
         nm.notify(ID, builder.build())
     }
 

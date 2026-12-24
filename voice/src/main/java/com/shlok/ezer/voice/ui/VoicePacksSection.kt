@@ -27,18 +27,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.shlok.ezer.voice.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.download.DownloadPhase
 import com.shlok.ezer.download.DownloadProgress
 import com.shlok.ezer.ui.components.Page
@@ -57,13 +53,16 @@ import com.shlok.ezer.voice.ondevice.OnDeviceCatalog
 import com.shlok.ezer.voice.ondevice.VoicePackEntry
 import com.shlok.ezer.voice.ondevice.VoicePackStatus
 import java.util.Locale
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.voiceEngine
 
 @Composable
 fun VoicePacksScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val viewModel = remember { VoicePacksViewModel.forApp(context, scope) }
-    Page(stringResource(R.string.voice_packs_title), onBack) {
+    Page(S.voiceEngine.packsTitle, onBack) {
         VoicePacksSection(viewModel)
     }
 }
@@ -84,7 +83,7 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
 
     Column(Modifier.testTag("voice-packs")) {
         Text(
-            stringResource(R.string.voice_packs_lead), Modifier.padding(top = 4.dp, bottom = 12.dp),
+            S.voiceEngine.packsLead, Modifier.padding(top = 4.dp, bottom = 12.dp),
             style = EzerType.Body, color = EzerTheme.colors.ink2,
         )
         notice?.let { n ->
@@ -102,7 +101,7 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
         }
         GroupCard(Modifier.padding(top = 12.dp)) {
             ListRow(
-                null, stringResource(R.string.voice_pack_mirror), subtitle = stringResource(R.string.voice_pack_mirror_note), first = true,
+                null, S.voiceEngine.packMirror, subtitle = S.voiceEngine.packMirrorNote, first = true,
             ) {
                 EzerSwitch(mirrorEnabled, viewModel::setMirrorEnabled, Modifier.testTag("voice-pack-mirror-switch"))
             }
@@ -112,12 +111,12 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
     (prompt as? VoicePackPrompt.Metered)?.let { p ->
         EzerDialog(
             onDismissRequest = viewModel::dismissPrompt,
-            title = { Text(stringResource(R.string.voice_pack_metered_title)) },
-            text = { Text(stringResource(R.string.voice_pack_metered_body, size(context, p.bytes))) },
-            dismissButton = { TextButton(onClick = viewModel::dismissPrompt) { Text(stringResource(DesignR.string.cancel)) } },
+            title = { Text(S.voiceEngine.packMeteredTitle) },
+            text = { Text(S.voiceEngine.packMeteredBody(size = size(context, p.bytes))) },
+            dismissButton = { TextButton(onClick = viewModel::dismissPrompt) { Text(S.design.cancel) } },
             confirmButton = {
                 TextButton(onClick = viewModel::confirmMetered, modifier = Modifier.testTag("voice-pack-metered-confirm")) {
-                    Text(stringResource(R.string.voice_pack_metered_confirm))
+                    Text(S.voiceEngine.packMeteredConfirm)
                 }
             },
         )
@@ -126,9 +125,9 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
     deleting?.let { entry ->
         EzerDialog(
             onDismissRequest = { deleting = null },
-            title = { Text(stringResource(R.string.voice_pack_delete_title)) },
-            text = { Text(stringResource(R.string.voice_pack_delete_body, entry.displayName)) },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(DesignR.string.cancel)) } },
+            title = { Text(S.voiceEngine.packDeleteTitle) },
+            text = { Text(S.voiceEngine.packDeleteBody(pack = entry.displayName)) },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(S.design.cancel) } },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -136,7 +135,7 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
                         viewModel.delete(entry)
                     },
                     modifier = Modifier.testTag("voice-pack-delete-confirm"),
-                ) { Text(stringResource(R.string.voice_pack_delete), color = EzerTheme.colors.bad) }
+                ) { Text(S.voiceEngine.packDelete, color = EzerTheme.colors.bad) }
             },
         )
     }
@@ -161,10 +160,10 @@ private fun VoicePackRow(
     val fraction = progress?.fraction()
     val languages = languagesText(entry)
     val meta = when (card.status) {
-        VoicePackStatus.Installed -> stringResource(R.string.voice_pack_row_installed, languages)
-        VoicePackStatus.UpdateAvailable -> stringResource(R.string.voice_pack_row_update, languages)
+        VoicePackStatus.Installed -> S.voiceEngine.packRowInstalled(languages = languages)
+        VoicePackStatus.UpdateAvailable -> S.voiceEngine.packRowUpdate(languages = languages)
         VoicePackStatus.Corrupt -> languages
-        VoicePackStatus.NotInstalled -> stringResource(R.string.voice_pack_meta, languages, size(context, entry.totalBytes))
+        VoicePackStatus.NotInstalled -> S.voiceEngine.packMeta(languages = languages, size = size(context, entry.totalBytes))
     }
     Column(
         Modifier.fillMaxWidth().testTag("voice-pack-$id")
@@ -175,31 +174,31 @@ private fun VoicePackRow(
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(entry.displayName, style = EzerType.Body, color = c.ink)
-                    if (card.recommended) StatusPill(stringResource(R.string.voice_pack_recommended), PillTone.Accent, Modifier.testTag("voice-pack-recommended-$id"))
+                    if (card.recommended) StatusPill(S.voiceEngine.packRecommended, PillTone.Accent, Modifier.testTag("voice-pack-recommended-$id"))
                 }
                 Text(meta, Modifier.padding(top = 2.dp).testTag("voice-pack-status-$id"), fontSize = 13.sp, lineHeight = 18.sp, color = c.ink3)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 when {
                     downloading -> PackPill(
-                        fraction?.let { stringResource(R.string.voice_pack_cancel_percent, (it * 100).toInt()) } ?: stringResource(R.string.voice_pack_cancel),
+                        fraction?.let { S.voiceEngine.packCancelPercent(percent = (it * 100).toInt()) } ?: S.voiceEngine.packCancel,
                         "voice-pack-cancel-$id", onCancel,
                     )
-                    card.status == VoicePackStatus.Installed -> PackPill(stringResource(R.string.voice_pack_delete), "voice-pack-delete-$id", onDelete, c.bad)
+                    card.status == VoicePackStatus.Installed -> PackPill(S.voiceEngine.packDelete, "voice-pack-delete-$id", onDelete, c.bad)
                     card.status == VoicePackStatus.UpdateAvailable -> {
-                        PackPill(stringResource(R.string.voice_pack_update), "voice-pack-download-$id", onDownload)
-                        PackPill(stringResource(R.string.voice_pack_delete), "voice-pack-delete-$id", onDelete, c.bad)
+                        PackPill(S.voiceEngine.packUpdate, "voice-pack-download-$id", onDownload)
+                        PackPill(S.voiceEngine.packDelete, "voice-pack-delete-$id", onDelete, c.bad)
                     }
-                    card.status == VoicePackStatus.Corrupt -> PackPill(stringResource(R.string.voice_pack_redownload), "voice-pack-download-$id", onDownload)
-                    failed -> PackPill(stringResource(R.string.voice_pack_retry), "voice-pack-download-$id", onDownload)
-                    else -> PackPill(stringResource(R.string.voice_pack_download), "voice-pack-download-$id", onDownload)
+                    card.status == VoicePackStatus.Corrupt -> PackPill(S.voiceEngine.packRedownload, "voice-pack-download-$id", onDownload)
+                    failed -> PackPill(S.voiceEngine.packRetry, "voice-pack-download-$id", onDownload)
+                    else -> PackPill(S.voiceEngine.packDownload, "voice-pack-download-$id", onDownload)
                 }
             }
         }
         if (downloading) {
             val name = entry.displayName
-            val state = fraction?.let { stringResource(R.string.voice_pack_status_downloading_percent, (it * 100).toInt()) }
-                ?: stringResource(R.string.voice_pack_status_downloading)
+            val state = fraction?.let { S.voiceEngine.packStatusDownloadingPercent(percent = (it * 100).toInt()) }
+                ?: S.voiceEngine.packStatusDownloading
             val bar = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("voice-pack-progress-$id")
                 .semantics {
                     contentDescription = name
@@ -209,8 +208,8 @@ private fun VoicePackRow(
             else LinearProgressIndicator(modifier = bar)
         }
         val problem = when {
-            card.status == VoicePackStatus.Corrupt -> stringResource(R.string.voice_pack_status_corrupt)
-            failed -> stringResource(if (mirrorEnabled) R.string.voice_pack_download_failed else R.string.voice_pack_download_failed_mirror_off)
+            card.status == VoicePackStatus.Corrupt -> S.voiceEngine.packStatusCorrupt
+            failed -> (if (mirrorEnabled) S.voiceEngine.packDownloadFailed else S.voiceEngine.packDownloadFailedMirrorOff)
             else -> null
         }
         problem?.let {
@@ -240,7 +239,7 @@ fun languagesText(entry: VoicePackEntry): String {
         entry.languages.joinToString(if (locale.language == "ja") "\u3001" else ", ") { code ->
             Locale.forLanguageTag(code).getDisplayLanguage(locale).ifBlank { code }
         }
-    } else stringResource(R.string.voice_pack_languages_count, entry.languages.size)
+    } else S.voiceEngine.packLanguagesCount(count = entry.languages.size)
 }
 
 private const val MAX_NAMED_LANGUAGES = 5
@@ -249,11 +248,11 @@ private const val MAX_NAMED_LANGUAGES = 5
 private fun noticeText(n: VoicePackNotice): String {
     val context = LocalContext.current
     return when (n) {
-        is VoicePackNotice.NoSpace -> stringResource(R.string.voice_pack_no_space, size(context, n.needed), size(context, n.free))
-        VoicePackNotice.Unsupported -> stringResource(R.string.voice_pack_unsupported)
-        VoicePackNotice.NotStarted -> stringResource(R.string.voice_pack_not_started)
-        VoicePackNotice.DeleteFailed -> stringResource(R.string.voice_pack_delete_failed)
-        VoicePackNotice.MirrorSaveFailed -> stringResource(DesignR.string.about_mirrors_save_failed)
+        is VoicePackNotice.NoSpace -> S.voiceEngine.packNoSpace(needed = size(context, n.needed), free = size(context, n.free))
+        VoicePackNotice.Unsupported -> S.voiceEngine.packUnsupported
+        VoicePackNotice.NotStarted -> S.voiceEngine.packNotStarted
+        VoicePackNotice.DeleteFailed -> S.voiceEngine.packDeleteFailed
+        VoicePackNotice.MirrorSaveFailed -> S.design.aboutMirrorsSaveFailed
     }
 }
 
@@ -269,7 +268,7 @@ fun rememberResumeCount(): Int {
 
 @Composable
 fun voicePackBadge(environment: VoiceModelEnvironment, snapshot: VoiceCatalogSnapshot, resumed: Int): (VoiceOption) -> String? {
-    val label = stringResource(R.string.voice_pack_needs_download)
+    val label = S.voiceEngine.packNeedsDownload
     val missing = remember(snapshot, resumed) {
         snapshot.models.filter { it.serviceId == OnDeviceCatalog.SERVICE_ID }
             .filter { environment.voicePackNeedsDownload(OnDeviceCatalog.ref(it.id)) }

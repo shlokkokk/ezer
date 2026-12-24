@@ -1,6 +1,5 @@
 package com.shlok.ezer.settings.ui
 
-import com.shlok.ezer.design.R as DesignR
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -20,10 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.shlok.ezer.feature.settings.R
 import com.shlok.ezer.cap.phone.setup.runViaHelper
 import com.shlok.ezer.settings.PermissionLevel
 import com.shlok.ezer.settings.PermissionRow
@@ -42,6 +38,9 @@ import com.shlok.ezer.ui.components.ValueTone
 import com.shlok.ezer.ui.components.focusHighlightTarget
 import com.shlok.ezer.ui.theme.EzerIcons
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.settings
 
 @Composable
 internal fun PermissionsScreen(
@@ -90,15 +89,15 @@ internal fun PermissionsScreen(
         }
     }
 
-    PageScaffold(stringResource(R.string.settings_permissions), onBack, scrollState = scrollState) {
-        FooterNote(stringResource(R.string.perm_intro))
-        GroupLabel(stringResource(R.string.perm_group_work))
+    PageScaffold(S.settings.permissions, onBack, scrollState = scrollState) {
+        FooterNote(S.settings.permIntro)
+        GroupLabel(S.settings.permGroupWork)
         GroupCard {
             rows.filter { it.permission.always && (it.used || it.permission != SystemPermission.Accessibility) }
                 .forEachIndexed { i, row -> PermissionListRow(row, i == 0, busy == row.permission) { open(row) } }
         }
-        GroupLabel(stringResource(R.string.perm_group_features))
-        GroupCard(note = stringResource(R.string.perm_unused_foot).takeIf { rows.any { !it.used && it.level != PermissionLevel.On } }) {
+        GroupLabel(S.settings.permGroupFeatures)
+        GroupCard(note = S.settings.permUnusedFoot.takeIf { rows.any { !it.used && it.level != PermissionLevel.On } }) {
             rows.filter { !it.permission.always }
                 .forEachIndexed { i, row -> PermissionListRow(row, i == 0, busy == row.permission) { open(row) } }
         }
@@ -109,17 +108,17 @@ internal fun PermissionsScreen(
 private fun PermissionListRow(row: PermissionRow, first: Boolean, busy: Boolean, onClick: () -> Unit) {
     val p = row.permission
     ListRow(
-        p.icon(), stringResource(p.title()), subtitle = stringResource(p.purpose()), first = first,
+        p.icon(), p.title(), subtitle = p.purpose(), first = first,
         onClick = if (busy) null else onClick,
         modifier = Modifier.testTag("perm-" + p.name.lowercase()).focusHighlightTarget(p.focusKey),
     ) {
         when {
-            row.lowered > 0 -> RowValue(pluralStringResource(R.plurals.notif_lowered, row.lowered, row.lowered), ValueTone.Warn)
-            !row.used && row.level != PermissionLevel.On -> RowValue(stringResource(R.string.perm_unused))
-            row.level == PermissionLevel.On -> RowValue(stringResource(DesignR.string.state_on), ValueTone.Ok)
-            row.level == PermissionLevel.Partly -> RowValue(stringResource(R.string.plans_screen_off_battery_optimized))
-            p == SystemPermission.Battery -> RowValue(stringResource(R.string.plans_screen_off_battery_restricted), ValueTone.Bad)
-            else -> RowValue(stringResource(DesignR.string.state_off), ValueTone.Warn)
+            row.lowered > 0 -> RowValue(S.settings.notifLowered(lowered = row.lowered), ValueTone.Warn)
+            !row.used && row.level != PermissionLevel.On -> RowValue(S.settings.permUnused)
+            row.level == PermissionLevel.On -> RowValue(S.design.stateOn, ValueTone.Ok)
+            row.level == PermissionLevel.Partly -> RowValue(S.settings.plansScreenOffBatteryOptimized)
+            p == SystemPermission.Battery -> RowValue(S.settings.plansScreenOffBatteryRestricted, ValueTone.Bad)
+            else -> RowValue(S.design.stateOff, ValueTone.Warn)
         }
         RowChevron()
     }
@@ -131,8 +130,8 @@ internal fun permissionsSummary(status: SystemStatus): Pair<String, ValueTone> {
     var reads by remember { mutableIntStateOf(0) }
     LifecycleResumeEffect(Unit) { reads++; onPauseOrDispose {} }
     val missing = remember(reads, status) { SystemPermissions.missing(context, status).size }
-    return if (missing == 0) stringResource(R.string.perm_all_on) to ValueTone.Plain
-    else pluralStringResource(R.plurals.perm_missing, missing, missing) to ValueTone.Warn
+    return if (missing == 0) S.settings.permAllOn to ValueTone.Plain
+    else S.settings.permMissing(count = missing) to ValueTone.Warn
 }
 
 private fun SystemPermission.icon(): ImageVector = when (this) {
@@ -145,24 +144,24 @@ private fun SystemPermission.icon(): ImageVector = when (this) {
     SystemPermission.Contacts -> EzerIcons.Book
 }
 
-private fun SystemPermission.title(): Int = when (this) {
-    SystemPermission.Accessibility -> R.string.settings_a11y
-    SystemPermission.Notifications -> R.string.perm_notifications
-    SystemPermission.Battery -> R.string.perm_battery
-    SystemPermission.ExactAlarm -> R.string.plans_screen_off_alarm
-    SystemPermission.NotificationAccess -> R.string.perm_listener
-    SystemPermission.Phone -> R.string.perm_phone
-    SystemPermission.Contacts -> R.string.perm_contacts
+private fun SystemPermission.title(): String = when (this) {
+    SystemPermission.Accessibility -> S.settings.a11y
+    SystemPermission.Notifications -> S.settings.permNotifications
+    SystemPermission.Battery -> S.settings.permBattery
+    SystemPermission.ExactAlarm -> S.settings.plansScreenOffAlarm
+    SystemPermission.NotificationAccess -> S.settings.permListener
+    SystemPermission.Phone -> S.settings.permPhone
+    SystemPermission.Contacts -> S.settings.permContacts
 }
 
-private fun SystemPermission.purpose(): Int = when (this) {
-    SystemPermission.Accessibility -> R.string.perm_a11y_sub
-    SystemPermission.Notifications -> R.string.perm_notifications_sub
-    SystemPermission.Battery -> R.string.perm_battery_sub
-    SystemPermission.ExactAlarm -> R.string.perm_alarm_sub
-    SystemPermission.NotificationAccess -> R.string.perm_listener_sub
-    SystemPermission.Phone -> R.string.perm_phone_sub
-    SystemPermission.Contacts -> R.string.perm_contacts_sub
+private fun SystemPermission.purpose(): String = when (this) {
+    SystemPermission.Accessibility -> S.settings.permA11ySub
+    SystemPermission.Notifications -> S.settings.permNotificationsSub
+    SystemPermission.Battery -> S.settings.permBatterySub
+    SystemPermission.ExactAlarm -> S.settings.permAlarmSub
+    SystemPermission.NotificationAccess -> S.settings.permListenerSub
+    SystemPermission.Phone -> S.settings.permPhoneSub
+    SystemPermission.Contacts -> S.settings.permContactsSub
 }
 
 private fun appDetails(context: Context) =

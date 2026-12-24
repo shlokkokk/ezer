@@ -33,7 +33,6 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -43,9 +42,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.chat.Project
 import com.shlok.ezer.ui.components.GlassBlurSupported
 import com.shlok.ezer.ui.components.floatShadow
@@ -57,6 +53,10 @@ import com.shlok.ezer.ui.theme.EzerType
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.chat
 
 internal data class MenuPlacement(val rowTop: Float, val menuTop: Float, val above: Boolean)
 
@@ -85,19 +85,19 @@ internal fun ConversationMenu(
 ) {
     val c = EzerTheme.colors
     LongPressMenu(
-        bounds, progress, pane = stringResource(R.string.drawer_actions), tag = "drawer-menu",
+        bounds, progress, pane = S.chat.drawerActions, tag = "drawer-menu",
         entries = listOfNotNull(
-            MenuEntry(stringResource(R.string.drawer_select), EzerIcons.ListChecks, "drawer-menu-select", onClick = onSelect),
-            if (item.archived) null else MenuEntry(stringResource(if (item.pinned) DesignR.string.unpin else DesignR.string.pin), EzerIcons.Pin, "drawer-menu-pin", onClick = onPin),
+            MenuEntry(S.chat.drawerSelect, EzerIcons.ListChecks, "drawer-menu-select", onClick = onSelect),
+            if (item.archived) null else MenuEntry(if (item.pinned) S.design.unpin else S.design.pin, EzerIcons.Pin, "drawer-menu-pin", onClick = onPin),
             when {
-                item.archived -> MenuEntry(stringResource(R.string.drawer_unarchive), EzerIcons.Archive, "drawer-menu-unarchive", onClick = onUnarchive)
-                item.saved && !item.running -> MenuEntry(stringResource(R.string.drawer_archive), EzerIcons.Archive, "drawer-menu-archive", onClick = onArchive)
+                item.archived -> MenuEntry(S.chat.drawerUnarchive, EzerIcons.Archive, "drawer-menu-unarchive", onClick = onUnarchive)
+                item.saved && !item.running -> MenuEntry(S.chat.drawerArchive, EzerIcons.Archive, "drawer-menu-archive", onClick = onArchive)
                 else -> null
             },
-            MenuEntry(stringResource(R.string.drawer_rename), EzerIcons.Edit, "drawer-menu-rename", onClick = onRename),
-            MenuEntry(stringResource(R.string.terminal_open), EzerIcons.Terminal, "drawer-menu-terminal", onClick = onTerminal),
-            MenuEntry(stringResource(R.string.export_conversation), EzerIcons.Share, "drawer-menu-export", onClick = onExport),
-            MenuEntry(stringResource(PlatformR.string.confirm_delete), EzerIcons.Trash, "drawer-menu-delete", c.bad, onDelete),
+            MenuEntry(S.chat.drawerRename, EzerIcons.Edit, "drawer-menu-rename", onClick = onRename),
+            MenuEntry(S.chat.terminalOpen, EzerIcons.Terminal, "drawer-menu-terminal", onClick = onTerminal),
+            MenuEntry(S.chat.exportConversation, EzerIcons.Share, "drawer-menu-export", onClick = onExport),
+            MenuEntry(S.platform.confirmDelete, EzerIcons.Trash, "drawer-menu-delete", c.bad, onDelete),
         ),
         onDismiss = onDismiss,
     ) { LiftedRow(item) }
@@ -117,13 +117,13 @@ internal fun ProjectMenu(
 ) {
     val c = EzerTheme.colors
     LongPressMenu(
-        bounds, progress, pane = stringResource(R.string.drawer_project_actions), tag = "drawer-project-menu",
+        bounds, progress, pane = S.chat.drawerProjectActions, tag = "drawer-project-menu",
         entries = listOf(
-            MenuEntry(stringResource(R.string.drawer_project_new_chat), EzerIcons.New, "project-menu-new-chat", onClick = onNewChat),
-            MenuEntry(stringResource(R.string.drawer_project_rename_title), EzerIcons.Edit, "project-menu-rename", onClick = onRename),
-            MenuEntry(stringResource(R.string.drawer_project_env), EzerIcons.Key, "project-menu-env", onClick = onEnv),
-            MenuEntry(stringResource(R.string.terminal_open), EzerIcons.Terminal, "project-menu-terminal", onClick = onTerminal),
-            MenuEntry(stringResource(PlatformR.string.confirm_delete), EzerIcons.Trash, "project-menu-delete", c.bad, onDelete),
+            MenuEntry(S.chat.drawerProjectNewChat, EzerIcons.New, "project-menu-new-chat", onClick = onNewChat),
+            MenuEntry(S.chat.drawerProjectRenameTitle, EzerIcons.Edit, "project-menu-rename", onClick = onRename),
+            MenuEntry(S.chat.drawerProjectEnv, EzerIcons.Key, "project-menu-env", onClick = onEnv),
+            MenuEntry(S.chat.terminalOpen, EzerIcons.Terminal, "project-menu-terminal", onClick = onTerminal),
+            MenuEntry(S.platform.confirmDelete, EzerIcons.Trash, "project-menu-delete", c.bad, onDelete),
         ),
         onDismiss = onDismiss,
     ) {
@@ -158,7 +158,7 @@ internal fun LongPressMenu(
     val c = EzerTheme.colors
     val insets = WindowInsets.safeDrawing
     val view = LocalView.current
-    val close = stringResource(DesignR.string.collapse)
+    val close = S.design.collapse
     val dim = c.floatShadow.copy(alpha = if (GlassBlurSupported) 0.16f else 0.32f)
     BackHandler(onBack = onDismiss)
     Layout(

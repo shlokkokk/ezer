@@ -29,11 +29,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.download.UpdateMirror
 import com.shlok.ezer.download.UpdateMirrorError
 import com.shlok.ezer.download.UpdateMirrorStore
@@ -61,6 +59,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.about
+import com.shlok.ezer.strings.design
 
 @Composable
 fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
@@ -179,7 +178,7 @@ fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
                     }
                 }, Modifier.testTag("mirror-delete")) { Text(S.about.mirrorsDelete) }
             },
-            dismissButton = { TextButton({ deleting = null }) { Text(stringResource(DesignR.string.cancel)) } },
+            dismissButton = { TextButton({ deleting = null }) { Text(S.design.cancel) } },
         )
     }
     if (resetting) {
@@ -195,7 +194,7 @@ fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
                     }
                 }, Modifier.testTag("mirrors-reset")) { Text(S.about.mirrorsReset) }
             },
-            dismissButton = { TextButton({ resetting = false }) { Text(stringResource(DesignR.string.cancel)) } },
+            dismissButton = { TextButton({ resetting = false }) { Text(S.design.cancel) } },
         )
     }
 }
@@ -283,10 +282,10 @@ private fun MirrorDialog(store: UpdateMirrorStore, initial: UpdateMirror?, onDis
         },
         confirmButton = {
             TextButton({ save() }, Modifier.testTag("mirror-save"), enabled = !saving && prefixOk) {
-                Text(stringResource(DesignR.string.save))
+                Text(S.design.save)
             }
         },
-        dismissButton = { TextButton({ if (!saving) onDismiss() }) { Text(stringResource(DesignR.string.cancel)) } },
+        dismissButton = { TextButton({ if (!saving) onDismiss() }) { Text(S.design.cancel) } },
         properties = DialogProperties(dismissOnClickOutside = false),
     )
 }
@@ -308,6 +307,6 @@ private fun mirrorError(error: UpdateMirrorError): String = when (error) {
     UpdateMirrorError.InvalidPrefix -> S.about.mirrorsInvalidPrefix
     UpdateMirrorError.Duplicate -> S.about.mirrorsDuplicate
     UpdateMirrorError.TooMany -> S.about.mirrorsTooMany(most = UpdateMirrors.MAX)
-    UpdateMirrorError.SaveFailed -> stringResource(DesignR.string.about_mirrors_save_failed)
+    UpdateMirrorError.SaveFailed -> S.design.aboutMirrorsSaveFailed
     UpdateMirrorError.Unreadable -> S.about.mirrorsUnreadable
 }

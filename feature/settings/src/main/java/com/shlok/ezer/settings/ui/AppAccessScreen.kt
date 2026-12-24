@@ -30,11 +30,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.settings.R
 import com.shlok.ezer.cap.phone.a11y.launchableApps
 import com.shlok.ezer.core.device.access.*
 import com.shlok.ezer.settings.AppAccessStore
@@ -45,8 +43,10 @@ import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.settings
 
-private class Failure(val message: Int, val detail: String? = null)
+private class Failure(val message: () -> String, val detail: String? = null)
 
 internal enum class AppAccessListMode { Loading, EmptySearch, EmptyApps, Content }
 
@@ -98,7 +98,7 @@ fun AppAccessScreen(
     fun save(action: () -> Unit) {
         runCatching(action)
             .onSuccess { failure = null }
-            .onFailure { failure = Failure(R.string.appaccess_error_save, it.message) }
+            .onFailure { failure = Failure(S.settings::appaccessErrorSave, it.message) }
     }
     LaunchedEffect(Unit) {
         try {
@@ -106,32 +106,32 @@ fun AppAccessScreen(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            failure = Failure(R.string.appaccess_error_load, e.message)
+            failure = Failure(S.settings::appaccessErrorLoad, e.message)
         } finally {
             loaded = true
         }
     }
 
-    PageScaffold(stringResource(R.string.appaccess_title), onBack, modifier = Modifier.imePadding()) {
-        PageIntro(stringResource(R.string.appaccess_intro))
+    PageScaffold(S.settings.appaccessTitle, onBack, modifier = Modifier.imePadding()) {
+        PageIntro(S.settings.appaccessIntro)
         failure?.let { f ->
             NoticeBanner(
-                formatFailureMessage(stringResource(f.message), f.detail),
+                formatFailureMessage(f.message(), f.detail),
                 Modifier.padding(bottom = 12.dp).testTag("appaccess-error"),
             )
         }
         if (!state.available) {
             StateCard(
                 icon = EzerIcons.Exclaim,
-                title = stringResource(R.string.appaccess_unavailable_title),
-                subtitle = stringResource(R.string.appaccess_unavailable),
+                title = S.settings.appaccessUnavailableTitle,
+                subtitle = S.settings.appaccessUnavailable,
                 tone = TileTone.Bad,
                 modifier = Modifier.testTag("appaccess-unavailable"),
             )
             GroupCard {
                 ListRow(
                     icon = EzerIcons.Refresh,
-                    title = stringResource(R.string.appaccess_reset),
+                    title = S.settings.appaccessReset,
                     first = true,
                     titleColor = c.bad,
                     tone = TileTone.Bad,
@@ -145,7 +145,7 @@ fun AppAccessScreen(
             SearchField(
                 value = search,
                 onValueChange = { search = it },
-                placeholder = stringResource(R.string.appaccess_search),
+                placeholder = S.settings.appaccessSearch,
                 modifier = Modifier.testTag("appaccess-search"),
                 onClear = { search = "" },
                 clearTag = "appaccess-search-clear",
@@ -153,7 +153,7 @@ fun AppAccessScreen(
         }
         val sections = remember(apps, state.blocked, search) { appAccessSections(apps, state.blocked, search) }
         when (resolveAppAccessListMode(loaded, apps.isNotEmpty(), !sections.isEmpty, search, failure != null)) {
-            AppAccessListMode.Loading -> LoadingNote(stringResource(R.string.appaccess_loading), Modifier.testTag("appaccess-loading"))
+            AppAccessListMode.Loading -> LoadingNote(S.settings.appaccessLoading, Modifier.testTag("appaccess-loading"))
             AppAccessListMode.EmptySearch -> {
                 Column(
                     Modifier
@@ -163,9 +163,9 @@ fun AppAccessScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Text(stringResource(R.string.appaccess_empty_search), style = EzerType.Body, color = c.ink3, textAlign = TextAlign.Center)
+                    Text(S.settings.appaccessEmptySearch, style = EzerType.Body, color = c.ink3, textAlign = TextAlign.Center)
                     EzerButton(
-                        text = stringResource(R.string.appaccess_clear_search),
+                        text = S.settings.appaccessClearSearch,
                         onClick = { search = "" },
                         kind = ButtonKind.Tonal,
                         size = ButtonSize.Small,
@@ -173,13 +173,13 @@ fun AppAccessScreen(
                     )
                 }
             }
-            AppAccessListMode.EmptyApps -> EmptyNote(stringResource(R.string.appaccess_empty_apps), Modifier.testTag("appaccess-empty-apps"))
+            AppAccessListMode.EmptyApps -> EmptyNote(S.settings.appaccessEmptyApps, Modifier.testTag("appaccess-empty-apps"))
             AppAccessListMode.Content -> {
                 listOf(
-                    R.string.appaccess_blocked to sections.blocked,
-                    R.string.appaccess_all_apps to sections.allowed,
+                    S.settings.appaccessBlocked to sections.blocked,
+                    S.settings.appaccessAllApps to sections.allowed,
                 ).filter { it.second.isNotEmpty() }.forEach { (title, rows) ->
-                    GroupLabel("${stringResource(title)} · ${rows.size}")
+                    GroupLabel("${title} · ${rows.size}")
                     GroupCard {
                         rows.forEachIndexed { index, (pkg, label) ->
                             val blocked = pkg in state.blocked
@@ -193,7 +193,7 @@ fun AppAccessScreen(
                             if (pkg in state.shareAllowed) {
                                 RowActions {
                                     EzerButton(
-                                        text = stringResource(R.string.appaccess_revoke_share, label),
+                                        text = S.settings.appaccessRevokeShare(app = label),
                                         onClick = { save { accessStore.setShareAllowed(pkg, false) } },
                                         kind = ButtonKind.Tonal,
                                         size = ButtonSize.Small,

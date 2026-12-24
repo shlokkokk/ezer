@@ -30,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -38,8 +37,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.feature.mcp.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.chat.ChatTitleFormat
 import com.shlok.ezer.core.remote.OAuthClientInfo
 import com.shlok.ezer.core.remote.RelayState
@@ -69,6 +66,9 @@ import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.mcp
 
 internal enum class ConnectPage { Home, Remote, Ai, Conversations, Add, Other, Gateway, Cli }
 
@@ -207,15 +207,15 @@ internal class ConnectActions(
 )
 
 @Composable
-internal fun ConnectPage.title(): String = stringResource(when (this) {
-    ConnectPage.Home -> DesignR.string.mcp_title
-    ConnectPage.Remote -> R.string.mcp_relay_row
-    ConnectPage.Ai -> R.string.connect_ais
-    ConnectPage.Conversations -> R.string.mcp_external_title
-    ConnectPage.Add -> R.string.connect_add
-    ConnectPage.Other -> R.string.connect_other
-    ConnectPage.Gateway -> R.string.connect_gateway
-    ConnectPage.Cli -> R.string.connect_cli
+internal fun ConnectPage.title(): String = (when (this) {
+    ConnectPage.Home -> S.design.mcpTitle
+    ConnectPage.Remote -> S.mcp.relayRow
+    ConnectPage.Ai -> S.mcp.connectAis
+    ConnectPage.Conversations -> S.mcp.externalTitle
+    ConnectPage.Add -> S.mcp.connectAdd
+    ConnectPage.Other -> S.mcp.connectOther
+    ConnectPage.Gateway -> S.mcp.connectGateway
+    ConnectPage.Cli -> S.mcp.connectCli
 })
 
 @Composable
@@ -226,47 +226,47 @@ internal fun ColumnScope.ConnectHome(ui: ConnectAiUi, a: ConnectActions, busy: B
     if (!setup || ais.isNotEmpty()) {
         Spacer(Modifier.height(4.dp))
         GroupCard {
-            ListRow(EzerIcons.Plus, stringResource(R.string.connect_add), stringResource(R.string.connect_add_sub), first = true,
+            ListRow(EzerIcons.Plus, S.mcp.connectAdd, S.mcp.connectAddSub, first = true,
                 onClick = { a.go(ConnectPage.Add) }, modifier = Modifier.testTag("connect-add")) { RowChevron() }
         }
         if (ais.isNotEmpty() || ui.conversations > 0) {
             Spacer(Modifier.height(12.dp))
             GroupCard {
-                ListRow(EzerIcons.ListChecks, stringResource(R.string.mcp_external_title), first = true,
+                ListRow(EzerIcons.ListChecks, S.mcp.externalTitle, first = true,
                     onClick = { a.go(ConnectPage.Conversations) }, modifier = Modifier.testTag("external-conversations-open")) {
-                    if (ui.conversations > 0) RowValue(stringResource(R.string.mcp_external_count, ui.conversations))
+                    if (ui.conversations > 0) RowValue(S.mcp.externalCount(count = ui.conversations))
                     RowChevron()
                 }
             }
         }
         Spacer(Modifier.height(8.dp))
-        GroupLabel(stringResource(R.string.connect_ais))
+        GroupLabel(S.mcp.connectAis)
         GroupCard(Modifier.testTag("connect-ais")) {
-            if (ais.isEmpty()) ListRow(null, stringResource(R.string.connect_ais_empty), first = true)
+            if (ais.isEmpty()) ListRow(null, S.mcp.connectAisEmpty, first = true)
             ais.forEachIndexed { i, ai ->
-                val time = ai.lastAt?.let { stringResource(R.string.relay_web_used, ago(it, now)) }
-                    ?: stringResource(R.string.relay_web_approved, ago(ai.firstAt, now))
+                val time = ai.lastAt?.let { S.mcp.relayWebUsed(time = ago(it, now)) }
+                    ?: S.mcp.relayWebApproved(time = ago(ai.firstAt, now))
                 ListRow(null, aiLabel(ai), time, first = i == 0, titleMaxLines = 1, titleTag = viaTag(ai.via),
                     onClick = { a.openAi(ai.key) }, modifier = Modifier.testTag("connect-ai-$i")) { RowChevron() }
             }
         }
-        if (ais.isNotEmpty()) FooterNote(stringResource(R.string.connect_ais_foot))
+        if (ais.isNotEmpty()) FooterNote(S.mcp.connectAisFoot)
     }
     Spacer(Modifier.height(12.dp))
     GroupCard {
-        ListRow(EzerIcons.Link, stringResource(R.string.connect_other), stringResource(R.string.connect_other_sub), first = true,
+        ListRow(EzerIcons.Link, S.mcp.connectOther, S.mcp.connectOtherSub, first = true,
             onClick = { a.go(ConnectPage.Other) }, modifier = Modifier.testTag("connect-other")) { RowChevron() }
     }
 }
 
 @Composable
 private fun ago(t: Long, now: Long): String =
-    if (now - t < DateUtils.MINUTE_IN_MILLIS) stringResource(R.string.connect_just_now)
+    if (now - t < DateUtils.MINUTE_IN_MILLIS) S.mcp.connectJustNow
     else DateUtils.getRelativeTimeSpanString(t, now, DateUtils.MINUTE_IN_MILLIS).toString()
 
 @Composable
 private fun viaTag(via: RemoteTransport): String = when (via) {
-    RemoteTransport.Relay -> stringResource(R.string.connect_tag_remote)
+    RemoteTransport.Relay -> S.mcp.connectTagRemote
     RemoteTransport.Network -> "Wi-Fi"
     RemoteTransport.Usb -> "USB"
 }
@@ -274,7 +274,7 @@ private fun viaTag(via: RemoteTransport): String = when (via) {
 @Composable
 internal fun aiLabel(ai: ConnectedAi): String = when {
     ai.how == ConnectHow.Code -> ai.name
-    ai.name.isEmpty() -> stringResource(R.string.connect_unnamed)
+    ai.name.isEmpty() -> S.mcp.connectUnnamed
     else -> clientLabel(ai.name)
 }
 
@@ -284,53 +284,53 @@ private fun Hero(ui: ConnectAiUi, a: ConnectActions, busy: Boolean) {
     val open = if (ui.tailscaleMode) a.startTailscale else ({ a.go(ConnectPage.Gateway) })
     GroupCard(Modifier.testTag("connect-hero")) {
         when (h) {
-            is ConnectHero.Ready -> ListRow(EzerIcons.Globe, stringResource(R.string.mcp_relay_row), first = true, tone = TileTone.Ok,
+            is ConnectHero.Ready -> ListRow(EzerIcons.Globe, S.mcp.relayRow, first = true, tone = TileTone.Ok,
                 onClick = { a.go(if (ui.tailscaleMode) ConnectPage.Remote else ConnectPage.Gateway) },
                 modifier = Modifier.testTag("connect-remote")) {
-                RowValue(stringResource(R.string.connect_ready_value), ValueTone.Ok)
+                RowValue(S.mcp.connectReadyValue, ValueTone.Ok)
                 RowChevron()
             }
             is ConnectHero.Login -> {
-                ListRow(EzerIcons.Globe, stringResource(R.string.ts_login_title), first = true, tone = TileTone.Warn)
-                HeroBody(stringResource(R.string.ts_login_sub)) {
-                    EzerButton(stringResource(R.string.ts_login), { a.openUrl(h.url) }, Modifier.fillMaxWidth().testTag("ts-login"))
+                ListRow(EzerIcons.Globe, S.mcp.tsLoginTitle, first = true, tone = TileTone.Warn)
+                HeroBody(S.mcp.tsLoginSub) {
+                    EzerButton(S.mcp.tsLogin, { a.openUrl(h.url) }, Modifier.fillMaxWidth().testTag("ts-login"))
                     Cancel(busy, a.cancelTailscale)
                 }
             }
             is ConnectHero.Funnel -> {
-                ListRow(EzerIcons.Globe, stringResource(R.string.ts_funnel_pending), first = true, tone = TileTone.Warn)
-                HeroBody(stringResource(R.string.ts_funnel_body, h.user)) {
-                    if (h.url.isNotEmpty()) EzerButton(stringResource(R.string.ts_funnel), { a.openUrl(h.url) }, Modifier.fillMaxWidth().testTag("ts-funnel"))
+                ListRow(EzerIcons.Globe, S.mcp.tsFunnelPending, first = true, tone = TileTone.Warn)
+                HeroBody(S.mcp.tsFunnelBody(account = h.user)) {
+                    if (h.url.isNotEmpty()) EzerButton(S.mcp.tsFunnel, { a.openUrl(h.url) }, Modifier.fillMaxWidth().testTag("ts-funnel"))
                 }
             }
             ConnectHero.Starting -> {
-                ListRow(EzerIcons.Globe, stringResource(R.string.ts_starting), first = true)
+                ListRow(EzerIcons.Globe, S.mcp.tsStarting, first = true)
                 HeroBody { Cancel(busy, a.cancelTailscale) }
             }
             ConnectHero.TailscaleFailed -> {
-                ListRow(EzerIcons.Globe, stringResource(R.string.ts_failed), stringResource(R.string.connect_down_body), first = true, tone = TileTone.Bad,
+                ListRow(EzerIcons.Globe, S.mcp.tsFailed, S.mcp.connectDownBody, first = true, tone = TileTone.Bad,
                     onClick = { a.go(ConnectPage.Remote) }, modifier = Modifier.testTag("connect-remote")) { RowChevron() }
             }
             is ConnectHero.Gateway -> {
-                ListRow(EzerIcons.Globe, stringResource(relayStatus(h.state)), first = true,
+                ListRow(EzerIcons.Globe, relayStatus(h.state), first = true,
                     tone = if (h.state == RelayState.Unauthorized || h.state == RelayState.Incompatible) TileTone.Bad else TileTone.Neutral,
                     onClick = { a.go(ConnectPage.Gateway) }, modifier = Modifier.testTag("connect-remote")) { RowChevron() }
             }
             is ConnectHero.LocalFailed -> {
-                ListRow(EzerIcons.Exclaim, stringResource(R.string.mcp_failed, h.message), first = true, tone = TileTone.Bad) {
-                    Pill(stringResource(R.string.mcp_change_port), a.fixPort, "connect-fix-port")
+                ListRow(EzerIcons.Exclaim, S.mcp.failed(message = h.message), first = true, tone = TileTone.Bad) {
+                    Pill(S.mcp.changePort, a.fixPort, "connect-fix-port")
                 }
             }
-            is ConnectHero.Local -> ListRow(EzerIcons.Usb, stringResource(if (h.address == null) R.string.mcp_starting else R.string.connect_local_title),
-                stringResource(R.string.connect_local_hint), first = true) {
-                Pill(stringResource(R.string.connect_go_open), open, "connect-open-remote", enabled = !busy)
+            is ConnectHero.Local -> ListRow(EzerIcons.Usb, if (h.address == null) S.mcp.starting else S.mcp.connectLocalTitle,
+                S.mcp.connectLocalHint, first = true) {
+                Pill(S.mcp.connectGoOpen, open, "connect-open-remote", enabled = !busy)
             }
             ConnectHero.Off -> {
-                ListRow(EzerIcons.Globe, stringResource(R.string.connect_intro_title), first = true)
-                HeroBody(stringResource(if (ui.tailscaleMode) R.string.connect_intro_body else R.string.connect_intro_body_gateway)) {
-                    if (ui.tailscaleMode) EzerButton(stringResource(R.string.ts_login_title), a.startTailscale,
+                ListRow(EzerIcons.Globe, S.mcp.connectIntroTitle, first = true)
+                HeroBody(if (ui.tailscaleMode) S.mcp.connectIntroBody else S.mcp.connectIntroBodyGateway) {
+                    if (ui.tailscaleMode) EzerButton(S.mcp.tsLoginTitle, a.startTailscale,
                         Modifier.fillMaxWidth().testTag("ts-start"), enabled = !busy)
-                    else EzerButton(stringResource(R.string.connect_setup_remote), { a.go(ConnectPage.Gateway) },
+                    else EzerButton(S.mcp.connectSetupRemote, { a.go(ConnectPage.Gateway) },
                         Modifier.fillMaxWidth().testTag("connect-setup-gateway"))
                 }
             }
@@ -338,12 +338,12 @@ private fun Hero(ui: ConnectAiUi, a: ConnectActions, busy: Boolean) {
     }
 }
 
-private fun relayStatus(state: RelayState): Int = when (state) {
-    RelayState.Online -> R.string.relay_online
-    RelayState.Unauthorized -> R.string.relay_unauthorized
-    RelayState.Incompatible -> R.string.relay_incompatible
-    RelayState.Offline -> R.string.relay_offline
-    else -> R.string.relay_connecting
+private fun relayStatus(state: RelayState): String = when (state) {
+    RelayState.Online -> S.mcp.relayOnline
+    RelayState.Unauthorized -> S.mcp.relayUnauthorized
+    RelayState.Incompatible -> S.mcp.relayIncompatible
+    RelayState.Offline -> S.mcp.relayOffline
+    else -> S.mcp.relayConnecting
 }
 
 @Composable
@@ -357,7 +357,7 @@ private fun HeroBody(text: String? = null, content: @Composable ColumnScope.() -
 @Composable
 private fun Cancel(busy: Boolean, onCancel: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-        EzerButton(stringResource(R.string.ts_cancel), onCancel, kind = ButtonKind.Text, size = ButtonSize.Small, enabled = !busy,
+        EzerButton(S.mcp.tsCancel, onCancel, kind = ButtonKind.Text, size = ButtonSize.Small, enabled = !busy,
             modifier = Modifier.testTag("ts-cancel"))
     }
 }
@@ -385,7 +385,7 @@ private fun ValueRow(title: String?, value: String, copy: (String) -> Unit, show
                 fontFamily = FontFamily.Monospace, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Pill(stringResource(R.string.mcp_copy), { copy(value) }, copyTag, enabled)
+            Pill(S.mcp.copy, { copy(value) }, copyTag, enabled)
             more()
         }
     }
@@ -424,60 +424,60 @@ internal fun ColumnScope.ConnectRemote(ui: ConnectAiUi, a: ConnectActions, busy:
     GroupCard {
         when (ts) {
             is TailscaleNode.State.Ready -> {
-                ListRow(EzerIcons.Globe, stringResource(R.string.ts_ready_title), stringResource(R.string.ts_ready_sub, ts.user), first = true, tone = TileTone.Ok)
-                ListRow(null, stringResource(R.string.connect_mcp_address)) { Mono("${ts.url}/mcp", "ts-address") }
+                ListRow(EzerIcons.Globe, S.mcp.tsReadyTitle, S.mcp.tsReadySub(account = ts.user), first = true, tone = TileTone.Ok)
+                ListRow(null, S.mcp.connectMcpAddress) { Mono("${ts.url}/mcp", "ts-address") }
             }
-            is TailscaleNode.State.Failed -> ListRow(EzerIcons.Globe, stringResource(R.string.ts_failed), first = true, tone = TileTone.Bad)
-            is TailscaleNode.State.Funnel -> ListRow(EzerIcons.Globe, stringResource(R.string.ts_wait_funnel, ts.user), first = true, tone = TileTone.Warn)
-            else -> ListRow(EzerIcons.Globe, stringResource(R.string.ts_starting), first = true)
+            is TailscaleNode.State.Failed -> ListRow(EzerIcons.Globe, S.mcp.tsFailed, first = true, tone = TileTone.Bad)
+            is TailscaleNode.State.Funnel -> ListRow(EzerIcons.Globe, S.mcp.tsWaitFunnel(account = ts.user), first = true, tone = TileTone.Warn)
+            else -> ListRow(EzerIcons.Globe, S.mcp.tsStarting, first = true)
         }
     }
     if (ui.tailscaleOn) {
         Spacer(Modifier.height(12.dp))
         GroupCard {
-            ListRow(null, stringResource(R.string.ts_logout), first = true, titleColor = EzerTheme.colors.bad,
+            ListRow(null, S.mcp.tsLogout, first = true, titleColor = EzerTheme.colors.bad,
                 onClick = if (busy) null else ({ confirm = true }), modifier = Modifier.testTag("ts-logout"))
         }
-        FooterNote(stringResource(R.string.ts_logout_sub))
+        FooterNote(S.mcp.tsLogoutSub)
     }
     if (confirm) EzerDialog(onDismissRequest = { confirm = false },
-        title = { Text(stringResource(R.string.ts_logout)) }, text = { Text(stringResource(R.string.ts_logout_body)) },
-        confirmButton = { TextButton({ confirm = false; a.logoutTailscale() }) { Text(stringResource(R.string.ts_logout)) } },
-        dismissButton = { TextButton({ confirm = false }) { Text(stringResource(DesignR.string.cancel)) } })
+        title = { Text(S.mcp.tsLogout) }, text = { Text(S.mcp.tsLogoutBody) },
+        confirmButton = { TextButton({ confirm = false; a.logoutTailscale() }) { Text(S.mcp.tsLogout) } },
+        dismissButton = { TextButton({ confirm = false }) { Text(S.design.cancel) } })
 }
 
 @Composable
 internal fun ColumnScope.ConnectAiDetail(ui: ConnectAiUi, a: ConnectActions, now: Long = System.currentTimeMillis()) {
     val context = LocalContext.current
-    val ai = ui.selectedAi ?: run { ListRow(null, stringResource(R.string.connect_ai_gone), first = true); return }
+    val ai = ui.selectedAi ?: run { ListRow(null, S.mcp.connectAiGone, first = true); return }
     var confirm by remember { mutableStateOf(false) }
     val date = { t: Long -> DateUtils.formatDateTime(context, t, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH) }
     GroupCard(Modifier.testTag("connect-ai-info")) {
-        ListRow(null, stringResource(R.string.connect_ai_via), first = true) { RowValue(stringResource(when (ai.via) {
-            RemoteTransport.Usb -> R.string.connect_via_usb
-            RemoteTransport.Network -> R.string.connect_via_wifi
-            RemoteTransport.Relay -> R.string.connect_via_remote
-        })) }
-        ListRow(null, stringResource(R.string.connect_ai_how)) { RowValue(stringResource(when (ai.how) {
-            ConnectHow.Code -> R.string.connect_how_code
-            ConnectHow.Message -> R.string.connect_how_message
-            ConnectHow.Header -> R.string.connect_how_header
-            ConnectHow.Config -> R.string.connect_how_config
-            ConnectHow.Cli -> R.string.connect_how_cli
-            ConnectHow.Shared -> R.string.connect_how_shared
-            ConnectHow.Usb -> R.string.connect_how_usb
-        })) }
-        ai.host?.let { ListRow(null, stringResource(R.string.connect_ai_from)) { RowValue(it) } }
-        ListRow(null, stringResource(R.string.connect_ai_first)) { RowValue(date(ai.firstAt)) }
-        ai.lastAt?.let { ListRow(null, stringResource(R.string.connect_ai_last)) {
+        ListRow(null, S.mcp.connectAiVia, first = true) { RowValue(when (ai.via) {
+            RemoteTransport.Usb -> S.mcp.connectViaUsb
+            RemoteTransport.Network -> S.mcp.connectViaWifi
+            RemoteTransport.Relay -> S.mcp.connectViaRemote
+        }) }
+        ListRow(null, S.mcp.connectAiHow) { RowValue(when (ai.how) {
+            ConnectHow.Code -> S.mcp.connectHowCode
+            ConnectHow.Message -> S.mcp.connectHowMessage
+            ConnectHow.Header -> S.mcp.connectHowHeader
+            ConnectHow.Config -> S.mcp.connectHowConfig
+            ConnectHow.Cli -> S.mcp.connectHowCli
+            ConnectHow.Shared -> S.mcp.connectHowShared
+            ConnectHow.Usb -> S.mcp.connectHowUsb
+        }) }
+        ai.host?.let { ListRow(null, S.mcp.connectAiFrom) { RowValue(it) } }
+        ListRow(null, S.mcp.connectAiFirst) { RowValue(date(ai.firstAt)) }
+        ai.lastAt?.let { ListRow(null, S.mcp.connectAiLast) {
             RowValue(ago(it, now))
         } }
     }
     val mine = ui.conversationList.filter { it.belongsTo(ai) }
     Spacer(Modifier.height(8.dp))
-    GroupLabel(stringResource(R.string.connect_ai_convs))
+    GroupLabel(S.mcp.connectAiConvs)
     GroupCard(Modifier.testTag("connect-ai-convs")) {
-        if (mine.isEmpty()) ListRow(null, stringResource(R.string.connect_ai_no_convs), first = true)
+        if (mine.isEmpty()) ListRow(null, S.mcp.connectAiNoConvs, first = true)
         mine.forEachIndexed { i, c ->
             ListRow(null, ChatTitleFormat.plainTitle(c.title), c.updatedAt.takeIf { it != 0L }?.let { conversationTime(it, now) },
                 first = i == 0, titleMaxLines = 1, onClick = a.openConversation?.let { open -> { open(c.id) } },
@@ -489,19 +489,19 @@ internal fun ColumnScope.ConnectAiDetail(ui: ConnectAiUi, a: ConnectActions, now
         val sharing = if (ai.how == ConnectHow.Shared) ui.ais.filter { it.how == ConnectHow.Shared && it.key != ai.key } else emptyList()
         val label = aiLabel(ai)
         GroupCard {
-            ListRow(null, stringResource(R.string.connect_ai_remove, label), first = true, titleColor = EzerTheme.colors.bad,
+            ListRow(null, S.mcp.connectAiRemove(app = label), first = true, titleColor = EzerTheme.colors.bad,
                 onClick = { if (sharing.isEmpty()) a.removeAi(ai.key) else confirm = true }, modifier = Modifier.testTag("connect-ai-remove"))
         }
-        FooterNote(stringResource(R.string.connect_remove_foot))
+        FooterNote(S.mcp.connectRemoveFoot)
         if (confirm) {
-            val others = sharing.map { aiLabel(it) }.joinToString(stringResource(R.string.connect_list_sep))
+            val others = sharing.map { aiLabel(it) }.joinToString(S.mcp.connectListSep)
             EzerDialog(onDismissRequest = { confirm = false },
-                title = { Text(stringResource(R.string.connect_ai_remove, label)) },
-                text = { Text(stringResource(R.string.connect_shared_body, others)) },
-                confirmButton = { TextButton({ confirm = false; a.removeAi(ai.key) }) { Text(stringResource(R.string.relay_web_remove)) } },
-                dismissButton = { TextButton({ confirm = false }) { Text(stringResource(DesignR.string.cancel)) } })
+                title = { Text(S.mcp.connectAiRemove(app = label)) },
+                text = { Text(S.mcp.connectSharedBody(others = others)) },
+                confirmButton = { TextButton({ confirm = false; a.removeAi(ai.key) }) { Text(S.mcp.relayWebRemove) } },
+                dismissButton = { TextButton({ confirm = false }) { Text(S.design.cancel) } })
         }
-    } else FooterNote(stringResource(R.string.connect_usb_unplug))
+    } else FooterNote(S.mcp.connectUsbUnplug)
 }
 
 private fun ConversationSummary.belongsTo(ai: ConnectedAi): Boolean {
@@ -512,7 +512,7 @@ private fun ConversationSummary.belongsTo(ai: ConnectedAi): Boolean {
 
 @Composable
 private fun clientLabel(raw: String): String = when (raw.lowercase()) {
-    "ezer-cli" -> stringResource(R.string.connect_client_cli)
+    "ezer-cli" -> S.mcp.connectClientCli
     "claude-code" -> "Claude Code"
     "codex", "codex-mcp-client" -> "Codex"
     "cursor", "cursor-vscode" -> "Cursor"
@@ -522,52 +522,52 @@ private fun clientLabel(raw: String): String = when (raw.lowercase()) {
 @Composable
 internal fun ColumnScope.ConnectAdd(ui: ConnectAiUi, a: ConnectActions) {
     val c = EzerTheme.colors
-    Text(stringResource(R.string.connect_add_intro), Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 12.dp),
+    Text(S.mcp.connectAddIntro, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 12.dp),
         style = EzerType.Hint, color = c.ink2)
     val mcp = ui.remoteMcp
-    Way(EzerIcons.Key, stringResource(R.string.connect_way_header), "connect-way-config") {
+    Way(EzerIcons.Key, S.mcp.connectWayHeader, "connect-way-config") {
         val url = ui.configUrl
         val token = ui.token
         if (url != null && token != null) {
-            StepRow(null, stringResource(R.string.connect_step_server_url), first = true, value = { Mono(url) }) {
-                Pill(stringResource(R.string.mcp_copy), { a.copy(url) }, "connect-server-url-action")
+            StepRow(null, S.mcp.connectStepServerUrl, first = true, value = { Mono(url) }) {
+                Pill(S.mcp.copy, { a.copy(url) }, "connect-server-url-action")
             }
-            StepRow(null, stringResource(R.string.connect_step_header_name), value = { Mono(HEADER) }) {
-                Pill(stringResource(R.string.mcp_copy), { a.copy(HEADER) }, "connect-header-name-action")
+            StepRow(null, S.mcp.connectStepHeaderName, value = { Mono(HEADER) }) {
+                Pill(S.mcp.copy, { a.copy(HEADER) }, "connect-header-name-action")
             }
-            StepRow(null, stringResource(R.string.connect_step_header_value), value = { Mono("Bearer " + masked(token)) }) {
-                Pill(stringResource(R.string.mcp_copy), { a.copy("Bearer $token"); a.issue(TokenClients.FROM_HEADER) }, "connect-header-value-action")
+            StepRow(null, S.mcp.connectStepHeaderValue, value = { Mono("Bearer " + masked(token)) }) {
+                Pill(S.mcp.copy, { a.copy("Bearer $token"); a.issue(TokenClients.FROM_HEADER) }, "connect-header-value-action")
             }
-            OrSeparator(stringResource(R.string.connect_or_config))
-            ListRow(null, stringResource(R.string.connect_way_config_field), stringResource(R.string.connect_config_has_all), first = true) {
-                Pill(stringResource(R.string.mcp_copy), a.copyConfig, "connect-copy-config-action")
+            OrSeparator(S.mcp.connectOrConfig)
+            ListRow(null, S.mcp.connectWayConfigField, S.mcp.connectConfigHasAll, first = true) {
+                Pill(S.mcp.copy, a.copyConfig, "connect-copy-config-action")
             }
         } else NeedRemote(a)
     }
     WayOr()
-    Way(EzerIcons.Link, stringResource(R.string.connect_way_url), "connect-way-url") {
+    Way(EzerIcons.Link, S.mcp.connectWayUrl, "connect-way-url") {
         if (mcp != null) {
-            StepRow(null, stringResource(R.string.connect_step_url), first = true, value = { Mono(mcp, "connect-web-address") }) {
-                Pill(stringResource(R.string.mcp_copy), { a.copy(mcp) }, "connect-web-address-action")
+            StepRow(null, S.mcp.connectStepUrl, first = true, value = { Mono(mcp, "connect-web-address") }) {
+                Pill(S.mcp.copy, { a.copy(mcp) }, "connect-web-address-action")
             }
-            StepRow(null, stringResource(R.string.connect_step_code), value = {
+            StepRow(null, S.mcp.connectStepCode, value = {
                 Text(ui.code.chunked(3).joinToString(" "), Modifier.testTag("relay-web-code"),
                     style = EzerType.Title.copy(fontSize = 20.sp, letterSpacing = 3.sp), color = c.ink)
-            }) { Pill(stringResource(R.string.relay_web_new_code), a.newCode, "relay-web-code-action") }
+            }) { Pill(S.mcp.relayWebNewCode, a.newCode, "relay-web-code-action") }
         } else NeedRemote(a)
     }
     WayOr()
-    Way(EzerIcons.Message, stringResource(R.string.connect_way_text), "connect-way-text") {
-        StepRow(null, stringResource(R.string.connect_step_message), first = true, value = {
-            Text(stringResource(if (ui.setupMessageHasAddress) R.string.connect_text_has_token else R.string.connect_text_token_only),
+    Way(EzerIcons.Message, S.mcp.connectWayText, "connect-way-text") {
+        StepRow(null, S.mcp.connectStepMessage, first = true, value = {
+            Text(if (ui.setupMessageHasAddress) S.mcp.connectTextHasToken else S.mcp.connectTextTokenOnly,
                 style = EzerType.Hint, color = c.ink3)
-        }) { Pill(stringResource(R.string.mcp_copy), { a.copy(ui.prompt); a.issue(TokenClients.FROM_MESSAGE) }, "computer-copy-ai-action") }
+        }) { Pill(S.mcp.copy, { a.copy(ui.prompt); a.issue(TokenClients.FROM_MESSAGE) }, "computer-copy-ai-action") }
     }
 }
 
 @Composable
 private fun WayOr() {
-    Text(stringResource(R.string.connect_or), Modifier.fillMaxWidth().padding(bottom = 8.dp), style = EzerType.Hint,
+    Text(S.mcp.connectOr, Modifier.fillMaxWidth().padding(bottom = 8.dp), style = EzerType.Hint,
         color = EzerTheme.colors.ink3, textAlign = TextAlign.Center)
 }
 
@@ -586,7 +586,7 @@ private fun OrSeparator(text: String) {
 
 @Composable
 private fun NeedRemote(a: ConnectActions) {
-    StepRow("!", stringResource(R.string.connect_need_remote), first = true) { Pill(stringResource(R.string.connect_go_open), a.home) }
+    StepRow("!", S.mcp.connectNeedRemote, first = true) { Pill(S.mcp.connectGoOpen, a.home) }
 }
 
 @Composable
@@ -604,35 +604,35 @@ private fun Way(icon: ImageVector, title: String, tag: String, content: @Composa
 
 @Composable
 internal fun ColumnScope.ConnectOther(ui: ConnectAiUi, a: ConnectActions) {
-    GroupLabel(stringResource(R.string.connect_near_group))
-    GroupCard(note = if (ui.wifi) stringResource(R.string.mcp_wifi_foot) else null) {
-        ListRow(EzerIcons.Usb, stringResource(R.string.mcp_usb_title), stringResource(R.string.mcp_usb_sub), first = true,
+    GroupLabel(S.mcp.connectNearGroup)
+    GroupCard(note = if (ui.wifi) S.mcp.wifiFoot else null) {
+        ListRow(EzerIcons.Usb, S.mcp.usbTitle, S.mcp.usbSub, first = true,
             onClick = { a.usb(!ui.usb) }) { EzerSwitch(ui.usb, a.usb, Modifier.testTag("mcp-usb")) }
-        ListRow(EzerIcons.Wifi, stringResource(R.string.mcp_network_title), stringResource(R.string.mcp_wifi_sub),
+        ListRow(EzerIcons.Wifi, S.mcp.networkTitle, S.mcp.wifiSub,
             onClick = { a.wifi(!ui.wifi) }) { EzerSwitch(ui.wifi, a.wifi, Modifier.testTag("mcp-enabled")) }
         (ui.server as? McpServerState.Failed)?.takeIf { ui.local }?.let { f ->
-            ListRow(EzerIcons.Exclaim, stringResource(R.string.mcp_failed, f.message), tone = TileTone.Bad) {
-                Pill(stringResource(R.string.mcp_change_port), a.fixPort)
+            ListRow(EzerIcons.Exclaim, S.mcp.failed(message = f.message), tone = TileTone.Bad) {
+                Pill(S.mcp.changePort, a.fixPort)
             }
         }
         if (ui.wifi) {
-            if (ui.addresses.isEmpty()) ListRow(EzerIcons.Link, stringResource(R.string.mcp_no_address))
+            if (ui.addresses.isEmpty()) ListRow(EzerIcons.Link, S.mcp.noAddress)
             ui.addresses.forEach { address ->
-                ValueRow(stringResource(R.string.connect_local_address), "http://$address:${ui.port}", a.copy, tag = "computer-address")
+                ValueRow(S.mcp.connectLocalAddress, "http://$address:${ui.port}", a.copy, tag = "computer-address")
             }
         }
     }
-    GroupLabel(stringResource(R.string.connect_far_group))
+    GroupLabel(S.mcp.connectFarGroup)
     GroupCard {
-        ListRow(EzerIcons.Cloud, stringResource(R.string.connect_gateway), stringResource(R.string.connect_gateway_sub), first = true,
+        ListRow(EzerIcons.Cloud, S.mcp.connectGateway, S.mcp.connectGatewaySub, first = true,
             onClick = { a.go(ConnectPage.Gateway) }, modifier = Modifier.testTag("connect-gateway")) {
-            if (!ui.tailscaleMode && ui.relayPaired) RowValue(stringResource(R.string.connect_in_use))
+            if (!ui.tailscaleMode && ui.relayPaired) RowValue(S.mcp.connectInUse)
             RowChevron()
         }
     }
     Spacer(Modifier.height(12.dp))
     GroupCard {
-        ListRow(EzerIcons.Terminal, stringResource(R.string.connect_cli), stringResource(R.string.connect_cli_sub), first = true,
+        ListRow(EzerIcons.Terminal, S.mcp.connectCli, S.mcp.connectCliSub, first = true,
             onClick = { a.go(ConnectPage.Cli) }, modifier = Modifier.testTag("connect-cli")) { RowChevron() }
     }
 }
@@ -640,10 +640,10 @@ internal fun ColumnScope.ConnectOther(ui: ConnectAiUi, a: ConnectActions) {
 @Composable
 internal fun ColumnScope.ConnectCli(ui: ConnectAiUi, a: ConnectActions) {
     GroupCard {
-        ValueRow(stringResource(R.string.mcp_token), ui.token.orEmpty(), { a.copy(it); a.issue(TokenClients.FROM_CLI) },
+        ValueRow(S.mcp.token, ui.token.orEmpty(), { a.copy(it); a.issue(TokenClients.FROM_CLI) },
             shown = ui.token?.let(::masked) ?: "…", copyTag = "connect-cli-token", enabled = ui.token != null)
-        ListRow(null, stringResource(R.string.connect_cli_docs), onClick = a.openDocs,
+        ListRow(null, S.mcp.connectCliDocs, onClick = a.openDocs,
             modifier = Modifier.testTag("computer-manual")) { RowChevron() }
     }
-    FooterNote(stringResource(R.string.connect_cli_body))
+    FooterNote(S.mcp.connectCliBody)
 }

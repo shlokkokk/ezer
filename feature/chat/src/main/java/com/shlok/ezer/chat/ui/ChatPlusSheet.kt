@@ -46,7 +46,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.widthIn
@@ -54,8 +53,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material3.Icon
 import androidx.compose.ui.platform.testTag
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.learn.knowledge.FrontMatter
 import com.shlok.ezer.core.learn.skills.SkillStatus
 import com.shlok.ezer.settings.RecommendedTask
@@ -72,6 +69,9 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.chat
 
 internal data class PlusSkill(val name: String, val display: String, val description: String)
 
@@ -146,7 +146,7 @@ internal fun ChatPlusSheet(
                                     QuickButton(EzerIcons.Photo, AttachCopy.ALBUM, "plus-album") { view = PlusView.Photos }
                                     QuickButton(EzerIcons.Paperclip, AttachCopy.FILES, "plus-files", attach.files)
                                 }
-                                QuickButton(EzerIcons.Copy, stringResource(R.string.plus_clipboard), "plus-clipboard", onPaste)
+                                QuickButton(EzerIcons.Copy, S.chat.plusClipboard, "plus-clipboard", onPaste)
                             }
                             val recent = attach.recent.orEmpty()
                             if (canAttach && attach.access != PhotoAccess.None && recent.isNotEmpty()) {
@@ -155,7 +155,7 @@ internal fun ChatPlusSheet(
                         }
                         if (!canAttach) {
                             Text(
-                                stringResource(R.string.plus_no_attach), Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).testTag("plus-no-attach"),
+                                S.chat.plusNoAttach, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).testTag("plus-no-attach"),
                                 style = EzerType.Caption, color = c.ink3,
                             )
                         }
@@ -164,12 +164,12 @@ internal fun ChatPlusSheet(
                             var first = true
                             if (mainModel.available) {
                                 PlusRow(
-                                    EzerIcons.Spark, stringResource(R.string.chat_model_switch), null, first = true,
+                                    EzerIcons.Spark, S.chat.modelSwitch, null, first = true,
                                     onClick = onMainModel, tag = "plus-model",
                                     trailing = {
                                         val current = when {
                                             mainModel.override == null && !mainModel.fallback ->
-                                                stringResource(R.string.chat_model_chip_follow) + (mainModel.label?.let { " · $it" } ?: "")
+                                                S.chat.modelChipFollow + (mainModel.label?.let { " · $it" } ?: "")
                                             else -> mainModel.label.orEmpty()
                                         }
                                         Text(current, Modifier.widthIn(max = 160.dp), style = EzerType.Caption,
@@ -180,7 +180,7 @@ internal fun ChatPlusSheet(
                                 first = false
                                 if (mainModel.efforts.isNotEmpty() || mainModel.effort != null) {
                                     PlusRow(
-                                        EzerIcons.Leaf, stringResource(R.string.chat_thinking_switch), null,
+                                        EzerIcons.Leaf, S.chat.thinkingSwitch, null,
                                         onClick = onThinking, tag = "plus-thinking",
                                         trailing = {
                                             Text(thinkingLevelText(mainModel), Modifier.widthIn(max = 160.dp), style = EzerType.Caption,
@@ -191,17 +191,17 @@ internal fun ChatPlusSheet(
                                 }
                             }
                             onTeach?.let { teach ->
-                                PlusRow(EzerIcons.Hand, stringResource(DesignR.string.teach_menu), stringResource(R.string.plus_sub_teach), first = first, onClick = teach, tag = "plus-teach")
+                                PlusRow(EzerIcons.Hand, S.design.teachMenu, S.chat.plusSubTeach, first = first, onClick = teach, tag = "plus-teach")
                                 first = false
                             }
-                            PlusRow(EzerIcons.Book, stringResource(DesignR.string.memory_skills), null, first = first, onClick = { view = PlusView.Skills }, tag = "plus-skills", trailing = { RowChevron() })
+                            PlusRow(EzerIcons.Book, S.design.memorySkills, null, first = first, onClick = { view = PlusView.Skills }, tag = "plus-skills", trailing = { RowChevron() })
                             PlusRow(
-                                EzerIcons.Star, stringResource(DesignR.string.recommendations_title), null,
+                                EzerIcons.Star, S.design.recommendationsTitle, null,
                                 onClick = { view = PlusView.Tasks }, tag = "plus-reuse",
                                 trailing = { RowChevron() },
                             )
                             attach.deviceFiles?.takeIf { canAttach }?.let { open ->
-                                PlusRow(EzerIcons.Folder, stringResource(R.string.device_browser_title), null, onClick = open, trailing = { RowChevron() })
+                                PlusRow(EzerIcons.Folder, S.chat.deviceBrowserTitle, null, onClick = open, trailing = { RowChevron() })
                             }
                         }
                         Spacer(Modifier.height(16.dp))
@@ -284,7 +284,7 @@ private fun SheetHead(title: String, onBack: () -> Unit, trailing: (@Composable 
             Modifier.size(32.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onBack),
             contentAlignment = Alignment.Center,
         ) {
-            DirectionalIcon(EzerIcons.Back, stringResource(DesignR.string.back), Modifier.size(16.dp), tint = c.ink)
+            DirectionalIcon(EzerIcons.Back, S.design.back, Modifier.size(16.dp), tint = c.ink)
         }
         Text(title, Modifier.weight(1f), style = EzerType.Label, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
         trailing?.invoke(this)
@@ -395,11 +395,11 @@ internal fun PlusPhotosPage(
 private fun PlusSkillsPage(skills: List<PlusSkill>?, onPick: (PlusSkill) -> Unit, onBack: () -> Unit) {
     val c = EzerTheme.colors
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = PlusInset)) {
-        SheetHead(title = stringResource(DesignR.string.memory_skills), onBack = onBack)
+        SheetHead(title = S.design.memorySkills, onBack = onBack)
         when {
             skills == null -> Box(Modifier.fillMaxWidth())
             skills.isEmpty() -> Text(
-                stringResource(R.string.plus_skills_empty),
+                S.chat.plusSkillsEmpty,
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 20.dp),
                 style = EzerType.Caption, color = c.ink3,
             )
@@ -421,10 +421,10 @@ private fun PlusReusePage(
 ) {
     val c = EzerTheme.colors
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = PlusInset)) {
-        SheetHead(title = stringResource(DesignR.string.recommendations_title), onBack = onBack)
+        SheetHead(title = S.design.recommendationsTitle, onBack = onBack)
         if (tasks.isEmpty()) {
             Text(
-                stringResource(DesignR.string.recommendations_empty),
+                S.design.recommendationsEmpty,
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                 style = EzerType.Caption, color = c.ink3,
             )

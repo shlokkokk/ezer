@@ -1,7 +1,5 @@
 package com.shlok.ezer.cap.web
 
-import com.shlok.ezer.device.R
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.AppLanguage
 import android.app.Activity
 import android.content.Context
@@ -25,6 +23,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import com.shlok.ezer.web.WebTakeoverActivity
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.device
 
 open class WebTakeoverPage : Activity() {
     private var session: WebHandover.Session? = null
@@ -77,7 +77,7 @@ open class WebTakeoverPage : Activity() {
             setBackgroundColor(Color.rgb(242, 242, 247))
         }
         bar.addView(TextView(this).apply {
-            text = if (s.loginMode) tr(R.string.web_takeover_login) else tr(R.string.web_takeover_waiting, reasonLabel(s.reason))
+            text = if (s.loginMode) S.device.webTakeoverLogin else S.device.webTakeoverWaiting(reason = reasonLabel(s.reason))
             textSize = 15f
             setTextColor(Color.BLACK)
         })
@@ -98,11 +98,11 @@ open class WebTakeoverPage : Activity() {
             setOnClickListener { act(action) }
         })
         if (s.loginMode) {
-            add(tr(R.string.done), WebHandover.Action.Done)
+            add(S.device.done, WebHandover.Action.Done)
         } else {
-            add(tr(R.string.action_hand_back), WebHandover.Action.HandBack)
-            add(tr(R.string.action_finished_myself), WebHandover.Action.FinishedMyself)
-            add(tr(R.string.action_cancel_task), WebHandover.Action.Cancel)
+            add(S.device.actionHandBack, WebHandover.Action.HandBack)
+            add(S.device.actionFinishedMyself, WebHandover.Action.FinishedMyself)
+            add(S.device.actionCancelTask, WebHandover.Action.Cancel)
         }
         bar.addView(buttons)
         return bar
@@ -170,12 +170,12 @@ open class WebTakeoverPage : Activity() {
             Intent(context, WebTakeoverActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
         private fun reasonLabel(reason: String?) = when (reason) {
-            "login" -> tr(R.string.takeover_reason_login)
-            "captcha" -> tr(R.string.takeover_reason_captcha)
-            "access_blocked" -> tr(R.string.web_reason_security)
-            "payment" -> tr(R.string.takeover_reason_payment)
-            "decision" -> tr(R.string.takeover_reason_decision)
-            else -> tr(R.string.takeover_title)
+            "login" -> S.device.takeoverReasonLogin
+            "captcha" -> S.device.takeoverReasonCaptcha
+            "access_blocked" -> S.device.webReasonSecurity
+            "payment" -> S.device.takeoverReasonPayment
+            "decision" -> S.device.takeoverReasonDecision
+            else -> S.device.takeoverTitle
         }
     }
 }

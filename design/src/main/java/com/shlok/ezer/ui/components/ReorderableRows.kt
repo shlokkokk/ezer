@@ -20,19 +20,19 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import com.shlok.ezer.design.R
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
 
 /** Shared drag preview, edge scrolling and accessible move actions for settings lists. */
 class ReorderableRowsState internal constructor(
@@ -139,8 +139,8 @@ fun ReorderableRow(
             state.saving = false
         }
     }
-    val moveUp = stringResource(R.string.recommendations_move_up)
-    val moveDown = stringResource(R.string.recommendations_move_down)
+    val moveUp = S.design.recommendationsMoveUp
+    val moveDown = S.design.recommendationsMoveDown
     val colors = EzerTheme.colors
     Box(
         Modifier.fillMaxWidth().zIndex(if (moving) 1f else 0f)
@@ -190,7 +190,7 @@ fun ReorderableRow(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(EzerIcons.Menu, stringResource(R.string.recommendations_drag), Modifier.size(EzerSize.Icon), tint = colors.ink3)
+                Icon(EzerIcons.Menu, S.design.recommendationsDrag, Modifier.size(EzerSize.Icon), tint = colors.ink3)
             }
         }
     }

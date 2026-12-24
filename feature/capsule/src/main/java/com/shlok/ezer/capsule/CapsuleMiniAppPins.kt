@@ -17,7 +17,7 @@ class CapsuleMiniAppPins(private val app: Context, private val canTalk: () -> Bo
         val slots = prefs.capsuleSlots()
         val saved = if (slots.none { it.entry == LaunchEntry.Saved }) emptyList()
         else (app as? RecommendedTaskStore.Owner)?.recommendedTasks?.run {
-            ensureLoaded(seed = { TaskUiCopy.recommendationSeeds() }, retired = { TaskUiCopy.retiredRecommendationSeeds(app) })
+            ensureLoaded(seed = { TaskUiCopy.recommendationSeeds() }, retired = { TaskUiCopy.RETIRED_SEEDS })
             tasks.value
         }.orEmpty()
         val names = if (slots.none { it.entry == LaunchEntry.MiniApp }) emptyMap()

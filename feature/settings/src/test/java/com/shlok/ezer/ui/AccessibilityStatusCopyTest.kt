@@ -1,6 +1,6 @@
 package com.shlok.ezer.ui
 
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.settings.Problem
 import org.junit.Assert.assertEquals
@@ -13,7 +13,7 @@ import com.shlok.ezer.settings.ui.Fix
 import com.shlok.ezer.settings.ui.StatusCopy
 
 class AccessibilityStatusCopyTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     @Test fun restrictedDisabledAccessibilityExplainsTheAppInfoRoute() {
         val problem = Problem.Accessibility(AccessibilityState.Off, restrictedSettings = true)

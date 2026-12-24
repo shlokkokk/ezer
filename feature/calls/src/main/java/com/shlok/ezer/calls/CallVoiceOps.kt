@@ -1,7 +1,6 @@
 package com.shlok.ezer.calls
 import com.shlok.ezer.voice.*
 
-import com.shlok.ezer.feature.calls.R
 import com.shlok.ezer.voice.cascade.CallUse
 import com.shlok.ezer.voice.model.CallEngine
 import com.shlok.ezer.voice.model.RealtimeSelectionController
@@ -12,6 +11,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.shlok.ezer.calls.CallRuntime.Companion.STANDARD_PROFILE_ID
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
 
 fun CallRuntime.activeVoiceProfile(): CallVoiceProfile {
     val config = settings.state.value
@@ -26,11 +27,11 @@ fun CallRuntime.activeVoiceProfile(): CallVoiceProfile {
                 CallVoiceProfile(id = ref.modelId, name = ref.modelId, credentialsConfigured = false, connectionTested = false)
             }
         }
-        return CallVoiceProfile(id = config.activeVoiceProfileId, name = app.getString(R.string.calls_voice_default_name), credentialsConfigured = false, connectionTested = false)
+        return CallVoiceProfile(id = config.activeVoiceProfileId, name = S.calls.voiceDefaultName, credentialsConfigured = false, connectionTested = false)
     }
     return voiceProfiles.get(config.activeVoiceProfileId) ?: CallVoiceProfile(
         id = config.activeVoiceProfileId,
-        name = app.getString(R.string.calls_voice_default_name),
+        name = S.calls.voiceDefaultName,
         speaker = config.speaker,
         credentialsConfigured = config.credentialsConfigured,
         connectionTested = config.credentialsConfigured,

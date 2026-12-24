@@ -1,7 +1,5 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.task.R
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.agent.GateReason
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.run.Attendance
@@ -12,6 +10,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withTimeoutOrNull
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
 
 class TaskGate(
     private val locked: StateFlow<Boolean>,
@@ -21,7 +21,7 @@ class TaskGate(
     
     private val unattendedUnlock: (suspend () -> String)? = null,
     
-    private val unlockFailureMessage: (String) -> String = { tr(R.string.device_local_unlock_failed) },
+    private val unlockFailureMessage: (String) -> String = { S.taskEngine.deviceLocalUnlockFailed },
     
     private val recoverUnlockFailure: () -> Boolean = { false },
     
@@ -128,7 +128,7 @@ class TaskGate(
     }
 
     
-    private fun gaveUp() = tr(R.string.gate_moved_away_gave_up, ((resumeTimeoutMs ?: 0L) + 59_999) / 60_000)
+    private fun gaveUp() = S.taskEngine.gateMovedAwayGaveUp(minutes = ((resumeTimeoutMs ?: 0L) + 59_999) / 60_000)
 
     companion object {
         
@@ -141,16 +141,16 @@ class TaskGate(
         fun userStep(why: String) = GateReason("waiting_user", why, needsYou = true)
 
         
-        fun pickCopy(app: String?) = app?.let { tr(R.string.gate_pick_app, it) } ?: tr(R.string.gate_pick_system)
+        fun pickCopy(app: String?) = app?.let { S.taskEngine.gatePickApp(app = it) } ?: S.taskEngine.gatePickSystem
 
         
-        fun finishCopy(app: String?) = app?.let { tr(R.string.gate_finish_app, it) } ?: tr(R.string.gate_finish_unknown)
+        fun finishCopy(app: String?) = app?.let { S.taskEngine.gateFinishApp(app = it) } ?: S.taskEngine.gateFinishUnknown
 
-        val MOVED_AWAY: String get() = tr(R.string.gate_moved_away)
-        val MOVE_BACK_FAILED: String get() = tr(R.string.gate_move_back_failed)
-        val SHELL_DOWN: String get() = tr(R.string.gate_shell_down)
+        val MOVED_AWAY: String get() = S.taskEngine.gateMovedAway
+        val MOVE_BACK_FAILED: String get() = S.taskEngine.gateMoveBackFailed
+        val SHELL_DOWN: String get() = S.taskEngine.gateShellDown
         
-        val USER_ON_PAGE: String get() = tr(R.string.gate_user_on_page)
+        val USER_ON_PAGE: String get() = S.taskEngine.gateUserOnPage
 
         
         const val UNATTENDED_RESUME_TIMEOUT_MS = 10 * 60_000L

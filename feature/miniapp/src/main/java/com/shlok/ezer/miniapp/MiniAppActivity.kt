@@ -44,9 +44,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
-import com.shlok.ezer.feature.miniapp.R
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.core.miniapp.MiniAppEntry
 import com.shlok.ezer.core.miniapp.MiniAppManifest
 import com.shlok.ezer.core.miniapp.MiniAppStore
@@ -81,6 +78,10 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.miniapp
 
 class MiniAppActivity : ComponentActivity() {
     private val mini by lazy { MiniApps.get(this) }
@@ -139,7 +140,7 @@ class MiniAppActivity : ComponentActivity() {
 
     
     private fun gone() {
-        showNotice(R.string.miniapp_unavailable)
+        showNotice(S.miniapp.unavailable)
         finishAndRemoveTask()
     }
 
@@ -166,7 +167,7 @@ class MiniAppActivity : ComponentActivity() {
             Page(entry.version, dark, look)
         }
         capsulePick?.let { pick ->
-            ActionSheet(getString(R.string.miniapp_capsule_pick), pick.actions, onDismiss = { capsulePick = null })
+            ActionSheet(S.miniapp.capsulePick, pick.actions, onDismiss = { capsulePick = null })
         }
         when (manage) {
             Manage.Feeds -> MiniAppFeedsSheet(appId) { manage = null }
@@ -174,10 +175,10 @@ class MiniAppActivity : ComponentActivity() {
             Manage.Log -> MiniAppLogSheet(appId) { manage = null }
             Manage.Delete -> DeleteDialog(entry.name)
             Manage.Export -> ActionSheet(
-                getString(R.string.miniapp_menu_export),
+                S.miniapp.menuExport,
                 listOf(
-                    SheetAction(getString(R.string.miniapp_export_plain), EzerIcons.Share) { export(withData = false) },
-                    SheetAction(getString(R.string.miniapp_export_with_data), EzerIcons.Archive) { askExportData() },
+                    SheetAction(S.miniapp.exportPlain, EzerIcons.Share) { export(withData = false) },
+                    SheetAction(S.miniapp.exportWithData, EzerIcons.Archive) { askExportData() },
                 ),
                 onDismiss = { if (manage == Manage.Export) manage = null },
             )
@@ -193,13 +194,13 @@ class MiniAppActivity : ComponentActivity() {
 
     
     private fun menuItems(entry: MiniAppEntry): List<MiniAppMenuItem> = listOf(
-        MiniAppMenuItem(getString(R.string.miniapp_menu_feeds), EzerIcons.Refresh, "miniapp-menu-feeds") { manage = Manage.Feeds },
-        MiniAppMenuItem(getString(R.string.miniapp_menu_versions), EzerIcons.Archive, "miniapp-menu-versions") { manage = Manage.Versions },
-        MiniAppMenuItem(getString(R.string.miniapp_menu_log), EzerIcons.Lines, "miniapp-menu-log") { manage = Manage.Log },
-        MiniAppMenuItem(getString(R.string.miniapp_menu_export), EzerIcons.Share, "miniapp-menu-export") { manage = Manage.Export },
-        MiniAppMenuItem(getString(R.string.miniapp_add_to_home), EzerIcons.Desktop, "miniapp-menu-home") { addToHome(entry) },
-        MiniAppMenuItem(getString(R.string.miniapp_pin_capsule), EzerIcons.Pin, "miniapp-menu-capsule") { pinToCapsule(entry) },
-        MiniAppMenuItem(getString(R.string.miniapp_menu_delete), EzerIcons.Trash, "miniapp-menu-delete", destructive = true) { manage = Manage.Delete },
+        MiniAppMenuItem(S.miniapp.menuFeeds, EzerIcons.Refresh, "miniapp-menu-feeds") { manage = Manage.Feeds },
+        MiniAppMenuItem(S.miniapp.menuVersions, EzerIcons.Archive, "miniapp-menu-versions") { manage = Manage.Versions },
+        MiniAppMenuItem(S.miniapp.menuLog, EzerIcons.Lines, "miniapp-menu-log") { manage = Manage.Log },
+        MiniAppMenuItem(S.miniapp.menuExport, EzerIcons.Share, "miniapp-menu-export") { manage = Manage.Export },
+        MiniAppMenuItem(S.miniapp.addToHome, EzerIcons.Desktop, "miniapp-menu-home") { addToHome(entry) },
+        MiniAppMenuItem(S.miniapp.pinCapsule, EzerIcons.Pin, "miniapp-menu-capsule") { pinToCapsule(entry) },
+        MiniAppMenuItem(S.miniapp.menuDelete, EzerIcons.Trash, "miniapp-menu-delete", destructive = true) { manage = Manage.Delete },
     )
 
     
@@ -209,15 +210,15 @@ class MiniAppActivity : ComponentActivity() {
         EzerDialog(
             onDismissRequest = { if (!deleting) manage = null },
             modifier = Modifier.testTag("miniapp-delete"),
-            title = { Text(getString(R.string.miniapp_delete_title, name)) },
-            text = { Text(getString(R.string.miniapp_delete_body)) },
+            title = { Text(S.miniapp.deleteTitle(app = name)) },
+            text = { Text(S.miniapp.deleteBody) },
             confirmButton = {
                 TextButton(
                     { if (!deleting) { deleting = true; delete(name) } },
                     Modifier.testTag("miniapp-delete-yes"), enabled = !deleting,
-                ) { Text(getString(R.string.miniapp_menu_delete), color = EzerTheme.colors.bad) }
+                ) { Text(S.miniapp.menuDelete, color = EzerTheme.colors.bad) }
             },
-            dismissButton = { TextButton({ manage = null }, enabled = !deleting) { Text(getString(DesignR.string.cancel)) } },
+            dismissButton = { TextButton({ manage = null }, enabled = !deleting) { Text(S.design.cancel) } },
         )
     }
 
@@ -229,10 +230,10 @@ class MiniAppActivity : ComponentActivity() {
             }
             manage = null
             if (!ok) {
-                showNotice(R.string.miniapp_delete_failed)
+                showNotice(S.miniapp.deleteFailed)
                 return@launch
             }
-            showNotice(getString(R.string.miniapp_deleted, name))
+            showNotice(S.miniapp.deleted(app = name))
             finishAndRemoveTask()
         }
     }
@@ -249,7 +250,7 @@ class MiniAppActivity : ComponentActivity() {
             val rows = withContext(Dispatchers.IO) {
                 runCatching { MiniAppTransfer.dataRows(this@MiniAppActivity, appId) }.onFailure { EzerLog.w(TAG, "count rows of $appId", it) }.getOrNull()
             }
-            if (rows == null) showNotice(R.string.miniapp_export_failed)
+            if (rows == null) showNotice(S.miniapp.exportFailed)
             else exportRows = rows
         }
     }
@@ -259,14 +260,14 @@ class MiniAppActivity : ComponentActivity() {
         EzerDialog(
             onDismissRequest = { exportRows = null },
             modifier = Modifier.testTag("miniapp-export-data"),
-            title = { Text(getString(R.string.miniapp_export_data_title)) },
-            text = { Text(getString(R.string.miniapp_export_data_body, rows)) },
+            title = { Text(S.miniapp.exportDataTitle) },
+            text = { Text(S.miniapp.exportDataBody(count = rows)) },
             confirmButton = {
                 TextButton({ exportRows = null; export(withData = true) }, Modifier.testTag("miniapp-export-data-yes")) {
-                    Text(getString(R.string.miniapp_export_data_confirm))
+                    Text(S.miniapp.exportDataConfirm)
                 }
             },
-            dismissButton = { TextButton({ exportRows = null }) { Text(getString(DesignR.string.cancel)) } },
+            dismissButton = { TextButton({ exportRows = null }) { Text(S.design.cancel) } },
         )
     }
 
@@ -283,7 +284,7 @@ class MiniAppActivity : ComponentActivity() {
                 FileViewer.share(this@MiniAppActivity, uri, uri.lastPathSegment.orEmpty(), exclude = self)
             }.onFailure { e ->
                 EzerLog.w(TAG, "export $appId", e)
-                val text = if (e is MiniAppTransfer.TooLarge) R.string.miniapp_export_too_large else R.string.miniapp_export_failed
+                val text = if (e is MiniAppTransfer.TooLarge) S.miniapp.exportTooLarge else S.miniapp.exportFailed
                 showNotice(text, long = true)
             }
         }
@@ -294,7 +295,7 @@ class MiniAppActivity : ComponentActivity() {
         lifecycleScope.launch {
             val icon = withContext(Dispatchers.IO) { MiniAppShortcuts.icon(mini.store, entry.id) }
             if (!MiniAppShortcuts.pin(this@MiniAppActivity, entry, icon)) {
-                showNotice(R.string.miniapp_shortcut_failed)
+                showNotice(S.miniapp.shortcutFailed)
                 return@launch
             }
             withContext(Dispatchers.IO) { runCatching { mini.store.update(entry.id) { it.copy(shortcut = true) } } }
@@ -310,7 +311,7 @@ class MiniAppActivity : ComponentActivity() {
     private fun pinToCapsule(entry: MiniAppEntry) {
         val pins = CapsulePins.of(this)
         if (pins.isPinned(entry.id)) {
-            showNotice(R.string.miniapp_capsule_already)
+            showNotice(S.miniapp.capsuleAlready)
             return
         }
         lifecycleScope.launch {
@@ -318,7 +319,7 @@ class MiniAppActivity : ComponentActivity() {
             capsulePick = CapsulePick(places.mapIndexed { index, place ->
                 SheetAction(place.label, place.icon) {
                     pins.pin(index, entry.id)
-                    showNotice(R.string.miniapp_capsule_pinned)
+                    showNotice(S.miniapp.capsulePinned)
                 }
             })
         }
@@ -336,7 +337,7 @@ class MiniAppActivity : ComponentActivity() {
                     "--ezer-radius" to "${EzerRadius.Chip.value.toInt()}px",
                     "--ezer-font" to "system-ui, sans-serif",
                 ),
-                strings = STRINGS.mapValues { getString(it.value) },
+                strings = STRINGS.mapValues { it.value() },
             )
         }
     }
@@ -347,7 +348,7 @@ class MiniAppActivity : ComponentActivity() {
         val manifest = remember(version) { runCatching { mini.store.manifest(appId) }.onFailure { EzerLog.w(TAG, "manifest of $appId", it) }.getOrNull() }
         if (manifest == null) {
             Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                Text(getString(R.string.miniapp_ui_load_failed), style = EzerType.Body, color = EzerTheme.colors.ink2)
+                Text(S.miniapp.uiLoadFailed, style = EzerType.Body, color = EzerTheme.colors.ink2)
             }
             return
         }
@@ -444,7 +445,7 @@ class MiniAppActivity : ComponentActivity() {
     
     private fun askEzer(name: String) {
         startActivity(
-            AppLaunch.mainPage(this).putExtra(AppIntentExtras.EXTRA_DRAFT_TEXT, getString(R.string.miniapp_ask_about, name)),
+            AppLaunch.mainPage(this).putExtra(AppIntentExtras.EXTRA_DRAFT_TEXT, S.miniapp.askAbout(app = name)),
         )
     }
 
@@ -496,7 +497,7 @@ class MiniAppActivity : ComponentActivity() {
             try {
                 startActivity(Intent.createChooser(send, null))
             } catch (_: ActivityNotFoundException) {
-                showNotice(PlatformR.string.viewer_no_share_app)
+                showNotice(S.platform.viewerNoShareApp)
             }
         }
 
@@ -589,29 +590,29 @@ class MiniAppActivity : ComponentActivity() {
 
         
         internal val STRINGS = mapOf(
-            "submit" to R.string.miniapp_ui_submit,
-            "saved" to R.string.miniapp_ui_saved,
-            "delete" to R.string.miniapp_ui_delete,
-            "confirmDelete" to R.string.miniapp_ui_confirm_delete,
-            "deleted" to R.string.miniapp_ui_deleted,
-            "undo" to R.string.miniapp_ui_undo,
-            "undone" to R.string.miniapp_ui_undone,
-            "empty" to R.string.miniapp_ui_empty,
-            "byEzer" to R.string.miniapp_ui_by_ezer,
-            "auto" to R.string.miniapp_ui_auto,
-            "imported" to R.string.miniapp_ui_imported,
-            "asked" to R.string.miniapp_ui_asked,
-            "loadFailed" to R.string.miniapp_ui_load_failed,
-            "failed" to R.string.miniapp_ui_failed,
-            "chooseFile" to R.string.miniapp_ui_choose_file,
-            "other" to R.string.miniapp_ui_other,
-            "prevMonth" to R.string.miniapp_ui_prev_month,
-            "nextMonth" to R.string.miniapp_ui_next_month,
-            "done" to R.string.miniapp_ui_done,
-            "cannotRun" to R.string.miniapp_ui_cannot_run,
-            "needsTap" to R.string.miniapp_ui_needs_tap,
-            "busy" to R.string.miniapp_ui_busy,
-            "aiTimeout" to R.string.miniapp_ui_ai_timeout,
+            "submit" to S.miniapp::uiSubmit,
+            "saved" to S.miniapp::uiSaved,
+            "delete" to S.miniapp::uiDelete,
+            "confirmDelete" to S.miniapp::uiConfirmDelete,
+            "deleted" to S.miniapp::uiDeleted,
+            "undo" to S.miniapp::uiUndo,
+            "undone" to S.miniapp::uiUndone,
+            "empty" to S.miniapp::uiEmpty,
+            "byEzer" to S.miniapp::uiByEzer,
+            "auto" to S.miniapp::uiAuto,
+            "imported" to S.miniapp::uiImported,
+            "asked" to S.miniapp::uiAsked,
+            "loadFailed" to S.miniapp::uiLoadFailed,
+            "failed" to S.miniapp::uiFailed,
+            "chooseFile" to S.miniapp::uiChooseFile,
+            "other" to S.miniapp::uiOther,
+            "prevMonth" to S.miniapp::uiPrevMonth,
+            "nextMonth" to S.miniapp::uiNextMonth,
+            "done" to S.miniapp::uiDone,
+            "cannotRun" to S.miniapp::uiCannotRun,
+            "needsTap" to S.miniapp::uiNeedsTap,
+            "busy" to S.miniapp::uiBusy,
+            "aiTimeout" to S.miniapp::uiAiTimeout,
         )
 
         

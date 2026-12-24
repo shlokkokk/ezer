@@ -1,0 +1,90 @@
+list_sep:
+  text: ", "
+model_reasoning_default:
+  text: "Default"
+model_reasoning_none:
+  text: "None"
+model_reasoning_minimal:
+  text: "Minimal"
+model_reasoning_low:
+  text: "Low"
+model_reasoning_medium:
+  text: "Medium"
+model_reasoning_high:
+  text: "High"
+model_reasoning_xhigh:
+  text: "Extra high"
+model_reasoning_max:
+  text: "Maximum"
+desk_report_line:
+  text: "{title}: {result}"
+  args: { title: text, result: text }
+appaccess_share_expired:
+  text: "Screen sharing permission expired. Take a new screenshot."
+chat_unconfirmed:
+  text: "Couldn’t confirm: {parts}"
+  args: { parts: text }
+chat_unverified:
+  text: "Done, but couldn’t verify"
+chat_unverified_because:
+  text: "Done, but couldn’t verify: {reason}"
+  args: { reason: text }
+steer_received:
+  text: "Got it. The next step will adjust the current task"
+steer_joined:
+  text: "Added to the current task"
+steer_next:
+  text: "The current task has ended; queued as the next one"
+steer_cancelled:
+  text: "Cancelled"
+step_viewed:
+  text: "Viewed {place}"
+  args: { place: text }
+step_viewed_part:
+  text: "Viewed {part} in {place}"
+  args: { place: text, part: text }
+attach_photos_and_files:
+  text: "Photos and files"
+attach_photo:
+  text: "Photo"
+attach_n_photos:
+  text: "{count, plural, one {# photo} other {# photos}}"
+attach_file_and_more:
+  text: "{file} and others ({count} files)"
+  note: "One file by name, and how many there are in total"
+  args: { file: text, count: number }
+steer_received_paused:
+  text: "Got it. It will be used when the task continues"
+chat_source_mcp:
+  text: "From a computer"
+chat_source_via:
+  text: "via {source}"
+  args: { source: text }
+chatgpt_signin_notif_title:
+  text: "Signing in to ChatGPT"
+chatgpt_signin_notif_body:
+  text: "Waiting for you to sign in to ChatGPT in the browser"
+signin_openrouter_name:
+  text: "{provider} (signed in)"
+  args: { provider: text }
+provider_name_with_note:
+  text: "{provider} ({note})"
+  args: { provider: text, note: text }
+mcp_oauth_page_ok:
+  text: "Sign-in complete. You can return to Ezer."
+mcp_oauth_page_failed:
+  text: "Sign-in failed. Return to Ezer and try again."
+usage_allowance_balance:
+  text: "Account balance: {amounts}"
+  args: { amounts: text }
+usage_allowance_key_limit:
+  text: "Key spending limit remaining: {amount}"
+  args: { amount: text }
+usage_allowance_no_key_limit:
+  text: "No spending limit set for this key"
+usage_allowance_reset_daily:
+  text: "Resets daily"
+usage_allowance_reset_weekly:
+  text: "Resets weekly"
+usage_allowance_reset_monthly:
+  text: "Resets monthly"

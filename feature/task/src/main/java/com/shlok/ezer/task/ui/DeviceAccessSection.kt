@@ -20,14 +20,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
-import com.shlok.ezer.feature.task.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.device.CredentialKind
 import com.shlok.ezer.core.device.DeviceCredential
 import com.shlok.ezer.settings.DeviceAccessSettings
@@ -52,6 +49,9 @@ import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.task
 
 @Composable
 fun DeviceAccessSection(settings: DeviceAccessSettings, unlockSupported: Boolean = true) {
@@ -85,16 +85,16 @@ fun DeviceAccessSection(settings: DeviceAccessSettings, unlockSupported: Boolean
     fun openEditor() { if (!busy) { kind = config.kind ?: CredentialKind.Pin; editing = true } }
     val sub = when {
         !on -> null
-        unsupported -> R.string.device_access_unlock_unsupported
-        blocked -> R.string.device_access_blocked
-        config.kind == CredentialKind.Pin -> R.string.device_access_pin_saved
-        config.kind == CredentialKind.Password -> R.string.device_access_password_saved
-        missingRequiredCredential -> R.string.device_local_credential_missing
+        unsupported -> S.task.deviceAccessUnlockUnsupported
+        blocked -> S.task.deviceAccessBlocked
+        config.kind == CredentialKind.Pin -> S.task.deviceAccessPinSaved
+        config.kind == CredentialKind.Password -> S.task.deviceAccessPasswordSaved
+        missingRequiredCredential -> S.task.deviceLocalCredentialMissing
         else -> null
     }
     ListRow(
-        EzerIcons.Lock, stringResource(DesignR.string.device_local_title),
-        subtitle = stringResource(sub ?: R.string.device_local_sub),
+        EzerIcons.Lock, S.design.deviceLocalTitle,
+        subtitle = (sub ?: S.task.deviceLocalSub),
         first = true,
         tone = when {
             sub == null -> TileTone.Neutral
@@ -109,8 +109,8 @@ fun DeviceAccessSection(settings: DeviceAccessSettings, unlockSupported: Boolean
         EzerSwitch(on, { v -> change({ settings.setEnabled(v) }) }, Modifier.testTag("device-access-enabled"), enabled = !busy)
     }
     ListRow(
-        EzerIcons.Screens, stringResource(R.string.device_virtual_display_title),
-        subtitle = stringResource(R.string.device_virtual_display_sub),
+        EzerIcons.Screens, S.task.deviceVirtualDisplayTitle,
+        subtitle = S.task.deviceVirtualDisplaySub,
         tone = TileTone.Neutral,
         modifier = Modifier.testTag("device-virtual-display-locked"),
     ) {
@@ -118,22 +118,22 @@ fun DeviceAccessSection(settings: DeviceAccessSettings, unlockSupported: Boolean
             Modifier.testTag("device-access-virtual-display-enabled"), enabled = !busy)
     }
     if (on && config.kind != null) RowActions {
-        EzerButton(stringResource(R.string.device_access_clear), { change({ settings.clearCredential() }) }, kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = !busy)
+        EzerButton(S.task.deviceAccessClear, { change({ settings.clearCredential() }) }, kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = !busy)
     }
-    if (failed && !editing) FooterNote(stringResource(R.string.device_access_save_failed))
+    if (failed && !editing) FooterNote(S.task.deviceAccessSaveFailed)
     if (editing) {
         val keyboard = if (kind == CredentialKind.Pin) KeyboardType.NumberPassword else KeyboardType.Password
         val mismatch = repeat.isNotEmpty() && value != repeat
         EzerDialog(
             onDismissRequest = { if (!busy) closeEditor() },
-            title = { Text(stringResource(DesignR.string.device_access_credential)) },
+            title = { Text(S.design.deviceAccessCredential) },
             text = {
                 Column(
                     Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     SegmentedControl(
-                        listOf(stringResource(R.string.device_access_pin), stringResource(R.string.device_access_password)),
+                        listOf(S.task.deviceAccessPin, S.task.deviceAccessPassword),
                         if (kind == CredentialKind.Pin) 0 else 1,
                         onSelect = { idx ->
                             val next = if (idx == 0) CredentialKind.Pin else CredentialKind.Password
@@ -146,8 +146,8 @@ fun DeviceAccessSection(settings: DeviceAccessSettings, unlockSupported: Boolean
                         onValueChange = { if (!busy) value = it.take(64) },
                         modifier = Modifier.fillMaxWidth().testTag("device-access-credential"),
                         enabled = !busy,
-                        label = { Text(stringResource(R.string.device_access_value)) },
-                        placeholder = { Text(stringResource(R.string.device_access_value_hint)) },
+                        label = { Text(S.task.deviceAccessValue) },
+                        placeholder = { Text(S.task.deviceAccessValueHint) },
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = keyboard, autoCorrectEnabled = false),
                         singleLine = true,
@@ -157,21 +157,21 @@ fun DeviceAccessSection(settings: DeviceAccessSettings, unlockSupported: Boolean
                         onValueChange = { if (!busy) repeat = it.take(64) },
                         modifier = Modifier.fillMaxWidth().testTag("device-access-repeat"),
                         enabled = !busy,
-                        label = { Text(stringResource(R.string.device_access_repeat)) },
-                        placeholder = { Text(stringResource(R.string.device_access_repeat_hint)) },
+                        label = { Text(S.task.deviceAccessRepeat) },
+                        placeholder = { Text(S.task.deviceAccessRepeatHint) },
                         isError = mismatch,
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = keyboard, autoCorrectEnabled = false),
                         singleLine = true,
                     )
                     Text(
-                        stringResource(if (kind == CredentialKind.Pin) R.string.device_access_pin_hint else R.string.device_access_password_hint),
+                        if (kind == CredentialKind.Pin) S.task.deviceAccessPinHint else S.task.deviceAccessPasswordHint,
                         style = EzerType.Hint,
                         color = EzerTheme.colors.ink3,
                     )
                     if (failed) {
                         Text(
-                            stringResource(R.string.device_access_save_failed),
+                            S.task.deviceAccessSaveFailed,
                             style = EzerType.Hint,
                             color = EzerTheme.colors.bad,
                         )
@@ -185,10 +185,10 @@ fun DeviceAccessSection(settings: DeviceAccessSettings, unlockSupported: Boolean
                         change({ settings.setCredential(k, v) }, ::closeEditor)
                     },
                     enabled = !busy && value == repeat && DeviceCredential.valid(kind, value.toCharArray()),
-                ) { Text(stringResource(DesignR.string.save), maxLines = 1) }
+                ) { Text(S.design.save, maxLines = 1) }
             },
             dismissButton = {
-                TextButton(onClick = ::closeEditor, enabled = !busy) { Text(stringResource(DesignR.string.cancel), maxLines = 1) }
+                TextButton(onClick = ::closeEditor, enabled = !busy) { Text(S.design.cancel, maxLines = 1) }
             },
             properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn),
         )

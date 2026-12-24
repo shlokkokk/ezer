@@ -1,8 +1,6 @@
 package com.shlok.ezer.task
 
 import com.shlok.ezer.core.model.takeWhole
-import com.shlok.ezer.task.R
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.contracts.ConversationAccess
 import com.shlok.ezer.core.agent.StopSummary
 import com.shlok.ezer.core.agent.Turn
@@ -22,6 +20,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.atomic.AtomicBoolean
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
 
 interface TriggerOutcomes {
     fun interrupted(key: String, reason: String)
@@ -83,7 +83,7 @@ class RunRecovery(
         val reply = run.reply ?: (prior?.delivery as? Delivery.Result)?.text
         if (reply != null && deliveryId != null) {
             val result = prior?.delivery as? Delivery.Result
-                ?: Delivery.Result(deliveryId, run.threadId, reply, restored = true, title = tr(R.string.recovered_result))
+                ?: Delivery.Result(deliveryId, run.threadId, reply, restored = true, title = S.taskEngine.recoveredResult)
             val state = ResultDelivery.send(outbox, channel, peer, result)
             when (state) {
                 DeliveryState.Delivered -> finish(run, reply)
@@ -93,13 +93,13 @@ class RunRecovery(
             val said = run.userText ?: run.goal
             val turnId = interruptedNotice(run.id.value)
             if (conversations.turns(run.threadId).none { it.runId == turnId }) {
-                val reason = tr(R.string.recover_interrupted_turn)
+                val reason = S.taskEngine.recoverInterruptedTurn
                 val summary = interruptedSummary(run, said)
                 conversations.append(run.threadId, Turn(said, listOfNotNull(reason, summary).joinToString("\n"), "failed", runId = turnId),
                     runEpoch = run.epoch)
             }
             outbox.deliver(channel, peer, Delivery.Notice(turnId, run.threadId,
-                tr(R.string.recover_interrupted, said.takeWhole(40))))
+                S.taskEngine.recoverInterrupted(task = said.takeWhole(40))))
         }
     }
 

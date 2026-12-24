@@ -1,0 +1,308 @@
+about_you:
+  text: "About you"
+preferences:
+  text: "Preferences"
+procedures:
+  text: "How-tos"
+unreadable:
+  text: "Earlier memory couldn’t be read; it was set aside and Ezer starts fresh."
+empty:
+  text: "Nothing remembered yet"
+not_found:
+  text: "Nothing found"
+add:
+  text: "Write one yourself"
+edit_it:
+  text: "Edit"
+pinned_prefix:
+  text: "Pinned · "
+was:
+  text: "Was: {words}"
+  args: { words: text }
+content:
+  text: "Content"
+too_long:
+  text: "A memory must be 1 to 200 characters"
+length:
+  text: "{length} / {most} characters"
+  args: { length: number, most: number }
+full:
+  text: "Memory is full; delete a few first"
+unavailable:
+  text: "Memory can’t be read right now; try again later"
+not_changed:
+  text: "Couldn’t change it"
+skill_bad_format:
+  text: "This skill’s format is wrong, so it wasn’t accepted"
+skill_changed:
+  text: "The original skill has changed, so this draft didn’t replace it. Review it and draft again."
+skill_restore_failed:
+  text: "Couldn’t restore the old skill. Try again later."
+skill_invalid_name:
+  text: "Skill names may only use lowercase letters, digits and hyphens"
+skill_missing_description:
+  text: "Needs a one-line description"
+skill_missing_section:
+  text: "Needs five sections: entry, steps, common pitfalls, what counts as done, and when to stop and hand over"
+skill_too_long:
+  text: "The skill is too long; 4000 characters max"
+skill_unknown_tool:
+  text: "It mentions tools Ezer doesn’t have"
+manual:
+  text: "Written by you"
+date_pattern_md:
+  text: "MMM d"
+said_via:
+  text: "You said on {day} via {channel}: “{words}”"
+  args: { day: text, channel: text, words: text }
+said:
+  text: "You said on {day}: “{words}”"
+  args: { day: text, words: text }
+inferred:
+  text: "Ezer's conclusion on {day}, at your request: “{words}”"
+  args: { day: text, words: text }
+verify_returned:
+  text: "Sent back by the check"
+skills_hide_full:
+  text: "Hide full text"
+skills_view_full:
+  text: "View full text"
+skills_mine:
+  text: "My skills"
+skills_empty:
+  text: "No learned skills yet"
+skills_suspended:
+  text: "Paused"
+skills_trial:
+  text: "On trial, no task done with it yet"
+skills_user_created:
+  text: "Written at your request"
+skills_recent:
+  text: "Recent: {skills}"
+  args: { skills: text }
+skills_restore_prev:
+  text: "Restore previous version"
+skills_changed_lines:
+  text: "Changed lines:"
+skills_edit_full:
+  text: "Edit full text"
+skills_import:
+  text: "Import a skill"
+skills_imported:
+  text: "Imported"
+skill_builtin_name:
+  text: "A built-in skill already has this name. Rename it and try again."
+skill_draft_pending:
+  text: "A draft with this name is already waiting for review. Handle that one first."
+skills_teach_sub:
+  text: "Do it once on your phone and Ezer learns it as a skill"
+skill_import_hint:
+  text: "Paste a GitHub link (owner/repo works too), a link to a SKILL.md or zip file, or the full text of a skill. Skills you add go straight to trial."
+skill_import_read:
+  text: "Read"
+skill_import_pick_file:
+  text: "Choose file"
+skill_import_pick_folder:
+  text: "Choose folder"
+skill_import_found:
+  text: "Skills found: {count}"
+  args: { count: number }
+skill_import_none:
+  text: "No skill was found here."
+skill_import_failed:
+  text: "Could not download ({reason}). Check the link, network and proxy, then try again."
+  args: { reason: text }
+skill_import_unsupported:
+  text: "This is not a GitHub repository, a SKILL.md link or a zip link."
+skill_import_add_selected:
+  text: "Add selected ({count})"
+  args: { count: number }
+skill_import_add:
+  text: "Add and try"
+skill_import_rewrite:
+  text: "Let Ezer rewrite it"
+skill_import_added:
+  text: "Added {count} skill(s). They are on trial now."
+  args: { count: number }
+skill_import_source:
+  text: "Source"
+skill_import_license:
+  text: "License"
+skill_import_requires:
+  text: "Requirements"
+skill_import_files:
+  text: "Files"
+skill_import_installs:
+  text: "Installed on first run"
+skill_import_mcp:
+  text: "MCP servers it expects"
+skill_import_fixes:
+  text: "Adjusted on import"
+skill_import_warnings:
+  text: "Notes"
+skill_import_nonstandard:
+  text: "Adapted from another format"
+skill_import_from:
+  text: "From {source}"
+  args: { source: text }
+skill_import_edited:
+  text: "Edited on this phone"
+skill_import_blocked:
+  text: "Can’t be added"
+skill_check_update:
+  text: "Check for updates"
+skill_update_none:
+  text: "Already up to date."
+skill_update_available:
+  text: "The source has changed. Changed lines:"
+skill_update_files:
+  text: "Changed files: {files}"
+  args: { files: text }
+skill_update_apply:
+  text: "Update"
+skill_update_overwrites:
+  text: "Your edits on this phone will be replaced."
+skill_update_done:
+  text: "Updated. “Restore previous version” brings back the old one."
+skill_rewrite_prompt:
+  text: "Rewrite the skill below into Ezer’s skill format and save it as a new personal skill. Keep its steps and checks; leave the original skill as it is.\n\n{skill}"
+  note: "Sent to the AI, not shown"
+  args: { skill: text }
+skill_fix_line_endings:
+  text: "Line endings normalized"
+skill_fix_skill_file_renamed:
+  text: "Main file used as SKILL.md"
+skill_fix_name_from_path:
+  text: "Name taken from the folder"
+skill_fix_name_normalized:
+  text: "Name changed to lowercase letters, digits and hyphens"
+skill_fix_no_header:
+  text: "No header; name and description filled in"
+skill_fix_yaml_lenient:
+  text: "Header read line by line"
+skill_fix_field_alias:
+  text: "Field names matched by alias"
+skill_fix_description_from_body:
+  text: "Description taken from the first paragraph"
+skill_fix_when_to_use_joined:
+  text: "“When to use” added to the description"
+skill_fix_cursor_rule:
+  text: "Read as a Cursor rule"
+skill_fix_claude_command:
+  text: "Read as a Claude Code command"
+skill_fix_claude_agent:
+  text: "Read as a Claude Code subagent"
+skill_fix_readme_main:
+  text: "README used as the main file"
+skill_fix_single_markdown:
+  text: "Single Markdown file"
+skill_fix_codex_metadata:
+  text: "Codex display info read"
+skill_fix_name_deduplicated:
+  text: "Renamed to avoid a duplicate"
+skill_warn_description_long:
+  text: "Long description; shortened in the skill index"
+skill_warn_body_long:
+  text: "Long text; Ezer reads it in parts"
+skill_warn_sensitive:
+  text: "May contain personal or secret information. Take a look before adding."
+skill_warn_needs_mcp:
+  text: "Needs MCP servers Ezer may not have"
+skill_blocked_empty:
+  text: "The skill is empty"
+skill_blocked_too_large:
+  text: "Too large (over 10 MB)"
+skill_blocked_too_many_files:
+  text: "Too many files (over 1000)"
+teach_goal_label:
+  text: "What to learn"
+teach_goal_hint:
+  text: "e.g. clock in on the attendance app every morning"
+teach_disclosure:
+  text: "Steps stay on this phone, and only after you tap Start demonstration. If a model is set up, generating a skill sends a redacted summary of the goal and steps to that model. Passwords, verification codes and payment details are left out. If no model is set up, the draft is written on this phone and nothing is uploaded. The draft is not used until you accept it, and it has not been trial-run."
+teach_start:
+  text: "Start demonstration"
+teach_learning:
+  text: "Learning"
+teach_paused:
+  text: "Paused"
+teach_pause:
+  text: "Pause"
+teach_resume:
+  text: "Resume"
+teach_end:
+  text: "Finish demonstration"
+teach_discard:
+  text: "Discard"
+teach_busy:
+  text: "A task is running. Wait until it finishes before teaching."
+teach_need_a11y:
+  text: "Turn on accessibility before demonstrating. Ezer cannot see taps without it."
+teach_interrupted:
+  text: "Demonstration stopped because the app restarted or accessibility turned off. Nothing is recorded until you tap Resume."
+teach_need_goal:
+  text: "Enter a goal first."
+teach_secret_goal:
+  text: "That goal looks like a password or code, so it was not saved."
+teach_draft_failed:
+  text: "Could not write the draft. The steps are still here."
+teach_no_steps:
+  text: "No steps were kept."
+teach_channel:
+  text: "Teaching"
+teach_sensitive_note:
+  text: "Sensitive input was left out."
+teach_notification:
+  text: "Ezer is not operating the phone."
+teach_no_visible:
+  text: "The Learning bar could not be shown, so recording did not start. Notification permission is not required. The accessibility overlay has to be visible, with Pause and Finish on it."
+teach_watch_lost:
+  text: "The Learning bar disappeared, so the demonstration stopped. Nothing more is being recorded."
+teach_summarizing:
+  text: "Writing this into a skill…"
+teach_accept:
+  text: "Keep this skill"
+teach_retry:
+  text: "Try writing it again"
+teach_intro_title:
+  text: "Teach me once"
+teach_intro_body:
+  text: "Do it once and Ezer watches and learns, so next time you can hand it over"
+teach_disclosure_short:
+  text: "Only what happens on this phone is read. Passwords, verification codes and payment details are not recorded."
+teach_summary_ready:
+  text: "Ready"
+teach_summary_head:
+  text: "Written the way Ezer would do it, not a replay of your taps."
+teach_folded_n:
+  text: "{count} manual steps folded away"
+  args: { count: number }
+teach_basic_note:
+  text: "No model was set up, so this was written by local rules. A model can read the route in more detail."
+teach_accepted_title:
+  text: "Learned"
+teach_accepted_body:
+  text: "“{skill}” is ready. Next time you ask for something similar, I’ll think of it first."
+  args: { skill: text }
+teach_back_chat:
+  text: "Back to chat"
+teach_teach_again:
+  text: "Teach another"
+teach_no_steps_again:
+  text: "No actions were seen. Try again?"
+teach_redo:
+  text: "Demonstrate again"
+teach_step1:
+  text: "Write down what to learn"
+teach_step1_note:
+  text: "One sentence is enough"
+teach_step2:
+  text: "Do it once as usual"
+teach_step2_note:
+  text: "A “Learning” bar stays at the top; pause or end any time"
+teach_step3:
+  text: "Accept it"
+teach_step3_note:
+  text: "Ezer shows the skill it made; it is only used after you accept"
+teach_good_for:
+  text: "Worth teaching: your own way of doing things, entries buried deep in an app, and tasks that take several taps every time"

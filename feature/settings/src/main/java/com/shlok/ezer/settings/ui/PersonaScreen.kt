@@ -1,6 +1,5 @@
 package com.shlok.ezer.settings.ui
 
-import com.shlok.ezer.design.R as DesignR
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.shlok.ezer.ui.components.SegmentedControl
@@ -21,10 +20,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.settings.R
 import com.shlok.ezer.core.prompt.PersonaPrompt
 import com.shlok.ezer.core.prompt.PersonaStyle
 import com.shlok.ezer.settings.PersonaStore
@@ -40,14 +37,17 @@ import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.settings.ui.models.pick
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.settings
 
 @Composable
 fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
     val c = EzerTheme.colors
     val active = remember { store.personas.value.firstOrNull { it.id == store.activeId.value } }
     val context = LocalContext.current
-    val myStyle = stringResource(R.string.persona_my_style)
-    val saveFailed = stringResource(R.string.persona_save_failed)
+    val myStyle = S.settings.personaMyStyle
+    val saveFailed = S.settings.personaSaveFailed
 
     var style by remember { mutableStateOf(active?.style ?: PersonaStyle.DEFAULT) }
     var prompt by remember { mutableStateOf(active?.prompt.orEmpty()) }
@@ -68,50 +68,50 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
     val latestPersist by rememberUpdatedState(::persist)
     LifecycleResumeEffect(Unit) { onPauseOrDispose { latestPersist() } }
 
-    PageScaffold(stringResource(DesignR.string.persona_title), onBack) {
+    PageScaffold(S.design.personaTitle, onBack) {
         GroupCard(
-            note = if (nicknameOk) stringResource(R.string.persona_nickname_about)
-            else stringResource(R.string.persona_nickname_invalid, PersonaPrompt.MAX_NICKNAME),
+            note = if (nicknameOk) S.settings.personaNicknameAbout
+            else S.settings.personaNicknameInvalid(most = PersonaPrompt.MAX_NICKNAME),
             noteColor = if (nicknameOk) Color.Unspecified else c.bad,
         ) {
             InputRow(
-                stringResource(R.string.persona_nickname), nickname, { nickname = it.replace('\n', ' ') },
+                S.settings.personaNickname, nickname, { nickname = it.replace('\n', ' ') },
                 placeholder = PersonaPrompt.DEFAULT_NICKNAME, first = true, modifier = Modifier.testTag("persona-nickname"),
             )
         }
 
-        GroupLabel(stringResource(R.string.persona_style_base))
+        GroupLabel(S.settings.personaStyleBase)
         GroupCard {
             PersonaStyle.Base.entries.forEachIndexed { i, base ->
                 RadioRow(
-                    title = stringResource(baseLabel(base)), selected = style.base == base,
+                    title = baseLabel(base), selected = style.base == base,
                     onClick = { style = style.copy(base = base); persist() },
-                    note = stringResource(baseAbout(base)), first = i == 0,
+                    note = baseAbout(base), first = i == 0,
                 )
             }
         }
 
         GroupCard {
             levelOptions(style).forEachIndexed { i, o ->
-                ListRow(null, stringResource(o.title), first = i == 0)
+                ListRow(null, o.title(), first = i == 0)
                 SegmentedControl(
-                    o.choices.map { stringResource(it) }, selected = o.selected,
+                    o.choices.map { it() }, selected = o.selected,
                     onSelect = { style = o.pick(style, it); persist() },
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).testTag("persona-opt-${o.tag}"),
                 )
             }
         }
 
-        GroupLabel(stringResource(R.string.persona_prompt))
+        GroupLabel(S.settings.personaPrompt)
         val nearLimit = prompt.length > PersonaPrompt.MAX_PROMPT_CHARS * 9 / 10
         val promptNote = listOfNotNull(
-            if (tooLong) stringResource(R.string.persona_prompt_too_long, PersonaPrompt.MAX_PROMPT_CHARS)
-            else if (nearLimit) stringResource(R.string.persona_counter, prompt.length) else null,
-            stringResource(R.string.persona_applies_note),
+            if (tooLong) S.settings.personaPromptTooLong(most = PersonaPrompt.MAX_PROMPT_CHARS)
+            else if (nearLimit) S.settings.personaCounter(length = prompt.length) else null,
+            S.settings.personaAppliesNote,
         ).joinToString("\n")
         GroupCard(note = promptNote, noteColor = if (tooLong) c.bad else Color.Unspecified) {
             Box(Modifier.fillMaxWidth().heightIn(min = 132.dp).padding(horizontal = 16.dp, vertical = 14.dp)) {
-                if (prompt.isEmpty()) Text(stringResource(R.string.persona_prompt_hint), style = EzerType.Body, color = c.ink3)
+                if (prompt.isEmpty()) Text(S.settings.personaPromptHint, style = EzerType.Body, color = c.ink3)
                 BasicTextField(
                     prompt, { prompt = it },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 104.dp).keepsKeyboard().testTag("persona-prompt"),
@@ -129,51 +129,51 @@ internal fun personaSummaryValue(store: PersonaStore): String {
     val activeId by store.activeId.collectAsStateWithLifecycle()
     val active = personas.firstOrNull { it.id == activeId }
     return when {
-        active == null || active.changesNothing -> stringResource(R.string.persona_default)
-        active.style.base != PersonaStyle.Base.Default -> stringResource(baseLabel(active.style.base))
-        else -> stringResource(R.string.persona_adjusted)
+        active == null || active.changesNothing -> S.settings.personaDefault
+        active.style.base != PersonaStyle.Base.Default -> baseLabel(active.style.base)
+        else -> S.settings.personaAdjusted
     }
 }
 
 private class StyleOption(
     val tag: String,
-    val title: Int,
-    val about: Int?,
-    val choices: List<Int>,
+    val title: () -> String,
+    val about: (() -> String)?,
+    val choices: List<() -> String>,
     val selected: Int,
     val pick: (PersonaStyle, Int) -> PersonaStyle,
 )
 
 private fun levelOptions(style: PersonaStyle): List<StyleOption> {
     val levels = PersonaStyle.Level.entries
-    val scale = listOf(R.string.persona_level_less, R.string.persona_level_default, R.string.persona_level_more)
+    val scale = listOf(S.settings::personaLevelLess, S.settings::personaLevelDefault, S.settings::personaLevelMore)
     fun level(
-        tag: String, title: Int, about: Int?, value: PersonaStyle.Level, labels: List<Int> = scale,
+        tag: String, title: () -> String, about: (() -> String)?, value: PersonaStyle.Level, labels: List<() -> String> = scale,
         set: (PersonaStyle, PersonaStyle.Level) -> PersonaStyle,
     ) = StyleOption(tag, title, about, labels, levels.indexOf(value)) { s, i -> set(s, levels[i]) }
     return listOf(
-        level("emoji", R.string.persona_opt_emoji, null, style.emoji) { s, v -> s.copy(emoji = v) },
+        level("emoji", S.settings::personaOptEmoji, null, style.emoji) { s, v -> s.copy(emoji = v) },
         level(
-            "length", R.string.persona_opt_length, R.string.persona_opt_length_about, style.length,
-            listOf(R.string.persona_length_less, R.string.persona_level_default, R.string.persona_length_more),
+            "length", S.settings::personaOptLength, S.settings::personaOptLengthAbout, style.length,
+            listOf(S.settings::personaLengthLess, S.settings::personaLevelDefault, S.settings::personaLengthMore),
         ) { s, v -> s.copy(length = v) },
         level(
-            "progress", R.string.persona_opt_progress, R.string.persona_opt_progress_about, style.progress,
-            listOf(R.string.persona_progress_less, R.string.persona_level_default, R.string.persona_progress_more),
+            "progress", S.settings::personaOptProgress, S.settings::personaOptProgressAbout, style.progress,
+            listOf(S.settings::personaProgressLess, S.settings::personaLevelDefault, S.settings::personaProgressMore),
         ) { s, v -> s.copy(progress = v) },
     )
 }
 
-private fun baseLabel(base: PersonaStyle.Base): Int = when (base) {
-    PersonaStyle.Base.Default -> R.string.persona_level_default
-    PersonaStyle.Base.Crisp -> R.string.persona_base_crisp
-    PersonaStyle.Base.Warm -> R.string.persona_base_warm
-    PersonaStyle.Base.Playful -> R.string.persona_base_playful
+private fun baseLabel(base: PersonaStyle.Base): String = when (base) {
+    PersonaStyle.Base.Default -> S.settings.personaLevelDefault
+    PersonaStyle.Base.Crisp -> S.settings.personaBaseCrisp
+    PersonaStyle.Base.Warm -> S.settings.personaBaseWarm
+    PersonaStyle.Base.Playful -> S.settings.personaBasePlayful
 }
 
-private fun baseAbout(base: PersonaStyle.Base): Int = when (base) {
-    PersonaStyle.Base.Default -> R.string.persona_default_sub
-    PersonaStyle.Base.Crisp -> R.string.persona_base_crisp_sub
-    PersonaStyle.Base.Warm -> R.string.persona_base_warm_sub
-    PersonaStyle.Base.Playful -> R.string.persona_base_playful_sub
+private fun baseAbout(base: PersonaStyle.Base): String = when (base) {
+    PersonaStyle.Base.Default -> S.settings.personaDefaultSub
+    PersonaStyle.Base.Crisp -> S.settings.personaBaseCrispSub
+    PersonaStyle.Base.Warm -> S.settings.personaBaseWarmSub
+    PersonaStyle.Base.Playful -> S.settings.personaBasePlayfulSub
 }

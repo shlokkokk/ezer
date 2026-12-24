@@ -44,13 +44,11 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.feature.chat.R
 import com.shlok.ezer.core.frontdesk.DeskStep
 import com.shlok.ezer.core.frontdesk.DeskTaskPhase
 import com.shlok.ezer.core.frontdesk.DeskTaskView
@@ -60,6 +58,8 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 
 internal fun trayOrder(tasks: List<DeskTaskView>): List<DeskTaskView> =
     tasks.filter { it.inProgress }.sortedWith(
@@ -90,8 +90,8 @@ internal fun DeskPill(hidden: List<DeskTaskView>, reduceMotion: Boolean, backdro
             ) {
                 StatusDot(head.state, reduceMotion)
                 if (active.size > 1) {
-                    Text(stringResource(R.string.desk_pill_many, active.size), style = TrayText, fontWeight = FontWeight.Medium, color = c.ink, maxLines = 1)
-                    if (waiting > 0) Text(stringResource(R.string.desk_pill_waiting, waiting), style = TrayText, color = c.warn, maxLines = 1)
+                    Text(S.chat.deskPillMany(count = active.size), style = TrayText, fontWeight = FontWeight.Medium, color = c.ink, maxLines = 1)
+                    if (waiting > 0) Text(S.chat.deskPillWaiting(count = waiting), style = TrayText, color = c.warn, maxLines = 1)
                 } else {
                     Text(
                         head.title, Modifier.widthIn(max = 140.dp), style = TrayText, fontWeight = FontWeight.Medium, color = c.ink,

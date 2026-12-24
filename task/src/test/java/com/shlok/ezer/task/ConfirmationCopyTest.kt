@@ -1,7 +1,7 @@
 package com.shlok.ezer.task
 
 import org.junit.Rule
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.cap.root.ROOT_CONFIRM_APP
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
@@ -11,7 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ConfirmationCopyTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private fun req(content: String = "see you tomorrow", amount: String? = null, action: IrrevAction = IrrevAction.send, target: String = "Zhang San") =
         ConfirmationRequest(action, target, content, amount, "com.chat")

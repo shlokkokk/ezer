@@ -2,7 +2,7 @@ package com.shlok.ezer.voicecall
 
 import com.shlok.ezer.core.frontdesk.DeskEvent
 import com.shlok.ezer.core.frontdesk.DeskReport
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
@@ -12,7 +12,7 @@ import org.junit.Test
 
 class VoiceCallCopyTest {
 
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     @Test
     fun `each error type has its own copy`() {

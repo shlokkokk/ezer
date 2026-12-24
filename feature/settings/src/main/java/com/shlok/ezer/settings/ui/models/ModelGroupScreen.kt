@@ -31,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
@@ -39,7 +38,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.model.GroupLimits
 import com.shlok.ezer.core.model.GroupMember
 import com.shlok.ezer.core.model.GroupStrategy
@@ -77,6 +75,8 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.launch
 import java.util.UUID
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
 
 private val GroupMembersSaver = listSaver<List<GroupMember>, String>(
     save = { members ->
@@ -192,7 +192,7 @@ fun ModelGroupEditorScreen(
                 first = true,
                 modifier = Modifier.testTag("group-name"),
                 onClear = { name = ""; error = null },
-                clearDescription = stringResource(DesignR.string.clear),
+                clearDescription = S.design.clear,
                 clearModifier = Modifier.testTag("group-name-clear"),
             )
         }

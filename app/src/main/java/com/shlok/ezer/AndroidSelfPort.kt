@@ -16,8 +16,6 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.webkit.WebViewCompat
 import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.EzerApp
-import com.shlok.ezer.R
-import com.shlok.ezer.feature.settings.R as SettingsR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.browser.AddressInput
 import com.shlok.ezer.browser.BrowserFavorites
@@ -43,6 +41,10 @@ import com.shlok.ezer.task.TriggerRuntime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicInteger
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.app
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.settings
 
 class AndroidSelfPort(
     private val app: EzerApp,
@@ -102,7 +104,7 @@ class AndroidSelfPort(
         } else {
             val ok = post(
                 title = app.getString(DesignR.string.app_name),
-                body = app.getString(R.string.self_screen_notice, screenLabel(screen)),
+                body = S.app.selfScreenNotice(screen = screenLabel(screen)),
                 screen = screen,
                 file = null,
             )
@@ -118,7 +120,7 @@ class AndroidSelfPort(
         } else {
             val ok = post(
                 title = app.getString(DesignR.string.app_name),
-                body = app.getString(R.string.self_file_notice),
+                body = S.app.selfFileNotice,
                 screen = null,
                 file = file,
             )
@@ -166,7 +168,7 @@ class AndroidSelfPort(
         } else {
             val ok = post(
                 title = app.getString(DesignR.string.app_name),
-                body = app.getString(R.string.self_browser_notice, WebUrlPolicy.host(url) ?: url),
+                body = S.app.selfBrowserNotice(site = WebUrlPolicy.host(url) ?: url),
                 screen = SelfScreen.Browser,
                 file = null,
                 url = url,
@@ -201,7 +203,7 @@ class AndroidSelfPort(
         } else {
             val ok = post(
                 title = app.getString(DesignR.string.app_name),
-                body = app.getString(R.string.self_browser_notice, host),
+                body = S.app.selfBrowserNotice(site = host),
                 screen = SelfScreen.Browser,
                 file = null,
                 loginHost = host,
@@ -265,7 +267,7 @@ class AndroidSelfPort(
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)
             .setContentIntent(pending)
-            .addAction(DesignR.drawable.ic_notification, app.getString(R.string.self_notify_open), pending)
+            .addAction(DesignR.drawable.ic_notification, S.app.selfNotifyOpen, pending)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()
         return runCatching {
@@ -277,21 +279,21 @@ class AndroidSelfPort(
     private fun ensureChannel(nm: NotificationManager) {
         if (nm.getNotificationChannel(CHANNEL) != null) return
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL, app.getString(R.string.self_notify_channel), NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = app.getString(R.string.self_notify_channel_desc)
+            NotificationChannel(CHANNEL, S.app.selfNotifyChannel, NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = S.app.selfNotifyChannelDesc
             },
         )
     }
 
     private fun screenLabel(screen: SelfScreen): String = when (screen) {
         SelfScreen.Chat -> app.getString(DesignR.string.app_name)
-        SelfScreen.Settings -> app.getString(DesignR.string.settings_title)
-        SelfScreen.Memory -> app.getString(DesignR.string.memory_memory)
-        SelfScreen.Plans -> app.getString(DesignR.string.drawer_plans)
-        SelfScreen.Browser -> app.getString(DesignR.string.drawer_browser)
-        SelfScreen.Models -> app.getString(SettingsR.string.settings_model)
-        SelfScreen.Usage -> app.getString(SettingsR.string.usage_title)
-        SelfScreen.About -> app.getString(DesignR.string.settings_about)
+        SelfScreen.Settings -> S.design.settingsTitle
+        SelfScreen.Memory -> S.design.memoryMemory
+        SelfScreen.Plans -> S.design.drawerPlans
+        SelfScreen.Browser -> S.design.drawerBrowser
+        SelfScreen.Models -> S.settings.model
+        SelfScreen.Usage -> S.settings.usageTitle
+        SelfScreen.About -> S.design.settingsAbout
     }
 
     private fun shellName(s: BuiltinShellStatus): String = when (s) {

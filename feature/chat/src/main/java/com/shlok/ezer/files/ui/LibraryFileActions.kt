@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.core.content.FileProvider
-import com.shlok.ezer.feature.chat.R
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.chat.AttachFilesProvider
 import com.shlok.ezer.contracts.SharedFile
@@ -23,6 +22,8 @@ import java.util.UUID
 import com.shlok.ezer.chat.ui.AttachFiles
 import com.shlok.ezer.chat.ui.ChatViewModel
 import com.shlok.ezer.chat.ui.PendingAttachment
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 
 sealed interface LibraryFileHandle {
     data class Workspace(val conversationId: String, val path: String) : LibraryFileHandle
@@ -170,7 +171,7 @@ object LibraryFileActions {
         uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) }
         send.clipData = clip
         context.startActivity(
-            Intent.createChooser(send, context.getString(R.string.file_library_share))
+            Intent.createChooser(send, S.chat.fileLibraryShare)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
         true

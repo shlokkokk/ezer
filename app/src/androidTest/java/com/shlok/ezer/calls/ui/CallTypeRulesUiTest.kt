@@ -7,7 +7,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import com.shlok.ezer.feature.calls.R as CallsR
 import com.shlok.ezer.calls.CallConfig
 import com.shlok.ezer.calls.CallRuntimeState
 import com.shlok.ezer.calls.IncomingCallType
@@ -16,6 +15,8 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
 
 class CallTypeRulesUiTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
@@ -49,12 +50,12 @@ class CallTypeRulesUiTest {
                 }
             }
         }
-        fun row(id: Int) = compose.onNodeWithText(compose.activity.getString(id))
-        row(CallsR.string.calls_only_types).performScrollTo().performClick()
-        row(CallsR.string.calls_save).assertIsNotEnabled()
-        row(CallsR.string.calls_type_takeout).performScrollTo().performClick()
-        row(CallsR.string.calls_type_parcel).performScrollTo().performClick()
-        row(CallsR.string.calls_save).performClick()
+        fun row(text: String) = compose.onNodeWithText(text)
+        row(S.calls.onlyTypes).performScrollTo().performClick()
+        row(S.calls.save).assertIsNotEnabled()
+        row(S.calls.typeTakeout).performScrollTo().performClick()
+        row(S.calls.typeParcel).performScrollTo().performClick()
+        row(S.calls.save).performClick()
         compose.runOnIdle {
             assertEquals(IncomingScope.TYPES, saved?.incomingScope)
             assertEquals(setOf(IncomingCallType.TAKEOUT, IncomingCallType.PARCEL), saved?.allowedCallTypes)

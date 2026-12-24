@@ -37,17 +37,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.voice.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.model.TtsCapabilities
 import com.shlok.ezer.core.model.TtsRequest
 import com.shlok.ezer.voice.VoicePlayer
@@ -90,20 +86,23 @@ import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.voiceEngine
 
 /** Resource id for a built-in system model's localized name, or null for user-defined models. */
-internal fun systemModelDisplayNameRes(model: VoiceModel): Int? = when {
+internal fun systemModelDisplayName(model: VoiceModel): String? = when {
     model.serviceId == SttSelectionController.SYSTEM_STT_MODEL.serviceId &&
-        model.id == SttSelectionController.SYSTEM_STT_MODEL.id -> R.string.voice_catalog_system_stt_name
+        model.id == SttSelectionController.SYSTEM_STT_MODEL.id -> S.voiceEngine.catalogSystemSttName
     model.serviceId == TtsSelectionController.SYSTEM_TTS_MODEL.serviceId &&
-        model.id == TtsSelectionController.SYSTEM_TTS_MODEL.id -> R.string.voice_catalog_system_tts_name
+        model.id == TtsSelectionController.SYSTEM_TTS_MODEL.id -> S.voiceEngine.catalogSystemTtsName
     else -> null
 }
 
 /** Display name for a catalog model; the built-in system models render a localized resource. */
 @Composable
 fun voiceModelDisplayName(model: VoiceModel): String =
-    systemModelDisplayNameRes(model)?.let { stringResource(it) } ?: model.displayName
+    systemModelDisplayName(model) ?: model.displayName
 
 @Composable
 fun VoiceCatalogScreen(voiceModels: VoiceModelEnvironment, onBack: () -> Unit) {
@@ -123,21 +122,21 @@ internal fun VoiceCatalogContent(viewModel: VoiceCatalogViewModel, onBack: () ->
     var deleting by remember { mutableStateOf<VoiceModel?>(null) }
     var confirmingRepair by remember { mutableStateOf(false) }
 
-    SubPage(stringResource(R.string.voice_catalog_title), onBack) {
-        PageIntro(stringResource(R.string.voice_catalog_sub))
+    SubPage(S.voiceEngine.catalogTitle, onBack) {
+        PageIntro(S.voiceEngine.catalogSub)
 
         viewModel.migrationError?.let { error ->
             Spacer(Modifier.height(8.dp))
-            StatusPill(stringResource(R.string.voice_catalog_migration_failed), PillTone.Warn, Modifier.testTag("voice-catalog-migration-error"))
+            StatusPill(S.voiceEngine.catalogMigrationFailed, PillTone.Warn, Modifier.testTag("voice-catalog-migration-error"))
             FooterNote(error.detail)
         }
 
         if (snapshot.error != null) {
             Spacer(Modifier.height(12.dp))
-            StatusPill(stringResource(R.string.voice_catalog_read_failed), PillTone.Warn, Modifier.testTag("voice-catalog-read-failed"))
+            StatusPill(S.voiceEngine.catalogReadFailed, PillTone.Warn, Modifier.testTag("voice-catalog-read-failed"))
             Spacer(Modifier.height(12.dp))
             EzerButton(
-                stringResource(R.string.voice_catalog_repair),
+                S.voiceEngine.catalogRepair,
                 onClick = { confirmingRepair = true },
                 modifier = Modifier.fillMaxWidth().testTag("voice-catalog-repair"),
             )
@@ -146,7 +145,7 @@ internal fun VoiceCatalogContent(viewModel: VoiceCatalogViewModel, onBack: () ->
 
         Spacer(Modifier.height(8.dp))
         EzerButton(
-            stringResource(R.string.voice_catalog_add),
+            S.voiceEngine.catalogAdd,
             onClick = {
                 editing = null
                 sheetOpen = true
@@ -157,7 +156,7 @@ internal fun VoiceCatalogContent(viewModel: VoiceCatalogViewModel, onBack: () ->
         val services = snapshot.services.filter { it.id != OnDeviceCatalog.SERVICE_ID }
         val groups = snapshot.models.groupBy { it.serviceId }
         if (services.isEmpty() && snapshot.models.none { it.serviceId != OnDeviceCatalog.SERVICE_ID }) {
-            EmptyNote(stringResource(R.string.voice_catalog_empty), Modifier.testTag("voice-catalog-empty"))
+            EmptyNote(S.voiceEngine.catalogEmpty, Modifier.testTag("voice-catalog-empty"))
         }
 
         services.forEach { service ->
@@ -192,9 +191,9 @@ internal fun VoiceCatalogContent(viewModel: VoiceCatalogViewModel, onBack: () ->
         val c = EzerTheme.colors
         EzerDialog(
             onDismissRequest = { deleting = null },
-            title = { Text(stringResource(R.string.voice_catalog_delete_model_title)) },
-            text = { Text(stringResource(R.string.voice_catalog_delete_model_body, voiceModelDisplayName(model))) },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(DesignR.string.cancel)) } },
+            title = { Text(S.voiceEngine.catalogDeleteModelTitle) },
+            text = { Text(S.voiceEngine.catalogDeleteModelBody(model = voiceModelDisplayName(model))) },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(S.design.cancel) } },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -202,7 +201,7 @@ internal fun VoiceCatalogContent(viewModel: VoiceCatalogViewModel, onBack: () ->
                         deleting = null
                     },
                     modifier = Modifier.testTag("voice-catalog-delete-confirm"),
-                ) { Text(stringResource(R.string.voice_catalog_delete), color = c.bad) }
+                ) { Text(S.voiceEngine.catalogDelete, color = c.bad) }
             },
         )
     }
@@ -211,9 +210,9 @@ internal fun VoiceCatalogContent(viewModel: VoiceCatalogViewModel, onBack: () ->
         val c = EzerTheme.colors
         EzerDialog(
             onDismissRequest = { confirmingRepair = false },
-            title = { Text(stringResource(R.string.voice_catalog_repair_title)) },
-            text = { Text(stringResource(R.string.voice_catalog_repair_body)) },
-            dismissButton = { TextButton(onClick = { confirmingRepair = false }) { Text(stringResource(DesignR.string.cancel)) } },
+            title = { Text(S.voiceEngine.catalogRepairTitle) },
+            text = { Text(S.voiceEngine.catalogRepairBody) },
+            dismissButton = { TextButton(onClick = { confirmingRepair = false }) { Text(S.design.cancel) } },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -221,7 +220,7 @@ internal fun VoiceCatalogContent(viewModel: VoiceCatalogViewModel, onBack: () ->
                         scope.launch { viewModel.repairCorruptCatalog() }
                     },
                     modifier = Modifier.testTag("voice-catalog-repair-confirm"),
-                ) { Text(stringResource(R.string.voice_catalog_repair), color = c.bad) }
+                ) { Text(S.voiceEngine.catalogRepair, color = c.bad) }
             },
         )
     }
@@ -294,7 +293,7 @@ private fun ModelRow(
     probeTranscript: (VoiceModelRef) -> String,
 ) {
     val c = EzerTheme.colors
-    val ttsSampleText = stringResource(R.string.voice_catalog_tts_sample)
+    val ttsSampleText = S.voiceEngine.catalogTtsSample
     Column(
         Modifier
             .fillMaxWidth()
@@ -309,10 +308,10 @@ private fun ModelRow(
                 }
                 if (!system) {
                     TextButton(onClick = onEdit, modifier = Modifier.testTag("voice-model-edit-${model.id}")) {
-                        Text(stringResource(R.string.voice_catalog_edit))
+                        Text(S.voiceEngine.catalogEdit)
                     }
                     TextButton(onClick = onDelete, modifier = Modifier.testTag("voice-model-delete-${model.id}")) {
-                        Text(stringResource(R.string.voice_catalog_delete))
+                        Text(S.voiceEngine.catalogDelete)
                     }
                 }
             }
@@ -324,12 +323,12 @@ private fun ModelRow(
                 model.stt?.let { binding ->
                     val ref = VoiceModelRef(model.serviceId, model.id, VoiceCapability.STT)
                     CapabilityRow(
-                        label = stringResource(R.string.voice_catalog_cap_stt),
+                        label = S.voiceEngine.catalogCapStt,
                         protocol = sttProtocolLabel(binding.protocol),
                         ui = probeState(ref),
                         transcript = probeTranscript(ref),
                         verified = snapshot.verified(ref),
-                        testLabel = stringResource(R.string.voice_catalog_test),
+                        testLabel = S.voiceEngine.catalogTest,
                         tag = "voice-cap-stt-${model.id}",
                         onTest = { onTest(ref, null) },
                         onFinish = { onFinish(ref) },
@@ -339,12 +338,12 @@ private fun ModelRow(
                 model.tts?.let { binding ->
                     val ref = VoiceModelRef(model.serviceId, model.id, VoiceCapability.TTS)
                     CapabilityRow(
-                        label = stringResource(R.string.voice_catalog_cap_tts),
+                        label = S.voiceEngine.catalogCapTts,
                         protocol = ttsProtocolLabel(binding.protocol),
                         ui = probeState(ref),
                         transcript = "",
                         verified = snapshot.verified(ref),
-                        testLabel = stringResource(R.string.voice_catalog_try_tts),
+                        testLabel = S.voiceEngine.catalogTryTts,
                         tag = "voice-cap-tts-${model.id}",
                         onTest = { onTest(ref, TtsRequest(ttsSampleText)) },
                         onFinish = {},
@@ -354,12 +353,12 @@ private fun ModelRow(
                 model.realtime?.let { binding ->
                     val ref = VoiceModelRef(model.serviceId, model.id, VoiceCapability.REALTIME)
                     CapabilityRow(
-                        label = stringResource(R.string.voice_catalog_cap_realtime),
+                        label = S.voiceEngine.catalogCapRealtime,
                         protocol = realtimeProtocolLabel(binding.protocol),
                         ui = probeState(ref),
                         transcript = "",
                         verified = snapshot.verified(ref),
-                        testLabel = stringResource(R.string.voice_catalog_test_realtime),
+                        testLabel = S.voiceEngine.catalogTestRealtime,
                         tag = "voice-cap-rt-${model.id}",
                         onTest = { onTest(ref, null) },
                         onFinish = {},
@@ -405,17 +404,17 @@ private fun CapabilityRow(
                 }
                 when (ui) {
                     VoiceProbeUi.Idle -> StatusPill(
-                        stringResource(if (verified) R.string.voice_catalog_verified else R.string.voice_catalog_unverified),
+                        if (verified) S.voiceEngine.catalogVerified else S.voiceEngine.catalogUnverified,
                         if (verified) PillTone.Ok else PillTone.Warn,
                     )
-                    VoiceProbeUi.Running -> StatusPill(stringResource(R.string.voice_catalog_testing), PillTone.Warn)
+                    VoiceProbeUi.Running -> StatusPill(S.voiceEngine.catalogTesting, PillTone.Warn)
                     is VoiceProbeUi.Listening -> if (ui.converting) {
-                        StatusPill(stringResource(R.string.voice_catalog_testing), PillTone.Warn)
+                        StatusPill(S.voiceEngine.catalogTesting, PillTone.Warn)
                     }
-                    VoiceProbeUi.Playing -> StatusPill(stringResource(R.string.voice_playing), PillTone.Ok)
+                    VoiceProbeUi.Playing -> StatusPill(S.voiceEngine.playing, PillTone.Ok)
                     is VoiceProbeUi.Failed -> Text(voiceErrorText(ui.error), style = EzerType.Hint, color = c.bad)
                     VoiceProbeUi.Verified -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        StatusPill(stringResource(R.string.voice_catalog_verified), PillTone.Ok)
+                        StatusPill(S.voiceEngine.catalogVerified, PillTone.Ok)
                         if (transcript.isNotBlank()) {
                             Text(
                                 "“$transcript”",
@@ -429,7 +428,7 @@ private fun CapabilityRow(
                 }
             }
             EzerButton(
-                text = if (ui.isActive) stringResource(DesignR.string.chat_audio_stop) else testLabel,
+                text = if (ui.isActive) S.design.chatAudioStop else testLabel,
                 onClick = if (ui.isActive) onStop else onTest,
                 kind = if (ui.isActive) ButtonKind.Secondary else ButtonKind.Tonal,
                 size = ButtonSize.Small,
@@ -447,14 +446,14 @@ private fun CapabilityRow(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     VoiceWave(ui.level, flat = false, reduceMotion = EzerTheme.reduceMotion, color = c.accent)
                     Text(
-                        ui.transcript.ifBlank { stringResource(R.string.voice_catalog_listening) },
+                        ui.transcript.ifBlank { S.voiceEngine.catalogListening },
                         style = EzerType.Hint,
                         color = c.ink2,
                     )
                 }
                 if (ui.canFinish) {
                     EzerButton(
-                        text = stringResource(R.string.voice_result_done),
+                        text = S.voiceEngine.resultDone,
                         onClick = onFinish,
                         kind = ButtonKind.Primary,
                         size = ButtonSize.Small,
@@ -472,7 +471,7 @@ private fun VoiceCatalogSnapshot.verified(ref: VoiceModelRef): Boolean =
 private fun accountLabel(account: VoiceAccount): String = when (account) {
     is VoiceAccount.ExistingProvider -> account.providerId
     is VoiceAccount.VoiceOwned -> account.secretId
-    VoiceAccount.None -> stringResource(R.string.voice_catalog_account_none)
+    VoiceAccount.None -> S.voiceEngine.catalogAccountNone
 }
 
 // ---------- add / edit sheet ----------
@@ -575,7 +574,7 @@ private fun VoiceCatalogSheet(
         }
     }
     val c = EzerTheme.colors
-    val ttsSampleText = stringResource(R.string.voice_catalog_tts_sample)
+    val ttsSampleText = S.voiceEngine.catalogTtsSample
 
     EzerSheet(
         onDismissRequest = onDismiss,
@@ -586,64 +585,64 @@ private fun VoiceCatalogSheet(
                 .testTag("voice-catalog-sheet"),
         ) {
             Text(
-                stringResource(if (editing == null) R.string.voice_catalog_add else R.string.voice_catalog_edit),
+                if (editing == null) S.voiceEngine.catalogAdd else S.voiceEngine.catalogEdit,
                 style = EzerType.Title, color = c.ink,
             )
 
             if (editing == null) {
-                GroupLabel(stringResource(R.string.voice_catalog_account))
+                GroupLabel(S.voiceEngine.catalogAccount)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SelectChip(
-                        stringResource(R.string.voice_catalog_account_existing), form.accountSource == AccountSource.Existing,
+                        S.voiceEngine.catalogAccountExisting, form.accountSource == AccountSource.Existing,
                         { form.accountSource = AccountSource.Existing; form.accountError = null }, Modifier.testTag("voice-catalog-account-existing"),
                     )
                     SelectChip(
-                        stringResource(R.string.voice_catalog_account_owned), form.accountSource == AccountSource.Owned,
+                        S.voiceEngine.catalogAccountOwned, form.accountSource == AccountSource.Owned,
                         { form.accountSource = AccountSource.Owned; form.accountError = null }, Modifier.testTag("voice-catalog-account-owned"),
                     )
                     SelectChip(
-                        stringResource(R.string.voice_catalog_account_none), form.accountSource == AccountSource.None,
+                        S.voiceEngine.catalogAccountNone, form.accountSource == AccountSource.None,
                         { form.accountSource = AccountSource.None; form.accountError = null }, Modifier.testTag("voice-catalog-account-none"),
                     )
                 }
                 when (form.accountSource) {
                     AccountSource.Existing -> SheetField(
-                        stringResource(R.string.voice_catalog_provider_id), form.providerId,
+                        S.voiceEngine.catalogProviderId, form.providerId,
                         { form.providerId = it; form.accountError = null }, tag = "voice-catalog-provider-id",
-                        placeholder = stringResource(R.string.voice_catalog_provider_id_placeholder),
+                        placeholder = S.voiceEngine.catalogProviderIdPlaceholder,
                         error = form.accountError == AccountFieldError.ProviderId,
-                        errorText = stringResource(R.string.voice_catalog_provider_id_required),
+                        errorText = S.voiceEngine.catalogProviderIdRequired,
                     )
                     AccountSource.Owned -> {
                         SheetField(
-                            stringResource(R.string.voice_catalog_account_owned), form.secretId,
+                            S.voiceEngine.catalogAccountOwned, form.secretId,
                             { form.secretId = it; form.accountError = null }, tag = "voice-catalog-owned-name",
-                            placeholder = stringResource(R.string.voice_catalog_account_owned_placeholder),
+                            placeholder = S.voiceEngine.catalogAccountOwnedPlaceholder,
                             error = form.accountError == AccountFieldError.OwnedName,
-                            errorText = stringResource(R.string.voice_catalog_account_name_required),
+                            errorText = S.voiceEngine.catalogAccountNameRequired,
                         )
                         SheetField(
-                            stringResource(R.string.voice_catalog_api_key), form.apiKey, { form.apiKey = it },
+                            S.voiceEngine.catalogApiKey, form.apiKey, { form.apiKey = it },
                             tag = "voice-catalog-api-key", secret = true,
-                            placeholder = stringResource(R.string.voice_catalog_api_key_placeholder),
+                            placeholder = S.voiceEngine.catalogApiKeyPlaceholder,
                         )
                         SheetField(
-                            stringResource(R.string.voice_catalog_app_id), form.appId, { form.appId = it },
+                            S.voiceEngine.catalogAppId, form.appId, { form.appId = it },
                             tag = "voice-catalog-app-id",
-                            placeholder = stringResource(R.string.voice_catalog_app_id_placeholder),
+                            placeholder = S.voiceEngine.catalogAppIdPlaceholder,
                         )
                         SheetField(
-                            stringResource(R.string.voice_catalog_access_key), form.accessKey, { form.accessKey = it },
+                            S.voiceEngine.catalogAccessKey, form.accessKey, { form.accessKey = it },
                             tag = "voice-catalog-access-key", secret = true,
-                            placeholder = stringResource(R.string.voice_catalog_access_key_placeholder),
+                            placeholder = S.voiceEngine.catalogAccessKeyPlaceholder,
                         )
                     }
                     AccountSource.None -> SheetField(
-                        stringResource(R.string.voice_catalog_service_name), form.serviceName,
+                        S.voiceEngine.catalogServiceName, form.serviceName,
                         { form.serviceName = it; form.accountError = null }, tag = "voice-catalog-service-name",
-                        placeholder = stringResource(R.string.voice_catalog_service_name_placeholder),
+                        placeholder = S.voiceEngine.catalogServiceNamePlaceholder,
                         error = form.accountError == AccountFieldError.ServiceName,
-                        errorText = stringResource(R.string.voice_catalog_service_name_required),
+                        errorText = S.voiceEngine.catalogServiceNameRequired,
                     )
                 }
             } else {
@@ -652,24 +651,24 @@ private fun VoiceCatalogSheet(
 
             if (editing == null) {
                 SheetField(
-                    stringResource(R.string.voice_catalog_model_id), form.modelId,
+                    S.voiceEngine.catalogModelId, form.modelId,
                     { form.modelId = it; form.modelIdMissing = false }, tag = "voice-catalog-model-id",
-                    placeholder = stringResource(R.string.voice_catalog_model_id_hint),
+                    placeholder = S.voiceEngine.catalogModelIdHint,
                     error = form.modelIdMissing,
-                    errorText = stringResource(R.string.voice_catalog_model_id_required),
+                    errorText = S.voiceEngine.catalogModelIdRequired,
                 )
             }
             SheetField(
-                stringResource(R.string.voice_catalog_display_name), form.displayName,
+                S.voiceEngine.catalogDisplayName, form.displayName,
                 { form.displayName = it }, tag = "voice-catalog-display-name",
-                placeholder = stringResource(R.string.voice_catalog_display_name_placeholder),
+                placeholder = S.voiceEngine.catalogDisplayNamePlaceholder,
             )
 
-            GroupLabel(stringResource(R.string.voice_catalog_capabilities))
-            CapabilityToggle(stringResource(R.string.voice_catalog_cap_stt), form.sttOn, { form.sttOn = it }, "voice-catalog-cap-stt")
+            GroupLabel(S.voiceEngine.catalogCapabilities)
+            CapabilityToggle(S.voiceEngine.catalogCapStt, form.sttOn, { form.sttOn = it }, "voice-catalog-cap-stt")
             if (form.sttOn) {
                 ProtocolBlock(
-                    stringResource(R.string.voice_catalog_stt_protocol),
+                    S.voiceEngine.catalogSttProtocol,
                     SttProtocol.entries.filter { it != SttProtocol.OnDevice }.map { it to sttProtocolLabel(it) },
                     form.sttProtocol.name,
                     { name -> form.sttProtocol = SttProtocol.valueOf(name) },
@@ -677,18 +676,18 @@ private fun VoiceCatalogSheet(
                 )
                 if (form.sttProtocol != SttProtocol.AndroidSystem) {
                     SheetField(
-                        stringResource(R.string.voice_catalog_endpoint), form.sttEndpoint, { form.sttEndpoint = it },
+                        S.voiceEngine.catalogEndpoint, form.sttEndpoint, { form.sttEndpoint = it },
                         tag = "voice-catalog-stt-endpoint",
-                        placeholder = stringResource(R.string.voice_catalog_endpoint_placeholder),
+                        placeholder = S.voiceEngine.catalogEndpointPlaceholder,
                         keyboardType = KeyboardType.Uri,
                     )
                 }
             }
 
-            CapabilityToggle(stringResource(R.string.voice_catalog_cap_tts), form.ttsOn, { form.ttsOn = it }, "voice-catalog-cap-tts")
+            CapabilityToggle(S.voiceEngine.catalogCapTts, form.ttsOn, { form.ttsOn = it }, "voice-catalog-cap-tts")
             if (form.ttsOn) {
                 ProtocolBlock(
-                    stringResource(R.string.voice_catalog_tts_protocol),
+                    S.voiceEngine.catalogTtsProtocol,
                     TtsProtocol.entries.map { it to ttsProtocolLabel(it) },
                     form.ttsProtocol.name,
                     { name -> form.ttsProtocol = TtsProtocol.valueOf(name) },
@@ -696,27 +695,27 @@ private fun VoiceCatalogSheet(
                 )
                 if (form.ttsProtocol != TtsProtocol.AndroidSystem) {
                     SheetField(
-                        stringResource(R.string.voice_catalog_endpoint), form.ttsEndpoint, { form.ttsEndpoint = it },
+                        S.voiceEngine.catalogEndpoint, form.ttsEndpoint, { form.ttsEndpoint = it },
                         tag = "voice-catalog-tts-endpoint",
-                        placeholder = stringResource(R.string.voice_catalog_endpoint_placeholder),
+                        placeholder = S.voiceEngine.catalogEndpointPlaceholder,
                         keyboardType = KeyboardType.Uri,
                     )
                 }
             }
 
-            CapabilityToggle(stringResource(R.string.voice_catalog_cap_realtime), form.realtimeOn, { form.realtimeOn = it }, "voice-catalog-cap-rt")
+            CapabilityToggle(S.voiceEngine.catalogCapRealtime, form.realtimeOn, { form.realtimeOn = it }, "voice-catalog-cap-rt")
             if (form.realtimeOn) {
                 ProtocolBlock(
-                    stringResource(R.string.voice_catalog_realtime_protocol),
+                    S.voiceEngine.catalogRealtimeProtocol,
                     RealtimeProtocol.entries.map { it to realtimeProtocolLabel(it) },
                     form.realtimeProtocol.name,
                     { name -> form.realtimeProtocol = RealtimeProtocol.valueOf(name) },
                     "voice-catalog-rt-protocol",
                 )
                 SheetField(
-                    stringResource(R.string.voice_catalog_endpoint), form.realtimeEndpoint, { form.realtimeEndpoint = it },
+                    S.voiceEngine.catalogEndpoint, form.realtimeEndpoint, { form.realtimeEndpoint = it },
                     tag = "voice-catalog-rt-endpoint",
-                    placeholder = stringResource(R.string.voice_catalog_endpoint_placeholder),
+                    placeholder = S.voiceEngine.catalogEndpointPlaceholder,
                     keyboardType = KeyboardType.Uri,
                 )
             }
@@ -724,18 +723,18 @@ private fun VoiceCatalogSheet(
             Spacer(Modifier.height(20.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 EzerButton(
-                    stringResource(DesignR.string.cancel), onDismiss, Modifier.weight(1f),
+                    S.design.cancel, onDismiss, Modifier.weight(1f),
                     kind = ButtonKind.Secondary, size = com.shlok.ezer.ui.components.ButtonSize.Large,
                 )
                 EzerButton(
-                    stringResource(R.string.voice_catalog_save_unverified),
+                    S.voiceEngine.catalogSaveUnverified,
                     { if (save(form, editing, existingService, viewModel, test = false, sampleText = ttsSampleText)) onDismiss() },
                     Modifier.weight(1f).testTag("voice-catalog-save-unverified"),
                 )
             }
             Spacer(Modifier.height(8.dp))
             EzerButton(
-                stringResource(R.string.voice_catalog_save_test),
+                S.voiceEngine.catalogSaveTest,
                 { if (save(form, editing, existingService, viewModel, test = true, sampleText = ttsSampleText)) onDismiss() },
                 Modifier.fillMaxWidth().testTag("voice-catalog-save-test"),
                 kind = ButtonKind.Tonal,
@@ -912,28 +911,24 @@ private fun CapabilityToggle(label: String, checked: Boolean, onCheckedChange: (
 // ---------- protocol display labels ----------
 
 @Composable
-private fun sttProtocolLabel(protocol: SttProtocol): String = vendorProtocolName(protocol.name) ?: stringResource(
-    when (protocol) {
-        SttProtocol.AndroidSystem -> R.string.voice_catalog_protocol_stt_android_system
-        SttProtocol.AudioTranscriptions -> R.string.voice_catalog_protocol_stt_audio_transcriptions
-        SttProtocol.ChatInputAudio -> R.string.voice_catalog_protocol_stt_chat_input_audio
-        SttProtocol.GeminiInline -> R.string.voice_catalog_protocol_stt_gemini_inline
-        SttProtocol.FunAsrStreaming -> R.string.voice_catalog_protocol_stt_funasr_streaming
-        SttProtocol.BailianStreaming -> R.string.voice_catalog_protocol_stt_bailian_streaming
-        else -> R.string.voice_catalog_protocol_stt_audio_transcriptions
-    },
-)
+private fun sttProtocolLabel(protocol: SttProtocol): String = vendorProtocolName(protocol.name) ?: (when (protocol) {
+        SttProtocol.AndroidSystem -> S.voiceEngine.catalogProtocolSttAndroidSystem
+        SttProtocol.AudioTranscriptions -> S.voiceEngine.catalogProtocolSttAudioTranscriptions
+        SttProtocol.ChatInputAudio -> S.voiceEngine.catalogProtocolSttChatInputAudio
+        SttProtocol.GeminiInline -> S.voiceEngine.catalogProtocolSttGeminiInline
+        SttProtocol.FunAsrStreaming -> S.voiceEngine.catalogProtocolSttFunasrStreaming
+        SttProtocol.BailianStreaming -> S.voiceEngine.catalogProtocolSttBailianStreaming
+        else -> S.voiceEngine.catalogProtocolSttAudioTranscriptions
+    })
 
 @Composable
-private fun ttsProtocolLabel(protocol: TtsProtocol): String = vendorProtocolName(protocol.name) ?: stringResource(
-    when (protocol) {
-        TtsProtocol.AndroidSystem -> R.string.voice_catalog_protocol_tts_android_system
-        TtsProtocol.OpenAiSpeech -> R.string.voice_catalog_protocol_tts_openai_speech
-        TtsProtocol.GeminiTts -> R.string.voice_catalog_protocol_tts_gemini_tts
-        TtsProtocol.ChatCompletionsAudio -> R.string.voice_catalog_protocol_tts_chat_completions_audio
-        else -> R.string.voice_catalog_protocol_tts_openai_speech
-    },
-)
+private fun ttsProtocolLabel(protocol: TtsProtocol): String = vendorProtocolName(protocol.name) ?: (when (protocol) {
+        TtsProtocol.AndroidSystem -> S.voiceEngine.catalogProtocolTtsAndroidSystem
+        TtsProtocol.OpenAiSpeech -> S.voiceEngine.catalogProtocolTtsOpenaiSpeech
+        TtsProtocol.GeminiTts -> S.voiceEngine.catalogProtocolTtsGeminiTts
+        TtsProtocol.ChatCompletionsAudio -> S.voiceEngine.catalogProtocolTtsChatCompletionsAudio
+        else -> S.voiceEngine.catalogProtocolTtsOpenaiSpeech
+    })
 
 /** Vendor-specific protocols are labelled by the vendor's own (untranslated) product name. */
 private fun vendorProtocolName(name: String): String? = when (name) {
@@ -948,8 +943,6 @@ private fun vendorProtocolName(name: String): String? = when (name) {
 }
 
 @Composable
-private fun realtimeProtocolLabel(protocol: RealtimeProtocol): String = stringResource(
-    when (protocol) {
-        RealtimeProtocol.OpenAiRealtime -> R.string.voice_catalog_protocol_realtime_openai_realtime
-    },
-)
+private fun realtimeProtocolLabel(protocol: RealtimeProtocol): String = (when (protocol) {
+        RealtimeProtocol.OpenAiRealtime -> S.voiceEngine.catalogProtocolRealtimeOpenaiRealtime
+    })

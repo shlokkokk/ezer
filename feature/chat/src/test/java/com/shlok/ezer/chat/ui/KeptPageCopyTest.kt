@@ -3,14 +3,14 @@ package com.shlok.ezer.chat.ui
 import com.shlok.ezer.cap.web.KeptPage
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 
 class KeptPageCopyTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private val page = KeptPage(1, "c1", "r1", "play the course", "course.example.com", null, null, 0, 7_200_000)
     private fun ex(runId: String?, kept: String? = null, closed: String? = null) =

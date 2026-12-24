@@ -15,10 +15,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.feature.settings.R
 import com.shlok.ezer.core.model.ImageAspect
 import com.shlok.ezer.core.model.ImageRequest
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.ImageChoice
 import com.shlok.ezer.settings.ImageModelSettings
 import com.shlok.ezer.settings.ImageProtocol
@@ -46,6 +44,8 @@ import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.CancellationException
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.settings
 
 @Composable
 fun ImageModelScreen(
@@ -72,11 +72,11 @@ fun ImageModelScreen(
         MediaGroup(s.id, s.name, emptyList(), "gpt-image-1", onDelete = { settings.removeService(s.id) })
     }
 
-    Page(tr(R.string.role_image), onBack) {
-        Text(tr(R.string.image_hint), Modifier.padding(top = 4.dp, bottom = 12.dp), fontSize = 14.5.sp, lineHeight = 22.sp, color = c.ink2)
+    Page(S.settings.roleImage, onBack) {
+        Text(S.settings.imageHint, Modifier.padding(top = 4.dp, bottom = 12.dp), fontSize = 14.5.sp, lineHeight = 22.sp, color = c.ink2)
         GroupCard {
             RadioRow(
-                tr(R.string.image_none), selected = choice == null, first = true, subtitle = tr(R.string.image_none_sub),
+                S.settings.imageNone, selected = choice == null, first = true, subtitle = S.settings.imageNoneSub,
                 onClick = { settings.setChoice(null) },
                 modifier = Modifier.testTag("image-none"),
             )
@@ -95,15 +95,15 @@ fun ImageModelScreen(
                 trials.start(selected) {
                     try {
                         val response = port.generate(ImageRequest("A small red apple on a white table", ImageAspect.Square, 1))
-                        if (response.images.isEmpty()) MediaTest.Failed(tr(R.string.image_test_failed, "no image")) else MediaTest.Ok
+                        if (response.images.isEmpty()) MediaTest.Failed(S.settings.imageTestFailed(reason = "no image")) else MediaTest.Ok
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        MediaTest.Failed(tr(R.string.image_test_failed, e.message ?: e.javaClass.simpleName))
+                        MediaTest.Failed(S.settings.imageTestFailed(reason = e.message ?: e.javaClass.simpleName))
                     }
                 }
             },
-            copy = MediaTryCopy(tr(R.string.image_try), tr(R.string.image_trying), tr(R.string.image_service_delete)),
+            copy = MediaTryCopy(S.settings.imageTry, S.settings.imageTrying, S.settings.imageServiceDelete),
         )
         MediaAddProvider(Ability.Image, VendorFilter.Image, providers, noneConnected = groups.isEmpty(), onAsk = onAsk)
     }

@@ -1,0 +1,583 @@
+terminal_title:
+  text: "Terminal"
+terminal_network_on:
+  text: "Online"
+terminal_network_off:
+  text: "Offline"
+terminal_preparing:
+  text: "Preparing the environment…"
+terminal_unsupported:
+  text: "This device does not support the terminal (arm64 required)."
+terminal_unavailable:
+  text: "The environment is not ready yet. Try again in a moment."
+terminal_limit:
+  text: "Two terminals can be open at once. Close one first."
+terminal_storage_low:
+  text: "Less than 500 MB free, so the terminal cannot open."
+terminal_busy:
+  text: "The environment is being reset. Try again in a moment."
+terminal_revoked:
+  text: "The environment was reset or the workspace was cleared, so the terminal closed."
+terminal_exited:
+  text: "The terminal ended (exit code {code})."
+  args: { code: text }
+terminal_closed:
+  text: "The terminal is closed."
+terminal_close:
+  text: "Close terminal"
+terminal_close_title:
+  text: "Close this terminal?"
+terminal_close_body:
+  text: "Programs still running will be stopped too."
+terminal_close_confirm:
+  text: "Close"
+terminal_retry:
+  text: "Open again"
+terminal_task_running:
+  text: "Ezer is working in this workspace too; changes from both sides may interfere."
+terminal_copy_all:
+  text: "Copy all"
+terminal_copied:
+  text: "Copied"
+terminal_keyboard:
+  text: "Show keyboard"
+terminal_key_more:
+  text: "More"
+terminal_group_symbols:
+  text: "Symbols"
+terminal_group_nav:
+  text: "Navigation"
+terminal_group_combos:
+  text: "Shortcuts"
+terminal_key_backspace:
+  text: "Bksp"
+terminal_key_enter:
+  text: "Enter"
+terminal_key_up:
+  text: "Up"
+terminal_key_down:
+  text: "Down"
+terminal_key_left:
+  text: "Left"
+terminal_key_right:
+  text: "Right"
+terminal_mod_armed:
+  text: "Active for next key"
+terminal_mod_locked:
+  text: "Locked"
+terminal_key_repeat:
+  text: "Hold to repeat"
+terminal_mod_tap:
+  text: "For next key"
+terminal_mod_hold_lock:
+  text: "Hold to lock"
+terminal_mod_hold_unlock:
+  text: "Hold to unlock"
+terminal_combo_interrupt:
+  text: "Interrupt"
+terminal_combo_eof:
+  text: "End input"
+terminal_combo_suspend:
+  text: "Suspend"
+terminal_combo_clear:
+  text: "Clear"
+terminal_combo_search:
+  text: "Search history"
+terminal_combo_kill_line:
+  text: "Clear to start"
+terminal_combo_kill_word:
+  text: "Delete word"
+terminal_combo_line_start:
+  text: "Line start"
+terminal_combo_line_end:
+  text: "Line end"
+backup_included_label:
+  text: "What is included"
+backup_included_body:
+  text: "Providers and keys, chats, personas, skills, memory, workflows, task runs, mini apps and their data, and settings."
+backup_excluded_body:
+  text: "Not included: wireless-debugging pairing (re-pair after import), the accessibility service setting (turn it back on in Android Settings), the sandbox workspace, and file library attachments. Offline voice packs are large and are not backed up; download them again after restoring. Call recordings on this phone are not included. Screenshots saved with task runs and personal-mode replay frames are not included either."
+backup_export:
+  text: "Export backup"
+backup_export_sub:
+  text: "Not encrypted and includes your API keys. Don't share it."
+backup_import:
+  text: "Import backup"
+backup_exporting:
+  text: "Exporting backup…"
+backup_importing:
+  text: "Importing backup…"
+backup_working_sub:
+  text: "Keep Ezer open until this finishes."
+backup_exported_title:
+  text: "Backup saved"
+backup_export_failed_title:
+  text: "Export failed"
+backup_import_failed_title:
+  text: "Import failed"
+backup_too_large_title:
+  text: "Backup too large"
+backup_from_newer_app_title:
+  text: "Update Ezer first"
+backup_dismiss:
+  text: "Dismiss"
+backup_exported:
+  text: "Backup saved: {count} files."
+  args: { count: number }
+backup_exported_skipped:
+  text: "Backup saved: {count} files. {skipped} keys could not be decrypted and were left out."
+  args: { count: number, skipped: number }
+backup_export_failed:
+  text: "Could not save the backup."
+backup_export_too_large:
+  text: "The backup is larger than the {most} MB limit, so it was not saved. Delete conversations or mini apps you no longer need, then try again."
+  note: "In MB"
+  args: { most: number }
+backup_import_failed:
+  text: "Could not import this backup."
+backup_from_newer_app:
+  text: "This backup comes from a newer version of Ezer. Please update Ezer before importing it."
+backup_import_too_large:
+  text: "This backup is larger than the {most} MB limit, so it cannot be imported."
+  note: "In MB"
+  args: { most: number }
+backup_import_confirm_title:
+  text: "Replace current data?"
+backup_import_confirm_body:
+  text: "Importing will replace the current data on this device with the contents of the backup."
+backup_replace:
+  text: "Replace all"
+backup_overwrite_confirm_title:
+  text: "Overwrite matching files?"
+backup_overwrite_confirm_body:
+  text: "Importing replaces local files that are also in the backup, including entire preference files. It also applies the app language if the backup specifies one."
+backup_overwrite:
+  text: "Import and overwrite"
+backup_imported_title:
+  text: "Backup restored"
+backup_imported_body:
+  text: "Restored {count} files."
+  args: { count: number }
+backup_after_import_body:
+  text: "Reopen Ezer, then re-pair wireless debugging, turn accessibility back on, and finally delete the backup ZIP."
+backup_close_app:
+  text: "Close Ezer"
+backup_restart_note:
+  text: "Export first, before you uninstall anything: your API keys and channel accounts can only be unlocked by this install."
+storage_label:
+  text: "Storage"
+storage_measuring:
+  text: "Measuring…"
+storage_total:
+  text: "Total {size}"
+  args: { size: text }
+storage_conversations:
+  text: "Conversations"
+storage_runs:
+  text: "Run records"
+storage_workspaces:
+  text: "Conversation workspaces"
+storage_voice_packs:
+  text: "Offline voice packs"
+storage_mini_apps:
+  text: "Mini apps"
+storage_webview:
+  text: "Web data"
+storage_traces:
+  text: "Detailed traces"
+storage_sandbox:
+  text: "Sandbox environment"
+storage_other:
+  text: "Other"
+storage_clear_screens:
+  text: "Delete screenshots"
+storage_clear_screens_title:
+  text: "Delete all run screenshots?"
+storage_clear_screens_body:
+  text: "The screens saved in run records will be deleted. Events and summaries stay."
+storage_clear_web_title:
+  text: "Clear web data?"
+storage_clear_web_body:
+  text: "Clears cookies, site data and cache. This signs you out of every website, including the ones Ezer uses for tasks."
+export_title:
+  text: "Export conversation"
+export_messages:
+  text: "Messages"
+export_select_all:
+  text: "Select all"
+export_selected_count:
+  text: "{selected} of {total} selected"
+  args: { selected: number, total: number }
+export_format:
+  text: "Format"
+export_format_markdown:
+  text: "Markdown"
+export_format_json:
+  text: "JSON"
+export_format_html:
+  text: "HTML"
+export_format_pdf:
+  text: "PDF"
+export_pdf_note:
+  text: "Opens Android’s print screen. Choose “Save as PDF” there."
+export_include_tool_steps:
+  text: "Tool steps"
+export_include_attachments:
+  text: "Attachments"
+export_include_screens:
+  text: "Screenshots"
+export_include_timestamps:
+  text: "Timestamps"
+export_include_model:
+  text: "Model name"
+export_redact_pii:
+  text: "Also hide phone numbers, emails and paths"
+export_bundle_note:
+  text: "Attachments or screenshots are included, so the file is a zip."
+export_button:
+  text: "Export"
+export_preview:
+  text: "Preview"
+export_preview_truncated:
+  text: "Preview truncated; the exported file contains the full content."
+export_cancel:
+  text: "Cancel"
+export_close:
+  text: "Close"
+export_preparing:
+  text: "Preparing…"
+export_rendering:
+  text: "Exporting…"
+export_packaging:
+  text: "Packaging…"
+export_delivering:
+  text: "Saving…"
+export_done:
+  text: "Exported"
+export_failed:
+  text: "Export failed: {reason}"
+  args: { reason: text }
+export_no_messages:
+  text: "Nothing to export"
+export_warnings:
+  text: "{count} items could not be included."
+  args: { count: number }
+export_filename_fallback:
+  text: "Ezer conversation"
+export_label_user:
+  text: "User"
+export_label_ezer:
+  text: "Ezer"
+export_label_steer:
+  text: "Message during the task"
+export_label_answer:
+  text: "Answer"
+export_label_tool_steps:
+  text: "Tool steps"
+export_label_attachments:
+  text: "Attachments"
+export_label_screens:
+  text: "Screenshots"
+export_label_files:
+  text: "Files"
+export_label_quote:
+  text: "Quoted"
+export_label_page:
+  text: "From page"
+export_label_exported:
+  text: "Exported"
+export_label_model:
+  text: "Model"
+export_label_unknown:
+  text: "Unknown"
+export_label_warnings:
+  text: "Warnings"
+export_label_truncated:
+  text: "truncated, original length {length}"
+  args: { length: number }
+export_label_missing_asset:
+  text: "Missing: {file}"
+  args: { file: text }
+export_label_too_large:
+  text: "Too large: {file}"
+  args: { file: text }
+export_label_run_record_missing:
+  text: "Run record no longer available"
+export_label_unverified:
+  text: "Not verified: {claim}"
+  args: { claim: text }
+export_label_not_done:
+  text: "Not done: {task}"
+  args: { task: text }
+export_label_cancelled:
+  text: "Cancelled"
+export_label_tool_error:
+  text: "Error"
+export_label_step:
+  text: "Step {number}"
+  args: { number: number }
+plugins_trust:
+  text: "Only install plugins you trust."
+plugins_install_sub:
+  text: "Pick a plugin zip"
+plugins_installed:
+  text: "Installed"
+plugins_install:
+  text: "Install plugin"
+plugins_installing:
+  text: "Installing…"
+plugins_enabled:
+  text: "Enabled"
+plugins_skills:
+  text: "Skills"
+plugins_no_skills:
+  text: "No skills"
+plugins_permissions:
+  text: "Permissions"
+plugins_none:
+  text: "None"
+plugins_version:
+  text: "Version {version}"
+  args: { version: text }
+plugins_uninstall:
+  text: "Uninstall"
+plugins_uninstall_body:
+  text: "Remove this plugin and its skills? Conversations and memories are not affected."
+plugins_install_failed:
+  text: "Installation failed: {reason}"
+  args: { reason: text }
+plugins_unsupported_in_version:
+  text: "This version only supports plugins that contain skills."
+plugins_error_too_new:
+  text: "This plugin needs a newer version of Ezer."
+plugins_error_unsafe:
+  text: "The package contains an unsafe path and was rejected."
+plugins_error_too_large:
+  text: "The package is too large."
+plugins_error_missing_manifest:
+  text: "The package has no manifest.json at its root."
+plugins_error_invalid:
+  text: "The package is not a valid plugin."
+plugins_skill_count:
+  text: "{count, plural, one {# skill} other {# skills}}"
+env_vars_sub:
+  text: "For plugin scripts"
+plugins_disclosure_title:
+  text: "What this plugin can do"
+plugins_disclosure_prompt:
+  text: "Rewrites the system prompt"
+plugins_disclosure_reads:
+  text: "Its scripts run as Ezer: they can read your conversations, memory and model keys, and change Ezer's data and settings. Only keep it if you trust it."
+plugins_rules:
+  text: "Prompt rules"
+plugins_rules_view:
+  text: "View"
+plugins_rules_restore:
+  text: "Restore default"
+selfcheck_intro:
+  text: "Takes about 1 minute. It doesn’t touch your other apps, doesn’t change settings and doesn’t use the network. Please stay on this page while it runs."
+selfcheck_start:
+  text: "Start"
+selfcheck_again:
+  text: "Run again"
+selfcheck_cancel:
+  text: "Cancel"
+selfcheck_task_running:
+  text: "A task is running. Start the self-check after it finishes."
+selfcheck_checks:
+  text: "Checks"
+selfcheck_report:
+  text: "Report"
+selfcheck_copy:
+  text: "Copy report"
+selfcheck_github:
+  text: "Report on GitHub"
+selfcheck_copied:
+  text: "Report copied"
+selfcheck_github_copied:
+  text: "Report copied. Paste it into “Self-check report” on the page that opens."
+selfcheck_report_note:
+  text: "The report only has the phone model, system version and the result of each check, with no accounts, app lists or your content. You can read it before posting."
+selfcheck_check_device:
+  text: "Device"
+selfcheck_check_permissions:
+  text: "Permissions"
+selfcheck_check_display:
+  text: "Virtual display"
+selfcheck_check_launch:
+  text: "Opening apps"
+selfcheck_check_reading:
+  text: "Reading the screen"
+selfcheck_check_actions:
+  text: "Taps and typing"
+selfcheck_check_alive:
+  text: "Keeps running"
+selfcheck_check_main:
+  text: "Your screen undisturbed"
+selfcheck_check_browser:
+  text: "Built-in browser"
+selfcheck_check_sandbox:
+  text: "Sandbox"
+selfcheck_check_copies:
+  text: "App copies"
+selfcheck_status_pending:
+  text: "Waiting"
+selfcheck_status_running:
+  text: "Checking"
+selfcheck_status_pass:
+  text: "Pass"
+selfcheck_status_partial:
+  text: "Partial"
+selfcheck_status_fail:
+  text: "Failed"
+selfcheck_status_skipped:
+  text: "Skipped"
+selfcheck_line_pending:
+  text: "Not started yet"
+selfcheck_line_running:
+  text: "Checking…"
+selfcheck_line_pass:
+  text: "Works"
+selfcheck_line_needs:
+  text: "Skipped: “{check}” has to pass first"
+  args: { check: text }
+selfcheck_line_other:
+  text: "Didn’t pass. See the report for details."
+selfcheck_advice_too_old:
+  text: "This system is older than Android 12, so phone control isn’t available. Chat, web and the sandbox still work."
+selfcheck_advice_no_wireless:
+  text: "This system has no Wireless debugging. You can start phone control from a computer over USB instead."
+selfcheck_advice_phone_unavailable:
+  text: "This environment can’t operate the apps on your phone (no Developer options or Wireless debugging); chat, web, files and calculations work as usual."
+selfcheck_advice_a11y_off:
+  text: "Accessibility is off. Turn on Ezer’s accessibility in Settings › Phone control."
+selfcheck_advice_a11y_restart:
+  text: "Accessibility is on but not running. Turn Ezer’s accessibility off and on again in system settings."
+selfcheck_advice_notifications:
+  text: "Notifications are blocked, so you won’t see task progress or “needs you” alerts."
+selfcheck_advice_battery:
+  text: "Battery use is restricted, so Ezer may be stopped in the background. You can lift this in Recovery & repair."
+selfcheck_advice_setup:
+  text: "The built-in helper isn’t running. Finish setup in Settings › Phone control, then run this again."
+selfcheck_advice_display:
+  text: "Ezer’s virtual display couldn’t be created. Reconnect the helper and try again; if it still fails, please report it."
+selfcheck_advice_root_helper:
+  text: "Ezer’s helper is running as root, and Android doesn’t let root create virtual displays. In Shizuku, start it with wireless debugging instead of root; or in Ezer set Connection to Wireless debugging."
+selfcheck_advice_focus:
+  text: "Ezer’s virtual display has no focus of its own, so your screen may briefly lose input focus while Ezer works. Everything still works."
+selfcheck_advice_launch:
+  text: "A page didn’t open on Ezer’s virtual display. Please report this."
+selfcheck_advice_on_main:
+  text: "System Settings opened on your screen instead of Ezer’s virtual display. Please report this."
+selfcheck_advice_settings_in_use:
+  text: "System Settings is open on your screen, so this step didn’t open it. Close it and run this again."
+selfcheck_advice_read:
+  text: "The page’s controls couldn’t be read. Turn Ezer’s accessibility off and on again, then run this again."
+selfcheck_advice_blank:
+  text: "The virtual display’s picture is all black or empty. Please report this."
+selfcheck_advice_action:
+  text: "Some actions didn’t take effect (see the report). Please report this."
+selfcheck_advice_key_denied:
+  text: "Android refused Ezer’s key presses (such as Back): the built-in helper doesn’t have permission to inject keys on this phone."
+selfcheck_advice_frames:
+  text: "The virtual display stops updating after a while, so tasks may get stuck. Please report this."
+selfcheck_advice_main:
+  text: "Your screen changed during the check. If you stayed on this page, please report this."
+selfcheck_advice_no_webview:
+  text: "There’s no usable WebView on this system, so the built-in browser can’t work. Install or update the system WebView component."
+selfcheck_advice_web:
+  text: "The built-in browser couldn’t read or tap the local test page. Please report this."
+selfcheck_advice_sandbox_unsupported:
+  text: "The sandbox is only available on 64-bit ARM phones."
+selfcheck_advice_sandbox_not_prepared:
+  text: "The sandbox isn’t prepared yet. It gets ready the first time a task uses it; then run this again."
+selfcheck_advice_sandbox_failed:
+  text: "The sandbox commands didn’t give the expected result. You can reset the environment in Files & computing environment and try again."
+selfcheck_advice_timeout:
+  text: "This check took too long. Run it again; if it keeps timing out, please report it."
+selfcheck_advice_error:
+  text: "This check ran into an error. Please report it."
+selfcheck_advice_out_of_time:
+  text: "The self-check ran out of time before this check."
+selfcheck_advice_cancelled:
+  text: "Cancelled."
+selfcheck_target_title:
+  text: "Ezer self-check page"
+selfcheck_target_note:
+  text: "This is Ezer’s own test page. The compatibility self-check taps and types here; it doesn’t touch your other apps."
+selfcheck_target_taps:
+  text: "Taps: {count}"
+  args: { count: text }
+selfcheck_target_button:
+  text: "Tap me"
+selfcheck_target_input:
+  text: "Type here"
+selfcheck_target_tick:
+  text: "Tick {number}"
+  args: { number: text }
+selfcheck_target_row:
+  text: "Row {number}"
+  args: { number: text }
+selfcheck_screen_off_start:
+  text: "Screen-off self-check"
+selfcheck_screen_off_wait:
+  text: "Press the power button to turn the screen off and lock the phone within 45 seconds. Come back here after the test to see the result."
+selfcheck_screen_off_interrupted:
+  text: "The screen turned on, the phone was unlocked, or another task started during the test."
+selfcheck_screen_off_lock:
+  text: "Screen off and phone locked"
+selfcheck_screen_off_capture:
+  text: "Virtual display screenshot"
+selfcheck_screen_off_no_app_window:
+  text: "Accessibility reported no app window on the virtual display"
+selfcheck_screen_off_no_root:
+  text: "Accessibility found an app window but its root is not readable"
+selfcheck_screen_off_no_settings_window:
+  text: "Accessibility reported no Settings window on the virtual display"
+selfcheck_screen_off_no_elements:
+  text: "The Settings window has no readable elements"
+selfcheck_screen_off_tree_readable:
+  text: "The Settings accessibility tree is readable"
+selfcheck_screen_off_no_frame:
+  text: "No frame arrived from the virtual display"
+selfcheck_screen_off_black_frame:
+  text: "The virtual display frame is black"
+selfcheck_screen_off_frame_readable:
+  text: "The virtual display frame has visible content"
+viewer_open_elsewhere:
+  text: "Open with another app"
+viewer_unsupported:
+  text: "This file can’t be viewed in Ezer."
+viewer_read_error:
+  text: "Something went wrong reading this file."
+viewer_page:
+  text: "Page {number}"
+  args: { number: number }
+viewer_truncated:
+  text: "This file is large; only the beginning is shown."
+viewer_find:
+  text: "Search in file"
+viewer_find_hint:
+  text: "Type to search"
+viewer_find_prev:
+  text: "Previous match"
+viewer_find_next:
+  text: "Next match"
+viewer_find_close:
+  text: "Close search"
+viewer_find_no_matches:
+  text: "No matches"
+viewer_copy:
+  text: "Copy all"
+viewer_copied:
+  text: "Copied"
+viewer_copied_part:
+  text: "Copied (beginning only)"
+viewer_copy_failed:
+  text: "Too large to copy"
+viewer_save_to_phone:
+  text: "Save to phone"
+viewer_saved_to_phone:
+  text: "Saved to Download/Ezer"
+viewer_save_failed:
+  text: "Couldn't save to the phone"

@@ -24,16 +24,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.chat.R
 import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.ui.components.RadioRow
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 
 @Composable
 fun MainModelChip(ui: MainModelUi, onClick: () -> Unit, onReset: () -> Unit, modifier: Modifier = Modifier) {
@@ -43,7 +43,7 @@ fun MainModelChip(ui: MainModelUi, onClick: () -> Unit, onReset: () -> Unit, mod
     val tint = if (ui.fallback) c.warn else c.ink2
     Row(
         modifier.heightIn(min = 32.dp).clip(CircleShape).background(c.neutralSoft)
-            .clickable(onClickLabel = stringResource(R.string.chat_model_switch), onClick = onClick)
+            .clickable(onClickLabel = S.chat.modelSwitch, onClick = onClick)
             .padding(start = 9.dp).testTag("main-model-chip"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -51,11 +51,11 @@ fun MainModelChip(ui: MainModelUi, onClick: () -> Unit, onReset: () -> Unit, mod
         Icon(EzerIcons.Spark, null, Modifier.size(13.dp), tint = tint)
         Text(label, Modifier.widthIn(max = 120.dp), style = EzerType.Hint, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Box(
-            Modifier.size(28.dp).clip(CircleShape).clickable(onClickLabel = stringResource(R.string.chat_model_reset), onClick = onReset)
+            Modifier.size(28.dp).clip(CircleShape).clickable(onClickLabel = S.chat.modelReset, onClick = onReset)
                 .testTag("main-model-chip-reset"),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(EzerIcons.Close, stringResource(R.string.chat_model_reset), Modifier.size(12.dp), tint = c.ink3)
+            Icon(EzerIcons.Close, S.chat.modelReset, Modifier.size(12.dp), tint = c.ink3)
         }
     }
 }
@@ -73,17 +73,17 @@ fun MainModelSheet(
         onDismissRequest = onDismiss,
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp).testTag("main-model-sheet")) {
-            Text(stringResource(R.string.chat_model_sheet_title), Modifier.padding(horizontal = 16.dp), style = EzerType.BodyStrong, color = c.ink)
-            Text(stringResource(R.string.chat_model_sheet_note), Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = EzerType.Caption, color = c.ink3)
+            Text(S.chat.modelSheetTitle, Modifier.padding(horizontal = 16.dp), style = EzerType.BodyStrong, color = c.ink)
+            Text(S.chat.modelSheetNote, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = EzerType.Caption, color = c.ink3)
             if (ui.fallback) {
-                Text(stringResource(R.string.chat_model_unavailable), Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = EzerType.Caption, color = c.warn)
+                Text(S.chat.modelUnavailable, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = EzerType.Caption, color = c.warn)
             }
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 480.dp)) {
                 item(key = "follow") {
                     RadioRow(
-                        title = stringResource(R.string.chat_model_chip_follow),
-                        subtitle = ui.globalLabel?.let { stringResource(R.string.chat_model_follow_note, it) }
-                            ?: stringResource(R.string.chat_model_follow_none),
+                        title = S.chat.modelChipFollow,
+                        subtitle = ui.globalLabel?.let { S.chat.modelFollowNote(model = it) }
+                            ?: S.chat.modelFollowNone,
                         selected = ui.override == null,
                         first = true,
                         onClick = { onPick(null); onDismiss() },
@@ -94,14 +94,14 @@ fun MainModelSheet(
                         title = option.title,
                         subtitle = listOfNotNull(
                             option.subtitle,
-                            if (option.group) stringResource(R.string.chat_model_group_members, option.memberCount) else null,
+                            if (option.group) S.chat.modelGroupMembers(count = option.memberCount) else null,
                         ).joinToString(" · ").ifEmpty { null },
                         selected = option.choice == ui.override,
                         onClick = { onPick(option.choice); onDismiss() },
                     )
                 }
                 item(key = "more") {
-                    RadioRow(title = stringResource(R.string.chat_model_more), selected = false, onClick = { onMore(); onDismiss() })
+                    RadioRow(title = S.chat.modelMore, selected = false, onClick = { onMore(); onDismiss() })
                 }
             }
         }

@@ -83,6 +83,7 @@ class AndroidApplicationPlugin : Plugin<Project> {
             defaultConfig.targetSdk = 35
         }
         unitTests()
+        typedStrings()
     }
 }
 

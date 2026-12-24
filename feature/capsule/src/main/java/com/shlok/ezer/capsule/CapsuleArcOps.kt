@@ -144,7 +144,7 @@ private fun CapsuleController.statusRun(v: CapsuleView.Shown): CardRun? {
 
 internal fun CapsuleController.savedTasks(): List<RecommendedTask> {
     val store = com.shlok.ezer.settings.RecommendedTaskStore.of(context)
-    store.ensureLoaded(seed = { TaskUiCopy.recommendationSeeds() }, retired = { TaskUiCopy.retiredRecommendationSeeds(context.applicationContext) })
+    store.ensureLoaded(seed = { TaskUiCopy.recommendationSeeds() }, retired = { TaskUiCopy.RETIRED_SEEDS })
     return store.tasks.value
 }
 

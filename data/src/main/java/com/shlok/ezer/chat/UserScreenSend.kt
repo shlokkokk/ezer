@@ -3,12 +3,12 @@ package com.shlok.ezer.chat
 import com.shlok.ezer.diag.EzerLog
 import android.content.Context
 import android.widget.Toast
-import com.shlok.ezer.data.R
 import com.shlok.ezer.core.screen.user.CapturedScreen
 import com.shlok.ezer.core.screen.user.UserScreenMessage
-import com.shlok.ezer.i18n.tr
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
 
 object UserScreenSend {
     private const val TAG = "EzerUserScreenSend"
@@ -44,6 +44,6 @@ object UserScreenSend {
 
     private fun expired(context: Context, onExpired: () -> Unit) {
         onExpired()
-        Toast.makeText(context, tr(R.string.appaccess_share_expired), Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, S.data.appaccessShareExpired, Toast.LENGTH_SHORT).show()
     }
 }

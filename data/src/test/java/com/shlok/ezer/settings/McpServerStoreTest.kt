@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings
 
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.cap.mcp.McpCopy
 import com.shlok.ezer.core.cap.mcp.McpOAuthTokens
 import com.shlok.ezer.core.cap.mcp.McpPreset
@@ -8,8 +9,6 @@ import com.shlok.ezer.core.cap.mcp.McpStdioLauncher
 import com.shlok.ezer.core.cap.mcp.McpStdioProcess
 import com.shlok.ezer.core.run.ResourceScope
 import com.shlok.ezer.core.workspace.SandboxTree
-import com.shlok.ezer.i18n.ResFileTexts
-import com.shlok.ezer.i18n.UiText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -43,6 +42,8 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
 class McpServerStoreTest {
+    @get:Rule val strings = EnglishStrings()
+
     @get:Rule val tmp = TemporaryFolder()
 
     
@@ -54,16 +55,10 @@ class McpServerStoreTest {
     private fun store() = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient())
 
     @Test fun oauthCallbackPageUsesUiText() {
-        val prev = UiText.source
-        try {
-            UiText.source = ResFileTexts.english
-            val s = store()
-            assertTrue(s.oauthPage(true).contains("Sign-in complete. You can return to Ezer."))
-            assertTrue(s.oauthPage(false).contains("Sign-in failed. Return to Ezer and try again."))
-            assertFalse(Regex("[\\u4e00-\\u9fff]").containsMatchIn(s.oauthPage(true) + s.oauthPage(false)))
-        } finally {
-            UiText.source = prev
-        }
+        val s = store()
+        assertTrue(s.oauthPage(true).contains("Sign-in complete. You can return to Ezer."))
+        assertTrue(s.oauthPage(false).contains("Sign-in failed. Return to Ezer and try again."))
+        assertFalse(Regex("[\\u4e00-\\u9fff]").containsMatchIn(s.oauthPage(true) + s.oauthPage(false)))
     }
 
     @Test fun addsKeepsAndEncryptsToken() {

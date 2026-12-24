@@ -1,5 +1,6 @@
 package com.shlok.ezer.channel
 
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.run.ChannelInput
 import com.shlok.ezer.core.run.ChannelInputSink
 import com.shlok.ezer.core.run.ChannelPeer
@@ -14,7 +15,7 @@ import org.junit.Test
 
 class ChannelInboxTest {
     @get:Rule
-    val texts = com.shlok.ezer.i18n.EnglishTexts()
+    val texts = com.shlok.ezer.strings.EnglishStrings()
 
     private val peer = ChannelPeer("any", "owner", "thread")
     private val notices = mutableListOf<Delivery.Notice>()

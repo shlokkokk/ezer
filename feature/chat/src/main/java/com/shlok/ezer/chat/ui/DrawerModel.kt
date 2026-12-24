@@ -1,10 +1,6 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.chat.Project
-import com.shlok.ezer.i18n.trPlural
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -17,6 +13,9 @@ import java.time.DayOfWeek
 import java.time.Instant
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.chat
 
 data class DrawerConversation(
     val id: String?,
@@ -138,7 +137,7 @@ fun deskWorkLine(id: String?, byShown: Map<String, List<String>>, goal: (String)
     return when (kids.size) {
         0 -> null
         1 -> goal(kids[0])?.let(ChatCopy::plainTitle)?.ifBlank { null }
-        else -> tr(R.string.desk_pill_many, kids.size)
+        else -> S.chat.deskPillMany(count = kids.size)
     }
 }
 
@@ -164,12 +163,12 @@ fun drawerSections(
     val running = buildList {
         if (current.running) {
             val pid = projectOf(current.id)
-            add(DrawerConversation(current.id, current.title.ifBlank { tr(DesignR.string.chat_new) }, current.subtitle, true, true, true, time = timeOf(current.id), pinned = pinned(current.id), site = byId[current.id]?.page?.host, branch = byId[current.id]?.branchOf != null, archived = archived(current.id), saved = saved(current.id), projectId = pid, projectName = pid?.let(projectNames::get)))
+            add(DrawerConversation(current.id, current.title.ifBlank { S.design.chatNew }, current.subtitle, true, true, true, time = timeOf(current.id), pinned = pinned(current.id), site = byId[current.id]?.page?.host, branch = byId[current.id]?.branchOf != null, archived = archived(current.id), saved = saved(current.id), projectId = pid, projectName = pid?.let(projectNames::get)))
         }
         others.filter { it != current.id }.distinct().forEach { id ->
-            val title = (byId[id]?.title ?: otherTitle(id))?.let(ChatCopy::plainTitle)?.ifBlank { null } ?: tr(R.string.drawer_running_task)
+            val title = (byId[id]?.title ?: otherTitle(id))?.let(ChatCopy::plainTitle)?.ifBlank { null } ?: S.chat.drawerRunningTask
             val pid = projectOf(id)
-            add(DrawerConversation(id, title, otherSubtitle(id) ?: tr(DesignR.string.drawer_running), running = true, current = false, enabled = true, time = timeOf(id), pinned = pinned(id), site = byId[id]?.page?.host, branch = byId[id]?.branchOf != null, archived = archived(id), saved = saved(id), projectId = pid, projectName = pid?.let(projectNames::get)))
+            add(DrawerConversation(id, title, otherSubtitle(id) ?: S.design.drawerRunning, running = true, current = false, enabled = true, time = timeOf(id), pinned = pinned(id), site = byId[id]?.page?.host, branch = byId[id]?.branchOf != null, archived = archived(id), saved = saved(id), projectId = pid, projectName = pid?.let(projectNames::get)))
         }
     }
     val runningIds = running.mapNotNull { it.id }.toSet()
@@ -231,26 +230,24 @@ fun archiveGroups(
         if (group.isEmpty()) null else ArchiveGroup(period, group)
     }
 
-fun archivePeriodLabel(period: ArchivePeriod): String = tr(
-    when (period) {
-        ArchivePeriod.ThisWeek -> R.string.drawer_archive_this_week
-        ArchivePeriod.ThisMonth -> R.string.drawer_archive_this_month
-        ArchivePeriod.Earlier -> R.string.drawer_archive_earlier
-    }
-)
+fun archivePeriodLabel(period: ArchivePeriod): String = (when (period) {
+        ArchivePeriod.ThisWeek -> S.chat.drawerArchiveThisWeek
+        ArchivePeriod.ThisMonth -> S.chat.drawerArchiveThisMonth
+        ArchivePeriod.Earlier -> S.chat.drawerArchiveEarlier
+    })
 
 fun archivedAgo(at: Long, now: Long, zone: ZoneId = ZoneId.systemDefault()): String {
     val day = Instant.ofEpochMilli(at).atZone(zone).toLocalDate()
     val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
     val days = (today.toEpochDay() - day.toEpochDay()).coerceAtLeast(0L).toInt()
-    return if (days == 0) tr(R.string.drawer_archived_today)
-    else trPlural(R.plurals.drawer_archived_days_ago, days, days)
+    return if (days == 0) S.chat.drawerArchivedToday
+    else S.chat.drawerArchivedDaysAgo(days = days)
 }
 
 fun readiness(check: Prerequisites.Check): Pair<String, Boolean> = when {
-    !check.canStartTask -> tr(R.string.chat_cannot_start) to false
-    !check.phoneReady -> tr(R.string.drawer_phone_not_ready) to false
-    else -> tr(R.string.all_ready) to true
+    !check.canStartTask -> S.chat.cannotStart to false
+    !check.phoneReady -> S.chat.drawerPhoneNotReady to false
+    else -> S.chat.allReady to true
 }
 
 private const val MAX_RECENT = 50

@@ -1,9 +1,6 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.cap.web.KeptPage
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.chat.BranchCopyResult
 import com.shlok.ezer.chat.BranchWorkspace
 import com.shlok.ezer.chat.ConversationSettings
@@ -64,6 +61,9 @@ import com.shlok.ezer.files.ui.LibraryFileHandle
 import com.shlok.ezer.files.ui.LibraryMergeResult
 import com.shlok.ezer.files.ui.LibraryStaged
 import com.shlok.ezer.ui.ToolLabels
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.taskEngine
 
 class ChatViewModel(
     internal val scope: CoroutineScope,
@@ -221,7 +221,7 @@ class ChatViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                voiceFailed(tr(TaskR.string.task_error, e.message ?: e.javaClass.simpleName))
+                voiceFailed(S.taskEngine.error(reason = e.message ?: e.javaClass.simpleName))
             }
         }
     }
@@ -339,7 +339,7 @@ class ChatViewModel(
         all.filterValues { it.hasContent }.map { (id, draft) ->
             ConversationSummary(id,
                 ChatCopy.plainTitle(draft.input).takeIf { it.isNotBlank() }
-                    ?: draft.attachments.firstOrNull()?.name ?: tr(DesignR.string.chat_new), 0L,
+                    ?: draft.attachments.firstOrNull()?.name ?: S.design.chatNew, 0L,
                 projectId = session.projectFor(id) ?: draft.projectId)
         }
     }.stateIn(scope, SharingStarted.Eagerly, emptyList())

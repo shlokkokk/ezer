@@ -1,14 +1,10 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.feature.chat.R
 import com.shlok.ezer.contracts.MiniAppsAccess
-import com.shlok.ezer.i18n.tr
-import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import android.app.Activity
 import android.Manifest
 import android.content.ActivityNotFoundException
-import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -82,29 +78,31 @@ import com.shlok.ezer.core.miniapp.MiniAppPackage
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.EzerButton
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 
 object AttachCopy {
-    val ADD: String get() = tr(R.string.attach_add)
-    val CAMERA: String get() = tr(R.string.attach_camera)
-    val ALBUM: String get() = tr(R.string.attach_album)
-    val FILES: String get() = tr(R.string.attach_files)
-    val RECENT: String get() = tr(R.string.attach_recent)
-    val RECENT_PARTIAL: String get() = tr(R.string.attach_recent_partial)
-    val ALL: String get() = tr(R.string.attach_all)
-    val MORE: String get() = tr(R.string.attach_more)
-    val CHANGE: String get() = tr(R.string.attach_change)
-    val NO_PHOTOS: String get() = tr(R.string.attach_no_photos)
-    val NEED_ACCESS: String get() = tr(R.string.attach_need_access)
-    val GRANT: String get() = tr(R.string.attach_grant)
-    val GRANT_HINT: String get() = tr(R.string.attach_grant_hint)
-    val FULL: String get() = tr(R.string.attach_full, AttachTray.LIMIT)
-    val NO_CAMERA: String get() = tr(R.string.attach_no_camera)
-    val CAMERA_DENIED: String get() = tr(R.string.attach_camera_denied)
-    val GONE: String get() = tr(R.string.attach_gone)
-    val IMPORTING: String get() = tr(R.string.attach_importing)
+    val ADD: String get() = S.chat.attachAdd
+    val CAMERA: String get() = S.chat.attachCamera
+    val ALBUM: String get() = S.chat.attachAlbum
+    val FILES: String get() = S.chat.attachFiles
+    val RECENT: String get() = S.chat.attachRecent
+    val RECENT_PARTIAL: String get() = S.chat.attachRecentPartial
+    val ALL: String get() = S.chat.attachAll
+    val MORE: String get() = S.chat.attachMore
+    val CHANGE: String get() = S.chat.attachChange
+    val NO_PHOTOS: String get() = S.chat.attachNoPhotos
+    val NEED_ACCESS: String get() = S.chat.attachNeedAccess
+    val GRANT: String get() = S.chat.attachGrant
+    val GRANT_HINT: String get() = S.chat.attachGrantHint
+    val FULL: String get() = S.chat.attachFull(most = AttachTray.LIMIT)
+    val NO_CAMERA: String get() = S.chat.attachNoCamera
+    val CAMERA_DENIED: String get() = S.chat.attachCameraDenied
+    val GONE: String get() = S.chat.attachGone
+    val IMPORTING: String get() = S.chat.attachImporting
 
-    fun remove(name: String) = tr(R.string.attach_remove, name)
-    fun overLimit(n: Int) = tr(R.string.attach_over_limit, AttachTray.LIMIT, n)
+    fun remove(name: String) = S.chat.attachRemove(file = name)
+    fun overLimit(n: Int) = S.chat.attachOverLimit(most = AttachTray.LIMIT, extra = n)
 }
 
 internal class AttachLaunchers(
@@ -210,8 +208,8 @@ internal fun rememberAttachLaunchers(
 internal fun RecentCell(photo: PendingAttachment, order: Int?, onClick: () -> Unit, onPreview: (() -> Unit)? = null) {
     val c = EzerTheme.colors
     val thumb = rememberAttachImage(AttachImage.Picked(photo.uri), RECENT_PX)
-    val selectLabel = stringResource(if (order != null) R.string.attach_deselect else R.string.attach_select)
-    val previewLabel = stringResource(R.string.attach_view_large)
+    val selectLabel = (if (order != null) S.chat.attachDeselect else S.chat.attachSelect)
+    val previewLabel = S.chat.attachViewLarge
     val press = if (onPreview == null) {
         Modifier.clickable(onClickLabel = selectLabel, onClick = onClick)
     } else {
@@ -270,7 +268,7 @@ internal fun PendingTray(
             val workspaceImage = if (conversationId != null && path != null) AttachImage.Sent(conversationId, path) else null
             val openModifier = Modifier.clickable(
                 role = if (a.photo) Role.Image else Role.Button,
-                onClickLabel = stringResource(if (a.photo) R.string.attach_view_large else R.string.chat_open),
+                onClickLabel = (if (a.photo) S.chat.attachViewLarge else S.chat.open),
             ) {
                 if (onOpen != null) {
                     onOpen(a)
@@ -336,14 +334,14 @@ private fun ImportMiniApp(conversationId: String, f: AttachmentMessage.Item) {
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     EzerButton(
-        stringResource(R.string.miniapp_import_card),
+        S.chat.miniappImportCard,
         {
             busy = true
             scope.launch {
                 val bytes = AttachFiles.readSent(context, conversationId, f.path, MiniAppPackage.MAX_BYTES)
                 busy = false
                 if (bytes == null) {
-                    context.showNotice(R.string.miniapp_import_card_failed)
+                    context.showNotice(S.chat.miniappImportCardFailed)
                     return@launch
                 }
                 MiniAppsAccess.of(context).openImport(context, bytes)
@@ -378,7 +376,7 @@ private fun SentPhotos(photos: List<AttachmentMessage.Item>, conversationId: Str
         val ratio = thumb?.let { (it.width.toFloat() / it.height.coerceAtLeast(1)).coerceIn(0.56f, 1.8f) } ?: 0.75f
         Box(
             Modifier.testTag("sent-photo").width(minOf(SingleWidth, maxWidth)).aspectRatio(ratio).clip(GridPhotoShape).background(c.fill)
-                .clickable(role = Role.Image, onClickLabel = stringResource(R.string.attach_view_large)) { onOpen(p) },
+                .clickable(role = Role.Image, onClickLabel = S.chat.attachViewLarge) { onOpen(p) },
         ) {
             thumb?.let { Image(it, p.name, Modifier.matchParentSize(), contentScale = ContentScale.Crop) }
         }
@@ -394,7 +392,7 @@ private fun SentPhotos(photos: List<AttachmentMessage.Item>, conversationId: Str
                     val thumb = conversationId?.let { rememberAttachImage(AttachImage.Sent(it, p.path), px) }
                     Box(
                         Modifier.testTag("sent-photo").size(cell).background(c.fill)
-                            .clickable(role = Role.Image, onClickLabel = stringResource(R.string.attach_view_large)) { onOpen(p) },
+                            .clickable(role = Role.Image, onClickLabel = S.chat.attachViewLarge) { onOpen(p) },
                     ) {
                         thumb?.let { Image(it, p.name, Modifier.matchParentSize(), contentScale = ContentScale.Crop) }
                     }
@@ -421,7 +419,7 @@ internal fun GeneratedPhotos(photos: List<GeneratedPhoto>, conversationId: Strin
                     val thumb = rememberAttachImage(AttachImage.Sent(conversationId, p.path), px)
                     Box(
                         Modifier.testTag("generated-photo").size(cell).clip(GridPhotoShape).background(c.fill)
-                            .clickable(role = Role.Image, onClickLabel = stringResource(R.string.attach_view_large)) {
+                            .clickable(role = Role.Image, onClickLabel = S.chat.attachViewLarge) {
                                 scope.launch {
                                     if (!AttachFiles.openSent(context, conversationId, p.path)) {
                                         context.showNotice(AttachCopy.GONE)
@@ -441,7 +439,7 @@ internal fun GeneratedPhotos(photos: List<GeneratedPhoto>, conversationId: Strin
 private fun SentFileCard(f: AttachmentMessage.Item, maxWidth: Dp, onClick: () -> Unit) {    val c = EzerTheme.colors
     Row(
         Modifier.testTag("sent-file").widthIn(min = minOf(220.dp, maxWidth), max = maxWidth).cardSurface(c, FileCardShape).clip(FileCardShape)
-            .clickable(onClickLabel = stringResource(R.string.chat_open), role = Role.Button, onClick = onClick)
+            .clickable(onClickLabel = S.chat.open, role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),

@@ -1,5 +1,7 @@
 package com.shlok.ezer.task
 
+import com.shlok.ezer.strings.withLanguage
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.safety.guard.GuardCode
 import com.shlok.ezer.core.agent.ChainLink
 import com.shlok.ezer.core.agent.FailKind
@@ -7,17 +9,16 @@ import com.shlok.ezer.core.agent.FailureCode
 import com.shlok.ezer.core.agent.FailureTexts
 import com.shlok.ezer.core.agent.GuardWhy
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.i18n.ResFileTexts
-import com.shlok.ezer.i18n.UiText
-import com.shlok.ezer.i18n.UiTexts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import java.util.Locale
 
 class TaskFailureCopyTest {
-    private val folders = ResFileTexts.languages
+    @get:Rule val strings = EnglishStrings()
 
     
     private val samples: List<Pair<FailureCode, List<String>>> = listOf(
@@ -68,41 +69,25 @@ class TaskFailureCopyTest {
         FailureCode.Aborted to emptyList(),
     ) + GuardWhy.entries.map { FailureCode.GuardStop(GuardCode.SandboxLoop, it) to listOf("sandbox_loop") }
 
-    @Test fun everyFailureCodeHasTextWithItsArgumentsInEveryLanguage() {
-        val previous = UiText.source
-        try {
-            folders.forEach { (folder, locale) ->
-                UiText.source = ResFileTexts(folder, locale)
-                samples.forEach { (code, args) ->
-                    val text = failureText(code)
-                    assertTrue("$folder $code", text.isNotBlank())
-                    assertFalse("$folder $code: $text", Regex("""%\d*\$?[sd]""").containsMatchIn(text))
-                    args.map { a -> a.toLongOrNull()?.let { String.format(locale, "%d", it) } ?: a }
-                        .forEach { assertTrue("$folder $code lacks $it: $text", text.contains(it)) }
-                }
-            }
-        } finally {
-            UiText.source = previous
+    @Test fun everyFailureCodeHasTextWithItsArguments() {
+        samples.forEach { (code, args) ->
+            val text = failureText(code)
+            assertTrue("$code", text.isNotBlank())
+            assertFalse("$code: $text", Regex("""%\d*\$?[sd]|[{}]""").containsMatchIn(text))
+            args.forEach { assertTrue("$code lacks $it: $text", text.contains(it)) }
         }
     }
 
     @Test fun codedFailuresFollowTheSelectedLanguage() {
-        val previous = UiText.source
-        try {
-            val failure = FailureTexts.failed(FailureCode.ModelRateLimited, FailKind.Model)
-            UiText.source = object : UiTexts by ResFileTexts.english {
-                override fun string(id: Int, args: Array<out Any?>) = "[xx] " + ResFileTexts.english.string(id, args)
-            }
-            val other = localizeTaskFailure(failure) as TaskState.Failed
-            assertTrue(other.reason, other.reason.startsWith("[xx] "))
-            assertEquals(FailKind.Model, other.kind)
-            assertEquals(FailureCode.ModelRateLimited, other.code)
-            UiText.source = ResFileTexts.english
-            val step = localizeTaskFailure(FailureTexts.failed(FailureCode.StepLimit(12), FailKind.StepLimit)) as TaskState.Failed
-            assertEquals("Reached the 12-step limit; the task is not finished.", step.reason)
-        } finally {
-            UiText.source = previous
+        val failure = FailureTexts.failed(FailureCode.ModelRateLimited, FailKind.Model)
+        val other = withLanguage(Locale.FRENCH, mapOf("task_engine.model_rate_limited" to "[xx] slow down")) {
+            localizeTaskFailure(failure) as TaskState.Failed
         }
+        assertEquals("[xx] slow down", other.reason)
+        assertEquals(FailKind.Model, other.kind)
+        assertEquals(FailureCode.ModelRateLimited, other.code)
+        val step = localizeTaskFailure(FailureTexts.failed(FailureCode.StepLimit(12), FailKind.StepLimit)) as TaskState.Failed
+        assertEquals("Reached the 12-step limit; the task is not finished.", step.reason)
     }
 
     @Test fun unstructuredFailuresAndSuccessfulAnswersRemainUntouched() {

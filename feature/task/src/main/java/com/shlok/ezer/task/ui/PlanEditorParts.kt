@@ -32,9 +32,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.task.R
 import com.shlok.ezer.core.trigger.PlanValidation
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.EzerButton
@@ -48,6 +46,8 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 import java.util.Locale
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.task
 
 internal sealed interface TimeTarget {
     data class FirstRun(val date: LocalDate) : TimeTarget
@@ -119,20 +119,20 @@ internal fun QuickTimeChips(zone: ZoneId, use24Hour: Boolean, locale: Locale, on
     val morning = LocalTime.of(9, 0)
     val showTonight = now().toLocalTime().isBefore(tonight)
     ChipRow {
-        Chip(tr(R.string.plans_quick_in, formatDuration(15 * 60_000L, locale)), tag = "plan-quick-15m") {
+        Chip(S.task.plansQuickIn(time = formatDuration(15 * 60_000L, locale)), tag = "plan-quick-15m") {
             onPick(now().plusMinutes(15).toLocalDateTime())
         }
-        Chip(tr(R.string.plans_quick_in, formatDuration(60 * 60_000L, locale)), tag = "plan-quick-1h") {
+        Chip(S.task.plansQuickIn(time = formatDuration(60 * 60_000L, locale)), tag = "plan-quick-1h") {
             onPick(now().plusHours(1).toLocalDateTime())
         }
         if (showTonight) {
-            Chip(tr(R.string.plans_quick_tonight, ClockFormat.formatTime(tonight, use24Hour, locale)), tag = "plan-quick-tonight") {
+            Chip(S.task.plansQuickTonight(time = ClockFormat.formatTime(tonight, use24Hour, locale)), tag = "plan-quick-tonight") {
                 val at = now()
                 val day = if (at.toLocalTime().isBefore(tonight)) at.toLocalDate() else at.toLocalDate().plusDays(1)
                 onPick(day.atTime(tonight))
             }
         }
-        Chip(tr(R.string.plans_quick_tomorrow_morning, ClockFormat.formatTime(morning, use24Hour, locale)), tag = "plan-quick-tomorrow") {
+        Chip(S.task.plansQuickTomorrowMorning(time = ClockFormat.formatTime(morning, use24Hour, locale)), tag = "plan-quick-tomorrow") {
             onPick(now().toLocalDate().plusDays(1).atTime(morning))
         }
     }
@@ -171,12 +171,12 @@ internal fun ClockChips(
                     Modifier.fillMaxHeight().width(48.dp).clickable(role = Role.Button) { onRemove(index) }
                         .testTag("plan-editor-clock-remove-$index"),
                     contentAlignment = Alignment.Center,
-                ) { Icon(EzerIcons.Close, tr(R.string.plans_remove_time), Modifier.size(14.dp), tint = c.ink3) }
+                ) { Icon(EzerIcons.Close, S.task.plansRemoveTime, Modifier.size(14.dp), tint = c.ink3) }
             }
         }
         Box(Modifier.height(48.dp), contentAlignment = Alignment.Center) {
             EzerButton(
-                "+ " + tr(R.string.plans_add_time),
+                "+ " + S.task.plansAddTime,
                 onAdd,
                 modifier = Modifier.testTag("plan-editor-clock-add"),
                 kind = ButtonKind.Tonal,
@@ -187,18 +187,18 @@ internal fun ClockChips(
 }
 
 @Composable
-internal fun planValidationText(reason: PlanValidation): String = tr(when (reason) {
-    PlanValidation.MissingContent -> R.string.plans_error_content
-    PlanValidation.ContentTooLong -> R.string.plans_error_content_long
-    PlanValidation.ConditionTooLong -> R.string.plans_error_condition_long
-    PlanValidation.ReminderWithCondition -> R.string.plans_error_reminder_condition
-    PlanValidation.InvalidFirstTime -> R.string.plans_error_time
-    PlanValidation.TimeNotFuture -> R.string.plans_need_future
-    PlanValidation.InvalidInterval -> R.string.plans_error_interval
-    PlanValidation.InvalidClock -> R.string.plans_error_clock
-    PlanValidation.InvalidZone -> R.string.plans_error_zone
-    PlanValidation.InvalidWeekdays -> R.string.plans_error_weekdays
-    PlanValidation.InvalidCooldown -> R.string.plans_error_cooldown
-    PlanValidation.InvalidExecutionWindow -> R.string.plans_error_window
-    PlanValidation.InvalidCallNumber -> R.string.plans_preauth_call_invalid
+internal fun planValidationText(reason: PlanValidation): String = (when (reason) {
+    PlanValidation.MissingContent -> S.task.plansErrorContent
+    PlanValidation.ContentTooLong -> S.task.plansErrorContentLong
+    PlanValidation.ConditionTooLong -> S.task.plansErrorConditionLong
+    PlanValidation.ReminderWithCondition -> S.task.plansErrorReminderCondition
+    PlanValidation.InvalidFirstTime -> S.task.plansErrorTime
+    PlanValidation.TimeNotFuture -> S.task.plansNeedFuture
+    PlanValidation.InvalidInterval -> S.task.plansErrorInterval
+    PlanValidation.InvalidClock -> S.task.plansErrorClock
+    PlanValidation.InvalidZone -> S.task.plansErrorZone
+    PlanValidation.InvalidWeekdays -> S.task.plansErrorWeekdays
+    PlanValidation.InvalidCooldown -> S.task.plansErrorCooldown
+    PlanValidation.InvalidExecutionWindow -> S.task.plansErrorWindow
+    PlanValidation.InvalidCallNumber -> S.task.plansPreauthCallInvalid
 })

@@ -28,12 +28,10 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.EnglishUi
-import com.shlok.ezer.feature.settings.R as SettingsR
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.ListedModel
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.model.OpenAiServiceTier
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.AesGcmKeyCipher
 import com.shlok.ezer.settings.BaseUrlUpdate
 import com.shlok.ezer.settings.ModelContextSettings
@@ -58,9 +56,10 @@ import org.junit.runner.RunWith
 import com.shlok.ezer.settings.ui.UsageCopy
 import com.shlok.ezer.setup.ui.WelcomeCopy
 import com.shlok.ezer.setup.ui.WelcomeScreen
-import com.shlok.ezer.ui.appString
 import com.shlok.ezer.ui.awaitOne
 import com.shlok.ezer.voice.ui.VoiceModelContent
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.settings
 
 @RunWith(AndroidJUnit4::class)
 class ModelSetupScreenTest {
@@ -461,7 +460,7 @@ class ModelSetupScreenTest {
         val model = main.model
         val action = compose.onNodeWithTag("provider-retest-$model").performScrollTo()
         action.performClick()
-        compose.awaitOne(appString(SettingsR.string.models_retest_confirm_title), inDialog = true).assertIsDisplayed()
+        compose.awaitOne(S.settings.modelsRetestConfirmTitle, inDialog = true).assertIsDisplayed()
         compose.onNode(hasText(model, substring = true) and hasAnyAncestor(isDialog())).assertIsDisplayed()
         assertTrue(tested.isEmpty())
         compose.awaitOne(ModelSetupCopy.CANCEL, inDialog = true).performClick()
@@ -650,12 +649,12 @@ class ModelSetupScreenTest {
 
         compose.onNodeWithTag("provider-url-input").performTextReplacement("http://")
         compose.onNodeWithTag("provider-url-save").assertIsNotEnabled()
-        compose.onNode(hasText(appString(SettingsR.string.provider_url_invalid)) and hasAnyAncestor(isDialog())).assertIsDisplayed()
+        compose.onNode(hasText(S.settings.providerUrlInvalid) and hasAnyAncestor(isDialog())).assertIsDisplayed()
 
         outcome = BaseUrlUpdate.Duplicate
         compose.onNodeWithTag("provider-url-input").performTextReplacement("http://192.168.1.20:11434/v1")
         compose.onNodeWithTag("provider-url-save").assertIsEnabled().performClick()
-        compose.onNode(hasText(appString(SettingsR.string.provider_url_duplicate)) and hasAnyAncestor(isDialog())).assertIsDisplayed()
+        compose.onNode(hasText(S.settings.providerUrlDuplicate) and hasAnyAncestor(isDialog())).assertIsDisplayed()
         compose.onNodeWithTag("provider-url-input").assertIsDisplayed()
 
         outcome = BaseUrlUpdate.Updated

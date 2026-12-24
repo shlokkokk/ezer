@@ -1,0 +1,163 @@
+assistant_hint:
+  text: "Ask Ezer…"
+assistant_this_screen:
+  text: "this screen"
+assistant_screen_reading:
+  text: "Reading the screen…"
+assistant_screen_of:
+  text: "The {app} screen will be sent"
+  args: { app: text }
+assistant_screen_dropped:
+  text: "The {app} screen won’t be sent"
+  args: { app: text }
+assistant_screen_blocked:
+  text: "Can’t see the {app} screen"
+  args: { app: text }
+assistant_screen_remove:
+  text: "Don’t send"
+assistant_screen_add:
+  text: "Send screen"
+assistant_share_blocked:
+  text: "{app} isn’t shared with Ezer yet"
+  args: { app: text }
+assistant_mic:
+  text: "Hold to talk, tap to dictate"
+assistant_role_title:
+  text: "Default digital assistant"
+assistant_role_on:
+  text: "Long-press the power or home button to call Ezer with the current screen"
+assistant_role_off:
+  text: "Set Ezer as the default digital assistant to call it with a long press, no capsule needed"
+assistant_role_held:
+  text: "On"
+assistant_role_not_held:
+  text: "Off"
+assistant_role_set_now:
+  text: "Set it with the built-in helper"
+assistant_role_set_failed:
+  text: "Couldn’t set it. Choose Ezer in system settings instead."
+voicecall_standard_title:
+  text: "Choose how Ezer listens and speaks"
+voicecall_standard_body:
+  text: "Voice calls listen → think → speak: a service's recognition model hears you, your chat model answers, and a speech model reads the answer aloud."
+voicecall_see_task_page:
+  text: "Needs you. Open the task page"
+voicecall_task_running:
+  text: "Working on it"
+voicecall_task_done:
+  text: "Done"
+voicecall_task_open:
+  text: "View how it is going"
+voicecall_task_screen:
+  text: "View screen"
+voicecall_screen_close:
+  text: "Close screen"
+voicecall_task_failed:
+  text: "Could not finish it"
+voicecall_task_cancelled:
+  text: "Cancelled"
+voicecall_notification_channel:
+  text: "Voice call"
+voicecall_notification_ongoing:
+  text: "Voice call in progress"
+voicecall_hangup:
+  text: "Hang up"
+voicecall_greeting:
+  text: "Hi, I'm listening. Go ahead."
+voicecall_collapse:
+  text: "Collapse"
+voicecall_status_connecting:
+  text: "Connecting…"
+voicecall_status_mic_check:
+  text: "Checking the microphone…"
+voicecall_status_active:
+  text: "Connected"
+voicecall_ended_hangup:
+  text: "Call ended"
+voicecall_ended_notification:
+  text: "Ended from the notification"
+voicecall_ended_incoming:
+  text: "A phone call came in, so the call ended"
+voicecall_ended_idle:
+  text: "No activity for {minutes} min, so the call ended"
+  args: { minutes: number }
+voicecall_idle_line:
+  text: "Still there? If I don't hear anything, I'll hang up."
+voicecall_ended_background:
+  text: "Return to Ezer to continue"
+voicecall_error_auth:
+  text: "The voice credentials were rejected. Check the setup"
+voicecall_error_timeout:
+  text: "Connection timed out. Try again"
+voicecall_error_disconnected:
+  text: "The connection dropped"
+voicecall_error_rate_limited:
+  text: "Too many requests. Try again shortly"
+voicecall_error_provider:
+  text: "The voice service ran into an error"
+voicecall_error_mic_silent:
+  text: "No sound from the microphone"
+voicecall_error_audio_focus:
+  text: "Another app is using the audio channel"
+voicecall_error_playback:
+  text: "Playback failed"
+voicecall_error_busy:
+  text: "A phone call is in progress. Try again after it ends"
+voicecall_retry:
+  text: "Retry"
+voicecall_input_hint:
+  text: "Type, or just talk"
+voicecall_speaker:
+  text: "Speaker"
+voicecall_mic_needed_title:
+  text: "Voice chat needs the microphone"
+voicecall_mic_needed_body:
+  text: "Hearing you and letting you interrupt needs the microphone. The call starts only after you allow it."
+voicecall_mic_denied_body:
+  text: "It was denied before, so the phone won't ask again. Turn on the microphone on Ezer's permission page in system settings."
+voicecall_mic_allow:
+  text: "Allow microphone"
+voicecall_setup_title:
+  text: "Set up realtime voice first"
+voicecall_setup_body:
+  text: "Voice chat runs on the realtime voice service (the same setup as AI calls). Add credentials to start."
+voicecall_go_setup:
+  text: "Set up"
+voicecall_protocol_title:
+  text: "Voice chat needs a compatible setup"
+voicecall_protocol_body:
+  text: "Voice chat only runs on a duplex realtime voice setup. The selected one uses a different protocol. Add a compatible setup to start."
+voicecall_title:
+  text: "On a call with Ezer"
+voicecall_status_listening:
+  text: "Listening"
+voicecall_status_thinking:
+  text: "Thinking…"
+voicecall_status_speaking:
+  text: "Ezer is talking"
+voicecall_status_working:
+  text: "Working on it · keep talking"
+voicecall_status_muted:
+  text: "Muted"
+voicecall_mute:
+  text: "Mute"
+voicecall_unmute:
+  text: "Unmute"
+voicecall_keyboard:
+  text: "Type"
+voicecall_connected_at:
+  text: "Connected · {time}"
+  args: { time: text }
+voicecall_ended_after:
+  text: "{status} · {clock}"
+  args: { status: text, clock: text }
+voicecall_back_to_chat:
+  text: "Back to chat"
+voicecall_desk_report:
+  text: "About {title}: {result}"
+  args: { title: text, result: text }
+voicecall_bar:
+  text: "On a call · back to the call"
+voicecall_last_call:
+  text: "Last call · {time}"
+  args: { time: text }

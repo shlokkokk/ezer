@@ -45,8 +45,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.shlok.ezer.feature.task.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.trigger.ConditionNotify
 import com.shlok.ezer.core.trigger.PlanDraft
 import com.shlok.ezer.core.trigger.PlanExecutionWindow
@@ -62,7 +60,6 @@ import com.shlok.ezer.core.trigger.parsePlanEditorTime
 import com.shlok.ezer.core.trigger.planClockEntries
 import com.shlok.ezer.core.trigger.toPlanDraft
 import com.shlok.ezer.core.trigger.upcoming
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.uiLocale
 import com.shlok.ezer.settings.DeviceAccessSettings
 import com.shlok.ezer.ui.components.ButtonKind
@@ -92,6 +89,9 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.TextStyle
 import java.util.UUID
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.task
 
 /** Full-screen schedule editor shared by new, copied, and edited plans. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -148,7 +148,7 @@ fun PlanEditorDialog(
                 TimeTarget.WindowStart -> runCatching { LocalTime.parse(draft.windowStart.trim()) }.getOrNull() ?: LocalTime.of(22, 0)
                 TimeTarget.WindowEnd -> runCatching { LocalTime.parse(draft.windowEnd.trim()) }.getOrNull() ?: LocalTime.of(2, 0)
             },
-            title = tr(R.string.plans_pick_time),
+            title = S.task.plansPickTime,
             use24Hour = use24Hour,
             onDismiss = { pickingTime = null },
             onPicked = { time ->
@@ -179,10 +179,10 @@ fun PlanEditorDialog(
         )
     }
 
-    val titleRes = when {
-        original != null -> R.string.plans_edit_title
-        initialDraft != null -> R.string.plans_copy
-        else -> R.string.plans_create_title
+    val title = when {
+        original != null -> S.task.plansEditTitle
+        initialDraft != null -> S.task.plansCopy
+        else -> S.task.plansCreateTitle
     }
 
     Dialog(
@@ -192,13 +192,13 @@ fun PlanEditorDialog(
         PageBackground {
             Column(Modifier.fillMaxSize().imePadding()) {
                 TopBar(
-                    title = tr(titleRes),
+                    title = title,
                     left = EzerIcons.Close,
                     onLeft = onDismiss,
-                    leftLabel = tr(DesignR.string.cancel),
+                    leftLabel = S.design.cancel,
                     right = {
                         EzerButton(
-                            tr(DesignR.string.save),
+                            S.design.save,
                             onClick = {
                                 val saved = runCatching {
                                     editedTrigger(draft, original, newId, newThreadId, System.currentTimeMillis())
@@ -221,7 +221,7 @@ fun PlanEditorDialog(
                     ) {
                         Spacer(Modifier.height(EzerSpace.S8))
                         SegmentedControl(
-                            listOf(tr(R.string.plans_task_mode), tr(R.string.plans_reminder_mode)),
+                            listOf(S.task.plansTaskMode, S.task.plansReminderMode),
                             if (draft.reminder) 1 else 0,
                             onSelect = { selected ->
                                 val isReminder = selected == 1
@@ -241,22 +241,22 @@ fun PlanEditorDialog(
                                     value = draft.content,
                                     onValueChange = { draft = draft.copy(content = it) },
                                     modifier = Modifier.fillMaxWidth().testTag("plan-editor-content").keepsKeyboard(),
-                                    label = { Text(tr(if (draft.reminder) R.string.plans_content_reminder else R.string.plans_content_task)) },
+                                    label = { Text(if (draft.reminder) S.task.plansContentReminder else S.task.plansContentTask) },
                                     minLines = 2,
                                     maxLines = 5,
                                 )
                             }
                         }
 
-                        GroupLabel(tr(R.string.plans_time))
+                        GroupLabel(S.task.plansTime)
                         GroupCard {
                             Column(Modifier.padding(14.dp)) {
                                 SegmentedControl(
                                     listOf(
-                                        tr(R.string.plans_once),
-                                        tr(R.string.plans_repeat_interval),
-                                        tr(R.string.plans_every_day),
-                                        tr(R.string.plans_repeat_weekly),
+                                        S.task.plansOnce,
+                                        S.task.plansRepeatInterval,
+                                        S.task.plansEveryDay,
+                                        S.task.plansRepeatWeekly,
                                     ),
                                     draft.repeat.ordinal,
                                     onSelect = { selected ->
@@ -279,12 +279,12 @@ fun PlanEditorDialog(
                                     ) {
                                         PickerTapTile(
                                             icon = EzerIcons.Calendar,
-                                            label = tr(R.string.plans_date),
+                                            label = S.task.plansDate,
                                             value = PlanTimeFormat.formatFriendlyDate(
                                                 parsedFirst.toLocalDate(),
                                                 todayInZone,
-                                                tr(R.string.plans_today),
-                                                tr(R.string.plans_tomorrow),
+                                                S.task.plansToday,
+                                                S.task.plansTomorrow,
                                                 locale,
                                             ),
                                             tag = "plan-editor-first-date-pick",
@@ -293,7 +293,7 @@ fun PlanEditorDialog(
                                         )
                                         PickerTapTile(
                                             icon = EzerIcons.Clock,
-                                            label = tr(R.string.plans_time),
+                                            label = S.task.plansTime,
                                             value = ClockFormat.formatTime(parsedFirst.toLocalTime(), use24Hour, locale),
                                             tag = "plan-editor-first-time-pick",
                                             modifier = Modifier.weight(1f),
@@ -321,7 +321,7 @@ fun PlanEditorDialog(
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                         ) {
                                             Text(
-                                                tr(R.string.plans_time_past_hint),
+                                                S.task.plansTimePastHint,
                                                 style = EzerType.Caption,
                                                 color = EzerTheme.colors.warn,
                                                 modifier = Modifier.weight(1f),
@@ -332,7 +332,7 @@ fun PlanEditorDialog(
                                                     val tomorrow = LocalDateTime.of(todayInZone.plusDays(1), parsedFirst.toLocalTime())
                                                     draft = draft.copy(firstAt = formatPlanEditorTime(tomorrow))
                                                 },
-                                            ) { Text(tr(R.string.plans_use_tomorrow)) }
+                                            ) { Text(S.task.plansUseTomorrow) }
                                         }
                                     }
                                 }
@@ -353,7 +353,7 @@ fun PlanEditorDialog(
                                         value = draft.intervalMinutes,
                                         onValueChange = { draft = draft.copy(intervalMinutes = it) },
                                         modifier = Modifier.fillMaxWidth().testTag("plan-editor-interval-minutes").keepsKeyboard(),
-                                        label = { Text(tr(R.string.plans_interval_minutes)) },
+                                        label = { Text(S.task.plansIntervalMinutes) },
                                         singleLine = true,
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                     )
@@ -390,11 +390,11 @@ fun PlanEditorDialog(
                                     }
                                     ChipRow {
                                         listOf(
-                                            R.string.plans_every_day to setOf(1, 2, 3, 4, 5, 6, 7),
-                                            R.string.plans_weekdays_workdays to setOf(1, 2, 3, 4, 5),
-                                            R.string.plans_weekdays_weekends to setOf(6, 7),
+                                            S.task.plansEveryDay to setOf(1, 2, 3, 4, 5, 6, 7),
+                                            S.task.plansWeekdaysWorkdays to setOf(1, 2, 3, 4, 5),
+                                            S.task.plansWeekdaysWeekends to setOf(6, 7),
                                         ).forEach { (label, days) ->
-                                            Chip(tr(label), selected = draft.weekdays == days) { draft = draft.copy(weekdays = days) }
+                                            Chip(label, selected = draft.weekdays == days) { draft = draft.copy(weekdays = days) }
                                         }
                                     }
                                 }
@@ -404,9 +404,9 @@ fun PlanEditorDialog(
                         preview?.let { plan ->
                             upcoming(plan, nowMs, 1).firstOrNull()?.let { firstAtMs ->
                                 val firstZdt = Instant.ofEpochMilli(firstAtMs).atZone(pickerZone)
-                                val friendly = "${PlanTimeFormat.formatFriendlyDate(firstZdt.toLocalDate(), todayInZone, tr(R.string.plans_today), tr(R.string.plans_tomorrow), locale)} ${ClockFormat.formatTime(firstZdt.toLocalTime(), use24Hour, locale)}"
+                                val friendly = "${PlanTimeFormat.formatFriendlyDate(firstZdt.toLocalDate(), todayInZone, S.task.plansToday, S.task.plansTomorrow, locale)} ${ClockFormat.formatTime(firstZdt.toLocalTime(), use24Hour, locale)}"
                                 Text(
-                                    tr(R.string.plans_next_in, friendly, formatDuration(firstAtMs - nowMs, locale)),
+                                    S.task.plansNextIn(time = friendly, left = formatDuration(firstAtMs - nowMs, locale)),
                                     Modifier.padding(start = 16.dp, top = 2.dp, bottom = 10.dp).testTag("plan-editor-next"),
                                     style = EzerType.Caption,
                                     color = EzerTheme.colors.ink2,
@@ -422,8 +422,8 @@ fun PlanEditorDialog(
                         GroupCard {
                             ListRow(
                                 icon = null,
-                                title = tr(R.string.plans_more_options),
-                                subtitle = if (moreOpen) null else tr(if (draft.reminder) R.string.plans_more_sub_reminder else R.string.plans_more_sub),
+                                title = S.task.plansMoreOptions,
+                                subtitle = if (moreOpen) null else (if (draft.reminder) S.task.plansMoreSubReminder else S.task.plansMoreSub),
                                 first = true,
                                 onClick = { moreOpen = !moreOpen },
                                 modifier = Modifier.testTag("plan-editor-more"),
@@ -435,8 +435,8 @@ fun PlanEditorDialog(
                                 }
                                 ListRow(
                                     icon = null,
-                                    title = tr(R.string.plans_smart_condition),
-                                    subtitle = tr(R.string.plans_condition_placeholder),
+                                    title = S.task.plansSmartCondition,
+                                    subtitle = S.task.plansConditionPlaceholder,
                                     onClick = { onConditionChange(!conditionExpanded) },
                                 ) {
                                     EzerSwitch(
@@ -451,15 +451,15 @@ fun PlanEditorDialog(
                                             value = draft.condition,
                                             onValueChange = { draft = draft.copy(condition = it) },
                                             modifier = Modifier.fillMaxWidth().testTag("plan-editor-condition").keepsKeyboard(),
-                                            label = { Text(tr(R.string.plans_condition_optional)) },
-                                            placeholder = { Text(tr(R.string.plans_condition_placeholder)) },
+                                            label = { Text(S.task.plansConditionOptional) },
+                                            placeholder = { Text(S.task.plansConditionPlaceholder) },
                                             minLines = 2,
                                             maxLines = 4,
                                         )
                                         if (draft.condition.isNotBlank()) {
                                             Spacer(Modifier.height(10.dp))
                                             SegmentedControl(
-                                                listOf(tr(R.string.plans_notify_change), tr(R.string.plans_notify_each)),
+                                                listOf(S.task.plansNotifyChange, S.task.plansNotifyEach),
                                                 if (draft.notifyWhen == ConditionNotify.BecomesMet) 0 else 1,
                                                 onSelect = {
                                                     draft = draft.copy(
@@ -473,7 +473,7 @@ fun PlanEditorDialog(
                                                 value = draft.cooldownMinutes,
                                                 onValueChange = { draft = draft.copy(cooldownMinutes = it) },
                                                 modifier = Modifier.fillMaxWidth().testTag("plan-editor-cooldown").keepsKeyboard(),
-                                                label = { Text(tr(R.string.plans_cooldown_minutes)) },
+                                                label = { Text(S.task.plansCooldownMinutes) },
                                                 singleLine = true,
                                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                             )
@@ -486,14 +486,14 @@ fun PlanEditorDialog(
                                     PlanExecutionWindow.DeepSeekOffPeak.takeIf { legacyOffPeak },
                                     PlanExecutionWindow.Custom,
                                 )
-                                ListRow(icon = null, title = tr(R.string.plans_execution_window))
+                                ListRow(icon = null, title = S.task.plansExecutionWindow)
                                 Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp)) {
                                     SegmentedControl(
                                         windows.map {
-                                            tr(when (it) {
-                                                PlanExecutionWindow.Anytime -> R.string.plans_window_anytime
-                                                PlanExecutionWindow.DeepSeekOffPeak -> R.string.plans_window_off_peak
-                                                PlanExecutionWindow.Custom -> R.string.plans_window_custom
+                                            (when (it) {
+                                                PlanExecutionWindow.Anytime -> S.task.plansWindowAnytime
+                                                PlanExecutionWindow.DeepSeekOffPeak -> S.task.plansWindowOffPeak
+                                                PlanExecutionWindow.Custom -> S.task.plansWindowCustom
                                             })
                                         },
                                         windows.indexOf(draft.executionWindow),
@@ -511,18 +511,18 @@ fun PlanEditorDialog(
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                             fun clockText(text: String) = runCatching { ClockFormat.formatTime(LocalTime.parse(text.trim()), use24Hour, locale) }.getOrDefault(text)
                                             PickerTapTile(
-                                                icon = EzerIcons.Clock, label = tr(R.string.plans_window_from), value = clockText(draft.windowStart),
+                                                icon = EzerIcons.Clock, label = S.task.plansWindowFrom, value = clockText(draft.windowStart),
                                                 tag = "plan-editor-window-start-pick", modifier = Modifier.weight(1f),
                                                 onClick = { pickingTime = TimeTarget.WindowStart },
                                             )
                                             PickerTapTile(
-                                                icon = EzerIcons.Clock, label = tr(R.string.plans_window_to), value = clockText(draft.windowEnd),
+                                                icon = EzerIcons.Clock, label = S.task.plansWindowTo, value = clockText(draft.windowEnd),
                                                 tag = "plan-editor-window-end-pick", modifier = Modifier.weight(1f),
                                                 onClick = { pickingTime = TimeTarget.WindowEnd },
                                             )
                                         }
                                         Spacer(Modifier.height(6.dp))
-                                        Text(tr(R.string.plans_window_custom_hint, draft.executionZone), style = EzerType.Caption, color = EzerTheme.colors.ink3)
+                                        Text(S.task.plansWindowCustomHint(executionZone = draft.executionZone), style = EzerType.Caption, color = EzerTheme.colors.ink3)
                                     }
                                 }
                             }
@@ -530,15 +530,15 @@ fun PlanEditorDialog(
                                 val zoneLabel = remember(pickerZone.id, locale) { zoneSummary(pickerZone.id, locale) }
                                 ListRow(
                                     icon = null,
-                                    title = tr(R.string.plans_timezone),
+                                    title = S.task.plansTimezone,
                                     subtitle = zoneLabel,
                                     onClick = { pickingZone = true },
                                     modifier = Modifier.testTag("plan-editor-zone"),
                                 ) { RowChevron() }
                                 ListRow(
                                     icon = null,
-                                    title = tr(R.string.plans_when_idle),
-                                    subtitle = tr(R.string.plans_when_idle_sub),
+                                    title = S.task.plansWhenIdle,
+                                    subtitle = S.task.plansWhenIdleSub,
                                     onClick = { draft = draft.copy(whenIdle = !draft.whenIdle) },
                                 ) {
                                     EzerSwitch(draft.whenIdle, { draft = draft.copy(whenIdle = it) }, Modifier.testTag("plan-editor-idle"))
@@ -547,8 +547,8 @@ fun PlanEditorDialog(
                             if (moreOpen && !draft.reminder) {
                                 ListRow(
                                     icon = null,
-                                    title = tr(R.string.plans_preauth_call_title),
-                                    subtitle = tr(R.string.plans_preauth_call_sub),
+                                    title = S.task.plansPreauthCallTitle,
+                                    subtitle = S.task.plansPreauthCallSub,
                                     onClick = {
                                         callPreauthExpanded = !callPreauthExpanded
                                         if (!callPreauthExpanded) draft = draft.copy(preauthorizedCallNumber = "")
@@ -566,23 +566,23 @@ fun PlanEditorDialog(
                                 if (callPreauthExpanded) {
                                     HorizontalDivider()
                                     InputRow(
-                                        label = tr(R.string.plans_preauth_call_number),
+                                        label = S.task.plansPreauthCallNumber,
                                         value = draft.preauthorizedCallNumber,
                                         onChange = { draft = draft.copy(preauthorizedCallNumber = it.take(32)) },
-                                        placeholder = tr(R.string.plans_preauth_call_number_hint),
+                                        placeholder = S.task.plansPreauthCallNumberHint,
                                         keyboard = KeyboardType.Phone,
                                         modifier = Modifier.testTag("plan-editor-preauth-call-number"),
                                     )
                                 }
                             }
                         }
-                        if (moreOpen && !draft.reminder && callPreauthExpanded) FooterNote(tr(R.string.plans_preauth_call_foot))
+                        if (moreOpen && !draft.reminder && callPreauthExpanded) FooterNote(S.task.plansPreauthCallFoot)
 
                         if (attempted && preview == null) {
                             val reason = (candidate.exceptionOrNull() as? PlanValidationException)?.reason
                             Spacer(Modifier.height(EzerSpace.S8))
                             Text(
-                                reason?.let { planValidationText(it) } ?: tr(DesignR.string.op_failed),
+                                reason?.let { planValidationText(it) } ?: S.design.opFailed,
                                 Modifier.testTag("plan-editor-error"),
                                 style = EzerType.Caption,
                                 color = EzerTheme.colors.bad,

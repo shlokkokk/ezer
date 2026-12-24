@@ -12,14 +12,14 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import com.shlok.ezer.feature.task.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.settings.TaskTemplate
 import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.task
 
 /** Filling a task is local draft editing. The stored template and execution service stay untouched. */
 @Composable
@@ -42,7 +42,7 @@ fun TaskFillDialog(title: String, prompt: String, onDismiss: () -> Unit, onFill:
                     )
                 }
                 if (fields.size > TaskTemplate.MAX_FIELDS) Text(
-                    stringResource(DesignR.string.task_fields_too_many, TaskTemplate.MAX_FIELDS), color = EzerTheme.colors.bad,
+                    S.design.taskFieldsTooMany(most = TaskTemplate.MAX_FIELDS), color = EzerTheme.colors.bad,
                 )
             }
         },
@@ -50,10 +50,10 @@ fun TaskFillDialog(title: String, prompt: String, onDismiss: () -> Unit, onFill:
             TextButton({
                 TaskTemplate.render(prompt, visibleFields.zip(values).toMap())?.let(onFill)
             }, enabled = complete, modifier = Modifier.testTag("task-fill-apply")) {
-                Text(stringResource(R.string.task_fill_apply))
+                Text(S.task.fillApply)
             }
         },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
+        dismissButton = { TextButton(onDismiss) { Text(S.design.cancel) } },
         properties = DialogProperties(dismissOnClickOutside = false),
     )
 }

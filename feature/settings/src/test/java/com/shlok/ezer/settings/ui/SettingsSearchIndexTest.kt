@@ -1,11 +1,11 @@
 package com.shlok.ezer.settings.ui
 
-import com.shlok.ezer.feature.settings.R as SettingsR
-import com.shlok.ezer.i18n.ResFileTexts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.settings
 
 class SettingsSearchIndexTest {
     private val entries = SettingsSearchIndex.entries
@@ -62,26 +62,23 @@ class SettingsSearchIndexTest {
 
     
     @Test
-    fun everyEntryIsFoundByItsLocalizedTitleInEveryLanguage() {
-        for ((folder, locale) in LANGUAGES) {
-            val texts = ResFileTexts(folder, locale)
-            val items = SettingsSearchIndex.resolve(entries) { texts.string(it, emptyArray()) }
-            for (item in items) {
-                assertTrue("$folder ${item.entry.id} the title is empty", item.title.isNotBlank())
-                val hits = SettingsSearch.search(items, item.title)
-                assertTrue("$folder: find it“${item.title}”not found ${item.entry.id}", hits.any { it.item.entry.id == item.entry.id })
-                for (alias in item.aliases) {
-                    assertTrue("$folder ${item.entry.id} synonyms are empty", alias.isNotBlank())
-                    val aliasHits = SettingsSearch.search(items, alias)
-                    assertTrue("$folder: find it“$alias”not found ${item.entry.id}", aliasHits.any { it.item.entry.id == item.entry.id })
-                }
+    fun everyEntryIsFoundByItsLocalizedTitle() {
+        val items = SettingsSearchIndex.resolve(entries)
+        for (item in items) {
+            assertTrue("${item.entry.id} the title is empty", item.title.isNotBlank())
+            val hits = SettingsSearch.search(items, item.title)
+            assertTrue("find it“${item.title}”not found ${item.entry.id}", hits.any { it.item.entry.id == item.entry.id })
+            for (alias in item.aliases) {
+                assertTrue("${item.entry.id} synonyms are empty", alias.isNotBlank())
+                val aliasHits = SettingsSearch.search(items, alias)
+                assertTrue("find it“$alias”not found ${item.entry.id}", aliasHits.any { it.item.entry.id == item.entry.id })
             }
         }
     }
 
     @Test
     fun englishUiMatchesTitlesAndAliases() {
-        val items = SettingsSearchIndex.resolve(entries) { ResFileTexts.english.string(it, emptyArray()) }
+        val items = SettingsSearchIndex.resolve(entries)
         assertEquals("plans", SettingsSearch.search(items, "scheduled").first().item.entry.id)
         assertEquals("proxy", SettingsSearch.search(items, "proxy").first().item.entry.id)
         assertEquals("appearance", SettingsSearch.search(items, "dark").first().item.entry.id)
@@ -93,7 +90,7 @@ class SettingsSearchIndexTest {
         assertTrue(SettingsSearch.search(items, "lock screen").any { it.item.entry.id == "lock_screen_tasks" })
         assertTrue(SettingsSearch.search(items, "\u5b9a\u65f6").isEmpty())
         val sandbox = items.single { it.entry.id == "sandbox" }
-        assertTrue(sandbox.path.startsWith(ResFileTexts.english.strings.getValue("settings_advanced")))
+        assertTrue(sandbox.path.startsWith(S.settings.advanced))
     }
 
     
@@ -119,9 +116,9 @@ class SettingsSearchIndexTest {
         val sidebar = listOf("plans", "miniapps", "files", "recommendations")
         for (id in sidebar) {
             val e = entries.single { it.id == id }
-            assertEquals(id, SettingsR.string.settings_path_sidebar, e.path.first())
+            assertEquals(id, S.settings::pathSidebar, e.path.first())
         }
-        assertTrue(entries.filter { it.id !in sidebar }.none { it.path.firstOrNull() == SettingsR.string.settings_path_sidebar })
+        assertTrue(entries.filter { it.id !in sidebar }.none { it.path.firstOrNull() == S.settings::pathSidebar })
     }
 
     
@@ -129,12 +126,11 @@ class SettingsSearchIndexTest {
     fun pathsNeverNameHomeGroups() {
         val groupNames = setOf("Capabilities", "Remote", "Preferences", "System", "Data and privacy")
         for (e in entries) for (id in e.path) {
-            val text = ResFileTexts.english.string(id, emptyArray())
+            val text = id()
             assertFalse("${e.id}: $text", text in groupNames)
         }
     }
 
     private companion object {
-        val LANGUAGES = ResFileTexts.languages
     }
 }

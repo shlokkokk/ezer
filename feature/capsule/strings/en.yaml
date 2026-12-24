@@ -1,0 +1,342 @@
+browser_ask_hint:
+  text: "Ask Ezer, or have it do something on this page…"
+browser_ask_from_page:
+  text: "From this page"
+browser_ask_open_chat:
+  text: "Open in chat"
+browser_ask_continuing:
+  text: "Continuing “{title}”"
+  args: { title: text }
+browser_ask_selection:
+  text: "Selected text"
+browser_ask_drop_selection:
+  text: "Don’t include the selected text"
+browser_ask_paused:
+  text: "You’re using the page, so Ezer paused"
+browser_ask_paused_card:
+  text: "Paused"
+browser_ask_paused_hint:
+  text: "When you’re done, tap Continue and Ezer picks up from here."
+browser_ask_expand:
+  text: "Show the conversation"
+browser_ask_app:
+  text: "App"
+browser_ask_handling:
+  text: "The page is yours. When you’re done, tap “Done”."
+card_approve_once:
+  text: "Approve just this once"
+card_see_process:
+  text: "Back to Ezer for the full process"
+card_back_to_ezer:
+  text: "Back to Ezer"
+card_continue_last:
+  text: "Continue last chat"
+card_screen:
+  text: "Background screen, tap to enlarge"
+card_screen_label:
+  text: "Background"
+card_zoomed:
+  text: "Enlarged background screen, tap to close"
+card_zoom_hint:
+  text: "Ezer is working in the background · tap to close"
+card_continuing:
+  text: "Continue “{title}”"
+  args: { title: text }
+card_queued_ahead:
+  text: "Finish the other takeover first, then this one"
+card_hint_answer:
+  text: "Answer Ezer…"
+card_hint_continue:
+  text: "Keep talking…"
+behind:
+  text: "{behind, plural, one {After this, # more is waiting for you} other {After this, # more are waiting for you}}"
+hold:
+  text: "On hold"
+handed_over:
+  text: "You’re on it"
+running:
+  text: "Working"
+done:
+  text: "Done"
+stopped:
+  text: "Stopped"
+stop:
+  text: "Stop doing this"
+expand:
+  text: "Expand this task"
+swap_side:
+  text: "Move to the other side"
+desc_needs:
+  text: "{state}, tap to handle"
+  args: { state: text }
+desc_running:
+  text: "Ezer is working: {step}, tap for details"
+  args: { step: text }
+desc_other:
+  text: "Ezer: {state}, tap for details"
+  args: { state: text }
+then_tap_right:
+  text: "Tap the right side when done"
+need_of_total:
+  text: "{waiting} need you · {total} in total"
+  args: { waiting: number, total: number }
+of_total:
+  text: "{state} · {total} in total"
+  args: { state: text, total: number }
+done_tap:
+  text: "Done · tap to see the result"
+failed_tap:
+  text: "Didn’t work out · tap to see why"
+needs_you:
+  text: "Needs you: {reason}"
+  args: { reason: text }
+handle_it:
+  text: "take a look"
+needs_ok:
+  text: "Needs your OK: {action}"
+  args: { action: text }
+asks:
+  text: "Ezer asks: {question}"
+  args: { question: text }
+hold_why:
+  text: "On hold: {reason}"
+  args: { reason: text }
+you_handle:
+  text: "Your turn"
+thinking:
+  text: "Thinking of the next step"
+continuing:
+  text: "Carrying on"
+replay:
+  text: "Following a route {step}/{total}"
+  args: { step: number, total: number }
+batch:
+  text: "{steps, plural, one {# step at once} other {# steps at once}}"
+and_more:
+  text: " and more"
+hide:
+  text: "Turn off capsule"
+hidden_hint:
+  text: "Floating capsule turned off. You can turn it back on in {settings} › {page}."
+  args: { settings: text, page: text }
+hidden_hint_tile:
+  text: "Floating capsule turned off. Turn it back on in {settings} › {page}, or tap the “{tile}” tile in Quick Settings."
+  args: { settings: text, page: text, tile: text }
+region_capture_action:
+  text: "Capture a region"
+region_capture_cancel:
+  text: "Cancel"
+region_capture_undo:
+  text: "Undo"
+region_capture_done:
+  text: "Done"
+region_capture_redraw:
+  text: "Redraw"
+region_capture_edit:
+  text: "Edit"
+region_capture_mosaic:
+  text: "Mosaic"
+region_capture_mark:
+  text: "Mark"
+region_capture_box:
+  text: "Box"
+region_capture_circle:
+  text: "Circle"
+region_capture_arrow:
+  text: "Arrow"
+region_capture_text:
+  text: "Text"
+region_capture_text_hint:
+  text: "Type text"
+region_capture_frozen:
+  text: "Frozen screen"
+region_capture_rotated:
+  text: "The screen rotated, so this region capture was cancelled"
+look_group:
+  text: "Look"
+assistant_group:
+  text: "Call Ezer without the capsule"
+edge_reveal:
+  text: "Show capsule"
+tile_setup:
+  text: "Open Ezer and set up phone control to use the floating capsule."
+arc_ask_screen:
+  text: "Ask about this screen"
+arc_talk:
+  text: "Talk"
+arc_type:
+  text: "Type"
+arc_hide:
+  text: "Hide"
+arc_open_shortcuts:
+  text: "Open shortcuts"
+arc_new_chat:
+  text: "New chat"
+arc_voice_call:
+  text: "Voice call"
+arc_teach:
+  text: "Teach Ezer"
+arc_open_ezer:
+  text: "Open Ezer"
+arc_progress:
+  text: "See progress · {title}"
+  args: { title: text }
+arc_result:
+  text: "See result · {title} · {result}"
+  args: { title: text, result: text }
+arc_progress_untitled:
+  text: "See progress"
+arc_result_untitled:
+  text: "See result · {result}"
+  args: { result: text }
+arc_kept_page:
+  text: "See background page"
+arc_notices:
+  text: "{count, plural, one {See reminders · #} other {See reminders · #}}"
+arc_saved_send:
+  text: "Send now"
+arc_saved_fill:
+  text: "Fill in first"
+arc_saved_empty:
+  text: "No saved tasks yet"
+arc_saved_add:
+  text: "Add some in Ezer"
+arc_talk_foot:
+  text: "Sends when you stop talking · tap the capsule to send now"
+entries_auto:
+  text: "Shows up on its own"
+entries_status:
+  text: "See progress / See result"
+entries_status_detail:
+  text: "At the top while a task is running or just finished"
+entries_hide_detail:
+  text: "Always at the bottom"
+entries_auto_foot:
+  text: "Ezer places these two itself. They cannot be swapped or removed."
+entries_fixed:
+  text: "Your shortcuts"
+entries_fixed_foot:
+  text: "Keep 1 to 4 shortcuts. Tap a row to swap it, remove extras, or drag the handle to reorder."
+entries_swap:
+  text: "Replace “{shortcut}” with"
+  args: { shortcut: text }
+entries_deleted:
+  text: "Deleted saved task"
+entries_deleted_detail:
+  text: "The capsule shortcuts show “{shortcut}” here for now. Tap to pick another."
+  args: { shortcut: text }
+entries_hold_to_talk_foot:
+  text: "When off, holding the capsule does nothing. Talk in the shortcuts still works."
+entries_add:
+  text: "Add shortcut"
+entries_add_title:
+  text: "Add a shortcut"
+entries_remove:
+  text: "Remove shortcut"
+arc_settings:
+  text: "Settings"
+steer_interrupted_reply:
+  text: "Interrupted by your message"
+follow_up_steer:
+  text: "Steer"
+follow_up_queue:
+  text: "Queue"
+follow_up_queue_hint:
+  text: "Starts after the current task finishes"
+chat_placeholder_queue:
+  text: "Write the next task…"
+miniapp_capsule_deleted:
+  text: "Deleted mini app"
+notice_hint_title:
+  text: "Worth a look"
+notice_hint_capsule_desc:
+  text: "Ezer, {count} notifications worth a look"
+  args: { count: number }
+settings_background:
+  text: "Some phones close apps in the background. If the capsule disappears, allow Ezer to run in the background and to start automatically in your phone’s system settings."
+mode_off:
+  text: "Off"
+mode_tasks:
+  text: "During tasks"
+mode_always:
+  text: "Always"
+mode_off_detail:
+  text: "Notifications only"
+mode_tasks_detail:
+  text: "Appears while a task runs or waits for you, and goes away a few seconds after"
+mode_always_detail:
+  text: "Keeps an Ezer icon on screen even with no tasks"
+card_size_small:
+  text: "Small"
+card_size_normal:
+  text: "Standard"
+card_size_large:
+  text: "Large"
+card_size_xlarge:
+  text: "Extra large"
+style:
+  text: "Capsule style"
+style_classic:
+  text: "Classic"
+style_classic_detail:
+  text: "Side-docked floating ball that can tuck at the screen edge"
+style_island:
+  text: "Dynamic Island"
+style_island_detail:
+  text: "Sleek centered pill anchored near the top of the screen"
+teach_shelf_expand:
+  text: "Show Teach Ezer"
+teach_shelf_collapse:
+  text: "Hide Teach Ezer"
+voice_talk:
+  text: "Talk"
+voice_send:
+  text: "Send"
+voice_answer_title:
+  text: "Answering Ezer"
+voice_continue_title:
+  text: "Continuing “{title}”"
+  args: { title: text }
+voice_cancel:
+  text: "Cancel"
+voice_edit:
+  text: "Edit"
+voice_foot_send_up:
+  text: "Let go to send · drag up to cancel or edit"
+voice_foot_send_down:
+  text: "Let go to send · drag down to cancel or edit"
+voice_foot_convert_up:
+  text: "Let go to convert and send · drag up to cancel or edit"
+voice_foot_convert_down:
+  text: "Let go to convert and send · drag down to cancel or edit"
+voice_foot_edit:
+  text: "Let go · the card opens with the words in the box"
+voice_foot_cancel:
+  text: "Let go · discard this"
+voice_foot_a11y:
+  text: "When you’re done, choose “Send” in the capsule’s actions"
+voice_steered:
+  text: "Told the task: {words}"
+  args: { words: text }
+voice_answered:
+  text: "Answered: {words}"
+  args: { words: text }
+voice_sent:
+  text: "Sent: {words}"
+  args: { words: text }
+voice_open:
+  text: "Open Ezer"
+kept_capsule:
+  text: "Background page running"
+kept_card_title:
+  text: "Background page"
+kept_card_left:
+  text: "{time} left"
+  args: { time: text }
+kept_card_from:
+  text: "From the chat “{chat}”"
+  args: { chat: text }
+kept_card_live:
+  text: "Live view"
+tile_label:
+  text: "Ezer capsule"

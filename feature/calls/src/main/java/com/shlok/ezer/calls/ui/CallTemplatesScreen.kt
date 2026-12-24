@@ -30,12 +30,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import com.shlok.ezer.feature.calls.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.calls.CallScenes
 import com.shlok.ezer.calls.templates.CallTemplate
 import com.shlok.ezer.calls.templates.CallTemplateStore
@@ -47,13 +44,16 @@ import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.calls
 
 internal fun templateNumberLabel(t: CallTemplate): String =
     if (t.number.isBlank()) "" else listOf(t.contact, "\u2066${t.number}\u2069").filter { it.isNotBlank() }.joinToString(" ")
 
 @Composable
 internal fun sceneLabel(scene: PhoneCallScene?): String =
-    stringResource(scene?.let(CallScenes::label) ?: R.string.call_scene_none)
+    (scene?.let(CallScenes::label) ?: S.calls.callSceneNone)
 
 @Composable
 internal fun CallTemplatePickerRow(store: CallTemplateStore, draft: CallTaskDraft, enabled: Boolean, onManage: () -> Unit) {
@@ -66,8 +66,8 @@ internal fun CallTemplatePickerRow(store: CallTemplateStore, draft: CallTaskDraf
     }
     val scene = draft.sceneKind
     ListRow(
-        EzerIcons.ListChecks, stringResource(R.string.calls_task_template),
-        detail = if (scene == null) stringResource(if (templates.isEmpty()) R.string.calls_task_template_new else R.string.calls_task_template_pick) else null,
+        EzerIcons.ListChecks, S.calls.taskTemplate,
+        detail = if (scene == null) (if (templates.isEmpty()) S.calls.taskTemplateNew else S.calls.taskTemplatePick) else null,
         onClick = { if (templates.isEmpty()) onManage() else picking = true }.takeIf { enabled },
         modifier = Modifier.testTag("call-task-template"),
     ) {
@@ -75,11 +75,11 @@ internal fun CallTemplatePickerRow(store: CallTemplateStore, draft: CallTaskDraf
         RowChevron()
     }
     if (picking) {
-        val noneLabel = stringResource(R.string.calls_task_template_clear_scene)
-        val manageLabel = stringResource(R.string.calls_task_template_manage)
-        val sceneNames = PhoneCallScene.entries.associateWith { stringResource(CallScenes.label(it)) }
+        val noneLabel = S.calls.taskTemplateClearScene
+        val manageLabel = S.calls.taskTemplateManage
+        val sceneNames = PhoneCallScene.entries.associateWith { CallScenes.label(it) }
         ActionSheet(
-            stringResource(R.string.calls_task_template_sheet),
+            S.calls.taskTemplateSheet,
             buildList {
                 templates.forEach { t ->
                     val parts = listOfNotNull(t.name, t.sceneKind?.let(sceneNames::getValue), templateNumberLabel(t).ifEmpty { null })
@@ -88,7 +88,7 @@ internal fun CallTemplatePickerRow(store: CallTemplateStore, draft: CallTaskDraf
                 if (scene != null) add(SheetAction(noneLabel, searchable = false) { draft.scene = "" })
                 add(SheetAction(manageLabel, EzerIcons.Gear, searchable = false) { onManage() })
             },
-            searchHint = stringResource(R.string.calls_task_template_search),
+            searchHint = S.calls.taskTemplateSearch,
             onDismiss = { picking = false },
         )
     }
@@ -105,10 +105,10 @@ private fun TemplateReplaceDialog(t: CallTemplate, draft: CallTaskDraft, onConfi
     EzerDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("call-template-replace-dialog"),
-        title = { Text(stringResource(R.string.calls_task_template_replace_title, t.name)) },
+        title = { Text(S.calls.taskTemplateReplaceTitle(template = t.name)) },
         text = {
             Column {
-                if (draft.wouldReplaceTask(t)) Text(stringResource(R.string.calls_task_template_replace_body))
+                if (draft.wouldReplaceTask(t)) Text(S.calls.taskTemplateReplaceBody)
                 if (askNumber) Row(
                     Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(top = 8.dp)
                         .toggleable(withNumber, role = Role.Checkbox) { withNumber = it }
@@ -116,16 +116,16 @@ private fun TemplateReplaceDialog(t: CallTemplate, draft: CallTaskDraft, onConfi
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Checkbox(withNumber, onCheckedChange = null)
-                    Text(stringResource(R.string.calls_task_template_replace_number, templateNumberLabel(t)), Modifier.padding(start = 8.dp))
+                    Text(S.calls.taskTemplateReplaceNumber(number = templateNumberLabel(t)), Modifier.padding(start = 8.dp))
                 }
             }
         },
         confirmButton = {
             TextButton({ onConfirm(if (askNumber) withNumber else draft.number.isBlank()) }, Modifier.testTag("call-template-replace")) {
-                Text(stringResource(R.string.calls_task_template_use))
+                Text(S.calls.taskTemplateUse)
             }
         },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
+        dismissButton = { TextButton(onDismiss) { Text(S.design.cancel) } },
     )
 }
 
@@ -137,7 +137,7 @@ internal fun CallTemplatesScreen(store: CallTemplateStore, onBack: () -> Unit) {
     var draft by remember { mutableStateOf<CallTemplate?>(null) }
     var saving by remember { mutableStateOf(false) }
     var editorError by remember { mutableStateOf<String?>(null) }
-    val failedLabel = stringResource(R.string.call_templates_save_failed)
+    val failedLabel = S.calls.callTemplatesSaveFailed
     LaunchedEffect(store) { withContext(Dispatchers.IO) { store.load() } }
     BackHandler { if (draft != null) { if (!saving) draft = null } else onBack() }
 
@@ -151,10 +151,10 @@ internal fun CallTemplatesScreen(store: CallTemplateStore, onBack: () -> Unit) {
         }
     }
 
-    PageScaffold(stringResource(R.string.call_templates_title), onBack, Modifier.testTag("call-templates").imePadding()) {
-        PageIntro(stringResource(R.string.call_templates_intro))
-        if (loadFailed) NoticeBanner(stringResource(R.string.call_templates_load_failed), Modifier.padding(bottom = 12.dp))
-        EzerButton(stringResource(R.string.call_templates_add), { editorError = null; draft = CallTemplate("", "", "") },
+    PageScaffold(S.calls.callTemplatesTitle, onBack, Modifier.testTag("call-templates").imePadding()) {
+        PageIntro(S.calls.callTemplatesIntro)
+        if (loadFailed) NoticeBanner(S.calls.callTemplatesLoadFailed, Modifier.padding(bottom = 12.dp))
+        EzerButton(S.calls.callTemplatesAdd, { editorError = null; draft = CallTemplate("", "", "") },
             Modifier.fillMaxWidth().padding(bottom = 12.dp).testTag("call-template-add"),
             enabled = !loadFailed && templates.size < CallTemplateStore.MAX_TEMPLATES)
         if (templates.isNotEmpty()) GroupCard(Modifier.testTag("call-template-list")) {
@@ -190,12 +190,11 @@ private fun TemplateEditor(
     var contactNumber by remember(row) { mutableStateOf(row.number) }
     var numberProblem by remember(row) { mutableStateOf<String?>(null) }
     var confirmDelete by remember(row) { mutableStateOf(false) }
-    val noPicker = stringResource(R.string.calls_pick_contact_none)
-    val unusable = stringResource(R.string.calls_pick_contact_unusable)
+    val noPicker = S.calls.pickContactNone
     val pickContact = rememberPhoneContactPicker { picked ->
         when {
             picked == null -> numberProblem = noPicker
-            picked.number == null -> numberProblem = unusable.format(picked.raw)
+            picked.number == null -> numberProblem = S.calls.pickContactUnusable(contact = picked.raw)
             else -> { number = picked.number; contact = picked.name; contactNumber = picked.number; numberProblem = null; onChange() }
         }
     }
@@ -203,42 +202,42 @@ private fun TemplateEditor(
     val taskTooLong = task.trim().length > CallTemplateStore.MAX_TASK_CHARS
     EzerDialog(onDismissRequest = onDismiss, Modifier.imePadding().testTag("call-template-editor"),
         properties = DialogProperties(decorFitsSystemWindows = false, dismissOnClickOutside = false),
-        title = { Text(stringResource(if (row.id.isBlank()) R.string.call_templates_add else R.string.call_templates_edit)) },
+        title = { Text(if (row.id.isBlank()) S.calls.callTemplatesAdd else S.calls.callTemplatesEdit) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 EzerTextField(name, { name = it.take(CallTemplateStore.MAX_NAME_CHARS); onChange() }, Modifier.testTag("call-template-name"),
-                    enabled = !saving, label = { Text(stringResource(R.string.call_templates_name)) }, singleLine = true)
+                    enabled = !saving, label = { Text(S.calls.callTemplatesName) }, singleLine = true)
                 EzerTextField(task, { task = it; onChange() }, Modifier.testTag("call-template-task"),
-                    enabled = !saving, label = { Text(stringResource(R.string.call_templates_task)) },
+                    enabled = !saving, label = { Text(S.calls.callTemplatesTask) },
                     supportingText = { Text("${task.trim().length} / ${CallTemplateStore.MAX_TASK_CHARS}") },
                     isError = taskTooLong, minLines = 3, maxLines = 7)
-                Text(stringResource(R.string.call_templates_scene), style = EzerType.Label, color = c.ink2)
+                Text(S.calls.callTemplatesScene, style = EzerType.Label, color = c.ink2)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     (listOf<PhoneCallScene?>(null) + PhoneCallScene.entries).forEach { s ->
                         SelectChip(sceneLabel(s), scene == s, { scene = s; onChange() },
                             Modifier.testTag("call-template-scene-${s?.id ?: "none"}"), small = true, enabled = !saving)
                     }
                 }
-                if (scene != null) Text(stringResource(R.string.call_templates_scene_note), style = EzerType.Hint, color = c.ink3)
+                if (scene != null) Text(S.calls.callTemplatesSceneNote, style = EzerType.Hint, color = c.ink3)
                 EzerTextField(number, { number = it.take(40); numberProblem = null; onChange() }, Modifier.testTag("call-template-number"),
-                    enabled = !saving, label = { Text(stringResource(R.string.call_templates_number)) }, singleLine = true,
+                    enabled = !saving, label = { Text(S.calls.callTemplatesNumber) }, singleLine = true,
                     isError = numberBad || numberProblem != null,
                     supportingText = {
                         val shownContact = contact.takeIf { it.isNotBlank() && number == contactNumber }
                         when {
                             numberProblem != null -> Text(numberProblem!!)
-                            numberBad -> Text(stringResource(R.string.calls_task_number_hint))
+                            numberBad -> Text(S.calls.taskNumberHint)
                             shownContact != null -> Text(shownContact)
                         }
                     },
                     trailingIcon = {
                         IconButton(pickContact, enabled = !saving, modifier = Modifier.testTag("call-template-pick-contact")) {
-                            Icon(EzerIcons.Person, stringResource(R.string.calls_pick_contact), tint = c.ink3)
+                            Icon(EzerIcons.Person, S.calls.pickContact, tint = c.ink3)
                         }
                     })
                 saveError?.let { Text(it, style = EzerType.Hint, color = c.bad) }
                 if (onDelete != null) TextButton({ confirmDelete = true }, Modifier.testTag("call-template-delete"), enabled = !saving) {
-                    Text(stringResource(R.string.call_templates_delete), color = c.bad)
+                    Text(S.calls.callTemplatesDelete, color = c.bad)
                 }
             }
         },
@@ -248,19 +247,19 @@ private fun TemplateEditor(
                     contact = contact.takeIf { number == contactNumber }.orEmpty()))
             }, Modifier.testTag("call-template-save"),
                 enabled = !saving && name.isNotBlank() && task.isNotBlank() && !taskTooLong && !numberBad) {
-                Text(stringResource(DesignR.string.save))
+                Text(S.design.save)
             }
         },
-        dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(stringResource(DesignR.string.cancel)) } })
+        dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(S.design.cancel) } })
 
     if (confirmDelete && onDelete != null) {
         EzerDialog(onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.call_templates_delete_confirm, row.name)) },
+            title = { Text(S.calls.callTemplatesDeleteConfirm(template = row.name)) },
             confirmButton = {
                 TextButton({ confirmDelete = false; onDelete() }, Modifier.testTag("call-template-delete-confirm")) {
-                    Text(stringResource(R.string.call_templates_delete), color = c.bad)
+                    Text(S.calls.callTemplatesDelete, color = c.bad)
                 }
             },
-            dismissButton = { TextButton({ confirmDelete = false }) { Text(stringResource(DesignR.string.cancel)) } })
+            dismissButton = { TextButton({ confirmDelete = false }) { Text(S.design.cancel) } })
     }
 }

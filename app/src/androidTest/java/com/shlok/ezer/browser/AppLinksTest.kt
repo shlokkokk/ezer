@@ -2,15 +2,15 @@ package com.shlok.ezer.browser
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.shlok.ezer.feature.browser.R as BrowserR
 import com.shlok.ezer.core.cap.web.WebUrlPolicy
-import com.shlok.ezer.i18n.tr
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.browser
 
 @RunWith(AndroidJUnit4::class)
 class AppLinksTest {
@@ -42,7 +42,7 @@ class AppLinksTest {
         lateinit var browser: UserBrowser
         instr.runOnMainSync { browser = UserBrowser.of(ctx) }
         instr.runOnMainSync { assertNull(browser.open("ezernoapp://open")) }
-        assertEquals(tr(BrowserR.string.browser_app_link_none), browser.notice.value)
+        assertEquals(S.browser.appLinkNone, browser.notice.value)
         instr.runOnMainSync { browser.noticeShown(); assertNull(browser.open("tel:10086")) }
         val ask = browser.appLink.value
         assertNotNull(ask)

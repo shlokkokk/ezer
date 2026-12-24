@@ -1,17 +1,16 @@
 package com.shlok.ezer.chat
 
-import com.shlok.ezer.data.R
-import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.core.agent.AttachedPage
 import com.shlok.ezer.core.agent.AttachmentLines
 import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.miniapp.PageValues
 import com.shlok.ezer.i18n.TaskUiCopy
-import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.i18n.trPlural
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
+import com.shlok.ezer.strings.platform
 
 object ChatTitleFormat {
-    private val TAG: String get() = tr(PlatformR.string.screen_tag)
+    private val TAG: String get() = S.platform.screenTag
     private val imageExtensions = setOf("png", "jpg", "jpeg", "webp", "gif", "bmp", "heic", "heif")
 
     fun isPhotoFileName(name: String): Boolean =
@@ -24,11 +23,11 @@ object ChatTitleFormat {
         val photos = parsed.files.filter { isPhotoFileName(it.first.substringAfterLast('/')) }
         val files = parsed.files.filterNot { isPhotoFileName(it.first.substringAfterLast('/')) }
         return when {
-            photos.isNotEmpty() && files.isNotEmpty() -> tr(R.string.attach_photos_and_files)
-            photos.size == 1 -> tr(R.string.attach_photo)
-            photos.isNotEmpty() -> trPlural(R.plurals.attach_n_photos, photos.size)
+            photos.isNotEmpty() && files.isNotEmpty() -> S.data.attachPhotosAndFiles
+            photos.size == 1 -> S.data.attachPhoto
+            photos.isNotEmpty() -> S.data.attachNPhotos(count = photos.size)
             files.size == 1 -> files[0].first.substringAfterLast('/')
-            files.isNotEmpty() -> tr(R.string.attach_file_and_more, files[0].first.substringAfterLast('/'), files.size)
+            files.isNotEmpty() -> S.data.attachFileAndMore(file = files[0].first.substringAfterLast('/'), count = files.size)
             else -> ""
         }
     }

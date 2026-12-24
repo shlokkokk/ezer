@@ -1,8 +1,6 @@
 package com.shlok.ezer.cap.sandbox
 
-import com.shlok.ezer.device.R
 import com.shlok.ezer.core.workspace.AtomicFiles
-import com.shlok.ezer.i18n.tr
 import android.content.Context
 import android.os.Build
 import com.shlok.ezer.core.cap.sandbox.SandboxStatus
@@ -20,6 +18,8 @@ import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.LinkOption
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.device
 
 enum class InstallStep { Check, Extract, Configure, Skills, Done }
 
@@ -95,7 +95,7 @@ class SandboxState internal constructor(
     @Synchronized
     internal fun resetting() {
         Files.deleteIfExists(recordFile.toPath())
-        installing(tr(R.string.sandbox_resetting), 0)
+        installing(S.device.sandboxResetting, 0)
     }
 
     
@@ -109,7 +109,7 @@ class SandboxState internal constructor(
     fun refresh() { _status.value = read() }
 
     private fun read(): SandboxStatus {
-        if ("arm64-v8a" !in abis()) return SandboxStatus.Unsupported(tr(R.string.install_unsupported))
+        if ("arm64-v8a" !in abis()) return SandboxStatus.Unsupported(S.device.installUnsupported)
         installing?.let { return it }
         val r = record()
         val step = r["completedStep"]?.jsonPrimitive?.contentOrNull
@@ -117,9 +117,9 @@ class SandboxState internal constructor(
         val hasShell = Files.exists(File(dirs.rootfs, "bin/sh").toPath(), LinkOption.NOFOLLOW_LINKS)
         return when {
             step == InstallStep.Done.name && hasShell -> SandboxStatus.Ready(network = networkAllowed)
-            step == InstallStep.Done.name -> SandboxStatus.Broken(tr(R.string.sandbox_incomplete))
+            step == InstallStep.Done.name -> SandboxStatus.Broken(S.device.sandboxIncomplete)
             broken != null -> SandboxStatus.Broken(broken)
-            step != null -> SandboxStatus.Broken(tr(R.string.sandbox_not_finished))
+            step != null -> SandboxStatus.Broken(S.device.sandboxNotFinished)
             else -> SandboxStatus.NotInstalled
         }
     }

@@ -21,12 +21,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.chat.R
 import com.shlok.ezer.cap.web.KeptPage
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.i18n.KeptPageCopy
@@ -36,6 +34,8 @@ import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerShapes
 import kotlinx.coroutines.delay
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 
 private val RowShape = EzerShapes.Button
 
@@ -83,9 +83,9 @@ fun KeptLine(page: KeptPage, onClose: () -> Unit) {
     ) {
         Icon(EzerIcons.Globe, null, Modifier.size(18.dp), tint = c.ok)
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.kept_row_title), style = EzerType.Label.copy(fontWeight = FontWeight.SemiBold), color = c.ok)
+            Text(S.chat.keptRowTitle, style = EzerType.Label.copy(fontWeight = FontWeight.SemiBold), color = c.ok)
             Text(
-                stringResource(R.string.kept_row_detail, page.host, KeptPageCopy.closesIn(page.closesAt - now)),
+                S.chat.keptRowDetail(site = page.host, time = KeptPageCopy.closesIn(page.closesAt - now)),
                 style = EzerType.Hint, color = c.ok, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
@@ -93,7 +93,7 @@ fun KeptLine(page: KeptPage, onClose: () -> Unit) {
             Modifier.testTag("kept-close").clip(EzerShapes.Tile).background(c.surface)
                 .clickable(role = Role.Button, onClick = onClose).padding(horizontal = 10.dp, vertical = 5.dp),
         ) {
-            Text(stringResource(R.string.kept_row_close), style = EzerType.Label.copy(fontWeight = FontWeight.SemiBold), color = c.bad)
+            Text(S.chat.keptRowClose, style = EzerType.Label.copy(fontWeight = FontWeight.SemiBold), color = c.bad)
         }
     }
 }

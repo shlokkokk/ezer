@@ -1,18 +1,18 @@
 package com.shlok.ezer.settings
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
-import com.shlok.ezer.data.R
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
 
 @Composable
 fun reasoningLabel(effort: String?): String = when (effort) {
-    null -> stringResource(R.string.model_reasoning_default)
-    "none" -> stringResource(R.string.model_reasoning_none)
-    "minimal" -> stringResource(R.string.model_reasoning_minimal)
-    "low" -> stringResource(R.string.model_reasoning_low)
-    "medium" -> stringResource(R.string.model_reasoning_medium)
-    "high" -> stringResource(R.string.model_reasoning_high)
-    "xhigh" -> stringResource(R.string.model_reasoning_xhigh)
-    "max" -> stringResource(R.string.model_reasoning_max)
+    null -> S.data.modelReasoningDefault
+    "none" -> S.data.modelReasoningNone
+    "minimal" -> S.data.modelReasoningMinimal
+    "low" -> S.data.modelReasoningLow
+    "medium" -> S.data.modelReasoningMedium
+    "high" -> S.data.modelReasoningHigh
+    "xhigh" -> S.data.modelReasoningXhigh
+    "max" -> S.data.modelReasoningMax
     else -> effort
 }

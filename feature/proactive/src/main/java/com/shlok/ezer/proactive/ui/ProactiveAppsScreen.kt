@@ -29,15 +29,11 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.proactive.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.LazyPage
 import com.shlok.ezer.ui.components.card
 import com.shlok.ezer.ui.components.AppIcon
@@ -48,6 +44,9 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.proactive
+import com.shlok.ezer.strings.design
 
 @Composable
 internal fun ProactiveAppsScreen(
@@ -71,15 +70,15 @@ internal fun ProactiveAppsScreen(
         .sortedBy { it.second.lowercase() }
     val inReading = shown.filter { it.first in reading }
     val others = shown.filter { it.first !in reading }
-    val readingTitle = stringResource(R.string.proactive_apps_reading, inReading.size)
-    val othersTitle = stringResource(R.string.proactive_apps_others, others.size)
-    val noneLabel = stringResource(R.string.proactive_apps_none)
-    val searchHint = stringResource(R.string.proactive_apps_search)
-    val unreadableNote = stringResource(R.string.proactive_apps_unreadable)
-    val unsavedNote = stringResource(R.string.proactive_apps_unsaved)
-    val autoNote = stringResource(R.string.proactive_apps_auto_note)
+    val readingTitle = S.proactive.appsReading(count = inReading.size)
+    val othersTitle = S.proactive.appsOthers(count = others.size)
+    val noneLabel = S.proactive.appsNone
+    val searchHint = S.proactive.appsSearch
+    val unreadableNote = S.proactive.appsUnreadable
+    val unsavedNote = S.proactive.appsUnsaved
+    val autoNote = S.proactive.appsAutoNote
 
-    LazyPage(stringResource(DesignR.string.proactive_apps_title), onBack, state) {
+    LazyPage(S.design.proactiveAppsTitle, onBack, state) {
         item(key = "search", contentType = 3) {
             SearchField(search, { search = it }, searchHint, Modifier.padding(bottom = 4.dp).testTag("proactive-search"))
         }
@@ -98,14 +97,14 @@ internal fun ProactiveAppsScreen(
     confirmOff?.let { pkgs ->
         EzerDialog(
             onDismissRequest = { confirmOff = null },
-            title = { Text(pluralStringResource(R.plurals.proactive_apps_none_q, pkgs.size, pkgs.size)) },
-            text = { Text(stringResource(R.string.proactive_apps_none_body)) },
+            title = { Text(S.proactive.appsNoneQ(count = pkgs.size)) },
+            text = { Text(S.proactive.appsNoneBody) },
             confirmButton = {
                 TextButton({ pkgs.forEach { onReading(it, false) }; confirmOff = null }, Modifier.testTag("proactive-apps-none-confirm")) {
-                    Text(stringResource(R.string.proactive_apps_none), color = EzerTheme.colors.bad)
+                    Text(S.proactive.appsNone, color = EzerTheme.colors.bad)
                 }
             },
-            dismissButton = { TextButton({ confirmOff = null }) { Text(stringResource(DesignR.string.cancel)) } },
+            dismissButton = { TextButton({ confirmOff = null }) { Text(S.design.cancel) } },
         )
     }
 }

@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import List, Set
+from typing import List, Set, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tools"))
@@ -110,6 +110,23 @@ def read(root: Path) -> List[Text]:
     return texts
 
 
+def unused_typed(root: Path) -> List[str]:
+    """Texts in a `strings/en.yaml` that no `S.group.text` asks for. Tests do not count."""
+    camel = lambda name: re.sub("_(.)", lambda m: m.group(1).upper(), name)
+    used: Set[Tuple[str, str]] = set()
+    texts: List[Tuple[str, str, str]] = []
+    for module in (Path(m) for m in module_dirs(str(root))):
+        for file in (module / "src").glob("*/**/*.kt"):
+            if "est/" not in file.as_posix().split("/src/")[1]:
+                used.update(re.findall(r"\bS\.(\w+)(?:\)?::|\s*\.)(\w+)", file.read_text(encoding="utf-8")))
+        file = module / "strings/en.yaml"
+        if file.is_file():
+            name = module.name + "Engine" if module.relative_to(root).as_posix() in ("task", "voice") else module.name
+            keys = re.findall(r"^(\w+):$", file.read_text(encoding="utf-8"), flags=re.M)
+            texts += [(name, camel(key), f"{module.relative_to(root).as_posix()}/{key}") for key in keys]
+    return [shown for group, key, shown in texts if (group, key) not in used]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", type=Path, default=REPO_ROOT)
@@ -136,7 +153,7 @@ def main() -> int:
     for module in sorted({text.module for text in texts}):
         mine = Counter(text.category for text in texts if text.module == module)
         print(f"  {sum(mine.values()):5} {module}: " + ", ".join(f"{mine[c]} {c}" for c in CATEGORIES if mine[c]))
-    unused = [text.name for text in texts if "not used" in text.notes]
+    unused = [text.name for text in texts if "not used" in text.notes] + unused_typed(options.root)
     if options.check and unused:
         print("not used anywhere: " + ", ".join(unused), file=sys.stderr)
         return 1

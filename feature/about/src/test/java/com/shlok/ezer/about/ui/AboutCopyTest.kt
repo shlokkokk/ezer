@@ -1,7 +1,6 @@
 package com.shlok.ezer.about.ui
 
 import org.junit.Rule
-import com.shlok.ezer.i18n.EnglishTexts
 import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.about.CheckStatus
 import com.shlok.ezer.about.ReleaseInfo
@@ -11,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AboutCopyTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
     @get:Rule val strings = EnglishStrings()
 
     private val r020 = ReleaseInfo("0.2.0", "Ezer 0.2.0", "- new", "2026-11-05", "https://github.com/shlokkokk/Ezer/releases/tag/v0.2.0", null)

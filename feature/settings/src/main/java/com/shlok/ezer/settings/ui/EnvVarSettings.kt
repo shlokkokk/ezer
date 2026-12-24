@@ -21,7 +21,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -29,9 +28,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.settings.EnvVarStore
 import com.shlok.ezer.ui.components.BarIconButton
 import com.shlok.ezer.ui.components.ButtonSize
@@ -51,6 +47,10 @@ import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import java.util.Locale
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.settings
 
 internal const val ENV_VAR_MASK = "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"
 
@@ -105,16 +105,16 @@ fun EnvVarSettingsScreen(store: EnvVarStore, onBack: () -> Unit) {
     var deletingKey by remember { mutableStateOf<String?>(null) }
     var revealedKeys by remember { mutableStateOf(emptySet<String>()) }
 
-    PageScaffold(stringResource(DesignR.string.env_vars_title), onBack) {
+    PageScaffold(S.design.envVarsTitle, onBack) {
         if (entries.isEmpty()) {
             StateCard(
                 icon = EzerIcons.Code,
-                title = stringResource(R.string.env_vars_empty),
-                subtitle = stringResource(R.string.env_vars_empty_sub),
+                title = S.settings.envVarsEmpty,
+                subtitle = S.settings.envVarsEmptySub,
                 modifier = Modifier.testTag("env-vars-empty"),
             )
             EzerButton(
-                text = stringResource(R.string.env_vars_add),
+                text = S.settings.envVarsAdd,
                 onClick = { editor = EnvVarEditorMode.Add },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -123,7 +123,7 @@ fun EnvVarSettingsScreen(store: EnvVarStore, onBack: () -> Unit) {
                 size = ButtonSize.Medium,
             )
         } else {
-            GroupLabel("${stringResource(DesignR.string.env_vars_title)} · ${entries.size}")
+            GroupLabel("${S.design.envVarsTitle} · ${entries.size}")
             GroupCard {
                 entries.forEachIndexed { index, (name, value) ->
                     EnvVarRow(
@@ -138,7 +138,7 @@ fun EnvVarSettingsScreen(store: EnvVarStore, onBack: () -> Unit) {
                 }
             }
             EzerButton(
-                text = stringResource(R.string.env_vars_add),
+                text = S.settings.envVarsAdd,
                 onClick = { editor = EnvVarEditorMode.Add },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -146,7 +146,7 @@ fun EnvVarSettingsScreen(store: EnvVarStore, onBack: () -> Unit) {
                     .testTag("env-vars-add"),
                 size = ButtonSize.Medium,
             )
-            FooterNote(stringResource(R.string.env_vars_empty_sub))
+            FooterNote(S.settings.envVarsEmptySub)
         }
     }
 
@@ -188,10 +188,10 @@ private fun EnvVarRow(
 ) {
     val c = EzerTheme.colors
     val displayValue = formatEnvVarDisplayValue(value, revealed)
-    val revealLabel = stringResource(if (revealed) DesignR.string.hide else DesignR.string.show)
-    val editLabel = stringResource(R.string.env_vars_edit)
-    val deleteLabel = stringResource(PlatformR.string.confirm_delete)
-    val hiddenLabel = stringResource(R.string.env_vars_value_hidden)
+    val revealLabel = (if (revealed) S.design.hide else S.design.show)
+    val editLabel = S.settings.envVarsEdit
+    val deleteLabel = S.platform.confirmDelete
+    val hiddenLabel = S.settings.envVarsValueHidden
 
     if (!first) Hairline(start = 16.dp)
     Row(
@@ -276,9 +276,7 @@ private fun EnvVarEditorDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                stringResource(
-                    if (mode is EnvVarEditorMode.Edit) R.string.env_vars_edit else R.string.env_vars_add,
-                ),
+                if (mode is EnvVarEditorMode.Edit) S.settings.envVarsEdit else S.settings.envVarsAdd,
             )
         },
         text = {
@@ -297,18 +295,18 @@ private fun EnvVarEditorDialog(
                             .keepsKeyboard()
                             .testTag("env-var-dialog-name"),
                         textStyle = EzerType.Body.copy(fontFamily = FontFamily.Monospace),
-                        label = { Text(stringResource(R.string.env_vars_name)) },
+                        label = { Text(S.settings.envVarsName) },
                         placeholder = {
                             Text(
-                                stringResource(R.string.env_vars_name_placeholder),
+                                S.settings.envVarsNamePlaceholder,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         },
                         isError = validation.invalidName,
                         supportingText = when {
-                            validation.invalidName -> ({ Text(stringResource(R.string.env_vars_name_invalid)) })
-                            validation.willOverwrite -> ({ Text(stringResource(R.string.env_vars_overwrite_hint)) })
+                            validation.invalidName -> ({ Text(S.settings.envVarsNameInvalid) })
+                            validation.willOverwrite -> ({ Text(S.settings.envVarsOverwriteHint) })
                             else -> null
                         },
                         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
@@ -322,7 +320,7 @@ private fun EnvVarEditorDialog(
                             .keepsKeyboard()
                             .testTag("env-var-dialog-value"),
                         textStyle = EzerType.Body.copy(fontFamily = FontFamily.Monospace),
-                        label = { Text(stringResource(R.string.env_vars_value)) },
+                        label = { Text(S.settings.envVarsValue) },
                         secret = true,
                         singleLine = true,
                     )
@@ -335,7 +333,7 @@ private fun EnvVarEditorDialog(
                 enabled = validation.canSave,
                 modifier = Modifier.testTag("env-var-dialog-confirm"),
             ) {
-                Text(stringResource(if (mode is EnvVarEditorMode.Edit) DesignR.string.save else DesignR.string.add))
+                Text(if (mode is EnvVarEditorMode.Edit) S.design.save else S.design.add)
             }
         },
         dismissButton = {
@@ -343,7 +341,7 @@ private fun EnvVarEditorDialog(
                 onClick = onDismiss,
                 modifier = Modifier.testTag("env-var-dialog-cancel"),
             ) {
-                Text(stringResource(DesignR.string.cancel))
+                Text(S.design.cancel)
             }
         },
         properties = DialogProperties(dismissOnClickOutside = false),
@@ -358,14 +356,14 @@ private fun EnvVarDeleteDialog(
 ) {
     EzerDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.env_vars_delete_title)) },
-        text = { Text(stringResource(R.string.env_vars_delete_body, name)) },
+        title = { Text(S.settings.envVarsDeleteTitle) },
+        text = { Text(S.settings.envVarsDeleteBody(variable = name)) },
         confirmButton = {
             TextButton(
                 onClick = onConfirm,
                 modifier = Modifier.testTag("env-var-delete-confirm"),
             ) {
-                Text(stringResource(PlatformR.string.confirm_delete), color = EzerTheme.colors.bad)
+                Text(S.platform.confirmDelete, color = EzerTheme.colors.bad)
             }
         },
         dismissButton = {
@@ -373,7 +371,7 @@ private fun EnvVarDeleteDialog(
                 onClick = onDismiss,
                 modifier = Modifier.testTag("env-var-delete-cancel"),
             ) {
-                Text(stringResource(DesignR.string.cancel))
+                Text(S.design.cancel)
             }
         },
     )

@@ -1,13 +1,11 @@
 package com.shlok.ezer.settings.ui.models
 
-import com.shlok.ezer.feature.settings.R
 import com.shlok.ezer.core.model.ListedModel
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.ModelGroup
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.model.OpenAiServiceTier
 import com.shlok.ezer.core.net.ProxyFailure
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.ModelContextSettings
 import com.shlok.ezer.settings.ModelOption
 import com.shlok.ezer.settings.ModelOptions
@@ -39,6 +37,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.shlok.ezer.settings.ui.models.ModelSetupViewModel.ProbeOutcome
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.settings
 
 fun ModelSetupViewModel.useAsMain(providerId: String) {
     val p = store.provider(providerId) ?: return
@@ -80,7 +80,7 @@ fun ModelSetupViewModel.useFromProvider(role: ModelRole, providerId: String, mod
     ) { provider, name ->
         val caps = ModelOptions.ofProvider(provider, store.list()).firstOrNull { it.id == name }?.capabilities
             ?: ModelOptions.baseOf(provider)
-        if (store.use(role, provider.id, name, caps)) null else tr(R.string.model_context_save_failed)
+        if (store.use(role, provider.id, name, caps)) null else S.settings.modelContextSaveFailed
     }
 }
 
@@ -98,7 +98,7 @@ internal fun ModelSetupViewModel.pickRole(
 ) {
     saveModelSelection(providerId, model, clearNote = role == ModelRole.Main, onPicked = onPicked, verify = verify) { provider, name ->
         if (use(role, provider, name, ModelOptions.ofProvider(provider, store.list()))) null
-        else tr(R.string.model_context_save_failed)
+        else S.settings.modelContextSaveFailed
     }
 }
 
@@ -122,14 +122,14 @@ internal fun ModelSetupViewModel.saveFallback(
 ) {
     saveModelSelection(providerId, model, clearNote = true, onPicked = onPicked, verify = verify) { provider, name ->
         if (store.configFor(role)?.let { it.providerId == provider.id && it.model == name } == true) {
-            return@saveModelSelection tr(if (role == ModelRole.Main) R.string.main_fallback_is_main else R.string.main_fallback_failed)
+            return@saveModelSelection (if (role == ModelRole.Main) S.settings.mainFallbackIsMain else S.settings.mainFallbackFailed)
         }
         val caps = ModelOptions.ofProvider(provider, store.list()).firstOrNull { it.id == name }?.capabilities
             ?: ModelOptions.baseOf(provider)
         val targetCaps = if (role == ModelRole.Vision) caps.copy(vision = true) else caps.copy(toolCalls = true)
         val configId = store.ensureConfigId(provider.id, name, targetCaps)
         if (configId != null && store.setFallback(role, slot, configId)) null
-        else tr(R.string.main_fallback_failed)
+        else S.settings.mainFallbackFailed
     }
 }
 
@@ -145,10 +145,10 @@ internal fun ModelSetupViewModel.saveModelSelection(
         val problem = try {
             val checked = store.provider(providerId)
             when {
-                checked == null -> tr(R.string.model_context_save_failed)
+                checked == null -> S.settings.modelContextSaveFailed
                 else -> verify?.invoke(checked, name)
             } ?: withContext(io) {
-                val provider = store.provider(providerId) ?: return@withContext tr(R.string.model_context_save_failed)
+                val provider = store.provider(providerId) ?: return@withContext S.settings.modelContextSaveFailed
                 val failure = save(provider, name)
                 if (failure == null && provider.models.orEmpty().none { it.id == name }) {
                     store.markTyped(providerId, name)
@@ -158,7 +158,7 @@ internal fun ModelSetupViewModel.saveModelSelection(
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            tr(R.string.model_context_save_failed)
+            S.settings.modelContextSaveFailed
         }
         _state.update {
             snapshot(it.copy(
@@ -256,9 +256,7 @@ fun ModelSetupViewModel.pickSpeechModel(providerId: String, model: String, onPic
     onPicked()
 }
 
-internal fun ModelSetupViewModel.proxyReason(e: ModelError.Proxy): String = tr(
-    if (e.failure == ProxyFailure.AuthFailed) R.string.net_proxy_auth_failed else R.string.net_proxy_unreachable,
-)
+internal fun ModelSetupViewModel.proxyReason(e: ModelError.Proxy): String = (if (e.failure == ProxyFailure.AuthFailed) S.settings.netProxyAuthFailed else S.settings.netProxyUnreachable)
 
 fun ModelSetupViewModel.clearSpeechProbe() { _speechProbe.value = emptyMap() }
 
@@ -274,7 +272,7 @@ fun ModelSetupViewModel.retestModel(providerId: String, model: String) {
         val problem = when {
             outcome is ProbeOutcome.Failed -> outcome.message
             outcome is ProbeOutcome.NoToolCall && store.isMainModel(providerId, model) ->
-                tr(R.string.model_probe_no_tools_pick, model)
+                S.settings.modelProbeNoToolsPick(model = model)
             else -> null
         }
         if (problem == null) withContext(io) { store.markVerified(providerId, model) }

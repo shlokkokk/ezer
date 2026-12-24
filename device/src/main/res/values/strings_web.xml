@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="web_takeover_login">Sign in in Ezer’s browser, then tap “Done”</string>
-    <string name="web_takeover_waiting">Ezer is waiting for you: %1$s</string>
-    <string name="web_reason_security">Security check</string>
-</resources>

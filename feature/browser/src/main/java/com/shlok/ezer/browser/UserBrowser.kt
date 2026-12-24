@@ -1,8 +1,6 @@
 package com.shlok.ezer.browser
 
 import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.feature.browser.R
-import com.shlok.ezer.i18n.tr
 import android.content.Context
 import android.content.Intent
 import android.content.MutableContextWrapper
@@ -48,6 +46,8 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.util.IdentityHashMap
 import java.util.UUID
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.browser
 
 data class BrowserPage(
     val url: String,
@@ -211,7 +211,7 @@ class UserBrowser private constructor(private val app: Context) : com.shlok.ezer
         when (val p = AppLinks.plan(app, link)) {
             is AppLinks.Plan.Ask -> _appLink.value = AppLinkAsk(++appLinkIds, p.appName, p.store, p.intent)
             is AppLinks.Plan.Fallback -> load(p.url, null)
-            AppLinks.Plan.None -> _notice.value = tr(R.string.browser_app_link_none)
+            AppLinks.Plan.None -> _notice.value = S.browser.appLinkNone
         }
     }
 
@@ -224,7 +224,7 @@ class UserBrowser private constructor(private val app: Context) : com.shlok.ezer
             wrapper.startActivity(Intent(ask.intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (e: Exception) {
             EzerLog.w(TAG, "app link failed", e)
-            _notice.value = tr(R.string.browser_app_link_none)
+            _notice.value = S.browser.appLinkNone
         }
     }
 
@@ -272,7 +272,7 @@ class UserBrowser private constructor(private val app: Context) : com.shlok.ezer
             if (done || t !== tab || t.destroyed) return
             done = true
             if (state == LoginState.SignedOut) {
-                _notice.value = tr(R.string.browser_not_logged_in)
+                _notice.value = S.browser.notLoggedIn
                 return
             }
             sites.markLoggedIn(site)
@@ -598,7 +598,7 @@ class UserBrowser private constructor(private val app: Context) : com.shlok.ezer
 
     private fun refusal(url: String): String? {
         WebUrlPolicy.checkNavigable(url) ?: return null
-        return if (WebUrlPolicy.external(url) != null) tr(R.string.browser_external_link) else tr(R.string.browser_bad_scheme)
+        return if (WebUrlPolicy.external(url) != null) S.browser.externalLink else S.browser.badScheme
     }
 
     private fun createTab(): WebTab = WebTab(wrapper, "browser${++tabCount}", OWNER).also { t ->
@@ -726,14 +726,14 @@ class UserBrowser private constructor(private val app: Context) : com.shlok.ezer
 
         override fun onExternalLink(tab: WebTab, link: ExternalLink) {
             if (tab !== this@UserBrowser.tab) return
-            if (loans.current?.tab === tab) _notice.value = tr(R.string.browser_blocked_app_link) else appLink(link)
+            if (loans.current?.tab === tab) _notice.value = S.browser.blockedAppLink else appLink(link)
         }
 
         
         override fun onDownload(tab: WebTab, url: String, userAgent: String, contentDisposition: String?, mime: String?) {
             val target = PageDownloads.normalized(url)
             val kind = PageDownloads.kind(target) ?: run {
-                if (tab === this@UserBrowser.tab) _notice.value = tr(R.string.browser_download_failed_start)
+                if (tab === this@UserBrowser.tab) _notice.value = S.browser.downloadFailedStart
                 return
             }
             val job = if (kind == PageDownloads.Kind.WEB) null else {
@@ -774,7 +774,7 @@ class UserBrowser private constructor(private val app: Context) : com.shlok.ezer
         override fun onCrashed(tab: WebTab) {
             main.post {
                 closeTab(tab.id)
-                _notice.value = tr(R.string.browser_crashed)
+                _notice.value = S.browser.crashed
             }
         }
 
@@ -827,9 +827,9 @@ class UserBrowser private constructor(private val app: Context) : com.shlok.ezer
     private fun noticeFor(tab: WebTab, saved: PageDownloads.LocalSave) {
         if (tab !== this.tab) return
         _notice.value = when {
-            saved.name != null -> tr(R.string.browser_download_started, saved.name)
-            saved.tooLarge -> tr(R.string.browser_download_too_large)
-            else -> tr(R.string.browser_download_failed_start)
+            saved.name != null -> S.browser.downloadStarted(file = saved.name)
+            saved.tooLarge -> S.browser.downloadTooLarge
+            else -> S.browser.downloadFailedStart
         }
     }
 
@@ -905,7 +905,7 @@ class UserBrowser private constructor(private val app: Context) : com.shlok.ezer
         
         private const val MIN_ICON_PX = 16
         private const val MAX_ICON_PX = 128
-        val LOGGED_IN_NOTICE: String get() = tr(R.string.browser_logged_in)
+        val LOGGED_IN_NOTICE: String get() = S.browser.loggedIn
         
         private const val SELECTION_SCRIPT = "(function(){var s=window.getSelection();var t=s?String(s):'';" +
             "var a=document.activeElement;if(!t&&a&&typeof a.selectionStart==='number'&&a.type!=='password')" +

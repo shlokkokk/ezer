@@ -1,6 +1,6 @@
 package com.shlok.ezer.memory.ui
 
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.learn.memory.MemoryKind
 import com.shlok.ezer.core.learn.memory.MemorySource
 import com.shlok.ezer.task.memoryStore
@@ -21,7 +21,7 @@ import com.shlok.ezer.settings.ui.models.edit
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MemoryViewModelTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     @get:Rule val tmp = TemporaryFolder()
     private val said = MemorySource("user_said", "no cilantro on any takeout from now on", "c1", LocalDateTime.of(2025, 10, 23, 12, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli())

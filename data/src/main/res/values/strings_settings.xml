@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="mcp_oauth_page_ok">Sign-in complete. You can return to Ezer.</string>
-    <string name="mcp_oauth_page_failed">Sign-in failed. Return to Ezer and try again.</string>
-</resources>

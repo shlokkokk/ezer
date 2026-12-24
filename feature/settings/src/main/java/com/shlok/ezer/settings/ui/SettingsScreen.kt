@@ -7,8 +7,6 @@ import com.shlok.ezer.core.agent.SpeedFlags
 import com.shlok.ezer.ui.components.focusHighlightTarget
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -32,11 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.activity.compose.BackHandler
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.device.R as DeviceR
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.cap.sandbox.SandboxState
 import com.shlok.ezer.cap.web.WebProxy
@@ -44,8 +37,6 @@ import com.shlok.ezer.core.cap.sandbox.SandboxStatus
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.i18n.AppLanguage
-import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.i18n.trPlural
 import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.settings.NetProxyStore
@@ -86,6 +77,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.shlok.ezer.settings.ui.models.edit
 import com.shlok.ezer.settings.ui.models.refresh
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.settings
 
 private const val SHIZUKU_SETUP_GUIDE_URL = "https://shizuku.rikka.app/guide/setup/"
 
@@ -442,10 +437,10 @@ fun SettingsScreen(
                 if (e.action != null && e.fix != null) {
                     TextButton({ explaining = null; fix(e.fix) }) { Text(e.action) }
                 } else {
-                    TextButton({ explaining = null }) { Text(stringResource(DesignR.string.ok_got_it)) }
+                    TextButton({ explaining = null }) { Text(S.design.okGotIt) }
                 }
             },
-            dismissButton = if (e.fix != null) ({ TextButton({ explaining = null }) { Text(stringResource(DesignR.string.cancel)) } }) else null,
+            dismissButton = if (e.fix != null) ({ TextButton({ explaining = null }) { Text(S.design.cancel) } }) else null,
         )
     }
 
@@ -494,7 +489,7 @@ internal fun SettingsContent(
 ) {
     val check = Prerequisites.check(status, hasMainModel = mainModel != null)
     if (searchQuery.isNotEmpty()) BackHandler { onSearchQuery("") }
-    PageScaffold(stringResource(DesignR.string.settings_title), onBack, scrollState = scrollState, viewportModifier = Modifier.imePadding()) {
+    PageScaffold(S.design.settingsTitle, onBack, scrollState = scrollState, viewportModifier = Modifier.imePadding()) {
         SettingsSearchBar(searchQuery, onSearchQuery)
         Spacer(Modifier.height(12.dp))
         if (searchQuery.isNotBlank()) {
@@ -505,34 +500,34 @@ internal fun SettingsContent(
         StatusSummary(check, onProblem)
 
         GroupCard {
-            ListRow(EzerIcons.Spark, stringResource(R.string.settings_model), first = true, onClick = onOpenModels) {
-                RowValue(mainModel ?: stringResource(DesignR.string.settings_not_set))
+            ListRow(EzerIcons.Spark, S.settings.model, first = true, onClick = onOpenModels) {
+                RowValue(mainModel ?: S.design.settingsNotSet)
                 RowChevron()
             }
         }
 
         CardGap()
         GroupCard {
-            ListRow(EzerIcons.Phone, stringResource(DeviceR.string.settings_phone_ops), first = true, onClick = onOpenPhoneOps) {
+            ListRow(EzerIcons.Phone, S.device.settingsPhoneOps, first = true, onClick = onOpenPhoneOps) {
                 PhoneOpsPill(status)
                 RowChevron()
             }
             permissions?.let { (value, tone) ->
-                ListRow(EzerIcons.Shield, stringResource(R.string.settings_permissions), onClick = onOpenPermissions, modifier = Modifier.testTag("settings-permissions")) {
+                ListRow(EzerIcons.Shield, S.settings.permissions, onClick = onOpenPermissions, modifier = Modifier.testTag("settings-permissions")) {
                     RowValue(value, tone); RowChevron()
                 }
             }
-            ListRow(EzerIcons.Ripple, stringResource(DesignR.string.proactive_title), onClick = onOpenProactive) {
-                RowValue(stringResource(if (summaries.readNotices) DesignR.string.state_on else DesignR.string.state_off)); RowChevron()
+            ListRow(EzerIcons.Ripple, S.design.proactiveTitle, onClick = onOpenProactive) {
+                RowValue(if (summaries.readNotices) S.design.stateOn else S.design.stateOff); RowChevron()
             }
             summaries.mcpServersCount?.let { count ->
-                ListRow(EzerIcons.Link, stringResource(DesignR.string.mcp_servers_title), onClick = onOpenMcpServers) {
-                    RowValue(stringResource(R.string.mcp_servers_count, count)); RowChevron()
+                ListRow(EzerIcons.Link, S.design.mcpServersTitle, onClick = onOpenMcpServers) {
+                    RowValue(S.settings.mcpServersCount(count = count)); RowChevron()
                 }
             }
             onOpenSkills?.let { open ->
-                ListRow(EzerIcons.Wrench, stringResource(DesignR.string.memory_skills), onClick = open, modifier = Modifier.testTag("settings-skills")) {
-                    summaries.skillsCount?.let { count -> RowValue(pluralStringResource(R.plurals.settings_skills_count, count, count)) }
+                ListRow(EzerIcons.Wrench, S.design.memorySkills, onClick = open, modifier = Modifier.testTag("settings-skills")) {
+                    summaries.skillsCount?.let { count -> RowValue(S.settings.skillsCount(count = count)) }
                     RowChevron()
                 }
             }
@@ -540,14 +535,14 @@ internal fun SettingsContent(
 
         CardGap()
         GroupCard {
-            ListRow(EzerIcons.Chats, stringResource(DesignR.string.messaging_channels_title), first = true, onClick = onOpenMessagingChannels) {
+            ListRow(EzerIcons.Chats, S.design.messagingChannelsTitle, first = true, onClick = onOpenMessagingChannels) {
                 MessagingChannelsSummary(summaries.connectedChannels)
                 RowChevron()
             }
             summaries.computerAccess?.let { on ->
-                ListRow(EzerIcons.Link, stringResource(DesignR.string.mcp_title), onClick = onOpenComputerAccess) {
-                    RowValue(if (on && summaries.connectedAis > 0) stringResource(R.string.connect_ais_in_use, summaries.connectedAis)
-                        else stringResource(if (on) DesignR.string.state_on else DesignR.string.state_off))
+                ListRow(EzerIcons.Link, S.design.mcpTitle, onClick = onOpenComputerAccess) {
+                    RowValue(if (on && summaries.connectedAis > 0) S.settings.connectAisInUse(count = summaries.connectedAis)
+                        else (if (on) S.design.stateOn else S.design.stateOff))
                     RowChevron()
                 }
             }
@@ -558,17 +553,17 @@ internal fun SettingsContent(
         GroupCard {
             onOpenPersonas?.let { open ->
                 val personas = (LocalContext.current.applicationContext as? com.shlok.ezer.settings.PersonaStore.Owner)?.personas
-                ListRow(EzerIcons.Person, stringResource(DesignR.string.persona_title), first = true, onClick = open) {
+                ListRow(EzerIcons.Person, S.design.personaTitle, first = true, onClick = open) {
                     if (personas != null) RowValue(personaSummaryValue(personas))
                     RowChevron()
                 }
             }
             onOpenMemory?.let { open ->
                 ListRow(
-                    EzerIcons.Book, stringResource(DesignR.string.memory_memory), first = onOpenPersonas == null, onClick = open,
+                    EzerIcons.Book, S.design.memoryMemory, first = onOpenPersonas == null, onClick = open,
                     modifier = Modifier.testTag("settings-memory"),
                 ) {
-                    summaries.memoryCount?.let { count -> RowValue(pluralStringResource(R.plurals.settings_memory_count, count, count)) }
+                    summaries.memoryCount?.let { count -> RowValue(S.settings.memoryCount(count = count)) }
                     RowChevron()
                 }
             }
@@ -577,11 +572,11 @@ internal fun SettingsContent(
 
         CardGap()
         GroupCard {
-            ListRow(EzerIcons.Ring, stringResource(DesignR.string.capsule_settings_title), first = true, onClick = onOpenCapsule) {
+            ListRow(EzerIcons.Ring, S.design.capsuleSettingsTitle, first = true, onClick = onOpenCapsule) {
                 if (summaries.capsuleModeLabel.isNotEmpty()) RowValue(summaries.capsuleModeLabel)
                 RowChevron()
             }
-            ListRow(EzerIcons.Globe, stringResource(R.string.settings_language_appearance), onClick = onOpenLanguage) {
+            ListRow(EzerIcons.Globe, S.settings.languageAppearance, onClick = onOpenLanguage) {
                 RowValue(languageLabel(language))
                 RowChevron()
             }
@@ -590,14 +585,14 @@ internal fun SettingsContent(
         CardGap()
         GroupCard {
             onOpenBackup?.let {
-                ListRow(EzerIcons.Data, stringResource(DesignR.string.backup_title), first = true, onClick = it) { RowChevron() }
+                ListRow(EzerIcons.Data, S.design.backupTitle, first = true, onClick = it) { RowChevron() }
             }
-            ListRow(EzerIcons.Sliders, stringResource(R.string.settings_advanced), first = onOpenBackup == null, onClick = onOpenAdvanced) { RowChevron() }
+            ListRow(EzerIcons.Sliders, S.settings.advanced, first = onOpenBackup == null, onClick = onOpenAdvanced) { RowChevron() }
         }
 
         CardGap()
         GroupCard {
-            ListRow(EzerIcons.Info, stringResource(DesignR.string.settings_about), first = true, onClick = onOpenAbout) {
+            ListRow(EzerIcons.Info, S.design.settingsAbout, first = true, onClick = onOpenAbout) {
                 summaries.aboutTrailing?.let { it() }
                 RowChevron()
             }
@@ -625,20 +620,20 @@ fun AdvancedSettingsContent(
     onOpenDeveloper: () -> Unit = {},
     scrollState: ScrollState = rememberScrollState(),
 ) {
-    PageScaffold(stringResource(R.string.settings_advanced), onBack, scrollState = scrollState) {
+    PageScaffold(S.settings.advanced, onBack, scrollState = scrollState) {
         val sandboxRow = sandbox?.takeIf { it !is SandboxStatus.Unsupported }
         if (pluginsCount != null || sandboxRow != null || showRoot) {
-            GroupLabel(stringResource(R.string.settings_extensions))
+            GroupLabel(S.settings.extensions)
             GroupCard {
                 var first = true
                 fun take(): Boolean = first.also { first = false }
                 pluginsCount?.let {
-                    ListRow(EzerIcons.Cube, stringResource(DesignR.string.plugins_title), first = take(), onClick = onOpenPlugins) {
-                        RowValue(trPlural(R.plurals.plugins_count, it)); RowChevron()
+                    ListRow(EzerIcons.Cube, S.design.pluginsTitle, first = take(), onClick = onOpenPlugins) {
+                        RowValue(S.settings.pluginsCount(count = it)); RowChevron()
                     }
                 }
                 if (sandboxRow != null) {
-                    ListRow(EzerIcons.Terminal, stringResource(R.string.settings_sandbox), stringResource(R.string.settings_sandbox_sub), first = take(), onClick = onOpenSandbox) {
+                    ListRow(EzerIcons.Terminal, S.settings.sandbox, S.settings.sandboxSub, first = take(), onClick = onOpenSandbox) {
                         RowValue(sandboxValue(sandboxRow)); RowChevron()
                     }
                 }
@@ -649,7 +644,7 @@ fun AdvancedSettingsContent(
                 }
             }
         }
-        GroupLabel(stringResource(R.string.settings_advanced_other))
+        GroupLabel(S.settings.advancedOther)
         GroupCard {
             var first = true
             fun take(): Boolean = first.also { first = false }
@@ -659,7 +654,7 @@ fun AdvancedSettingsContent(
                 }
             }
             if (showDeveloper) {
-                ListRow(EzerIcons.Code, stringResource(R.string.settings_developer), first = take(), onClick = onOpenDeveloper) { RowChevron() }
+                ListRow(EzerIcons.Code, S.settings.developer, first = take(), onClick = onOpenDeveloper) { RowChevron() }
             }
         }
     }
@@ -668,17 +663,17 @@ fun AdvancedSettingsContent(
 @Composable
 private fun PhoneOpsPill(status: SystemStatus) {
     when {
-        status.sdkInt < Prerequisites.MIN_SDK -> StatusPill(stringResource(R.string.pill_unsupported), PillTone.Neutral)
-        status.builtinShell == BuiltinShellStatus.Running && status.accessibility == AccessibilityState.On -> StatusPill(stringResource(R.string.pill_available), PillTone.Ok)
-        else -> StatusPill(stringResource(R.string.pill_needs_attention), PillTone.Warn)
+        status.sdkInt < Prerequisites.MIN_SDK -> StatusPill(S.settings.pillUnsupported, PillTone.Neutral)
+        status.builtinShell == BuiltinShellStatus.Running && status.accessibility == AccessibilityState.On -> StatusPill(S.settings.pillAvailable, PillTone.Ok)
+        else -> StatusPill(S.settings.pillNeedsAttention, PillTone.Warn)
     }
 }
 
 private fun sandboxValue(s: SandboxStatus): String = when (s) {
-    is SandboxStatus.Ready -> tr(R.string.sandbox_ready)
-    is SandboxStatus.Installing -> tr(R.string.sandbox_preparing)
-    is SandboxStatus.Broken -> tr(R.string.pill_needs_attention)
-    else -> tr(R.string.sandbox_not_prepared)
+    is SandboxStatus.Ready -> S.settings.sandboxReady
+    is SandboxStatus.Installing -> S.settings.sandboxPreparing
+    is SandboxStatus.Broken -> S.settings.pillNeedsAttention
+    else -> S.settings.sandboxNotPrepared
 }
 
 @Composable

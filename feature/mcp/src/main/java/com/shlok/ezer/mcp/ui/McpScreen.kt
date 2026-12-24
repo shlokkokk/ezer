@@ -23,11 +23,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.mcp.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.remote.TailscaleNode
 import com.shlok.ezer.core.remote.TokenClients
 import com.shlok.ezer.diag.EzerLog
@@ -45,6 +42,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.shlok.ezer.ui.components.showNotice
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.mcp
 
 @Composable
 fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((String) -> Unit)? = null) {
@@ -114,10 +114,10 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((Str
         conversationList = conversations, selected = selected)
     val t = token
     val hint = when {
-        ui0.remoteReady && publicBase != null -> " " + stringResource(R.string.mcp_cli_remote_hint, publicBase, t)
-        else -> " " + stringResource(R.string.mcp_cli_token_hint, t)
+        ui0.remoteReady && publicBase != null -> " " + S.mcp.cliRemoteHint(publicBase = publicBase, command = t)
+        else -> " " + S.mcp.cliTokenHint(token = t)
     }
-    val prompt = stringResource(R.string.mcp_cli_install_prompt) + hint
+    val prompt = S.mcp.cliInstallPrompt + hint
     val ui = ui0.copy(prompt = prompt)
     val actions = ConnectActions(
         go = ::go, home = { stack = listOf(ConnectPage.Home.name) }, copy = { copy(context, it) }, openUrl = { open(it) },
@@ -175,36 +175,36 @@ private fun PortDialog(current: Int, onPick: (Int) -> Unit, onDismiss: () -> Uni
     val value = custom.toIntOrNull()?.takeIf { it in McpSettings.PORT_RANGE }
     EzerDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.mcp_port_title)) },
+        title = { Text(S.mcp.portTitle) },
         text = {
             Column {
-                Text(stringResource(R.string.mcp_port_dialog_sub), Modifier.padding(bottom = 8.dp))
-                RadioRow(stringResource(R.string.mcp_port_default, McpSettings.DEFAULT_PORT), selected = current == McpSettings.DEFAULT_PORT,
+                Text(S.mcp.portDialogSub, Modifier.padding(bottom = 8.dp))
+                RadioRow(S.mcp.portDefault(port = McpSettings.DEFAULT_PORT.toString()), selected = current == McpSettings.DEFAULT_PORT,
                     onClick = { onPick(McpSettings.DEFAULT_PORT) }, first = true)
                 EzerTextField(
                     value = custom,
                     onValueChange = { custom = it.filter(Char::isDigit).take(5) },
                     singleLine = true,
-                    label = { Text(stringResource(R.string.mcp_port_custom)) },
+                    label = { Text(S.mcp.portCustom) },
                     isError = custom.isNotEmpty() && value == null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 )
                 if (custom.isNotEmpty() && value == null) {
-                    Text(stringResource(R.string.mcp_port_invalid), Modifier.padding(top = 4.dp))
+                    Text(S.mcp.portInvalid, Modifier.padding(top = 4.dp))
                 }
             }
         },
         confirmButton = {
-            TextButton({ value?.let(onPick) }, enabled = value != null) { Text(stringResource(R.string.mcp_port_apply)) }
+            TextButton({ value?.let(onPick) }, enabled = value != null) { Text(S.mcp.portApply) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(S.design.cancel) } },
     )
 }
 
 private fun copy(context: Context, text: String) {
     context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Ezer", text))
-    context.showNotice(context.getString(R.string.mcp_copied))
+    context.showNotice(S.mcp.copied)
 }
 
 private const val DOCS_BASE = "https://github.com/shlokkokk/Ezer/blob/main/docs/"

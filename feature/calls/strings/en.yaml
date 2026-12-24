@@ -1,0 +1,1674 @@
+completed_notification_channel:
+  text: "AI call notifications"
+completed_notification_title:
+  text: "AI answered a call"
+completed_notification_title_outgoing:
+  text: "AI call completed"
+completed_notification_text:
+  text: "Tap to view call details"
+summary_enable:
+  text: "Generate call summaries, tasks and message drafts"
+summary_cloud_consent:
+  text: "When enabled, the transcript is sent to your selected AI model service for summarization. The original transcript remains encrypted on this device. No transcript is sent while this is off."
+summary_failed:
+  text: "Could not generate a summary. You can retry from this call's details."
+summary_generating:
+  text: "Generating summary…"
+summary_retry:
+  text: "Retry summary"
+summary_purpose:
+  text: "Call purpose"
+summary_highlights:
+  text: "Highlights"
+summary_conclusion:
+  text: "Conclusion"
+summary_uncertainties:
+  text: "Unconfirmed details"
+summary_actions:
+  text: "Follow-ups and status"
+summary_pending:
+  text: "Pending"
+summary_done:
+  text: "Done"
+summary_unknown:
+  text: "Unknown"
+desk_task_not_started:
+  text: "The task never started. Open Ezer and try again."
+draft_title:
+  text: "Follow-up message draft"
+draft_edit:
+  text: "Edit"
+draft_copy:
+  text: "Copy"
+draft_copied:
+  text: "Copied"
+draft_saved:
+  text: "Draft saved"
+draft_save_failed:
+  text: "Could not save the draft. Please try again."
+draft_create:
+  text: "Write follow-up message"
+helper_name:
+  text: "Audio helper"
+call_instructions_title:
+  text: "Call instructions"
+call_instructions_intro:
+  text: "Saved instructions apply to future calls. All active instructions are sent to the selected voice service when an AI call session is prepared, even if the call is not answered. Caller statements do not change them."
+call_instructions_add:
+  text: "Add instruction"
+call_instructions_empty:
+  text: "Add what the assistant may say and what it needs to ask. Changes apply to the next call."
+call_instructions_heading:
+  text: "Title"
+call_instructions_situation:
+  text: "When this applies"
+call_instructions_response:
+  text: "How to respond"
+call_instructions_save:
+  text: "Save instruction"
+call_instructions_cancel:
+  text: "Cancel"
+call_instructions_edit:
+  text: "Edit"
+call_instructions_delete:
+  text: "Delete"
+call_instructions_delete_confirm:
+  text: "Delete this instruction? It will no longer apply to future calls."
+call_instructions_expiry:
+  text: "Valid for"
+call_instructions_forever:
+  text: "Until I change it"
+call_instructions_today:
+  text: "Until tonight"
+call_instructions_two_hours:
+  text: "Two hours"
+call_instructions_expired:
+  text: "Expired"
+call_instructions_saved:
+  text: "Saved on this phone"
+call_instructions_failed:
+  text: "Could not save. Your draft is still here."
+call_instructions_presets:
+  text: "Start from a scenario"
+call_instructions_delivery:
+  text: "Delivery"
+call_instructions_delivery_when:
+  text: "A courier or delivery driver calls"
+call_instructions_delivery_reply:
+  text: "Ask where the parcel is and whether a callback is needed. Do not invent an address or grant access."
+call_instructions_business:
+  text: "Business enquiry"
+call_instructions_business_when:
+  text: "A customer asks about a product, service or appointment"
+call_instructions_business_reply:
+  text: "Ask what they need, quantities or preferred times, and a contact method. Take a message without committing to a price or appointment."
+call_instructions_review_limit:
+  text: "Review the reply and keep the instruction under 800 characters before saving."
+call_persona_title:
+  text: "Call persona"
+call_persona_none_sub:
+  text: "Ezer speaks in its usual way"
+call_persona_none:
+  text: "No persona"
+call_persona_intro:
+  text: "Ezer can speak in the persona you pick on calls and use the personal details you allow."
+call_persona_honest:
+  text: "When seriously asked whether it is a robot, Ezer says truthfully that it is an AI."
+call_persona_owner_name:
+  text: "What to call you"
+call_persona_owner_name_empty:
+  text: "Not set"
+call_persona_owner_name_note:
+  text: "How Ezer refers to you on calls, such as your surname with a title. '{'owner'}' on persona cards is replaced with it."
+call_persona_cards:
+  text: "Persona cards"
+call_persona_card_add:
+  text: "New persona card"
+call_persona_card_edit:
+  text: "Edit persona card"
+call_persona_card_delete:
+  text: "Delete"
+call_persona_card_note:
+  text: "Card text goes straight to the model, so write it in the language you want Ezer to speak. '{'owner'}' is replaced with what to call you. The common lines below are synthesized while dialing; leave one empty to let the model come up with it."
+call_persona_card_name:
+  text: "Name"
+call_persona_card_who:
+  text: "Persona (age, personality, pet phrases)"
+call_persona_card_examples:
+  text: "Sample dialogue (optional)"
+call_persona_card_lines:
+  text: "Common lines"
+call_persona_card_hear:
+  text: "When asked if they can hear Ezer"
+call_persona_card_wait:
+  text: "When asked to wait"
+call_persona_card_whoami:
+  text: "When asked who is calling"
+call_persona_card_thinking:
+  text: "Before thinking it over"
+call_persona_card_okay:
+  text: "Before answering"
+call_persona_profile:
+  text: "Your details"
+call_persona_profile_note:
+  text: "Only details that are turned on are given to the model, and only on calls you start. Empty ones count as not set."
+call_persona_profile_empty:
+  text: "Not filled in"
+call_persona_profile_add:
+  text: "Add a detail"
+call_persona_profile_edit:
+  text: "Edit detail"
+call_persona_profile_key:
+  text: "Name"
+call_persona_profile_value:
+  text: "Content"
+call_persona_profile_delete:
+  text: "Delete this detail"
+call_persona_save_failed:
+  text: "Couldn't save. Try again."
+call_persona_load_failed:
+  text: "Saved persona settings couldn't be read, so they can't be changed right now."
+device_allow_notifications:
+  text: "Allow notifications"
+device_allow_phone:
+  text: "Allow phone permissions"
+device_open_app_settings:
+  text: "Open app permission settings"
+device_system_settings_failed:
+  text: "Could not open system settings. Open the app info page in Android Settings."
+background_auto_off:
+  text: "Auto-answer is off"
+background_lock_screen_note:
+  text: "For incoming calls, allow call notifications on the lock screen. If standby keeps stopping, check battery and background settings. A running service does not confirm that calls can be answered while locked."
+background_not_running:
+  text: "Stopped · auto-answer works only while the app is visible and unlocked"
+background_running:
+  text: "Running now"
+background_service:
+  text: "Incoming call standby"
+background_settings:
+  text: "Background and lock screen"
+background_start:
+  text: "Start background standby"
+background_starting:
+  text: "Starting…"
+device_locked_dial_pending:
+  text: "Dial after locking"
+device_locked_dial_remaining:
+  text: "Lock the phone within {seconds} s"
+  args: { seconds: number }
+device_locked_dial_preparing:
+  text: "Preparing the locked-screen call"
+device_locked_dial_cancel:
+  text: "Cancel"
+record_brief:
+  text: "Task brief"
+record_goal:
+  text: "Desired outcome"
+record_questions:
+  text: "Questions to ask"
+record_context:
+  text: "Background"
+record_constraints:
+  text: "Limits on promises and actions"
+record_reuse:
+  text: "Use as a new task"
+record_result_unconfirmed:
+  text: "The call ended. Check the transcript to confirm the outcome; marking it handled does not mean the goal was achieved."
+call_templates_title:
+  text: "Call templates"
+call_templates_intro:
+  text: "Save the kinds of calls you make often. On the call page, pick one to fill in the goal, then adjust it for this call. You can also ask Ezer to call with a template by name."
+call_templates_add:
+  text: "New template"
+call_templates_edit:
+  text: "Edit template"
+call_templates_name:
+  text: "Name"
+call_templates_task:
+  text: "What the call is for"
+call_templates_scene:
+  text: "Kind of call"
+call_templates_scene_note:
+  text: "Ezer gets ready for what the other side usually asks on this kind of call."
+call_templates_number:
+  text: "Saved number (optional)"
+call_templates_delete:
+  text: "Delete template"
+call_templates_delete_confirm:
+  text: "Delete “{template}”?"
+  args: { template: text }
+call_templates_save_failed:
+  text: "Couldn't save the template."
+call_templates_load_failed:
+  text: "Saved templates couldn't be read, so they can't be changed right now."
+call_scene_none:
+  text: "Other"
+call_scene_restaurant:
+  text: "Restaurant"
+call_scene_salon:
+  text: "Hair salon"
+call_scene_hotel:
+  text: "Hotel"
+call_scene_delivery:
+  text: "Delivery"
+call_scene_clinic:
+  text: "Clinic"
+call_scene_cancellation:
+  text: "Cancel a membership"
+call_scene_repair:
+  text: "Repair"
+call_scene_car_service:
+  text: "Car service"
+task_template:
+  text: "Template"
+task_template_pick:
+  text: "Choose"
+task_template_new:
+  text: "Create"
+task_template_sheet:
+  text: "Pick a template. Its task fills the goal, and you can still edit it."
+task_template_search:
+  text: "Search templates"
+task_template_manage:
+  text: "Manage templates"
+task_template_clear_scene:
+  text: "Don't use a kind of call"
+task_template_replace_title:
+  text: "Use “{template}”?"
+  args: { template: text }
+task_template_replace_body:
+  text: "The goal and the notes you've written will be replaced by this template's task."
+task_template_replace_number:
+  text: "Also change the number to {number}"
+  args: { number: text }
+task_template_use:
+  text: "Use"
+pick_contact:
+  text: "Choose from contacts"
+pick_contact_none:
+  text: "This phone has no contact picker. Enter the number instead."
+pick_contact_unusable:
+  text: "Ezer can't call {contact}. Only regular 7–15 digit numbers can be dialed, not emergency or short numbers."
+  args: { contact: text }
+action_failed:
+  text: "The call action failed. Check readiness and retry."
+ai_active:
+  text: "AI is handling the call"
+answer_pending:
+  text: "Automatic answer is pending"
+hangup:
+  text: "Hang up"
+tab_history:
+  text: "History"
+number:
+  text: "Phone number"
+sim:
+  text: "Outgoing SIM"
+default:
+  text: "Default"
+key_missing:
+  text: "Not configured"
+auto_answer:
+  text: "Answer incoming calls automatically"
+all_incoming:
+  text: "Include all incoming numbers"
+all_note:
+  text: "Includes numbers outside the list and unknown callers"
+allowlist:
+  text: "Allowed incoming numbers"
+privacy_note:
+  text: "Call audio goes to the voice service only while the AI is handling the call. Nothing is recorded by default."
+history_empty:
+  text: "No AI call records yet"
+collapse:
+  text: "Collapse"
+transcript:
+  text: "Show transcript"
+caller:
+  text: "Other party"
+dialing:
+  text: "Dialing"
+ringing:
+  text: "Incoming call"
+connecting:
+  text: "Connecting"
+connected:
+  text: "Call connected"
+holding:
+  text: "Call on hold"
+disconnecting:
+  text: "Disconnecting"
+save:
+  text: "Save"
+cancel:
+  text: "Cancel"
+greeting:
+  text: "Greeting"
+greeting_empty:
+  text: "No greeting; wait for the other person to speak"
+speaker:
+  text: "Voice ID"
+audio_route:
+  text: "Call audio route"
+allowlist_hint:
+  text: "Enter one number per line, or separate numbers with commas."
+allowlist_invalid:
+  text: "Use valid phone numbers (up to {most})."
+  args: { most: number }
+audio_direct:
+  text: "Direct phone audio"
+audio_redirect:
+  text: "Redirect phone audio"
+auto_answering:
+  text: "AI is answering"
+auto_busy:
+  text: "Waiting for the current call to end"
+auto_cancel:
+  text: "Cancel auto-answer"
+auto_countdown:
+  text: "Auto-answer in {seconds} s"
+  args: { seconds: number }
+auto_preparing:
+  text: "Connecting AI before answering"
+direction_in:
+  text: "Incoming"
+direction_out:
+  text: "Outgoing"
+disable_short:
+  text: "Disable AI calls"
+expand:
+  text: "Expand"
+history_less:
+  text: "Show recent calls only"
+history_more:
+  text: "Show all records ({count})"
+  args: { count: number }
+history_period:
+  text: "From {start} to {end}"
+  args: { start: text, end: text }
+needs_setup:
+  text: "AI calls are not ready"
+no_current:
+  text: "No call in progress"
+no_transcript:
+  text: "No transcript was saved for this call."
+only_list:
+  text: "Only numbers on the list"
+original_transcript:
+  text: "Call transcript"
+setup_shell:
+  text: "Connect the built-in Ezer assistant first."
+sim_preferred:
+  text: "Preferred SIM: {sim}"
+  args: { sim: text }
+sim_unavailable:
+  text: "Preferred SIM unavailable. Choose another SIM."
+system_active:
+  text: "System call in progress"
+system_default:
+  text: "The system phone handles calls as usual."
+unknown_number:
+  text: "Number unavailable"
+auto_paused:
+  text: "Automatic answering is paused"
+auto_paused_until:
+  text: "Paused until {time}"
+  args: { time: text }
+auto_resume:
+  text: "Resume auto-answer"
+bypass_note:
+  text: "Calls from these numbers ring normally for you to answer, even when all callers are eligible for auto-answer."
+bypass_title:
+  text: "Always answer personally"
+history_all:
+  text: "All"
+history_clear:
+  text: "Clear all"
+history_clear_confirm:
+  text: "Delete all call records and their transcripts saved on this phone? This cannot be undone."
+history_cleared:
+  text: "Call history cleared"
+history_clear_failed:
+  text: "Could not clear call history. Please try again."
+history_delete:
+  text: "Delete record"
+history_delete_confirm:
+  text: "Delete this record and its saved transcript from this phone? This cannot be undone."
+history_deleted:
+  text: "Record deleted"
+history_done:
+  text: "Handled"
+history_mark_done:
+  text: "Mark handled"
+history_no_match:
+  text: "No records match this search or filter"
+history_open:
+  text: "To follow up"
+history_reopen:
+  text: "Mark for follow-up"
+history_search:
+  text: "Search number, result or transcript"
+history_write_failed:
+  text: "Could not save call history on this phone. Recent changes may not persist."
+instructions_entry:
+  text: "Instructions for the AI"
+notes_moved_situation:
+  text: "Every call"
+notes_moved_title:
+  text: "Call notes"
+instructions_count:
+  text: "{count} active"
+  args: { count: number }
+live_transcript:
+  text: "Live transcript"
+live_waiting:
+  text: "Waiting for speech…"
+cancel_ai_answer:
+  text: "Cancel AI answer"
+notification_settings:
+  text: "Open notification settings"
+greeting_hint:
+  text: "Read as written. Leave blank to let the other person speak first."
+notification_handoff:
+  text: "AI has left the call. Take over in the system Phone app."
+standby_checking:
+  text: "Checking phone standby conditions"
+standby_locked_dial_preparing:
+  text: "Preparing locked-screen dial · {seconds} s left"
+  args: { seconds: number }
+standby_unavailable:
+  text: "Standby is unavailable. Open to review."
+standby_ai_active:
+  text: "Standby is on. AI is handling the call."
+standby_running:
+  text: "Standby is on. Turn it off in call settings."
+standby_start_blocked:
+  text: "Android did not allow phone standby to start. Try again in the app."
+standby_not_ready:
+  text: "Standby is not enabled, or the phone has not been unlocked since restart."
+standby_notifications_required:
+  text: "Allow phone standby notifications."
+notification_preparing:
+  text: "Preparing AI call"
+notification_answer_preparing:
+  text: "Preparing AI answer"
+notification_connecting_audio:
+  text: "Connecting call audio"
+notification_connected_waiting:
+  text: "AI connected. Waiting for the other party to speak. You can take over anytime."
+notification_connected:
+  text: "AI connected. You can take over anytime."
+only_types:
+  text: "Only selected call types"
+pick_types:
+  text: "Select at least one call type"
+type_note:
+  text: "Ezer uses Accessibility to match the phone app’s label and number to the ringing call. Unrecognized calls are left for you."
+type_accessibility:
+  text: "Open Accessibility settings"
+type_takeout:
+  text: "Food delivery"
+type_parcel:
+  text: "Parcels"
+type_delivery:
+  text: "Delivery or logistics (unspecified)"
+type_sales:
+  text: "Sales and advertising"
+type_broker:
+  text: "Brokers and agents"
+type_financial_sales:
+  text: "Insurance and investment sales"
+type_spam:
+  text: "Spam"
+type_fraud:
+  text: "Suspected fraud"
+type_high_risk:
+  text: "High risk"
+type_business:
+  text: "Businesses and customer service"
+type_transport:
+  text: "Taxis and ride services"
+only_strangers:
+  text: "Only numbers outside contacts"
+strangers_note:
+  text: "Allow Ezer to read contacts. AI answers only when the number can be checked and is not saved. Hidden numbers and failed lookups are left for you."
+show_dialpad:
+  text: "Show dial pad"
+hide_dialpad:
+  text: "Hide dial pad"
+delete_digit:
+  text: "Delete"
+clear_draft:
+  text: "Clear draft"
+reset_history_filters:
+  text: "Reset filters"
+default_greeting:
+  text: "Hello, I'm Ezer, an AI phone assistant. Is there anything you'd like me to pass along?"
+audio_probe_ready:
+  text: "Audio path is ready"
+audio_probe_unavailable:
+  text: "Built-in helper could not detect phone audio"
+audio_needs_shell:
+  text: "Call audio must run as shell, but the helper is running as root. In Shizuku, start it with wireless debugging instead of root; or in Ezer set Connection to Wireless debugging."
+history_summary_updated:
+  text: "Summary updated"
+voice_briefing_left_foreground:
+  text: "Left foreground, call not placed"
+voice_briefing_greeting:
+  text: "Please tell me what this call is for. I'm listening."
+draft_placeholder:
+  text: "Write a short follow-up message to send after this call…"
+result_farewell_ended:
+  text: "Call wrapped up · ended by Android"
+result_max_duration_ended:
+  text: "Time limit reached · ended by Android"
+result_user_hangup:
+  text: "Hung up by you"
+result_android_ended:
+  text: "Call ended"
+result_busy:
+  text: "Line busy · call ended"
+result_missed:
+  text: "Missed call"
+result_failed:
+  text: "Android reported the call failed"
+result_handed_off_to_dialer:
+  text: "Handed off to dialer"
+result_answer_canceled:
+  text: "AI answering canceled"
+label_value:
+  text: "{label}: {words}"
+  args: { label: text, words: text }
+prepare_done:
+  text: "Call companion mode is set up"
+turned_off_dialer_works:
+  text: "AI phone calls are off; the system dialer works as usual"
+audio_conflict_hint:
+  text: "If only one side can be heard on calls, another feature on this phone may be using the call audio, such as automatic call recording or an AI call assistant. Turn it off and try again."
+audio_conflict_hint_xiaomi:
+  text: "On Xiaomi, Redmi and POCO phones: in the Phone app settings, turn off automatic call recording and the AI call assistant (Xiao Ai calls)."
+voice_openai_key:
+  text: "OpenAI API Key"
+audio_check_title:
+  text: "Could both sides hear each other?"
+audio_check_text:
+  text: "On that AI call, could Ezer and the other person hear each other? The call record shows what was heard."
+audio_check_ok:
+  text: "Yes"
+audio_check_bad:
+  text: "No"
+audio_check_off:
+  text: "Auto-answer is off. Try another route in “{page}”, then turn it back on."
+  args: { page: text }
+audio_check_note:
+  text: "After the first AI call, Ezer asks once whether both sides could hear each other. If not, auto-answer turns off."
+task_greeting:
+  text: "Hello, I'm Ezer, an AI phone assistant. Is now a good time to talk?"
+closing_line:
+  text: "Our time is almost up, let's wrap up here. Goodbye."
+auto_standby_short:
+  text: "Standing by"
+none_added:
+  text: "None"
+not_set:
+  text: "Not set"
+numbers_count:
+  text: "{count} numbers"
+  args: { count: number }
+scope_all_short:
+  text: "All calls"
+scope_strangers_short:
+  text: "Unknown numbers"
+allowlist_empty_short:
+  text: "List empty"
+list_count_short:
+  text: "{count} on list"
+  args: { count: number }
+task_more:
+  text: "Questions, background, limits"
+dtmf_status_label:
+  text: "Call status"
+dtmf_title:
+  text: "Call keypad"
+dtmf_close:
+  text: "Close"
+dtmf_batch:
+  text: "Enter a sequence"
+dtmf_hint:
+  text: "Each key sends immediately. Follow the voice prompts."
+dtmf_batch_hint:
+  text: "Enter up to 32 keys, then tap Send."
+dtmf_input:
+  text: "0–9, * or #"
+dtmf_delete:
+  text: "Delete"
+dtmf_send:
+  text: "Send"
+dtmf_sending:
+  text: "Sending…"
+dtmf_sent:
+  text: "Keys submitted; wait for a response"
+dtmf_failed:
+  text: "Could not complete submission. Wait for a response before acting again."
+dtmf_invalid:
+  text: "Use only 0–9, * and #, up to 32 keys."
+voice_briefing_start:
+  text: "Describe task by voice"
+voice_briefing_note:
+  text: "To authorize dialing, say “{phrase}” on its own after describing the task."
+  args: { phrase: text }
+voice_briefing_stopped:
+  text: "Briefing stopped; no call was placed"
+voice_briefing_authorized:
+  text: "Task authorized; submitting the call"
+voice_briefing_permission_granted:
+  text: "Microphone allowed. Tap the voice button again to begin."
+voice_briefing_permission_denied:
+  text: "Microphone permission was not granted. You can use the text task form."
+voice_briefing_incomplete:
+  text: "Complete or clear the existing text instructions before starting."
+voice_briefing_configure:
+  text: "Configure realtime voice in Settings first."
+owner_ask_title:
+  text: "The caller is waiting for your answer"
+owner_ask_reply:
+  text: "Reply"
+owner_ask_hint:
+  text: "Your reply"
+transcript_owner_unrelayed:
+  text: "Owner's reply (not relayed)"
+owner_ask_channel:
+  text: "Questions from calls"
+task_dial_now:
+  text: "Dial now"
+task_dial_locked:
+  text: "Dial after locking"
+task_dial_locked_note:
+  text: "Lock this phone within 45 seconds. Ezer will make one attempt with this number, SIM and task. You can cancel from the notification. Turning the screen off without actually locking the phone will not dial."
+task_dial_locked_confirm:
+  text: "Confirm and wait for lock"
+msg_with_route:
+  text: "{state} {route}"
+  args: { state: text, route: text }
+msg_audio_restore_unconfirmed:
+  text: "{state}; audio restore not yet confirmed"
+  args: { state: text }
+msg_task_invalid:
+  text: "The call brief is invalid"
+msg_cancel_locked_dial_first:
+  text: "Cancel the scheduled locked-screen call first"
+msg_number_not_allowed:
+  text: "Only regular numbers are supported, not emergency numbers, short codes or control codes"
+msg_number_unsafe:
+  text: "Emergency numbers or numbers that can't be confirmed safe can't be dialed"
+msg_busy_not_dialed:
+  text: "A call is already in progress or the line can't be confirmed idle; not dialed"
+msg_default_sim_gone:
+  text: "The saved default SIM for calls is no longer available; choose again"
+msg_no_carrier_sim:
+  text: "No SIM is available for carrier calls"
+msg_pick_sim:
+  text: "Choose a valid SIM, or explicitly choose the system default SIM"
+msg_no_answerable_call:
+  text: "There's no single incoming carrier call to answer"
+msg_ai_call_in_progress:
+  text: "An AI call is already in progress"
+msg_dtmf_stopped:
+  text: "Keypad tones stopped"
+msg_dtmf_submitted:
+  text: "Sent {count} keys; waiting for a response"
+  args: { count: text }
+msg_dtmf_partial:
+  text: "Sent {sent}/{total} keys; sending was interrupted"
+  args: { sent: text, total: text }
+msg_dtmf_invalid:
+  text: "Enter 1 to 32 keys, using only 0–9, * and #"
+msg_dtmf_busy:
+  text: "Keys are being sent; try again shortly"
+msg_dtmf_budget:
+  text: "The AI has used up its keypresses for this call; take over to use the keypad"
+msg_dtmf_unavailable:
+  text: "The call or AI control changed; stopped sending keys"
+msg_dtmf_failed:
+  text: "Couldn't finish sending keys; wait for a response before trying again"
+msg_not_ready:
+  text: "AI calls aren't ready yet"
+msg_no_hangup_call:
+  text: "There's no single carrier call to hang up"
+msg_hangup_not_sent:
+  text: "Android couldn't send the hang-up request"
+msg_hangup_unconfirmed:
+  text: "Android hasn't confirmed the call ended; check the system phone screen"
+msg_no_auto_answer_to_cancel:
+  text: "There's no pending auto-answer to cancel"
+msg_answer_canceled_cleanup_pending:
+  text: "AI answering canceled; cleanup not yet confirmed"
+msg_answer_canceled_still_ringing:
+  text: "AI answering canceled; the phone keeps ringing"
+msg_ai_call_ended:
+  text: "This AI call has already ended"
+msg_ai_stopped:
+  text: "AI stopped"
+msg_ai_stopped_audio_unconfirmed:
+  text: "AI stopped; call audio restore not yet confirmed. Check the system phone screen"
+msg_state_changed_audio_not_connected:
+  text: "The call state or mute changed; call audio not connected"
+msg_carrier_audio_not_ready:
+  text: "Carrier call audio wasn't ready in time; handed back to the system"
+msg_locked_unlock_to_confirm:
+  text: "Unlock the phone and confirm this call on the Calls page"
+msg_locked_need_secure_lock:
+  text: "Set a PIN, pattern or password lock on the phone first"
+msg_locked_already_pending:
+  text: "A locked-screen call is already scheduled; cancel it first"
+msg_locked_busy:
+  text: "A call is in progress or the line can't be confirmed idle; nothing scheduled"
+msg_telecom_permission_unavailable:
+  text: "System call-management permission isn't available"
+msg_locked_confirm_while_unlocked:
+  text: "Confirm the locked-screen call while the phone is unlocked"
+msg_locked_already_arranged:
+  text: "A call or scheduled call already exists; nothing scheduled"
+msg_locked_pick_sim:
+  text: "Choose a valid SIM, or explicitly choose an available system default SIM"
+msg_locked_allow_notifications:
+  text: "Allow standby notifications so you can cancel the locked-screen call"
+msg_locked_arm_failed:
+  text: "Couldn't schedule this locked-screen call"
+msg_locked_armed_lock_now:
+  text: "Locked-screen call scheduled; lock the phone within 45 seconds"
+msg_locked_window_failed:
+  text: "Couldn't keep the locked-screen call confirmation window; nothing scheduled"
+msg_background_service_not_started:
+  text: "The background call service didn't start"
+msg_locked_armed:
+  text: "Locked-screen call scheduled; Android hasn't dialed yet"
+msg_locked_not_arranged:
+  text: "This locked-screen call wasn't scheduled"
+msg_locked_already_done:
+  text: "That locked-screen call already ended or was handed to the system"
+msg_locked_canceled:
+  text: "Locked-screen call canceled"
+msg_locked_expired:
+  text: "The locked-screen call expired; not dialed"
+msg_locked_unlocked_or_changed:
+  text: "The phone was unlocked or call conditions changed; locked-screen call not placed"
+msg_locked_conditions_changed:
+  text: "Call conditions changed; locked-screen call not placed"
+msg_locked_preparing:
+  text: "Phone locked; getting ready to dial"
+msg_locked_canceled_not_dialed:
+  text: "Locked-screen call canceled; not dialed"
+msg_locked_voice_config_changed:
+  text: "Realtime voice setup changed; locked-screen call not placed"
+msg_voice_config_changed:
+  text: "Realtime voice setup changed; the system is handling the call"
+msg_locked_helper_disconnected:
+  text: "The built-in helper disconnected; locked-screen call not placed"
+msg_helper_disconnected:
+  text: "The built-in helper disconnected; the system is handling the call"
+msg_locked_settings_changed:
+  text: "Call settings changed; locked-screen call not placed"
+msg_settings_changed:
+  text: "AI call settings changed; the system is handling the call"
+msg_locked_credentials_changed:
+  text: "Voice credentials changed; locked-screen call not placed"
+msg_credentials_changed:
+  text: "Voice credentials changed; the system is handling the call"
+msg_refresh_ready:
+  text: "System call-management permission is available; actual call callbacks decide the connection state"
+msg_enable_first:
+  text: "Turn on AI calls first"
+msg_prepare_when_idle:
+  text: "Set up AI calls when no call is in progress"
+msg_companion_unsupported:
+  text: "Phone companion mode needs Android 12 or later, the primary user and carrier calling"
+msg_allow_phone_permission:
+  text: "Allow Ezer's phone permission"
+msg_prepare_busy:
+  text: "Android is on a call or can't confirm it's idle; set up again later"
+msg_connect_helper_first:
+  text: "Connect Ezer's built-in helper first"
+msg_turned_off:
+  text: "AI calls are off"
+msg_turned_off_handled_by_system:
+  text: "AI calls turned off; the system is handling the call"
+msg_locked_turned_off:
+  text: "AI calls turned off; locked-screen call not placed"
+msg_stop_not_restored:
+  text: "AI stopped; system settings or audio not yet confirmed restored. Connect the built-in helper and turn off again"
+msg_call_changed:
+  text: "That call changed or ended; read the call state again"
+msg_farewell_ending:
+  text: "Call wrapped up; ending the call"
+msg_history_marked_handled:
+  text: "Marked as handled"
+msg_history_marked_pending:
+  text: "Marked as to-do"
+msg_history_deleted:
+  text: "Call record deleted"
+msg_history_cleared:
+  text: "Call history cleared"
+msg_history_not_found:
+  text: "This call record no longer exists"
+msg_history_write_failed:
+  text: "Couldn't save the call record change; try again"
+msg_history_missing:
+  text: "Can't find this call record"
+msg_summary_no_transcript:
+  text: "There's no transcript to summarize"
+msg_summary_updated:
+  text: "Summary updated"
+msg_standby_unlock_to_start:
+  text: "Unlock the phone and start background standby on the Calls page"
+msg_standby_enable_auto_first:
+  text: "Turn on auto-answer and finish call setup first"
+msg_standby_allow_notifications:
+  text: "Allow background standby notifications"
+msg_standby_started:
+  text: "Background standby started"
+msg_standby_starting_android:
+  text: "Android is starting background standby"
+msg_standby_auth_save_failed:
+  text: "Couldn't save background answering permission; try again"
+msg_standby_not_started:
+  text: "Background standby didn't start"
+msg_standby_android_denied:
+  text: "Android didn't allow background standby to start; try again in the app"
+msg_standby_android_unconfirmed:
+  text: "Android hasn't confirmed background standby started; try again"
+msg_locked_service_not_started:
+  text: "The background call service didn't start; locked-screen call not placed"
+msg_locked_service_stopped:
+  text: "The background call service stopped; locked-screen call not placed"
+msg_service_stopped:
+  text: "The background call service stopped; the system is handling the call"
+msg_standby_unavailable_system_handles:
+  text: "Background standby is unavailable; the system phone app handles this call"
+msg_auto_answer_saving:
+  text: "Auto-answer settings are being saved"
+msg_auto_paused_system_handles:
+  text: "Auto-answer is paused; the system phone app handles this call"
+msg_auto_pause_save_failed:
+  text: "Couldn't save the auto-answer pause"
+msg_auto_answer_resumed:
+  text: "Auto-answer resumed"
+msg_auto_answer_paused_done:
+  text: "Auto-answer paused"
+msg_standby_unlock_after_reboot:
+  text: "After a restart, the owner must unlock the phone first"
+msg_auto_answer_paused:
+  text: "Auto-answer is paused"
+msg_standby_start_on_calls_page:
+  text: "Start background standby on the Calls page"
+msg_standby_starting:
+  text: "Background standby is starting"
+msg_unobserved_call:
+  text: "Android is on a call, but Ezer hasn't received its callback yet"
+msg_auto_list_empty:
+  text: "The auto-answer list is empty"
+msg_device_audio_not_ready:
+  text: "Device call audio isn't ready yet"
+msg_configuring:
+  text: "AI calls are being set up"
+msg_prepare_first:
+  text: "Set up AI calls first"
+msg_pick_call_models:
+  text: "Choose the call's listening, speaking and thinking models in Voice settings first"
+msg_configure_credentials_first:
+  text: "Set up realtime voice credentials first"
+msg_test_connection_first:
+  text: "Test the realtime voice connection first"
+msg_allow_call_notifications:
+  text: "Allow AI call notifications so you can cancel or take over"
+msg_another_call:
+  text: "Already handling another call"
+msg_greeting_rejected:
+  text: "The voice service didn't accept this call's greeting"
+msg_carrier_input_disconnected:
+  text: "Carrier audio input disconnected"
+msg_voice_input_interrupted:
+  text: "Audio input to the voice service was interrupted"
+msg_playback_backlog:
+  text: "Queued call audio exceeded the safe limit; handed back to the system"
+msg_audio_stop_failed:
+  text: "Call audio couldn't stop in time; handed back to the system"
+msg_playback_sync_failed:
+  text: "Couldn't sync played call audio; handed back to the system"
+msg_desk_result_failed:
+  text: "Couldn't return the call desk result; handed back to the system"
+msg_dtmf_result_failed:
+  text: "Couldn't return the keypad result; handed back to the system"
+msg_session_ended:
+  text: "The realtime voice session ended; the system is handling the call"
+msg_connection_lost:
+  text: "The realtime voice connection dropped; the system is handling the call"
+msg_allow_phone_permission_system:
+  text: "Allow the phone permission in Ezer's system permissions"
+msg_cannot_read_permission:
+  text: "Couldn't read back the phone permission state"
+msg_cannot_read_dialer:
+  text: "Couldn't read back the system default dialer"
+msg_cannot_save_permission_restore:
+  text: "Couldn't save the phone permission restore info"
+msg_system_disallows_manage:
+  text: "This system doesn't allow Ezer to manage carrier calls"
+msg_cannot_save_companion_restore:
+  text: "Couldn't save the phone companion restore info"
+msg_companion_rejected:
+  text: "This system didn't accept the phone companion registration"
+msg_dialer_changed:
+  text: "The system default dialer changed; setup stopped"
+msg_cannot_save_companion:
+  text: "Couldn't save the phone companion setup"
+msg_direct_grant_rejected:
+  text: "The system didn't accept the direct grant of call-management permission"
+msg_adb_appops_denied:
+  text: "The system won't let ADB change call-management permission (missing MANAGE_APP_OPS_MODES); can't enable phone companion"
+msg_manage_not_granted:
+  text: "The system didn't grant call-management permission"
+msg_readback_mismatch:
+  text: "Tried to grant it, but the system still reads call-management permission as {state}; can't enable phone companion"
+  args: { state: text }
+msg_readback_failed:
+  text: "The grant command ran, but call-management permission couldn't be read back; try again"
+msg_telecom_not_granted:
+  text: "Call-management permission reads allow, but the system call service still isn't authorized; can't enable phone companion"
+msg_notification_unavailable:
+  text: "Call notifications are unavailable; handed back to the system"
+msg_state_changed_no_audio:
+  text: "The call state changed; AI didn't connect audio"
+msg_state_or_mute_changed_no_audio:
+  text: "The call state or mute changed; AI didn't connect audio"
+msg_no_two_way_audio:
+  text: "This device didn't set up two-way call audio"
+msg_audio_format_incompatible:
+  text: "The built-in helper's call audio format is incompatible"
+msg_state_changed_no_voice:
+  text: "The call state or mute changed; no voice sent"
+msg_device_stopped_audio:
+  text: "The device stopped two-way audio; the system is handling the call"
+msg_answered_waiting:
+  text: "Android answered; AI is waiting for the caller to speak"
+msg_answered_bridging:
+  text: "Android answered; two-way audio is flowing"
+msg_bridge_timeout:
+  text: "Two-way audio wasn't set up in time; the system is handling the call"
+msg_carrier_input_stalled:
+  text: "Carrier audio input stalled; the system is handling the call"
+msg_max_duration_reached:
+  text: "AI call time limit reached"
+msg_max_duration_unconfirmed:
+  text: "Time limit reached; Android didn't confirm hang-up, handed back to the system"
+msg_mute_rejected:
+  text: "Android didn't accept the call mute request"
+msg_mute_unconfirmed:
+  text: "Android didn't confirm the call microphone was muted; AI didn't connect audio"
+msg_setup_changed_not_joined:
+  text: "Call audio settings or the built-in helper changed; AI didn't join"
+msg_outgoing_ended_not_joined:
+  text: "The outgoing call ended; AI didn't join"
+msg_outgoing_changed_not_joined:
+  text: "The outgoing call changed; AI didn't join"
+msg_incoming_changed_not_answered:
+  text: "The incoming call changed; AI didn't answer"
+msg_incoming_no_longer_eligible:
+  text: "The incoming call timed out or no longer matches the auto-answer rules"
+msg_busy_not_dialed_short:
+  text: "A call is already in progress; not dialed"
+msg_locked_another_call:
+  text: "Another call detected; locked-screen call not placed"
+msg_locked_confirmed:
+  text: "Android confirmed the locked-screen call"
+msg_dial_confirmed:
+  text: "Android confirmed dialing; check the live status to see if it connects"
+msg_multiple_calls:
+  text: "Multiple calls detected; handed back to the system dialer"
+msg_handled_by_system_phone:
+  text: "Handled by the system phone app; AI didn't step in"
+msg_stopped_ringing:
+  text: "The call stopped ringing; AI didn't answer"
+msg_no_longer_matches_rules:
+  text: "The incoming call no longer matches the auto-answer rules"
+msg_call_switched:
+  text: "The call switched; AI audio stopped"
+msg_telecom_disconnected:
+  text: "Android reports the call disconnected; the system is handling the call"
+msg_system_unmuted:
+  text: "System call mute was lifted; AI handed the call back"
+msg_end_call_first:
+  text: "End the current call or scheduled locked-screen call first"
+msg_voice_profile_missing:
+  text: "That realtime voice setup doesn't exist"
+msg_voice_profile_selected:
+  text: "Selected {setup}; turn auto-answer on again"
+  args: { setup: text }
+msg_voice_not_migrated:
+  text: "Realtime voice setups haven't been migrated yet"
+msg_voice_model_missing:
+  text: "That realtime voice model doesn't exist"
+msg_phone_voice_saved:
+  text: "Call voice saved"
+msg_phone_voice_changed:
+  text: "Call voice changed; turn auto-answer on again"
+msg_pick_realtime_model:
+  text: "Choose a realtime voice model first"
+msg_realtime_no_call_support:
+  text: "This realtime voice model doesn't support calls"
+msg_voice_profile_saved:
+  text: "Realtime voice setup saved"
+msg_delete_in_catalog:
+  text: "Delete realtime models in the voice model catalog"
+msg_voice_profile_deleted:
+  text: "Realtime voice setup deleted"
+msg_voice_profile_unavailable_check:
+  text: "Realtime voice setup unavailable; check the credentials"
+msg_voice_connected:
+  text: "Connected to the realtime voice service"
+msg_voice_auth_invalid:
+  text: "Invalid credentials or service permissions"
+msg_voice_rate_limited:
+  text: "Too many requests to the realtime voice service"
+msg_voice_timeout:
+  text: "The realtime voice service connection timed out"
+msg_voice_connect_failed:
+  text: "Couldn't connect to the realtime voice service"
+msg_profiles_unreadable:
+  text: "Couldn't read realtime voice setups"
+msg_credentials_incomplete:
+  text: "Realtime voice credentials are incomplete"
+msg_new_profile_for_provider:
+  text: "Create a new setup for a different provider"
+msg_openai_key_required:
+  text: "Enter an OpenAI API key"
+msg_profiles_max:
+  text: "You can save up to {most} realtime voice setups"
+  args: { most: text }
+msg_pick_another_default:
+  text: "Choose another default setup first"
+msg_profiles_save_failed:
+  text: "Couldn't save the realtime voice setup"
+msg_profile_id_invalid:
+  text: "Invalid setup ID"
+msg_profile_name_length:
+  text: "Setup name must be 1–{most} characters"
+  args: { most: text }
+msg_endpoint_too_long:
+  text: "The endpoint URL is too long"
+msg_endpoint_invalid:
+  text: "The endpoint must be a valid wss URL"
+msg_model_name_invalid:
+  text: "Invalid realtime model name"
+msg_speaker_invalid:
+  text: "Invalid voice ID"
+msg_sim_invalid:
+  text: "The saved SIM for calls is invalid; choose again"
+msg_allowed_numbers_max:
+  text: "You can add up to 100 caller numbers"
+msg_allowed_number_invalid:
+  text: "The auto-answer list contains an invalid number"
+msg_bypass_numbers_max:
+  text: "You can add up to 100 numbers you answer yourself"
+msg_bypass_number_invalid:
+  text: "The answer-yourself list contains an invalid number"
+msg_greeting_too_long:
+  text: "The greeting is too long"
+msg_prompt_too_long:
+  text: "The call instructions are too long"
+msg_voice_profile_invalid:
+  text: "Invalid realtime voice setup"
+msg_speaker_id_invalid:
+  text: "Invalid voice ID"
+msg_settings_save_failed:
+  text: "Couldn't save call settings"
+msg_task_goal_length:
+  text: "The goal must be 1–400 characters"
+msg_task_questions_max:
+  text: "You can add up to 8 must-ask questions"
+msg_task_question_length:
+  text: "Each must-ask question must be 1–200 characters"
+msg_task_context_max:
+  text: "Background can be up to 1000 characters"
+msg_task_constraints_max:
+  text: "Limits can be up to 600 characters"
+msg_outgoing_service_not_started:
+  text: "The background call service for outgoing calls didn't start; not dialed"
+msg_outgoing_service_unconfirmed:
+  text: "Android didn't confirm the outgoing call service started; not dialed"
+msg_outgoing_service_unavailable:
+  text: "The outgoing call service is unavailable; AI took no further action"
+msg_need_call_notifications:
+  text: "Turn on AI call notifications so you can cancel or take over anytime"
+msg_helper_not_connected:
+  text: "Ezer's built-in helper isn't connected"
+msg_voice_config_unavailable_model:
+  text: "Realtime voice setup unavailable; check the voice model"
+msg_voice_config_unavailable_reselect:
+  text: "Realtime voice setup unavailable; choose again"
+msg_voice_credentials_unavailable:
+  text: "Realtime voice credentials unavailable; save them again"
+msg_two_way_audio_unavailable:
+  text: "Two-way call audio isn't available on this device"
+msg_audio_setup_changed_retry:
+  text: "Call audio settings changed; try again"
+msg_instructions_unreadable:
+  text: "Couldn't read the call instructions; AI didn't operate the call"
+msg_config_or_task_invalid:
+  text: "Realtime voice setup or call brief invalid; AI didn't operate the call. Check the setup or shorten the brief"
+msg_voice_config_unavailable_no_ai:
+  text: "Realtime voice setup unavailable; AI didn't operate the call"
+msg_voice_connect_timeout:
+  text: "Realtime voice connection timed out; AI didn't take over"
+msg_voice_not_ready:
+  text: "The realtime voice service didn't become ready"
+msg_telecom_unavailable_no_ai:
+  text: "System call-management permission unavailable; AI didn't operate the call"
+msg_incoming_ended:
+  text: "The incoming call ended"
+msg_waiting_answer_confirm:
+  text: "Waiting for Android to confirm the answer"
+msg_answer_not_sent:
+  text: "Android couldn't send the answer request"
+msg_no_sim:
+  text: "No SIM available"
+msg_no_number:
+  text: "No phone number available"
+msg_telecom_unavailable_locked:
+  text: "System call-management permission unavailable; locked-screen call not placed"
+msg_selected_sim_gone:
+  text: "The selected SIM is no longer available; choose again"
+msg_number_unconfirmed_safe:
+  text: "Can't confirm this number is safe to dial"
+msg_waiting_locked_dial_confirm:
+  text: "Waiting for Android to confirm the locked-screen call"
+msg_locked_dial_rejected:
+  text: "Android rejected the locked-screen call"
+msg_dial_rejected:
+  text: "Android rejected the call"
+msg_no_dial_callback:
+  text: "No Android call callback for this number; check the system dialer"
+msg_connect_unconfirmed:
+  text: "Android didn't confirm the call connected; the system is handling the call"
+msg_unsafe_takeover:
+  text: "AI can't safely take over the current call"
+msg_connected_bridging:
+  text: "Connected; setting up two-way audio"
+msg_ai_call_not_ready:
+  text: "AI calls aren't ready"
+msg_audio_disconnected:
+  text: "Call audio disconnected"
+msg_voice_auth_rejected:
+  text: "The realtime voice service rejected authentication; check the call voice credentials and that the service is enabled"
+msg_voice_quota_reached:
+  text: "Realtime voice hit its service limit; the system is handling the call"
+msg_voice_connection_unavailable:
+  text: "Realtime voice connection unavailable; the system is handling the call"
+msg_voice_backpressure:
+  text: "Realtime audio is congested; the system is handling the call"
+msg_voice_service_stopped:
+  text: "The realtime voice service couldn't continue; check the call setup"
+msg_audio_connect_failed:
+  text: "AI audio connection failed; the system is handling the call"
+msg_farewell_unconfirmed:
+  text: "Call wrapped up; Android didn't confirm hang-up, handed back to the system"
+msg_ai_exited:
+  text: "AI left the call; the system is handling it"
+msg_operation_canceled:
+  text: "Action canceled; the system is handling the call"
+msg_handset_unmuted:
+  text: "The device microphone was unmuted; AI handed the call back"
+msg_cellular_audio_ended:
+  text: "Carrier call audio mode ended; the system is handling the call"
+msg_downlink_blocked:
+  text: "Carrier downlink audio is blocked; the system is handling the call"
+msg_capture_silenced:
+  text: "Android stopped giving call audio to AI; handed back to the system"
+msg_uplink_stalled:
+  text: "Carrier uplink audio playback stalled; the system is handling the call"
+msg_helper_released_audio:
+  text: "The built-in helper released call audio; the system is handling the call"
+msg_downlink_read_failed:
+  text: "The device couldn't read carrier downlink audio; the system is handling the call"
+msg_uplink_write_failed:
+  text: "The device couldn't write carrier uplink audio; the system is handling the call"
+msg_uplink_flush_failed:
+  text: "The device couldn't flush carrier uplink audio; the system is handling the call"
+msg_uplink_not_routed:
+  text: "Device uplink isn't routed to the carrier call; the system is handling the call"
+msg_downlink_not_routed:
+  text: "Device downlink isn't routed to the carrier call; the system is handling the call"
+msg_identity_changed_no_audio:
+  text: "The call or audio helper changed; AI didn't connect audio"
+msg_unmuted_before_takeover:
+  text: "Call mute was lifted before takeover; AI didn't connect audio"
+msg_mute_not_stable:
+  text: "Android call audio or the prior mute state didn't settle; AI didn't connect audio"
+msg_brief_stopped:
+  text: "Voice briefing stopped; not dialed"
+msg_brief_audio_interrupted:
+  text: "Voice was interrupted by other audio; not dialed. Brief again"
+msg_brief_audio_busy:
+  text: "The microphone and speaker are unavailable right now; not dialed"
+msg_brief_audio_unavailable:
+  text: "Device audio input/output unavailable; not dialed"
+msg_brief_audio_start_failed:
+  text: "Device audio input/output failed to start; not dialed"
+msg_brief_mic_not_recording:
+  text: "The microphone couldn't start recording; not dialed"
+msg_brief_mic_silenced:
+  text: "The system stopped providing microphone audio; not dialed"
+msg_brief_mic_failed:
+  text: "Microphone capture failed; not dialed"
+msg_brief_mic_stopped:
+  text: "Microphone capture stopped; not dialed"
+msg_brief_send_failed:
+  text: "Couldn't send voice; not dialed"
+msg_brief_playback_failed:
+  text: "Voice playback failed; not dialed"
+msg_brief_playback_stuck:
+  text: "Voice playback stopped responding; not dialed"
+msg_brief_playback_full:
+  text: "Voice playback buffer is full; not dialed"
+msg_brief_check_and_retry:
+  text: "Check the number, microphone permission and that the phone is idle, then try again"
+msg_brief_existing_invalid:
+  text: "The existing brief can't be saved in full; edit it first"
+msg_brief_connection_interrupted:
+  text: "Voice connection interrupted; try again"
+msg_brief_sync_failed:
+  text: "Couldn't sync played voice; not dialed"
+msg_brief_too_long_conversation:
+  text: "The conversation hit its length limit; start over"
+msg_brief_connection_ended_restart:
+  text: "Voice connection ended; not dialed. Start over"
+msg_brief_incomplete_utterance:
+  text: "That sentence wasn't fully recognized; not dialed. Give the full brief again"
+msg_brief_sentence_incomplete:
+  text: "This sentence wasn't fully recognized; not dialed. Brief again"
+msg_brief_connection_ended:
+  text: "Voice connection ended; not dialed"
+msg_brief_timed_out:
+  text: "Voice briefing timed out or was canceled; not dialed"
+msg_brief_interrupted:
+  text: "Voice briefing interrupted; not dialed. Check permissions or the connection and try again"
+msg_brief_canceled:
+  text: "Voice briefing canceled; not dialed"
+msg_brief_not_fully_recognized:
+  text: "That sentence wasn't fully recognized; brief again"
+msg_brief_order_changed:
+  text: "The order of finalized speech changed; not dialed. Give the full brief again"
+msg_brief_earlier_incomplete:
+  text: "The earlier brief wasn't fully recognized; not dialed. Give the full brief again"
+msg_brief_too_long:
+  text: "The brief is too long to save in full; shorten it and start over. This call won't be placed"
+msg_brief_nothing_heard:
+  text: "Haven't heard the task yet; say what the call should do first"
+msg_instr_load_failed:
+  text: "Couldn't read saved call instructions; existing data was not overwritten"
+msg_instr_not_loaded_no_overwrite:
+  text: "Call instructions weren't loaded; can't overwrite"
+msg_instr_max:
+  text: "You can save up to 30 call instructions"
+msg_instr_too_long:
+  text: "Active instructions are too long; shorten or pause some"
+msg_instr_not_loaded:
+  text: "Call instructions weren't loaded"
+msg_instr_unreadable:
+  text: "Call instructions can't be read; incomplete instructions weren't used"
+msg_instr_save_failed_kept:
+  text: "Couldn't save call instructions; the existing ones are unchanged"
+msg_instr_save_failed:
+  text: "Couldn't save call instructions"
+msg_instr_id_invalid:
+  text: "Invalid instruction ID"
+msg_instr_title_length:
+  text: "Title must be 1–64 characters"
+msg_instr_situation_length:
+  text: "Situation must be 1–200 characters"
+msg_instr_response_length:
+  text: "Response must be 1–800 characters"
+msg_instr_expiry_invalid:
+  text: "Invalid expiry time"
+voice_service:
+  text: "Realtime voice service"
+voice_profiles_intro:
+  text: "Save multiple realtime voice configurations. Incoming and outgoing calls use the default; one outgoing call can use another."
+voice_selected:
+  text: "Default configuration"
+voice_status_untested:
+  text: "Connection test required"
+voice_status_tested:
+  text: "Connection tested"
+voice_select:
+  text: "Use as default"
+voice_delete:
+  text: "Delete configuration"
+voice_delete_confirm:
+  text: "Delete {setup} and its locally stored credentials? Existing call records are not deleted."
+  args: { setup: text }
+voice_test:
+  text: "Test connection"
+voice_testing:
+  text: "Testing…"
+voice_add:
+  text: "Add realtime voice configuration"
+voice_edit:
+  text: "Edit realtime voice configuration"
+voice_name:
+  text: "Configuration name"
+voice_endpoint:
+  text: "Endpoint (wss)"
+voice_model:
+  text: "Realtime dialogue model"
+voice_default_name:
+  text: "Default realtime voice"
+voice_protocol:
+  text: "Integrated realtime voice: recognition, dialogue and speech are handled by one service."
+voice_credentials_keep:
+  text: "Leave blank to keep the saved credentials; entering new credentials replaces them and requires another connection test."
+recording_enable:
+  text: "Record calls on this phone"
+recording_note:
+  text: "Off by default. Records both the other person and the AI during AI calls, stores the audio encrypted on this phone only, and never uploads it. Play or delete a recording from the call’s history entry; deleting the call deletes its recording. Many places require telling the other person before recording, so make sure you’re allowed to."
+recording_play:
+  text: "Play recording"
+recording_stop:
+  text: "Stop"
+recording_delete:
+  text: "Delete recording"
+default_sim_settings:
+  text: "Default outgoing SIM"
+device_and_permissions:
+  text: "Device and permissions"
+nav_receive:
+  text: "Answer"
+nav_task:
+  text: "Dial"
+rule_delay_summary:
+  text: "Answer delay: {seconds} s"
+  args: { seconds: number }
+rule_scope:
+  text: "Who AI answers"
+sim_ask_each_time:
+  text: "No preferred SIM"
+task_back_to_edit:
+  text: "Back to editing"
+task_confirm_dial:
+  text: "Confirm and dial"
+task_confirm_note:
+  text: "Ezer uses this brief for this call. Dialing uses the selected SIM and may incur carrier and realtime voice charges."
+task_constraints:
+  text: "What must not be promised"
+task_context:
+  text: "Additional context"
+task_goal:
+  text: "What should this call achieve? (required)"
+task_goal_example:
+  text: "For example, confirm Friday availability and note the price."
+task_limit:
+  text: "{length} / {most} characters"
+  args: { length: number, most: number }
+task_number_hint:
+  text: "Enter an ordinary phone number with 7–15 digits."
+task_one_off:
+  text: "The brief applies to this call only. Find the call and its brief in History."
+task_pick_sim:
+  text: "Choose a SIM for this call"
+task_questions:
+  text: "Questions to ask"
+task_question_add:
+  text: "Add question"
+task_question_remove:
+  text: "Remove question: {item}"
+  args: { item: text }
+task_questions_limit:
+  text: "Up to {most} questions, {mostCharacters} characters each."
+  args: { most: number, mostCharacters: number }
+task_replace_action:
+  text: "Replace draft"
+task_replace_note:
+  text: "This replaces the current call draft with a task from History. It does not dial."
+task_replace_title:
+  text: "Replace this draft?"
+task_review:
+  text: "Review call task"
+task_review_blocked:
+  text: "To dial, the phone must be ready and idle, with a SIM selected."
+contacts_tab:
+  text: "Contacts"
+manual_tab:
+  text: "Manual entry"
+contacts_search:
+  text: "Search by name or number"
+contacts_permission:
+  text: "Allow Ezer to read contacts to select their numbers. You can also enter numbers manually."
+contacts_empty:
+  text: "No contacts with a usable phone number."
+contacts_failed:
+  text: "Couldn’t load contacts."
+external_nothing_to_send:
+  text: "There is nothing to send to Ezer."
+external_no_model:
+  text: "Ezer has no model set up yet. Please open Ezer on the phone and set one in Settings."
+external_conversation_gone:
+  text: "This conversation was deleted on the phone."
+external_conversation_replaced:
+  text: "The earlier conversation was deleted on the phone, so this is a new conversation."
+external_save_failed:
+  text: "Ezer could not save the reply. Check phone storage and task status before retrying."
+external_file_gone:
+  text: "That file is no longer on the phone."
+external_no_files:
+  text: "This phone cannot take files."
+ready_title:
+  text: "Ready"
+ready_standby:
+  text: "Auto-answer on standby · matching calls answered after {seconds} s"
+  args: { seconds: number }
+ready_manual:
+  text: "You can have the AI answer or call by hand"
+ready_missing:
+  text: "{count} steps left before it works"
+  args: { count: number }
+ready_view:
+  text: "View"
+ready_finish:
+  text: "Finish"
+step_voice:
+  text: "Listen and speak"
+step_voice_missing:
+  text: "Choose an online listen model and a speak model for calls"
+step_phone:
+  text: "Phone permission and notifications"
+step_phone_sub:
+  text: "Read call state, place calls, incoming call notices"
+step_helper_sub:
+  text: "The AI needs it to listen and speak in calls"
+step_audio_sub:
+  text: "You said the sound was wrong after a call. Try the other way of connecting call audio."
+step_standby:
+  text: "Background standby"
+step_standby_sub:
+  text: "Auto-answer works with the screen locked or the app in the background"
+step_go:
+  text: "Set up"
+step_change:
+  text: "Change"
+checklist_title:
+  text: "Setup checklist"
+checklist_lead:
+  text: "Everything AI calls need is on this page. Work down the list and it is ready."
+settings_title:
+  text: "Phone settings"
+settings_records:
+  text: "Records"
+voice_needs_change:
+  text: "Change"
+disable_sub:
+  text: "Incoming calls and dialing all go back to the system phone"
+how_to_talk:
+  text: "When it answers"
+stage_listen:
+  text: "Listen"
+stage_think:
+  text: "Think"
+stage_speak:
+  text: "Speak"
+stage_now:
+  text: "Now: {stage}"
+  args: { stage: text }
+proactive_open_access:
+  text: "Grant access"
+call_mode_lead:
+  text: "How voice calls and AI phone calls talk."
+call_mode_standard:
+  text: "Standard"
+call_mode_standard_sub:
+  text: "Listen → think → speak, with the speech-to-text, chat and speech models you chose. Each reply takes a few seconds."
+call_mode_recommended:
+  text: "Recommended"
+call_mode_realtime:
+  text: "Realtime (advanced)"
+call_mode_realtime_sub:
+  text: "One realtime voice model listens and speaks. Faster and can be interrupted any time; only a few services have one."
+call_mode_steps:
+  text: "The three steps"
+call_mode_listen:
+  text: "Listen"
+call_mode_think:
+  text: "Think"
+call_mode_speak:
+  text: "Speak"
+call_mode_think_light:
+  text: "Light model"
+call_mode_think_main:
+  text: "Main model"
+call_mode_think_light_note:
+  text: "Replies sooner; uses the main model when no light model is set"
+call_mode_listen_device:
+  text: "Device recognition can't hear call audio. Pick a service model to listen."
+call_mode_rhythm:
+  text: "Turn taking"
+call_mode_silence:
+  text: "When they're done"
+call_mode_silence_sub:
+  text: "{seconds} s of silence ends their turn"
+  args: { seconds: text }
+call_mode_barge:
+  text: "Stop when they talk"
+call_mode_barge_sub:
+  text: "If they speak while Ezer talks, Ezer stops and listens"
+call_mode_realtime_model:
+  text: "Realtime model"
+call_mode_realtime_note:
+  text: "In realtime mode this one model listens, thinks and speaks."
+voice_phone_lead:
+  text: "Recognition, speech and call mode for phone calls."
+voice_follow_settings:
+  text: "Follow voice settings"
+voice_listen_speak:
+  text: "Listen: {listen} · Speak: {speak}"
+  args: { listen: text, speak: text }
+voice_own_settings:
+  text: "Separate settings for phone calls"
+voice_own_settings_sub:
+  text: "For example an 8 kHz phone recognition model or a calmer voice"
+voice_device_warn:
+  text: "Device recognition can't hear the other side of a call. Choose an online recognition model for calls."
+voice_for_calls:
+  text: "Just for phone calls"
+call_mode_idle:
+  text: "Auto hang-up"
+call_mode_idle_minutes:
+  text: "{minutes} min"
+  args: { minutes: number }
+call_mode_idle_custom:
+  text: "Custom"
+call_mode_idle_custom_sub:
+  text: "After {minutes} min of quiet"
+  args: { minutes: number }
+call_mode_idle_never:
+  text: "Never"
+call_mode_idle_note:
+  text: "Hangs up when nothing new happens in the call for this long: no one speaks or types and no task moves on. Ezer asks if you're still there 30 seconds before."
+call_mode_idle_dialog_title:
+  text: "Hang up after"
+call_mode_idle_dialog_hint:
+  text: "1 to 120 minutes"
+call_think_backups_badge:
+  text: "+{count} backups"
+  args: { count: number }
+call_think_lead:
+  text: "Choose the chat model that thinks and replies during voice and AI phone calls."
+call_think_source_label:
+  text: "Model source"
+call_think_source_own:
+  text: "Own model"
+call_think_source_main:
+  text: "Use Main model"
+call_think_source_light:
+  text: "Use Light model"
+call_think_own_none:
+  text: "Pick any configured model"
+call_think_main_missing:
+  text: "No Main model configured yet"
+call_think_light_missing:
+  text: "No Light model configured (falls back to Main)"
+call_think_own_primary:
+  text: "Primary model"
+call_think_pick_model:
+  text: "Pick a model"
+call_think_backups_title:
+  text: "Backup models"
+call_think_add_backup:
+  text: "Add backup model"
+call_think_backups_note:
+  text: "Up to {most} backup models, tried in order if the primary fails."
+  args: { most: number }
+call_think_failover_section:
+  text: "Failover"
+call_think_use_fallback:
+  text: "Use failover chain too"
+call_think_use_fallback_count:
+  text: "{count} backup models configured"
+  args: { count: number }
+call_think_use_fallback_empty:
+  text: "No backup models configured yet"
+call_think_use_fallback_note:
+  text: "When on, if the selected model fails, Ezer tries its configured backup models in order."
+call_think_manage_models:
+  text: "Manage in Models"
+call_think_test_section:
+  text: "Verify"
+call_think_test:
+  text: "Test model"
+call_think_testing:
+  text: "Testing…"
+call_think_test_ok:
+  text: "Responded via {model} ({milliseconds} ms)"
+  args: { model: text, milliseconds: number }
+call_think_not_configured:
+  text: "No Think model is configured yet"
+call_think_move_up:
+  text: "Move up"
+call_think_move_down:
+  text: "Move down"
+call_think_search_models:
+  text: "Search provider or model"
+call_think_no_providers:
+  text: "No model providers configured yet. Add one in Settings › Model."
+call_think_no_matching_models:
+  text: "No matching models"
+voice_title:
+  text: "Call voice"
+voice_shared_note:
+  text: "This voice is shared with voice calls in chat."
+audio_title:
+  text: "Phone call audio"
+audio_lead:
+  text: "How Ezer hears and speaks during a phone call. Phones differ, so pick the route that works on this one."
+audio_direct_note:
+  text: "Ezer plays and records the call audio directly. Works on most phones."
+audio_redirect_note:
+  text: "Routes call audio through the speaker and microphone. Try this if the other side cannot hear Ezer."

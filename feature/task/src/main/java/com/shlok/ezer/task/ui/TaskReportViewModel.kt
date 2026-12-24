@@ -1,7 +1,5 @@
 package com.shlok.ezer.task.ui
 
-import com.shlok.ezer.feature.task.R
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.run.record.PlaybackMark
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.record.RunRecordStore
@@ -11,6 +9,8 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.task
 
 data class PlaybackStep(
     val step: Int, val tool: String?, val beforeId: Int?, val afterId: Int?,
@@ -65,7 +65,7 @@ class TaskReportViewModel(private val store: RunRecordStore, val runId: String) 
                 val target = targets.lastOrNull { it.step == e.step && it.tool == e.tool && it.callId == e.callId }
                 val elementClick = e.tool in setOf("phone_tap", "web_tap") && target?.let { isElementClick(it.argsJson) } == true
                 val failure = if (e.succeeded) null else result?.let { RunTimelineViewModel.failureLabel(it.resultJson) }
-                    ?: tr(R.string.playback_error_unknown)
+                    ?: S.task.playbackErrorUnknown
                 PlaybackStep(e.step, e.tool, e.beforeId, e.afterId,
                     e.mark?.takeIf { e.succeeded && it.valid() && e.beforeId != null }?.let { if (elementClick) it.copy(approximate = true) else it }, e.succeeded, callId = e.callId, failure = failure, elementClick = elementClick)
             }
@@ -104,15 +104,15 @@ class TaskReportViewModel(private val store: RunRecordStore, val runId: String) 
                 ReportPage(title, index, frame.frame.screenshotId)
             }.distinctBy { normalize(it.title) }.takeLast(4)
             if (pages.isNotEmpty()) return pages
-            return frames.lastOrNull()?.let { listOf(ReportPage(tr(R.string.report_final_page), it.stepIndex, it.frame.screenshotId)) }.orEmpty()
+            return frames.lastOrNull()?.let { listOf(ReportPage(S.task.reportFinalPage, it.stepIndex, it.frame.screenshotId)) }.orEmpty()
         }
 
         internal fun stages(steps: List<PlaybackStep>, frames: List<ReplayFrame>, pages: List<ReportPage>): List<PlaybackStage> {
             val available = frames.map { it.stepIndex }.distinct()
             if (available.isEmpty()) return emptyList()
-            val result = mutableListOf(PlaybackStage(available.first(), tr(R.string.playback_stage_start)))
+            val result = mutableListOf(PlaybackStage(available.first(), S.task.playbackStageStart))
             available.firstOrNull { steps[it].tool in setOf("phone_type_text", "phone_clear_text", "web_type") }
-                ?.let { result += PlaybackStage(it, tr(R.string.playback_stage_input)) }
+                ?.let { result += PlaybackStage(it, S.task.playbackStageInput) }
             result += pages.map { PlaybackStage(it.stepIndex, it.title, it.screenshotId) }
             return result.asReversed().distinctBy { it.stepIndex }.sortedBy { it.stepIndex }
         }

@@ -1,28 +1,28 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.core.agent.GateReason
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.i18n.EnglishTexts
-import com.shlok.ezer.i18n.tr
+import com.shlok.ezer.strings.EnglishStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
 
 class SeatWaitCopyTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     @Test
     fun seatWaitCopyNamesHolder() {
         val copy = seatWaitCopy("buy groceries")
         assertTrue(copy, copy.contains("buy groceries"))
-        assertEquals(tr(TaskR.string.task_waiting_seat, "buy groceries"), copy)
+        assertEquals(S.taskEngine.waitingSeat(title = "buy groceries"), copy)
     }
 
     @Test
     fun seatWaitCopyFallsBackWithoutTitle() {
-        val other = tr(TaskR.string.task_waiting_seat_other)
+        val other = S.taskEngine.waitingSeatOther
         assertEquals(other, seatWaitCopy(null))
         assertEquals(other, seatWaitCopy("  "))
     }

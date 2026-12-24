@@ -1,14 +1,10 @@
 package com.shlok.ezer.capsule.ui
 
-import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import com.shlok.ezer.ui.components.Hairline
 import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.feature.capsule.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import com.shlok.ezer.capsule.CapsulePrefs
@@ -44,31 +40,34 @@ import com.shlok.ezer.ui.components.focusHighlightTarget
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlin.math.roundToInt
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.capsule
+import com.shlok.ezer.strings.design
 
 object CapsuleSettingsCopy {
-    val TITLE: String get() = tr(DesignR.string.capsule_settings_title)
+    val TITLE: String get() = S.design.capsuleSettingsTitle
     
-    val BACKGROUND: String get() = tr(R.string.capsule_settings_background)
-    val IDLE_OPACITY: String get() = tr(DesignR.string.capsule_idle_opacity)
-    val CARD_SIZE: String get() = tr(DesignR.string.capsule_card_size)
+    val BACKGROUND: String get() = S.capsule.settingsBackground
+    val IDLE_OPACITY: String get() = S.design.capsuleIdleOpacity
+    val CARD_SIZE: String get() = S.design.capsuleCardSize
 
     fun scaleLabel(scale: CapsuleCardScale): String = when (scale) {
-        CapsuleCardScale.Small -> tr(R.string.capsule_card_size_small)
-        CapsuleCardScale.Normal -> tr(R.string.capsule_card_size_normal)
-        CapsuleCardScale.Large -> tr(R.string.capsule_card_size_large)
-        CapsuleCardScale.XLarge -> tr(R.string.capsule_card_size_xlarge)
+        CapsuleCardScale.Small -> S.capsule.cardSizeSmall
+        CapsuleCardScale.Normal -> S.capsule.cardSizeNormal
+        CapsuleCardScale.Large -> S.capsule.cardSizeLarge
+        CapsuleCardScale.XLarge -> S.capsule.cardSizeXlarge
     }
 
     fun label(mode: CapsuleMode): String = when (mode) {
-        CapsuleMode.Off -> tr(R.string.capsule_mode_off)
-        CapsuleMode.DuringTasks -> tr(R.string.capsule_mode_tasks)
-        CapsuleMode.Always -> tr(R.string.capsule_mode_always)
+        CapsuleMode.Off -> S.capsule.modeOff
+        CapsuleMode.DuringTasks -> S.capsule.modeTasks
+        CapsuleMode.Always -> S.capsule.modeAlways
     }
 
     fun detail(mode: CapsuleMode): String = when (mode) {
-        CapsuleMode.Off -> tr(R.string.capsule_mode_off_detail)
-        CapsuleMode.DuringTasks -> tr(R.string.capsule_mode_tasks_detail)
-        CapsuleMode.Always -> tr(R.string.capsule_mode_always_detail)
+        CapsuleMode.Off -> S.capsule.modeOffDetail
+        CapsuleMode.DuringTasks -> S.capsule.modeTasksDetail
+        CapsuleMode.Always -> S.capsule.modeAlwaysDetail
     }
 }
 
@@ -104,29 +103,29 @@ fun CapsuleScreen(
             }
         }
         if (mode != CapsuleMode.Off) {
-            GroupLabel(stringResource(R.string.capsule_style))
+            GroupLabel(S.capsule.style)
             GroupCard {
                 RadioRow(
-                    stringResource(R.string.capsule_style_classic),
+                    S.capsule.styleClassic,
                     selected = style == CapsuleStyle.Classic,
                     onClick = { flags.setCapsuleStyle(CapsuleStyle.Classic) },
-                    subtitle = stringResource(R.string.capsule_style_classic_detail),
+                    subtitle = S.capsule.styleClassicDetail,
                     first = true,
                     modifier = Modifier.testTag("capsule-style-classic"),
                 )
                 RadioRow(
-                    stringResource(R.string.capsule_style_island),
+                    S.capsule.styleIsland,
                     selected = style == CapsuleStyle.DynamicIsland,
                     onClick = { flags.setCapsuleStyle(CapsuleStyle.DynamicIsland) },
-                    subtitle = stringResource(R.string.capsule_style_island_detail),
+                    subtitle = S.capsule.styleIslandDetail,
                     modifier = Modifier.testTag("capsule-style-island"),
                 )
             }
             GroupCard {
-                ListRow(EzerIcons.More, stringResource(DesignR.string.capsule_entries_title), first = true, onClick = onOpenEntries,
+                ListRow(EzerIcons.More, S.design.capsuleEntriesTitle, first = true, onClick = onOpenEntries,
                     modifier = Modifier.testTag("capsule-entries")) { RowChevron() }
             }
-            GroupLabel(stringResource(R.string.capsule_look_group))
+            GroupLabel(S.capsule.lookGroup)
             GroupCard {
                 StepSlider(
                     CapsuleSettingsCopy.IDLE_OPACITY, "${idleOpacity.percent}%",
@@ -143,24 +142,24 @@ fun CapsuleScreen(
                 )
             }
             GroupCard {
-                ListRow(EzerIcons.EyeOff, stringResource(DesignR.string.capsule_hide_at_edge), first = true,
+                ListRow(EzerIcons.EyeOff, S.design.capsuleHideAtEdge, first = true,
                     onClick = { flags.setCapsuleHideAtEdge(!hideAtEdge) },
                     modifier = Modifier.focusHighlightTarget(SettingsFocusKey.CAPSULE_HIDE_AT_EDGE)) {
                     EzerSwitch(hideAtEdge, flags::setCapsuleHideAtEdge, Modifier.testTag("capsule-hide-at-edge"))
                 }
-                ListRow(EzerIcons.Screens, stringResource(DesignR.string.capsule_hide_fullscreen),
+                ListRow(EzerIcons.Screens, S.design.capsuleHideFullscreen,
                     onClick = { flags.setCapsuleHideFullscreen(!hideFullscreen) },
                     modifier = Modifier.focusHighlightTarget(SettingsFocusKey.CAPSULE_HIDE_FULLSCREEN)) {
                     EzerSwitch(hideFullscreen, flags::setCapsuleHideFullscreen, Modifier.testTag("capsule-hide-fullscreen"))
                 }
-                ListRow(EzerIcons.Apps, stringResource(DesignR.string.capsule_tile_enabled),
+                ListRow(EzerIcons.Apps, S.design.capsuleTileEnabled,
                     onClick = { setQuickSettings(!quickSettings) },
                     modifier = Modifier.focusHighlightTarget(SettingsFocusKey.CAPSULE_QUICK_SETTINGS)) {
                     EzerSwitch(quickSettings, ::setQuickSettings, Modifier.testTag("capsule-quick-settings"))
                 }
             }
         }
-        GroupLabel(stringResource(R.string.capsule_assistant_group))
+        GroupLabel(S.capsule.assistantGroup)
         assistantRole()
         if (mode != CapsuleMode.Off) FooterNote(CapsuleSettingsCopy.BACKGROUND)
     }

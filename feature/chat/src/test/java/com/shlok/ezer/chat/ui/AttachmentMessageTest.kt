@@ -2,7 +2,7 @@ package com.shlok.ezer.chat.ui
 
 import org.junit.Rule
 import com.shlok.ezer.core.agent.AttachmentLines
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AttachmentMessageTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     @Test fun photosAndFilesAreSplitOutOfTheWords() {
         val text = "look at these two images and the contract for me\nAttachment:/workspace/inbox/IMG_1.jpg(1.2 MB)\nAttachment:/workspace/inbox/rental contract (draft).pdf(48 KB)\nAttachment:/workspace/inbox/b.HEIC(900 KB)"

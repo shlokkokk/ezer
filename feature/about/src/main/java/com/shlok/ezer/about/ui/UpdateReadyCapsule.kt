@@ -41,7 +41,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -49,7 +48,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.about.ReleaseInfo
 import com.shlok.ezer.ui.components.GlassBackdrop
 import com.shlok.ezer.ui.theme.EzerIcons
@@ -60,6 +58,7 @@ import com.shlok.ezer.ui.theme.EzerShapes
 import kotlinx.coroutines.delay
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.about
+import com.shlok.ezer.strings.design
 
 @Composable
 fun BoxScope.UpdateReadyCapsule(
@@ -142,7 +141,7 @@ fun BoxScope.UpdateReadyCapsule(
         Box(Modifier.matchParentSize().testTag("update-glass-confirmation"), contentAlignment = Alignment.Center) {
             Box(Modifier.matchParentSize().background(UpdateGlassScrim.copy(alpha = dialog.scrim))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null,
-                    onClickLabel = stringResource(DesignR.string.cancel), onClick = close))
+                    onClickLabel = S.design.cancel, onClick = close))
             UpdateGlassSurface(dialog, backdrop,
                 Modifier.size(dialog.width.dp, dialog.height.dp).semantics { paneTitle = title },
             ) {
@@ -158,7 +157,7 @@ fun BoxScope.UpdateReadyCapsule(
                             onClick = { close(); onDisable() }, modifier = Modifier.weight(1f))
                     }
                 }
-                UpdateGlassClose(stringResource(DesignR.string.cancel), close, Modifier.align(Alignment.TopEnd))
+                UpdateGlassClose(S.design.cancel, close, Modifier.align(Alignment.TopEnd))
             }
         }
     }

@@ -1,20 +1,21 @@
 package com.shlok.ezer.i18n
 
-import com.shlok.ezer.platform.R
 import com.shlok.ezer.core.frontdesk.ActionKind
 import com.shlok.ezer.core.frontdesk.DeskEvent
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.platform
 
 fun deskEventLine(event: DeskEvent): String = when (event) {
-    is DeskEvent.Started -> tr(R.string.desk_report_started)
-    is DeskEvent.Queued -> trPlural(R.plurals.queue_ahead, event.position)
+    is DeskEvent.Started -> S.platform.deskReportStarted
+    is DeskEvent.Queued -> S.platform.queueAhead(position = event.position)
     is DeskEvent.Progress -> event.line
-    is DeskEvent.NeedsAnswer -> tr(R.string.desk_report_needs_answer, event.prompt)
-    is DeskEvent.NeedsAction -> tr(when (event.kind) {
-        ActionKind.Confirm -> R.string.desk_report_needs_confirm
-        ActionKind.Takeover -> R.string.desk_report_needs_takeover
-        ActionKind.Prerequisite -> R.string.desk_report_needs_prerequisite
+    is DeskEvent.NeedsAnswer -> S.platform.deskReportNeedsAnswer(prompt = event.prompt)
+    is DeskEvent.NeedsAction -> (when (event.kind) {
+        ActionKind.Confirm -> S.platform.deskReportNeedsConfirm
+        ActionKind.Takeover -> S.platform.deskReportNeedsTakeover
+        ActionKind.Prerequisite -> S.platform.deskReportNeedsPrerequisite
     })
-    is DeskEvent.Succeeded -> tr(R.string.desk_report_succeeded, event.answer)
-    is DeskEvent.Failed -> tr(R.string.desk_report_failed, event.reason)
-    is DeskEvent.Cancelled -> tr(R.string.desk_report_cancelled)
+    is DeskEvent.Succeeded -> S.platform.deskReportSucceeded(answer = event.answer)
+    is DeskEvent.Failed -> S.platform.deskReportFailed(reason = event.reason)
+    is DeskEvent.Cancelled -> S.platform.deskReportCancelled
 }

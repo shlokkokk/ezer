@@ -15,14 +15,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.shlok.ezer.feature.calls.R
-import com.shlok.ezer.device.R as DeviceR
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.calls.CallPolicy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.shlok.ezer.platform.findActivity
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.calls
 
 internal data class CallContact(val id: Long, val name: String, val number: String, val key: String)
 
@@ -43,8 +44,8 @@ private fun readCallContacts(resolver: ContentResolver): List<CallContact> {
 internal data class CallContacts(
     val rows: List<CallContact> = emptyList(),
     val loading: Boolean = false,
-    val message: Int? = null,
-    val actionLabel: Int? = null,
+    val message: String? = null,
+    val actionLabel: String? = null,
     val action: () -> Unit = {},
 )
 
@@ -74,8 +75,8 @@ internal fun rememberCallContacts(loadRows: Boolean = true): CallContacts {
     }
     if (!granted) {
         val useSettings = denied && context.findActivity()?.shouldShowRequestPermissionRationale(permission) == false
-        return CallContacts(message = R.string.calls_contacts_permission,
-            actionLabel = if (useSettings) DeviceR.string.chat_go_settings else R.string.proactive_open_access) {
+        return CallContacts(message = S.calls.contactsPermission,
+            actionLabel = if (useSettings) S.device.chatGoSettings else S.calls.proactiveOpenAccess) {
             if (useSettings) {
                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + context.packageName)))
             } else launcher.launch(permission)
@@ -86,12 +87,12 @@ internal fun rememberCallContacts(loadRows: Boolean = true): CallContacts {
     LaunchedEffect(context, reload) {
         result = try {
             val rows = withContext(Dispatchers.IO) { readCallContacts(context.contentResolver) }
-            CallContacts(rows, message = R.string.calls_contacts_empty.takeIf { rows.isEmpty() })
+            CallContacts(rows, message = S.calls.contactsEmpty.takeIf { rows.isEmpty() })
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
             granted = hasAccess()
-            CallContacts(message = R.string.calls_contacts_failed, actionLabel = DesignR.string.retry) { reload++ }
+            CallContacts(message = S.calls.contactsFailed, actionLabel = S.design.retry) { reload++ }
         }
     }
     return result
