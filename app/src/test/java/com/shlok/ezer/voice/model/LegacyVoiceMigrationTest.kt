@@ -6,7 +6,7 @@ import com.shlok.ezer.calls.CallVoiceProfileStore
 import com.shlok.ezer.voice.CallVoiceProtocol
 import com.shlok.ezer.voice.OpenAiCallProtocol
 import com.shlok.ezer.voice.LiveVoiceCredentials
-import com.shlok.ezer.settings.FeatureFlagsCapsuleTest.MemoryPrefs
+import com.shlok.ezer.platform.MemoryPrefs
 import com.shlok.ezer.settings.KeyCipher
 import com.shlok.ezer.settings.VoiceChoice
 import com.shlok.ezer.settings.VoiceSettings

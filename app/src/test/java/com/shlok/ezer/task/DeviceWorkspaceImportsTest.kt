@@ -22,7 +22,7 @@ import java.io.InputStream
 class DeviceWorkspaceImportsTest {
     @get:Rule val temp = TemporaryFolder()
     private val dirs by lazy { SandboxDirs(temp.newFolder(), temp.newFolder(), temp.newFolder(), JVM_GATE, SandboxTree()) }
-    private val store = DeviceImportStore(FeatureFlagsCapsuleTest.MemoryPrefs())
+    private val store = DeviceImportStore(com.shlok.ezer.platform.MemoryPrefs())
     private val workspace = WorkspaceKey.Project("test-project")
     private val path = "/folders/abc123/report.pdf"
 
@@ -99,7 +99,7 @@ class DeviceWorkspaceImportsTest {
 
     @Test fun aFailedHistoryCommitRollsBackOnlyTheNewCopy() = runBlocking {
         requireUnixGate()
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = com.shlok.ezer.platform.MemoryPrefs()
         val rejected = object : SharedPreferences by prefs {
             override fun edit(): SharedPreferences.Editor {
                 val delegate = prefs.edit()

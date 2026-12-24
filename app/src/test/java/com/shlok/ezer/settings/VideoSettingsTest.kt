@@ -1,7 +1,7 @@
 package com.shlok.ezer.settings
 
 import com.shlok.ezer.core.model.OpenAiVideos
-import com.shlok.ezer.settings.FeatureFlagsCapsuleTest.MemoryPrefs
+import com.shlok.ezer.platform.MemoryPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

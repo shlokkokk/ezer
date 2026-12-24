@@ -5,7 +5,7 @@ import android.content.ContextWrapper
 import android.speech.tts.TextToSpeech
 import com.shlok.ezer.core.model.TtsCapabilities
 import com.shlok.ezer.core.model.TtsRequest
-import com.shlok.ezer.settings.FeatureFlagsCapsuleTest.MemoryPrefs
+import com.shlok.ezer.platform.MemoryPrefs
 import com.shlok.ezer.settings.VoiceSettings
 import com.shlok.ezer.voice.SystemTtsEngine
 import com.shlok.ezer.voice.SystemTtsEngineInfo

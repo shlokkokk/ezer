@@ -10,11 +10,11 @@ class FeatureFlagsSpeedTest {
     private val promoted = SpeedFlags(inlineScreen = true, batchSteps = true, replay = true, lightSteps = true, adaptiveVision = true, tablesAtBirth = true)
 
     @Test fun freshInstallTurnsOnPromotedSpeedups() {
-        assertEquals(promoted, FeatureFlags(FeatureFlagsCapsuleTest.MemoryPrefs()).speedFlags())
+        assertEquals(promoted, FeatureFlags(com.shlok.ezer.platform.MemoryPrefs()).speedFlags())
     }
 
     @Test fun promotedSpeedupsTurnBackOnOnceAndDeepLinksStayAsTheyWere() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = com.shlok.ezer.platform.MemoryPrefs()
         prefs.edit().putString("speed_flags", "deepLinks,inlineScreen")
             .putBoolean("speed_defaults_applied_v2", true).putBoolean("speed_defaults_applied_v3", true)
             .putBoolean("speed_defaults_applied_v4", true).putBoolean("speed_defaults_applied_v5", true).commit()

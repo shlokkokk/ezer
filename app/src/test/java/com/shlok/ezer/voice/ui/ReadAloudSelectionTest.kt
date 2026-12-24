@@ -23,7 +23,7 @@ class ReadAloudSelectionTest {
         upsertModel(VoiceModel("b", "m", "M", tts = TtsBinding(TtsProtocol.OpenAiSpeech, endpoint = "http://b/v1", voice = "own")))
     }
     private val environment = voiceTestEnvironment(catalog)
-    private val settings = VoiceSettings(FeatureFlagsCapsuleTest.MemoryPrefs())
+    private val settings = VoiceSettings(com.shlok.ezer.platform.MemoryPrefs())
     private val a = VoiceModelRef("a", "m", VoiceCapability.TTS)
     private val b = VoiceModelRef("b", "m", VoiceCapability.TTS)
 

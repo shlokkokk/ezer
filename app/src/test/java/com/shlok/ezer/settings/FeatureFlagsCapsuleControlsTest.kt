@@ -13,7 +13,7 @@ import org.junit.Test
 class FeatureFlagsCapsuleControlsTest {
     @Test fun tileRestoresEachExistingDisplayModeAcrossInstances() {
         for (mode in listOf(CapsuleMode.Always, CapsuleMode.DuringTasks)) {
-            val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+            val prefs = com.shlok.ezer.platform.MemoryPrefs()
             val ui = CapsulePrefs(prefs)
             val tile = CapsulePrefs(prefs)
             ui.setCapsuleMode(mode)
@@ -25,7 +25,7 @@ class FeatureFlagsCapsuleControlsTest {
     }
 
     @Test fun automaticHidePreferencesDefaultOffAndPersist() {
-        val prefs = FeatureFlagsCapsuleTest.MemoryPrefs()
+        val prefs = com.shlok.ezer.platform.MemoryPrefs()
         val flags = CapsulePrefs(prefs)
         assertFalse(flags.capsuleHideFullscreen())
         assertFalse(flags.capsuleHideAtEdge())
@@ -36,7 +36,7 @@ class FeatureFlagsCapsuleControlsTest {
     }
 
     @Test fun fullscreenPreferenceEmitsLiveChanges() = runTest {
-        val flags = CapsulePrefs(FeatureFlagsCapsuleTest.MemoryPrefs())
+        val flags = CapsulePrefs(com.shlok.ezer.platform.MemoryPrefs())
         val values = mutableListOf<Boolean>()
         val job = launch { flags.capsuleHideFullscreenChanges().take(3).toList(values) }
         runCurrent()
@@ -49,7 +49,7 @@ class FeatureFlagsCapsuleControlsTest {
 
 
     @Test fun edgePreferenceEmitsLiveChanges() = runTest {
-        val flags = CapsulePrefs(FeatureFlagsCapsuleTest.MemoryPrefs())
+        val flags = CapsulePrefs(com.shlok.ezer.platform.MemoryPrefs())
         val values = mutableListOf<Boolean>()
         val job = launch { flags.capsuleHideAtEdgeChanges().take(3).toList(values) }
         runCurrent()
