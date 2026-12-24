@@ -100,3 +100,6 @@ voice.ui.VoiceFallbackSection feature:settings
 
 # File to move: reads live phone and helper state for the main screen, only used by the app shell
 settings.SystemStatusMonitor  app
+
+# Created by name in the process Shizuku starts, and needs the package name of the build
+cap.phone.shell.ShizukuShellUserService app

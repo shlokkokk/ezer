@@ -2,7 +2,6 @@ package com.shlok.ezer.cap.web
 
 import com.shlok.ezer.diag.EzerLog
 import android.util.Log
-import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.core.cap.web.cdp.CdpSession
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ElementLocator
@@ -76,7 +75,7 @@ internal suspend fun WebScreen.fused(tab: WebTab, s: PageScript, session: CdpSes
         Log.i(TAG, "element fusion skipped on tab ${tab.id}: ${(outcome as ElementProbe.Outcome.Skipped).reason}")
         return null
     }
-    if (BuildConfig.DEBUG) Log.d(TAG, "element fusion $id: ${outcome.stats}")
+    if (com.shlok.ezer.platform.AppInfo.of(tab.view.context).debug) Log.d(TAG, "element fusion $id: ${outcome.stats}")
     val r = outcome.result
     val moved = s.mutationCount() != mut
     val out = snapshot.copy(
