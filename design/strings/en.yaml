@@ -189,7 +189,7 @@ retry:
 perm_go:
   text: "Turn on"
 op_failed:
-  text: "Something went wrong"
+  text: "That did not work"
 plans_screen_off_title:
   text: "Screen off and locked"
 plugins_title:
