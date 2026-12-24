@@ -7,6 +7,8 @@ import android.graphics.Bitmap
 import android.net.http.SslError
 import android.os.Message
 import android.util.Log
+import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
@@ -95,7 +97,17 @@ class WebTab(
     var ownerTaskId: String = ownerTaskId
         internal set
 
-    val view: WebView = WebView(context)
+    val view: WebView = object : WebView(context) {
+        override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) devtools.onTouched(this@WebTab)
+            return super.dispatchTouchEvent(event)
+        }
+
+        override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+            devtools.onTouched(this@WebTab)
+            return super.dispatchKeyEvent(event)
+        }
+    }
 
     
     val dialogs = PageDialogs()
