@@ -4,6 +4,7 @@ import com.shlok.ezer.cap.web.KeptPage
 import com.shlok.ezer.task.ConfirmationCopy
 import com.shlok.ezer.i18n.TaskStatusCopy
 import com.shlok.ezer.core.agent.RunProgress
+import com.shlok.ezer.core.agent.count
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.takeover.Takeover
 import com.shlok.ezer.contracts.SteerNote
@@ -387,15 +388,7 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
             return said ?: if (s.step == 0) PREPARING else THINKING
         }
 
-        /** Only a real count makes a share. Steps without a total say nothing about the end. */
-        fun share(p: RunProgress): Float? {
-            val (done, total) = when (p) {
-                is RunProgress.Replay -> p.step to p.total
-                is RunProgress.Task -> (p.done ?: return null) to (p.total ?: return null)
-                is RunProgress.Batch, is RunProgress.WaitingForApp -> return null
-            }
-            return if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else null
-        }
+        fun share(p: RunProgress): Float? = p.count?.share
 
         fun progressText(p: RunProgress): String = when (p) {
             is RunProgress.Replay -> S.capsule.replay(step = p.step, total = p.total)

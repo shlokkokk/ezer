@@ -302,11 +302,13 @@ class TaskService : Service() {
                     .setContentText(delivery.text)
                     .setStyle(Notification.BigTextStyle().bigText(delivery.text))
                     .setContentIntent(openApp(context, delivery.threadId))
+                    .privateWhenLocked(context, CHANNEL_RESULT, S.taskEngine.lockedResult)
                     .setAutoCancel(true)
                     .build())
                 is Delivery.Notice -> nm.notify(nextResultId(), Notification.Builder(context, CHANNEL_RESULT)
                     .setSmallIcon(DesignR.drawable.ic_notification).setContentTitle("Ezer")
                     .setContentText(delivery.text).setContentIntent(openApp(context, delivery.threadId)).setAutoCancel(true)
+                    .privateWhenLocked(context, CHANNEL_RESULT, S.taskEngine.lockedNotice)
                     .build())
                 is Delivery.Ask, is Delivery.Progress, is Delivery.Image -> {}
             }

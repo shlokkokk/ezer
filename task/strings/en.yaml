@@ -29,6 +29,16 @@ action_approve:
   text: "Approve"
 action_decline:
   text: "Decline"
+locked_hint:
+  text: "Unlock to see the details"
+locked_working:
+  text: "Ezer is working"
+locked_needs_you:
+  text: "Ezer needs you"
+locked_result:
+  text: "Ezer has a result"
+locked_notice:
+  text: "Ezer has a message"
 confirmation_locked_hint:
   text: "Unlock to see the recipient and content"
 action_reply:

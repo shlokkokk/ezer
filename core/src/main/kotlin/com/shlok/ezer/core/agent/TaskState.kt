@@ -22,6 +22,23 @@ sealed interface RunProgress {
     data class WaitingForApp(val app: String) : RunProgress
 }
 
+/** How many of a known number of things are done. */
+data class ProgressCount(val done: Int, val total: Int) {
+    val share: Float get() = done.toFloat() / total
+}
+
+/** The real count behind a progress. Null when the end is not known: steps without a total say nothing about it. */
+val RunProgress.count: ProgressCount?
+    get() {
+        val (done, total) = when (this) {
+            is RunProgress.Replay -> step to total
+            is RunProgress.Task -> done to total
+            is RunProgress.Batch, is RunProgress.WaitingForApp -> null to null
+        }
+        if (done == null || total == null || total <= 0) return null
+        return ProgressCount(done.coerceIn(0, total), total)
+    }
+
 sealed interface TaskState {
     
     sealed interface Terminal : TaskState
