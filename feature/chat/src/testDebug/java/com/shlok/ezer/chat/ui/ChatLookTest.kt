@@ -1,0 +1,130 @@
+package com.shlok.ezer.chat.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.shlok.ezer.settings.RecommendedTask
+import com.shlok.ezer.settings.Prerequisites
+import com.shlok.ezer.ui.MarkdownText
+import com.shlok.ezer.ui.components.PageBackground
+import com.shlok.ezer.ui.components.pageSides
+import com.shlok.ezer.ui.gallery.GalleryFrame
+import com.shlok.ezer.ui.gallery.GalleryLook
+import com.shlok.ezer.ui.theme.EzerIcons
+import com.shlok.ezer.ui.theme.EzerTheme
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** Draws the parts of the chat page together and compares how they look on different windows. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "en-rUS-w360dp-h800dp-notnight-xhdpi")
+class ChatLookTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val taps = mutableListOf<String>()
+    private val ideas = listOf(
+        Idea(RecommendedTask("a", "Find a quiet café nearby and send it to Mia", ""), EzerIcons.Cup),
+        Idea(RecommendedTask("b", "Turn on dark mode after sunset", ""), EzerIcons.Moon),
+        Idea(RecommendedTask("c", "Summarize today's unread emails", ""), EzerIcons.Message),
+    )
+
+    private fun looks(name: String, look: GalleryLook = GalleryLook(), page: @Composable () -> Unit) {
+        compose.setContent { GalleryFrame(look) { Box(Modifier.testTag("page").fillMaxSize().background(EzerTheme.colors.bg)) { page() } } }
+        compose.onNodeWithTag("page").captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "$name.png"))
+    }
+
+    @Composable
+    private fun Chat(title: String? = null, text: String = "", mode: ComposerMode = ComposerMode.Idle, body: @Composable BoxScope.() -> Unit) = PageBackground {
+        Column(Modifier.fillMaxSize()) {
+            ChatTopBar(
+                menuOpen = false, liftProgress = { 0f }, showMenuButton = true, othersRunning = false, title = title, currentProject = null, canExport = true,
+                onHeightChanged = {}, onOpenDrawer = { taps += "menu" }, onNewChat = { taps += "new" }, onShowUsage = { taps += "usage" },
+                onVoiceCall = { taps += "call" }, onRecords = {}, onTasks = {}, onCallSettings = {}, onExport = {},
+            )
+            Box(Modifier.weight(1f)) { body() }
+            Composer(Modifier, text = text, onText = {}, mode = mode, hasHistory = title != null, onSend = { taps += "send" }, onStop = { taps += "stop" }, onPlus = { taps += "plus" })
+        }
+    }
+
+    @Composable
+    private fun Empty() = Chat {
+        BoxWithConstraints { EmptyPage(greeting = "Good evening", ideas = ideas, showIdeas = true, sides = pageSides(maxWidth), onPick = {}) }
+    }
+
+    @Composable
+    private fun Talk() = Chat("Dinner with Mia on Friday", text = "Make it 19:30") {
+        BoxWithConstraints(Modifier.align(Alignment.TopStart)) { Column(Modifier.padding(horizontal = pageSides(maxWidth))) {
+            UserBubble("Book a table for two near the office on Friday, somewhere quiet", null)
+            MarkdownText(
+                "Booked. **Osteria Lumi**, Friday 19:00, table for two by the window.\n\n- 6 minutes on foot from the office\n- Free to cancel until Friday noon\n\nShould I send Mia the address?",
+                AnswerText.copy(color = EzerTheme.colors.ink), Modifier.answerSurface(), streaming = false,
+            )
+        } }
+    }
+
+    @Composable
+    private fun Drawer() = ChatDrawer(
+        Prerequisites.Check(emptyList()),
+        DrawerSections(
+            running = listOf(row("r", "Compare flight prices", running = true, subtitle = "Reading results on the second site")),
+            recent = listOf(row("1", "Dinner with Mia on Friday", current = true, time = "19:02"), row("2", "Weekly shopping list", time = "Tue"), row("3", "A very long title that does not fit on one line of the drawer", time = "Dec 14")),
+        ),
+        canSearch = true, onNew = { taps += "new" }, onSettings = { taps += "settings" }, onOpen = {},
+    )
+
+    private fun row(id: String, title: String, running: Boolean = false, current: Boolean = false, time: String = "", subtitle: String = "") =
+        DrawerConversation(id, title, subtitle, running, current, enabled = true, time = time)
+
+    @Test fun emptyLight() = looks("chat-empty-light") { Empty() }
+
+    @Test fun emptyLargeText() = looks("chat-empty-large-text", GalleryLook(largeText = true)) { Empty() }
+
+    @Test @Config(qualifiers = "w800dp-h360dp-land")
+    fun emptyOnItsSide() = looks("chat-empty-landscape") { Empty() }
+
+    @Test fun talkLight() = looks("chat-talk-light") { Talk() }
+
+    @Test fun talkDark() = looks("chat-talk-dark", GalleryLook(dark = true)) { Talk() }
+
+    @Test fun talkRightToLeft() = looks("chat-talk-rtl", GalleryLook(rightToLeft = true)) { Talk() }
+
+    @Test @Config(qualifiers = "w1000dp-h700dp-land")
+    fun talkOnATablet() = looks("chat-talk-tablet") { Talk() }
+
+    @Test fun drawerLight() = looks("chat-drawer-light") { Drawer() }
+
+    @Test fun drawerDark() = looks("chat-drawer-dark", GalleryLook(dark = true)) { Drawer() }
+
+    @Test fun drawerLargeText() = looks("chat-drawer-large-text", GalleryLook(largeText = true)) { Drawer() }
+
+    @Test
+    fun everyButtonIsLargeEnoughAndWorks() {
+        compose.setContent { GalleryFrame(GalleryLook()) { Talk() } }
+        for (tag in listOf("chat-menu", "chat-usage-title", "chat-call", "chat-new", "chat-more")) {
+            compose.onNodeWithTag(tag).assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp).performClick()
+        }
+        assertEquals(listOf("menu", "usage", "call", "new"), taps)
+    }
+}

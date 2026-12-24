@@ -300,9 +300,6 @@ licenses_note_commonmark:
 licenses_note_jsoup:
   text: "Version {version}; turns HTML into readable text when reading web pages without a browser. {copyright}"
   args: { version: text, copyright: text }
-licenses_note_haze:
-  text: "Version {version}; draws the frosted-glass search field and new-chat button at the bottom of the sidebar. {link}"
-  args: { version: text, link: text }
 licenses_note_xterm:
   text: "Version {version} (and {addon}); the terminal emulator on the user terminal page. {link}"
   args: { version: text, addon: text, link: text }

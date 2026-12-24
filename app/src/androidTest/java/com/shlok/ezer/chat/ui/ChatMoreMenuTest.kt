@@ -16,7 +16,7 @@ class ChatMoreMenuTest {
     @Test fun exportEntryOpensExportWhenTheConversationHasMessages() {
         var exports = 0
         compose.setContent {
-            EzerTheme { ChatMoreMenu(null, {}, {}, {}, onExport = { exports++ }, bare = true) }
+            EzerTheme { ChatMoreMenu({}, {}, {}, onExport = { exports++ }) }
         }
         compose.onNodeWithTag("chat-more").performClick()
         compose.onNodeWithTag("chat-menu-export").performClick()
@@ -26,7 +26,7 @@ class ChatMoreMenuTest {
 
     @Test fun noExportEntryForAnEmptyConversation() {
         compose.setContent {
-            EzerTheme { ChatMoreMenu(null, {}, {}, {}, onExport = null, bare = true) }
+            EzerTheme { ChatMoreMenu({}, {}, {}, onExport = null) }
         }
         compose.onNodeWithTag("chat-more").performClick()
         compose.onNodeWithTag("chat-menu-call-settings").assertExists()

@@ -80,6 +80,8 @@ wait_unlock:
   text: "Waiting for you to unlock"
 placeholder_answer:
   text: "Answer Ezer’s question"
+placeholder_first:
+  text: "Describe a task"
 placeholder_more:
   text: "Say something more…"
 cannot_start:
