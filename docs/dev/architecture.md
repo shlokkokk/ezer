@@ -58,7 +58,7 @@ What holds this together, all in `:core:repoTest`:
 | `:feature:chat` | The chat page, its composer and cards, and file pages |
 | `:app` | The Android host: the long-lived objects, the start, the page stack, and the packed assets and native binaries |
 
-Build rules shared by the modules (SDK levels, Java level, lint, unit test setup, Compose, Hilt) live in `build-logic/`, an included build. A module applies `ezer.android.library`, `ezer.android.feature` or `ezer.jvm.library` and only adds its namespace and dependencies.
+Build rules shared by the modules (SDK levels, Java level, lint, unit test setup, Compose, Hilt, screen tests) live in `build-logic/`, an included build. A module applies `ezer.android.library`, `ezer.android.feature` or `ezer.jvm.library` and only adds its namespace and dependencies. `ezer.screen-tests` lets a module draw and tap its real screens in unit tests (`src/testDebug`), without a phone.
 
 There is also an optional standalone Go gateway, `companions/relay/`, for single-user, single-device public remote CLI / MCP. It is not part of the APK; the phone connects to it over outbound WSS. Deployment and phone authentication are in [remote-mcp.md](remote-mcp.md).
 
