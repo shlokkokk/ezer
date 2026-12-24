@@ -161,3 +161,5 @@ voicecall_bar:
 voicecall_last_call:
   text: "Last call · {time}"
   args: { time: text }
+voicecall_step_by_step:
+  text: "Step-by-step call"
