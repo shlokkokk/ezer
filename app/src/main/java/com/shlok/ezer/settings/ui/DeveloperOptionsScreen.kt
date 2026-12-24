@@ -2,6 +2,7 @@ package com.shlok.ezer.settings.ui
 
 import com.shlok.ezer.R
 import com.shlok.ezer.i18n.tr
+import com.shlok.ezer.platform.AppLaunch
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
@@ -12,6 +13,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import com.shlok.ezer.core.agent.SpeedFlags
 import com.shlok.ezer.ui.components.FooterNote
@@ -57,6 +59,8 @@ fun DeveloperOptionsScreen(
     scrollState: ScrollState = rememberScrollState(),
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val gallery = remember(context) { AppLaunch.componentGallery(context) }
     var selfTest by remember { mutableStateOf<String?>(null) }
     PageScaffold(tr(R.string.settings_developer), onBack, scrollState = scrollState) {
         GroupLabel(tr(R.string.dev_experiments))
@@ -82,7 +86,7 @@ fun DeveloperOptionsScreen(
                 ListRow(null, tr(R.string.proactive_diag_title), onClick = onOpenProactiveDiag, modifier = Modifier.testTag("dev-proactive-diag")) { RowChevron() }
             }
         }
-        if (onMiniAppSelfTest != null) {
+        if (onMiniAppSelfTest != null || gallery != null) {
             GroupLabel(tr(R.string.dev_tools))
             GroupCard {
                 if (onMiniAppSelfTest != null) {
@@ -101,6 +105,12 @@ fun DeveloperOptionsScreen(
                             }
                         },
                         modifier = Modifier.testTag("dev-miniapp-selftest"),
+                    ) { RowChevron() }
+                }
+                if (gallery != null) {
+                    ListRow(
+                        null, tr(R.string.dev_component_gallery), tr(R.string.dev_component_gallery_sub), first = onMiniAppSelfTest == null,
+                        onClick = { context.startActivity(gallery) }, modifier = Modifier.testTag("dev-component-gallery"),
                     ) { RowChevron() }
                 }
             }
