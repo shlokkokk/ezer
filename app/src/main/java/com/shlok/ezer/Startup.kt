@@ -87,10 +87,10 @@ internal fun runStartup(
 internal fun EzerApp.startupSteps(): List<StartupStep> = listOf(
     StartupStep("module links") { linkModules(this) },
     StartupStep("log init") {
-        EzerLog.detailed = BuildConfig.DEBUG
+        EzerLog.detailed = BuildConfig.RECORDER
         EzerLog.init(filesDir)
     },
-    StartupStep("crash guard") { CrashGuard.install(this) { if (BuildConfig.DEBUG) keepLogOutside() } },
+    StartupStep("crash guard") { CrashGuard.install(this) { if (BuildConfig.RECORDER) keepLogOutside() } },
     StartupStep("app history") { startHistory() },
     StartupStep("strict mode") { if (BuildConfig.DEBUG && android.app.Application.getProcessName() == packageName) reportSlowMainThread() },
     StartupStep("image reading") {
@@ -206,7 +206,7 @@ private fun EzerApp.startHistory() {
         }
     }
     appScope.launch { taskState.busy.drop(1).collect { EzerLog.i(AppHistory.TAG, "${if (it) "a task runs" else "no task runs"}, ${AppHistory.memory()}") } }
-    if (BuildConfig.DEBUG) {
+    if (BuildConfig.RECORDER) {
         registerActivityLifecycleCallbacks(TapRecorder)
         com.shlok.ezer.cap.phone.a11y.OverlayHost.touchRecorder = { window -> TapRecorder.Touches { window }::on }
         appScope.launch(Dispatchers.IO) { com.shlok.ezer.diag.SettingChanges.watch(this@startHistory) }
