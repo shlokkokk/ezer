@@ -53,7 +53,7 @@ import com.shlok.ezer.ui.components.SelectChip
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.ui.openInBrowser
+import com.shlok.ezer.ui.openInSystemBrowser
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -179,7 +179,7 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
             val context = LocalContext.current
             Text(
                 ModelSetupCopy.KEY_WEBSITE,
-                Modifier.padding(top = 6.dp).clickable { openInBrowser(context, url) }.testTag("setup-key-website"),
+                Modifier.padding(top = 6.dp).clickable { openInSystemBrowser(context, url) }.testTag("setup-key-website"),
                 style = EzerType.Caption, color = c.ink,
             )
         }

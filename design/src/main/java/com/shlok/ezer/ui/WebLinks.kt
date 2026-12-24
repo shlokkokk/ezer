@@ -15,6 +15,7 @@ fun openInBrowser(context: Context, url: String) {
     openInSystemBrowser(context, url)
 }
 
+/** For a link the user comes back from to go on where they were: a page in Ezer would take the place of the half-filled form. */
 fun openInSystemBrowser(context: Context, url: String) {
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))

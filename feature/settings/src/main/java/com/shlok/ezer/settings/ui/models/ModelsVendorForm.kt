@@ -43,7 +43,7 @@ import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.SelectChip
-import com.shlok.ezer.ui.openInBrowser
+import com.shlok.ezer.ui.openInSystemBrowser
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 
@@ -120,7 +120,7 @@ internal fun VendorKeyForm(ui: ModelSetupUi, actions: ModelSetupActions, presets
     (vendor?.keyUrl ?: ProviderKeySites.forBaseUrl(if (f.urlEditable) f.baseUrl else AddForm.presetFor(f.preset).baseUrl))?.let { url ->
         Text(
             ModelSetupCopy.KEY_WEBSITE + " ↗",
-            Modifier.padding(start = 16.dp, top = 2.dp, bottom = 12.dp).clickable { openInBrowser(context, url) }.testTag("setup-key-website"),
+            Modifier.padding(start = 16.dp, top = 2.dp, bottom = 12.dp).clickable { openInSystemBrowser(context, url) }.testTag("setup-key-website"),
             style = EzerType.Caption, color = c.ink,
         )
     }
