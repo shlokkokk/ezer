@@ -1,6 +1,8 @@
 package com.shlok.ezer.ui.components
 
 import com.shlok.ezer.ui.theme.EzerMotion
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.scaleIn
@@ -139,8 +141,12 @@ fun BoxScope.EzerNoticeHost() {
                 sizeTransform = null,
             )
         },
-        contentAlignment = Alignment.BottomCenter, contentKey = { it?.id }, label = "notice",
-    ) { notice -> if (notice != null) NoticePill(notice.text) }
+        contentAlignment = Alignment.BottomCenter, contentKey = { it?.text }, label = "notice",
+    ) { notice ->
+        // One that is on its way out is not read again.
+        val leaving = transition.targetState != EnterExitState.Visible
+        if (notice != null) Box(if (leaving) Modifier.clearAndSetSemantics {} else Modifier) { NoticePill(notice.text) }
+    }
 }
 
 @Composable
