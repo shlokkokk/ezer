@@ -61,6 +61,7 @@ internal class ToolConfig(
     
     val webFetch: com.shlok.ezer.core.search.WebFetch? = null,
     val people: com.shlok.ezer.core.person.PeoplePort? = null,
+    val secrets: com.shlok.ezer.core.safety.gate.SecretText = com.shlok.ezer.core.safety.gate.SecretText(),
 )
 
 internal const val MAX_QUIET_MEMORY_REFUSALS = 12

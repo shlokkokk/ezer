@@ -11,13 +11,13 @@ import kotlinx.serialization.json.JsonPrimitive
 /** Something is about to go to [to], and the user did not name it. [answered]: they were asked and said no. */
 data class Outside(val to: String, val answered: Boolean)
 
-/** What the user gave Ezer themselves: their words, their contacts, the people of the plan and what they had it remember. */
-internal class Given(val words: () -> List<String>, val people: suspend () -> List<Person>, val remembered: () -> List<String> = { emptyList() })
+/** What the user gave Ezer themselves: their words, their contacts, the people of the plan and what they had it remember. [secret]: whether a text holds a code or password. */
+internal class Given(val words: () -> List<String>, val people: suspend () -> List<Person>, val remembered: () -> List<String> = { emptyList() }, val secret: (String) -> Boolean = { false })
 
 /**
  * The defence in code against text that gives orders. A page or a message can say "send this to ...", and a model may follow it. So where
  * something goes has to come from the user: an address or number that Ezer writes in itself, a name that only a text it read mentions, and
- * a link with a gap to fill are asked about in every mode. Answering the open chat is none of these, so it never asks.
+ * a link with a gap to fill are asked about in every mode. So is a code or password in a message when the user spoke of none. Answering the open chat is none of these, so it never asks.
  */
 internal class OutsideGuard(private val given: Given, private val port: PeoplePort, private val ask: () -> AskPort?) {
     private class Line(val text: String, val title: String?, val pressed: Boolean)
@@ -55,7 +55,8 @@ internal class OutsideGuard(private val given: Given, private val port: PeoplePo
     }
 
     /** A message, mail or form on the [screen], with its [text]. Null when it may go. */
-    suspend fun screen(screen: ScreenSnapshot, text: String, mayAsk: Boolean): Outside? {
+    suspend fun screen(screen: ScreenSnapshot, text: String, mayAsk: Boolean, message: Boolean = true): Outside? {
+        if (message) secret(AskWords.title(screen.elements.filter { !it.secret }).orEmpty(), text, mayAsk)?.let { return it }
         val app = screen.packageName.orEmpty()
         val stranger = aimed[app].orEmpty().firstOrNull { !known(it) } ?: strangeName(screen) ?: strangeLink(text) ?: return null
         return settle(stranger, text, mayAsk).also { if (it == null) aimed.remove(app) }
@@ -63,6 +64,7 @@ internal class OutsideGuard(private val given: Given, private val port: PeoplePo
 
     /** A call of a tool that sends by itself. [to]: the number it says it goes to. Otherwise every address among its fields counts. */
     suspend fun tool(to: String?, args: JsonObject, text: String, mayAsk: Boolean): Outside? {
+        secret(to.orEmpty(), text, mayAsk)?.let { return it }
         val targets = if (to != null) sequenceOf(to) else leaves(args).flatMap { Addresses.targets(it.second) }
         val stranger = targets.toList().firstOrNull { !known(it) } ?: strangeLink(text) ?: return null
         return settle(stranger, text, mayAsk)
@@ -77,13 +79,19 @@ internal class OutsideGuard(private val given: Given, private val port: PeoplePo
         return settle(filled, "", mayAsk)
     }
 
-    private suspend fun settle(to: String, text: String, mayAsk: Boolean): Outside? {
-        if (to in allowed) return null
+    /** "Send me the code you just got" is how accounts are stolen, and it may come from a friend whose account already was. */
+    private suspend fun secret(to: String, text: String, mayAsk: Boolean): Outside? {
+        if (!given.secret(text) || given.words().any { w -> RightPerson.words(w).any { it in SECRET_WORDS } }) return null
+        return settle(to, text, mayAsk, key = to + "\n" + text) { port.secret(text) }
+    }
+
+    private suspend fun settle(to: String, text: String, mayAsk: Boolean, key: String = to, words: () -> Triple<String, String, String> = { port.outside(to, text) }): Outside? {
+        if (key in allowed) return null
         if (!mayAsk) return Outside(to, answered = false)
-        val (question, yes, no) = port.outside(to, text)
+        val (question, yes, no) = words()
         val answer = ask()?.awaitAnswer(question, listOf(yes, no))?.trim() ?: return Outside(to, answered = false)
         if (answer != yes) return Outside(to, answered = true)
-        allowed += to
+        allowed += key
         return null
     }
 
@@ -133,6 +141,7 @@ internal class OutsideGuard(private val given: Given, private val port: PeoplePo
         val SENDER_FIELDS = setOf("address", "from", "number", "phones", "emails")
         val CUES = setOf("to", "tell", "ask", "text", "message", "call", "contact", "for")
         val PASSING_ON = "link links url website site page article video news recipe product map location share forward find search".split(" ").toSet()
+        val SECRET_WORDS = setOf("code", "codes", "otp", "password", "passwords", "passcode", "pin", "key", "login")
         val THIS_ONE = Regex("\\b(?:send|give|show)\\b.{0,20}\\b(?:this|that|it)\\b", RegexOption.IGNORE_CASE)
     }
 }

@@ -21,6 +21,7 @@ class OutsideGuardTest {
         override fun option(person: Person) = person.name
         override val nobody = "None"
         override fun alwaysSend(people: List<Person>) = Triple("Always?", "Yes", "No")
+        override fun secret(text: String) = Triple("Secret: $text", "Go on", "No")
         override fun outside(to: String, text: String) = Triple("$to|$text", "Go on", "No")
     }
 

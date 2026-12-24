@@ -82,6 +82,14 @@ object BitmapImageOps : ImageOps {
         out.png()
     }
 
+    override fun cover(img: ByteArray, boxes: List<IntArray>): ByteArray = use(img) { bmp ->
+        val out = bmp.copy(Bitmap.Config.ARGB_8888, true)
+        val paint = Paint().apply { color = Color.BLACK }
+        val canvas = Canvas(out)
+        for (b in boxes) canvas.drawRect(toPx(b[0], out.width).toFloat(), toPx(b[1], out.height).toFloat(), toPx(b[2], out.width) + 1f, toPx(b[3], out.height) + 1f, paint)
+        out.png()
+    }
+
     override fun crop(img: ByteArray, box: IntArray): ByteArray = use(img) { bmp ->
         require(box.size == 4) { "box must be [l, t, r, b]" }
         val l = toPx(box[0], bmp.width); val t = toPx(box[1], bmp.height)

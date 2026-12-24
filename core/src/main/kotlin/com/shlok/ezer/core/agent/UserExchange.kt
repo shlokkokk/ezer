@@ -102,7 +102,8 @@ internal class UserExchange(
     }
 
     
-    suspend fun awaitAnswer(prompt: String, options: List<String>?): String? {
+    suspend fun awaitAnswer(asked: String, options: List<String>?): String? {
+        val prompt = tools.secrets.fill(asked)
         if (provenance.attendance == Attendance.Unattended) return null
         val pending = CompletableDeferred<String>().also { inputReply = it }
         val ask = ask(Delivery.Ask.Kind.Input, prompt)

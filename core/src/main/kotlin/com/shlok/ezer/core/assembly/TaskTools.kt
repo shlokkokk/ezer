@@ -21,6 +21,9 @@ import com.shlok.ezer.core.cap.web.WEB
 import com.shlok.ezer.core.cap.web.WebCapability
 import com.shlok.ezer.core.cap.web.WebGroup
 import com.shlok.ezer.core.cap.web.WebPort
+import com.shlok.ezer.core.safety.gate.SecretText
+import com.shlok.ezer.core.screen.uistate.CoveredScreenPort
+import com.shlok.ezer.core.screen.vision.ModelImage
 import com.shlok.ezer.core.screen.uistate.IdleScroll
 import com.shlok.ezer.core.cap.web.PagePacing
 import com.shlok.ezer.core.screen.uistate.PlacePace
@@ -204,14 +207,16 @@ fun toolDispatcher(
             !runSpec.readOnly && runSpec.provenance.origin != com.shlok.ezer.core.run.RunOrigin.Child &&
             (runSpec.capabilities == null || "sandbox" in runSpec.capabilities)
     }?.let { com.shlok.ezer.core.cap.sandbox.WorkspaceScreenshots(it, workspace) }
+    val secrets = SecretText()
     val config = ToolConfig(visionEnabled, skills, recordFrames, vision, inlineScreen, adaptiveVision, memory, profile, utterances, conversationId,
         imageOps, scheduleTrigger, scheduleAdmin, runSpec, childHost, userScreens, personalSkills, selfConfig, runRecords, webSearch, self, selfOperate,
         screenshotStore?.let { store -> { path, png -> store.save(path, png) } }, taskMemory = taskMemory, notices = notices, skillFetch = skillFetch, webFetch = webFetch,
-        people = people.takeIf { utterances != null })
+        people = people.takeIf { utterances != null }, secrets = secrets)
+    val shownScreen = (imageOps ?: ModelImage.installed)?.let { CoveredScreenPort(screen, secrets, it) } ?: screen
     val providers: List<CapabilityProvider> = listOf(
         object : CapabilityProvider {
             override val id = PHONE
-            override fun open(spec: RunSpec) = PhoneCapability(screen, deepLinks, appPacing(), appTempo, appCapped, appIdleScroll())
+            override fun open(spec: RunSpec) = PhoneCapability(shownScreen, deepLinks, appPacing(), appTempo, appCapped, appIdleScroll())
         },
         object : CapabilityProvider {
             override val id = WEB

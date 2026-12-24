@@ -53,6 +53,13 @@ object JvmTestImageOps : ImageOps {
         }
     }
 
+    override fun cover(img: ByteArray, boxes: List<IntArray>): ByteArray {
+        val g = decode(img)
+        return encode(g.w, g.h) { x, y ->
+            if (boxes.any { b -> x in toPx(b[0], g.w)..toPx(b[2], g.w) && y in toPx(b[1], g.h)..toPx(b[3], g.h) }) 0 else g[x, y]
+        }
+    }
+
     override fun crop(img: ByteArray, box: IntArray): ByteArray {
         require(box.size == 4) { "box must be [l, t, r, b]" }
         val g = decode(img)

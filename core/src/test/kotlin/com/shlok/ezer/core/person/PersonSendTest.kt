@@ -69,6 +69,7 @@ class PersonSendTest {
         override fun option(person: Person) = person.name
         override val nobody = "None of these"
         override fun alwaysSend(people: List<Person>) = Triple("Always?", "Yes", "No")
+        override fun secret(text: String) = Triple("Secret: $text", "Go on", "No")
         override fun outside(to: String, text: String) = Triple("Outside $to? $text", "Go on", "No")
     }
 

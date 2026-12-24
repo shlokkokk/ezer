@@ -18,6 +18,7 @@ import com.shlok.ezer.core.person.OutsideGuard
 import com.shlok.ezer.core.person.Person
 import com.shlok.ezer.core.person.PersonGuard
 import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.safety.gate.SecretText
 import com.shlok.ezer.core.safety.gate.GateTarget
 import com.shlok.ezer.core.run.SKIPPED_FOR_NEW_MESSAGE
 import com.shlok.ezer.core.run.waitOrSteer
@@ -27,6 +28,7 @@ import com.shlok.ezer.core.screen.vision.ModelImage
 import com.shlok.ezer.core.screen.vision.VisionService
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -131,11 +133,13 @@ class ToolDispatcher internal constructor(
     internal val outside: OutsideGuard? = ctx.config.people?.takeIf { ctx.config.utterances != null }?.let { p ->
         val plan = ctx.config.runSpec?.people.orEmpty()
         var contacts: List<Person>? = null
-        OutsideGuard(Given({ utterances!!.all + utterances!!.before + plan.map { it.name } }, { contacts ?: (p.contacts() + plan).also { contacts = it } }, ::remembered), p) { ctx.ask }
+        OutsideGuard(Given({ utterances!!.all + utterances!!.before + plan.map { it.name } }, { contacts ?: (p.contacts() + plan).also { contacts = it } }, ::remembered, secrets::holds), p) { ctx.ask }
     }
 
     private fun remembered(): List<String> =
         ctx.config.memory?.items?.value.orEmpty().filter { it.status == MemoryStatus.active && it.source.type != MemoryContext.INFERRED }.map { it.content } + ctx.config.profile?.snapshot().orEmpty().map { it.text }
+
+    val secrets: SecretText get() = ctx.config.secrets
 
     internal val sendsAllowed: Boolean get() = ctx.config.runSpec?.sendsAllowed == true
 
@@ -276,6 +280,22 @@ class ToolDispatcher internal constructor(
     }
 
     private suspend fun dispatchTool(tool: AgentTool, call: Part.ToolCall, step: Int?, sub: SubActions?): ToolExecution {
+        val args = parseArgs(call.argsJson)
+        val real = filled(tool.verb, args)
+        return hidden(tool.verb, call, dispatchGiven(tool, if (real == args) call else call.copy(argsJson = real.toString()), step, sub))
+    }
+
+    /** The real codes and passwords for a step that writes them somewhere. */
+    internal fun filled(verb: Verb?, args: JsonObject): JsonObject = if (verb in WRITES_SECRETS) secrets.fill(args) as JsonObject else args
+
+    private fun hidden(verb: Verb, call: Part.ToolCall, r: ToolExecution): ToolExecution {
+        if (verb == Verb.PhoneDataRead && "sms_code" in call.argsJson) r.content.argStr("code")?.let(secrets::code)
+        val content = secrets.hide(r.content) as JsonObject
+        val elements = r.screenElements?.let { secrets.hide(it) as JsonArray }
+        return if (content == r.content && elements == r.screenElements) r else r.with(content = content, screenElements = elements)
+    }
+
+    private suspend fun dispatchGiven(tool: AgentTool, call: Part.ToolCall, step: Int?, sub: SubActions?): ToolExecution {
         val args = try {
             val el = if (call.argsJson.isBlank()) JsonObject(emptyMap()) else Json.parseToJsonElement(call.argsJson)
             Args(tool.def(ctx), el as? JsonObject ?: throw ArgError("arguments", "must be a JSON object"))
@@ -332,7 +352,7 @@ class ToolDispatcher internal constructor(
         val idled = ctx.idleScrolls
         ctx.idleScrolls = outerIdle + idled
         val ok = result.content["ok"] == JsonPrimitive(true)
-        if (tool.logged) evidenceLog.logAction(stepLabel(), tool.name, tool.logTarget(args.o, result, ctx), tool.logTyped(args.o, result), result, tool.wideTarget)
+        if (tool.logged) evidenceLog.logAction(stepLabel(), tool.name, tool.logTarget(args.o, result, ctx), tool.logTyped(args.o, result)?.let(secrets::hide), result, tool.wideTarget)
         val seen = remember(result.observations + tool.observations(args.o, result, evidenceLog), tool.capability)
         if (tool.verb == Verb.TypeText && ok && result.content["secret"] == JsonPrimitive(false)) args.o.argStr("text")?.let(evidenceLog::noteTyped)
         val record = if (idled == 0 && mcpConnector == null) result.record else JsonObject(buildMap {
@@ -345,7 +365,7 @@ class ToolDispatcher internal constructor(
 
     
     private fun remember(observations: List<Observation>, capability: String?): List<Observation> =
-        observations.mapNotNull { o -> evidenceLog.observe(if (o.source != null) o else o.copy(source = capability ?: CORE_SOURCE))?.also { observer?.invoke(it) } }
+        observations.mapNotNull { o -> evidenceLog.observe(o.copy(source = o.source ?: capability ?: CORE_SOURCE, text = secrets.hide(o.text)))?.also { observer?.invoke(it) } }
 
     
     var observer: ((Observation) -> Unit)? = null
@@ -406,7 +426,7 @@ class ToolDispatcher internal constructor(
     suspend fun evidence(withImage: Boolean = false, fresh: Boolean = true): Evidence {
         val e = evidenceLog
         val look = if (fresh) capabilities.firstOrNull { it.id == surface }?.freshLook(ctx, withImage) else null
-        return Evidence(look?.observations.orEmpty(), look?.image, e.ledger.copy(), e.actionLog.toList(), look?.protected == true, ctx.appOpened,
+        return Evidence(look?.observations.orEmpty().map { it.copy(text = secrets.hide(it.text)) }, look?.image, e.ledger.copy(), e.actionLog.toList(), look?.protected == true, ctx.appOpened,
             e.takeovers.toList(), userFacts = e.userFacts.toList())
     }
 
@@ -422,7 +442,7 @@ class ToolDispatcher internal constructor(
     suspend fun settle(timeoutMs: Long) = surfaces.settle(timeoutMs)
 
     
-    suspend fun visibleText(): List<String> = surfaces.visibleText()
+    suspend fun visibleText(): List<String> = surfaces.visibleText().map(secrets::hide)
 
     
     suspend fun waitUntil(until: Until, clock: () -> Long, interrupted: () -> Boolean): UntilOutcome = surfaces.waitUntil(until, clock, interrupted)
@@ -473,7 +493,7 @@ class ToolDispatcher internal constructor(
     class Glance(val content: JsonObject, val image: ByteArray?, val imageId: Int, val observations: List<Observation> = emptyList())
 
     
-    suspend fun lookNow(): Glance? = surfaces.viewNow()?.let { v -> Glance(v.content, v.image, v.imageId, remember(v.observations, surface)) }
+    suspend fun lookNow(): Glance? = surfaces.viewNow()?.let { v -> Glance(secrets.hide(v.content) as JsonObject, v.image, v.imageId, remember(v.observations, surface)) }
 
     
     fun linkAllowed(action: String?, uri: String?, pkg: String?): Boolean =
@@ -496,6 +516,9 @@ class ToolDispatcher internal constructor(
     private companion object {
         
         const val MORE_TOOLS = "moreTools"
+
+        /** Only these put the real code or password in the place of its stand-in: into a field, a message or the card the user reads. */
+        val WRITES_SECRETS = setOf(Verb.TypeText, Verb.PhoneRun, Verb.SmsSend, Verb.RequestConfirmation)
     }
 
     

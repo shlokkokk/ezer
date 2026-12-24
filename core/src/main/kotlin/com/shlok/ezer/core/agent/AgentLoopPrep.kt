@@ -32,13 +32,13 @@ import com.shlok.ezer.core.agent.AgentLoop.Companion.STEER_MARKER
 
 internal suspend fun AgentLoop.prepareOpening(raw: String, rawPrior: List<Turn>): LoopOpening {
     val shots = UserScreenTurns(userScreens, zone, tools.seesImages, canAskVision = !tools.seesImages && tools.vision != null && tools.definitions().any { it.name == VIEW_USER_SCREEN },
-        image = { tools.modelImage(it, null) }, seen = tools::noteUserScreen).also { screens = it }
+        image = { tools.modelImage(it, null) }, seen = tools::noteUserScreen, hide = tools.secrets::hide).also { screens = it }
     user.answerText = shots::asText
     val opening = shots.render(raw)
     val task = opening?.said ?: raw
     taskText = task
     latestWords = ownWords(raw, opening)
-    val priorTurns = shots.collapse(rawPrior)
+    val priorTurns = shots.collapse(rawPrior).map { t -> t.copy(outcome = tools.secrets.hide(t.outcome), result = t.result?.let(tools.secrets::hide)) }
     earlierGoals = priorTurns.filterNot(NoticeTurn::isNotice).map { it.userText }
     earlierGoals.forEach { utterances?.addEarlier(UserWords.said(it, tools)) }
     deskWords.forEach { utterances?.addEarlier(UserWords.said(it, tools)) }

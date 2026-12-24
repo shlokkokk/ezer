@@ -145,8 +145,8 @@ class ActionExecutor(
             })
             return ran(Step(call, args, origin, before, writing = false, offScreen, verb, null, followUp, reads, preset = failure))
         }
-        var d = decision.judge(call.name, args, origin)
-        val declared = if (d is Decision.Required || d is Decision.Denied) tools.approvalRisk(call.name, args) else null
+        var d = decision.judge(call.name, tools.filled(verb, args), origin)
+        val declared = if (d is Decision.Required || d is Decision.Denied) tools.approvalRisk(call.name, tools.filled(verb, args)) else null
         // A batch or a script cannot show a card. It stops there, and the model does that step on its own.
         val byMode = (d as? Decision.Required)?.takeIf { it.byMode && policy.usesGrant }
         val ask = declared?.ask ?: byMode?.ask
@@ -156,7 +156,7 @@ class ActionExecutor(
                 ?: return declined(call, args, origin, before, hit, ToolExecution(Refusals.unavailable()), followUp, "approval_unavailable")
             if (answer.content["ok"] != JsonPrimitive(true)) return declined(call, args, origin, before, hit, answer, followUp,
                 if (answer.content["error"] == JsonPrimitive("approval_unavailable")) "approval_unavailable" else "confirmation_declined")
-            d = decision.judge(call.name, args, origin)
+            d = decision.judge(call.name, tools.filled(verb, args), origin)
         }
         when (d) {
             is Decision.Required -> return blocked(call, args, origin, before, d.hit, null, followUp, d.byMode)

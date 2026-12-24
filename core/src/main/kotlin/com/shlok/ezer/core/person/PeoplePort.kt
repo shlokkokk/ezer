@@ -24,6 +24,9 @@ interface PeoplePort {
 
     /** The question whether [text] may go [to] somebody the user never named, then its yes and its no. */
     fun outside(to: String, text: String): Triple<String, String, String>
+
+    /** The question whether a [text] with a code or password in it may go out, then its yes and its no. */
+    fun secret(text: String): Triple<String, String, String>
 }
 
 /** [among]: everybody who fitted when the user chose. Somebody new who fits means asking again. */

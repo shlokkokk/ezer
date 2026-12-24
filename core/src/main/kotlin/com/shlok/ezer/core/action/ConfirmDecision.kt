@@ -108,7 +108,7 @@ class ConfirmDecision(
         if ((hit?.action == IrrevAction.send || hit?.action == IrrevAction.submit) && shown != null && !asksFirst) {
             val text = AskWords.written(shown, typing)
             outside(hit) { guard ->
-                guard.screen(shown, text, policy.usesGrant) ?: aim.now()?.takeIf { AskWords.written(it, typing) != text }?.let { Outside(AskWords.title(it.elements).orEmpty(), answered = false) }
+                guard.screen(shown, text, policy.usesGrant, message = hit.action == IrrevAction.send) ?: aim.now()?.takeIf { AskWords.written(it, typing) != text }?.let { Outside(AskWords.title(it.elements).orEmpty(), answered = false) }
             }?.let { return it }
         }
         if (hit != null || !IrreversibleDetector.unresolved(target, checked, snap, fresh)) return Decision.Clear

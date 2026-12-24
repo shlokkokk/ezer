@@ -34,6 +34,9 @@ internal class AndroidPeople(private val context: Context, private val chosen: C
         return Triple(if (text.isBlank()) question else question + "\n\n" + S.taskEngine.personText(text = text), S.taskEngine.personOutsideYes, S.taskEngine.personOutsideNo)
     }
 
+    override fun secret(text: String): Triple<String, String, String> =
+        Triple(S.taskEngine.personSecret + "\n\n" + S.taskEngine.personText(text = text), S.taskEngine.personSecretYes, S.taskEngine.personOutsideNo)
+
     override val nobody: String get() = S.taskEngine.personNobody
 
     companion object {

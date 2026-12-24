@@ -520,7 +520,7 @@ class AgentLoop(
             val latencyMs = repliedAtMs - asked - retryWaitMs
             val narration = text.takeIf { !calls.isEmpty && it.isNotEmpty() }
             _state.value = TaskState.Running(step, note, tool, progress = progress.state(step), reason = reason, narration = narration,
-                preview = text.takeIf { streamReplies && calls.isEmpty && it.isNotEmpty() })
+                preview = tools.secrets.fill(text).takeIf { streamReplies && calls.isEmpty && it.isNotEmpty() })
             fun recordReply(argsJson: String?) = emit(RunEvent.ModelReply(
                 now(), step, RunEvent.clip(Redactor.text(text)), tool, argsJson,
                 reply.usage?.inputTokens, reply.usage?.outputTokens, reply.usage?.cachedInputTokens, latencyMs,
