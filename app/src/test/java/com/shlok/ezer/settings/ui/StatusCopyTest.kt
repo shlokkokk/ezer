@@ -8,7 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import com.shlok.ezer.settings.AccessibilityState
+import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.settings.Problem
 import org.junit.Test
 import com.shlok.ezer.chat.ui.ChatViewModel

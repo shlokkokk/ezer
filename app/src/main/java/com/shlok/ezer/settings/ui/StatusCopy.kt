@@ -6,7 +6,7 @@ import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.agent.GoalChecklist
 import com.shlok.ezer.core.agent.RunProgress
-import com.shlok.ezer.settings.AccessibilityState
+import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.settings.Problem
 import com.shlok.ezer.core.device.shell.BuiltinShellFailure
 import com.shlok.ezer.core.device.shell.BuiltinShellFix

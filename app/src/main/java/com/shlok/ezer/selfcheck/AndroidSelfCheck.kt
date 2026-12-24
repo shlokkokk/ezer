@@ -55,7 +55,7 @@ import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.screen.uistate.UiTreeNode
-import com.shlok.ezer.settings.AccessibilityState
+import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.settings.SystemStatus
 import com.shlok.ezer.shell.IEzerShell
 import java.util.concurrent.atomic.AtomicBoolean

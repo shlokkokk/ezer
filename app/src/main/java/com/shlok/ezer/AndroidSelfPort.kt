@@ -33,7 +33,7 @@ import com.shlok.ezer.core.self.SelfSite
 import com.shlok.ezer.core.self.SelfStatus
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.core.cap.web.WebUrlPolicy
-import com.shlok.ezer.settings.AccessibilityState
+import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.settings.ProviderConnection
 import com.shlok.ezer.settings.SystemStatusMonitor
 import com.shlok.ezer.settings.WebSearchSettings

@@ -1,13 +1,9 @@
 a11y -> cap
-about -> cap
-about -> device
+about -> contracts
 about -> diag
 about -> download
 about -> i18n
 about -> platform
-about -> record
-about -> settings
-about -> task
 about -> ui
 assist -> assistant
 assist -> platform
@@ -171,6 +167,7 @@ record -> diag
 sandbox -> cap
 self -> contracts
 selfcheck -> cap
+selfcheck -> contracts
 selfcheck -> device
 selfcheck -> diag
 selfcheck -> i18n

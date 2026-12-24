@@ -10,8 +10,8 @@ import com.shlok.ezer.core.device.shell.PairingDiscovery
 import com.shlok.ezer.core.device.shell.RecoveryCapability
 import com.shlok.ezer.core.device.shell.RecoveryConsent
 import com.shlok.ezer.core.device.shell.SetupStep
-import com.shlok.ezer.settings.AccessibilityState
-import com.shlok.ezer.settings.ChatGptSignInFailureRecord
+import com.shlok.ezer.contracts.AccessibilityState
+import com.shlok.ezer.contracts.ChatGptSignInFailureRecord
 import com.shlok.ezer.settings.SystemStatus
 import com.shlok.ezer.settings.setupInputs
 import org.junit.Assert.assertEquals

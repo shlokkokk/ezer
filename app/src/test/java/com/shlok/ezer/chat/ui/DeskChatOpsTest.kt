@@ -50,7 +50,7 @@ import com.shlok.ezer.core.model.usage.UsageSink
 import com.shlok.ezer.core.model.usage.UsageSource
 import com.shlok.ezer.core.model.usage.metered
 import com.shlok.ezer.i18n.EnglishTexts
-import com.shlok.ezer.settings.AccessibilityState
+import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.settings.Problem

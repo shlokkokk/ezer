@@ -22,7 +22,7 @@ import com.shlok.ezer.platform.EzerLinks
 import com.shlok.ezer.about.ReleaseInfo
 import com.shlok.ezer.about.UpdateState
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
-import com.shlok.ezer.settings.AccessibilityState
+import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.settings.SystemStatus
 import com.shlok.ezer.ui.theme.EzerTheme

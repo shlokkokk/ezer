@@ -46,7 +46,7 @@ import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.trPlural
-import com.shlok.ezer.settings.AccessibilityState
+import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.settings.NetProxyStore
 import com.shlok.ezer.settings.Prerequisites

@@ -1,16 +1,10 @@
 package com.shlok.ezer.settings
 
+import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.core.device.shell.HelperRestart
 import com.shlok.ezer.core.device.shell.PairingChannelHealth
 import com.shlok.ezer.core.device.shell.ShizukuPlatformState
-
-enum class AccessibilityState {
-    Off,
-    
-    EnabledNotRunning,
-    On,
-}
 
 data class SystemStatus(
     val sdkInt: Int,
