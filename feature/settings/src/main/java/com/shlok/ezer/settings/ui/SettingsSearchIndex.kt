@@ -54,6 +54,7 @@ internal object SettingsSearchIndex {
         modelsAt("model_vision", ModelsPlace.Vision, S.settings::roleVision, S.settings::searchBackupModel),
         modelsAt("model_light", ModelsPlace.Light, S.settings::roleLight, S.settings::searchBackupModel),
         modelsAt("model_decision", ModelsPlace.Decision, S.settings::modelsDecision),
+        modelsAt("model_compare", ModelsPlace.Compare, S.settings::compareTitle),
         modelsAt("model_groups", ModelsPlace.Groups, S.settings::modelsGroups),
         modelsAt("model_providers", ModelsPlace.Providers, S.settings::modelsProviders, S.settings::modelKeysTitle),
         SettingsSearchEntry("voice_auto_read", ModelRoute(SettingsModelRoute.Voice), S.settings::voiceAutoRead, listOf(VOICE, S.voiceEngine::hubTts), SettingsRequirement.ModelSubPages),

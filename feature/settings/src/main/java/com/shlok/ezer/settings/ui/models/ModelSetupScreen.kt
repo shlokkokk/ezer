@@ -118,6 +118,7 @@ fun ModelSetupScreen(
     var openProvider by rememberSaveable { mutableStateOf<String?>(null) }
     var allModels by rememberSaveable { mutableStateOf(false) }
     var openDecision by rememberSaveable { mutableStateOf(start == ModelsPlace.Decision) }
+    var compareOpen by rememberSaveable { mutableStateOf(start == ModelsPlace.Compare) }
     var roleOpen by rememberSaveable { mutableStateOf(start?.role) }
     var showProviders by rememberSaveable { mutableStateOf(start == ModelsPlace.Providers) }
     var providersFilter by rememberSaveable { mutableStateOf<VendorFilter?>(null) }
@@ -210,7 +211,7 @@ fun ModelSetupScreen(
         openProviders = { providersFilter = null; showProviders = true },
         openGroups = { groupsOpen = true },
         next = onDone, openVoiceCatalog = onOpenVoiceCatalog, openImage = onOpenImage, openVideo = onOpenVideo, openUsage = onOpenUsage,
-        openDecision = { openDecision = true }, openSignIn = { signInSheet = it },
+        openDecision = { openDecision = true }, openCompare = { compareOpen = true }, openSignIn = { signInSheet = it },
         openWebSearch = onOpenWebSearch,
     )
     val base: ModelSubPage = when {
@@ -221,6 +222,7 @@ fun ModelSetupScreen(
     }
     val under: ModelSubPage = if (showProviders) ModelSubPage.Providers(base.depth + 1) else base
     val origin: ModelSubPage = when {
+        compareOpen -> ModelSubPage.Compare
         openDecision -> ModelSubPage.Decision
         groupEditing != null -> ModelSubPage.GroupEdit(groupEditing ?: "", under.depth + 2)
         groupsOpen -> ModelSubPage.Groups(under.depth + 1)
@@ -261,6 +263,7 @@ fun ModelSetupScreen(
                 ))
             }
         }
+        is ModelSubPage.Compare -> CompareModelsScreen(store, onBack = { compareOpen = false })
         is ModelSubPage.Decision -> JevSettingsScreen(remember { DecisionSettings.get(context) }, onBack = { openDecision = false })
         is ModelSubPage.Detail, is ModelSubPage.AllModels -> {
             val pid = if (page is ModelSubPage.Detail) page.id else (page as ModelSubPage.AllModels).id
@@ -445,6 +448,7 @@ private sealed class ModelSubPage(val depth: Int) {
     
     data class Role(val role: ModelRole) : ModelSubPage(1)
     data object Decision : ModelSubPage(1)
+    data object Compare : ModelSubPage(1)
     
     data class Providers(val level: Int) : ModelSubPage(level)
     data class Groups(val level: Int) : ModelSubPage(level)
@@ -497,6 +501,7 @@ class ModelSetupActions(
     
     /** Independent opt-in decision service; the three model roles remain unchanged. */
     val openDecision: (() -> Unit)? = null,
+    val openCompare: (() -> Unit)? = null,
     val next: () -> Unit = {},
     
     val openSignIn: (SignInKind) -> Unit = {},

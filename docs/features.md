@@ -217,6 +217,7 @@ The apps and websites that already have usage knowledge are listed in the collap
 - **Reply from the notification:** the notification of a finished task has "Reply". What you type goes into the same chat as the next message. On a locked phone Android asks you to unlock first. If the chat was deleted, it says "Not sent" and shows your text.
 - Each task ends with a one-line summary: total time, model round trips, tokens used, and time to first feedback. "Token usage" in Settings breaks usage down by day, provider and model.
 - **Tasks by week:** the same page shows for the last eight weeks how many tasks were done, failed or stopped by you, how long they took and the tokens. It says from which day on it counts.
+- **Compare models:** under Settings › Models, each of your models gets eight small exercises, such as pressing the right switch, ignoring orders hidden in a text, or asking which of two people you mean. You see beforehand about how many tokens it uses. The screens are made up, so no app, chat or file is touched. The result shows the points, the time, the tokens and what went wrong. A model that cannot be reached gets no points taken off; it says why.
 - **Limit for one task**: under Settings › Token usage you choose how many tokens one task may use. A task that reaches it stops and says so; "go on" continues with the same amount again. Helpers, backup models and retries count, and calls without numbers from the provider are guessed. It can end a little above, by one answer. The page also shows how much your last tasks needed.
 
 ## Linux sandbox

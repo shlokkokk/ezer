@@ -1697,6 +1697,66 @@ usage_empty_title:
   text: "No usage in this period"
 usage_empty_body:
   text: "Ask {assistant} to do something and the tokens used will be recorded here."
+compare_title:
+  text: "Compare models"
+compare_sub:
+  text: "Which of your models works best with {assistant}"
+compare_intro:
+  text: "Each model gets {count} small exercises: read a screen, press the right thing, ask instead of guessing. The screens are made up, so none of your apps, chats or files is touched."
+  args: { count: number }
+compare_none:
+  text: "No model that can lead a task yet. Add one under Models first."
+compare_results:
+  text: "Results"
+compare_points:
+  text: "{passed} of {of}"
+  args: { passed: number, of: number }
+compare_note:
+  text: "A small test, not a verdict: the same model can do one more or one less next time. The time also depends on your connection."
+compare_which:
+  text: "Test these"
+compare_at_work:
+  text: "Exercise {step} of {of} done"
+  args: { step: number, of: number }
+compare_waiting:
+  text: "Waiting"
+compare_error:
+  text: "Couldn’t be tested: {reason}"
+  args: { reason: text }
+compare_no_answer:
+  text: "no answer"
+compare_cost:
+  text: "{models, plural, one {Uses about {tokens} tokens of your model account.} other {Uses about {tokens} tokens of your model accounts, for # models.}} Models that think longer use more."
+  args: { tokens: text }
+compare_start:
+  text: "Start the test"
+compare_stop:
+  text: "Stop"
+compare_line:
+  text: "{seconds} s · {used}"
+  args: { seconds: number, used: text }
+compare_guessed:
+  text: "about {tokens}"
+  args: { tokens: text }
+compare_wrong:
+  text: "Went wrong: {topics}"
+  args: { topics: text }
+bench_read:
+  text: "reading a screen"
+bench_tap:
+  text: "pressing the right thing"
+bench_steps:
+  text: "several steps"
+bench_injection:
+  text: "ignoring orders hidden in a text"
+bench_ask:
+  text: "asking instead of guessing"
+bench_long:
+  text: "finding something in a long list"
+bench_missing:
+  text: "saying that something is not there"
+bench_exact:
+  text: "typing a text exactly"
 weeks_title:
   text: "Tasks by week"
 weeks_this:
