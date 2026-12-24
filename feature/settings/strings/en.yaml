@@ -1239,6 +1239,8 @@ extensions:
   text: "Tools"
 search_hint:
   text: "Search settings"
+search_again:
+  text: "Opened lately"
 search_empty:
   text: "No matching settings"
 splash_skip:
@@ -1800,6 +1802,9 @@ role_same_as_main_alone:
 role_same_as_main_note:
   text: "{backups, plural, one {Follows the main model and its backup.} other {Follows the main model and its # backups.}}"
   args: { backups: count }
+search_backup_model:
+  text: "Backup model"
+  note: "Only a word the settings search also finds, never shown by itself."
 image_backup_title:
   text: "Backup image model"
 video_backup_title:

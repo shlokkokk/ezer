@@ -1,6 +1,6 @@
 # Production files over 700 lines, checked by FileLengthTest. Numbers may only go down. Do not add a file: split it.
 browser/UserBrowser.kt = 922
-calls/ui/CallSettingsScreen.kt = 857
+calls/ui/CallSettingsScreen.kt = 831
 cap/phone/shell/ShellService.kt = 745
 cap/web/WebScreen.kt = 906
 capsule/region/RegionEdit.kt = 895

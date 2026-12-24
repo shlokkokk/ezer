@@ -124,7 +124,8 @@ fun SettingsScreen(
     val roles by store.roles.collectAsStateWithLifecycle()
     val groups by store.groups.collectAsStateWithLifecycle()
     val visionConfig = remember(configs, roles) { store.configFor(ModelRole.Vision) }
-    var trail by rememberSaveable(stateSaver = SettingsTrail.Saver) { mutableStateOf(SettingsTrail.from(openPage)) }
+    val place = rememberSettingsPlace(openPage)
+    var trail by place::trail
     val page = trail.page
     fun open(to: SettingsPage) { trail = trail.open(to) }
     val pageScrolls = rememberSaveable(saver = PageScrolls.Saver) { PageScrolls() }
@@ -145,10 +146,12 @@ fun SettingsScreen(
                 SettingsRoute.About -> onOpenAbout()
                 SettingsRoute.Personas -> onOpenPersonas?.invoke()
                 SettingsRoute.Voice -> onOpenModels()
-                SettingsRoute.Calls -> onOpenModels()
+                SettingsRoute.Calls, is SettingsRoute.CallsAt -> onOpenModels()
                 SettingsRoute.Capsule -> open(SettingsPage.Capsule)
                 is SettingsRoute.Conversation -> onOpenConversation?.invoke(route.conversationId)
                 is SettingsRoute.ModelRoute -> onOpenModelRoute?.invoke(route.route)
+                is SettingsRoute.ModelsAt -> { route.place.ask(); onOpenModels() }
+                SettingsRoute.WebSearch -> open(SettingsPage.WebSearch)
             }
         }
     }
@@ -221,29 +224,17 @@ fun SettingsScreen(
         if (onOpenMemory != null) add(SettingsRequirement.Memory)
         if (onOpenModelRoute != null) add(SettingsRequirement.ModelSubPages)
     }
-    val openSearchResult: (SettingsDestination) -> Unit = { d ->
+    var searchRecent by remember { mutableStateOf(flags.settingsFound()) }
+    val openSearchResult: (SettingsSearchEntry) -> Unit = { entry ->
+        val found = entry.destination
+        flags.addSettingFound(entry.id)
+        searchRecent = flags.settingsFound()
         focusHost.clear()
-        when (d) {
-            is SettingsDestination.Page -> {
-                d.item?.let(focusHost::request)
-                if (d.page == SettingsPage.Home) {
-                    searchQuery = ""
-                } else {
-                    open(d.page)
-                }
-            }
-            SettingsDestination.Models -> effectiveNavigator.open(SettingsRoute.Models)
-            is SettingsDestination.ModelRoute -> effectiveNavigator.open(SettingsRoute.ModelRoute(d.route))
-            SettingsDestination.Plans -> effectiveNavigator.open(SettingsRoute.Plans)
-            SettingsDestination.Files -> effectiveNavigator.open(SettingsRoute.Files)
-            SettingsDestination.MiniApps -> effectiveNavigator.open(SettingsRoute.MiniApps)
-            SettingsDestination.Calls -> effectiveNavigator.open(SettingsRoute.Calls)
-            SettingsDestination.Personas -> effectiveNavigator.open(SettingsRoute.Personas)
-            SettingsDestination.Memory -> effectiveNavigator.open(SettingsRoute.Memory)
-            SettingsDestination.Skills -> effectiveNavigator.open(SettingsRoute.Skills)
-            SettingsDestination.Proxy -> editingProxy = true
-            SettingsDestination.About -> effectiveNavigator.open(SettingsRoute.About)
-        }
+        (found as? SettingsDestination.Page)?.item?.let(focusHost::request)
+        val way = found.way()
+        place.follow(way)
+        way.routes.forEach(effectiveNavigator::open)
+        if (found == SettingsDestination.Proxy) editingProxy = true
     }
 
     fun visible(page: SettingsPage) = when {
@@ -264,7 +255,7 @@ fun SettingsScreen(
             onOpenSection = { open(it) },
             permissions = permissionsSummary(status), summaries = summaries, updateVersion = updateVersion,
             searchQuery = searchQuery, onSearchQuery = { searchQuery = it },
-            searchAvailable = searchAvailable, onOpenSearchResult = openSearchResult,
+            searchAvailable = searchAvailable, searchExtras = slots.search, searchRecent = searchRecent, onOpenSearchResult = openSearchResult,
             scrollState = pageScrolls.of(SettingsPage.Home),
         )
         SettingsPage.Assistant -> AssistantSettings(

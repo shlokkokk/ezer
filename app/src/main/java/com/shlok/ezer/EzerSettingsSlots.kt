@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.shlok.ezer.about.ui.AboutCopy
+import com.shlok.ezer.ui.settingsOfOtherFeatures
 import com.shlok.ezer.about.ui.TrailingValue
 import com.shlok.ezer.backup.ui.BackupScreen
 import com.shlok.ezer.browser.UserBrowser
@@ -221,6 +222,7 @@ internal fun rememberEzerSettingsSlots(
             ProactiveRuntime.of(context).authorized()
         },
         onOpenUrl = { url -> openInBrowser(context, url) },
+        search = settingsOfOtherFeatures,
     )
 }
 

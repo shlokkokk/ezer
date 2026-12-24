@@ -56,7 +56,15 @@ class FeatureFlags(internal val prefs: SharedPreferences) {
     fun persona(): Boolean = phone.persona()
     fun setPersona(on: Boolean) = phone.setPersona(on)
 
+    /** Ids of the settings last opened from the search in the settings, the newest first. */
+    fun settingsFound(): List<String> = prefs.getString(SETTINGS_FOUND, null)?.split(',')?.filter { it.isNotEmpty() }.orEmpty()
+    fun addSettingFound(id: String) =
+        prefs.edit().putString(SETTINGS_FOUND, (listOf(id) + settingsFound().filter { it != id }).take(MAX_FOUND).joinToString(",")).apply()
+
     companion object {
+        private const val SETTINGS_FOUND = "settings_found"
+        private const val MAX_FOUND = 8
+
         const val PREFS = "feature_flags"
 
         fun sharedPrefs(context: Context): SharedPreferences =

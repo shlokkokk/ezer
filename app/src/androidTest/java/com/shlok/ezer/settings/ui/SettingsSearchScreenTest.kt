@@ -52,7 +52,7 @@ class SettingsSearchScreenTest {
             SettingsContent(
                 status = ready, androidRelease = "14", mainModel = "DeepSeek", onBack = {}, onProblem = {}, onOpenModels = {},
                 searchQuery = query, onSearchQuery = { query = it },
-                searchAvailable = available, onOpenSearchResult = { opened += it },
+                searchAvailable = available, onOpenSearchResult = { opened += it.destination },
             )
         }
     }
