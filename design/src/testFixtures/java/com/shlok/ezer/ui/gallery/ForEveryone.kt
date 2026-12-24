@@ -1,5 +1,14 @@
 package com.shlok.ezer.ui.gallery
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -7,7 +16,9 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteractionsProvider
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.text.TextLayoutResult
+import com.shlok.ezer.ui.theme.EzerTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 
@@ -31,4 +42,22 @@ private fun SemanticsNode.isCut(): Boolean {
     val layout = mutableListOf<TextLayoutResult>()
     config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layout)
     return layout.any { it.didOverflowHeight || (0 until it.lineCount).any(it::isLineEllipsized) }
+}
+
+/** Shows [pages] one after another with large text and right to left, and checks each. A page fills the window and may scroll. */
+fun ComposeContentTestRule.checkForEveryone(pages: Map<String, @Composable () -> Unit>, vararg mayBeCut: String) {
+    val looks = mapOf("large text" to GalleryLook(largeText = true), "right to left" to GalleryLook(rightToLeft = true))
+    var at by mutableStateOf(pages.keys.first() to looks.keys.first())
+    setContent {
+        val (page, look) = at
+        key(page, look) { GalleryFrame(looks.getValue(look)) { Box(Modifier.fillMaxSize().background(EzerTheme.colors.bg)) { pages.getValue(page)() } } }
+    }
+    val bad = pages.keys.flatMap { page ->
+        looks.keys.mapNotNull { look ->
+            runOnIdle { at = page to look }
+            waitForIdle()
+            runCatching { assertForEveryone(*mayBeCut) }.exceptionOrNull()?.let { "$page, $look: ${it.message}" }
+        }
+    }
+    assertEquals(emptyList<String>(), bad)
 }
