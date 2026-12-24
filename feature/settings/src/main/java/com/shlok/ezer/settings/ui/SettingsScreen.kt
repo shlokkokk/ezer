@@ -318,7 +318,9 @@ fun SettingsScreen(
             PhoneOpsScreen(
                 status, androidRelease, onProblem, onBack = back,
                 onRefreshShizuku = { shellManager.refreshShizukuAsync() },
-                onRepair = { onFix(Fix.RepairPhoneHelper) },
+                wirelessActions = WirelessActions(
+                    onGuided = { onFix(Fix.OpenPhoneSetup) }, onPairAgain = { onFix(Fix.RepairPhoneHelper) }, onFix = onFix,
+                ),
                 rootPresent = rootState.suPresent,
                 usbCommand = usbCommand,
                 onCopyUsbCommand = {
