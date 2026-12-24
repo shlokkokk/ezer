@@ -14,6 +14,7 @@ class EzerLogTest {
 
     @Before fun setUp() {
         EzerLog.clearForTest()
+        EzerLog.background = { it.run() }
         EzerLog.logcat = { level, tag, msg, _ -> forwarded += "$level/$tag: $msg" }
     }
 
@@ -40,5 +41,42 @@ class EzerLogTest {
         EzerLog.init(files)
         assertTrue(File(logs, EzerLog.PREVIOUS).readText().contains("before crash"))
         assertTrue(EzerLog.files().any { it.name == EzerLog.PREVIOUS })
+    }
+
+    private fun story(name: String = EzerLog.STORY) = File(File(files, EzerLog.DIR), name).readText()
+
+    @Test fun theStoryGoesOnAcrossStartsAndHoldsNormalEventsToo() {
+        EzerLog.i("App", "before the folder is known")
+        EzerLog.init(files)
+        EzerLog.i("App", "first start")
+        EzerLog.init(files)
+        EzerLog.w("App", "second start")
+        val lines = story().trim().lines().map { it.substringAfter(' ').substringAfter(' ') }
+        assertEquals(listOf("I/App: before the folder is known", "I/App: first start", "W/App: second start"), lines)
+        assertEquals("normal events do not push warnings out", 1, EzerLog.recent().size)
+    }
+
+    @Test fun aFullStoryMovesAsideAndTheOldestGoes() {
+        EzerLog.init(files)
+        val long = "x".repeat(100_000)
+        repeat(25) { EzerLog.i("App", "$it $long") }
+        val sizes = listOf(EzerLog.STORY, EzerLog.STORY_OLD).map { File(File(files, EzerLog.DIR), it).length() }
+        assertTrue("$sizes", sizes.all { it in 1..EzerLog.STORY_MAX })
+        assertTrue(story().contains("App: 24 "))
+        assertTrue(story(EzerLog.STORY_OLD).contains("App: 19 "))
+        assertTrue("App: 0 " !in story(EzerLog.STORY_OLD))
+    }
+
+    @Test fun manyLinesAtATimeBecomeOneWriteAndNoneIsLost() {
+        val waiting = mutableListOf<Runnable>()
+        EzerLog.background = { waiting += it }
+        EzerLog.init(files)
+        repeat(500) { EzerLog.i("App", "#$it") }
+        assertEquals(1, waiting.size)
+        waiting.removeAt(0).run()
+        assertEquals(500, story().trim().lines().size)
+        EzerLog.i("App", "last words")
+        EzerLog.flush()
+        assertTrue("a crash writes at once", story().contains("last words"))
     }
 }

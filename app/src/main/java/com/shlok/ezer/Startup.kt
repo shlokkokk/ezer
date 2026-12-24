@@ -25,8 +25,11 @@ import com.shlok.ezer.core.cap.sandbox.SandboxStatus
 import com.shlok.ezer.core.net.NetProxy
 import com.shlok.ezer.core.screen.vision.ModelImage
 import com.shlok.ezer.device.DeviceProfiles
+import com.shlok.ezer.diag.AppHistory
 import com.shlok.ezer.diag.CrashGuard
 import com.shlok.ezer.diag.EzerLog
+import com.shlok.ezer.diag.FreezeWatch
+import com.shlok.ezer.diag.LogZip
 import com.shlok.ezer.diag.StartupReport
 import com.shlok.ezer.diag.StartupTimer
 import com.shlok.ezer.i18n.AppLanguage
@@ -52,6 +55,7 @@ import com.shlok.ezer.ui.theme.animatorScaleProvider
 import com.shlok.ezer.ui.theme.appearanceProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -77,7 +81,8 @@ internal fun runStartup(
 internal fun EzerApp.startupSteps(): List<StartupStep> = listOf(
     StartupStep("module links") { linkModules() },
     StartupStep("log init") { EzerLog.init(filesDir) },
-    StartupStep("crash guard") { CrashGuard.install(this) },
+    StartupStep("crash guard") { CrashGuard.install(this) { if (BuildConfig.DEBUG) keepLogOutside() } },
+    StartupStep("app history") { startHistory() },
     StartupStep("strict mode") { if (BuildConfig.DEBUG && android.app.Application.getProcessName() == packageName) reportSlowMainThread() },
     StartupStep("image reading") {
         ModelImage.installed = BitmapImageOps
@@ -167,6 +172,35 @@ private fun EzerApp.installTexts() {
     }
     TakeoverHost.current = TaskTakeoverHost
     ClockFormat.uses24Hour = { DateFormat.is24HourFormat(this) }
+}
+
+/** What a later look at the log needs to know: the version, the pages, tasks, memory and freezes. */
+private fun EzerApp.startHistory() {
+    EzerLog.i(
+        AppHistory.TAG,
+        "started ${BuildConfig.VERSION_NAME} (${BuildConfig.GIT_HASH}) on ${android.os.Build.MODEL}, Android ${android.os.Build.VERSION.RELEASE}, process ${android.os.Process.myPid()}",
+    )
+    AppHistory().let { registerActivityLifecycleCallbacks(it); registerComponentCallbacks(it) }
+    val freezes = FreezeWatch()
+    appScope.launch {
+        foreground.visible.drop(1).collect { visible ->
+            EzerLog.i(AppHistory.TAG, "${if (visible) "in front" else "in the background"}, ${AppHistory.memory()}")
+            if (visible) freezes.start() else freezes.stop()
+        }
+    }
+    appScope.launch { taskState.busy.drop(1).collect { EzerLog.i(AppHistory.TAG, "${if (it) "a task runs" else "no task runs"}, ${AppHistory.memory()}") } }
+    if (BuildConfig.DEBUG) appScope.launch(Dispatchers.IO) { keepLogOutside() }
+}
+
+/**
+ * Test builds only: after a crash the log also lies in `Android/data/<package>/files/logs`, where a computer can read it over USB.
+ * So it can be sent even when Ezer no longer opens.
+ */
+private fun EzerApp.keepLogOutside() {
+    val crashes = CrashGuard.records(this).list()
+    val copy = java.io.File(getExternalFilesDir(EzerLog.DIR) ?: return, "ezer-log.zip")
+    if (crashes.isEmpty() || crashes.first().atMs <= copy.lastModified()) return
+    copy.outputStream().use { LogZip.write(it, null, EzerLog.files(), crashes.map { c -> c.file }) }
 }
 
 private fun reportSlowMainThread() {

@@ -36,6 +36,9 @@ object AboutCopy {
     val DIAGNOSTICS_COPY: String get() = tr(R.string.diagnostics_copy_button)
     val DIAGNOSTICS_SHARE: String get() = tr(R.string.diagnostics_share)
     val DIAGNOSTICS_COPIED: String get() = tr(DesignR.string.diagnostics_copied)
+    val DIAGNOSTICS_LOG_SHARE: String get() = tr(R.string.diagnostics_log_share)
+    val DIAGNOSTICS_LOG_NOTE: String get() = tr(R.string.diagnostics_log_note)
+    val DIAGNOSTICS_LOG_FAILED: String get() = tr(R.string.diagnostics_log_failed)
     val DIAGNOSTICS_LOADING: String get() = tr(R.string.diagnostics_loading)
 
     val REPO: String get() = tr(R.string.about_repo)

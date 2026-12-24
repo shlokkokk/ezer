@@ -1,6 +1,6 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.diag.LogRedaction
+import com.shlok.ezer.diag.LogZip
 import com.shlok.ezer.core.remote.RunExportRecord
 import com.shlok.ezer.core.remote.RunRecordExport
 import com.shlok.ezer.core.run.record.RunEvent
@@ -9,7 +9,6 @@ import com.shlok.ezer.record.RunRecordStore
 import java.io.File
 import java.io.IOException
 import java.io.OutputStream
-import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 object RunRecordZip {
@@ -28,18 +27,11 @@ object RunRecordZip {
                 .mapNotNull { runCatching { RunEvent.decode(it) }.getOrNull() } else emptyList()
             val payload = RunRecordExport.of(RunExportRecord(null, null, summary?.let { runId }, summary, events))
             ZipOutputStream(out).use { zip ->
-                zip.text(RECORD, payload.jsonl)
-                logs.filter { it.isFile }.forEach { zip.text("logs/${it.name}", LogRedaction.sanitize(it.readText())) }
-                crashes.filter { it.isFile }.forEach { zip.text("crash/${it.name}", LogRedaction.sanitize(it.readText())) }
+                LogZip.text(zip, RECORD, payload.jsonl)
+                LogZip.add(zip, logs, crashes)
             }
         } finally {
             staging.deleteRecursively()
         }
-    }
-
-    private fun ZipOutputStream.text(name: String, text: String) {
-        putNextEntry(ZipEntry(name))
-        write(text.toByteArray(Charsets.UTF_8))
-        closeEntry()
     }
 }
