@@ -401,10 +401,10 @@ private fun SiteCell(
     val angle = if (editing && !reduce) {
         rememberInfiniteTransition(label = "wiggle").animateFloat(
             -WIGGLE_DEG, WIGGLE_DEG, infiniteRepeatable(tween(WIGGLE_MS), RepeatMode.Reverse), label = "wiggle-angle",
-        ).value
-    } else 0f
+        )
+    } else null
     Column(
-        Modifier.graphicsLayer { rotationZ = if (even) angle else -angle }
+        Modifier.graphicsLayer { rotationZ = (angle?.value ?: 0f) * (if (even) 1 else -1) }
             .clip(EzerShapes.Chip)
             .combinedClickable(
                 onClickLabel = if (editing) null else S.browser.openSite(site = face.name),

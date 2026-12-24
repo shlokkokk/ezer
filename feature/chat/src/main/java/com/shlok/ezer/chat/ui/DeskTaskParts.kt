@@ -1,9 +1,8 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.components.rememberPulse
 import com.shlok.ezer.ui.components.FloatingSurface
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -153,20 +152,18 @@ internal fun StatusDot(phase: DeskTaskPhase, reduceMotion: Boolean) {
         DeskTaskPhase.Running -> c.ink
         else -> c.ink3
     }
-    val t = if (reduceMotion || phase == DeskTaskPhase.Queued) 0f else {
-        val spec = if (phase == DeskTaskPhase.Running) infiniteRepeatable<Float>(tween(1600, easing = LinearEasing))
-        else infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse)
-        rememberInfiniteTransition(label = "tray-dot").animateFloat(0f, 1f, spec, label = "tray-dot-t").value
-    }
+    val pulse = rememberPulse(phase == DeskTaskPhase.NeedsYou)
+    val ring = if (reduceMotion || phase != DeskTaskPhase.Running) null
+    else rememberInfiniteTransition(label = "tray-dot").animateFloat(0f, 1f, infiniteRepeatable(tween(1600, easing = LinearEasing)), label = "tray-dot-t")
     Box(
         Modifier.size(8.dp).drawBehind {
             val r = size.minDimension / 2
-            when {
-                reduceMotion -> Unit
-                phase == DeskTaskPhase.Running -> drawCircle(
-                    color.copy(alpha = 0.7f * (1f - t)), radius = (r + 4.dp.toPx()) * (0.5f + 0.9f * t), style = Stroke(2.dp.toPx()),
-                )
-                phase == DeskTaskPhase.NeedsYou -> drawCircle(color.copy(alpha = 0.25f - 0.2f * t), radius = (r + 4.dp.toPx()) * (1f + 0.3f * t))
+            if (ring != null) {
+                val t = ring.value
+                drawCircle(color.copy(alpha = 0.7f * (1f - t)), radius = (r + 4.dp.toPx()) * (0.5f + 0.9f * t), style = Stroke(2.dp.toPx()))
+            } else if (phase == DeskTaskPhase.NeedsYou) {
+                val t = 1f - pulse.value
+                drawCircle(color.copy(alpha = 0.25f - 0.1f * t), radius = (r + 4.dp.toPx()) * (1f + 0.3f * t))
             }
         }.background(color, CircleShape),
     )

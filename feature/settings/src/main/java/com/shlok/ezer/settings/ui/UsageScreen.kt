@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.ui.components.RollingText
 import com.shlok.ezer.ui.components.LoadingNote
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -23,7 +24,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -58,7 +58,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -344,7 +343,7 @@ private fun TotalsCard(t: UsageTotals) {
         Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 16.dp)) {
             Text(UsageCopy.TOTAL, style = EzerType.Caption, color = c.ink3)
             Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.Bottom) {
-                Text(UsageCopy.tokens(t.tokens), Modifier.testTag("usage-total"), style = TotalStyle, color = c.ink)
+                RollingText(UsageCopy.tokens(t.tokens), t.tokens, TotalStyle, c.ink, Modifier.testTag("usage-total"))
                 Text(
                     UsageCopy.UNIT, Modifier.padding(start = 4.dp, bottom = 6.dp),
                     style = EzerType.Value, fontWeight = FontWeight.Medium, color = c.ink2,

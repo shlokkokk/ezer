@@ -1,12 +1,6 @@
 package com.shlok.ezer.chat.ui
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.StartOffset
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
+import com.shlok.ezer.core.frontdesk.DeskTaskPhase
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,19 +8,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
@@ -106,31 +96,8 @@ private fun DeskReply(ex: Exchange, key: String, conversationId: String?, reduce
 private fun Thinking(reduceMotion: Boolean) {
     val c = EzerTheme.colors
     Row(Modifier.answerSurface(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ThinkingDots(reduceMotion)
+        Box(Modifier.padding(6.dp)) { StatusDot(DeskTaskPhase.Running, reduceMotion) }
         Text(S.chat.deskThinking, style = EzerType.Caption, color = c.ink3, maxLines = 1)
-    }
-}
-
-@Composable
-private fun ThinkingDots(reduceMotion: Boolean) {
-    val c = EzerTheme.colors
-    Row(
-        Modifier.padding(vertical = 6.dp, horizontal = 2.dp).clearAndSetSemantics {},
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        repeat(3) { i ->
-            val phase = if (reduceMotion) 1f else rememberInfiniteTransition(label = "desk-think").animateFloat(
-                0f, 1f,
-                infiniteRepeatable(tween(600, easing = FastOutSlowInEasing), RepeatMode.Reverse, StartOffset(i * 150)),
-                label = "desk-think-$i",
-            ).value
-            Box(
-                Modifier.size(6.dp).graphicsLayer {
-                    alpha = 0.25f + 0.75f * phase
-                    translationY = -3.dp.toPx() * phase
-                }.background(c.ink3, CircleShape),
-            )
-        }
     }
 }
 
