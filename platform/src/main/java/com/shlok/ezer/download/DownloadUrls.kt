@@ -23,20 +23,8 @@ object DownloadUrls {
     }
 
     
-    fun requireTrusted(url: String, official: String, mirrors: List<UpdateMirror>, suffix: String?) {
-        if (url == official) {
-            if (suffix != null) requireRelease(url, suffix) else requireOfficialPackUrl(url)
-            return
-        }
-        require(mirrors.any { url == it.prefix + official }) { "not an official or configured mirror URL" }
-        if (suffix == null) requireRelease(official, null)
-        val parsed = url.toHttpUrl()
-        require(parsed.isHttps)
-        require(parsed.username.isEmpty() && parsed.password.isEmpty())
-        requireSuffix(parsed, suffix)
-    }
-
-    private fun requireOfficialPackUrl(url: String) {
+    /** A voice pack file comes from the release page or, at a fixed commit, from where the model was published. */
+    fun requirePack(url: String) {
         val parsed = url.toHttpUrl()
         if (parsed.host == release.host) return requireRelease(url, null)
         requireHttps(parsed)

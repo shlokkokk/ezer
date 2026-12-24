@@ -54,7 +54,6 @@ import com.shlok.ezer.device.DeviceProfiles
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.discord.DiscordChannel
 import com.shlok.ezer.discord.DiscordRuntime
-import com.shlok.ezer.download.UpdateMirrorStore
 import com.shlok.ezer.frontdesk.DeskRegistry
 import com.shlok.ezer.mcp.McpRuntime
 import com.shlok.ezer.media.ChatMedia
@@ -195,11 +194,11 @@ internal object ServiceModule {
         PluginRegistry(app.filesDir, app.appScope, BuildConfig.VERSION_NAME, log = { msg, e -> EzerLog.w("EzerPlugin", msg, e) })
     @Provides @Singleton fun proactive(app: EzerApp): OnDemand<ProactiveRuntime> = OnDemand { proactiveRuntime(app) }
     @Provides @Singleton fun selfUi(): SelfUi = SelfUi()
-    @Provides @Singleton fun updates(app: Application, mirrors: UpdateMirrorStore): UpdateChecker = UpdateChecker(
-        File(app.filesDir, "update-v1.json"), BuildConfig.VERSION_NAME, mirrorSettings = mirrors::snapshot, deviceAbis = DeviceProfiles.identity.abis,
+    @Provides @Singleton fun updates(app: Application): UpdateChecker = UpdateChecker(
+        File(app.filesDir, "update-v1.json"), BuildConfig.VERSION_NAME, deviceAbis = DeviceProfiles.identity.abis,
     )
-    @Provides @Singleton fun apkUpdater(app: Application, mirrors: UpdateMirrorStore): ApkUpdater =
-        ApkUpdater(app, mirrorSettings = mirrors::snapshot)
+    @Provides @Singleton fun apkUpdater(app: Application): ApkUpdater =
+        ApkUpdater(app)
     @Provides @Singleton fun automaticUpdates(app: Application, updater: ApkUpdater): AutomaticUpdates = AutomaticUpdates(app, updater)
 
     // What other modules may ask the app for

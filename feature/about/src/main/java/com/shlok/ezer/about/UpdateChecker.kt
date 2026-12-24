@@ -6,8 +6,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,6 +13,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -24,7 +23,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import com.shlok.ezer.core.net.NetProxy
-import com.shlok.ezer.download.MirrorSettings
 import com.shlok.ezer.platform.EzerLinks
 import okhttp3.OkHttpClient
 import java.io.File
@@ -53,8 +51,6 @@ class UpdateChecker(
     private val client: OkHttpClient = defaultClient(),
     private val releaseApi: String = EzerLinks.LATEST_RELEASE_API,
     private val releasesUrl: String = EzerLinks.RELEASES,
-    
-    private val mirrorSettings: () -> MirrorSettings = { MirrorSettings.OFF },
     private val now: () -> Long = System::currentTimeMillis,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
     
@@ -66,7 +62,6 @@ class UpdateChecker(
     private val mutex = Mutex()
     private var lastAttempt: Long? = null
     private var loaded = false
-    private var latestOfficial = false
 
     
     fun autoCheckInBackground() = scope.launch { autoCheck() }
@@ -93,87 +88,43 @@ class UpdateChecker(
         mutex.withLock {
             loadLocked()
             if (manual) _state.update { it.copy(status = CheckStatus.Checking) }
-            var foundAny = false
-            var officialFound = false
-            var manualCompleted = false
-            fun completeManual(status: CheckStatus) {
-                if (manual && !manualCompleted) {
-                    manualCompleted = true
-                    _state.update { it.copy(status = status, manualRounds = it.manualRounds + 1) }
-                }
-            }
+            var found = false
             try {
-                fetchLatest(mirrorSettings()) { found, official ->
-                    foundAny = true
-                    if (official) {
-                        officialFound = true
-                        val previous = _state.value.latest
-                        val result = if (previous != null && AppVersion.compare(found.version, previous.version) == 0) {
-                            mergeRelease(previous, found, previousOfficial = latestOfficial, candidateOfficial = true)
-                        } else found
-                        latestOfficial = true
-                        _state.update { it.withLatest(result) }
-                    } else if (!officialFound) {
-                        val previous = _state.value.latest
-                        val comparison = previous?.let { AppVersion.compare(found.version, it.version) } ?: 1
-                        if (comparison > 0) {
-                            latestOfficial = false
-                            _state.update { it.withLatest(found) }
-                        } else if (comparison == 0 && previous != null) {
-                            val result = mergeRelease(previous, found, previousOfficial = latestOfficial, candidateOfficial = false)
-                            _state.update { it.withLatest(result) }
-                        }
-                    }
-                    if (_state.value.hasUpdate) completeManual(CheckStatus.Done)
-                    save()
+                fetchLatest()?.let { release ->
+                    found = true
+                    val previous = _state.value.latest
+                    val same = previous != null && AppVersion.compare(release.version, previous.version) == 0
+                    _state.update { it.withLatest(if (same) mergeRelease(previous!!, release) else release) }
                 }
-                completeManual(if (foundAny) CheckStatus.Done else CheckStatus.Failed)
             } finally {
-                completeManual(if (foundAny) CheckStatus.Done else CheckStatus.Failed)
+                if (manual) _state.update {
+                    it.copy(status = if (found) CheckStatus.Done else CheckStatus.Failed, manualRounds = it.manualRounds + 1)
+                }
                 save()
             }
         }
     }
 
-    
-    private suspend fun fetchLatest(settings: MirrorSettings, onResult: (ReleaseInfo, Boolean) -> Unit) = coroutineScope {
-        val sources = buildList {
-            add("")
-            if (settings.enabled) settings.mirrors.forEach { add(it.prefix) }
-        }
-        val results = Channel<Pair<ReleaseInfo?, Boolean>>(sources.size)
-        sources.forEach { source ->
-            launch(Dispatchers.IO) {
-                val found = withTimeoutOrNull(PROBE_TIMEOUT_MS) {
-                    try {
-                        UpdateProbe.fetch(client, source, releaseApi, releasesUrl, deviceAbis, "Ezer/$currentVersion")
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (_: Exception) {
-                        null
-                    }
-                }
-                results.send(found to source.isEmpty())
+    private suspend fun fetchLatest(): ReleaseInfo? = withContext(Dispatchers.IO) {
+        withTimeoutOrNull(PROBE_TIMEOUT_MS) {
+            try {
+                UpdateProbe.fetch(client, releaseApi, releasesUrl, deviceAbis, "Ezer/$currentVersion")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
             }
-        }
-        repeat(sources.size) {
-            val (found, official) = results.receive()
-            if (found != null) onResult(found, official)
         }
     }
 
-    
-    private fun mergeRelease(previous: ReleaseInfo, candidate: ReleaseInfo, previousOfficial: Boolean, candidateOfficial: Boolean): ReleaseInfo {
+    /** The same version seen twice: keeps the better file and the details that only one of the two answers had. */
+    private fun mergeRelease(previous: ReleaseInfo, candidate: ReleaseInfo): ReleaseInfo {
         val clearsGuess = candidate.apkListKnown && candidate.apkUrl == null &&
             !previous.apkListKnown && previous.apkSize == null && previous.apkDigest == null
-        if (previousOfficial && !candidateOfficial) {
-            return if (clearsGuess) previous.copy(apkUrl = null, apkListKnown = true) else previous
-        }
         val previousPreference = Releases.apkPreference(previous.apkUrl, deviceAbis)
         val candidatePreference = Releases.apkPreference(candidate.apkUrl, deviceAbis)
         fun completeness(release: ReleaseInfo) = (if (release.apkDigest != null) 2 else 0) + (if (release.apkSize != null) 1 else 0)
         val selected = when {
-            candidateOfficial && !previousOfficial && candidate.apkUrl != null -> candidate
             clearsGuess -> candidate
             previous.apkListKnown && previous.apkUrl == null && !candidate.apkListKnown -> previous
             candidate.apkUrl == null -> previous
@@ -186,20 +137,20 @@ class UpdateChecker(
         }
         val other = if (selected === previous) candidate else previous
         val sameApk = selected.apkUrl != null && selected.apkUrl == other.apkUrl
-        val trustedSelected = !candidateOfficial || previousOfficial || selected === candidate
-        val trustedOther = !candidateOfficial || previousOfficial || other === candidate
+        // The newest answer wins when both name the same file; the other one only fills gaps.
+        fun <T> of(read: (ReleaseInfo) -> T?): T? = when {
+            selected.apkUrl == null -> null
+            sameApk -> read(candidate) ?: read(previous)
+            else -> read(selected)
+        }
         return candidate.copy(
             name = candidate.name.takeUnless { it.isBlank() || it == candidate.version } ?: previous.name,
-            notes = if (candidateOfficial && !previousOfficial) {
-                candidate.notes.ifBlank { previous.notes }
-            } else {
-                previous.notes.ifBlank { candidate.notes }
-            },
+            notes = candidate.notes.ifBlank { previous.notes },
             date = candidate.date ?: previous.date,
             apkUrl = selected.apkUrl,
             apkListKnown = selected.apkListKnown,
-            apkSize = selected.apkUrl?.let { candidate.apkSize.takeIf { candidateOfficial && candidate.apkUrl == selected.apkUrl } ?: selected.apkSize.takeIf { trustedSelected } ?: other.apkSize.takeIf { sameApk && trustedOther } },
-            apkDigest = selected.apkUrl?.let { candidate.apkDigest.takeIf { candidateOfficial && candidate.apkUrl == selected.apkUrl } ?: selected.apkDigest.takeIf { trustedSelected } ?: other.apkDigest.takeIf { sameApk && trustedOther } },
+            apkSize = of { it.apkSize },
+            apkDigest = of { it.apkDigest },
         )
     }
 
@@ -211,9 +162,14 @@ class UpdateChecker(
         loaded = true
         val o = runCatching { Json.parseToJsonElement(file.readText()).jsonObject }.getOrNull() ?: return
         lastAttempt = (o["lastAttempt"] as? JsonPrimitive)?.longOrNull
-        latestOfficial = (o["latestOfficial"] as? JsonPrimitive)?.content == "true"
+        // Older versions could save what a download mirror said ("false"), or not say where it came from.
+        val origin = (o["latestOfficial"] as? JsonPrimitive)?.content
         val latest = (o["latest"] as? JsonObject)?.let(Releases::fromJson)?.let {
-            if (o["latestOfficial"] == null) it.copy(apkSize = null, apkDigest = null) else it
+            when (origin) {
+                "true" -> it
+                null -> it.copy(apkSize = null, apkDigest = null)
+                else -> null
+            }
         }
         _state.update { it.withLatest(latest) }
     }
@@ -223,7 +179,7 @@ class UpdateChecker(
             lastAttempt?.let { put("lastAttempt", it) }
             _state.value.latest?.let {
                 put("latest", Releases.toJson(it))
-                put("latestOfficial", latestOfficial)
+                put("latestOfficial", true)
             }
         }
         runCatching {

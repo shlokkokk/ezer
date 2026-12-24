@@ -432,12 +432,6 @@ pack_delete:
   text: "Delete"
 pack_download_failed:
   text: "Download failed. Try again."
-pack_mirror:
-  text: "Download via mirrors"
-pack_mirror_note:
-  text: "Turn on if GitHub won't connect"
-pack_download_failed_mirror_off:
-  text: "Download failed. Turn on the mirror below and try again."
 pack_metered_title:
   text: "Download over mobile data?"
 pack_metered_body:

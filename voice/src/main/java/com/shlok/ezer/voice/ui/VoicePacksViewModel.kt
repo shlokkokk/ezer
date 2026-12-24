@@ -2,7 +2,6 @@ package com.shlok.ezer.voice.ui
 
 import android.content.Context
 import com.shlok.ezer.download.DownloadPhase
-import com.shlok.ezer.download.UpdateMirrorStore
 import com.shlok.ezer.download.DownloadProgress
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.voice.model.VoiceModelEnvironment
@@ -48,8 +47,6 @@ sealed interface VoicePackNotice {
     
     data object NotStarted : VoicePackNotice
     data object DeleteFailed : VoicePackNotice
-    
-    data object MirrorSaveFailed : VoicePackNotice
 }
 
 interface VoicePackOps {
@@ -63,10 +60,6 @@ interface VoicePackOps {
     fun progress(entry: VoicePackEntry): StateFlow<DownloadProgress>
     fun cancel(entry: VoicePackEntry)
     suspend fun delete(entry: VoicePackEntry)
-    
-    val mirrorEnabled: StateFlow<Boolean>
-    
-    fun setMirrorEnabled(on: Boolean): Boolean
 }
 
 class VoicePacksViewModel(
@@ -153,15 +146,6 @@ class VoicePacksViewModel(
         }
     }
 
-    
-    val mirrorEnabled: StateFlow<Boolean> get() = ops.mirrorEnabled
-
-    fun setMirrorEnabled(on: Boolean) {
-        scope.launch(io) {
-            if (!ops.setMirrorEnabled(on)) _notice.value = VoicePackNotice.MirrorSaveFailed
-        }
-    }
-
     companion object {
         
         fun forApp(context: Context, scope: CoroutineScope): VoicePacksViewModel {
@@ -177,7 +161,6 @@ internal class AppVoicePackOps(
     private val store: VoicePackStore?,
     private val environment: VoiceModelEnvironment,
     private val installer: () -> VoicePackInstaller,
-    private val mirrors: UpdateMirrorStore,
 ) : VoicePackOps {
     override val packs: List<VoicePackEntry> = catalog?.packs.orEmpty()
     override fun runnable(entry: VoicePackEntry) = environment.runsVoicePack(entry)
@@ -187,14 +170,11 @@ internal class AppVoicePackOps(
     override fun progress(entry: VoicePackEntry) = installer().progress(entry)
     override fun cancel(entry: VoicePackEntry) = installer().cancel(entry)
     override suspend fun delete(entry: VoicePackEntry) = installer().delete(entry)
-    override val mirrorEnabled: StateFlow<Boolean> get() = mirrors.enabled
-    override fun setMirrorEnabled(on: Boolean) = mirrors.setEnabled(on) == null
 
     companion object {
         fun from(context: Context): AppVoicePackOps {
             val env = VoiceModelEnvironment.get(context)
-            val mirrors = com.shlok.ezer.download.UpdateMirrorStore.of(context).also { it.ensureLoaded() }
-            return AppVoicePackOps(env.voicePackCatalogOrNull(), env.voicePacks, env, { VoicePackInstaller.get(context) }, mirrors)
+            return AppVoicePackOps(env.voicePackCatalogOrNull(), env.voicePacks, env, { VoicePackInstaller.get(context) })
         }
     }
 }
