@@ -40,6 +40,7 @@ import androidx.glance.semantics.semantics
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import androidx.glance.unit.ColorProvider
 import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
 import com.shlok.ezer.contracts.ThemeMode

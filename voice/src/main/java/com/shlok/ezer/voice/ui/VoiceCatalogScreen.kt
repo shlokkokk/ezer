@@ -32,7 +32,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -796,8 +795,7 @@ private fun SheetField(
 ) {
     val c = EzerTheme.colors
     val reveal = rememberReveal(saved = secret && remember { value.isNotEmpty() })
-    val revealed = reveal.shown
-    val transformed = secret && !revealed
+    val transformed = secret && !reveal.shown
     Column(Modifier.fillMaxWidth().padding(top = 12.dp)) {
         Text(label, style = EzerType.Hint, color = if (error) c.bad else c.ink3)
         Row(
@@ -828,7 +826,7 @@ private fun SheetField(
                 },
             )
             if (secret) {
-                SecretToggle(revealed, reveal::toggle, Modifier.testTag("$tag-reveal").size(24.dp))
+                SecretToggle(reveal.shown, reveal::toggle, Modifier.testTag("$tag-reveal").size(24.dp))
             }
         }
         HorizontalDivider(
