@@ -42,6 +42,7 @@ fun EzerDialog(
     dismissButton: (@Composable () -> Unit)? = null,
     actions: (@Composable () -> Unit)? = null,
     properties: DialogProperties = DialogProperties(),
+    danger: Boolean = false,
 ) {
     val c = EzerTheme.colors
     AlertDialog(
@@ -75,7 +76,7 @@ fun EzerDialog(
                     if (dismissButton != null) {
                         DialogAction(Modifier.weight(1f), c.fill, c.ink2, androidx.compose.ui.text.font.FontWeight.Normal) { dismissButton() }
                     }
-                    DialogAction(Modifier.weight(1f), c.fill, c.ink, androidx.compose.ui.text.font.FontWeight.SemiBold) { confirmButton() }
+                    DialogAction(Modifier.weight(1f), if (danger) c.bad.copy(alpha = 0.12f) else c.fill, if (danger) c.bad else c.ink, androidx.compose.ui.text.font.FontWeight.SemiBold) { confirmButton() }
                 }
             }
         },

@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.components.rememberAsk
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListScope
@@ -59,6 +60,7 @@ internal fun DeskNeedCard(view: DeskTaskView, key: String, onAnswer: (String) ->
             return
         }
     }
+    val ask = rememberAsk()
     val options = need.options.orEmpty()
     val asking = need.action == null
     val title = when {
@@ -89,7 +91,7 @@ internal fun DeskNeedCard(view: DeskTaskView, key: String, onAnswer: (String) ->
                 options.forEach { o -> EzerButton(o, { onAnswer(o) }, Modifier.fillMaxWidth(), kind = ButtonKind.Tonal, size = ButtonSize.Medium) }
             }) else null,
             buttons = if (asking) null else ({
-                CardButton(S.chat.deskNeedStop, onClick = onCancel)
+                CardButton(S.chat.deskNeedStop, onClick = { ask(stopTaskQuestion(view.title), onCancel) })
             }),
         )
     }

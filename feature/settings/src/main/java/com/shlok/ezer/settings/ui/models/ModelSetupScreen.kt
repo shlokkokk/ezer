@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui.models
 
+import com.shlok.ezer.ui.components.rememberLeave
 import com.shlok.ezer.core.model.chatgpt.ChatGptAuth
 import com.shlok.ezer.core.model.oauth.OpenRouterAuth
 import com.shlok.ezer.voice.SystemSpeech
@@ -243,7 +244,8 @@ fun ModelSetupScreen(
                 }
                 vm.closeForm()
             }
-            BackHandler(onBack = close)
+            val leave = rememberLeave(ui.formOpen && shown.form.apiKey.isNotBlank() && ui.saved == null, onLeave = close)
+            BackHandler(onBack = leave)
             val presets = page.only ?: listOf(shown.form.preset)
             val vendor = com.shlok.ezer.settings.Vendors.byPreset(presets.first())
             val title = when {
@@ -252,7 +254,7 @@ fun ModelSetupScreen(
                 presets == listOf(com.shlok.ezer.settings.ProviderPresets.custom.label) -> S.settings.vendorCustom
                 else -> ModelsCopy.ADD_PROVIDER
             }
-            Page(title, onBack = close) {
+            Page(title, onBack = leave) {
                 VendorKeyForm(shown, actions, presets, vendor, VendorFormActions(
                     useCustomUrl = vm::useCustomUrl, testAndSave = { vm.testAndSave(stay = true) }, done = close,
                 ))

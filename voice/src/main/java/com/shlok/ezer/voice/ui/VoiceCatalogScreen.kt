@@ -191,8 +191,8 @@ internal fun VoiceCatalogContent(viewModel: VoiceCatalogViewModel, onBack: () ->
         val c = EzerTheme.colors
         EzerDialog(
             onDismissRequest = { deleting = null },
-            title = { Text(S.voiceEngine.catalogDeleteModelTitle) },
-            text = { Text(S.voiceEngine.catalogDeleteModelBody(model = voiceModelDisplayName(model))) },
+            title = { Text(S.voiceEngine.catalogDeleteModelTitle(model = voiceModelDisplayName(model))) },
+            text = { Text(S.voiceEngine.catalogDeleteModelBody) },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text(S.design.cancel) } },
             confirmButton = {
                 TextButton(

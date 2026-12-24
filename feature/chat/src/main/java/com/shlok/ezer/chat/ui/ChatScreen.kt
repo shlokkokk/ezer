@@ -1,6 +1,8 @@
 package com.shlok.ezer.chat.ui
 
 
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.rememberLeave
 import androidx.compose.foundation.layout.BoxWithConstraints
 import com.shlok.ezer.ui.components.pageSides
 import com.shlok.ezer.i18n.TaskUiCopy
@@ -219,8 +221,10 @@ fun ChatScreen(
     }
 
     var confirmEditSave by remember(ui.conversationId) { mutableStateOf(false) }
+    val ask = rememberAsk()
+    val leaveEdit = rememberLeave(ui.editing != null && vm.hasPendingEditChanges()) { confirmEditSave = false; vm.cancelEditMessage() }
     var confirmResendTurn by remember(ui.conversationId) { mutableStateOf<Int?>(null) }
-    androidx.activity.compose.BackHandler(enabled = ui.editing != null && !confirmEditSave) { vm.cancelEditMessage() }
+    androidx.activity.compose.BackHandler(enabled = ui.editing != null && !confirmEditSave) { leaveEdit() }
     var cardFlash by remember { mutableStateOf<CardFlash?>(null) }
     LaunchedEffect(cardFlash) {
         val active = cardFlash ?: return@LaunchedEffect
@@ -461,7 +465,7 @@ fun ChatScreen(
             mode = ui.composer,
             hasHistory = ui.exchanges.isNotEmpty(),
             onSend = { vm.submitComposer(check) { confirmEditSave = true } },
-            onStop = vm::stopAll,
+            onStop = { if (ui.deskTasks.any { it.inProgress }) ask(stopAllQuestion()) { vm.stopAll() } else vm.stopAll() },
             working = ui.deskTasks.any { it.inProgress } || ui.exchanges.any { it.deskReply != null && it.status == ExchangeStatus.Working },
             queued = ui.queued,
             onQueueActions = { queueActions = it },
@@ -487,7 +491,7 @@ fun ChatScreen(
             quote = ui.quote,
             onRemoveQuote = vm::clearQuote,
             editing = ui.editing,
-            onCancelEdit = { confirmEditSave = false; vm.cancelEditMessage() },
+            onCancelEdit = leaveEdit,
             mainModel = ui.mainModel,
             onMainModel = { showMainModel = true },
             onResetMainModel = { vm.chooseMainModel(null) },

@@ -1,5 +1,7 @@
 package com.shlok.ezer.settings.ui.models
 
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.Question
 import com.shlok.ezer.ui.components.keepsKeyboard
 import com.shlok.ezer.ui.components.KeyboardDismissArea
 import androidx.compose.foundation.background
@@ -103,6 +105,7 @@ internal fun KeyPoolSection(
     onReplaceOnly: (() -> Unit)? = null,
 ) {
     val c = EzerTheme.colors
+    val ask = rememberAsk()
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         GroupLabel(KeyPoolCopy.sectionTitle(keys.size), Modifier.weight(1f))
         if (keys.isNotEmpty()) {
@@ -163,7 +166,9 @@ internal fun KeyPoolSection(
                             color = c.bad,
                             style = EzerType.Caption,
                             modifier = Modifier
-                                .clickable { onRemove(k) }
+                                .clickable {
+                                    ask(Question(S.settings.modelKeyRemoveTitle(number = i + 1), S.settings.modelKeyRemoveBody, S.settings.modelKeyRemove)) { onRemove(k) }
+                                }
                                 .padding(start = 12.dp, top = 2.dp, bottom = 2.dp)
                                 .testTag("remove-key-$i"),
                         )

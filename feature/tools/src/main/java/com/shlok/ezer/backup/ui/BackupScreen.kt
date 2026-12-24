@@ -142,6 +142,7 @@ fun BackupScreen(onBack: () -> Unit, clearWebData: suspend () -> Unit) {
         val action = if (replaceAll) S.tools.backupReplace else S.tools.backupOverwrite
         EzerDialog(
             onDismissRequest = vm::dismissPendingImport,
+            danger = true,
             title = { Text(title) },
             text = { Text(body) },
             confirmButton = {

@@ -143,9 +143,10 @@ backup_import_too_large:
   note: "In MB"
   args: { most: number }
 backup_import_confirm_title:
-  text: "Replace current data?"
+  text: "Replace everything on this phone?"
 backup_import_confirm_body:
-  text: "Importing will replace the current data on this device with the contents of the backup."
+  text: "Your chats, memories and settings in Ezer will be replaced by the ones in the backup. This cannot be undone."
+  critical: true
 backup_replace:
   text: "Replace all"
 backup_overwrite_confirm_title:
@@ -344,7 +345,7 @@ plugins_version:
 plugins_uninstall:
   text: "Uninstall"
 plugins_uninstall_body:
-  text: "Remove this plugin and its skills? Conversations and memories are not affected."
+  text: "The plugin and its skills will be removed. Your chats and memories stay."
   critical: true
 plugins_install_failed:
   text: "Installation failed: {reason}"
@@ -584,3 +585,14 @@ viewer_saved_to_phone:
   text: "Saved to Download/Ezer"
 viewer_save_failed:
   text: "Couldn't save to the phone"
+plugins_rules_restore_title:
+  text: "Restore the default rules?"
+plugins_rules_restore_body:
+  text: "Your changes to the rules of {plugin} will be replaced."
+  args: { plugin: text }
+  critical: true
+plugins_rules_restore_yes:
+  text: "Restore"
+plugins_uninstall_title:
+  text: "Uninstall {plugin}?"
+  args: { plugin: text }

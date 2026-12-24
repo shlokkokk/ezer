@@ -1,5 +1,8 @@
 package com.shlok.ezer.memory.ui
 
+import com.shlok.ezer.ui.components.rememberLeave
+import com.shlok.ezer.ui.components.named
+import com.shlok.ezer.ui.components.Question
 import android.content.Intent
 import androidx.compose.ui.platform.LocalContext
 import com.shlok.ezer.ui.components.keepsKeyboard
@@ -119,8 +122,10 @@ internal fun SkillsSection(
                     }
                 },
                 if (s.canUpdate) SheetAction(S.memory.skillCheckUpdate) { updating = s } else null,
-                if (s.canRestore) SheetAction(S.memory.skillsRestorePrev) { vm.restorePreviousSkill(s.name) } else null,
-                SheetAction(S.platform.confirmDelete, destructive = true) { vm.deleteSkill(s.name) },
+                if (s.canRestore) SheetAction(S.memory.skillsRestorePrev,
+                    question = Question(S.memory.skillsRestoreTitle, S.memory.skillsRestoreBody(skill = s.display.named()), S.memory.skillsRestore, danger = false)) { vm.restorePreviousSkill(s.name) } else null,
+                SheetAction(S.platform.confirmDelete, destructive = true,
+                    question = Question(S.memory.skillsDeleteTitle(skill = s.display.named()), S.memory.skillsDeleteBody, S.platform.confirmDelete)) { vm.deleteSkill(s.name) },
             ),
             onDismiss = { acting = null },
         )
@@ -131,8 +136,9 @@ internal fun SkillsSection(
     editingSkill?.let { sk ->
         var text by remember(sk.name) { mutableStateOf(sk.markdown) }
         var problem by remember(sk.name) { mutableStateOf<String?>(null) }
+        val leave = rememberLeave(text != sk.markdown) { editingSkill = null }
         EzerDialog(
-            onDismissRequest = { editingSkill = null },
+            onDismissRequest = leave,
             title = { Text(S.memory.skillsEditFull) },
             text = {
                 KeyboardDismissArea {
@@ -147,7 +153,7 @@ internal fun SkillsSection(
                     Text(S.design.save)
                 }
             },
-            dismissButton = { TextButton({ editingSkill = null }) { Text(S.design.cancel) } },
+            dismissButton = { TextButton(leave) { Text(S.design.cancel) } },
         )
     }
 }

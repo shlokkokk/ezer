@@ -1,5 +1,7 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.components.named
+import com.shlok.ezer.ui.components.Question
 import android.content.Context
 import android.content.res.Resources
 import androidx.compose.runtime.Composable
@@ -92,7 +94,8 @@ internal fun ChatQueueActionSheet(
                 },
             )
             add(
-                SheetAction(S.chat.followUpCancel, destructive = true) {
+                SheetAction(S.chat.followUpCancel, destructive = true,
+                    question = Question(S.chat.followUpCancelTitle, S.chat.followUpCancelBody(message = ChatCopy.plainTitle(item.text).named(80)), S.chat.followUpCancelYes)) {
                     if (!vm.cancelQueued(item.id)) {
                         context.showNotice(S.chat.followUpAlreadyStarted)
                     }

@@ -461,7 +461,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
     if (confirmUnbind) {
         EzerDialog(
             onDismissRequest = { confirmUnbind = false },
-            title = { Text(S.channels.telegramUnbind) },
+            title = { Text(S.channels.telegramUnbindTitle) },
             text = { Text(S.channels.telegramUnbindConfirm) },
             confirmButton = {
                 TextButton(onClick = {
