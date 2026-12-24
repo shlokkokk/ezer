@@ -21,6 +21,7 @@
     <string name="gate_moved_away">You opened this app. Tap Continue when you’re done</string>
     <string name="gate_moved_away_gave_up">You opened this app. Nobody tapped Continue for %1$d minutes, so the task stopped.</string>
     <string name="gate_move_back_failed">Couldn’t move the app back to Ezer’s screen. Tap Continue to retry</string>
+    <string name="gate_shell_down_gave_up">Phone control was disconnected and did not come back within %1$d minutes, so the task stopped. Reconnect it in Settings.</string>
     <string name="gate_shell_down">Phone control disconnected. Tap Continue once it reconnects (or fix it in Settings)</string>
     <string name="fail_no_main_model">No usable main model yet. Add a model with tool calling in Settings.</string>
     <string name="fail_model_untested">The main model hasn’t passed a test on %1$s yet. Go to Settings › Model › %1$s and tap “Test again” to check it.</string>

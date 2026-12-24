@@ -72,7 +72,7 @@ class TaskGate(
                     userOnPage.first { !it }
                 }
                 onPhone && !shellAvailable.value -> {
-                    pauseUntilResume(SHELL_DOWN, setWaiting)
+                    if (!pauseUntilResume(SHELL_DOWN, setWaiting) && !shellAvailable.value) throw UnattendedPauseException(gaveUp(R.string.gate_shell_down_gave_up))
                 }
                 onPhone && movedAway.value -> {
                     if (!pauseUntilResume(MOVED_AWAY, setWaiting, seen = resumesAtMove)) throw UnattendedPauseException(gaveUp())
@@ -128,7 +128,7 @@ class TaskGate(
     }
 
     
-    private fun gaveUp() = tr(R.string.gate_moved_away_gave_up, ((resumeTimeoutMs ?: 0L) + 59_999) / 60_000)
+    private fun gaveUp(text: Int = R.string.gate_moved_away_gave_up) = tr(text, ((resumeTimeoutMs ?: 0L) + 59_999) / 60_000)
 
     companion object {
         
