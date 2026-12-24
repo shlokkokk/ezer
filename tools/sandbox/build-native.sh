@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the sandbox's three native binaries (Android arm64) into app/src/main/jniLibs/arm64-v8a/:
+# Builds the sandbox's three native binaries (Android arm64) into device/src/main/jniLibs/arm64-v8a/:
 #   libproot.so         PRoot (GPL-2.0-or-later), statically linked with talloc (LGPL-3.0-or-later)
 #   libproot_loader.so  PRoot loader (static, -nostdlib)
 #   libezerrun.so       Ezer launcher (Apache-2.0)

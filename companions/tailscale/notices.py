@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes the license texts of everything linked into libezerts.so (Go standard library + every module in the
-binary's build info) to app/src/main/assets/licenses/Tailscale.txt. Run after changing go.mod:
+binary's build info) to feature/about/src/main/assets/licenses/Tailscale.txt. Run after changing go.mod:
 
     python3 companions/tailscale/notices.py path/to/libezerts.so
 """

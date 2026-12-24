@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Ezer authors
-"""Generate app/src/main/assets/mcp/catalog.json from a curated service list plus shared translations.
+"""Generate data/src/main/assets/mcp/catalog.json from a curated service list plus shared translations.
 
 The catalog is declarative and secret-free: presets only describe connection shape (transport, auth,
 endpoint/command template, fields). Tool directories and schemas are discovered from the live server,
 never written here. Descriptions are our own words; service names stay in their original language.
 
 Usage:
-  build_catalog.py            write app/src/main/assets/mcp/catalog.json
+  build_catalog.py            write data/src/main/assets/mcp/catalog.json
   build_catalog.py --check    write to a temp file and compare with the committed asset (exit 1 on mismatch)
 """
 

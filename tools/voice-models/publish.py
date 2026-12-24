@@ -6,7 +6,7 @@ which HuggingFace commit, with their expected size and SHA-256. From it this scr
 
   fetch    downloads every file into a cache dir and checks size and SHA-256 (and, unless told not
            to, that the pinned hashes agree with HuggingFace's own LFS records for that commit);
-  catalog  writes app/src/main/assets/voice-models/catalog.json, the manifest shipped in the APK;
+  catalog  writes voice/src/main/assets/voice-models/catalog.json, the manifest shipped in the APK;
   upload   puts the verified files on the voice-models-v1 GitHub pre-release (maintainer only).
 
 Standard library only. Release assets are flat, so each is named <packId>--<fileName>.

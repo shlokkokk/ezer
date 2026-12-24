@@ -13,7 +13,6 @@ dependencies {
     implementation(project(":platform"))
     implementation(project(":contracts"))
     implementation(project(":design"))
-    implementation(project(":data"))
     implementation(project(":device"))
     implementation(project(":task"))
     implementation(libs.androidx.activity.compose)

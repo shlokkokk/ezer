@@ -28,6 +28,7 @@ dependencies {
     implementation(libs.zxing.core)
 
     debugImplementation(libs.compose.ui.test.manifest)
+    testImplementation(testFixtures(project(":platform")))
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.robolectric)
