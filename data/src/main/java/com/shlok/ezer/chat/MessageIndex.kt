@@ -56,9 +56,9 @@ class MessageIndex(private val file: File) {
             // "10:30" are two words for SQLite, and a long word is cut: those rows are read to be sure.
             val exact = words.singleOrNull() == term && term.length <= LONGEST
             val columns = if (exact) "chats.id" else "chats.id, said.text"
-            val from = "said JOIN chats ON chats.rowid = said.chat"
-            val cursor = if (words.isEmpty()) db.rawQuery("SELECT $columns FROM $from", null)
-            else db.rawQuery("SELECT ${if (exact) "DISTINCT " else ""}$columns FROM words JOIN $from ON said.rowid = words.docid WHERE words MATCH ?", arrayOf(query(words)))
+            val chats = "JOIN chats ON chats.rowid = said.chat"
+            val cursor = if (words.isEmpty()) db.rawQuery("SELECT $columns FROM said $chats", null)
+            else db.rawQuery("SELECT ${if (exact) "DISTINCT " else ""}$columns FROM words JOIN said ON said.rowid = words.docid $chats WHERE words MATCH ?", arrayOf(query(words)))
             cursor.use { c -> buildSet { while (c.moveToNext()) if (exact || c.getString(0) !in this && term in FoldedText.fold(c.getString(1))) add(c.getString(0)) } }
         })
     }
@@ -153,14 +153,18 @@ class MessageIndex(private val file: File) {
             is ChatTarget.Message -> "m ${t.turnIndex} ${t.steerIndex ?: -1}"
             is ChatTarget.Reply -> "r ${t.turnIndex} ${t.steerIndex} ${if (t.interrupted) 1 else 0}"
             is ChatTarget.Status -> "s ${t.turnIndex}"
+            is ChatTarget.Files -> "f ${t.turnIndex}"
+            is ChatTarget.Call -> "c ${t.callId}"
         }
 
         fun read(place: String): ChatTarget? {
+            if (place.startsWith("c ")) return ChatTarget.Call(place.substring(2))
             val n = place.split(' ').drop(1).map { it.toIntOrNull() ?: return null }
             return when (place.first()) {
                 'm' -> ChatTarget.Message(n[0], n[1].takeIf { it >= 0 })
                 'r' -> ChatTarget.Reply(n[0], n[1], interrupted = n[2] == 1)
                 's' -> ChatTarget.Status(n[0])
+                'f' -> ChatTarget.Files(n[0])
                 else -> null
             }
         }

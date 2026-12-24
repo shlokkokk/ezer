@@ -45,6 +45,9 @@ class MessageIndexTest {
         say("d", "Straße and naïve café")
         for ((query, id) in listOf("birth" to "a", "irthd" to "a", "munchen" to "a", "MÜN" to "a", "10:30" to "a", "party plan" to "a",
             "जन्म" to "b", "杭州" to "c", "州" to "c", "cafe" to "d", "naive" to "d")) assertEquals(query, listOf(id), found(query).map { it.id })
+        val direct = MessageIndex(file)
+        for (t in listOf("irthd", "10:30", "州", "nothing")) assertTrue("The index answers itself: $t", direct.find(listOf(t)) != null)
+        assertEquals(setOf("a"), direct.find(listOf("irthd"))!!.byTerm.single())
         assertTrue(found("30:10").isEmpty() && found("birthdayx").isEmpty())
         assertTrue("The words around the hit", found("munchen").single().snippet!!.contains("München"))
         assertEquals(ChatTarget.Message(0, null), found("munchen").single().target)
@@ -90,6 +93,7 @@ class MessageIndexTest {
         index.find(listOf("birth"))
         val terms = listOf(listOf("irthday"), listOf("number", "invoice"), listOf("m"), listOf("9999"))
         for (t in terms) {
+            assertTrue("$t gets an answer", index.find(t) != null)
             val times = List(5) { val from = System.nanoTime(); index.find(t); (System.nanoTime() - from) / 1_000_000 }.sorted()
             println("find $t: $times ms")
             assertTrue("$t took $times ms", times[2] < 100)
@@ -99,7 +103,7 @@ class MessageIndexTest {
     }
 
     @Test fun aRowKnowsItsPlace() {
-        for (t in listOf(ChatTarget.Message(3, null), ChatTarget.Message(3, 2), ChatTarget.Reply(1, 0, true), ChatTarget.Reply(1, 4, false), ChatTarget.Status(9)))
+        for (t in listOf(ChatTarget.Message(3, null), ChatTarget.Message(3, 2), ChatTarget.Reply(1, 0, true), ChatTarget.Reply(1, 4, false), ChatTarget.Status(9), ChatTarget.Files(2), ChatTarget.Call("a b")))
             assertEquals(t, MessageIndex.read(MessageIndex.write(t)))
         assertEquals("caf", FoldedText.fold("Caf"))
     }
