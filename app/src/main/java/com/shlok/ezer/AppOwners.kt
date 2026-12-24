@@ -94,6 +94,7 @@ interface AppOwners :
     com.shlok.ezer.voice.SpeechSettings.Owner,
     com.shlok.ezer.voice.VoiceInput.Owner,
     com.shlok.ezer.voice.VoicePlayer.Owner,
+    com.shlok.ezer.assist.EzerVoiceInteractionService.Owner,
     com.shlok.ezer.wake.WakeService.AppVisible {
     val stores: AppStores
     val services: AppServices
@@ -191,4 +192,5 @@ interface AppOwners :
     override val desks get() = services.desks().value
     override val tabBudget get() = resources.tabBudget
     override val capsuleShowing get() = capsule.showing
+    override fun assistantReady(context: android.content.Context) = com.shlok.ezer.wake.WakeService.sync(context)
 }

@@ -34,6 +34,8 @@ class WakePrefsTest {
         prefs.setPhrase(null)
         assertEquals("Hey Luna", prefs.phrase())
         assertNull(prefs.ownPhrase())
+        Strings.call("Nova 🦊")
+        assertEquals("Hey Nova", prefs.phrase())
         Strings.call("🦊")
         assertEquals("a name that cannot be heard", "Hey Ezer", prefs.phrase())
     }

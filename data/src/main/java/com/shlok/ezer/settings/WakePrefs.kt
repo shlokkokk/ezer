@@ -47,6 +47,10 @@ class WakePrefs(private val prefs: SharedPreferences) {
         fun get(context: Context) = WakePrefs(FeatureFlags.sharedPrefs(context))
 
         /** Not a text for translators: the listening model knows English words only. */
-        fun phraseFor(name: String): String = "Hey $name".takeIf(WakePhrase::usable) ?: "Hey $APP_NAME"
+        fun phraseFor(name: String): String {
+            val said = WakePhrase.words(name)
+            // Checked without the "Hey": a name that says nothing would leave "Hey" alone to wake Ezer up.
+            return if (WakePhrase.usable(said) && WakePhrase.usable("Hey $said")) "Hey $said" else "Hey $APP_NAME"
+        }
     }
 }

@@ -40,7 +40,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.shlok.ezer.assist.EzerVoiceInteractionService
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.voice
 import com.shlok.ezer.strings.design
@@ -139,7 +138,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         wantsAssist = showFlags and SHOW_WITH_ASSIST != 0
         wantsScreenshot = showFlags and SHOW_WITH_SCREENSHOT != 0
         ui.reset(collecting = wantsAssist || wantsScreenshot)
-        woken = args?.getBoolean(EzerVoiceInteractionService.EXTRA_LISTEN) == true
+        woken = args?.getBoolean(EXTRA_LISTEN) == true
         // The phrase may have been heard by mistake: then the screen is only sent after a tap.
         ui.attach = !woken
         waiting?.cancel()
@@ -308,10 +307,12 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         super.onDestroy()
     }
 
-    private companion object {
-        const val TAG = "EzerAssistant"
-        
-        const val WAIT_MS = 2_500L
-        const val READ_MS = 2_500L
+    companion object {
+        /** In the arguments of the session: the phrase was heard, so it listens at once. */
+        const val EXTRA_LISTEN = "com.shlok.ezer.assist.LISTEN"
+
+        private const val TAG = "EzerAssistant"
+        private const val WAIT_MS = 2_500L
+        private const val READ_MS = 2_500L
     }
 }

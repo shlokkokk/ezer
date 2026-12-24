@@ -33,6 +33,12 @@ class WakePhraseTest {
         assertFalse(WakePhrase.usable(""))
     }
 
+    @Test fun anEmojiIsNeverLeftOutInSilence() {
+        assertEquals(WakePhrase.Quality.Letters, WakePhrase.quality("Hey 🦊"))
+        assertEquals("Nova", WakePhrase.words("Nova 👩‍🚀"))
+        assertEquals("Zoë's", WakePhrase.words("Zoë's"))
+    }
+
     /** The answers of the real model to made-up voices. */
     @Test fun aVoiceIsLearnedAndACoughIsNot() {
         assertEquals("▁HE Y ▁AS ▁HER", WakePhrase.taught("Hey Ezer", listOf("▁HE", "Y", "▁AS", "▁HER")))

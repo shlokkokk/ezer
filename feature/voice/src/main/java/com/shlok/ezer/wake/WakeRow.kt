@@ -17,7 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -33,6 +32,7 @@ import com.shlok.ezer.assistant.AssistantRole
 import com.shlok.ezer.core.voice.WakePhrase
 import com.shlok.ezer.core.voice.WakeState
 import com.shlok.ezer.core.voice.WakeWhen
+import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.settings.WakePrefs
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.voice
@@ -48,9 +48,8 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.voice.wake.WakeEar
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 
 /** The wake-up phrase among the settings of the assistant. Only the app that is the assistant may listen all the time. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -86,7 +85,7 @@ fun WakeRow() {
             },
             onPhrase = prefs::setPhrase,
             learn = {
-                val heard = withContext(Dispatchers.IO) { WakeEar(context.applicationContext).learn() }
+                val heard = listenOnce(WakeEar(context.applicationContext))
                 heard?.let { WakePhrase.taught(prefs.phrase(), it) }?.also(prefs::teach) != null
             },
         )
@@ -129,26 +128,31 @@ internal fun WakeContent(choice: WakeWhen, phrase: String, own: Boolean, state: 
     }
 }
 
+private suspend fun listenOnce(ear: WakeEar): List<String>? = suspendCancellableCoroutine { waiting ->
+    waiting.invokeOnCancellation { ear.stop() }
+    Thread({ waiting.resume(runCatching { ear.learn() }.onFailure { EzerLog.w("WakeRow", "listening once failed", it) }.getOrNull()) }, "ezer-wake-learn").start()
+}
+
 /** The user says the phrase three times, and Ezer keeps how it sounds. */
 @Composable
 private fun WakeLearn(phrase: String, learn: suspend () -> Boolean) {
-    val scope = rememberCoroutineScope()
     var done by remember(phrase) { mutableIntStateOf(0) }
     var hears by remember(phrase) { mutableStateOf(false) }
     var missed by remember(phrase) { mutableStateOf(false) }
+    // Ends with the page and with another phrase, and the microphone with it.
+    LaunchedEffect(phrase, hears) {
+        if (!hears) return@LaunchedEffect
+        while (done < TESTS && !missed) if (learn()) done++ else missed = true
+        hears = false
+    }
     ListRow(
         EzerIcons.Wave, if (hears) S.voice.wakeLearnNow(phrase = phrase) else if (done >= TESTS) S.voice.wakeLearnDone else S.voice.wakeLearn,
         subtitle = if (missed) S.voice.wakeLearnAgain else if (hears || done in 1 until TESTS) S.voice.wakeLearnCount(times = done, of = TESTS) else S.voice.wakeLearnSub,
         onClick = {
-            if (!hears) scope.launch {
-                hears = true
-                missed = false
+            if (!hears) {
                 if (done >= TESTS) done = 0
-                try {
-                    while (done < TESTS && !missed) if (learn()) done++ else missed = true
-                } finally {
-                    hears = false
-                }
+                missed = false
+                hears = true
             }
         },
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("wake-learn"),
@@ -163,7 +167,7 @@ private fun WakeTest(phrase: String) {
     ListRow(
         EzerIcons.Mic, if (times >= TESTS) S.voice.wakeTestDone else S.voice.wakeTest(phrase = phrase),
         subtitle = S.voice.wakeTestCount(times = times.coerceAtMost(TESTS), of = TESTS),
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("wake-test"),
+        modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }.testTag("wake-test"),
     )
 }
 

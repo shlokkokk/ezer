@@ -20,10 +20,17 @@ object WakePhrase {
             text.isBlank() -> Quality.Empty
             text.trim().length > MAX_LENGTH -> Quality.Long
             // Digits and other scripts would be left out, and Ezer would listen for something else than the user reads.
-            fold(text).any { it.isLetterOrDigit() && it.uppercaseChar() !in 'A'..'Z' } || letters < 2 -> Quality.Letters
+            words(text) != text || fold(text).any { it.isLetterOrDigit() && it.uppercaseChar() !in 'A'..'Z' } || letters < 2 -> Quality.Letters
             letters < SHORT || sounds(words) < 3 -> Quality.Short
             else -> Quality.Good
         }
+    }
+
+    /** Without emoji and other signs nobody can say: "Nova 🦊" is said as "Nova". */
+    fun words(text: String): String {
+        val signs = text.codePoints().toArray().filter { Character.getType(it).toByte() in SIGNS || it in JOINERS }.toSet()
+        if (signs.isEmpty()) return text
+        return buildString { text.codePoints().forEach { if (it !in signs) appendCodePoint(it) } }.trim()
     }
 
     fun usable(text: String): Boolean = quality(text) in setOf(Quality.Good, Quality.Short)
@@ -84,6 +91,8 @@ object WakePhrase {
     private fun spoken(words: String): List<String> =
         listOf(words) + (SAID[words.substringAfterLast(' ')]?.map { words.substringBeforeLast(' ', "").let { w -> if (w.isEmpty()) it else "$w $it" } }.orEmpty())
 
+    private val SIGNS = setOf(Character.OTHER_SYMBOL, Character.MODIFIER_SYMBOL, Character.SURROGATE, Character.UNASSIGNED)
+    private val JOINERS = setOf(0x200D, 0xFE0F, 0x20E3)
     private const val START = '▁'
     private const val SHORT = 5
     private const val STRANGE = 0.6

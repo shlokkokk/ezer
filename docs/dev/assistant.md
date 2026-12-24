@@ -42,7 +42,7 @@ At the bottom of the floating capsule settings page is a "Set as default digital
 Off by default. The row is below "Default digital assistant", because Android lets only the assistant start a microphone service from the background.
 
 - **Settings** (`WakePrefs`): the words, and when to listen (while the app is open, while charging, always). Without words of their own the phrase is "Hey" and the name of the assistant. The two settings are separate.
-- **Rules** (`WakeRules` in `core/voice`): the one place that decides. It pauses while the phone is locked, in calls, while anything else records, while Ezer reads something aloud, in the battery saver (unless charging) and when the phone is warm.
+- **Rules** (`WakeRules` in `core/src/main/kotlin/com/shlok/ezer/core/voice`): the one place that decides. It pauses while the phone is locked, in calls, while anything else records, while Ezer reads something aloud, in the battery saver (unless charging) and when the phone is warm.
 - **Listening** (`WakeEar`): a small sherpa-onnx keyword model (GigaSpeech, 3.3M parameters, about 5 MB, in `voice/src/main/assets/wake/`). `WakePhrase` cuts any English words into the pieces that model knows, so a new phrase needs no training. `SoundGate` keeps the model asleep in a quiet room.
 - **Your voice** (`WakeEar.learn`): the same model writes down what it hears when the user says the phrase three times ("hey as her" for "Hey Ezer"), and Ezer listens for that too. Only those letters are saved, no sound. `WakePhrase.taught` refuses coughs and other words.
 - **Privacy**: sound stays in memory for about a second and is never written down or sent before the phrase is heard. Android shows the microphone dot the whole time.
