@@ -78,6 +78,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import com.shlok.ezer.ui.theme.EzerColors
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerMotion
@@ -466,8 +467,10 @@ fun RowChevron() {
     DirectionalIcon(
         EzerIcons.Chevron, null,
         Modifier.layout { m, c ->
-            val p = m.measure(c)
-            val tuck = ChevronTuck.roundToPx().coerceAtMost(p.width)
+            // The row offers only the tucked width, so the icon needs that much more to keep its size.
+            val room = ChevronTuck.roundToPx()
+            val p = m.measure(c.offset(horizontal = room))
+            val tuck = room.coerceAtMost(p.width)
             layout(p.width - tuck, p.height) { p.placeRelative(-tuck, 0) }
         }.size(EzerSize.SmallIcon),
         tint = EzerTheme.colors.ink3.copy(alpha = 0.6f),

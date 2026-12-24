@@ -40,7 +40,7 @@ class ScreenTestsPlugin : Plugin<Project> {
             dependsOn(syncRuntime)
             val record = providers.gradleProperty("recordUiSnapshots").isPresent
             val snapshots = layout.projectDirectory.dir("src/testDebug/snapshots")
-            inputs.dir(snapshots).withPropertyName("uiSnapshots").withPathSensitivity(PathSensitivity.RELATIVE).optional()
+            inputs.files(snapshots).withPropertyName("uiSnapshots").withPathSensitivity(PathSensitivity.RELATIVE)
             inputs.property("recordUiSnapshots", record)
             systemProperty("robolectric.offline", "true")
             systemProperty("robolectric.dependency.dir", layout.buildDirectory.dir("robolectric").get().asFile.path)
