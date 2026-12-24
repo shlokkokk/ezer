@@ -43,7 +43,10 @@ class CallTemplateStore internal constructor(
     private val failed = MutableStateFlow(false)
     
     val loadFailed = failed.asStateFlow()
-    private var loaded = false
+    private val read = MutableStateFlow(false)
+    /** False until the first read has worked: until then an empty list means nothing. */
+    val ready = read.asStateFlow()
+    private var loaded by read::value
 
     @Synchronized fun load(): Boolean {
         if (loaded) return true

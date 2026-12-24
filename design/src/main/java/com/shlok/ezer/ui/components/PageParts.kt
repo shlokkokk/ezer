@@ -1,5 +1,14 @@
 package com.shlok.ezer.ui.components
 
+import kotlinx.coroutines.delay
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.alpha
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.background
@@ -110,15 +119,34 @@ fun SearchField(
 }
 
 @Composable
-fun EmptyNote(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier.noteBox(), style = EzerType.Body, color = EzerTheme.colors.ink3, textAlign = TextAlign.Center)
+fun EmptyNote(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null) {
+    val c = EzerTheme.colors
+    Column(modifier.noteBox(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        if (icon != null) NoteIcon(icon, TileTone.Neutral)
+        Text(text, style = EzerType.Body, color = c.ink3, textAlign = TextAlign.Center)
+    }
 }
+
+@Composable
+private fun NoteIcon(icon: ImageVector, tone: TileTone) {
+    val c = EzerTheme.colors
+    val (back, front) = if (tone == TileTone.Neutral) c.fill to c.ink3 else tone.colors(c)
+    Box(Modifier.size(56.dp).background(back, CircleShape), contentAlignment = Alignment.Center) {
+        Icon(icon, null, Modifier.size(24.dp), tint = front)
+    }
+}
+
+/** A read that is done before this many milliseconds shows no loader at all. */
+const val LOADER_DELAY_MS = 150L
 
 @Composable
 fun LoadingNote(text: String = S.design.loading, modifier: Modifier = Modifier) {
     val c = EzerTheme.colors
+    var late by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { delay(LOADER_DELAY_MS); late = true }
+    // The place is kept from the start, so nothing jumps when the loader appears.
     Column(
-        modifier.noteBox().semantics(mergeDescendants = true) {},
+        modifier.noteBox().alpha(if (late) 1f else 0f).semantics(mergeDescendants = true) {},
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -138,12 +166,10 @@ fun ErrorNote(
     Column(
         modifier.noteBox(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(EzerIcons.Exclaim, null, Modifier.size(16.dp), tint = c.bad)
-            Text(text, Modifier.weight(1f, fill = false), style = EzerType.Body, color = c.ink2, textAlign = TextAlign.Center)
-        }
+        NoteIcon(EzerIcons.Exclaim, TileTone.Bad)
+        Text(text, style = EzerType.Body, color = c.ink2, textAlign = TextAlign.Center)
         if (onRetry != null) EzerButton(retryLabel, onRetry, size = ButtonSize.Small, kind = ButtonKind.Tonal)
     }
 }

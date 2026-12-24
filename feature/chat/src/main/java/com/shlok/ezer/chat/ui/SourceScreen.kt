@@ -1,5 +1,7 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.components.rememberLoaded
+import com.shlok.ezer.ui.components.LoadedContent
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.graphics.Color
@@ -56,13 +58,13 @@ import com.shlok.ezer.strings.chat
 @Composable
 fun SourceScreen(vm: SourceViewModel, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
-    val ui by produceState<SourceUi?>(null, vm) { value = withContext(Dispatchers.IO) { vm.load() } }
+    val loaded = rememberLoaded(vm) { vm.load() }
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val c = EzerTheme.colors
     PageBackground {
         Column(Modifier.fillMaxSize()) {
             TopBar(S.chat.sourceLabel, left = EzerIcons.Back, leftLabel = S.design.back, onLeft = onBack)
-            ui?.let { source ->
+            LoadedContent(loaded) { source ->
                 LazyColumn(
                     Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 8.dp, bottom = bottom + 16.dp),

@@ -313,14 +313,15 @@ fun ChatWithDrawer(
                 .clearAndSetSemantics {},
             drawerContent = {
                 val readHistory by rememberUpdatedState(conversations)
-                val history by produceState(emptyList<ConversationSummary>(), open, revision) {
+                val history by produceState<List<ConversationSummary>?>(null, open, revision) {
                     value = withContext(Dispatchers.IO) { readHistory() }
                 }
                 val drafts by vm.draftConversations.collectAsStateWithLifecycle()
-                val cached by produceState(emptyList<ConversationSummary>(), history, drafts, revision) {
-                    value = withContext(Dispatchers.IO) { vm.withDrafts(history) }
+                val cached by produceState<List<ConversationSummary>?>(null, history, drafts, revision) {
+                    val read = history ?: return@produceState
+                    value = withContext(Dispatchers.IO) { vm.withDrafts(read) }
                 }
-                val all = remember(open, cached) { if (open) cached else emptyList() }
+                val all = remember(open, cached) { if (open) cached.orEmpty() else emptyList() }
                 val readTitle by rememberUpdatedState(conversationTitle)
                 val stored by produceState<String?>(null, open, revision, ui.conversationId) {
                     val id = ui.conversationId
@@ -400,7 +401,7 @@ fun ChatWithDrawer(
                     exitSelection()
                 }
                 ChatDrawer(
-                    check, sections,
+                    check, sections, noChats = open && cached?.isEmpty() == true && !running && others.isEmpty(),
                     modifier = (if (permanent) Modifier else Modifier.width(drawerWidth)).onSizeChanged { drawerWidthPx = it.width }.offset {
                         IntOffset(-(drawerWidthPx * pulled() * backProgress.value).roundToInt(), 0)
                     },

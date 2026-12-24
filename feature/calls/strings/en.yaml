@@ -223,6 +223,8 @@ call_templates_intro:
   text: "Save the kinds of calls you make often. On the call page, pick one to fill in the goal, then adjust it for this call. You can also ask Ezer to call with a template by name."
 call_templates_add:
   text: "New template"
+call_templates_empty:
+  text: "No templates yet. Save a call you make often, and start it with one tap."
 call_templates_edit:
   text: "Edit template"
 call_templates_name:

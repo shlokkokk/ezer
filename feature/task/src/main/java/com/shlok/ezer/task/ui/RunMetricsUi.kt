@@ -1,5 +1,9 @@
 package com.shlok.ezer.task.ui
 
+import com.shlok.ezer.ui.theme.EzerIcons
+import com.shlok.ezer.ui.components.rememberLoaded
+import com.shlok.ezer.ui.components.LoadedContent
+import com.shlok.ezer.ui.components.Loaded
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -13,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -40,8 +43,6 @@ import com.shlok.ezer.ui.components.SegmentedControl
 import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.util.Locale
 import kotlin.math.roundToLong
 import com.shlok.ezer.i18n.TokenFormat
@@ -148,7 +149,8 @@ fun RunMetricsSummary(m: RunMetrics) {
 fun RunStatsScreen(store: RunMetricsStore, onBack: () -> Unit) {
     val context = LocalContext.current
     var range by rememberSaveable { mutableIntStateOf(1) }
-    val all by produceState<List<RunMetrics>?>(null, store) { value = withContext(Dispatchers.IO) { store.all() } }
+    val read = rememberLoaded(store) { store.all() }
+    val all = read.value
     val picked = remember(all, range) { all?.let { list -> RunMetricsCopy.RANGES[range]?.let { list.takeLast(it) } ?: list } }
     val stats = remember(picked) { picked?.takeIf { it.isNotEmpty() }?.let(RunStats::of) }
     RunStatsContent(
@@ -156,7 +158,7 @@ fun RunStatsScreen(store: RunMetricsStore, onBack: () -> Unit) {
         onCopy = { picked?.let { copyJson(context, it) } },
         onShare = { picked?.let { shareJson(context, it) } },
         onBack = onBack,
-        loaded = all != null,
+        loaded = read,
     )
 }
 
@@ -168,13 +170,13 @@ fun RunStatsContent(
     onCopy: () -> Unit,
     onShare: () -> Unit,
     onBack: () -> Unit,
-    loaded: Boolean = true,
+    loaded: Loaded<*>? = null,
 ) {
     PageScaffold(RunMetricsCopy.STATS_TITLE, onBack) {
         SegmentedControl(RunMetricsCopy.RANGE_LABELS, range, onRange, tags = RunMetricsCopy.RANGES.map { "run-stats-range-${it ?: "all"}" })
-        if (!loaded) return@PageScaffold
+        if (loaded != null && loaded.value == null) return@PageScaffold LoadedContent(loaded) {}
         if (stats == null) {
-            EmptyNote(RunMetricsCopy.STATS_EMPTY, Modifier.padding(top = 48.dp))
+            EmptyNote(RunMetricsCopy.STATS_EMPTY, Modifier.padding(top = 48.dp), EzerIcons.Clock)
             return@PageScaffold
         }
         GroupLabel(S.task.metricsOverview)

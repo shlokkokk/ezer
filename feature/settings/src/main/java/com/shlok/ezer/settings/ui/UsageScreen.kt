@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.ui.components.LoadingNote
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -272,7 +273,7 @@ fun UsageContent(
             UsagePreset.entries.map { it.label }, preset.ordinal, { onPreset(UsagePreset.entries[it]) },
             tags = UsagePreset.entries.map { "usage-range-${it.name}" },
         )
-        if (report == null) return@PageScaffold
+        if (report == null) return@PageScaffold LoadingNote()
         Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp), horizontalArrangement = Arrangement.Center) {
             Text(UsageCopy.rangeText(report.range, today), style = EzerType.Hint, color = c.ink3)
             if (preset == UsagePreset.Custom) {

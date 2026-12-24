@@ -1,5 +1,6 @@
 package com.shlok.ezer.task.ui
 
+import com.shlok.ezer.ui.components.LoadingNote
 import androidx.compose.ui.platform.LocalContext
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -152,8 +153,8 @@ fun RunTimelineScreen(
         Column(Modifier.fillMaxSize()) {
             TopBar(S.task.timelineTitle, left = EzerIcons.Back, leftLabel = S.design.back, onLeft = onBack)
             when (val u = ui) {
-                TimelineUi.Loading -> Unit
-                TimelineUi.Expired -> EmptyNote(TimelineUi.EXPIRED_TEXT, Modifier.padding(top = 80.dp))
+                TimelineUi.Loading -> LoadingNote()
+                TimelineUi.Expired -> EmptyNote(TimelineUi.EXPIRED_TEXT, Modifier.padding(top = 80.dp), EzerIcons.Clock)
                 is TimelineUi.Ready -> LazyColumn(
                     Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 8.dp, bottom = bottom + 16.dp),

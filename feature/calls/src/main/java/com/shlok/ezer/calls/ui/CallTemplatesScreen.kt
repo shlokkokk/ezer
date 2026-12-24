@@ -1,5 +1,8 @@
 package com.shlok.ezer.calls.ui
 
+import com.shlok.ezer.ui.components.ErrorNote
+import com.shlok.ezer.ui.components.EmptyNote
+import com.shlok.ezer.ui.components.LoadingNote
 import com.shlok.ezer.ui.components.rememberLeave
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -133,6 +136,7 @@ private fun TemplateReplaceDialog(t: CallTemplate, draft: CallTaskDraft, onConfi
 @Composable
 internal fun CallTemplatesScreen(store: CallTemplateStore, onBack: () -> Unit) {
     val templates by store.items.collectAsStateWithLifecycle()
+    val ready by store.ready.collectAsStateWithLifecycle()
     val loadFailed by store.loadFailed.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var draft by remember { mutableStateOf<CallTemplate?>(null) }
@@ -154,10 +158,15 @@ internal fun CallTemplatesScreen(store: CallTemplateStore, onBack: () -> Unit) {
 
     PageScaffold(S.calls.callTemplatesTitle, onBack, Modifier.testTag("call-templates").imePadding()) {
         PageIntro(S.calls.callTemplatesIntro)
-        if (loadFailed) NoticeBanner(S.calls.callTemplatesLoadFailed, Modifier.padding(bottom = 12.dp))
+        if (loadFailed) ErrorNote(S.calls.callTemplatesLoadFailed, onRetry = { scope.launch(Dispatchers.IO) { store.load() } })
         EzerButton(S.calls.callTemplatesAdd, { editorError = null; draft = CallTemplate("", "", "") },
             Modifier.fillMaxWidth().padding(bottom = 12.dp).testTag("call-template-add"),
             enabled = !loadFailed && templates.size < CallTemplateStore.MAX_TEMPLATES)
+        when {
+            loadFailed || templates.isNotEmpty() -> Unit
+            !ready -> LoadingNote()
+            else -> EmptyNote(S.calls.callTemplatesEmpty, icon = EzerIcons.Doc)
+        }
         if (templates.isNotEmpty()) GroupCard(Modifier.testTag("call-template-list")) {
             templates.forEachIndexed { i, t ->
                 key(t.id) {
