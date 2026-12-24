@@ -251,7 +251,7 @@ In `:platform` (`platform/…`):
 | `diag/` | Logs, crash records and startup times |
 | `download/` | The generic verified downloader (`VerifiedDownload`) and download address allowlist (`DownloadUrls`), shared by app updates and offline voice packs |
 | `i18n/` | UI language and text |
-| `strings/` | The texts of modules that have a `strings/en.yaml`: `Strings` holds the language of right now, English is part of the code. The build makes `S.<module>.<text>` out of the file (`GenerateStrings` in `build-logic`) |
+| `strings/` | The texts of modules that have a `strings/en.yaml`: `Strings` holds the language of right now, English is part of the code. The build makes `S.<module>.<text>` out of the file (the task `generateStrings`, in `build-logic/`) |
 
 `ui/` holds only globally shared pieces: `MainActivity`, `Navigation`, `components/`, `theme/`, `viewer/`, `terminal/` (terminal page) and Markdown rendering.
 The top-level `EzerApp` is only a container: it creates one instance of each service shared in the process. Assembly of the chat page `ChatViewModel` is in `chat/ChatAssembly.kt`, audio, video, read aloud and video covers played locally in chat are in `media/ChatMedia.kt`, and cleanup of leftovers from the previous process and one-time housekeeping at startup are a list in `StartupChores.kt`, each running separately in the background so one failure does not affect the others.

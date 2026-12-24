@@ -49,7 +49,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.shlok.ezer.feature.about.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.about.ReleaseInfo
 import com.shlok.ezer.ui.components.GlassBackdrop
@@ -59,6 +58,8 @@ import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerShapes
 import kotlinx.coroutines.delay
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.about
 
 @Composable
 fun BoxScope.UpdateReadyCapsule(
@@ -119,14 +120,14 @@ fun BoxScope.UpdateReadyCapsule(
                     Icon(EzerIcons.Check, null, Modifier.size(14.dp), tint = success)
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.about_auto_update_ready, release.version), color = UpdateGlassInk,
+                    Text(S.about.autoUpdateReady(version = release.version), color = UpdateGlassInk,
                         style = EzerType.Hint.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(stringResource(R.string.about_update_install), color = UpdateGlassSecondaryInk,
+                    Text(S.about.updateInstall, color = UpdateGlassSecondaryInk,
                         style = EzerType.Micro, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             UpdateGlassClose(
-                label = stringResource(R.string.about_auto_update_disable),
+                label = S.about.autoUpdateDisable,
                 onClick = { confirmDisable = true },
                 modifier = Modifier.align(Alignment.Top),
             )
@@ -136,7 +137,7 @@ fun BoxScope.UpdateReadyCapsule(
     if (confirmDisable) {
         val close = { confirmDisable = false }
         val dialog = UpdateGlassMaterial.Confirmation
-        val title = stringResource(R.string.about_auto_update_confirm_title)
+        val title = S.about.autoUpdateConfirmTitle
         BackHandler(onBack = close)
         Box(Modifier.matchParentSize().testTag("update-glass-confirmation"), contentAlignment = Alignment.Center) {
             Box(Modifier.matchParentSize().background(UpdateGlassScrim.copy(alpha = dialog.scrim))
@@ -147,13 +148,13 @@ fun BoxScope.UpdateReadyCapsule(
             ) {
                 Column(Modifier.fillMaxSize().padding(start = 14.dp, end = 14.dp, top = 15.dp, bottom = 12.dp)) {
                     Text(title, Modifier.padding(end = 21.dp), color = UpdateGlassInk, style = EzerType.Title, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(stringResource(R.string.about_auto_update_confirm_detail, release.version),
+                    Text(S.about.autoUpdateConfirmDetail(version = release.version),
                         Modifier.weight(1f).padding(top = 7.dp), color = UpdateGlassSecondaryInk,
                         style = EzerType.Micro, overflow = TextOverflow.Ellipsis)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        UpdateGlassAction(stringResource(R.string.about_auto_update_now), primary = true,
+                        UpdateGlassAction(S.about.autoUpdateNow, primary = true,
                             onClick = { close(); onInstall() }, modifier = Modifier.weight(1f))
-                        UpdateGlassAction(stringResource(R.string.about_auto_update_disable), primary = false,
+                        UpdateGlassAction(S.about.autoUpdateDisable, primary = false,
                             onClick = { close(); onDisable() }, modifier = Modifier.weight(1f))
                     }
                 }

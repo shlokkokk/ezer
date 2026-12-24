@@ -1,64 +1,65 @@
 package com.shlok.ezer.about.ui
 
-import com.shlok.ezer.feature.about.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.about.CheckStatus
 import com.shlok.ezer.platform.EzerLinks
 import com.shlok.ezer.about.UpdateState
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.about
 
 object AboutCopy {
     val TITLE: String get() = tr(DesignR.string.settings_about)
-    val TAGLINE: String get() = tr(R.string.about_tagline)
+    val TAGLINE: String get() = S.about.tagline
     const val BETA = "Beta"
 
     val CHECK: String get() = tr(DesignR.string.about_check)
-    val UP_TO_DATE: String get() = tr(R.string.about_up_to_date)
-    val UP_TO_DATE_TOAST: String get() = tr(R.string.about_up_to_date_toast)
-    val OFFLINE: String get() = tr(R.string.about_offline)
-    val OFFLINE_TOAST: String get() = tr(R.string.about_offline_toast)
-    val CHANGELOG: String get() = tr(R.string.about_changelog)
-    val CHANGELOG_EMPTY: String get() = tr(R.string.about_changelog_empty)
-    val CHANGELOG_ALL: String get() = tr(R.string.about_changelog_all)
+    val UP_TO_DATE: String get() = S.about.upToDate
+    val UP_TO_DATE_TOAST: String get() = S.about.upToDateToast
+    val OFFLINE: String get() = S.about.offline
+    val OFFLINE_TOAST: String get() = S.about.offlineToast
+    val CHANGELOG: String get() = S.about.changelog
+    val CHANGELOG_EMPTY: String get() = S.about.changelogEmpty
+    val CHANGELOG_ALL: String get() = S.about.changelogAll
 
-    val FEEDBACK: String get() = tr(R.string.about_feedback)
-    val FEEDBACK_SHEET_SUB: String get() = tr(R.string.about_feedback_sheet_sub)
-    val FEEDBACK_GITHUB: String get() = tr(R.string.about_feedback_github)
-    val FEEDBACK_GITHUB_SUB: String get() = tr(R.string.about_feedback_github_sub)
+    val FEEDBACK: String get() = S.about.feedback
+    val FEEDBACK_SHEET_SUB: String get() = S.about.feedbackSheetSub
+    val FEEDBACK_GITHUB: String get() = S.about.feedbackGithub
+    val FEEDBACK_GITHUB_SUB: String get() = S.about.feedbackGithubSub
 
 
-    val FOLLOW: String get() = tr(R.string.about_follow)
+    val FOLLOW: String get() = S.about.follow
 
     val DIAGNOSTICS: String get() = tr(DesignR.string.diagnostics_copy)
-    val DIAGNOSTICS_SUB: String get() = tr(R.string.diagnostics_copy_sub)
-    val DIAGNOSTICS_TITLE: String get() = tr(R.string.diagnostics_title)
-    val DIAGNOSTICS_NOTE: String get() = tr(R.string.diagnostics_note)
-    val DIAGNOSTICS_COPY: String get() = tr(R.string.diagnostics_copy_button)
-    val DIAGNOSTICS_SHARE: String get() = tr(R.string.diagnostics_share)
+    val DIAGNOSTICS_SUB: String get() = S.about.diagnosticsCopySub
+    val DIAGNOSTICS_TITLE: String get() = S.about.diagnosticsTitle
+    val DIAGNOSTICS_NOTE: String get() = S.about.diagnosticsNote
+    val DIAGNOSTICS_COPY: String get() = S.about.diagnosticsCopyButton
+    val DIAGNOSTICS_SHARE: String get() = S.about.diagnosticsShare
     val DIAGNOSTICS_COPIED: String get() = tr(DesignR.string.diagnostics_copied)
-    val DIAGNOSTICS_LOADING: String get() = tr(R.string.diagnostics_loading)
+    val DIAGNOSTICS_LOADING: String get() = S.about.diagnosticsLoading
 
-    val REPO: String get() = tr(R.string.about_repo)
-    val GUIDE: String get() = tr(R.string.about_guide)
+    val REPO: String get() = S.about.repo
+    val GUIDE: String get() = S.about.guide
 
-    val DATA_NOTE: String get() = tr(R.string.about_data_note)
-    val LICENSE_LINK: String get() = tr(R.string.about_license_link)
-    val AUTHOR: String get() = tr(R.string.about_author)
-    val LICENSE_TITLE: String get() = tr(R.string.about_license_title)
+    val DATA_NOTE: String get() = S.about.dataNote
+    val LICENSE_LINK: String get() = S.about.licenseLink
+    val AUTHOR: String get() = S.about.author
+    val LICENSE_TITLE: String get() = S.about.licenseTitle
 
-    val UPDATE_DOWNLOAD: String get() = tr(R.string.about_update_download)
-    val UPDATE_LATER: String get() = tr(R.string.about_update_later)
+    val UPDATE_DOWNLOAD: String get() = S.about.updateDownload
+    val UPDATE_LATER: String get() = S.about.updateLater
 
-    fun version(versionName: String): String = tr(R.string.about_version, versionName)
+    fun version(versionName: String): String = S.about.version(version = versionName)
 
-    fun buildLabel(build: String): String = tr(R.string.about_build, build)
+    fun buildLabel(build: String): String = S.about.build(build = build)
 
-    fun available(version: String): String = tr(R.string.about_available, version)
-    fun updateTitle(version: String): String = tr(R.string.about_update_title, version)
+    fun available(version: String): String = S.about.available(version = version)
+    fun updateTitle(version: String): String = S.about.updateTitle(version = version)
 
     
     fun updateSub(current: String, beta: Boolean, date: String?): String =
-        tr(R.string.about_current, current + if (beta) " $BETA" else "") + (date?.let { tr(R.string.about_released_on, it) } ?: "")
+        S.about.current(version = current + if (beta) " $BETA" else "") + (date?.let { S.about.releasedOn(date = it) } ?: "")
 
     
     data class CheckValue(val text: String?, val dot: Boolean = false, val spinner: Boolean = false, val highlight: Boolean = false)

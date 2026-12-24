@@ -4,6 +4,7 @@ about -> diag
 about -> download
 about -> i18n
 about -> platform
+about -> strings
 about -> ui
 assist -> assistant
 assist -> platform

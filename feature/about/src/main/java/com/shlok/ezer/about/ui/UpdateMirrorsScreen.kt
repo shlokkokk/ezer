@@ -33,7 +33,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import com.shlok.ezer.feature.about.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.download.UpdateMirror
 import com.shlok.ezer.download.UpdateMirrorError
@@ -60,6 +59,8 @@ import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.about
 
 @Composable
 fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
@@ -69,7 +70,7 @@ fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
         ready = true
     }
     if (!ready) {
-        PageScaffold(stringResource(R.string.about_mirror_sources), onBack) {
+        PageScaffold(S.about.mirrorSources, onBack) {
             CircularProgressIndicator(Modifier.padding(16.dp).size(24.dp), color = EzerTheme.colors.accent)
         }
         return
@@ -96,14 +97,14 @@ fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
     )
 
     PageScaffold(
-        stringResource(R.string.about_mirror_sources), onBack, scrollState = scroll,
+        S.about.mirrorSources, onBack, scrollState = scroll,
         viewportModifier = Modifier.onGloballyPositioned { reorder.viewport = it.boundsInWindow() },
     ) {
         GroupCard {
             ListRow(
                 EzerIcons.Globe,
-                stringResource(R.string.about_mirror_download),
-                stringResource(R.string.about_mirror_download_detail),
+                S.about.mirrorDownload,
+                S.about.mirrorDownloadDetail,
                 first = true,
                 onClick = if (unreadable) null else ({ scope.launch { actionError = withContext(Dispatchers.IO) { store.setEnabled(!enabled) } } }),
             ) {
@@ -118,19 +119,19 @@ fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
         }
 
         if (unreadable) {
-            FooterNote(stringResource(R.string.about_mirrors_unreadable), color = c.bad)
+            FooterNote(S.about.mirrorsUnreadable, color = c.bad)
             EzerButton(
-                stringResource(R.string.about_mirrors_reset), { resetting = true },
+                S.about.mirrorsReset, { resetting = true },
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp), kind = ButtonKind.Tonal,
             )
         } else {
-            GroupLabel(stringResource(R.string.about_mirrors_intro))
+            GroupLabel(S.about.mirrorsIntro)
             GroupCard {
                 if (mirrors.isEmpty()) {
                     ListRow(
                         null,
-                        stringResource(R.string.about_mirrors_empty),
-                        stringResource(R.string.about_mirrors_empty_sub),
+                        S.about.mirrorsEmpty,
+                        S.about.mirrorsEmptySub,
                         first = true,
                     )
                 } else {
@@ -148,17 +149,17 @@ fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
                         }
                     }
                 }
-                ListRow(null, stringResource(R.string.about_mirrors_official), first = false) {
-                    RowValue(stringResource(R.string.about_mirrors_last))
+                ListRow(null, S.about.mirrorsOfficial, first = false) {
+                    RowValue(S.about.mirrorsLast)
                 }
                 ListRow(
-                    null, stringResource(R.string.about_mirrors_add),
+                    null, S.about.mirrorsAdd,
                     first = false, onClick = { if (!reorder.busy) adding = true },
                 ) { RowChevron() }
             }
             actionError?.let { FooterNote(mirrorError(it), color = c.bad) }
             GroupCard(Modifier.padding(top = 12.dp)) {
-                ListRow(null, stringResource(R.string.about_mirrors_reset), first = true, onClick = { resetting = true })
+                ListRow(null, S.about.mirrorsReset, first = true, onClick = { resetting = true })
             }
         }
     }
@@ -168,15 +169,15 @@ fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
     deleting?.let { mirror ->
         EzerDialog(
             onDismissRequest = { deleting = null },
-            title = { Text(stringResource(R.string.about_mirrors_delete_title)) },
-            text = { Text(stringResource(R.string.about_mirrors_delete_body)) },
+            title = { Text(S.about.mirrorsDeleteTitle) },
+            text = { Text(S.about.mirrorsDeleteBody) },
             confirmButton = {
                 TextButton({
                     scope.launch {
                         val error = withContext(Dispatchers.IO) { store.delete(mirror.id) }
                         if (error == null) deleting = null else actionError = error
                     }
-                }, Modifier.testTag("mirror-delete")) { Text(stringResource(R.string.about_mirrors_delete)) }
+                }, Modifier.testTag("mirror-delete")) { Text(S.about.mirrorsDelete) }
             },
             dismissButton = { TextButton({ deleting = null }) { Text(stringResource(DesignR.string.cancel)) } },
         )
@@ -184,15 +185,15 @@ fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
     if (resetting) {
         EzerDialog(
             onDismissRequest = { resetting = false },
-            title = { Text(stringResource(R.string.about_mirrors_reset_title)) },
-            text = { Text(stringResource(R.string.about_mirrors_reset_body)) },
+            title = { Text(S.about.mirrorsResetTitle) },
+            text = { Text(S.about.mirrorsResetBody) },
             confirmButton = {
                 TextButton({
                     scope.launch {
                         val error = withContext(Dispatchers.IO) { store.resetDefaults() }
                         if (error == null) { resetting = false; actionError = null } else actionError = error
                     }
-                }, Modifier.testTag("mirrors-reset")) { Text(stringResource(R.string.about_mirrors_reset)) }
+                }, Modifier.testTag("mirrors-reset")) { Text(S.about.mirrorsReset) }
             },
             dismissButton = { TextButton({ resetting = false }) { Text(stringResource(DesignR.string.cancel)) } },
         )
@@ -238,19 +239,19 @@ private fun MirrorDialog(store: UpdateMirrorStore, initial: UpdateMirror?, onDis
 
     EzerDialog(
         onDismissRequest = { if (!saving) onDismiss() },
-        title = { Text(stringResource(if (initial == null) R.string.about_mirrors_add else R.string.about_mirrors_edit)) },
+        title = { Text(if (initial == null) S.about.mirrorsAdd else S.about.mirrorsEdit) },
         text = {
             Column {
                 EzerTextField(
                     name, { name = it; error = null },
-                    label = { Text(stringResource(R.string.about_mirrors_name)) },
+                    label = { Text(S.about.mirrorsName) },
                     singleLine = true,
                     enabled = !saving,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 EzerTextField(
                     prefix, { prefix = it; error = null; testResult = null },
-                    label = { Text(stringResource(R.string.about_mirrors_prefix)) },
+                    label = { Text(S.about.mirrorsPrefix) },
                     placeholder = { Text("https://") },
                     singleLine = true,
                     isError = prefix.isNotBlank() && !prefixOk,
@@ -259,7 +260,7 @@ private fun MirrorDialog(store: UpdateMirrorStore, initial: UpdateMirror?, onDis
                 )
                 if (prefix.isNotBlank() && !prefixOk) {
                     Text(
-                        stringResource(R.string.about_mirrors_invalid_prefix),
+                        S.about.mirrorsInvalidPrefix,
                         Modifier.padding(top = 4.dp), style = EzerType.Hint, color = c.bad,
                     )
                 }
@@ -268,11 +269,11 @@ private fun MirrorDialog(store: UpdateMirrorStore, initial: UpdateMirror?, onDis
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextButton({ test() }, enabled = prefixOk && !testing && !saving, modifier = Modifier.testTag("mirror-test")) {
-                        Text(stringResource(if (testing) R.string.about_mirrors_testing else R.string.about_mirrors_test))
+                        Text(if (testing) S.about.mirrorsTesting else S.about.mirrorsTest)
                     }
                     testResult?.let { ok ->
                         Text(
-                            stringResource(if (ok) R.string.about_mirrors_test_ok else R.string.about_mirrors_test_fail),
+                            if (ok) S.about.mirrorsTestOk else S.about.mirrorsTestFail,
                             Modifier.padding(start = 4.dp), style = EzerType.Hint,
                             color = if (ok) c.ok else c.ink3,
                         )
@@ -292,7 +293,7 @@ private fun MirrorDialog(store: UpdateMirrorStore, initial: UpdateMirror?, onDis
 
 @Composable
 private fun DeleteMirrorButton(onClick: () -> Unit) {
-    val label = stringResource(R.string.about_mirrors_delete)
+    val label = S.about.mirrorsDelete
     Box(
         Modifier.size(EzerSize.IconButton).clip(CircleShape).clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -303,10 +304,10 @@ private fun DeleteMirrorButton(onClick: () -> Unit) {
 
 @Composable
 private fun mirrorError(error: UpdateMirrorError): String = when (error) {
-    UpdateMirrorError.InvalidName -> stringResource(R.string.about_mirrors_invalid_name)
-    UpdateMirrorError.InvalidPrefix -> stringResource(R.string.about_mirrors_invalid_prefix)
-    UpdateMirrorError.Duplicate -> stringResource(R.string.about_mirrors_duplicate)
-    UpdateMirrorError.TooMany -> stringResource(R.string.about_mirrors_too_many, UpdateMirrors.MAX)
+    UpdateMirrorError.InvalidName -> S.about.mirrorsInvalidName
+    UpdateMirrorError.InvalidPrefix -> S.about.mirrorsInvalidPrefix
+    UpdateMirrorError.Duplicate -> S.about.mirrorsDuplicate
+    UpdateMirrorError.TooMany -> S.about.mirrorsTooMany(most = UpdateMirrors.MAX)
     UpdateMirrorError.SaveFailed -> stringResource(DesignR.string.about_mirrors_save_failed)
-    UpdateMirrorError.Unreadable -> stringResource(R.string.about_mirrors_unreadable)
+    UpdateMirrorError.Unreadable -> S.about.mirrorsUnreadable
 }

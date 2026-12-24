@@ -23,14 +23,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.shlok.ezer.feature.about.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.EzerButton
@@ -40,6 +38,8 @@ import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.about
 
 @Composable
 fun StarPromptDialog(
@@ -62,23 +62,23 @@ fun StarPromptDialog(
                     painterResource(DesignR.drawable.ezer_launcher_art), contentDescription = null,
                     Modifier.size(60.dp).clip(RoundedCornerShape(17.dp)),
                 )
-                Text(stringResource(R.string.star_title), Modifier.padding(top = 16.dp), style = EzerType.Title, color = c.ink)
+                Text(S.about.starTitle, Modifier.padding(top = 16.dp), style = EzerType.Title, color = c.ink)
                 Text(
-                    stringResource(R.string.star_subtitle), Modifier.padding(top = 6.dp),
+                    S.about.starSubtitle, Modifier.padding(top = 6.dp),
                     style = EzerType.Caption, color = c.ink2, textAlign = TextAlign.Center,
                 )
                 FeatureCard()
                 Text(
-                    stringResource(R.string.star_ask), Modifier.padding(top = 16.dp),
+                    S.about.starAsk, Modifier.padding(top = 16.dp),
                     style = EzerType.Caption, color = c.ink2, textAlign = TextAlign.Center,
                 )
-                GithubStarButton(stringResource(R.string.star_go_github), onGoGitHub, Modifier.padding(top = 18.dp))
+                GithubStarButton(S.about.starGoGithub, onGoGitHub, Modifier.padding(top = 18.dp))
                 EzerButton(
-                    stringResource(R.string.star_done), onStarred,
+                    S.about.starDone, onStarred,
                     Modifier.fillMaxWidth().padding(top = 10.dp), kind = ButtonKind.Tonal,
                 )
                 Text(
-                    stringResource(R.string.star_later),
+                    S.about.starLater,
                     Modifier.fillMaxWidth().padding(top = 12.dp).clip(EzerShapes.Tile).clickable(onClick = onDismiss).padding(vertical = 10.dp),
                     style = EzerType.Caption, color = c.ink3, textAlign = TextAlign.Center,
                 )
@@ -110,25 +110,25 @@ private fun GithubStarButton(text: String, onClick: () -> Unit, modifier: Modifi
 private fun FeatureCard() {
     val c = EzerTheme.colors
     val features = listOf(
-        EzerIcons.TouchControl to R.string.star_feat_app,
-        EzerIcons.Globe to R.string.star_feat_web,
-        EzerIcons.Terminal to R.string.star_feat_code,
-        EzerIcons.Photo to R.string.star_feat_media,
-        EzerIcons.Handset to R.string.star_feat_call,
-        EzerIcons.Data to R.string.star_feat_data,
+        EzerIcons.TouchControl to S.about.starFeatApp,
+        EzerIcons.Globe to S.about.starFeatWeb,
+        EzerIcons.Terminal to S.about.starFeatCode,
+        EzerIcons.Photo to S.about.starFeatMedia,
+        EzerIcons.Handset to S.about.starFeatCall,
+        EzerIcons.Data to S.about.starFeatData,
     )
     Column(
         Modifier.padding(top = 18.dp).fillMaxWidth().background(c.fill, EzerShapes.Card)
             .padding(start = 14.dp, end = 14.dp, top = 16.dp, bottom = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(stringResource(R.string.star_head), style = EzerType.Caption.copy(fontWeight = FontWeight.SemiBold), color = c.ink)
+        Text(S.about.starHead, style = EzerType.Caption.copy(fontWeight = FontWeight.SemiBold), color = c.ink)
         features.chunked(3).forEachIndexed { i, rowItems ->
             Row(Modifier.fillMaxWidth().padding(top = if (i == 0) 14.dp else 16.dp)) {
-                rowItems.forEach { (icon, labelRes) ->
+                rowItems.forEach { (icon, label) ->
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(icon, contentDescription = null, Modifier.size(EzerSize.Icon), tint = c.ink)
-                        Text(stringResource(labelRes), Modifier.padding(top = 8.dp), style = EzerType.Hint, color = c.ink2)
+                        Text(label, Modifier.padding(top = 8.dp), style = EzerType.Hint, color = c.ink2)
                     }
                 }
             }
