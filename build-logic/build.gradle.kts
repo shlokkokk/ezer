@@ -25,6 +25,7 @@ gradlePlugin {
         plugin("ezer.android.feature", "AndroidFeaturePlugin")
         plugin("ezer.compose", "ComposePlugin")
         plugin("ezer.hilt", "HiltPlugin")
+        plugin("ezer.screen-tests", "ScreenTestsPlugin")
         plugin("ezer.jvm.library", "JvmLibraryPlugin")
     }
 }
