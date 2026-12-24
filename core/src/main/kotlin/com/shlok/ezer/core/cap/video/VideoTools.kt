@@ -224,6 +224,7 @@ internal object VideoGenerate : AgentTool {
 }
 
 private fun videoFailure(e: Throwable): ToolExecution = when (e) {
+    is com.shlok.ezer.core.model.BackupStopped -> fail("video_stopped_by_user", "The video model ${e.failed} failed and the user stopped the backup model. Do not try again unless the user asks.", recoverable = false)
     is VideoModelError.Unsupported -> fail("video_unsupported", e.message ?: "This video model does not support that request.")
     is VideoModelError.BadResponse -> fail("video_bad_response", e.message ?: "The video service returned something unreadable.")
     is VideoModelError.Timeout -> fail("video_timeout", e.message ?: "The video job timed out.")

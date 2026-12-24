@@ -1,12 +1,20 @@
 package com.shlok.ezer.task
 
+import com.shlok.ezer.strings.taskEngine
+import com.shlok.ezer.strings.S
 import com.shlok.ezer.contracts.TaskVoiceAccess
 import com.shlok.ezer.settings.ProviderStore
-import com.shlok.ezer.settings.imageModel
-import com.shlok.ezer.settings.videoModel
+import com.shlok.ezer.settings.imageModelWithBackups
+import com.shlok.ezer.settings.videoModelWithBackups
 
 /** Image, video, speech and transcription ports of one run. Each is built when a tool first asks for it. */
 internal class TaskRunMediaPorts(private val run: TaskRun) {
+    /** Tells the screen when a job of this task moved on to a backup model. */
+    val switches = com.shlok.ezer.core.model.ModelSwitches { now ->
+        run.runState._switches.value = now
+        now.lastOrNull()?.let { run.statusNote(S.taskEngine.modelSwitched(failed = it.failed, next = it.next)) }
+    }
+
     val audioSettings by lazy { com.shlok.ezer.settings.VoiceSettings.get(run.service) }
 
     private val voice get() = TaskVoiceAccess.of(run.service)
@@ -24,7 +32,7 @@ internal class TaskRunMediaPorts(private val run: TaskRun) {
                 hasBatchModel = { voice.hasBatchSttModel(run.service) },
                 legacyPort = { legacyTranscribePort },
                 migratedPort = {
-                    voice.migratedTranscribePort(run.service, run.conversationId, run::readWorkspaceAudio)
+                    voice.migratedTranscribePort(run.service, run.conversationId, run::readWorkspaceAudio, switches)
                 },
             )
         }
@@ -32,13 +40,9 @@ internal class TaskRunMediaPorts(private val run: TaskRun) {
     val imageSettings by lazy { com.shlok.ezer.settings.ImageModelSettings.get(run.service) }
 
     val imagePort by lazy {
-        val state = imageSettings.state.value
-        val choice = state.choice
-        if (!state.active || choice == null || !OriginCapabilities.of(run.provenance).media) null
-        else imageSettings.capabilities()?.let { caps ->
-            com.shlok.ezer.settings.ProviderStore.get(run.service).imageModel(choice, caps, imageSettings)?.let { model ->
-                com.shlok.ezer.media.AndroidImagePort(run.service, run.conversationId, model, caps, onGenerated = run.runState::addPhoto, onSaved = run.runState::addSaved)
-            }
+        if (!imageSettings.state.value.active || !OriginCapabilities.of(run.provenance).media) null
+        else com.shlok.ezer.settings.ProviderStore.get(run.service).imageModelWithBackups(imageSettings, switches)?.let { model ->
+            com.shlok.ezer.media.AndroidImagePort(run.service, run.conversationId, model, model.capabilities, onGenerated = run.runState::addPhoto, onSaved = run.runState::addSaved)
         }
     }
 
@@ -50,9 +54,8 @@ internal class TaskRunMediaPorts(private val run: TaskRun) {
     val videoSettings by lazy { com.shlok.ezer.settings.VideoSettings.get(run.service) }
 
     val videoGenerationPort by lazy {
-        val state = videoSettings.state.value
-        if (!state.active || !OriginCapabilities.of(run.provenance).media) null
-        else com.shlok.ezer.settings.ProviderStore.get(run.service).videoModel(state.choice, videoSettings)?.let { model ->
+        if (!videoSettings.state.value.active || !OriginCapabilities.of(run.provenance).media) null
+        else com.shlok.ezer.settings.ProviderStore.get(run.service).videoModelWithBackups(videoSettings, switches)?.let { model ->
             com.shlok.ezer.media.AndroidVideoGenerationPort(
                 run.service, run.conversationId, model,
                 com.shlok.ezer.settings.ProviderStore.modelHttp,

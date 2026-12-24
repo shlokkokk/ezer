@@ -49,6 +49,8 @@ import com.shlok.ezer.voicecall.VoiceCallFeed
 import com.shlok.ezer.voicecall.ECHO_WINDOW_CAPACITY_CHARS
 import com.shlok.ezer.voicecall.RingBuffer
 import com.shlok.ezer.voicecall.VoiceCallRequest
+import com.shlok.ezer.voicecall.VoiceCallLine
+import com.shlok.ezer.voicecall.VoiceCallModel
 import com.shlok.ezer.voicecall.VoiceCallSession
 import com.shlok.ezer.voicecall.VOICECALL_IDLE_CUE
 import com.shlok.ezer.voicecall.VoiceCallState
@@ -275,6 +277,7 @@ class VoiceCallController(
         val gate = VoiceCallRequest(echoWindow)
         val executor = deps.desks.executor(conversation, gate)
         val bridge = VoiceDeskBridge(desk, executor, { currentRealtime }, ::deskReportSpeech, onSpoken = echoWindow::append)
+        val line = VoiceCallLine(if (standard) listOf(stepByStep(conversation)) else liveModels(profile!!, conversation))
         lateinit var session: VoiceCallSession
         val idleMinutes = VoiceModelEnvironment.get(deps.context).catalog.state.value.selections.idleMinutes
         val callScope = CoroutineScope(SupervisorJob(deps.scope.coroutineContext[kotlinx.coroutines.Job]) + Dispatchers.Default)
@@ -283,37 +286,8 @@ class VoiceCallController(
             scope = callScope,
             audio = AndroidVoiceCallAudio(deps.context),
             foregroundResumed = deps.foregroundResumed,
-            connect = connect@{
-                if (standard) {
-                    return@connect try {
-                        cascade.open(
-                            CallUse.InApp,
-                            DeskPrompt.user(spoken = true, persona = deps.persona(), toolIndex = DeskToolIndex.text),
-                            DeskTools.specs(DeskToolSet.User).map(LlmBrain::toolSpec),
-                            language = null,
-                            prior = deps.turns(conversation),
-                            background = deps.desks.background(conversation),
-                            meter = deps.meter(conversation),
-                        ).also { currentRealtime = it }
-                    } catch (e: VoiceModelError) {
-                        throw LiveVoiceException(LiveVoiceException.Kind.AUTH)
-                    }
-                }
-                val profile = profile!!
-                val credentials = activeCredentials(profile)
-                    ?: throw LiveVoiceException(LiveVoiceException.Kind.AUTH)
-                val board = deps.desks.background(conversation).opening(deps.turns(conversation)).orEmpty().take(MAX_OPENING_BOARD_CHARS)
-                LiveVoiceClient(endpoint = profile.endpoint).connect(
-                    credentials,
-                    LiveVoiceConfig(
-                        systemPrompt = board,
-                        speaker = profile.speaker,
-                        model = profile.model,
-                        agentTools = true,
-                        deskPersona = deps.persona(),
-                    ),
-                ).also { currentRealtime = it }
-            },
+            connect = { line.open().also { currentRealtime = it } },
+            line = line,
             greeting = S.voice.voicecallGreeting,
             echoWindow = echoWindow,
             idleMs = idleMinutes.takeIf { it > 0 }?.let { it * 60_000L },
@@ -375,6 +349,53 @@ class VoiceCallController(
     }
 
     
+    /** The chosen live model, its backups that have a key, and the step-by-step call when the user added it as the last way out. */
+    private fun liveModels(chosen: CallVoiceProfile, conversation: String): List<VoiceCallModel> {
+        val first = liveModel(chosen.name.ifBlank { chosen.model }, conversation, chosen) { activeCredentials(chosen) }
+        if (!realtime.migrated) return listOf(first)
+        val selections = realtime.catalog.state.value.selections
+        val backups = selections.realtimeFallbacks.mapNotNull { ref ->
+            val profile = runCatching { realtime.profile(ref) }.getOrNull()
+                ?.takeIf { it.protocol.supportsInAppCall && it.credentialsConfigured } ?: return@mapNotNull null
+            liveModel(profile.name.ifBlank { profile.model }, conversation, profile) { runCatching { realtime.credentials(ref) }.getOrNull() }
+        }
+        val last = if (selections.realtimeThenStandard && cascade.blocker(CallUse.InApp) == null) stepByStep(conversation) else null
+        return listOf(first) + backups + listOfNotNull(last)
+    }
+
+    private fun liveModel(
+        name: String, conversation: String, p: CallVoiceProfile, credentials: () -> LiveVoiceCredentials?,
+    ) = VoiceCallModel(name) {
+        val board = deps.desks.background(conversation).opening(deps.turns(conversation)).orEmpty().take(MAX_OPENING_BOARD_CHARS)
+        LiveVoiceClient(endpoint = p.endpoint).connect(
+            credentials() ?: throw LiveVoiceException(LiveVoiceException.Kind.AUTH),
+            LiveVoiceConfig(
+                systemPrompt = board,
+                speaker = p.speaker,
+                model = p.model,
+                agentTools = true,
+                deskPersona = deps.persona(),
+            ),
+        )
+    }
+
+    /** Listen, think and speak with three models, each with backups of its own. */
+    private fun stepByStep(conversation: String) = VoiceCallModel(S.voice.voicecallStepByStep) {
+        try {
+            cascade.open(
+                CallUse.InApp,
+                DeskPrompt.user(spoken = true, persona = deps.persona(), toolIndex = DeskToolIndex.text),
+                DeskTools.specs(DeskToolSet.User).map(LlmBrain::toolSpec),
+                language = null,
+                prior = deps.turns(conversation),
+                background = deps.desks.background(conversation),
+                meter = deps.meter(conversation),
+            )
+        } catch (e: VoiceModelError) {
+            throw LiveVoiceException(LiveVoiceException.Kind.AUTH)
+        }
+    }
+
     private fun startedTask(result: kotlinx.serialization.json.JsonObject): String? {
         val status = (result["status"] as? JsonPrimitive)?.content
         if (status != "started" && status != "queued") return null

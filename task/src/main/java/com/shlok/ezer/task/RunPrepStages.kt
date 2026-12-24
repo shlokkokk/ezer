@@ -40,7 +40,7 @@ internal suspend fun TaskRun.assembleModels(snapshot: TaskModelSnapshot): RunMod
         }
     } else null
     val light = snapshot.light
-    val decision = env.decisionModel(service)
+    val decision = env.decisionModel(service, modelSwitches)
     val routedLight = light?.takeIf { snapshot.routeLightSeparately }
     val vision = snapshot.vision
     val visionFallbacks = snapshot.visionFallbacks
