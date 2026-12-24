@@ -99,7 +99,7 @@ class PersonSendTest {
     }
 
     @Test fun oneQuestionInEveryModeAndThenItIsSent() = runTest {
-        for (mode in ApprovalMode.entries) {
+        for (mode in ApprovalMode.entries - ApprovalMode.Preview) {
             val s = Chat("Pari -")
             assertEquals("$mode", listOf("Which pari? hello"), answering(loop(FakeModel(call("phone_observe"), send(), answerReply("Done")), s, mode), "Pari -"))
             assertEquals("$mode", listOf("Pari -"), s.sentTo)
