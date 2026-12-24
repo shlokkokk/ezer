@@ -1,5 +1,7 @@
 package com.shlok.ezer.calls.ui
 
+import com.shlok.ezer.ui.components.ErrorNote
+import com.shlok.ezer.ui.components.LoadingNote
 import com.shlok.ezer.ui.components.rememberLeave
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.BackHandler
@@ -59,6 +61,7 @@ internal fun expiryPresetOf(expiresAtMs: Long?, nowMs: Long, zone: ZoneId = Zone
 @Composable
 internal fun CallInstructionsScreen(store: CallInstructionStore, onBack: () -> Unit) {
     val rules by store.items.collectAsStateWithLifecycle()
+    val ready by store.ready.collectAsStateWithLifecycle()
     val storageError by store.error.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val c = EzerTheme.colors
@@ -94,14 +97,15 @@ internal fun CallInstructionsScreen(store: CallInstructionStore, onBack: () -> U
     PageScaffold(S.calls.callInstructionsTitle, onBack,
         Modifier.testTag("call-instructions").imePadding()) {
         PageIntro(S.calls.callInstructionsIntro)
-        storageError?.let { NoticeBanner(it.display(), Modifier.padding(bottom = 12.dp)) }
+        storageError?.let { ErrorNote(it.display(), onRetry = { scope.launch(Dispatchers.IO) { store.load() } }) }
         EzerButton(S.calls.callInstructionsAdd, { open(CallInstruction("", "", "", "")) },
             Modifier.fillMaxWidth().padding(bottom = 12.dp).testTag("call-instruction-add"))
         if (storageError == null) feedback?.let {
             if (it == failedLabel) NoticeBanner(it, Modifier.padding(bottom = 12.dp))
             else FooterNote(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = c.ok)
         }
-        if (rules.isEmpty()) {
+        if (!ready && storageError == null) LoadingNote()
+        if (ready && rules.isEmpty()) {
             GroupLabel(S.calls.callInstructionsPresets)
             GroupCard(Modifier.testTag("call-instruction-presets"), note = S.calls.callInstructionsEmpty) {
                 presets.forEachIndexed { i, (key, preset) ->

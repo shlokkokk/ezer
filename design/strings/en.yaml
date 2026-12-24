@@ -210,6 +210,8 @@ selfcheck_title:
   text: "Check this phone"
 selfcheck_check_helper:
   text: "Built-in helper"
+load_failed:
+  text: "This could not be read. Try again, and restart Ezer if it stays like this."
 loading:
   text: "Loading"
 clear:

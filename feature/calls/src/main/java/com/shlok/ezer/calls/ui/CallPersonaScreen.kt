@@ -1,5 +1,6 @@
 package com.shlok.ezer.calls.ui
 
+import com.shlok.ezer.ui.components.ErrorNote
 import com.shlok.ezer.ui.components.rememberLeave
 import com.shlok.ezer.strings.platform
 import com.shlok.ezer.ui.components.rememberAsk
@@ -99,7 +100,7 @@ internal fun CallPersonaScreen(store: CallPersonaStore, onBack: () -> Unit) {
 
     PageScaffold(S.calls.callPersonaTitle, onBack, Modifier.testTag("call-persona").imePadding()) {
         PageIntro(S.calls.callPersonaIntro)
-        if (loadFailed) NoticeBanner(S.calls.callPersonaLoadFailed, Modifier.padding(bottom = 12.dp))
+        if (loadFailed) ErrorNote(S.calls.callPersonaLoadFailed, onRetry = { scope.launch(Dispatchers.IO) { store.load() } })
         if (editingCard == null && editingOwner == null && !editingName) {
             error?.let { NoticeBanner(it, Modifier.padding(bottom = 12.dp)) }
         }

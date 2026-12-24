@@ -1,10 +1,11 @@
 package com.shlok.ezer.miniapp.ui
 
+import com.shlok.ezer.ui.components.rememberLoaded
+import com.shlok.ezer.ui.components.LoadedContent
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -96,13 +97,9 @@ fun MiniAppLogSheet(appId: String, onDismiss: () -> Unit) {
     val mini = remember { MiniApps.get(context) }
     val scope = rememberCoroutineScope()
     val version = mini.changes.collectAsStateWithLifecycle().value[appId]
-    val batches by produceState<List<LogBatch>?>(null, version) {
-        value = withContext(Dispatchers.IO) {
-            runCatching {
-                val engine = mini.store.engine(appId, ZoneId.systemDefault())
-                logBatches(engine.recent(LOG_LINES), engine.undone())
-            }.getOrDefault(emptyList())
-        }
+    val batches = rememberLoaded(version) {
+        val engine = mini.store.engine(appId, ZoneId.systemDefault())
+        logBatches(engine.recent(LOG_LINES), engine.undone())
     }
     var undoing by remember { mutableStateOf<Long?>(null) }
 
@@ -117,7 +114,7 @@ fun MiniAppLogSheet(appId: String, onDismiss: () -> Unit) {
     }
 
     MiniAppSheet(S.miniapp.menuLog, "miniapp-log", onDismiss) {
-        val list = batches ?: return@MiniAppSheet
+        val list = batches.value ?: return@MiniAppSheet LoadedContent(batches) {}
         if (list.isEmpty()) {
             EmptyNote(S.miniapp.logEmpty)
             return@MiniAppSheet

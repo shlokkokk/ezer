@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.components.EmptyNote
 import com.shlok.ezer.ui.theme.EzerSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Spacer
@@ -59,6 +60,8 @@ import com.shlok.ezer.strings.chat
 internal fun ChatDrawer(
     check: Prerequisites.Check,
     sections: DrawerSections,
+    /** The chats have been read and there are none, not even archived ones. */
+    noChats: Boolean = false,
     
     reveal: (() -> Float)? = null,
     query: String = "",
@@ -294,6 +297,7 @@ internal fun ChatDrawer(
                                 }
                             }
                         }
+                        if (noChats) item("no-chats") { EmptyNote(S.chat.drawerNoChats, icon = EzerIcons.Chats) }
                         days.forEachIndexed { at, (day, rows) ->
                             // While chats are being chosen every one of them is in sight.
                             val folded = !selecting && folds.closed(day.name, first = at == 0)

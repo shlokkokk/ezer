@@ -1,7 +1,6 @@
 package com.shlok.ezer.calls.instructions
 
 import com.shlok.ezer.calls.CallMsg
-import com.shlok.ezer.calls.CallInvalid
 import com.shlok.ezer.calls.CallStateError
 import com.shlok.ezer.calls.CallText
 import com.shlok.ezer.calls.checkCall
@@ -45,7 +44,10 @@ class CallInstructionStore internal constructor(
     val items = mutable.asStateFlow()
     private val failure = MutableStateFlow<CallText?>(null)
     val error = failure.asStateFlow()
-    private var loaded = false
+    private val read = MutableStateFlow(false)
+    /** False until the first read has worked: until then an empty list means nothing. */
+    val ready = read.asStateFlow()
+    private var loaded by read::value
 
     @Synchronized fun load(): Boolean {
         if (loaded) return true

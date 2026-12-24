@@ -1,5 +1,7 @@
 package com.shlok.ezer.miniapp.ui
 
+import com.shlok.ezer.ui.components.rememberLoaded
+import com.shlok.ezer.ui.components.LoadedContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,7 +16,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,8 +42,6 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.miniapp
@@ -63,14 +62,13 @@ fun MiniAppsScreen(onBack: () -> Unit, onNew: () -> Unit, extraActions: List<Min
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
-    val apps by produceState<List<MiniAppEntry>?>(null, changes, resumes) {
-        value = withContext(Dispatchers.IO) { runCatching { recent(mini.store.list()) }.getOrDefault(emptyList()) }
-    }
+    val apps = rememberLoaded(changes, resumes) { recent(mini.store.list()) }
     val actions = listOf(MiniAppsAction(S.miniapp.new, EzerIcons.Plus, "miniapps-new", onNew)) + extraActions
 
     PageScaffold(S.design.miniappFlagTitle, onBack, modifier = Modifier.testTag("miniapps-page")) {
-        val list = apps
-        if (list != null && list.isNotEmpty()) {
+        val list = apps.value
+        if (list == null) LoadedContent(apps) {}
+        else if (list.isNotEmpty()) {
             Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 list.chunked(COLUMNS).forEach { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

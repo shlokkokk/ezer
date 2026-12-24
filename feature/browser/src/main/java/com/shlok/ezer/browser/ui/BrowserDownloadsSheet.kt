@@ -1,5 +1,6 @@
 package com.shlok.ezer.browser.ui
 
+import com.shlok.ezer.ui.components.LoadingNote
 import com.shlok.ezer.ui.components.named
 import com.shlok.ezer.ui.components.ConfirmDialog
 import com.shlok.ezer.ui.components.rememberAsk
@@ -26,12 +27,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,12 +49,10 @@ import androidx.compose.ui.unit.dp
 import com.shlok.ezer.browser.BrowserDownload
 import com.shlok.ezer.browser.BrowserDownloads
 import com.shlok.ezer.ui.components.Hairline
-import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerShapes
 import kotlinx.coroutines.delay
 import com.shlok.ezer.strings.S
@@ -89,9 +86,8 @@ fun DownloadsSheet(downloads: BrowserDownloads, onDismiss: () -> Unit) {
                 S.browser.downloads, Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 10.dp),
                 style = EzerType.Title, color = c.ink,
             )
-            if (loaded && items.isEmpty()) {
-                EmptyNote(S.browser.downloadEmpty)
-            }
+            if (!loaded) LoadingNote()
+            else if (items.isEmpty()) EmptyNote(S.browser.downloadEmpty, icon = EzerIcons.Download)
             Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
                 items.forEachIndexed { i, item ->
                     if (i > 0) Hairline(start = 20.dp)

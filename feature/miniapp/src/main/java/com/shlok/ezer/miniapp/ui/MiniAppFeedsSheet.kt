@@ -1,5 +1,7 @@
 package com.shlok.ezer.miniapp.ui
 
+import com.shlok.ezer.ui.components.rememberLoaded
+import com.shlok.ezer.ui.components.LoadedContent
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
@@ -77,16 +79,11 @@ fun MiniAppFeedsSheet(appId: String, onDismiss: () -> Unit) {
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
-    val view by produceState<FeedsView?>(null, reload, resumes) {
-        value = withContext(Dispatchers.IO) {
-            runCatching {
-                val feeds = mini.store.manifest(appId).feeds
-                val states = mini.store.entry(appId)?.feeds.orEmpty()
-                val pkgs = feeds.flatMap { shownApps(states[it.id], it) }.distinct()
-                val authorized = listenerAccess(context)
-                FeedsView(feeds, states, authorized, pkgs.associateWith { AppLabels.label(context, it) })
-            }.getOrNull()
-        }
+    val view = rememberLoaded(reload, resumes) {
+        val feeds = mini.store.manifest(appId).feeds
+        val states = mini.store.entry(appId)?.feeds.orEmpty()
+        val pkgs = feeds.flatMap { shownApps(states[it.id], it) }.distinct()
+        FeedsView(feeds, states, listenerAccess(context), pkgs.associateWith { AppLabels.label(context, it) })
     }
     var busy by remember { mutableStateOf(false) }
     var picking by remember { mutableStateOf<FeedDecl?>(null) }
@@ -104,7 +101,7 @@ fun MiniAppFeedsSheet(appId: String, onDismiss: () -> Unit) {
     }
 
     MiniAppSheet(S.miniapp.menuFeeds, "miniapp-feeds", onDismiss) {
-        val v = view ?: return@MiniAppSheet
+        val v = view.value ?: return@MiniAppSheet LoadedContent(view) {}
         if (v.feeds.isEmpty()) {
             EmptyNote(S.miniapp.feedsEmpty)
             return@MiniAppSheet
@@ -148,7 +145,7 @@ fun MiniAppFeedsSheet(appId: String, onDismiss: () -> Unit) {
     }
 
     picking?.let { f ->
-        val state = view?.states?.get(f.id)
+        val state = view.value?.states?.get(f.id)
         AppPickerSheet(
             chosen = shownApps(state, f),
             onDismiss = { picking = null },

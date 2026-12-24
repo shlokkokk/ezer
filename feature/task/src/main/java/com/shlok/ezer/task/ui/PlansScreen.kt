@@ -112,7 +112,7 @@ fun PlansScreen(
     ) {
         error?.let { Text(it, Modifier.padding(bottom = 8.dp), style = EzerType.Caption, color = EzerTheme.colors.bad) }
         if (snapshot.triggers.isEmpty()) {
-            EmptyNote(S.task.plansEmpty)
+            EmptyNote(S.task.plansEmpty, icon = EzerIcons.Clock)
         }
         listOf(on, off).filter { it.isNotEmpty() }.forEachIndexed { k, plans ->
             if (k > 0) Spacer(Modifier.height(12.dp))

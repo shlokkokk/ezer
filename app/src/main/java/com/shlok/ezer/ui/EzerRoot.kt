@@ -557,7 +557,7 @@ internal fun EzerRoot(
                     openMemory?.import == null -> S.design.memorySkills
                     else -> S.memory.skillsImport
                 }
-                SubPage(title, closeMemory) {}
+                SubPage(title, closeMemory) { com.shlok.ezer.ui.components.LoadingNote() }
             }
         }
         is AppRoute.Run -> {
