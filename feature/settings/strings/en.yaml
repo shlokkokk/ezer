@@ -1843,3 +1843,9 @@ appaccess_reset_body:
 pack_delete_body_used:
   text: "This translation will be removed from this phone and Ezer switches to English. Translating again costs model use."
   critical: true
+accent_from_skin:
+  text: "The colour comes from the picture of your skin."
+model_group_needs_model:
+  text: "Add a model to save the group."
+model_group_needs_name:
+  text: "Give the group a name to save it."
