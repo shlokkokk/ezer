@@ -248,11 +248,7 @@ private fun CallSettingsWorkspace(
     val canConfigure = idle && pendingLockedDial == null && !busy && !controlBusy && !settingsBusy
     val voiceSummary = callVoiceSummary(runtime)
     val missing = callSetupMissing(config, state, device.readiness, runtime.activeVoiceProfile().credentialsConfigured)
-    val pages = buildList {
-        if (settingsOpen) add(CallPage.Preferences)
-        if (checklistOpen) add(CallPage.Checklist)
-        if (audioOpen) add(CallPage.Audio)
-    }
+    val pages = callPages(settingsOpen, checklistOpen, audioOpen)
     NavSlide(pages, depth = { it.size }, states = rememberPageStates(), pageKey = { it.lastOrNull()?.name.orEmpty() }) { shown ->
     when (shown.lastOrNull()) {
         CallPage.Audio -> {
@@ -462,8 +458,6 @@ private fun CallSettingsWorkspace(
 }
 
 /** Pages behind this one, in the order they can lie on each other. */
-private enum class CallPage { Preferences, Checklist, Audio }
-
 private enum class CallDialog { Rules, Bypass, Profile }
 
 private enum class CallWorkspaceTab(val label: () -> String) {
