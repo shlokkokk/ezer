@@ -96,6 +96,7 @@ internal fun EzerApp.startupSteps(): List<StartupStep> = listOf(
             }
         }
     },
+    StartupStep("leak watch") { watchLeaks() },
     // One-time legacy voice migration before any migrated consumer is initialized; a failure retains legacy behavior.
     StartupStep("legacy voice migration") { runCatching { migrateLegacyVoice(this) } },
     StartupStep("plain data migration") { runCatching { PlainData.migrate(this) } },
