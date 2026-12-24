@@ -5,6 +5,7 @@ import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.cap.root.ROOT_CONFIRM_APP
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
+import com.shlok.ezer.core.safety.gate.PersonText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -36,6 +37,14 @@ class ConfirmationCopyTest {
         assertTrue(detail, detail.endsWith("Content: " + "j".repeat(199) + "…"))
         assertFalse(detail, detail.contains("🎉"))
         assertTrue(ConfirmationCopy.detail(req(content = "j".repeat(198) + "🎉"), "Chat").endsWith("Content: " + "j".repeat(198) + "🎉"))
+    }
+
+    @Test fun aListShowsEveryMessageWhole() {
+        val long = "j".repeat(400)
+        val r = req(target = "").copy(people = listOf(PersonText("Pari", "Hi\nthere"), PersonText("Sam", long)))
+        assertEquals("In Chat · 2 messages: Pari, Sam", ConfirmationCopy.body(r, "Chat"))
+        assertEquals("In Chat\nPari: Hi there\nSam: $long", ConfirmationCopy.detail(r, "Chat"))
+        assertEquals("Pari: Hi there\nSam: $long", ConfirmationCopy.detail(r.copy(app = "ezer:phonedata"), "Chat"))
     }
 
     @Test fun fieldsCannotFakeStructure() {

@@ -54,12 +54,15 @@ enum class ApprovalMode {
 }
 
 object ApprovalPolicy {
+    /** Started by the owner on the phone, who is there. */
+    fun byUser(run: RunProvenance): Boolean = run.origin == RunOrigin.Ui && run.attendance != Attendance.Unattended
+
     /** What a call says about itself. [askFirst] are its words for [ApprovalMode.Ask]: a call that has some is asked about there, however mild it calls itself. */
     fun declared(own: Risk?, askFirst: ConfirmationRequest?): Risk? =
         if (askFirst != null && own?.level?.outward != true) (own ?: Risk(ActionRisk.Irreversible)).copy(level = ActionRisk.Irreversible) else own
 
     fun decide(risk: Risk, run: RunProvenance = RunProvenance(), mode: ApprovalMode = ApprovalMode.Balanced): Approval {
-        val byUser = run.origin == RunOrigin.Ui && run.attendance != Attendance.Unattended
+        val byUser = byUser(run)
         return when {
             risk.payment -> if (byUser) Approval.Ask else Approval.Deny
             !run.ownerTask -> if (risk.ask != null || risk.level == ActionRisk.Irreversible) Approval.Deny else Approval.Allow

@@ -52,7 +52,9 @@ internal object AskWords {
      * has the recipient in one of them and the same title for everybody.
      */
     fun standsForTask(r: ConfirmationRequest, screen: ScreenSnapshot?): Boolean =
-        r.target.isNotBlank() && screen?.elements.orEmpty().count { it.editable && !it.searchField } <= 1
+        r.target.isNotBlank() && oneField(screen)
+
+    fun oneField(screen: ScreenSnapshot?): Boolean = screen?.elements.orEmpty().count { it.editable && !it.searchField } <= 1
 
     /** The first line of the title area: the name of the chat, the page or the dialog. */
     private fun title(shown: List<UiElement>): String? = shown

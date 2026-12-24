@@ -14,7 +14,7 @@ import java.util.UUID
 
 object RouteRecorder {
     
-    private val NO_ROUTE_VERBS = setOf(Verb.AskUser, Verb.RequestConfirmation, Verb.HandToUser)
+    private val NO_ROUTE_VERBS = setOf(Verb.AskUser, Verb.RequestConfirmation, Verb.AskForList, Verb.HandToUser)
     private val WAITING_STATES = setOf("waiting_input", "waiting_takeover", "no_answer")
     private val PROTECTED = Regex("\"protected\"\\s*:\\s*true|\"state\"\\s*:\\s*\"protected\"")
     private val NOT_SECRET = Regex("\"secret\"\\s*:\\s*false")

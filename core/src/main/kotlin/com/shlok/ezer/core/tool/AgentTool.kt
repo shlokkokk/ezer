@@ -27,7 +27,7 @@ enum class Verb {
     MiniAppOpen, MiniAppQuery, MiniAppRun, MiniAppUndo, MiniAppSave,
     RootCommand,
     CallState, CallDial, CallAnswer, CallHangup, CallTakeover,
-    Wait, AskUser, RequestConfirmation, HandToUser, HandleObstacle, EndNotDone,
+    Wait, AskUser, RequestConfirmation, AskForList, HandToUser, HandleObstacle, EndNotDone,
     KnowledgeSearch, KnowledgeRead, SkillSearch, SkillRead, SkillSave, SkillImport, MemorySearch, MemorySave, MemoryEdit, ProfileEdit, HistoryRead, NoticesRead, WebSearch, WebFetch, ChannelSendOwner,
     TaskMemorySearch, TaskMemoryTimeline, TaskMemoryStep,
     ScheduleTask,

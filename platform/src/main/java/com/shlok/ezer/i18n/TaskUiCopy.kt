@@ -111,16 +111,21 @@ object ConfirmationUiCopy {
 
     fun body(r: ConfirmationRequest, appName: String): String = fields(r, appName, CONTENT_MAX).joinToString(" · ")
 
-    fun detail(r: ConfirmationRequest, appName: String): String = fields(r, appName, if (root(r) || own(r)) Int.MAX_VALUE else DETAIL_MAX).joinToString("\n")
+    fun detail(r: ConfirmationRequest, appName: String): String = if (r.people.isNotEmpty()) list(r, appName) else fields(r, appName, if (root(r) || own(r)) Int.MAX_VALUE else DETAIL_MAX).joinToString("\n")
+
+    /** Every message of the list, whole: a yes counts for all of them. */
+    private fun list(r: ConfirmationRequest, appName: String) =
+        (listOfNotNull(if (own(r)) null else S.platform.confirmInApp(app = plain(appName))) + r.people.map { "${plain(it.to)}: ${plain(it.text)}" }).joinToString("\n")
 
     private fun fields(r: ConfirmationRequest, appName: String, contentMax: Int): List<String> {
-        val content = plain(r.content).let { if (it.length > contentMax) it.takeWhole(contentMax) + "…" else it }
+        val said = if (r.people.isEmpty()) r.content else r.people.joinToString(", ") { it.to }
+        val content = plain(said).let { if (it.length > contentMax) it.takeWhole(contentMax) + "…" else it }
         return listOfNotNull(
             if (own(r)) null else S.platform.confirmInApp(app = if (root(r)) S.platform.confirmRootWhere else plain(appName)),
             plain(r.target).takeIf { it.isNotEmpty() }?.let {
                 if (r.action == IrrevAction.send) S.platform.confirmTarget(target = it) else S.platform.confirmAbout(target = it)
             },
-            content.takeIf { it.isNotEmpty() }?.let { S.platform.confirmContent(content = it) },
+            content.takeIf { it.isNotEmpty() }?.let { if (r.people.isEmpty()) S.platform.confirmContent(content = it) else S.platform.confirmPeople(count = r.people.size, names = it) },
             r.amount?.let(::plain)?.takeIf { it.isNotEmpty() }?.let { S.platform.paymentAmount(amount = it) },
         )
     }

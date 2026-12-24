@@ -370,12 +370,12 @@ class AgentLoop(
 
         private fun keep(spec: ToolSpec): Boolean {
             val verb = tools.verb(spec.name)
-            return (confirmations != null || verb != Verb.RequestConfirmation) && (memory != null || verb !in MEMORY_VERBS)
+            return (confirmations != null || verb != Verb.RequestConfirmation) && (memory != null || verb !in MEMORY_VERBS) && (verb != Verb.AskForList || asksForLists)
         }
 
         fun recordPromptVersion(): List<String> {
             val everything = tools.offeredNow(extra, all = true).filter(::keep)
-            emit(RunEvent.PromptVersion(now(), PromptVersion.of(SystemPrompt.assemble(basePrompt, tools.promptSections(everything, all = true)), everything)))
+            emit(RunEvent.PromptVersion(now(), PromptVersion.of(systemPrompt(everything, all = true), everything)))
             return everything.map { it.name }
         }
 
@@ -383,7 +383,7 @@ class AgentLoop(
             val offer = tools.offeredNow(extra).filter(::keep)
             if (offer == current) return
             current = offer
-            caller.systemPrompt = SystemPrompt.assemble(basePrompt, tools.promptSections(current))
+            caller.systemPrompt = systemPrompt(current)
             (tools.expanded - openGroups).forEach { emit(RunEvent.State(now(), "tools_opened", it)) }
             openGroups = tools.expanded
         }
@@ -628,7 +628,7 @@ class AgentLoop(
             if (firstToolStep == null) firstToolStep = step
             answered = null
 
-            if (stages != null && tools.verb(first.name) !in setOf(Verb.AskUser, Verb.RequestConfirmation, Verb.HandToUser)) {
+            if (stages != null && tools.verb(first.name) !in setOf(Verb.AskUser, Verb.RequestConfirmation, Verb.AskForList, Verb.HandToUser)) {
                 stages.planIfNeeded(latestWords, stagePlanner ?: model)
             }
             trace?.toolStarted(step, first.name, first.id, now())

@@ -1,9 +1,13 @@
 package com.shlok.ezer.core.agent
 
+import com.shlok.ezer.core.action.ApprovalMode
+import com.shlok.ezer.core.action.ApprovalPolicy
 import com.shlok.ezer.core.capability.PromptEnv
 import com.shlok.ezer.core.capability.PromptSections
+import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.prompt.PersonaPrompt
 import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.run.RunProvenance
 import java.util.Locale
 
 object SystemPrompt {
@@ -70,6 +74,15 @@ object SystemPrompt {
     fun inGroup(base: String, owner: Boolean, member: String): String = "$base\n\n" +
         if (owner) Prompts.system("group_owner") else Prompts.fill(Prompts.system("group_member"), mapOf("member" to member))
 
+    fun asksFirst(mode: ApprovalMode, run: RunProvenance): Boolean = run.ownerTask && mode == ApprovalMode.Ask
+
+    /** What [mode] changes for the model. Nothing in [ApprovalMode.Balanced], and nothing for tasks a mode does not concern. */
+    fun modeSections(mode: ApprovalMode, run: RunProvenance): List<String> = when {
+        asksFirst(mode, run) -> listOf(read("mode-ask"))
+        run.ownerTask && mode == ApprovalMode.Autonomous && ApprovalPolicy.byUser(run) -> listOf(read("mode-autonomous"))
+        else -> emptyList()
+    }
+
     fun assemble(identity: String, sections: List<String>): String = (listOf(identity) + sections).joinToString("\n\n")
 
     private const val GENERAL = "general"
@@ -87,3 +100,9 @@ internal object CoreSections : PromptSections {
         SystemPrompt.read("batch").takeIf { DO_STEPS_TOOL in env.offered },
     ).map(env::gate)
 }
+
+/** The whole system prompt for the tools on offer now. */
+internal fun AgentLoop.systemPrompt(offered: List<ToolSpec>, all: Boolean = false): String =
+    SystemPrompt.assemble(basePrompt, tools.promptSections(offered, all) + SystemPrompt.modeSections(approvals.mode(), provenance))
+
+internal val AgentLoop.asksForLists: Boolean get() = confirmations != null && SystemPrompt.asksFirst(approvals.mode(), provenance)

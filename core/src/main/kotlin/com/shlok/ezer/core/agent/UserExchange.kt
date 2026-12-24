@@ -233,7 +233,7 @@ internal class UserExchange(
             choice.approved -> "approved"
             else -> "declined"
         }))
-        return if (choice.approved) ToolExecution(buildJsonObject { put("ok", true); put("approved", true); put("message", CONFIRMATION_APPROVED) })
+        return if (choice.approved) ToolExecution(buildJsonObject { put("ok", true); put("approved", true); put("message", if (r.people.isEmpty()) CONFIRMATION_APPROVED else Feedback["list_approved"]) })
         else error("confirmation_declined", CONFIRMATION_DECLINED, recoverable = false)
     }
 

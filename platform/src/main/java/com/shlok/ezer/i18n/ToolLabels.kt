@@ -130,6 +130,7 @@ class ToolLabels(tools: () -> ToolIndex = ::knownTools, legacy: () -> LegacyName
             Verb.AskUser to S.platform::toolAskUser,
             Verb.HandToUser to S.platform::toolTakeover,
             Verb.RequestConfirmation to S.platform::toolConfirm,
+            Verb.AskForList to S.platform::toolConfirm,
             Verb.Wait to S.platform::toolWait,
             Verb.Diagnose to S.platform::toolDiagnose,
             Verb.Back to S.platform::toolBack,

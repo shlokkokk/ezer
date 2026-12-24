@@ -3,6 +3,7 @@ package com.shlok.ezer.core.action
 import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.FakeModel
 import com.shlok.ezer.core.agent.SpeedFlags
+import com.shlok.ezer.core.agent.SystemPrompt
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.assembly.allTools
 import com.shlok.ezer.core.assembly.toolDispatcher
@@ -187,6 +188,52 @@ class AskFirstTest {
         assertEquals("confirmation_required", stopped.s("error"))
         assertFalse(stopped.s("message"), "money" in stopped.s("message"))
         assertEquals(1, s.taps.count { it == "@e3" })
+    }
+
+    private val list = call("ask_for_list", """{"app":"com.chat","messages":[{"to":"Pari","text":"See you tomorrow"},{"to":"Sam","text":"See you tomorrow"}]}""")
+    private fun send(n: Int) = call("phone_tap", """{"ref":"@e3","snapshotId":"s$n"}""")
+
+    @Test fun oneYesForAListSendsEachMessageOnce() = runTest {
+        val s = Page(chatWith("Pari"))
+        val m = FakeModel(LOOK, list, send(1), LOOK, send(2), DONE)
+        val run = async { val l = loop(m, s); l to answering(l, ConfirmChoice.Once, ConfirmChoice.Deny) }
+        val (_, cards) = run.await()
+        assertEquals(listOf("Pari", "Sam"), cards[0].request.people.map { it.to })
+        assertFalse(cards[0].taskWide)
+        assertEquals("The second send to the same person asks again", "Pari", cards[1].request.target)
+        assertEquals(listOf("@e3"), s.taps)
+    }
+
+    @Test fun aListCoversOnlyExactlyItsNamesAndTexts() = runTest {
+        for (page in listOf(chatWith("Pari -"), chatWith("Pari Shah"), chatWith("Pari", "See you today"), chatWith("Ved"), chatWith("Pari") + item("@e9", "edit", "photo note", listOf(0, 500, 999, 600), true))) {
+            val s = Page(page)
+            val cards = answering(loop(FakeModel(LOOK, list, send(1), DONE), s), ConfirmChoice.Once, ConfirmChoice.Deny)
+            assertTrue(cards[1].request.people.isEmpty())
+            assertTrue(s.taps.isEmpty())
+        }
+    }
+
+    @Test fun aNoToAListAllowsNothing() = runTest {
+        val s = Page(chatWith("Pari")); val m = FakeModel(LOOK, list, send(1), DONE)
+        answering(loop(m, s), ConfirmChoice.Deny, ConfirmChoice.Deny)
+        assertTrue(s.taps.isEmpty())
+        assertEquals("confirmation_declined", m.answerTo(2).s("error"))
+    }
+
+    @Test fun onlyAskFirstHasTheListAndItsRules() = runTest {
+        for (mode in ApprovalMode.entries) {
+            val m = FakeModel(DONE)
+            loop(m, Page(chatWith("Pari")), mode).run("t")
+            assertEquals("$mode", mode == ApprovalMode.Ask, "ask_for_list" in m.offeredTools[0])
+        }
+        val owner = RunProvenance()
+        assertTrue("ask_for_list" in SystemPrompt.modeSections(ApprovalMode.Ask, owner).single())
+        assertTrue(SystemPrompt.modeSections(ApprovalMode.Balanced, owner).isEmpty())
+        assertEquals(1, SystemPrompt.modeSections(ApprovalMode.Autonomous, owner).size)
+        // Nobody is there: Autonomous stays as Balanced, and other people's tasks never follow the owner's choice.
+        assertTrue(SystemPrompt.modeSections(ApprovalMode.Autonomous, RunProvenance(RunOrigin.Trigger, Attendance.Unattended)).isEmpty())
+        val computer = RunProvenance(RunOrigin.Mcp)
+        for (mode in ApprovalMode.entries) assertTrue(SystemPrompt.modeSections(mode, computer).isEmpty())
     }
 
     @Test fun nobodyThereMeansNotSent() = runTest {

@@ -116,6 +116,7 @@ class ConfirmDecision(
         val required = Decision.Required(asked, ask, taskWide, byMode)
         val gate = confirmations?.takeIf { policy.usesGrant } ?: return required.also { audit("required") }
         if (taskWide && ask?.let(gate::allowsForTask) == true) return null.also { audit("allowed") }
+        if (byMode && AskWords.oneField(screen) && gate.takeListed(ask!!, screen)) return null.also { audit("allowed") }
         // The model may have asked on its own before. That approval is checked against the screen, as in the other modes.
         val exact = ask?.takeIf { !byMode || hit == null || gate.granted == it }
         val permit = exact?.let { gate.permitsExactly(it, origin.step) } ?: gate.permits(asked, screen, origin.step, typing, listOfNotNull(seen))

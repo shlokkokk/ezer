@@ -121,6 +121,9 @@ confirm_about:
 confirm_content:
   text: "Content: {content}"
   args: { content: text }
+confirm_people:
+  text: "{count, plural, one {# message} other {# messages}}: {names}"
+  args: { count: count, names: text }
 tool_search_device_files:
   text: "Search device files"
 progress_calling_mcp:

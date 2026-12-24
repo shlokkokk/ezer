@@ -7,7 +7,14 @@ import com.shlok.ezer.core.screen.uistate.UiElement
 import java.math.BigDecimal
 import kotlin.math.abs
 
-data class ConfirmationRequest(val action: IrrevAction, val target: String, val content: String, val amount: String?, val app: String)
+/** [people]: one question about messages to several people. [content] then holds the same list as text. */
+data class ConfirmationRequest(
+    val action: IrrevAction, val target: String, val content: String, val amount: String?, val app: String,
+    val people: List<PersonText> = emptyList(),
+)
+
+/** One message of a list: who gets it, by the name of the chat or the number, and its exact text. */
+data class PersonText(val to: String, val text: String)
 
 sealed interface DeclareResult {
     
@@ -37,6 +44,7 @@ class ConfirmationGate {
     private val declinedAlone = mutableSetOf<ConfirmationRequest>()
     
     private val taskGrants = mutableSetOf<SameKind>()
+    private val listed = mutableSetOf<Pair<String, PersonText>>()
 
     
     /** [alone]: a no counts for exactly this request. Otherwise it counts for the same action anywhere in the app. */
@@ -64,6 +72,10 @@ class ConfirmationGate {
         pending = null
         if (!choice.approved) {
             if (pendingAlone) declinedAlone += req else declined += req.action to req.app
+            return
+        }
+        if (req.people.isNotEmpty()) {
+            listed += req.people.map { req.app to it }
             return
         }
         if (choice == ConfirmChoice.Task && pendingTaskWide) taskGrants += sameKind(req) else grant = req
@@ -105,6 +117,20 @@ class ConfirmationGate {
         return seen.any { t.containsMatchIn(it) }
     }
 
+    /**
+     * Whether a list the owner said yes to has exactly this message, and uses it up. On a [screen] the name has to be the title as a whole:
+     * a yes for "Sam" says nothing about "Sam Work". When in doubt the owner is asked about this one.
+     */
+    @Synchronized fun takeListed(ask: ConfirmationRequest, screen: ScreenSnapshot?): Boolean {
+        if (ask.action != IrrevAction.send) return false
+        fun words(s: String) = s.trim().replace(SPACES, " ")
+        fun named(to: String) = if (screen == null) words(ask.target) == words(to) else screen.elements.any {
+            !it.editable && it.bounds.size == 4 && it.bounds[1] <= TITLE_BAND && words(it.name) == words(to)
+        }
+        val one = listed.firstOrNull { (app, m) -> app == ask.app && words(m.text) == words(ask.content) && named(m.to) } ?: return false
+        return listed.remove(one)
+    }
+
     
     val hasGrant: Boolean @Synchronized get() = grant != null
 
@@ -117,6 +143,7 @@ class ConfirmationGate {
         declined.clear()
         declinedAlone.clear()
         taskGrants.clear()
+        listed.clear()
     }
 
     
@@ -213,6 +240,7 @@ class ConfirmationGate {
         fun sameKind(r: ConfirmationRequest) = SameKind(r.action, r.app, r.target.trim())
 
         const val MATCH_CHARS = 60
+        private val SPACES = Regex("\\s+")
         private val SPACED_SCRIPTS = setOf(Character.UnicodeScript.LATIN, Character.UnicodeScript.CYRILLIC, Character.UnicodeScript.GREEK)
         
         const val TITLE_BAND = 150
