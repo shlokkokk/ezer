@@ -8,12 +8,8 @@ import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -52,6 +48,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import com.shlok.ezer.ui.components.rememberPulse
 import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerType
 import androidx.compose.runtime.Composable
@@ -70,6 +67,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -152,7 +150,7 @@ fun AgentPip(
             enter = fadeIn(fade), exit = fadeOut(fade),
         ) {
             val top = with(LocalDensity.current) { topInset.toDp() }
-            ClosedPip(false, reduceMotion, Modifier.padding(end = 12.dp, top = top + 8.dp), onReopen, onAttention)
+            ClosedPip(false, Modifier.padding(end = 12.dp, top = top + 8.dp), onReopen, onAttention)
         }
         AnimatedVisibility(pip.visible && !pip.closed && pip.expanded, enter = fadeIn(fade), exit = fadeOut(fade)) {
             Box(Modifier.fillMaxSize().background(EzerTheme.colors.floatShadow.copy(alpha = 0.12f)).pointerInput(Unit) { detectTapGestures { onCollapse() } })
@@ -171,18 +169,14 @@ fun AgentPip(
 }
 
 @Composable
-private fun ClosedPip(needsYou: Boolean, reduceMotion: Boolean, modifier: Modifier, onReopen: () -> Unit, onAttention: () -> Unit) {
+private fun ClosedPip(needsYou: Boolean, modifier: Modifier, onReopen: () -> Unit, onAttention: () -> Unit) {
     val c = EzerTheme.colors
     val shape = EzerShapes.Pill
-    val breath = if (needsYou && !reduceMotion) {
-        rememberInfiniteTransition(label = "closedBreathe").animateFloat(
-            1f, 0.45f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "closedBreathe",
-        ).value
-    } else 1f
+    val pulse by rememberPulse(needsYou)
     val label = (if (needsYou) S.chat.pipClosedNeedsYou else S.chat.pipReopen)
     Row(
         modifier.floatShadow(c, shape).background(c.glass, shape)
-            .border(if (needsYou) 2.dp else 0.5.dp, if (needsYou) c.warnSolid.copy(alpha = breath) else c.glassEdge, shape)
+            .border(if (needsYou) 2.dp else 0.5.dp, if (needsYou) c.warnSolid.copy(alpha = 0.45f + 0.55f * pulse) else c.glassEdge, shape)
             .clip(shape)
             .clickable(onClickLabel = label, role = Role.Button) { if (needsYou) onAttention() else onReopen() }
             .padding(horizontal = 12.dp, vertical = 8.dp)
@@ -190,7 +184,7 @@ private fun ClosedPip(needsYou: Boolean, reduceMotion: Boolean, modifier: Modifi
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        if (needsYou) Box(Modifier.size(7.dp).alpha(breath).background(c.warnSolid, CircleShape))
+        if (needsYou) Box(Modifier.size(7.dp).graphicsLayer { alpha = 0.45f + 0.55f * pulse }.background(c.warnSolid, CircleShape))
         else Icon(EzerIcons.Screens, null, Modifier.size(14.dp), tint = c.ink2)
         Text(label, style = EzerType.Hint, color = if (needsYou) c.warn else c.ink2)
     }
@@ -428,11 +422,7 @@ private fun PipWindow(
         }
     }
 
-    val breath = if (pip.mode == PipMode.NeedsYou && !operate && !reduceMotion) {
-        rememberInfiniteTransition(label = "breathe").animateFloat(
-            1f, 0.55f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "breathe",
-        ).value
-    } else 1f
+    val pulse by rememberPulse(pip.mode == PipMode.NeedsYou && !operate)
 
     val hint = when {
         !canOperate || handingBack -> null
@@ -444,7 +434,7 @@ private fun PipWindow(
     Box(Modifier.offset { IntOffset(pos.x.roundToInt(), pos.y.roundToInt()) }) {
         if (pip.mode == PipMode.NeedsYou && !operate) {
             Box(
-                Modifier.offset((-5).dp, (-5).dp).size(w + 10.dp, h + 10.dp).alpha(breath)
+                Modifier.offset((-5).dp, (-5).dp).size(w + 10.dp, h + 10.dp).graphicsLayer { alpha = 0.55f + 0.45f * pulse }
                     .blur(10.dp).background(EzerTheme.colors.warnSolid.copy(alpha = 0.55f), outer),
             )
         }
@@ -630,7 +620,7 @@ private fun PipWindow(
         val glow = when {
             operate -> EzerTheme.colors.accent to 2.dp
             pip.mode == PipMode.Running -> EzerTheme.colors.ok to 2.dp
-            pip.mode == PipMode.NeedsYou -> EzerTheme.colors.warnSolid.copy(alpha = breath) to 2.dp
+            pip.mode == PipMode.NeedsYou -> EzerTheme.colors.warnSolid.copy(alpha = 0.55f + 0.45f * pulse) to 2.dp
             else -> null
         }
         if (glow != null) Box(Modifier.size(w, h).border(glow.second, glow.first, outer))
