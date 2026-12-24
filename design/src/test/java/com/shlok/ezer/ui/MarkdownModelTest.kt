@@ -167,4 +167,46 @@ class MarkdownModelTest {
             MarkdownModel.workspaceRefs("[a](/workspace/a+b.png) [b](</workspace/100%.csv>)"),
         )
     }
+
+    /** An answer comes in a few letters at a time, so every beginning of every one of these is drawn at some moment. */
+    @Test
+    fun everyBeginningOfAMessyAnswerCanBeDrawn() {
+        val answers = listOf(
+            "# Plan\n\n**Bold *and italic** text* with `code and **no end\n\n- one\n  - two [link](https://a.b/c_(d)) ![x](workspace:a.png)\n1. x\n",
+            "| a | b |\n|---|:-:|\n| 1 | **2 |\n| 3 |\n\n| c |\n|--",
+            "````md\n```kotlin\nval x = 1\n```\n````\n~~~\nopen",
+            "> quote\n> > deeper `x\n\n***\n~~gone~ still~~ \\* \\` \\",
+            "[[[a](b)](c)]( \n]](( ** __ ~~ `` ``` \n|||\n|-|-|\n",
+            "Emoji 👩‍👩‍👧 and \u202Eflipped **नमस्ते** \u0000 end",
+        )
+        for (answer in answers) for (end in 0..answer.length) MarkdownModel.parseStreaming(answer.take(end))
+    }
+
+    @Test
+    fun noTextIsLostWhileAnAnswerComesIn() {
+        val answer = "First words. **Then bold** and `code`, a [link](https://example.com) and the end."
+        val plain = "First words. Then bold and code, a link and the end."
+        for (end in 1..answer.length) {
+            val shown = MarkdownModel.parseStreaming(answer.take(end)).filterIsInstance<MdBlock.Para>().joinToString("") { it.text.text }
+            assertTrue("after $end letters: $shown", plain.startsWith(shown))
+        }
+        assertEquals(plain, (MarkdownModel.parseStreaming(answer).single() as MdBlock.Para).text.text)
+    }
+
+    @Test
+    fun boldThatIsNeverClosedStaysInItsOwnParagraph() {
+        fun lastLine(md: String) = MarkdownModel.toPlainText(MarkdownModel.parseStreaming(md).last().let { b -> if (b is MdBlock.Para) b.text.text else "" })
+        assertEquals("next words", lastLine("**Never closed\n\nnext words"))
+        assertEquals("next words", lastLine("`never closed\n\nnext words"))
+        val items = MarkdownModel.parseStreaming("- **one\n- two").single() as MdBlock.ListBlock
+        assertEquals("two", (items.items[1].single() as MdBlock.Para).text.text)
+        assertEquals("a line break does not end it", "bold over two lines", (MarkdownModel.parseStreaming("**bold over\ntwo lines").single() as MdBlock.Para).text.text.replace('\n', ' '))
+    }
+
+    @Test
+    fun aLongCodeBlockKeepsEveryLine() {
+        val code = (1..500).joinToString("\n") { "    val line$it = \"**not bold** | not | a table |\"" }
+        assertEquals(MdBlock.Code("kotlin", code), MarkdownModel.parse("```kotlin\n$code\n```").single())
+        assertEquals(MdBlock.Code("kotlin", code), MarkdownModel.parseStreaming("```kotlin\n$code").single())
+    }
 }
