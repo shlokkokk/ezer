@@ -11,7 +11,6 @@ import com.shlok.ezer.chat.WorkspaceResolver
 import com.shlok.ezer.core.model.usage.UsageLedger
 import com.shlok.ezer.core.run.Outbox
 import com.shlok.ezer.core.run.RunStore
-import com.shlok.ezer.download.UpdateMirrorStore
 import com.shlok.ezer.knowledge.FileRouteStore
 import com.shlok.ezer.memory.MemoryRuntime
 import com.shlok.ezer.platform.AppInfo
@@ -75,7 +74,6 @@ internal object StoreModule {
     @Provides @Singleton fun deviceAccess(app: Application) = DeviceAccessSettings(app.file("settings"), KeystoreKeyCipher("ezer-device-access"))
     @Provides @Singleton fun voiceSettings(app: Application) = VoiceSettings(app.getSharedPreferences(FeatureFlags.PREFS, Context.MODE_PRIVATE))
     @Provides @Singleton fun speech(app: Application) = SpeechSettings.create(app)
-    @Provides @Singleton fun updateMirrors(app: Application) = UpdateMirrorStore(app.file(UpdateMirrorStore.FILE))
     @Provides @Singleton fun memory(app: Application) = MemoryRuntime(app)
 
     private fun Application.file(name: String) = File(filesDir, name)
@@ -106,6 +104,5 @@ interface AppStores {
     fun deviceAccess(): DeviceAccessSettings
     fun voiceSettings(): VoiceSettings
     fun speech(): SpeechSettings
-    fun updateMirrors(): UpdateMirrorStore
     fun memory(): MemoryRuntime
 }

@@ -42,7 +42,6 @@ import com.shlok.ezer.about.StarPromptState
 import com.shlok.ezer.about.ui.AboutScreen
 import com.shlok.ezer.about.ui.LicensesScreen
 import com.shlok.ezer.about.ui.StarPromptDialog
-import com.shlok.ezer.about.ui.UpdateMirrorsScreen
 import com.shlok.ezer.about.ui.UpdateReadyCapsule
 import com.shlok.ezer.about.ui.UpdateSheet
 import com.shlok.ezer.backup.BackupRestoreGate
@@ -213,8 +212,6 @@ internal fun EzerRoot(
     val updateState by app.updates.state.collectAsStateWithLifecycle()
     val autoUpdate by app.automaticUpdates.enabled.collectAsStateWithLifecycle()
     val readyUpdate by app.automaticUpdates.ready.collectAsStateWithLifecycle()
-    val mirrorEnabled by app.updateMirrors.enabled.collectAsStateWithLifecycle()
-    val mirrors by app.updateMirrors.mirrors.collectAsStateWithLifecycle()
     LaunchedEffect(requestedConversation) {
         if (requestedConversation != null) {
             app.chat.openRequestedOrTell(context, requestedConversation)
@@ -514,9 +511,6 @@ internal fun EzerRoot(
             onCheck = app.updates::checkInBackground,
             autoUpdate = autoUpdate,
             onAutoUpdate = app.automaticUpdates::setEnabled,
-            mirrorEnabled = mirrorEnabled,
-            mirrorCount = mirrors.size,
-            onOpenMirrors = { nav.push(AppRoute.UpdateMirrors) },
             onOpenUrl = { openInBrowser(context, it) },
             onOpenRepo = { openGitHub(context, EzerLinks.REPO) },
             onOpenLicense = { nav.push(AppRoute.License) },
@@ -525,7 +519,6 @@ internal fun EzerRoot(
                 com.shlok.ezer.renderDiagnostics(context, status)
             },
         )
-        AppRoute.UpdateMirrors -> UpdateMirrorsScreen(app.updateMirrors, onBack = back)
         AppRoute.License -> LicensesScreen(onBack = back)
         AppRoute.Browser -> {
             val browser = remember { UserBrowser.of(context) }

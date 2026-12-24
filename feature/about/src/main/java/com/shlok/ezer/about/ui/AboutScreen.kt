@@ -89,9 +89,6 @@ fun AboutScreen(
     diagnostics: () -> String = { "" },
     autoUpdate: Boolean = false,
     onAutoUpdate: (Boolean) -> Unit = {},
-    mirrorEnabled: Boolean = false,
-    mirrorCount: Int = 0,
-    onOpenMirrors: () -> Unit = {},
 ) {
     val c = EzerTheme.colors
     val context = LocalContext.current
@@ -132,13 +129,6 @@ fun AboutScreen(
                 S.about.autoUpdateDetail,
             ) {
                 EzerSwitch(autoUpdate, onAutoUpdate, Modifier.testTag("auto-update-switch"))
-            }
-            ListRow(EzerIcons.Globe, S.about.mirrorSources, onClick = onOpenMirrors, modifier = Modifier.testTag("about-mirrors")) {
-                RowValue(
-                    if (mirrorEnabled && mirrorCount > 0) S.about.mirrorRouteValue(count = mirrorCount)
-                    else S.about.mirrorRouteGithub,
-                )
-                RowChevron()
             }
             ListRow(EzerIcons.Lines, AboutCopy.CHANGELOG, onClick = { sheet = AboutSheet.Changelog }) { RowChevron() }
         }
