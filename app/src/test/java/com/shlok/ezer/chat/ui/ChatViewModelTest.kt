@@ -260,7 +260,7 @@ class ChatViewModelTest {
 
     @Test fun aRequestedChatWithARunningTaskOpensBeforeItIsSaved() = runTest {
         val vm = vm()
-        active.value = setOf("running")
+        active.value = listOf("running")
         assertTrue(vm.openRequested("running"))
         assertEquals("running", vm.ui.value.conversationId)
     }
