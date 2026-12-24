@@ -1,5 +1,6 @@
 package com.shlok.ezer
 
+import com.shlok.ezer.ui.components.TapRecorder
 import android.content.Context
 import android.text.format.DateFormat
 import com.shlok.ezer.cap.phone.a11y.ArabicScriptOcr
@@ -206,7 +207,8 @@ private fun EzerApp.startHistory() {
     }
     appScope.launch { taskState.busy.drop(1).collect { EzerLog.i(AppHistory.TAG, "${if (it) "a task runs" else "no task runs"}, ${AppHistory.memory()}") } }
     if (BuildConfig.DEBUG) {
-        registerActivityLifecycleCallbacks(com.shlok.ezer.ui.components.TapRecorder)
+        registerActivityLifecycleCallbacks(TapRecorder)
+        com.shlok.ezer.cap.phone.a11y.OverlayHost.touchRecorder = { window -> TapRecorder.Touches { window }::on }
         appScope.launch(Dispatchers.IO) { com.shlok.ezer.diag.SettingChanges.watch(this@startHistory) }
         LogZip.extras = { zip ->
             com.shlok.ezer.cap.phone.watch.SystemLines.latest(com.shlok.ezer.cap.phone.PhoneServices.of(this).sharedShell).takeIf { it.isNotEmpty() }

@@ -15,7 +15,7 @@ import kotlin.concurrent.thread
  * Lets Android's own `screenrecord` draw the main screen very small, measures each picture and forgets it.
  * It draws one only when something on the screen changed. Pages that forbid pictures of them come out black.
  */
-internal class ShellColourWatch {
+internal object ShellColourWatch {
     private val running = AtomicReference<Process?>(null)
 
     fun open(seconds: Int, width: Int, height: Int): ParcelFileDescriptor? {
@@ -58,9 +58,7 @@ internal class ShellColourWatch {
         }
     }
 
-    private companion object {
-        const val TAG = "EzerShell"
-        const val MAX_SECONDS = 90
-        val SIZES = 16..256
-    }
+    private const val TAG = "EzerShell"
+    private const val MAX_SECONDS = 90
+    private val SIZES = 16..256
 }
