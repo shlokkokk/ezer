@@ -9,6 +9,7 @@ import com.shlok.ezer.core.prompt.PersonaStyle
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import com.shlok.ezer.core.prompt.PersonaPrompt
 import java.io.File
 
 class PersonaStoreTest {

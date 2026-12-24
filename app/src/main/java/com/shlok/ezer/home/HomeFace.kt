@@ -27,7 +27,7 @@ internal data class HomeFace(val name: String, val titles: Boolean, val task: Ta
                 name, titles,
                 task = first?.let { (id, state) -> Task(id, state.needsUser, known[id]?.title?.takeIf { titles && it.isNotBlank() }, open.size - 1) },
                 favourite = saved.firstOrNull()?.let { Favourite(it.title, it.prompt) },
-                chats = if (titles) chats.filter { !it.archived && it.title.isNotBlank() }.sortedByDescending { it.updatedAt }.take(CHATS).map { Chat(it.id, it.title) } else emptyList(),
+                chats = if (titles) chats.filter { it.archivedAt == null && it.title.isNotBlank() }.sortedByDescending { it.updatedAt }.take(CHATS).map { Chat(it.id, it.title) } else emptyList(),
             )
         }
     }
