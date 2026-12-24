@@ -48,6 +48,7 @@ internal fun EzerApp.startupChores(): List<StartupChore> {
         StartupChore(io) { File(cacheDir, ChatMedia.VIDEO_PLAY_DIR).deleteRecursively() },
         StartupChore(io) { File(cacheDir, com.shlok.ezer.media.AndroidVideoGenerationPort.CACHE_DIR).deleteRecursively() },
         StartupChore(io) { com.shlok.ezer.calls.CallRecordings.cleanupTemp(File(filesDir, "call-recordings")) },
+        StartupChore(io) { com.shlok.ezer.settings.EnvVarStore.get(this).all() }, // locks the plain file of older versions
         StartupChore(io) { com.shlok.ezer.calls.CallRecordings.playbackCopy(this).delete() },
         StartupChore(io) { apkUpdater.dropInstalled() },
     )

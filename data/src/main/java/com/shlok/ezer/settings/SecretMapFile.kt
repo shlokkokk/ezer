@@ -10,13 +10,19 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
- * The encrypted tokens of the MCP servers. When they cannot be read, for example while the key store of the phone does not answer,
- * the next write sets the old file aside. It is taken back in as soon as it can be read again.
+ * Names and secret values in one encrypted file, such as the tokens of the MCP servers. When it cannot be read, for example while the
+ * key store of the phone does not answer, the next write sets the old file aside. It is taken back in as soon as it can be read again.
  */
-internal class McpSecretsFile(private val file: File, private val cipher: KeyCipher) {
+internal class SecretMapFile(private val file: File, private val cipher: KeyCipher) {
     private val aside = File(file.parentFile, file.name + ".aside")
 
     fun load(): Map<String, String> = read(aside).orEmpty() + read(file).orEmpty()
+
+    /** When it was last written, 0 when there is none. */
+    val writtenAt: Long get() = file.lastModified()
+
+    /** False while the file is there and cannot be read. */
+    fun readable(): Boolean = !file.isFile || read(file) != null
 
     fun save(secrets: Map<String, String>) {
         file.parentFile?.mkdirs()
@@ -31,6 +37,6 @@ internal class McpSecretsFile(private val file: File, private val cipher: KeyCip
         if (!from.isFile) return null
         return runCatching {
             Json.parseToJsonElement(String(cipher.decrypt(from.readBytes()), Charsets.UTF_8)).jsonObject.mapValues { it.value.jsonPrimitive.content }
-        }.onFailure { EzerLog.w("EzerMcp", "${from.name} cannot be read", it) }.getOrNull()
+        }.onFailure { EzerLog.w("EzerSecrets", "${from.name} cannot be read", it) }.getOrNull()
     }
 }

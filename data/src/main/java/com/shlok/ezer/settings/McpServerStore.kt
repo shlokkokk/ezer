@@ -108,7 +108,7 @@ class McpServerStore(
 ) {
     private val file = File(dir, "mcp-servers.json")
     private val goodFile = File(dir, "mcp-servers.json.good")
-    private val secretsFile = McpSecretsFile(File(dir, "mcp-server-secrets.bin"), cipher)
+    private val secretsFile = SecretMapFile(File(dir, "mcp-server-secrets.bin"), cipher)
     private val json = Json { prettyPrint = true; ignoreUnknownKeys = true; encodeDefaults = true }
     private val _servers = MutableStateFlow(loadServers())
     val servers: StateFlow<List<McpServerConfig>> = _servers.asStateFlow()
