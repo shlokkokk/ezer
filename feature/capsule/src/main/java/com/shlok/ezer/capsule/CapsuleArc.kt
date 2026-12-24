@@ -1,5 +1,6 @@
 package com.shlok.ezer.capsule
 
+import com.shlok.ezer.ui.theme.EzerType
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.semantics.SemanticsNode
@@ -62,13 +63,11 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerMotion
 import com.shlok.ezer.ui.theme.EzerShapes
@@ -432,8 +431,8 @@ internal fun launchIcon(entry: LaunchEntry): ImageVector = when (entry) {
     LaunchEntry.MiniApp -> EzerIcons.Apps
 }
 
-private val ArcText = TextStyle(fontSize = 13.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold)
-private val ArcFooterText = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium)
+private val ArcText = EzerType.Label.copy(fontWeight = FontWeight.SemiBold)
+private val ArcFooterText = EzerType.Hint.copy(fontWeight = FontWeight.Medium)
 
 private const val ARC_IN_MS = 220
 private const val ARC_OUT_MS = 160

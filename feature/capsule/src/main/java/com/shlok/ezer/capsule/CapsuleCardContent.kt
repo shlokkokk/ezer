@@ -1,5 +1,6 @@
 package com.shlok.ezer.capsule
 
+import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.components.BackupNotice
 import com.shlok.ezer.core.model.ModelSwitch
 import android.graphics.Bitmap
@@ -32,7 +33,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.collapse
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -57,11 +57,11 @@ internal val ScreenShape = RoundedCornerShape(14.dp)
 internal val BubbleShape = RoundedCornerShape(16.dp, 16.dp, 5.dp, 16.dp)
 internal val ScreenWidth = 104.dp
 internal val ZoomWidth = 300.dp
-internal val Title = TextStyle(fontSize = 14.5.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)
-internal val Sub = TextStyle(fontSize = 12.sp, lineHeight = 16.sp)
-internal val Body = TextStyle(fontSize = 13.5.sp, lineHeight = 20.sp)
+internal val Title = EzerType.Value.copy(fontWeight = FontWeight.SemiBold)
+internal val Sub = EzerType.Hint
+internal val Body = EzerType.Caption.copy(lineHeight = 20.sp)
 internal val Strong = Body.copy(fontWeight = FontWeight.SemiBold)
-internal val Step = TextStyle(fontSize = 13.sp, lineHeight = 18.sp)
+internal val Step = EzerType.Caption
 
 object CardCopy {
     val STOP: String get() = S.taskEngine.chatStop

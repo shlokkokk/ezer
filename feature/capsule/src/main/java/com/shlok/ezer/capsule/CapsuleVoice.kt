@@ -1,5 +1,6 @@
 package com.shlok.ezer.capsule
 
+import com.shlok.ezer.ui.theme.EzerType
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -44,7 +45,6 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -99,13 +99,12 @@ private val PanelGap = 16.dp
 private val TargetsGap = 18.dp
 private val TargetSize = 62.dp
 private val PanelShape = RoundedCornerShape(24.dp)
-private val HeadText = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp)
-private val TimeText = TextStyle(fontSize = 12.5.sp, lineHeight = 17.sp, fontFeatureSettings = "tnum")
-private val ChipText = TextStyle(fontSize = 11.5.sp, lineHeight = 15.sp)
-private val SaidText = TextStyle(fontSize = 17.5.sp, lineHeight = 26.sp)
-private val FootText = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, textAlign = TextAlign.Center)
-private val TargetText = TextStyle(
-    fontSize = 12.5.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium,
+private val HeadText = EzerType.Caption
+private val TimeText = EzerType.Caption.copy(fontFeatureSettings = "tnum")
+private val ChipText = EzerType.Micro
+private val SaidText = EzerType.Title.copy(lineHeight = 26.sp, fontWeight = FontWeight.Normal)
+private val FootText = EzerType.Hint.copy(textAlign = TextAlign.Center)
+private val TargetText = EzerType.Label.copy(
     shadow = Shadow(Color.Black.copy(alpha = 0.4f), Offset(0f, 1f), 3f),
 )
 
