@@ -56,7 +56,7 @@ internal fun DeskNeedCard(view: DeskTaskView, key: String, onAnswer: (String) ->
                 is ExchangeStatus.NeedsTakeover -> S.chat.deskNeedTakeover(title = view.title)
                 else -> S.chat.deskNeedHandle(title = view.title)
             }
-            Box(Modifier.testTag(key)) { NeedStatusCard(status, stage, vm.deskNeedOps(view.taskId), heading) }
+            Box(Modifier.testTag(key)) { NeedStatusCard(status, stage, vm.deskNeedOps(view.taskId), view.title, heading) }
             return
         }
     }

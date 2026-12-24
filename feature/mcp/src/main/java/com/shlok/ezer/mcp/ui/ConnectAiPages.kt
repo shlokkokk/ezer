@@ -304,6 +304,7 @@ private fun Hero(ui: ConnectAiUi, a: ConnectActions, busy: Boolean) {
                 ListRow(EzerIcons.Globe, S.mcp.tsFunnelPending, first = true, tone = TileTone.Warn)
                 HeroBody(S.mcp.tsFunnelBody(account = h.user)) {
                     if (h.url.isNotEmpty()) EzerButton(S.mcp.tsFunnel, { a.openUrl(h.url) }, Modifier.fillMaxWidth().testTag("ts-funnel"))
+                    Cancel(busy, a.cancelTailscale)
                 }
             }
             ConnectHero.Starting -> {

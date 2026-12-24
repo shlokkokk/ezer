@@ -121,9 +121,9 @@ private fun DirectNeed(status: ExchangeStatus, fullTitle: String, conversationId
             DeskNeedCard(view, "need-direct", onAnswer = vm::answer, onCancel = vm::cancel, vm = vm)
         }
         ExchangeStatus.WaitingUnlock -> NeedCard(S.chat.waitUnlock, S.chat.unlockBody)
-        is ExchangeStatus.NeedsTakeover -> NeedStatusCard(status, stage, ops, S.chat.deskNeedTakeover(title = title))
-        is ExchangeStatus.NeedsConfirmation -> NeedStatusCard(status, stage, ops)
-        is ExchangeStatus.Paused -> NeedStatusCard(status, stage, ops, S.chat.deskNeedHandle(title = title))
+        is ExchangeStatus.NeedsTakeover -> NeedStatusCard(status, stage, ops, title, S.chat.deskNeedTakeover(title = title))
+        is ExchangeStatus.NeedsConfirmation -> NeedStatusCard(status, stage, ops, title)
+        is ExchangeStatus.Paused -> NeedStatusCard(status, stage, ops, title, S.chat.deskNeedHandle(title = title))
         else -> Unit
     }
 }

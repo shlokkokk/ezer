@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.components.rememberAsk
 import com.shlok.ezer.ui.components.DirectionalIcon
 import android.content.Context
 import android.net.Uri
@@ -75,7 +76,9 @@ internal class NeedOps(
 }
 
 @Composable
-internal fun NeedStatusCard(status: ExchangeStatus, stage: Takeover.Stage, ops: NeedOps, title: String? = null) {
+internal fun NeedStatusCard(status: ExchangeStatus, stage: Takeover.Stage, ops: NeedOps, task: String, title: String? = null) {
+    val ask = rememberAsk()
+    val cancel = { ask(stopTaskQuestion(task), ops.cancel) }
     when (status) {
         is ExchangeStatus.NeedsTakeover -> {
             val label = takeoverReasonLabel(status.reason)
@@ -83,7 +86,7 @@ internal fun NeedStatusCard(status: ExchangeStatus, stage: Takeover.Stage, ops: 
             val handedOver = stage == Takeover.Stage.HandedOver
             val text = if (handedOver) S.taskEngine.takeoverHandedOverHint else status.message
             val body = listOfNotNull(text, TaskStatusCopy.paymentLines(status.item, status.amount, status.address)).joinToString("\n")
-            NeedCard(heading, body, footer = { TextLink(S.device.actionCancelTask, ops.cancel) }) {
+            NeedCard(heading, body, footer = { TextLink(S.device.actionCancelTask, cancel) }) {
                 if (handedOver) {
                     CardButton(S.device.actionFinishedMyself, onClick = ops.finishedMyself)
                     CardButton(S.device.actionHandBack, primary = true, onClick = ops.handBack)
@@ -99,7 +102,7 @@ internal fun NeedStatusCard(status: ExchangeStatus, stage: Takeover.Stage, ops: 
             CardButton(S.chat.allowOnce, primary = true, onClick = rememberSafeTap(status.key) { ops.approve(status.key) })
         }
         is ExchangeStatus.Paused -> NeedCard(title ?: (if (status.resumable) S.taskEngine.chatPaused else S.taskEngine.chatWaitingForYou), status.why) {
-            CardButton(S.device.actionCancelTask, onClick = ops.cancel)
+            CardButton(S.device.actionCancelTask, onClick = cancel)
             if (status.resumable) CardButton(S.taskEngine.chatContinue, primary = true, onClick = ops.resume)
         }
         else -> Unit

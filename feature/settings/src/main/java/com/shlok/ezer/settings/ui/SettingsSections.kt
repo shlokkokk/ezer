@@ -84,8 +84,8 @@ internal fun VoiceCallsSettings(
         ListRow(EzerIcons.Sound, S.voiceEngine.hubTts, onClick = model(SettingsModelRoute.Voice)) { RowValue(values.aloud); RowChevron() }
     }
     GroupCard {
-        ListRow(EzerIcons.Handset, S.voiceEngine.hubCallMode, first = true, onClick = model(SettingsModelRoute.CallMode)) { RowValue(values.calls); RowChevron() }
-        ListRow(EzerIcons.Phone, S.settings.phoneCalls, onClick = { onOpen(SettingsRoute.Calls) }) { RowChevron() }
+        ListRow(EzerIcons.Wave, S.voiceEngine.hubCallMode, first = true, onClick = model(SettingsModelRoute.CallMode)) { RowValue(values.calls); RowChevron() }
+        ListRow(EzerIcons.Handset, S.settings.phoneCalls, onClick = { onOpen(SettingsRoute.Calls) }) { RowChevron() }
     }
     GroupCard {
         ListRow(EzerIcons.Cloud, S.voiceEngine.hubServices, first = true, onClick = model(SettingsModelRoute.VoiceServices)) { RowChevron() }

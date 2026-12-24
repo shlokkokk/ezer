@@ -202,7 +202,8 @@ fun ModelGroupEditorScreen(
         }
         GroupLabel(ModelsCopy.GROUP_STRATEGY)
         GroupCard {
-            GroupStrategy.entries.filter { it != GroupStrategy.CostFirst }.forEachIndexed { i, s ->
+            // Not offered any more, but a group that still has it shows it, so one row is always chosen.
+            GroupStrategy.entries.filter { it != GroupStrategy.CostFirst || strategy == it.wire }.forEachIndexed { i, s ->
                 RadioRow(ModelsCopy.strategyTitle(s), selected = strategy == s.wire, onClick = { strategy = s.wire }, first = i == 0, subtitle = ModelsCopy.strategyNote(s))
             }
         }
