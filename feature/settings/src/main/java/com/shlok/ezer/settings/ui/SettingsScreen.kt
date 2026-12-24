@@ -291,6 +291,7 @@ fun SettingsScreen(
             onOpenProxy = { editingProxy = true }, scrollState = pageScrolls.of(SettingsPage.App),
         )
         SettingsPage.AppAccess -> AppAccessScreen(onBack = back)
+        SettingsPage.People -> PeopleScreen(onBack = back)
         SettingsPage.MessagingChannels -> MessagingChannelsScreen(
             telegramBadge = summaries.telegramBadge,
             onOpenTelegram = { open(SettingsPage.Telegram) },

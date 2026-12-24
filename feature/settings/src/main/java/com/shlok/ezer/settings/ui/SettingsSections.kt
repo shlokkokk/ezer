@@ -162,6 +162,7 @@ internal fun SafetySettings(
             if (blockedApps > 0) RowValue(S.settings.appaccessBlockedCount(count = blockedApps))
             RowChevron()
         }
+        ListRow(EzerIcons.Person, S.settings.peopleTitle, S.settings.peopleRowSub, onClick = { onOpenPage(SettingsPage.People) }) { RowChevron() }
     }
 }
 

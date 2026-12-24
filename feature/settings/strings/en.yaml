@@ -19,6 +19,30 @@ appaccess_title:
   text: "App access"
 appaccess_row_sub:
   text: "Which apps Ezer may open"
+people_title:
+  text: "People you picked"
+people_row_sub:
+  text: "Who you mean by a name"
+people_intro:
+  text: "When a name fits more than one person, Ezer asks you once who you mean and remembers it for that app. Remove one here to be asked again."
+people_empty:
+  text: "Nothing yet. Ezer asks when a name fits more than one person."
+people_line:
+  text: "“{name}” in {app}"
+  args: { name: text, app: text }
+people_line_no_app:
+  text: "“{name}”"
+  args: { name: text }
+people_forget:
+  text: "Forget {name}"
+  args: { name: text }
+people_forget_title:
+  text: "Forget this choice?"
+people_forget_body:
+  text: "Ezer asks you again the next time you say “{name}”."
+  args: { name: text }
+people_forget_yes:
+  text: "Forget"
 appaccess_intro:
   text: "Choose which apps Ezer can open and operate."
 appaccess_unavailable:

@@ -415,3 +415,14 @@ kept_close:
   text: "Close page"
 kept_open_chat:
   text: "Open chat"
+person_which:
+  text: "Which “{name}” do you mean?"
+  args: { name: text }
+person_similar:
+  text: "Nobody is called “{name}”. Did you mean one of these?"
+  args: { name: text }
+person_text:
+  text: "Message: {text}"
+  args: { text: text }
+person_nobody:
+  text: "None of these"

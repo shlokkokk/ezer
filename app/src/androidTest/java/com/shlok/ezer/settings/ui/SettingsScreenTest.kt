@@ -161,7 +161,7 @@ class SettingsScreenTest {
                 "Voice services" to "VoiceServices", "Offline voice packs" to "VoicePacks",
             ),
             SettingsPage.Connections to listOf("Messaging channels" to "MessagingChannels", "Use from other AIs" to "ComputerAccess", "MCP servers" to "McpServers"),
-            SettingsPage.Safety to listOf("Permissions" to "Permissions", "App access" to "AppAccess"),
+            SettingsPage.Safety to listOf("Permissions" to "Permissions", "App access" to "AppAccess", "People you picked" to "People"),
             SettingsPage.App to listOf("Language & appearance" to "Language", "Backup & data" to "Backup", "About Ezer" to "about"),
         )
         for ((page, expected) in rows) {

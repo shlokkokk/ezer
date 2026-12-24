@@ -67,6 +67,22 @@ class PersonGuardTest {
         assertEquals("Somebody else's app", PersonVerdict.Go(), g.check(chat("Ved").copy(packageName = "com.other"), "good night", true))
     }
 
+    @Test fun theAnswerItselfBecomesTheUsersWords() = runTest {
+        for (pick in listOf(pari, dash, twin)) {
+            val phone = Phone(listOf(pari, dash, twin)); val words = mutableListOf("text pari hello")
+            val g = PersonGuard(phone, { words }, { emptyList() }) {
+                object : AskPort {
+                    override suspend fun awaitAnswer(prompt: String, options: List<String>?) = phone.option(pick).also { words += it; questions += prompt to options!! }
+                }
+            }
+            questions.clear()
+            g.check(chat("Pari"), "hello", true)
+            g.opened("https://wa.me/" + pick.numbers.single().filter(Char::isDigit))
+            assertEquals(pick.toString(), PersonVerdict.Go(), g.check(chat(pick.name), "hello", true))
+            assertEquals(pick.toString(), 1, questions.size)
+        }
+    }
+
     @Test fun twoContactsWithOneNameAreToldApartByTheNumber() = runTest {
         val g = guard(Phone(listOf(pari, twin)), "text pari hi") { it.first { o -> "90000" in o } }
         assertEquals("The title proves nothing", PersonVerdict.Elsewhere("pari", twin), g.check(chat("Pari"), "hi", true))

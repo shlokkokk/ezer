@@ -60,7 +60,7 @@ class SettingsNavigationTest {
             SettingsPage.Capsule to listOf(SettingsPage.CapsuleEntries),
             SettingsPage.Connections to listOf(SettingsPage.MessagingChannels, SettingsPage.ComputerAccess, SettingsPage.McpServers),
             SettingsPage.MessagingChannels to listOf(SettingsPage.Telegram, SettingsPage.Discord, SettingsPage.Slack),
-            SettingsPage.Safety to listOf(SettingsPage.Permissions, SettingsPage.AppAccess),
+            SettingsPage.Safety to listOf(SettingsPage.Permissions, SettingsPage.AppAccess, SettingsPage.People),
             SettingsPage.App to listOf(SettingsPage.Language, SettingsPage.Backup, SettingsPage.Advanced, SettingsPage.Sandbox, SettingsPage.Plugins, SettingsPage.Root, SettingsPage.Developer),
             SettingsPage.Plugins to listOf(SettingsPage.EnvVars),
             SettingsPage.Developer to listOf(SettingsPage.RunStats, SettingsPage.ProactiveDiag),

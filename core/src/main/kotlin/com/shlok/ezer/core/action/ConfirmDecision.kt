@@ -89,10 +89,13 @@ class ConfirmDecision(
         val shown = fresh ?: snap
         if (hit?.action == IrrevAction.send && shown != null) person(hit) { guard ->
             val text = AskWords.written(shown, typing)
-            guard.check(shown, text, policy.usesGrant).also {
-                // The question showed the whole text, so the answer is also the yes to this message.
-                if (asksFirst && it == PersonVerdict.Go(chose = true)) confirmations?.allowOnce(AskWords.ofScreen(hit, shown, typing))
-            }
+            val first = guard.check(shown, text, policy.usesGrant)
+            if (first != PersonVerdict.Go(chose = true)) return@person first
+            // The user may have taken minutes to answer: another chat can be open by now.
+            val now = aim.now()?.let { guard.check(it, text, mayAsk = false) } ?: first
+            // The question showed the whole text, so the answer is also the yes to this message.
+            if (asksFirst && now is PersonVerdict.Go) confirmations?.allowOnce(AskWords.ofScreen(hit, shown, typing))
+            now
         }?.let { return it }
         approve(tool, checked, origin, hit, risk, fresh ?: snap, typing, seen) { AskWords.ofScreen(it, fresh ?: snap, typing) }?.let { return it }
         if (hit != null || !IrreversibleDetector.unresolved(target, checked, snap, fresh)) return Decision.Clear

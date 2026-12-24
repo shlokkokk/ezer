@@ -157,7 +157,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         adaptiveVision = speed.adaptiveVision,
         deepLinks = speed.deepLinks, memory = memory, profile = if (memory != null) memoryRuntime.profile() else null,
         taskMemory = taskMemory,
-        utterances = utterances, conversationId = conversationId,
+        utterances = utterances, conversationId = conversationId, people = AndroidPeople(service).takeIf { provenance.ownerTask },
         web = web,
         webPacing = { pace.pagePacing() },
         webIdleScroll = { IdleScroll(Random.Default) },
