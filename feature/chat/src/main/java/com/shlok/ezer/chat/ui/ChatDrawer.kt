@@ -257,7 +257,7 @@ internal fun ChatDrawer(
                             }
                         }
                         if (showProjectsSection) {
-                            item("h-projects") { ProjectsHeader(onNewProject = onNewProject) }
+                            item("h-projects") { ProjectsHeader(Modifier.animateItem(), onNewProject = onNewProject) }
                             sections.projects.forEach { group ->
                                 val collapsed = group.project.id in collapsedProjects
                                 item("proj-h-${group.project.id}") {
@@ -268,6 +268,7 @@ internal fun ChatDrawer(
                                         onToggle = { onToggleProject(group.project.id) },
                                         onNewChat = { onNewInProject(group.project.id) },
                                         onActions = { bounds -> onProjectActions(group.project, bounds) },
+                                        modifier = Modifier.animateItem(),
                                     )
                                 }
                                 if (!collapsed) {
@@ -275,7 +276,7 @@ internal fun ChatDrawer(
                                         item("proj-empty-${group.project.id}") {
                                             Text(
                                                 S.chat.drawerProjectEmpty,
-                                                Modifier.padding(start = ProjectContentStart, end = 20.dp, top = 2.dp, bottom = 6.dp),
+                                                Modifier.animateItem().padding(start = ProjectContentStart, end = 20.dp, top = 2.dp, bottom = 6.dp),
                                                 style = EzerType.Hint, color = c.ink3,
                                             )
                                         }
@@ -283,7 +284,7 @@ internal fun ChatDrawer(
                                         items(group.rows, key = { "proj-${group.project.id}-${it.id}" }) {
                                             ConversationEntry(
                                                 it, onOpen, onActions, selecting = selecting, selected = it.id in selected,
-                                                onToggleSelect = onToggleSelect, indent = ProjectRowIndent,
+                                                onToggleSelect = onToggleSelect, indent = ProjectRowIndent, modifier = Modifier.animateItem(),
                                             )
                                         }
                                     }
