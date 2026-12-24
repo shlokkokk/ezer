@@ -132,6 +132,12 @@ Open the call record to review, edit, save and copy the draft. It stays encrypte
 - **Texts do not give orders.** A page or message can say "send this to ...". If something is about to go to an address, number or name you never gave, Ezer asks you first, in all three modes. The same goes for a link that wants your data filled in. Answering an open chat or a text message does not ask. In a task that runs while you are away it is not sent, and the answer says so: name the address in the task and it goes through.
 - **Codes, passwords and keys stay on your phone.** When Ezer meets a one-time code, a password or an API key in a message, a notification or on a screen, the AI model gets a stand-in like "[code 1]". Ezer can still type it: the real code goes into the field on the phone, and you see the real one in the answer. A message with a code in it asks you first, unless you asked for the code yourself. What you write into the chat goes to the model as you wrote it. A code that can only be seen in a picture is not found.
 
+## Search everything
+
+- The search box in the sidebar finds more than chats: files, memories, skills, schedules, mini apps and settings too. Part of a word is enough, and accents do not matter ("munchen" finds "München").
+- A file opens in the chat it belongs to, and a setting opens on its page with the row marked.
+- What was said in your chats is prepared on the phone in the background, so the answer comes at once. Deleted chats are gone from the search right away. Codes, passwords and keys are never stored for it.
+
 ## Memory
 
 - Remembers facts, preferences and ways of doing things that you state explicitly (listed under About you, Preferences and Ways of doing things on the Memory page). You can view and edit them, and delete any you don't want one by one. It only learns from what you yourself say, and never stores passwords, verification codes, card numbers and the like. Memory is stored encrypted on the phone.
