@@ -7,10 +7,10 @@ import com.shlok.ezer.core.run.record.Receipt.Undo
 import com.shlok.ezer.core.screen.observation.Place
 import com.shlok.ezer.core.screen.observation.PlaceKind
 import com.shlok.ezer.core.tool.Verb
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
 
 class ReceiptTest {
     private val tools = knownTools()
@@ -30,7 +30,7 @@ class ReceiptTest {
         val r = of(seen(chat), RunEvent.Confirmation(++clock, "send", "Pari", "hello", null, "approved"), allowed(1), result(1))
         val line = r.lines.single()
         assertEquals(listOf(Kind.Sent, Result.Done, "Pari", chat), listOf(line.kind, line.result, line.to, line.place))
-        assertNull(line.undo, "nobody can take back a message")
+        assertNull("nobody can take back a message", line.undo)
         assertEquals(listOf(chat), r.opened)
     }
 
@@ -38,7 +38,7 @@ class ReceiptTest {
         assertEquals(Result.Failed, of(allowed(1), result(1, json = """{"ok":false,"error":"x"}""")).lines.single().result)
         assertEquals(Result.Failed, of(allowed(1), result(1, json = """{"ok": false,"error":"cut in the mid""")).lines.single().result)
         assertEquals(Result.Unsure, of(allowed(1), result(1, changed = false)).lines.single().result)
-        assertEquals(Result.Unsure, of(allowed(1)).lines.single().result, "stopped before the result came")
+        assertEquals("stopped before the result came", Result.Unsure, of(allowed(1)).lines.single().result)
     }
 
     @Test fun theNameOfAnEarlierMessageIsNotUsedForTheNext() {
