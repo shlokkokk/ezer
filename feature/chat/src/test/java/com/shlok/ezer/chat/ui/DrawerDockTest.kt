@@ -80,4 +80,20 @@ class DrawerDockTest {
         undo.finish(deleted::add)
         assertEquals(listOf("a"), deleted)
     }
+
+    @Test fun onlyTheNewestDayIsOpenUntilSomeoneChooses() {
+        var kept = emptySet<String>()
+        val folds = DrawerFolds(kept) { kept = it }
+        assertEquals(false, folds.closed("Today", first = true))
+        assertEquals(true, folds.closed("Week", first = false))
+        folds.toggle("Today", first = true)
+        folds.toggle("Week", first = false)
+        val later = DrawerFolds(kept) {}
+        assertEquals("a choice is kept", true, later.closed("Today", first = true))
+        assertEquals(false, later.closed("Week", first = false))
+        assertEquals("a choice counts even when the group becomes the first one", false, later.closed("Week", first = true))
+        folds.toggle("Today", first = true)
+        assertEquals(false, folds.closed("Today", first = true))
+        assertEquals(2, kept.size)
+    }
 }

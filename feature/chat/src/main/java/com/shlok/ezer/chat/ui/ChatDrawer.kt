@@ -172,14 +172,15 @@ internal fun ChatDrawer(
         // Of the closed dock: an open one lies over the chats, which stay where they are.
         var barHeight by remember { mutableStateOf(132.dp) }
         val normalList = rememberLazyListState()
-        val normalFirst = drawerNormalFirstKey(sections, showProjectsSection, hasArchiveEntry = !selecting && archived.isNotEmpty())
+        val folds = rememberDrawerFolds()
+        val days = remember(sections.recent) { chatDays(sections.recent, System.currentTimeMillis()) }
+        val normalFirst = drawerNormalFirstKey(sections, showProjectsSection, days.firstOrNull()?.first, hasArchiveEntry = !selecting && archived.isNotEmpty())
         var lastNormalFirst by remember { mutableStateOf<String?>(null) }
         val mode = when {
             searchActive -> DrawerListMode.Search
             archivedView -> DrawerListMode.Archive
             else -> DrawerListMode.Normal
         }
-        val days = remember(sections.recent) { chatDays(sections.recent, System.currentTimeMillis()) }
         val terms = remember(query) { ConversationSearch.termsOf(query) }
         val archiveGrouping = remember(archived) { archiveGroups(archived, System.currentTimeMillis()) }
         Box(Modifier.fillMaxWidth().weight(1f).imePadding()) {
@@ -245,6 +246,16 @@ internal fun ChatDrawer(
                                 else LiveRow(it, onOpen = { onOpen(it) }, onStop = it.id?.let { id -> { onStop(id) } }, Modifier.animateItem())
                             }
                         }
+                        if (sections.pinned.isNotEmpty()) {
+                            val folded = !selecting && folds.closed(PINNED_FOLD, first = true)
+                            item("h-pinned") { FoldHeader(S.chat.drawerPinned, sections.pinned.size, folded, onToggle = { folds.toggle(PINNED_FOLD, first = true) }, enabled = !selecting, modifier = Modifier.animateItem()) }
+                            if (!folded) items(sections.pinned, key = { "p-${it.id}" }) {
+                                ConversationEntry(
+                                    it, onOpen, onActions, swipe = onSwipe, modifier = Modifier.animateItem(), selecting = selecting, selected = it.id in selected,
+                                    onToggleSelect = onToggleSelect,
+                                )
+                            }
+                        }
                         if (showProjectsSection) {
                             item("h-projects") { ProjectsHeader(onNewProject = onNewProject) }
                             sections.projects.forEach { group ->
@@ -279,18 +290,11 @@ internal fun ChatDrawer(
                                 }
                             }
                         }
-                        if (sections.pinned.isNotEmpty()) {
-                            item("h-pinned") { SectionLabel(S.chat.drawerPinned) }
-                            items(sections.pinned, key = { "p-${it.id}" }) {
-                                ConversationEntry(
-                                    it, onOpen, onActions, swipe = onSwipe, modifier = Modifier.animateItem(), selecting = selecting, selected = it.id in selected,
-                                    onToggleSelect = onToggleSelect,
-                                )
-                            }
-                        }
-                        days.forEach { (day, rows) ->
-                            item("h-${day.name}") { SectionLabel(chatDayLabel(day), Modifier.animateItem()) }
-                            items(rows, key = { "c-${it.id}" }) {
+                        days.forEachIndexed { at, (day, rows) ->
+                            // While chats are being chosen every one of them is in sight.
+                            val folded = !selecting && folds.closed(day.name, first = at == 0)
+                            item("h-${day.name}") { FoldHeader(chatDayLabel(day), rows.size, folded, onToggle = { folds.toggle(day.name, first = at == 0) }, enabled = !selecting, modifier = Modifier.animateItem()) }
+                            if (!folded) items(rows, key = { "c-${it.id}" }) {
                                 ConversationEntry(
                                     it, onOpen, onActions, selecting = selecting, selected = it.id in selected,
                                     onToggleSelect = onToggleSelect, swipe = onSwipe, modifier = Modifier.animateItem(),

@@ -96,6 +96,7 @@ class ChatLookTest {
         Prerequisites.Check(emptyList()),
         DrawerSections(
             running = listOf(row("r", "Compare flight prices", running = true, subtitle = "Reading results on the second site")),
+            pinned = listOf(row("p", "Packing list for the summer", time = "Nov 2", daysAgo = 50)),
             recent = listOf(
                 row("1", "Dinner with Mia on Friday", current = true, time = "19:02", daysAgo = 0), row("4", "Turn the photos into an album", time = "8:15", daysAgo = 0),
                 row("5", "Train to Vienna", time = "Yesterday", daysAgo = 1),
@@ -128,6 +129,13 @@ class ChatLookTest {
     @Test fun drawerLight() = looks("chat-drawer-light") { Drawer() }
 
     @Test fun drawerDark() = looks("chat-drawer-dark", GalleryLook(dark = true)) { Drawer() }
+
+    @Test
+    fun drawerWithEveryDayOpen() {
+        looks("chat-drawer-days-open") { Drawer() }
+        listOf("Yesterday", "Last 7 days").forEach { compose.onNodeWithText(it).performClick() }
+        compose.onNodeWithTag("page").captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "chat-drawer-days-open.png"))
+    }
 
     @Test fun drawerLargeText() = looks("chat-drawer-large-text", GalleryLook(largeText = true)) { Drawer() }
 
@@ -168,6 +176,8 @@ class ChatLookTest {
     @Test
     fun aShortPullArchivesALongOneDeletesAndTheOtherWayIsLeftAlone() {
         compose.setContent { GalleryFrame(GalleryLook()) { Drawer() } }
+        compose.onNodeWithText("Weekly shopping list", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithText("Last 7 days").performClick()
         fun pull(from: Float, to: Float) {
             compose.onNodeWithText("Weekly shopping list", useUnmergedTree = true).performTouchInput { swipe(Offset(from, centerY), Offset(to, centerY), 600) }
             compose.waitForIdle()

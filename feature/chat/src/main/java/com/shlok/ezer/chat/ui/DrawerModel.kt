@@ -92,12 +92,13 @@ internal const val DRAWER_END_KEY = "end"
 internal fun drawerNormalFirstKey(
     sections: DrawerSections,
     showProjectsSection: Boolean,
+    firstDay: ChatDay? = null,
     hasArchiveEntry: Boolean = false,
 ): String = when {
     sections.running.isNotEmpty() -> "h-running"
-    showProjectsSection -> "h-projects"
     sections.pinned.isNotEmpty() -> "h-pinned"
-    sections.recent.isNotEmpty() -> "h-recent"
+    showProjectsSection -> "h-projects"
+    firstDay != null -> "h-${firstDay.name}"
     hasArchiveEntry -> "archive-entry"
     else -> DRAWER_END_KEY
 }
