@@ -196,7 +196,7 @@ If the user has not chosen a startup method, explain the difference:
 - **A. Pair wireless debugging (recommended, set up once)**: pair on the phone. With the required permissions retained and wireless debugging and network conditions met, it can recover after a reboot without a computer.
 - **B. Start over USB**: run once with the cable connected, without pairing. Until the next reboot, Ezer restarts the helper by itself if it stops or after a Ezer update. Run it again after each phone reboot unless A can already recover automatically.
 
-If Shizuku is already installed and running on the phone, there is one more route: ask the user to tap the "Shizuku" row under "Connection" in Settings › Phone control to grant Ezer permission (once it is installed and granted, Ezer uses Shizuku whenever it is ready). That needs no pairing and no computer, and works on Wi-Fi or mobile data; Ezer never starts Shizuku itself, so after a phone reboot the user has to start Shizuku again. Don't suggest it unless the user brings up Shizuku.
+If Shizuku is already installed and running on the phone, there is one more route: ask the user to tap "Shizuku" under "Connection" in Settings › Phone control and do the step shown there (once it is installed and granted, Ezer uses Shizuku whenever it is ready). That needs no pairing and no computer, and works on Wi-Fi or mobile data; Ezer never starts Shizuku itself, so after a phone reboot the user has to start Shizuku again. Don't suggest it unless the user brings up Shizuku.
 
 You can use B first, then configure A for recovery. This pairing starts Ezer's phone helper; it does not pair the computer for wireless ADB or enable computer access. Computer access is covered in step 10.
 

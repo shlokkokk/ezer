@@ -56,7 +56,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -652,14 +651,6 @@ private fun RunList(p: AutoProgress, connecting: Boolean) {
 }
 
 @Composable
-private fun DoneDot(size: Dp) {
-    val c = EzerTheme.colors
-    Box(Modifier.size(size).background(c.ink, CircleShape), contentAlignment = Alignment.Center) {
-        DrawnCheck(c.surface, Modifier.size(size * 0.6f))
-    }
-}
-
-@Composable
 private fun WaitLine(text: String) {
     Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).testTag("setup-waiting"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
         CircularProgressIndicator(Modifier.size(13.dp), color = EzerTheme.colors.ink2, strokeWidth = 2.dp)
@@ -770,25 +761,6 @@ private fun StepRow(
                     }
                 }
                 body()
-            }
-        }
-    }
-}
-
-@Composable
-private fun StepMarker(n: Int, mark: StepMark, expanded: Boolean) {
-    val c = EzerTheme.colors
-    Box(Modifier.width(30.dp).then(if (expanded) Modifier.padding(top = 14.dp) else Modifier), contentAlignment = Alignment.Center) {
-        when (mark) {
-            StepMark.Done -> DoneDot(24.dp)
-            StepMark.Failed -> Icon(EzerIcons.Exclaim, null, Modifier.size(20.dp), tint = c.bad)
-            StepMark.Current -> Box(Modifier.size(24.dp).background(c.ink, CircleShape), contentAlignment = Alignment.Center) {
-                Text("$n", style = EzerType.Label.copy(fontWeight = FontWeight.Bold), color = c.surface)
-            }
-            StepMark.Todo, StepMark.Skipped -> Box(
-                Modifier.size(24.dp).border(1.dp, c.ink3.copy(alpha = 0.5f), CircleShape), contentAlignment = Alignment.Center,
-            ) {
-                Text(if (mark == StepMark.Skipped) "–" else "$n", style = EzerType.Hint.copy(fontWeight = FontWeight.SemiBold), color = c.ink3)
             }
         }
     }
