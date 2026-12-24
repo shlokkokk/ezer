@@ -195,7 +195,7 @@ internal fun TaskService.nameConversation(store: ConversationOps, id: String, fi
                 val choice = store.mainChoice(id)?.let { if (it.isGroup) ModelChoice.Group(it.id) else ModelChoice.Model(it.id) }
                 val models = env.modelSnapshot(this@nameConversation, session, choice)
                 listOfNotNull(models.oneShotLight, models.oneShotMain)
-            }, language = AppLanguage.resolved(this@nameConversation).tag)
+            }, language = AppLanguage.resolvedTag(this@nameConversation))
         }.onFailure { if (it is CancellationException) throw it }
     }
 }

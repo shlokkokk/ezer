@@ -50,6 +50,17 @@ class StringsFileTest {
         )
     }
 
+    @Test fun theAppGetsTheSameTexts() {
+        val texts = read("a:\n  text: \"\\\"{n}\\\" \\\\\\n\\u200f\"\n  note: \"Title\"\n  args: { n: id }\n  critical: true\nb:\n  text: \"B\"")
+        assertEquals("""
+            {
+            "a": {"text": "\\"{n}\\" \\\\\\n\\u200f", "args": {"n": "id"}, "note": "Title", "critical": true},
+            "b": {"text": "B"}
+            }
+
+        """.trimIndent().replace("\\\\", "\\"), texts.toJson())
+    }
+
     @Test fun quotedSignsAndInvisibleOnesStayWhatTheyAre() {
         val kotlin = read("a:\n  text: \"'{app}' don't\\n\\u00a0\\u200f\"").toKotlin("x")
         assertTrue(kotlin, "\"{app} don't\\n\\u00a0\\u200f\"" in kotlin)

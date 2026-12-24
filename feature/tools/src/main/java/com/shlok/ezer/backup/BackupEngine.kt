@@ -170,7 +170,7 @@ class BackupEngine(
                 cipherFor = PlainData::cipher,
                 appVersionName = com.shlok.ezer.platform.AppInfo.of(app).versionName,
                 appVersionCode = com.shlok.ezer.platform.AppInfo.of(app).versionCode.toLong(),
-                readAppLanguage = { com.shlok.ezer.i18n.AppLanguage.current(app).tag },
+                readAppLanguage = { com.shlok.ezer.i18n.AppLanguage.tag(app) },
                 applyAppLanguage = { tag -> com.shlok.ezer.i18n.AppLanguage.restoreTag(app, tag) },
                 beforeExport = { MiniAppsAccess.of(app).beforeBackup() },
                 beforeReplace = { MiniAppsAccess.of(app).beforeRestore() },

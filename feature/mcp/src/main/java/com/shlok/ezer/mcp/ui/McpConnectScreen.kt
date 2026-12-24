@@ -45,7 +45,7 @@ fun McpConnectScreen(
 ) {
     val stage by connector.stage.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val langTag = remember(context) { AppLanguage.resolved(context).tag ?: "en" }
+    val langTag = remember(context) { AppLanguage.resolvedTag(context) ?: "en" }
     val logos = remember(context) { McpLogos.load(context) }
 
     when (val s = stage) {

@@ -66,6 +66,7 @@ private fun Project.typedStrings() {
     }
     extensions.getByType(AndroidComponentsExtension::class.java).onVariants { variant ->
         variant.sources.kotlin?.addGeneratedSourceDirectory(generate, GenerateStrings::folder)
+        variant.sources.assets?.addGeneratedSourceDirectory(generate, GenerateStrings::assets)
     }
 }
 

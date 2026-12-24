@@ -12,10 +12,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import com.shlok.ezer.i18n.uiLocale
 import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.RowValue
-import java.util.Locale
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import com.shlok.ezer.settings.FeatureFlags
@@ -42,7 +40,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.shlok.ezer.i18n.AppLanguage
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -62,12 +59,23 @@ import com.shlok.ezer.ui.components.focusHighlightTarget
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.settings.ui.language.ENGLISH_HINT
+import com.shlok.ezer.settings.ui.language.LanguagePacksScreen
+import com.shlok.ezer.settings.ui.language.languageName
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.settings
 
+/** On the first page of the settings. */
 @Composable
-fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onBack: () -> Unit) {
+internal fun LanguageAppearanceRow(language: String?, onClick: () -> Unit) =
+    ListRow(EzerIcons.Globe, S.settings.languageAppearance, subtitle = ENGLISH_HINT.takeIf { it !in S.settings.languageAppearance }, onClick = onClick) {
+        RowValue(languageName(language))
+        RowChevron()
+    }
+
+@Composable
+fun LanguageScreen(language: String?, onLanguage: (String?) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val flags = remember { FeatureFlags.get(context) }
     val themeMode by remember(flags) { flags.themeModeChanges() }.collectAsStateWithLifecycle(flags.themeMode())
@@ -95,7 +103,7 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
     var languageOpen by rememberSaveable { mutableStateOf(false) }
     if (languageOpen) {
         BackHandler { languageOpen = false }
-        return LanguagePickScreen(language, onLanguage, onBack = { languageOpen = false })
+        return LanguagePacksScreen(language, onLanguage, onBack = { languageOpen = false })
     }
     PageScaffold(S.settings.appearanceTitle, onBack) {
         GroupLabel(S.settings.appearanceGroup)
@@ -155,10 +163,11 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
         GroupLabel(S.settings.languageTitle)
         GroupCard {
             ListRow(
-                null, S.settings.languageTitle, first = true, onClick = { languageOpen = true },
+                // In English too, so it can be found in a language the reader does not know.
+                EzerIcons.Globe, S.settings.languageTitle, first = true, subtitle = ENGLISH_HINT.takeIf { it != S.settings.languageTitle }, onClick = { languageOpen = true },
                 modifier = Modifier.focusHighlightTarget(SettingsFocusKey.APP_LANGUAGE).testTag("language-row"),
             ) {
-                RowValue(languageLabel(language))
+                RowValue(languageName(language))
                 RowChevron()
             }
         }
@@ -198,47 +207,3 @@ private fun AccentSwatches(selected: ThemeAccent, enabled: Boolean, onPick: (The
         )
     }
 }
-
-@Composable
-private fun LanguagePickScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onBack: () -> Unit) {
-    val ui = uiLocale()
-    PageScaffold(S.settings.languageTitle, onBack) {
-        GroupCard {
-            Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.APP_LANGUAGE)) {
-                AppLanguage.entries.filter { it.hasUiPack }.forEachIndexed { i, l ->
-                    RadioRow(
-                        languageLabel(l), selected = l == language, first = i == 0,
-                        subtitle = languageHint(l, ui),
-                        onClick = { if (l != language) onLanguage(l) },
-                    )
-                }
-            }
-        }
-    }
-}
-
-internal fun languageHint(l: AppLanguage, ui: Locale): String? {
-    val tag = l.tag ?: return null
-    val loc = Locale.forLanguageTag(tag)
-    if (loc.language == ui.language) return null
-    return loc.getDisplayName(ui).replaceFirstChar { it.titlecase(ui) }
-}
-
-@Composable
-fun languageLabel(l: AppLanguage): String = (when (l) {
-        AppLanguage.System -> S.settings.languageSystem
-        AppLanguage.Uyghur -> S.settings.languageUyghur
-        AppLanguage.UyghurLatin -> S.settings.languageUyghurLatin
-        AppLanguage.Arabic -> S.settings.languageArabic
-        AppLanguage.Persian -> S.settings.languagePersian
-        AppLanguage.English -> S.settings.languageEnglish
-        AppLanguage.Japanese -> S.settings.languageJapanese
-        AppLanguage.Korean -> S.settings.languageKorean
-        AppLanguage.Spanish -> S.settings.languageSpanish
-        AppLanguage.Portuguese -> S.settings.languagePortuguese
-        AppLanguage.Russian -> S.settings.languageRussian
-        AppLanguage.Indonesian -> S.settings.languageIndonesian
-        AppLanguage.Turkish -> S.settings.languageTurkish
-        AppLanguage.Vietnamese -> S.settings.languageVietnamese
-    })
-

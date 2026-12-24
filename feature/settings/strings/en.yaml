@@ -962,34 +962,77 @@ language_title:
   text: "Language"
 language_system:
   text: "Follow system"
-language_uyghur:
-  text: "ئۇيغۇرچە"
-language_uyghur_latin:
-  text: "Uyghurche"
-language_english:
-  text: "English"
-language_japanese:
-  text: "日本語"
-language_korean:
-  text: "한국어"
-language_spanish:
-  text: "Español"
-language_portuguese:
-  text: "Português"
-language_russian:
-  text: "Русский"
-language_indonesian:
-  text: "Bahasa Indonesia"
-language_arabic:
-  text: "العربية"
-language_persian:
-  text: "فارسی"
-language_turkish:
-  text: "Türkçe"
-language_vietnamese:
-  text: "Tiếng Việt"
 language_appearance:
   text: "Language & appearance"
+pack_add:
+  text: "Translate Ezer into another language"
+pack_add_note:
+  text: "Your own model translates the app. You can use it without waiting for us."
+pack_pick:
+  text: "Which language?"
+pack_search:
+  text: "Search languages"
+pack_cost_title:
+  text: "Translate Ezer into {language}?"
+  args: { language: text }
+pack_cost_body:
+  text: "Your main model translates {count, plural, one {# text} other {# texts}} in about {requests, plural, one {# request} other {# requests}}: roughly {sent} tokens sent and {received} received. Your provider charges you for them. You can stop at any time and go on later."
+  args: { sent: number, received: number }
+  critical: true
+pack_start:
+  text: "Translate"
+pack_translating:
+  text: "Translating Ezer"
+pack_progress:
+  text: "{done} of {total} texts"
+  args: { done: number, total: number }
+pack_stop:
+  text: "Stop"
+pack_continue:
+  text: "Continue"
+pack_left:
+  text: "{count, plural, one {# text is} other {# texts are}} still in English"
+pack_complete:
+  text: "Completely translated"
+pack_refused:
+  text: "{count, plural, one {# translation was} other {# translations were}} not good enough and stayed English. Continue tries again."
+pack_no_model:
+  text: "Add a main model first. It does the translating."
+pack_failed:
+  text: "The translation stopped: {reason}"
+  args: { reason: text }
+pack_failed_plain:
+  text: "The translation stopped. Check your connection and your model, then continue."
+pack_busy:
+  text: "Another language is being translated. Stop it first."
+pack_by:
+  text: "Translated by {name}"
+  args: { name: text }
+pack_export:
+  text: "Save as a file"
+pack_exported:
+  text: "Saved"
+pack_export_failed:
+  text: "Could not save the file"
+pack_import:
+  text: "Add a language from a file"
+pack_import_bad:
+  text: "This is not a language file for Ezer"
+pack_imported:
+  text: "{language} was added"
+  args: { language: text }
+pack_delete:
+  text: "Delete this language"
+pack_delete_title:
+  text: "Delete {language}?"
+  args: { language: text }
+pack_delete_body:
+  text: "The translation is removed from this phone. Ezer is shown in English then."
+  critical: true
+pack_use:
+  text: "Use this language"
+pack_manage:
+  text: "Language file"
 model:
   text: "Model"
 advanced:

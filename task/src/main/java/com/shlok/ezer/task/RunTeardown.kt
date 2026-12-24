@@ -73,7 +73,7 @@ internal class RunTeardown(
         }
         val events = recorded?.takeIf { StopSummary.worthSaying(it, null) } ?: synchronized(state.activityLog) { state.activityLog.toList() }
         if (!StopSummary.worthSaying(events, null)) return null
-        val lang = com.shlok.ezer.i18n.AppLanguage.resolved(service).tag
+        val lang = com.shlok.ezer.i18n.AppLanguage.resolvedTag(service)
         val labels = ToolLabels()
         return StopSummary.plain(k?.agent?.taskText ?: goal, events, null, labels::label, {
             AppLabels.label(service, it)
@@ -88,7 +88,7 @@ internal class RunTeardown(
         val events = recorded?.takeIf { e -> e.any { it is RunEvent.Activity } } ?: synchronized(state.activityLog) { state.activityLog.toList() }
         if (!StopSummary.worthSaying(events, draft)) return null
         val (main, light) = if (k != null) k.model to k.light else snapshot()?.let { it.oneShotMain to it.oneShotLight } ?: (null to null)
-        val lang = com.shlok.ezer.i18n.AppLanguage.resolved(service).tag
+        val lang = com.shlok.ezer.i18n.AppLanguage.resolvedTag(service)
         val labels = ToolLabels()
         return StopSummary(light ?: main, main, language = lang).summarize(k?.agent?.taskText ?: goal, events, draft, labels::label) {
             AppLabels.label(service, it)

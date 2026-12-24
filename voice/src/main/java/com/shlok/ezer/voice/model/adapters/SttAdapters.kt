@@ -259,7 +259,7 @@ private val defaultBailianSession: SttSessionFactory = { _, model, tag, hooks ->
 }
 
 internal fun languageTag(context: Context, language: String?): String =
-    language ?: SystemSpeech.speechTag(AppLanguage.current(context))
+    language ?: SystemSpeech.speechTag(context)
 
 internal fun asrLanguage(tag: String): AsrLanguage = AsrLanguage.of(SystemSpeech.isoCode(tag))
 

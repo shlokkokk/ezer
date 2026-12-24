@@ -45,3 +45,27 @@ private fun literal(text: String) = buildString {
     }
     append('"')
 }
+
+/** Read by `EnglishLine` in `:core`. */
+internal fun StringsFile.toJson(): String = entries.joinToString(",\n", "{\n", "\n}\n") { entry ->
+    val fields = buildList {
+        add("\"text\": ${json(entry.text)}")
+        if (entry.args.isNotEmpty()) add("\"args\": {${entry.args.entries.joinToString { (name, kind) -> "${json(name)}: ${json(kind.word)}" }}}")
+        entry.note?.let { add("\"note\": ${json(it)}") }
+        if (entry.critical) add("\"critical\": true")
+    }
+    "${json(entry.key)}: {${fields.joinToString()}}"
+}
+
+private fun json(text: String) = buildString {
+    append('"')
+    text.forEach { c ->
+        when {
+            c == '\\' || c == '"' -> append('\\').append(c)
+            c == '\n' -> append("\\n")
+            c < ' ' || c.category == CharCategory.FORMAT -> append("\\u%04x".format(java.util.Locale.ROOT, c.code))
+            else -> append(c)
+        }
+    }
+    append('"')
+}
