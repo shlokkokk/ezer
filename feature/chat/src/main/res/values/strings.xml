@@ -19,4 +19,5 @@
     <string name="drawer_project_new_short">New</string>
     <string name="drawer_project_new_desc">Chats in a project share one set of files: what one chat downloads or creates, the next can pick up right away. Good for things you finish over several sittings.</string>
     <string name="drawer_project_name_example">Project name, e.g. \"Home budget\"</string>
+    <string name="chat_not_saved">This message could not be saved and will be gone after a restart. The phone may be out of storage.</string>
 </resources>

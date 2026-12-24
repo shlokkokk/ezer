@@ -216,7 +216,7 @@ internal class DeskChatOps(
                         }
                     } catch (e: CancellationException) {
                         if (!answering) {
-                            line.persist(asked)
+                            save(asked)
                         }
                         throw e
                     }
@@ -256,7 +256,7 @@ internal class DeskChatOps(
             } finally {
                 withContext(NonCancellable) {
                     update(runId) { it.copy(deskTasks = tasks, status = failure?.let(ExchangeStatus::Failed) ?: ExchangeStatus.Done("", null)) }
-                    line.queue.withLock { line.persist(Turn(goal, "", DeskTurn.STATUS, note = failure, runId = runId, atMs = startedAt, deskTasks = tasks)) }
+                    line.queue.withLock { save(Turn(goal, "", DeskTurn.STATUS, note = failure, runId = runId, atMs = startedAt, deskTasks = tasks)) }
                 }
             }
         })
@@ -315,7 +315,7 @@ internal class DeskChatOps(
                 if (e is Stopped && text.isNotBlank()) {
                     withContext(NonCancellable) {
                         update(runId) { it.copy(deskReply = text, status = ExchangeStatus.Done(text, null)) }
-                        line.persist(Turn("", text, DeskTurn.REPORT_STATUS, runId = runId, atMs = startedAt, deskTasks = tasks))
+                        save(Turn("", text, DeskTurn.REPORT_STATUS, runId = runId, atMs = startedAt, deskTasks = tasks))
                     }
                     kept()
                 } else remove(runId)
@@ -335,7 +335,7 @@ internal class DeskChatOps(
                 update(runId) { it.copy(deskReply = text, status = ExchangeStatus.Done(text, null), files = output.files, miniapps = output.miniapps,
                     photos = output.photos, videos = output.videos) }
                 autoRead(runId)
-                line.persist(Turn("", text, DeskTurn.REPORT_STATUS, runId = runId, atMs = startedAt, deskTasks = tasks, miniapps = output.miniapps,
+                save(Turn("", text, DeskTurn.REPORT_STATUS, runId = runId, atMs = startedAt, deskTasks = tasks, miniapps = output.miniapps,
                     photos = output.photos, videos = output.videos), output.files)
             }
             true
@@ -358,7 +358,7 @@ internal class DeskChatOps(
             if (output != TaskOutput()) update(runId) {
                 it.copy(files = output.files, miniapps = output.miniapps, photos = output.photos, videos = output.videos)
             }
-            line.persist(Turn("", text, DeskTurn.REPORT_STATUS, runId = runId, atMs = at, deskTasks = listOf(taskId), miniapps = output.miniapps,
+            save(Turn("", text, DeskTurn.REPORT_STATUS, runId = runId, atMs = at, deskTasks = listOf(taskId), miniapps = output.miniapps,
                 photos = output.photos, videos = output.videos), output.files)
         }
         return true
@@ -386,6 +386,8 @@ internal class DeskChatOps(
             update(runId) { it.copy(deskReply = spoken, status = failure?.let(ExchangeStatus::Failed) ?: ExchangeStatus.Done(spoken, null)) }
             if (!stopped) autoRead(runId)
         }
+
+        override fun unsaved() = markUnsaved(runId)
     }
 
     
@@ -404,6 +406,14 @@ internal class DeskChatOps(
             DeskTools.CANCEL -> tr(R.string.desk_tool_cancelled, title)
             else -> null
         }
+    }
+
+    private suspend fun save(turn: Turn, files: List<SharedFile> = emptyList()) {
+        if (!line.persist(turn, files)) turn.runId?.let(::markUnsaved)
+    }
+
+    private fun markUnsaved(runId: String) = update(runId) {
+        if (it.status is ExchangeStatus.Failed) it else it.copy(status = ExchangeStatus.Failed(tr(R.string.chat_not_saved)))
     }
 
     private fun update(runId: String, change: (Exchange) -> Exchange) = _ui.update { ui ->

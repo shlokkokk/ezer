@@ -12,6 +12,7 @@ import com.shlok.ezer.core.frontdesk.DeskTools
 import com.shlok.ezer.core.frontdesk.DeskWords
 import com.shlok.ezer.core.frontdesk.ReplyContext
 import com.shlok.ezer.core.model.ModelError
+import com.shlok.ezer.diag.EzerLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
@@ -67,6 +68,9 @@ interface DeskTurnSink {
 
     
     fun finished(spoken: String, failure: String?, stopped: Boolean) {}
+
+    /** The turn is shown, and will be gone after a restart. */
+    fun unsaved() {}
 }
 
 data class DeskTurnOutcome(val spoken: String, val failure: String?, val tasks: List<String>)
@@ -141,7 +145,9 @@ class DeskLine internal constructor(
             current = null
             val spoken = reply.toString()
             sink.finished(spoken, null, stopped = true)
-            withContext(NonCancellable) { persist(Turn(text, spoken, DeskTurn.STATUS, runId = runId, atMs = startedAt, deskTasks = tasks, via = via)) }
+            withContext(NonCancellable) {
+                if (!persist(Turn(text, spoken, DeskTurn.STATUS, runId = runId, atMs = startedAt, deskTasks = tasks, via = via))) sink.unsaved()
+            }
             throw e
         } catch (e: Exception) {
             failure = (e as? ModelError)?.let { FailureTexts.text(FailureCode.of(it)) } ?: e.message ?: e::class.simpleName ?: "error"
@@ -149,7 +155,7 @@ class DeskLine internal constructor(
         current = null
         val spoken = reply.toString()
         sink.finished(spoken, failure, stopped = false)
-        persist(Turn(text, spoken, DeskTurn.STATUS, note = failure, runId = runId, atMs = startedAt, deskTasks = tasks, via = via))
+        if (!persist(Turn(text, spoken, DeskTurn.STATUS, note = failure, runId = runId, atMs = startedAt, deskTasks = tasks, via = via))) sink.unsaved()
         return DeskTurnOutcome(spoken, failure, tasks.toList())
     }
 
@@ -182,20 +188,24 @@ class DeskLine internal constructor(
 
     
     /** Saves the question before it is answered, in the order asked. [persist] with the same run puts the answer to it. */
-    suspend fun open(turn: Turn) = opening.withLock { persist(turn) }
+    suspend fun open(turn: Turn): Boolean = opening.withLock { persist(turn) }
 
     private val opening = Mutex()
 
     
-    suspend fun persist(turn: Turn, files: List<SharedFile> = emptyList()) {
-        withContext(io) {
+    /** False when the phone could not write it. A chat that was deleted meanwhile is left alone, and that is no failure. */
+    suspend fun persist(turn: Turn, files: List<SharedFile> = emptyList()): Boolean {
+        return withContext(io) {
             try {
                 val saved = store.put(conversationId, turn, files, runEpoch = epoch)
                 if (!saved && turn.via != null) throw java.io.IOException("Conversation was deleted before the reply could be saved")
+                true
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 if (turn.via != null) throw e as? java.io.IOException ?: java.io.IOException("Could not save the external reply", e)
+                EzerLog.e("EzerChat", "a message could not be saved", e)
+                false
             }
         }
     }

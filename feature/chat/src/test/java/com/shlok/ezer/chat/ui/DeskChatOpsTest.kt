@@ -260,6 +260,20 @@ class DeskChatOpsTest {
         assertEquals("the brain gets the question once", listOf(emptyList(), listOf("first")), brain.seeded.map { prior -> prior.map { it.userText } })
     }
 
+    @Test fun aMessageThatCannotBeSavedSaysSoAndIsStillShown() = runTest {
+        val dir = tmp.newFolder()
+        val h = harness(ScriptBrain({ _, ctx -> ctx.say("the answer") }), ConversationStore(dir))
+        h.vm.openConversation("c")
+        runCurrent()
+        // Nothing can be written where the chat belongs.
+        java.io.File(dir, "c.json/blocked").mkdirs()
+        assertTrue(h.vm.send("hello", ok))
+        runCurrent()
+        val shown = h.vm.ui.value.exchanges.single()
+        assertEquals("the answer", shown.deskReply)
+        assertEquals(ExchangeStatus.Failed(com.shlok.ezer.i18n.tr(com.shlok.ezer.feature.chat.R.string.chat_not_saved)), shown.status)
+    }
+
     @Test fun anEditedMessageIsNeverMissingFromTheDisk() = runTest {
         val store = ConversationStore(tmp.newFolder())
         store.append("c", Turn("old words", "old answer", DeskTurn.STATUS, runId = "desk-1", atMs = 1))
