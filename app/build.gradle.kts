@@ -53,6 +53,8 @@ android {
     sourceSets.getByName("androidTest").assets.directories.add(rootProject.file("eval/tasks").absolutePath)
     sourceSets.getByName("main").jniLibs.directories.add(layout.buildDirectory.dir("generated/tailscale/jniLibs").get().asFile.absolutePath)
 
+    listOf("release", "perf", "logs").forEach { sourceSets.maybeCreate(it).kotlin.directories.add("src/noLeaks/java") }
+
     buildTypes {
         if (providers.gradleProperty("devInstall").isPresent) getByName("debug") {
             applicationIdSuffix = ".dev"
@@ -158,6 +160,10 @@ dependencies {
     androidTestImplementation(libs.hilt.android.testing)
     kspAndroidTest(libs.hilt.compiler)
     debugImplementation(libs.compose.ui.test.manifest)
+    // Finds memory leaks in debug builds, see src/debug/.../Leaks.kt. Not in any build that users get.
+    debugImplementation(libs.leakcanary.watcher)
+    debugImplementation(libs.leakcanary.watcher.androidx)
+    debugImplementation(libs.shark.android)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.espresso)
