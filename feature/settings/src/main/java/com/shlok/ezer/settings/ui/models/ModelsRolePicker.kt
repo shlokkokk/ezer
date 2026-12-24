@@ -1,10 +1,8 @@
 package com.shlok.ezer.settings.ui.models
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +28,7 @@ import com.shlok.ezer.ui.components.RadioRow
 import com.shlok.ezer.ui.components.SearchField
 import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.theme.EzerIcons
+import com.shlok.ezer.ui.components.Link
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 
@@ -177,10 +176,7 @@ internal fun ManualModel(p: Provider, state: ListState?, first: Boolean, onUse: 
     val enabled = name.isNotBlank() && !running
     val example = ModelSetupCopy.modelExample(ProviderPresets.forHost(p.baseUrl)?.kind ?: p.kind)
     InputRow(ModelsCopy.MODEL_NAME, name, { name = it }, example, first = first, modifier = Modifier.testTag("manual-model")) {
-        Text(
-            if (running) ModelSetupCopy.TESTING else ModelsCopy.USE, Modifier.clickable(enabled = enabled) { onUse(name.trim()) }.testTag("manual-model-use"),
-            style = EzerType.Label, color = if (enabled) EzerTheme.colors.accent else EzerTheme.colors.ink3,
-        )
+        Link(if (running) ModelSetupCopy.TESTING else ModelsCopy.USE, { onUse(name.trim()) }, Modifier.testTag("manual-model-use"), enabled)
     }
 }
 

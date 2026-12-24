@@ -27,15 +27,15 @@ internal fun LazyListScope.learningNotes(index: Int, ex: Exchange, vm: ChatViewM
         Column(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 8.dp).testTag("learning-notes")) {
             ex.memoryNotes.forEach { n ->
                 NoteLine(vm.noteText(n)) {
-                    if (n.undoToken != null) Link(S.design.undo) { vm.undoNote(runId, n) }
+                    if (n.undoToken != null) Link(S.design.undo, { vm.undoNote(runId, n) })
                 }
             }
             ex.skillNotes.forEach { n ->
                 NoteLine(n.text) {
-                    if (n.draftId != null) Link(S.chat.takeALook) { vm.viewSkill(n) }
+                    if (n.draftId != null) Link(S.chat.takeALook, { vm.viewSkill(n) })
                     if (n.suspended != null) {
-                        Link(S.chat.restore) { vm.restoreSkill(runId, n) }
-                        Link(S.platform.confirmDelete) { vm.deleteSkill(runId, n) }
+                        Link(S.chat.restore, { vm.restoreSkill(runId, n) })
+                        Link(S.platform.confirmDelete, { vm.deleteSkill(runId, n) })
                     }
                 }
             }

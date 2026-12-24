@@ -48,7 +48,7 @@ class KeyPoolSectionDeviceTest {
     @Test
     fun oneKeyIsListedMaskedWithANudgeToAddMore() {
         show(listOf("key-one-0123456789"))
-        compose.onNodeWithText("API Key Pool · 1 key").assertIsDisplayed()
+        compose.onNodeWithText("API keys · 1 key").assertIsDisplayed()
         compose.onNodeWithText("Key 1").assertIsDisplayed()
         compose.onNodeWithText("key-one-…6789").assertIsDisplayed()
         compose.onNodeWithText("key-one-0123456789").assertDoesNotExist()
@@ -69,13 +69,13 @@ class KeyPoolSectionDeviceTest {
         compose.onNodeWithText("Show Keys").assertIsDisplayed()
         compose.onNodeWithTag("toggle-show-keys").performClick()
         compose.onNodeWithText("key-one-0123456789").assertIsDisplayed()
-        compose.onNodeWithText("Hide Keys").assertIsDisplayed()
+        compose.onNodeWithText("Hide keys").assertIsDisplayed()
     }
 
     @Test
     fun severalKeysAreEachRemovableAndTheFooterExplainsRotation() {
         show(listOf("key-one-0123456789", "key-two-0123456789", "key-abc-0123456789"))
-        compose.onNodeWithText("API Key Pool · 3 keys · auto-rotating").assertIsDisplayed()
+        compose.onNodeWithText("API keys · 3 keys, used in turn").assertIsDisplayed()
         compose.onNodeWithText("Key 2").assertIsDisplayed()
         compose.onNodeWithText("Keys rotate automatically. Any key that hits a 429 rate-limit or timeout is skipped until it recovers, with zero downtime.").assertIsDisplayed()
         compose.onNodeWithTag("remove-key-0").assertIsDisplayed()

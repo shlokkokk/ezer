@@ -397,13 +397,14 @@ private const val PANEL_SHARE = 0.58f
 
 @Composable
 fun PageGlow(modifier: Modifier = Modifier) {
+    val accent = EzerTheme.colors.accent
     Box(
         modifier.fillMaxSize().testTag("page-glow").drawBehind {
             val w = 2.dp.toPx()
             for (i in 0 until GLOW_LAYERS) {
                 val inset = w / 2 + i * w * 2
                 drawRoundRect(
-                    GlowColor.copy(alpha = 0.7f / (i + 1)), topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
+                    accent.copy(alpha = 0.6f / (i + 1)), topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
                     size = androidx.compose.ui.geometry.Size(size.width - inset * 2, size.height - inset * 2),
                     cornerRadius = CornerRadius(6.dp.toPx()), style = Stroke(w),
                 )
@@ -413,8 +414,6 @@ fun PageGlow(modifier: Modifier = Modifier) {
 }
 
 private const val GLOW_LAYERS = 4
-
-private val GlowColor = Color(0xFF7B5CFF)
 
 @Composable
 fun PageAskBar(chat: PageChat, modifier: Modifier = Modifier) {
@@ -479,7 +478,7 @@ private fun AskField(chat: PageChat, hint: String, stop: (() -> Unit)?) {
         Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(shape).background(c.fill).padding(start = 12.dp, end = 5.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(EzerIcons.Spark, null, Modifier.size(17.dp), tint = GlowColor)
+        Icon(EzerIcons.Message, null, Modifier.size(17.dp), tint = c.ink3)
         Box(Modifier.weight(1f).padding(vertical = 11.dp)) {
             if (chat.draft.isEmpty()) Text(hint, style = EzerType.Body, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
             BasicTextField(
@@ -586,7 +585,7 @@ fun PageCard(chat: PageChat, modifier: Modifier = Modifier) {
             .padding(start = 12.dp, end = 8.dp, top = 10.dp, bottom = 10.dp).testTag("page-card"),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Box(Modifier.size(8.dp).clip(EzerShapes.Pill).background(if (warn) c.warnSolid else GlowColor))
+        Box(Modifier.size(8.dp).clip(EzerShapes.Pill).background(if (warn) c.warnSolid else c.accent))
         Column(Modifier.weight(1f)) {
             Text(
                 if (paused) PageAskCopy.PAUSED_CARD else card.line.ifBlank { CapsuleCards.status(card.kind) },

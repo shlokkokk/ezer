@@ -66,7 +66,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shlok.ezer.core.model.usage.ModelUsage
 import com.shlok.ezer.core.model.usage.ProviderUsage
 import com.shlok.ezer.core.model.usage.UsageBucket
@@ -87,6 +86,7 @@ import com.shlok.ezer.ui.components.cardSurface
 import com.shlok.ezer.ui.theme.EzerColors
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
+import com.shlok.ezer.ui.components.Link
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerRadius
@@ -278,10 +278,7 @@ fun UsageContent(
             Text(UsageCopy.rangeText(report.range, today), style = EzerType.Hint, color = c.ink3)
             if (preset == UsagePreset.Custom) {
                 Text(" · ", style = EzerType.Hint, color = c.ink3)
-                Text(
-                    UsageCopy.CHANGE_DATES, Modifier.clickable(role = Role.Button, onClick = onPickCustom).testTag("usage-change-dates"),
-                    style = EzerType.Hint, color = c.ink, fontWeight = FontWeight.Medium,
-                )
+                Link(UsageCopy.CHANGE_DATES, onPickCustom, Modifier.testTag("usage-change-dates"))
             }
         }
         if (report.providers.isEmpty()) {

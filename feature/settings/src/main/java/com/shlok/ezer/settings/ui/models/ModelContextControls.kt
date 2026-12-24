@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.components.InputRow
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -40,6 +39,7 @@ import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.components.TagTone
+import com.shlok.ezer.ui.components.Link
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.strings.S
@@ -113,9 +113,7 @@ internal fun ModelContextDialog(
                     S.settings.modelContextEffective(window = limits.window, trigger = limits.trigger) +
                         if (limits.usable > 0) " · " + S.settings.modelContextRange(least = limits.minTrigger.coerceAtLeast(1), most = limits.usable) else "",
                     Modifier.testTag("$tagPrefix-effective"), style = EzerType.Hint, color = c.ink3)
-                Text(S.settings.reset, Modifier.clip(EzerShapes.Chip)
-                    .clickable { window = ""; trigger = ""; readTimeout = ""; saveFailed = false }
-                    .padding(vertical = 6.dp), style = EzerType.Label, color = c.ink2)
+                Link(S.settings.reset, { window = ""; trigger = ""; readTimeout = ""; saveFailed = false })
             }
         },
         confirmButton = { TextButton(onClick = {

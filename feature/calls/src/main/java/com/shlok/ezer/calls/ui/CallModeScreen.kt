@@ -163,7 +163,7 @@ fun CallModeScreen(
                     com.shlok.ezer.frontdesk.resolveDeskModelList(store, s).isNotEmpty()
                 }
                 ListRow(
-                    EzerIcons.Spark,
+                    EzerIcons.Cube,
                     S.calls.callModeThink,
                     subtitle = thinkSummary.first,
                     detail = thinkSummary.second,

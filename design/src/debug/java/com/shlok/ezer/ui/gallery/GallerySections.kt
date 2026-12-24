@@ -98,7 +98,7 @@ private fun Buttons(long: Boolean) {
         BarIconButton(EzerIcons.Search, text, {})
         BarIconButton(EzerIcons.Bell, text, {}, badge = true)
         BarIconButton(EzerIcons.Trash, text, {}, enabled = false)
-        Link(text) {}
+        Link(text, {})
     }
 }
 

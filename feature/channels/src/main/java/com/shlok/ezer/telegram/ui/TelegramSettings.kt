@@ -372,10 +372,10 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                         Modifier.testTag("telegram-enabled"), enabled = !actionBusy,
                     )
                 }
-                ListRow(EzerIcons.Spark, S.channels.telegramBotLabel) {
+                ListRow(EzerIcons.Hash, S.channels.telegramBotLabel) {
                     RowValue("@${boundAccount.botUsername}")
                 }
-                ListRow(EzerIcons.Chats, S.channels.telegramOwnerLabel) {
+                ListRow(EzerIcons.Person, S.channels.telegramOwnerLabel) {
                     val ownerText = boundAccount.ownerUsername?.let { "@$it" }
                         ?: boundAccount.ownerDisplayName
                         ?: boundAccount.ownerUserId.toString()

@@ -5,7 +5,6 @@ import com.shlok.ezer.ui.components.EzerSheet
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,6 +37,7 @@ import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.components.ValueTone
 import com.shlok.ezer.ui.components.showNotice
+import com.shlok.ezer.ui.components.Link
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerRadius
@@ -161,11 +161,7 @@ private fun IntroBody(kind: SignInKind, running: Boolean, failure: String?, busy
     if (running) {
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(ModelsCopy.signInWaiting(kind), Modifier.weight(1f), style = EzerType.Caption, color = c.ink2)
-            Text(
-                ModelSetupCopy.CANCEL,
-                Modifier.clickable { actions.cancel(kind) }.padding(start = 12.dp, top = 4.dp, bottom = 4.dp).testTag("signin-cancel"),
-                style = EzerType.Caption, color = c.ink,
-            )
+            Link(ModelSetupCopy.CANCEL, { actions.cancel(kind) }, Modifier.testTag("signin-cancel"))
         }
     }
     failure?.let {

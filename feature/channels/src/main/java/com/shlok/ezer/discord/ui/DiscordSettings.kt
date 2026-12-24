@@ -393,14 +393,13 @@ fun DiscordSettingsScreen(
             GroupLabel(S.channels.discordAccountSection)
             GroupCard {
                 ListRow(
-                    icon = EzerIcons.Spark,
+                    icon = EzerIcons.Hash,
                     title = S.channels.discordBotLabel,
                     detail = bound.botDisplayName.ifBlank { "@${bound.botUsername}" },
                     first = true,
-                    onClick = { openUrl(DiscordApi.dmProfileUrl(bound.botUserId)) },
                 )
                 ListRow(
-                    icon = EzerIcons.Message,
+                    icon = EzerIcons.Person,
                     title = S.channels.discordOwnerLabel,
                     detail = bound.ownerUsername.ifBlank { bound.ownerUserId },
                 )
@@ -425,6 +424,7 @@ fun DiscordSettingsScreen(
                     icon = EzerIcons.Message,
                     title = (if (sendingTest) S.channels.discordSendingTest else S.channels.discordSendTest),
                     first = true,
+                    subtitle = S.channels.channelTestNeedsOn.takeIf { !bound.enabled },
                     onClick = if (!sendingTest && bound.enabled) ({
                         sendingTest = true
                         val testText = S.channels.discordTestMessage
@@ -441,12 +441,12 @@ fun DiscordSettingsScreen(
                     }) else null,
                 )
                 ListRow(
-                    icon = EzerIcons.Refresh,
+                    icon = EzerIcons.External,
                     title = S.channels.discordOpenBotDm,
                     onClick = { openUrl(DiscordApi.dmProfileUrl(bound.botUserId)) },
                 )
                 ListRow(
-                    icon = EzerIcons.Exclaim,
+                    icon = EzerIcons.Link,
                     title = S.channels.discordUnbind,
                     titleColor = c.bad,
                     onClick = { confirmUnbind = true },

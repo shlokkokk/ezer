@@ -2,7 +2,6 @@ package com.shlok.ezer.settings.ui.models
 
 import androidx.compose.foundation.layout.Arrangement
 import com.shlok.ezer.ui.components.pressScale
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.draw.clip
@@ -45,6 +44,7 @@ import com.shlok.ezer.ui.components.SelectChip
 import com.shlok.ezer.ui.components.StatusPill
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.voice.model.SttSelectionController
 import com.shlok.ezer.voice.model.VoiceAccount
 import com.shlok.ezer.voice.model.VoiceCatalogSnapshot
@@ -260,6 +260,6 @@ private fun RowScope.WayButton(icon: ImageVector, label: String, onClick: () -> 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, Modifier.size(16.dp), tint = c.ink2)
-        Text(label, fontSize = 13.5.sp, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, style = EzerType.Label, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

@@ -2,7 +2,6 @@ package com.shlok.ezer.settings.ui.models
 
 import com.shlok.ezer.ui.components.SubPages
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
 import androidx.compose.runtime.LaunchedEffect
 import com.shlok.ezer.ui.openInSystemBrowser
 import com.shlok.ezer.settings.Vendor
@@ -48,6 +47,7 @@ import com.shlok.ezer.ui.components.RadioRow
 import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.theme.EzerIcons
+import com.shlok.ezer.ui.components.Link
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.CancellationException
 import com.shlok.ezer.strings.S
@@ -189,11 +189,7 @@ private fun VideoVendorKeyPage(vendor: Vendor, settings: VideoSettings, onDone: 
             InputRow("API Key", key, onChange = { key = it }, placeholder = "sk-…", secret = true, first = false, modifier = Modifier.testTag("video-vendor-key"))
         }
         vendor.keyUrl?.let { site ->
-            Text(
-                ModelSetupCopy.KEY_WEBSITE + " ↗",
-                Modifier.padding(start = 16.dp, top = 8.dp).clickable { openInSystemBrowser(context, site) },
-                style = EzerType.Caption, color = c.ink,
-            )
+            Link(ModelSetupCopy.KEY_WEBSITE + " ↗", { openInSystemBrowser(context, site) }, Modifier.padding(start = 8.dp, top = 4.dp))
         }
         FooterNote(S.settings.modelsKeyNote)
         EzerButton(

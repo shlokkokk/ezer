@@ -162,7 +162,7 @@ internal fun ChatPlusSheet(
                             var first = true
                             if (mainModel.available) {
                                 PlusRow(
-                                    EzerIcons.Spark, S.chat.modelSwitch, null, first = true,
+                                    EzerIcons.Cube, S.chat.modelSwitch, null, first = true,
                                     onClick = onMainModel, tag = "plus-model",
                                     trailing = {
                                         val current = when {

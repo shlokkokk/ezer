@@ -1274,7 +1274,7 @@ model_key_hint:
 model_key_optional:
   text: "Optional for local services"
 model_key_pool_hint:
-  text: "Paste your API key here\n(Separate multiple keys with commas or new lines to rotate them automatically)"
+  text: "Paste your API key\nSeveral keys: one per line, or with commas between them"
 model_key_clear:
   text: "Clear"
 model_key_invisible_removed:
@@ -1397,16 +1397,16 @@ model_saved_no_main:
 model_pick_main:
   text: "Choose main model"
 model_keys_title:
-  text: "API Keys"
+  text: "API keys"
 model_keys_pool_one:
-  text: "API Key Pool · 1 key"
+  text: "API keys · 1 key"
 model_keys_pool_many:
-  text: "API Key Pool · {keys} · auto-rotating"
+  text: "API keys · {keys}, used in turn"
   args: { keys: text }
 model_keys_hide:
-  text: "Hide Keys"
+  text: "Hide keys"
 model_keys_show:
-  text: "Show Keys"
+  text: "Show keys"
 model_key_not_configured:
   text: "No key configured"
 model_key_not_configured_hint:
@@ -1423,32 +1423,32 @@ model_key_rejected:
 model_key_reactivate:
   text: "Enable again"
 model_key_add:
-  text: "Add API Key"
+  text: "Add API key"
 model_key_add_first_hint:
   text: "Paste your key to connect"
 model_key_add_another_hint:
-  text: "Add another key to the rotation pool"
+  text: "With one more key, Ezer can go on when this one is at its limit"
 model_keys_rotate_note:
-  text: "Keys rotate automatically. Any key that hits a 429 rate-limit or timeout is skipped until it recovers, with zero downtime."
+  text: "Ezer uses the keys in turn. A key that is at its limit or does not answer is left out until it works again."
 model_keys_add_more_note:
-  text: "Add more keys to enable automatic failover rotation."
+  text: "With more than one key, Ezer goes on with the next when one is at its limit."
 model_key_add_note:
-  text: "Paste one key, or multiple keys separated by commas or new lines to add them all at once."
+  text: "Paste one key, or several with commas or new lines between them."
 model_keys_detected_add:
-  text: "{keys} detected. All will be added to the rotation pool"
+  text: "{keys} found. All of them will be added."
   args: { keys: text }
 model_key_one_ready:
   text: "1 key ready to add"
 model_provider_line_pool:
-  text: "{provider} · Key Pool ({keys})"
+  text: "{provider} · {keys}"
   args: { provider: text, keys: text }
 model_keys_detected_setup:
-  text: "{keys} detected. The pool will auto-rotate on rate-limit or timeout"
+  text: "{keys} found. Ezer uses them in turn and skips one that is at its limit."
   args: { keys: text }
 model_providers_none:
   text: "No providers connected"
 model_providers_keys_in_pool:
-  text: "{providers} · {keys} in pool"
+  text: "{providers} · {keys}"
   args: { providers: text, keys: text }
 model_key_replace:
   text: "Change"
@@ -1457,9 +1457,9 @@ model_key_remove:
 model_keys_count:
   text: "{count, plural, one {# key} other {# keys}}"
 model_keys_detected_change:
-  text: "{count, plural, one {✓ Key Pool: # API key detected (auto-rotating on 429/timeout)} other {✓ Key Pool: # API keys detected (auto-rotating on 429/timeout)}}"
+  text: "{count, plural, one {# API key found} other {# API keys found, used in turn}}"
 model_key_add_count:
-  text: "{count, plural, one {Add # Key} other {Add # Keys}}"
+  text: "{count, plural, one {Add # key} other {Add # keys}}"
 slack_entry_subtitle:
   text: "Control Ezer via private Slack DMs using Socket Mode"
 notif_lowered:

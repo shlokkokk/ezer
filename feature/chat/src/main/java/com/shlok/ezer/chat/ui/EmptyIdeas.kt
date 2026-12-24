@@ -104,5 +104,5 @@ internal fun sceneIcon(scene: String): ImageVector = when (scene) {
     "fun" -> EzerIcons.Video
     "social" -> EzerIcons.Message
     "news" -> EzerIcons.Search
-    else -> EzerIcons.Spark
+    else -> EzerIcons.Apps
 }

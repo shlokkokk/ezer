@@ -765,7 +765,7 @@ private fun CallPreferencesPage(
 
     GroupLabel(S.calls.settingsRecords)
     GroupCard(note = S.calls.summaryCloudConsent) {
-        ListRow(EzerIcons.Spark, S.calls.summaryEnable, first = true,
+        ListRow(EzerIcons.Lines, S.calls.summaryEnable, first = true,
             modifier = Modifier.toggleable(config.summaryEnabled, enabled = canConfigure, role = Role.Switch,
                 onValueChange = onSummaryEnabled)) {
             EzerSwitch(config.summaryEnabled, null, modifier = Modifier.testTag("call-summary-enabled"), enabled = canConfigure)

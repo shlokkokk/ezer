@@ -26,7 +26,7 @@ appaccess_share_unblock:
 appaccess_share_cancel:
   text: "Cancel sharing"
 chat_go_settings:
-  text: "Open Settings"
+  text: "Open settings"
 phone_title:
   text: "Set up phone control"
 phone_intro:
