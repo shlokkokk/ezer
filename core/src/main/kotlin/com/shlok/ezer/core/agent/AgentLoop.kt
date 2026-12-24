@@ -144,8 +144,6 @@ class AgentLoop(
     internal val beforeAccept: suspend (answer: String) -> BeforeAccept = { BeforeAccept.Accept },
     internal val interaction: Interaction = LocalInteraction,
     internal val profileSnapshot: List<ProfileEntry> = emptyList(),
-    internal val autonomous: Boolean = false,
-    
     internal val observed: String? = null,
     
     internal val deskNote: String? = null,
@@ -186,7 +184,7 @@ class AgentLoop(
         tools.observer = { record { order.observed(RunEvent.Observed.of(it)) } }
     }
 
-    internal val caller = ModelCaller(model, tools, router, flags, retry, ::emit, ::now, autonomous, trace, modelFallbacks)
+    internal val caller = ModelCaller(model, tools, router, flags, retry, ::emit, ::now, trace, modelFallbacks)
     
     internal var ctx = ContextBuilder()
     
@@ -405,7 +403,7 @@ class AgentLoop(
         val recorder = ActionRecorder(sink, clock, saveScreen = { id, png -> sink.media(id, png) })
         val executor = ActionExecutor(tools, guards, confirmations, gate = ::awaitGate, recorder = recorder, offScreen = tools.offScreenGuard(), approvals = approvals,
             provenance = provenance,
-            selfPackage = selfPackage, autonomous = autonomous, pacing = outwardPacing, onScreenAction = stages?.let { it::action })
+            selfPackage = selfPackage, pacing = outwardPacing, onScreenAction = stages?.let { it::action })
         media.clear()
         gapsNudged = false
         interruptedStep = 0

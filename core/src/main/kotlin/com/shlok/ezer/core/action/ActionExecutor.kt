@@ -55,12 +55,10 @@ class ActionExecutor(
     approvals: ApprovalSettings = ApprovalSettings.BALANCED,
     provenance: RunProvenance = RunProvenance(),
     selfPackage: String? = null,
-    autonomous: Boolean = false,
-    
     private val pacing: OutwardPacing = OutwardPacing.Off,
     private val onScreenAction: ((Verb?, JsonObject, ToolExecution) -> Unit)? = null,
 ) {
-    private val decision = ConfirmDecision(tools, confirmations, approvals, recorder = recorder, provenance = provenance, selfPackage = selfPackage, autonomous = autonomous)
+    private val decision = ConfirmDecision(tools, confirmations, approvals, recorder = recorder, provenance = provenance, selfPackage = selfPackage)
     private val pass = ActionPass()
 
     

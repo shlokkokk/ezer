@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.action
 
+import com.shlok.ezer.core.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.safety.guard.OperationGuards
 import com.shlok.ezer.core.model.Part
@@ -84,7 +85,7 @@ class OutwardPacingTest {
         val tools = toolDispatcher(screen)
         tools.execute(Part.ToolCall("o", "phone_observe", "{}"))
         val pacing = OutwardPacing.human(Random(9))
-        val executor = ActionExecutor(tools, OperationGuards(), null, gate = {}, recorder = ActionRecorder(sink, { currentTime }), autonomous = true, pacing = pacing)
+        val executor = ActionExecutor(tools, OperationGuards(), ConfirmationGate(), gate = {}, recorder = ActionRecorder(sink, { currentTime }), pacing = pacing)
         suspend fun tap(id: String, ref: String) = executor.run(Part.ToolCall(id, "phone_tap", """{"ref":"$ref","snapshotId":"s1"}"""), Origin.Model(1))
         tap("c1", "@e1")
         val gap = pacing.waitBefore("com.jobs", currentTime)

@@ -37,7 +37,6 @@ internal class ModelCaller(
     private val retry: RetryPolicy,
     private val emit: (RunEvent) -> Unit,
     private val now: () -> Long,
-    private val autonomous: Boolean = false,
     private val trace: RunTrace? = null,
     
     private val fallbacks: List<ChatModel> = emptyList(),
@@ -171,7 +170,7 @@ internal class ModelCaller(
 
     private fun needsMain(call: Part.ToolCall): Boolean =
         ModelRouter.mainOnly(call.name, tools.verb(call.name)) ||
-            (!autonomous && ConfirmDecision.mayBeIrreversible(tools, call.name, parseArgs(call.argsJson)))
+            ConfirmDecision.mayBeIrreversible(tools, call.name, parseArgs(call.argsJson))
 
     
     suspend fun ask(history: List<Message>, specs: List<ToolSpec>, step: Int, using: ChatModel = model, onText: ((String) -> Unit)? = null): ModelReply =

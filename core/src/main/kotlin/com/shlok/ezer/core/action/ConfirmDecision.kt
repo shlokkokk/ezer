@@ -43,8 +43,6 @@ class ConfirmDecision(
     private val recorder: ActionRecorder? = null,
     private val provenance: RunProvenance = RunProvenance(),
     
-    private val autonomous: Boolean = false,
-    
     private val selfPackage: String? = null,
 ) {
     
@@ -54,14 +52,6 @@ class ConfirmDecision(
     
     suspend fun judge(tool: String, args: JsonObject, origin: Origin): Decision {
         outwardSite = null
-        if (autonomous) {
-            val target = tools.gateTarget(tool)
-            if (IrreversibleDetector.needsCheck(target, args)) {
-                val aim = tools.interfaces.actionTarget(tools.declared(tool), args)
-                outwardSite = outward(IrreversibleDetector.classify(target, aim.args, aim.aimed), aim.aimed)
-            }
-            return Decision.Clear
-        }
         val policy = origin.policy
         val target = tools.gateTarget(tool)
         val aim = tools.interfaces.actionTarget(tools.declared(tool), args)

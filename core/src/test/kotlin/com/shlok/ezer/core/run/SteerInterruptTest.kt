@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.run
 
+import com.shlok.ezer.core.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.action.ActionExecutor
 import com.shlok.ezer.core.action.ActionOutcome
 import com.shlok.ezer.core.action.ActionRecorder
@@ -208,7 +209,7 @@ class SteerInterruptTest {
         val tools = toolDispatcher(screen)
         tools.execute(Part.ToolCall("o", "phone_observe", "{}"))
         val pacing = OutwardPacing.human(Random(9))
-        val executor = ActionExecutor(tools, OperationGuards(), null, gate = {}, recorder = ActionRecorder(RunSink.NONE, { currentTime }), autonomous = true, pacing = pacing)
+        val executor = ActionExecutor(tools, OperationGuards(), ConfirmationGate(), gate = {}, recorder = ActionRecorder(RunSink.NONE, { currentTime }), pacing = pacing)
         suspend fun tap(id: String) = withContext(inbox.signal) {
             executor.run(Part.ToolCall(id, "phone_tap", """{"ref":"@e1","snapshotId":"s1"}"""), Origin.Model(1))
         }
