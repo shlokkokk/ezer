@@ -221,3 +221,49 @@ internal class AppNoticeListenerAccess : com.shlok.ezer.contracts.NoticeListener
 
 internal fun appCapsulePins(app: EzerApp): com.shlok.ezer.contracts.CapsulePins =
     com.shlok.ezer.capsule.CapsuleMiniAppPins(app) { app.speech.choice.value != com.shlok.ezer.voice.SpeechChoice.Off }
+
+/** Pages of the user's browser that a task borrows. */
+internal class AppBrowserLoans : com.shlok.ezer.contracts.BrowserLoanAccess {
+    private val loans = java.util.WeakHashMap<com.shlok.ezer.contracts.BrowserLoanAccess.LoanHandle, com.shlok.ezer.browser.PageLoans.Loan<com.shlok.ezer.cap.web.WebTab>>()
+
+    override fun claim(conversationId: String, key: String): com.shlok.ezer.contracts.BrowserLoanAccess.LoanHandle? {
+        val loan = com.shlok.ezer.browser.UserBrowser.existing()?.claim(conversationId, key) ?: return null
+        val handle = object : com.shlok.ezer.contracts.BrowserLoanAccess.LoanHandle {
+            override val touches: Int get() = loan.touches
+        }
+        loans[handle] = loan
+        return handle
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <T> bind(loan: com.shlok.ezer.contracts.BrowserLoanAccess.LoanHandle, borrower: com.shlok.ezer.contracts.BrowserLoanAccess.Borrower<T>) {
+        val real = loans[loan] ?: return
+        com.shlok.ezer.browser.UserBrowser.existing()?.loans?.bind(
+            real,
+            object : com.shlok.ezer.browser.PageLoans.Borrower<com.shlok.ezer.cap.web.WebTab> {
+                override fun take(tab: com.shlok.ezer.cap.web.WebTab) = borrower.take(tab as T)
+                override fun giveBack(tab: com.shlok.ezer.cap.web.WebTab) = borrower.giveBack(tab as T)
+                override fun swap(prev: com.shlok.ezer.cap.web.WebTab, next: com.shlok.ezer.cap.web.WebTab) = borrower.swap(prev as T, next as T)
+                override fun adopt(tab: com.shlok.ezer.cap.web.WebTab) = borrower.adopt(tab as T)
+                override fun touched() = borrower.touched()
+            },
+        )
+    }
+
+    override fun end(key: String) {
+        com.shlok.ezer.browser.UserBrowser.existing()?.loans?.end(key)
+    }
+}
+
+internal class AppDeskModelAccess : com.shlok.ezer.contracts.DeskModelAccess {
+    override fun model(context: android.content.Context, effortCap: ((String?) -> String?)?) =
+        com.shlok.ezer.frontdesk.deskModel(context, effortCap = effortCap)
+
+    override val phoneEffortCap: (String?) -> String? = com.shlok.ezer.frontdesk.phoneEffortCap
+}
+
+/** The rules for apps Ezer may use, as the lower modules see them. */
+internal class AppAccessGate(private val access: dagger.Lazy<com.shlok.ezer.settings.AppAccessStore>) : com.shlok.ezer.contracts.AppAccessControl {
+    override val sensitiveUi: Boolean get() = access.get().sensitiveUi
+    override fun isDenied(packageName: String?): Boolean = access.get().current().denial(packageName) != null
+}

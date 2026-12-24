@@ -6,6 +6,8 @@ import kotlin.reflect.KProperty
 class OnDemand<out T : Any>(create: () -> T) {
     private val made = lazy(create)
 
+    val value: T get() = made.value
+
     operator fun getValue(owner: Any?, property: KProperty<*>): T = made.value
 
     fun orNull(): T? = if (made.isInitialized()) made.value else null

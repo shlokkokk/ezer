@@ -81,10 +81,10 @@ internal object StoreModule {
     private fun Application.file(name: String) = File(filesDir, name)
 }
 
-/** How [EzerApp] reads the stores. Asking for one makes it, so each is read when it is needed and not before. */
+/** How [AppOwners] reads the stores. Asking for one makes it, so each is read when it is needed and not before. */
 @EntryPoint
 @InstallIn(SingletonComponent::class)
-internal interface AppStores {
+interface AppStores {
     fun appInfo(): AppInfo
     fun conversations(): ConversationStore
     fun projects(): ProjectStore
