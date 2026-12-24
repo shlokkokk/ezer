@@ -184,6 +184,7 @@ On a tablet, in desktop mode or with any keyboard connected: Ctrl+N new chat, Ct
 
 - In a chat, tap "⋯" at the top right, or long-press a conversation in the side panel, and choose "Export conversation". Tick the messages you want and choose Markdown, JSON, HTML or PDF (PDF opens Android's print screen; choose "Save as PDF" there).
 - Choose whether to include tool steps, attachments, screenshots, times and model names. Secrets are always hidden, and you can also turn on "Also hide phone numbers, emails and paths". With attachments or screenshots the export is a zip. You can preview before exporting and save the file wherever you choose.
+- **All chats at once:** Settings › Backup › "Export all chats" writes one ZIP with a folder for each chat, as Markdown, HTML or JSON. A chat that cannot be read is left out and counted. Cancel deletes the half file. This is for reading; to move to another phone use a backup.
 
 ## Faster and steadier on familiar apps and websites
 

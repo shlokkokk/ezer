@@ -55,6 +55,47 @@ class ExportRuntimeTest {
         }
     }
 
+    private fun chat(id: String, title: String, open: suspend () -> FakeSource) = ChatToExport(id, title, 0) { open().let { it to it } }
+
+    private fun all(format: String = "markdown", vararg chats: ChatToExport, check: (Map<String, String>, AllExported, File) -> Unit) = runBlocking {
+        val root = kotlin.io.path.createTempDirectory().toFile()
+        try {
+            val zip = File(root, "all.zip")
+            val result = zip.outputStream().use { ExportProcessor(ExportLabels.English, "test", "en", root).exportAll(chats.toList(), format, it) }
+            check(ZipFile(zip).use { z -> z.entries().toList().associate { it.name to z.getInputStream(it).reader().readText() } }, result, root)
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test fun allChatsGetAFolderEach() {
+        for (format in listOf("markdown", "json", "html")) all(format, chat("a", "Trip: to/Rome?") { FakeSource("one", linkedMapOf("a.txt" to "payload".toByteArray())) },
+            chat("b", "trip  to rome.") { FakeSource("two") }, chat("c", "...") { FakeSource("three") }) { files, result, root ->
+            assertEquals(AllExported(3, 0), result)
+            assertEquals(3, files.keys.map { it.substringBefore('/').lowercase() }.distinct().size)
+            assertTrue("${files.keys}", files.keys.none { name -> name.any { it in ":*?\"<>|\\" } })
+            assertEquals("payload", files.entries.single { it.key.endsWith("assets/a.txt") }.value)
+            assertTrue(files.values.any { "three" in it })
+            assertTrue("Nothing stays behind", File(root, "exports/staging").listFiles().orEmpty().isEmpty())
+        }
+    }
+
+    @Test fun aBrokenChatDoesNotEndTheOthers() = all("markdown", chat("a", "A") { error("broken") }, chat("b", "B") { FakeSource("two") }) { files, result, _ ->
+        assertEquals(AllExported(1, 1), result)
+        assertTrue(files.values.single().contains("two"))
+    }
+
+    @Test fun aPlaceThatCannotBeWrittenEndsIt() = runBlocking {
+        val root = kotlin.io.path.createTempDirectory().toFile()
+        try {
+            val full = object : java.io.OutputStream() { override fun write(b: Int) = throw java.io.IOException("full") }
+            val result = runCatching { ExportProcessor(ExportLabels.English, "test", "en", root).exportAll(listOf(chat("a", "A") { FakeSource("x".repeat(50_000)) }), "markdown", full) }
+            assertTrue(result.exceptionOrNull() is java.io.IOException)
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
     @Test fun previewCopiesAssetsAndWarnings() = runBlocking {
         val root = kotlin.io.path.createTempDirectory().toFile()
         try {

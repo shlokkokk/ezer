@@ -123,6 +123,9 @@ fun BackupScreen(onBack: () -> Unit, clearWebData: suspend () -> Unit) {
         }
 
         Spacer(Modifier.height(12.dp))
+        ExportAllSection()
+
+        Spacer(Modifier.height(12.dp))
         StorageSection(clearWebData)
     }
 
