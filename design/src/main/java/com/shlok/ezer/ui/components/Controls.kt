@@ -78,80 +78,13 @@ fun Modifier.pressScale(
     val reduce = EzerTheme.reduceMotion
     val scale by animateFloatAsState(
         targetValue = if (pressed && enabled && !reduce) targetScale else 1f,
-        animationSpec = if (reduce) snap() else spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 650f),
+        animationSpec = EzerMotion.quick(reduce),
         label = "press-scale",
     )
     graphicsLayer {
         scaleX = scale
         scaleY = scale
     }
-}
-
-@Composable
-fun EzerSwitch(
-    checked: Boolean,
-    onCheckedChange: ((Boolean) -> Unit)?,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-) {
-    val c = EzerTheme.colors
-    val reduce = EzerTheme.reduceMotion
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val position by animateFloatAsState(
-        targetValue = if (checked) 1f else 0f,
-        animationSpec = if (reduce) snap() else spring(dampingRatio = 0.86f, stiffness = 500f),
-        label = "switch",
-    )
-    val thumbStretch by animateFloatAsState(
-        targetValue = if (pressed && enabled && !reduce) 1.22f else 1f,
-        animationSpec = if (reduce) snap() else spring(dampingRatio = 0.8f, stiffness = 600f),
-        label = "switch-stretch",
-    )
-    val plain = LocalPlainList.current
-    val on = if (plain) c.ink else c.accent
-    val off = c.greySoft.copy(alpha = c.greySoft.alpha * 2f)
-    val track by animateColorAsState(if (checked) on else off, EzerMotion.switch(reduce), label = "switch-track")
-    val thumb = if (plain && c.isDark && checked) c.surface else c.thumb
-    val ring = c.floatShadow.copy(alpha = 0.12f)
-    Box(
-        modifier
-            .then(
-                if (onCheckedChange != null) Modifier.minimumInteractiveComponentSize()
-                    .toggleable(checked, enabled = enabled, role = Role.Switch, interactionSource = interactionSource, indication = null, onValueChange = onCheckedChange)
-                else Modifier,
-            )
-            .size(44.dp, 26.dp)
-            .alpha(if (enabled) 1f else 0.4f)
-            .drawBehind {
-                drawRoundRect(track, cornerRadius = CornerRadius(size.height / 2))
-                val r = 11.dp.toPx()
-                val inset = 2.dp.toPx()
-                val cx = inset + r + (size.width - 2 * (inset + r)) * position
-                val center = Offset(cx, size.height / 2)
-                val w = r * 2 * thumbStretch
-                val h = r * 2
-                val thumbLeft = (center.x - w / 2).coerceIn(inset, size.width - inset - w)
-                drawRoundRect(
-                    color = c.floatShadow.copy(alpha = 0.10f),
-                    topLeft = Offset(thumbLeft - 0.5.dp.toPx(), center.y - h / 2 + 0.8.dp.toPx()),
-                    size = Size(w + 1.dp.toPx(), h + 1.dp.toPx()),
-                    cornerRadius = CornerRadius(h / 2),
-                )
-                drawRoundRect(
-                    color = ring,
-                    topLeft = Offset(thumbLeft - 0.6.dp.toPx(), center.y - h / 2 - 0.1.dp.toPx()),
-                    size = Size(w + 1.2.dp.toPx(), h + 1.2.dp.toPx()),
-                    cornerRadius = CornerRadius(h / 2),
-                )
-                drawRoundRect(
-                    color = thumb,
-                    topLeft = Offset(thumbLeft, center.y - h / 2),
-                    size = Size(w, h),
-                    cornerRadius = CornerRadius(h / 2),
-                )
-            },
-    )
 }
 
 enum class PillTone { Ok, Warn, Neutral, Accent }

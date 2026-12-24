@@ -8,6 +8,7 @@ import com.shlok.ezer.contracts.ThemeMode
 import android.content.Context
 import android.provider.Settings
 import android.view.View
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
@@ -33,17 +34,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
-
-object EzerMotion {
-    const val PAGE_MS = 220
-    const val SWITCH_MS = 200
-    const val NAV_PARALLAX = 4
-    
-    val Decelerate: Easing = CubicBezierEasing(0f, 0f, 0.2f, 1f)
-
-    fun <T> page(reduceMotion: Boolean): AnimationSpec<T> = if (reduceMotion) snap() else tween(PAGE_MS, easing = Decelerate)
-    fun <T> switch(reduceMotion: Boolean): AnimationSpec<T> = if (reduceMotion) snap() else tween(SWITCH_MS, easing = Decelerate)
-}
 
 @Volatile
 var animatorScaleProvider: ((Context) -> Float?)? = null
@@ -125,6 +115,7 @@ fun EzerTheme(
         LocalEzerColors provides colors,
         LocalReduceMotion provides reduceMotion,
         LocalSkinSpec provides skin,
+        LocalHapticFeedback provides rememberHaptics(),
     ) {
         MaterialTheme(colorScheme = materialColors, typography = EzerTypography) {
             CompositionLocalProvider(LocalContentColor provides colors.ink, content = content)
