@@ -329,7 +329,8 @@ object TriggerRuntime {
             runCatching { notifications.notify(key.hashCode(), Notification.Builder(context, TaskService.CHANNEL_RESULT)
                 .setSmallIcon(DesignR.drawable.ic_notification).setContentTitle(title)
                 .setContentText(text).setStyle(Notification.BigTextStyle().bigText(text))
-                .setContentIntent(open).setAutoCancel(true).build()) }
+                .setContentIntent(open).setAutoCancel(true)
+                .privateWhenLocked(context, TaskService.CHANNEL_RESULT, S.taskEngine.lockedNotice).build()) }
                 .onFailure { EzerLog.w("EzerTrigger", "reminder notification failed", it) }
         }
     }

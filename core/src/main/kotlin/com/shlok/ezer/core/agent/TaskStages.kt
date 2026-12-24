@@ -22,6 +22,9 @@ import kotlinx.serialization.json.JsonPrimitive
 data class TaskStage(val number: Int, val total: Int, val label: String, val detail: String) {
     val ordinal get() = "$number/$total"
     val compact get() = "$ordinal $label".takeIf { label.isNotBlank() && it.length <= MAX_COMPACT } ?: ordinal
+
+    /** The stages before this one are done, this one is not yet. */
+    val count get() = ProgressCount((number - 1).coerceIn(0, total), total)
 }
 
 /** Longest collapsed text: an ordinal plus one generic label or a short app name. */

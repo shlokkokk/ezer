@@ -14,6 +14,7 @@ import android.widget.Toast
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.agent.count
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.DeliveryState
@@ -57,6 +58,9 @@ import com.shlok.ezer.strings.taskEngine
 internal fun TaskService.awaitingUser(run: TaskRun, state: TaskState) =
     state !is TaskState.WaitingTakeover || run.takeoverStage.value != Takeover.Stage.None
 
+/** True when the task stands still until the user does something. */
+private val TaskState.needsUser get() = this is TaskState.WaitingTakeover || this is TaskState.WaitingInput || this is TaskState.WaitingConfirmation
+
 internal fun TaskService.takeoverFirst(run: TaskRun) = run.takeover?.let(takeoverQueue::isFirst) ?: true
 
 internal fun TaskService.startInForeground(run: TaskRun?, n: Notification) {
@@ -75,11 +79,18 @@ internal fun TaskService.progressNotification(run: TaskRun, state: TaskState): N
         else describe(state) { AppLabels.label(this, it) }.second
     val warning = run.muteFailedFor?.let { "\n" + S.taskEngine.mayMakeSound }.orEmpty() +
         (if (state is TaskState.WaitingTakeover && !takeoverFirst(run)) "\n$TAKEOVER_QUEUED" else "")
+    val count = (state as? TaskState.Running)?.let { it.progress?.count ?: stage?.count }
+    val stop = action(run, S.taskEngine.chatStop, ACTION_CANCEL, 2)
     val b = Notification.Builder(this, CHANNEL_PROGRESS)
         .setSmallIcon(DesignR.drawable.ic_notification)
         .setContentTitle(S.taskEngine.notifTitle(task = TaskUiCopy.plainGoal(run.shownGoal)))
         .setContentText(text + warning)
         .setStyle(Notification.BigTextStyle().bigText(text + warning))
+        .showCount(count, longText = warning.isNotEmpty())
+        .privateWhenLocked(
+            this, CHANNEL_PROGRESS, if (awaitingUser(run, state) && state.needsUser) S.taskEngine.lockedNeedsYou else S.taskEngine.lockedWorking,
+            count, listOf(stop),
+        )
         .setOngoing(true)
         .setOnlyAlertOnce(true)
         .setContentIntent(openApp(state.jumpTarget(run.conversationId)))
@@ -94,14 +105,14 @@ internal fun TaskService.progressNotification(run: TaskRun, state: TaskState): N
     when (state) {
         is TaskState.WaitingTakeover ->
             if (awaitingUser(run, state) && takeoverFirst(run)) takeoverActions(run).forEach(b::addAction)
-            else b.addAction(action(run, S.taskEngine.chatStop, ACTION_CANCEL, 2))
+            else b.addAction(stop)
         is TaskState.WaitingInput -> {
             b.addAction(replyAction(run, state.options))
-            b.addAction(action(run, S.taskEngine.chatStop, ACTION_CANCEL, 2))
+            b.addAction(stop)
         }
         else -> {
             if (state is TaskState.Held && state.reason.resumable) b.addAction(action(run, S.taskEngine.chatContinue, ACTION_RESUME, 1))
-            b.addAction(action(run, S.taskEngine.chatStop, ACTION_CANCEL, 2))
+            b.addAction(stop)
         }
     }
     return b.build()
@@ -155,6 +166,7 @@ internal fun TaskService.attentionNotification(run: TaskRun, state: TaskState): 
         .setCategory(Notification.CATEGORY_REMINDER)
         .setOnlyAlertOnce(true)
         .setContentIntent(openApp(run.conversationId))
+        .privateWhenLocked(this, CHANNEL_ATTENTION, S.taskEngine.lockedNeedsYou)
     if (quiet) b.alertQuietly()
     when (state) {
         is TaskState.WaitingTakeover -> takeoverActions(run).forEach(b::addAction)
@@ -210,7 +222,9 @@ internal fun TaskService.replyAction(run: TaskRun, options: List<String>?): Noti
         this, 6 + SLOT_STRIDE * run.slot, Intent(this, TaskService::class.java).setAction(ACTION_ANSWER).putExtra(EXTRA_RUN, run.key),
         PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
-    return Notification.Action.Builder(null, S.taskEngine.actionReply, pi).addRemoteInput(input).build()
+    return Notification.Action.Builder(null, S.taskEngine.actionReply, pi).addRemoteInput(input).apply {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setAuthenticationRequired(true)
+    }.build()
 }
 
 internal fun TaskService.answerAction(run: TaskRun, option: String, index: Int): Notification.Action {
@@ -219,7 +233,10 @@ internal fun TaskService.answerAction(run: TaskRun, option: String, index: Int):
         Intent(this, TaskService::class.java).setAction(ACTION_ANSWER).putExtra(EXTRA_ANSWER, option).putExtra(EXTRA_RUN, run.key),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
-    return Notification.Action.Builder(null, option, pi).build()
+    return Notification.Action.Builder(null, option, pi).apply {
+        // An answer can decide what the task does next, so whoever finds the locked phone must not give it.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setAuthenticationRequired(true)
+    }.build()
 }
 
 internal suspend fun TaskService.prepareResult(run: TaskRun, end: TaskState, deliveryId: String): Delivery.Result {
