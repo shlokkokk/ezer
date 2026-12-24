@@ -1,12 +1,10 @@
 package com.shlok.ezer.capsule
 
-import com.shlok.ezer.design.R as DesignR
-import androidx.annotation.StringRes
-import com.shlok.ezer.feature.capsule.R
-import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.i18n.trPlural
 import com.shlok.ezer.settings.RecommendedTask
 import com.shlok.ezer.settings.TaskTemplate
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.capsule
+import com.shlok.ezer.strings.design
 
 enum class LaunchEntry { AskScreen, Talk, Type, Favorites, NewChat, VoiceCall, Teach, OpenEzer, Saved, MiniApp;
     
@@ -82,9 +80,9 @@ object CapsuleLauncher {
 
     
     fun tapLabel(kind: CapsuleKind, noteOpensEzer: Boolean): String = when {
-        noteOpensEzer -> tr(R.string.capsule_voice_open)
-        opensArc(kind) -> tr(R.string.capsule_arc_open_shortcuts)
-        else -> tr(R.string.capsule_expand)
+        noteOpensEzer -> S.capsule.voiceOpen
+        opensArc(kind) -> S.capsule.arcOpenShortcuts
+        else -> S.capsule.expand
     }
 
     
@@ -138,16 +136,16 @@ object CapsuleLauncher {
     
     fun statusLabel(item: ArcItem.Status): String {
         val title = item.title?.takeIf { it.isNotBlank() }
-        fun progress() = if (title == null) tr(R.string.capsule_arc_progress_untitled) else tr(R.string.capsule_arc_progress, title)
-        fun result(@StringRes state: Int) = if (title == null) tr(R.string.capsule_arc_result_untitled, tr(state))
-            else tr(R.string.capsule_arc_result, title, tr(state))
+        fun progress() = if (title == null) S.capsule.arcProgressUntitled else S.capsule.arcProgress(title = title)
+        fun result(state: String) = if (title == null) S.capsule.arcResultUntitled(result = state)
+            else S.capsule.arcResult(title = title, result = state)
         return when (item.kind) {
             CapsuleKind.Running, CapsuleKind.Held -> progress()
-            CapsuleKind.Done -> result(R.string.capsule_done)
-            CapsuleKind.Failed -> result(DesignR.string.capsule_failed)
-            CapsuleKind.Cancelled -> result(R.string.capsule_stopped)
-            CapsuleKind.KeptPage -> tr(R.string.capsule_arc_kept_page)
-            CapsuleKind.Notice -> trPlural(R.plurals.capsule_arc_notices, item.count)
+            CapsuleKind.Done -> result(S.capsule.done)
+            CapsuleKind.Failed -> result(S.design.capsuleFailed)
+            CapsuleKind.Cancelled -> result(S.capsule.stopped)
+            CapsuleKind.KeptPage -> S.capsule.arcKeptPage
+            CapsuleKind.Notice -> S.capsule.arcNotices(count = item.count)
             CapsuleKind.HandedOver, CapsuleKind.NeedTakeover, CapsuleKind.NeedConfirm, CapsuleKind.NeedAnswer,
             CapsuleKind.NeedStep, CapsuleKind.Idle -> progress()
         }
@@ -214,15 +212,15 @@ object CapsuleLauncher {
 
     
     fun label(entry: LaunchEntry): String = when (entry) {
-        LaunchEntry.AskScreen -> tr(R.string.capsule_arc_ask_screen)
-        LaunchEntry.Talk -> tr(R.string.capsule_arc_talk)
-        LaunchEntry.Type -> tr(R.string.capsule_arc_type)
-        LaunchEntry.Favorites -> tr(DesignR.string.recommendations_title)
-        LaunchEntry.NewChat -> tr(R.string.capsule_arc_new_chat)
-        LaunchEntry.VoiceCall -> tr(R.string.capsule_arc_voice_call)
-        LaunchEntry.Teach -> tr(R.string.capsule_arc_teach)
-        LaunchEntry.OpenEzer -> tr(R.string.capsule_arc_open_ezer)
-        LaunchEntry.Saved -> tr(DesignR.string.recommendations_title)
-        LaunchEntry.MiniApp -> tr(DesignR.string.miniapp_flag_title)
+        LaunchEntry.AskScreen -> S.capsule.arcAskScreen
+        LaunchEntry.Talk -> S.capsule.arcTalk
+        LaunchEntry.Type -> S.capsule.arcType
+        LaunchEntry.Favorites -> S.design.recommendationsTitle
+        LaunchEntry.NewChat -> S.capsule.arcNewChat
+        LaunchEntry.VoiceCall -> S.capsule.arcVoiceCall
+        LaunchEntry.Teach -> S.capsule.arcTeach
+        LaunchEntry.OpenEzer -> S.capsule.arcOpenEzer
+        LaunchEntry.Saved -> S.design.recommendationsTitle
+        LaunchEntry.MiniApp -> S.design.miniappFlagTitle
     }
 }

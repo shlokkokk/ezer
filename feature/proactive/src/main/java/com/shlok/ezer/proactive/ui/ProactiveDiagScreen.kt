@@ -1,6 +1,5 @@
 package com.shlok.ezer.proactive.ui
 
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.proactive.LearnFeed
 import com.shlok.ezer.proactive.LearnState
 import com.shlok.ezer.proactive.LearnStatus
@@ -23,10 +22,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.proactive.R
 import com.shlok.ezer.cap.phone.a11y.launchableApps
 import com.shlok.ezer.core.proactive.NoticeFilter
 import com.shlok.ezer.core.proactive.NoticeRecord
@@ -49,6 +46,9 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.proactive
+import com.shlok.ezer.strings.design
 
 private const val HISTORY_SHOWN = 5
 
@@ -84,12 +84,12 @@ fun ProactiveDiagScreen(onBack: () -> Unit) {
     val budgetOut = enabled && ProactiveBudget.exhausted(tokens, calls, limit) != null
     val timeFormat = remember { android.text.format.DateFormat.getTimeFormat(context) }
     val dateFormat = remember { android.text.format.DateFormat.getMediumDateFormat(context) }
-    PageScaffold(stringResource(DesignR.string.proactive_diag_title), onBack) {
+    PageScaffold(S.design.proactiveDiagTitle, onBack) {
         Diagnostics(
             runtime, enabled, connected, authorized, TriageGate.of(true, target?.let(TriageConsent::of), target), inbox, triage, learnState, budgetOut, allowed,
             contactsView.contacts,
-            stringResource(R.string.proactive_triage_budget, tokenBudgetNumber(tokens), tokenBudgetNumber(limit), calls.toInt(), ProactiveBudget.callLimit(limit).toInt()),
-            stringResource(R.string.notice_hint_feedback, hints.seenTotal, hints.dismissedUnseenTotal),
+            S.proactive.triageBudget(tokens = tokenBudgetNumber(tokens), tokenLimit = tokenBudgetNumber(limit), calls = calls.toInt(), callLimit = ProactiveBudget.callLimit(limit).toInt()),
+            S.proactive.noticeHintFeedback(seen = hints.seenTotal, handled = hints.dismissedUnseenTotal),
             { labels[it] ?: it }, timeFormat, dateFormat,
         )
     }
@@ -118,47 +118,47 @@ private fun Diagnostics(
 ) {
     GroupCard {
         val state = when {
-            connected -> R.string.proactive_state_connected
-            !authorized -> R.string.proactive_state_unauthorized
-            else -> R.string.proactive_state_unbound
+            connected -> S.proactive.stateConnected
+            !authorized -> S.proactive.stateUnauthorized
+            else -> S.proactive.stateUnbound
         }
-        ListRow(null, stringResource(R.string.proactive_listener, stringResource(state)), first = true)
-        ListRow(null, stringResource(R.string.proactive_counts, inbox.received, inbox.kept))
+        ListRow(null, S.proactive.listener(state = state), first = true)
+        ListRow(null, S.proactive.counts(received = inbox.received, kept = inbox.kept))
         ListRow(null, usage)
         ListRow(null, hintFeedback)
         if (enabled && gate == TriageGate.Ready) {
             val c = triage.counts
-            val counts = stringResource(R.string.proactive_triage_counts, c.pending + c.sending, c.judged, c.failed, c.cooling)
+            val counts = S.proactive.triageCounts(waiting = c.pending + c.sending, judged = c.judged, failed = c.failed, cooling = c.cooling)
             val line = when {
-                triage.status == TriageStatus.TokensUsedUp -> stringResource(R.string.proactive_triage_state_tokens)
-                triage.status == TriageStatus.CallsUsedUp -> stringResource(R.string.proactive_triage_state_calls)
-                triage.status == TriageStatus.Busy -> stringResource(R.string.proactive_triage_state_busy)
-                triage.status == TriageStatus.Unreachable -> stringResource(R.string.proactive_triage_state_unreachable)
-                triage.status == TriageStatus.Sending -> counts + " · " + stringResource(R.string.proactive_triage_sending)
+                triage.status == TriageStatus.TokensUsedUp -> S.proactive.triageStateTokens
+                triage.status == TriageStatus.CallsUsedUp -> S.proactive.triageStateCalls
+                triage.status == TriageStatus.Busy -> S.proactive.triageStateBusy
+                triage.status == TriageStatus.Unreachable -> S.proactive.triageStateUnreachable
+                triage.status == TriageStatus.Sending -> counts + " · " + S.proactive.triageSending
                 else -> counts
             }
             ListRow(null, line, counts.takeIf { it != line && triage.status != TriageStatus.Sending })
             if (c.failed > 0 || triage.status == TriageStatus.Unreachable) {
-                ListRow(null, stringResource(R.string.proactive_triage_retry), onClick = { runtime.retryTriage() })
+                ListRow(null, S.proactive.triageRetry, onClick = { runtime.retryTriage() })
             }
-            val learnCounts = stringResource(R.string.proactive_learn_state, learn.pending, learn.buffered)
+            val learnCounts = S.proactive.learnState(waiting = learn.pending, inMemory = learn.buffered)
             val learnLine = when {
-                budgetOut || learn.status == LearnStatus.BudgetUsedUp -> stringResource(R.string.proactive_learn_state_budget)
-                learn.status == LearnStatus.Busy -> stringResource(R.string.proactive_triage_state_busy)
-                learn.status == LearnStatus.StoreUnavailable -> stringResource(R.string.proactive_learn_state_store)
-                learn.status == LearnStatus.Sending -> learnCounts + " · " + stringResource(R.string.proactive_learn_state_sending)
+                budgetOut || learn.status == LearnStatus.BudgetUsedUp -> S.proactive.learnStateBudget
+                learn.status == LearnStatus.Busy -> S.proactive.triageStateBusy
+                learn.status == LearnStatus.StoreUnavailable -> S.proactive.learnStateStore
+                learn.status == LearnStatus.Sending -> learnCounts + " · " + S.proactive.learnStateSending
                 else -> learnCounts
             }
             val last = learn.lastDistilledAtMs?.let {
-                stringResource(R.string.proactive_learn_last, dateFormat.format(java.util.Date(it)) + " " + timeFormat.format(java.util.Date(it)))
-            } ?: stringResource(R.string.proactive_learn_never)
+                S.proactive.learnLast(time = dateFormat.format(java.util.Date(it)) + " " + timeFormat.format(java.util.Date(it)))
+            } ?: S.proactive.learnNever
             ListRow(null, learnLine, if (learnLine == learnCounts) last else "$learnCounts · $last")
         }
     }
 
     val counted = allowed.filterNot(NoticeFilter::isSelf).sortedBy { label(it).lowercase() }
     if (counted.isNotEmpty()) {
-        GroupLabel(stringResource(R.string.proactive_learn_apps))
+        GroupLabel(S.proactive.learnApps)
         GroupCard {
             counted.forEachIndexed { i, pkg ->
                 val f = learn.feed[pkg] ?: LearnFeed()
@@ -166,20 +166,18 @@ private fun Diagnostics(
                 val reasons = f.contactDropped.entries.sortedBy { it.key.ordinal }.joinToString(", ") { "${it.key.name} ${it.value}" }
                 ListRow(
                     null, label(pkg),
-                    stringResource(R.string.proactive_learn_feed, f.captured, f.distilled, f.batches, f.failed, f.accepted, f.droppedTotal),
+                    S.proactive.learnFeed(captured = f.captured, learned = f.distilled, batches = f.batches, failed = f.failed, kept = f.accepted, rejected = f.droppedTotal),
                     first = i == 0,
-                    detail = stringResource(
-                        R.string.proactive_learn_contacts_feed, mine.size, mine.map { it.name }.distinct().size, f.contactsAccepted, f.contactDroppedTotal,
-                    ) + if (reasons.isEmpty()) "" else " ($reasons)",
+                    detail = S.proactive.learnContactsFeed(contacts = mine.size, names = mine.map { it.name }.distinct().size, kept = f.contactsAccepted, rejected = f.contactDroppedTotal) + if (reasons.isEmpty()) "" else " ($reasons)",
                 )
             }
         }
     }
 
-    GroupLabel(stringResource(R.string.proactive_inbox))
+    GroupLabel(S.proactive.inbox)
     GroupCard {
         val latest = inbox.records.asReversed().take(20)
-        if (latest.isEmpty()) EmptyNote(stringResource(R.string.proactive_inbox_empty))
+        if (latest.isEmpty()) EmptyNote(S.proactive.inboxEmpty)
         latest.forEach { r ->
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
                 Text(
@@ -189,7 +187,7 @@ private fun Diagnostics(
                 if (r.title.isNotBlank()) Text(r.title, style = EzerType.Body, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val earlier = inbox.history[r.key].orEmpty().dropLast(1)
                 if (earlier.size > HISTORY_SHOWN) {
-                    Text(stringResource(R.string.proactive_history_more, earlier.size - HISTORY_SHOWN), style = EzerType.Hint, color = EzerTheme.colors.ink3)
+                    Text(S.proactive.historyMore(count = earlier.size - HISTORY_SHOWN), style = EzerType.Hint, color = EzerTheme.colors.ink3)
                 }
                 earlier.takeLast(HISTORY_SHOWN).forEach { line ->
                     Text(line.text, style = EzerType.Hint, color = EzerTheme.colors.ink3, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -208,26 +206,26 @@ private fun Diagnostics(
 private fun triageLabel(marks: Map<String, TriageMark>, r: NoticeRecord): String? {
     val any = marks[r.key] ?: return null
     if (any.postedAtMs != r.postedAtMs) {
-        val newer = stringResource(R.string.proactive_triage_newer)
+        val newer = S.proactive.triageNewer
         return when (any) {
             is TriageMark.Done -> verdictLabel(any.verdict, newer)
-            is TriageMark.Failed -> stringResource(R.string.proactive_triage_failed) + " · " + newer
+            is TriageMark.Failed -> S.proactive.triageFailed + " · " + newer
         }
     }
-    if (any is TriageMark.Failed) return stringResource(R.string.proactive_triage_failed)
+    if (any is TriageMark.Failed) return S.proactive.triageFailed
     return verdictLabel((any as TriageMark.Done).verdict, null)
 }
 
 @Composable
 private fun verdictLabel(v: TriageVerdict, hint: String?): String {
-    val decision = stringResource(when (v.decision) {
-        TriageDecision.Ignore -> R.string.proactive_triage_ignore
-        TriageDecision.Remember -> R.string.proactive_triage_remember
-        TriageDecision.Surface -> R.string.proactive_triage_surface
+    val decision = (when (v.decision) {
+        TriageDecision.Ignore -> S.proactive.triageIgnore
+        TriageDecision.Remember -> S.proactive.triageRemember
+        TriageDecision.Surface -> S.proactive.triageSurface
     })
     val why = when (v.note) {
-        TriageNote.NoVerdict -> stringResource(R.string.proactive_triage_no_verdict)
-        TriageNote.SurfaceCapped -> stringResource(R.string.proactive_triage_capped)
+        TriageNote.NoVerdict -> S.proactive.triageNoVerdict
+        TriageNote.SurfaceCapped -> S.proactive.triageCapped
         null -> v.reason
     }
     return listOfNotNull(decision, hint, why.takeIf { it.isNotBlank() }).joinToString(" · ")

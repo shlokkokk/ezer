@@ -11,9 +11,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import com.shlok.ezer.feature.tools.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.backup.StorageEntry
 import com.shlok.ezer.backup.StorageItem
 import com.shlok.ezer.backup.StorageUsage
@@ -33,6 +30,9 @@ import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.tools
 
 @Composable
 fun StorageSection(clearWebData: suspend () -> Unit) {
@@ -69,18 +69,18 @@ fun StorageSection(clearWebData: suspend () -> Unit) {
         }
     }
 
-    GroupLabel(stringResource(R.string.storage_label))
+    GroupLabel(S.tools.storageLabel)
     val list = entries
-    GroupCard(note = list?.let { stringResource(R.string.storage_total, byteSize(it.sumOf { e -> e.bytes })) }) {
+    GroupCard(note = list?.let { S.tools.storageTotal(size = byteSize(it.sumOf { e -> e.bytes })) }) {
         if (list == null) {
-            ListRow(null, stringResource(R.string.storage_measuring), first = true) { }
+            ListRow(null, S.tools.storageMeasuring, first = true) { }
         } else {
             StorageUsage.shown(list, showTraces = com.shlok.ezer.platform.AppInfo.of(context).detailedTraces).forEachIndexed { i, e ->
                 val action = clearAction(e.item)
-                ListRow(null, stringResource(titleOf(e.item)), first = i == 0) {
+                ListRow(null, titleOf(e.item), first = i == 0) {
                     RowValue(byteSize(e.bytes))
                     if (action != null) {
-                        TextButton({ confirm = e.item }) { Text(stringResource(action), style = EzerType.Caption, color = EzerTheme.colors.ink) }
+                        TextButton({ confirm = e.item }) { Text(action, style = EzerType.Caption, color = EzerTheme.colors.ink) }
                     }
                 }
             }
@@ -91,36 +91,36 @@ fun StorageSection(clearWebData: suspend () -> Unit) {
         val (title, body) = confirmCopy(item)
         EzerDialog(
             onDismissRequest = { confirm = null },
-            title = { Text(stringResource(title)) },
-            text = { Text(stringResource(body)) },
+            title = { Text(title) },
+            text = { Text(body) },
             confirmButton = {
-                TextButton({ confirm = null; clear(item) }) { Text(stringResource(DesignR.string.sandbox_usage_clear), color = EzerTheme.colors.bad) }
+                TextButton({ confirm = null; clear(item) }) { Text(S.design.sandboxUsageClear, color = EzerTheme.colors.bad) }
             },
-            dismissButton = { TextButton({ confirm = null }) { Text(stringResource(DesignR.string.cancel)) } },
+            dismissButton = { TextButton({ confirm = null }) { Text(S.design.cancel) } },
         )
     }
 }
 
-private fun titleOf(item: StorageItem): Int = when (item) {
-    StorageItem.CONVERSATIONS -> R.string.storage_conversations
-    StorageItem.RUNS -> R.string.storage_runs
-    StorageItem.WORKSPACES -> R.string.storage_workspaces
-    StorageItem.SANDBOX -> R.string.storage_sandbox
-    StorageItem.VOICE_PACKS -> R.string.storage_voice_packs
-    StorageItem.MINI_APPS -> R.string.storage_mini_apps
-    StorageItem.WEBVIEW -> R.string.storage_webview
-    StorageItem.TRACES -> R.string.storage_traces
-    StorageItem.CACHE, StorageItem.OTHER -> R.string.storage_other
+private fun titleOf(item: StorageItem): String = when (item) {
+    StorageItem.CONVERSATIONS -> S.tools.storageConversations
+    StorageItem.RUNS -> S.tools.storageRuns
+    StorageItem.WORKSPACES -> S.tools.storageWorkspaces
+    StorageItem.SANDBOX -> S.tools.storageSandbox
+    StorageItem.VOICE_PACKS -> S.tools.storageVoicePacks
+    StorageItem.MINI_APPS -> S.tools.storageMiniApps
+    StorageItem.WEBVIEW -> S.tools.storageWebview
+    StorageItem.TRACES -> S.tools.storageTraces
+    StorageItem.CACHE, StorageItem.OTHER -> S.tools.storageOther
 }
 
-private fun clearAction(item: StorageItem): Int? = when (item) {
-    StorageItem.WORKSPACES, StorageItem.WEBVIEW -> DesignR.string.sandbox_usage_clear
-    StorageItem.RUNS -> R.string.storage_clear_screens
+private fun clearAction(item: StorageItem): String? = when (item) {
+    StorageItem.WORKSPACES, StorageItem.WEBVIEW -> S.design.sandboxUsageClear
+    StorageItem.RUNS -> S.tools.storageClearScreens
     else -> null
 }
 
-private fun confirmCopy(item: StorageItem): Pair<Int, Int> = when (item) {
-    StorageItem.WORKSPACES -> DesignR.string.sandbox_usage_clear_all_title to DesignR.string.sandbox_usage_clear_all_body
-    StorageItem.RUNS -> R.string.storage_clear_screens_title to R.string.storage_clear_screens_body
-    else -> R.string.storage_clear_web_title to R.string.storage_clear_web_body
+private fun confirmCopy(item: StorageItem): Pair<String, String> = when (item) {
+    StorageItem.WORKSPACES -> S.design.sandboxUsageClearAllTitle to S.design.sandboxUsageClearAllBody
+    StorageItem.RUNS -> S.tools.storageClearScreensTitle to S.tools.storageClearScreensBody
+    else -> S.tools.storageClearWebTitle to S.tools.storageClearWebBody
 }

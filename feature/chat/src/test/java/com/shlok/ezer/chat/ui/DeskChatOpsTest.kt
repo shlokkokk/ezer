@@ -1,5 +1,7 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 import com.shlok.ezer.chat.ChatTarget
 
 import com.shlok.ezer.cap.sandbox.ImportResult
@@ -49,7 +51,7 @@ import com.shlok.ezer.core.model.usage.UsagePurpose
 import com.shlok.ezer.core.model.usage.UsageSink
 import com.shlok.ezer.core.model.usage.UsageSource
 import com.shlok.ezer.core.model.usage.metered
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.contracts.AccessibilityState
 import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.settings.Prerequisites
@@ -82,7 +84,7 @@ import org.junit.rules.TemporaryFolder
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DeskChatOpsTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     @get:Rule val tmp = TemporaryFolder()
 
@@ -271,7 +273,7 @@ class DeskChatOpsTest {
         runCurrent()
         val shown = h.vm.ui.value.exchanges.single()
         assertEquals("the answer", shown.deskReply)
-        assertEquals(ExchangeStatus.Failed(com.shlok.ezer.i18n.tr(com.shlok.ezer.feature.chat.R.string.chat_not_saved)), shown.status)
+        assertEquals(ExchangeStatus.Failed(S.chat.notSaved), shown.status)
     }
 
     @Test fun anEditedMessageIsNeverMissingFromTheDisk() = runTest {

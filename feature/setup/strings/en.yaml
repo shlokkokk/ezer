@@ -1,0 +1,24 @@
+welcome_title:
+  text: "Hi, I’m Ezer"
+welcome_lead:
+  text: "Your personal assistant on your phone.\nTell me what to do and I’ll get it done in the background."
+welcome_note:
+  text: "Before you start: set up a model and turn on phone control. About 3 minutes."
+welcome_start:
+  text: "Get started"
+welcome_apps:
+  text: "Use apps"
+welcome_apps_body:
+  text: "Taps, types and scrolls on a background screen, leaving yours free"
+welcome_web:
+  text: "Browse the web"
+welcome_web_body:
+  text: "Built-in browser to read pages, compare prices and look things up"
+welcome_files:
+  text: "Work with files"
+welcome_files_body:
+  text: "Spreadsheets, PDFs and data, computed and organized in a separate environment"
+welcome_schedule:
+  text: "Do it on schedule"
+welcome_schedule_body:
+  text: "Daily, weekly, or automatically when a condition is met"

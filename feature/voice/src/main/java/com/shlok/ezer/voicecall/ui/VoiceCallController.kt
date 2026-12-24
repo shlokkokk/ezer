@@ -19,7 +19,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.shlok.ezer.ui.components.appDetailsIntent
-import com.shlok.ezer.feature.voice.R
 import com.shlok.ezer.voice.CallRealtimeSession
 import com.shlok.ezer.voice.CallVoiceProfile
 import com.shlok.ezer.voice.CallVoiceProtocol
@@ -37,7 +36,6 @@ import com.shlok.ezer.core.frontdesk.DeskTools
 import com.shlok.ezer.core.frontdesk.LlmBrain
 import com.shlok.ezer.core.frontdesk.opening
 import com.shlok.ezer.contracts.VoiceDeskAccess
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.voice.cascade.CallUse
 import com.shlok.ezer.voice.cascade.CascadeEngine
 import com.shlok.ezer.voice.model.CallEngine
@@ -73,6 +71,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonPrimitive
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.voice
 
 @Stable
 class VoiceCallHolder(
@@ -314,11 +314,11 @@ class VoiceCallController(
                     ),
                 ).also { currentRealtime = it }
             },
-            greeting = tr(R.string.voicecall_greeting),
+            greeting = S.voice.voicecallGreeting,
             echoWindow = echoWindow,
             idleMs = idleMinutes.takeIf { it > 0 }?.let { it * 60_000L },
             idleCue = VOICECALL_IDLE_CUE,
-            idleLine = tr(R.string.voicecall_idle_line),
+            idleLine = S.voice.voicecallIdleLine,
             requestGate = gate,
             onDeskCall = { callId, name, args ->
                 callScope.launch {

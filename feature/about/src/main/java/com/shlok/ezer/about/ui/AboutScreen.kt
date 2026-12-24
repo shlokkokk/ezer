@@ -4,7 +4,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.RowScope
 import com.shlok.ezer.ui.components.EzerSheet
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -38,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -48,7 +46,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.about.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.about.CheckStatus
 import com.shlok.ezer.platform.EzerLinks
@@ -72,6 +69,8 @@ import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.about.ui.DiagnosticsSheet
 import com.shlok.ezer.ui.MarkdownText
 import com.shlok.ezer.ui.components.UpdateDot
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.about
 
 private enum class AboutSheet { Update, Changelog, Feedback, Diagnostics }
 
@@ -129,16 +128,16 @@ fun AboutScreen(
             }
             ListRow(
                 EzerIcons.Download,
-                stringResource(R.string.about_auto_update),
-                stringResource(R.string.about_auto_update_detail),
+                S.about.autoUpdate,
+                S.about.autoUpdateDetail,
                 onClick = { onAutoUpdate(!autoUpdate) },
             ) {
                 EzerSwitch(autoUpdate, onAutoUpdate, Modifier.testTag("auto-update-switch"))
             }
-            ListRow(EzerIcons.Globe, stringResource(R.string.about_mirror_sources), onClick = onOpenMirrors, modifier = Modifier.testTag("about-mirrors")) {
+            ListRow(EzerIcons.Globe, S.about.mirrorSources, onClick = onOpenMirrors, modifier = Modifier.testTag("about-mirrors")) {
                 RowValue(
-                    if (mirrorEnabled && mirrorCount > 0) stringResource(R.string.about_mirror_route_value, mirrorCount)
-                    else stringResource(R.string.about_mirror_route_github),
+                    if (mirrorEnabled && mirrorCount > 0) S.about.mirrorRouteValue(count = mirrorCount)
+                    else S.about.mirrorRouteGithub,
                 )
                 RowChevron()
             }
@@ -155,7 +154,7 @@ fun AboutScreen(
             Text(AboutCopy.DATA_NOTE, Modifier.padding(bottom = 8.dp), style = EzerType.Hint, color = c.ink3, textAlign = TextAlign.Center)
             Text(
                 buildAnnotatedString {
-                    val (before, after) = stringResource(R.string.about_released_under).split("%1\$s").let { it[0] to it.getOrElse(1) { "" } }
+                    val (before, after) = S.about.releasedUnder(license = LINK_PLACE).split(LINK_PLACE).let { it[0] to it.getOrElse(1) { "" } }
                     append(before)
                     withStyle(SpanStyle(color = c.ink)) { append(AboutCopy.LICENSE_LINK) }
                     append(after)
@@ -296,3 +295,6 @@ private fun FeedbackOption(icon: ImageVector, title: String, sub: String, first:
         ListRow(icon, title, sub, first = first, onClick = onClick)
     }
 }
+
+/** Stands where the link goes in the words around it. No language uses this sign. */
+private const val LINK_PLACE = "\u0000"

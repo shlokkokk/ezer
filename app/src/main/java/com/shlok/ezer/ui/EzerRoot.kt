@@ -1,6 +1,5 @@
 package com.shlok.ezer.ui
 
-import com.shlok.ezer.design.R as DesignR
 import android.os.Build
 import com.shlok.ezer.platform.InAppLinks
 import androidx.activity.compose.BackHandler
@@ -28,14 +27,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.EzerRootHost
-import com.shlok.ezer.R
 import com.shlok.ezer.platform.EzerLinks
 import com.shlok.ezer.about.ReleaseInfo
 import com.shlok.ezer.about.StarPromptPolicy
@@ -117,6 +114,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.app
+import com.shlok.ezer.strings.memory
+import com.shlok.ezer.strings.design
 
 @Composable
 internal fun EzerRoot(
@@ -256,19 +257,19 @@ internal fun EzerRoot(
     }
     suspend fun openSelfFile(file: com.shlok.ezer.self.SelfFileRequest) {
         if (!AttachFiles.openSent(context, file.conversationId, file.path)) {
-            context.showNotice(R.string.self_file_failed)
+            context.showNotice(S.app.selfFileFailed)
         }
     }
     fun openSelfUrl(url: String, newTab: Boolean = false, show: Boolean = true) {
         nav.push(AppRoute.Browser)
         val browser = UserBrowser.of(context)
         val error = if (newTab) browser.openInNewTab(url, select = show) else browser.open(url)
-        error?.let { context.showNotice(R.string.self_browser_failed) }
+        error?.let { context.showNotice(S.app.selfBrowserFailed) }
     }
     fun openSelfLogin(host: String) {
         nav.push(AppRoute.Browser)
         UserBrowser.of(context).openFavorite(com.shlok.ezer.browser.FavoriteSite(host, loggedIn = false))
-            ?.let { context.showNotice(R.string.self_browser_failed) }
+            ?.let { context.showNotice(S.app.selfBrowserFailed) }
     }
     var browserReturn by remember { mutableStateOf(false) }
     // Up here, because a link in one of them opens a page: the sheet has to go, or the page opens behind it.
@@ -498,7 +499,7 @@ internal fun EzerRoot(
         })
         AppRoute.VoicePacks -> com.shlok.ezer.voice.ui.VoicePacksScreen(onBack = back)
         AppRoute.MiniApps -> {
-            val draft = androidx.compose.ui.res.stringResource(R.string.miniapp_new_draft)
+            val draft = S.app.miniappNewDraft
             com.shlok.ezer.miniapp.ui.MiniAppsPage(onBack = back, onNew = {
                 if (app.chat.openSharedDraft(SharedDraft("", draft), inCurrentConversation = false)) nav.reset()
             })
@@ -561,11 +562,11 @@ internal fun EzerRoot(
             } ?: run {
                 BackHandler(onBack = closeMemory)
                 val title = when {
-                    part == MemoryPart.Memory -> DesignR.string.memory_memory
-                    openMemory?.import == null -> DesignR.string.memory_skills
-                    else -> com.shlok.ezer.feature.memory.R.string.skills_import
+                    part == MemoryPart.Memory -> S.design.memoryMemory
+                    openMemory?.import == null -> S.design.memorySkills
+                    else -> S.memory.skillsImport
                 }
-                SubPage(stringResource(title), closeMemory) {}
+                SubPage(title, closeMemory) {}
             }
         }
         is AppRoute.Run -> {

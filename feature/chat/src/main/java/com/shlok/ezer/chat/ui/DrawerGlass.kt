@@ -30,15 +30,15 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
 
 private val PillShape = RoundedCornerShape(percent = 50)
 
@@ -77,7 +77,7 @@ internal fun DrawerBottomBar(
         }
         if (searching) {
             TextButton(onClick = onCancel, modifier = Modifier.testTag("drawer-search-cancel")) {
-                Text(stringResource(DesignR.string.cancel), style = EzerType.Body, color = c.ink)
+                Text(S.design.cancel, style = EzerType.Body, color = c.ink)
             }
         } else {
             SettingsButton(haze, dot = settingsDot, onClick = onSettings)

@@ -1,7 +1,5 @@
 package com.shlok.ezer.ui.components
 
-import com.shlok.ezer.design.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +37,8 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
 
 @Composable
 fun SubPage(
@@ -50,7 +50,7 @@ fun SubPage(
 ) {
     PageBackground {
         Column(Modifier.fillMaxSize()) {
-            TopBar(title, EzerIcons.Back, onBack, stringResource(R.string.back), right = right)
+            TopBar(title, EzerIcons.Back, onBack, S.design.back, right = right)
             Column(
                 modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding()
                     .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
@@ -99,7 +99,7 @@ fun SearchField(
         if (onClear != null && value.isNotEmpty()) {
             // IconButton keeps the 48dp touch target even though the field itself is only 40dp tall.
             IconButton(onClick = onClear, modifier = if (clearTag != null) Modifier.testTag(clearTag) else Modifier) {
-                Icon(EzerIcons.Close, stringResource(R.string.clear), Modifier.size(18.dp), tint = c.ink3)
+                Icon(EzerIcons.Close, S.design.clear, Modifier.size(18.dp), tint = c.ink3)
             }
         }
     }
@@ -111,7 +111,7 @@ fun EmptyNote(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun LoadingNote(text: String = stringResource(R.string.loading), modifier: Modifier = Modifier) {
+fun LoadingNote(text: String = S.design.loading, modifier: Modifier = Modifier) {
     val c = EzerTheme.colors
     Column(
         modifier.noteBox().semantics(mergeDescendants = true) {},
@@ -128,7 +128,7 @@ fun ErrorNote(
     text: String,
     modifier: Modifier = Modifier,
     onRetry: (() -> Unit)? = null,
-    retryLabel: String = stringResource(R.string.retry),
+    retryLabel: String = S.design.retry,
 ) {
     val c = EzerTheme.colors
     Column(

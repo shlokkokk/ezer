@@ -17,7 +17,6 @@ import com.shlok.ezer.core.screen.uistate.KeyInjectDenied
 import com.shlok.ezer.core.device.shell.KeyInjection
 import com.shlok.ezer.cap.phone.setup.ShellGrantHints
 import com.shlok.ezer.cap.phone.shell.AsciiTextKeys
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.media.ShareableFile
 import com.shlok.ezer.core.screen.uistate.APP_IN_USE_BY_OTHER_TASK
 import com.shlok.ezer.core.screen.uistate.AppWait
@@ -234,7 +233,7 @@ class AndroidScreen(
     private suspend fun keyed(action: suspend () -> ActionResult): ActionResult {
         keyDenied = false
         val r = action()
-        return if (keyDenied) KeyInjectDenied.annotate(r, tr(ShellGrantHints.hintFor())) else r
+        return if (keyDenied) KeyInjectDenied.annotate(r, ShellGrantHints.hintFor()) else r
     }
 
     fun keyboardUp(): Boolean = textInput.keyboardUp()

@@ -29,7 +29,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -37,8 +36,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.shlok.ezer.feature.task.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.run.record.PlaybackMark
 import com.shlok.ezer.ui.components.*
 import com.shlok.ezer.ui.theme.EzerIcons
@@ -53,11 +50,14 @@ import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 import com.shlok.ezer.ui.ToolLabels
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.task
 
 @Composable
 private fun stepLabel(step: PlaybackStep): String {
     val labels = remember { ToolLabels() }
-    return step.tool?.let(labels::label) ?: stringResource(DesignR.string.step_number, step.step)
+    return step.tool?.let(labels::label) ?: S.design.stepNumber(number = step.step)
 }
 
 @Composable
@@ -95,10 +95,10 @@ fun TaskPlaybackScreen(vm: TaskReportViewModel, initialScreenshotId: Int?, onBac
     fun seek(frame: Int) { playing = false; position = frame.coerceIn(0, frames.lastIndex.coerceAtLeast(0)) }
     PageBackground {
         Column(Modifier.fillMaxSize()) {
-            TopBar(stringResource(R.string.playback_title), EzerIcons.Back, onBack, stringResource(DesignR.string.back))
+            TopBar(S.task.playbackTitle, EzerIcons.Back, onBack, S.design.back)
             val r = report
             if (r == null || frames.isEmpty()) {
-                if (loaded) EmptyNote(stringResource(if (r == null) R.string.timeline_expired else if (r.missingFrames > 0) R.string.playback_missing else R.string.playback_empty), Modifier.padding(24.dp))
+                if (loaded) EmptyNote(if (r == null) S.task.timelineExpired else if (r.missingFrames > 0) S.task.playbackMissing else S.task.playbackEmpty, Modifier.padding(24.dp))
             } else {
                 val frame = frames[current]
                 val step = r.playback[frame.stepIndex]
@@ -110,25 +110,25 @@ fun TaskPlaybackScreen(vm: TaskReportViewModel, initialScreenshotId: Int?, onBac
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(EzerRadius.Bubble)).background(c.surface).padding(horizontal = 12.dp, vertical = 8.dp)) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(when {
-                                finalResult -> stringResource(R.string.report_final_page)
-                                frame.resultOnly -> stringResource(R.string.playback_result)
+                                finalResult -> S.task.reportFinalPage
+                                frame.resultOnly -> S.task.playbackResult
                                 else -> stepLabel(step)
                             }, Modifier.weight(1f), style = EzerType.BodyStrong, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text("${current + 1} / ${frames.size}", style = EzerType.Hint, color = c.ink2)
                         }
-                        val progressLabel = stringResource(R.string.playback_progress)
+                        val progressLabel = S.task.playbackProgress
                         Slider(current.toFloat(), { seek(it.toInt()) }, valueRange = 0f..frames.lastIndex.coerceAtLeast(1).toFloat(), enabled = frames.size > 1,
                             modifier = Modifier.fillMaxWidth().height(28.dp).semantics { contentDescription = progressLabel },
                             colors = SliderDefaults.colors(activeTrackColor = c.accent, inactiveTrackColor = c.fill, thumbColor = c.accent))
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             TextButton({ seek(current - 1) }, enabled = current > 0, modifier = Modifier.weight(1f), contentPadding = PaddingValues(2.dp)) {
-                                Text(stringResource(R.string.playback_previous), style = EzerType.Caption, maxLines = 1)
+                                Text(S.task.playbackPrevious, style = EzerType.Caption, maxLines = 1)
                             }
-                            EzerButton(stringResource(if (playing) R.string.playback_pause else R.string.playback_play), {
+                            EzerButton(if (playing) S.task.playbackPause else S.task.playbackPlay, {
                                 if (playing) playing = false else { if (current == frames.lastIndex) position = 0; playing = true }
                             }, Modifier.weight(1.2f), kind = ButtonKind.Primary, size = ButtonSize.Small)
                             TextButton({ seek(current + 1) }, enabled = current < frames.lastIndex, modifier = Modifier.weight(1f), contentPadding = PaddingValues(2.dp)) {
-                                Text(stringResource(R.string.playback_next), style = EzerType.Caption, maxLines = 1)
+                                Text(S.task.playbackNext, style = EzerType.Caption, maxLines = 1)
                             }
                             TextButton({ speedIndex = (speedIndex + 1) % speeds.size }, contentPadding = PaddingValues(2.dp), modifier = Modifier.width(42.dp)) {
                                 Text(listOf("0.5×", "1×", "2×")[speedIndex], style = EzerType.Caption)
@@ -157,24 +157,24 @@ fun TaskPlaybackScreen(vm: TaskReportViewModel, initialScreenshotId: Int?, onBac
                         Column(Modifier.width(300.dp)) { controls() }
                     } else Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         picture(Modifier.weight(1f).fillMaxWidth())
-                        Text(stringResource(when {
-                            finalResult -> R.string.report_final_page
-                            frame.resultOnly -> R.string.playback_result
-                            step.elementClick || (frame.mark?.kind == "tap" && frame.mark.approximate) -> R.string.playback_element_click
-                            step.legacy -> R.string.playback_legacy
-                            frame.mark?.approximate == true -> R.string.playback_approximate
-                            frame.mark != null -> R.string.playback_marks
-                            step.tool in listOf("phone_tap", "phone_swipe", "phone_scroll") -> R.string.playback_no_mark
-                            else -> R.string.playback_image
-                        }),
+                        Text(when {
+                            finalResult -> S.task.reportFinalPage
+                            frame.resultOnly -> S.task.playbackResult
+                            step.elementClick || (frame.mark?.kind == "tap" && frame.mark.approximate) -> S.task.playbackElementClick
+                            step.legacy -> S.task.playbackLegacy
+                            frame.mark?.approximate == true -> S.task.playbackApproximate
+                            frame.mark != null -> S.task.playbackMarks
+                            step.tool in listOf("phone_tap", "phone_swipe", "phone_scroll") -> S.task.playbackNoMark
+                            else -> S.task.playbackImage
+                        },
                             Modifier.align(Alignment.CenterHorizontally), style = EzerType.Hint, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         controls()
-                        if (r.missingFrames > 0) Text(stringResource(R.string.playback_skipped, r.missingFrames), style = EzerType.Hint, color = c.ink2)
+                        if (r.missingFrames > 0) Text(S.task.playbackSkipped(count = r.missingFrames), style = EzerType.Hint, color = c.ink2)
                     }
                 }
                 if (fullscreen) Dialog(onDismissRequest = { fullscreen = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
                     Column(Modifier.fillMaxSize().background(c.bg).systemBarsPadding().padding(12.dp)) {
-                        TextButton({ fullscreen = false }, Modifier.align(Alignment.End)) { Text(stringResource(DesignR.string.report_close)) }
+                        TextButton({ fullscreen = false }, Modifier.align(Alignment.End)) { Text(S.design.reportClose) }
                         AnimatedPlaybackImage(vm, frame, Modifier.weight(1f).fillMaxWidth().testTag("playback-fullscreen").playbackGestures(
                             onTap = {}, onDrag = { playing = false }, onSwipe = { seek(current + it) }
                         )) {}
@@ -222,7 +222,7 @@ private fun AnimatedPlaybackImage(vm: TaskReportViewModel, frame: ReplayFrame, m
             FittedPlaybackImage(loaded.bitmap, loaded.frame.mark, Modifier.fillMaxSize())
         }
         else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            if (loaded != null) Text(stringResource(R.string.playback_missing), style = EzerType.Caption, color = EzerTheme.colors.ink2)
+            if (loaded != null) Text(S.task.playbackMissing, style = EzerType.Caption, color = EzerTheme.colors.ink2)
         }
     }
 }
@@ -231,7 +231,7 @@ private fun AnimatedPlaybackImage(vm: TaskReportViewModel, frame: ReplayFrame, m
 internal fun StaticPlaybackImage(vm: TaskReportViewModel, id: Int, modifier: Modifier) {
     var image by remember(vm, id) { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(vm, id) { image = withContext(Dispatchers.IO) { runCatching { vm.screen(id)?.let { BitmapFactory.decodeFile(it.path)?.asImageBitmap() } }.getOrNull() } }
-    Box(modifier, contentAlignment = Alignment.Center) { image?.let { Image(it, stringResource(R.string.playback_image), Modifier.fillMaxSize(), contentScale = ContentScale.Fit) } }
+    Box(modifier, contentAlignment = Alignment.Center) { image?.let { Image(it, S.task.playbackImage, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) } }
 }
 
 @Composable
@@ -241,7 +241,7 @@ private fun FittedPlaybackImage(bitmap: ImageBitmap, mark: PlaybackMark?, modifi
         val ratio = bitmap.width.toFloat() / bitmap.height
         val width = minOf(maxWidth, maxHeight * ratio)
         Box(Modifier.size(width, width / ratio).clip(EzerShapes.Tile).testTag("playback-image")) {
-            Image(bitmap, stringResource(R.string.playback_image), Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+            Image(bitmap, S.task.playbackImage, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
             mark?.takeIf { it.valid() }?.let { m ->
                 Canvas(Modifier.matchParentSize().testTag("playback-mark-${m.kind}")) {
                     fun point(x: Int, y: Int) = Offset(x / 999f * size.width, y / 999f * size.height)

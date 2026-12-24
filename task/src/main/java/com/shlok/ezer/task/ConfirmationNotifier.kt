@@ -2,7 +2,6 @@ package com.shlok.ezer.task
 
 import com.shlok.ezer.core.model.takeWhole
 import com.shlok.ezer.core.cap.root.ROOT_CONFIRM_APP
-import com.shlok.ezer.i18n.tr
 import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
@@ -10,13 +9,14 @@ import android.content.Intent
 import com.shlok.ezer.platform.AppLabels
 import android.net.Uri
 import android.os.Build
-import com.shlok.ezer.task.R
 import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.task.alertQuietly
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.taskEngine
 
 object ConfirmationCopy {
     
@@ -24,21 +24,21 @@ object ConfirmationCopy {
     
     const val DETAIL_MAX = 200
     
-    val NOTE: String get() = tr(PlatformR.string.confirm_note)
+    val NOTE: String get() = S.platform.confirmNote
 
     fun actionLabel(action: IrrevAction): String = when (action) {
-        IrrevAction.send -> tr(PlatformR.string.chat_send)
-        IrrevAction.pay -> tr(PlatformR.string.confirm_pay)
-        IrrevAction.delete -> tr(PlatformR.string.confirm_delete)
-        IrrevAction.order -> tr(PlatformR.string.confirm_order)
-        IrrevAction.submit -> tr(PlatformR.string.confirm_submit)
-        IrrevAction.other -> tr(PlatformR.string.confirm_other)
+        IrrevAction.send -> S.platform.chatSend
+        IrrevAction.pay -> S.platform.confirmPay
+        IrrevAction.delete -> S.platform.confirmDelete
+        IrrevAction.order -> S.platform.confirmOrder
+        IrrevAction.submit -> S.platform.confirmSubmit
+        IrrevAction.other -> S.platform.confirmOther
     }
 
     
     private fun root(r: ConfirmationRequest) = r.app == ROOT_CONFIRM_APP
 
-    fun title(r: ConfirmationRequest) = tr(PlatformR.string.confirm_title, if (root(r)) tr(PlatformR.string.confirm_root) else actionLabel(r.action))
+    fun title(r: ConfirmationRequest) = S.platform.confirmTitle(action = if (root(r)) S.platform.confirmRoot else actionLabel(r.action))
 
     
     fun body(r: ConfirmationRequest, appName: String): String = fields(r, appName, CONTENT_MAX).joinToString(" · ")
@@ -49,10 +49,10 @@ object ConfirmationCopy {
     private fun fields(r: ConfirmationRequest, appName: String, contentMax: Int): List<String> {
         val content = plain(r.content).let { if (it.length > contentMax) it.takeWhole(contentMax) + "…" else it }
         return listOfNotNull(
-            tr(PlatformR.string.confirm_in_app, if (root(r)) tr(PlatformR.string.confirm_root_where) else plain(appName)),
-            plain(r.target).takeIf { it.isNotEmpty() }?.let { tr(PlatformR.string.confirm_target, it) },
-            content.takeIf { it.isNotEmpty() }?.let { tr(PlatformR.string.confirm_content, it) },
-            r.amount?.let(::plain)?.takeIf { it.isNotEmpty() }?.let { tr(PlatformR.string.payment_amount, it) },
+            S.platform.confirmInApp(app = if (root(r)) S.platform.confirmRootWhere else plain(appName)),
+            plain(r.target).takeIf { it.isNotEmpty() }?.let { S.platform.confirmTarget(target = it) },
+            content.takeIf { it.isNotEmpty() }?.let { S.platform.confirmContent(content = it) },
+            r.amount?.let(::plain)?.takeIf { it.isNotEmpty() }?.let { S.platform.paymentAmount(amount = it) },
         )
     }
 
@@ -90,21 +90,21 @@ object ConfirmationNotifier {
         val r = state.request
         val key = requestKey(state)
         val app = state.copyName ?: AppLabels.label(context, r.app)
-        fun button(title: Int, action: String, approve: Boolean, code: Int, forTask: Boolean = false): Notification.Action {
+        fun button(title: String, action: String, approve: Boolean, code: Int, forTask: Boolean = false): Notification.Action {
             val pi = PendingIntent.getService(
                 context, code + codeOffset,
                 Intent(context, service).setAction(action).setData(Uri.parse(intentData(key, approve, forTask))).putExtra(EXTRA_REQUEST, key)
                     .apply { runExtra?.let { (k, v) -> putExtra(k, v) } },
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_CANCEL_CURRENT,
             )
-            return Notification.Action.Builder(null, context.getString(title), pi).apply {
+            return Notification.Action.Builder(null, title, pi).apply {
                 if (approve && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setAuthenticationRequired(true)
             }.build()
         }
         val public = Notification.Builder(context, channel)
             .setSmallIcon(DesignR.drawable.ic_notification)
             .setContentTitle(ConfirmationCopy.title(r))
-            .setContentText(context.getString(R.string.confirmation_locked_hint))
+            .setContentText(S.taskEngine.confirmationLockedHint)
             .build()
         return Notification.Builder(context, channel)
             .setSmallIcon(DesignR.drawable.ic_notification)
@@ -116,9 +116,9 @@ object ConfirmationNotifier {
             .setPublicVersion(public)
             .setOnlyAlertOnce(true)
             .setContentIntent(contentIntent)
-            .addAction(button(R.string.action_approve, approveAction, true, 20))
-            .apply { if (state.taskWide && approveTaskAction != null) addAction(button(R.string.confirm_allow_task, approveTaskAction, true, 22, forTask = true)) }
-            .addAction(button(R.string.action_decline, declineAction, false, 21))
+            .addAction(button(S.taskEngine.actionApprove, approveAction, true, 20))
+            .apply { if (state.taskWide && approveTaskAction != null) addAction(button(S.taskEngine.confirmAllowTask, approveTaskAction, true, 22, forTask = true)) }
+            .addAction(button(S.taskEngine.actionDecline, declineAction, false, 21))
             .apply { if (quiet) alertQuietly() }
             .build()
     }

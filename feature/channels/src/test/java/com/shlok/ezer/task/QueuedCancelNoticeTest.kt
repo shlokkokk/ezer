@@ -8,7 +8,7 @@ import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.DeliveryState
 import com.shlok.ezer.core.run.Outbox
 import com.shlok.ezer.core.run.RunDeliveryIds
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.settings.KeyCipher
 import com.shlok.ezer.telegram.TelegramChannel
 import com.shlok.ezer.telegram.TelegramStore
@@ -31,7 +31,7 @@ import org.junit.rules.TemporaryFolder
 import java.util.concurrent.TimeUnit
 
 class QueuedCancelNoticeTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
     @get:Rule val tmp = TemporaryFolder()
 
     private lateinit var server: MockWebServer

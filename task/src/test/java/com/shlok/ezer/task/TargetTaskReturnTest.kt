@@ -5,7 +5,7 @@ import com.shlok.ezer.cap.phone.a11y.AndroidScreen.TargetApp
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.safety.gate.TargetAppRestoreFailed
 import com.shlok.ezer.core.screen.uistate.ActionResult
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.shell.IEzerShell
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
@@ -17,7 +17,7 @@ import org.junit.Rule
 import org.junit.Test
 
 class TargetTaskReturnTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private val target = MutableStateFlow<TargetApp?>(TargetApp("game.app", 10, 12))
     private val tasks = mutableMapOf<Int, Int>()

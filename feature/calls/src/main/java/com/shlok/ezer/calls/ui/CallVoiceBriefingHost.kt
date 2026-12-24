@@ -1,10 +1,7 @@
 package com.shlok.ezer.calls.ui
 import com.shlok.ezer.voice.*
 
-import com.shlok.ezer.feature.calls.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.EzerDialog
-import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,6 +24,9 @@ import com.shlok.ezer.calls.briefing.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.calls
 
 internal class VoiceBriefingLauncher(val busy: Boolean, val start: (String, String?, String) -> Unit)
 
@@ -53,13 +53,13 @@ internal fun rememberCallVoiceBriefing(
     var label by remember { mutableStateOf("") }
     var attempt by remember { mutableIntStateOf(0) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        detail = resources.getString(if (granted) R.string.calls_voice_briefing_permission_granted else R.string.calls_voice_briefing_permission_denied)
+        detail = (if (granted) S.calls.voiceBriefingPermissionGranted else S.calls.voiceBriefingPermissionDenied)
     }
     fun cancel() { attempt++; starting = false; controller.cancel() }
     DisposableEffect(lifecycle, controller) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
-                attempt++; starting = false; controller.cancel(CallText.raw(resources.getString(R.string.calls_voice_briefing_left_foreground)))
+                attempt++; starting = false; controller.cancel(CallText.raw(S.calls.voiceBriefingLeftForeground))
             }
         }
         lifecycle.addObserver(observer)
@@ -71,29 +71,29 @@ internal fun rememberCallVoiceBriefing(
     if (open) {
         EzerDialog(
             onDismissRequest = { cancel(); open = false },
-            title = { Text(stringResource(R.string.calls_voice_briefing_start)) },
+            title = { Text(S.calls.voiceBriefingStart) },
             text = {
                 Column(Modifier.fillMaxWidth().heightIn(max = 400.dp).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(label)
-                    Text(stringResource(when {
-                        starting || voice.activity == VoiceBriefingActivity.CONNECTING -> R.string.calls_connecting
-                        voice.activity == VoiceBriefingActivity.LISTENING -> R.string.calls_live_waiting
-                        voice.activity == VoiceBriefingActivity.CLOSING -> if (voice.message != null) R.string.calls_voice_briefing_stopped else R.string.calls_disconnecting
-                        voice.activity == VoiceBriefingActivity.AUTHORIZED -> R.string.calls_voice_briefing_authorized
-                        voice.message != null -> R.string.calls_voice_briefing_stopped
-                        else -> R.string.calls_voice_briefing_start
-                    }))
-                    Text(stringResource(R.string.calls_voice_briefing_note, VoiceBriefingAuthorization.PHRASE))
+                    Text(when {
+                        starting || voice.activity == VoiceBriefingActivity.CONNECTING -> S.calls.connecting
+                        voice.activity == VoiceBriefingActivity.LISTENING -> S.calls.liveWaiting
+                        voice.activity == VoiceBriefingActivity.CLOSING -> if (voice.message != null) S.calls.voiceBriefingStopped else S.calls.disconnecting
+                        voice.activity == VoiceBriefingActivity.AUTHORIZED -> S.calls.voiceBriefingAuthorized
+                        voice.message != null -> S.calls.voiceBriefingStopped
+                        else -> S.calls.voiceBriefingStart
+                    })
+                    Text(S.calls.voiceBriefingNote(phrase = VoiceBriefingAuthorization.PHRASE))
                     if (voice.assistantTranscript.isNotBlank()) Text("${profile.name}\n${voice.assistantTranscript}")
                     if (voice.ownerTranscript.isNotBlank() || voice.ownerPartial.isNotBlank())
-                        Text("${stringResource(R.string.calls_record_brief)}\n${voice.ownerTranscript}\n${voice.ownerPartial}")
+                        Text("${S.calls.recordBrief}\n${voice.ownerTranscript}\n${voice.ownerPartial}")
                     (detail ?: voice.message?.display())?.let { Text(it) }
                 }
             },
             confirmButton = {
                 TextButton(onClick = { cancel(); open = false }, modifier = Modifier.testTag("call-voice-cancel")) {
-                    Text(stringResource(if (voice.active || starting) R.string.calls_cancel else DesignR.string.back))
+                    Text(if (voice.active || starting) S.calls.cancel else S.design.back)
                 }
             },
             modifier = Modifier.testTag("call-voice-briefing"),
@@ -127,7 +127,7 @@ internal fun rememberCallVoiceBriefing(
                     draft.scene).validatedSnapshot()
             }
             if (initial.isFailure) {
-                detail = resources.getString(R.string.calls_voice_briefing_incomplete)
+                detail = S.calls.voiceBriefingIncomplete
             } else {
                 starting = true
                 scope.launch {
@@ -136,7 +136,7 @@ internal fun rememberCallVoiceBriefing(
                     catch (_: Exception) { null }
                     if (token == attempt) starting = false
                     if (valid()) {
-                        if (credentials == null) detail = resources.getString(R.string.calls_voice_briefing_configure)
+                        if (credentials == null) detail = S.calls.voiceBriefingConfigure
                         else controller.start(key, credentials,
                             LiveVoiceConfig(speaker = capturedProfile.speaker, model = capturedProfile.model), initial.getOrNull(), valid) { brief ->
                             if (valid()) {

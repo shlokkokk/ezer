@@ -1,6 +1,5 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.design.R as DesignR
 import androidx.activity.compose.BackHandler
 import com.shlok.ezer.ui.components.EzerSheet
 import androidx.compose.foundation.background
@@ -35,10 +34,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.chat.R
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.currentModelAllowance
 import com.shlok.ezer.core.model.usage.ConversationUsage
@@ -57,6 +54,9 @@ import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.chat
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,9 +91,9 @@ internal fun ConversationUsageContent(
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
         .padding(start = 20.dp, end = 20.dp, bottom = 20.dp).testTag("conversation-usage-sheet")) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.chat_usage_title), Modifier.weight(1f), style = EzerType.Title, color = c.ink)
+            Text(S.chat.usageTitle, Modifier.weight(1f), style = EzerType.Title, color = c.ink)
             IconButton(onClick = onDismiss, modifier = Modifier.testTag("close-conversation-usage")) {
-                Icon(EzerIcons.Close, stringResource(DesignR.string.report_close), tint = c.ink2)
+                Icon(EzerIcons.Close, S.design.reportClose, tint = c.ink2)
             }
         }
         val usage = result?.getOrNull()
@@ -104,7 +104,7 @@ internal fun ConversationUsageContent(
                 RequestContextDetails(usage)
             }
             result == null -> CircularProgressIndicator(Modifier.padding(top = 12.dp).size(24.dp))
-            else -> Text(stringResource(R.string.usage_allowance_unavailable), color = c.ink2)
+            else -> Text(S.chat.usageAllowanceUnavailable, color = c.ink2)
         }
         UsageDetailLink { onDismiss(); onOpenUsage() }
     }
@@ -114,13 +114,12 @@ internal fun ConversationUsageContent(
 private fun ConversationTokens(usage: ConversationUsage) {
     val c = EzerTheme.colors
     val total = "${TokenFormat.compactTokens(usage.input + usage.output)} ${TokenFormat.UNIT}"
-    Text(stringResource(if (usage.partial) R.string.chat_conversation_tokens_partial else R.string.chat_conversation_tokens, total),
+    Text(if (usage.partial) S.chat.conversationTokensPartial(tokens = total) else S.chat.conversationTokens(tokens = total),
         Modifier.padding(top = 16.dp), style = EzerType.BodyStrong, color = c.ink)
-    CountRow(stringResource(DesignR.string.metrics_input_tokens), TokenFormat.compactTokens(usage.input))
-    CountRow(stringResource(DesignR.string.metrics_output_tokens), TokenFormat.compactTokens(usage.output))
-    CountRow(stringResource(R.string.chat_cache_rate), usage.cacheRate?.let(TokenFormat::percent) ?: stringResource(DesignR.string.trace_unknown))
-    if (usage.cacheRate != null) Text(stringResource(R.string.chat_cache_coverage, TokenFormat.compactTokens(usage.cached),
-        TokenFormat.compactTokens(usage.cacheReportedInput)), style = EzerType.Hint, color = c.ink2)
+    CountRow(S.design.metricsInputTokens, TokenFormat.compactTokens(usage.input))
+    CountRow(S.design.metricsOutputTokens, TokenFormat.compactTokens(usage.output))
+    CountRow(S.chat.cacheRate, usage.cacheRate?.let(TokenFormat::percent) ?: S.design.traceUnknown)
+    if (usage.cacheRate != null) Text(S.chat.cacheCoverage(cached = TokenFormat.compactTokens(usage.cached), total = TokenFormat.compactTokens(usage.cacheReportedInput)), style = EzerType.Hint, color = c.ink2)
 }
 
 @Composable
@@ -132,7 +131,7 @@ private fun CurrentModelSection(store: ProviderStore, mainOverride: ModelChoice?
     val revisions by store.providerKeyRevisions.collectAsStateWithLifecycle()
     val current = remember(roles, configs, groups, providers, mainOverride) { currentModelAllowance(store, mainOverride) }
         ?: return
-    GroupLabel(stringResource(R.string.chat_current_model), Modifier.padding(top = 12.dp))
+    GroupLabel(S.chat.currentModel, Modifier.padding(top = 12.dp))
     Text(current.modelLabel, Modifier.padding(top = 2.dp), style = EzerType.BodyStrong, color = EzerTheme.colors.ink)
     current.providers.forEach { provider ->
         AllowanceLine(provider, store, revisions[provider.id] ?: 0L)
@@ -145,11 +144,11 @@ private fun AllowanceLine(provider: Provider, store: ProviderStore, revision: Lo
     val query = rememberAllowanceQuery(provider, route.source, store, revision)
     val current = query.value
     val value = when {
-        query.loading -> stringResource(R.string.usage_allowance_loading)
+        query.loading -> S.chat.usageAllowanceLoading
         current != null -> allowanceText(current)
-        route.source != null -> stringResource(R.string.usage_allowance_unavailable)
-        route.selfHosted -> stringResource(R.string.usage_allowance_self_hosted)
-        else -> stringResource(R.string.usage_allowance_unsupported)
+        route.source != null -> S.chat.usageAllowanceUnavailable
+        route.selfHosted -> S.chat.usageAllowanceSelfHosted
+        else -> S.chat.usageAllowanceUnsupported
     }
     CountRow(provider.name, value)
 }
@@ -158,13 +157,13 @@ private fun AllowanceLine(provider: Provider, store: ProviderStore, revision: Lo
 private fun UsageDetailLink(onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(10.dp))
-            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.chat_usage_view_details)) { onClick() }
+            .clickable(role = Role.Button, onClickLabel = S.chat.usageViewDetails) { onClick() }
             .padding(vertical = 8.dp, horizontal = 2.dp)
             .testTag("conversation-usage-open-detail"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(stringResource(R.string.chat_usage_view_details), Modifier.weight(1f), style = EzerType.Caption, color = EzerTheme.colors.ink2)
+        Text(S.chat.usageViewDetails, Modifier.weight(1f), style = EzerType.Caption, color = EzerTheme.colors.ink2)
         RowChevron()
     }
 }
@@ -172,17 +171,16 @@ private fun UsageDetailLink(onClick: () -> Unit) {
 @Composable
 private fun RequestContextDetails(usage: ConversationUsage) {
     val c = EzerTheme.colors
-    GroupLabel(stringResource(R.string.chat_request_context), Modifier.padding(top = 12.dp))
+    GroupLabel(S.chat.requestContext, Modifier.padding(top = 12.dp))
     val snapshot = usage.latest
     if (snapshot == null) {
-        Text(stringResource(R.string.chat_no_context), style = EzerType.Caption, color = c.ink2)
+        Text(S.chat.noContext, style = EzerType.Caption, color = c.ink2)
         return
     }
-    Text(stringResource(R.string.chat_request_size, snapshot.model, snapshot.step, TokenFormat.compactTokens(snapshot.total),
-        TokenFormat.compactTokens(snapshot.window.toLong())), style = EzerType.Caption, color = c.ink2)
-    val parts = listOf(R.string.chat_context_instructions to snapshot.instructions, R.string.chat_context_dialogue to snapshot.dialogue,
-        R.string.chat_context_references to snapshot.references, R.string.chat_context_tools to snapshot.toolsAndMedia,
-        R.string.chat_context_runtime to snapshot.runtime)
+    Text(S.chat.requestSize(model = snapshot.model, step = snapshot.step, tokens = TokenFormat.compactTokens(snapshot.total), most = TokenFormat.compactTokens(snapshot.window.toLong())), style = EzerType.Caption, color = c.ink2)
+    val parts = listOf(S.chat.contextInstructions to snapshot.instructions, S.chat.contextDialogue to snapshot.dialogue,
+        S.chat.contextReferences to snapshot.references, S.chat.contextTools to snapshot.toolsAndMedia,
+        S.chat.contextRuntime to snapshot.runtime)
     val colors = c.series + listOf(c.seriesOther, c.ink)
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp).height(8.dp).clip(CircleShape)) {
         parts.forEachIndexed { index, (_, amount) ->
@@ -191,7 +189,7 @@ private fun RequestContextDetails(usage: ConversationUsage) {
     }
     parts.forEachIndexed { index, (label, amount) ->
         val share = if (snapshot.total == 0L) 0.0 else amount.toDouble() / snapshot.total
-        CountRow(stringResource(label), "${TokenFormat.compactTokens(amount)} · ${TokenFormat.percent(share)}", colors[index])
+        CountRow(label, "${TokenFormat.compactTokens(amount)} · ${TokenFormat.percent(share)}", colors[index])
     }
 }
 

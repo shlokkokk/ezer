@@ -1,6 +1,5 @@
 package com.shlok.ezer.setup.ui
 
-import com.shlok.ezer.i18n.tr
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,7 +29,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.feature.setup.R
 import com.shlok.ezer.contracts.Onboarding
 import com.shlok.ezer.contracts.OnboardingStep
 import com.shlok.ezer.ui.components.GroupCard
@@ -43,6 +41,8 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerRadius
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.setup
 
 @Composable
 fun WelcomeScreen(onStart: () -> Unit) {
@@ -96,17 +96,17 @@ private fun Feature(icon: ImageVector, title: String, body: String, first: Boole
 private val LogoShape = RoundedCornerShape(EzerRadius.Bubble)
 
 object WelcomeCopy {
-    val TITLE: String get() = tr(R.string.welcome_title)
-    val LEAD: String get() = tr(R.string.welcome_lead)
-    val NOTE: String get() = tr(R.string.welcome_note)
-    val START: String get() = tr(R.string.welcome_start)
+    val TITLE: String get() = S.setup.welcomeTitle
+    val LEAD: String get() = S.setup.welcomeLead
+    val NOTE: String get() = S.setup.welcomeNote
+    val START: String get() = S.setup.welcomeStart
 
     data class Item(val icon: ImageVector, val title: String, val body: String)
 
     val FEATURES get() = listOf(
-        Item(EzerIcons.Apps, tr(R.string.welcome_apps), tr(R.string.welcome_apps_body)),
-        Item(EzerIcons.Globe, tr(R.string.welcome_web), tr(R.string.welcome_web_body)),
-        Item(EzerIcons.Doc, tr(R.string.welcome_files), tr(R.string.welcome_files_body)),
-        Item(EzerIcons.Clock, tr(R.string.welcome_schedule), tr(R.string.welcome_schedule_body)),
+        Item(EzerIcons.Apps, S.setup.welcomeApps, S.setup.welcomeAppsBody),
+        Item(EzerIcons.Globe, S.setup.welcomeWeb, S.setup.welcomeWebBody),
+        Item(EzerIcons.Doc, S.setup.welcomeFiles, S.setup.welcomeFilesBody),
+        Item(EzerIcons.Clock, S.setup.welcomeSchedule, S.setup.welcomeScheduleBody),
     )
 }

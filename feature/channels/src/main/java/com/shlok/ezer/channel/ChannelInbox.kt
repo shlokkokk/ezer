@@ -1,14 +1,14 @@
 package com.shlok.ezer.channel
 
-import com.shlok.ezer.feature.channels.R
 import com.shlok.ezer.core.run.ChannelCommands
 import com.shlok.ezer.core.run.ChannelInput
 import com.shlok.ezer.core.run.ChannelInputSink
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
-import com.shlok.ezer.i18n.tr
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.channels
 
 @Serializable
 data class PendingChannelMessage(
@@ -42,7 +42,7 @@ class ChannelInbox(
         otherAttachments || (text.isBlank() && !hasImages)
 
     
-    fun unsupportedText(): String = tr(R.string.channel_unsupported_message)
+    fun unsupportedText(): String = S.channels.channelUnsupportedMessage
 
     
     fun verdict(text: String, ownImages: Boolean, otherAttachments: Boolean, quotedImages: Boolean = false): Pair<Boolean, String?> =

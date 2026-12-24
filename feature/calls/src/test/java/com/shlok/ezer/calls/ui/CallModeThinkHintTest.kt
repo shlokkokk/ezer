@@ -1,15 +1,16 @@
 package com.shlok.ezer.calls.ui
 
-import com.shlok.ezer.feature.calls.R as CallsR
 import com.shlok.ezer.voice.model.ThinkModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
 
 class CallModeThinkHintTest {
     @Test
     fun choosingTheLightModelSaysItFallsBackToTheMainModel() {
-        assertEquals(CallsR.string.call_mode_think_light_note, thinkFallbackHint(ThinkModel.Light))
+        assertEquals(S.calls.callModeThinkLightNote, thinkFallbackHint(ThinkModel.Light))
     }
 
     @Test

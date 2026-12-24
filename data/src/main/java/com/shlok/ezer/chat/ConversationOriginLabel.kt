@@ -1,10 +1,10 @@
 package com.shlok.ezer.chat
 
-import com.shlok.ezer.data.R
-import com.shlok.ezer.i18n.tr
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
 
 fun originLabel(origin: ConversationSummary.Origin?): String? = when (origin) {
-    is ConversationSummary.Origin.Via -> tr(R.string.chat_source_via, origin.name)
-    ConversationSummary.Origin.Computer -> tr(R.string.chat_source_mcp)
+    is ConversationSummary.Origin.Via -> S.data.chatSourceVia(source = origin.name)
+    ConversationSummary.Origin.Computer -> S.data.chatSourceMcp
     null -> null
 }

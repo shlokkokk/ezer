@@ -3,11 +3,9 @@ package com.shlok.ezer.voice
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
-import com.shlok.ezer.voice.R
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.withKeyRotationOnFailure
 import com.shlok.ezer.i18n.AppLanguage
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.clientHeaders
@@ -22,6 +20,8 @@ import com.shlok.ezer.voice.model.adapters.SttHooks
 import com.shlok.ezer.voice.ondevice.OnDeviceAuto
 import com.shlok.ezer.voice.ondevice.OnDeviceCatalog
 import kotlinx.coroutines.CancellationException
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.voiceEngine
 
 interface VoiceSource {
     fun spec(): SpeechEngineSpec
@@ -163,7 +163,7 @@ class VoiceInput(
                 val iso = SystemSpeech.isoCode(tag)
                 ProviderSpeech(PcmRecorder(), { wav ->
                     val provider = providers.provider(spec.provider.id)
-                        ?: throw ModelError.BadResponse(tr(R.string.voice_unavailable_provider_gone))
+                        ?: throw ModelError.BadResponse(S.voiceEngine.unavailableProviderGone)
                     val pool = providers.keyRotation(provider.id)
                     withKeyRotationOnFailure(
                         pool?.nextKey ?: { providers.providerKeys(provider.id).firstOrNull() },

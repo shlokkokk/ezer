@@ -11,16 +11,11 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.shlok.ezer.contracts.ThemeAccent
-import com.shlok.ezer.i18n.ResourceTexts
-import com.shlok.ezer.i18n.UiText
 import com.shlok.ezer.ui.theme.EzerTheme
-import org.junit.After
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
@@ -31,14 +26,6 @@ import java.io.File
 @Config(sdk = [35], qualifiers = "en-rUS-w360dp-h4000dp-notnight-xhdpi")
 class GallerySnapshotTest(private val name: String, private val section: GallerySection, private val look: GalleryLook) {
     @get:Rule val compose = createComposeRule()
-
-    @Before fun installTexts() {
-        UiText.source = ResourceTexts { RuntimeEnvironment.getApplication().resources }
-    }
-
-    @After fun removeTexts() {
-        UiText.source = null
-    }
 
     @Test fun looksTheSame() {
         // Stopped at the first frame, so spinners and other running animations are always drawn in the same position.

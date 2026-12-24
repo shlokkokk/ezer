@@ -14,9 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.mcp.R
 import com.shlok.ezer.core.cap.mcp.McpPreset
 import com.shlok.ezer.core.cap.mcp.McpPresetField
 import com.shlok.ezer.i18n.AppLanguage
@@ -36,6 +34,8 @@ import com.shlok.ezer.ui.openInBrowser
 import com.shlok.ezer.ui.openInSystemBrowser
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.mcp
 
 @Composable
 fun McpConnectScreen(
@@ -67,14 +67,12 @@ private fun ConnectForm(
     val context = LocalContext.current
     val c = EzerTheme.colors
     val category = McpCategory.of(preset)
-    val authLabel = stringResource(
-        when {
-            preset.transport == "stdio" -> R.string.mcp_connect_auth_stdio
-            preset.auth == "oauth" -> R.string.mcp_connect_auth_oauth
-            preset.auth == "fields" -> R.string.mcp_connect_auth_fields
-            else -> R.string.mcp_connect_auth_none
-        },
-    )
+    val authLabel = (when {
+            preset.transport == "stdio" -> S.mcp.connectAuthStdio
+            preset.auth == "oauth" -> S.mcp.connectAuthOauth
+            preset.auth == "fields" -> S.mcp.connectAuthFields
+            else -> S.mcp.connectAuthNone
+        })
     val spec = preset.packageSpec
     val needsConsent = form.needsPackageConsent && spec != null
     val connecting = form.connecting
@@ -115,10 +113,10 @@ private fun ConnectForm(
                 }
             }
             if (needsConsent) {
-                GroupCard(note = stringResource(R.string.mcp_connect_package_body, spec.name, spec.version, spec.source)) {
+                GroupCard(note = S.mcp.connectPackageBody(name = spec.name, version = spec.version, source = spec.source)) {
                     ListRow(
                         EzerIcons.Download,
-                        stringResource(R.string.mcp_connect_package_title),
+                        S.mcp.connectPackageTitle,
                         subtitle = "${spec.name} ${spec.version}",
                         first = true,
                         tone = TileTone.Warn,
@@ -126,23 +124,21 @@ private fun ConnectForm(
                 }
             }
 
-            val primaryLabel = stringResource(
-                when {
-                    needsConsent -> R.string.mcp_connect_package_confirm
-                    preset.auth == "oauth" -> R.string.mcp_connect_authorize
-                    form.error != null -> R.string.mcp_connect_retry
-                    else -> R.string.mcp_connect_connect
-                },
-            )
+            val primaryLabel = (when {
+                    needsConsent -> S.mcp.connectPackageConfirm
+                    preset.auth == "oauth" -> S.mcp.connectAuthorize
+                    form.error != null -> S.mcp.connectRetry
+                    else -> S.mcp.connectConnect
+                })
             if (connecting) {
                 EzerButton(
-                    stringResource(R.string.mcp_connect_cancel),
+                    S.mcp.connectCancel,
                     { connector.cancel() },
                     Modifier.fillMaxWidth().padding(top = 4.dp),
                     kind = ButtonKind.Secondary,
                     size = ButtonSize.Medium,
                 )
-                FooterNote(stringResource(R.string.mcp_connect_connecting))
+                FooterNote(S.mcp.connectConnecting)
             } else {
                 EzerButton(
                     primaryLabel,
@@ -159,18 +155,18 @@ private fun ConnectForm(
                 form.error?.let { FooterNote(it, color = c.bad) }
             }
 
-            GroupLabel(stringResource(R.string.mcp_connect_about), Modifier.padding(top = 8.dp))
-            GroupCard(note = stringResource(R.string.mcp_connect_data_note)) {
+            GroupLabel(S.mcp.connectAbout, Modifier.padding(top = 8.dp))
+            GroupCard(note = S.mcp.connectDataNote) {
                 ListRow(
                     EzerIcons.External,
-                    stringResource(R.string.mcp_connect_official),
+                    S.mcp.connectOfficial,
                     first = true,
                     onClick = { openInBrowser(context, preset.officialSource) },
                 ) { RowChevron() }
                 if (preset.auth == "fields") {
                     ListRow(
                         EzerIcons.Key,
-                        stringResource(R.string.mcp_connect_help),
+                        S.mcp.connectHelp,
                         onClick = { openInBrowser(context, preset.officialSource) },
                     ) { RowChevron() }
                 }
@@ -189,12 +185,12 @@ private fun ConnectSuccess(
 ) {
     var showTools by remember { mutableStateOf(false) }
     val (icon, brandTile) = mcpServerIcon(config, logos)
-    PageScaffold(stringResource(R.string.mcp_connect_success_title), onBack) {
+    PageScaffold(S.mcp.connectSuccessTitle, onBack) {
         GroupCard {
             ListRow(
                 icon,
                 config.name,
-                subtitle = stringResource(R.string.mcp_connect_success_tools, tools.size),
+                subtitle = S.mcp.connectSuccessTools(count = tools.size),
                 first = true,
                 tone = TileTone.Ok,
                 brandTile = brandTile,
@@ -206,7 +202,7 @@ private fun ConnectSuccess(
             tools = tools,
         )
         EzerButton(
-            stringResource(R.string.mcp_connect_done),
+            S.mcp.connectDone,
             onDone,
             Modifier.fillMaxWidth().padding(top = 4.dp),
             size = ButtonSize.Medium,

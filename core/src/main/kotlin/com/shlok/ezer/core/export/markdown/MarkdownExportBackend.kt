@@ -12,7 +12,6 @@ import com.shlok.ezer.core.export.ExportPhase
 import com.shlok.ezer.core.export.ExportProgress
 import com.shlok.ezer.core.export.ExportSink
 import com.shlok.ezer.core.export.ToolStep
-import java.util.Locale
 
 class MarkdownExportBackend(private val labels: ExportLabels = ExportLabels.English) : ExportBackend {
     override val extension = "md"
@@ -85,12 +84,12 @@ class MarkdownExportBackend(private val labels: ExportLabels = ExportLabels.Engl
         when (val o = block.outcome) {
             AnswerOutcome.Succeeded -> Unit
             is AnswerOutcome.Unverified -> {
-                out.appendLine("> ${labels.unverified.format(MarkdownText.plain(o.note.orEmpty()))}")
+                out.appendLine("> ${labels.unverified(MarkdownText.plain(o.note.orEmpty()))}")
                 o.unconfirmed.forEach { out.appendLine("> - ${MarkdownText.plain(it)}") }
                 out.appendLine()
             }
             is AnswerOutcome.Failed -> {
-                out.appendLine("> ${labels.notDone.format(MarkdownText.plain(o.reason))}")
+                out.appendLine("> ${labels.notDone(MarkdownText.plain(o.reason))}")
                 out.appendLine()
             }
             is AnswerOutcome.Cancelled -> {
@@ -116,7 +115,7 @@ class MarkdownExportBackend(private val labels: ExportLabels = ExportLabels.Engl
         val tool = step.tool?.takeIf { it.isNotBlank() }?.let { " ${MarkdownText.codeSpan(it)}" }.orEmpty()
         val duration = if (step.durationMs > 0) " (${step.durationMs} ms)" else ""
         val error = if (step.isError) " · ${labels.toolError}" else ""
-        out.appendLine("**${String.format(Locale.ROOT, labels.step, step.step)}**$tool$duration$error")
+        out.appendLine("**${labels.step(step.step)}**$tool$duration$error")
         step.note?.takeIf { it.isNotBlank() }?.let { out.appendLine(MarkdownText.plain(it)); out.appendLine() }
         step.argsJson?.takeIf { it.isNotBlank() }?.let { code(out, "json", it) }
         step.result?.takeIf { it.isNotBlank() }?.let { code(out, "text", it) }

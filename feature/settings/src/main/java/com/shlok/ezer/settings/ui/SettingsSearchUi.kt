@@ -16,13 +16,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.settings.R
 import com.shlok.ezer.ui.components.EmptyNote
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.Hairline
@@ -31,11 +29,13 @@ import com.shlok.ezer.ui.components.SearchField
 import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.settings
 
 @Composable
 internal fun SettingsSearchBar(query: String, onQuery: (String) -> Unit) {
     SearchField(
-        query, onQuery, stringResource(R.string.settings_search_hint),
+        query, onQuery, S.settings.searchHint,
         Modifier.testTag("settings-search-input"),
         onClear = { onQuery("") }, clearTag = "settings-search-clear",
     )
@@ -49,10 +49,10 @@ internal fun SettingsSearchResults(
 ) {
     val resources = LocalContext.current.resources
     val configuration = LocalConfiguration.current
-    val items = remember(available, resources, configuration) { SettingsSearchIndex.resolve(available) { resources.getString(it) } }
+    val items = remember(available, resources, configuration) { SettingsSearchIndex.resolve(available) }
     val hits = remember(items, query) { SettingsSearch.search(items, query) }
     if (hits.isEmpty()) {
-        EmptyNote(stringResource(R.string.settings_search_empty), Modifier.testTag("settings-search-empty"))
+        EmptyNote(S.settings.searchEmpty, Modifier.testTag("settings-search-empty"))
         return
     }
     val accent = EzerTheme.colors.accent

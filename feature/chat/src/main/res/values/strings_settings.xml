@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <plurals name="settings_attachment_file_limit_mb_n">
-        <item quantity="one">%1$d MB</item>
-        <item quantity="other">%1$d MB</item>
-    </plurals>
-</resources>

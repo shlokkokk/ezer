@@ -33,11 +33,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.voice.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.VoiceSettings
@@ -80,6 +77,9 @@ import com.shlok.ezer.voice.model.VoiceVendors
 import com.shlok.ezer.ui.components.Page
 import com.shlok.ezer.ui.NavSlide
 import com.shlok.ezer.ui.rememberPageStates
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.voiceEngine
 
 private enum class PresetKind { Compatible, SelfHosted }
 
@@ -149,7 +149,7 @@ fun VoiceServicesScreen(store: ProviderStore, onBack: () -> Unit, onOpenCustom: 
                         onDelete = {
                             viewModel.deleteService(service.id) { deleted ->
                                 if (deleted) {
-                                    context.showNotice(resources.getString(R.string.voice_service_deleted, service.name))
+                                    context.showNotice(S.voiceEngine.serviceDeleted(service = service.name))
                                     back()
                                 }
                             }
@@ -172,27 +172,22 @@ private fun decodeRef(text: String): VoiceModelRef? = text.split("\u0001").takeI
 
 @Composable
 private fun capabilityLine(caps: Collection<VoiceCapability>): String = VoiceCapability.entries.filter { it in caps }.map {
-    stringResource(
-        when (it) {
-            VoiceCapability.STT -> R.string.voice_cap_stt
-            VoiceCapability.TTS -> R.string.voice_cap_tts
-            VoiceCapability.REALTIME -> R.string.voice_cap_realtime
-        },
-    )
+    (when (it) {
+            VoiceCapability.STT -> S.voiceEngine.capStt
+            VoiceCapability.TTS -> S.voiceEngine.capTts
+            VoiceCapability.REALTIME -> S.voiceEngine.capRealtime
+        })
 }.joinToString(" · ")
 
 /** "Listen 2 · Speak 1 · Realtime 1": how many models of each kind, leaving out kinds with none. */
 @Composable
 private fun modelCountLine(models: List<VoiceModel>): String = VoiceCapability.entries.mapNotNull { cap ->
     val n = models.count { (cap in it.capabilities) }
-    if (n == 0) null else stringResource(
-        when (cap) {
-            VoiceCapability.STT -> R.string.voice_vendor_cap_stt
-            VoiceCapability.TTS -> R.string.voice_vendor_cap_tts
-            VoiceCapability.REALTIME -> R.string.voice_vendor_cap_rt
-        },
-        n,
-    )
+    if (n == 0) null else (when (cap) {
+            VoiceCapability.STT -> S.voiceEngine.vendorCapStt(count = n)
+            VoiceCapability.TTS -> S.voiceEngine.vendorCapTts(count = n)
+            VoiceCapability.REALTIME -> S.voiceEngine.vendorCapRt(count = n)
+        })
 }.joinToString(" · ")
 
 @Composable
@@ -206,14 +201,14 @@ private fun ServiceList(
             it.id != TtsSelectionController.SYSTEM_TTS_REF.serviceId && it.id != OnDeviceCatalog.SERVICE_ID
     }
     val unconnected = VoiceVendors.all.filter { vendor -> own.none { vendor.owns(it.id) } }
-    Page(stringResource(R.string.voice_hub_services), onBack) {
-        PageIntro(stringResource(R.string.voice_vendors_lead))
-        GroupLabel(stringResource(R.string.voice_vendors_connected))
+    Page(S.voiceEngine.hubServices, onBack) {
+        PageIntro(S.voiceEngine.vendorsLead)
+        GroupLabel(S.voiceEngine.vendorsConnected)
         GroupCard {
             ListRow(
-                EzerIcons.Mic, stringResource(R.string.voice_source_device),
+                EzerIcons.Mic, S.voiceEngine.sourceDevice,
                 capabilityLine(setOf(VoiceCapability.STT, VoiceCapability.TTS)), first = true,
-            ) { StatusPill(stringResource(R.string.voice_services_builtin), PillTone.Neutral) }
+            ) { StatusPill(S.voiceEngine.servicesBuiltin, PillTone.Neutral) }
             own.forEach { service ->
                 val models = snapshot.models.filter { it.serviceId == service.id }
                 ListRow(EzerIcons.Key, service.name, modelCountLine(models), onClick = { onService(service.id) },
@@ -221,21 +216,21 @@ private fun ServiceList(
             }
         }
         if (providers.isNotEmpty()) {
-            GroupLabel(stringResource(R.string.voice_services_from_chat))
+            GroupLabel(S.voiceEngine.servicesFromChat)
             GroupCard {
                 providers.forEachIndexed { index, provider ->
                     val inCatalog = snapshot.models.filter { it.serviceId == ProviderVoiceOffers.serviceId(provider.id) }
                     val caps = (ProviderVoiceOffers.offers(provider) + inCatalog).flatMap { it.capabilities }.toSet()
                     ListRow(
                         EzerIcons.Key, providerLabel(provider),
-                        if (caps.isEmpty()) stringResource(R.string.voice_services_no_voice) else capabilityLine(caps),
+                        if (caps.isEmpty()) S.voiceEngine.servicesNoVoice else capabilityLine(caps),
                         first = index == 0,
-                    ) { if (caps.isNotEmpty()) StatusPill(stringResource(R.string.voice_services_auto), PillTone.Neutral) }
+                    ) { if (caps.isNotEmpty()) StatusPill(S.voiceEngine.servicesAuto, PillTone.Neutral) }
                 }
             }
         }
         if (unconnected.isNotEmpty()) {
-            GroupLabel(stringResource(R.string.voice_vendors_builtin))
+            GroupLabel(S.voiceEngine.vendorsBuiltin)
             GroupCard {
                 unconnected.forEachIndexed { index, vendor ->
                     ListRow(EzerIcons.Plus, vendor.name, modelCountLine(vendor.preview), first = index == 0,
@@ -243,13 +238,13 @@ private fun ServiceList(
                 }
             }
         }
-        GroupLabel(stringResource(R.string.voice_add_advanced))
-        GroupCard(note = stringResource(R.string.voice_services_footer)) {
-            ListRow(EzerIcons.Key, stringResource(R.string.voice_preset_compat), subtitle = stringResource(R.string.voice_preset_compat_sub), first = true,
+        GroupLabel(S.voiceEngine.addAdvanced)
+        GroupCard(note = S.voiceEngine.servicesFooter) {
+            ListRow(EzerIcons.Key, S.voiceEngine.presetCompat, subtitle = S.voiceEngine.presetCompatSub, first = true,
                 onClick = { onPreset(PresetKind.Compatible) }, modifier = Modifier.testTag("preset-compat")) { RowChevron() }
-            ListRow(EzerIcons.Key, stringResource(R.string.voice_preset_selfhosted), subtitle = stringResource(R.string.voice_preset_selfhosted_sub),
+            ListRow(EzerIcons.Key, S.voiceEngine.presetSelfhosted, subtitle = S.voiceEngine.presetSelfhostedSub,
                 onClick = { onPreset(PresetKind.SelfHosted) }, modifier = Modifier.testTag("preset-selfhosted")) { RowChevron() }
-            ListRow(null, stringResource(R.string.voice_add_custom),
+            ListRow(null, S.voiceEngine.addCustom,
                 onClick = onOpenCustom, modifier = Modifier.testTag("voice-service-add")) { RowChevron() }
         }
     }
@@ -288,25 +283,25 @@ private fun VendorDetail(
     }
     Page(service.name, onBack) {
         val listFailed = (list as? ListUi.Result)?.outcome is VoiceListRefresh.Failed
-        GroupCard(Modifier.padding(top = 8.dp), note = if (listFailed) stringResource(R.string.voice_list_failed_note) else null) {
-            ListRow(EzerIcons.Key, service.name, stringResource(R.string.voice_vendor_key_saved), first = true) {
-                EzerButton(stringResource(R.string.voice_vendor_change_key), onClick = onChangeKey,
+        GroupCard(Modifier.padding(top = 8.dp), note = if (listFailed) S.voiceEngine.listFailedNote else null) {
+            ListRow(EzerIcons.Key, service.name, S.voiceEngine.vendorKeySaved, first = true) {
+                EzerButton(S.voiceEngine.vendorChangeKey, onClick = onChangeKey,
                     kind = ButtonKind.Secondary, size = ButtonSize.Small, modifier = Modifier.testTag("vendor-change-key"))
             }
-            val status = if (vendor?.lister == null) stringResource(R.string.voice_list_none) else when (val state = list) {
-                ListUi.Idle -> stringResource(R.string.voice_list_idle)
-                ListUi.Running -> stringResource(R.string.voice_list_running)
+            val status = if (vendor?.lister == null) S.voiceEngine.listNone else when (val state = list) {
+                ListUi.Idle -> S.voiceEngine.listIdle
+                ListUi.Running -> S.voiceEngine.listRunning
                 is ListUi.Result -> when (val r = state.outcome) {
-                    VoiceListRefresh.NoList -> stringResource(R.string.voice_list_none)
-                    is VoiceListRefresh.Done -> if (r.voices > 0) stringResource(R.string.voice_list_done_voices, r.models, r.voices)
-                        else stringResource(R.string.voice_list_done, r.models)
-                    is VoiceListRefresh.Failed -> stringResource(R.string.voice_list_failed, r.error.detail)
+                    VoiceListRefresh.NoList -> S.voiceEngine.listNone
+                    is VoiceListRefresh.Done -> if (r.voices > 0) S.voiceEngine.listDoneVoices(models = r.models, voices = r.voices)
+                        else S.voiceEngine.listDone(models = r.models)
+                    is VoiceListRefresh.Failed -> S.voiceEngine.listFailed(detail = r.error.detail)
                 }
             }
-            ListRow(EzerIcons.Refresh, stringResource(R.string.voice_list_title), status,
+            ListRow(EzerIcons.Refresh, S.voiceEngine.listTitle, status,
                 modifier = Modifier.testTag("vendor-list-status")) {
                 if (vendor?.lister != null) EzerButton(
-                    stringResource(R.string.voice_list_refresh), onClick = ::refresh,
+                    S.voiceEngine.listRefresh, onClick = ::refresh,
                     kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = list != ListUi.Running,
                     modifier = Modifier.testTag("vendor-list-refresh"),
                 )
@@ -314,7 +309,7 @@ private fun VendorDetail(
         }
         GroupCard {
             ListRow(
-                EzerIcons.Trash, stringResource(R.string.voice_service_delete_title),
+                EzerIcons.Trash, S.voiceEngine.serviceDeleteTitle,
                 first = true, titleColor = c.bad, tone = TileTone.Bad,
                 onClick = { confirmDelete = true },
                 modifier = Modifier.testTag("vendor-delete-service"),
@@ -326,27 +321,24 @@ private fun VendorDetail(
             if (all.isEmpty() && cap !in templated) return@forEach
             val known = all.filterNot { it.guessed }
             val others = all.filter { it.guessed }
-            GroupLabel(stringResource(
-                when (cap) {
-                    VoiceCapability.STT -> R.string.voice_vendor_stt_models
-                    VoiceCapability.TTS -> R.string.voice_vendor_tts_models
-                    VoiceCapability.REALTIME -> R.string.voice_vendor_rt_models
-                },
-                known.size,
-            ))
+            GroupLabel(when (cap) {
+                    VoiceCapability.STT -> S.voiceEngine.vendorSttModels(count = known.size)
+                    VoiceCapability.TTS -> S.voiceEngine.vendorTtsModels(count = known.size)
+                    VoiceCapability.REALTIME -> S.voiceEngine.vendorRtModels(count = known.size)
+                })
             GroupCard {
                 known.forEachIndexed { index, model -> VendorModelRow(snapshot, model, cap, index == 0, voiceModels, onTest) }
                 if (others.isNotEmpty()) {
                     val expanded = open[cap] == true
                     ListRow(
-                        null, stringResource(R.string.voice_other_models, others.size), note = stringResource(R.string.voice_other_models_sub),
+                        null, S.voiceEngine.otherModels(count = others.size), note = S.voiceEngine.otherModelsSub,
                         first = known.isEmpty(), onClick = { open[cap] = !expanded },
                         modifier = Modifier.testTag("vendor-others-${cap.name.lowercase()}"),
                     ) { Icon(if (expanded) EzerIcons.Up else EzerIcons.Down, null, tint = c.ink3) }
                     if (expanded) others.forEach { model -> VendorModelRow(snapshot, model, cap, false, voiceModels, onTest) }
                 }
                 if (cap in templated) ListRow(
-                    EzerIcons.Plus, stringResource(R.string.voice_add_model_id), first = all.isEmpty(),
+                    EzerIcons.Plus, S.voiceEngine.addModelId, first = all.isEmpty(),
                     titleColor = c.ink, onClick = { adding = cap },
                     modifier = Modifier.testTag("vendor-add-${cap.name.lowercase()}"),
                 )
@@ -356,14 +348,14 @@ private fun VendorDetail(
     if (confirmDelete) {
         EzerDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.voice_service_delete_title)) },
-            text = { Text(stringResource(R.string.voice_service_delete_message, service.name, models.size)) },
+            title = { Text(S.voiceEngine.serviceDeleteTitle) },
+            text = { Text(S.voiceEngine.serviceDeleteMessage(service = service.name, count = models.size)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false
                     onDelete()
                 }, modifier = Modifier.testTag("vendor-delete-service-confirm")) {
-                    Text(stringResource(R.string.voice_service_delete_confirm), color = c.bad)
+                    Text(S.voiceEngine.serviceDeleteConfirm, color = c.bad)
                 }
             },
             dismissButton = {
@@ -371,14 +363,14 @@ private fun VendorDetail(
                     onClick = { confirmDelete = false },
                     modifier = Modifier.testTag("vendor-delete-service-cancel"),
                 ) {
-                    Text(stringResource(R.string.voice_service_delete_cancel))
+                    Text(S.voiceEngine.serviceDeleteCancel)
                 }
             },
         )
     }
     adding?.let { cap ->
         TextEntryDialog(
-            title = stringResource(R.string.voice_add_model_id), label = stringResource(R.string.voice_model_id),
+            title = S.voiceEngine.addModelId, label = S.voiceEngine.modelId,
             onDismiss = { adding = null },
             onConfirm = { id ->
                 adding = null
@@ -403,15 +395,13 @@ private fun VendorModelRow(
         VoiceCapability.REALTIME -> snapshot.selections.realtime == ref
     }
     ListRow(null, voiceModelDisplayName(model), model.id.takeIf { it != voiceModelDisplayName(model) }, first = first) {
-        if (inUse) StatusPill(stringResource(R.string.voice_result_in_use), PillTone.Accent)
+        if (inUse) StatusPill(S.voiceEngine.resultInUse, PillTone.Accent)
         else EzerButton(
-            stringResource(
-                when (cap) {
-                    VoiceCapability.STT -> R.string.voice_vendor_set_stt
-                    VoiceCapability.TTS -> R.string.voice_vendor_set_tts
-                    VoiceCapability.REALTIME -> R.string.voice_vendor_set_rt
+            when (cap) {
+                    VoiceCapability.STT -> S.voiceEngine.vendorSetStt
+                    VoiceCapability.TTS -> S.voiceEngine.vendorSetTts
+                    VoiceCapability.REALTIME -> S.voiceEngine.vendorSetRt
                 },
-            ),
             onClick = {
                 when (cap) {
                     VoiceCapability.STT -> voiceModels.stt.select(ref)
@@ -441,30 +431,30 @@ internal fun TextEntryDialog(title: String, label: String, onDismiss: () -> Unit
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(text.trim()) }, enabled = text.isNotBlank(), modifier = Modifier.testTag("$tag-ok")) {
-                Text(stringResource(R.string.voice_add))
+                Text(S.voiceEngine.add)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(S.design.cancel) } },
     )
 }
 
 @Composable
 private fun vendorFieldLabel(key: String): String = when (key) {
-    VoiceVendors.F_API_KEY -> stringResource(R.string.voice_field_api_key)
-    VoiceVendors.F_APP_ID -> stringResource(R.string.voice_field_app_id)
-    VoiceVendors.F_ACCESS_TOKEN -> stringResource(R.string.voice_field_access_token)
-    VoiceVendors.F_SECRET_ID -> stringResource(R.string.voice_field_secret_id)
-    VoiceVendors.F_SECRET_KEY -> stringResource(R.string.voice_field_secret_key)
-    VoiceVendors.F_API_SECRET -> stringResource(R.string.voice_field_api_secret)
-    VoiceVendors.F_REGION -> stringResource(R.string.voice_field_region)
-    VoiceVendors.F_WORKSPACE -> stringResource(R.string.voice_bailian_workspace)
+    VoiceVendors.F_API_KEY -> S.voiceEngine.fieldApiKey
+    VoiceVendors.F_APP_ID -> S.voiceEngine.fieldAppId
+    VoiceVendors.F_ACCESS_TOKEN -> S.voiceEngine.fieldAccessToken
+    VoiceVendors.F_SECRET_ID -> S.voiceEngine.fieldSecretId
+    VoiceVendors.F_SECRET_KEY -> S.voiceEngine.fieldSecretKey
+    VoiceVendors.F_API_SECRET -> S.voiceEngine.fieldApiSecret
+    VoiceVendors.F_REGION -> S.voiceEngine.fieldRegion
+    VoiceVendors.F_WORKSPACE -> S.voiceEngine.bailianWorkspace
     else -> key
 }
 
 @Composable
 private fun regionLabel(choice: String): String = when (choice) {
-    VoiceVendors.REGION_SINGAPORE -> stringResource(R.string.voice_region_singapore)
-    VoiceVendors.REGION_INTL -> stringResource(R.string.voice_region_intl)
+    VoiceVendors.REGION_SINGAPORE -> S.voiceEngine.regionSingapore
+    VoiceVendors.REGION_INTL -> S.voiceEngine.regionIntl
     else -> choice
 }
 
@@ -477,10 +467,10 @@ private fun VendorForm(vendor: VoiceVendor, onBack: () -> Unit, onSave: (VoicePr
         restore = { saved -> mutableStateMapOf<String, String>().apply { saved.forEach { (k, v) -> put(k, v as String) } } },
     )) { mutableStateMapOf<String, String>().apply { vendor.fields.forEach { f -> f.choices.firstOrNull()?.let { put(f.key, it) } } } }
     var error by remember { mutableStateOf<String?>(null) }
-    val optional = stringResource(R.string.voice_field_optional)
+    val optional = S.voiceEngine.fieldOptional
     Page(vendor.name, onBack) {
         Text(modelCountLine(vendor.preview), Modifier.padding(top = 4.dp, bottom = 12.dp), style = EzerType.Body, color = c.ink2)
-        GroupLabel(stringResource(R.string.voice_vendor_fields))
+        GroupLabel(S.voiceEngine.vendorFields)
         val text = vendor.fields.filter { it.choices.isEmpty() }
         GroupCard {
             text.forEachIndexed { index, field ->
@@ -501,7 +491,7 @@ private fun VendorForm(vendor: VoiceVendor, onBack: () -> Unit, onSave: (VoicePr
         }
         error?.let { Text(it, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = EzerType.Hint, color = c.bad) }
         EzerButton(
-            stringResource(R.string.voice_save_and_test),
+            S.voiceEngine.saveAndTest,
             onClick = {
                 try {
                     onSave(vendor.plan(values.toMap()))
@@ -513,7 +503,7 @@ private fun VendorForm(vendor: VoiceVendor, onBack: () -> Unit, onSave: (VoicePr
             },
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("vendor-save"),
         )
-        FooterNote(stringResource(R.string.voice_vendor_form_note), Modifier.padding(top = 8.dp))
+        FooterNote(S.voiceEngine.vendorFormNote, Modifier.padding(top = 8.dp))
     }
 }
 
@@ -530,42 +520,38 @@ private fun PresetForm(kind: PresetKind, onBack: () -> Unit, onSave: (VoicePrese
     var rtVoice by rememberSaveable { mutableStateOf("") }
     var language by rememberSaveable { mutableStateOf(AsrLanguage.Auto.code) }
     var error by remember { mutableStateOf<String?>(null) }
-    val title = stringResource(
-        when (kind) {
-            PresetKind.Compatible -> R.string.voice_preset_compat
-            PresetKind.SelfHosted -> R.string.voice_preset_selfhosted
-        },
-    )
-    val optional = stringResource(R.string.voice_field_optional)
+    val title = (when (kind) {
+            PresetKind.Compatible -> S.voiceEngine.presetCompat
+            PresetKind.SelfHosted -> S.voiceEngine.presetSelfhosted
+        })
+    val optional = S.voiceEngine.fieldOptional
     Page(title, onBack) {
         PageIntro(
-            stringResource(
-                when (kind) {
-                    PresetKind.Compatible -> R.string.voice_compat_lead
-                    PresetKind.SelfHosted -> R.string.voice_selfhosted_lead
+            when (kind) {
+                    PresetKind.Compatible -> S.voiceEngine.compatLead
+                    PresetKind.SelfHosted -> S.voiceEngine.selfhostedLead
                 },
-            ),
         )
         when (kind) {
             PresetKind.Compatible -> {
                 GroupCard {
-                    InputRow(stringResource(R.string.voice_field_url), url, { url = it }, "https://…/v1", first = true, keyboard = KeyboardType.Uri)
-                    InputRow(stringResource(R.string.voice_field_api_key), apiKey, { apiKey = it }, "sk-…", secret = true)
-                    InputRow(stringResource(R.string.voice_field_name), name, { name = it }, optional)
+                    InputRow(S.voiceEngine.fieldUrl, url, { url = it }, "https://…/v1", first = true, keyboard = KeyboardType.Uri)
+                    InputRow(S.voiceEngine.fieldApiKey, apiKey, { apiKey = it }, "sk-…", secret = true)
+                    InputRow(S.voiceEngine.fieldName, name, { name = it }, optional)
                 }
-                val modelLabel = stringResource(R.string.voice_model_id)
-                val voiceLabel = stringResource(R.string.voice_voice)
-                GroupLabel(stringResource(R.string.voice_cap_stt))
+                val modelLabel = S.voiceEngine.modelId
+                val voiceLabel = S.voiceEngine.voice
+                GroupLabel(S.voiceEngine.capStt)
                 GroupCard {
                     InputRow(modelLabel, sttModel, { sttModel = it }, "gpt-transcribe", first = true, modifier = Modifier.testTag("preset-stt-model"))
                 }
-                GroupLabel(stringResource(R.string.voice_cap_tts))
+                GroupLabel(S.voiceEngine.capTts)
                 GroupCard {
                     InputRow(modelLabel, ttsModel, { ttsModel = it }, "tts-1", first = true, modifier = Modifier.testTag("preset-tts-model"))
                     InputRow(voiceLabel, ttsVoice, { ttsVoice = it }, "alloy", modifier = Modifier.testTag("preset-tts-voice"))
                 }
-                GroupLabel(stringResource(R.string.voice_cap_realtime))
-                GroupCard(note = stringResource(R.string.voice_compat_models_note)) {
+                GroupLabel(S.voiceEngine.capRealtime)
+                GroupCard(note = S.voiceEngine.compatModelsNote) {
                     InputRow(modelLabel, rtModel, { rtModel = it }, "gpt-realtime-2.1", first = true, modifier = Modifier.testTag("preset-rt-model"))
                     InputRow(voiceLabel, rtVoice, { rtVoice = it }, optional, modifier = Modifier.testTag("preset-rt-voice"))
                 }
@@ -573,14 +559,14 @@ private fun PresetForm(kind: PresetKind, onBack: () -> Unit, onSave: (VoicePrese
             PresetKind.SelfHosted -> {
                 GroupCard {
                     InputRow(
-                        stringResource(R.string.voice_field_url),
+                        S.voiceEngine.fieldUrl,
                         url,
                         { url = it },
-                        stringResource(R.string.speech_funasr_enter_address),
+                        S.voiceEngine.speechFunasrEnterAddress,
                         first = true,
                         keyboard = KeyboardType.Uri,
                         onClear = { url = "" },
-                        clearDescription = stringResource(DesignR.string.clear),
+                        clearDescription = S.design.clear,
                     )
                     AsrLanguageRow(AsrLanguage.of(language), { language = it.code })
                 }
@@ -588,7 +574,7 @@ private fun PresetForm(kind: PresetKind, onBack: () -> Unit, onSave: (VoicePrese
         }
         error?.let { Text(it, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = EzerType.Hint, color = c.bad) }
         EzerButton(
-            stringResource(R.string.voice_save_and_test),
+            S.voiceEngine.saveAndTest,
             onClick = {
                 val preset = when (kind) {
                     PresetKind.Compatible -> VoicePreset.OpenAiCompatible(name, url, apiKey, sttModel, ttsModel, rtModel, ttsVoice, rtVoice)
@@ -604,7 +590,7 @@ private fun PresetForm(kind: PresetKind, onBack: () -> Unit, onSave: (VoicePrese
             },
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("preset-save"),
         )
-        FooterNote(stringResource(R.string.voice_preset_cred_note), Modifier.padding(top = 8.dp))
+        FooterNote(S.voiceEngine.presetCredNote, Modifier.padding(top = 8.dp))
     }
 }
 
@@ -618,9 +604,9 @@ private fun PresetResult(
     val probes by viewModel.probes.collectAsStateWithLifecycle()
     val transcripts by viewModel.transcripts.collectAsStateWithLifecycle()
     val voiceSettings = VoiceSettings.get(LocalContext.current)
-    val sample = stringResource(R.string.voice_try_sample)
-    Page(stringResource(R.string.voice_result_title), onDone) {
-        PageIntro(stringResource(R.string.voice_result_lead))
+    val sample = S.voiceEngine.trySample
+    Page(S.voiceEngine.resultTitle, onDone) {
+        PageIntro(S.voiceEngine.resultLead)
         GroupCard {
             refs.forEachIndexed { index, ref ->
                 val model = snapshot.modelOf(ref) ?: return@forEachIndexed
@@ -636,21 +622,19 @@ private fun PresetResult(
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         if (probe is VoiceProbeUi.Listening && probe.canFinish && !probe.converting) {
                             EzerButton(
-                                stringResource(R.string.voice_result_done),
+                                S.voiceEngine.resultDone,
                                 onClick = { viewModel.finishStt(ref) },
                                 kind = ButtonKind.Primary,
                                 size = ButtonSize.Small,
                             )
                         }
                         EzerButton(
-                            stringResource(
-                                if (probe.isActive) DesignR.string.chat_audio_stop
+                            if (probe.isActive) S.design.chatAudioStop
                                 else when (ref.capability) {
-                                    VoiceCapability.STT -> R.string.voice_try_stt
-                                    VoiceCapability.TTS -> R.string.voice_try_tts
-                                    VoiceCapability.REALTIME -> R.string.voice_try_realtime
+                                    VoiceCapability.STT -> S.voiceEngine.tryStt
+                                    VoiceCapability.TTS -> S.voiceEngine.tryTts
+                                    VoiceCapability.REALTIME -> S.voiceEngine.tryRealtime
                                 },
-                            ),
                             onClick = {
                                 if (probe.isActive) {
                                     viewModel.stopProbe(ref)
@@ -675,26 +659,24 @@ private fun PresetResult(
                 Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val line = when (probe) {
                         VoiceProbeUi.Idle -> null
-                        VoiceProbeUi.Running -> stringResource(R.string.voice_catalog_testing)
-                        is VoiceProbeUi.Listening -> if (probe.converting) stringResource(R.string.voice_catalog_testing) else probe.transcript.ifBlank { stringResource(R.string.voice_catalog_listening) }
-                        VoiceProbeUi.Playing -> stringResource(R.string.voice_playing)
+                        VoiceProbeUi.Running -> S.voiceEngine.catalogTesting
+                        is VoiceProbeUi.Listening -> if (probe.converting) S.voiceEngine.catalogTesting else probe.transcript.ifBlank { S.voiceEngine.catalogListening }
+                        VoiceProbeUi.Playing -> S.voiceEngine.playing
                         is VoiceProbeUi.Failed -> voiceErrorText(probe.error)
-                        VoiceProbeUi.Verified -> if (transcript.isNotBlank()) "${stringResource(R.string.voice_catalog_verified)} · “$transcript”"
-                        else stringResource(R.string.voice_catalog_verified)
+                        VoiceProbeUi.Verified -> if (transcript.isNotBlank()) "${S.voiceEngine.catalogVerified} · “$transcript”"
+                        else S.voiceEngine.catalogVerified
                     }
                     Text(
                         line.orEmpty(), Modifier.weight(1f).padding(top = 6.dp), style = EzerType.Hint,
                         color = if (probe is VoiceProbeUi.Failed) c.bad else if (probe == VoiceProbeUi.Verified) c.ok else c.ink3,
                     )
                     EzerButton(
-                        stringResource(
-                            if (inUse) R.string.voice_result_in_use
+                        if (inUse) S.voiceEngine.resultInUse
                             else when (ref.capability) {
-                                VoiceCapability.STT -> R.string.voice_use_for_stt
-                                VoiceCapability.TTS -> R.string.voice_use_for_tts
-                                VoiceCapability.REALTIME -> R.string.voice_use_for_realtime
+                                VoiceCapability.STT -> S.voiceEngine.useForStt
+                                VoiceCapability.TTS -> S.voiceEngine.useForTts
+                                VoiceCapability.REALTIME -> S.voiceEngine.useForRealtime
                             },
-                        ),
                         onClick = {
                             when (ref.capability) {
                                 VoiceCapability.STT -> voiceModels.stt.select(ref)
@@ -708,7 +690,7 @@ private fun PresetResult(
                 }
             }
         }
-        EzerButton(stringResource(R.string.voice_result_done), onClick = onDone, kind = ButtonKind.Secondary,
+        EzerButton(S.voiceEngine.resultDone, onClick = onDone, kind = ButtonKind.Secondary,
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
     }
 }

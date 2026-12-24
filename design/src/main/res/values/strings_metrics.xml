@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="metrics_title">Run stats</string>
-    <string name="metrics_input_tokens">Input tokens</string>
-    <string name="metrics_output_tokens">Output tokens</string>
-    <string name="usage_cached">Cache hits</string>
-</resources>

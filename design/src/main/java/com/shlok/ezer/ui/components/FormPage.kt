@@ -11,10 +11,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.design.R
 import com.shlok.ezer.ui.theme.EzerIcons
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
 
 @Composable
 fun Page(title: String, onBack: () -> Unit, content: @Composable () -> Unit) {
@@ -23,7 +23,7 @@ fun Page(title: String, onBack: () -> Unit, content: @Composable () -> Unit) {
     }
     PageBackground {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).windowInsetsPadding(WindowInsets.ime)) {
-            TopBar(title, EzerIcons.Back, onBack, stringResource(R.string.back))
+            TopBar(title, EzerIcons.Back, onBack, S.design.back)
             Column(Modifier.weight(1f).verticalScroll(scrollState).padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
                 content()
             }

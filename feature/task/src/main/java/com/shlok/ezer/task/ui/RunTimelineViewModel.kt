@@ -1,11 +1,6 @@
 package com.shlok.ezer.task.ui
 
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.safety.guard.GuardCode
-import com.shlok.ezer.feature.task.R
-import com.shlok.ezer.data.R as DataR
-import com.shlok.ezer.platform.R as PlatformR
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunMetrics
 import com.shlok.ezer.core.model.takeWhole
@@ -21,6 +16,11 @@ import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.i18n.TaskUiCopy
 import com.shlok.ezer.i18n.TaskStatusCopy
 import com.shlok.ezer.ui.ToolLabels
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.task
 
 enum class TagTone { Ok, Warn, Bad }
 
@@ -94,7 +94,7 @@ sealed interface TimelineUi {
     ) : TimelineUi
 
     companion object {
-        val EXPIRED_TEXT: String get() = tr(R.string.timeline_expired)
+        val EXPIRED_TEXT: String get() = S.task.timelineExpired
     }
 }
 
@@ -212,13 +212,13 @@ class RunTimelineViewModel(
                 is RunEvent.Verifier -> tag(verifierTag(e.verdict))
                 is RunEvent.Confirmation -> tag(
                     when (e.decision) {
-                        "approved", "approved_for_task" -> Tag(tr(R.string.tag_approved), TagTone.Ok)
-                        "declined", "declined_before" -> Tag(tr(R.string.tag_declined), TagTone.Bad)
-                        else -> Tag(tr(R.string.tag_needs_ok), TagTone.Warn)
+                        "approved", "approved_for_task" -> Tag(S.task.tagApproved, TagTone.Ok)
+                        "declined", "declined_before" -> Tag(S.task.tagDeclined, TagTone.Bad)
+                        else -> Tag(S.task.tagNeedsOk, TagTone.Warn)
                     },
                 )
-                is RunEvent.Takeover -> tag(Tag(tr(R.string.tag_takeover), TagTone.Warn))
-                is RunEvent.Barrier -> tag(Tag(tr(R.string.tag_barrier), TagTone.Warn))
+                is RunEvent.Takeover -> tag(Tag(S.task.tagTakeover, TagTone.Warn))
+                is RunEvent.Barrier -> tag(Tag(S.task.tagBarrier, TagTone.Warn))
                 else -> Unit
             }
             return rows.values.map { row ->
@@ -244,18 +244,18 @@ class RunTimelineViewModel(
         }
 
         internal fun timingLabel(t: StepTiming): String {
-            if (t.modelMs == null && t.toolMs == null) return tr(R.string.timing_unrecorded)
+            if (t.modelMs == null && t.toolMs == null) return S.task.timingUnrecorded
             return buildList {
-                t.totalMs?.let { add(tr(R.string.timing_total, shortDuration(it))) }
-                t.modelMs?.let { add(tr(R.string.timing_model, shortDuration(it))) }
-                t.toolMs?.let { add(tr(R.string.timing_tool, shortDuration(it))) }
-                if (t.retryMs > 0) add(tr(R.string.timing_retry, shortDuration(t.retryMs)))
+                t.totalMs?.let { add(S.task.timingTotal(time = shortDuration(it))) }
+                t.modelMs?.let { add(S.task.timingModel(time = shortDuration(it))) }
+                t.toolMs?.let { add(S.task.timingTool(time = shortDuration(it))) }
+                if (t.retryMs > 0) add(S.task.timingRetry(time = shortDuration(t.retryMs)))
             }.joinToString(" · ")
         }
 
         private fun shortDuration(ms: Long): String = when {
-            ms < 1_000 -> tr(R.string.duration_ms, ms)
-            ms < 60_000 -> tr(R.string.duration_seconds_decimal, "%.1f".format(java.util.Locale.ROOT, ms / 1_000.0))
+            ms < 1_000 -> S.task.durationMs(milliseconds = ms)
+            ms < 60_000 -> S.task.durationSecondsDecimal(seconds = "%.1f".format(java.util.Locale.ROOT, ms / 1_000.0))
             else -> duration(ms)
         }
 
@@ -282,7 +282,7 @@ class RunTimelineViewModel(
             val message = (parsed?.get("message") as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
             val reason = ERROR_LABELS[code] ?: message?.let { com.shlok.ezer.core.run.record.Redactor.text(it).takeWhole(240) }
                 ?: code?.takeIf { it.isNotBlank() }?.take(100)
-            return reason?.let { tr(R.string.result_error_detail, it) }
+            return reason?.let { S.task.resultErrorDetail(reason = it) }
         }
 
         private fun resultLabel(json: String, changed: Boolean?): String = when {
@@ -290,18 +290,18 @@ class RunTimelineViewModel(
             // The same error code from other tools (saving skills, editing profile) still counts as a failure.
             NOT_OK.containsMatchIn(json) -> ERROR.find(json)?.groupValues?.get(1).let { code ->
                 TaskUiCopy.declinedLabel(code)?.takeIf { NOT_COUNTED.containsMatchIn(json) }
-                    ?: ERROR_LABELS[code]?.let { tr(R.string.result_error_detail, it) } ?: tr(R.string.result_error)
+                    ?: ERROR_LABELS[code]?.let { S.task.resultErrorDetail(reason = it) } ?: S.task.resultError
             }
-            changed == true -> tr(PlatformR.string.result_effective)
-            changed == false -> tr(PlatformR.string.result_unchanged)
-            else -> tr(PlatformR.string.result_completed)
+            changed == true -> S.platform.resultEffective
+            changed == false -> S.platform.resultUnchanged
+            else -> S.platform.resultCompleted
         }
 
         private fun guardTags(json: String): List<Tag> = guardObjects(json).mapNotNull { o ->
             val severity = (o["severity"] as? JsonPrimitive)?.contentOrNull ?: return@mapNotNull null
             val what = GuardCode.of((o["code"] as? JsonPrimitive)?.contentOrNull)?.let { GUARD_LABELS[it] }
-            val head = if (severity == "stop") tr(R.string.guard_stop) else tr(R.string.guard_warn)
-            Tag(if (what == null) head else tr(R.string.guard_with_what, head, what), if (severity == "stop") TagTone.Bad else TagTone.Warn)
+            val head = if (severity == "stop") S.task.guardStop else S.task.guardWarn
+            Tag(if (what == null) head else S.task.guardWithWhat(action = head, target = what), if (severity == "stop") TagTone.Bad else TagTone.Warn)
         }
 
         /**
@@ -339,41 +339,41 @@ class RunTimelineViewModel(
         }
 
         private val GUARD_LABELS get() = mapOf(
-            GuardCode.NoProgress to tr(R.string.guard_no_progress),
-            GuardCode.TooManyFailures to tr(R.string.guard_failures),
+            GuardCode.NoProgress to S.task.guardNoProgress,
+            GuardCode.TooManyFailures to S.task.guardFailures,
         )
 
         private val ERROR_LABELS get() = mapOf(
-            "ref_expired" to tr(R.string.err_ref_expired),
-            "no_app_open" to tr(R.string.err_no_app),
-            "invalid_arguments" to tr(R.string.err_invalid_args),
-            "operation_failed" to tr(R.string.err_op_failed),
-            "unknown_tool" to tr(R.string.err_unknown_tool),
-            "protected_content" to tr(R.string.err_protected),
-            "confirmation_required" to tr(R.string.err_confirm_required),
-            "confirmation_mismatch" to tr(R.string.err_confirm_mismatch),
-            "confirmation_declined" to tr(R.string.err_confirm_declined),
-            "action_not_applied" to tr(R.string.err_not_applied),
-            "verification_failed" to tr(R.string.verify_failed),
-            "parallel_tool_call_skipped" to tr(R.string.err_parallel_skipped),
-            "screenshot_unavailable" to tr(R.string.err_no_screenshot),
-            "display_capture_unavailable" to tr(R.string.err_no_screenshot),
-            "vision_unavailable" to tr(R.string.err_vision),
-            "payment_requires_takeover" to tr(R.string.err_payment),
-            "finish_missing_evidence" to tr(R.string.err_no_evidence),
-            "double_click_unsupported" to tr(R.string.err_double_click),
-            "app_blocked" to tr(R.string.err_app_blocked),
-            "app_access_unverified" to tr(R.string.err_app_unverified),
-            "app_access_protected" to tr(R.string.err_app_protected),
+            "ref_expired" to S.task.errRefExpired,
+            "no_app_open" to S.task.errNoApp,
+            "invalid_arguments" to S.task.errInvalidArgs,
+            "operation_failed" to S.task.errOpFailed,
+            "unknown_tool" to S.task.errUnknownTool,
+            "protected_content" to S.task.errProtected,
+            "confirmation_required" to S.task.errConfirmRequired,
+            "confirmation_mismatch" to S.task.errConfirmMismatch,
+            "confirmation_declined" to S.task.errConfirmDeclined,
+            "action_not_applied" to S.task.errNotApplied,
+            "verification_failed" to S.task.verifyFailed,
+            "parallel_tool_call_skipped" to S.task.errParallelSkipped,
+            "screenshot_unavailable" to S.task.errNoScreenshot,
+            "display_capture_unavailable" to S.task.errNoScreenshot,
+            "vision_unavailable" to S.task.errVision,
+            "payment_requires_takeover" to S.task.errPayment,
+            "finish_missing_evidence" to S.task.errNoEvidence,
+            "double_click_unsupported" to S.task.errDoubleClick,
+            "app_blocked" to S.task.errAppBlocked,
+            "app_access_unverified" to S.task.errAppUnverified,
+            "app_access_protected" to S.task.errAppProtected,
         )
 
         private fun verifierTag(verdict: String) = when (verdict) {
-            "pass" -> Tag(tr(DesignR.string.verify_passed), TagTone.Ok)
-            "fail" -> Tag(tr(R.string.verify_failed), TagTone.Bad)
-            else -> Tag(tr(DesignR.string.verify_unverified), TagTone.Warn)
+            "pass" -> Tag(S.design.verifyPassed, TagTone.Ok)
+            "fail" -> Tag(S.task.verifyFailed, TagTone.Bad)
+            else -> Tag(S.design.verifyUnverified, TagTone.Warn)
         }
 
-        private fun verdictLabel(verdict: String?) = if (verdict == null) tr(R.string.verify_none) else verifierTag(verdict).text
+        private fun verdictLabel(verdict: String?) = if (verdict == null) S.task.verifyNone else verifierTag(verdict).text
 
         
         private fun outcomeTone(outcome: String?, judged: String?, running: Boolean): TileTone = when {
@@ -387,24 +387,24 @@ class RunTimelineViewModel(
         
         private fun outcomeLabel(outcome: String?, judged: String?) = when {
             outcome != "succeeded" && outcome != "unverified" -> outcomeLabel(outcome)
-            judged == "partial" -> tr(R.string.outcome_partial)
-            judged == "not_possible" -> tr(R.string.outcome_not_possible)
+            judged == "partial" -> S.task.outcomePartial
+            judged == "not_possible" -> S.task.outcomeNotPossible
             else -> outcomeLabel(outcome)
         }
 
         private fun outcomeLabel(outcome: String?) = when (outcome) {
-            "succeeded" -> tr(R.string.outcome_succeeded)
-            "unverified" -> tr(R.string.outcome_unverified)
-            "failed" -> tr(R.string.outcome_failed)
-            "cancelled" -> tr(DataR.string.steer_cancelled)
-            "error" -> tr(R.string.result_error)
-            null -> tr(R.string.outcome_unfinished)
+            "succeeded" -> S.task.outcomeSucceeded
+            "unverified" -> S.task.outcomeUnverified
+            "failed" -> S.task.outcomeFailed
+            "cancelled" -> S.data.steerCancelled
+            "error" -> S.task.resultError
+            null -> S.task.outcomeUnfinished
             else -> outcome
         }
 
         internal fun duration(ms: Long): String {
             val s = (ms / 1000).coerceAtLeast(0)
-            return if (s < 60) tr(R.string.duration_s, s) else tr(R.string.duration_m_s, s / 60, s % 60)
+            return if (s < 60) S.task.durationS(seconds = s) else S.task.durationMS(minutes = s / 60, seconds = s % 60)
         }
     }
 }

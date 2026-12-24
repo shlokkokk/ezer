@@ -52,14 +52,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.tools.R
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.tools
 
 @Composable
 internal fun ExtraKeys(
@@ -97,7 +97,7 @@ internal fun ExtraKeys(
                         ModifierKey("Ctrl", modifiers.ctrl, "terminal-key-ctrl", onTapCtrl, onLongPressCtrl, slot())
                         ModifierKey("Alt", modifiers.alt, "terminal-key-alt", onTapAlt, onLongPressAlt, slot())
                         Key("Home", "terminal-key-home", onClick = { onKey(TerminalKey.Home) }, modifier = slot())
-                        RepeatableKey("↑", tr(R.string.terminal_key_up), "terminal-key-up", { onKey(TerminalKey.Up) }, slot())
+                        RepeatableKey("↑", S.tools.terminalKeyUp, "terminal-key-up", { onKey(TerminalKey.Up) }, slot())
                         Key("End", "terminal-key-end", onClick = { onKey(TerminalKey.End) }, modifier = slot())
                     }
                     val secondRowModifier = if (compact) Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()) else Modifier.fillMaxWidth()
@@ -109,18 +109,18 @@ internal fun ExtraKeys(
                             "terminal-key-ctrl-c",
                             onClick = { onCombo(TerminalCombo.CtrlC) },
                             modifier = slot(),
-                            contentDescription = "Ctrl+C, ${tr(R.string.terminal_combo_interrupt)}",
+                            contentDescription = "Ctrl+C, ${S.tools.terminalComboInterrupt}",
                         )
                         Key(
-                            tr(R.string.terminal_key_more),
+                            S.tools.terminalKeyMore,
                             "terminal-key-more",
                             onClick = onToggleMore,
                             modifier = slot(),
                             active = moreExpanded,
                         )
-                        RepeatableKey("←", tr(R.string.terminal_key_left), "terminal-key-left", { onKey(TerminalKey.Left) }, slot())
-                        RepeatableKey("↓", tr(R.string.terminal_key_down), "terminal-key-down", { onKey(TerminalKey.Down) }, slot())
-                        RepeatableKey("→", tr(R.string.terminal_key_right), "terminal-key-right", { onKey(TerminalKey.Right) }, slot())
+                        RepeatableKey("←", S.tools.terminalKeyLeft, "terminal-key-left", { onKey(TerminalKey.Left) }, slot())
+                        RepeatableKey("↓", S.tools.terminalKeyDown, "terminal-key-down", { onKey(TerminalKey.Down) }, slot())
+                        RepeatableKey("→", S.tools.terminalKeyRight, "terminal-key-right", { onKey(TerminalKey.Right) }, slot())
                     }
                 }
             }
@@ -148,7 +148,7 @@ private fun MorePanel(
                 .testTag("terminal-more-panel"),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            PanelSectionLabel(tr(R.string.terminal_group_symbols))
+            PanelSectionLabel(S.tools.terminalGroupSymbols)
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     TerminalShellSymbols.chunked(symbolColumns).forEach { row ->
@@ -167,7 +167,7 @@ private fun MorePanel(
                 }
             }
 
-            PanelSectionLabel(tr(R.string.terminal_group_nav), Modifier.padding(top = 4.dp))
+            PanelSectionLabel(S.tools.terminalGroupNav, Modifier.padding(top = 4.dp))
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 val navSlot: RowScope.() -> Modifier = {
                     if (compact) Modifier.width(CompactKeyWidth) else Modifier.weight(1f)
@@ -178,18 +178,18 @@ private fun MorePanel(
                     Key("PgDn", "terminal-key-pgdn", onClick = { onKey(TerminalKey.PgDn) }, modifier = navSlot(), height = PanelKeyHeight)
                     Key("Ins", "terminal-key-ins", onClick = { onKey(TerminalKey.Ins) }, modifier = navSlot(), height = PanelKeyHeight)
                     RepeatableKey("Del", "Del", "terminal-key-del", { onKey(TerminalKey.Del) }, navSlot(), height = PanelKeyHeight)
-                    val bksp = tr(R.string.terminal_key_backspace)
+                    val bksp = S.tools.terminalKeyBackspace
                     RepeatableKey(bksp, bksp, "terminal-key-backspace", { onKey(TerminalKey.Backspace) }, navSlot(), height = PanelKeyHeight)
-                    Key(tr(R.string.terminal_key_enter), "terminal-key-enter", onClick = { onKey(TerminalKey.Enter) }, modifier = navSlot(), height = PanelKeyHeight)
+                    Key(S.tools.terminalKeyEnter, "terminal-key-enter", onClick = { onKey(TerminalKey.Enter) }, modifier = navSlot(), height = PanelKeyHeight)
                 }
             }
 
-            PanelSectionLabel(tr(R.string.terminal_group_combos), Modifier.padding(top = 4.dp))
+            PanelSectionLabel(S.tools.terminalGroupCombos, Modifier.padding(top = 4.dp))
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 TerminalCombo.entries.chunked(comboColumns).forEach { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         row.forEach { combo ->
-                            val label = tr(comboLabelRes(combo))
+                            val label = comboLabel(combo)
                             Box(
                                 Modifier
                                     .weight(1f)
@@ -305,10 +305,10 @@ private fun ModifierKey(
     }
     val stateDesc = when (state) {
         ModifierState.Off -> null
-        ModifierState.OneShot -> tr(R.string.terminal_mod_armed)
-        ModifierState.Locked -> tr(R.string.terminal_mod_locked)
+        ModifierState.OneShot -> S.tools.terminalModArmed
+        ModifierState.Locked -> S.tools.terminalModLocked
     }
-    val holdLabel = tr(if (state == ModifierState.Locked) R.string.terminal_mod_hold_unlock else R.string.terminal_mod_hold_lock)
+    val holdLabel = (if (state == ModifierState.Locked) S.tools.terminalModHoldUnlock else S.tools.terminalModHoldLock)
     Box(
         modifier
             .heightIn(min = MainKeyHeight)
@@ -317,7 +317,7 @@ private fun ModifierKey(
             .then(if (state == ModifierState.OneShot) Modifier.border(1.dp, c.accent, KeyShape) else Modifier)
             .combinedClickable(
                 role = Role.Button,
-                onClickLabel = tr(R.string.terminal_mod_tap),
+                onClickLabel = S.tools.terminalModTap,
                 onLongClickLabel = holdLabel,
                 onClick = onTap,
                 onLongClick = onLongPress,
@@ -354,7 +354,7 @@ private fun RepeatableKey(
     val c = EzerTheme.colors
     val currentTrigger by rememberUpdatedState(onTrigger)
     var pressed by remember { mutableStateOf(false) }
-    val repeatLabel = tr(R.string.terminal_key_repeat)
+    val repeatLabel = S.tools.terminalKeyRepeat
     Box(
         modifier
             .heightIn(min = height)
@@ -430,16 +430,16 @@ private fun RepeatableKey(
     }
 }
 
-private fun comboLabelRes(combo: TerminalCombo): Int = when (combo) {
-    TerminalCombo.CtrlC -> R.string.terminal_combo_interrupt
-    TerminalCombo.CtrlD -> R.string.terminal_combo_eof
-    TerminalCombo.CtrlZ -> R.string.terminal_combo_suspend
-    TerminalCombo.CtrlL -> R.string.terminal_combo_clear
-    TerminalCombo.CtrlR -> R.string.terminal_combo_search
-    TerminalCombo.CtrlU -> R.string.terminal_combo_kill_line
-    TerminalCombo.CtrlW -> R.string.terminal_combo_kill_word
-    TerminalCombo.CtrlA -> R.string.terminal_combo_line_start
-    TerminalCombo.CtrlE -> R.string.terminal_combo_line_end
+private fun comboLabel(combo: TerminalCombo): String = when (combo) {
+    TerminalCombo.CtrlC -> S.tools.terminalComboInterrupt
+    TerminalCombo.CtrlD -> S.tools.terminalComboEof
+    TerminalCombo.CtrlZ -> S.tools.terminalComboSuspend
+    TerminalCombo.CtrlL -> S.tools.terminalComboClear
+    TerminalCombo.CtrlR -> S.tools.terminalComboSearch
+    TerminalCombo.CtrlU -> S.tools.terminalComboKillLine
+    TerminalCombo.CtrlW -> S.tools.terminalComboKillWord
+    TerminalCombo.CtrlA -> S.tools.terminalComboLineStart
+    TerminalCombo.CtrlE -> S.tools.terminalComboLineEnd
 }
 
 private val KeyShape = RoundedCornerShape(EzerRadius.BubbleTail)

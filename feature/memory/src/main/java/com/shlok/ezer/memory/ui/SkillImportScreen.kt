@@ -24,13 +24,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.memory.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.learn.skills.ImportCandidate
 import com.shlok.ezer.core.learn.skills.SkillOrigin
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.memory.ui.MemoryViewModel
 import com.shlok.ezer.memory.SkillImportFlow
 import com.shlok.ezer.ui.components.ButtonKind
@@ -53,6 +49,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.memory
+import com.shlok.ezer.strings.design
 
 data class SkillImportRequest(val text: String? = null, val fileName: String? = null, val bytes: ByteArray? = null)
 
@@ -60,7 +59,7 @@ data class SkillImportRequest(val text: String? = null, val fileName: String? = 
 internal fun SkillImportScreen(
     vm: MemoryViewModel,
     onBack: () -> Unit,
-    title: String = stringResource(R.string.skills_import),
+    title: String = S.memory.skillsImport,
     request: SkillImportRequest? = null,
     autoSource: String? = null,
     autoKind: String? = null,
@@ -82,13 +81,13 @@ internal fun SkillImportScreen(
         scope.launch {
             try {
                 val l = withContext(Dispatchers.IO) { load() }
-                if (l.candidates.isEmpty()) error = tr(R.string.skill_import_none) else loaded = l
+                if (l.candidates.isEmpty()) error = S.memory.skillImportNone else loaded = l
             } catch (e: CancellationException) {
                 throw e
             } catch (e: IllegalArgumentException) {
-                error = tr(R.string.skill_import_unsupported)
+                error = S.memory.skillImportUnsupported
             } catch (e: IOException) {
-                error = tr(R.string.skill_import_failed, e.message ?: e.javaClass.simpleName)
+                error = S.memory.skillImportFailed(reason = e.message ?: e.javaClass.simpleName)
             } finally {
                 loading = false
             }
@@ -134,15 +133,15 @@ internal fun SkillImportScreen(
         when {
             p != null && l != null -> Preview(flow, l.origin, p, onAdd = { add(listOf(p)) }, onRewrite = { rewrite(context, p); onBack() }, onCancel = back)
             l != null -> {
-                GroupLabel(stringResource(R.string.skill_import_found, l.candidates.size))
-                if (l.candidates.size > 8) SearchField(query, { query = it }, stringResource(DesignR.string.search))
+                GroupLabel(S.memory.skillImportFound(count = l.candidates.size))
+                if (l.candidates.size > 8) SearchField(query, { query = it }, S.design.search)
                 val q = query.trim()
                 val matches = l.candidates.filter { q.isEmpty() || it.display.contains(q, true) || it.name.contains(q, true) || it.meta.description.contains(q, true) }
                 GroupCard {
                     matches.take(300).forEachIndexed { i, c ->
                         val notes = listOfNotNull(
                             c.blocked?.let(::blockedLabel),
-                            tr(R.string.skill_import_nonstandard).takeIf { !c.standard },
+                            S.memory.skillImportNonstandard.takeIf { !c.standard },
                             c.warnings.takeIf { it.isNotEmpty() }?.joinToString(" · ", transform = ::warningLabel),
                         ).joinToString(" · ").ifEmpty { null }
                         ListRow(null, c.display, c.meta.description.take(160).ifEmpty { null }, first = i == 0, detail = notes,
@@ -153,7 +152,7 @@ internal fun SkillImportScreen(
                     }
                 }
                 RowActions(Modifier.padding(top = 12.dp)) {
-                    EzerButton(stringResource(R.string.skill_import_add_selected, selected.size),
+                    EzerButton(S.memory.skillImportAddSelected(count = selected.size),
                         { add(l.candidates.filter { it.name in selected }) }, enabled = selected.isNotEmpty())
                 }
             }
@@ -161,21 +160,21 @@ internal fun SkillImportScreen(
                 if (autoSource == null) {
                     KeyboardDismissArea {
                         Column {
-                            Text(stringResource(R.string.skill_import_hint), Modifier.padding(horizontal = 4.dp, vertical = 8.dp), style = EzerType.Hint, color = EzerTheme.colors.ink3)
+                            Text(S.memory.skillImportHint, Modifier.padding(horizontal = 4.dp, vertical = 8.dp), style = EzerType.Hint, color = EzerTheme.colors.ink3)
                             EzerTextField(input, { input = it; error = null },
                                 Modifier.fillMaxWidth().heightIn(min = 160.dp).keepsKeyboard().testTag("skill-import"))
                         }
                     }
                     RowActions(Modifier.padding(top = 12.dp)) {
-                        EzerButton(stringResource(R.string.skill_import_read), { run { flow.load(input) } }, enabled = input.isNotBlank() && !loading, size = ButtonSize.Small)
-                        EzerButton(stringResource(R.string.skill_import_pick_file), { pickFile.launch(arrayOf("*/*")) }, kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = !loading)
-                        EzerButton(stringResource(R.string.skill_import_pick_folder), { pickFolder.launch(null) }, kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = !loading)
+                        EzerButton(S.memory.skillImportRead, { run { flow.load(input) } }, enabled = input.isNotBlank() && !loading, size = ButtonSize.Small)
+                        EzerButton(S.memory.skillImportPickFile, { pickFile.launch(arrayOf("*/*")) }, kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = !loading)
+                        EzerButton(S.memory.skillImportPickFolder, { pickFolder.launch(null) }, kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = !loading)
                     }
                 }
                 if (loading) LoadingNote()
                 error?.let { e ->
                     Text(e, Modifier.padding(horizontal = 4.dp, vertical = 8.dp), style = EzerType.Hint, color = EzerTheme.colors.bad)
-                    if (autoSource != null) RowActions { EzerButton(stringResource(DesignR.string.retry), { run { flow.load(autoSource, autoKind) } }) }
+                    if (autoSource != null) RowActions { EzerButton(S.design.retry, { run { flow.load(autoSource, autoKind) } }) }
                 }
             }
         }
@@ -187,22 +186,22 @@ private fun Preview(flow: SkillImportFlow, origin: SkillOrigin, c: ImportCandida
     val installs = remember(c) { flow.installs(c) }
     GroupCard {
         if (c.meta.description.isNotBlank()) Text(c.meta.description, Modifier.padding(16.dp), style = EzerType.Caption, color = EzerTheme.colors.ink2)
-        ListRow(null, stringResource(R.string.skill_import_source), origin.copy(path = c.path).label(), first = c.meta.description.isBlank())
-        c.meta.license?.let { ListRow(null, stringResource(R.string.skill_import_license), it.take(200)) }
-        c.meta.compatibility?.let { ListRow(null, stringResource(R.string.skill_import_requires), it.take(300)) }
-        if (c.files.isNotEmpty()) ListRow(null, stringResource(R.string.skill_import_files),
+        ListRow(null, S.memory.skillImportSource, origin.copy(path = c.path).label(), first = c.meta.description.isBlank())
+        c.meta.license?.let { ListRow(null, S.memory.skillImportLicense, it.take(200)) }
+        c.meta.compatibility?.let { ListRow(null, S.memory.skillImportRequires, it.take(300)) }
+        if (c.files.isNotEmpty()) ListRow(null, S.memory.skillImportFiles,
             (listOf("SKILL.md") + c.files.keys.sorted()).let { f -> f.take(20).joinToString("\n") + if (f.size > 20) "\n… (${f.size})" else "" })
-        if (installs.isNotEmpty()) ListRow(null, stringResource(R.string.skill_import_installs), installs.joinToString(", "))
-        if (c.mcp.isNotEmpty()) ListRow(null, stringResource(R.string.skill_import_mcp), c.mcp.joinToString(", "))
-        if (c.fixes.isNotEmpty()) ListRow(null, stringResource(R.string.skill_import_fixes), c.fixes.joinToString("\n", transform = ::fixLabel))
-        if (c.warnings.isNotEmpty()) ListRow(null, stringResource(R.string.skill_import_warnings), c.warnings.joinToString("\n", transform = ::warningLabel),
+        if (installs.isNotEmpty()) ListRow(null, S.memory.skillImportInstalls, installs.joinToString(", "))
+        if (c.mcp.isNotEmpty()) ListRow(null, S.memory.skillImportMcp, c.mcp.joinToString(", "))
+        if (c.fixes.isNotEmpty()) ListRow(null, S.memory.skillImportFixes, c.fixes.joinToString("\n", transform = ::fixLabel))
+        if (c.warnings.isNotEmpty()) ListRow(null, S.memory.skillImportWarnings, c.warnings.joinToString("\n", transform = ::warningLabel),
             detailColor = EzerTheme.colors.warn)
-        c.blocked?.let { ListRow(null, stringResource(R.string.skill_import_blocked), blockedLabel(it), titleColor = EzerTheme.colors.bad) }
+        c.blocked?.let { ListRow(null, S.memory.skillImportBlocked, blockedLabel(it), titleColor = EzerTheme.colors.bad) }
     }
     RowActions(Modifier.padding(top = 12.dp)) {
-        EzerButton(stringResource(R.string.skill_import_add), onAdd, enabled = c.blocked == null, size = ButtonSize.Small)
-        EzerButton(stringResource(R.string.skill_import_rewrite), onRewrite, kind = ButtonKind.Tonal, size = ButtonSize.Small)
-        EzerButton(stringResource(DesignR.string.cancel), onCancel, kind = ButtonKind.Tonal, size = ButtonSize.Small)
+        EzerButton(S.memory.skillImportAdd, onAdd, enabled = c.blocked == null, size = ButtonSize.Small)
+        EzerButton(S.memory.skillImportRewrite, onRewrite, kind = ButtonKind.Tonal, size = ButtonSize.Small)
+        EzerButton(S.design.cancel, onCancel, kind = ButtonKind.Tonal, size = ButtonSize.Small)
     }
     GroupCard(Modifier.padding(top = 12.dp)) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { SkillReadingView(c.meta.body.ifBlank { c.markdown }) }
@@ -210,7 +209,7 @@ private fun Preview(flow: SkillImportFlow, origin: SkillOrigin, c: ImportCandida
 }
 
 private fun rewrite(context: Context, c: ImportCandidate) {
-    val text = tr(R.string.skill_rewrite_prompt, c.markdown.take(90_000))
+    val text = S.memory.skillRewritePrompt(skill = c.markdown.take(90_000))
     val target = (context.applicationContext as com.shlok.ezer.contracts.AppLaunchPort.Owner)
         .appLaunchPort.openConversationIntent(null).component
     context.startActivity(Intent(Intent.ACTION_SEND).setComponent(target)
@@ -218,36 +217,36 @@ private fun rewrite(context: Context, c: ImportCandidate) {
 }
 
 internal fun fixLabel(code: String): String = when (code) {
-    "line_endings" -> tr(R.string.skill_fix_line_endings)
-    "skill_file_renamed" -> tr(R.string.skill_fix_skill_file_renamed)
-    "name_from_path" -> tr(R.string.skill_fix_name_from_path)
-    "name_normalized" -> tr(R.string.skill_fix_name_normalized)
-    "no_header" -> tr(R.string.skill_fix_no_header)
-    "yaml_lenient" -> tr(R.string.skill_fix_yaml_lenient)
-    "field_alias" -> tr(R.string.skill_fix_field_alias)
-    "description_from_body" -> tr(R.string.skill_fix_description_from_body)
-    "when_to_use_joined" -> tr(R.string.skill_fix_when_to_use_joined)
-    "cursor_rule" -> tr(R.string.skill_fix_cursor_rule)
-    "claude_command" -> tr(R.string.skill_fix_claude_command)
-    "claude_agent" -> tr(R.string.skill_fix_claude_agent)
-    "readme_main" -> tr(R.string.skill_fix_readme_main)
-    "single_markdown" -> tr(R.string.skill_fix_single_markdown)
-    "codex_metadata" -> tr(R.string.skill_fix_codex_metadata)
-    "name_deduplicated" -> tr(R.string.skill_fix_name_deduplicated)
+    "line_endings" -> S.memory.skillFixLineEndings
+    "skill_file_renamed" -> S.memory.skillFixSkillFileRenamed
+    "name_from_path" -> S.memory.skillFixNameFromPath
+    "name_normalized" -> S.memory.skillFixNameNormalized
+    "no_header" -> S.memory.skillFixNoHeader
+    "yaml_lenient" -> S.memory.skillFixYamlLenient
+    "field_alias" -> S.memory.skillFixFieldAlias
+    "description_from_body" -> S.memory.skillFixDescriptionFromBody
+    "when_to_use_joined" -> S.memory.skillFixWhenToUseJoined
+    "cursor_rule" -> S.memory.skillFixCursorRule
+    "claude_command" -> S.memory.skillFixClaudeCommand
+    "claude_agent" -> S.memory.skillFixClaudeAgent
+    "readme_main" -> S.memory.skillFixReadmeMain
+    "single_markdown" -> S.memory.skillFixSingleMarkdown
+    "codex_metadata" -> S.memory.skillFixCodexMetadata
+    "name_deduplicated" -> S.memory.skillFixNameDeduplicated
     else -> code
 }
 
 internal fun warningLabel(code: String): String = when (code) {
-    "description_long" -> tr(R.string.skill_warn_description_long)
-    "body_long" -> tr(R.string.skill_warn_body_long)
-    "sensitive" -> tr(R.string.skill_warn_sensitive)
-    "needs_mcp" -> tr(R.string.skill_warn_needs_mcp)
+    "description_long" -> S.memory.skillWarnDescriptionLong
+    "body_long" -> S.memory.skillWarnBodyLong
+    "sensitive" -> S.memory.skillWarnSensitive
+    "needs_mcp" -> S.memory.skillWarnNeedsMcp
     else -> code
 }
 
 private fun blockedLabel(code: String): String = when (code) {
-    "empty" -> tr(R.string.skill_blocked_empty)
-    "too_large" -> tr(R.string.skill_blocked_too_large)
-    "too_many_files" -> tr(R.string.skill_blocked_too_many_files)
+    "empty" -> S.memory.skillBlockedEmpty
+    "too_large" -> S.memory.skillBlockedTooLarge
+    "too_many_files" -> S.memory.skillBlockedTooManyFiles
     else -> code
 }

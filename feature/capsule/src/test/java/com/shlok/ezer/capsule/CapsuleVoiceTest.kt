@@ -2,7 +2,7 @@ package com.shlok.ezer.capsule
 
 import androidx.compose.ui.geometry.Rect
 import com.shlok.ezer.cap.phone.a11y.HoldGesture
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.voice.TalkDrop
 import com.shlok.ezer.voice.VoiceWait
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -15,7 +15,7 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CapsuleVoiceTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private val cancel = Rect(100f, 200f, 162f, 262f)
     private val edit = Rect(300f, 200f, 362f, 262f)

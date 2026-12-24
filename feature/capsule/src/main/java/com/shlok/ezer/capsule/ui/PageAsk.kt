@@ -1,12 +1,6 @@
 package com.shlok.ezer.capsule.ui
 
 import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.feature.capsule.R
-import com.shlok.ezer.task.R as TaskR
-import com.shlok.ezer.device.R as DeviceR
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.platform.R as PlatformR
-import com.shlok.ezer.i18n.tr
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -109,21 +103,27 @@ import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.chat.SITE_PREFIX
 import com.shlok.ezer.ui.ToolLabels
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.capsule
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.taskEngine
 
 object PageAskCopy {
-    val HINT: String get() = tr(R.string.browser_ask_hint)
-    val FROM_PAGE: String get() = tr(R.string.browser_ask_from_page)
-    val OPEN_CHAT: String get() = tr(R.string.browser_ask_open_chat)
-    val SELECTION: String get() = tr(R.string.browser_ask_selection)
-    val DROP_SELECTION: String get() = tr(R.string.browser_ask_drop_selection)
-    val PAUSED: String get() = tr(R.string.browser_ask_paused)
-    val PAUSED_CARD: String get() = tr(R.string.browser_ask_paused_card)
-    val PAUSED_HINT: String get() = tr(R.string.browser_ask_paused_hint)
-    val EXPAND: String get() = tr(R.string.browser_ask_expand)
-    val WEB: String get() = tr(DesignR.string.browser_ask_web)
-    val APP: String get() = tr(R.string.browser_ask_app)
-    val HANDLING: String get() = tr(R.string.browser_ask_handling)
-    fun continuing(title: String): String = tr(R.string.browser_ask_continuing, title)
+    val HINT: String get() = S.capsule.browserAskHint
+    val FROM_PAGE: String get() = S.capsule.browserAskFromPage
+    val OPEN_CHAT: String get() = S.capsule.browserAskOpenChat
+    val SELECTION: String get() = S.capsule.browserAskSelection
+    val DROP_SELECTION: String get() = S.capsule.browserAskDropSelection
+    val PAUSED: String get() = S.capsule.browserAskPaused
+    val PAUSED_CARD: String get() = S.capsule.browserAskPausedCard
+    val PAUSED_HINT: String get() = S.capsule.browserAskPausedHint
+    val EXPAND: String get() = S.capsule.browserAskExpand
+    val WEB: String get() = S.design.browserAskWeb
+    val APP: String get() = S.capsule.browserAskApp
+    val HANDLING: String get() = S.capsule.browserAskHandling
+    fun continuing(title: String): String = S.capsule.browserAskContinuing(title = title)
 }
 
 internal fun pageAskTitle(raw: String?): String = ChatTitleFormat.plainTitle(AttachedPage.words(raw.orEmpty())).takeWhole(TITLE_MAX)
@@ -444,8 +444,8 @@ fun PageAskBar(chat: PageChat, modifier: Modifier = Modifier) {
 private const val TITLE_MAX = 16
 
 private object CardCopyText {
-    val NEW_CHAT: String get() = tr(DesignR.string.chat_new)
-    val CONTINUE_LAST: String get() = tr(R.string.card_continue_last)
+    val NEW_CHAT: String get() = S.design.chatNew
+    val CONTINUE_LAST: String get() = S.capsule.cardContinueLast
 }
 
 @Composable
@@ -495,7 +495,7 @@ private fun AskField(chat: PageChat, hint: String, stop: (() -> Unit)?) {
             Box(
                 Modifier.testTag("page-ask-send").size(32.dp).clip(EzerShapes.Pill).background(if (canSend) c.ink else c.ink3.copy(alpha = 0.3f))
                     .clickable(enabled = canSend, role = Role.Button, onClick = chat::send)
-                    .semantics { contentDescription = tr(PlatformR.string.chat_send) },
+                    .semantics { contentDescription = S.platform.chatSend },
                 contentAlignment = Alignment.Center,
             ) { Icon(EzerIcons.Up, null, Modifier.size(16.dp), tint = c.bg) }
         }
@@ -516,7 +516,7 @@ fun PagePanel(chat: PageChat, site: String, pageTitle: String, modifier: Modifie
             .padding(horizontal = 14.dp).testTag("page-panel"),
     ) {
         Box(
-            Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = tr(DesignR.string.collapse)) { chat.open = false }.padding(vertical = 8.dp),
+            Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = S.design.collapse) { chat.open = false }.padding(vertical = 8.dp),
             contentAlignment = Alignment.Center,
         ) { Box(Modifier.width(36.dp).height(4.dp).clip(EzerShapes.Pill).background(c.hair)) }
         Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -539,7 +539,7 @@ fun PagePanel(chat: PageChat, site: String, pageTitle: String, modifier: Modifie
             }
             Box(
                 Modifier.size(30.dp).clip(EzerShapes.Pill).clickable(role = Role.Button, onClick = chat.actions::collapse)
-                    .semantics { contentDescription = tr(DesignR.string.collapse) }.testTag("page-panel-collapse"),
+                    .semantics { contentDescription = S.design.collapse }.testTag("page-panel-collapse"),
                 contentAlignment = Alignment.Center,
             ) { Icon(EzerIcons.Close, null, Modifier.size(17.dp), tint = c.ink3) }
         }
@@ -553,7 +553,7 @@ fun PagePanel(chat: PageChat, site: String, pageTitle: String, modifier: Modifie
         if (card != null && card.run.stage == Takeover.Stage.HandedOver) {
             Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(PageAskCopy.HANDLING, style = EzerType.Caption, color = c.ink2)
-                EzerButton(tr(DeviceR.string.action_hand_back), chat::handBack, Modifier.fillMaxWidth().testTag("page-panel-hand-back"), kind = ButtonKind.Primary, size = ButtonSize.Medium)
+                EzerButton(S.device.actionHandBack, chat::handBack, Modifier.fillMaxWidth().testTag("page-panel-hand-back"), kind = ButtonKind.Primary, size = ButtonSize.Medium)
             }
         } else if (card != null && content != null && live) {
             Box(Modifier.padding(top = 4.dp)) { Pinned(content, card.run.key, chat.actions) }
@@ -594,7 +594,7 @@ fun PageCard(chat: PageChat, modifier: Modifier = Modifier) {
             )
             if (paused) Text(PageAskCopy.PAUSED_HINT, style = EzerType.Hint, color = c.ink3, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        if (paused) EzerButton(tr(TaskR.string.chat_continue), { chat.actions.resume(card.run.key) }, Modifier.testTag("page-card-resume"), kind = ButtonKind.Primary, size = ButtonSize.Small)
+        if (paused) EzerButton(S.taskEngine.chatContinue, { chat.actions.resume(card.run.key) }, Modifier.testTag("page-card-resume"), kind = ButtonKind.Primary, size = ButtonSize.Small)
         Icon(EzerIcons.Up, PageAskCopy.EXPAND, Modifier.size(18.dp), tint = c.ink3)
     }
 }
@@ -609,7 +609,7 @@ fun PausedBanner(onResume: () -> Unit, modifier: Modifier = Modifier) {
         Icon(EzerIcons.Hand, null, Modifier.size(16.dp), tint = Color.White)
         Text(PageAskCopy.PAUSED, Modifier.weight(1f), style = EzerType.Caption, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
-            tr(TaskR.string.chat_continue),
+            S.taskEngine.chatContinue,
             Modifier.clip(EzerShapes.Tile).background(Color.White).clickable(role = Role.Button, onClick = onResume)
                 .padding(horizontal = 12.dp, vertical = 5.dp).testTag("page-paused-resume"),
             style = EzerType.Label.copy(fontWeight = FontWeight.SemiBold), color = Color(0xFF111111),

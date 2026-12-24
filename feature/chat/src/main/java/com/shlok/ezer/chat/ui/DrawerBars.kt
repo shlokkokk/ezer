@@ -1,14 +1,9 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.remember
 import dev.chrisbanes.haze.HazeState
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.platform.R as PlatformR
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.ui.components.DirectionalIcon
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawBehind
@@ -16,7 +11,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.TextButton
 import com.shlok.ezer.chat.DeleteBatch
-import com.shlok.ezer.i18n.trPlural
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -49,6 +43,10 @@ import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.components.UpdateDot
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.chat
 
 @Composable
 internal fun HeaderAction(text: String, tag: String, color: Color, onClick: () -> Unit) {
@@ -68,9 +66,9 @@ internal fun ArchiveHeader(count: Int, onBack: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Icon(EzerIcons.Back, null, Modifier.size(16.dp), tint = c.ink2)
-        Text(stringResource(R.string.drawer_archived), Modifier.weight(1f), style = SectionText, color = c.ink3)
+        Text(S.chat.drawerArchived, Modifier.weight(1f), style = SectionText, color = c.ink3)
         if (count > 0) {
-            Text(stringResource(R.string.drawer_archived_count, count), style = EzerType.Hint, color = c.ink3, maxLines = 1, softWrap = false)
+            Text(S.chat.drawerArchivedCount(count = count), style = EzerType.Hint, color = c.ink3, maxLines = 1, softWrap = false)
         }
     }
 }
@@ -78,7 +76,7 @@ internal fun ArchiveHeader(count: Int, onBack: () -> Unit) {
 @Composable
 internal fun ArchiveEmpty() {
     Text(
-        stringResource(R.string.drawer_archive_empty),
+        S.chat.drawerArchiveEmpty,
         Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 22.dp, bottom = 16.dp),
         style = EzerType.Body, color = EzerTheme.colors.ink3, textAlign = TextAlign.Center,
     )
@@ -96,7 +94,7 @@ internal fun ArchiveEntry(count: Int, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Icon(EzerIcons.Archive, null, Modifier.size(16.dp), tint = c.ink3)
-        Text(stringResource(R.string.drawer_archived), Modifier.weight(1f), style = EzerType.Body, color = c.ink2, maxLines = 1)
+        Text(S.chat.drawerArchived, Modifier.weight(1f), style = EzerType.Body, color = c.ink2, maxLines = 1)
         Text("$count", Modifier.testTag("drawer-archive-count"), style = EzerType.Hint, color = c.ink3, maxLines = 1, softWrap = false)
         DirectionalIcon(EzerIcons.Chevron, null, Modifier.size(10.dp), tint = c.ink3)
     }
@@ -115,23 +113,23 @@ internal fun SelectBar(
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(
-            tr(DesignR.string.drawer_selected_count, selectedCount), Modifier.weight(1f),
+            S.design.drawerSelectedCount(count = selectedCount), Modifier.weight(1f),
             style = EzerType.Label, color = c.ink2, maxLines = 1, softWrap = false,
         )
         TextButton(onClick = onSelectAll, modifier = Modifier.testTag("drawer-select-all")) {
-            Text(stringResource(if (allSelected) R.string.drawer_select_none else R.string.drawer_select_all), style = EzerType.Label, color = c.accent)
+            Text(if (allSelected) S.chat.drawerSelectNone else S.chat.drawerSelectAll, style = EzerType.Label, color = c.accent)
         }
         if (archived == true) {
             TextButton(onClick = onUnarchive, enabled = selectedCount > 0, modifier = Modifier.testTag("drawer-unarchive-selected")) {
-                Text(stringResource(R.string.drawer_unarchive), style = EzerType.Label, color = if (selectedCount > 0) c.accent else c.ink3)
+                Text(S.chat.drawerUnarchive, style = EzerType.Label, color = if (selectedCount > 0) c.accent else c.ink3)
             }
         } else if (archived == false) {
             TextButton(onClick = onArchive, enabled = selectedCount > 0, modifier = Modifier.testTag("drawer-archive-selected")) {
-                Text(stringResource(R.string.drawer_archive), style = EzerType.Label, color = if (selectedCount > 0) c.accent else c.ink3)
+                Text(S.chat.drawerArchive, style = EzerType.Label, color = if (selectedCount > 0) c.accent else c.ink3)
             }
         }
         TextButton(onClick = onDelete, enabled = selectedCount > 0, modifier = Modifier.testTag("drawer-delete-selected")) {
-            Text(stringResource(PlatformR.string.confirm_delete), style = EzerType.Label, color = if (selectedCount > 0) c.bad else c.ink3)
+            Text(S.platform.confirmDelete, style = EzerType.Label, color = if (selectedCount > 0) c.bad else c.ink3)
         }
     }
 }
@@ -140,10 +138,10 @@ internal fun SelectBar(
 internal fun ArchiveStatusBar(batch: ArchiveBatch) {
     val c = EzerTheme.colors
     val text = when {
-        batch.archived <= 0 -> trPlural(R.plurals.drawer_archive_many_skipped, batch.skipped, batch.skipped)
-        batch.skipped <= 0 -> trPlural(R.plurals.drawer_archive_many_done, batch.archived, batch.archived)
-        else -> trPlural(R.plurals.drawer_archive_many_done, batch.archived, batch.archived) + " · " +
-            trPlural(R.plurals.drawer_archive_many_skipped, batch.skipped, batch.skipped)
+        batch.archived <= 0 -> S.chat.drawerArchiveManySkipped(skipped = batch.skipped)
+        batch.skipped <= 0 -> S.chat.drawerArchiveManyDone(archived = batch.archived)
+        else -> S.chat.drawerArchiveManyDone(archived = batch.archived) + " · " +
+            S.chat.drawerArchiveManySkipped(skipped = batch.skipped)
     }
     Row(
         Modifier.fillMaxWidth().drawBehind { drawLine(c.hair, Offset(0f, 0f), Offset(size.width, 0f), 0.5.dp.toPx()) }
@@ -167,11 +165,11 @@ internal fun ArchiveUndoBar(undo: ArchiveUndo, onUndo: () -> Unit) {
     ) {
         Icon(EzerIcons.Archive, null, Modifier.size(14.dp), tint = c.ink3)
         Text(
-            tr(R.string.drawer_archive_done, undo.title), Modifier.weight(1f),
+            S.chat.drawerArchiveDone(title = undo.title), Modifier.weight(1f),
             style = EzerType.Hint, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         TextButton(onClick = onUndo, modifier = Modifier.testTag("drawer-archive-undo-action")) {
-            Text(stringResource(DesignR.string.undo), style = EzerType.Label, color = c.accent)
+            Text(S.design.undo, style = EzerType.Label, color = c.accent)
         }
     }
 }
@@ -181,9 +179,9 @@ internal fun DeleteStatusBar(batch: DeleteBatch) {
     val c = EzerTheme.colors
     val deleted = batch.done - batch.failed
     val text = when {
-        !batch.finished -> trPlural(R.plurals.drawer_delete_progress, batch.total, batch.total)
-        batch.failed == 0 -> trPlural(R.plurals.drawer_delete_done, deleted, deleted)
-        else -> trPlural(R.plurals.drawer_delete_partial, deleted, deleted, batch.failed)
+        !batch.finished -> S.chat.drawerDeleteProgress(total = batch.total)
+        batch.failed == 0 -> S.chat.drawerDeleteDone(deleted = deleted)
+        else -> S.chat.drawerDeletePartial(deleted = deleted, failed = batch.failed)
     }
     Row(
         Modifier.fillMaxWidth().drawBehind { drawLine(c.hair, Offset(0f, 0f), Offset(size.width, 0f), 0.5.dp.toPx()) }
@@ -235,14 +233,14 @@ internal fun UpdateButton(onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Icon(EzerIcons.Up, null, Modifier.size(16.dp), tint = c.surface)
-        Text(stringResource(R.string.drawer_update), style = EzerType.Body.copy(fontWeight = FontWeight.Medium), color = c.surface, maxLines = 1)
+        Text(S.chat.drawerUpdate, style = EzerType.Body.copy(fontWeight = FontWeight.Medium), color = c.surface, maxLines = 1)
     }
 }
 
 @Composable
 internal fun SettingsButton(haze: HazeState, dot: Boolean, onClick: () -> Unit) {
     val c = EzerTheme.colors
-    val label = stringResource(DesignR.string.settings_title)
+    val label = S.design.settingsTitle
     val source = remember { MutableInteractionSource() }
     Box(contentAlignment = Alignment.Center) {
         Box(
@@ -266,7 +264,7 @@ internal fun SettingsButton(haze: HazeState, dot: Boolean, onClick: () -> Unit) 
 @Composable
 internal fun NewChatButton(haze: HazeState, onClick: () -> Unit) {
     val c = EzerTheme.colors
-    val label = stringResource(DesignR.string.chat_new)
+    val label = S.design.chatNew
     val source = remember { MutableInteractionSource() }
     Box(
         Modifier.size(DrawerBottomHeight).glass(haze, CircleShape, source)

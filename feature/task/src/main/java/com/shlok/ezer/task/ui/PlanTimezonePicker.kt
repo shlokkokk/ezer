@@ -28,9 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.task.R
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.uiLocale
 import com.shlok.ezer.ui.components.EmptyNote
 import com.shlok.ezer.ui.components.ListRow
@@ -40,6 +37,9 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.task
 
 @Composable
 internal fun PlanTimezonePickerDialog(
@@ -57,7 +57,7 @@ internal fun PlanTimezonePickerDialog(
     }
     EzerDialog(
         onDismissRequest = onDismiss,
-        title = { Text(tr(R.string.plans_timezone)) },
+        title = { Text(S.task.plansTimezone) },
         text = {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val listMaxHeight = maxHeight * 0.52f
@@ -66,13 +66,13 @@ internal fun PlanTimezonePickerDialog(
                         value = query,
                         onValueChange = { query = it },
                         modifier = Modifier.fillMaxWidth().testTag("plan-zone-search"),
-                        placeholder = { Text(tr(R.string.plans_timezone_search)) },
+                        placeholder = { Text(S.task.plansTimezoneSearch) },
                         singleLine = true,
                     )
                     Spacer(Modifier.height(8.dp))
                     when {
                         zones == null -> LoadingNote()
-                        zones.isEmpty() -> EmptyNote(tr(R.string.plans_timezone_empty))
+                        zones.isEmpty() -> EmptyNote(S.task.plansTimezoneEmpty)
                         else -> LazyColumn(Modifier.fillMaxWidth().heightIn(max = listMaxHeight).testTag("plan-zone-list")) {
                             items(zones, key = { it.id }) { entry ->
                                 ListRow(
@@ -94,7 +94,7 @@ internal fun PlanTimezonePickerDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.testTag("plan-zone-cancel")) { Text(tr(DesignR.string.cancel)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("plan-zone-cancel")) { Text(S.design.cancel) }
         },
     )
 }

@@ -1,7 +1,7 @@
 package com.shlok.ezer.capsule
 
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.settings.RecommendedTask
 import com.shlok.ezer.settings.TaskTemplate
 import org.junit.Assert.assertEquals
@@ -11,7 +11,7 @@ import org.junit.Rule
 import org.junit.Test
 
 class CapsuleLauncherTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private val idle = CapsuleView.Shown(CapsuleKind.Idle, "")
     private val lastChat = CardView.Chat("c-old", title = "book tickets")

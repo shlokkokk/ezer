@@ -28,9 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.settings.R
 import com.shlok.ezer.settings.Ability
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.Vendor
@@ -52,25 +50,25 @@ import com.shlok.ezer.voice.model.VoiceAccount
 import com.shlok.ezer.voice.model.VoiceCatalogSnapshot
 import com.shlok.ezer.voice.model.VoiceVendors
 import kotlinx.coroutines.flow.MutableStateFlow
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.settings
 
 private val VOICE = setOf(Ability.Listen, Ability.Speak, Ability.Realtime)
 
 @Composable
-internal fun abilityName(a: Ability): String = stringResource(
-    when (a) {
-        Ability.Chat -> R.string.vendor_ability_chat
-        Ability.Image -> R.string.vendor_ability_image
-        Ability.Video -> R.string.vendor_ability_video
-        Ability.Listen -> R.string.vendor_ability_listen
-        Ability.Speak -> R.string.vendor_ability_speak
-        Ability.Realtime -> R.string.vendor_ability_realtime
-        Ability.Search -> R.string.vendor_ability_search
-    },
-)
+internal fun abilityName(a: Ability): String = (when (a) {
+        Ability.Chat -> S.settings.vendorAbilityChat
+        Ability.Image -> S.settings.vendorAbilityImage
+        Ability.Video -> S.settings.vendorAbilityVideo
+        Ability.Listen -> S.settings.vendorAbilityListen
+        Ability.Speak -> S.settings.vendorAbilitySpeak
+        Ability.Realtime -> S.settings.vendorAbilityRealtime
+        Ability.Search -> S.settings.vendorAbilitySearch
+    })
 
 @Composable
 internal fun abilityLine(list: List<Ability>): String =
-    stringResource(R.string.vendor_can, list.map { abilityName(it) }.joinToString(" · "))
+    S.settings.vendorCan(abilities = list.map { abilityName(it) }.joinToString(" · "))
 
 internal fun Provider.keyAbilities(): List<Ability> = Vendors.of(this)?.let { v -> v.abilities.filter(v::sharesKey) }
     ?: listOfNotNull(Ability.Chat, Ability.Image.takeIf { canGenerateImages() })
@@ -91,7 +89,7 @@ internal fun UnconnectedVendors(
     val missing = Vendors.offering(ability).filter { v ->
         (v.presets.isNotEmpty() || ownKeyPage(v)) && providers.none { Vendors.of(it) == v } && !added(v)
     }
-    GroupLabel(stringResource(R.string.vendor_unconnected))
+    GroupLabel(S.settings.vendorUnconnected)
     GroupCard {
         missing.forEachIndexed { i, v ->
             ListRow(null, v.name, abilityLine(v.abilities), first = i == 0,
@@ -124,8 +122,8 @@ internal fun VendorProvidersSection(
 ) {
     GroupCard {
         if (ui.providers.isEmpty()) {
-            ListRow(null, stringResource(R.string.vendor_empty), ModelSetupCopy.LEAD, first = true, modifier = Modifier.testTag("vendor-empty"))
-        } else ListRow(EzerIcons.Phone, stringResource(R.string.vendor_device), abilityLine(listOf(Ability.Listen, Ability.Speak)),
+            ListRow(null, S.settings.vendorEmpty, ModelSetupCopy.LEAD, first = true, modifier = Modifier.testTag("vendor-empty"))
+        } else ListRow(EzerIcons.Phone, S.settings.vendorDevice, abilityLine(listOf(Ability.Listen, Ability.Speak)),
             first = true, onClick = actions.openVoiceCatalog, modifier = Modifier.testTag("vendor-row-device")) {
             if (actions.openVoiceCatalog != null) RowChevron()
         }
@@ -171,8 +169,8 @@ enum class VendorFilter(val abilities: Set<Ability>) {
 
 @Composable
 internal fun filterName(f: VendorFilter): String = when (f) {
-    VendorFilter.All -> stringResource(R.string.vendor_filter_all)
-    VendorFilter.Voice -> stringResource(R.string.vendor_filter_voice)
+    VendorFilter.All -> S.settings.vendorFilterAll
+    VendorFilter.Voice -> S.settings.vendorFilterVoice
     VendorFilter.Chat -> abilityName(Ability.Chat)
     VendorFilter.Image -> abilityName(Ability.Image)
     VendorFilter.Video -> abilityName(Ability.Video)
@@ -194,7 +192,7 @@ internal fun VendorDirectoryContent(added: AddedVendors, initial: VendorFilter, 
         filter = initial
         query = ""
     }
-    SearchField(query, { query = it }, stringResource(R.string.vendor_search_hint), Modifier.padding(top = 4.dp, bottom = 10.dp),
+    SearchField(query, { query = it }, S.settings.vendorSearchHint, Modifier.padding(top = 4.dp, bottom = 10.dp),
         onClear = { query = "" })
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 12.dp),
@@ -212,9 +210,9 @@ internal fun VendorDirectoryContent(added: AddedVendors, initial: VendorFilter, 
             v.presets.any { it.contains(q, ignoreCase = true) })
     }
     if (shown.isEmpty()) {
-        com.shlok.ezer.ui.components.FooterNote(stringResource(R.string.vendor_none))
+        com.shlok.ezer.ui.components.FooterNote(S.settings.vendorNone)
         if (OtherWay.Custom in ways) GroupCard(Modifier.padding(top = 12.dp)) {
-            ListRow(EzerIcons.Link, stringResource(R.string.vendor_custom), stringResource(R.string.vendor_custom_sub), first = true,
+            ListRow(EzerIcons.Link, S.settings.vendorCustom, S.settings.vendorCustomSub, first = true,
                 onClick = actions.custom, modifier = Modifier.testTag("vendor-custom")) { RowChevron() }
         }
     } else {
@@ -222,11 +220,11 @@ internal fun VendorDirectoryContent(added: AddedVendors, initial: VendorFilter, 
             shown.forEachIndexed { i, v ->
                 val separate = v.abilities.filter { it in v.separate }
                 val sub = abilityLine(v.abilities) + if (separate.isNotEmpty()) {
-                    "\n" + stringResource(R.string.vendor_separate, separate.map { abilityName(it) }.joinToString(" · "))
+                    "\n" + S.settings.vendorSeparate(abilities = separate.map { abilityName(it) }.joinToString(" · "))
                 } else ""
                 ListRow(null, v.name, sub, first = i == 0, onClick = { actions.pick(v) },
                     modifier = Modifier.testTag("vendor-${v.id}")) {
-                    if (added.has(v)) StatusPill(stringResource(R.string.vendor_added), PillTone.Neutral)
+                    if (added.has(v)) StatusPill(S.settings.vendorAdded, PillTone.Neutral)
                     RowChevron()
                 }
             }
@@ -243,9 +241,9 @@ private fun OtherWaysRow(ways: List<OtherWay>, actions: VendorDirectoryActions, 
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ways.forEach { w ->
             when (w) {
-                OtherWay.SignIn -> WayButton(EzerIcons.Person, stringResource(R.string.vendor_signin), actions.signIn, "vendor-signin")
-                OtherWay.Local -> WayButton(EzerIcons.Phone, stringResource(R.string.vendor_local), actions.local, "vendor-local")
-                OtherWay.Custom -> WayButton(EzerIcons.Link, stringResource(R.string.vendor_custom), actions.custom, "vendor-custom")
+                OtherWay.SignIn -> WayButton(EzerIcons.Person, S.settings.vendorSignin, actions.signIn, "vendor-signin")
+                OtherWay.Local -> WayButton(EzerIcons.Phone, S.settings.vendorLocal, actions.local, "vendor-local")
+                OtherWay.Custom -> WayButton(EzerIcons.Link, S.settings.vendorCustom, actions.custom, "vendor-custom")
             }
         }
         repeat(OtherWay.entries.size - ways.size) { Spacer(Modifier.weight(1f)) }

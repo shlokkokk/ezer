@@ -1,0 +1,458 @@
+date_month_day:
+  text: "{month} {day}"
+  args: { month: text, day: number }
+date_year_month_day:
+  text: "{month} {day}, {year}"
+  args: { year: text, month: text, day: number }
+desk_report_started:
+  text: "Started"
+desk_report_needs_answer:
+  text: "Asking you: {prompt}"
+  args: { prompt: text }
+desk_report_needs_confirm:
+  text: "Needs your OK on the phone"
+desk_report_needs_takeover:
+  text: "Needs you to take over on the phone"
+desk_report_needs_prerequisite:
+  text: "Needs you to sort something out on the phone first"
+desk_report_succeeded:
+  text: "Done: {answer}"
+  args: { answer: text }
+desk_report_failed:
+  text: "Didn't work out: {reason}"
+  args: { reason: text }
+desk_report_cancelled:
+  text: "Cancelled"
+calls_takeover:
+  text: "Speak personally"
+calls_answer:
+  text: "Answer with AI"
+calls_tool_state:
+  text: "Call state"
+calls_tool_dial:
+  text: "Place call"
+calls_tool_hangup:
+  text: "Hang up call"
+chat_confirmed_goals:
+  text: "Confirmed goals: {confirmed}/{total}"
+  args: { confirmed: number, total: number }
+chat_last_confirmed_goals:
+  text: "Last confirmed: {confirmed}/{total}"
+  args: { confirmed: number, total: number }
+chat_example_github_star:
+  text: "Open https://github.com/shlokkokk/Ezer and star the project."
+chat_example_follow:
+  text: "Open X, search for NASA (@NASA), and follow the account."
+chat_example_group_summary:
+  text: "Open WhatsApp and summarize today's unread messages, highlighting anything that needs my reply."
+chat_example_alarms:
+  text: "Set alarms for 9:40, 9:50 and 10:00 tomorrow morning."
+chat_send:
+  text: "Send"
+drawer_yesterday:
+  text: "Yesterday"
+step_failed:
+  text: "Failed"
+step_declined_not_said:
+  text: "Not written: not your own words"
+step_declined_sensitive:
+  text: "Not written: sensitive information"
+step_declined_not_asked:
+  text: "Not changed: you did not ask for it"
+step_declined_not_requested:
+  text: "Not written: this message did not ask Ezer to remember"
+screen_tag:
+  text: "Your screen right now"
+screen_blocked:
+  text: "Couldn’t capture: this page doesn’t allow screenshots"
+screen_camera:
+  text: "Capture this screen for Ezer"
+screen_remove:
+  text: "Remove this screenshot"
+screen_send:
+  text: "Send your current screen to Ezer"
+chat_task_cost_estimate:
+  text: "Est. {amount}"
+  args: { amount: text }
+chat_task_cost_partial:
+  text: "{result} (partial)"
+  args: { result: text }
+chat_example_github_star_title:
+  text: "Star a GitHub project"
+chat_example_follow_title:
+  text: "Follow a creator"
+chat_example_group_summary_title:
+  text: "Summarize a group chat"
+chat_example_alarms_title:
+  text: "Set some alarms"
+chat_example_schedule_title:
+  text: "Set a daily reminder"
+chat_example_schedule:
+  text: "Every morning at 8, remind me to check the weather."
+confirm_note:
+  text: "Anything that spends money needs your OK every time."
+confirm_pay:
+  text: "Pay"
+confirm_delete:
+  text: "Delete"
+confirm_order:
+  text: "Place order"
+confirm_submit:
+  text: "Submit"
+confirm_other:
+  text: "Other action"
+confirm_root:
+  text: "Root command"
+confirm_root_where:
+  text: "the whole phone (root)"
+confirm_title:
+  text: "Needs your OK: {action}"
+  args: { action: text }
+confirm_in_app:
+  text: "In {app}"
+  args: { app: text }
+confirm_target:
+  text: "To: {target}"
+  args: { target: text }
+confirm_content:
+  text: "Content: {content}"
+  args: { content: text }
+tool_search_device_files:
+  text: "Search device files"
+progress_calling_mcp:
+  text: "Calling {connector} via MCP…"
+  args: { connector: text }
+progress_called_mcp:
+  text: "Called {connector} via MCP"
+  args: { connector: text }
+tool_miniapp_open:
+  text: "Open mini app"
+tool_miniapp_query:
+  text: "Query mini app"
+tool_miniapp_run:
+  text: "Use mini app"
+tool_miniapp_undo:
+  text: "Undo mini app change"
+tool_miniapp_save:
+  text: "Save mini app"
+tool_speak:
+  text: "Speak"
+tool_audio_generate:
+  text: "Generate speech"
+tool_audio_save:
+  text: "Save audio"
+tool_share_audio:
+  text: "Share audio to app"
+tool_audio_transcribe:
+  text: "Transcribe audio"
+tool_image_generate:
+  text: "Generate image"
+tool_image_edit:
+  text: "Edit image"
+tool_image_save:
+  text: "Save image"
+tool_share_image:
+  text: "Share image to app"
+tool_video_frames:
+  text: "Look at video"
+tool_video_info:
+  text: "Video info"
+tool_video_save:
+  text: "Save video"
+tool_share_video:
+  text: "Share video to app"
+tool_video_generate:
+  text: "Generate video"
+progress_replay:
+  text: "Replaying a known route (step {step}/{total})"
+  args: { step: number, total: number }
+progress_waiting_app:
+  text: "Waiting for another task to finish with {app}"
+  args: { app: text }
+progress_batch:
+  text: "{steps, plural, one {Running # step at once} other {Running # steps at once}}"
+payment_item:
+  text: "Item: {item}"
+  args: { item: text }
+payment_amount:
+  text: "Amount: {amount}"
+  args: { amount: text }
+payment_address:
+  text: "Address: {address}"
+  args: { address: text }
+stop_summarizing:
+  text: "Wrapping up what was done…"
+sandbox_command_prefix:
+  text: "Working on files: "
+sandbox_script:
+  text: "Running a script"
+sandbox_online:
+  text: "online"
+runtime_preparing:
+  text: "Preparing"
+queue_ahead:
+  text: "{position, plural, one {Queued: # task ahead} other {Queued: # tasks ahead}}"
+task_no_a11y:
+  text: "Ezer’s accessibility service is off. Turn on Ezer under Accessibility in system settings."
+task_a11y_not_running:
+  text: "Ezer’s accessibility service is enabled, but Android hasn’t connected it. Turn Ezer off and on again under Accessibility in system settings. If Android blocks it, allow restricted settings in Ezer’s app info first."
+result_effective:
+  text: "Worked"
+result_unchanged:
+  text: "No change"
+result_completed:
+  text: "Done"
+effect_small_change:
+  text: "Changed a little"
+tool_list_apps:
+  text: "List installed apps"
+tool_open_app:
+  text: "Open app"
+tool_share_text:
+  text: "Share text to app"
+tool_set_alarm:
+  text: "Set alarm"
+tool_set_timer:
+  text: "Set timer"
+tool_show_alarms:
+  text: "Show alarms"
+tool_add_calendar_event:
+  text: "Add calendar event"
+tool_calendar_bulk_insert:
+  text: "Add calendar events in bulk"
+tool_set_wheel:
+  text: "Turn picker wheel"
+tool_scroll_find:
+  text: "Scroll to find"
+tool_wait_condition:
+  text: "Wait for screen condition"
+tool_wait_event:
+  text: "Wait for screen event"
+tool_extract:
+  text: "Extract screen data"
+tool_check_dialog:
+  text: "Check for dialogs"
+tool_gesture:
+  text: "Multi-touch gesture"
+tool_shell:
+  text: "System command"
+tool_root:
+  text: "Root command"
+tool_find_element:
+  text: "Find on screen"
+tool_collect:
+  text: "Collect across screens"
+tool_phone_run:
+  text: "Several phone actions"
+tool_list_device_files:
+  text: "Browse device files"
+tool_copy_device_file:
+  text: "Copy device file"
+tool_copy_media:
+  text: "Copy photos and files"
+tool_process_files:
+  text: "Work with files"
+tool_run_script:
+  text: "Run built-in script"
+tool_read_file:
+  text: "Read file"
+tool_view_image:
+  text: "View image"
+tool_write_file:
+  text: "Write file"
+tool_search_files:
+  text: "Search files"
+tool_edit_file:
+  text: "Edit file"
+tool_list_files:
+  text: "List files"
+tool_job_status:
+  text: "Check background command"
+tool_job_output:
+  text: "Read background output"
+tool_job_stop:
+  text: "Stop background command"
+tool_hand_over_file:
+  text: "Hand over file"
+tool_open_page:
+  text: "Open web page"
+tool_switch_tab:
+  text: "Switch tab"
+tool_switch_version:
+  text: "Switch page version"
+tool_keep_page:
+  text: "Keep page open"
+tool_app_after_task:
+  text: "Choose whether the app stays open afterwards"
+tool_read_page:
+  text: "Read web page"
+tool_downloads:
+  text: "Check downloads"
+tool_network:
+  text: "Check page network data"
+tool_wait_page:
+  text: "Wait for page change"
+tool_read_script:
+  text: "Read page data"
+tool_site_command:
+  text: "Run site command"
+tool_upload:
+  text: "Upload file"
+tool_obstacle:
+  text: "Hit an obstacle"
+tool_find_knowledge:
+  text: "Look up app/site knowledge"
+tool_find_skill:
+  text: "Look up skills"
+tool_read_knowledge:
+  text: "Read app/site knowledge"
+tool_read_skill:
+  text: "Read skill"
+tool_list_settings:
+  text: "Read settings"
+tool_set_setting:
+  text: "Change a setting"
+tool_save_skill:
+  text: "Save skill"
+tool_import_skill:
+  text: "Import skills"
+tool_memory_search:
+  text: "Search memory"
+tool_memory_save:
+  text: "Write to memory"
+tool_memory_edit:
+  text: "Edit memory"
+tool_explain_failure:
+  text: "Explain why it didn’t work"
+tool_ask_user:
+  text: "Ask you a question"
+tool_takeover:
+  text: "Ask you to take over"
+tool_confirm:
+  text: "Ask for your approval"
+tool_wait:
+  text: "Wait"
+tool_diagnose:
+  text: "Check screen"
+tool_back:
+  text: "Back"
+tool_press_key:
+  text: "Press key"
+tool_observe:
+  text: "Look at screen"
+tool_list_elements:
+  text: "Read screen elements"
+tool_screenshot:
+  text: "Screenshot"
+tool_scroll:
+  text: "Scroll"
+tool_swipe:
+  text: "Swipe"
+tool_tap:
+  text: "Tap"
+tool_type:
+  text: "Type text"
+tool_clear:
+  text: "Clear field"
+tool_ezer_status:
+  text: "Look at Ezer’s state"
+tool_ezer_open_screen:
+  text: "Open an Ezer page"
+tool_ezer_open_file:
+  text: "Open a file"
+tool_ezer_notify:
+  text: "Send a notification"
+tool_ezer_copy:
+  text: "Copy text"
+tool_ezer_open_in_browser:
+  text: "Open in your browser"
+tool_ezer_search_in_browser:
+  text: "Search in your browser"
+tool_ezer_sites:
+  text: "Check site sign-ins"
+tool_ezer_user_page:
+  text: "Check the page you’re viewing"
+tool_ezer_login_site:
+  text: "Sign in to a site"
+tool_ezer_confirm_login:
+  text: "Confirm sign-in"
+tool_ezer_favorites:
+  text: "Frequently used sites"
+tool_channel_owner:
+  text: "Send to my chat"
+tool_phone_data_read:
+  text: "Read phone data"
+tool_phone_data_write:
+  text: "Change phone data"
+tool_sms_send:
+  text: "Send text message"
+tool_take_user_app:
+  text: "Take over the app on your screen"
+tool_present_to_user:
+  text: "Put the app back on your screen"
+tool_open_link:
+  text: "Open link"
+tool_spawn_agent:
+  text: "Start a subtask to research"
+tool_schedule_task:
+  text: "Manage scheduled tasks"
+tool_profile_edit:
+  text: "Edit “About you”"
+tool_do_each:
+  text: "Repeat for each item"
+tool_history_read:
+  text: "Look back at this conversation"
+tool_notices_read:
+  text: "Read notifications"
+tool_view_user_screen:
+  text: "Look at the screen you sent"
+tool_view_past_screens:
+  text: "Look back at earlier screens"
+tool_describe_screen:
+  text: "Read screen from image"
+tool_find_visually:
+  text: "Find on screen from image"
+tool_web_script:
+  text: "Run page script"
+tool_web_interact:
+  text: "Mouse or keyboard action"
+tool_task_memory_search:
+  text: "Search past tasks"
+tool_task_memory_timeline:
+  text: "Read a past task’s steps"
+tool_task_memory_step:
+  text: "Read a step of a past task"
+tool_update_directory_description:
+  text: "Update folder description"
+viewer_no_open_app:
+  text: "No app can open this file"
+viewer_no_share_app:
+  text: "No app can share this file"
+kept_closed_note:
+  text: "Background page closed ({reason})"
+  args: { reason: text }
+kept_closed_plain:
+  text: "Background page closed"
+kept_reason_expired:
+  text: "time is up"
+kept_reason_memory:
+  text: "reclaimed by the system for memory"
+kept_reason_crashed:
+  text: "the page crashed"
+kept_reason_user:
+  text: "you closed it"
+kept_reason_replaced:
+  text: "another page was kept"
+kept_reason_app_exit:
+  text: "Ezer quit"
+kept_hm:
+  text: "{hours} h {minutes} min"
+  args: { hours: number, minutes: number }
+kept_h:
+  text: "{hours} h"
+  args: { hours: number }
+kept_m:
+  text: "{minutes} min"
+  args: { minutes: number }
+web_search_action:
+  text: "Search the web"

@@ -1,14 +1,7 @@
 package com.shlok.ezer.settings.ui.models
 
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.device.R as DeviceR
-import com.shlok.ezer.data.R as DataR
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.core.model.oauth.AccountSignInException
 import com.shlok.ezer.core.model.oauth.AccountSignInFailure
-import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.i18n.trPlural
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -29,242 +22,248 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.voice.SpeechChoice
 import com.shlok.ezer.voice.SpeechOptions
 import com.shlok.ezer.voice.model.VoiceModelRef
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.settings
 
 object ModelsCopy {
-    val TITLE: String get() = tr(R.string.settings_model)
-    val LEAD: String get() = tr(R.string.models_lead)
-    val ROLES: String get() = tr(R.string.models_roles)
-    val PROVIDERS: String get() = tr(R.string.models_providers)
-    val ADD_PROVIDER: String get() = tr(R.string.models_add_provider)
-    val KEY_NOTE: String get() = tr(R.string.models_key_note)
-    val UNSET: String get() = tr(DesignR.string.settings_not_set)
-    val MAIN_ADD_FIRST: String get() = tr(R.string.models_main_add_first)
-    val MAIN_PICK: String get() = tr(R.string.models_main_pick)
-    val SAME_AS_MAIN: String get() = tr(R.string.models_same_as_main)
-    val MAIN_NOT_PICKED: String get() = tr(R.string.models_main_not_picked)
-    val OFF: String get() = tr(DesignR.string.models_off)
-    val OFF_NOTE: String get() = tr(R.string.models_off_note)
-    val VISION_SAME_NOTE: String get() = tr(R.string.models_vision_same_note)
-    val LIGHT_SAME_NOTE: String get() = tr(R.string.models_light_same_note)
-    val PICK_FROM: String get() = tr(R.string.models_pick_from)
-    val FILTER_HINT: String get() = tr(R.string.models_filter_hint)
-    val NO_MATCH: String get() = tr(R.string.models_no_match)
-    val MODEL_NAME: String get() = tr(R.string.models_model_name)
-    val USE: String get() = tr(R.string.models_use)
-    val ROLE_EMPTY: String get() = tr(R.string.models_role_empty)
-    val PICKER_NOTE: String get() = tr(R.string.models_picker_note)
-    val LISTING: String get() = tr(R.string.models_listing)
-    val CONNECTION: String get() = tr(R.string.models_connection)
-    val STATUS: String get() = tr(R.string.models_status)
-    val CONNECTED: String get() = tr(DeviceR.string.phone_connected)
-    val LIST_FAILED: String get() = tr(R.string.models_list_failed)
-    val KIND: String get() = tr(R.string.model_kind)
-    val BASE_URL: String get() = tr(R.string.models_url)
+    val TITLE: String get() = S.settings.model
+    val LEAD: String get() = S.settings.modelsLead
+    val ROLES: String get() = S.settings.modelsRoles
+    val PROVIDERS: String get() = S.settings.modelsProviders
+    val ADD_PROVIDER: String get() = S.settings.modelsAddProvider
+    val KEY_NOTE: String get() = S.settings.modelsKeyNote
+    val UNSET: String get() = S.design.settingsNotSet
+    val MAIN_ADD_FIRST: String get() = S.settings.modelsMainAddFirst
+    val MAIN_PICK: String get() = S.settings.modelsMainPick
+    val SAME_AS_MAIN: String get() = S.settings.modelsSameAsMain
+    val MAIN_NOT_PICKED: String get() = S.settings.modelsMainNotPicked
+    val OFF: String get() = S.design.modelsOff
+    val OFF_NOTE: String get() = S.settings.modelsOffNote
+    val VISION_SAME_NOTE: String get() = S.settings.modelsVisionSameNote
+    val LIGHT_SAME_NOTE: String get() = S.settings.modelsLightSameNote
+    val PICK_FROM: String get() = S.settings.modelsPickFrom
+    val FILTER_HINT: String get() = S.settings.modelsFilterHint
+    val NO_MATCH: String get() = S.settings.modelsNoMatch
+    val MODEL_NAME: String get() = S.settings.modelsModelName
+    val USE: String get() = S.settings.modelsUse
+    val ROLE_EMPTY: String get() = S.settings.modelsRoleEmpty
+    val PICKER_NOTE: String get() = S.settings.modelsPickerNote
+    val LISTING: String get() = S.settings.modelsListing
+    val CONNECTION: String get() = S.settings.modelsConnection
+    val STATUS: String get() = S.settings.modelsStatus
+    val CONNECTED: String get() = S.device.phoneConnected
+    val LIST_FAILED: String get() = S.settings.modelsListFailed
+    val KIND: String get() = S.settings.modelKind
+    val BASE_URL: String get() = S.settings.modelsUrl
     const val API_KEY = "API Key"
-    val CHANGE: String get() = tr(R.string.models_change)
-    val CHANGE_KEY: String get() = tr(R.string.models_change_key)
-    val SAVE: String get() = tr(DesignR.string.save)
-    val MODELS: String get() = tr(R.string.models_models)
-    val MODELS_NOTE: String get() = tr(R.string.models_models_note)
-    val NO_LIST_NOTE: String get() = tr(R.string.models_no_list_note)
-    val UNTESTED_NOTE: String get() = tr(R.string.models_untested_note)
-    val UNVERIFIED: String get() = tr(R.string.models_unverified)
-    val RETEST: String get() = tr(R.string.models_retest)
-    val SEES_IMAGES: String get() = tr(R.string.models_sees_images)
+    val CHANGE: String get() = S.settings.modelsChange
+    val CHANGE_KEY: String get() = S.settings.modelsChangeKey
+    val SAVE: String get() = S.design.save
+    val MODELS: String get() = S.settings.modelsModels
+    val MODELS_NOTE: String get() = S.settings.modelsModelsNote
+    val NO_LIST_NOTE: String get() = S.settings.modelsNoListNote
+    val UNTESTED_NOTE: String get() = S.settings.modelsUntestedNote
+    val UNVERIFIED: String get() = S.settings.modelsUnverified
+    val RETEST: String get() = S.settings.modelsRetest
+    val SEES_IMAGES: String get() = S.settings.modelsSeesImages
 
-    val GROUPS: String get() = tr(R.string.models_groups)
-    val NEW_GROUP: String get() = tr(R.string.models_group_new)
-    val GROUP_NAME: String get() = tr(R.string.models_group_name)
-    val GROUP_NAME_HINT: String get() = tr(R.string.models_group_name_hint)
-    val GROUP_STRATEGY: String get() = tr(R.string.models_group_strategy)
-    val GROUP_STICKY: String get() = tr(R.string.models_group_sticky)
-    val GROUP_STICKY_NOTE: String get() = tr(R.string.models_group_sticky_note)
-    val GROUP_MEMBERS: String get() = tr(R.string.models_group_members)
-    val GROUP_NO_MEMBERS: String get() = tr(R.string.models_group_no_members)
-    val GROUP_ALL_MEMBERS_ADDED: String get() = tr(R.string.models_group_all_members_added)
-    val GROUP_UP: String get() = tr(R.string.models_group_up)
-    val GROUP_DOWN: String get() = tr(R.string.models_group_down)
-    val GROUP_REMOVE: String get() = tr(R.string.models_group_remove)
-    val GROUP_CONTEXT: String get() = tr(R.string.models_group_member_context)
-    val GROUP_ADD_MEMBER: String get() = tr(R.string.models_group_add_member)
-    val GROUP_MAIN_NEEDS_TOOLS: String get() = tr(R.string.models_group_main_needs_tools)
-    val GROUP_VISION_NEEDS_EYES: String get() = tr(R.string.models_group_vision_needs_eyes)
-    val GROUP_PRIVACY: String get() = tr(R.string.models_group_privacy)
-    val GROUP_SAVE_FAILED: String get() = tr(R.string.models_group_save_failed)
-    val GROUP_DELETE: String get() = tr(R.string.models_group_delete)
-    val GROUP_DELETE_BODY: String get() = tr(R.string.models_group_delete_body)
-    val CANCEL: String get() = tr(DesignR.string.cancel)
-    val ADD: String get() = tr(R.string.models_group_add)
-    val groupLead: String get() = tr(R.string.models_group_lead)
-    val groupEmpty: String get() = tr(R.string.models_group_empty)
-    val groupFooter: String get() = tr(R.string.models_group_footer)
+    val GROUPS: String get() = S.settings.modelsGroups
+    val NEW_GROUP: String get() = S.settings.modelsGroupNew
+    val GROUP_NAME: String get() = S.settings.modelsGroupName
+    val GROUP_NAME_HINT: String get() = S.settings.modelsGroupNameHint
+    val GROUP_STRATEGY: String get() = S.settings.modelsGroupStrategy
+    val GROUP_STICKY: String get() = S.settings.modelsGroupSticky
+    val GROUP_STICKY_NOTE: String get() = S.settings.modelsGroupStickyNote
+    val GROUP_MEMBERS: String get() = S.settings.modelsGroupMembers
+    val GROUP_NO_MEMBERS: String get() = S.settings.modelsGroupNoMembers
+    val GROUP_ALL_MEMBERS_ADDED: String get() = S.settings.modelsGroupAllMembersAdded
+    val GROUP_UP: String get() = S.settings.modelsGroupUp
+    val GROUP_DOWN: String get() = S.settings.modelsGroupDown
+    val GROUP_REMOVE: String get() = S.settings.modelsGroupRemove
+    val GROUP_CONTEXT: String get() = S.settings.modelsGroupMemberContext
+    val GROUP_ADD_MEMBER: String get() = S.settings.modelsGroupAddMember
+    val GROUP_MAIN_NEEDS_TOOLS: String get() = S.settings.modelsGroupMainNeedsTools
+    val GROUP_VISION_NEEDS_EYES: String get() = S.settings.modelsGroupVisionNeedsEyes
+    val GROUP_PRIVACY: String get() = S.settings.modelsGroupPrivacy
+    val GROUP_SAVE_FAILED: String get() = S.settings.modelsGroupSaveFailed
+    val GROUP_DELETE: String get() = S.settings.modelsGroupDelete
+    val GROUP_DELETE_BODY: String get() = S.settings.modelsGroupDeleteBody
+    val CANCEL: String get() = S.design.cancel
+    val ADD: String get() = S.settings.modelsGroupAdd
+    val groupLead: String get() = S.settings.modelsGroupLead
+    val groupEmpty: String get() = S.settings.modelsGroupEmpty
+    val groupFooter: String get() = S.settings.modelsGroupFooter
 
-    fun groupCount(n: Int): String = tr(R.string.models_group_member_count, n)
-    fun groupDeleteTitle(name: String): String = tr(R.string.models_group_delete_title, name)
-    fun editGroup(name: String): String = tr(R.string.models_group_edit, name)
-    fun groupPriority(n: Int): String = tr(R.string.models_group_priority, n)
+    fun groupCount(n: Int): String = S.settings.modelsGroupMemberCount(count = n)
+    fun groupDeleteTitle(name: String): String = S.settings.modelsGroupDeleteTitle(group = name)
+    fun editGroup(name: String): String = S.settings.modelsGroupEdit(group = name)
+    fun groupPriority(n: Int): String = S.settings.modelsGroupPriority(number = n)
 
     fun groupRoles(roles: RoleChoices, groupId: String): String {
         val used = ModelRole.entries.filter { roles.resolveGroup(it) == groupId }.map { roleLabel(it) }
-        return if (used.isEmpty()) "" else tr(R.string.models_group_used_by, used.joinToString(tr(DataR.string.list_sep)))
+        return if (used.isEmpty()) "" else S.settings.modelsGroupUsedBy(roles = used.joinToString(S.data.listSep))
     }
 
-    fun strategyTitle(s: GroupStrategy): String = tr(when (s) {
-        GroupStrategy.Failover -> R.string.models_group_strategy_failover
-        GroupStrategy.Weighted -> R.string.models_group_strategy_weighted
-        GroupStrategy.LeastLatency -> R.string.models_group_strategy_latency
-        GroupStrategy.CostFirst -> R.string.models_group_strategy_cost
+    fun strategyTitle(s: GroupStrategy): String = (when (s) {
+        GroupStrategy.Failover -> S.settings.modelsGroupStrategyFailover
+        GroupStrategy.Weighted -> S.settings.modelsGroupStrategyWeighted
+        GroupStrategy.LeastLatency -> S.settings.modelsGroupStrategyLatency
+        GroupStrategy.CostFirst -> S.settings.modelsGroupStrategyCost
     })
 
-    fun strategyNote(s: GroupStrategy): String = tr(when (s) {
-        GroupStrategy.Failover -> R.string.models_group_strategy_failover_note
-        GroupStrategy.Weighted -> R.string.models_group_strategy_weighted_note
-        GroupStrategy.LeastLatency -> R.string.models_group_strategy_latency_note
-        GroupStrategy.CostFirst -> R.string.models_group_strategy_cost_note
+    fun strategyNote(s: GroupStrategy): String = (when (s) {
+        GroupStrategy.Failover -> S.settings.modelsGroupStrategyFailoverNote
+        GroupStrategy.Weighted -> S.settings.modelsGroupStrategyWeightedNote
+        GroupStrategy.LeastLatency -> S.settings.modelsGroupStrategyLatencyNote
+        GroupStrategy.CostFirst -> S.settings.modelsGroupStrategyCostNote
     })
 
     
-    fun seesNote(o: ModelOption, usedForVision: Boolean): String = tr(when {
-        o.visionByUser != null -> R.string.models_sees_note_user
-        usedForVision -> R.string.models_sees_note_vision
-        o.visionKnown -> R.string.models_sees_note_listed
-        else -> R.string.models_sees_note_unconfirmed
+    fun seesNote(o: ModelOption, usedForVision: Boolean): String = (when {
+        o.visionByUser != null -> S.settings.modelsSeesNoteUser
+        usedForVision -> S.settings.modelsSeesNoteVision
+        o.visionKnown -> S.settings.modelsSeesNoteListed
+        else -> S.settings.modelsSeesNoteUnconfirmed
     })
 
-    fun unverifiedNote(models: List<String>) = tr(R.string.models_unverified_note, models.joinToString(tr(DataR.string.list_sep)))
-    val NOT_LISTED: String get() = tr(R.string.models_not_listed)
-    val REFRESH: String get() = tr(DesignR.string.refresh)
-    val IN_USE: String get() = tr(R.string.models_in_use)
-    val DELETE: String get() = tr(R.string.models_delete)
-    val DELETE_CONFIRM: String get() = tr(PlatformR.string.confirm_delete)
-    val CHATGPT_TITLE: String get() = tr(R.string.chatgpt_use_plan_title)
-    val CHATGPT_BODY: String get() = tr(R.string.chatgpt_use_plan_body)
-    val CHATGPT_CONTINUE: String get() = tr(R.string.chatgpt_continue)
-    val CHATGPT_WAITING: String get() = tr(R.string.chatgpt_waiting)
-    val CHATGPT_WELCOME_TITLE: String get() = tr(R.string.chatgpt_welcome_title)
-    val CHATGPT_GOT_IT: String get() = tr(R.string.chatgpt_got_it)
-    val CHATGPT_ACCOUNT: String get() = tr(R.string.chatgpt_account)
-    val CHATGPT_SIGNED_IN: String get() = tr(R.string.chatgpt_signed_in)
-    val CHATGPT_SIGNED_OUT: String get() = tr(R.string.chatgpt_signed_out)
-    val CHATGPT_SIGN_OUT: String get() = tr(R.string.chatgpt_sign_out)
-    val CHATGPT_MANAGE_USAGE: String get() = tr(R.string.chatgpt_manage_usage)
-    val CHATGPT_PLAN_NOTE: String get() = tr(R.string.chatgpt_plan_note)
-    val CHATGPT_REVOKE_UNCONFIRMED: String get() = tr(R.string.chatgpt_revoke_unconfirmed)
+    fun unverifiedNote(models: List<String>) = S.settings.modelsUnverifiedNote(models = models.joinToString(S.data.listSep))
+    val NOT_LISTED: String get() = S.settings.modelsNotListed
+    val REFRESH: String get() = S.design.refresh
+    val IN_USE: String get() = S.settings.modelsInUse
+    val DELETE: String get() = S.settings.modelsDelete
+    val DELETE_CONFIRM: String get() = S.platform.confirmDelete
+    val CHATGPT_TITLE: String get() = S.settings.chatgptUsePlanTitle
+    val CHATGPT_BODY: String get() = S.settings.chatgptUsePlanBody
+    val CHATGPT_CONTINUE: String get() = S.settings.chatgptContinue
+    val CHATGPT_WAITING: String get() = S.settings.chatgptWaiting
+    val CHATGPT_WELCOME_TITLE: String get() = S.settings.chatgptWelcomeTitle
+    val CHATGPT_GOT_IT: String get() = S.settings.chatgptGotIt
+    val CHATGPT_ACCOUNT: String get() = S.settings.chatgptAccount
+    val CHATGPT_SIGNED_IN: String get() = S.settings.chatgptSignedIn
+    val CHATGPT_SIGNED_OUT: String get() = S.settings.chatgptSignedOut
+    val CHATGPT_SIGN_OUT: String get() = S.settings.chatgptSignOut
+    val CHATGPT_MANAGE_USAGE: String get() = S.settings.chatgptManageUsage
+    val CHATGPT_PLAN_NOTE: String get() = S.settings.chatgptPlanNote
+    val CHATGPT_REVOKE_UNCONFIRMED: String get() = S.settings.chatgptRevokeUnconfirmed
 
     
     fun chatGptFailure(reason: SignInFailure, code: String? = null): String = when (reason) {
-        SignInFailure.Denied -> tr(R.string.chatgpt_fail_denied)
-        SignInFailure.StateMismatch, SignInFailure.ClientMismatch -> tr(R.string.chatgpt_fail_mismatch)
-        SignInFailure.NoClientId -> tr(R.string.chatgpt_fail_no_client)
-        SignInFailure.TimedOut -> tr(R.string.chatgpt_fail_timed_out)
-        SignInFailure.Exchange -> tr(R.string.chatgpt_fail_exchange, code?.takeIf { it.isNotBlank() } ?: "unknown")
-        SignInFailure.CodeExpired -> tr(R.string.chatgpt_fail_code_expired)
-        SignInFailure.Region -> tr(R.string.chatgpt_fail_region)
-        SignInFailure.Blocked -> tr(R.string.chatgpt_fail_blocked)
-        SignInFailure.IdToken -> tr(R.string.chatgpt_fail_id_token)
-        SignInFailure.NoPlanScope -> tr(R.string.chatgpt_fail_no_plan)
-        SignInFailure.Network -> tr(R.string.chatgpt_fail_network)
+        SignInFailure.Denied -> S.settings.chatgptFailDenied
+        SignInFailure.StateMismatch, SignInFailure.ClientMismatch -> S.settings.chatgptFailMismatch
+        SignInFailure.NoClientId -> S.settings.chatgptFailNoClient
+        SignInFailure.TimedOut -> S.settings.chatgptFailTimedOut
+        SignInFailure.Exchange -> S.settings.chatgptFailExchange(code = code?.takeIf { it.isNotBlank() } ?: "unknown")
+        SignInFailure.CodeExpired -> S.settings.chatgptFailCodeExpired
+        SignInFailure.Region -> S.settings.chatgptFailRegion
+        SignInFailure.Blocked -> S.settings.chatgptFailBlocked
+        SignInFailure.IdToken -> S.settings.chatgptFailIdToken
+        SignInFailure.NoPlanScope -> S.settings.chatgptFailNoPlan
+        SignInFailure.Network -> S.settings.chatgptFailNetwork
     }
 
     
     fun listFailure(r: ModelListResult.Failed): String {
         val reason = when (r.reason) {
-            ListFailure.BadUrl -> tr(R.string.model_url_scheme)
-            ListFailure.Auth -> tr(R.string.model_list_fail_auth)
-            ListFailure.IllegalKey -> tr(R.string.model_key_illegal_chars)
-            ListFailure.Quota -> tr(R.string.model_list_fail_quota)
-            ListFailure.RateLimited -> tr(R.string.model_list_fail_rate_limited)
-            ListFailure.Network -> tr(R.string.model_list_fail_network)
-            ListFailure.ProxyUnreachable -> tr(R.string.net_proxy_unreachable)
-            ListFailure.ProxyAuth -> tr(R.string.net_proxy_auth_failed)
-            ListFailure.NotSupported -> tr(R.string.model_list_fail_not_supported)
-            ListFailure.Server -> tr(R.string.model_list_fail_server)
-            ListFailure.BadResponse -> tr(R.string.model_list_fail_bad_response)
+            ListFailure.BadUrl -> S.settings.modelUrlScheme
+            ListFailure.Auth -> S.settings.modelListFailAuth
+            ListFailure.IllegalKey -> S.settings.modelKeyIllegalChars
+            ListFailure.Quota -> S.settings.modelListFailQuota
+            ListFailure.RateLimited -> S.settings.modelListFailRateLimited
+            ListFailure.Network -> S.settings.modelListFailNetwork
+            ListFailure.ProxyUnreachable -> S.settings.netProxyUnreachable
+            ListFailure.ProxyAuth -> S.settings.netProxyAuthFailed
+            ListFailure.NotSupported -> S.settings.modelListFailNotSupported
+            ListFailure.Server -> S.settings.modelListFailServer
+            ListFailure.BadResponse -> S.settings.modelListFailBadResponse
             else -> r.reason.text
         }
         return if (r.detail.isEmpty()) reason else "$reason(${r.detail})"
     }
 
-    val SIGN_IN_RUNNING: String get() = tr(R.string.signin_running)
-    val SIGN_IN_USE_KEY: String get() = tr(R.string.signin_use_key)
-    val SIGN_IN_BUSY: String get() = tr(R.string.signin_busy)
+    val SIGN_IN_RUNNING: String get() = S.settings.signinRunning
+    val SIGN_IN_USE_KEY: String get() = S.settings.signinUseKey
+    val SIGN_IN_BUSY: String get() = S.settings.signinBusy
 
     
     fun providerName(p: Provider): String = providerLabel(p)
-    val XAI_CODE_TITLE: String get() = tr(R.string.signin_xai_code_title)
-    val XAI_CODE_BODY: String get() = tr(R.string.signin_xai_code_body)
-    val XAI_CODE_COPY_REOPEN: String get() = tr(R.string.signin_xai_code_copy_reopen)
-    val XAI_CODE_WAITING: String get() = tr(R.string.signin_xai_code_waiting)
-    val XAI_403_NOTE: String get() = tr(R.string.signin_xai_403_note)
-    val XAI_403_LINK: String get() = tr(R.string.signin_xai_403_link)
-    val SET_MAIN: String get() = tr(R.string.signin_set_main)
-    val SET_MAIN_NOTE: String get() = tr(R.string.signin_set_main_note)
-    val SIGN_OUT_NOTE: String get() = tr(R.string.signin_sign_out_note)
+    val XAI_CODE_TITLE: String get() = S.settings.signinXaiCodeTitle
+    val XAI_CODE_BODY: String get() = S.settings.signinXaiCodeBody
+    val XAI_CODE_COPY_REOPEN: String get() = S.settings.signinXaiCodeCopyReopen
+    val XAI_CODE_WAITING: String get() = S.settings.signinXaiCodeWaiting
+    val XAI_403_NOTE: String get() = S.settings.signinXai403Note
+    val XAI_403_LINK: String get() = S.settings.signinXai403Link
+    val SET_MAIN: String get() = S.settings.signinSetMain
+    val SET_MAIN_NOTE: String get() = S.settings.signinSetMainNote
+    val SIGN_OUT_NOTE: String get() = S.settings.signinSignOutNote
     
     const val ACCOUNT_MANAGE_URL = "https://accounts.x.ai"
 
-    fun codeValid(minutes: Int) = tr(R.string.signin_xai_code_valid, minutes)
+    fun codeValid(minutes: Int) = S.settings.signinXaiCodeValid(minutes = minutes)
 
     
     fun signInRowLine(kind: SignInKind) = when (kind) {
-        SignInKind.ChatGpt -> tr(R.string.signin_row_chatgpt)
-        SignInKind.Xai -> tr(R.string.signin_row_xai)
-        SignInKind.OpenRouter -> tr(R.string.signin_row_openrouter)
+        SignInKind.ChatGpt -> S.settings.signinRowChatgpt
+        SignInKind.Xai -> S.settings.signinRowXai
+        SignInKind.OpenRouter -> S.settings.signinRowOpenrouter
     }
 
     fun signInTitle(kind: SignInKind) = when (kind) {
         SignInKind.ChatGpt -> CHATGPT_TITLE
-        SignInKind.Xai -> tr(R.string.signin_xai_title)
-        SignInKind.OpenRouter -> tr(R.string.signin_openrouter_title)
+        SignInKind.Xai -> S.settings.signinXaiTitle
+        SignInKind.OpenRouter -> S.settings.signinOpenrouterTitle
     }
 
     fun signInBody(kind: SignInKind) = when (kind) {
         SignInKind.ChatGpt -> CHATGPT_BODY
-        SignInKind.Xai -> tr(R.string.signin_xai_body)
-        SignInKind.OpenRouter -> tr(R.string.signin_openrouter_body)
+        SignInKind.Xai -> S.settings.signinXaiBody
+        SignInKind.OpenRouter -> S.settings.signinOpenrouterBody
     }
 
     
-    fun signInRisk(kind: SignInKind): String? = if (kind == SignInKind.Xai) tr(R.string.signin_xai_risk) else null
+    fun signInRisk(kind: SignInKind): String? = if (kind == SignInKind.Xai) S.settings.signinXaiRisk else null
 
     
     fun signInInfo(kind: SignInKind): String? = when (kind) {
         SignInKind.ChatGpt -> null
-        SignInKind.Xai -> tr(R.string.signin_stored_note)
-        SignInKind.OpenRouter -> tr(R.string.signin_openrouter_note)
+        SignInKind.Xai -> S.settings.signinStoredNote
+        SignInKind.OpenRouter -> S.settings.signinOpenrouterNote
     }
 
     fun signInStart(kind: SignInKind) = when (kind) {
         SignInKind.ChatGpt -> CHATGPT_CONTINUE
-        SignInKind.Xai -> tr(R.string.signin_continue)
-        SignInKind.OpenRouter -> tr(R.string.signin_openrouter_authorize)
+        SignInKind.Xai -> S.settings.signinContinue
+        SignInKind.OpenRouter -> S.settings.signinOpenrouterAuthorize
     }
 
     fun signInWaiting(kind: SignInKind) = when (kind) {
         SignInKind.ChatGpt -> CHATGPT_WAITING
-        SignInKind.Xai -> tr(R.string.signin_xai_starting)
-        SignInKind.OpenRouter -> tr(R.string.signin_openrouter_waiting)
+        SignInKind.Xai -> S.settings.signinXaiStarting
+        SignInKind.OpenRouter -> S.settings.signinOpenrouterWaiting
     }
 
     fun accountManage(kind: SignInKind) = when (kind) {
-        SignInKind.OpenRouter -> tr(R.string.signin_openrouter_manage)
-        else -> tr(R.string.account_manage_xai)
+        SignInKind.OpenRouter -> S.settings.signinOpenrouterManage
+        else -> S.settings.accountManageXai
     }
 
     
     fun accountNote(kind: SignInKind, signedIn: Boolean) = when (kind) {
-        SignInKind.OpenRouter -> tr(if (signedIn) R.string.signin_openrouter_signed_in_note else R.string.signin_openrouter_signed_out_note)
-        else -> tr(if (signedIn) R.string.account_signed_in_note_xai else R.string.account_signed_out_note)
+        SignInKind.OpenRouter -> (if (signedIn) S.settings.signinOpenrouterSignedInNote else S.settings.signinOpenrouterSignedOutNote)
+        else -> (if (signedIn) S.settings.accountSignedInNoteXai else S.settings.accountSignedOutNote)
     }
 
     fun accountFailure(e: AccountSignInException): String = when (e.reason) {
-        AccountSignInFailure.Denied -> tr(R.string.account_fail_denied)
-        AccountSignInFailure.Expired -> tr(R.string.account_fail_expired)
-        AccountSignInFailure.TimedOut -> tr(R.string.account_fail_timed_out)
-        AccountSignInFailure.Rejected -> tr(R.string.account_fail_rejected, e.code ?: "unknown")
-        AccountSignInFailure.NoSubscription -> tr(R.string.account_fail_no_sub)
-        AccountSignInFailure.Network -> tr(R.string.account_fail_network)
-        AccountSignInFailure.BadIssuer -> tr(R.string.account_fail_issuer)
+        AccountSignInFailure.Denied -> S.settings.accountFailDenied
+        AccountSignInFailure.Expired -> S.settings.accountFailExpired
+        AccountSignInFailure.TimedOut -> S.settings.accountFailTimedOut
+        AccountSignInFailure.Rejected -> S.settings.accountFailRejected(code = e.code ?: "unknown")
+        AccountSignInFailure.NoSubscription -> S.settings.accountFailNoSub
+        AccountSignInFailure.Network -> S.settings.accountFailNetwork
+        AccountSignInFailure.BadIssuer -> S.settings.accountFailIssuer
     }
 
     
@@ -275,25 +274,25 @@ object ModelsCopy {
     )
 
     fun roleName(role: ModelRole) = when (role) {
-        ModelRole.Main -> tr(R.string.role_main)
-        ModelRole.Vision -> tr(R.string.role_vision)
-        ModelRole.Light -> tr(R.string.role_light)
+        ModelRole.Main -> S.settings.roleMain
+        ModelRole.Vision -> S.settings.roleVision
+        ModelRole.Light -> S.settings.roleLight
     }
 
     
     fun roleWhat(role: ModelRole) = when (role) {
-        ModelRole.Main -> tr(R.string.role_main_what)
-        ModelRole.Vision -> tr(R.string.role_vision_what)
-        ModelRole.Light -> tr(R.string.role_light_what)
+        ModelRole.Main -> S.settings.roleMainWhat
+        ModelRole.Vision -> S.settings.roleVisionWhat
+        ModelRole.Light -> S.settings.roleLightWhat
     }
 
     fun roleLabel(role: ModelRole) = roleName(role)
 
     
     fun roleHint(role: ModelRole) = when (role) {
-        ModelRole.Main -> tr(R.string.role_main_hint)
-        ModelRole.Vision -> tr(R.string.role_vision_hint)
-        ModelRole.Light -> tr(R.string.role_light_hint)
+        ModelRole.Main -> S.settings.roleMainHint
+        ModelRole.Vision -> S.settings.roleVisionHint
+        ModelRole.Light -> S.settings.roleLightHint
     }
 
     
@@ -307,16 +306,16 @@ object ModelsCopy {
 
     
     val FALLBACK_ICON: ImageVector get() = EzerIcons.Refresh
-    val FALLBACK_CLEAR: String get() = tr(R.string.main_fallback_clear)
+    val FALLBACK_CLEAR: String get() = S.settings.mainFallbackClear
 
-    fun fallbackLabel(role: ModelRole, slot: Int) = "${roleName(role)} ${tr(R.string.main_fallback_name, slot + 1)} · ${tr(R.string.main_fallback_what)}"
+    fun fallbackLabel(role: ModelRole, slot: Int) = "${roleName(role)} ${S.settings.mainFallbackName(number = slot + 1)} · ${S.settings.mainFallbackWhat}"
 
     fun fallbackLabel(slot: Int) = fallbackLabel(ModelRole.Main, slot)
 
     fun fallbackLine(ui: ModelSetupUi, role: ModelRole, slot: Int): RoleLine {
         val cfg = ui.roles.fallbacks(role).getOrNull(slot)?.let { id -> ui.configs.firstOrNull { it.id == id } }
         return if (cfg != null) RoleLine(cfg.model, ui.providerOf(cfg)?.let(::providerName) ?: cfg.name, isModel = true)
-        else RoleLine(UNSET, tr(R.string.main_fallback_pick), unset = true)
+        else RoleLine(UNSET, S.settings.mainFallbackPick, unset = true)
     }
 
     fun fallbackLine(ui: ModelSetupUi, slot: Int): RoleLine = fallbackLine(ui, ModelRole.Main, slot)
@@ -329,7 +328,7 @@ object ModelsCopy {
             val provider = providers.firstOrNull { it.id == choice.providerId }
             if (provider != null) return RoleLine(choice.model, providerName(provider), isModel = true)
         }
-        return RoleLine(UNSET, tr(R.string.role_voice_what), unset = true)
+        return RoleLine(UNSET, S.settings.roleVoiceWhat, unset = true)
     }
 
     
@@ -371,31 +370,31 @@ object ModelsCopy {
         else -> LIGHT_SAME_NOTE
     }
 
-    fun roleNames(roles: List<ModelRole>) = roles.joinToString(tr(DataR.string.list_sep)) { roleName(it) }
+    fun roleNames(roles: List<ModelRole>) = roles.joinToString(S.data.listSep) { roleName(it) }
 
-    fun deleteTitle(name: String) = tr(R.string.models_delete_title, name)
+    fun deleteTitle(name: String) = S.settings.modelsDeleteTitle(provider = name)
 
     
     fun deleteBody(roles: List<ModelRole>, voiceModels: List<VoiceModelRef> = emptyList()) =
-        tr(R.string.models_delete_body) +
-            if (roles.isEmpty()) tr(R.string.models_delete_unused) else tr(R.string.models_delete_used, roleNames(roles)) +
-            if (voiceModels.isEmpty()) "" else tr(R.string.models_delete_voice, voiceModelNames(voiceModels))
+        S.settings.modelsDeleteBody +
+            if (roles.isEmpty()) S.settings.modelsDeleteUnused else S.settings.modelsDeleteUsed(roles = roleNames(roles)) +
+            if (voiceModels.isEmpty()) "" else S.settings.modelsDeleteVoice(models = voiceModelNames(voiceModels))
 
     private fun voiceModelNames(refs: List<VoiceModelRef>) =
-        refs.map { it.modelId }.distinct().joinToString(tr(DataR.string.list_sep))
+        refs.map { it.modelId }.distinct().joinToString(S.data.listSep)
 
-    fun more(n: Int) = trPlural(R.plurals.models_more, n)
+    fun more(n: Int) = S.settings.modelsMore(count = n)
 
-    fun viewAll(n: Int) = trPlural(R.plurals.models_view_all, n)
+    fun viewAll(n: Int) = S.settings.modelsViewAll(count = n)
 
-    fun allModelsTitle(name: String) = tr(R.string.models_all_title, name)
+    fun allModelsTitle(name: String) = S.settings.modelsAllTitle(provider = name)
 
-    fun allModelsNote(n: Int) = trPlural(R.plurals.models_all_note, n)
+    fun allModelsNote(n: Int) = S.settings.modelsAllNote(count = n)
 
-    fun useAsSubtitle(name: String) = tr(R.string.models_use_as, name)
+    fun useAsSubtitle(name: String) = S.settings.modelsUseAs(model = name)
 
     fun kindLabel(kind: ProviderConfig.Kind) = when (kind) {
-        ProviderConfig.Kind.OpenAiCompat -> tr(R.string.models_openai_compat)
+        ProviderConfig.Kind.OpenAiCompat -> S.settings.modelsOpenaiCompat
         ProviderConfig.Kind.Anthropic -> "Anthropic"
         ProviderConfig.Kind.Gemini -> "Gemini"
         ProviderConfig.Kind.OpenAiResponses -> "OpenAI Responses"
@@ -410,13 +409,13 @@ object ModelsCopy {
         val models = p.models
         return when {
             models == null -> null
-            models.isEmpty() -> tr(R.string.models_no_list)
-            else -> trPlural(R.plurals.models_count, models.count { it.usable })
+            models.isEmpty() -> S.settings.modelsNoList
+            else -> S.settings.modelsCount(count = models.count { it.usable })
         }
     }
 
     
     fun providerLine(p: Provider, state: ListState?, roles: List<ModelRole>): String =
         if (state is ListState.Failed) LIST_FAILED
-        else listOfNotNull(CONNECTED, modelCount(p), roles.takeIf { it.isNotEmpty() }?.let { tr(R.string.models_used_by, roleNames(it)) }).joinToString(" · ")
+        else listOfNotNull(CONNECTED, modelCount(p), roles.takeIf { it.isNotEmpty() }?.let { S.settings.modelsUsedBy(roles = roleNames(it)) }).joinToString(" · ")
 }

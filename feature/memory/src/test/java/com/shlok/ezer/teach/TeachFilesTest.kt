@@ -1,5 +1,6 @@
 package com.shlok.ezer.teach
 
+import com.shlok.ezer.strings.allEnglishTexts
 import com.shlok.ezer.core.learn.knowledge.GuideCatalog
 import com.shlok.ezer.core.learn.knowledge.GuideView
 import com.shlok.ezer.core.learn.skills.SkillStatus
@@ -12,7 +13,6 @@ import com.shlok.ezer.core.learn.teach.TeachRoute
 import com.shlok.ezer.core.learn.teach.TeachSession
 import com.shlok.ezer.core.learn.teach.TeachSkill
 import com.shlok.ezer.core.learn.teach.TeachTrace
-import com.shlok.ezer.i18n.ResFileTexts
 import com.shlok.ezer.memory.PersonalSkillFiles
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -24,7 +24,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
-import java.util.Locale
 
 class TeachFilesTest {
     @get:Rule val tmp = TemporaryFolder()
@@ -86,7 +85,7 @@ class TeachFilesTest {
     }
 
     @Test fun disclosureSaysARedactedSummaryMayBeUploaded() {
-        val en = ResFileTexts.english.strings.getValue("teach_disclosure")
+        val en = allEnglishTexts.getValue("memory.teach_disclosure")
         assertTrue(en.contains("sends a redacted summary"))
         assertTrue(en.contains("to that model"))
         assertTrue(en.contains("nothing is uploaded"))

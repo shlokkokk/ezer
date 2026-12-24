@@ -4,10 +4,10 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import com.shlok.ezer.design.R
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.platform.InAppLinks
 import com.shlok.ezer.ui.components.showNotice
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
 
 fun openInBrowser(context: Context, url: String) {
     val web = url.startsWith("https://", ignoreCase = true) || url.startsWith("http://", ignoreCase = true)
@@ -20,6 +20,6 @@ fun openInSystemBrowser(context: Context, url: String) {
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
     } catch (e: ActivityNotFoundException) {
-        context.showNotice(tr(R.string.about_no_browser))
+        context.showNotice(S.design.aboutNoBrowser)
     }
 }

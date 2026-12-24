@@ -1,7 +1,7 @@
 package com.shlok.ezer.cap.sandbox
 
 import org.junit.Rule
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.workspace.SandboxTree
 import com.shlok.ezer.core.cap.sandbox.SandboxStatus
 import kotlinx.coroutines.runBlocking
@@ -13,7 +13,7 @@ import java.io.File
 import java.nio.file.Files
 
 class SkillsSyncTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private val tmp: File = Files.createTempDirectory("skills-sync").toFile()
     private val dirs = SandboxDirs(File(tmp, "files/sandbox"), File(tmp, "cache"), File(tmp, "lib"), JVM_GATE, SandboxTree())

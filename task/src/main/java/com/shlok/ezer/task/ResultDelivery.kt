@@ -1,14 +1,13 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.task.R
 import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.run.Channel
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.DeliveryState
 import com.shlok.ezer.core.run.Outbox
-import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.i18n.trPlural
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
 
 /** Text and exported images have independent receipts; an uncertain image is never resent on recovery. */
 internal object ResultDelivery {
@@ -43,9 +42,9 @@ internal object ResultDelivery {
             val failedImages = states.drop(1).count { it == DeliveryState.Failed }
             val textDelivered = states.first() == DeliveryState.Delivered
             val message = if (failed && textDelivered && failedImages > 0) {
-                trPlural(R.plurals.recover_images_failed, failedImages)
+                S.taskEngine.recoverImagesFailed(count = failedImages)
             } else {
-                tr(if (failed) R.string.recover_delivery_failed else R.string.recover_maybe_delivered)
+                (if (failed) S.taskEngine.recoverDeliveryFailed else S.taskEngine.recoverMaybeDelivered)
             }
             outbox.deliver(channel, peer, Delivery.Notice(notice, peer.threadId, message))
         }

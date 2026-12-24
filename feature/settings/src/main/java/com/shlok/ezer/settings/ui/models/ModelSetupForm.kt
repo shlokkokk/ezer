@@ -1,10 +1,6 @@
 package com.shlok.ezer.settings.ui.models
 
 import android.net.Uri
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.i18n.tr
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +49,9 @@ import com.shlok.ezer.ui.components.SelectChip
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.settings
 import com.shlok.ezer.ui.openInSystemBrowser
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -74,10 +73,10 @@ internal fun KindRow(f: AddForm, setKind: (ProviderConfig.Kind) -> Unit) {
 internal fun AccountIdField(f: AddForm, setAccountId: (String) -> Unit) {
     val c = EzerTheme.colors
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 10.dp, bottom = 4.dp)) {
-        Text(stringResource(R.string.model_setup_account_id), style = EzerType.Body, color = c.ink, modifier = Modifier.padding(bottom = 6.dp))
+        Text(S.settings.modelSetupAccountId, style = EzerType.Body, color = c.ink, modifier = Modifier.padding(bottom = 6.dp))
         Box(Modifier.fillMaxWidth().background(c.fill, EzerShapes.Button).padding(horizontal = 14.dp, vertical = 12.dp)) {
             if (f.accountId.isEmpty()) {
-                Text(stringResource(R.string.model_setup_account_id_placeholder), style = EzerType.Body, color = c.ink3)
+                Text(S.settings.modelSetupAccountIdPlaceholder, style = EzerType.Body, color = c.ink3)
             }
             androidx.compose.foundation.text.BasicTextField(
                 value = f.accountId,
@@ -115,7 +114,7 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
                 modifier = Modifier.weight(1f),
             )
             Text(
-                if (showKey) stringResource(DesignR.string.hide) else stringResource(DesignR.string.show),
+                if (showKey) S.design.hide else S.design.show,
                 Modifier.clickable { showKey = !showKey }.padding(start = 8.dp),
                 fontSize = 13.sp, color = c.ink,
             )
@@ -170,7 +169,7 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
                 style = EzerType.Caption, color = c.ink2,
             )
             f.apiKey.isNotBlank() -> Text(
-                stringResource(R.string.model_key_one_ready),
+                S.settings.modelKeyOneReady,
                 Modifier.padding(top = 6.dp),
                 style = EzerType.Caption, color = c.ok,
             )

@@ -1,6 +1,5 @@
 package com.shlok.ezer.capsule
 
-import com.shlok.ezer.design.R as DesignR
 import kotlinx.coroutines.delay
 
 import androidx.compose.runtime.produceState
@@ -8,8 +7,6 @@ import androidx.compose.runtime.produceState
 import com.shlok.ezer.i18n.KeptPageCopy
 
 import com.shlok.ezer.feature.capsule.R
-import com.shlok.ezer.task.R as TaskR
-import com.shlok.ezer.i18n.tr
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -75,6 +72,10 @@ import com.shlok.ezer.ui.components.EzerLogo
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.capsule
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.taskEngine
 
 @Composable
 internal fun CardFrame(height: Dp, fixed: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
@@ -109,7 +110,7 @@ internal fun IdleHeader(card: CardView.Chat, actions: CardActions, handle: Modif
         EzerLogo(28.dp, corner = 14.dp, defaultRes = R.drawable.ezer_capsule_bot)
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                if (continuing) tr(R.string.card_continuing, cardTitle(card.title)) else CardCopy.NEW_CHAT,
+                if (continuing) S.capsule.cardContinuing(title = cardTitle(card.title)) else CardCopy.NEW_CHAT,
                 Modifier.weight(1f, fill = false), style = Title, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             if (card.conversationId != null) {
@@ -140,12 +141,12 @@ internal fun SavedCard(
     CardFrame(height, fixed = false) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             EzerLogo(28.dp, corner = 14.dp, defaultRes = R.drawable.ezer_capsule_bot)
-            Text(tr(DesignR.string.recommendations_title), Modifier.weight(1f), style = Title, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(S.design.recommendationsTitle, Modifier.weight(1f), style = Title, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             IconButton(EzerIcons.Close, CardCopy.COLLAPSE, onClose)
         }
         if (tasks.isEmpty()) {
-            Text(tr(R.string.capsule_arc_saved_empty), Modifier.padding(top = 10.dp), style = Body, color = c.ink2)
-            Box(Modifier.padding(top = 12.dp).testTag("capsule-saved-add")) { Action(tr(R.string.capsule_arc_saved_add), ButtonKind.Tonal, onManage) }
+            Text(S.capsule.arcSavedEmpty, Modifier.padding(top = 10.dp), style = Body, color = c.ink2)
+            Box(Modifier.padding(top = 12.dp).testTag("capsule-saved-add")) { Action(S.capsule.arcSavedAdd, ButtonKind.Tonal, onManage) }
         } else Column(Modifier.testTag("capsule-saved").padding(top = 6.dp).weight(1f, fill = false).verticalScroll(rememberScrollState())) {
             tasks.forEachIndexed { i, task ->
                 if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(c.hair))
@@ -157,7 +158,7 @@ internal fun SavedCard(
                 ) {
                     Text(task.title, Modifier.weight(1f), style = Body, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        tr(if (fill) R.string.capsule_arc_saved_fill else R.string.capsule_arc_saved_send),
+                        if (fill) S.capsule.arcSavedFill else S.capsule.arcSavedSend,
                         style = Sub, color = if (fill) c.accent else c.ink3, maxLines = 1,
                     )
                 }
@@ -194,7 +195,7 @@ internal fun FillCard(
                 )
             }
             if (fill.tooMany) Text(
-                tr(DesignR.string.task_fields_too_many, TaskTemplate.MAX_FIELDS), Modifier.padding(top = 8.dp), style = Sub, color = c.bad,
+                S.design.taskFieldsTooMany(most = TaskTemplate.MAX_FIELDS), Modifier.padding(top = 8.dp), style = Sub, color = c.bad,
             )
         }
         EzerButton(
@@ -270,7 +271,7 @@ internal fun KeptCard(card: CardView.Kept, preview: Bitmap?, actions: CardAction
         }
     }
     CardFrame(height, fixed = false) {
-        Header(tr(R.string.kept_card_title), tr(R.string.kept_card_left, KeptPageCopy.duration(p.closesAt - now)), actions, handle)
+        Header(S.capsule.keptCardTitle, S.capsule.keptCardLeft(time = KeptPageCopy.duration(p.closesAt - now)), actions, handle)
         Column(Modifier.padding(top = 10.dp).weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (preview != null) {
                 val image = remember(preview) { preview.asImageBitmap() }
@@ -278,25 +279,25 @@ internal fun KeptCard(card: CardView.Kept, preview: Bitmap?, actions: CardAction
                     Modifier.testTag("kept-live").fillMaxWidth().aspectRatio(ratio(preview)).clip(ScreenShape)
                         .border(1.dp, c.glassEdge, ScreenShape).background(Color.Black)
                         .clickable(role = Role.Image, onClickLabel = CardCopy.SCREEN) { actions.zoom(true) }
-                        .semantics { contentDescription = tr(R.string.kept_card_live) },
+                        .semantics { contentDescription = S.capsule.keptCardLive },
                 ) {
                     Image(image, null, Modifier.fillMaxWidth(), contentScale = ContentScale.FillWidth)
                 }
             }
             Text(p.host, style = Strong, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                listOf(tr(R.string.kept_card_from, cardTitle(p.goal)), tr(R.string.kept_card_live))
+                listOf(S.capsule.keptCardFrom(chat = cardTitle(p.goal)), S.capsule.keptCardLive)
                     .joinToString(" · "),
                 style = Sub, color = c.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
         }
         Row(Modifier.padding(top = 12.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.weight(1f).testTag("kept-open")) { Action(tr(TaskR.string.kept_open_chat), ButtonKind.Tonal) { actions.openEzer(p.conversationId) } }
+            Box(Modifier.weight(1f).testTag("kept-open")) { Action(S.taskEngine.keptOpenChat, ButtonKind.Tonal) { actions.openEzer(p.conversationId) } }
             Box(
                 Modifier.weight(1f).height(40.dp).testTag("kept-close").clip(EzerShapes.Pill).background(c.badSoft)
                     .clickable(role = Role.Button, onClick = actions::closeKeptPage),
                 contentAlignment = Alignment.Center,
-            ) { Text(tr(TaskR.string.kept_close), style = Strong, color = c.bad) }
+            ) { Text(S.taskEngine.keptClose, style = Strong, color = c.bad) }
         }
     }
 }

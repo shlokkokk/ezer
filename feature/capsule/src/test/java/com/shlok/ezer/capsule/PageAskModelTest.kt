@@ -2,7 +2,7 @@ package com.shlok.ezer.capsule
 
 import com.shlok.ezer.core.agent.GateReason
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.task.TaskGate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -12,7 +12,7 @@ import org.junit.Rule
 import org.junit.Test
 
 class PageAskModelTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private val running = TaskState.Running(1, "x")
     private val paused get() = TaskState.Held(TaskGate.paused(TaskGate.USER_ON_PAGE))

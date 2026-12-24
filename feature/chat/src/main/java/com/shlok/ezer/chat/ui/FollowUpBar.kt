@@ -1,6 +1,5 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -19,16 +18,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.contracts.QueuedFollowUp
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.chat
 
 @Composable
 fun FollowUpTray(
@@ -49,11 +48,11 @@ fun FollowUpTray(
         if (!active) {
             Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    tr(DesignR.string.follow_up_count, items.size) + " · " + tr(R.string.follow_up_idle_hint),
+                    S.design.followUpCount(count = items.size) + " · " + S.chat.followUpIdleHint,
                     Modifier.weight(1f), style = EzerType.Hint, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    tr(R.string.follow_up_start_now), Modifier.clip(EzerShapes.Pill)
+                    S.chat.followUpStartNow, Modifier.clip(EzerShapes.Pill)
                         .clickable(role = Role.Button, onClick = onStartNow).padding(horizontal = 8.dp, vertical = 4.dp),
                     style = EzerType.Hint, color = c.accent,
                 )
@@ -80,7 +79,7 @@ private fun PendingRow(
             Modifier.weight(1f, fill = false).testTag("follow-up-bubble")
                 .background(c.accent.copy(alpha = 0.14f), EzerShapes.UserBubble).clip(EzerShapes.UserBubble)
                 .combinedClickable(
-                    onLongClickLabel = stringResource(R.string.drawer_actions),
+                    onLongClickLabel = S.chat.drawerActions,
                     onLongClick = { onActions(item) },
                     onClick = {},
                 )

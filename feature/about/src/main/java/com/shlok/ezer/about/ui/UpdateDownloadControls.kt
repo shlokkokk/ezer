@@ -33,9 +33,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.about.R
 import com.shlok.ezer.about.ApkDownloadState
 import com.shlok.ezer.download.ApkRejected
 import com.shlok.ezer.download.DownloadPhase
@@ -48,6 +46,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.about
 
 @Composable
 internal fun UpdateDownloadControls(release: ReleaseInfo) {
@@ -57,7 +57,7 @@ internal fun UpdateDownloadControls(release: ReleaseInfo) {
     val scope = rememberCoroutineScope()
     var state by remember(release.apkUrl) { mutableStateOf(ApkDownloadState()) }
     var busy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<Int?>(null) }
+    var error by remember { mutableStateOf<(() -> String)?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
 
     fun run(action: suspend () -> Unit) {
@@ -72,12 +72,12 @@ internal fun UpdateDownloadControls(release: ReleaseInfo) {
             } catch (e: ApkRejected) {
                 automaticUpdates.dismiss(release)
                 error = when (e.reason) {
-                    ApkRejected.Reason.Corrupt -> R.string.about_update_bad_file
-                    ApkRejected.Reason.NotNewer -> R.string.about_update_not_newer
-                    ApkRejected.Reason.Signer -> R.string.about_update_bad_signer
+                    ApkRejected.Reason.Corrupt -> S.about::updateBadFile
+                    ApkRejected.Reason.NotNewer -> S.about::updateNotNewer
+                    ApkRejected.Reason.Signer -> S.about::updateBadSigner
                 }
             } catch (_: Exception) {
-                error = R.string.about_update_error
+                error = S.about::updateError
             } finally {
                 busy = false
                 refresh++
@@ -104,7 +104,7 @@ internal fun UpdateDownloadControls(release: ReleaseInfo) {
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            error = R.string.about_update_error
+            error = S.about::updateError
         }
     }
 
@@ -132,7 +132,7 @@ internal fun UpdateDownloadActions(
     state: ApkDownloadState,
     busy: Boolean,
     
-    error: Int?,
+    error: (() -> String)?,
     onDownload: () -> Unit,
     onInstall: () -> Unit,
     onCancel: () -> Unit,
@@ -148,31 +148,31 @@ internal fun UpdateDownloadActions(
         DownloadProgress(state.percent)
     } else {
         val text = when {
-            busy -> stringResource(R.string.about_update_working)
-            state.phase == DownloadPhase.Ready -> stringResource(R.string.about_update_install)
-            state.phase == DownloadPhase.Paused || state.phase == DownloadPhase.Failed -> stringResource(R.string.about_update_retry)
-            size != null && size > 0 -> stringResource(R.string.about_update_download_size, Formatter.formatShortFileSize(context, size))
-            else -> stringResource(R.string.about_update_download_in_app)
+            busy -> S.about.updateWorking
+            state.phase == DownloadPhase.Ready -> S.about.updateInstall
+            state.phase == DownloadPhase.Paused || state.phase == DownloadPhase.Failed -> S.about.updateRetry
+            size != null && size > 0 -> S.about.updateDownloadSize(size = Formatter.formatShortFileSize(context, size))
+            else -> S.about.updateDownloadInApp
         }
         EzerButton(text, if (state.phase == DownloadPhase.Ready) onInstall else onDownload,
             Modifier.fillMaxWidth().padding(top = 14.dp), enabled = !busy)
     }
     if (active) {
         Text(
-            stringResource(R.string.about_update_cancel),
+            S.about.updateCancel,
             Modifier.fillMaxWidth().padding(top = 6.dp).clip(EzerShapes.Tile)
                 .clickable(enabled = !busy, role = Role.Button, onClick = onCancel).padding(vertical = 8.dp),
             style = EzerType.Caption, color = EzerTheme.colors.ink3, textAlign = TextAlign.Center,
         )
     }
-    val note = error ?: when {
-        state.phase == DownloadPhase.Failed -> R.string.about_update_error
-        state.phase == DownloadPhase.Idle && autoOnWifi -> R.string.about_update_wifi_hint
-        state.phase == DownloadPhase.Ready -> R.string.about_update_install_hint
+    val note: (() -> String)? = error ?: when {
+        state.phase == DownloadPhase.Failed -> S.about::updateError
+        state.phase == DownloadPhase.Idle && autoOnWifi -> S.about::updateWifiHint
+        state.phase == DownloadPhase.Ready -> S.about::updateInstallHint
         else -> null
     }
     note?.let {
-        Text(stringResource(it), Modifier.fillMaxWidth().padding(top = 8.dp), style = EzerType.Caption,
+        Text(it(), Modifier.fillMaxWidth().padding(top = 8.dp), style = EzerType.Caption,
             color = EzerTheme.colors.ink3, textAlign = TextAlign.Center)
     }
 }
@@ -189,7 +189,7 @@ private fun DownloadProgress(percent: Int?) {
         Box(Modifier.align(Alignment.CenterStart).fillMaxHeight().fillMaxWidth(((percent ?: 0) / 100f).coerceIn(0f, 1f))
             .background(c.ink.copy(alpha = 0.10f)))
         Text(
-            percent?.let { stringResource(R.string.about_update_progress, it) } ?: stringResource(R.string.about_update_downloading),
+            percent?.let { S.about.updateProgress(percent = it) } ?: S.about.updateDownloading,
             style = ButtonSize.Large.text, color = c.ink,
         )
     }

@@ -1,8 +1,5 @@
 package com.shlok.ezer.cap.phone.setup
 
-import com.shlok.ezer.device.R
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.device.shell.BuiltinShellFailure
 import com.shlok.ezer.core.device.shell.RootGrant
 import com.shlok.ezer.core.device.shell.BuiltinShellFix
@@ -10,242 +7,245 @@ import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.core.device.shell.HelperRestart
 import com.shlok.ezer.core.device.shell.SetupStep
 import com.shlok.ezer.core.device.shell.SetupSuspect
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.device
 
 object PhoneSetupCopy {
-    val TITLE: String get() = tr(R.string.phone_title)
-    val INTRO: String get() = tr(R.string.phone_intro)
-    val DIAGNOSTICS: String get() = tr(DesignR.string.diagnostics_copy)
-    val LATER: String get() = tr(R.string.phone_later)
+    val TITLE: String get() = S.device.phoneTitle
+    val INTRO: String get() = S.device.phoneIntro
+    val DIAGNOSTICS: String get() = S.design.diagnosticsCopy
+    val LATER: String get() = S.device.phoneLater
     
-    val BAR_TITLE: String get() = tr(R.string.phone_bar_title)
-    val SKIP_NOTE: String get() = tr(R.string.phone_skip_note)
+    val BAR_TITLE: String get() = S.device.phoneBarTitle
+    val SKIP_NOTE: String get() = S.device.phoneSkipNote
     
-    val UNAVAILABLE: String get() = tr(R.string.phone_unavailable)
-    val UNAVAILABLE_REASON: String get() = tr(R.string.phone_unavailable_reason)
+    val UNAVAILABLE: String get() = S.device.phoneUnavailable
+    val UNAVAILABLE_REASON: String get() = S.device.phoneUnavailableReason
 
     
     data class StepCopy(val title: String, val body: String, val action: String?, val done: String, val brief: String)
 
     fun step(s: SetupStep): StepCopy = when (s) {
         SetupStep.DeveloperOptions -> StepCopy(
-            tr(R.string.phone_step_dev),
-            tr(R.string.phone_step_dev_body),
-            tr(R.string.phone_step_dev_action), tr(R.string.phone_done_on), tr(R.string.phone_step_dev_brief),
+            S.device.phoneStepDev,
+            S.device.phoneStepDevBody,
+            S.device.phoneStepDevAction, S.device.phoneDoneOn, S.device.phoneStepDevBrief,
         )
         SetupStep.UsbDebugging -> StepCopy(
-            tr(R.string.phone_step_usb),
-            tr(R.string.phone_step_usb_body),
-            tr(R.string.phone_open_dev_options), tr(R.string.phone_done_on), tr(R.string.phone_step_usb_brief),
+            S.device.phoneStepUsb,
+            S.device.phoneStepUsbBody,
+            S.device.phoneOpenDevOptions, S.device.phoneDoneOn, S.device.phoneStepUsbBrief,
         )
         SetupStep.Accessibility -> StepCopy(
-            tr(R.string.phone_step_a11y),
-            tr(R.string.phone_step_a11y_body),
-            tr(R.string.phone_step_a11y_action), tr(R.string.phone_done_on), tr(R.string.phone_step_a11y_brief),
+            S.device.phoneStepA11y,
+            S.device.phoneStepA11yBody,
+            S.device.phoneStepA11yAction, S.device.phoneDoneOn, S.device.phoneStepA11yBrief,
         )
         SetupStep.WirelessDebugging -> StepCopy(
-            tr(R.string.phone_step_wireless),
-            tr(R.string.phone_step_wireless_body),
-            tr(R.string.phone_open_dev_options), tr(R.string.phone_done_on), tr(R.string.phone_step_wireless_brief),
+            S.device.phoneStepWireless,
+            S.device.phoneStepWirelessBody,
+            S.device.phoneOpenDevOptions, S.device.phoneDoneOn, S.device.phoneStepWirelessBrief,
         )
         SetupStep.PairingCode -> StepCopy(
-            tr(R.string.phone_step_pair),
-            tr(R.string.phone_step_pair_body),
-            tr(R.string.phone_step_pair_action), tr(R.string.phone_paired), tr(R.string.phone_step_pair_brief),
+            S.device.phoneStepPair,
+            S.device.phoneStepPairBody,
+            S.device.phoneStepPairAction, S.device.phonePaired, S.device.phoneStepPairBrief,
         )
         SetupStep.Connect -> StepCopy(
-            tr(R.string.phone_step_connect),
-            tr(R.string.phone_step_connect_body),
-            null, tr(R.string.phone_connected), tr(R.string.phone_step_connect_brief),
+            S.device.phoneStepConnect,
+            S.device.phoneStepConnectBody,
+            null, S.device.phoneConnected, S.device.phoneStepConnectBrief,
         )
     }
 
-    val ACCESSIBILITY_SKIP: String get() = tr(R.string.phone_a11y_skip)
-    val ACCESSIBILITY_SKIPPED: String get() = tr(R.string.phone_a11y_skipped)
+    val ACCESSIBILITY_SKIP: String get() = S.device.phoneA11ySkip
+    val ACCESSIBILITY_SKIPPED: String get() = S.device.phoneA11ySkipped
     
-    val ACCESSIBILITY_SKIP_MANUAL: String get() = tr(R.string.phone_a11y_skip_manual)
+    val ACCESSIBILITY_SKIP_MANUAL: String get() = S.device.phoneA11ySkipManual
     
-    val DEV_MANUAL: String get() = tr(R.string.phone_dev_manual)
-    val TROUBLE: String get() = tr(R.string.phone_trouble)
+    val DEV_MANUAL: String get() = S.device.phoneDevManual
+    val TROUBLE: String get() = S.device.phoneTrouble
 
     
     fun trouble(s: SetupStep, assistedDeveloper: Boolean, autoRead: Boolean): List<String> = when (s) {
         SetupStep.DeveloperOptions ->
-            if (assistedDeveloper) listOf(tr(R.string.phone_trouble_lock))
-            else listOf(tr(R.string.phone_trouble_dev), tr(R.string.phone_trouble_lock))
-        SetupStep.UsbDebugging -> listOf(tr(R.string.phone_trouble_usb_ok), tr(R.string.phone_trouble_usb_cable))
-        SetupStep.Accessibility -> listOf(tr(R.string.phone_trouble_a11y_overlay))
-        SetupStep.WirelessDebugging -> listOf(tr(R.string.phone_trouble_wireless_allow), tr(R.string.phone_trouble_wireless_wifi))
+            if (assistedDeveloper) listOf(S.device.phoneTroubleLock)
+            else listOf(S.device.phoneTroubleDev, S.device.phoneTroubleLock)
+        SetupStep.UsbDebugging -> listOf(S.device.phoneTroubleUsbOk, S.device.phoneTroubleUsbCable)
+        SetupStep.Accessibility -> listOf(S.device.phoneTroubleA11yOverlay)
+        SetupStep.WirelessDebugging -> listOf(S.device.phoneTroubleWirelessAllow, S.device.phoneTroubleWirelessWifi)
         SetupStep.PairingCode -> if (autoRead) listOf(AUTO_READ_FALLBACK) else emptyList()
         SetupStep.Connect -> emptyList()
     }
     
-    val APP_INFO: String get() = tr(R.string.phone_app_info)
+    val APP_INFO: String get() = S.device.phoneAppInfo
 
     
-    val AUTO_READ_HINT: String get() = tr(R.string.phone_auto_read)
+    val AUTO_READ_HINT: String get() = S.device.phoneAutoRead
     
-    val AUTO_READ_FALLBACK: String get() = tr(R.string.phone_auto_read_fallback, NOTIFY_ENTER_TITLE)
+    val AUTO_READ_FALLBACK: String get() = S.device.phoneAutoReadFallback(button = NOTIFY_ENTER_TITLE)
     
     val NOTIFY_GUIDE: List<String> get() = listOf(
-        tr(R.string.phone_guide_1), tr(R.string.phone_guide_2), tr(R.string.phone_guide_3, NOTIFY_ACTION),
+        S.device.phoneGuide1, S.device.phoneGuide2, S.device.phoneGuide3(button = NOTIFY_ACTION),
     )
 
     
-    val TURNED_ON_NEXT: String get() = tr(R.string.phone_turned_on_next)
+    val TURNED_ON_NEXT: String get() = S.device.phoneTurnedOnNext
     
-    val REVISIT_BACK: String get() = tr(R.string.phone_revisit_back)
-    val REVISIT_NOTE: String get() = tr(R.string.phone_revisit_note)
+    val REVISIT_BACK: String get() = S.device.phoneRevisitBack
+    val REVISIT_NOTE: String get() = S.device.phoneRevisitNote
 
     
     fun suspect(s: SetupSuspect): String = when {
-        s.step == SetupStep.DeveloperOptions -> tr(R.string.phone_suspect_dev)
-        s.unreadable -> tr(R.string.phone_suspect_wireless_unreadable)
-        else -> tr(R.string.phone_suspect_wireless_off)
+        s.step == SetupStep.DeveloperOptions -> S.device.phoneSuspectDev
+        s.unreadable -> S.device.phoneSuspectWirelessUnreadable
+        else -> S.device.phoneSuspectWirelessOff
     }
 
-    fun goBackTo(s: SetupStep): String = tr(R.string.phone_suspect_go_back, step(s).title)
-    val PORT_FOUND: String get() = tr(R.string.phone_port_found)
-    val NEED_NOTIFICATIONS: String get() = tr(R.string.phone_need_notif)
-    val ALLOW_NOTIFICATIONS: String get() = tr(R.string.explain_notif)
+    fun goBackTo(s: SetupStep): String = S.device.phoneSuspectGoBack(step = step(s).title)
+    val PORT_FOUND: String get() = S.device.phonePortFound
+    val NEED_NOTIFICATIONS: String get() = S.device.phoneNeedNotif
+    val ALLOW_NOTIFICATIONS: String get() = S.device.explainNotif
     
-    val PAIRING_CHANNEL_OFF: String get() = tr(R.string.phone_pairing_channel_off, CHANNEL_NAME)
-    val OPEN_PAIRING_CHANNEL: String get() = tr(R.string.phone_open_pairing_channel, CHANNEL_NAME)
+    val PAIRING_CHANNEL_OFF: String get() = S.device.phonePairingChannelOff(channel = CHANNEL_NAME)
+    val OPEN_PAIRING_CHANNEL: String get() = S.device.phoneOpenPairingChannel(channel = CHANNEL_NAME)
     
-    val PAIRING_LOWERED: String get() = tr(R.string.phone_pairing_lowered, CHANNEL_NAME)
+    val PAIRING_LOWERED: String get() = S.device.phonePairingLowered(channel = CHANNEL_NAME)
     
-    val HEADS_UP_LOWERED: String get() = tr(R.string.phone_heads_up_lowered)
-    val OPEN_HEADS_UP: String get() = tr(R.string.heads_up_action)
-    val MANUAL_TOGGLE: String get() = tr(R.string.phone_manual_toggle)
-    val MANUAL_HINT: String get() = tr(R.string.phone_manual_hint)
-    val CODE_LABEL: String get() = tr(R.string.phone_code_label)
-    val PORT_LABEL: String get() = tr(R.string.phone_port_label)
-    val PORT_HINT: String get() = tr(R.string.phone_port_hint)
-    val SUBMIT: String get() = tr(R.string.phone_submit)
-    val CODE_INVALID: String get() = tr(R.string.phone_code_invalid)
-    val PORT_INVALID: String get() = tr(R.string.phone_port_invalid)
+    val HEADS_UP_LOWERED: String get() = S.device.phoneHeadsUpLowered
+    val OPEN_HEADS_UP: String get() = S.device.headsUpAction
+    val MANUAL_TOGGLE: String get() = S.device.phoneManualToggle
+    val MANUAL_HINT: String get() = S.device.phoneManualHint
+    val CODE_LABEL: String get() = S.device.phoneCodeLabel
+    val PORT_LABEL: String get() = S.device.phonePortLabel
+    val PORT_HINT: String get() = S.device.phonePortHint
+    val SUBMIT: String get() = S.device.phoneSubmit
+    val CODE_INVALID: String get() = S.device.phoneCodeInvalid
+    val PORT_INVALID: String get() = S.device.phonePortInvalid
 
-    val WORKING: String get() = tr(R.string.phone_working)
+    val WORKING: String get() = S.device.phoneWorking
     
-    val SCANNING_PORTS: String get() = tr(R.string.phone_scanning_ports)
+    val SCANNING_PORTS: String get() = S.device.phoneScanningPorts
     
-    val CONNECT_PORT_LABEL: String get() = tr(R.string.phone_connect_port_label)
-    val CONNECT_PORT_HINT: String get() = tr(R.string.phone_connect_port_hint)
-    val CONNECT_PORT_SUBMIT: String get() = tr(R.string.phone_connect_port_submit)
-    val SUCCESS_LINE: String get() = tr(R.string.phone_success)
-    val SUCCESS_SUB: String get() = tr(R.string.phone_success_sub)
+    val CONNECT_PORT_LABEL: String get() = S.device.phoneConnectPortLabel
+    val CONNECT_PORT_HINT: String get() = S.device.phoneConnectPortHint
+    val CONNECT_PORT_SUBMIT: String get() = S.device.phoneConnectPortSubmit
+    val SUCCESS_LINE: String get() = S.device.phoneSuccess
+    val SUCCESS_SUB: String get() = S.device.phoneSuccessSub
     
     fun successNote(restart: HelperRestart): String = when (restart) {
-        HelperRestart.UsbCommand -> tr(R.string.phone_success_note_usb)
-        HelperRestart.LocalPort -> tr(R.string.phone_success_note_local)
-        HelperRestart.Shizuku -> tr(R.string.phone_success_note_shizuku)
-        HelperRestart.Wireless, HelperRestart.None -> tr(R.string.phone_success_note)
+        HelperRestart.UsbCommand -> S.device.phoneSuccessNoteUsb
+        HelperRestart.LocalPort -> S.device.phoneSuccessNoteLocal
+        HelperRestart.Shizuku -> S.device.phoneSuccessNoteShizuku
+        HelperRestart.Wireless, HelperRestart.None -> S.device.phoneSuccessNote
     }
     
-    val START_USING: String get() = tr(R.string.phone_start_using)
-    val SUCCESS_DONE: String get() = tr(R.string.done)
+    val START_USING: String get() = S.device.phoneStartUsing
+    val SUCCESS_DONE: String get() = S.device.done
 
     
-    val USB_ASK: String get() = tr(R.string.phone_usb_ask)
-    val USB_TITLE: String get() = tr(R.string.phone_usb_title)
-    val USB_BODY: String get() = tr(R.string.phone_usb_body)
-    val USB_COPY: String get() = tr(R.string.phone_usb_copy)
-    val USB_COPIED: String get() = tr(R.string.phone_usb_copied)
+    val USB_ASK: String get() = S.device.phoneUsbAsk
+    val USB_TITLE: String get() = S.device.phoneUsbTitle
+    val USB_BODY: String get() = S.device.phoneUsbBody
+    val USB_COPY: String get() = S.device.phoneUsbCopy
+    val USB_COPIED: String get() = S.device.phoneUsbCopied
 
     
     fun usbCard(restart: HelperRestart): Pair<String, String> =
-        if (restart == HelperRestart.UsbCommand || restart == HelperRestart.LocalPort) tr(R.string.phone_usb_again_title) to tr(R.string.phone_usb_again_body)
+        if (restart == HelperRestart.UsbCommand || restart == HelperRestart.LocalPort) S.device.phoneUsbAgainTitle to S.device.phoneUsbAgainBody
         else USB_TITLE to USB_BODY
 
     data class FailureCopy(val title: String, val body: String)
 
     fun failure(f: BuiltinShellFailure): FailureCopy = when (f) {
         BuiltinShellFailure.WrongCode -> FailureCopy(
-            tr(R.string.fail_wrong_code),
-            tr(R.string.fail_wrong_code_body),
+            S.device.failWrongCode,
+            S.device.failWrongCodeBody,
         )
         BuiltinShellFailure.PairingWindowClosed -> FailureCopy(
-            tr(R.string.fail_window_closed),
-            tr(R.string.fail_window_closed_body),
+            S.device.failWindowClosed,
+            S.device.failWindowClosedBody,
         )
         BuiltinShellFailure.NoWifi -> FailureCopy(
-            tr(R.string.fail_no_wifi),
-            tr(R.string.fail_no_wifi_body),
+            S.device.failNoWifi,
+            S.device.failNoWifiBody,
         )
         BuiltinShellFailure.WifiNotAllowed -> FailureCopy(
-            tr(R.string.fail_wifi_not_allowed),
-            tr(R.string.fail_wifi_not_allowed_body),
+            S.device.failWifiNotAllowed,
+            S.device.failWifiNotAllowedBody,
         )
         BuiltinShellFailure.ConnectFailed -> FailureCopy(
-            tr(R.string.fail_connect),
-            tr(R.string.fail_connect_body),
+            S.device.failConnect,
+            S.device.failConnectBody,
         )
         BuiltinShellFailure.NotLocal -> FailureCopy(
-            tr(R.string.fail_not_local),
-            tr(R.string.fail_not_local_body),
+            S.device.failNotLocal,
+            S.device.failNotLocalBody,
         )
         BuiltinShellFailure.AuthorizationRevoked -> FailureCopy(
-            tr(R.string.fail_revoked),
-            tr(R.string.fail_revoked_body),
+            S.device.failRevoked,
+            S.device.failRevokedBody,
         )
         BuiltinShellFailure.KeyUnreadable -> FailureCopy(
-            tr(R.string.fail_key_unreadable),
-            tr(R.string.fail_key_unreadable_body),
+            S.device.failKeyUnreadable,
+            S.device.failKeyUnreadableBody,
         )
         BuiltinShellFailure.HelperStartFailed -> FailureCopy(
-            tr(R.string.fail_helper),
-            tr(R.string.fail_helper_body),
+            S.device.failHelper,
+            S.device.failHelperBody,
         )
         BuiltinShellFailure.UsbHelperStopped -> FailureCopy(
-            tr(R.string.fail_usb_stopped),
-            tr(R.string.fail_usb_stopped_body),
+            S.device.failUsbStopped,
+            S.device.failUsbStoppedBody,
         )
         BuiltinShellFailure.RootDenied -> FailureCopy(
-            tr(R.string.fail_root_denied),
-            tr(R.string.fail_root_denied_body),
+            S.device.failRootDenied,
+            S.device.failRootDeniedBody,
         )
         BuiltinShellFailure.RootNoAnswer -> FailureCopy(
-            tr(R.string.fail_root_no_answer),
-            tr(R.string.fail_root_no_answer_body),
+            S.device.failRootNoAnswer,
+            S.device.failRootNoAnswerBody,
         )
         BuiltinShellFailure.RootUnavailable -> FailureCopy(
-            tr(R.string.fail_root_gone),
-            tr(R.string.fail_root_gone_body),
+            S.device.failRootGone,
+            S.device.failRootGoneBody,
         )
         BuiltinShellFailure.RootNoShellUid -> FailureCopy(
-            tr(R.string.fail_root_no_shell),
-            tr(R.string.fail_root_no_shell_body),
+            S.device.failRootNoShell,
+            S.device.failRootNoShellBody,
         )
         BuiltinShellFailure.ShizukuNotInstalled -> FailureCopy(
-            tr(R.string.fail_shizuku_not_installed),
-            tr(R.string.fail_shizuku_not_installed_body),
+            S.device.failShizukuNotInstalled,
+            S.device.failShizukuNotInstalledBody,
         )
         BuiltinShellFailure.ShizukuNotRunning -> FailureCopy(
-            tr(R.string.fail_shizuku_not_running),
-            tr(R.string.fail_shizuku_not_running_body),
+            S.device.failShizukuNotRunning,
+            S.device.failShizukuNotRunningBody,
         )
         BuiltinShellFailure.ShizukuPermissionNeeded -> FailureCopy(
-            tr(R.string.fail_shizuku_permission),
-            tr(R.string.fail_shizuku_permission_body),
+            S.device.failShizukuPermission,
+            S.device.failShizukuPermissionBody,
         )
         BuiltinShellFailure.ShizukuBindFailed -> FailureCopy(
-            tr(R.string.fail_shizuku_bind_failed),
-            tr(R.string.fail_shizuku_bind_failed_body),
+            S.device.failShizukuBindFailed,
+            S.device.failShizukuBindFailedBody,
         )
         BuiltinShellFailure.Unknown -> FailureCopy(
-            tr(R.string.fail_unknown),
-            tr(R.string.fail_unknown_body),
+            S.device.failUnknown,
+            S.device.failUnknownBody,
         )
     }
 
     fun fixLabel(fix: BuiltinShellFix): String = when (fix) {
-        BuiltinShellFix.Retry -> tr(DesignR.string.retry)
-        BuiltinShellFix.RePair -> tr(R.string.phone_repair)
-        BuiltinShellFix.OpenWifi -> tr(R.string.phone_open_wifi)
-        BuiltinShellFix.OpenWirelessDebugging -> tr(R.string.phone_open_wireless)
+        BuiltinShellFix.Retry -> S.design.retry
+        BuiltinShellFix.RePair -> S.device.phoneRepair
+        BuiltinShellFix.OpenWifi -> S.device.phoneOpenWifi
+        BuiltinShellFix.OpenWirelessDebugging -> S.device.phoneOpenWireless
         BuiltinShellFix.RunUsbCommand -> USB_COPY
     }
 
-    val RECONNECT: String get() = tr(R.string.phone_reconnect)
+    val RECONNECT: String get() = S.device.phoneReconnect
 
     
     fun canReconnect(s: BuiltinShellStatus): Boolean =
@@ -254,8 +254,8 @@ object PhoneSetupCopy {
             s.reason != BuiltinShellFailure.ShizukuNotInstalled &&
             s.reason != BuiltinShellFailure.ShizukuPermissionNeeded
 
-    val ROW_TITLE: String get() = tr(R.string.settings_phone_ops)
-    val ROW_SUBTITLE: String get() = tr(R.string.phone_row_sub)
+    val ROW_TITLE: String get() = S.device.settingsPhoneOps
+    val ROW_SUBTITLE: String get() = S.device.phoneRowSub
 
     
     fun statusLine(
@@ -266,28 +266,28 @@ object PhoneSetupCopy {
     ): String = when (s) {
         BuiltinShellStatus.Running -> when {
             shizukuStart -> SHIZUKU_RUNNING_LINE
-            usbDebugging || rootStart -> tr(R.string.phone_line_running)
-            else -> tr(R.string.phone_line_running_no_usb)
+            usbDebugging || rootStart -> S.device.phoneLineRunning
+            else -> S.device.phoneLineRunningNoUsb
         }
-        BuiltinShellStatus.NotPaired -> tr(R.string.phone_line_not_paired)
-        BuiltinShellStatus.WirelessDebuggingOff -> tr(R.string.phone_line_wireless_off)
+        BuiltinShellStatus.NotPaired -> S.device.phoneLineNotPaired
+        BuiltinShellStatus.WirelessDebuggingOff -> S.device.phoneLineWirelessOff
         BuiltinShellStatus.Connecting -> when {
             shizukuStart -> SHIZUKU_STARTING_LINE
             rootStart -> ROOT_STARTING_LINE
-            else -> tr(R.string.phone_connecting)
+            else -> S.device.phoneConnecting
         }
         is BuiltinShellStatus.Failed -> when (s.reason) {
             BuiltinShellFailure.NoWifi -> NO_WIFI_LINE
-            BuiltinShellFailure.WifiNotAllowed -> tr(R.string.phone_line_joined, failure(s.reason).title, WIFI_NOT_ALLOWED_LINE)
+            BuiltinShellFailure.WifiNotAllowed -> S.device.phoneLineJoined(title = failure(s.reason).title, reason = WIFI_NOT_ALLOWED_LINE)
             BuiltinShellFailure.UsbHelperStopped, in ROOT_FAILURES, in SHIZUKU_FAILURES -> failure(s.reason).body
             else -> failure(s.reason).title
         }
     }
 
-    val NO_WIFI_LINE: String get() = tr(R.string.phone_no_wifi_line)
-    val ROOT_STARTING_LINE: String get() = tr(R.string.phone_root_line_starting)
-    val SHIZUKU_STARTING_LINE: String get() = tr(R.string.phone_shizuku_line_starting)
-    val SHIZUKU_RUNNING_LINE: String get() = tr(R.string.phone_shizuku_line_running)
+    val NO_WIFI_LINE: String get() = S.device.phoneNoWifiLine
+    val ROOT_STARTING_LINE: String get() = S.device.phoneRootLineStarting
+    val SHIZUKU_STARTING_LINE: String get() = S.device.phoneShizukuLineStarting
+    val SHIZUKU_RUNNING_LINE: String get() = S.device.phoneShizukuLineRunning
 
     
     val ROOT_FAILURES = setOf(
@@ -303,70 +303,70 @@ object PhoneSetupCopy {
 
     // ---------- root ----------
 
-    val ROOT_GROUP: String get() = tr(R.string.phone_root_group)
-    val ROOT_STATUS_TITLE: String get() = tr(R.string.phone_root_status)
-    val ROOT_AVAILABLE: String get() = tr(R.string.phone_root_available)
-    val ROOT_AUTO: String get() = tr(R.string.phone_root_auto)
-    val ROOT_START: String get() = tr(R.string.phone_root_start)
-    val ROOT_COMMANDS_GROUP: String get() = tr(R.string.phone_root_commands_group)
-    val ROOT_COMMANDS: String get() = tr(R.string.phone_root_commands)
-    val ROOT_COMMANDS_TITLE: String get() = tr(R.string.phone_root_commands_title)
-    val ROOT_COMMANDS_WARNING: String get() = tr(R.string.phone_root_commands_warning)
-    val ROOT_COMMANDS_CONFIRM: String get() = tr(R.string.phone_root_commands_confirm)
-    val ROOT_NOTE: String get() = tr(R.string.phone_root_note)
-    val ROOT_COMMANDS_NOTE: String get() = tr(R.string.phone_root_commands_note)
-    val ROOT_PENDING: String get() = tr(R.string.phone_root_pending)
+    val ROOT_GROUP: String get() = S.device.phoneRootGroup
+    val ROOT_STATUS_TITLE: String get() = S.device.phoneRootStatus
+    val ROOT_AVAILABLE: String get() = S.device.phoneRootAvailable
+    val ROOT_AUTO: String get() = S.device.phoneRootAuto
+    val ROOT_START: String get() = S.device.phoneRootStart
+    val ROOT_COMMANDS_GROUP: String get() = S.device.phoneRootCommandsGroup
+    val ROOT_COMMANDS: String get() = S.device.phoneRootCommands
+    val ROOT_COMMANDS_TITLE: String get() = S.device.phoneRootCommandsTitle
+    val ROOT_COMMANDS_WARNING: String get() = S.device.phoneRootCommandsWarning
+    val ROOT_COMMANDS_CONFIRM: String get() = S.device.phoneRootCommandsConfirm
+    val ROOT_NOTE: String get() = S.device.phoneRootNote
+    val ROOT_COMMANDS_NOTE: String get() = S.device.phoneRootCommandsNote
+    val ROOT_PENDING: String get() = S.device.phoneRootPending
 
     
     fun rootEntryLine(commands: Boolean): String =
-        tr(if (commands) R.string.phone_root_entry_on else R.string.phone_root_entry_off)
+        (if (commands) S.device.phoneRootEntryOn else S.device.phoneRootEntryOff)
 
     
     fun rootStatusLine(grant: RootGrant): String =
-        tr(if (grant == RootGrant.Granted) R.string.phone_root_authorized else R.string.phone_root_unauthorized)
+        (if (grant == RootGrant.Granted) S.device.phoneRootAuthorized else S.device.phoneRootUnauthorized)
 
     
     fun rootStartLine(grant: RootGrant): String = when (grant) {
         RootGrant.Pending -> ROOT_PENDING
-        RootGrant.Denied -> tr(R.string.phone_root_denied_sub)
-        RootGrant.NoAnswer -> tr(R.string.phone_root_no_answer_sub)
-        RootGrant.NoShellUid -> tr(R.string.phone_root_no_shell_sub)
-        RootGrant.Unknown -> tr(R.string.phone_root_authorize)
-        RootGrant.Granted -> tr(R.string.phone_root_start_sub)
+        RootGrant.Denied -> S.device.phoneRootDeniedSub
+        RootGrant.NoAnswer -> S.device.phoneRootNoAnswerSub
+        RootGrant.NoShellUid -> S.device.phoneRootNoShellSub
+        RootGrant.Unknown -> S.device.phoneRootAuthorize
+        RootGrant.Granted -> S.device.phoneRootStartSub
     }
 
     
     fun rootCommandsLine(on: Boolean, grant: RootGrant): String = when {
         grant == RootGrant.Pending -> ROOT_PENDING
-        !on && (grant == RootGrant.Denied || grant == RootGrant.NoAnswer) -> tr(R.string.phone_root_commands_denied)
-        on -> tr(R.string.phone_root_commands_on)
-        else -> tr(R.string.phone_root_commands_sub)
+        !on && (grant == RootGrant.Denied || grant == RootGrant.NoAnswer) -> S.device.phoneRootCommandsDenied
+        on -> S.device.phoneRootCommandsOn
+        else -> S.device.phoneRootCommandsSub
     }
-    val WIFI_NOT_ALLOWED_LINE: String get() = tr(R.string.phone_wifi_not_allowed_line)
+    val WIFI_NOT_ALLOWED_LINE: String get() = S.device.phoneWifiNotAllowedLine
 
-    val REPAIR: String get() = tr(R.string.phone_repair)
-    val REPAIR_SUBTITLE: String get() = tr(R.string.phone_repair_sub)
+    val REPAIR: String get() = S.device.phoneRepair
+    val REPAIR_SUBTITLE: String get() = S.device.phoneRepairSub
 
-    val DEGRADED_LINE: String get() = tr(R.string.phone_degraded)
-    val DEGRADED_ACTION: String get() = tr(R.string.chat_go_settings)
+    val DEGRADED_LINE: String get() = S.device.phoneDegraded
+    val DEGRADED_ACTION: String get() = S.device.chatGoSettings
 
-    val CHANNEL_NAME: String get() = tr(R.string.phone_channel)
-    val NOTIFY_ENTER_TITLE: String get() = tr(R.string.phone_notify_enter_title)
-    val NOTIFY_ENTER_TEXT: String get() = tr(R.string.phone_notify_enter_text)
-    val NOTIFY_WINDOW_FOUND: String get() = tr(R.string.phone_notify_window_found)
+    val CHANNEL_NAME: String get() = S.device.phoneChannel
+    val NOTIFY_ENTER_TITLE: String get() = S.device.phoneNotifyEnterTitle
+    val NOTIFY_ENTER_TEXT: String get() = S.device.phoneNotifyEnterText
+    val NOTIFY_WINDOW_FOUND: String get() = S.device.phoneNotifyWindowFound
     
-    val NOTIFY_CODE_INVALID: String get() = tr(R.string.phone_notify_code_invalid)
+    val NOTIFY_CODE_INVALID: String get() = S.device.phoneNotifyCodeInvalid
 
     
     fun notifyRetry(f: BuiltinShellFailure): String = when (f) {
-        BuiltinShellFailure.WrongCode -> tr(R.string.phone_notify_retry_code)
-        BuiltinShellFailure.PairingWindowClosed -> tr(R.string.phone_notify_retry_window)
+        BuiltinShellFailure.WrongCode -> S.device.phoneNotifyRetryCode
+        BuiltinShellFailure.PairingWindowClosed -> S.device.phoneNotifyRetryWindow
         else -> failure(f).title
     }
-    val NOTIFY_ACTION: String get() = tr(R.string.phone_notify_action)
-    val NOTIFY_INPUT_LABEL: String get() = tr(R.string.phone_notify_input)
-    val NOTIFY_WORKING: String get() = tr(R.string.phone_notify_working)
-    val NOTIFY_DONE_TITLE: String get() = tr(R.string.phone_notify_done_title)
-    val NOTIFY_DONE_TEXT: String get() = tr(R.string.phone_notify_done_text)
-    val NOTIFY_PROBLEM_TEXT: String get() = tr(R.string.phone_notify_problem)
+    val NOTIFY_ACTION: String get() = S.device.phoneNotifyAction
+    val NOTIFY_INPUT_LABEL: String get() = S.device.phoneNotifyInput
+    val NOTIFY_WORKING: String get() = S.device.phoneNotifyWorking
+    val NOTIFY_DONE_TITLE: String get() = S.device.phoneNotifyDoneTitle
+    val NOTIFY_DONE_TEXT: String get() = S.device.phoneNotifyDoneText
+    val NOTIFY_PROBLEM_TEXT: String get() = S.device.phoneNotifyProblem
 }

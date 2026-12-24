@@ -7,10 +7,8 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.os.IBinder
-import com.shlok.ezer.data.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.enterForeground
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.contracts.TaskNotificationChannels
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -19,6 +17,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
+import com.shlok.ezer.strings.design
 
 class ChatGptSignInService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -57,8 +58,8 @@ class ChatGptSignInService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         return Notification.Builder(this, TaskNotificationChannels.CHANNEL_PROGRESS)
             .setSmallIcon(DesignR.drawable.ic_notification)
-            .setContentTitle(signIns.noticeTitle ?: tr(R.string.chatgpt_signin_notif_title))
-            .setContentText(signIns.noticeBody ?: tr(R.string.chatgpt_signin_notif_body))
+            .setContentTitle(signIns.noticeTitle ?: S.data.chatgptSigninNotifTitle)
+            .setContentText(signIns.noticeBody ?: S.data.chatgptSigninNotifBody)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(
@@ -66,7 +67,7 @@ class ChatGptSignInService : Service() {
                     PendingIntent.getActivity(this, 0, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
                 },
             )
-            .addAction(Notification.Action.Builder(null, tr(DesignR.string.cancel), cancel).build())
+            .addAction(Notification.Action.Builder(null, S.design.cancel, cancel).build())
             .build()
     }
 

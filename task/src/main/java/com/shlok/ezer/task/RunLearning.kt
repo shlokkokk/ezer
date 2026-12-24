@@ -2,8 +2,6 @@ package com.shlok.ezer.task
 
 import com.shlok.ezer.core.general.NOTICES_READ
 import com.shlok.ezer.core.proactive.ObservedContext
-import com.shlok.ezer.task.R
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.agent.LearnGate
 import com.shlok.ezer.core.agent.RunOutcome
 import com.shlok.ezer.core.agent.TaskState
@@ -44,6 +42,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.shlok.ezer.core.tool.ToolIndex
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
 
 data class RunAftermath(
     val conversationId: String,
@@ -128,8 +128,8 @@ class RunLearning(
                 skills.update(name) { s -> if (s.status == SkillStatus.active || s.status == SkillStatus.trial) SkillOutcomes.record(s, result, followed = true) else null }
             } ?: return@mapNotNull null
             when (next.status) {
-                SkillStatus.suspended -> SkillNote(tr(R.string.skill_suspended, name), suspended = name)
-                SkillStatus.active -> if (uses.isNotEmpty() && result == SkillResult.verified) SkillNote(tr(R.string.skill_verified, name)) else null
+                SkillStatus.suspended -> SkillNote(S.taskEngine.skillSuspended(skill = name), suspended = name)
+                SkillStatus.active -> if (uses.isNotEmpty() && result == SkillResult.verified) SkillNote(S.taskEngine.skillVerified(skill = name)) else null
                 else -> null
             }
         }
@@ -152,7 +152,7 @@ class RunLearning(
         guarded(Unit) { skills.putPending(id, draft.skill) }
         guarded(null) { skills.approve(id) } ?: return null
         val description = FrontMatter.parse(draft.skill.markdown).first["description"] as? String ?: draft.skill.name
-        return SkillNote(tr(R.string.skill_learned_trial, description), draftId = id)
+        return SkillNote(S.taskEngine.skillLearnedTrial(description = description), draftId = id)
     }
 
     

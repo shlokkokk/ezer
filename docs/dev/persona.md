@@ -104,7 +104,7 @@ Prompt golden files: `core/src/test/resources/prompt-surface/persona/layer.txt`,
 - `task/.../task/TaskRun.kt` (assembly at start, condition check exclusion, shared by sub-tasks)
 - `feature/settings/.../settings/ui/PersonaScreen.kt`
 - `feature/settings/.../settings/ui/SettingsScreen.kt`, `app/.../ui/MainActivity.kt`, `Navigation.kt`
-- `app/src/main/res/values*/strings_persona.xml`
+- `feature/settings/strings/en.yaml` (texts that begin with `persona_`)
 
 ## Not yet
 

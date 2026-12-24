@@ -1,14 +1,14 @@
 package com.shlok.ezer.task.ui
 
 import org.junit.Rule
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.run.record.RunMetrics
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RunMetricsCopyTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     @Test fun durations() {
         assertEquals("0 s", RunMetricsCopy.duration(0))

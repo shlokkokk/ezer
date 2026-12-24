@@ -1,8 +1,5 @@
 package com.shlok.ezer.capsule
 
-import com.shlok.ezer.feature.capsule.R
-import com.shlok.ezer.data.R as DataR
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.agent.Conversation
 import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.core.agent.TaskState
@@ -14,6 +11,9 @@ import com.shlok.ezer.chat.answerParts
 import com.shlok.ezer.task.SteerNote
 import com.shlok.ezer.chat.steerLabel
 import com.shlok.ezer.chat.steersAroundDraft
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
+import com.shlok.ezer.strings.capsule
 
 sealed interface ThreadItem {
     val key: String
@@ -136,7 +136,7 @@ object CapsuleThreads {
 
     
     fun appLine(places: List<String>, kind: CapsuleKind): String {
-        val where = places.take(2).joinToString(tr(DataR.string.list_sep)) + if (places.size > 2) tr(R.string.and_more) else ""
+        val where = places.take(2).joinToString(S.data.listSep) + if (places.size > 2) S.capsule.andMore else ""
         val mark = if (kind == CapsuleKind.Done) "✓ " else ""
         return "$mark$where · ${CapsuleCards.status(kind)}"
     }

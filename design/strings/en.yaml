@@ -1,0 +1,316 @@
+gallery_dark:
+  text: "Dark"
+gallery_large_text:
+  text: "Text at 200%"
+gallery_rtl:
+  text: "Right to left"
+gallery_no_motion:
+  text: "Reduced motion"
+gallery_long_text:
+  text: "Long texts"
+gallery_accent:
+  text: "Accent"
+gallery_buttons:
+  text: "Buttons"
+gallery_controls:
+  text: "Controls"
+gallery_rows:
+  text: "Rows"
+gallery_states:
+  text: "Page states"
+gallery_fields:
+  text: "Text fields"
+gallery_steps:
+  text: "Steps"
+gallery_text:
+  text: "Text"
+gallery_overlays:
+  text: "Dialogs and sheets"
+gallery_sample:
+  text: "Send a message"
+gallery_sample_sub:
+  text: "Uses the model you picked"
+gallery_sample_long:
+  text: "Send a very long message to everyone in the family group and wait until each of them has read it"
+gallery_sample_sub_long:
+  text: "Uses the model you picked in settings, and the next one in the list when that model does not answer in time or reports an error"
+gallery_on:
+  text: "On"
+gallery_disabled:
+  text: "Disabled"
+gallery_loading:
+  text: "Loading…"
+gallery_error:
+  text: "Could not connect. Check your network and try again."
+gallery_empty:
+  text: "Nothing here yet"
+gallery_open_dialog:
+  text: "Open dialog"
+gallery_open_sheet:
+  text: "Open sheet"
+gallery_open_menu:
+  text: "Open option list"
+gallery_markdown:
+  text: "## Heading\n\nSome **bold** and *italic* text with `code` and a [link](https://example.com).\n\n1. First\n2. Second\n\n| Name | State |\n|---|---|\n| Wifi | On |"
+ok_got_it:
+  text: "Got it"
+cancel:
+  text: "Cancel"
+sheet_no_matches:
+  text: "No matches"
+model_reasoning_unavailable:
+  text: "The provider no longer lists the saved level. Choose Default or another level."
+chat_project_shared:
+  text: "Project"
+about_no_browser:
+  text: "No browser available to open the link"
+about_check:
+  text: "Check for updates"
+diagnostics_copy:
+  text: "Copy diagnostics"
+diagnostics_copied:
+  text: "Copied"
+about_mirrors_save_failed:
+  text: "Couldn’t save. Please try again."
+backup_title:
+  text: "Backup & data"
+share:
+  text: "Share"
+more:
+  text: "More"
+browser_find_no_matches:
+  text: "No matches"
+browser_ask_web:
+  text: "Web"
+capsule_failed:
+  text: "Didn’t work out"
+capsule_hide_at_edge:
+  text: "Auto-hide at screen edge"
+capsule_hide_fullscreen:
+  text: "Hide capsule in fullscreen"
+capsule_tile_enabled:
+  text: "Available in Quick Settings"
+capsule_entries_title:
+  text: "Capsule shortcuts"
+capsule_entries_hold_to_talk:
+  text: "Hold capsule to talk"
+recommendations_drag:
+  text: "Drag to reorder"
+recommendations_move_up:
+  text: "Move up"
+recommendations_move_down:
+  text: "Move down"
+chat_scroll_to_bottom:
+  text: "Scroll to bottom"
+collapse:
+  text: "Collapse"
+no_app_for_link:
+  text: "No app can open this link"
+chat_copy:
+  text: "Copy"
+chat_copied:
+  text: "Copied"
+chat_audio_stop:
+  text: "Stop"
+drawer_browser:
+  text: "Browser"
+recommendations_title:
+  text: "Saved tasks"
+recommendations_empty:
+  text: "No saved tasks"
+drawer_running:
+  text: "Running"
+drawer_plans:
+  text: "Scheduled tasks"
+step_number:
+  text: "Step {number}"
+  args: { number: number }
+task_fields_too_many:
+  text: "Use at most {most} different fields."
+  args: { most: number }
+chat_empty_prompt:
+  text: "What should Ezer do?"
+chat_placeholder_busy:
+  text: "Add or change details…"
+chat_new:
+  text: "New chat"
+settings_title:
+  text: "Settings"
+follow_up_count:
+  text: "Queued · {count}"
+  args: { count: number }
+drawer_selected_count:
+  text: "{count} selected"
+  args: { count: number }
+device_access_credential:
+  text: "Screen lock credential"
+device_local_title:
+  text: "Wake and unlock"
+discord_title:
+  text: "Discord"
+file_library_title:
+  text: "Files"
+mcp_title:
+  text: "Use from other AIs"
+search:
+  text: "Search"
+ok_yes:
+  text: "OK"
+memory_memory:
+  text: "Memory"
+memory_skills:
+  text: "Skills"
+unpin:
+  text: "Unpin"
+pin:
+  text: "Pin"
+undo:
+  text: "Undo"
+messaging_channels_title:
+  text: "Messaging channels"
+metrics_title:
+  text: "Run stats"
+metrics_input_tokens:
+  text: "Input tokens"
+metrics_output_tokens:
+  text: "Output tokens"
+usage_cached:
+  text: "Cache hits"
+miniapp_flag_title:
+  text: "Mini apps"
+model_fallback_move_up:
+  text: "Move up"
+model_fallback_move_down:
+  text: "Move down"
+model_fallback_move_up_desc:
+  text: "Move backup #{position} up"
+  args: { position: number }
+model_fallback_move_down_desc:
+  text: "Move backup #{position} down"
+  args: { position: number }
+save:
+  text: "Save"
+models_off:
+  text: "None"
+refresh:
+  text: "Refresh"
+persona_title:
+  text: "Persona"
+retry:
+  text: "Retry"
+perm_go:
+  text: "Turn on"
+op_failed:
+  text: "Something went wrong"
+plans_screen_off_title:
+  text: "Screen off and locked"
+plugins_title:
+  text: "Plugins"
+env_vars_title:
+  text: "Environment variables"
+proactive_title:
+  text: "Read notifications"
+proactive_apps_title:
+  text: "Which apps to read"
+proactive_diag_title:
+  text: "Notification diagnostics"
+report_close:
+  text: "Close"
+sandbox_isolation_unavailable:
+  text: "This device can’t keep scripts offline: Ezer can only work with files and run scripts when “Allow scripts to go online” is on"
+selfcheck_title:
+  text: "Compatibility self-check"
+selfcheck_check_helper:
+  text: "Built-in helper"
+loading:
+  text: "Loading"
+clear:
+  text: "Clear"
+details:
+  text: "Details"
+settings_about:
+  text: "About Ezer"
+settings_not_set:
+  text: "Not set"
+sandbox_usage_clear:
+  text: "Clear"
+sandbox_usage_clear_all_title:
+  text: "Clear every chat’s workspace?"
+sandbox_usage_clear_all_body:
+  text: "Files in every chat’s workspace will be deleted: attachments, shared screens and files tasks wrote. Chats stay. Chats with a running task are skipped."
+mcp_servers_title:
+  text: "MCP servers"
+capsule_settings_title:
+  text: "Floating capsule"
+capsule_idle_opacity:
+  text: "Idle opacity"
+capsule_card_size:
+  text: "Card size"
+back:
+  text: "Back"
+hide:
+  text: "Hide"
+show:
+  text: "Show"
+model_fallback_remove_title:
+  text: "Remove backup model?"
+model_fallback_remove_confirm:
+  text: "Remove"
+model_fallback_active_count:
+  text: "{count} active"
+  args: { count: number }
+model_fallback_empty_preview:
+  text: "No backup models · Tap to configure"
+model_fallback_primary_badge:
+  text: "Primary"
+model_fallback_backup_badge:
+  text: "Backup #{position}"
+  args: { position: number }
+model_fallback_add_first:
+  text: "Add Backup Model"
+model_fallback_add_another:
+  text: "Add Another Backup Model ({next}/{most})"
+  args: { next: number, most: number }
+model_fallback_collapse_hint:
+  text: "Active cascade · Tap to collapse"
+model_fallback_remove_desc:
+  text: "Remove backup"
+slack_title:
+  text: "Slack"
+state_on:
+  text: "On"
+state_off:
+  text: "Off"
+add:
+  text: "Add"
+teach_title:
+  text: "Teach Ezer"
+teach_menu:
+  text: "Teach Ezer"
+telegram_title:
+  text: "Telegram"
+expand:
+  text: "Expand"
+verify_passed:
+  text: "Check passed"
+verify_unverified:
+  text: "Couldn’t verify"
+times:
+  text: "{count, plural, one {# time} other {# times}}"
+trace_unknown:
+  text: "Unreported"
+usage_all:
+  text: "All"
+voice_listening:
+  text: "Listening"
+capsule_voice_need_mic:
+  text: "Tap to allow the mic in Ezer"
+capsule_voice_not_ready:
+  text: "Voice input isn’t ready · tap"
+capsule_voice_service_need_mic:
+  text: "Speech recognition can’t record yet · tap"
+voice_steer_to:
+  text: "Telling “{task}”"
+  args: { task: text }
+voicecall_menu:
+  text: "Voice chat"

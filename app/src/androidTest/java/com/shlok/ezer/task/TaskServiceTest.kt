@@ -1,6 +1,5 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.cap.phone.shell.AudioMuteLedger
 import org.junit.Rule
 import com.shlok.ezer.EnglishUi
@@ -43,6 +42,8 @@ import org.junit.runner.RunWith
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
 
 @RunWith(AndroidJUnit4::class)
 class TaskServiceTest {
@@ -313,7 +314,7 @@ class TaskServiceTest {
 
             model.feed("phone_launch_app", """{"package":"$SETTINGS"}""")
             val end = awaitState { it is TaskState.Failed } as TaskState.Failed
-            val expected = context.getString(TaskR.string.device_local_unlock_failed) + " [disabled]"
+            val expected = S.taskEngine.deviceLocalUnlockFailed + " [disabled]"
             assertEquals(expected, end.reason)
             assertEquals(FailKind.Environment, end.kind)
 

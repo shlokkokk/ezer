@@ -1,7 +1,7 @@
 package com.shlok.ezer.task.ui
 
 import com.shlok.ezer.core.safety.guard.GuardCode
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.safety.guard.GuardVerdict
 import com.shlok.ezer.core.safety.guard.Severity
 import com.shlok.ezer.core.safety.verify.AnswerSource
@@ -28,7 +28,7 @@ import com.shlok.ezer.core.tool.Verb
 import com.shlok.ezer.ui.ToolLabels
 
 class RunTimelineViewModelTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     @get:Rule val tmp = TemporaryFolder()
 

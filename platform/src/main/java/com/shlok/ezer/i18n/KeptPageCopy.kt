@@ -1,8 +1,8 @@
 package com.shlok.ezer.i18n
 
-import com.shlok.ezer.platform.R
 import com.shlok.ezer.core.cap.web.KeptPageClose
-import com.shlok.ezer.i18n.tr
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.platform
 
 object KeptPageCopy {
     
@@ -11,9 +11,9 @@ object KeptPageCopy {
         val h = (minutes / 60).toInt()
         val m = (minutes % 60).toInt()
         return when {
-            h == 0 -> tr(R.string.kept_m, m)
-            m == 0 -> tr(R.string.kept_h, h)
-            else -> tr(R.string.kept_hm, h, m)
+            h == 0 -> S.platform.keptM(minutes = m)
+            m == 0 -> S.platform.keptH(hours = h)
+            else -> S.platform.keptHm(hours = h, minutes = m)
         }
     }
 
@@ -22,14 +22,14 @@ object KeptPageCopy {
 
     
     fun reason(wire: String?): String = when (KeptPageClose.of(wire)) {
-        KeptPageClose.Expired -> tr(R.string.kept_reason_expired)
-        KeptPageClose.Memory -> tr(R.string.kept_reason_memory)
-        KeptPageClose.Crashed -> tr(R.string.kept_reason_crashed)
-        KeptPageClose.User -> tr(R.string.kept_reason_user)
-        KeptPageClose.Replaced -> tr(R.string.kept_reason_replaced)
-        KeptPageClose.AppExit, null -> tr(R.string.kept_reason_app_exit)
+        KeptPageClose.Expired -> S.platform.keptReasonExpired
+        KeptPageClose.Memory -> S.platform.keptReasonMemory
+        KeptPageClose.Crashed -> S.platform.keptReasonCrashed
+        KeptPageClose.User -> S.platform.keptReasonUser
+        KeptPageClose.Replaced -> S.platform.keptReasonReplaced
+        KeptPageClose.AppExit, null -> S.platform.keptReasonAppExit
     }
 
     
-    fun closedNote(wire: String?): String = if (KeptPageClose.of(wire) == null) tr(R.string.kept_closed_plain) else tr(R.string.kept_closed_note, reason(wire))
+    fun closedNote(wire: String?): String = if (KeptPageClose.of(wire) == null) S.platform.keptClosedPlain else S.platform.keptClosedNote(reason = reason(wire))
 }

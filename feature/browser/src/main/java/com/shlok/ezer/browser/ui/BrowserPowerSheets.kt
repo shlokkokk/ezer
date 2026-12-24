@@ -42,15 +42,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.browser.R
-import com.shlok.ezer.device.R as DeviceR
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.browser.BrowserTab
 import com.shlok.ezer.browser.FindState
 import com.shlok.ezer.browser.RecentItem
 import com.shlok.ezer.browser.SiteFace
 import com.shlok.ezer.browser.StartPageModel
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.ui.components.Hairline
 import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.EzerDialog
@@ -60,6 +56,10 @@ import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.delay
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.browser
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.device
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,11 +71,11 @@ fun BrowserMenuSheet(tabsCount: Int, onDismiss: () -> Unit, onTabs: () -> Unit, 
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp).testTag("browser-menu")) {
             fun act(f: () -> Unit): () -> Unit = { onDismiss(); f() }
             ListRow(
-                EzerIcons.Apps, tr(R.string.browser_tabs), detail = tabsCount.takeIf { it > 0 }?.toString(),
+                EzerIcons.Apps, S.browser.tabs, detail = tabsCount.takeIf { it > 0 }?.toString(),
                 first = true, onClick = act(onTabs),
             )
-            ListRow(EzerIcons.Clock, tr(R.string.browser_history), onClick = act(onHistory))
-            ListRow(EzerIcons.Trash, tr(R.string.browser_clear_data), onClick = act(onClearData))
+            ListRow(EzerIcons.Clock, S.browser.history, onClick = act(onHistory))
+            ListRow(EzerIcons.Trash, S.browser.clearData, onClick = act(onClearData))
         }
     }
 }
@@ -98,28 +98,28 @@ fun TabsSheet(
                 Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 4.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(tr(R.string.browser_tabs), Modifier.weight(1f), style = EzerType.Title, color = c.ink)
+                Text(S.browser.tabs, Modifier.weight(1f), style = EzerType.Title, color = c.ink)
                 Text(
-                    tr(R.string.browser_new_tab),
+                    S.browser.newTab,
                     Modifier.clip(EzerShapes.Pill).clickable(role = Role.Button, onClick = onNew).padding(horizontal = 10.dp, vertical = 8.dp),
                     style = EzerType.BodyStrong, color = c.accent,
                 )
             }
             if (tabs.isEmpty()) {
-                EmptyNote(tr(R.string.browser_no_tabs))
+                EmptyNote(S.browser.noTabs)
             }
             Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
                 tabs.forEachIndexed { i, t ->
                     if (i > 0) Hairline(start = 56.dp)
                     ListRow(
                         EzerIcons.Globe,
-                        t.title.ifBlank { tr(R.string.browser_new_tab) },
+                        t.title.ifBlank { S.browser.newTab },
                         subtitle = t.host ?: t.url,
                         first = true,
                         titleColor = if (t.active) c.accent else Color.Unspecified,
                         onClick = { onSelect(t.id) },
                         trailing = {
-                            val close = tr(R.string.browser_close_tab)
+                            val close = S.browser.closeTab
                             Box(
                                 Modifier.size(36.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = close) { onClose(t.id) },
                                 contentAlignment = Alignment.Center,
@@ -153,10 +153,10 @@ fun HistorySheet(
                 Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 4.dp, bottom = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(tr(R.string.browser_history), Modifier.weight(1f), style = EzerType.Title, color = c.ink)
+                Text(S.browser.history, Modifier.weight(1f), style = EzerType.Title, color = c.ink)
                 if (pages.isNotEmpty()) {
                     Text(
-                        if (editing) tr(DeviceR.string.done) else tr(R.string.browser_edit),
+                        if (editing) S.device.done else S.browser.edit,
                         Modifier.clip(EzerShapes.Pill).clickable(role = Role.Button) { editing = !editing }.padding(horizontal = 10.dp, vertical = 8.dp),
                         style = EzerType.BodyStrong, color = c.accent,
                     )
@@ -164,7 +164,7 @@ fun HistorySheet(
             }
             if (pages.isEmpty()) {
                 Text(
-                    tr(R.string.browser_no_recent), Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+                    S.browser.noRecent, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
                     style = EzerType.Body, color = c.ink3,
                 )
             }
@@ -178,7 +178,7 @@ fun HistorySheet(
                         onClick = { if (!editing) onOpen(r) },
                         trailing = {
                             if (editing) {
-                                val remove = tr(R.string.browser_remove_site, r.title)
+                                val remove = S.browser.removeSite(site = r.title)
                                 Box(
                                     Modifier.size(36.dp).clip(CircleShape).clickable(role = Role.Button, onClickLabel = remove) { onRemove(r) },
                                     contentAlignment = Alignment.Center,
@@ -191,18 +191,18 @@ fun HistorySheet(
             if (pages.isNotEmpty()) {
                 TextButton(
                     onClick = { clearing = true }, modifier = Modifier.padding(start = 12.dp, top = 4.dp),
-                ) { Text(tr(R.string.browser_clear_history), color = c.bad) }
+                ) { Text(S.browser.clearHistory, color = c.bad) }
             }
         }
     }
     if (clearing) {
         EzerDialog(
             onDismissRequest = { clearing = false },
-            title = { Text(tr(R.string.browser_clear_history_q)) },
+            title = { Text(S.browser.clearHistoryQ) },
             confirmButton = {
-                TextButton(onClick = { clearing = false; editing = false; onClear() }) { Text(tr(DesignR.string.clear)) }
+                TextButton(onClick = { clearing = false; editing = false; onClear() }) { Text(S.design.clear) }
             },
-            dismissButton = { TextButton(onClick = { clearing = false }) { Text(tr(DesignR.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { clearing = false }) { Text(S.design.cancel) } },
         )
     }
 }
@@ -219,22 +219,22 @@ fun ClearDataSheet(onDismiss: () -> Unit, onClear: (history: Boolean, siteData: 
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp).testTag("browser-clear-data")) {
             Text(
-                tr(R.string.browser_clear_data), Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp),
+                S.browser.clearData, Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 8.dp),
                 style = EzerType.Title, color = c.ink,
             )
-            ListRow(EzerIcons.Clock, tr(R.string.browser_history), first = true, trailing = { EzerSwitch(history, { history = it }) })
+            ListRow(EzerIcons.Clock, S.browser.history, first = true, trailing = { EzerSwitch(history, { history = it }) })
             ListRow(
-                EzerIcons.Globe, tr(R.string.browser_clear_site_data), note = tr(R.string.browser_clear_site_data_sub),
+                EzerIcons.Globe, S.browser.clearSiteData, note = S.browser.clearSiteDataSub,
                 trailing = { EzerSwitch(siteData, { siteData = it }) },
             )
-            ListRow(EzerIcons.Refresh, tr(R.string.browser_clear_cache), trailing = { EzerSwitch(cache, { cache = it }) })
+            ListRow(EzerIcons.Refresh, S.browser.clearCache, trailing = { EzerSwitch(cache, { cache = it }) })
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text(tr(DesignR.string.cancel)) }
+                TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text(S.design.cancel) }
                 TextButton(
                     onClick = { onClear(history, siteData, cache) },
                     enabled = history || siteData || cache,
                     modifier = Modifier.weight(1f),
-                ) { Text(tr(DesignR.string.clear)) }
+                ) { Text(S.design.clear) }
             }
         }
     }
@@ -271,15 +271,15 @@ fun BrowserFindBar(find: FindState, onQuery: (String) -> Unit, onPrev: () -> Uni
         }
         val count = when {
             find.query.isBlank() -> ""
-            find.matches == 0 -> tr(DesignR.string.browser_find_no_matches)
+            find.matches == 0 -> S.design.browserFindNoMatches
             else -> "${find.index}/${find.matches}"
         }
         if (count.isNotEmpty()) {
             Text(count, style = EzerType.Hint, color = c.ink3, maxLines = 1, modifier = Modifier.padding(horizontal = 2.dp))
         }
-        FindAction(EzerIcons.Back, tr(R.string.browser_find_prev), onPrev)
-        FindAction(EzerIcons.Forward, tr(R.string.browser_find_next), onNext)
-        FindAction(EzerIcons.Close, tr(R.string.browser_find_close), onClose)
+        FindAction(EzerIcons.Back, S.browser.findPrev, onPrev)
+        FindAction(EzerIcons.Forward, S.browser.findNext, onNext)
+        FindAction(EzerIcons.Close, S.browser.findClose, onClose)
     }
 }
 

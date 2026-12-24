@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="steer_interrupted_reply">Interrupted by your message</string>
-    <string name="follow_up_steer">Steer</string>
-    <string name="follow_up_queue">Queue</string>
-    <string name="follow_up_queue_hint">Starts after the current task finishes</string>
-    <string name="chat_placeholder_queue">Write the next task…</string>
-</resources>

@@ -20,9 +20,10 @@ import android.widget.TextView
 import android.view.View
 import com.shlok.ezer.feature.tools.R
 import com.shlok.ezer.i18n.AppLanguage
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.cap.phone.shell.SystemIntents
 import java.lang.ref.WeakReference
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.tools
 
 class SelfCheckTargetActivity : Activity() {
     private val main = Handler(Looper.getMainLooper())
@@ -39,7 +40,7 @@ class SelfCheckTargetActivity : Activity() {
     private val ticker = object : Runnable {
         override fun run() {
             ticks++
-            tick.text = tr(R.string.selfcheck_target_tick, ticks)
+            tick.text = S.tools.selfcheckTargetTick(number = ticks.toString())
             strip.setBackgroundColor(if (ticks % 2 == 0) STRIP_DARK else STRIP_LIGHT)
             main.postDelayed(this, TICK_MS)
         }
@@ -93,31 +94,31 @@ class SelfCheckTargetActivity : Activity() {
             setTextColor(Color.BLACK)
             setPadding(0, pad / 4, 0, pad / 4)
         }
-        column.addView(text(R.id.selfcheck_title, tr(R.string.selfcheck_target_title), 20f))
-        column.addView(text(R.id.selfcheck_note, tr(R.string.selfcheck_target_note), 14f))
-        count = text(R.id.selfcheck_count, tr(R.string.selfcheck_target_taps, 0), 16f)
+        column.addView(text(R.id.selfcheck_title, S.tools.selfcheckTargetTitle, 20f))
+        column.addView(text(R.id.selfcheck_note, S.tools.selfcheckTargetNote, 14f))
+        count = text(R.id.selfcheck_count, S.tools.selfcheckTargetTaps(count = 0.toString()), 16f)
         column.addView(count)
         column.addView(Button(this).apply {
             id = R.id.selfcheck_button
-            text = tr(R.string.selfcheck_target_button)
+            text = S.tools.selfcheckTargetButton
             isAllCaps = false
             setOnClickListener {
                 taps++
-                count.text = tr(R.string.selfcheck_target_taps, taps)
+                count.text = S.tools.selfcheckTargetTaps(count = taps.toString())
             }
         })
         column.addView(EditText(this).apply {
             id = R.id.selfcheck_input
-            hint = tr(R.string.selfcheck_target_input)
+            hint = S.tools.selfcheckTargetInput
             inputType = InputType.TYPE_CLASS_TEXT
             isSingleLine = true
         }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-        tick = text(R.id.selfcheck_tick, tr(R.string.selfcheck_target_tick, ticks), 14f)
+        tick = text(R.id.selfcheck_tick, S.tools.selfcheckTargetTick(number = ticks.toString()), 14f)
         column.addView(tick)
         strip = View(this).apply { setBackgroundColor(STRIP_DARK) }
         column.addView(strip, LinearLayout.LayoutParams(MATCH_PARENT, pad * 4))
         val rows = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        for (i in 1..ROWS) rows.addView(text(View.NO_ID, tr(R.string.selfcheck_target_row, i), 16f).apply { setPadding(0, pad, 0, pad) })
+        for (i in 1..ROWS) rows.addView(text(View.NO_ID, S.tools.selfcheckTargetRow(number = i.toString()), 16f).apply { setPadding(0, pad, 0, pad) })
         column.addView(ScrollView(this).apply {
             id = R.id.selfcheck_list
             addView(rows)

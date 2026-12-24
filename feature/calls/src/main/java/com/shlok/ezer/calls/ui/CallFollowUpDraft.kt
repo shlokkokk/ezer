@@ -13,9 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.calls.R
 import com.shlok.ezer.calls.CallActionResult
 import com.shlok.ezer.calls.CallHistory
 import com.shlok.ezer.ui.components.ButtonKind
@@ -27,6 +25,8 @@ import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
 
 /** A local draft only: no contact lookup, messaging app launch or send action. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -37,9 +37,9 @@ internal fun CallFollowUpDraft(
     onSave: (suspend (String) -> CallActionResult)?,
 ) {
     val context = LocalContext.current
-    val title = stringResource(R.string.calls_draft_title)
-    val copied = stringResource(R.string.calls_draft_copied)
-    val saveFailed = stringResource(R.string.calls_draft_save_failed)
+    val title = S.calls.draftTitle
+    val copied = S.calls.draftCopied
+    val saveFailed = S.calls.draftSaveFailed
     var editing by rememberSaveable(recordId) { mutableStateOf(false) }
     var text by rememberSaveable(recordId) { mutableStateOf(draft.orEmpty()) }
     var saving by remember { mutableStateOf(false) }
@@ -65,7 +65,7 @@ internal fun CallFollowUpDraft(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 EzerButton(
-                    text = stringResource(R.string.calls_draft_copy),
+                    text = S.calls.draftCopy,
                     onClick = {
                         context.getSystemService(ClipboardManager::class.java)?.let { clipboard ->
                             clipboard.setPrimaryClip(ClipData.newPlainText(title, draft))
@@ -78,7 +78,7 @@ internal fun CallFollowUpDraft(
                 )
                 if (onSave != null) {
                     EzerButton(
-                        text = stringResource(R.string.calls_draft_edit),
+                        text = S.calls.draftEdit,
                         onClick = { text = draft; error = false; editing = true },
                         kind = ButtonKind.Text,
                         size = ButtonSize.Small,
@@ -89,7 +89,7 @@ internal fun CallFollowUpDraft(
         }
     } else if (onSave != null) {
         EzerButton(
-            text = stringResource(R.string.calls_draft_create),
+            text = S.calls.draftCreate,
             onClick = { text = ""; error = false; editing = true },
             kind = ButtonKind.Tonal,
             size = ButtonSize.Small,
@@ -109,7 +109,7 @@ internal fun CallFollowUpDraft(
                     minLines = 3,
                     maxLines = 8,
                     label = { Text(title) },
-                    placeholder = { Text(stringResource(R.string.calls_draft_placeholder)) },
+                    placeholder = { Text(S.calls.draftPlaceholder) },
                     supportingText = { Text("${text.length}/${CallHistory.MAX_DRAFT_LENGTH}") },
                     modifier = Modifier.fillMaxWidth().testTag("call-draft-input"),
                 )
@@ -136,11 +136,11 @@ internal fun CallFollowUpDraft(
                         }
                     }
                 },
-            ) { Text(stringResource(R.string.calls_save)) }
+            ) { Text(S.calls.save) }
         },
         dismissButton = {
             TextButton(enabled = !saving, onClick = { editing = false }) {
-                Text(stringResource(R.string.calls_cancel))
+                Text(S.calls.cancel)
             }
         },
     )

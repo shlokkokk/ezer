@@ -1,11 +1,11 @@
 package com.shlok.ezer.browser
 
-import com.shlok.ezer.feature.browser.R
-import com.shlok.ezer.i18n.tr
 import java.net.URI
 import java.net.URLDecoder
 import java.net.URLEncoder
 import java.util.UUID
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.browser
 
 sealed interface SearchEngineSpec {
     val id: String
@@ -26,12 +26,12 @@ sealed interface SearchEngineSpec {
     }
 }
 
-enum class SearchEngine(override val id: String, private val nameRes: Int, private val prefix: String) : SearchEngineSpec {
-    Bing("bing", R.string.browser_engine_bing, "https://www.bing.com/search?q="),
-    Google("google", R.string.browser_engine_google, "https://www.google.com/search?q="),
-    DuckDuckGo("duckduckgo", R.string.browser_engine_duckduckgo, "https://duckduckgo.com/?q=");
+enum class SearchEngine(override val id: String, private val shownName: () -> String, private val prefix: String) : SearchEngineSpec {
+    Bing("bing", S.browser::engineBing, "https://www.bing.com/search?q="),
+    Google("google", S.browser::engineGoogle, "https://www.google.com/search?q="),
+    DuckDuckGo("duckduckgo", S.browser::engineDuckduckgo, "https://duckduckgo.com/?q=");
 
-    override val displayName: String get() = tr(nameRes)
+    override val displayName: String get() = shownName()
 
     override fun searchUrl(query: String): String = prefix + URLEncoder.encode(query.trim(), "UTF-8")
 

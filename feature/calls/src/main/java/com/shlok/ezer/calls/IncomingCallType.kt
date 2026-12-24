@@ -1,20 +1,21 @@
 package com.shlok.ezer.calls
 
-import com.shlok.ezer.feature.calls.R
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
 
 /** The phone app supplies the label. Exact aliases avoid treating names or button text as a category. */
-enum class IncomingCallType(val title: Int, private vararg val labels: String) {
-    TAKEOUT(R.string.calls_type_takeout, "Takeout", "Food delivery", "Food order", "Restaurant delivery", "Meal delivery"),
-    PARCEL(R.string.calls_type_parcel, "Courier", "Parcel", "Parcel delivery", "Package delivery", "Shipping"),
-    DELIVERY(R.string.calls_type_delivery, "Delivery", "Logistics", "Delivery service", "Courier or delivery"),
-    SALES(R.string.calls_type_sales, "Sales", "Telemarketing", "Telemarketer", "Marketing", "Advertising", "Sales call", "Promotion"),
-    BROKER(R.string.calls_type_broker, "Real estate", "Real estate agent", "Property agent", "Broker", "Agency"),
-    FINANCIAL_SALES(R.string.calls_type_financial_sales, "Insurance", "Insurance sales", "Financial services", "Investment sales"),
-    SPAM(R.string.calls_type_spam, "Spam", "Spam risk", "Spam call", "Nuisance call", "Robocall"),
-    FRAUD(R.string.calls_type_fraud, "Fraud", "Scam", "Scam likely", "Fraud risk", "Phishing", "Scam call"),
-    HIGH_RISK(R.string.calls_type_high_risk, "High risk", "High risk call", "Risky call"),
-    BUSINESS(R.string.calls_type_business, "Bank", "Customer service", "Business", "Carrier", "Verified business", "Support line"),
-    TRANSPORT(R.string.calls_type_transport, "Taxi", "Ride hailing", "Rideshare", "Cab");
+enum class IncomingCallType(val title: () -> String, private vararg val labels: String) {
+    TAKEOUT(S.calls::typeTakeout, "Takeout", "Food delivery", "Food order", "Restaurant delivery", "Meal delivery"),
+    PARCEL(S.calls::typeParcel, "Courier", "Parcel", "Parcel delivery", "Package delivery", "Shipping"),
+    DELIVERY(S.calls::typeDelivery, "Delivery", "Logistics", "Delivery service", "Courier or delivery"),
+    SALES(S.calls::typeSales, "Sales", "Telemarketing", "Telemarketer", "Marketing", "Advertising", "Sales call", "Promotion"),
+    BROKER(S.calls::typeBroker, "Real estate", "Real estate agent", "Property agent", "Broker", "Agency"),
+    FINANCIAL_SALES(S.calls::typeFinancialSales, "Insurance", "Insurance sales", "Financial services", "Investment sales"),
+    SPAM(S.calls::typeSpam, "Spam", "Spam risk", "Spam call", "Nuisance call", "Robocall"),
+    FRAUD(S.calls::typeFraud, "Fraud", "Scam", "Scam likely", "Fraud risk", "Phishing", "Scam call"),
+    HIGH_RISK(S.calls::typeHighRisk, "High risk", "High risk call", "Risky call"),
+    BUSINESS(S.calls::typeBusiness, "Bank", "Customer service", "Business", "Carrier", "Verified business", "Support line"),
+    TRANSPORT(S.calls::typeTransport, "Taxi", "Ride hailing", "Rideshare", "Cab");
 
     companion object {
         private val byLabel = entries.flatMap { type -> type.labels.map { it.lowercase() to type } }.toMap()

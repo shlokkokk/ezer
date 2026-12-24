@@ -1,7 +1,7 @@
 package com.shlok.ezer.settings.ui
 
 import org.junit.Rule
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.agent.RunProgress
 import com.shlok.ezer.core.agent.TaskState
 import org.junit.Assert.assertEquals
@@ -18,7 +18,7 @@ import com.shlok.ezer.chat.StepRow
 import com.shlok.ezer.ui.firstThatStarts
 
 class StatusCopyTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     @Test
     fun firstThatStartsFallsBack() {

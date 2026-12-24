@@ -101,7 +101,7 @@ class PackageDependencyTest {
     
     // `design` is only the resource class of `:design`; its Kotlin packages are `ui.*`, which are checked on their own below.
     private val capAllowed = setOf(
-        "cap", "contracts", "core", "design", "R", "BuildConfig", "EzerApp", "diag", "i18n", "media", "platform", "device", "shell",
+        "cap", "contracts", "core", "design", "R", "BuildConfig", "EzerApp", "diag", "i18n", "strings", "media", "platform", "device", "shell",
         "a11y", "assist", "sandbox", "setup", "web",
     )
     private val appRef = Regex("""com\.shlok\.ezer\.([A-Za-z_][A-Za-z0-9_]*(?:\.[a-z][a-z0-9_]*)*)""")
@@ -129,15 +129,24 @@ class PackageDependencyTest {
         )
     }
 
+    /** Every package may use `strings`, so it must not use any of them. */
+    @Test fun textsKnowNoOtherPackage() {
+        val files = appKtFiles.filter { appRelPath(it).startsWith("strings/") }
+        assertTrue("The text runtime was not found", files.any { it.name == "Strings.kt" })
+        val bad = files.flatMap { f -> f.readLines().filter { it.startsWith("import com.shlok.ezer.") }.map { "${f.name}: $it" } }
+        assertTrue("strings/ uses other packages:\n" + bad.joinToString("\n"), bad.isEmpty())
+    }
+
     @Test fun appPackageEdgesAreTrackedAndOnlyShrink() {
         val topPackages = appKtFiles.mapNotNull { f ->
             val rel = appRelPath(f)
             rel.substringBefore('/').takeIf { '/' in rel }
-        }.toSet()
+        }.toSet() - "strings"
         assertTrue("Too few top-level app packages (${topPackages.size})", topPackages.size >= 30)
 
         // `com.shlok.ezer.<module>.R` is the resource class of a module, not code of the package with that name.
         // Gradle already checks which module may use which.
+        // `strings` holds the texts the build makes for every module. `textsKnowNoOtherPackage` keeps it at the bottom.
         val pkgRef = Regex("""\bcom\.shlok\.ezer\.([a-z][a-z0-9_]*)\b(?!\.R\b)""")
         val currentEdges = sortedSetOf<String>()
         val adj = mutableMapOf<String, MutableSet<String>>()

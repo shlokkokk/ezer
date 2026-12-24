@@ -1,11 +1,6 @@
 package com.shlok.ezer.memory.ui
 
 import androidx.compose.ui.platform.LocalContext
-import com.shlok.ezer.feature.memory.R
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.platform.R as PlatformR
-import com.shlok.ezer.i18n.tr
-import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.ui.components.keepsKeyboard
 import com.shlok.ezer.ui.components.KeyboardDismissArea
 import androidx.activity.compose.BackHandler
@@ -55,9 +50,13 @@ import kotlinx.coroutines.withContext
 import com.shlok.ezer.memory.ui.SkillImportRequest
 import com.shlok.ezer.memory.ui.SkillImportScreen
 import com.shlok.ezer.memory.ui.SkillsSection
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.memory
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.platform
 
-private val MEMORY_KINDS get() = listOf(MemoryKind.fact to tr(R.string.memory_about_you), MemoryKind.preference to tr(R.string.memory_preferences),
-    MemoryKind.procedure to tr(R.string.memory_procedures))
+private val MEMORY_KINDS get() = listOf(MemoryKind.fact to S.memory.aboutYou, MemoryKind.preference to S.memory.preferences,
+    MemoryKind.procedure to S.memory.procedures)
 
 @Composable
 fun rememberMemoryViewModel(runtime: MemoryRuntime): State<MemoryViewModel?> {
@@ -99,14 +98,14 @@ fun MemoryScreen(vm: MemoryViewModel, onBack: () -> Unit) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     var searching by rememberSaveable { mutableStateOf(false) }
     SubPage(
-        stringResource(DesignR.string.memory_memory), onBack,
-        right = { BarIconButton(EzerIcons.Search, stringResource(DesignR.string.search), { searching = !searching; if (!searching) vm.search("") }) },
+        S.design.memoryMemory, onBack,
+        right = { BarIconButton(EzerIcons.Search, S.design.search, { searching = !searching; if (!searching) vm.search("") }) },
     ) {
         ui.brokenNotice?.let {
-            GroupCard { Text(stringResource(R.string.memory_unreadable), Modifier.padding(16.dp), style = EzerType.Caption, color = EzerTheme.colors.warn) }
+            GroupCard { Text(S.memory.unreadable, Modifier.padding(16.dp), style = EzerType.Caption, color = EzerTheme.colors.warn) }
         }
         if (searching || ui.query.isNotEmpty()) {
-            SearchField(ui.query, vm::search, stringResource(DesignR.string.search), Modifier.testTag("memory-search"))
+            SearchField(ui.query, vm::search, S.design.search, Modifier.testTag("memory-search"))
         }
         MemoryEntries(vm, ui, MEMORY_KINDS)
     }
@@ -128,7 +127,7 @@ fun SkillsScreen(
         return
     }
     val ui by vm.ui.collectAsStateWithLifecycle()
-    SubPage(stringResource(DesignR.string.memory_skills), onBack) {
+    SubPage(S.design.memorySkills, onBack) {
         SkillsSection(vm, ui.skills, onImport = { importing = true }, onTeach = onTeach)
     }
     MemoryMessage(vm, ui.message)
@@ -145,7 +144,7 @@ internal fun MemoryEntries(
     val shown = ui.rows.filter { r -> kinds.any { it.first == r.kind } }
     if (showEmpty && shown.isEmpty()) {
         GroupLabel("")
-        EmptyNote(if (ui.query.isBlank()) stringResource(R.string.memory_empty) else stringResource(R.string.not_found))
+        EmptyNote(if (ui.query.isBlank()) S.memory.empty else S.memory.notFound)
     }
     kinds.forEach { (kind, label) ->
         val rows = shown.filter { it.kind == kind }
@@ -160,7 +159,7 @@ internal fun MemoryEntries(
     }
     if (allowAdd) {
         GroupCard(Modifier.padding(top = 8.dp)) {
-            ListRow(EzerIcons.Plus, stringResource(R.string.memory_add), first = true, titleColor = EzerTheme.colors.ink, tone = TileTone.Accent, onClick = { adding = true })
+            ListRow(EzerIcons.Plus, S.memory.add, first = true, titleColor = EzerTheme.colors.ink, tone = TileTone.Accent, onClick = { adding = true })
         }
     }
 
@@ -168,18 +167,18 @@ internal fun MemoryEntries(
         ActionSheet(
             r.content,
             listOf(
-                SheetAction(stringResource(R.string.edit_it)) { editing = r },
-                SheetAction(if (r.pinned) stringResource(DesignR.string.unpin) else stringResource(DesignR.string.pin)) { vm.setPinned(r.id, !r.pinned) },
-                SheetAction(stringResource(PlatformR.string.confirm_delete), destructive = true) { vm.delete(r.id) },
+                SheetAction(S.memory.editIt) { editing = r },
+                SheetAction(if (r.pinned) S.design.unpin else S.design.pin) { vm.setPinned(r.id, !r.pinned) },
+                SheetAction(S.platform.confirmDelete, destructive = true) { vm.delete(r.id) },
             ),
             onDismiss = { acting = null },
         )
     }
     editing?.let { r ->
-        EditDialog(stringResource(R.string.edit_it), r.content, onDismiss = { editing = null }) { content, kind -> vm.save(r.id, kind, content, r.keywords) }
+        EditDialog(S.memory.editIt, r.content, onDismiss = { editing = null }) { content, kind -> vm.save(r.id, kind, content, r.keywords) }
     }
     if (adding) {
-        EditDialog(stringResource(R.string.memory_add), "", onDismiss = { adding = false }, kinds = kinds) { content, kind -> vm.save(null, kind, content, emptyList()) }
+        EditDialog(S.memory.add, "", onDismiss = { adding = false }, kinds = kinds) { content, kind -> vm.save(null, kind, content, emptyList()) }
     }
 }
 
@@ -193,8 +192,8 @@ internal fun MemoryMessage(vm: MemoryViewModel, message: String?) {
 @Composable
 private fun MemoryRow(r: Row, first: Boolean, onClick: (() -> Unit)?) {
     val subtitle = listOfNotNull(
-        (if (r.pinned) stringResource(R.string.memory_pinned_prefix) else "") + r.source,
-        r.replaces?.let { stringResource(R.string.memory_was, it) },
+        (if (r.pinned) S.memory.pinnedPrefix else "") + r.source,
+        r.replaces?.let { S.memory.was(words = it) },
     ).joinToString("\n")
     androidx.compose.foundation.layout.Box(Modifier.testTag("memory-row")) {
         ListRow(null, r.content, subtitle, first = first, onClick = onClick)
@@ -220,10 +219,10 @@ private fun EditDialog(
                 if (kinds.size > 1) SegmentedControl(kinds.map { it.second }, kind, { kind = it }, Modifier.padding(bottom = 8.dp), tags = kinds.map { "memory-kind-${it.first.name}" })
                 EzerTextField(
                     text, { text = it; problem = null }, Modifier.fillMaxWidth().keepsKeyboard().testTag("memory-content"),
-                    label = { Text(stringResource(R.string.memory_content)) },
+                    label = { Text(S.memory.content) },
                     isError = overLength,
                     supportingText = {
-                        Text(stringResource(R.string.memory_length, length, MemoryStore.MAX_CONTENT), Modifier.testTag("memory-length"))
+                        Text(S.memory.length(length = length, most = MemoryStore.MAX_CONTENT), Modifier.testTag("memory-length"))
                     },
                 )
                 problem?.let { Text(it, Modifier.padding(top = 6.dp).testTag("memory-problem"), style = EzerType.Hint, color = EzerTheme.colors.bad) }
@@ -234,8 +233,8 @@ private fun EditDialog(
                 val reason = onSave(text, kinds.getOrNull(kind)?.first ?: MemoryKind.fact)
                 problem = reason
                 if (reason == null) onDismiss()
-            }, Modifier.testTag("memory-save")) { Text(stringResource(DesignR.string.save)) }
+            }, Modifier.testTag("memory-save")) { Text(S.design.save) }
         },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
+        dismissButton = { TextButton(onDismiss) { Text(S.design.cancel) } },
     )
 }

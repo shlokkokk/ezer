@@ -15,10 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.calls.CallRecordings
-import com.shlok.ezer.feature.calls.R
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.EzerButton
@@ -27,6 +25,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
 
 internal class CallRecordingAccess(
     val exists: (String) -> Boolean,
@@ -52,7 +52,7 @@ internal fun CallRecordingPlayer(id: String, access: CallRecordingAccess) {
     if (!present) return
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         EzerButton(
-            text = stringResource(if (player != null) R.string.calls_recording_stop else R.string.calls_recording_play),
+            text = (if (player != null) S.calls.recordingStop else S.calls.recordingPlay),
             onClick = {
                 if (player != null) stop()
                 else if (!loading) scope.launch {
@@ -83,7 +83,7 @@ internal fun CallRecordingPlayer(id: String, access: CallRecordingAccess) {
             modifier = Modifier.weight(1f).testTag("call-record-recording-play"),
         )
         EzerButton(
-            text = stringResource(R.string.calls_recording_delete),
+            text = S.calls.recordingDelete,
             onClick = {
                 stop()
                 scope.launch { access.delete(id); present = false }

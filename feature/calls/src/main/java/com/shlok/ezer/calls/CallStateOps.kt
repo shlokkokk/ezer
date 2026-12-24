@@ -13,7 +13,6 @@ import android.telecom.PhoneAccountHandle
 import android.telecom.VideoProfile
 import android.telephony.SubscriptionManager
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
-import com.shlok.ezer.feature.calls.R
 import com.shlok.ezer.voice.cascade.CallUse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
@@ -22,6 +21,8 @@ import com.shlok.ezer.calls.CallRuntime.CarrierSim
 import com.shlok.ezer.calls.CallRuntime.Tracked
 import com.shlok.ezer.calls.CallRuntime.Work
 import com.shlok.ezer.calls.CallRuntime.Companion.TOKEN
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
 
 internal fun CallRuntime.publish() {
     dtmf.invalidate()
@@ -136,11 +137,11 @@ internal fun CallRuntime.report(message: CallText): CallActionResult {
 }
 
 internal fun CallRuntime.autoAnswerBlocker(config: CallConfig, notificationReady: Boolean? = null): CallText? = when {
-    config.incomingScope == IncomingScope.STRANGERS && !hasContactsAccess() -> CallText.raw(app.getString(R.string.calls_strangers_note))
+    config.incomingScope == IncomingScope.STRANGERS && !hasContactsAccess() -> CallText.raw(S.calls.strangersNote)
     !config.hasIncomingSelection -> if (config.incomingScope == IncomingScope.TYPES)
-        CallText.raw(app.getString(R.string.calls_pick_types)) else CallMsg.AUTO_LIST_EMPTY()
+        CallText.raw(S.calls.pickTypes) else CallMsg.AUTO_LIST_EMPTY()
     config.incomingScope == IncomingScope.TYPES && ScreenAccessibility.instance.value == null ->
-        CallText.raw(app.getString(R.string.calls_type_accessibility))
+        CallText.raw(S.calls.typeAccessibility)
     else -> prerequisite(ignoreWork = true, notificationReady = notificationReady)
         ?: if (!audioReady) audioDetail ?: CallMsg.DEVICE_AUDIO_NOT_READY() else null
 }
@@ -153,7 +154,7 @@ internal fun CallRuntime.prerequisite(
     configuring -> CallMsg.CONFIGURING()
     !armed || !access.hasPhonePermissions() -> CallMsg.PREPARE_FIRST()
     // Also shown on the standby checklist the blocked-standby notification opens (FlashPhone v1.1.15).
-    shell == null -> CallText.raw(app.getString(R.string.calls_setup_shell))
+    shell == null -> CallText.raw(S.calls.setupShell)
     standardCalls && cascade.blocker(CallUse.Phone) != null -> CallMsg.PICK_CALL_MODELS()
     !activeVoiceProfile().credentialsConfigured -> CallMsg.CONFIGURE_CREDENTIALS_FIRST()
     !(notificationReady ?: notifications.ready()) -> CallMsg.ALLOW_CALL_NOTIFICATIONS()

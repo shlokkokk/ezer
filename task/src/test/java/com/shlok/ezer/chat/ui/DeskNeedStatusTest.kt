@@ -13,11 +13,11 @@ import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ChatReduce
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.task.TaskService
 
 class DeskNeedStatusTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     @Test fun takeoverKeepsReasonMessageAndPaymentLines() {
         val status = ChatReduce.needStatus(TaskState.WaitingTakeover("payment", "confirm payment", "movie ticket", "¥45", "Wanda Cinema"), { it })

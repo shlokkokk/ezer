@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="screens_preview">Show the live screen</string>
-    <string name="screens_hide_preview">Hide the live screen</string>
-    <string name="screens_waiting">Waiting</string>
-</resources>

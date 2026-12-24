@@ -1,7 +1,7 @@
 package com.shlok.ezer.capsule
 
 import org.junit.Rule
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.cap.web.KeptPage
 import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.GateReason
@@ -17,7 +17,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CapsuleModelTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private val model = CapsuleModel(reasonLabel = { if (it == "payment") "payment" else null })
 

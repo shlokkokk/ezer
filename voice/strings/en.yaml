@@ -1,0 +1,644 @@
+speech_live_edit:
+  text: "Settings"
+speech_live_credentials:
+  text: "Credentials"
+speech_funasr_model:
+  text: "Qwen (self-hosted)"
+speech_funasr_setup_hint:
+  text: "Words appear as you speak, recognised by a real-time server you run yourself, usually on your local network. No account or key needed. Works with Fun-ASR-Nano and Qwen3-ASR."
+speech_funasr_deploy_guide:
+  text: "Deployment guide"
+speech_funasr_server:
+  text: "Server"
+speech_funasr_address:
+  text: "Address"
+speech_funasr_enter_address:
+  text: "e.g. 192.168.1.10:10095"
+speech_funasr_invalid:
+  text: "Enter an address like 192.168.1.10:10095 or ws://host:port."
+speech_funasr_privacy:
+  text: "Saving connects once to check the server, without sending audio. While you hold to talk, audio goes to this server. Plain ws:// is not encrypted, so use it only on a network you trust."
+speech_bailian_provider:
+  text: "Alibaba Cloud Bailian"
+speech_bailian_setup_hint:
+  text: "Real-time speech recognition from Alibaba Cloud Model Studio (Bailian), with words appearing as you speak. Use an API key from the same region as the endpoint."
+speech_bailian_singapore:
+  text: "Singapore"
+speech_bailian_enter_key:
+  text: "Enter the Model Studio API key"
+speech_bailian_keep_key:
+  text: "Leave blank to keep the saved key"
+speech_bailian_model_label:
+  text: "Model"
+speech_bailian_other_model:
+  text: "Other"
+speech_bailian_privacy:
+  text: "Saving connects once to check the key, without sending audio. While you hold to talk, audio goes to Alibaba Cloud and is billed by duration. The key is encrypted on this phone."
+speech_bailian_missing:
+  text: "Set the Bailian API key in Settings › Model › Voice input."
+speech_bailian_remove:
+  text: "Remove saved API key"
+speech_live_save:
+  text: "Connect and use"
+speech_live_testing:
+  text: "Connecting…"
+speech_live_auth:
+  text: "The service rejected the key. Check the key and that it belongs to the chosen region."
+speech_live_refused:
+  text: "The service refused the request ({code})."
+  args: { code: text }
+speech_live_unreachable:
+  text: "Couldn't reach the service. Check the address and that the service is running."
+speech_funasr_service:
+  text: "Qwen real-time speech recognition"
+speech_funasr_tab_local:
+  text: "Self-hosted"
+speech_bailian_tab:
+  text: "Bailian · {region}"
+  args: { region: text }
+speech_bailian_workspace:
+  text: "Workspace ID"
+speech_bailian_workspace_hint:
+  text: "Optional, e.g. llm-xxxxxxxx"
+speech_bailian_workspace_note:
+  text: "Without a workspace ID the general endpoint is used."
+speech_bailian_workspace_invalid:
+  text: "A workspace ID can only contain letters, digits and hyphens."
+speech_asr_language:
+  text: "Recognition language"
+speech_asr_language_auto:
+  text: "Auto"
+speech_asr_language_zh:
+  text: "Chinese"
+speech_asr_language_en:
+  text: "English"
+speech_asr_language_ja:
+  text: "Japanese"
+speech_asr_language_yue:
+  text: "Cantonese"
+speech_asr_language_ko:
+  text: "Korean"
+calls_title:
+  text: "AI calls"
+speech_system:
+  text: "Built into the phone"
+speech_system_offline:
+  text: "Works offline"
+speech_system_online:
+  text: "Needs internet"
+speech_system_gone:
+  text: "Not on this phone"
+speech_system_silent:
+  text: "Not responding"
+playing:
+  text: "Speaking…"
+engine_phone:
+  text: "Phone"
+engine_phone_offline:
+  text: "Phone · offline"
+engine_on_device:
+  text: "On-device · offline"
+say_now:
+  text: "Go ahead, I’m listening…"
+recording:
+  text: "Recording. Let go and it turns into text…"
+foot_live:
+  text: "Let go · the words go into the box to edit"
+foot_convert:
+  text: "Let go · converted to text, then into the box"
+left:
+  text: "{seconds} s left"
+  args: { seconds: number }
+slide_send_cancel:
+  text: "Slide up to send or cancel"
+release_cancel:
+  text: "Let go to cancel"
+release_send:
+  text: "Let go to send"
+release_fill:
+  text: "Let go to fill in"
+release_convert:
+  text: "Let go to convert"
+converting:
+  text: "Converting…"
+no_match:
+  text: "Didn’t catch that. Hold and say it again"
+busy:
+  text: "Speech recognition is busy. Try again in a moment"
+network:
+  text: "No network, couldn’t turn it into text"
+mic_unavailable:
+  text: "The microphone isn’t available. Another app may be using it"
+mic_blocked_title:
+  text: "The microphone still isn’t available"
+mic_blocked_body:
+  text: "Recording is already allowed, but Ezer still can’t record. Check that the microphone access switch in Quick Settings is on (Android 12 and later), and that Ezer’s microphone isn’t turned off in the system’s permission manager. Another app may also be using the microphone."
+provider_failed:
+  text: "Couldn’t turn it into text: {reason}"
+  args: { reason: text }
+unavailable_title:
+  text: "Voice input isn’t ready"
+unavailable_no_engine:
+  text: "This phone has no built-in speech recognition, and no speech-to-text model has been picked. Pick a provider’s speech model in Settings › Model › Voice input and it will work."
+unavailable_system_gone:
+  text: "Speech to text is set to the phone’s built-in recognition, but this phone doesn’t have it now. Pick another one in Settings › Model › Voice input."
+unavailable_system_silent:
+  text: "The phone’s built-in speech recognition didn’t respond, so no words came through. Pick a provider’s speech model in Settings › Model › Voice input and it will work."
+unavailable_system_failed:
+  text: "The phone’s built-in speech recognition couldn’t start. Try again, or choose another recognition method in Settings › Model › Voice input."
+service_permission_title:
+  text: "The phone’s speech recognition can’t record yet"
+service_permission_body:
+  text: "“{app}” is the app that does speech recognition on this phone, and it hasn’t been allowed to record audio, so it can’t hear you. Ezer’s own microphone permission is fine. Open its permission page and turn on the microphone, then come back and hold to talk again. You can also choose another recognition method in Settings › Model › Voice input."
+  args: { app: text }
+service_settings_failed:
+  text: "Couldn’t open the settings page for “{app}”. Find it in the system’s app list and turn on the microphone."
+  args: { app: text }
+unavailable_provider_gone:
+  text: "The provider of the chosen speech model has been removed. Pick another one in Settings › Model › Voice input."
+unavailable_off:
+  text: "Speech to text is turned off. Pick one in Settings › Model › Voice input."
+unavailable_pack_missing:
+  text: "Voice pack needs downloading. The offline voice pack you picked isn’t on this phone; download it in Settings › Model › Voice input and it works right away, no need to pick it again."
+unavailable_on_device_unsupported:
+  text: "This device doesn’t support offline recognition. Pick another recognition method in Settings › Model › Voice input."
+go_pick:
+  text: "Pick one"
+permission_title:
+  text: "Ezer needs the microphone"
+permission_body:
+  text: "To hear you while you hold to talk, Ezer needs to record audio. It was denied before, so the phone won’t ask again. Turn on the microphone on Ezer’s permission page in system settings."
+permission_open:
+  text: "Open settings"
+hub_call_mode:
+  text: "Call mode"
+call_mode_standard_line:
+  text: "Standard · listen → think → speak"
+call_mode_realtime_line:
+  text: "Realtime · {model}"
+  args: { model: text }
+vendors_lead:
+  text: "Enter a key once per service, and all its listen, speak and realtime models become available."
+vendors_connected:
+  text: "Connected"
+vendors_builtin:
+  text: "Built in, just add a key"
+vendor_cap_stt:
+  text: "Listen {count}"
+  args: { count: number }
+vendor_cap_tts:
+  text: "Speak {count}"
+  args: { count: number }
+vendor_cap_rt:
+  text: "Realtime {count}"
+  args: { count: number }
+vendor_key_saved:
+  text: "Key saved on this phone"
+vendor_change_key:
+  text: "Change key"
+vendor_stt_models:
+  text: "Listen models ({count})"
+  args: { count: number }
+vendor_tts_models:
+  text: "Speak models ({count})"
+  args: { count: number }
+vendor_rt_models:
+  text: "Realtime models ({count})"
+  args: { count: number }
+vendor_set_stt:
+  text: "Use to listen"
+vendor_set_tts:
+  text: "Use to speak"
+vendor_set_rt:
+  text: "Use for realtime"
+vendor_fields:
+  text: "What to enter"
+vendor_form_note:
+  text: "Saved encrypted on this phone. No need to pick a model: every model of this service shows up under listen and speak."
+field_secret_id:
+  text: "SecretId"
+field_secret_key:
+  text: "SecretKey"
+field_api_secret:
+  text: "API secret"
+field_region:
+  text: "Region"
+region_intl:
+  text: "International"
+catalog_title:
+  text: "Speech models"
+catalog_sub:
+  text: "Manage speech-to-text, text-to-speech and live call models in one place. Capabilities and protocols are declared here; voice input, read-aloud and call settings only choose and use preferences."
+catalog_add:
+  text: "Add model"
+catalog_empty:
+  text: "No speech models yet. Tap “Add model” to start."
+catalog_read_failed:
+  text: "Voice model catalog cannot be read"
+catalog_repair:
+  text: "Reset and re-migrate"
+catalog_repair_title:
+  text: "Reset the voice catalog?"
+catalog_repair_body:
+  text: "The saved voice catalog cannot be read. This clears it and rebuilds it from your previous voice settings."
+catalog_migration_failed:
+  text: "Migrating the previous voice settings failed; previous behavior is kept"
+catalog_account:
+  text: "Account source"
+catalog_account_existing:
+  text: "Existing provider account (reuse address and key)"
+catalog_account_owned:
+  text: "New voice account (encrypted)"
+catalog_account_none:
+  text: "No credentials (system / self-hosted)"
+catalog_provider_id:
+  text: "Provider ID"
+catalog_api_key:
+  text: "API key"
+catalog_app_id:
+  text: "App ID"
+catalog_access_key:
+  text: "Access key"
+catalog_service_name:
+  text: "Service name"
+catalog_model_id:
+  text: "Model ID"
+catalog_model_id_hint:
+  text: "e.g. gpt-transcribe, or a custom identifier"
+catalog_display_name:
+  text: "Display name"
+catalog_capabilities:
+  text: "Capabilities"
+catalog_cap_stt:
+  text: "Speech to text"
+catalog_cap_tts:
+  text: "Text to speech"
+catalog_cap_realtime:
+  text: "Live call"
+catalog_stt_protocol:
+  text: "Speech-to-text protocol"
+catalog_tts_protocol:
+  text: "Text-to-speech protocol"
+catalog_realtime_protocol:
+  text: "Live call protocol"
+catalog_endpoint:
+  text: "Endpoint"
+catalog_save_unverified:
+  text: "Save unverified"
+catalog_save_test:
+  text: "Save and test"
+catalog_delete:
+  text: "Delete"
+catalog_edit:
+  text: "Edit"
+catalog_delete_model_title:
+  text: "Delete this model?"
+catalog_test:
+  text: "Test"
+catalog_try_tts:
+  text: "Preview"
+catalog_test_realtime:
+  text: "Connection test"
+catalog_verified:
+  text: "Verified"
+catalog_unverified:
+  text: "Unverified"
+catalog_testing:
+  text: "Testing…"
+catalog_listening:
+  text: "Listening, say something…"
+catalog_no_speech:
+  text: "No speech detected"
+catalog_protocol_stt_android_system:
+  text: "Android system"
+catalog_protocol_stt_audio_transcriptions:
+  text: "Audio transcriptions"
+catalog_protocol_stt_chat_input_audio:
+  text: "Chat input audio"
+catalog_protocol_stt_gemini_inline:
+  text: "Gemini inline"
+catalog_protocol_stt_funasr_streaming:
+  text: "FunASR streaming"
+catalog_protocol_stt_bailian_streaming:
+  text: "Bailian streaming"
+catalog_protocol_tts_android_system:
+  text: "Android system"
+catalog_system_stt_name:
+  text: "Android system speech recognition"
+catalog_system_tts_name:
+  text: "Android system speech synthesis"
+catalog_protocol_tts_openai_speech:
+  text: "OpenAI Speech"
+catalog_protocol_tts_gemini_tts:
+  text: "Gemini TTS"
+catalog_protocol_tts_chat_completions_audio:
+  text: "Chat Completions audio"
+catalog_protocol_realtime_openai_realtime:
+  text: "OpenAI Realtime"
+catalog_tts_sample:
+  text: "Hello, this is a voice test."
+catalog_provider_id_placeholder:
+  text: "e.g. openai-main"
+catalog_account_owned_placeholder:
+  text: "e.g. My live voice"
+catalog_api_key_placeholder:
+  text: "sk-…"
+catalog_app_id_placeholder:
+  text: "e.g. 123456789"
+catalog_access_key_placeholder:
+  text: "Your access key"
+catalog_service_name_placeholder:
+  text: "e.g. Local Whisper"
+catalog_display_name_placeholder:
+  text: "Shown in the model list (optional)"
+catalog_endpoint_placeholder:
+  text: "https:// or wss:// address"
+catalog_provider_id_required:
+  text: "Fill in the provider ID."
+catalog_account_name_required:
+  text: "Fill in the account name."
+catalog_service_name_required:
+  text: "Fill in the service name."
+catalog_model_id_required:
+  text: "Fill in the model ID."
+catalog_delete_model_body:
+  text: "“{model}” and its capabilities will be removed from this device. This cannot be undone."
+  args: { model: text }
+list_title:
+  text: "Model list"
+list_idle:
+  text: "Fetch every model this account can use from the vendor"
+list_running:
+  text: "Fetching…"
+list_done:
+  text: "{models} models from the vendor"
+  args: { models: number }
+list_done_voices:
+  text: "{models} models and {voices} voices from the vendor"
+  args: { models: number, voices: number }
+list_failed:
+  text: "Couldn't fetch: {detail}"
+  args: { detail: text }
+list_failed_note:
+  text: "The built-in models below still work, and you can add a model by its ID."
+list_none:
+  text: "This vendor has no public model list. Built-in models are below; add any other model by its ID."
+other_models:
+  text: "Other models · {count}"
+  args: { count: number }
+other_models_sub:
+  text: "The vendor doesn't say what these do. Test one before relying on it."
+add_model_id:
+  text: "Add a model by ID"
+model_id:
+  text: "Model ID"
+add:
+  text: "Add"
+enter_voice_id:
+  text: "Enter a voice ID"
+voice_id:
+  text: "Voice ID"
+list_refresh:
+  text: "Refresh"
+packs_title:
+  text: "Voice packs"
+packs_lead:
+  text: "Download one to turn speech into text without internet."
+pack_recommended:
+  text: "Recommended"
+pack_languages_count:
+  text: "{count} languages"
+  args: { count: number }
+pack_meta:
+  text: "{languages} · {size}"
+  args: { languages: text, size: text }
+pack_status_downloading:
+  text: "Downloading"
+pack_status_downloading_percent:
+  text: "Downloading {percent}%"
+  args: { percent: number }
+pack_status_corrupt:
+  text: "The files are damaged; download again to fix."
+pack_download:
+  text: "Download"
+pack_redownload:
+  text: "Download again"
+pack_update:
+  text: "Update"
+pack_cancel:
+  text: "Cancel"
+pack_delete:
+  text: "Delete"
+pack_download_failed:
+  text: "Download failed. Try again."
+pack_mirror:
+  text: "Download via mirrors"
+pack_mirror_note:
+  text: "Turn on if GitHub won't connect"
+pack_download_failed_mirror_off:
+  text: "Download failed. Turn on the mirror below and try again."
+pack_metered_title:
+  text: "Download over mobile data?"
+pack_metered_body:
+  text: "This voice pack is about {size}. You’re on a metered network (such as mobile data or a hotspot)."
+  args: { size: text }
+pack_metered_confirm:
+  text: "Download anyway"
+pack_delete_title:
+  text: "Delete voice pack?"
+pack_delete_body:
+  text: "“{pack}” will be removed from this phone. If you're using it, voice input switches to system recognition or another pack."
+  args: { pack: text }
+pack_no_space:
+  text: "Not enough space: needs {needed}, only {free} free."
+  args: { needed: text, free: text }
+pack_unsupported:
+  text: "This device can’t run this voice pack."
+pack_not_started:
+  text: "Couldn’t start the download: it may already be downloading or importing, or no download link is usable."
+pack_delete_failed:
+  text: "Couldn’t delete everything. Try again later."
+pack_needs_download:
+  text: "Needs download"
+pack_corrupt_error:
+  text: "The voice pack is damaged. Please download it again."
+on_device_failed:
+  text: "Offline recognition failed. Try again."
+go_voice_packs:
+  text: "Download an offline voice pack"
+pack_row_installed:
+  text: "{languages} · Downloaded"
+  args: { languages: text }
+pack_row_update:
+  text: "{languages} · New version"
+  args: { languages: text }
+pack_cancel_percent:
+  text: "{percent}% · Cancel"
+  args: { percent: number }
+pack_retry:
+  text: "Retry"
+hub_group:
+  text: "Voice"
+hub_stt:
+  text: "Voice input"
+hub_tts:
+  text: "Read replies aloud"
+hub_realtime:
+  text: "Voice call"
+hub_services:
+  text: "Voice services"
+hub_footer:
+  text: "Pick who does each job. Voice accounts are added under Providers."
+hub_setup:
+  text: "Set up"
+hub_off:
+  text: "Off"
+hub_none:
+  text: "Not chosen"
+source_device:
+  text: "This phone · free"
+source_account:
+  text: "From chat account {account}"
+  args: { account: text }
+source_service:
+  text: "Voice service {service}"
+  args: { service: text }
+trait_live:
+  text: "Text as you speak"
+trait_after:
+  text: "Text after you finish"
+trait_free:
+  text: "Free"
+trait_streaming_read:
+  text: "Starts reading right away"
+trait_whole_read:
+  text: "Reads once the whole clip is ready"
+trait_interruptible:
+  text: "Can be interrupted"
+trait_phone_only:
+  text: "Phone calls only for now"
+try_stt:
+  text: "Say a sentence"
+try_tts:
+  text: "Listen"
+try_realtime:
+  text: "Connect"
+try_sample:
+  text: "Hi, I'm Ezer. This is a voice test."
+choices_label:
+  text: "Choose"
+more_label:
+  text: "More options"
+more_services:
+  text: "Connect another voice service"
+settings_of:
+  text: "{model} settings"
+  args: { model: text }
+voice:
+  text: "Voice"
+voice_default:
+  text: "Default"
+tts_engine:
+  text: "TTS engine"
+engine_default:
+  text: "System default"
+realtime_lead:
+  text: "Talk with Ezer and interrupt it any time. AI phone calls use the same choice unless they pick their own."
+realtime_empty:
+  text: "No voice call model yet"
+realtime_empty_note:
+  text: "Pick one below, or connect a voice service that offers calls."
+realtime_also_used:
+  text: "Also uses this choice"
+realtime_calls_follow:
+  text: "Same as voice call"
+realtime_calls_own:
+  text: "Its own: {model}"
+  args: { model: text }
+realtime_footer:
+  text: "A voice call needs a model that listens and speaks at the same time."
+realtime_none_available:
+  text: "None of your services offer voice calls yet. Connect one under More options."
+cap_stt:
+  text: "Speech input"
+cap_tts:
+  text: "Read aloud"
+cap_realtime:
+  text: "Realtime voice"
+services_from_chat:
+  text: "From chat accounts"
+services_auto:
+  text: "Automatic"
+services_builtin:
+  text: "Built in"
+services_no_voice:
+  text: "No voice"
+services_footer:
+  text: "Deleting a chat account first tells you which voice uses it affects."
+add_advanced:
+  text: "Advanced"
+add_custom:
+  text: "Custom"
+preset_compat:
+  text: "OpenAI-compatible service"
+preset_compat_sub:
+  text: "Speech input · read aloud · realtime · address + key"
+preset_selfhosted:
+  text: "Self-hosted recognition"
+preset_selfhosted_sub:
+  text: "Streaming recognition on your network, address only"
+bailian_workspace:
+  text: "Business space"
+region_singapore:
+  text: "Singapore"
+compat_lead:
+  text: "For services that speak the OpenAI audio APIs. Fill in the models you want; leave the others blank."
+compat_models_note:
+  text: "Leave a model blank if the service does not offer it."
+selfhosted_lead:
+  text: "A streaming recognition server on your own network. Enter its address; no account needed."
+field_api_key:
+  text: "API key"
+field_app_id:
+  text: "App ID"
+field_access_token:
+  text: "Access token"
+field_url:
+  text: "Address"
+field_name:
+  text: "Name"
+field_optional:
+  text: "Optional"
+save_and_test:
+  text: "Save and test"
+preset_cred_note:
+  text: "Credentials are stored encrypted on this phone."
+result_title:
+  text: "Saved"
+result_lead:
+  text: "Try each one below. When it works, start using it right here."
+use_for_stt:
+  text: "Use for voice input"
+use_for_tts:
+  text: "Use for reading aloud"
+use_for_realtime:
+  text: "Use for voice calls"
+result_in_use:
+  text: "In use"
+result_done:
+  text: "Done"
+audition:
+  text: "Listen to {voice}"
+  args: { voice: text }
+service_delete_title:
+  text: "Delete this voice service?"
+service_delete_message:
+  text: "This will delete “{service}” and all of its voice models ({count}). This action cannot be undone. The service credentials will also be cleared."
+  args: { service: text, count: number }
+service_delete_confirm:
+  text: "Delete"
+service_delete_cancel:
+  text: "Cancel"
+service_deleted:
+  text: "Deleted “{service}”"
+  args: { service: text }

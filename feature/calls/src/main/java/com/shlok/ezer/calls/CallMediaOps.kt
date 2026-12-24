@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.util.Log
-import com.shlok.ezer.feature.calls.R
 import com.shlok.ezer.shell.IEzerShell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -23,6 +22,8 @@ import com.shlok.ezer.calls.CallRuntime.Work
 import com.shlok.ezer.calls.CallRuntime.Companion.MAX_MEDIA_DIAGNOSTICS
 import com.shlok.ezer.calls.CallRuntime.Companion.MUTE_ACK_MS
 import com.shlok.ezer.calls.CallRuntime.Companion.FAREWELL_ENDING
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
 
 internal suspend fun CallRuntime.probeAudio(): Boolean {
     val helper = shell ?: return false
@@ -34,10 +35,10 @@ internal suspend fun CallRuntime.probeAudio(): Boolean {
     if (epoch == probeEpoch) {
         audioReady = ready
         audioDetail = CallText.raw(when {
-            ready -> app.getString(R.string.calls_audio_probe_ready)
-            probe?.getBoolean("needsShell") == true -> app.getString(R.string.calls_audio_needs_shell)
+            ready -> S.calls.audioProbeReady
+            probe?.getBoolean("needsShell") == true -> S.calls.audioNeedsShell
             else -> probe?.getString("reason")?.take(160)?.takeIf { it.isNotBlank() }
-                ?: app.getString(R.string.calls_audio_probe_unavailable)
+                ?: S.calls.audioProbeUnavailable
         })
         publish()
     }
@@ -48,10 +49,8 @@ internal suspend fun CallRuntime.runAudio(w: Work, helper: IEzerShell, session: 
                                          canCue: Boolean = true) {
     val languageTag = callLanguageTag()
     val greeting = CallPolicy.spokenGreeting(w.config.greeting, hasTask = w.task != null, languageTag = languageTag)
-    val notification = app.getString(
-        if (greeting.isBlank()) R.string.calls_notification_connected_waiting else R.string.calls_notification_connected,
-    )
-    if (!notifications.show(w.id, app.getString(R.string.calls_notification_connecting_audio), ringing = false)) {
+    val notification = (if (greeting.isBlank()) S.calls.notificationConnectedWaiting else S.calls.notificationConnected)
+    if (!notifications.show(w.id, S.calls.notificationConnectingAudio, ringing = false)) {
         throw CallProblem(CallMsg.NOTIFICATION_UNAVAILABLE())
     }
     // Capture is never started while ringing, dialing, held, or in a different call.
@@ -135,7 +134,7 @@ internal suspend fun CallRuntime.runAudio(w: Work, helper: IEzerShell, session: 
                         delay(closingAt)
                         if (work === w && w.stopReason.value == null && w.aiActive &&
                             !target.suppressed && sameActiveMuteTarget(w, target)) {
-                            runCatching { session.sendGreeting(CallPolicy.closingLine(languageTag)) }
+                            runCatching { session.sendGreeting(CallPolicy.closingLine()) }
                         }
                     }
                 }

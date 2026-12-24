@@ -2,7 +2,6 @@ package com.shlok.ezer.frontdesk
 
 import android.content.Context
 import android.net.Uri
-import com.shlok.ezer.feature.calls.R
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.chat.AndroidBranchWorkspace
@@ -25,7 +24,6 @@ import com.shlok.ezer.core.remote.ExternalDesk
 import com.shlok.ezer.core.remote.RemoteUploads
 import com.shlok.ezer.core.remote.Upload
 import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.chat.DeskLine
 import com.shlok.ezer.chat.DeskTurnSink
 import com.shlok.ezer.chat.DeskTurns
@@ -45,6 +43,8 @@ import kotlinx.serialization.json.Json
 import java.io.File
 import java.security.MessageDigest
 import java.util.UUID
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
 
 class ExternalDeskEntry(
     private val context: Context,
@@ -101,7 +101,7 @@ class ExternalDeskEntry(
             android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"
     }
 
-    private fun saveFailed(): Nothing = throw ExternalDesk.Refused(tr(R.string.external_save_failed))
+    private fun saveFailed(): Nothing = throw ExternalDesk.Refused(S.calls.externalSaveFailed)
 
     private fun checkWrite(caller: ExternalDesk.Caller, id: String, run: String? = null) {
         if (writes.take(caller.key, id, run)) saveFailed()
@@ -116,7 +116,7 @@ class ExternalDeskEntry(
     override suspend fun send(
         caller: ExternalDesk.Caller, text: String, conversation: String?, new: Boolean, attachments: List<String>, waitMs: Long,
     ): ExternalDesk.Reply {
-        if (text.isBlank() && attachments.isEmpty()) throw ExternalDesk.Refused(tr(R.string.external_nothing_to_send))
+        if (text.isBlank() && attachments.isEmpty()) throw ExternalDesk.Refused(S.calls.externalNothingToSend)
         val target = withContext(Dispatchers.IO) { target(caller, conversation, new) }
         val line = target.line
         val id = line.conversationId
@@ -125,7 +125,7 @@ class ExternalDeskEntry(
         val before = target.before
         val brain = if (attachments.isEmpty()) {
             buildTextDeskBrain(id, conversations.runMainChoice(id), caller.label)
-                ?: throw ExternalDesk.Refused(tr(R.string.external_no_model))
+                ?: throw ExternalDesk.Refused(S.calls.externalNoModel)
         } else null
         latest.remember(caller.key, id)
         line.remember(text)
@@ -165,7 +165,7 @@ class ExternalDeskEntry(
     override suspend fun read(caller: ExternalDesk.Caller, conversation: String, cursor: String?, waitMs: Long): ExternalDesk.Reply {
         if (!withContext(Dispatchers.IO) { pending.available(conversation) }) {
             checkWrite(caller, conversation)
-            throw ExternalDesk.Refused(tr(R.string.external_conversation_gone))
+            throw ExternalDesk.Refused(S.calls.externalConversationGone)
         }
         val since = DeskFeed.Cursor.decode(cursor)
         val deadline = System.currentTimeMillis() + waitMs
@@ -214,7 +214,7 @@ class ExternalDeskEntry(
         }
 
     override fun file(conversation: String, id: String, offset: Long): ExternalDesk.FileChunk {
-        val item = items(conversation, records(conversation)).firstOrNull { it.item.id == id } ?: throw ExternalDesk.Refused(tr(R.string.external_file_gone))
+        val item = items(conversation, records(conversation)).firstOrNull { it.item.id == id } ?: throw ExternalDesk.Refused(S.calls.externalFileGone)
         return item.read(offset)
     }
 
@@ -232,9 +232,9 @@ class ExternalDeskEntry(
             existingLine(existing)?.let { line ->
                 snapshotIfCurrent(line)?.let { return Target(line, null, it) }
             }
-            return freshTarget(caller, tr(R.string.external_conversation_replaced))
+            return freshTarget(caller, S.calls.externalConversationReplaced)
         }
-        return freshTarget(caller, if (asked != null) tr(R.string.external_conversation_replaced) else null)
+        return freshTarget(caller, if (asked != null) S.calls.externalConversationReplaced else null)
     }
 
     
@@ -300,7 +300,7 @@ class ExternalDeskEntry(
                     context.contentResolver.openInputStream(Uri.parse(u))?.use { input ->
                         if (whole) input.readBytes() else chunk(input, offset)
                     }
-                }.getOrNull() ?: throw ExternalDesk.Refused(tr(R.string.external_file_gone))
+                }.getOrNull() ?: throw ExternalDesk.Refused(S.calls.externalFileGone)
                 val from = if (whole) 0 else offset
                 val next = (from + bytes.size).takeIf { !whole && it < size }
                 return ExternalDesk.FileChunk(item.name, mime, size, null, from, bytes, next)
@@ -318,7 +318,7 @@ class ExternalDeskEntry(
                 }.getOrNull()
                 if (read != null) return read
             }
-            throw ExternalDesk.Refused(tr(R.string.external_file_gone))
+            throw ExternalDesk.Refused(S.calls.externalFileGone)
         }
     }
 
@@ -338,7 +338,7 @@ class ExternalDeskEntry(
         }
     }
 
-    private fun uploadsOrRefuse(): RemoteUploads = uploads ?: throw ExternalDesk.Refused(tr(R.string.external_no_files))
+    private fun uploadsOrRefuse(): RemoteUploads = uploads ?: throw ExternalDesk.Refused(S.calls.externalNoFiles)
 
     
     private suspend fun copyInto(parent: String, child: String, files: List<Pair<String, Long>>): List<Pair<String, Long>>? {

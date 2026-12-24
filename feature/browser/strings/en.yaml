@@ -1,0 +1,251 @@
+engine_bing:
+  text: "Bing"
+engine_google:
+  text: "Google"
+engine_duckduckgo:
+  text: "DuckDuckGo"
+engine_choose:
+  text: "Search engine"
+engine_custom_add:
+  text: "Custom search engine"
+engine_custom_name:
+  text: "Name"
+engine_custom_url:
+  text: "Search URL"
+engine_custom_remove:
+  text: "Remove {engine}"
+  args: { engine: text }
+recent_source:
+  text: "Recently opened"
+search_colon:
+  text: "Search: {words}"
+  args: { words: text }
+search_q:
+  text: "Search “{words}”"
+  args: { words: text }
+open_url:
+  text: "Open URL"
+just_now:
+  text: "Just now"
+minutes_ago:
+  text: "{count, plural, one {# minute ago} other {# minutes ago}}"
+today_at:
+  text: "Today {time}"
+  args: { time: text }
+not_logged_in:
+  text: "The page doesn’t look signed in yet. Sign in, then tap “Signed in”."
+external_link:
+  text: "This link opens another app, so the browser won’t open it."
+bad_scheme:
+  text: "Can’t open this address: the browser only opens web pages (http, https)."
+blocked_app_link:
+  text: "Blocked a link that opens another app."
+downloads:
+  text: "Downloads"
+download_started:
+  text: "Downloading {file}"
+  args: { file: text }
+download_failed_start:
+  text: "Can’t download this file"
+download_too_large:
+  text: "This file is too large to download"
+download_empty:
+  text: "No downloads yet"
+download_running:
+  text: "Downloading…"
+download_done:
+  text: "Downloaded"
+download_failed:
+  text: "Download failed"
+download_cancel:
+  text: "Cancel download"
+download_delete:
+  text: "Delete"
+download_delete_q:
+  text: "Delete this download?"
+download_open_failed:
+  text: "No app can open this file"
+permission_ask:
+  text: "This site is requesting access:"
+permission_camera:
+  text: "Camera"
+permission_microphone:
+  text: "Microphone"
+permission_camera_mic:
+  text: "Camera and microphone"
+permission_location:
+  text: "Location"
+permission_allow:
+  text: "Allow"
+permission_block:
+  text: "Block"
+crashed:
+  text: "The page ran into a problem and was closed. You can open it again."
+logged_in:
+  text: "Signed in. Ezer can use it for tasks too."
+desktop:
+  text: "Desktop"
+login_done:
+  text: "Signed in"
+close_page:
+  text: "Close page"
+edit_url:
+  text: "Edit URL"
+secure:
+  text: "Secure connection"
+forward:
+  text: "Forward"
+home:
+  text: "Start page"
+login_for_ezer:
+  text: "Sign in for Ezer"
+login_for_ezer_sub:
+  text: " · opens the {version} version Ezer uses for tasks; once you sign in Ezer can use it too"
+  note: "Follows another sentence. The place is “desktop” or “mobile”"
+  args: { version: text }
+mobile:
+  text: "Mobile"
+copy_link:
+  text: "Copy link"
+open_outside:
+  text: "Open in another browser"
+unfavorite:
+  text: "Remove from favorites"
+favorite:
+  text: "Add to favorites"
+to_mobile:
+  text: "Switch to mobile version"
+to_desktop:
+  text: "Switch to desktop version"
+keep_mobile:
+  text: "This site will use the mobile version next time too"
+keep_desktop:
+  text: "This site will use the desktop version next time too"
+removed:
+  text: "Removed “{site}”"
+  args: { site: text }
+link_copied:
+  text: "Link copied"
+unfavorited:
+  text: "Removed from favorites"
+favorited:
+  text: "Added to favorites"
+switched_mobile:
+  text: "Switched to mobile; this site will use it next time too"
+switched_desktop:
+  text: "Switched to desktop; this site will use it next time too"
+no_share_app:
+  text: "No app to share with"
+no_other_browser:
+  text: "No other browser can open this page"
+leave_q:
+  text: "Leave this page?"
+page_says:
+  text: "This page says"
+leave_body:
+  text: "Changes you made on this page may not be saved."
+leave:
+  text: "Leave"
+search_hint:
+  text: "Search or type a URL"
+engine_note:
+  text: "Search with {engine}"
+  args: { engine: text }
+typing_note:
+  text: "URLs open directly; anything else is searched with {engine}"
+  args: { engine: text }
+login_legend:
+  text: "Signed in. Ezer can use it directly for tasks"
+add_hint:
+  text: "Open a site, then tap “Add to favorites” under “More”"
+edit_favorites:
+  text: "Edit favorites"
+tap_x:
+  text: "Tap the × at the top left to remove"
+long_press:
+  text: "You can also long-press a site to edit"
+favorites:
+  text: "Favorites"
+edit:
+  text: "Edit"
+bookmarks:
+  text: "Bookmarks"
+all:
+  text: "All"
+bookmark_add:
+  text: "Add bookmark"
+bookmark_remove:
+  text: "Remove bookmark"
+bookmarked:
+  text: "Added to bookmarks"
+unbookmarked:
+  text: "Removed from bookmarks"
+bookmark_empty:
+  text: "Open a page, then tap “Add bookmark” under “More”"
+bookmark_rename:
+  text: "Rename bookmark"
+bookmark_name:
+  text: "Title"
+tabs:
+  text: "Tabs"
+new_tab:
+  text: "New tab"
+no_tabs:
+  text: "No open tabs"
+close_tab:
+  text: "Close tab"
+history:
+  text: "History"
+clear_history:
+  text: "Clear history"
+clear_history_q:
+  text: "Clear all history?"
+find:
+  text: "Find in page"
+find_prev:
+  text: "Previous match"
+find_next:
+  text: "Next match"
+find_close:
+  text: "Close find"
+clear_data:
+  text: "Clear browsing data"
+clear_site_data:
+  text: "Cookies and site data"
+clear_site_data_sub:
+  text: "Signs you out of sites, including ones Ezer uses for tasks"
+clear_cache:
+  text: "Cached files"
+data_cleared:
+  text: "Browsing data cleared"
+clear_input:
+  text: "Clear"
+open_site:
+  text: "Open {site}"
+  args: { site: text }
+remove_site:
+  text: "Remove {site}"
+  args: { site: text }
+add_favorite:
+  text: "Add a favorite"
+no_recent:
+  text: "No pages opened yet"
+ask_menu:
+  text: "Ask Ezer"
+app_link_ask_named:
+  text: "Open in {app}?"
+  args: { app: text }
+app_link_ask_any:
+  text: "Open in another app?"
+app_link_body:
+  text: "This page wants to open an app."
+app_link_store_body:
+  text: "The app this page wants isn’t installed. Open the app store to get it?"
+app_link_open:
+  text: "Open"
+app_link_none:
+  text: "No app on this phone can open this link."
+engine_custom_hint:
+  text: "Put %s where the search words go, e.g. https://example.com/search?q=%s"
+engine_custom_invalid:
+  text: "Enter a name and an http(s) URL with exactly one %s"

@@ -1,6 +1,5 @@
 package com.shlok.ezer.miniapp.ui
 
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.diag.EzerLog
 import android.text.format.Formatter
 import com.shlok.ezer.ui.components.ErrorNote
@@ -16,8 +15,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
-import com.shlok.ezer.feature.miniapp.R
 import com.shlok.ezer.core.miniapp.ActionKind
 import com.shlok.ezer.core.miniapp.AppOrigin
 import com.shlok.ezer.core.miniapp.DataCheck
@@ -39,6 +36,9 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.miniapp
 
 @Composable
 internal fun MiniAppImportScreen(
@@ -62,7 +62,7 @@ internal fun MiniAppImportScreen(
     var busy by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
 
-    SubPage(stringResource(R.string.miniapp_import_title), onBack) {
+    SubPage(S.miniapp.importTitle, onBack) {
         val result = state
         when {
             result == null -> LoadingNote()
@@ -73,7 +73,7 @@ internal fun MiniAppImportScreen(
                 problem?.let { FooterNote(it, color = EzerTheme.colors.bad) }
                 RowActions {
                     val resources = androidx.compose.ui.platform.LocalResources.current
-                    EzerButton(stringResource(DesignR.string.add), {
+                    EzerButton(S.design.add, {
                         busy = true
                         problem = null
                         scope.launch {
@@ -82,21 +82,21 @@ internal fun MiniAppImportScreen(
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (e: Exception) {
-                                problem = resources.getString(R.string.miniapp_import_failed, e.message ?: e.javaClass.simpleName)
+                                problem = S.miniapp.importFailed(reason = e.message ?: e.javaClass.simpleName)
                                 busy = false
                                 return@launch
                             }
                             when (val o = r.outcome) {
                                 is SaveOutcome.Saved -> {
                                     val name = o.entry.name
-                                    val text = r.dataError?.let { resources.getString(R.string.miniapp_import_done_data_failed, name, resources.getString(dataReason(it))) }
-                                        ?: resources.getString(R.string.miniapp_import_done, name)
+                                    val text = r.dataError?.let { S.miniapp.importDoneDataFailed(app = name, reason = dataReason(it)) }
+                                        ?: S.miniapp.importDone(app = name)
                                     context.showNotice(text, long = true)
                                     onAdded(o.entry.id)
                                 }
-                                is SaveOutcome.ProbeFailed -> problem = resources.getString(R.string.miniapp_import_probe_failed, o.errors.joinToString("; "))
-                                is SaveOutcome.Invalid -> problem = resources.getString(R.string.miniapp_import_failed, o.issues.joinToString("; "))
-                                else -> problem = resources.getString(R.string.miniapp_import_failed, o.toString())
+                                is SaveOutcome.ProbeFailed -> problem = S.miniapp.importProbeFailed(errors = o.errors.joinToString("; "))
+                                is SaveOutcome.Invalid -> problem = S.miniapp.importFailed(reason = o.issues.joinToString("; "))
+                                else -> problem = S.miniapp.importFailed(reason = o.toString())
                             }
                             busy = false
                         }
@@ -115,18 +115,18 @@ private fun Details(p: MiniAppTransfer.Preview, origin: AppOrigin) {
     GroupCard {
         ListRow(
             EzerIcons.Apps, m.name, m.description.ifBlank { null }, first = true,
-            detail = stringResource(if (origin == AppOrigin.Directory) R.string.miniapp_import_source_directory else R.string.miniapp_import_source_file),
+            detail = (if (origin == AppOrigin.Directory) S.miniapp.importSourceDirectory else S.miniapp.importSourceFile),
         )
     }
     if (p.issues.isNotEmpty()) {
-        GroupLabel(stringResource(R.string.miniapp_import_invalid))
+        GroupLabel(S.miniapp.importInvalid)
         GroupCard {
             p.issues.forEachIndexed { i, issue -> ListRow(null, issue, first = i == 0, titleColor = c.bad) }
         }
     }
 
     if (m.tables.isNotEmpty()) {
-        GroupLabel(stringResource(R.string.miniapp_import_section_tables))
+        GroupLabel(S.miniapp.importSectionTables)
         GroupCard {
             m.tables.entries.forEachIndexed { i, (name, t) ->
                 ListRow(null, name, t.columns.entries.joinToString(", ") { (col, d) -> "$col (${d.type.name})" }, first = i == 0)
@@ -134,21 +134,21 @@ private fun Details(p: MiniAppTransfer.Preview, origin: AppOrigin) {
         }
     }
 
-    GroupLabel(stringResource(R.string.miniapp_import_section_uses))
+    GroupLabel(S.miniapp.importSectionUses)
     GroupCard {
         val uses = buildList {
-            if ("net" in m.uses) add(stringResource(R.string.miniapp_import_use_net))
-            if ("ai" in m.uses) add(stringResource(R.string.miniapp_import_use_ai))
-            if ("task" in m.uses) add(stringResource(R.string.miniapp_import_use_task))
-            if ("script" in m.uses) add(stringResource(R.string.miniapp_import_use_script))
-            if (m.feeds.any { it.on.notification != null }) add(stringResource(R.string.miniapp_import_use_notifications))
+            if ("net" in m.uses) add(S.miniapp.importUseNet)
+            if ("ai" in m.uses) add(S.miniapp.importUseAi)
+            if ("task" in m.uses) add(S.miniapp.importUseTask)
+            if ("script" in m.uses) add(S.miniapp.importUseScript)
+            if (m.feeds.any { it.on.notification != null }) add(S.miniapp.importUseNotifications)
         }
-        if (uses.isEmpty()) ListRow(null, stringResource(R.string.miniapp_import_uses_none), first = true)
+        if (uses.isEmpty()) ListRow(null, S.miniapp.importUsesNone, first = true)
         uses.forEachIndexed { i, u -> ListRow(null, u, first = i == 0) }
     }
 
     if (m.feeds.isNotEmpty()) {
-        GroupLabel(stringResource(R.string.miniapp_import_section_feeds))
+        GroupLabel(S.miniapp.importSectionFeeds)
         GroupCard {
             m.feeds.forEachIndexed { i, f ->
                 ListRow(null, f.title, describe(f, emptyList()), first = i == 0, detail = f.goal ?: f.on.notification?.match)
@@ -158,24 +158,24 @@ private fun Details(p: MiniAppTransfer.Preview, origin: AppOrigin) {
 
     val goals = m.actions.filterValues { it.kind == ActionKind.ask_ezer && it.goal != null }
     if (goals.isNotEmpty()) {
-        GroupLabel(stringResource(R.string.miniapp_import_section_goals))
+        GroupLabel(S.miniapp.importSectionGoals)
         GroupCard {
             goals.values.forEachIndexed { i, a -> ListRow(null, a.title, a.goal, first = i == 0) }
         }
     }
 
-    GroupLabel(stringResource(R.string.miniapp_import_section_package))
+    GroupLabel(S.miniapp.importSectionPackage)
     GroupCard {
-        ListRow(null, stringResource(R.string.miniapp_import_size, Formatter.formatShortFileSize(context, p.size)), first = true)
+        ListRow(null, S.miniapp.importSize(size = Formatter.formatShortFileSize(context, p.size)), first = true)
         val data = when (val d = p.data) {
-            null -> stringResource(R.string.miniapp_import_data_none)
-            is DataCheck.Usable -> stringResource(R.string.miniapp_import_data_rows, d.total)
-            is DataCheck.Unusable -> stringResource(R.string.miniapp_import_data_unusable, stringResource(dataReason(d.problem)))
+            null -> S.miniapp.importDataNone
+            is DataCheck.Usable -> S.miniapp.importDataRows(count = d.total)
+            is DataCheck.Unusable -> S.miniapp.importDataUnusable(reason = dataReason(d.problem))
         }
         ListRow(null, data, titleColor = if (p.data is DataCheck.Unusable) c.bad else Color.Unspecified)
         (p.data as? DataCheck.Usable)?.let { d ->
-            if (d.nulled > 0) ListRow(null, stringResource(R.string.miniapp_import_data_nulled, d.nulled), titleColor = c.warn)
-            if (d.skipped > 0) ListRow(null, stringResource(R.string.miniapp_import_data_skipped, d.skipped), titleColor = c.warn)
+            if (d.nulled > 0) ListRow(null, S.miniapp.importDataNulled(count = d.nulled), titleColor = c.warn)
+            if (d.skipped > 0) ListRow(null, S.miniapp.importDataSkipped(count = d.skipped), titleColor = c.warn)
         }
     }
 }
@@ -185,24 +185,24 @@ private const val TAG = "MiniAppImport"
 @Composable
 private fun unreadable(e: Throwable?): String {
     val p = (e as? PackageException)?.problem
-    if (p == PackageProblem.Empty) return stringResource(R.string.miniapp_import_nothing)
+    if (p == PackageProblem.Empty) return S.miniapp.importNothing
     val why = when (p) {
-        PackageProblem.TooLarge -> R.string.miniapp_import_why_too_large
-        PackageProblem.NewerFormat -> R.string.miniapp_import_why_newer
-        PackageProblem.NotAllowed -> R.string.miniapp_import_why_not_allowed
-        PackageProblem.Invalid, PackageProblem.Empty -> R.string.miniapp_import_why_invalid
-        null -> R.string.miniapp_import_why_read_failed
+        PackageProblem.TooLarge -> S.miniapp.importWhyTooLarge
+        PackageProblem.NewerFormat -> S.miniapp.importWhyNewer
+        PackageProblem.NotAllowed -> S.miniapp.importWhyNotAllowed
+        PackageProblem.Invalid, PackageProblem.Empty -> S.miniapp.importWhyInvalid
+        null -> S.miniapp.importWhyReadFailed
     }
-    return stringResource(R.string.miniapp_import_unreadable, stringResource(why))
+    return S.miniapp.importUnreadable(reason = why)
 }
 
-private fun dataReason(p: DataProblem): Int = when (p) {
-    DataProblem.Unreadable -> R.string.miniapp_import_data_why_unreadable
-    DataProblem.Damaged -> R.string.miniapp_import_data_why_damaged
-    DataProblem.MissingTable -> R.string.miniapp_import_data_why_missing_table
-    DataProblem.NotPlainTable -> R.string.miniapp_import_data_why_not_plain_table
-    DataProblem.ColumnMismatch -> R.string.miniapp_import_data_why_columns
-    DataProblem.WrongValue -> R.string.miniapp_import_data_why_values
-    DataProblem.RepeatedId -> R.string.miniapp_import_data_why_repeated_id
-    DataProblem.CopyFailed -> R.string.miniapp_import_data_why_copy_failed
+private fun dataReason(p: DataProblem): String = when (p) {
+    DataProblem.Unreadable -> S.miniapp.importDataWhyUnreadable
+    DataProblem.Damaged -> S.miniapp.importDataWhyDamaged
+    DataProblem.MissingTable -> S.miniapp.importDataWhyMissingTable
+    DataProblem.NotPlainTable -> S.miniapp.importDataWhyNotPlainTable
+    DataProblem.ColumnMismatch -> S.miniapp.importDataWhyColumns
+    DataProblem.WrongValue -> S.miniapp.importDataWhyValues
+    DataProblem.RepeatedId -> S.miniapp.importDataWhyRepeatedId
+    DataProblem.CopyFailed -> S.miniapp.importDataWhyCopyFailed
 }

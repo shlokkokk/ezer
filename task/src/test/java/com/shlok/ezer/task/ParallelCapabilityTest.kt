@@ -1,14 +1,14 @@
 package com.shlok.ezer.task
 
 import org.junit.Rule
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 class ParallelCapabilityTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     @Test fun android13IsOne() {
         val limit = ParallelCapability.detect(sdk = 33, lowRam = false, userMax = 3)

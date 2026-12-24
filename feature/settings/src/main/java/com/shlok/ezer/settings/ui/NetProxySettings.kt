@@ -15,33 +15,32 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.cap.web.WebProxy
 import com.shlok.ezer.core.net.ProxyAddress
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.NetProxyStore
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.settings
 
 object NetProxyCopy {
-    val TITLE: String get() = tr(R.string.net_proxy)
-    val SUMMARY: String get() = tr(R.string.net_proxy_summary)
-    val HINT: String get() = tr(R.string.net_proxy_hint)
-    val INVALID: String get() = tr(R.string.net_proxy_invalid)
+    val TITLE: String get() = S.settings.netProxy
+    val SUMMARY: String get() = S.settings.netProxySummary
+    val HINT: String get() = S.settings.netProxyHint
+    val INVALID: String get() = S.settings.netProxyInvalid
 
     
-    fun value(proxy: String): String = NetProxyStore.display(proxy).ifEmpty { tr(DesignR.string.settings_not_set) }
+    fun value(proxy: String): String = NetProxyStore.display(proxy).ifEmpty { S.design.settingsNotSet }
 
     
     fun subtitle(proxy: String, browser: WebProxy.Mode?): String? {
         val address = ProxyAddress.parse(proxy)
         return when {
-            address != null && !address.forApp -> tr(R.string.net_proxy_container_only)
-            browser == WebProxy.Mode.Unsupported -> tr(R.string.net_proxy_browser_unsupported)
-            browser == WebProxy.Mode.SocksWithCredentials -> tr(R.string.net_proxy_browser_socks_auth)
+            address != null && !address.forApp -> S.settings.netProxyContainerOnly
+            browser == WebProxy.Mode.Unsupported -> S.settings.netProxyBrowserUnsupported
+            browser == WebProxy.Mode.SocksWithCredentials -> S.settings.netProxyBrowserSocksAuth
             else -> null
         }
     }
@@ -64,7 +63,7 @@ fun NetProxyDialog(initial: String, onDismiss: () -> Unit, onSave: (String) -> U
                 if (!ok) Text(NetProxyCopy.INVALID, Modifier.padding(top = 4.dp), style = EzerType.Hint, color = EzerTheme.colors.bad)
             }
         },
-        confirmButton = { TextButton({ onSave(text) }, enabled = ok) { Text(stringResource(DesignR.string.save)) } },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
+        confirmButton = { TextButton({ onSave(text) }, enabled = ok) { Text(S.design.save) } },
+        dismissButton = { TextButton(onDismiss) { Text(S.design.cancel) } },
     )
 }

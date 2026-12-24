@@ -77,7 +77,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -87,9 +86,6 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import com.shlok.ezer.feature.voice.R
-import com.shlok.ezer.voice.R as VoiceR
-import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.ui.MarkdownModel
 import com.shlok.ezer.ui.MarkdownText
 import com.shlok.ezer.ui.theme.EzerColors
@@ -109,6 +105,10 @@ import com.shlok.ezer.i18n.callTime
 import com.shlok.ezer.i18n.elapsedClock
 import kotlin.math.abs
 import kotlin.math.sin
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.voice
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.voiceEngine
 
 @Composable
 fun VoiceCallPage(
@@ -168,12 +168,12 @@ fun VoiceCallPage(
                     items = items,
                     startedAt = startedAt,
                     failedText = (state as? VoiceCallState.Failed)?.let { voiceCallStatusText(it) },
-                    endedText = (state as? VoiceCallState.Ended)?.let { stringResource(R.string.voicecall_ended_after, voiceCallStatusText(it), clock) },
+                    endedText = (state as? VoiceCallState.Ended)?.let { S.voice.voicecallEndedAfter(status = voiceCallStatusText(it), clock = clock) },
                     onRetry = session::retry,
                     screens = screens,
                     onOpenTask = onOpenTask,
                     onWatch = { call.watching = it },
-                    lastCall = last?.let { stringResource(R.string.voicecall_last_call, callTime(context, it.startMs)) to { onOpenRecord(it.id) } },
+                    lastCall = last?.let { S.voice.voicecallLastCall(time = callTime(context, it.startMs)) to { onOpenRecord(it.id) } },
                 )
                 if (items.isEmpty() && state !is VoiceCallState.Failed && state !is VoiceCallState.Ended) {
                     VoiceCallBall(
@@ -183,7 +183,7 @@ fun VoiceCallPage(
                 }
             }
             if (state is VoiceCallState.Ended) {
-                PillButton(stringResource(R.string.voicecall_back_to_chat), Modifier.navigationBarsPadding().padding(16.dp).testTag("voicecall-back"), onCollapse)
+                PillButton(S.voice.voicecallBackToChat, Modifier.navigationBarsPadding().padding(16.dp).testTag("voicecall-back"), onCollapse)
             } else {
                 CallDock(
                     active = active,
@@ -205,11 +205,11 @@ fun VoiceCallPage(
 @Composable
 private fun statusLine(state: VoiceCallState, turn: VoiceCallTurn, muted: Boolean, busy: Boolean): String = when {
     state !is VoiceCallState.Active -> voiceCallStatusText(state)
-    muted -> stringResource(R.string.voicecall_status_muted)
-    turn == VoiceCallTurn.Speaking -> stringResource(R.string.voicecall_status_speaking)
-    busy -> stringResource(R.string.voicecall_status_working)
-    turn == VoiceCallTurn.Thinking -> stringResource(R.string.voicecall_status_thinking)
-    else -> stringResource(R.string.voicecall_status_listening)
+    muted -> S.voice.voicecallStatusMuted
+    turn == VoiceCallTurn.Speaking -> S.voice.voicecallStatusSpeaking
+    busy -> S.voice.voicecallStatusWorking
+    turn == VoiceCallTurn.Thinking -> S.voice.voicecallStatusThinking
+    else -> S.voice.voicecallStatusListening
 }
 
 private fun ballColors(c: EzerColors, failed: Boolean): Pair<Color, Color> {
@@ -295,15 +295,15 @@ private fun CallPage(
         ) {
             Box(
                 Modifier.size(EzerSize.IconButton).clip(CircleShape)
-                    .clickable(onClickLabel = stringResource(R.string.voicecall_collapse), onClick = onCollapse)
+                    .clickable(onClickLabel = S.voice.voicecallCollapse, onClick = onCollapse)
                     .testTag("voicecall-collapse"),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(EzerIcons.Chevron, stringResource(R.string.voicecall_collapse), Modifier.size(EzerSize.Icon).graphicsLayer { rotationZ = 90f }, tint = c.ink2)
+                Icon(EzerIcons.Chevron, S.voice.voicecallCollapse, Modifier.size(EzerSize.Icon).graphicsLayer { rotationZ = 90f }, tint = c.ink2)
             }
             Box(Modifier.padding(start = EzerSpace.S4).size(40.dp).background(c.fill, CircleShape), contentAlignment = Alignment.Center) { header() }
             Column(Modifier.weight(1f).padding(start = EzerSpace.S12)) {
-                Text(stringResource(R.string.voicecall_title), style = EzerType.BodyStrong, color = c.ink, maxLines = 1)
+                Text(S.voice.voicecallTitle, style = EzerType.BodyStrong, color = c.ink, maxLines = 1)
                 if (status != null) {
                     Row(Modifier.testTag("voicecall-status"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Box(Modifier.size(7.dp).background(statusColor, CircleShape))
@@ -351,7 +351,7 @@ private fun CallFeed(
         ) {
             if (lastCall != null) item("last-call") { LastCallLink(lastCall.first, lastCall.second) }
             if (startedAt != null) item("connected") {
-                SystemPill(stringResource(R.string.voicecall_connected_at, DateFormat.getTimeFormat(context).format(startedAt)))
+                SystemPill(S.voice.voicecallConnectedAt(time = DateFormat.getTimeFormat(context).format(startedAt)))
             }
             items(items, key = { it.id }) { item ->
                 when (item) {
@@ -418,7 +418,7 @@ private fun TaskCard(item: VoiceCallFeedItem.Task, hasScreen: Boolean, onOpen: (
     Column(
         Modifier.fillMaxWidth().clip(EzerShapes.Card)
             .background(c.surface, EzerShapes.Card).border(1.dp, c.hair, EzerShapes.Card)
-            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.voicecall_task_open), onClick = onOpen)
+            .clickable(role = Role.Button, onClickLabel = S.voice.voicecallTaskOpen, onClick = onOpen)
             .padding(horizontal = 14.dp, vertical = 12.dp).animateContentSize().testTag("voicecall-task"),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -428,7 +428,7 @@ private fun TaskCard(item: VoiceCallFeedItem.Task, hasScreen: Boolean, onOpen: (
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 Text(
-                    stringResource(phaseText(item.phase)), style = EzerType.Label, color = c.ink2,
+                    phaseText(item.phase), style = EzerType.Label, color = c.ink2,
                     modifier = Modifier.padding(start = 8.dp),
                 )
             }
@@ -440,7 +440,7 @@ private fun TaskCard(item: VoiceCallFeedItem.Task, hasScreen: Boolean, onOpen: (
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(EzerIcons.Screens, null, Modifier.size(13.dp), tint = c.accent)
-                    Text(stringResource(R.string.voicecall_task_screen), Modifier.padding(start = 4.dp), style = EzerType.Hint, color = c.accent)
+                    Text(S.voice.voicecallTaskScreen, Modifier.padding(start = 4.dp), style = EzerType.Hint, color = c.accent)
                 }
             }
             Icon(EzerIcons.Chevron, null, Modifier.padding(start = 6.dp).size(14.dp), tint = c.ink3)
@@ -501,7 +501,7 @@ private fun FailedCard(text: String, onRetry: () -> Unit) {
             Modifier.clip(EzerShapes.Button).background(c.bad).clickable(onClick = onRetry)
                 .padding(horizontal = 16.dp, vertical = 8.dp).testTag("voicecall-retry"),
         ) {
-            Text(stringResource(R.string.voicecall_retry), style = EzerType.Label, color = Color.White)
+            Text(S.voice.voicecallRetry, style = EzerType.Label, color = Color.White)
         }
     }
 }
@@ -532,27 +532,27 @@ private fun CallDock(
         Row(Modifier.fillMaxWidth().padding(top = EzerSpace.S8), verticalAlignment = Alignment.CenterVertically) {
             RoundToggle(
                 if (muted) EzerIcons.MicOff else EzerIcons.Mic,
-                stringResource(if (muted) R.string.voicecall_unmute else R.string.voicecall_mute),
+                if (muted) S.voice.voicecallUnmute else S.voice.voicecallMute,
                 on = muted, enabled = active, tag = "voicecall-mute", onClick = onMute,
             )
             Spacer(Modifier.size(EzerSpace.S8))
             RoundToggle(
-                EzerIcons.Keyboard, stringResource(R.string.voicecall_keyboard),
+                EzerIcons.Keyboard, S.voice.voicecallKeyboard,
                 on = typing && active, enabled = active, tag = "voicecall-keyboard",
             ) { typing = !typing }
             Spacer(Modifier.weight(1f))
             Row(
                 Modifier.height(48.dp).clip(CircleShape).background(c.bad)
-                    .clickable(onClickLabel = stringResource(R.string.voicecall_hangup), onClick = onHangup)
+                    .clickable(onClickLabel = S.voice.voicecallHangup, onClick = onHangup)
                     .padding(horizontal = 20.dp).testTag("voicecall-hangup"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(EzerIcons.HangUp, stringResource(R.string.voicecall_hangup), Modifier.size(22.dp), tint = Color.White)
+                Icon(EzerIcons.HangUp, S.voice.voicecallHangup, Modifier.size(22.dp), tint = Color.White)
                 Text(clock, Modifier.padding(start = 6.dp).testTag("voicecall-clock"), style = EzerType.BodyStrong, color = Color.White)
             }
             Spacer(Modifier.weight(1f))
             Spacer(Modifier.size(48.dp + EzerSpace.S8))
-            RoundToggle(EzerIcons.Sound, stringResource(R.string.voicecall_speaker), on = speakerOn, enabled = true, tag = "voicecall-speaker", onClick = onSpeaker)
+            RoundToggle(EzerIcons.Sound, S.voice.voicecallSpeaker, on = speakerOn, enabled = true, tag = "voicecall-speaker", onClick = onSpeaker)
         }
     }
 }
@@ -587,7 +587,7 @@ private fun TypeLine(onSend: (String) -> Unit, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.weight(1f)) {
-            if (text.isEmpty()) Text(stringResource(R.string.voicecall_input_hint), style = EzerType.Body, color = c.ink3, maxLines = 1)
+            if (text.isEmpty()) Text(S.voice.voicecallInputHint, style = EzerType.Body, color = c.ink3, maxLines = 1)
             BasicTextField(
                 text, { text = it }, Modifier.fillMaxWidth().testTag("voicecall-input"),
                 textStyle = EzerType.Body.copy(color = c.ink), cursorBrush = SolidColor(c.accent), maxLines = 3,
@@ -596,14 +596,14 @@ private fun TypeLine(onSend: (String) -> Unit, modifier: Modifier = Modifier) {
         val canSend = text.isNotBlank()
         Box(
             Modifier.size(34.dp).clip(CircleShape).background(if (canSend) c.accent else Color.Transparent)
-                .clickable(enabled = canSend, onClickLabel = stringResource(PlatformR.string.chat_send)) {
+                .clickable(enabled = canSend, onClickLabel = S.platform.chatSend) {
                     onSend(text)
                     text = ""
                 }
                 .testTag("voicecall-send"),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(EzerIcons.Up, stringResource(PlatformR.string.chat_send), Modifier.size(18.dp), tint = if (canSend) c.onAccent else c.ink3)
+            Icon(EzerIcons.Up, S.platform.chatSend, Modifier.size(18.dp), tint = if (canSend) c.onAccent else c.ink3)
         }
     }
 }
@@ -680,33 +680,33 @@ fun VoiceCallGate(
             val go: () -> Unit
             when (stage) {
                 VoiceCallGateStage.NeedPermission -> {
-                    title = stringResource(R.string.voicecall_mic_needed_title)
-                    body = stringResource(R.string.voicecall_mic_needed_body)
-                    action = stringResource(R.string.voicecall_mic_allow)
+                    title = S.voice.voicecallMicNeededTitle
+                    body = S.voice.voicecallMicNeededBody
+                    action = S.voice.voicecallMicAllow
                     go = onRequestPermission
                 }
                 VoiceCallGateStage.PermissionDenied -> {
-                    title = stringResource(R.string.voicecall_mic_needed_title)
-                    body = stringResource(R.string.voicecall_mic_denied_body)
-                    action = stringResource(VoiceR.string.voice_permission_open)
+                    title = S.voice.voicecallMicNeededTitle
+                    body = S.voice.voicecallMicDeniedBody
+                    action = S.voiceEngine.permissionOpen
                     go = onOpenSettings
                 }
                 VoiceCallGateStage.NeedCredentials -> {
-                    title = stringResource(R.string.voicecall_setup_title)
-                    body = stringResource(R.string.voicecall_setup_body)
-                    action = stringResource(R.string.voicecall_go_setup)
+                    title = S.voice.voicecallSetupTitle
+                    body = S.voice.voicecallSetupBody
+                    action = S.voice.voicecallGoSetup
                     go = onGoConfigure
                 }
                 VoiceCallGateStage.NeedListenSpeak -> {
-                    title = stringResource(R.string.voicecall_standard_title)
-                    body = stringResource(R.string.voicecall_standard_body)
-                    action = stringResource(R.string.voicecall_go_setup)
+                    title = S.voice.voicecallStandardTitle
+                    body = S.voice.voicecallStandardBody
+                    action = S.voice.voicecallGoSetup
                     go = onGoConfigure
                 }
                 VoiceCallGateStage.UnsupportedProtocol -> {
-                    title = stringResource(R.string.voicecall_protocol_title)
-                    body = stringResource(R.string.voicecall_protocol_body)
-                    action = stringResource(R.string.voicecall_go_setup)
+                    title = S.voice.voicecallProtocolTitle
+                    body = S.voice.voicecallProtocolBody
+                    action = S.voice.voicecallGoSetup
                     go = onGoConfigure
                 }
             }
@@ -724,12 +724,12 @@ fun VoiceCallGate(
     }
 }
 
-private fun phaseText(phase: DeskTaskPhase): Int = when (phase) {
-    DeskTaskPhase.Running, DeskTaskPhase.Queued -> R.string.voicecall_task_running
-    DeskTaskPhase.NeedsYou -> R.string.voicecall_see_task_page
-    DeskTaskPhase.Done -> R.string.voicecall_task_done
-    DeskTaskPhase.Failed -> R.string.voicecall_task_failed
-    DeskTaskPhase.Cancelled -> R.string.voicecall_task_cancelled
+private fun phaseText(phase: DeskTaskPhase): String = when (phase) {
+    DeskTaskPhase.Running, DeskTaskPhase.Queued -> S.voice.voicecallTaskRunning
+    DeskTaskPhase.NeedsYou -> S.voice.voicecallSeeTaskPage
+    DeskTaskPhase.Done -> S.voice.voicecallTaskDone
+    DeskTaskPhase.Failed -> S.voice.voicecallTaskFailed
+    DeskTaskPhase.Cancelled -> S.voice.voicecallTaskCancelled
 }
 
 private const val PARTIAL_ALPHA = 0.6f
@@ -769,11 +769,11 @@ private fun WatchedScreen(call: VoiceCallHolder, items: List<VoiceCallFeedItem>,
             )
             Box(
                 Modifier.size(EzerSize.IconButton).clip(CircleShape)
-                    .clickable(onClickLabel = stringResource(R.string.voicecall_screen_close)) { call.watching = null }
+                    .clickable(onClickLabel = S.voice.voicecallScreenClose) { call.watching = null }
                     .testTag("voicecall-screen-close"),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(EzerIcons.Close, stringResource(R.string.voicecall_screen_close), Modifier.size(16.dp), tint = c.ink2)
+                Icon(EzerIcons.Close, S.voice.voicecallScreenClose, Modifier.size(16.dp), tint = c.ink2)
             }
         }
         Box(

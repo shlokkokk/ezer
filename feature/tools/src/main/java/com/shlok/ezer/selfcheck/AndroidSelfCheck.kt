@@ -1,6 +1,5 @@
 package com.shlok.ezer.selfcheck
 
-import com.shlok.ezer.design.R as DesignR
 import android.app.ActivityManager
 import android.app.KeyguardManager
 import android.content.BroadcastReceiver
@@ -20,9 +19,7 @@ import android.view.Display
 import androidx.core.content.ContextCompat
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
-import com.shlok.ezer.feature.tools.R
-import com.shlok.ezer.i18n.AppLanguage
-import com.shlok.ezer.i18n.tr
+import com.shlok.ezer.i18n.uiLocale
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.cap.phone.a11y.AndroidScreen
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
@@ -67,6 +64,9 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.tools
 
 class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus) : SelfCheckPort {
     private val app = context.applicationContext
@@ -126,7 +126,7 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
     }
 
     
-    internal suspend fun checkScreenOff(taskBusy: () -> Boolean, report: (Int, CheckOutcome) -> Unit) {
+    internal suspend fun checkScreenOff(taskBusy: () -> Boolean, report: (String, CheckOutcome) -> Unit) {
         val displays = app.getSystemService(DisplayManager::class.java)
         val power = app.getSystemService(PowerManager::class.java)
         val keyguard = app.getSystemService(KeyguardManager::class.java)
@@ -149,14 +149,14 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
         }
         val lock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Ezer:ScreenOffSelfCheck")
         fun valid() = !invalidated.get() && !taskBusy() && lockedAndOff()
-        val waitStage = R.string.selfcheck_screen_off_lock
-        val finalStage = R.string.selfcheck_screen_off_start
+        val waitStage = S.tools.selfcheckScreenOffLock
+        val finalStage = S.tools.selfcheckScreenOffStart
         var stage = waitStage
         var registeredReceiver = false
         var registeredListener = false
         var completed = false
-        var firstProblem: Pair<Int, CheckOutcome>? = null
-        fun reportStep(label: Int, outcome: CheckOutcome) {
+        var firstProblem: Pair<String, CheckOutcome>? = null
+        fun reportStep(label: String, outcome: CheckOutcome) {
             if (outcome.status != CheckStatus.Pass && firstProblem == null) firstProblem = label to outcome
             report(label, outcome)
         }
@@ -175,18 +175,18 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
             }
             if (ready != true) {
                 reportStep(stage, CheckOutcome.fail(
-                    if (taskBusy()) tr(R.string.selfcheck_task_running) else tr(R.string.selfcheck_advice_timeout),
+                    if (taskBusy()) S.tools.selfcheckTaskRunning else S.tools.selfcheckAdviceTimeout,
                     Advice.TimedOut,
                 ))
                 return
             }
             armed.set(true)
-            reportStep(stage, CheckOutcome.pass(tr(R.string.selfcheck_status_pass)))
+            reportStep(stage, CheckOutcome.pass(S.tools.selfcheckStatusPass))
             val finished = withTimeoutOrNull(SCREEN_OFF_STAGES_MS) {
                 completed = runScreenOffStages(::valid, { stage = it }, ::reportStep)
                 true
             }
-            if (finished != true && valid()) reportStep(stage, CheckOutcome.fail(tr(R.string.selfcheck_advice_timeout), Advice.TimedOut))
+            if (finished != true && valid()) reportStep(stage, CheckOutcome.fail(S.tools.selfcheckAdviceTimeout, Advice.TimedOut))
         } catch (e: CancellationException) {
             throw e
         } catch (_: ScreenOffInterrupted) {
@@ -197,14 +197,14 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
                 release()
                 withContext(Dispatchers.Main.immediate) {
                     if (armed.get() && !valid()) {
-                        report(finalStage, CheckOutcome.fail(tr(R.string.selfcheck_screen_off_interrupted), Advice.MainScreenChanged))
+                        report(finalStage, CheckOutcome.fail(S.tools.selfcheckScreenOffInterrupted, Advice.MainScreenChanged))
                     } else {
                         val problem = firstProblem
                         if (problem != null) {
                             val (label, outcome) = problem
-                            report(finalStage, outcome.copy(detail = tr(label)))
+                            report(finalStage, outcome.copy(detail = label))
                         } else if (completed) {
-                            report(finalStage, CheckOutcome.pass(tr(R.string.selfcheck_status_pass)))
+                            report(finalStage, CheckOutcome.pass(S.tools.selfcheckStatusPass))
                         }
                     }
                 }
@@ -222,13 +222,13 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
     
     private suspend fun runScreenOffStages(
         valid: () -> Boolean,
-        starting: (Int) -> Unit,
-        report: (Int, CheckOutcome) -> Unit,
+        starting: (String) -> Unit,
+        report: (String, CheckOutcome) -> Unit,
     ): Boolean {
         fun verifyLock() {
             if (!valid()) throw ScreenOffInterrupted()
         }
-        suspend fun step(label: Int, work: suspend () -> CheckOutcome): Boolean {
+        suspend fun step(label: String, work: suspend () -> CheckOutcome): Boolean {
             starting(label)
             verifyLock()
             val outcome = work()
@@ -236,13 +236,13 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
             report(label, outcome)
             return outcome.status == CheckStatus.Pass
         }
-        if (!step(DesignR.string.selfcheck_check_helper, ::helper)) return false
-        if (!step(R.string.selfcheck_check_display, ::virtualDisplay)) return false
+        if (!step(S.design.selfcheckCheckHelper, ::helper)) return false
+        if (!step(S.tools.selfcheckCheckDisplay, ::virtualDisplay)) return false
         val sh = checkNotNull(shell)
         val d = checkNotNull(display)
         val settings = SystemPickers.settingsPackage(app.packageManager)
         var deviceScreen: AndroidScreen? = null
-        if (!step(R.string.selfcheck_check_launch) {
+        if (!step(S.tools.selfcheckCheckLaunch) {
             val a11y = ScreenAccessibility.instance.value
             if (a11y == null || settings == null) {
                 return@step CheckOutcome.fail("Settings or accessibility unavailable", Advice.LaunchFailed)
@@ -260,35 +260,35 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
         }) return false
         val s = checkNotNull(deviceScreen)
         val pkg = checkNotNull(settings)
-        val treeReadable = step(R.string.selfcheck_check_reading) {
-            var readFailure = R.string.selfcheck_screen_off_no_app_window
+        val treeReadable = step(S.tools.selfcheckCheckReading) {
+            var readFailure = S.tools.selfcheckScreenOffNoAppWindow
             val readable = poll(PAGE_WAIT_MS) {
                 verifyLock()
                 val snapshot = s.peek()
                 val settingsWindow = selfCheckWindowContent(snapshot, pkg)
                 readFailure = when {
-                    !snapshot.hasWindow -> R.string.selfcheck_screen_off_no_app_window
+                    !snapshot.hasWindow -> S.tools.selfcheckScreenOffNoAppWindow
                     settingsWindow == null && snapshot.windows.any {
                         it.type == "application" && it.packageName == null
-                    } -> R.string.selfcheck_screen_off_no_root
-                    settingsWindow == null -> R.string.selfcheck_screen_off_no_settings_window
-                    else -> R.string.selfcheck_screen_off_no_elements
+                    } -> S.tools.selfcheckScreenOffNoRoot
+                    settingsWindow == null -> S.tools.selfcheckScreenOffNoSettingsWindow
+                    else -> S.tools.selfcheckScreenOffNoElements
                 }
                 settingsWindow?.elements?.isNotEmpty() == true
             }
-            if (readable) CheckOutcome.pass(tr(R.string.selfcheck_screen_off_tree_readable))
-            else CheckOutcome.fail(tr(readFailure), Advice.ReadFailed)
+            if (readable) CheckOutcome.pass(S.tools.selfcheckScreenOffTreeReadable)
+            else CheckOutcome.fail((readFailure), Advice.ReadFailed)
         }
-        val frameReadable = step(R.string.selfcheck_screen_off_capture) {
+        val frameReadable = step(S.tools.selfcheckScreenOffCapture) {
             val frame = awaitFrame(d)
-                ?: return@step CheckOutcome.fail(tr(R.string.selfcheck_screen_off_no_frame), Advice.BlankFrames)
+                ?: return@step CheckOutcome.fail(S.tools.selfcheckScreenOffNoFrame, Advice.BlankFrames)
             val black = try { FrameMath.isBlack(frame.width, frame.height, frame::getPixel) }
                 finally { frame.recycle() }
-            if (black) CheckOutcome.fail(tr(R.string.selfcheck_screen_off_black_frame), Advice.BlankFrames)
-            else CheckOutcome.pass(tr(R.string.selfcheck_screen_off_frame_readable))
+            if (black) CheckOutcome.fail(S.tools.selfcheckScreenOffBlackFrame, Advice.BlankFrames)
+            else CheckOutcome.pass(S.tools.selfcheckScreenOffFrameReadable)
         }
         if (!treeReadable || !frameReadable) return false
-        return step(R.string.selfcheck_check_actions) {
+        return step(S.tools.selfcheckCheckActions) {
             val window = selfCheckWindowContent(s.snapshot(), pkg)
                 ?: return@step CheckOutcome.fail("Settings window is no longer readable", Advice.ReadFailed)
             val search = window.elements.firstOrNull { element ->
@@ -577,7 +577,7 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
             }
         }
         val w = built.getOrElse { return CheckOutcome.fail("browser could not start (${it.javaClass.simpleName})", Advice.WebFailed) }
-        val isArabic = AppLanguage.resources(app).configuration.locales[0].language == "ar"
+        val isArabic = uiLocale().language == "ar"
         val pageUrl = if (isArabic) WEB_PAGE_AR else WEB_PAGE
         val clickedText = if (isArabic) WEB_CLICKED_AR else WEB_CLICKED
         val nav = w.screen.navigate(pageUrl, newTab = false)
@@ -712,9 +712,9 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
         elements.firstOrNull { e -> e.resourceId?.let { it == key || it.endsWith("/$key") } == true }
             ?: elements.firstOrNull { e ->
                 when (key) {
-                    TITLE -> SelfCheckText.same(e.name, tr(R.string.selfcheck_target_title))
+                    TITLE -> SelfCheckText.same(e.name, S.tools.selfcheckTargetTitle)
                     COUNT -> tapsText.matches(e.name)
-                    BUTTON -> e.clickable && SelfCheckText.same(e.name, tr(R.string.selfcheck_target_button))
+                    BUTTON -> e.clickable && SelfCheckText.same(e.name, S.tools.selfcheckTargetButton)
                     INPUT -> e.editable
                     TICK -> tickText.matches(e.name)
                     LIST -> e.scrollable
@@ -744,11 +744,11 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
     }.getOrDefault(false)
 
     
-    private fun numbered(res: Int) = SelfCheckText.Numbered(tr(res, SENTINEL), SENTINEL.toString())
+    private fun numbered(words: String) = SelfCheckText.Numbered(words, SENTINEL)
 
-    private val tapsText by lazy { numbered(R.string.selfcheck_target_taps) }
-    private val tickText by lazy { numbered(R.string.selfcheck_target_tick) }
-    private val rowText by lazy { numbered(R.string.selfcheck_target_row) }
+    private val tapsText by lazy { numbered(S.tools.selfcheckTargetTaps(count = SENTINEL)) }
+    private val tickText by lazy { numbered(S.tools.selfcheckTargetTick(number = SENTINEL)) }
+    private val rowText by lazy { numbered(S.tools.selfcheckTargetRow(number = SENTINEL)) }
 
     private fun UiElement.number(): Int? = Regex("\\d+").findAll(SelfCheckText.digitsToAscii(name)).lastOrNull()?.value?.toIntOrNull()
 
@@ -796,7 +796,7 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
         val EXPECTED = listOf(TITLE, COUNT, BUTTON, INPUT, TICK, LIST)
         const val ASCII = "Ezer 123"
         const val UNICODE = "Héllo Ëzer ñ ü"
-        const val SENTINEL = 987_654_321
+        const val SENTINEL = "987654321"
         
         const val PAGE_WAIT_MS = 5_000L
         const val SEEN_ELEMENTS = 5

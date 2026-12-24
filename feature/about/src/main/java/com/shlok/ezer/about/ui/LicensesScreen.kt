@@ -1,8 +1,5 @@
 package com.shlok.ezer.about.ui
 
-import com.shlok.ezer.feature.about.R
-import androidx.compose.ui.res.stringResource
-import com.shlok.ezer.i18n.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -27,71 +24,68 @@ import com.shlok.ezer.ui.components.EzerCard
 import com.shlok.ezer.ui.components.SubPage
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.about
 
 object Licenses {
     data class Entry(val name: String, val license: String, val note: String)
 
     
-    val GPL_SOURCE_OFFER: String get() = tr(R.string.licenses_gpl_source_offer)
+    val GPL_SOURCE_OFFER: String get() = S.about.licensesGplSourceOffer
 
-    val RUNTIME_NOTE: String get() = tr(R.string.licenses_runtime_note, "3.22")
+    val RUNTIME_NOTE: String get() = S.about.licensesRuntimeNote(version = "3.22")
 
     
     fun runtimePackages(json: String): List<Entry> =
         Json.parseToJsonElement(json).jsonObject.getValue("packages").jsonArray.map { e ->
             val o = e.jsonObject
             fun f(k: String) = o[k]?.jsonPrimitive?.content.orEmpty()
-            Entry(f("name"), f("license"), tr(R.string.licenses_note_version, f("version"), f("url")))
+            Entry(f("name"), f("license"), S.about.licensesNoteVersion(version = f("version"), link = f("url")))
         }
 
     private const val ASF_2002 = "Copyright 2002-2025 The Apache Software Foundation."
 
     val ENTRIES: List<Entry> get() = listOf(
-        Entry("Ezer", "Apache-2.0", tr(R.string.licenses_note_ezer)),
-        Entry("PRoot", "GPL-2.0-or-later", tr(R.string.licenses_note_proot, "5.4.0", GPL_SOURCE_OFFER)),
-        Entry("talloc", "LGPL-3.0-or-later", tr(R.string.licenses_note_talloc, "2.4.3")),
-        Entry("Apache Commons Compress", "Apache-2.0", tr(R.string.licenses_note_commons_compress, ASF_2002)),
-        Entry("Apache Commons Codec", "Apache-2.0", tr(R.string.licenses_note_compress_dep, ASF_2002)),
-        Entry("Apache Commons IO", "Apache-2.0", tr(R.string.licenses_note_compress_dep, ASF_2002)),
-        Entry("Apache Commons Lang", "Apache-2.0", tr(R.string.licenses_note_compress_dep, "Copyright 2001-2025 The Apache Software Foundation.")),
-        Entry("SnakeYAML Engine", "Apache-2.0", tr(R.string.licenses_note_snakeyaml, "2.10", "https://bitbucket.org/snakeyaml/snakeyaml-engine")),
-        Entry(tr(R.string.licenses_name_kotlin_stdlib), "Apache-2.0", tr(R.string.licenses_note_kotlin, "kotlin-stdlib 2.1.20", "JetBrains annotations 23.0.0", "https://kotlinlang.org/")),
-        Entry("kotlinx.coroutines", "Apache-2.0", tr(R.string.licenses_note_version, "1.9.0", "https://github.com/Kotlin/kotlinx.coroutines")),
-        Entry("kotlinx.serialization", "Apache-2.0", tr(R.string.licenses_note_version, "1.7.3", "https://github.com/Kotlin/kotlinx.serialization")),
-        Entry("OpenTelemetry", "Apache-2.0", tr(R.string.licenses_note_otel, "https://opentelemetry.io/")),
-        Entry("Protocol Buffers", "BSD-3-Clause", tr(R.string.licenses_note_protobuf, "https://protobuf.dev/")),
-        Entry("OkHttp", "Apache-2.0", tr(R.string.licenses_note_okhttp, "4.12.0", "https://square.github.io/okhttp/")),
-        Entry("Okio", "Apache-2.0", tr(R.string.licenses_note_okio, "3.6.0", "https://github.com/square/okio/")),
-        Entry(tr(R.string.licenses_name_androidx), "Apache-2.0", tr(R.string.licenses_note_androidx,
-            "Compose 1.7.6, Material3 1.3.1, Activity 1.9.3, Lifecycle 2.8.3, Core 1.13.1, WebKit 1.12.1", "https://developer.android.com/jetpack/androidx")),
-        Entry(tr(R.string.licenses_name_guava), "Apache-2.0", "listenablefuture 1.0. https://github.com/google/guava"),
-        Entry("scrcpy", "Apache-2.0", tr(R.string.licenses_note_scrcpy)),
-        Entry(tr(R.string.licenses_name_calls), "Apache-2.0", tr(R.string.licenses_note_calls)),
-        Entry("Alpine Linux", tr(R.string.licenses_alpine_license), RUNTIME_NOTE),
-        Entry("XZ for Java", "0BSD", tr(R.string.licenses_note_xz, "1.10", "https://tukaani.org/xz/java.html")),
-        Entry("ZXing", "Apache-2.0", tr(R.string.licenses_note_zxing, "3.5.3", "https://github.com/zxing/zxing")),
-        Entry("commonmark-java", "BSD-2-Clause", tr(R.string.licenses_note_commonmark, "0.30.1",
-            "Copyright (c) 2015, Atlassian Pty Ltd. https://github.com/commonmark/commonmark-java")),
-        Entry("jsoup", "MIT", tr(R.string.licenses_note_jsoup, "1.18.3", "Copyright (c) 2009-2025 Jonathan Hedley. https://jsoup.org/")),
-        Entry("Haze", "Apache-2.0", tr(R.string.licenses_note_haze, "1.2.2", "https://github.com/chrisbanes/haze")),
-        Entry("xterm.js", "MIT", tr(R.string.licenses_note_xterm, "5.5.0", "@xterm/addon-fit 0.10.0", "https://github.com/xtermjs/xterm.js")),
-        Entry("Shizuku API", "Apache-2.0", tr(R.string.licenses_note_shizuku, "13.1.5", "https://github.com/RikkaApps/Shizuku-API")),
-        Entry("Dagger / Hilt", "Apache-2.0", tr(R.string.licenses_note_version, "2.61", "https://dagger.dev/hilt/")),
-        Entry(tr(R.string.licenses_name_mcp_logos), "CC0 1.0", tr(R.string.licenses_note_mcp_logos)),
-        Entry(tr(R.string.licenses_name_mcp_logos_extra), "MIT", tr(R.string.licenses_note_lobe, "1.106.0",
-            "Copyright (c) 2023 LobeHub. https://github.com/lobehub/lobe-icons")),
-        Entry("sherpa-onnx", "Apache-2.0", tr(R.string.licenses_note_sherpa, "2.0.3", "https://github.com/k2-fsa/sherpa-onnx")),
+        Entry("Ezer", "Apache-2.0", S.about.licensesNoteEzer),
+        Entry("PRoot", "GPL-2.0-or-later", S.about.licensesNoteProot(version = "5.4.0", source = GPL_SOURCE_OFFER)),
+        Entry("talloc", "LGPL-3.0-or-later", S.about.licensesNoteTalloc(version = "2.4.3")),
+        Entry("Apache Commons Compress", "Apache-2.0", S.about.licensesNoteCommonsCompress(copyright = ASF_2002)),
+        Entry("Apache Commons Codec", "Apache-2.0", S.about.licensesNoteCompressDep(copyright = ASF_2002)),
+        Entry("Apache Commons IO", "Apache-2.0", S.about.licensesNoteCompressDep(copyright = ASF_2002)),
+        Entry("Apache Commons Lang", "Apache-2.0", S.about.licensesNoteCompressDep(copyright = "Copyright 2001-2025 The Apache Software Foundation.")),
+        Entry("SnakeYAML Engine", "Apache-2.0", S.about.licensesNoteSnakeyaml(version = "2.10", link = "https://bitbucket.org/snakeyaml/snakeyaml-engine")),
+        Entry(S.about.licensesNameKotlinStdlib, "Apache-2.0", S.about.licensesNoteKotlin(library = "kotlin-stdlib 2.1.20", annotations = "JetBrains annotations 23.0.0", link = "https://kotlinlang.org/")),
+        Entry("kotlinx.coroutines", "Apache-2.0", S.about.licensesNoteVersion(version = "1.9.0", link = "https://github.com/Kotlin/kotlinx.coroutines")),
+        Entry("kotlinx.serialization", "Apache-2.0", S.about.licensesNoteVersion(version = "1.7.3", link = "https://github.com/Kotlin/kotlinx.serialization")),
+        Entry("OpenTelemetry", "Apache-2.0", S.about.licensesNoteOtel(link = "https://opentelemetry.io/")),
+        Entry("Protocol Buffers", "BSD-3-Clause", S.about.licensesNoteProtobuf(link = "https://protobuf.dev/")),
+        Entry("OkHttp", "Apache-2.0", S.about.licensesNoteOkhttp(version = "4.12.0", link = "https://square.github.io/okhttp/")),
+        Entry("Okio", "Apache-2.0", S.about.licensesNoteOkio(version = "3.6.0", link = "https://github.com/square/okio/")),
+        Entry(S.about.licensesNameAndroidx, "Apache-2.0", S.about.licensesNoteAndroidx(libraries = "Compose 1.7.6, Material3 1.3.1, Activity 1.9.3, Lifecycle 2.8.3, Core 1.13.1, WebKit 1.12.1", link = "https://developer.android.com/jetpack/androidx")),
+        Entry(S.about.licensesNameGuava, "Apache-2.0", "listenablefuture 1.0. https://github.com/google/guava"),
+        Entry("scrcpy", "Apache-2.0", S.about.licensesNoteScrcpy),
+        Entry(S.about.licensesNameCalls, "Apache-2.0", S.about.licensesNoteCalls),
+        Entry("Alpine Linux", S.about.licensesAlpineLicense, RUNTIME_NOTE),
+        Entry("XZ for Java", "0BSD", S.about.licensesNoteXz(version = "1.10", link = "https://tukaani.org/xz/java.html")),
+        Entry("ZXing", "Apache-2.0", S.about.licensesNoteZxing(version = "3.5.3", link = "https://github.com/zxing/zxing")),
+        Entry("commonmark-java", "BSD-2-Clause", S.about.licensesNoteCommonmark(version = "0.30.1", copyright = "Copyright (c) 2015, Atlassian Pty Ltd. https://github.com/commonmark/commonmark-java")),
+        Entry("jsoup", "MIT", S.about.licensesNoteJsoup(version = "1.18.3", copyright = "Copyright (c) 2009-2025 Jonathan Hedley. https://jsoup.org/")),
+        Entry("Haze", "Apache-2.0", S.about.licensesNoteHaze(version = "1.2.2", link = "https://github.com/chrisbanes/haze")),
+        Entry("xterm.js", "MIT", S.about.licensesNoteXterm(version = "5.5.0", addon = "@xterm/addon-fit 0.10.0", link = "https://github.com/xtermjs/xterm.js")),
+        Entry("Shizuku API", "Apache-2.0", S.about.licensesNoteShizuku(version = "13.1.5", link = "https://github.com/RikkaApps/Shizuku-API")),
+        Entry("Dagger / Hilt", "Apache-2.0", S.about.licensesNoteVersion(version = "2.61", link = "https://dagger.dev/hilt/")),
+        Entry(S.about.licensesNameMcpLogos, "CC0 1.0", S.about.licensesNoteMcpLogos),
+        Entry(S.about.licensesNameMcpLogosExtra, "MIT", S.about.licensesNoteLobe(version = "1.106.0", copyright = "Copyright (c) 2023 LobeHub. https://github.com/lobehub/lobe-icons")),
+        Entry("sherpa-onnx", "Apache-2.0", S.about.licensesNoteSherpa(version = "2.0.3", link = "https://github.com/k2-fsa/sherpa-onnx")),
         Entry("Tesseract4Android", "Apache-2.0", "4.9.0 (Tesseract OCR, Leptonica, libpng, libjpeg); reads Arabic-script Uyghur on screen. https://github.com/adaptech-cz/Tesseract4Android"),
         Entry("tessdata_fast (uig)", "Apache-2.0", "Uyghur recognition data for Tesseract. https://github.com/tesseract-ocr/tessdata_fast"),
-        Entry("ONNX Runtime", "MIT", tr(R.string.licenses_note_onnx, "Copyright (c) Microsoft Corporation. https://github.com/microsoft/onnxruntime")),
-        Entry(tr(R.string.licenses_name_voice_pack, "SenseVoice Small"), "FunASR Model License 1.1", tr(R.string.licenses_note_voice_pack,
-            "FunAudioLLM (Alibaba Group Tongyi Lab). https://github.com/FunAudioLLM/SenseVoice")),
-        Entry(tr(R.string.licenses_name_voice_pack, "Dolphin Small"), "Apache-2.0", tr(R.string.licenses_note_voice_pack, "Copyright 2025 DataoceanAI. https://github.com/DataoceanAI/Dolphin")),
-        Entry(tr(R.string.licenses_name_voice_pack, "Dolphin Base"), "Apache-2.0", tr(R.string.licenses_note_voice_pack, "Copyright 2025 DataoceanAI. https://github.com/DataoceanAI/Dolphin")),
-        Entry(tr(R.string.licenses_name_voice_pack, "Whisper"), "MIT", tr(R.string.licenses_note_voice_pack, "Copyright (c) 2022 OpenAI. https://github.com/openai/whisper")),
-        Entry(tr(R.string.licenses_name_tailscale), "BSD-3-Clause", tr(R.string.licenses_note_tailscale,
-            "v1.106.4. Copyright (c) 2020 Tailscale Inc & contributors. https://github.com/tailscale/tailscale")),
-        Entry("models.dev", "MIT", tr(R.string.licenses_note_models_dev, "Copyright (c) 2025 models.dev. https://models.dev")),
+        Entry("ONNX Runtime", "MIT", S.about.licensesNoteOnnx(copyright = "Copyright (c) Microsoft Corporation. https://github.com/microsoft/onnxruntime")),
+        Entry(S.about.licensesNameVoicePack(model = "SenseVoice Small"), "FunASR Model License 1.1", S.about.licensesNoteVoicePack(copyright = "FunAudioLLM (Alibaba Group Tongyi Lab). https://github.com/FunAudioLLM/SenseVoice")),
+        Entry(S.about.licensesNameVoicePack(model = "Dolphin Small"), "Apache-2.0", S.about.licensesNoteVoicePack(copyright = "Copyright 2025 DataoceanAI. https://github.com/DataoceanAI/Dolphin")),
+        Entry(S.about.licensesNameVoicePack(model = "Dolphin Base"), "Apache-2.0", S.about.licensesNoteVoicePack(copyright = "Copyright 2025 DataoceanAI. https://github.com/DataoceanAI/Dolphin")),
+        Entry(S.about.licensesNameVoicePack(model = "Whisper"), "MIT", S.about.licensesNoteVoicePack(copyright = "Copyright (c) 2022 OpenAI. https://github.com/openai/whisper")),
+        Entry(S.about.licensesNameTailscale, "BSD-3-Clause", S.about.licensesNoteTailscale(copyright = "v1.106.4. Copyright (c) 2020 Tailscale Inc & contributors. https://github.com/tailscale/tailscale")),
+        Entry("models.dev", "MIT", S.about.licensesNoteModelsDev(copyright = "Copyright (c) 2025 models.dev. https://models.dev")),
     )
 }
 
@@ -117,8 +111,8 @@ fun LicensesScreen(onBack: () -> Unit) {
                 )
             }
         }
-        GroupLabel(stringResource(R.string.licenses_third_party, thirdParty.size))
-        GroupCard(note = stringResource(R.string.licenses_footer)) {
+        GroupLabel(S.about.licensesThirdParty(count = thirdParty.size))
+        GroupCard(note = S.about.licensesFooter) {
             thirdParty.forEachIndexed { i, e ->
                 Column {
                     ListRow(null, e.name, e.license, first = i == 0)

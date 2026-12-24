@@ -30,11 +30,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.mcp.R
-import com.shlok.ezer.design.R as DesignR
 import androidx.compose.ui.graphics.Color
 import com.shlok.ezer.settings.McpHealth
 import com.shlok.ezer.settings.McpServerConfig
@@ -59,6 +56,9 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.mcp
 
 internal object McpCategory {
     const val ALL = "all"
@@ -105,18 +105,18 @@ internal object McpCategory {
         else -> EzerIcons.Link
     }
 
-    fun labelRes(category: String): Int = when (category) {
-        AI -> R.string.mcp_category_ai
-        DATA -> R.string.mcp_category_data
-        DEV -> R.string.mcp_category_dev
-        COMM -> R.string.mcp_category_comm
-        PROD -> R.string.mcp_category_prod
-        DESIGN -> R.string.mcp_category_design
-        CLOUD -> R.string.mcp_category_cloud
-        WEB -> R.string.mcp_category_web
-        MAPS -> R.string.mcp_category_maps
-        LOCAL -> R.string.mcp_category_local
-        else -> R.string.mcp_category_all
+    fun labelRes(category: String): String = when (category) {
+        AI -> S.mcp.categoryAi
+        DATA -> S.mcp.categoryData
+        DEV -> S.mcp.categoryDev
+        COMM -> S.mcp.categoryComm
+        PROD -> S.mcp.categoryProd
+        DESIGN -> S.mcp.categoryDesign
+        CLOUD -> S.mcp.categoryCloud
+        WEB -> S.mcp.categoryWeb
+        MAPS -> S.mcp.categoryMaps
+        LOCAL -> S.mcp.categoryLocal
+        else -> S.mcp.categoryAll
     }
 }
 
@@ -157,17 +157,17 @@ fun McpServerListScreen(
     KeyboardDismissArea {
         PageBackground {
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).imePadding()) {
-                TopBar(stringResource(DesignR.string.mcp_servers_title), EzerIcons.Back, onBack, stringResource(DesignR.string.back))
+                TopBar(S.design.mcpServersTitle, EzerIcons.Back, onBack, S.design.back)
                 LazyColumn(
                     Modifier.weight(1f).fillMaxWidth(),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
                 ) {
-                    item(key = "intro") { PageIntro(stringResource(R.string.mcp_servers_empty_sub)) }
+                    item(key = "intro") { PageIntro(S.mcp.serversEmptySub) }
                     item(key = "custom") {
                         GroupCard {
                             ListRow(
                                 EzerIcons.Link,
-                                stringResource(R.string.mcp_catalog_custom),
+                                S.mcp.catalogCustom,
                                 first = true,
                                 titleColor = c.ink,
                                 tone = TileTone.Accent,
@@ -178,7 +178,7 @@ fun McpServerListScreen(
                     }
                     if (servers.isNotEmpty()) {
                         item(key = "added-label") {
-                            GroupLabel(stringResource(R.string.mcp_servers_added, servers.size), Modifier.padding(top = 12.dp))
+                            GroupLabel(S.mcp.serversAdded(count = servers.size), Modifier.padding(top = 12.dp))
                         }
                         item(key = "added") {
                             GroupCard {
@@ -187,10 +187,10 @@ fun McpServerListScreen(
                                     val address = if (server.transport == "stdio") server.command else server.url
                                     val (icon, brandTile) = mcpServerIcon(server, logos)
                                     val (detail, detailColor) = when {
-                                        testing && server.enabled -> stringResource(R.string.mcp_servers_testing) to c.ink3
-                                        state != null && !state.ok -> stringResource(R.string.mcp_servers_status_fail, state.message.orEmpty()) to c.bad
-                                        !server.enabled -> stringResource(DesignR.string.state_off) to c.ink3
-                                        state?.ok == true -> stringResource(R.string.mcp_servers_status_ok, state.tools.size) to c.ok
+                                        testing && server.enabled -> S.mcp.serversTesting to c.ink3
+                                        state != null && !state.ok -> S.mcp.serversStatusFail(reason = state.message.orEmpty()) to c.bad
+                                        !server.enabled -> S.design.stateOff to c.ink3
+                                        state?.ok == true -> S.mcp.serversStatusOk(count = state.tools.size) to c.ok
                                         else -> null to Color.Unspecified
                                     }
                                     ListRow(
@@ -213,13 +213,13 @@ fun McpServerListScreen(
                         }
                     }
                     item(key = "catalog-label") {
-                        GroupLabel(stringResource(R.string.mcp_catalog_section, catalog.presets.size), Modifier.padding(top = 12.dp))
+                        GroupLabel(S.mcp.catalogSection(count = catalog.presets.size), Modifier.padding(top = 12.dp))
                     }
                     item(key = "search") {
                         SearchField(
                             query,
                             { query = it },
-                            stringResource(R.string.mcp_catalog_search_hint),
+                            S.mcp.catalogSearchHint,
                             Modifier.testTag("mcp-catalog-search"),
                             onClear = { query = "" },
                         )
@@ -232,13 +232,13 @@ fun McpServerListScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 Text(
-                                    stringResource(R.string.mcp_catalog_no_results),
+                                    S.mcp.catalogNoResults,
                                     style = EzerType.Body,
                                     color = c.ink3,
                                     textAlign = TextAlign.Center,
                                 )
                                 Text(
-                                    stringResource(R.string.mcp_catalog_no_results_sub),
+                                    S.mcp.catalogNoResultsSub,
                                     Modifier.padding(top = 6.dp),
                                     style = EzerType.Hint,
                                     color = c.ink3,
@@ -263,7 +263,7 @@ fun McpServerListScreen(
                                     titleMaxLines = 1,
                                 ) {
                                     if (p.id in addedPresetIds) {
-                                        RowValue(stringResource(R.string.mcp_catalog_added))
+                                        RowValue(S.mcp.catalogAdded)
                                     }
                                     RowChevron()
                                 }
@@ -284,7 +284,7 @@ private fun CategoryChips(categories: List<String>, selected: String, onSelect: 
     ) {
         item(key = McpCategory.ALL) {
             SelectChip(
-                stringResource(R.string.mcp_category_all),
+                S.mcp.categoryAll,
                 selected == McpCategory.ALL,
                 { onSelect(McpCategory.ALL) },
                 small = true,
@@ -292,7 +292,7 @@ private fun CategoryChips(categories: List<String>, selected: String, onSelect: 
         }
         items(categories, key = { it }) { cat ->
             SelectChip(
-                stringResource(McpCategory.labelRes(cat)),
+                McpCategory.labelRes(cat),
                 selected == cat,
                 { onSelect(cat) },
                 small = true,

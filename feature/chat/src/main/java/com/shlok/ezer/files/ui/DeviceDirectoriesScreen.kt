@@ -1,7 +1,6 @@
 package com.shlok.ezer.files.ui
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.shlok.ezer.design.R as DesignR
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -22,14 +21,12 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import com.shlok.ezer.feature.chat.R
 import com.shlok.ezer.cap.phone.shell.HelperHub
 import com.shlok.ezer.cap.sandbox.GrantedFolderFiles
 import com.shlok.ezer.core.cap.sandbox.FolderFiles
@@ -45,6 +42,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.chat
 
 /** OpenDocumentTree drops result flags. Only persist what both the user and the provider allowed. */
 internal class FolderGrantPicker(write: Boolean) : ActivityResultContract<Unit, Pair<Uri, Int>?>() {
@@ -70,7 +70,7 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
     var download by remember { mutableStateOf(store.download().enabled) }
     var descriptions by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var busy by remember { mutableStateOf(true) }
-    var error by remember { mutableStateOf<Int?>(null) }
+    var error by remember { mutableStateOf<(() -> String)?>(null) }
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var removing by remember { mutableStateOf<GrantedFolderFiles.Grant?>(null) }
@@ -88,9 +88,9 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: IllegalStateException) {
-                    error = R.string.device_dirs_write_failed
+                    error = S.chat::deviceDirsWriteFailed
                 } catch (_: Exception) {
-                    error = R.string.folder_grant_error
+                    error = S.chat::folderGrantError
                 }
                 // Refresh even if a save failed: the provider or the effective write policy may have changed.
                 try {
@@ -99,7 +99,7 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
                     throw e
                 } catch (_: Exception) {
                     loaded = null
-                    error = R.string.folder_grant_error
+                    error = S.chat::folderGrantError
                 } finally {
                     if (error != null) selected = null
                     busy = false
@@ -114,7 +114,7 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
     }
     fun pick(path: String? = null) {
         replacing = path
-        try { picker.launch(Unit) } catch (_: ActivityNotFoundException) { error = R.string.folder_grant_error }
+        try { picker.launch(Unit) } catch (_: ActivityNotFoundException) { error = S.chat::folderGrantError }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refresh() }
     LaunchedEffect(grants) {
@@ -124,16 +124,16 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
         }
     }
     val c = EzerTheme.colors
-    PageScaffold(stringResource(R.string.device_dirs_title), onBack) {
-        error?.let { NoticeBanner(stringResource(it), Modifier.padding(bottom = 8.dp)) }
-        GroupLabel(stringResource(R.string.device_dirs_group))
-        GroupCard(note = stringResource(R.string.device_dirs_footer)) {
+    PageScaffold(S.chat.deviceDirsTitle, onBack) {
+        error?.let { NoticeBanner(it(), Modifier.padding(bottom = 8.dp)) }
+        GroupLabel(S.chat.deviceDirsGroup)
+        GroupCard(note = S.chat.deviceDirsFooter) {
             if (busy && loaded == null) LoadingNote()
             grants.forEachIndexed { index, grant ->
                 val status = when {
-                    !grant.available -> R.string.device_dirs_unreadable
-                    grant.writable -> R.string.folder_grant_writable
-                    else -> R.string.device_dirs_available
+                    !grant.available -> S.chat.deviceDirsUnreadable
+                    grant.writable -> S.chat.folderGrantWritable
+                    else -> S.chat.deviceDirsAvailable
                 }
                 ListRow(
                     EzerIcons.Folder, grant.name, folderLabel(grant.displayLocation, grant.name),
@@ -141,35 +141,35 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
                     detail = descriptions[grant.path]?.preview(),
                     onClick = if (busy) null else ({ selected = grant.path }),
                 ) {
-                    RowValue(stringResource(status), if (grant.available) ValueTone.Plain else ValueTone.Bad)
+                    RowValue(status, if (grant.available) ValueTone.Plain else ValueTone.Bad)
                     RowChevron()
                 }
             }
             ListRow(
-                EzerIcons.Plus, stringResource(R.string.device_dirs_add), first = grants.isEmpty(),
+                EzerIcons.Plus, S.chat.deviceDirsAdd, first = grants.isEmpty(),
                 tone = TileTone.Accent, titleColor = if (busy) c.ink3 else c.ink,
                 onClick = if (busy) null else ({ pick() }),
             )
         }
-        GroupLabel(stringResource(DesignR.string.selfcheck_check_helper))
-        GroupCard(note = stringResource(R.string.device_dirs_download_note)) {
+        GroupLabel(S.design.selfcheckCheckHelper)
+        GroupCard(note = S.chat.deviceDirsDownloadNote) {
             val change: (Boolean) -> Unit = { enabled ->
                 refresh(reloadGrants = false) {
                     store.setDownload(enabled)
                     hub.syncDownload()
                 }
             }
-            val label = stringResource(R.string.device_dirs_download)
+            val label = S.chat.deviceDirsDownload
             ListRow(
                 EzerIcons.Download, label, first = true,
-                detail = if (download && shell == null) stringResource(R.string.device_dirs_disconnected) else null,
+                detail = if (download && shell == null) S.chat.deviceDirsDisconnected else null,
                 detailColor = c.warn, onClick = if (busy) null else ({ change(!download) }),
             ) {
                 EzerSwitch(download, change, Modifier.semantics { contentDescription = label }, enabled = !busy)
             }
             if (download) {
                 ListRow(
-                    EzerIcons.Edit, stringResource(R.string.device_dirs_description),
+                    EzerIcons.Edit, S.chat.deviceDirsDescription,
                     descriptions[FolderFiles.DOWNLOAD]?.preview(),
                     onClick = if (busy) null else ({ editing = FolderFiles.DOWNLOAD }),
                 ) { RowChevron() }
@@ -184,26 +184,26 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
                 Text(folderLabel(grant.displayLocation, grant.name), Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 8.dp),
                     style = EzerType.Caption, color = c.ink3)
                 if (grant.available) {
-                    val label = stringResource(R.string.device_dirs_allow_write)
+                    val label = S.chat.deviceDirsAllowWrite
                     val supported = grant.access != WriteAccess.ProviderReadOnly
                     val change: (Boolean) -> Unit = { enabled -> refresh { folders.setWriteEnabled(grant.path, enabled) } }
                     ListRow(
                         EzerIcons.Shield, label, first = true,
-                        subtitle = if (supported) null else stringResource(R.string.device_dirs_provider_read_only),
+                        subtitle = if (supported) null else S.chat.deviceDirsProviderReadOnly,
                         onClick = if (supported && !busy) ({ change(!grant.writable) }) else null,
                     ) {
                         EzerSwitch(grant.writable, change, Modifier.semantics { contentDescription = label }, enabled = supported && !busy)
                     }
                 }
-                ListRow(EzerIcons.Edit, stringResource(R.string.device_dirs_description), first = !grant.available, onClick = {
+                ListRow(EzerIcons.Edit, S.chat.deviceDirsDescription, first = !grant.available, onClick = {
                     selected = null
                     editing = grant.path
                 })
-                ListRow(EzerIcons.Folder, stringResource(R.string.device_dirs_repick), onClick = {
+                ListRow(EzerIcons.Folder, S.chat.deviceDirsRepick, onClick = {
                     selected = null
                     pick(grant.path)
                 })
-                ListRow(EzerIcons.Trash, stringResource(R.string.device_dirs_remove), titleColor = c.bad, onClick = {
+                ListRow(EzerIcons.Trash, S.chat.deviceDirsRemove, titleColor = c.bad, onClick = {
                     selected = null
                     removing = grant
                 })
@@ -217,16 +217,16 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
             text = {
                 Column {
                     Text(folderLabel(grant.displayLocation), Modifier.padding(bottom = 12.dp), style = EzerType.Caption, color = c.ink3)
-                    Text(stringResource(R.string.device_dirs_remove_hint))
+                    Text(S.chat.deviceDirsRemoveHint)
                 }
             },
             confirmButton = {
                 TextButton({
                     removing = null
                     refresh { folders.revoke(grant.uri) }
-                }) { Text(stringResource(R.string.device_dirs_remove), color = c.bad) }
+                }) { Text(S.chat.deviceDirsRemove, color = c.bad) }
             },
-            dismissButton = { TextButton({ removing = null }) { Text(stringResource(R.string.device_dirs_cancel)) } },
+            dismissButton = { TextButton({ removing = null }) { Text(S.chat.deviceDirsCancel) } },
         )
     }
     val path = editing ?: return
@@ -247,7 +247,7 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
                     }
                     EzerTextField(
                         description, { description = it.take(500) }, Modifier.fillMaxWidth(),
-                        label = { Text(stringResource(R.string.device_dirs_description)) },
+                        label = { Text(S.chat.deviceDirsDescription) },
                         supportingText = { Text("${description.length} / 500") },
                         minLines = 2, maxLines = 5,
                     )
@@ -258,9 +258,9 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
             TextButton({
                 editing = null
                 refresh(reloadGrants = false) { store.updateDescription(path, description) }
-            }, enabled = !busy) { Text(stringResource(R.string.device_dirs_save)) }
+            }, enabled = !busy) { Text(S.chat.deviceDirsSave) }
         },
-        dismissButton = { TextButton({ editing = null }) { Text(stringResource(R.string.device_dirs_cancel)) } },
+        dismissButton = { TextButton({ editing = null }) { Text(S.chat.deviceDirsCancel) } },
     )
 }
 
@@ -272,7 +272,7 @@ private fun String.preview(): String = lineSequence().joinToString(" ").let {
 internal fun folderLabel(location: String, name: String? = null): String {
     if (" / " in location) {
         val volume = location.substringBefore(" / ")
-        val storage = if (volume == "primary") stringResource(R.string.device_dirs_internal) else volume
+        val storage = if (volume == "primary") S.chat.deviceDirsInternal else volume
         val path = location.substringAfter(" / ")
         val parent = when (name) {
             null -> path

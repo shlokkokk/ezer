@@ -17,5 +17,7 @@ dependencies {
     implementation(libs.okhttp)
     testFixturesImplementation(testFixtures(project(":core")))
     testFixturesImplementation(libs.junit)
+    testFixturesImplementation(libs.snakeyaml.engine)
+    testFixturesImplementation(libs.icu4j) // unit tests only: Android has its own
     testImplementation(libs.okhttp.mockwebserver)
 }

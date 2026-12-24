@@ -5,8 +5,9 @@ import android.content.Intent
 import com.shlok.ezer.chat.ui.ChatViewModel
 import com.shlok.ezer.contracts.AppIntentExtras
 import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.feature.chat.R as ChatR
 import com.shlok.ezer.ui.components.showNotice
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 
 /**
  * Whether the main page still has to act on its intent when it is created.
@@ -73,5 +74,5 @@ internal data class MainRequest(
 
 /** A notification can be older than the chat it belongs to. Without a word the user would see an unrelated chat. */
 internal fun ChatViewModel.openRequestedOrTell(context: Context, conversationId: String) {
-    if (!openRequested(conversationId)) context.showNotice(ChatR.string.chat_not_found, long = true)
+    if (!openRequested(conversationId)) context.showNotice(S.chat.notFound, long = true)
 }

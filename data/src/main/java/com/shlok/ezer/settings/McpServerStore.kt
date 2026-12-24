@@ -1,6 +1,5 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.data.R
 import com.shlok.ezer.core.cap.mcp.HttpMcpEndpoint
 import com.shlok.ezer.core.cap.mcp.LegacySseMcpEndpoint
 import com.shlok.ezer.core.cap.mcp.McpCatalog
@@ -26,7 +25,6 @@ import com.shlok.ezer.core.run.ResourceScope
 import com.shlok.ezer.core.workspace.AtomicFiles
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.core.workspace.SandboxError
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.contracts.McpPackageProvisioner
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -49,6 +47,8 @@ import java.io.File
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
 
 @Serializable
 data class McpServerConfig(
@@ -564,7 +564,7 @@ class McpServerStore(
 
     
     internal fun oauthPage(ok: Boolean): String {
-        val text = tr(if (ok) R.string.mcp_oauth_page_ok else R.string.mcp_oauth_page_failed)
+        val text = (if (ok) S.data.mcpOauthPageOk else S.data.mcpOauthPageFailed)
         return "<html><body><h3>Ezer</h3><p>$text</p></body></html>"
     }
 

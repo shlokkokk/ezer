@@ -1,7 +1,6 @@
 package com.shlok.ezer.calls.ui
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -12,7 +11,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
@@ -20,7 +18,6 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.shlok.ezer.feature.calls.R
 import com.shlok.ezer.calls.CallConfig
 import com.shlok.ezer.calls.IncomingScope
 import com.shlok.ezer.calls.IncomingCallType
@@ -36,6 +33,9 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.calls
 
 @Composable
 internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismiss: () -> Unit,
@@ -55,7 +55,7 @@ internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismi
     var busy by remember { mutableStateOf(false) }
     var saveFailed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val title = stringResource(if (personal) R.string.calls_bypass_title else R.string.calls_rule_scope)
+    val title = (if (personal) S.calls.bypassTitle else S.calls.ruleScope)
     val showNumbers = personal || mode == IncomingScope.LIST
     val showTypes = !personal && mode == IncomingScope.TYPES
     val strangers = !personal && mode == IncomingScope.STRANGERS
@@ -74,7 +74,7 @@ internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismi
         }
         PageBackground {
             Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
-                TopBar(title, EzerIcons.Back, close, stringResource(R.string.calls_cancel), right = {
+                TopBar(title, EzerIcons.Back, close, S.calls.cancel, right = {
                     TextButton(enabled = !busy && draft.valid && (!showTypes || types.isNotEmpty()) && permission?.actionLabel == null, onClick = {
                         busy = true
                         scope.launch {
@@ -82,27 +82,27 @@ internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismi
                                 if (onSave(mode, draft.selectedNumbers, types, seconds)) onDismiss() else saveFailed = true
                             } finally { busy = false }
                         }
-                    }) { Text(stringResource(R.string.calls_save)) }
+                    }) { Text(S.calls.save) }
                 })
-                if (saveFailed) FooterNote(stringResource(R.string.calls_action_failed), color = MaterialTheme.colorScheme.error)
+                if (saveFailed) FooterNote(S.calls.actionFailed, color = MaterialTheme.colorScheme.error)
                 LazyColumn(contentPadding = PaddingValues(horizontal = EzerSpace.Page, vertical = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (personal) item { PageIntro(stringResource(R.string.calls_bypass_note)) }
+                    if (personal) item { PageIntro(S.calls.bypassNote) }
                     else item {
                         GroupCard {
-                            RadioRow(stringResource(R.string.calls_only_list), mode == IncomingScope.LIST, { mode = IncomingScope.LIST }, first = true, enabled = !busy)
-                            RadioRow(stringResource(R.string.calls_all_incoming), mode == IncomingScope.ALL, { mode = IncomingScope.ALL },
-                                note = stringResource(R.string.calls_all_note), enabled = !busy && draft.valid)
-                            RadioRow(stringResource(R.string.calls_only_strangers), strangers,
+                            RadioRow(S.calls.onlyList, mode == IncomingScope.LIST, { mode = IncomingScope.LIST }, first = true, enabled = !busy)
+                            RadioRow(S.calls.allIncoming, mode == IncomingScope.ALL, { mode = IncomingScope.ALL },
+                                note = S.calls.allNote, enabled = !busy && draft.valid)
+                            RadioRow(S.calls.onlyStrangers, strangers,
                                 { mode = IncomingScope.STRANGERS }, enabled = !busy && draft.valid,
-                                note = if (strangers) stringResource(R.string.calls_strangers_note) else null)
+                                note = if (strangers) S.calls.strangersNote else null)
                             if (strangers) permission?.actionLabel?.let { label ->
                                 TextButton(onClick = permission.action, enabled = !busy,
-                                    modifier = Modifier.padding(start = 50.dp)) { Text(stringResource(label)) }
+                                    modifier = Modifier.padding(start = 50.dp)) { Text(label) }
                             }
-                            RadioRow(stringResource(R.string.calls_only_types), showTypes,
+                            RadioRow(S.calls.onlyTypes, showTypes,
                                 { mode = IncomingScope.TYPES }, enabled = !busy && draft.valid,
-                                note = if (showTypes) stringResource(R.string.calls_type_note) else null)
+                                note = if (showTypes) S.calls.typeNote else null)
                         }
                     }
                     if (showTypes) item {
@@ -110,7 +110,7 @@ internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismi
                         val context = LocalContext.current
                         if (service == null) TextButton(onClick = {
                             context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                        }) { Text(stringResource(R.string.calls_type_accessibility)) }
+                        }) { Text(S.calls.typeAccessibility) }
                         GroupCard {
                             for (type in IncomingCallType.entries) {
                                 val checked = type in types
@@ -118,14 +118,14 @@ internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismi
                                     types = if (it) types + type else types - type
                                 }.heightIn(min = 48.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    Text(stringResource(type.title), Modifier.weight(1f), style = EzerType.Body)
+                                    Text(type.title(), Modifier.weight(1f), style = EzerType.Body)
                                     Checkbox(checked, onCheckedChange = null, enabled = !busy)
                                 }
                             }
                         }
                     }
                     if (!personal) item {
-                        val delayLabel = stringResource(R.string.calls_rule_delay_summary, seconds)
+                        val delayLabel = S.calls.ruleDelaySummary(seconds = seconds)
                         GroupCard {
                             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
                                 Text(delayLabel, style = EzerType.Body)
@@ -140,26 +140,26 @@ internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismi
                         item {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(stringResource(if (personal) R.string.calls_number else R.string.calls_allowlist),
+                                Text(if (personal) S.calls.number else S.calls.allowlist,
                                     Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                                Text(stringResource(DesignR.string.drawer_selected_count, draft.keys.size) + " / " + CallPolicy.MAX_ALLOWED_NUMBERS,
+                                Text(S.design.drawerSelectedCount(count = draft.keys.size) + " / " + CallPolicy.MAX_ALLOWED_NUMBERS,
                                     style = MaterialTheme.typography.bodySmall, color = EzerTheme.colors.ink3)
                             }
                         }
                         item {
-                            SegmentedControl(listOf(stringResource(R.string.calls_contacts_tab), stringResource(R.string.calls_manual_tab)),
+                            SegmentedControl(listOf(S.calls.contactsTab, S.calls.manualTab),
                                 if (manual) 1 else 0, { if (!busy) manual = it == 1 },
                                 tags = listOf("call-contacts-tab", "call-manual-tab"))
                         }
                         if (!draft.valid) item {
-                            FooterNote(stringResource(R.string.calls_allowlist_invalid, CallPolicy.MAX_ALLOWED_NUMBERS),
+                            FooterNote(S.calls.allowlistInvalid(most = CallPolicy.MAX_ALLOWED_NUMBERS),
                                 color = MaterialTheme.colorScheme.error)
                         }
                         if (manual) item {
                             EzerTextField(text, { text = it; saveFailed = false },
                                 Modifier.fillMaxWidth().testTag(if (personal) "call-bypass-numbers" else "call-allowlist"),
-                                label = { Text(stringResource(R.string.calls_number)) },
-                                supportingText = { Text(stringResource(R.string.calls_allowlist_hint)) },
+                                label = { Text(S.calls.number) },
+                                supportingText = { Text(S.calls.allowlistHint) },
                                 textStyle = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Ltr),
                                 isError = !draft.valid, minLines = 3, maxLines = 8, enabled = !busy)
                         }
@@ -172,18 +172,18 @@ internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismi
                                         contacts.actionLabel?.let { label ->
                                             TextButton(onClick = contacts.action, enabled = !busy,
                                                 contentPadding = PaddingValues(horizontal = 0.dp)) {
-                                                Text(stringResource(label))
+                                                Text(label)
                                             }
                                         }
-                                        Text(stringResource(message), style = EzerType.Hint, color = EzerTheme.colors.ink3)
+                                        Text(message, style = EzerType.Hint, color = EzerTheme.colors.ink3)
                                     }
                                 }
                             } }
                             if (contacts.rows.isNotEmpty()) item {
-                                SearchField(query, { query = it }, stringResource(R.string.calls_contacts_search))
+                                SearchField(query, { query = it }, S.calls.contactsSearch)
                             }
                             if (contacts.rows.isNotEmpty() && visible.isEmpty()) item {
-                                EmptyNote(stringResource(DesignR.string.browser_find_no_matches))
+                                EmptyNote(S.design.browserFindNoMatches)
                             }
                             items(visible, key = { "${it.id}/${it.key}" }) { contact ->
                                 val checked = contact.key in draft.keys

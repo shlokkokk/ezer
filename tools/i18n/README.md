@@ -26,6 +26,24 @@ This tool does **not** replace `app/src/test/.../StringResourcesTest.kt`. The JV
 ./gradlew :app:testDebugUnitTest --tests 'com.shlok.ezer.i18n.StringResourcesTest'
 ```
 
+## Text audit
+
+`python3 tools/i18n/text_audit.py` sorts every English text by how it moves to the typed language system: plain, with text, with a number, plural, by hand, or read by Android itself. It also counts what a conversion must keep exactly, such as escaped signs and spaces at the edge. `--list` prints each text a person has to look at. `--check` fails on a text nothing uses.
+
+## Moving a module to typed texts
+
+A module with a `strings/en.yaml` gets its texts as Kotlin: `S.about.version(version = "1.2")`. `convert_texts.py` moves a module there in three steps:
+
+```sh
+python3 tools/i18n/convert_texts.py feature/about --plan names.json
+python3 tools/i18n/convert_texts.py feature/about --apply names.json
+python3 tools/i18n/convert_texts.py feature/about --prove names.json --base origin/main
+```
+
+`--plan` proposes a name for every inserted value, from the code that uses the text. What it cannot name stays `?`, and `--apply` refuses it: a translator has to understand the name. A number also needs a kind. `count` chooses a plural form, `number` is written the way the language writes numbers, `id` is for ports, years and codes and is never changed. `--apply` lists the places it leaves for a person, such as an id kept in a variable. Replace those with a function (`S.about::updateError`) and never with ready words, or the text stays in the old language. `--prove` shows every text the old and the new way and prints each difference. The file with the names is not committed.
+
+Tests of code that shows such a text need `@get:Rule val strings = EnglishStrings()`.
+
 ## Reference CSV
 
 `export` writes UTF-8 CSV with a BOM for spreadsheet applications. Its columns are:

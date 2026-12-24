@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="voice_packs_entry_sub">Works offline once downloaded</string>
-    <string name="voice_pack_status_not_installed">Not downloaded</string>
-    <string name="voice_packs_entry_manage">Download, delete</string>
-    <string name="voice_packs_entry_more">%1$d more available</string>
-    <string name="voice_packs_installed">%1$d downloaded</string>
-</resources>

@@ -1,6 +1,5 @@
 package com.shlok.ezer.calls
 
-import com.shlok.ezer.feature.calls.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.map
 import com.shlok.ezer.calls.CallRuntime.Tracked
@@ -8,6 +7,8 @@ import com.shlok.ezer.calls.CallRuntime.Work
 import com.shlok.ezer.calls.CallRuntime.Companion.CALL_CHANGED
 import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.task.TaskCenterState
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
 
 suspend fun CallRuntime.dial(
     number: String,
@@ -64,7 +65,7 @@ suspend fun CallRuntime.answer(expectedCallId: String? = null): CallActionResult
                 it.manualAnswerRequested = true
                 it.autoDelayEndsAt = null
                 it.skipAutoDelay.complete(Unit)
-                detail = CallText.raw(app.getString(R.string.calls_notification_answer_preparing))
+                detail = CallText.raw(S.calls.notificationAnswerPreparing)
                 publish()
             }
             return@onMain awaitResult(it)

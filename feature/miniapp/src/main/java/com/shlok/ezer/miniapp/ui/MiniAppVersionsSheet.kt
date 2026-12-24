@@ -14,9 +14,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import com.shlok.ezer.feature.miniapp.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.miniapp.RollbackResult
 import com.shlok.ezer.core.miniapp.VersionInfo
 import com.shlok.ezer.i18n.uiLocale
@@ -37,6 +34,9 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.miniapp
 
 private class VersionsView(val versions: List<VersionInfo>, val current: Int)
 
@@ -70,26 +70,26 @@ fun MiniAppVersionsSheet(appId: String, onDismiss: () -> Unit) {
             }
             busy = false
             when (result) {
-                RollbackResult.Done -> context.showNotice(resources.getString(R.string.miniapp_version_done, version))
+                RollbackResult.Done -> context.showNotice(S.miniapp.versionDone(version = version.toString()))
                 is RollbackResult.NeedsSnapshot -> ask = SnapshotAsk(version, result.atMs, result.newerRows)
-                RollbackResult.NoSnapshot -> context.showNotice(R.string.miniapp_version_no_snapshot, long = true)
-                null -> context.showNotice(R.string.miniapp_version_failed)
+                RollbackResult.NoSnapshot -> context.showNotice(S.miniapp.versionNoSnapshot, long = true)
+                null -> context.showNotice(S.miniapp.versionFailed)
             }
             reload++
         }
     }
 
-    MiniAppSheet(stringResource(R.string.miniapp_menu_versions), "miniapp-versions", onDismiss) {
+    MiniAppSheet(S.miniapp.menuVersions, "miniapp-versions", onDismiss) {
         val v = view ?: return@MiniAppSheet
         v.versions.forEachIndexed { i, info ->
             ListRow(
-                null, stringResource(R.string.miniapp_version_n, info.version),
+                null, S.miniapp.versionN(version = info.version.toString()),
                 subtitle = listOf(shortTime(info.atMs), info.note.trim()).filter { it.isNotEmpty() }.joinToString("\n"),
                 first = i == 0, modifier = Modifier.testTag("miniapp-version-${info.version}"),
             ) {
-                if (info.version == v.current) RowValue(stringResource(R.string.miniapp_version_current))
+                if (info.version == v.current) RowValue(S.miniapp.versionCurrent)
                 else EzerButton(
-                    stringResource(R.string.miniapp_version_use), { use(info.version, useSnapshot = false) },
+                    S.miniapp.versionUse, { use(info.version, useSnapshot = false) },
                     Modifier.testTag("miniapp-version-use-${info.version}"), kind = ButtonKind.Tonal, size = ButtonSize.Small, enabled = !busy,
                 )
             }
@@ -100,14 +100,14 @@ fun MiniAppVersionsSheet(appId: String, onDismiss: () -> Unit) {
         EzerDialog(
             onDismissRequest = { ask = null },
             modifier = Modifier.testTag("miniapp-version-restore"),
-            title = { Text(stringResource(R.string.miniapp_version_restore_title)) },
-            text = { Text(stringResource(R.string.miniapp_version_restore_body, shortTime(a.atMs), a.newerRows)) },
+            title = { Text(S.miniapp.versionRestoreTitle) },
+            text = { Text(S.miniapp.versionRestoreBody(time = shortTime(a.atMs), newer = a.newerRows)) },
             confirmButton = {
                 TextButton({ ask = null; use(a.version, useSnapshot = true) }, Modifier.testTag("miniapp-version-restore-yes")) {
-                    Text(stringResource(R.string.miniapp_version_restore_confirm), color = EzerTheme.colors.bad)
+                    Text(S.miniapp.versionRestoreConfirm, color = EzerTheme.colors.bad)
                 }
             },
-            dismissButton = { TextButton({ ask = null }) { Text(stringResource(DesignR.string.cancel)) } },
+            dismissButton = { TextButton({ ask = null }) { Text(S.design.cancel) } },
         )
     }
 }

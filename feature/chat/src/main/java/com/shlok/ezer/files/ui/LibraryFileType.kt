@@ -1,14 +1,15 @@
 package com.shlok.ezer.files.ui
 
-import com.shlok.ezer.feature.chat.R
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 
 /** The library indexes names, so categories remain available for offline and missing files. */
-internal enum class LibraryFileType(val label: Int) {
-    Image(R.string.file_library_type_image),
-    Pdf(R.string.file_library_type_pdf),
-    Audio(R.string.file_library_type_audio),
-    Video(R.string.file_library_type_video),
-    Other(R.string.file_library_type_other);
+internal enum class LibraryFileType(val label: () -> String) {
+    Image(S.chat::fileLibraryTypeImage),
+    Pdf(S.chat::fileLibraryTypePdf),
+    Audio(S.chat::fileLibraryTypeAudio),
+    Video(S.chat::fileLibraryTypeVideo),
+    Other(S.chat::fileLibraryTypeOther);
 
     companion object {
         fun of(name: String): LibraryFileType {

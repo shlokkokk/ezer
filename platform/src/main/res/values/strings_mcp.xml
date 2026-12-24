@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="progress_calling_mcp">Calling %1$s via MCP…</string>
-    <string name="progress_called_mcp">Called %1$s via MCP</string>
-</resources>

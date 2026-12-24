@@ -2,7 +2,7 @@ package com.shlok.ezer.settings.ui.models
 
 import com.shlok.ezer.core.model.ListFailure
 import com.shlok.ezer.core.model.ModelRole
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.settings.AesGcmKeyCipher
 import com.shlok.ezer.settings.ProviderConfig
 import com.shlok.ezer.settings.ProviderPresets
@@ -29,7 +29,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 class ModelSetupNetworkTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
     @get:Rule val tmp = TemporaryFolder()
 
     private val key = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()

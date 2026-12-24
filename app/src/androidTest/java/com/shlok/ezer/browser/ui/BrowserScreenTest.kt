@@ -1,8 +1,6 @@
 package com.shlok.ezer.browser.ui
 
 import com.shlok.ezer.EnglishUi
-import com.shlok.ezer.feature.browser.R as BrowserR
-import com.shlok.ezer.i18n.tr
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -43,6 +41,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import com.shlok.ezer.voice.ui.nameOf
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.browser
 
 @RunWith(AndroidJUnit4::class)
 class BrowserScreenTest {
@@ -86,7 +86,7 @@ class BrowserScreenTest {
     fun startPageShowsSearchSitesAndRecent() {
         start()
         compose.onNodeWithText(BROWSER_SEARCH_HINT).assertIsDisplayed()
-        compose.onNodeWithText(tr(BrowserR.string.browser_engine_note, SearchEngine.Bing.displayName)).assertIsDisplayed()
+        compose.onNodeWithText(S.browser.engineNote(engine = SearchEngine.Bing.displayName)).assertIsDisplayed()
         compose.onNodeWithText("Favorites").assertIsDisplayed()
         compose.onNodeWithText(BROWSER_LOGIN_LEGEND).assertIsDisplayed()
         compose.onAllNodesWithTag("browser-site-logged-in", useUnmergedTree = true).fetchSemanticsNodes().let { assertEquals(1, it.size) }

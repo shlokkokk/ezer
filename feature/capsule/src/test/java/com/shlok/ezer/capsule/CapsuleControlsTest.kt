@@ -1,12 +1,12 @@
 package com.shlok.ezer.capsule
 
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 
 class CapsuleControlsTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private fun tucked(kind: CapsuleKind = CapsuleKind.Idle, pill: Boolean = false, needs: Int = 0,
         expanded: Boolean = false, dragging: Boolean = false, talking: Boolean = false, note: Boolean = false,

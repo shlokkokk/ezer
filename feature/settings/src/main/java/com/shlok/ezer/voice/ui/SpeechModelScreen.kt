@@ -1,6 +1,5 @@
 package com.shlok.ezer.voice.ui
 
-import com.shlok.ezer.design.R as DesignR
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
@@ -32,9 +31,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.voice.R as VoiceR
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.providerLabel
 import com.shlok.ezer.ui.components.CapabilityTag
@@ -77,6 +73,10 @@ import com.shlok.ezer.settings.ui.models.pick
 import com.shlok.ezer.settings.ui.models.pickSpeech
 import com.shlok.ezer.settings.ui.models.pickSpeechModel
 import com.shlok.ezer.settings.ui.models.pickSttModel
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.voiceEngine
+import com.shlok.ezer.strings.settings
 
 class SpeechPickActions(
     
@@ -119,7 +119,7 @@ fun SpeechModelScreen(
                 runCatching { probeLiveAsr(protocol, { LiveAsrTransport().connect(url, headers) }) }.exceptionOrNull()
             }
             liveProbe = if (error == null) {
-                runCatching(save).exceptionOrNull()?.let { LiveProbeUi(error = tr(R.string.speech_live_save_failed)) } ?: LiveProbeUi()
+                runCatching(save).exceptionOrNull()?.let { LiveProbeUi(error = S.settings.speechLiveSaveFailed) } ?: LiveProbeUi()
             } else LiveProbeUi(error = SpeechOptions.probeFailure(error))
         }
     }
@@ -171,7 +171,7 @@ fun SpeechModelScreen(
                 },
                 onSaveBailian = { input ->
                     val usable = input.key.ifBlank { settings?.bailianKey(input.region).orEmpty() }
-                    if (usable.isBlank()) liveProbe = LiveProbeUi(error = tr(VoiceR.string.speech_live_auth))
+                    if (usable.isBlank()) liveProbe = LiveProbeUi(error = S.voiceEngine.speechLiveAuth)
                     else probeThen(BailianProtocol(input.model, input.language), input.region.endpoint(input.workspace), mapOf("Authorization" to "Bearer $usable")) {
                         checkNotNull(settings).saveBailian(input.key, SpeechChoice.Bailian(input.model, input.region, input.workspace, input.language))
                         funAsrDone(); funAsrOpen = false
@@ -195,31 +195,29 @@ fun SpeechModelContent(
     val system = ui.systemSpeech
     val choice = ui.speech
     val systemSelected = system.usable && (choice == SpeechChoice.System || choice == SpeechChoice.Auto)
-    Page(tr(R.string.role_speech), onBack) {
-        PageIntro(tr(R.string.speech_hint))
+    Page(S.settings.roleSpeech, onBack) {
+        PageIntro(S.settings.speechHint)
         GroupCard {
             RadioRow(
-                tr(VoiceR.string.speech_system), selected = systemSelected, enabled = system.available,
+                S.voiceEngine.speechSystem, selected = systemSelected, enabled = system.available,
                 onClick = { actions.pick(SpeechChoice.System) }, first = true,
-                subtitle = tr(
-                    when {
-                        !system.available -> R.string.speech_system_none_note
-                        !system.responsive -> R.string.speech_system_silent_note
-                        system.onDevice -> R.string.speech_system_note
-                        else -> R.string.speech_system_note_online
-                    },
-                ),
+                subtitle = (when {
+                        !system.available -> S.settings.speechSystemNoneNote
+                        !system.responsive -> S.settings.speechSystemSilentNote
+                        system.onDevice -> S.settings.speechSystemNote
+                        else -> S.settings.speechSystemNoteOnline
+                    }),
                 trailing = {
                     when {
-                        system.usable -> StatusPill(tr(R.string.speech_tag_ok), PillTone.Ok)
-                        system.available -> StatusPill(tr(R.string.speech_tag_silent), PillTone.Neutral)
-                        else -> StatusPill(tr(R.string.speech_tag_none), PillTone.Neutral)
+                        system.usable -> StatusPill(S.settings.speechTagOk, PillTone.Ok)
+                        system.available -> StatusPill(S.settings.speechTagSilent, PillTone.Neutral)
+                        else -> StatusPill(S.settings.speechTagNone, PillTone.Neutral)
                     }
                 },
             )
             RadioRow(
-                tr(DesignR.string.models_off), selected = choice == SpeechChoice.Off, onClick = { actions.pick(SpeechChoice.Off) },
-                note = tr(R.string.speech_off_note),
+                S.design.modelsOff, selected = choice == SpeechChoice.Off, onClick = { actions.pick(SpeechChoice.Off) },
+                note = S.settings.speechOffNote,
             )
         }
         LiveRows(choice, funAsrConfigured, actions)
@@ -235,7 +233,7 @@ fun SpeechModelContent(
                     RadioRow(
                         id, selected = id == picked, onClick = { actions.pickModel(p.id, id) }, first = i == 0,
                         titleStyle = ModelIdStyle, enabled = ui.speechTesting == null,
-                        trailing = { CapabilityTag(tr(R.string.speech_tag_speech)) },
+                        trailing = { CapabilityTag(S.settings.speechTagSpeech) },
                     )
                 }
                 Box(Modifier.testTag("speech-manual-${p.name}")) {
@@ -252,13 +250,13 @@ fun SpeechModelContent(
                 testing && rows.isNotEmpty() -> FooterNote(ModelSetupCopy.TESTING, Modifier.testTag("speech-pick-running"))
             }
         }
-        FooterNote(tr(R.string.speech_footer))
+        FooterNote(S.settings.speechFooter)
     }
 }
 
 @Composable
 private fun LiveRows(choice: SpeechChoice, funAsr: Boolean, actions: SpeechPickActions) {
-    GroupLabel(tr(R.string.speech_live_group))
+    GroupLabel(S.settings.speechLiveGroup)
     GroupCard {
         val using = when (choice) {
             is SpeechChoice.FunAsr -> funAsrTabName(FunAsrTab.Local) + " · " + FunAsrProtocol.hostOf(choice.url)
@@ -266,7 +264,7 @@ private fun LiveRows(choice: SpeechChoice, funAsr: Boolean, actions: SpeechPickA
             else -> null
         }
         LiveServiceRow(
-            tr(VoiceR.string.speech_funasr_service), using ?: tr(R.string.speech_funasr_choose_note),
+            S.voiceEngine.speechFunasrService, using ?: S.settings.speechFunasrChooseNote,
             selected = using != null, configured = funAsr, first = true, tag = "speech-funasr-edit",
             onPick = actions.useFunAsr, onOpen = actions.openFunAsr,
         )

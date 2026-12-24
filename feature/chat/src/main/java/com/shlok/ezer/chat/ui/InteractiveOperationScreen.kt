@@ -29,18 +29,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.task.R as TaskR
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.run.ManualControl
 import com.shlok.ezer.contracts.ScreenControl
 import com.shlok.ezer.ui.components.keepsKeyboard
 import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.taskEngine
+import com.shlok.ezer.strings.chat
 
 @Composable
 internal fun InteractiveOperationScreen(run: ScreenControl, frame: Bitmap?, mode: PipMode, onConversations: () -> Unit, onClose: () -> Unit) {
@@ -65,9 +65,9 @@ internal fun InteractiveOperationScreen(run: ScreenControl, frame: Bitmap?, mode
         busy = true
         scope.launch {
             try {
-                if (!action()) context.showNotice(R.string.screen_control_failed)
+                if (!action()) context.showNotice(S.chat.screenControlFailed)
             } catch (e: CancellationException) { throw e }
-            catch (_: Exception) { context.showNotice(R.string.screen_control_failed) }
+            catch (_: Exception) { context.showNotice(S.chat.screenControlFailed) }
             finally { busy = false }
         }
     }
@@ -102,29 +102,29 @@ internal fun InteractiveOperationScreen(run: ScreenControl, frame: Bitmap?, mode
         }
     }
     val toggleEnabled = !busy && !resizing && (manual || frame != null) && control != ManualControl.State.Requesting && control != ManualControl.State.Closed
-    val toggleLabel = stringResource(if (manual) R.string.screen_control_resume else R.string.screen_control_start)
+    val toggleLabel = (if (manual) S.chat.screenControlResume else S.chat.screenControlStart)
     OperationScreenPane(frame, mode, onConversations, onClose, imageModifier = touch,
         titleModifier = Modifier.fillMaxHeight().testTag("screen-control-toggle").clickable(enabled = toggleEnabled, onClickLabel = toggleLabel) {
             perform { if (manual) { run.continueAfterScreenControl(); true } else run.beginScreenControl() }
         },
-        statusText = stringResource(when (control) {
-            ManualControl.State.Automatic -> R.string.screen_control_hint
-            ManualControl.State.Requesting -> R.string.screen_control_wait
-            ManualControl.State.Manual -> R.string.screen_control_active
-            ManualControl.State.Closed -> TaskR.string.task_done
+        statusText = (when (control) {
+            ManualControl.State.Automatic -> S.chat.screenControlHint
+            ManualControl.State.Requesting -> S.chat.screenControlWait
+            ManualControl.State.Manual -> S.chat.screenControlActive
+            ManualControl.State.Closed -> S.taskEngine.done
         }),
         onViewport = { width, height -> viewport = IntSize(width, height) },
         controls = if (!manual) null else ({
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                BarIconButton(EzerIcons.Back, stringResource(DesignR.string.back), { perform { run.screenBack(w, h) } }, enabled = !busy && !resizing)
+                BarIconButton(EzerIcons.Back, S.design.back, { perform { run.screenBack(w, h) } }, enabled = !busy && !resizing)
                 EzerTextField(text, { text = it }, Modifier.weight(1f).keepsKeyboard().testTag("screen-control-text"),
                     enabled = !busy, textStyle = EzerType.Body,
-                    label = { Text(stringResource(R.string.screen_control_text), maxLines = 1, overflow = TextOverflow.Ellipsis, style = EzerType.Hint) },
+                    label = { Text(S.chat.screenControlText, maxLines = 1, overflow = TextOverflow.Ellipsis, style = EzerType.Hint) },
                     maxLines = 3)
                 TextButton(enabled = !busy && !resizing && text.isNotEmpty(), onClick = {
                     val entered = text
                     perform { run.screenText(w, h, entered).also { if (it) text = "" } }
-                }) { Text(stringResource(R.string.screen_control_send_text)) }
+                }) { Text(S.chat.screenControlSendText) }
             }
         }),
     )

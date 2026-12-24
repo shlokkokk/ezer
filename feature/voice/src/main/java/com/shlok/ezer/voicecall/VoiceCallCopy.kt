@@ -1,32 +1,30 @@
 package com.shlok.ezer.voicecall
 
-import com.shlok.ezer.feature.voice.R
 import com.shlok.ezer.core.frontdesk.DeskReport
 import com.shlok.ezer.i18n.deskEventLine
-import com.shlok.ezer.i18n.tr
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.voice
 
-fun voiceCallErrorText(error: VoiceCallError): String = tr(
-    when (error) {
-        VoiceCallError.Auth -> R.string.voicecall_error_auth
-        VoiceCallError.ConnectTimeout -> R.string.voicecall_error_timeout
-        VoiceCallError.Disconnected -> R.string.voicecall_error_disconnected
-        VoiceCallError.RateLimited -> R.string.voicecall_error_rate_limited
-        VoiceCallError.Provider -> R.string.voicecall_error_provider
-        VoiceCallError.MicSilent -> R.string.voicecall_error_mic_silent
-        VoiceCallError.AudioFocus -> R.string.voicecall_error_audio_focus
-        VoiceCallError.Playback -> R.string.voicecall_error_playback
-        VoiceCallError.Busy -> R.string.voicecall_error_busy
-    },
-)
+fun voiceCallErrorText(error: VoiceCallError): String = (when (error) {
+        VoiceCallError.Auth -> S.voice.voicecallErrorAuth
+        VoiceCallError.ConnectTimeout -> S.voice.voicecallErrorTimeout
+        VoiceCallError.Disconnected -> S.voice.voicecallErrorDisconnected
+        VoiceCallError.RateLimited -> S.voice.voicecallErrorRateLimited
+        VoiceCallError.Provider -> S.voice.voicecallErrorProvider
+        VoiceCallError.MicSilent -> S.voice.voicecallErrorMicSilent
+        VoiceCallError.AudioFocus -> S.voice.voicecallErrorAudioFocus
+        VoiceCallError.Playback -> S.voice.voicecallErrorPlayback
+        VoiceCallError.Busy -> S.voice.voicecallErrorBusy
+    })
 
 fun voiceCallEndText(reason: EndReason, idleMinutes: Int = 0): String = when (reason) {
-    EndReason.Hangup -> tr(R.string.voicecall_ended_hangup)
-    EndReason.Notification -> tr(R.string.voicecall_ended_notification)
-    EndReason.IncomingCall -> tr(R.string.voicecall_ended_incoming)
-    EndReason.Idle -> tr(R.string.voicecall_ended_idle, idleMinutes)
-    EndReason.Background -> tr(R.string.voicecall_ended_background)
+    EndReason.Hangup -> S.voice.voicecallEndedHangup
+    EndReason.Notification -> S.voice.voicecallEndedNotification
+    EndReason.IncomingCall -> S.voice.voicecallEndedIncoming
+    EndReason.Idle -> S.voice.voicecallEndedIdle(minutes = idleMinutes)
+    EndReason.Background -> S.voice.voicecallEndedBackground
 }
 
 const val VOICECALL_IDLE_CUE =
@@ -34,9 +32,9 @@ const val VOICECALL_IDLE_CUE =
         "and say you will hang up soon if you hear nothing. Do not call any tool."
 
 fun voiceCallStatusText(state: VoiceCallState): String = when (state) {
-    VoiceCallState.Connecting -> tr(R.string.voicecall_status_connecting)
-    VoiceCallState.MicCheck -> tr(R.string.voicecall_status_mic_check)
-    is VoiceCallState.Active -> tr(R.string.voicecall_status_active)
+    VoiceCallState.Connecting -> S.voice.voicecallStatusConnecting
+    VoiceCallState.MicCheck -> S.voice.voicecallStatusMicCheck
+    is VoiceCallState.Active -> S.voice.voicecallStatusActive
     is VoiceCallState.Ended -> voiceCallEndText(state.reason, state.idleMinutes)
     is VoiceCallState.Failed -> voiceCallErrorText(state.error)
 }
@@ -44,10 +42,10 @@ fun voiceCallStatusText(state: VoiceCallState): String = when (state) {
 private const val VOICE_REPORT_MAX_CHARS = 1_800
 
 fun deskReportSpeech(report: DeskReport): String =
-    tr(R.string.voicecall_desk_report, report.title, deskEventLine(report.event).take(VOICE_REPORT_MAX_CHARS))
+    S.voice.voicecallDeskReport(title = report.title, result = deskEventLine(report.event).take(VOICE_REPORT_MAX_CHARS))
 
 fun typedDeskResult(result: JsonObject): String =
     when ((result["status"] as? JsonPrimitive)?.content) {
-        "started", "queued", "already_dispatched" -> tr(R.string.voicecall_task_running)
-        else -> tr(R.string.voicecall_task_failed)
+        "started", "queued", "already_dispatched" -> S.voice.voicecallTaskRunning
+        else -> S.voice.voicecallTaskFailed
     }

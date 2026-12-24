@@ -1,8 +1,5 @@
 package com.shlok.ezer.settings.ui.models
 
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.design.R as DesignR
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -45,6 +42,9 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.components.TagTone
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.settings
 
 internal fun hasModelContextControl(ui: ModelSetupUi, role: ModelRole): Boolean =
     (ui.roles[role] is RoleChoice.Model || ui.roles[role] is RoleChoice.Group) && ui.configFor(role) != null
@@ -56,7 +56,7 @@ internal fun ModelContextRow(ui: ModelSetupUi, role: ModelRole, first: Boolean, 
     val saved = ui.providerOf(cfg)?.contextSettings?.get(cfg.model) ?: ModelContextSettings()
     var open by rememberSaveable(cfg.id) { mutableStateOf(false) }
     ListRow(
-        EzerIcons.Data, stringResource(R.string.model_context_title), ModelsCopy.roleName(role), first = first,
+        EzerIcons.Data, S.settings.modelContextTitle, ModelsCopy.roleName(role), first = first,
         onClick = { open = true }, modifier = Modifier.testTag("context-${role.name.lowercase()}"),
     ) { RowChevron() }
     if (!open) return
@@ -86,42 +86,42 @@ internal fun ModelContextDialog(
     EzerDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.imePadding(),
-        title = { Text(stringResource(R.string.model_context_title)) },
+        title = { Text(S.settings.modelContextTitle) },
         text = {
             val c = EzerTheme.colors
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("${cfg.model} · ${stringResource(R.string.model_context_note)}", style = EzerType.Hint, color = c.ink3)
+                Text("${cfg.model} · ${S.settings.modelContextNote}", style = EzerType.Hint, color = c.ink3)
                 Column(Modifier.fillMaxWidth().clip(EzerShapes.Button).background(c.fill)) {
-                    InputRow(stringResource(R.string.model_context_window), window, { window = it; saveFailed = false },
+                    InputRow(S.settings.modelContextWindow, window, { window = it; saveFailed = false },
                         modelWindow.toString(), first = true, keyboard = KeyboardType.Number,
                         labelWidth = 150.dp, modifier = Modifier.testTag("$tagPrefix-window"))
-                    InputRow(stringResource(R.string.model_context_trigger), trigger, { trigger = it; saveFailed = false },
+                    InputRow(S.settings.modelContextTrigger, trigger, { trigger = it; saveFailed = false },
                         limits.trigger.toString(), keyboard = KeyboardType.Number,
                         labelWidth = 150.dp, modifier = Modifier.testTag("$tagPrefix-trigger"))
-                    InputRow(stringResource(R.string.model_context_read_timeout), readTimeout, { readTimeout = it; saveFailed = false },
+                    InputRow(S.settings.modelContextReadTimeout, readTimeout, { readTimeout = it; saveFailed = false },
                         "120", keyboard = KeyboardType.Number,
                         labelWidth = 150.dp, modifier = Modifier.testTag("context-read-timeout"))
                 }
                 val problem = when {
-                    badWindow || badTrigger -> stringResource(R.string.model_context_integer)
-                    badReadTimeout -> "${stringResource(R.string.model_context_integer)} (1–${MODEL_READ_TIMEOUT_SECONDS.last})"
-                    saveFailed -> stringResource(R.string.model_context_save_failed)
+                    badWindow || badTrigger -> S.settings.modelContextInteger
+                    badReadTimeout -> "${S.settings.modelContextInteger} (1–${MODEL_READ_TIMEOUT_SECONDS.last})"
+                    saveFailed -> S.settings.modelContextSaveFailed
                     else -> null
                 }
                 if (problem != null) Text(problem, style = EzerType.Hint, color = c.bad)
                 if (!badWindow && (trigger.isBlank() || settings.triggerTokens != null)) Text(
-                    stringResource(R.string.model_context_effective, limits.window, limits.trigger) +
-                        if (limits.usable > 0) " · " + stringResource(R.string.model_context_range, limits.minTrigger.coerceAtLeast(1), limits.usable) else "",
+                    S.settings.modelContextEffective(window = limits.window, trigger = limits.trigger) +
+                        if (limits.usable > 0) " · " + S.settings.modelContextRange(least = limits.minTrigger.coerceAtLeast(1), most = limits.usable) else "",
                     Modifier.testTag("$tagPrefix-effective"), style = EzerType.Hint, color = c.ink3)
-                Text(stringResource(R.string.reset), Modifier.clip(EzerShapes.Chip)
+                Text(S.settings.reset, Modifier.clip(EzerShapes.Chip)
                     .clickable { window = ""; trigger = ""; readTimeout = ""; saveFailed = false }
                     .padding(vertical = 6.dp), style = EzerType.Label, color = c.ink2)
             }
         },
         confirmButton = { TextButton(onClick = {
             if (onSave(settings)) onDismiss() else saveFailed = true
-        }, enabled = !badWindow && !badTrigger && !badReadTimeout, modifier = Modifier.testTag("$tagPrefix-save")) { Text(stringResource(DesignR.string.save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
+        }, enabled = !badWindow && !badTrigger && !badReadTimeout, modifier = Modifier.testTag("$tagPrefix-save")) { Text(S.design.save) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(S.design.cancel) } },
     )
 }
 

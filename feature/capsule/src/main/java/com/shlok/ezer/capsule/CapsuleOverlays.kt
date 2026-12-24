@@ -14,16 +14,16 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.TransformOrigin
-import com.shlok.ezer.feature.capsule.R
-import com.shlok.ezer.task.R as TaskR
-import com.shlok.ezer.device.R as DeviceR
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.task.TaskService
 import com.shlok.ezer.i18n.elapsedClock
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.animationsOff
 import kotlinx.coroutines.delay
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.capsule
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.taskEngine
 
 @Composable
 internal fun CapsuleController.CardOverlay() {
@@ -127,7 +127,7 @@ internal fun CapsuleController.CapsuleOverlay() {
                     alpha = alpha,
                     holding = talking && talk.byTouch,
                     onTalk = if (canTalk()) ::toggleTalk else null,
-                    talkLabel = tr(if (talking && !talk.byTouch) R.string.capsule_voice_send else R.string.capsule_voice_talk),
+                    talkLabel = (if (talking && !talk.byTouch) S.capsule.voiceSend else S.capsule.voiceTalk),
                 )
             }
         }
@@ -149,9 +149,9 @@ internal fun CapsuleController.elapsed(startedAt: Long?): String? {
 internal fun CapsuleController.appLabel(pkg: String): String = AppLabels.label(context, pkg)
 
 internal fun CapsuleController.reasonLabel(reason: String): String? = when (reason) {
-    "captcha" -> DeviceR.string.takeover_reason_captcha
-    "login" -> DeviceR.string.takeover_reason_login
-    "access_blocked" -> TaskR.string.takeover_reason_access_blocked
-    "payment" -> DeviceR.string.takeover_reason_payment
+    "captcha" -> S.device.takeoverReasonCaptcha
+    "login" -> S.device.takeoverReasonLogin
+    "access_blocked" -> S.taskEngine.takeoverReasonAccessBlocked
+    "payment" -> S.device.takeoverReasonPayment
     else -> null
-}?.let(context::getString)
+}

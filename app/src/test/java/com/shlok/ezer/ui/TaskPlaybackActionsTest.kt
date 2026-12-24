@@ -2,7 +2,7 @@ package com.shlok.ezer.ui
 
 import com.shlok.ezer.core.run.record.PlaybackMark
 import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -14,7 +14,7 @@ import com.shlok.ezer.task.ui.TaskReportViewModel
 import com.shlok.ezer.task.ui.replaySwipeDirection
 
 class TaskPlaybackActionsTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     @get:Rule val tmp = TemporaryFolder()
     private val store by lazy { RunRecordStore(tmp.root, { null }, 30, { 1_760_000_000_000L }) { it } }

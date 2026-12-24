@@ -1,7 +1,7 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.task.R
-import com.shlok.ezer.i18n.tr
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
 
 data class ParallelLimit(val max: Int, val reason: String?)
 
@@ -18,8 +18,8 @@ object ParallelCapability {
     private const val MAX = 3
 
     fun detect(sdk: Int, lowRam: Boolean, userMax: Int): ParallelLimit = when {
-        sdk < MIN_SDK -> ParallelLimit(1, tr(R.string.parallel_needs_14))
-        lowRam -> ParallelLimit(1, tr(R.string.parallel_low_ram))
+        sdk < MIN_SDK -> ParallelLimit(1, S.taskEngine.parallelNeeds14)
+        lowRam -> ParallelLimit(1, S.taskEngine.parallelLowRam)
         else -> ParallelLimit(userMax.coerceIn(1, MAX), null)
     }
 }

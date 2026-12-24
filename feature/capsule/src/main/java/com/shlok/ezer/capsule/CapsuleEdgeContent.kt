@@ -13,20 +13,20 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.capsule.R
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.capsule
 
 /** A genuinely half-width window: the invisible half cannot block the app underneath. */
 @Composable
 fun CapsuleEdgeContent(side: DockSide, alpha: Float, onReveal: () -> Unit) {
     val colors = EzerTheme.colors
-    val reveal = stringResource(R.string.capsule_edge_reveal)
+    val reveal = S.capsule.edgeReveal
     Box(Modifier.width(20.dp).padding(vertical = 8.dp).height(40.dp)
         .testTag("capsule-edge").clipToBounds().alpha(alpha)
         .clickable(role = Role.Button, onClickLabel = reveal, onClick = onReveal)

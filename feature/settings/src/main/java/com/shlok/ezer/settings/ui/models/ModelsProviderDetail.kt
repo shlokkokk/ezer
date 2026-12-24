@@ -1,9 +1,5 @@
 package com.shlok.ezer.settings.ui.models
 
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.i18n.tr
-import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.ui.components.keepsKeyboard
 import com.shlok.ezer.ui.components.KeyboardDismissArea
 import androidx.compose.foundation.background
@@ -63,6 +59,9 @@ import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.voice.model.VoiceModelRef
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.settings
 
 class ProviderDetailActions(
     val refresh: () -> Unit = {},
@@ -107,7 +106,7 @@ internal fun KeyPoolSection(
         GroupLabel(KeyPoolCopy.sectionTitle(keys.size), Modifier.weight(1f))
         if (keys.isNotEmpty()) {
             Text(
-                stringResource(if (showKeys) R.string.model_keys_hide else R.string.model_keys_show),
+                if (showKeys) S.settings.modelKeysHide else S.settings.modelKeysShow,
                 color = c.ink,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
@@ -119,7 +118,7 @@ internal fun KeyPoolSection(
         }
         if (rejected.isNotEmpty()) {
             Text(
-                stringResource(R.string.model_key_reactivate),
+                S.settings.modelKeyReactivate,
                 color = c.ink,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
@@ -133,9 +132,9 @@ internal fun KeyPoolSection(
     GroupCard(note = KeyPoolCopy.footerNote(keys.size)) {
         if (keys.isEmpty()) {
             ListRow(
-                null, stringResource(R.string.model_key_not_configured),
-                subtitle = stringResource(R.string.model_key_not_configured_hint), first = true,
-            ) { RowValue(stringResource(R.string.model_key_required), ValueTone.Bad) }
+                null, S.settings.modelKeyNotConfigured,
+                subtitle = S.settings.modelKeyNotConfiguredHint, first = true,
+            ) { RowValue(S.settings.modelKeyRequired, ValueTone.Bad) }
         } else {
             keys.forEachIndexed { i, k ->
                 val displayKey = if (showKeys) k else when {
@@ -143,12 +142,12 @@ internal fun KeyPoolSection(
                     k.length > 8  -> "${k.take(4)}…${k.takeLast(4)}"
                     else          -> "••••••••"
                 }
-                ListRow(null, stringResource(R.string.model_key_number, i + 1), subtitle = displayKey, first = i == 0) {
-                    if (k in rejected) RowValue(stringResource(R.string.model_key_rejected), ValueTone.Bad)
-                    else RowValue(stringResource(R.string.model_key_active), ValueTone.Ok)
+                ListRow(null, S.settings.modelKeyNumber(number = i + 1), subtitle = displayKey, first = i == 0) {
+                    if (k in rejected) RowValue(S.settings.modelKeyRejected, ValueTone.Bad)
+                    else RowValue(S.settings.modelKeyActive, ValueTone.Ok)
                     if (keys.size > 1 && onRemove != null) {
                         Text(
-                            stringResource(R.string.model_key_remove),
+                            S.settings.modelKeyRemove,
                             color = c.bad,
                             style = EzerType.Caption,
                             modifier = Modifier
@@ -162,8 +161,8 @@ internal fun KeyPoolSection(
         }
         if (onAdd != null) ListRow(
             icon = EzerIcons.Plus,
-            title = stringResource(R.string.model_key_add),
-            subtitle = stringResource(if (keys.isEmpty()) R.string.model_key_add_first_hint else R.string.model_key_add_another_hint),
+            title = S.settings.modelKeyAdd,
+            subtitle = (if (keys.isEmpty()) S.settings.modelKeyAddFirstHint else S.settings.modelKeyAddAnotherHint),
             first = keys.isEmpty(),
             onClick = onAdd,
         ) { RowChevron() }
@@ -210,7 +209,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
                     if (p.canEditBaseUrl) RowChevron()
                 }
                 ListRow(
-                    null, stringResource(R.string.provider_nickname_label), onClick = { renaming = true },
+                    null, S.settings.providerNicknameLabel, onClick = { renaming = true },
                     modifier = Modifier.testTag("provider-nickname"),
                 ) {
                     RowValue(p.nickname ?: ModelsCopy.UNSET)
@@ -266,7 +265,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
         ui.usedChatModels(p).forEach { model ->
             val retest = ui.retest[p.id to model]
             EzerButton(
-                if (retest == ListState.Running) ModelSetupCopy.TESTING else tr(R.string.models_retest_model, model),
+                if (retest == ListState.Running) ModelSetupCopy.TESTING else S.settings.modelsRetestModel(model = model),
                 { confirmRetest = model },
                 Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag("provider-retest-${model}"),
                 kind = ButtonKind.Secondary, size = ButtonSize.Medium, enabled = retest != ListState.Running,
@@ -286,8 +285,8 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
     confirmRetest?.let { model ->
         EzerDialog(
             onDismissRequest = { confirmRetest = null },
-            title = { Text(tr(R.string.models_retest_confirm_title)) },
-            text = { Text(tr(R.string.models_retest_confirm_body, model, ModelsCopy.providerName(p))) },
+            title = { Text(S.settings.modelsRetestConfirmTitle) },
+            text = { Text(S.settings.modelsRetestConfirmBody(model = model, provider = ModelsCopy.providerName(p))) },
             confirmButton = {
                 TextButton(
                     { confirmRetest = null; actions.retestModel(model) },
@@ -331,7 +330,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
                             }
                             if (key.isNotEmpty()) {
                                 FieldClearButton(
-                                    stringResource(R.string.model_key_clear),
+                                    S.settings.modelKeyClear,
                                     {
                                         val cleared = ApiKeyText.accept("")
                                         key = cleared.text
@@ -378,10 +377,10 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
             onDismissRequest = { addingKey = false },
             title = {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.model_key_add), Modifier.weight(1f))
+                    Text(S.settings.modelKeyAdd, Modifier.weight(1f))
                     if (newKeyText.isNotEmpty()) {
                         Text(
-                            stringResource(if (showAddKey) DesignR.string.hide else DesignR.string.show),
+                            if (showAddKey) S.design.hide else S.design.show,
                             color = c.ink,
                             fontSize = 13.sp,
                             modifier = Modifier
@@ -395,7 +394,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
                 KeyboardDismissArea {
                     Column(Modifier.fillMaxWidth()) {
                         Text(
-                            stringResource(R.string.model_key_add_note),
+                            S.settings.modelKeyAddNote,
                             style = EzerType.Caption, color = c.ink2,
                             modifier = Modifier.padding(bottom = 10.dp),
                         )
@@ -406,7 +405,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
                         ) {
                             if (newKeyText.isEmpty()) {
                                 Text(
-                                    stringResource(R.string.model_key_hint),
+                                    S.settings.modelKeyHint,
                                     style = EzerType.Body, color = c.ink3,
                                 )
                             }
@@ -436,7 +435,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
                                 modifier = Modifier.padding(top = 6.dp),
                             )
                             newKeyText.isNotBlank() && !blocked -> Text(
-                                stringResource(R.string.model_key_one_ready),
+                                S.settings.modelKeyOneReady,
                                 style = EzerType.Caption, color = c.ok,
                                 modifier = Modifier.padding(top = 6.dp),
                             )
@@ -480,15 +479,15 @@ internal fun ProviderRenameDialog(current: String?, onDismiss: () -> Unit, onCon
     var text by remember { mutableStateOf(current.orEmpty()) }
     EzerDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.provider_rename_title)) },
+        title = { Text(S.settings.providerRenameTitle) },
         text = {
             EzerTextField(
                 value = text,
                 onValueChange = { text = nicknameInput(it) },
                 modifier = Modifier.fillMaxWidth().testTag("provider-rename-input"),
                 singleLine = true,
-                label = { Text(stringResource(R.string.provider_nickname_label)) },
-                placeholder = { Text(stringResource(R.string.provider_nickname_hint)) },
+                label = { Text(S.settings.providerNicknameLabel) },
+                placeholder = { Text(S.settings.providerNicknameHint) },
             )
         },
         confirmButton = {
@@ -508,15 +507,15 @@ internal fun ProviderBaseUrlDialog(current: String, onDismiss: () -> Unit, onSav
     val problem = baseUrlProblem(text)
     val errorText = when {
         problem != null && text.isNotBlank() -> problem
-        saveError == BaseUrlUpdate.Duplicate -> stringResource(R.string.provider_url_duplicate)
-        saveError == BaseUrlUpdate.SaveFailed || saveError == BaseUrlUpdate.Unsupported -> stringResource(R.string.provider_url_save_failed)
-        saveError == BaseUrlUpdate.Invalid -> stringResource(R.string.provider_url_invalid)
+        saveError == BaseUrlUpdate.Duplicate -> S.settings.providerUrlDuplicate
+        saveError == BaseUrlUpdate.SaveFailed || saveError == BaseUrlUpdate.Unsupported -> S.settings.providerUrlSaveFailed
+        saveError == BaseUrlUpdate.Invalid -> S.settings.providerUrlInvalid
         else -> null
     }
     val warnUnencrypted = problem == null && LocalHosts.unencryptedRemote(text)
     EzerDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.provider_edit_url_title)) },
+        title = { Text(S.settings.providerEditUrlTitle) },
         text = {
             KeyboardDismissArea {
                 Column(Modifier.fillMaxWidth()) {
@@ -531,15 +530,15 @@ internal fun ProviderBaseUrlDialog(current: String, onDismiss: () -> Unit, onSav
                         isError = errorText != null,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
                         label = { Text(ModelsCopy.BASE_URL) },
-                        placeholder = { Text(stringResource(R.string.provider_url_edit_hint)) },
+                        placeholder = { Text(S.settings.providerUrlEditHint) },
                         trailingIcon = {
                             if (text.isNotEmpty()) {
-                                FieldClearButton(stringResource(DesignR.string.clear), { text = ""; saveError = null })
+                                FieldClearButton(S.design.clear, { text = ""; saveError = null })
                             }
                         },
                         supportingText = errorText?.let { msg -> { Text(msg) } }
                             ?: if (warnUnencrypted) {
-                                { Text(stringResource(R.string.model_url_unencrypted), color = c.warn) }
+                                { Text(S.settings.modelUrlUnencrypted, color = c.warn) }
                             } else {
                                 null
                             },

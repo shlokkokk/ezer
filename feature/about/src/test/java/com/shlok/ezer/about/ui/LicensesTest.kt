@@ -2,16 +2,13 @@ package com.shlok.ezer.about.ui
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.After
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
-import com.shlok.ezer.i18n.UiText
-import com.shlok.ezer.i18n.ResFileTexts
+import com.shlok.ezer.strings.EnglishStrings
 import java.io.File
 
 class LicensesTest {
-    @Before fun english() { UiText.source = ResFileTexts.english }
-    @After fun reset() { UiText.source = null }
+    @get:Rule val strings = EnglishStrings()
 
     
     private val notices = File(com.shlok.ezer.core.RepoSources().root, "licenses/THIRD_PARTY_NOTICES.md")
@@ -43,7 +40,6 @@ class LicensesTest {
     
     @Test
     fun notesFollowUiLanguage() {
-        UiText.source = ResFileTexts.english
         val byName = Licenses.ENTRIES.associateBy { it.name }
         assertEquals("Version 1.9.0. https://github.com/Kotlin/kotlinx.coroutines", byName.getValue("kotlinx.coroutines").note)
         assertTrue(byName.getValue("PRoot").note.contains("5.4.0") && byName.getValue("PRoot").note.contains("gpl-sources.tar.gz"))

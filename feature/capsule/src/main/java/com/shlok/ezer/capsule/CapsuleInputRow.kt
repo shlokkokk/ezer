@@ -1,8 +1,5 @@
 package com.shlok.ezer.capsule
 
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.feature.capsule.R
-import com.shlok.ezer.i18n.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -59,12 +56,15 @@ import com.shlok.ezer.ui.components.ScreenThumb
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.capsule
+import com.shlok.ezer.strings.design
 
 @Composable
 internal fun InputRow(field: CardInput, ui: CardInputUi, actions: CardActions, stop: (() -> Unit)? = null) {
     ui.screen?.let { ScreenChip(it, actions::dropScreen) }
     val shown = if (field.kind == CardInputKind.Steer && ui.followUpMode == FollowUpMode.Queue)
-        field.copy(hint = tr(R.string.chat_placeholder_queue)) else field
+        field.copy(hint = S.capsule.chatPlaceholderQueue) else field
     Column(Modifier.padding(top = 10.dp).fillMaxWidth()) {
         if (field.kind == CardInputKind.Steer) CapsuleFollowUpMode(ui.followUpMode, actions::setFollowUpMode)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -189,8 +189,8 @@ private fun InputField(field: CardInput, ui: CardInputUi, actions: CardActions, 
 private fun CapsuleFollowUpMode(mode: FollowUpMode, onMode: (FollowUpMode) -> Unit) {
     val c = EzerTheme.colors
     Row(Modifier.fillMaxWidth().padding(bottom = 4.dp).testTag("capsule-follow-up-mode"), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        CapsuleModePill(FollowUpMode.Steer, mode, onMode, tr(R.string.follow_up_steer), "capsule-follow-up-steer")
-        CapsuleModePill(FollowUpMode.Queue, mode, onMode, tr(R.string.follow_up_queue), "capsule-follow-up-queue")
+        CapsuleModePill(FollowUpMode.Steer, mode, onMode, S.capsule.followUpSteer, "capsule-follow-up-steer")
+        CapsuleModePill(FollowUpMode.Queue, mode, onMode, S.capsule.followUpQueue, "capsule-follow-up-queue")
     }
 }
 
@@ -222,7 +222,7 @@ internal fun QueuedLine(count: Int, onClick: (() -> Unit)?) {
     ) {
         Icon(EzerIcons.Clock, null, Modifier.size(14.dp), tint = c.ink3)
         Text(
-            tr(DesignR.string.follow_up_count, count) + " · " + tr(R.string.follow_up_queue_hint),
+            S.design.followUpCount(count = count) + " · " + S.capsule.followUpQueueHint,
             Modifier.weight(1f), style = Sub, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }

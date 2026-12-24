@@ -1,6 +1,5 @@
 package com.shlok.ezer.settings.ui.models
 
-import com.shlok.ezer.feature.settings.R
 import com.shlok.ezer.core.model.chatgpt.ChatGptAuth
 import com.shlok.ezer.core.model.chatgpt.SignInException
 import com.shlok.ezer.core.model.chatgpt.SignInFailure
@@ -13,7 +12,6 @@ import com.shlok.ezer.core.model.oauth.DeviceChallenge
 import com.shlok.ezer.core.model.oauth.OpenRouterAuth
 import com.shlok.ezer.core.model.oauth.XaiAuth
 import com.shlok.ezer.core.model.oauth.signInWithOpenRouter
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.AccountOutcome
 import com.shlok.ezer.settings.DevicePrompt
 import com.shlok.ezer.settings.ModelOptions
@@ -36,6 +34,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.settings
 
 fun ModelSetupViewModel.signInWithChatGpt() {
     val browser = browser ?: return
@@ -92,8 +92,8 @@ fun ModelSetupViewModel.signInWithAccount(provider: AccountProvider) {
     _state.update { it.copy(accountSignIn = AccountSignInUi(provider = provider, running = true)) }
     val started = signIns.start(
         target = provider.target,
-        noticeTitle = tr(R.string.account_signin_notif_title),
-        noticeBody = tr(R.string.account_signin_notif_body),
+        noticeTitle = S.settings.accountSigninNotifTitle,
+        noticeBody = S.settings.accountSigninNotifBody,
     ) {
         try {
             val (p, failed) = withContext(io) {

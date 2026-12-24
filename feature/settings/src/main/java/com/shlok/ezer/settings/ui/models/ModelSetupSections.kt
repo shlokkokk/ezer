@@ -1,8 +1,5 @@
 package com.shlok.ezer.settings.ui.models
 
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.feature.settings.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -37,6 +34,9 @@ import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.settings
 
 @Composable
 internal fun ProvidersSection(ui: ModelSetupUi, actions: ModelSetupActions) {
@@ -92,7 +92,7 @@ internal fun RolesSection(ui: ModelSetupUi, onPick: (ModelRole) -> Unit,
         }
         if (onVoice != null) {
             RoleCard(
-                ModelsCopy.VOICE_ICON, stringResource(R.string.role_voice), ModelsCopy.voiceLine(ui.providers, voiceChoice),
+                ModelsCopy.VOICE_ICON, S.settings.roleVoice, ModelsCopy.voiceLine(ui.providers, voiceChoice),
                 tag = "role-voice", onClick = onVoice,
             )
         }
@@ -101,7 +101,7 @@ internal fun RolesSection(ui: ModelSetupUi, onPick: (ModelRole) -> Unit,
 
 @Composable
 internal fun AdvancedModelsContent(ui: ModelSetupUi, actions: ModelSetupActions) {
-    GroupLabel(stringResource(R.string.models_advanced_run))
+    GroupLabel(S.settings.modelsAdvancedRun)
     GroupCard {
         val light = ModelRole.Light
         RoleCard(ModelsCopy.roleIcon(light), ModelsCopy.roleLabel(light), ModelsCopy.roleLine(ui, light), first = true, tag = "role-light") {
@@ -110,29 +110,29 @@ internal fun AdvancedModelsContent(ui: ModelSetupUi, actions: ModelSetupActions)
         for (role in ModelRole.entries) ReasoningRow(ui, role, first = false) { actions.setReasoningEffort(role, it) }
         for (role in ModelRole.entries) ModelContextRow(ui, role, first = false, actions.setModelContext)
     }
-    GroupLabel(stringResource(R.string.models_advanced_failover))
+    GroupLabel(S.settings.modelsAdvancedFailover)
     GroupCard {
         val anyFallback = ModelRole.entries.any { ui.roles.fallbacks(it).isNotEmpty() }
-        ListRow(ModelsCopy.FALLBACK_ICON, stringResource(R.string.models_fallbacks), first = true, onClick = actions.openFallbacks,
+        ListRow(ModelsCopy.FALLBACK_ICON, S.settings.modelsFallbacks, first = true, onClick = actions.openFallbacks,
             modifier = Modifier.testTag("models-fallbacks")) {
-            RowValue(if (anyFallback) stringResource(DesignR.string.state_on) else ModelsCopy.UNSET)
+            RowValue(if (anyFallback) S.design.stateOn else ModelsCopy.UNSET)
             RowChevron()
         }
         ListRow(EzerIcons.Copy, ModelsCopy.GROUPS, onClick = actions.openGroups) { RowChevron() }
     }
     actions.openDecision?.let { openDecision ->
-        GroupLabel(stringResource(R.string.settings_advanced_other))
+        GroupLabel(S.settings.advancedOther)
         GroupCard {
             val context = androidx.compose.ui.platform.LocalContext.current
             val decision by remember { com.shlok.ezer.settings.DecisionSettings.get(context) }.state.collectAsStateWithLifecycle()
-            ListRow(EzerIcons.Route, stringResource(R.string.models_decision), first = true, onClick = openDecision,
+            ListRow(EzerIcons.Route, S.settings.modelsDecision, first = true, onClick = openDecision,
                 modifier = Modifier.testTag("models-decision")) {
-                RowValue(stringResource(if (decision.enabled) DesignR.string.state_on else R.string.state_turned_off))
+                RowValue(if (decision.enabled) S.design.stateOn else S.settings.stateTurnedOff)
                 RowChevron()
             }
         }
     }
-    FooterNote(stringResource(R.string.models_advanced_note))
+    FooterNote(S.settings.modelsAdvancedNote)
 }
 
 @Composable
@@ -144,9 +144,9 @@ internal fun WebSearchSection(onOpen: (() -> Unit)?) {
             com.shlok.ezer.settings.WebSearchSettings.get(context).get()
         }
     }
-    GroupLabel(stringResource(R.string.models_group_web))
+    GroupLabel(S.settings.modelsGroupWeb)
     GroupCard {
-        ListRow(EzerIcons.Search, stringResource(R.string.web_search_title), first = true, onClick = onOpen,
+        ListRow(EzerIcons.Search, S.settings.webSearchTitle, first = true, onClick = onOpen,
             modifier = Modifier.testTag("models-web-search")) {
             config?.let { RowValue(com.shlok.ezer.settings.ui.WebSearchCopy.value(it)) }
             RowChevron()
@@ -158,7 +158,7 @@ internal fun WebSearchSection(onOpen: (() -> Unit)?) {
 internal fun SpeechSection(ui: ModelSetupUi, onSpeech: (() -> Unit)?) {
     if (onSpeech == null) return
     GroupCard {
-        ListRow(ModelsCopy.SPEECH_ICON, stringResource(R.string.role_speech), first = true, onClick = onSpeech) {
+        ListRow(ModelsCopy.SPEECH_ICON, S.settings.roleSpeech, first = true, onClick = onSpeech) {
             RowValue(ModelsCopy.speechLine(ui).title)
             RowChevron()
         }
@@ -169,18 +169,18 @@ internal fun SpeechSection(ui: ModelSetupUi, onSpeech: (() -> Unit)?) {
 internal fun GenerateSection(onImage: (() -> Unit)?, onVideo: (() -> Unit)?) {
     if (onImage == null && onVideo == null) return
     val context = androidx.compose.ui.platform.LocalContext.current
-    GroupLabel(stringResource(R.string.models_group_generate))
+    GroupLabel(S.settings.modelsGroupGenerate)
     GroupCard {
         if (onImage != null) {
             val state by remember { com.shlok.ezer.settings.ImageModelSettings.get(context) }.state.collectAsStateWithLifecycle()
-            ListRow(ModelsCopy.IMAGE_ICON, stringResource(R.string.role_image), first = true, onClick = onImage) {
+            ListRow(ModelsCopy.IMAGE_ICON, S.settings.roleImage, first = true, onClick = onImage) {
                 RowValue(ModelsCopy.mediaModelValue(state.choice?.model))
                 RowChevron()
             }
         }
         if (onVideo != null) {
             val state by remember { com.shlok.ezer.settings.VideoSettings.get(context) }.state.collectAsStateWithLifecycle()
-            ListRow(ModelsCopy.VIDEO_ICON, stringResource(R.string.role_video), first = onImage == null, onClick = onVideo) {
+            ListRow(ModelsCopy.VIDEO_ICON, S.settings.roleVideo, first = onImage == null, onClick = onVideo) {
                 RowValue(ModelsCopy.mediaModelValue(state.choice?.model))
                 RowChevron()
             }
@@ -193,7 +193,7 @@ internal fun VoiceCatalogSection(onOpenVoiceCatalog: (() -> Unit)?) {
     if (onOpenVoiceCatalog == null) return
     GroupCard {
         ListRow(
-            ModelsCopy.VOICE_ICON, stringResource(R.string.models_voice_catalog),
+            ModelsCopy.VOICE_ICON, S.settings.modelsVoiceCatalog,
             first = true, onClick = onOpenVoiceCatalog,
         ) { RowChevron() }
     }

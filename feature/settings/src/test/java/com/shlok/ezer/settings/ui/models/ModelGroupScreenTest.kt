@@ -4,7 +4,7 @@ import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.GroupMember
 import com.shlok.ezer.core.model.ListedModel
 import com.shlok.ezer.core.model.ModelGroup
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderConfig
 import com.shlok.ezer.settings.ProviderPresets
@@ -14,7 +14,7 @@ import org.junit.Rule
 import org.junit.Test
 
 class ModelGroupScreenTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private val caps = Capabilities(toolCalls = true, vision = false, contextTokens = 64_000, reasoning = false)
     private val ds = Provider(

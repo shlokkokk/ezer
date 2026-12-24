@@ -19,10 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.mcp.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.settings.McpServerConfig
 import com.shlok.ezer.settings.McpServerStore
@@ -41,6 +38,9 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.mcp
 
 @Composable
 fun McpServerManageScreen(
@@ -78,7 +78,7 @@ fun McpServerManageScreen(
     val hasSavedToken = isCustomToken && current.id in savedTokenIds
     val address = if (current.transport == "stdio") current.command else current.url
     val (icon, brandTile) = mcpServerIcon(current, logos)
-    val savedLabel = stringResource(R.string.models_key_saved)
+    val savedLabel = S.mcp.modelsKeySaved
     val busy = testing || signingIn
 
     fun runTest() {
@@ -100,12 +100,12 @@ fun McpServerManageScreen(
     }
 
     val statusTitle = when {
-        testing -> stringResource(R.string.mcp_servers_testing)
-        signingIn -> stringResource(R.string.mcp_servers_signing_in)
-        state != null && !state.ok -> stringResource(R.string.mcp_servers_status_fail, state.message.orEmpty())
-        !current.enabled -> stringResource(DesignR.string.state_off)
-        state?.ok == true -> stringResource(R.string.mcp_servers_status_ok, state.tools.size)
-        else -> stringResource(DesignR.string.state_on)
+        testing -> S.mcp.serversTesting
+        signingIn -> S.mcp.serversSigningIn
+        state != null && !state.ok -> S.mcp.serversStatusFail(reason = state.message.orEmpty())
+        !current.enabled -> S.design.stateOff
+        state?.ok == true -> S.mcp.serversStatusOk(count = state.tools.size)
+        else -> S.design.stateOn
     }
     val statusColor = if (!busy && state != null && !state.ok) c.bad else Color.Unspecified
     val statusTone = when {
@@ -147,16 +147,16 @@ fun McpServerManageScreen(
         GroupCard {
             ListRow(
                 EzerIcons.Refresh,
-                stringResource(R.string.mcp_manage_test),
+                S.mcp.manageTest,
                 first = true,
                 onClick = if (busy) null else ::runTest,
             ) {
-                if (testing) RowValue(stringResource(R.string.mcp_servers_testing)) else RowChevron()
+                if (testing) RowValue(S.mcp.serversTesting) else RowChevron()
             }
             if (isOAuth) {
                 ListRow(
                     EzerIcons.Key,
-                    stringResource(R.string.mcp_manage_reauthorize),
+                    S.mcp.manageReauthorize,
                     onClick = if (busy) null else ({
                         signingIn = true
                         actionFeedback = null
@@ -182,20 +182,20 @@ fun McpServerManageScreen(
                         }
                     }),
                 ) {
-                    if (signingIn) RowValue(stringResource(R.string.mcp_servers_signing_in)) else RowChevron()
+                    if (signingIn) RowValue(S.mcp.serversSigningIn) else RowChevron()
                 }
             }
             if (hasCredentials) {
                 ListRow(
                     EzerIcons.Key,
-                    stringResource(R.string.mcp_manage_replace),
+                    S.mcp.manageReplace,
                     onClick = if (busy) null else ({ replacing = true }),
                 ) { RowChevron() }
             }
             if (!isPreset) {
                 ListRow(
                     EzerIcons.Edit,
-                    stringResource(R.string.mcp_manage_edit),
+                    S.mcp.manageEdit,
                     onClick = if (busy) null else onEdit,
                 ) { RowChevron() }
             }
@@ -209,7 +209,7 @@ fun McpServerManageScreen(
             if (hasSavedToken) {
                 ListRow(
                     EzerIcons.Close,
-                    stringResource(R.string.mcp_manage_clear_token),
+                    S.mcp.manageClearToken,
                     titleColor = c.bad,
                     tone = TileTone.Bad,
                     first = true,
@@ -219,7 +219,7 @@ fun McpServerManageScreen(
             }
             ListRow(
                 EzerIcons.Trash,
-                stringResource(R.string.mcp_servers_delete),
+                S.mcp.serversDelete,
                 titleColor = c.bad,
                 tone = TileTone.Bad,
                 first = !hasSavedToken,
@@ -234,7 +234,7 @@ fun McpServerManageScreen(
         val hasInput = mcpReplaceCredentialCanSave(secretFields.size, secretValues, token)
         EzerDialog(
             onDismissRequest = { replacing = false },
-            title = { Text(stringResource(R.string.mcp_manage_replace)) },
+            title = { Text(S.mcp.manageReplace) },
             text = {
                 KeyboardDismissArea {
                     Column(
@@ -254,7 +254,7 @@ fun McpServerManageScreen(
                             }
                         } else {
                             McpFieldBox(
-                                label = stringResource(R.string.mcp_token),
+                                label = S.mcp.token,
                                 value = token,
                                 onValueChange = { token = it },
                                 containerModifier = Modifier.fillMaxWidth(),
@@ -262,7 +262,7 @@ fun McpServerManageScreen(
                             )
                         }
                         Text(
-                            stringResource(mcpReplaceCredentialHintRes(secretFields.size)),
+                            mcpReplaceCredentialHint(secretFields.size),
                             style = EzerType.Hint,
                             color = c.ink3,
                         )
@@ -283,11 +283,11 @@ fun McpServerManageScreen(
                     },
                     enabled = hasInput,
                 ) {
-                    Text(stringResource(R.string.mcp_servers_save))
+                    Text(S.mcp.serversSave)
                 }
             },
             dismissButton = {
-                TextButton({ replacing = false }) { Text(stringResource(DesignR.string.cancel)) }
+                TextButton({ replacing = false }) { Text(S.design.cancel) }
             },
         )
     }
@@ -295,8 +295,8 @@ fun McpServerManageScreen(
     if (confirmingClearToken && hasSavedToken) {
         EzerDialog(
             onDismissRequest = { confirmingClearToken = false },
-            title = { Text(stringResource(R.string.mcp_clear_token_title)) },
-            text = { Text(stringResource(R.string.mcp_clear_token_body)) },
+            title = { Text(S.mcp.clearTokenTitle) },
+            text = { Text(S.mcp.clearTokenBody) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -307,10 +307,10 @@ fun McpServerManageScreen(
                         confirmingClearToken = false
                     },
                     modifier = Modifier.testTag("mcp-clear-token-confirm"),
-                ) { Text(stringResource(DesignR.string.clear), color = c.bad) }
+                ) { Text(S.design.clear, color = c.bad) }
             },
             dismissButton = {
-                TextButton({ confirmingClearToken = false }) { Text(stringResource(DesignR.string.cancel)) }
+                TextButton({ confirmingClearToken = false }) { Text(S.design.cancel) }
             },
         )
     }
@@ -328,8 +328,8 @@ fun McpServerManageScreen(
     }
 }
 
-internal fun mcpReplaceCredentialHintRes(secretFieldCount: Int): Int =
-    if (secretFieldCount > 1) R.string.mcp_manage_replace_hint else R.string.mcp_manage_replace_single_hint
+internal fun mcpReplaceCredentialHint(secretFieldCount: Int): String =
+    if (secretFieldCount > 1) S.mcp.manageReplaceHint else S.mcp.manageReplaceSingleHint
 
 internal fun mcpReplaceCredentialCanSave(
     secretFieldCount: Int,

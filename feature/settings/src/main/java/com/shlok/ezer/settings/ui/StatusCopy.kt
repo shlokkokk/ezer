@@ -1,12 +1,6 @@
 package com.shlok.ezer.settings.ui
 
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.task.R as TaskR
-import com.shlok.ezer.device.R as DeviceR
-import com.shlok.ezer.platform.R as PlatformR
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.agent.GoalChecklist
 import com.shlok.ezer.core.agent.RunProgress
 import com.shlok.ezer.contracts.AccessibilityState
@@ -15,6 +9,12 @@ import com.shlok.ezer.core.device.shell.BuiltinShellFailure
 import com.shlok.ezer.core.device.shell.BuiltinShellFix
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.i18n.TaskStatusCopy
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.taskEngine
+import com.shlok.ezer.strings.settings
 
 enum class Fix {
     OpenAccessibility, AllowNotifications, AddModel,
@@ -50,7 +50,7 @@ object StatusCopy {
 
     
     fun accessibilityUnavailable(enabled: Boolean): String =
-        tr(if (enabled) PlatformR.string.task_a11y_not_running else PlatformR.string.task_no_a11y)
+        (if (enabled) S.platform.taskA11yNotRunning else S.platform.taskNoA11y)
 
     
     fun directFix(p: Problem): Fix? = when (p) {
@@ -68,78 +68,78 @@ object StatusCopy {
     }
 
     
-    val ATTENTION_CHANNEL: String get() = tr(TaskR.string.channel_attention)
-    val RESULT_CHANNEL: String get() = tr(TaskR.string.channel_result)
-    val HEADS_UP_ACTION: String get() = tr(DeviceR.string.heads_up_action)
+    val ATTENTION_CHANNEL: String get() = S.taskEngine.channelAttention
+    val RESULT_CHANNEL: String get() = S.taskEngine.channelResult
+    val HEADS_UP_ACTION: String get() = S.device.headsUpAction
 
     
     fun headsUpFix(p: Problem.AttentionLowered): Fix = if (p.attention) Fix.OpenAttentionChannel else Fix.OpenResultChannel
 
     private fun headsUpTitle(p: Problem.AttentionLowered) =
-        tr(R.string.heads_up_title, if (p.attention) ATTENTION_CHANNEL else RESULT_CHANNEL)
+        S.settings.headsUpTitle(channel = if (p.attention) ATTENTION_CHANNEL else RESULT_CHANNEL)
 
     private fun headsUpBody(p: Problem.AttentionLowered): String {
-        val lead = if (p.attention) tr(R.string.heads_up_lead_attention) else tr(R.string.heads_up_lead_result)
-        val also = if (p.attention && p.result) tr(R.string.heads_up_also, RESULT_CHANNEL) else ""
-        return tr(R.string.heads_up_body, lead, also, HEADS_UP_ACTION)
+        val lead = if (p.attention) S.settings.headsUpLeadAttention else S.settings.headsUpLeadResult
+        val also = if (p.attention && p.result) S.settings.headsUpAlso(channel = RESULT_CHANNEL) else ""
+        return S.settings.headsUpBody(reason = lead, also = also, button = HEADS_UP_ACTION)
     }
 
     private fun headsUpPath(p: Problem.AttentionLowered) =
-        tr(R.string.heads_up_path, if (p.attention) ATTENTION_CHANNEL else RESULT_CHANNEL)
+        S.settings.headsUpPath(channel = if (p.attention) ATTENTION_CHANNEL else RESULT_CHANNEL)
 
     fun banner(p: Problem): BannerCopy = when (p) {
-        Problem.SystemTooOld -> BannerCopy(tr(R.string.banner_too_old), tr(R.string.banner_too_old_detail), tr(R.string.learn_more))
+        Problem.SystemTooOld -> BannerCopy(S.settings.bannerTooOld, S.settings.bannerTooOldDetail, S.settings.learnMore)
         is Problem.PhoneHelper -> when (val st = p.status) {
-            BuiltinShellStatus.NotPaired -> BannerCopy(tr(R.string.banner_not_paired), tr(R.string.banner_not_paired_detail), tr(DeviceR.string.chat_go_settings))
-            BuiltinShellStatus.WirelessDebuggingOff -> BannerCopy(tr(R.string.banner_wireless_off), tr(R.string.banner_wireless_off_detail), tr(DeviceR.string.heads_up_action))
-            BuiltinShellStatus.Connecting -> BannerCopy(tr(R.string.banner_connecting), tr(R.string.banner_connecting_detail), tr(R.string.view))
+            BuiltinShellStatus.NotPaired -> BannerCopy(S.settings.bannerNotPaired, S.settings.bannerNotPairedDetail, S.device.chatGoSettings)
+            BuiltinShellStatus.WirelessDebuggingOff -> BannerCopy(S.settings.bannerWirelessOff, S.settings.bannerWirelessOffDetail, S.device.headsUpAction)
+            BuiltinShellStatus.Connecting -> BannerCopy(S.settings.bannerConnecting, S.settings.bannerConnectingDetail, S.settings.view)
             is BuiltinShellStatus.Failed ->
-                if (st.reason == BuiltinShellFailure.NoWifi) BannerCopy(tr(R.string.banner_paused), PhoneSetupCopy.NO_WIFI_LINE, tr(R.string.view))
+                if (st.reason == BuiltinShellFailure.NoWifi) BannerCopy(S.settings.bannerPaused, PhoneSetupCopy.NO_WIFI_LINE, S.settings.view)
                 else if (st.reason == BuiltinShellFailure.UsbHelperStopped) BannerCopy(
-                    PhoneSetupCopy.failure(st.reason).title, PhoneSetupCopy.failure(st.reason).body, tr(R.string.view),
+                    PhoneSetupCopy.failure(st.reason).title, PhoneSetupCopy.failure(st.reason).body, S.settings.view,
                 )
                 else if (st.reason in PhoneSetupCopy.ROOT_FAILURES) BannerCopy(
                     PhoneSetupCopy.failure(st.reason).title, PhoneSetupCopy.failure(st.reason).body,
-                    if (PhoneSetupCopy.canReconnect(st)) PhoneSetupCopy.RECONNECT else tr(R.string.view),
+                    if (PhoneSetupCopy.canReconnect(st)) PhoneSetupCopy.RECONNECT else S.settings.view,
                 )
                 else if (st.reason in PhoneSetupCopy.SHIZUKU_FAILURES) BannerCopy(
                     PhoneSetupCopy.failure(st.reason).title, PhoneSetupCopy.failure(st.reason).body,
-                    if (PhoneSetupCopy.canReconnect(st)) PhoneSetupCopy.RECONNECT else tr(R.string.fix_it),
+                    if (PhoneSetupCopy.canReconnect(st)) PhoneSetupCopy.RECONNECT else S.settings.fixIt,
                 )
                 else if (st.reason == BuiltinShellFailure.WifiNotAllowed) BannerCopy(
-                    PhoneSetupCopy.failure(st.reason).title, PhoneSetupCopy.WIFI_NOT_ALLOWED_LINE, tr(DeviceR.string.heads_up_action),
+                    PhoneSetupCopy.failure(st.reason).title, PhoneSetupCopy.WIFI_NOT_ALLOWED_LINE, S.device.headsUpAction,
                 )
                 else BannerCopy(
-                    tr(R.string.banner_failed), PhoneSetupCopy.failure(st.reason).title,
-                    if (PhoneSetupCopy.canReconnect(st)) PhoneSetupCopy.RECONNECT else tr(R.string.fix_it),
+                    S.settings.bannerFailed, PhoneSetupCopy.failure(st.reason).title,
+                    if (PhoneSetupCopy.canReconnect(st)) PhoneSetupCopy.RECONNECT else S.settings.fixIt,
                 )
             BuiltinShellStatus.Running -> error("not a problem")
         }
         is Problem.Accessibility -> when (p.state) {
             AccessibilityState.Off -> BannerCopy(
-                tr(R.string.banner_a11y_off),
-                tr(if (p.restrictedSettings) R.string.banner_a11y_restricted_detail else R.string.banner_a11y_off_detail),
-                tr(R.string.turn_on_go),
+                S.settings.bannerA11yOff,
+                if (p.restrictedSettings) S.settings.bannerA11yRestrictedDetail else S.settings.bannerA11yOffDetail,
+                S.settings.turnOnGo,
             )
             AccessibilityState.EnabledNotRunning -> when {
-                p.userLocked -> BannerCopy(tr(R.string.banner_a11y_locked), tr(R.string.banner_a11y_locked_detail), tr(R.string.view))
+                p.userLocked -> BannerCopy(S.settings.bannerA11yLocked, S.settings.bannerA11yLockedDetail, S.settings.view)
                 p.restrictedSettings -> BannerCopy(
-                    tr(R.string.banner_a11y_not_running), tr(R.string.banner_a11y_restricted_detail), tr(R.string.fix_it),
+                    S.settings.bannerA11yNotRunning, S.settings.bannerA11yRestrictedDetail, S.settings.fixIt,
                 )
-                else -> BannerCopy(tr(R.string.banner_a11y_not_running), tr(R.string.banner_a11y_not_running_detail), tr(R.string.fix_it))
+                else -> BannerCopy(S.settings.bannerA11yNotRunning, S.settings.bannerA11yNotRunningDetail, S.settings.fixIt)
             }
             AccessibilityState.On -> error("not a problem")
         }
-        Problem.NoModel -> BannerCopy(tr(R.string.banner_no_model), tr(R.string.banner_no_model_detail), tr(DesignR.string.add))
-        Problem.NotificationsOff -> BannerCopy(tr(R.string.banner_notif_off), tr(R.string.banner_notif_off_detail), tr(R.string.allow))
+        Problem.NoModel -> BannerCopy(S.settings.bannerNoModel, S.settings.bannerNoModelDetail, S.design.add)
+        Problem.NotificationsOff -> BannerCopy(S.settings.bannerNotifOff, S.settings.bannerNotifOffDetail, S.settings.allow)
         is Problem.AttentionLowered -> BannerCopy(headsUpTitle(p), headsUpBody(p) + "\n" + headsUpPath(p), HEADS_UP_ACTION)
-        Problem.FocusMayLeak -> BannerCopy(tr(R.string.banner_focus), tr(R.string.banner_focus_detail), tr(R.string.learn_more))
+        Problem.FocusMayLeak -> BannerCopy(S.settings.bannerFocus, S.settings.bannerFocusDetail, S.settings.learnMore)
     }
 
     fun explain(p: Problem, androidRelease: String): Explanation = when (p) {
         Problem.SystemTooOld -> Explanation(
-            tr(R.string.explain_too_old),
-            tr(R.string.explain_too_old_body, androidRelease),
+            S.settings.explainTooOld,
+            S.settings.explainTooOldBody(androidRelease = androidRelease),
             null, null,
         )
         is Problem.PhoneHelper -> Explanation(
@@ -147,57 +147,57 @@ object StatusCopy {
         )
         is Problem.Accessibility -> when (p.state) {
             AccessibilityState.Off -> Explanation(
-                tr(R.string.explain_a11y_off),
-                tr(if (p.restrictedSettings) R.string.explain_a11y_restricted_off_body else R.string.explain_a11y_off_body),
-                tr(DeviceR.string.chat_go_settings), Fix.OpenAccessibility,
+                S.settings.explainA11yOff,
+                if (p.restrictedSettings) S.settings.explainA11yRestrictedOffBody else S.settings.explainA11yOffBody,
+                S.device.chatGoSettings, Fix.OpenAccessibility,
                 secondaryAction = if (p.restrictedSettings) PhoneSetupCopy.APP_INFO to Fix.OpenAppInfo else null,
             )
             AccessibilityState.EnabledNotRunning -> when {
                 p.userLocked -> Explanation(
-                    tr(R.string.banner_a11y_locked), tr(R.string.banner_a11y_locked_detail), null, null,
+                    S.settings.bannerA11yLocked, S.settings.bannerA11yLockedDetail, null, null,
                 )
                 p.restrictedSettings -> Explanation(
-                    tr(R.string.banner_a11y_not_running), tr(R.string.explain_a11y_restricted_body),
+                    S.settings.bannerA11yNotRunning, S.settings.explainA11yRestrictedBody,
                     PhoneSetupCopy.APP_INFO, Fix.OpenAppInfo,
                 )
                 else -> Explanation(
-                    tr(R.string.banner_a11y_not_running), tr(R.string.explain_a11y_not_running_body),
-                    tr(DeviceR.string.chat_go_settings), Fix.OpenAccessibility,
+                    S.settings.bannerA11yNotRunning, S.settings.explainA11yNotRunningBody,
+                    S.device.chatGoSettings, Fix.OpenAccessibility,
                 )
             }
             AccessibilityState.On -> error("not a problem")
         }
         Problem.NoModel -> Explanation(
-            tr(R.string.explain_no_model), tr(R.string.explain_no_model_body),
-            tr(DesignR.string.add), Fix.AddModel,
+            S.settings.explainNoModel, S.settings.explainNoModelBody,
+            S.design.add, Fix.AddModel,
         )
         Problem.FocusMayLeak -> Explanation(
-            tr(R.string.explain_focus),
-            tr(R.string.explain_focus_body, androidRelease),
+            S.settings.explainFocus,
+            S.settings.explainFocusBody(androidRelease = androidRelease),
             null, null,
         )
         is Problem.AttentionLowered -> Explanation(
             headsUpTitle(p), headsUpBody(p) + "\n\n" + headsUpPath(p), HEADS_UP_ACTION, headsUpFix(p),
         )
         Problem.NotificationsOff -> Explanation(
-            tr(DeviceR.string.explain_notif), tr(R.string.explain_notif_body),
-            tr(R.string.allow), Fix.AllowNotifications,
+            S.device.explainNotif, S.settings.explainNotifBody,
+            S.settings.allow, Fix.AllowNotifications,
         )
     }
 
     
-    fun sandboxCommand(command: String, network: Boolean): String = sandboxLine(tr(PlatformR.string.sandbox_command_prefix), command, 40, network)
+    fun sandboxCommand(command: String, network: Boolean): String = sandboxLine(S.platform.sandboxCommandPrefix, command, 40, network)
 
     
-    fun sandboxScript(network: Boolean): String = tr(PlatformR.string.sandbox_script) + if (network) " · $SANDBOX_ONLINE" else ""
+    fun sandboxScript(network: Boolean): String = S.platform.sandboxScript + if (network) " · $SANDBOX_ONLINE" else ""
 
     
     fun sandboxProgress(text: String, network: Boolean): String = sandboxLine("", text, 60, network)
 
-    val SANDBOX_ONLINE: String get() = tr(PlatformR.string.sandbox_online)
+    val SANDBOX_ONLINE: String get() = S.platform.sandboxOnline
 
     
-    val RUNTIME_PREPARING: String get() = tr(PlatformR.string.runtime_preparing)
+    val RUNTIME_PREPARING: String get() = S.platform.runtimePreparing
 
     private fun sandboxLine(prefix: String, text: String, max: Int, network: Boolean): String {
         val one = com.shlok.ezer.cap.sandbox.BridgeProtocol.cleanProgress(text.replace(Regex("\\s+"), " "))

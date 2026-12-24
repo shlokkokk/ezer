@@ -1,8 +1,5 @@
 package com.shlok.ezer.settings.ui
 
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.platform.AppLaunch
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
@@ -24,6 +21,9 @@ import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.EzerSwitch
 import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.RowChevron
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.settings
 
 data class DevSwitch(
     val id: String, val title: String, val subtitle: String, val checked: Boolean, val change: (Boolean) -> SpeedFlags,
@@ -31,17 +31,17 @@ data class DevSwitch(
 
 object DeveloperSwitches {
     fun experimental(flags: SpeedFlags): List<DevSwitch> = listOf(
-        DevSwitch("deep-links", tr(R.string.dev_deep_links), tr(R.string.dev_deep_links_sub), flags.deepLinks) { flags.copy(deepLinks = it) },
+        DevSwitch("deep-links", S.settings.devDeepLinks, S.settings.devDeepLinksSub, flags.deepLinks) { flags.copy(deepLinks = it) },
     )
 }
 
 data class GroundingSetting(val model: String, val verified: Boolean)
 
 object GroundingCopy {
-    val GROUP: String get() = tr(R.string.cap_vision)
-    val TITLE: String get() = tr(R.string.dev_grounding)
+    val GROUP: String get() = S.settings.capVision
+    val TITLE: String get() = S.settings.devGrounding
 
-    fun subtitle(model: String) = tr(R.string.dev_grounding_sub, model)
+    fun subtitle(model: String) = S.settings.devGroundingSub(model = model)
 }
 
 @Composable
@@ -63,8 +63,8 @@ fun DeveloperOptionsScreen(
     val context = LocalContext.current
     val gallery = remember(context) { AppLaunch.componentGallery(context) }
     var selfTest by remember { mutableStateOf<String?>(null) }
-    PageScaffold(tr(R.string.settings_developer), onBack, scrollState = scrollState) {
-        GroupLabel(tr(R.string.dev_experiments))
+    PageScaffold(S.settings.developer, onBack, scrollState = scrollState) {
+        GroupLabel(S.settings.devExperiments)
         GroupCard {
             DeveloperSwitches.experimental(speed).forEachIndexed { i, s ->
                 ListRow(null, s.title, s.subtitle, first = i == 0, onClick = { onSpeed(s.change(!s.checked)) }) {
@@ -77,31 +77,30 @@ fun DeveloperOptionsScreen(
                 }
             }
         }
-        GroupLabel(tr(R.string.dev_run_log))
+        GroupLabel(S.settings.devRunLog)
         GroupCard {
             traceRows?.invoke()
             if (onOpenRunStats != null) {
-                ListRow(null, tr(DesignR.string.metrics_title), onClick = onOpenRunStats) { RowChevron() }
+                ListRow(null, S.design.metricsTitle, onClick = onOpenRunStats) { RowChevron() }
             }
             if (onOpenProactiveDiag != null) {
-                ListRow(null, tr(DesignR.string.proactive_diag_title), onClick = onOpenProactiveDiag, modifier = Modifier.testTag("dev-proactive-diag")) { RowChevron() }
+                ListRow(null, S.design.proactiveDiagTitle, onClick = onOpenProactiveDiag, modifier = Modifier.testTag("dev-proactive-diag")) { RowChevron() }
             }
         }
         if (onMiniAppSelfTest != null || gallery != null) {
-            GroupLabel(tr(R.string.dev_tools))
+            GroupLabel(S.settings.devTools)
             GroupCard {
                 if (onMiniAppSelfTest != null) {
-                    val running = tr(R.string.dev_miniapp_selftest_running)
-                    val passed = tr(R.string.dev_miniapp_selftest_passed)
-                    val failed = tr(R.string.dev_miniapp_selftest_failed)
+                    val running = S.settings.devMiniappSelftestRunning
+                    val passed = S.settings.devMiniappSelftestPassed
                     ListRow(
-                        null, tr(R.string.dev_miniapp_selftest), selfTest ?: tr(R.string.dev_miniapp_selftest_sub), first = true,
+                        null, S.settings.devMiniappSelftest, selfTest ?: S.settings.devMiniappSelftestSub, first = true,
                         onClick = {
                             if (selfTest != running) {
                                 selfTest = running
                                 scope.launch {
                                     val fails = runCatching { onMiniAppSelfTest() }.getOrElse { listOf("self-test crashed: $it") }
-                                    selfTest = if (fails.isEmpty()) passed else failed.format(fails.size, fails.joinToString("; "))
+                                    selfTest = if (fails.isEmpty()) passed else S.settings.devMiniappSelftestFailed(count = fails.size, checks = fails.joinToString("; "))
                                 }
                             }
                         },
@@ -110,7 +109,7 @@ fun DeveloperOptionsScreen(
                 }
                 if (gallery != null) {
                     ListRow(
-                        null, tr(R.string.dev_component_gallery), tr(R.string.dev_component_gallery_sub), first = onMiniAppSelfTest == null,
+                        null, S.settings.devComponentGallery, S.settings.devComponentGallerySub, first = onMiniAppSelfTest == null,
                         onClick = { context.startActivity(gallery) }, modifier = Modifier.testTag("dev-component-gallery"),
                     ) { RowChevron() }
                 }

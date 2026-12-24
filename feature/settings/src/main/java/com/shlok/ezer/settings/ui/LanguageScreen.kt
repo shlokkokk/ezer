@@ -1,7 +1,5 @@
 package com.shlok.ezer.settings.ui
 
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.feature.settings.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -18,7 +16,6 @@ import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.RowValue
 import java.util.Locale
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.contracts.ThemeAccent
@@ -64,6 +61,9 @@ import com.shlok.ezer.ui.components.focusHighlightTarget
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.settings
 
 @Composable
 fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onBack: () -> Unit) {
@@ -77,7 +77,7 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
         if (uri != null) scope.launch {
             val imported = SkinImage.import(context, uri)
             if (imported == null) {
-                context.showNotice(R.string.skin_failed)
+                context.showNotice(S.settings.skinFailed)
             } else {
                 flags.setSkin(flags.skin().copy(version = System.currentTimeMillis(), focus = 0f, hue = imported.hue))
             }
@@ -87,7 +87,7 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
     val pickLogo = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch {
             val importedVersion = LogoImage.import(context, uri)
-            if (importedVersion == null) context.showNotice(R.string.skin_failed)
+            if (importedVersion == null) context.showNotice(S.settings.skinFailed)
             else flags.setLogoVersion(importedVersion)
         }
     }
@@ -96,14 +96,14 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
         BackHandler { languageOpen = false }
         return LanguagePickScreen(language, onLanguage, onBack = { languageOpen = false })
     }
-    PageScaffold(stringResource(R.string.appearance_title), onBack) {
-        GroupLabel(stringResource(R.string.appearance_group))
+    PageScaffold(S.settings.appearanceTitle, onBack) {
+        GroupLabel(S.settings.appearanceGroup)
         GroupCard {
             Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.APPEARANCE)) {
                 ThemeMode.entries.forEachIndexed { idx, m ->
                     RadioRow(
                         appearanceLabel(m), selected = m == themeMode, first = idx == 0,
-                        note = if (m == ThemeMode.System) stringResource(R.string.appearance_system_detail) else null,
+                        note = if (m == ThemeMode.System) S.settings.appearanceSystemDetail else null,
                         onClick = {
                             if (m != themeMode) flags.setThemeMode(m)
                         },
@@ -111,22 +111,22 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
                 }
             }
         }
-        GroupLabel(stringResource(R.string.accent_group))
+        GroupLabel(S.settings.accentGroup)
         GroupCard {
             AccentSwatches(themeAccent, enabled = skin.accentHue == null, onPick = { if (it != themeAccent) flags.setThemeAccent(it) })
         }
-        GroupLabel(stringResource(R.string.appearance_images_group))
+        GroupLabel(S.settings.appearanceImagesGroup)
         GroupCard {
             Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.BACKGROUND_SKIN)) {
                 ListRow(
-                    null, stringResource(R.string.skin_group), first = true,
+                    null, S.settings.skinGroup, first = true,
                     onClick = { pickSkin.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                 ) {
-                    RowValue(stringResource(if (skin.active) R.string.skin_change else DesignR.string.settings_not_set))
+                    RowValue(if (skin.active) S.settings.skinChange else S.design.settingsNotSet)
                     RowChevron()
                 }
                 if (skin.active) {
-                    ListRow(null, stringResource(R.string.skin_clear), onClick = {
+                    ListRow(null, S.settings.skinClear, onClick = {
                         SkinImage.clear(context)
                         flags.setSkin(flags.skin().copy(version = 0L, hue = null))
                     }, modifier = Modifier.testTag("skin-clear"))
@@ -138,23 +138,23 @@ fun LanguageScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onB
         GroupCard {
             Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.CUSTOM_LOGO)) {
                 ListRow(
-                    null, stringResource(R.string.logo_group), first = true,
-                    note = stringResource(R.string.logo_about),
+                    null, S.settings.logoGroup, first = true,
+                    note = S.settings.logoAbout,
                     onClick = { pickLogo.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                 ) {
                     EzerLogo(28.dp)
                     RowChevron()
                 }
-                if (logoVersion != 0L) ListRow(null, stringResource(R.string.logo_reset), onClick = {
+                if (logoVersion != 0L) ListRow(null, S.settings.logoReset, onClick = {
                     LogoImage.clear(context)
                     flags.setLogoVersion(0L)
                 })
             }
         }
-        GroupLabel(stringResource(R.string.language_title))
+        GroupLabel(S.settings.languageTitle)
         GroupCard {
             ListRow(
-                null, stringResource(R.string.language_title), first = true, onClick = { languageOpen = true },
+                null, S.settings.languageTitle, first = true, onClick = { languageOpen = true },
                 modifier = Modifier.focusHighlightTarget(SettingsFocusKey.APP_LANGUAGE).testTag("language-row"),
             ) {
                 RowValue(languageLabel(language))
@@ -191,7 +191,7 @@ private fun AccentSwatches(selected: ThemeAccent, enabled: Boolean, onPick: (The
         }
         val name = accentLabel(selected)
         Text(
-            if (selected == ThemeAccent.Blue) "$name · ${stringResource(R.string.accent_default)}" else name,
+            if (selected == ThemeAccent.Blue) "$name · ${S.settings.accentDefault}" else name,
             Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
             style = EzerType.Caption, color = c.ink3,
         )
@@ -201,7 +201,7 @@ private fun AccentSwatches(selected: ThemeAccent, enabled: Boolean, onPick: (The
 @Composable
 private fun LanguagePickScreen(language: AppLanguage, onLanguage: (AppLanguage) -> Unit, onBack: () -> Unit) {
     val ui = uiLocale()
-    PageScaffold(stringResource(R.string.language_title), onBack) {
+    PageScaffold(S.settings.languageTitle, onBack) {
         GroupCard {
             Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.APP_LANGUAGE)) {
                 filterLanguages("").forEachIndexed { i, l ->
@@ -224,22 +224,20 @@ internal fun languageHint(l: AppLanguage, ui: Locale): String? {
 }
 
 @Composable
-fun languageLabel(l: AppLanguage): String = stringResource(
-    when (l) {
-        AppLanguage.System -> R.string.language_system
-        AppLanguage.Uyghur -> R.string.language_uyghur
-        AppLanguage.UyghurLatin -> R.string.language_uyghur_latin
-        AppLanguage.Arabic -> R.string.language_arabic
-        AppLanguage.Persian -> R.string.language_persian
-        AppLanguage.English -> R.string.language_english
-        AppLanguage.Japanese -> R.string.language_japanese
-        AppLanguage.Korean -> R.string.language_korean
-        AppLanguage.Spanish -> R.string.language_spanish
-        AppLanguage.Portuguese -> R.string.language_portuguese
-        AppLanguage.Russian -> R.string.language_russian
-        AppLanguage.Indonesian -> R.string.language_indonesian
-        AppLanguage.Turkish -> R.string.language_turkish
-        AppLanguage.Vietnamese -> R.string.language_vietnamese
-    },
-)
+fun languageLabel(l: AppLanguage): String = (when (l) {
+        AppLanguage.System -> S.settings.languageSystem
+        AppLanguage.Uyghur -> S.settings.languageUyghur
+        AppLanguage.UyghurLatin -> S.settings.languageUyghurLatin
+        AppLanguage.Arabic -> S.settings.languageArabic
+        AppLanguage.Persian -> S.settings.languagePersian
+        AppLanguage.English -> S.settings.languageEnglish
+        AppLanguage.Japanese -> S.settings.languageJapanese
+        AppLanguage.Korean -> S.settings.languageKorean
+        AppLanguage.Spanish -> S.settings.languageSpanish
+        AppLanguage.Portuguese -> S.settings.languagePortuguese
+        AppLanguage.Russian -> S.settings.languageRussian
+        AppLanguage.Indonesian -> S.settings.languageIndonesian
+        AppLanguage.Turkish -> S.settings.languageTurkish
+        AppLanguage.Vietnamese -> S.settings.languageVietnamese
+    })
 

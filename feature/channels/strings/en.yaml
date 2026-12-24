@@ -1,0 +1,470 @@
+channel_group_section_title:
+  text: "Servers & groups"
+channel_group_allow_title:
+  text: "Allow server & group mentions"
+channel_group_anyone_title:
+  text: "Allow anyone on mention"
+channel_group_anyone_sub:
+  text: "Others can only chat; they can’t use your phone or your personal info."
+channel_group_phone_others_title:
+  text: "Allow phone tasks for others"
+channel_group_phone_warn_title:
+  text: "Let others control your phone?"
+channel_group_phone_warn_body:
+  text: "Anyone in the group who @mentions Ezer will be able to open apps and run tasks on your phone and see the results, and Ezer can use your saved info for them. Only turn this on in small groups you trust. Group messages never unlock your screen."
+channel_group_phone_warn_confirm:
+  text: "Allow"
+channel_group_setup_title:
+  text: "How to set up for servers & groups"
+discord_entry_unbound:
+  text: "Not connected"
+discord_entry_paused:
+  text: "Paused"
+discord_entry_connected:
+  text: "Connected"
+discord_entry_auth_failed:
+  text: "Invalid token"
+discord_entry_network_error:
+  text: "No network"
+discord_entry_reconnecting:
+  text: "Reconnecting…"
+discord_step1_title:
+  text: "Step 1 · Create & verify bot"
+discord_open_portal:
+  text: "Open Developer Portal"
+discord_token_label:
+  text: "Bot Token"
+discord_token_placeholder:
+  text: "Paste your Discord bot token"
+discord_paste:
+  text: "Paste"
+discord_verify_token:
+  text: "Verify Bot Token"
+discord_verifying:
+  text: "Verifying…"
+discord_step2_title:
+  text: "Step 2 · Pair your Discord DM"
+discord_bot_verified:
+  text: "Verified bot: {bot}"
+  args: { bot: text }
+discord_qr_desc:
+  text: "QR code to add your Discord bot to a server"
+discord_code_copied:
+  text: "Pairing command copied"
+discord_open_bot_dm:
+  text: "Open Bot DM"
+discord_waiting_pair:
+  text: "Waiting for your pairing DM…"
+discord_change_token:
+  text: "Use a different token"
+discord_pair_confirmed_reply:
+  text: "Paired with Ezer! You can now send tasks and images to this DM."
+discord_pair_success:
+  text: "Discord bot paired"
+discord_status_connected:
+  text: "Connected"
+discord_status_connected_detail:
+  text: "Listening for your private DMs as {bot}."
+  args: { bot: text }
+discord_status_paused:
+  text: "Paused"
+discord_status_paused_detail:
+  text: "Discord message reception is turned off."
+discord_status_auth_failed:
+  text: "Invalid bot token"
+discord_status_network_error:
+  text: "Network unavailable"
+discord_status_network_error_detail:
+  text: "Waiting for internet to reconnect to Discord."
+discord_status_connecting:
+  text: "Connecting…"
+discord_status_connecting_detail:
+  text: "Connecting to Discord…"
+discord_account_section:
+  text: "Account & Permissions"
+discord_bot_label:
+  text: "Bot"
+discord_owner_label:
+  text: "Paired owner"
+discord_receive_title:
+  text: "Receive Discord messages"
+discord_actions_section:
+  text: "Actions"
+discord_send_test:
+  text: "Send test message"
+discord_sending_test:
+  text: "Sending test…"
+discord_test_message:
+  text: "Hello from Ezer! Your Discord channel is connected and ready."
+discord_test_sent:
+  text: "Test message sent"
+discord_test_failed:
+  text: "Failed to send test message"
+discord_unbind:
+  text: "Unbind Discord bot"
+discord_unbind_confirm:
+  text: "Remove the stored Discord bot token and disconnect this channel?"
+discord_capabilities_title:
+  text: "Capabilities & Security"
+discord_error_token_format:
+  text: "That doesn’t look like a valid Discord bot token."
+discord_error_invalid_token:
+  text: "Discord rejected this bot token. Check or regenerate it in the Developer Portal."
+discord_error_verify_failed:
+  text: "Could not verify the bot token. Check your connection."
+discord_error_pairing_failed:
+  text: "Pairing failed. Make sure the bot is online and try again."
+discord_open_link_failed:
+  text: "Could not open link on this device."
+discord_image_download_failed:
+  text: "Could not download the image from Discord."
+discord_notif_body:
+  text: "Listening for your private Discord DMs"
+discord_notif_turn_off:
+  text: "Turn off"
+discord_open_short:
+  text: "Open"
+discord_step1_item1_title:
+  text: "1. Create a Discord app & bot"
+discord_step1_item1_sub:
+  text: "After it opens: New Application → Bot → Reset Token, then copy the token."
+discord_step1_item3_title:
+  text: "2. Paste your Bot Token"
+discord_step1_item3_sub:
+  text: "No server permissions need to be checked."
+discord_pair_step1_title:
+  text: "1. Add bot to a private server first"
+discord_pair_step1_sub:
+  text: "Tap Add bot, pick a server of your own, and tap Authorize."
+discord_pair_why:
+  text: "Discord only allows DMs with a bot that shares a server with you (or that you’ve authorized), so add it to one of your servers first."
+discord_add_bot_short:
+  text: "Add bot"
+discord_pair_step2_title:
+  text: "2. Copy pairing code"
+discord_pair_step3_title:
+  text: "3. Open Bot DM & send"
+discord_pair_step3_sub:
+  text: "Copies the code automatically. In Discord, tap Message, paste it, and send."
+discord_open_dm_short:
+  text: "Open DM"
+discord_cap_text:
+  text: "Text messages & follow-up replies"
+discord_cap_images:
+  text: "Images & screenshots"
+discord_cap_long_replies:
+  text: "Long replies (auto-split)"
+discord_cap_phone:
+  text: "Remote phone tasks"
+discord_supported:
+  text: "Supported"
+discord_footer:
+  text: "Private DMs: only your paired Discord account can talk to Ezer here. Server channels and other people are ignored unless you turn on Servers & groups. Your bot token is saved safely on your phone."
+discord_group_step1_title:
+  text: "1. Add the bot to your server"
+discord_group_step1_sub:
+  text: "If it isn’t in the server yet, use the same Add bot link as when pairing and pick that server."
+discord_group_step2_title:
+  text: "2. Let it read and post in the channel"
+discord_group_step2_sub:
+  text: "Most servers allow this already; if not, change it in channel settings → Permissions."
+discord_group_step3_title:
+  text: "3. @mention the bot"
+discord_group_step3_sub:
+  text: "In that channel, write @your_bot and what you need. Ezer replies in the channel."
+channel_unsupported_message:
+  text: "Ezer can’t handle this kind of message yet. Please send text or images."
+slack_entry_unbound:
+  text: "Not connected"
+slack_entry_paused:
+  text: "Paused"
+slack_entry_connected:
+  text: "Connected"
+slack_entry_auth_failed:
+  text: "Invalid tokens"
+slack_entry_socket_disabled:
+  text: "Socket Mode off"
+slack_entry_network_error:
+  text: "No network"
+slack_entry_reconnecting:
+  text: "Reconnecting…"
+slack_step1_title:
+  text: "Step 1 · Create & verify Slack app"
+slack_manifest_copied:
+  text: "App Manifest copied"
+slack_open_portal:
+  text: "Open Slack Apps"
+slack_bot_token_label:
+  text: "Bot Token (xoxb-…)"
+slack_bot_token_placeholder:
+  text: "Paste xoxb-… token"
+slack_app_token_label:
+  text: "App-Level Token (xapp-…)"
+slack_app_token_placeholder:
+  text: "Paste xapp-… token"
+slack_paste:
+  text: "Paste"
+slack_verify_tokens:
+  text: "Verify Tokens"
+slack_verifying:
+  text: "Verifying…"
+slack_step2_title:
+  text: "Step 2 · Pair your Slack DM"
+slack_bot_verified:
+  text: "Verified bot {bot} in workspace {workspace}"
+  args: { bot: text, workspace: text }
+slack_qr_desc:
+  text: "QR code to open your Slack bot DM"
+slack_code_copied:
+  text: "Pairing command copied"
+slack_open_bot_dm:
+  text: "Open Bot DM"
+slack_waiting_pair:
+  text: "Waiting for your pairing DM…"
+slack_change_tokens:
+  text: "Use different tokens"
+slack_pair_confirmed_reply:
+  text: "Paired with Ezer! You can now send tasks and images in this Slack DM."
+slack_pair_success:
+  text: "Slack app paired"
+slack_status_connected:
+  text: "Connected"
+slack_status_connected_detail:
+  text: "Listening for your private DMs in {workspace}."
+  args: { workspace: text }
+slack_status_paused:
+  text: "Paused"
+slack_status_paused_detail:
+  text: "Slack message reception is turned off."
+slack_status_auth_failed:
+  text: "Invalid Slack tokens"
+slack_status_socket_disabled:
+  text: "Socket Mode disabled"
+slack_status_network_error:
+  text: "Network unavailable"
+slack_status_network_error_detail:
+  text: "Waiting for internet to reconnect to Slack."
+slack_status_connecting:
+  text: "Connecting…"
+slack_status_connecting_detail:
+  text: "Connecting to Slack…"
+slack_account_section:
+  text: "Workspace & Permissions"
+slack_workspace_label:
+  text: "Workspace"
+slack_owner_label:
+  text: "Paired owner"
+slack_receive_title:
+  text: "Receive Slack messages"
+slack_actions_section:
+  text: "Actions"
+slack_send_test:
+  text: "Send test message"
+slack_sending_test:
+  text: "Sending test…"
+slack_test_message:
+  text: "Hello from Ezer! Your Slack channel is connected and ready."
+slack_test_sent:
+  text: "Test message sent"
+slack_test_failed:
+  text: "Failed to send test message"
+slack_unbind:
+  text: "Unbind Slack app"
+slack_unbind_confirm:
+  text: "Remove the stored Slack tokens and disconnect this channel?"
+slack_capabilities_title:
+  text: "Capabilities & Security"
+slack_error_bot_token_format:
+  text: "Bot Token must start with xoxb-."
+slack_error_app_token_format:
+  text: "App-Level Token must start with xapp-."
+slack_error_invalid_tokens:
+  text: "Slack rejected these tokens. Check or regenerate them in Slack App Settings."
+slack_error_socket_disabled:
+  text: "Enable Socket Mode under Settings → Socket Mode in your Slack App dashboard."
+slack_error_verify_failed:
+  text: "Could not verify tokens. Check your connection."
+slack_error_pairing_failed:
+  text: "Pairing failed. Try again."
+slack_open_link_failed:
+  text: "Could not open link on this device."
+slack_image_download_failed:
+  text: "Could not download the image from Slack."
+slack_notif_body:
+  text: "Listening for your private Slack DMs"
+slack_notif_turn_off:
+  text: "Turn off"
+slack_open_short:
+  text: "Open"
+slack_step1_item1_title:
+  text: "1. Copy setup config"
+slack_step1_item2_title:
+  text: "2. Create & install Slack app"
+slack_step1_item2_sub:
+  text: "Tap Open → Create New App → From a manifest, paste the config, and click Install to Workspace."
+slack_step1_item3_title:
+  text: "3. Paste your two tokens"
+slack_step1_item3_sub:
+  text: "Under Basic Information → App-Level Tokens, create an xapp- token with connections:write. Under OAuth & Permissions, copy the xoxb- Bot Token."
+slack_tokens_label:
+  text: "App & Bot Tokens"
+slack_pair_step1_title:
+  text: "1. Copy pairing code"
+slack_pair_step2_title:
+  text: "2. Open Slack DM & send"
+slack_pair_step2_sub:
+  text: "Auto-copies the code. Paste and send in your Ezer app DM."
+slack_open_dm_short:
+  text: "Open DM"
+slack_cap_text:
+  text: "Text messages & follow-up replies"
+slack_cap_images:
+  text: "Images & file uploads"
+slack_cap_long_replies:
+  text: "Long replies (auto-split)"
+slack_cap_phone:
+  text: "Remote phone tasks"
+slack_supported:
+  text: "Supported"
+slack_footer:
+  text: "Private DMs: only your paired Slack account can talk to Ezer here. Workspace channels and other people are ignored unless you turn on Servers & groups. Your tokens are saved safely on your phone."
+slack_group_step1_title:
+  text: "1. Let the app see @mentions"
+slack_group_step1_sub:
+  text: "Apps created from Ezer’s config need no changes; for an older app, see Details."
+slack_group_old_app:
+  text: "For an older app to receive @mentions: add app_mentions:read under OAuth & Permissions and app_mention under Event Subscriptions, then tap Reinstall to Workspace."
+slack_group_step2_title:
+  text: "2. Invite the app to the channel"
+slack_group_step2_sub:
+  text: "In the channel, send /invite @Ezer (use your app’s name)."
+slack_group_step3_title:
+  text: "3. @mention the app"
+slack_group_step3_sub:
+  text: "Write @Ezer and what you need. Ezer replies in a thread under your message."
+telegram_status_connected:
+  text: "Connected"
+telegram_status_connecting:
+  text: "Connecting"
+telegram_status_paused:
+  text: "Paused"
+telegram_status_failed:
+  text: "Error"
+telegram_status_rebind:
+  text: "Pair again"
+telegram_status_disconnected:
+  text: "Not paired"
+telegram_state_connected:
+  text: "Telegram bot active"
+telegram_state_connecting:
+  text: "Connecting to Telegram…"
+telegram_state_connecting_sub:
+  text: "Waiting for updates"
+telegram_state_paused:
+  text: "Telegram paused"
+telegram_state_paused_sub:
+  text: "Turn on Receive messages to resume"
+telegram_state_failed:
+  text: "Connection error"
+telegram_state_unbound:
+  text: "Not paired yet"
+telegram_setup_guide_label:
+  text: "Quick setup"
+telegram_setup_guide_note:
+  text: "Each user runs their own private Telegram bot so messages stay encrypted and never pass through a shared server."
+telegram_step1_title:
+  text: "1. Create a bot with @BotFather"
+telegram_step1_sub:
+  text: "Tap Open, send the copied /newbot to @BotFather, and follow its prompts to name the bot."
+telegram_open_botfather:
+  text: "Open"
+telegram_step2_title:
+  text: "2. Copy the HTTP API token"
+telegram_step2_sub:
+  text: "Paste the token @BotFather replies with below."
+telegram_token_label:
+  text: "Bot token"
+telegram_bot_token:
+  text: "API token"
+telegram_paste:
+  text: "Paste"
+telegram_token_privacy_note:
+  text: "Saved safely on your phone and sent only to Telegram."
+telegram_verify_and_pair:
+  text: "Verify & pair"
+telegram_verifying:
+  text: "Verifying bot…"
+telegram_token_invalid:
+  text: "That does not look like a Telegram bot token (expected 123456789:ABC…)"
+telegram_verify_failed:
+  text: "Could not verify bot token. Check your network and token."
+telegram_pair_step2_label:
+  text: "Pair your Telegram account"
+telegram_pair_qr_hint:
+  text: "Tap Open in Telegram, then press Start."
+telegram_open_in_telegram:
+  text: "Open in Telegram"
+telegram_copy_pair_link:
+  text: "Copy link"
+telegram_pair_failed:
+  text: "Pairing failed or timed out. Please try again."
+telegram_pair_welcome:
+  text: "Connected to Ezer! Send any task, question, or image here."
+telegram_connection:
+  text: "Connection"
+telegram_receive:
+  text: "Receive Telegram messages"
+telegram_bot_label:
+  text: "Bot"
+telegram_owner_label:
+  text: "Paired owner"
+telegram_test_send:
+  text: "Send test"
+telegram_open_bot_chat:
+  text: "Open chat"
+telegram_test_message:
+  text: "Hello from Ezer! Telegram delivery is working."
+telegram_test_ok:
+  text: "Test message sent to Telegram"
+telegram_unbind:
+  text: "Unbind bot"
+telegram_unbind_confirm:
+  text: "Remove the saved bot token and unpair your Telegram account? You can re-pair anytime."
+telegram_action_failed:
+  text: "Could not update Telegram settings"
+telegram_capabilities:
+  text: "Capabilities"
+telegram_supported:
+  text: "Supported"
+telegram_cap_text:
+  text: "Text tasks & follow-up replies"
+telegram_cap_images:
+  text: "Send & receive images"
+telegram_cap_long_replies:
+  text: "Auto-split long replies (4096+ chars)"
+telegram_cap_phone:
+  text: "Remote phone tasks"
+telegram_footer:
+  text: "Private chats: only your paired Telegram account can talk to Ezer here. Group chats and other people are ignored unless you turn on Servers & groups."
+telegram_notif_title:
+  text: "Ezer Telegram active"
+telegram_notif_body:
+  text: "Listening for private commands from your paired Telegram account"
+telegram_turn_off:
+  text: "Turn off"
+telegram_image_receive_failed:
+  text: "The images could not be received. No task was started. Please resend fewer or smaller images."
+telegram_group_step1_title:
+  text: "1. Add your bot to the group"
+telegram_group_step1_sub:
+  text: "In the Telegram group, tap the group name → Add members, then search for your bot and add it."
+telegram_group_step2_title:
+  text: "2. Let the bot see @mentions"
+telegram_group_step2_sub:
+  text: "Send /setprivacy to @BotFather, pick your bot and choose Disable."
+telegram_group_admin_alt:
+  text: "Another way to let the bot see @mentions in a group: make it a group admin."
+telegram_group_step3_title:
+  text: "3. @mention the bot"
+telegram_group_step3_sub:
+  text: "Write @your_bot and what you need."

@@ -1,16 +1,15 @@
 package com.shlok.ezer.calls
 
 import android.content.Context
-import androidx.annotation.StringRes
-import com.shlok.ezer.feature.calls.R
 import com.shlok.ezer.core.device.VendorFamily
 import com.shlok.ezer.device.DeviceProfiles
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
 
 internal object CallAudioConflicts {
     
-    @StringRes
-    fun vendorHint(family: VendorFamily): Int? = when (family) {
-        VendorFamily.Xiaomi -> R.string.calls_audio_conflict_hint_xiaomi
+    fun vendorHint(family: VendorFamily): String? = when (family) {
+        VendorFamily.Xiaomi -> S.calls.audioConflictHintXiaomi
         else -> null
     }
 
@@ -22,7 +21,7 @@ internal object CallAudioConflicts {
     }
 
     fun hint(context: Context, family: VendorFamily = DeviceProfiles.family): String {
-        val generic = context.getString(R.string.calls_audio_conflict_hint)
-        return vendorHint(family)?.let { generic + "\n" + context.getString(it) } ?: generic
+        val generic = S.calls.audioConflictHint
+        return vendorHint(family)?.let { generic + "\n" + it } ?: generic
     }
 }

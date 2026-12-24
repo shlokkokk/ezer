@@ -21,7 +21,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -29,8 +28,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.*
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -41,6 +38,9 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.chat
 
 @Composable
 internal fun LibraryTopBar(canSelect: Boolean, working: Boolean, onBack: () -> Unit, onSelect: () -> Unit) {
@@ -48,7 +48,7 @@ internal fun LibraryTopBar(canSelect: Boolean, working: Boolean, onBack: () -> U
     val enabled = canSelect && !working
     Box(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).height(60.dp)) {
         Text(
-            stringResource(DesignR.string.file_library_title), Modifier.align(Alignment.Center).padding(horizontal = 92.dp),
+            S.design.fileLibraryTitle, Modifier.align(Alignment.Center).padding(horizontal = 92.dp),
             style = EzerType.Title, color = c.ink, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         Row(
@@ -56,13 +56,13 @@ internal fun LibraryTopBar(canSelect: Boolean, working: Boolean, onBack: () -> U
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            BarIconButton(EzerIcons.Back, stringResource(DesignR.string.back), onBack)
+            BarIconButton(EzerIcons.Back, S.design.back, onBack)
             TextButton(
                 onClick = onSelect, enabled = enabled,
                 contentPadding = PaddingValues(horizontal = 12.dp),
                 modifier = Modifier.testTag("file-library-select"),
             ) {
-                Text(stringResource(R.string.file_library_select), style = EzerType.Body, color = if (enabled) c.ink else c.ink3)
+                Text(S.chat.fileLibrarySelect, style = EzerType.Body, color = if (enabled) c.ink else c.ink3)
             }
         }
     }
@@ -80,7 +80,7 @@ internal fun LibrarySelectionTopBar(
     val c = EzerTheme.colors
     Box(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).height(60.dp)) {
         Text(
-            if (count == 0) stringResource(R.string.file_library_select_title) else stringResource(R.string.file_library_selected_count, count),
+            if (count == 0) S.chat.fileLibrarySelectTitle else S.chat.fileLibrarySelectedCount(count = count),
             Modifier.align(Alignment.Center).padding(horizontal = 92.dp).testTag("file-library-selected-count"),
             style = EzerType.Title, color = c.ink, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
@@ -94,7 +94,7 @@ internal fun LibrarySelectionTopBar(
                 contentPadding = PaddingValues(horizontal = 12.dp),
                 modifier = Modifier.testTag("file-library-select-cancel"),
             ) {
-                Text(stringResource(DesignR.string.cancel), style = EzerType.Body, color = if (working) c.ink3 else c.accent)
+                Text(S.design.cancel, style = EzerType.Body, color = if (working) c.ink3 else c.accent)
             }
             TextButton(
                 onClick = onSelectAll, enabled = !working && canSelectAll,
@@ -102,7 +102,7 @@ internal fun LibrarySelectionTopBar(
                 modifier = Modifier.testTag("file-library-select-all"),
             ) {
                 Text(
-                    stringResource(if (allSelected) R.string.file_library_select_none else R.string.file_library_select_all),
+                    if (allSelected) S.chat.fileLibrarySelectNone else S.chat.fileLibrarySelectAll,
                     style = EzerType.Body, color = if (working || !canSelectAll) c.ink3 else c.accent, maxLines = 1,
                 )
             }
@@ -182,7 +182,7 @@ internal fun LibraryDayHeader(label: String) {
 
 @Composable
 internal fun dayLabel(at: Long?): String {
-    if (at == null) return stringResource(R.string.file_library_unknown_time)
+    if (at == null) return S.chat.fileLibraryUnknownTime
     val locale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
     val formatter = remember(locale) {
         DateTimeFormatter.ofPattern(AndroidDateFormat.getBestDateTimePattern(locale, "MMMd"), locale)
@@ -251,7 +251,7 @@ internal fun LibraryFileRow(
                         fileBadge(item.name).second,
                         item.size.takeIf { it.isNotBlank() },
                         sourceLabel,
-                        if (available == false) stringResource(R.string.file_library_missing) else null,
+                        if (available == false) S.chat.fileLibraryMissing else null,
                     ).joinToString(" · "),
                     Modifier.padding(top = 3.dp),
                     style = EzerType.Hint, color = if (available == false) c.bad else c.ink3,
@@ -276,14 +276,14 @@ internal fun LibraryFileRow(
                     Modifier.width(56.dp).height(48.dp).clip(EzerShapes.Tile).clickable(enabled = !working, onClick = onOpen),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(stringResource(R.string.file_library_preview), style = EzerType.Label, color = c.ink)
+                    Text(S.chat.fileLibraryPreview, style = EzerType.Label, color = c.ink)
                 }
             } else {
                 Box(
                     Modifier.width(56.dp).height(48.dp).clip(EzerShapes.Tile).clickable(enabled = !working, onClick = onMore),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(EzerIcons.More, stringResource(DesignR.string.more), Modifier.size(20.dp), tint = c.ink3)
+                    Icon(EzerIcons.More, S.design.more, Modifier.size(20.dp), tint = c.ink3)
                 }
             }
             Spacer(Modifier.width(4.dp))
@@ -301,7 +301,7 @@ private fun ArchivedTag() {
         horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Icon(EzerIcons.Archive, null, Modifier.size(10.dp), tint = c.ink3)
-        Text(stringResource(R.string.drawer_archived), style = EzerType.Hint, color = c.ink3, maxLines = 1)
+        Text(S.chat.drawerArchived, style = EzerType.Hint, color = c.ink3, maxLines = 1)
     }
 }
 
@@ -363,7 +363,7 @@ internal fun LibraryBatchBar(
             ) {
                 Icon(EzerIcons.Share, null, Modifier.size(18.dp), tint = if (enabled) c.ink else c.ink3)
                 Text(
-                    stringResource(R.string.file_library_share), style = EzerType.BodyStrong,
+                    S.chat.fileLibraryShare, style = EzerType.BodyStrong,
                     color = if (enabled) c.ink else c.ink3,
                 )
             }
@@ -379,7 +379,7 @@ internal fun LibraryBatchBar(
                 if (working) {
                     CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = c.onAccent)
                     Text(
-                        stringResource(if (sharing) R.string.file_library_sharing else R.string.file_library_adding, done, total),
+                        if (sharing) S.chat.fileLibrarySharing(done = done, total = total) else S.chat.fileLibraryAdding(done = done, total = total),
                         Modifier.padding(start = 8.dp),
                         style = EzerType.Label, color = c.onAccent, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
@@ -389,7 +389,7 @@ internal fun LibraryBatchBar(
                         tint = if (enabled) c.onAccent else c.onAccent.copy(alpha = 0.6f),
                     )
                     Text(
-                        if (count > 0) stringResource(R.string.file_library_add_selected, count) else stringResource(R.string.file_library_add),
+                        if (count > 0) S.chat.fileLibraryAddSelected(count = count) else S.chat.fileLibraryAdd,
                         Modifier.padding(start = 7.dp),
                         style = EzerType.BodyStrong,
                         color = if (enabled) c.onAccent else c.onAccent.copy(alpha = 0.6f),

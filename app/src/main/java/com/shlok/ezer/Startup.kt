@@ -34,8 +34,6 @@ import com.shlok.ezer.diag.StartupReport
 import com.shlok.ezer.diag.StartupTimer
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.i18n.ClockFormat
-import com.shlok.ezer.i18n.ResourceTexts
-import com.shlok.ezer.i18n.UiText
 import com.shlok.ezer.media.BitmapImageOps
 import com.shlok.ezer.miniapp.NoticeFeedListener
 import com.shlok.ezer.settings.DeviceDirectoryStore
@@ -165,7 +163,6 @@ private fun linkModules() {
 }
 
 private fun EzerApp.installTexts() {
-    UiText.source = ResourceTexts { AppLanguage.resources(this) }
     FailureTexts.localized = { failureText(it) }
     ScreenAccessibility.splashSkipProvider = { FeatureFlags.get(it).splashSkip() }
     overlayThemeWrapper = { content ->

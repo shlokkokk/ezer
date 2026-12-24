@@ -1,0 +1,323 @@
+ui_submit:
+  text: "Submit"
+ui_saved:
+  text: "Saved"
+ui_delete:
+  text: "Delete"
+ui_confirm_delete:
+  text: "Delete?"
+ui_deleted:
+  text: "Deleted"
+ui_undo:
+  text: "Undo this"
+ui_undone:
+  text: "Undone"
+ui_empty:
+  text: "No data yet"
+ui_by_ezer:
+  text: "Added by Ezer"
+ui_auto:
+  text: "Added automatically"
+ui_imported:
+  text: "Imported"
+ui_asked:
+  text: "Sent to Ezer"
+ui_load_failed:
+  text: "Couldn't load"
+ui_failed:
+  text: "Failed"
+ui_choose_file:
+  text: "Choose file"
+ui_other:
+  text: "Other"
+ui_prev_month:
+  text: "Previous month"
+ui_next_month:
+  text: "Next month"
+ui_done:
+  text: "Done"
+ui_cannot_run:
+  text: "This phone can't run scripts"
+ui_needs_tap:
+  text: "Tap a button to hand this to Ezer"
+ui_busy:
+  text: "Still working on the last one, try again in a moment"
+ui_ai_timeout:
+  text: "No answer in time, please try again"
+ask_ezer:
+  text: "Ask Ezer"
+edit:
+  text: "Edit"
+ask_about:
+  text: "About {app}: "
+  args: { app: text }
+suggestion:
+  text: "Ezer suggests: {suggestion}"
+  args: { suggestion: text }
+suggestion_yes:
+  text: "OK"
+suggestion_no:
+  text: "No thanks"
+unavailable:
+  text: "This mini app is no longer available"
+new:
+  text: "New"
+list_empty:
+  text: "No mini apps yet. Tell Ezer what you need and it will build one for you."
+add_to_home:
+  text: "Add to home screen"
+shortcut_failed:
+  text: "Your home screen doesn't support adding shortcuts"
+pin_capsule:
+  text: "Pin to capsule"
+capsule_pick:
+  text: "Replace which capsule slot?"
+capsule_pinned:
+  text: "Pinned to the capsule"
+capsule_already:
+  text: "Already pinned to the capsule"
+chat_wrote:
+  text: "Recorded in {app}"
+  args: { app: text }
+chat_undo:
+  text: "Undo"
+chat_undo_failed:
+  text: "Couldn't undo"
+chat_open:
+  text: "Open {app}"
+  args: { app: text }
+menu_feeds:
+  text: "Data sources"
+menu_versions:
+  text: "Versions"
+menu_log:
+  text: "Change log"
+menu_delete:
+  text: "Delete"
+delete_title:
+  text: "Delete {app}?"
+  args: { app: text }
+delete_body:
+  text: "Its pages, data, versions and data sources will all be removed. This can't be undone."
+deleted:
+  text: "Deleted {app}"
+  args: { app: text }
+delete_failed:
+  text: "Couldn't delete"
+feeds_empty:
+  text: "This mini app has no data sources."
+feed_kind_schedule:
+  text: "Scheduled"
+feed_kind_web:
+  text: "Web check"
+feed_kind_notification:
+  text: "Notifications"
+feed_every:
+  text: "every {minutes} min"
+  args: { minutes: number }
+feed_daily:
+  text: "daily at {times}"
+  args: { times: text }
+feed_weekly:
+  text: "{days} at {times}"
+  args: { days: text, times: text }
+feed_web_every:
+  text: "checks every {minutes} min"
+  args: { minutes: number }
+feed_apps_all:
+  text: "from any app"
+feed_apps:
+  text: "from {apps}"
+  args: { apps: text }
+feed_pick_apps:
+  text: "Choose apps"
+feed_grant:
+  text: "Turn on notification access"
+feed_no_access:
+  text: "Notification access is off, so nothing gets recorded."
+feed_enable_failed:
+  text: "Couldn't change this data source"
+feed_apps_title:
+  text: "Record notifications from"
+feed_apps_any:
+  text: "Any app"
+version_n:
+  text: "Version {version}"
+  args: { version: text }
+version_current:
+  text: "Current"
+version_use:
+  text: "Use this version"
+version_restore_title:
+  text: "Restore older data?"
+version_restore_body:
+  text: "Going back to this version restores the data snapshot from {time}. Records added or changed after that will be lost: {newer}."
+  args: { time: text, newer: number }
+version_restore_confirm:
+  text: "Restore"
+version_done:
+  text: "Now on version {version}"
+  args: { version: text }
+version_no_snapshot:
+  text: "Can't go back to this version: its tables differ and there is no data snapshot from then."
+version_failed:
+  text: "Couldn't switch versions"
+log_empty:
+  text: "No changes recorded yet."
+log_note:
+  text: "The latest 100 changes; the log keeps 30 days."
+log_by_you:
+  text: "You"
+log_by_ezer:
+  text: "Ezer"
+log_by_computer:
+  text: "Computer"
+log_by_feed:
+  text: "Data source"
+log_by_script:
+  text: "Script"
+log_by_import:
+  text: "Import"
+log_undo_partial:
+  text: "Partly undone: fields changed later were kept"
+log_undo_removed_edits:
+  text: "Undone. Changes made to it later were removed too"
+log_undo_already:
+  text: "This was already undone"
+log_undo_nothing:
+  text: "Nothing left to undo: it was all changed later"
+import:
+  text: "Import"
+directory:
+  text: "Directory"
+menu_export:
+  text: "Export"
+export_plain:
+  text: "Without data"
+export_with_data:
+  text: "With data"
+export_data_title:
+  text: "Include the data?"
+export_data_body:
+  text: "The file will contain all {count} records in this mini app, along with any links in them (such as product links). Anyone who gets the file can read them."
+  args: { count: number }
+export_data_confirm:
+  text: "Export with data"
+export_too_large:
+  text: "Too large to export: a package can hold at most 5 MB and 200 files."
+export_failed:
+  text: "Couldn't export"
+import_nothing:
+  text: "There is no mini app to add here."
+import_unreadable:
+  text: "This file can't be added: {reason}"
+  args: { reason: text }
+import_invalid:
+  text: "This mini app has problems and can't be added"
+import_source_file:
+  text: "From a file"
+import_source_directory:
+  text: "From the directory"
+import_section_tables:
+  text: "Data it keeps"
+import_section_uses:
+  text: "What it can do"
+import_use_net:
+  text: "Go online"
+import_use_ai:
+  text: "Use AI"
+import_use_task:
+  text: "Hand tasks to Ezer"
+import_use_script:
+  text: "Run scripts"
+import_use_notifications:
+  text: "Read notifications (needs notification access)"
+import_uses_none:
+  text: "Only keeps its own data"
+import_section_feeds:
+  text: "Data sources (all off until you turn them on)"
+import_section_goals:
+  text: "What it asks Ezer to do"
+import_section_package:
+  text: "Package"
+import_size:
+  text: "Size: {size}"
+  args: { size: text }
+import_data_rows:
+  text: "Includes {count} records"
+  args: { count: number }
+import_data_none:
+  text: "No data included"
+import_data_unusable:
+  text: "The included data can't be used ({reason}). The mini app will be added empty."
+  args: { reason: text }
+import_done:
+  text: "Added “{app}”"
+  args: { app: text }
+import_done_data_failed:
+  text: "Added “{app}”, but its data couldn't be imported: {reason}"
+  args: { app: text, reason: text }
+import_failed:
+  text: "Couldn't add it: {reason}"
+  args: { reason: text }
+import_probe_failed:
+  text: "Its page didn't pass the trial run: {errors}"
+  args: { errors: text }
+market_title:
+  text: "Mini app directory"
+market_repo:
+  text: "Directory repository"
+market_repo_none:
+  text: "Not set"
+market_repo_hint:
+  text: "A public GitHub repository, as owner/repository"
+market_no_repo:
+  text: "No directory yet. Fill in a public GitHub repository first."
+market_set_repo:
+  text: "Set repository"
+market_apps:
+  text: "Mini apps"
+market_empty:
+  text: "This directory is empty."
+market_failed:
+  text: "Couldn't load the directory. Check the repository and network, then try again."
+market_get:
+  text: "Get"
+market_download_failed:
+  text: "Couldn't download it, or it doesn't match the directory."
+market_note:
+  text: "A downloaded mini app opens on the add page first. Nothing is added until you tap Add."
+import_why_invalid:
+  text: "it isn't a valid mini app package"
+import_why_too_large:
+  text: "it's larger than 5 MB"
+import_why_newer:
+  text: "it was made with a newer version of Ezer; update Ezer to add it"
+import_why_not_allowed:
+  text: "it can't be opened from here"
+import_why_read_failed:
+  text: "the file couldn't be read"
+import_data_why_unreadable:
+  text: "it isn't a readable database"
+import_data_why_damaged:
+  text: "the database is damaged"
+import_data_why_missing_table:
+  text: "a table is missing"
+import_data_why_not_plain_table:
+  text: "a table isn't a plain table"
+import_data_why_columns:
+  text: "its columns don't match this mini app"
+import_data_why_values:
+  text: "some values don't fit this mini app"
+import_data_why_repeated_id:
+  text: "some rows share the same number"
+import_data_why_copy_failed:
+  text: "copying it failed"
+import_data_nulled:
+  text: "{count} values that don't fit this mini app will be left empty."
+  args: { count: number }
+import_data_skipped:
+  text: "{count} records whose required value doesn't fit will be skipped."
+  args: { count: number }
+import_title:
+  text: "Add mini app"

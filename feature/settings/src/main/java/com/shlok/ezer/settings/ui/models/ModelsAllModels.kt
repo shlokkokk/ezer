@@ -1,11 +1,6 @@
 package com.shlok.ezer.settings.ui.models
 
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.data.R as DataR
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.EzerSheet
-import com.shlok.ezer.i18n.tr
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -69,6 +64,10 @@ import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.settings
 
 @Composable
 fun AllModelsContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetailActions, onBack: () -> Unit) {
@@ -81,7 +80,7 @@ fun AllModelsContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetailActio
     val shown = all.filter { q.isEmpty() || it.id.contains(q, ignoreCase = true) }
     PageBackground {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).windowInsetsPadding(WindowInsets.ime)) {
-            TopBar(ModelsCopy.allModelsTitle(ModelsCopy.providerName(p)), EzerIcons.Back, onBack, stringResource(DesignR.string.back), right = {
+            TopBar(ModelsCopy.allModelsTitle(ModelsCopy.providerName(p)), EzerIcons.Back, onBack, S.design.back, right = {
                 BarIconButton(EzerIcons.Refresh, ModelsCopy.REFRESH, actions.refresh, enabled = state != ListState.Running)
             })
             Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 10.dp)) {
@@ -159,7 +158,7 @@ internal fun UseAsSheet(ui: ModelSetupUi, p: Provider, model: String, actions: P
                     )
                 }
             } else {
-                FooterNote(tr(R.string.model_not_chat_capable), Modifier.testTag("use-as-not-chat-capable"))
+                FooterNote(S.settings.modelNotChatCapable, Modifier.testTag("use-as-not-chat-capable"))
             }
             when {
                 running -> FooterNote(ModelSetupCopy.TESTING, Modifier.testTag("use-as-testing"))
@@ -184,7 +183,7 @@ internal fun UseAsSheet(ui: ModelSetupUi, p: Provider, model: String, actions: P
 private fun ModelSpeedControl(selected: OpenAiServiceTier?, onSelect: (OpenAiServiceTier?) -> Boolean) {
     var open by remember { mutableStateOf(false) }
     var saveFailed by remember { mutableStateOf(false) }
-    val title = stringResource(R.string.models_response_speed)
+    val title = S.settings.modelsResponseSpeed
     ListRow(
         null, title, onClick = { saveFailed = false; open = true },
         modifier = Modifier.testTag("model-response-speed"),
@@ -197,22 +196,22 @@ private fun ModelSpeedControl(selected: OpenAiServiceTier?, onSelect: (OpenAiSer
         title = { Text(title) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                FooterNote(stringResource(R.string.models_response_speed_note))
+                FooterNote(S.settings.modelsResponseSpeedNote)
                 (listOf(null) + OpenAiServiceTier.entries).forEachIndexed { index, tier ->
                     RadioRow(serviceTierLabel(tier), selected = selected == tier, first = index == 0, onClick = {
                         if (onSelect(tier)) open = false else saveFailed = true
                     })
                 }
-                if (saveFailed) FooterNote(stringResource(R.string.model_context_save_failed), color = EzerTheme.colors.bad)
+                if (saveFailed) FooterNote(S.settings.modelContextSaveFailed, color = EzerTheme.colors.bad)
             }
         },
-        confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(DesignR.string.cancel)) } },
+        confirmButton = { TextButton(onClick = { open = false }) { Text(S.design.cancel) } },
     )
 }
 
 @Composable
 private fun serviceTierLabel(tier: OpenAiServiceTier?): String = when (tier) {
-    null -> stringResource(DataR.string.model_reasoning_default)
+    null -> S.data.modelReasoningDefault
     OpenAiServiceTier.Fast -> "Fast"
     OpenAiServiceTier.Ultrafast -> "Ultrafast"
 }

@@ -1,7 +1,5 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.task.R
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.device.DeviceAccess
 import com.shlok.ezer.core.cap.phone.AppPacePlan
 import com.shlok.ezer.core.device.shell.AccessibilityRepair
@@ -54,6 +52,8 @@ import com.shlok.ezer.task.TaskRun.Companion.NO_PHONE_HELPER
 import com.shlok.ezer.task.TaskRun.Companion.NO_PHONE_HELPER_USB
 import com.shlok.ezer.task.TaskRun.Companion.NO_PHONE_HELPER_SHIZUKU
 import com.shlok.ezer.task.TaskRun.Companion.TAG
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
 
 internal suspend fun TaskRun.assemblePhone(a: RunAssembly): RunPhone {
     var watcher by a::watcher
@@ -244,7 +244,7 @@ internal suspend fun TaskRun.moveBackTarget(ph: RunPhone, fromMainOnly: Boolean 
 }
 
 internal fun unlockFailureLine(paused: Boolean): String =
-    tr(R.string.device_local_unlock_failed) + if (paused) " " + tr(R.string.device_local_unlock_paused) else ""
+    S.taskEngine.deviceLocalUnlockFailed + if (paused) " " + S.taskEngine.deviceLocalUnlockPaused else ""
 
 internal suspend fun TaskRun.assembleGate(ph: RunPhone): TaskGate {
     val shellUp = ph.shellUp

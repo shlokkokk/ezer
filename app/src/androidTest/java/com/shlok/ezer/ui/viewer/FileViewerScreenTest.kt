@@ -1,7 +1,6 @@
 package com.shlok.ezer.ui.viewer
 
 import com.shlok.ezer.EnglishUi
-import com.shlok.ezer.feature.tools.R as ToolsR
 import com.shlok.ezer.platform.FileViewer
 import android.content.ClipboardManager
 import android.net.Uri
@@ -24,6 +23,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.tools
 
 @RunWith(AndroidJUnit4::class)
 class FileViewerScreenTest {
@@ -43,7 +44,7 @@ class FileViewerScreenTest {
     }
 
     private fun openFind(query: String) {
-        compose.onNodeWithContentDescription(context.getString(ToolsR.string.viewer_find)).performClick()
+        compose.onNodeWithContentDescription(S.tools.viewerFind).performClick()
         compose.onNodeWithTag("viewer-find-input").performTextInput(query)
     }
 
@@ -96,14 +97,14 @@ class FileViewerScreenTest {
         show(file("run.log", "line one\n"), "run.log")
         openFind("missingword")
         compose.waitUntil(5_000) {
-            compose.onAllNodesWithText(context.getString(ToolsR.string.viewer_find_no_matches)).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText(S.tools.viewerFindNoMatches).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
     @Test fun copyCopiesTheWholeText() {
         val text = "line one\nline two\n"
         show(file("notes.txt", text), "notes.txt")
-        compose.onNodeWithContentDescription(context.getString(ToolsR.string.viewer_copy)).performClick()
+        compose.onNodeWithContentDescription(S.tools.viewerCopy).performClick()
         compose.waitUntil(5_000) { compose.activity.hasWindowFocus() }
         compose.runOnIdle {
             val clipboard = context.getSystemService(ClipboardManager::class.java)

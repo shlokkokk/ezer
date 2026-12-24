@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="proactive_title">Read notifications</string>
-    <string name="proactive_apps_title">Which apps to read</string>
-    <string name="proactive_diag_title">Notification diagnostics</string>
-</resources>

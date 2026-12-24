@@ -1,6 +1,5 @@
 package com.shlok.ezer.ui
 
-import com.shlok.ezer.design.R as DesignR
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
@@ -20,6 +19,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.ExternalResource
 import com.shlok.ezer.settings.ui.models.edit
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
 
 class SidebarDestinationsDeviceTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -44,8 +45,8 @@ class SidebarDestinationsDeviceTest {
     }
     @get:Rule(order = 1) val compose = createAndroidComposeRule<MainActivity>()
 
-    private fun open(label: Int) {
-        compose.onNode((hasText(context.getString(label)) or hasContentDescription(context.getString(label))) and hasAnyAncestor(hasTestTag("drawer"))).performClick()
+    private fun open(label: String) {
+        compose.onNode((hasText(label) or hasContentDescription(label)) and hasAnyAncestor(hasTestTag("drawer"))).performClick()
         compose.onNodeWithTag("permanent-navigation").assertIsDisplayed()
         val navigation = compose.onNodeWithTag("permanent-navigation").fetchSemanticsNode().boundsInRoot
         val detail = compose.onNodeWithTag("navigation-detail").fetchSemanticsNode().boundsInRoot
@@ -55,7 +56,7 @@ class SidebarDestinationsDeviceTest {
     @Test fun sidebarPagesStayBesideNavigationAndBackRestoresChatDraft() {
         compose.runOnUiThread { (context.applicationContext as EzerApp).chat.newConversation() }
         compose.onNodeWithTag("composer-field").performTextReplacement("Keep this foldable draft")
-        open(DesignR.string.drawer_browser)
+        open(S.design.drawerBrowser)
         compose.onNodeWithTag("browser-search").assertIsDisplayed()
         compose.runOnUiThread { compose.activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
         compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("permanent-navigation")).fetchSemanticsNodes().isEmpty() }
@@ -67,8 +68,8 @@ class SidebarDestinationsDeviceTest {
         instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
         compose.onNodeWithTag("composer-field").assertTextEquals("Keep this foldable draft")
         compose.onNodeWithTag("permanent-navigation").assertIsDisplayed()
-        open(DesignR.string.drawer_browser)
-        open(DesignR.string.chat_new)
+        open(S.design.drawerBrowser)
+        open(S.design.chatNew)
         compose.onNodeWithTag("composer-field").assertIsDisplayed()
     }
 }

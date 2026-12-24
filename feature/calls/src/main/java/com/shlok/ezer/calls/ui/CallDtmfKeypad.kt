@@ -13,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -23,13 +22,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.shlok.ezer.feature.calls.R
 import com.shlok.ezer.calls.CallActionResult
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
 
 /** Manual controls only. The owning card supplies the immutable call identity and runtime callback. */
 @Composable
@@ -47,10 +47,10 @@ internal fun CallDtmfKeypadDialog(
     val blocked = sending || externallyBusy
     var feedback by remember { mutableStateOf<CallActionResult?>(null) }
     val sendCallback by rememberUpdatedState(onSend)
-    val failed = stringResource(R.string.calls_dtmf_failed)
-    val sent = stringResource(R.string.calls_dtmf_sent)
-    val invalid = stringResource(R.string.calls_dtmf_invalid)
-    val batchLabel = stringResource(R.string.calls_dtmf_batch)
+    val failed = S.calls.dtmfFailed
+    val sent = S.calls.dtmfSent
+    val invalid = S.calls.dtmfInvalid
+    val batchLabel = S.calls.dtmfBatch
 
     fun send(digits: String) {
         if (blocked || digits.isEmpty()) return
@@ -85,14 +85,14 @@ internal fun CallDtmfKeypadDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.calls_dtmf_title), Modifier.weight(1f), style = EzerType.Title)
+                    Text(S.calls.dtmfTitle, Modifier.weight(1f), style = EzerType.Title)
                     TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp).testTag("call-dtmf-close")) {
-                        Text(stringResource(R.string.calls_dtmf_close))
+                        Text(S.calls.dtmfClose)
                     }
                 }
                 if (blocked || feedback != null) {
                     Text(
-                        text = if (blocked) stringResource(R.string.calls_dtmf_sending) else feedback?.text?.display().orEmpty(),
+                        text = if (blocked) S.calls.dtmfSending else feedback?.text?.display().orEmpty(),
                         style = EzerType.Caption,
                         color = if (feedback?.ok == false) MaterialTheme.colorScheme.error else colors.ink2,
                         modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }.testTag("call-dtmf-status"),
@@ -104,7 +104,7 @@ internal fun CallDtmfKeypadDialog(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.calls_dtmf_batch), Modifier.weight(1f), style = EzerType.Body)
+                        Text(S.calls.dtmfBatch, Modifier.weight(1f), style = EzerType.Body)
                         Switch(
                             checked = batch,
                             enabled = !blocked,
@@ -113,7 +113,7 @@ internal fun CallDtmfKeypadDialog(
                         )
                     }
                     Text(
-                        stringResource(if (batch) R.string.calls_dtmf_batch_hint else R.string.calls_dtmf_hint),
+                        if (batch) S.calls.dtmfBatchHint else S.calls.dtmfHint,
                         style = EzerType.Caption, color = colors.ink2,
                     )
                     if (batch) {
@@ -126,7 +126,7 @@ internal fun CallDtmfKeypadDialog(
                                 } else feedback = CallActionResult(false, invalid)
                             },
                             enabled = !blocked,
-                            label = { Text(stringResource(R.string.calls_dtmf_input)) },
+                            label = { Text(S.calls.dtmfInput) },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                             modifier = Modifier.fillMaxWidth().testTag("call-dtmf-input"),
@@ -149,12 +149,12 @@ internal fun CallDtmfKeypadDialog(
                     if (batch) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             EzerButton(
-                                stringResource(R.string.calls_dtmf_delete), { input = input.dropLast(1); feedback = null },
+                                S.calls.dtmfDelete, { input = input.dropLast(1); feedback = null },
                                 Modifier.weight(1f).testTag("call-dtmf-delete"),
                                 kind = ButtonKind.Secondary, enabled = !blocked && input.isNotEmpty(),
                             )
                             EzerButton(
-                                stringResource(R.string.calls_dtmf_send), { send(input) },
+                                S.calls.dtmfSend, { send(input) },
                                 Modifier.weight(1f).testTag("call-dtmf-send"),
                                 enabled = !blocked && input.isNotEmpty(),
                             )

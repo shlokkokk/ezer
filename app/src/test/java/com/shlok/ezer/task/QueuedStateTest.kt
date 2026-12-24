@@ -7,7 +7,7 @@ import com.shlok.ezer.capsule.CardContent
 import com.shlok.ezer.capsule.CardRun
 import com.shlok.ezer.core.agent.GateReason
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.chat.ui.ChatCopy
 import com.shlok.ezer.chat.ui.ChatViewModel
 import com.shlok.ezer.chat.Exchange
@@ -18,7 +18,7 @@ import org.junit.Rule
 import org.junit.Test
 
 class QueuedStateTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private val why = "queued:ahead of it there are 1 tasks"
     private val queued = TaskState.Held(GateReason.queued(why))

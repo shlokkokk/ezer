@@ -1,15 +1,16 @@
 package com.shlok.ezer.i18n
 
-import com.shlok.ezer.platform.R
 import com.shlok.ezer.core.screen.user.UserScreen
 import java.time.ZoneId
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.platform
 
 object ScreenCopy {
-    val TAG: String get() = tr(R.string.screen_tag)
-    val BLOCKED: String get() = tr(R.string.screen_blocked)
-    val CAMERA: String get() = tr(R.string.screen_camera)
-    val REMOVE: String get() = tr(R.string.screen_remove)
-    val SEND_SCREEN: String get() = tr(R.string.screen_send)
+    val TAG: String get() = S.platform.screenTag
+    val BLOCKED: String get() = S.platform.screenBlocked
+    val CAMERA: String get() = S.platform.screenCamera
+    val REMOVE: String get() = S.platform.screenRemove
+    val SEND_SCREEN: String get() = S.platform.screenSend
 
     fun clock(at: Long, zone: ZoneId = ZoneId.systemDefault()): String = ClockFormat.clock(at, zone)
 

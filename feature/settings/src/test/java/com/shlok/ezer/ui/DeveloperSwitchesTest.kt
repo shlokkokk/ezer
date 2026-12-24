@@ -1,7 +1,7 @@
 package com.shlok.ezer.ui
 
 import org.junit.Rule
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.agent.SpeedFlags
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -10,7 +10,7 @@ import org.junit.Test
 import com.shlok.ezer.settings.ui.DeveloperSwitches
 
 class DeveloperSwitchesTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     
     @Test

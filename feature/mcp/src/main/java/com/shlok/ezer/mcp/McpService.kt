@@ -6,11 +6,11 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.os.IBinder
-import com.shlok.ezer.feature.mcp.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.enterForeground
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.task.TaskService
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.mcp
 
 class McpService : Service() {
     private val runtime get() = McpRuntime.of(application)
@@ -45,22 +45,22 @@ class McpService : Service() {
     private fun notification(): Notification {
         val port = runtime.settings.port
         val body = when {
-            runtime.remoteOn -> R.string.relay_notif_body
-            runtime.settings.enabled.value && runtime.usb.enabled.value -> R.string.mcp_notif_body_both
-            runtime.usb.enabled.value -> R.string.mcp_notif_body_usb
-            else -> R.string.mcp_notif_body
+            runtime.remoteOn -> S.mcp.relayNotifBody
+            runtime.settings.enabled.value && runtime.usb.enabled.value -> S.mcp.notifBodyBoth(port = port.toString())
+            runtime.usb.enabled.value -> S.mcp.notifBodyUsb(port = port.toString())
+            else -> S.mcp.notifBody(port = port.toString())
         }
         val open = TaskService.openApp(this)
         val off = PendingIntent.getService(this, 1, Intent(this, McpService::class.java).setAction(McpModes.ACTION_TURN_OFF),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         return Notification.Builder(this, TaskService.CHANNEL_COMPUTER)
             .setSmallIcon(DesignR.drawable.ic_notification)
-            .setContentTitle(tr(R.string.mcp_notif_title))
-            .setContentText(tr(body, port))
+            .setContentTitle(S.mcp.notifTitle)
+            .setContentText(body)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(open)
-            .addAction(Notification.Action.Builder(null, tr(R.string.mcp_turn_off), off).build())
+            .addAction(Notification.Action.Builder(null, S.mcp.turnOff, off).build())
             .build()
     }
 

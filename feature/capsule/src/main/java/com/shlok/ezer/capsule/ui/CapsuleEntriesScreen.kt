@@ -1,6 +1,5 @@
 package com.shlok.ezer.capsule.ui
 
-import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -21,8 +20,6 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import com.shlok.ezer.feature.capsule.R
 import com.shlok.ezer.capsule.CapsuleLauncher
 import com.shlok.ezer.capsule.LaunchEntry
 import com.shlok.ezer.capsule.LaunchSlot
@@ -49,6 +46,9 @@ import com.shlok.ezer.voice.SpeechChoice
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.capsule
+import com.shlok.ezer.strings.design
 
 @Composable
 fun CapsuleEntriesScreen(onBack: () -> Unit) {
@@ -56,7 +56,7 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
     val flags = remember { CapsulePrefs.get(context) }
     val store = remember {
         (context.applicationContext as? com.shlok.ezer.settings.RecommendedTaskStore.Owner)?.recommendedTasks?.apply {
-            ensureLoaded(seed = { TaskUiCopy.recommendationSeeds() }, retired = { TaskUiCopy.retiredRecommendationSeeds(context.applicationContext) })
+            ensureLoaded(seed = { TaskUiCopy.recommendationSeeds() }, retired = { TaskUiCopy.RETIRED_SEEDS })
         }
     }
     val saved by remember(store) { store?.tasks ?: MutableStateFlow(emptyList()) }.collectAsStateWithLifecycle()
@@ -83,19 +83,19 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
     )
     val c = EzerTheme.colors
 
-    PageScaffold(stringResource(DesignR.string.capsule_entries_title), onBack, scrollState = scroll,
+    PageScaffold(S.design.capsuleEntriesTitle, onBack, scrollState = scroll,
         viewportModifier = Modifier.onGloballyPositioned { reorder.viewport = it.boundsInWindow() }) {
-        GroupLabel(stringResource(R.string.capsule_entries_auto))
-        GroupCard(note = stringResource(R.string.capsule_entries_auto_foot)) {
+        GroupLabel(S.capsule.entriesAuto)
+        GroupCard(note = S.capsule.entriesAutoFoot) {
             ListRow(
-                EzerIcons.Clock, stringResource(R.string.capsule_entries_status), stringResource(R.string.capsule_entries_status_detail),
+                EzerIcons.Clock, S.capsule.entriesStatus, S.capsule.entriesStatusDetail,
                 first = true, titleColor = c.ink3,
             )
-            ListRow(EzerIcons.EyeOff, stringResource(R.string.capsule_arc_hide), stringResource(R.string.capsule_entries_hide_detail), titleColor = c.ink3)
+            ListRow(EzerIcons.EyeOff, S.capsule.arcHide, S.capsule.entriesHideDetail, titleColor = c.ink3)
         }
 
-        GroupLabel(stringResource(R.string.capsule_entries_fixed))
-        GroupCard(note = stringResource(R.string.capsule_entries_fixed_foot)) {
+        GroupLabel(S.capsule.entriesFixed)
+        GroupCard(note = S.capsule.entriesFixedFoot) {
             slots.forEachIndexed { index, slot ->
                 val id = CapsuleLauncher.key(slot)
                 key(id) {
@@ -104,7 +104,7 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
                         ListRow(
                             launchIcon(slot.entry), slotLabel(slot, task, miniApps),
                             subtitle = shown.getOrNull(index)?.takeIf { slot.entry.hasId && it != slot }
-                                ?.let { stringResource(R.string.capsule_entries_deleted_detail, slotLabel(it, savedTask(it, saved), miniApps)) },
+                                ?.let { S.capsule.entriesDeletedDetail(shortcut = slotLabel(it, savedTask(it, saved), miniApps)) },
                             first = first, titleMaxLines = 1,
                             onClick = { if (!reorder.busy) swapping = index },
                             modifier = Modifier.testTag("capsule-entry-$index"),
@@ -117,7 +117,7 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
                                     ) {
                                         Icon(
                                             EzerIcons.Close,
-                                            contentDescription = stringResource(R.string.capsule_entries_remove),
+                                            contentDescription = S.capsule.entriesRemove,
                                             modifier = Modifier.size(18.dp),
                                             tint = c.ink3,
                                         )
@@ -132,7 +132,7 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
             if (slots.size < CapsuleLauncher.MAX_SLOTS) {
                 ListRow(
                     EzerIcons.Plus,
-                    stringResource(R.string.capsule_entries_add),
+                    S.capsule.entriesAdd,
                     first = false,
                     titleColor = c.accent,
                     onClick = { if (!reorder.busy) adding = true },
@@ -141,9 +141,9 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
             }
         }
 
-        GroupCard(note = stringResource(R.string.capsule_entries_hold_to_talk_foot)) {
+        GroupCard(note = S.capsule.entriesHoldToTalkFoot) {
             ListRow(
-                EzerIcons.Mic, stringResource(DesignR.string.capsule_entries_hold_to_talk), first = true,
+                EzerIcons.Mic, S.design.capsuleEntriesHoldToTalk, first = true,
                 onClick = { flags.setCapsuleHoldToTalk(!holdToTalk) },
                 modifier = Modifier.focusHighlightTarget(SettingsFocusKey.CAPSULE_HOLD_TO_TALK),
             ) {
@@ -155,7 +155,7 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
     val index = swapping
     val current = index?.let(slots::getOrNull)
     if (index != null && current != null) {
-        val title = stringResource(R.string.capsule_entries_swap, slotLabel(current, savedTask(current, saved), miniApps))
+        val title = S.capsule.entriesSwap(shortcut = slotLabel(current, savedTask(current, saved), miniApps))
         val actions = CapsuleLauncher.candidates(slots, saved).map { candidate ->
             SheetAction(slotLabel(candidate, savedTask(candidate, saved)), launchIcon(candidate.entry)) {
                 flags.setCapsuleSlots(CapsuleLauncher.replace(slots, index, candidate))
@@ -169,7 +169,7 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
                 flags.setCapsuleSlots(CapsuleLauncher.addSlot(slots, candidate))
             }
         }
-        ActionSheet(stringResource(R.string.capsule_entries_add_title), actions, onDismiss = { adding = false })
+        ActionSheet(S.capsule.entriesAddTitle, actions, onDismiss = { adding = false })
     }
 }
 
@@ -181,9 +181,9 @@ private fun slotLabel(slot: LaunchSlot, task: RecommendedTask?, miniApps: Map<St
     LaunchEntry.MiniApp -> when (val name = miniAppSlotName(slot.taskId, miniApps)) {
         MiniAppSlotName.Loading -> CapsuleLauncher.label(slot.entry)
         is MiniAppSlotName.Named -> name.name
-        MiniAppSlotName.Deleted -> stringResource(R.string.miniapp_capsule_deleted)
+        MiniAppSlotName.Deleted -> S.capsule.miniappCapsuleDeleted
     }
-    LaunchEntry.Saved -> task?.title ?: stringResource(R.string.capsule_entries_deleted)
+    LaunchEntry.Saved -> task?.title ?: S.capsule.entriesDeleted
     else -> CapsuleLauncher.label(slot.entry)
 }
 

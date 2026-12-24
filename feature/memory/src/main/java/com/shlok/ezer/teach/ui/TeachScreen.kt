@@ -39,11 +39,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.memory.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.learn.knowledge.FrontMatter
 import com.shlok.ezer.core.learn.skills.PersonalSkill
 import com.shlok.ezer.core.learn.teach.TeachPhase
@@ -61,6 +58,9 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.memory.ui.SkillReadingView
 import com.shlok.ezer.memory.ui.skillPreviewBody
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.memory
+import com.shlok.ezer.strings.design
 
 internal data class TeachSummaryView(
     val display: String,
@@ -76,7 +76,7 @@ fun TeachScreen(runtime: TeachRuntime, onBack: () -> Unit) {
     val session = ui.session
     PlainListTheme {
     Column(Modifier.fillMaxSize().background(EzerTheme.colors.bg)) {
-        TopBar(stringResource(DesignR.string.teach_title), EzerIcons.Back, onBack, stringResource(DesignR.string.back))
+        TopBar(S.design.teachTitle, EzerIcons.Back, onBack, S.design.back)
         Notice(ui.notice)
         val draft = ui.draft
         when (session?.phase) {
@@ -120,15 +120,15 @@ private fun Intro(hint: String, runtime: TeachRuntime) {
 @Composable
 private fun Notice(notice: TeachNotice?) {
     val text = when (notice) {
-        TeachNotice.Busy -> stringResource(R.string.teach_busy)
-        TeachNotice.NoAccessibility -> stringResource(R.string.teach_need_a11y)
-        TeachNotice.NeedGoal -> stringResource(R.string.teach_need_goal)
-        TeachNotice.SecretGoal -> stringResource(R.string.teach_secret_goal)
-        TeachNotice.DraftFailed -> stringResource(R.string.teach_draft_failed)
-        TeachNotice.NoSteps -> stringResource(R.string.teach_no_steps)
-        TeachNotice.SecretNote -> stringResource(R.string.teach_sensitive_note)
-        TeachNotice.NoVisibleStop -> stringResource(R.string.teach_no_visible)
-        TeachNotice.WatchLost -> stringResource(R.string.teach_watch_lost)
+        TeachNotice.Busy -> S.memory.teachBusy
+        TeachNotice.NoAccessibility -> S.memory.teachNeedA11y
+        TeachNotice.NeedGoal -> S.memory.teachNeedGoal
+        TeachNotice.SecretGoal -> S.memory.teachSecretGoal
+        TeachNotice.DraftFailed -> S.memory.teachDraftFailed
+        TeachNotice.NoSteps -> S.memory.teachNoSteps
+        TeachNotice.SecretNote -> S.memory.teachSensitiveNote
+        TeachNotice.NoVisibleStop -> S.memory.teachNoVisible
+        TeachNotice.WatchLost -> S.memory.teachWatchLost
         null -> return
     }
     Text(text, Modifier.padding(horizontal = 20.dp, vertical = 8.dp), color = EzerTheme.colors.warn, style = EzerType.Body)
@@ -147,28 +147,28 @@ internal fun TeachIntroPage(initial: String, onStart: (String) -> Unit) {
             Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(EzerIcons.Hand, null, Modifier.size(34.dp), tint = c.ink)
                 Spacer(Modifier.height(10.dp))
-                Text(stringResource(R.string.teach_intro_title), style = EzerType.Title, color = c.ink)
+                Text(S.memory.teachIntroTitle, style = EzerType.Title, color = c.ink)
                 Spacer(Modifier.height(4.dp))
-                Text(stringResource(R.string.teach_intro_body), style = EzerType.Caption, color = c.ink3, textAlign = TextAlign.Center)
+                Text(S.memory.teachIntroBody, style = EzerType.Caption, color = c.ink3, textAlign = TextAlign.Center)
             }
             EzerCard {
-                TeachStep(1, stringResource(R.string.teach_step1), stringResource(R.string.teach_step1_note), first = true)
-                TeachStep(2, stringResource(R.string.teach_step2), stringResource(R.string.teach_step2_note))
-                TeachStep(3, stringResource(R.string.teach_step3), stringResource(R.string.teach_step3_note))
+                TeachStep(1, S.memory.teachStep1, S.memory.teachStep1Note, first = true)
+                TeachStep(2, S.memory.teachStep2, S.memory.teachStep2Note)
+                TeachStep(3, S.memory.teachStep3, S.memory.teachStep3Note)
             }
             Text(
-                stringResource(R.string.teach_good_for),
+                S.memory.teachGoodFor,
                 Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), style = EzerType.Caption, color = c.ink3,
             )
             Text(
-                stringResource(R.string.teach_goal_label),
+                S.memory.teachGoalLabel,
                 Modifier.padding(start = 16.dp, top = 20.dp, bottom = 6.dp), style = EzerType.Caption, color = c.ink3,
             )
             Box(
                 Modifier.fillMaxWidth().background(if (empty) c.badSoft else c.surface, RoundedCornerShape(18.dp))
                     .padding(horizontal = 16.dp, vertical = 14.dp),
             ) {
-                if (goal.isEmpty()) Text(stringResource(R.string.teach_goal_hint), style = EzerType.Body, color = c.ink3)
+                if (goal.isEmpty()) Text(S.memory.teachGoalHint, style = EzerType.Body, color = c.ink3)
                 BasicTextField(
                     goal, { goal = it; empty = false },
                     Modifier.fillMaxWidth().testTag("teach-goal"),
@@ -177,7 +177,7 @@ internal fun TeachIntroPage(initial: String, onStart: (String) -> Unit) {
                 )
             }
             if (empty) {
-                Text(stringResource(R.string.teach_need_goal), Modifier.padding(start = 16.dp, top = 6.dp), style = EzerType.Caption, color = c.bad)
+                Text(S.memory.teachNeedGoal, Modifier.padding(start = 16.dp, top = 6.dp), style = EzerType.Caption, color = c.bad)
             }
             Row(
                 Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 16.dp).clip(EzerShapes.Tile)
@@ -186,13 +186,13 @@ internal fun TeachIntroPage(initial: String, onStart: (String) -> Unit) {
             ) {
                 Icon(EzerIcons.Shield, null, Modifier.size(15.dp).padding(top = 1.dp), tint = c.ink3)
                 Text(
-                    stringResource(if (detailed) R.string.teach_disclosure else R.string.teach_disclosure_short),
+                    if (detailed) S.memory.teachDisclosure else S.memory.teachDisclosureShort,
                     style = EzerType.Caption, color = c.ink3,
                 )
             }
         }
         InkButton(
-            stringResource(R.string.teach_start),
+            S.memory.teachStart,
             { if (goal.isBlank()) empty = true else onStart(goal) },
             Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp).testTag("teach-start"),
         )
@@ -234,18 +234,18 @@ internal fun InkButton(text: String, onClick: () -> Unit, modifier: Modifier = M
 private fun Live(runtime: TeachRuntime, phase: TeachPhase, steps: Int) {
     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
-            stringResource(if (phase == TeachPhase.Recording) R.string.teach_learning else R.string.teach_paused),
+            if (phase == TeachPhase.Recording) S.memory.teachLearning else S.memory.teachPaused,
             style = EzerType.Title, color = EzerTheme.colors.ink,
         )
-        Text(stringResource(R.string.teach_notification), style = EzerType.Body, color = EzerTheme.colors.ink2)
+        Text(S.memory.teachNotification, style = EzerType.Body, color = EzerTheme.colors.ink2)
         Text(steps.toString(), style = EzerType.Hint, color = EzerTheme.colors.ink3)
         val context = LocalContext.current
-        if (phase == TeachPhase.Recording) EzerButton(stringResource(R.string.teach_pause), runtime::pause, size = ButtonSize.Medium)
-        else EzerButton(stringResource(R.string.teach_resume), {
+        if (phase == TeachPhase.Recording) EzerButton(S.memory.teachPause, runtime::pause, size = ButtonSize.Medium)
+        else EzerButton(S.memory.teachResume, {
             if (runtime.resume() == null) (context as? Activity)?.moveTaskToBack(true)
         }, kind = ButtonKind.Primary, size = ButtonSize.Medium)
-        EzerButton(stringResource(R.string.teach_end), runtime::end, kind = ButtonKind.Primary, size = ButtonSize.Medium)
-        EzerButton(stringResource(R.string.teach_discard), runtime::discard, kind = ButtonKind.Tonal, size = ButtonSize.Medium)
+        EzerButton(S.memory.teachEnd, runtime::end, kind = ButtonKind.Primary, size = ButtonSize.Medium)
+        EzerButton(S.memory.teachDiscard, runtime::discard, kind = ButtonKind.Tonal, size = ButtonSize.Medium)
     }
 }
 
@@ -253,12 +253,12 @@ private fun Live(runtime: TeachRuntime, phase: TeachPhase, steps: Int) {
 private fun Interrupted(runtime: TeachRuntime) {
     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val context = LocalContext.current
-        Text(stringResource(R.string.teach_interrupted), style = EzerType.Body, color = EzerTheme.colors.ink)
-        EzerButton(stringResource(R.string.teach_resume), {
+        Text(S.memory.teachInterrupted, style = EzerType.Body, color = EzerTheme.colors.ink)
+        EzerButton(S.memory.teachResume, {
             if (runtime.resume() == null) (context as? Activity)?.moveTaskToBack(true)
         }, kind = ButtonKind.Primary, size = ButtonSize.Medium)
-        EzerButton(stringResource(R.string.teach_end), runtime::end, size = ButtonSize.Medium)
-        EzerButton(stringResource(R.string.teach_discard), runtime::discard, kind = ButtonKind.Tonal, size = ButtonSize.Medium)
+        EzerButton(S.memory.teachEnd, runtime::end, size = ButtonSize.Medium)
+        EzerButton(S.memory.teachDiscard, runtime::discard, kind = ButtonKind.Tonal, size = ButtonSize.Medium)
     }
 }
 
@@ -270,20 +270,20 @@ internal fun Summarizing(failed: Boolean, notice: TeachNotice?, onRetry: () -> U
     ) {
         if (failed) {
             Text(
-                stringResource(if (notice == TeachNotice.NoSteps) R.string.teach_no_steps_again else R.string.teach_draft_failed),
+                if (notice == TeachNotice.NoSteps) S.memory.teachNoStepsAgain else S.memory.teachDraftFailed,
                 style = EzerType.Title, color = EzerTheme.colors.ink,
             )
             EzerButton(
-                stringResource(R.string.teach_retry), onRetry,
+                S.memory.teachRetry, onRetry,
                 kind = ButtonKind.Primary, size = ButtonSize.Medium,
                 modifier = Modifier.testTag("teach-retry"),
             )
         } else {
-            Text(stringResource(R.string.teach_summarizing), style = EzerType.Title, color = EzerTheme.colors.ink)
-            Text(stringResource(R.string.teach_summary_head), style = EzerType.Body, color = EzerTheme.colors.ink2)
+            Text(S.memory.teachSummarizing, style = EzerType.Title, color = EzerTheme.colors.ink)
+            Text(S.memory.teachSummaryHead, style = EzerType.Body, color = EzerTheme.colors.ink2)
         }
         EzerButton(
-            stringResource(R.string.teach_discard), onDiscard, kind = ButtonKind.Tonal, size = ButtonSize.Medium,
+            S.memory.teachDiscard, onDiscard, kind = ButtonKind.Tonal, size = ButtonSize.Medium,
             modifier = Modifier.testTag("teach-discard"),
         )
     }
@@ -304,16 +304,16 @@ internal fun TeachSummaryPage(
                 .padding(horizontal = 20.dp).padding(top = 8.dp).testTag("teach-summary"),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(stringResource(R.string.teach_summary_ready), style = EzerType.Label, color = EzerTheme.colors.ink3)
+            Text(S.memory.teachSummaryReady, style = EzerType.Label, color = EzerTheme.colors.ink3)
             Text(view.display, style = EzerType.Title, color = EzerTheme.colors.ink)
             if (view.description.isNotBlank()) {
                 Text(view.description, style = EzerType.Caption, color = EzerTheme.colors.ink2)
             }
-            Text(stringResource(R.string.teach_summary_head), style = EzerType.Hint, color = EzerTheme.colors.ink3)
+            Text(S.memory.teachSummaryHead, style = EzerType.Hint, color = EzerTheme.colors.ink3)
             if (view.folded.isNotEmpty()) {
                 EzerCard(Modifier.clickable { foldedOpen = !foldedOpen }.testTag("teach-folded")) {
                     Text(
-                        stringResource(R.string.teach_folded_n, view.folded.size),
+                        S.memory.teachFoldedN(count = view.folded.size),
                         Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                         style = EzerType.Label, color = EzerTheme.colors.ink,
                     )
@@ -330,7 +330,7 @@ internal fun TeachSummaryPage(
                 }
             }
             if (view.basic) {
-                Text(stringResource(R.string.teach_basic_note), style = EzerType.Caption, color = EzerTheme.colors.warn)
+                Text(S.memory.teachBasicNote, style = EzerType.Caption, color = EzerTheme.colors.warn)
             }
             SkillReadingView(view.body)
             Spacer(Modifier.height(8.dp))
@@ -339,15 +339,15 @@ internal fun TeachSummaryPage(
             Modifier.padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            InkButton(stringResource(R.string.teach_accept), onAccept, Modifier.testTag("teach-accept"))
+            InkButton(S.memory.teachAccept, onAccept, Modifier.testTag("teach-accept"))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(
-                    stringResource(R.string.teach_redo),
+                    S.memory.teachRedo,
                     Modifier.clickable(onClick = onRedo).padding(8.dp).testTag("teach-redo"),
                     style = EzerType.Label, color = EzerTheme.colors.ink3,
                 )
                 Text(
-                    stringResource(R.string.teach_discard),
+                    S.memory.teachDiscard,
                     Modifier.clickable {
                         if (confirmDiscard) onDiscard() else confirmDiscard = true
                     }.padding(8.dp).testTag("teach-discard"),
@@ -372,18 +372,18 @@ internal fun TeachDonePage(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(EzerIcons.Check, null, Modifier.size(36.dp), tint = EzerTheme.colors.ok)
-        Text(stringResource(R.string.teach_accepted_title), style = EzerType.Label, color = EzerTheme.colors.ink3)
+        Text(S.memory.teachAcceptedTitle, style = EzerType.Label, color = EzerTheme.colors.ink3)
         Text(
-            stringResource(R.string.teach_accepted_body, name),
+            S.memory.teachAcceptedBody(skill = name),
             style = EzerType.Title, color = EzerTheme.colors.ink, textAlign = TextAlign.Center,
         )
         if (description.isNotBlank()) {
             Text(description, style = EzerType.Body, color = EzerTheme.colors.ink2, textAlign = TextAlign.Center)
         }
         Spacer(Modifier.height(8.dp))
-        InkButton(stringResource(R.string.teach_back_chat), onBackToChat, Modifier.testTag("teach-back-chat"))
+        InkButton(S.memory.teachBackChat, onBackToChat, Modifier.testTag("teach-back-chat"))
         EzerButton(
-            stringResource(R.string.teach_teach_again), onTeachAgain,
+            S.memory.teachTeachAgain, onTeachAgain,
             kind = ButtonKind.Tonal, modifier = Modifier.fillMaxWidth().testTag("teach-again"),
         )
     }

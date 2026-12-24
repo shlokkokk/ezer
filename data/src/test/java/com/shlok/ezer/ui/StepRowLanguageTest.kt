@@ -1,27 +1,19 @@
 package com.shlok.ezer.ui
 
-import com.shlok.ezer.platform.R as PlatformR
-import com.shlok.ezer.i18n.UiText
-import com.shlok.ezer.i18n.UiTexts
+import com.shlok.ezer.strings.withLanguage
+import com.shlok.ezer.strings.EnglishStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import java.util.Locale
 import com.shlok.ezer.chat.StepRow
 import com.shlok.ezer.chat.StepState
 
 class StepRowLanguageTest {
 
-    @Before
-    fun setUp() {
-        UiText.source = object : UiTexts {
-            override fun string(id: Int, args: Array<out Any?>): String =
-                if (id == PlatformR.string.ui_locale) "en" else ""
-
-            override fun plural(id: Int, count: Int, args: Array<out Any?>): String = ""
-        }
-    }
+    @get:Rule val strings = EnglishStrings()
 
     @Test
     fun testShouldHideChineseReason() {
@@ -71,12 +63,6 @@ class StepRowLanguageTest {
 
     @Test
     fun testStepRowTextShowsJapaneseReasonUnderJapaneseUi() {
-        UiText.source = object : UiTexts {
-            override fun string(id: Int, args: Array<out Any?>): String =
-                if (id == PlatformR.string.ui_locale) "ja" else ""
-
-            override fun plural(id: Int, count: Int, args: Array<out Any?>): String = ""
-        }
         val row = StepRow(
             step = 1,
             title = "タップ · ChatApp",
@@ -84,6 +70,6 @@ class StepRowLanguageTest {
             state = StepState.Ok,
             reason = "\u300c\u5fae\u4fe1\u300dアプリを\u958bく",
         )
-        assertEquals("\u300c\u5fae\u4fe1\u300dアプリを\u958bく", row.text)
+        assertEquals("\u300c\u5fae\u4fe1\u300dアプリを\u958bく", withLanguage(Locale.JAPANESE) { row.text })
     }
 }

@@ -9,12 +9,12 @@ import android.os.Process
 import android.os.UserHandle
 import android.os.UserManager
 import androidx.core.content.ContextCompat
-import com.shlok.ezer.platform.R
 import com.shlok.ezer.core.cap.root.ROOT_CONFIRM_APP
 import com.shlok.ezer.diag.traceSection
-import com.shlok.ezer.i18n.tr
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.platform
 
 /**
  * Resolves and caches user-facing app labels, including work-profile copies,
@@ -67,7 +67,7 @@ object AppLabels {
 
     fun label(context: Context, packageName: String, userId: Int? = null): String =
         traceSection("Ezer:AppLabel.load") {
-            if (packageName == ROOT_CONFIRM_APP) return@traceSection tr(R.string.confirm_root_where)
+            if (packageName == ROOT_CONFIRM_APP) return@traceSection S.platform.confirmRootWhere
             register(context)
             val key = Key(packageName, userId)
             cache[key]?.let { return@traceSection it }

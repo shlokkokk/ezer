@@ -1,10 +1,6 @@
 package com.shlok.ezer.settings.ui
 
 import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.device.R as DeviceR
-import com.shlok.ezer.design.R as DesignR
-import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.ui.components.keepsKeyboard
 import com.shlok.ezer.settings.setupInputs
 import android.content.ClipData
@@ -113,6 +109,10 @@ import com.shlok.ezer.settings.ui.models.refresh
 import com.shlok.ezer.contracts.Onboarding
 import com.shlok.ezer.contracts.OnboardingStep
 import com.shlok.ezer.core.device.shell.SetupInputs
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.settings
 
 private val StepSetSaver = Saver<Set<SetupStep>, String>(
     save = { set -> set.joinToString(",") { it.name } },
@@ -443,14 +443,14 @@ fun PhoneSetupContent(
         val c = EzerTheme.colors
         PageBackground {
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)) {
-                val moreLabel = stringResource(DesignR.string.more)
+                val moreLabel = S.design.more
                 val title = when {
                     !checklist -> ""
-                    onRetryAssist != null || assistFailed -> stringResource(R.string.phone_manual)
+                    onRetryAssist != null || assistFailed -> S.settings.phoneManual
                     else -> PhoneSetupCopy.BAR_TITLE
                 }
                 TopBar(
-                    title, EzerIcons.Back, onClose, stringResource(DesignR.string.back),
+                    title, EzerIcons.Back, onClose, S.design.back,
                     right = if (onDiagnostics != null || manualEntry != null) {
                         { Box(Modifier.testTag("setup-more")) { BarIconButton(EzerIcons.More, moreLabel, { moreOpen = true }) } }
                     } else null,
@@ -472,17 +472,17 @@ fun PhoneSetupContent(
                         )
                     }
                     shown == SetupScreen.Start -> Centered(Modifier.weight(1f)) {
-                        Hero({ ArtTile(EzerIcons.Phone, dark = false) }, stringResource(R.string.phone_hero_title), stringResource(R.string.phone_hero_lead), Modifier.testTag("setup-start"))
+                        Hero({ ArtTile(EzerIcons.Phone, dark = false) }, S.settings.phoneHeroTitle, S.settings.phoneHeroLead, Modifier.testTag("setup-start"))
                     }
                     shown == SetupScreen.Ready -> Centered(Modifier.weight(1f)) {
                         Hero(
                             { ArtTile(EzerIcons.Check, dark = true) },
-                            stringResource(if (view.canConfirmAccessibility) R.string.phone_ready_title else R.string.phone_hero_title),
-                            stringResource(R.string.phone_ready_lead), Modifier.testTag("setup-ready"),
+                            if (view.canConfirmAccessibility) S.settings.phoneReadyTitle else S.settings.phoneHeroTitle,
+                            S.settings.phoneReadyLead, Modifier.testTag("setup-ready"),
                         )
                     }
                     shown == SetupScreen.Running -> Centered(Modifier.weight(1f)) {
-                        Hero({ Ring() }, stringResource(R.string.phone_running_title), null, Modifier.testTag("setup-running"))
+                        Hero({ Ring() }, S.settings.phoneRunningTitle, null, Modifier.testTag("setup-running"))
                         RunList(progress, view.phase == SetupPhase.Working)
                     }
                     shown == SetupScreen.Computer -> ComputerStart(view, usbCommand!!, onCopyUsbCommand, Modifier.weight(1f))
@@ -490,7 +490,7 @@ fun PhoneSetupContent(
                         val working = view.phase == SetupPhase.Working
                         if (assistFailed) {
                             Text(
-                                stringResource(R.string.phone_assist_failed), Modifier.padding(start = 6.dp, end = 6.dp, bottom = 12.dp).testTag("setup-assist-failed"),
+                                S.settings.phoneAssistFailed, Modifier.padding(start = 6.dp, end = 6.dp, bottom = 12.dp).testTag("setup-assist-failed"),
                                 style = EzerType.Caption, color = c.ink2,
                             )
                         }
@@ -532,29 +532,29 @@ fun PhoneSetupContent(
                             if (onboarding) PhoneSetupCopy.START_USING else PhoneSetupCopy.SUCCESS_DONE, onClose,
                             Modifier.fillMaxWidth().testTag("setup-done"),
                         )
-                        view.phase == SetupPhase.Unavailable -> EzerButton(stringResource(DesignR.string.ok_got_it), onClose, Modifier.fillMaxWidth().testTag("setup-got-it"))
+                        view.phase == SetupPhase.Unavailable -> EzerButton(S.design.okGotIt, onClose, Modifier.fillMaxWidth().testTag("setup-got-it"))
                         shown == SetupScreen.Start -> {
-                            EzerButton(stringResource(R.string.phone_hero_action), { onStepAction(SetupStep.Accessibility) }, Modifier.fillMaxWidth().testTag("setup-action"))
+                            EzerButton(S.settings.phoneHeroAction, { onStepAction(SetupStep.Accessibility) }, Modifier.fillMaxWidth().testTag("setup-action"))
                             if (view.showAppInfo) EzerButton(
                                 PhoneSetupCopy.APP_INFO, onAppInfo, Modifier.padding(top = 10.dp).fillMaxWidth().testTag("setup-app-info"), kind = ButtonKind.Tonal,
                             )
                             later()
                         }
                         shown == SetupScreen.Ready -> {
-                            EzerButton(stringResource(R.string.phone_ready_action), onStartAssist, Modifier.fillMaxWidth().testTag("setup-start-assist"))
+                            EzerButton(S.settings.phoneReadyAction, onStartAssist, Modifier.fillMaxWidth().testTag("setup-start-assist"))
                             later()
                         }
                         shown == SetupScreen.Running -> EzerButton(
-                            stringResource(R.string.phone_running_stop), { onManual?.invoke() }, Modifier.fillMaxWidth().testTag("setup-stop-assist"),
+                            S.settings.phoneRunningStop, { onManual?.invoke() }, Modifier.fillMaxWidth().testTag("setup-stop-assist"),
                             kind = ButtonKind.Text, size = ButtonSize.Medium,
                         )
                         shown == SetupScreen.Computer -> {
-                            WaitLine(if (view.phase == SetupPhase.Working) PhoneSetupCopy.WORKING else stringResource(R.string.phone_computer_waiting))
+                            WaitLine(if (view.phase == SetupPhase.Working) PhoneSetupCopy.WORKING else S.settings.phoneComputerWaiting)
                             later()
                         }
                         else -> {
                             onRetryAssist?.let {
-                                EzerButton(stringResource(R.string.phone_retry_assist), it, Modifier.fillMaxWidth().testTag("setup-retry-assist"), kind = ButtonKind.Tonal)
+                                EzerButton(S.settings.phoneRetryAssist, it, Modifier.fillMaxWidth().testTag("setup-retry-assist"), kind = ButtonKind.Tonal)
                             }
                             later()
                         }
@@ -564,7 +564,7 @@ fun PhoneSetupContent(
         }
         if (moreOpen) {
             val actions = listOfNotNull(
-                manualEntry?.let { SheetAction(stringResource(R.string.phone_manual), EzerIcons.Lines, onClick = it) },
+                manualEntry?.let { SheetAction(S.settings.phoneManual, EzerIcons.Lines, onClick = it) },
                 onDiagnostics?.let { SheetAction(PhoneSetupCopy.DIAGNOSTICS, EzerIcons.Copy, onClick = it) },
             )
             ActionSheet(null, actions, onDismiss = { moreOpen = false })
@@ -613,12 +613,12 @@ private fun Ring() {
 private fun RunList(p: AutoProgress, connecting: Boolean) {
     val c = EzerTheme.colors
     val items = buildList {
-        add(stringResource(R.string.phone_run_dev) to p.developerOptions)
-        add(stringResource(R.string.phone_run_usb) to p.usbDebugging)
-        if (p.computer) add(stringResource(R.string.phone_run_computer) to false)
+        add(S.settings.phoneRunDev to p.developerOptions)
+        add(S.settings.phoneRunUsb to p.usbDebugging)
+        if (p.computer) add(S.settings.phoneRunComputer to false)
         else {
-            add(stringResource(R.string.phone_run_wireless) to (p.wirelessDebugging || connecting))
-            add(stringResource(R.string.phone_run_connect) to false)
+            add(S.settings.phoneRunWireless to (p.wirelessDebugging || connecting))
+            add(S.settings.phoneRunConnect to false)
         }
     }
     val current = items.indexOfFirst { !it.second }
@@ -662,8 +662,8 @@ private fun ComputerStart(view: SetupView, command: String, onCopy: () -> Unit, 
     Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp).testTag("setup-computer")) {
         Hero(
             { ArtTile(EzerIcons.Desktop, dark = false) },
-            stringResource(if (view.restart == HelperRestart.UsbCommand) DeviceR.string.phone_usb_again_title else R.string.phone_computer_title),
-            stringResource(R.string.phone_computer_lead),
+            if (view.restart == HelperRestart.UsbCommand) S.device.phoneUsbAgainTitle else S.settings.phoneComputerTitle,
+            S.settings.phoneComputerLead,
         )
         view.failure?.let { f ->
             val fc = PhoneSetupCopy.failure(f.reason)
@@ -675,7 +675,7 @@ private fun ComputerStart(view: SetupView, command: String, onCopy: () -> Unit, 
         Row(Modifier.padding(top = 24.dp), verticalAlignment = Alignment.CenterVertically) {
             DoneDot(24.dp)
             Spacer(Modifier.width(12.dp))
-            Text(stringResource(R.string.phone_computer_done), Modifier.weight(1f), style = EzerType.Body, color = c.ink2)
+            Text(S.settings.phoneComputerDone, Modifier.weight(1f), style = EzerType.Body, color = c.ink2)
             Text(PhoneSetupCopy.step(SetupStep.UsbDebugging).done, style = EzerType.Caption, color = c.ink3)
         }
         Row(Modifier.padding(top = 18.dp)) {
@@ -684,8 +684,8 @@ private fun ComputerStart(view: SetupView, command: String, onCopy: () -> Unit, 
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.phone_computer_run), style = EzerType.BodyStrong, color = c.ink)
-                Text(stringResource(R.string.phone_computer_hint), Modifier.padding(top = 3.dp), style = EzerType.Caption, color = c.ink2)
+                Text(S.settings.phoneComputerRun, style = EzerType.BodyStrong, color = c.ink)
+                Text(S.settings.phoneComputerHint, Modifier.padding(top = 3.dp), style = EzerType.Caption, color = c.ink2)
                 CommandBlock(command, onCopy, Modifier.padding(top = 12.dp))
             }
         }
@@ -810,7 +810,7 @@ private fun CurrentStepBody(
     val c = EzerTheme.colors
     val copy = PhoneSetupCopy.step(step)
     if (view.canConfirmAccessibility && step == SetupStep.Accessibility) {
-        BodyText(stringResource(R.string.phone_step_a11y_confirm_body))
+        BodyText(S.settings.phoneStepA11yConfirmBody)
         StepActions(listOf(StepAction(PhoneSetupCopy.TURNED_ON_NEXT, "setup-confirm", true) { onConfirmStep(step) }))
         return
     }
@@ -858,12 +858,12 @@ private fun CurrentStepBody(
     val a11y = step == SetupStep.Accessibility
     when {
         step == SetupStep.PairingCode && (assistPairing || view.autoRead) -> BodyText(
-            if (assistPairing) stringResource(R.string.phone_step_pair_assisted_body) else PhoneSetupCopy.AUTO_READ_HINT, "setup-pairing-hint",
+            if (assistPairing) S.settings.phoneStepPairAssistedBody else PhoneSetupCopy.AUTO_READ_HINT, "setup-pairing-hint",
         )
         step == SetupStep.PairingCode -> NotifyGuide()
-        a11y && assistAccessibility -> BodyText(stringResource(R.string.phone_step_a11y_assisted_body))
-        assistedDeveloper -> BodyText(stringResource(R.string.phone_step_dev_assisted_body))
-        assistPairing && step == SetupStep.WirelessDebugging -> BodyText(stringResource(R.string.phone_step_wireless_assisted_body))
+        a11y && assistAccessibility -> BodyText(S.settings.phoneStepA11yAssistedBody)
+        assistedDeveloper -> BodyText(S.settings.phoneStepDevAssistedBody)
+        assistPairing && step == SetupStep.WirelessDebugging -> BodyText(S.settings.phoneStepWirelessAssistedBody)
         step == SetupStep.Connect && view.failure != null -> Unit
         else -> BodyText(copy.body)
     }
@@ -876,8 +876,8 @@ private fun CurrentStepBody(
     val ownAction = copy.action
     if (view.failure == null && ownAction != null) {
         val action = when {
-            assistedDeveloper -> stringResource(R.string.phone_step_dev_assisted_action)
-            assistPairing -> stringResource(R.string.phone_pair_assisted_action)
+            assistedDeveloper -> S.settings.phoneStepDevAssistedAction
+            assistPairing -> S.settings.phonePairAssistedAction
             else -> ownAction
         }
         actions += StepAction(action, "setup-action", !skipFirst && !fixNotificationsFirst) { onStepAction(step) }

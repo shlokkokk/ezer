@@ -1,6 +1,6 @@
 package com.shlok.ezer.calls
 
-import com.shlok.ezer.i18n.ResFileTexts
+import com.shlok.ezer.strings.allEnglishTexts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -99,10 +99,8 @@ class CallFarewellPolicyTest {
     }
 
     @Test fun everyLocalesTimeLimitClosingLineIsRecognized() {
-        ResFileTexts.languages.forEach { (folder, locale) ->
-            val line = ResFileTexts(folder, locale).strings.getValue("calls_closing_line")
-            assertTrue("$folder: $line", CallFarewellPolicy.isAssistantClosing(line))
-        }
+        val line = allEnglishTexts.getValue("calls.closing_line")
+        assertTrue(line, CallFarewellPolicy.isAssistantClosing(line))
     }
 
     @Test fun uyghurFarewellsInBothScripts() {

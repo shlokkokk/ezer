@@ -1,6 +1,5 @@
 package com.shlok.ezer.miniapp.ui
 
-import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
@@ -12,8 +11,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import com.shlok.ezer.feature.miniapp.R
 import com.shlok.ezer.core.miniapp.ActionResult
 import com.shlok.ezer.core.miniapp.UNDO_REMOVED_EDITS
 import com.shlok.ezer.core.miniapp.LogLine
@@ -30,14 +27,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.ZoneId
 import com.shlok.ezer.ui.components.showNotice
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.miniapp
 
-enum class UndoOutcome(@StringRes val message: Int) {
-    Done(R.string.miniapp_ui_undone),
-    EditsRemoved(R.string.miniapp_log_undo_removed_edits),
-    Partial(R.string.miniapp_log_undo_partial),
-    AlreadyUndone(R.string.miniapp_log_undo_already),
-    NothingLeft(R.string.miniapp_log_undo_nothing),
-    Failed(R.string.miniapp_chat_undo_failed),
+enum class UndoOutcome(val message: () -> String) {
+    Done(S.miniapp::uiUndone),
+    EditsRemoved(S.miniapp::logUndoRemovedEdits),
+    Partial(S.miniapp::logUndoPartial),
+    AlreadyUndone(S.miniapp::logUndoAlready),
+    NothingLeft(S.miniapp::logUndoNothing),
+    Failed(S.miniapp::chatUndoFailed),
 }
 
 internal fun undoOutcome(r: ActionResult?): UndoOutcome = when {
@@ -51,13 +50,13 @@ internal fun undoOutcome(r: ActionResult?): UndoOutcome = when {
     else -> UndoOutcome.Failed
 }
 
-enum class LogSource(@StringRes val label: Int?) {
-    You(R.string.miniapp_log_by_you),
-    Ezer(R.string.miniapp_log_by_ezer),
-    Computer(R.string.miniapp_log_by_computer),
-    Feed(R.string.miniapp_log_by_feed),
-    Script(R.string.miniapp_log_by_script),
-    Import(R.string.miniapp_log_by_import),
+enum class LogSource(val label: (() -> String)?) {
+    You(S.miniapp::logByYou),
+    Ezer(S.miniapp::logByEzer),
+    Computer(S.miniapp::logByComputer),
+    Feed(S.miniapp::logByFeed),
+    Script(S.miniapp::logByScript),
+    Import(S.miniapp::logByImport),
     Other(null),
 }
 
@@ -113,18 +112,18 @@ fun MiniAppLogSheet(appId: String, onDismiss: () -> Unit) {
         scope.launch {
             val r = withContext(Dispatchers.IO) { runCatching { mini.port.undo(appId, batch, "user") }.getOrNull() }
             undoing = null
-            context.showNotice(undoOutcome(r).message)
+            context.showNotice(undoOutcome(r).message())
         }
     }
 
-    MiniAppSheet(stringResource(R.string.miniapp_menu_log), "miniapp-log", onDismiss) {
+    MiniAppSheet(S.miniapp.menuLog, "miniapp-log", onDismiss) {
         val list = batches ?: return@MiniAppSheet
         if (list.isEmpty()) {
-            EmptyNote(stringResource(R.string.miniapp_log_empty))
+            EmptyNote(S.miniapp.logEmpty)
             return@MiniAppSheet
         }
         list.forEachIndexed { i, b ->
-            val source = logSource(b.source).label?.let { stringResource(it) } ?: b.source
+            val source = logSource(b.source).label?.invoke() ?: b.source
             ListRow(
                 null, b.summaries.joinToString(" · "),
                 subtitle = "${shortTime(b.atMs)} · $source · ${b.actions.joinToString(", ")}",
@@ -132,14 +131,14 @@ fun MiniAppLogSheet(appId: String, onDismiss: () -> Unit) {
             ) {
                 when {
                     b.undoable -> EzerButton(
-                        stringResource(R.string.miniapp_chat_undo), { undo(b.batch) },
+                        S.miniapp.chatUndo, { undo(b.batch) },
                         Modifier.testTag("miniapp-log-undo-${b.batch}"), kind = ButtonKind.Tonal, size = ButtonSize.Small,
                         enabled = undoing == null,
                     )
-                    b.source != "user" -> RowValue(stringResource(R.string.miniapp_ui_undone))
+                    b.source != "user" -> RowValue(S.miniapp.uiUndone)
                 }
             }
         }
-        FooterNote(stringResource(R.string.miniapp_log_note))
+        FooterNote(S.miniapp.logNote)
     }
 }

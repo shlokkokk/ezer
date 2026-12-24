@@ -20,8 +20,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.Ability
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.ui.components.FooterNote
@@ -34,6 +32,8 @@ import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.settings
 
 internal class MediaGroup(
     val id: String,
@@ -115,8 +115,8 @@ internal fun MediaTryPill(test: MediaTest, idle: String, running: String, onTest
             when (test) {
                 MediaTest.Idle -> idle
                 MediaTest.Running -> running
-                MediaTest.Ok -> tr(R.string.media_test_ok)
-                is MediaTest.Failed -> tr(R.string.media_test_failed)
+                MediaTest.Ok -> S.settings.mediaTestOk
+                is MediaTest.Failed -> S.settings.mediaTestFailed
             },
             fontSize = 13.5.sp, color = fg, maxLines = 1,
         )
@@ -129,12 +129,12 @@ internal fun MediaAddProvider(
     ownKeyPage: (com.shlok.ezer.settings.Vendor) -> Boolean = { false },
 ) {
     if (noneConnected) {
-        FooterNote(tr(if (ability == Ability.Image) R.string.image_none_connected else R.string.video_none_connected), Modifier.padding(top = 8.dp))
+        FooterNote(if (ability == Ability.Image) S.settings.imageNoneConnected else S.settings.videoNoneConnected, Modifier.padding(top = 8.dp))
         UnconnectedVendors(ability, providers, onAsk, ownKeyPage)
     }
     GroupCard(Modifier.padding(top = 12.dp)) {
         ListRow(
-            EzerIcons.Plus, tr(R.string.models_add_provider), subtitle = tr(R.string.media_add_provider_sub, filterName(filter)), first = true,
+            EzerIcons.Plus, S.settings.modelsAddProvider, subtitle = S.settings.mediaAddProviderSub(filter = filterName(filter)), first = true,
             onClick = { onAsk(VendorDirectoryRequest.Ask(ability)) }, modifier = Modifier.testTag("media-add-provider"),
         ) { RowChevron() }
     }

@@ -10,11 +10,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.data.R as DataR
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.core.frontdesk.DeskNeed
@@ -24,6 +21,9 @@ import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.takeover.Takeover
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
+import com.shlok.ezer.strings.chat
 
 internal fun LazyListScope.directTurnHead(
     index: Int, ex: Exchange, conversationId: String?, title: String, vm: ChatViewModel, stage: Takeover.Stage,
@@ -42,7 +42,7 @@ internal fun LazyListScope.directTurnHead(
                     }
                 }
                 UserBubble(ex.goal, conversationId, key = "u$index", edited = ex.edited, editHistory = ex.editHistory, turnIndex = index,
-                    source = sourceLabel(origin)?.let { stringResource(it) })
+                    source = sourceLabel(origin))
             }
         }
     }
@@ -66,10 +66,10 @@ private const val NEED_TITLE_CHARS = 14
 
 internal fun directCardShown(ex: Exchange): Boolean = ex.status.isActive() || ex.recordedRun != null
 
-internal fun sourceLabel(origin: String?): Int? = when (origin) {
-    RunOrigin.Mcp.name.lowercase() -> DataR.string.chat_source_mcp
-    RunOrigin.Channel.name.lowercase() -> R.string.chat_source_channel
-    RunOrigin.Trigger.name.lowercase() -> R.string.chat_source_trigger
+internal fun sourceLabel(origin: String?): String? = when (origin) {
+    RunOrigin.Mcp.name.lowercase() -> S.data.chatSourceMcp
+    RunOrigin.Channel.name.lowercase() -> S.chat.sourceChannel
+    RunOrigin.Trigger.name.lowercase() -> S.chat.sourceTrigger
     else -> null
 }
 
@@ -97,7 +97,7 @@ private fun DirectTaskCard(
         status is ExchangeStatus.NeedsConfirmation -> status.title
         status is ExchangeStatus.NeedsTakeover -> status.message.ifBlank { null }
         status is ExchangeStatus.Paused -> status.why.ifBlank { null }
-        status == ExchangeStatus.WaitingUnlock -> stringResource(R.string.chat_wait_unlock)
+        status == ExchangeStatus.WaitingUnlock -> S.chat.waitUnlock
         else -> null
     } ?: if (phase == DeskTaskPhase.NeedsYou) deskPhaseStyle(phase).label else null
     TaskCard(
@@ -120,10 +120,10 @@ private fun DirectNeed(status: ExchangeStatus, fullTitle: String, conversationId
             )
             DeskNeedCard(view, "need-direct", onAnswer = vm::answer, onCancel = vm::cancel, vm = vm)
         }
-        ExchangeStatus.WaitingUnlock -> NeedCard(stringResource(R.string.chat_wait_unlock), stringResource(R.string.chat_unlock_body))
-        is ExchangeStatus.NeedsTakeover -> NeedStatusCard(status, stage, ops, stringResource(R.string.desk_need_takeover, title))
+        ExchangeStatus.WaitingUnlock -> NeedCard(S.chat.waitUnlock, S.chat.unlockBody)
+        is ExchangeStatus.NeedsTakeover -> NeedStatusCard(status, stage, ops, S.chat.deskNeedTakeover(title = title))
         is ExchangeStatus.NeedsConfirmation -> NeedStatusCard(status, stage, ops)
-        is ExchangeStatus.Paused -> NeedStatusCard(status, stage, ops, stringResource(R.string.desk_need_handle, title))
+        is ExchangeStatus.Paused -> NeedStatusCard(status, stage, ops, S.chat.deskNeedHandle(title = title))
         else -> Unit
     }
 }

@@ -1,12 +1,10 @@
 package com.shlok.ezer.settings.ui.models
 
-import com.shlok.ezer.feature.settings.R
 import com.shlok.ezer.core.model.chatgpt.signInWithChatGpt
 import com.shlok.ezer.core.model.ApiKeyText
 import com.shlok.ezer.core.model.ModelGroup
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.net.LocalHosts
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.ModelOption
 import com.shlok.ezer.settings.ModelOptions
 import com.shlok.ezer.settings.Provider
@@ -25,6 +23,8 @@ import com.shlok.ezer.settings.rememberModels
 import com.shlok.ezer.voice.SpeechChoice
 import com.shlok.ezer.voice.SystemCapability
 import com.shlok.ezer.voice.model.VoiceCatalogSnapshot
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.settings
 
 sealed interface ListState {
     data object Idle : ListState
@@ -63,11 +63,11 @@ interface SignInBrowser {
 internal fun baseUrlProblem(raw: String): String? {
     val trimmed = raw.trim()
     return when {
-        trimmed.isEmpty() -> tr(R.string.model_need_url)
+        trimmed.isEmpty() -> S.settings.modelNeedUrl
         !trimmed.startsWith("http://", ignoreCase = true) && !trimmed.startsWith("https://", ignoreCase = true) ->
-            tr(R.string.model_url_scheme)
-        trimmed.contains("{account_id}") -> tr(R.string.model_url_account_id)
-        Provider.cleanBaseUrl(trimmed) == null -> tr(R.string.provider_url_invalid)
+            S.settings.modelUrlScheme
+        trimmed.contains("{account_id}") -> S.settings.modelUrlAccountId
+        Provider.cleanBaseUrl(trimmed) == null -> S.settings.providerUrlInvalid
         else -> null
     }
 }
@@ -116,7 +116,7 @@ data class AddForm(
 
     
     val unencryptedWarning: String?
-        get() = if (urlProblem == null && LocalHosts.unencryptedRemote(baseUrl)) tr(R.string.model_url_unencrypted) else null
+        get() = if (urlProblem == null && LocalHosts.unencryptedRemote(baseUrl)) S.settings.modelUrlUnencrypted else null
 
     
     val keyRequired: Boolean get() = !isSelfHosted && !(isCustom && kind == ProviderConfig.Kind.OpenAiCompat)

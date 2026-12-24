@@ -3,7 +3,7 @@ package com.shlok.ezer.ui
 import com.shlok.ezer.core.model.ListedModel
 import com.shlok.ezer.core.model.ModelListResult
 import com.shlok.ezer.core.model.oauth.OpenRouterAuth
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.settings.AesGcmKeyCipher
 import com.shlok.ezer.settings.ChatGptSignIns
 import com.shlok.ezer.settings.ProviderConfig
@@ -45,7 +45,7 @@ import com.shlok.ezer.settings.ui.models.signOutAccount
 import com.shlok.ezer.settings.ui.models.signedInShown
 
 class OpenRouterSignInTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     @get:Rule val tmp = TemporaryFolder()
 

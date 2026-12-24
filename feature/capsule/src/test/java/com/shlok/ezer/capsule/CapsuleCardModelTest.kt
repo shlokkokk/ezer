@@ -1,7 +1,7 @@
 package com.shlok.ezer.capsule
 
 import org.junit.Rule
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.cap.web.KeptPage
 import com.shlok.ezer.task.ConfirmationNotifier
 import com.shlok.ezer.core.agent.FailKind
@@ -20,7 +20,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CapsuleCardModelTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private fun card(
         key: String, state: TaskState, kind: CapsuleKind = CapsuleKind.Running, line: String = "", ahead: Int = 0, behind: Int = 0,

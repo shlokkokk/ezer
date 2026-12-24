@@ -1,9 +1,5 @@
 package com.shlok.ezer.settings.ui
 
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.platform.R as PlatformR
-import com.shlok.ezer.i18n.tr
 import androidx.compose.foundation.layout.Row
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Column
@@ -24,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.core.cap.sandbox.SandboxStatus
 import com.shlok.ezer.cap.sandbox.RootfsInstaller
@@ -55,44 +50,48 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.i18n.byteSize
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.settings
 
 object SandboxCopy {
-    val NETWORK_TITLE: String get() = tr(R.string.sandbox_network)
-    val NETWORK_SUBTITLE: String get() = tr(R.string.sandbox_network_sub)
-    val USAGE_TITLE: String get() = tr(R.string.sandbox_usage)
-    val CLEAR: String get() = tr(DesignR.string.sandbox_usage_clear)
-    val CLEAR_ALL: String get() = tr(R.string.sandbox_usage_clear_all)
-    val CLEAR_ALL_TITLE: String get() = tr(DesignR.string.sandbox_usage_clear_all_title)
-    val CLEAR_ALL_BODY: String get() = tr(DesignR.string.sandbox_usage_clear_all_body)
+    val NETWORK_TITLE: String get() = S.settings.sandboxNetwork
+    val NETWORK_SUBTITLE: String get() = S.settings.sandboxNetworkSub
+    val USAGE_TITLE: String get() = S.settings.sandboxUsage
+    val CLEAR: String get() = S.design.sandboxUsageClear
+    val CLEAR_ALL: String get() = S.settings.sandboxUsageClearAll
+    val CLEAR_ALL_TITLE: String get() = S.design.sandboxUsageClearAllTitle
+    val CLEAR_ALL_BODY: String get() = S.design.sandboxUsageClearAllBody
 
     fun clearBody(w: WorkspaceUsage, plainTitle: (String) -> String): String =
-        tr(R.string.sandbox_usage_clear_body, workspaceTitle(w, plainTitle))
+        S.settings.sandboxUsageClearBody(chat = workspaceTitle(w, plainTitle))
 
     
     fun workspaceTitle(w: WorkspaceUsage, plainTitle: (String) -> String): String {
-        val name = w.title?.let(plainTitle)?.takeIf(String::isNotBlank) ?: tr(R.string.sandbox_usage_deleted_chat)
-        return if (w.projectId != null) "${tr(DesignR.string.chat_project_shared)} · $name" else name
+        val name = w.title?.let(plainTitle)?.takeIf(String::isNotBlank) ?: S.settings.sandboxUsageDeletedChat
+        return if (w.projectId != null) "${S.design.chatProjectShared} · $name" else name
     }
 
     
     fun usageRows(u: SandboxUsage): List<Pair<String, Long>> = listOf(
-        tr(R.string.sandbox_usage_runtime) to u.runtime,
-        tr(R.string.sandbox_usage_skills) to u.skills,
+        S.settings.sandboxUsageRuntime to u.runtime,
+        S.settings.sandboxUsageSkills to u.skills,
     )
 
-    fun total(u: SandboxUsage): String = tr(R.string.sandbox_usage_total_value, size(u.total))
+    fun total(u: SandboxUsage): String = S.settings.sandboxUsageTotalValue(size = size(u.total))
 
     
     fun size(bytes: Long): String = byteSize(bytes)
-    val ISOLATION_UNAVAILABLE: String get() = tr(DesignR.string.sandbox_isolation_unavailable)
-    val RESET_TITLE: String get() = tr(R.string.sandbox_reset_title)
-    val RESET_BODY: String get() = tr(R.string.sandbox_reset_body)
+    val ISOLATION_UNAVAILABLE: String get() = S.design.sandboxIsolationUnavailable
+    val RESET_TITLE: String get() = S.settings.sandboxResetTitle
+    val RESET_BODY: String get() = S.settings.sandboxResetBody
 
     
     fun resetSubtitle(s: SandboxStatus): String = when (s) {
-        is SandboxStatus.Installing -> tr(PlatformR.string.runtime_preparing)
-        is SandboxStatus.Broken -> tr(R.string.sandbox_broken, s.reason)
-        else -> tr(R.string.sandbox_reset_sub)
+        is SandboxStatus.Installing -> S.platform.runtimePreparing
+        is SandboxStatus.Broken -> S.settings.sandboxBroken(reason = s.reason)
+        else -> S.settings.sandboxResetSub
     }
 }
 
@@ -181,7 +180,7 @@ fun AdvancedSection(
 
     GroupCard(Modifier.padding(top = 12.dp)) {
         ListRow(
-            null, tr(R.string.sandbox_reset), SandboxCopy.resetSubtitle(status), first = true,
+            null, S.settings.sandboxReset, SandboxCopy.resetSubtitle(status), first = true,
             titleColor = EzerTheme.colors.bad,
             onClick = if (status is SandboxStatus.Installing) null else ({ confirming = true }),
             modifier = Modifier.focusHighlightTarget(SettingsFocusKey.SANDBOX_RESET),
@@ -192,18 +191,18 @@ fun AdvancedSection(
         EzerDialog(
             onDismissRequest = { clearing = null },
             title = { Text(SandboxCopy.workspaceTitle(w, plainTitle)) },
-            text = { Text(if (w.busy) tr(R.string.sandbox_usage_busy) else SandboxCopy.clearBody(w, plainTitle)) },
+            text = { Text(if (w.busy) S.settings.sandboxUsageBusy else SandboxCopy.clearBody(w, plainTitle)) },
             confirmButton = {
                 Row {
                     if (w.conversationId != null || w.projectId != null) {
-                        TextButton({ clearing = null; onOpenTerminal(w) }, Modifier.testTag("sandbox-workspace-terminal")) { Text(tr(R.string.terminal_open_action)) }
+                        TextButton({ clearing = null; onOpenTerminal(w) }, Modifier.testTag("sandbox-workspace-terminal")) { Text(S.settings.terminalOpenAction) }
                     }
                     if (!w.busy) {
                         TextButton({ clearing = null; onClearWorkspace(w) }) { Text(SandboxCopy.CLEAR, color = EzerTheme.colors.bad) }
                     }
                 }
             },
-            dismissButton = { TextButton({ clearing = null }) { Text(tr(DesignR.string.cancel)) } },
+            dismissButton = { TextButton({ clearing = null }) { Text(S.design.cancel) } },
         )
     }
     if (clearingAll) {
@@ -212,7 +211,7 @@ fun AdvancedSection(
             title = { Text(SandboxCopy.CLEAR_ALL_TITLE) },
             text = { Text(SandboxCopy.CLEAR_ALL_BODY) },
             confirmButton = { TextButton({ clearingAll = false; onClearAll() }) { Text(SandboxCopy.CLEAR, color = EzerTheme.colors.bad) } },
-            dismissButton = { TextButton({ clearingAll = false }) { Text(tr(DesignR.string.cancel)) } },
+            dismissButton = { TextButton({ clearingAll = false }) { Text(S.design.cancel) } },
         )
     }
 
@@ -221,8 +220,8 @@ fun AdvancedSection(
             onDismissRequest = { confirming = false },
             title = { Text(SandboxCopy.RESET_TITLE) },
             text = { Text(SandboxCopy.RESET_BODY) },
-            confirmButton = { TextButton({ confirming = false; onReset() }) { Text(tr(R.string.reset), color = EzerTheme.colors.bad) } },
-            dismissButton = { TextButton({ confirming = false }) { Text(tr(DesignR.string.cancel)) } },
+            confirmButton = { TextButton({ confirming = false; onReset() }) { Text(S.settings.reset, color = EzerTheme.colors.bad) } },
+            dismissButton = { TextButton({ confirming = false }) { Text(S.design.cancel) } },
         )
     }
 }
@@ -252,11 +251,11 @@ private fun UsageGroup(
         }
     }
     if (u.workspaces.isNotEmpty()) {
-        GroupLabel(tr(R.string.sandbox_usage_workspaces))
+        GroupLabel(S.settings.sandboxUsageWorkspaces)
         GroupCard {
             u.workspaces.forEachIndexed { i, w ->
                 ListRow(
-                    null, SandboxCopy.workspaceTitle(w, plainTitle), if (w.busy) tr(R.string.sandbox_usage_busy) else null, first = i == 0,
+                    null, SandboxCopy.workspaceTitle(w, plainTitle), if (w.busy) S.settings.sandboxUsageBusy else null, first = i == 0,
                     onClick = { onClear(w) },
                 ) {
                     RowValue(SandboxCopy.size(w.bytes)); RowChevron()

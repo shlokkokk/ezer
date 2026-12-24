@@ -11,13 +11,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
-import com.shlok.ezer.feature.chat.R
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -41,6 +39,8 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.AdaptiveLayout
 import com.shlok.ezer.ui.SplitHandleWidth
 import com.shlok.ezer.ui.splitNavigationWidth
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 
 @Composable
 internal fun AdaptiveChatNavigation(
@@ -56,7 +56,7 @@ internal fun AdaptiveChatNavigation(
     var requestedWidth by rememberSaveable { mutableStateOf<Float?>(null) }
     val navigationWidth = splitNavigationWidth(layout, requestedWidth)
     val density = LocalDensity.current.density
-    val resizeLabel = stringResource(R.string.screen_resize_panes)
+    val resizeLabel = S.chat.screenResizePanes
     val drag = rememberDraggableState { delta -> requestedWidth = splitNavigationWidth(layout, splitNavigationWidth(layout, requestedWidth) + delta / density) }
     val latestDrawer = rememberUpdatedState(drawerContent)
     val latestContent = rememberUpdatedState(content)

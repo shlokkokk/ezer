@@ -1,7 +1,5 @@
 package com.shlok.ezer.ui
 
-import com.shlok.ezer.design.R
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.platform.InAppLinks
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -55,7 +53,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -79,6 +76,8 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerShapes
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
 
 private val LocalReportStyle = staticCompositionLocalOf { false }
 
@@ -146,7 +145,7 @@ fun MarkdownDocument(markdown: String, streaming: Boolean = false, reportStyle: 
                 try {
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 } catch (e: ActivityNotFoundException) {
-                    context.showNotice(tr(R.string.no_app_for_link))
+                    context.showNotice(S.design.noAppForLink)
                 }
             }
         }
@@ -375,7 +374,7 @@ private fun CodeBlock(b: MdBlock.Code, style: TextStyle) {
                 } else {
                     Spacer(Modifier.weight(1f))
                 }
-                val label = stringResource(if (copied) R.string.chat_copied else R.string.chat_copy)
+                val label = (if (copied) S.design.chatCopied else S.design.chatCopy)
                 val tint = if (copied) c.ok else c.ink2
                 Row(
                     Modifier

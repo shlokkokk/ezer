@@ -10,20 +10,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import com.shlok.ezer.feature.voice.R
 import com.shlok.ezer.assistant.AssistantRole
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.voice
 
 @Composable
 fun AssistantRoleRow() {
@@ -35,22 +34,22 @@ fun AssistantRoleRow() {
     val scope = rememberCoroutineScope()
     GroupCard {
         ListRow(
-            EzerIcons.Mic, stringResource(R.string.assistant_role_title),
-            subtitle = stringResource(if (held) R.string.assistant_role_on else R.string.assistant_role_off),
+            EzerIcons.Mic, S.voice.assistantRoleTitle,
+            subtitle = (if (held) S.voice.assistantRoleOn else S.voice.assistantRoleOff),
             first = true,
             onClick = { runCatching { context.startActivity(AssistantRole.settingsIntent(context)) } },
             modifier = Modifier.testTag("assistant-role"),
-        ) { RowValue(stringResource(if (held) R.string.assistant_role_held else R.string.assistant_role_not_held)) }
+        ) { RowValue(if (held) S.voice.assistantRoleHeld else S.voice.assistantRoleNotHeld) }
         if (!held && shell == BuiltinShellStatus.Running) {
             ListRow(
-                EzerIcons.Link, stringResource(R.string.assistant_role_set_now),
+                EzerIcons.Link, S.voice.assistantRoleSetNow,
                 onClick = {
                     if (busy) return@ListRow
                     busy = true
                     scope.launch {
                         held = AssistantRole.setByShell(context)
                         busy = false
-                        if (!held) context.showNotice(tr(R.string.assistant_role_set_failed), long = true)
+                        if (!held) context.showNotice(S.voice.assistantRoleSetFailed, long = true)
                     }
                 },
                 modifier = Modifier.testTag("assistant-role-shell"),

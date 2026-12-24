@@ -1,7 +1,6 @@
 package com.shlok.ezer.cap.sandbox
 
 import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.i18n.tr
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -10,7 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
-import com.shlok.ezer.device.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.cap.sandbox.SandboxStatus
 import kotlinx.coroutines.CoroutineScope
@@ -20,6 +18,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import com.shlok.ezer.sandbox.SandboxService
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.device
 
 open class SandboxForeground : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -30,7 +30,7 @@ open class SandboxForeground : Service() {
     override fun onCreate() {
         super.onCreate()
         getSystemService(NotificationManager::class.java)
-            .createNotificationChannel(NotificationChannel(CHANNEL, tr(R.string.notif_channel_prepare), NotificationManager.IMPORTANCE_MIN))
+            .createNotificationChannel(NotificationChannel(CHANNEL, S.device.notifChannelPrepare, NotificationManager.IMPORTANCE_MIN))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -72,7 +72,7 @@ open class SandboxForeground : Service() {
 
     private fun notification(percent: Int?): Notification = Notification.Builder(this, CHANNEL)
         .setSmallIcon(DesignR.drawable.ic_notification)
-        .setContentTitle(tr(R.string.notif_preparing))
+        .setContentTitle(S.device.notifPreparing)
         .apply { if (percent != null) setProgress(100, percent, false) }
         .setOngoing(true)
         .setOnlyAlertOnce(true)

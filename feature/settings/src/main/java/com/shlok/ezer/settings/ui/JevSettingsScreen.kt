@@ -20,11 +20,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.model.decision.DecisionConfig
 import com.shlok.ezer.core.model.decision.DecisionModel
 import com.shlok.ezer.core.model.decision.DecisionProtocol
@@ -50,6 +47,9 @@ import kotlinx.serialization.json.JsonPrimitive
 import com.shlok.ezer.settings.ui.models.KeyPoolSection
 import com.shlok.ezer.settings.ui.models.choose
 import com.shlok.ezer.settings.ui.models.edit
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.settings
 
 enum class JevPreset(val endpoint: String?, val model: String?, val protocol: DecisionProtocol?) {
     Google(DecisionConfig.GOOGLE_ENDPOINT, DecisionConfig.GOOGLE_MODEL, DecisionProtocol.Google),
@@ -69,6 +69,11 @@ internal suspend fun testDecisionConnection(model: DecisionModel): Boolean {
     return result.choice == "greeting"
 }
 
+enum class JevNotice(val text: () -> String, val good: Boolean) {
+    Saved(S.settings::jevSaved, true), SaveFailed(S.settings::jevSaveFailed, false),
+    TestPassed(S.settings::jevTestSuccess, true), TestFailed(S.settings::jevTestFailed, false),
+}
+
 @Composable
 fun JevSettingsScreen(settings: DecisionSettings, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
@@ -80,7 +85,7 @@ fun JevSettingsScreen(settings: DecisionSettings, onBack: () -> Unit) {
     var savedKeys by remember(settings) { mutableStateOf(settings.explicitKeys()) }
     val rejectedKeys by settings.rejectedKeys.collectAsStateWithLifecycle(emptySet())
     var busy by remember { mutableStateOf(false) }
-    var notice by remember { mutableStateOf<Int?>(null) }
+    var notice by remember { mutableStateOf<JevNotice?>(null) }
     BackHandler(onBack = onBack)
 
     fun edit(next: DecisionConfig) {
@@ -141,9 +146,9 @@ fun JevSettingsScreen(settings: DecisionSettings, onBack: () -> Unit) {
                             savedIsGoogle = JevPreset.of(config) == JevPreset.Google,
                             storedGemini = settings.storedGeminiApiKey(),
                         )
-                        notice = R.string.jev_saved
+                        notice = JevNotice.Saved
                     } catch (e: CancellationException) { throw e }
-                    catch (_: Exception) { notice = R.string.jev_save_failed }
+                    catch (_: Exception) { notice = JevNotice.SaveFailed }
                     finally { busy = false }
                 }
             }
@@ -159,9 +164,9 @@ fun JevSettingsScreen(settings: DecisionSettings, onBack: () -> Unit) {
                         val ok = withContext(Dispatchers.IO) {
                             testDecisionConnection(settings.testModel(next, apiKey))
                         }
-                        notice = if (ok) R.string.jev_test_success else R.string.jev_test_failed
+                        notice = if (ok) JevNotice.TestPassed else JevNotice.TestFailed
                     } catch (e: CancellationException) { throw e }
-                    catch (_: Exception) { notice = R.string.jev_test_failed }
+                    catch (_: Exception) { notice = JevNotice.TestFailed }
                     finally { busy = false }
                 }
             }
@@ -175,7 +180,7 @@ fun JevSettingsScreen(settings: DecisionSettings, onBack: () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun JevSettingsContent(
-    config: DecisionConfig, apiKey: String, preset: JevPreset, busy: Boolean, notice: Int?,
+    config: DecisionConfig, apiKey: String, preset: JevPreset, busy: Boolean, notice: JevNotice?,
     canSave: Boolean = DecisionSettings.valid(config, apiKey) && !DecisionConfig.isAiPlatformEndpoint(config.endpoint),
     canTest: Boolean = DecisionSettings.valid(config.copy(enabled = true), apiKey) && !DecisionConfig.isAiPlatformEndpoint(config.endpoint),
     aiPlatformUnsupported: Boolean = DecisionConfig.isAiPlatformEndpoint(config.endpoint),
@@ -187,13 +192,13 @@ fun JevSettingsContent(
     onReactivate: () -> Unit = {},
 ) {
     var showKey by remember { mutableStateOf(false) }
-    PageScaffold(stringResource(R.string.jev_title), onBack, Modifier.imePadding()) {
-        GroupCard(note = stringResource(R.string.jev_privacy)) {
-            ListRow(EzerIcons.Route, stringResource(R.string.jev_enabled), first = true) {
+    PageScaffold(S.settings.jevTitle, onBack, Modifier.imePadding()) {
+        GroupCard(note = S.settings.jevPrivacy) {
+            ListRow(EzerIcons.Route, S.settings.jevEnabled, first = true) {
                 EzerSwitch(config.enabled, { onConfig(config.copy(enabled = it)) }, Modifier.testTag("jev-enabled"), enabled = !busy)
             }
         }
-        GroupLabel(stringResource(R.string.jev_provider))
+        GroupLabel(S.settings.jevProvider)
         FlowRow(Modifier.fillMaxWidth().padding(bottom = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             JevPreset.entries.forEach { p ->
@@ -201,26 +206,26 @@ fun JevSettingsContent(
                     JevPreset.Google -> "Google"
                     JevPreset.TypeSafe -> "TypeSafe"
                     JevPreset.OpenRouter -> "OpenRouter"
-                    JevPreset.Custom -> stringResource(R.string.preset_custom)
+                    JevPreset.Custom -> S.settings.presetCustom
                 }
                 SelectChip(label, preset == p, { if (!busy) onPreset(p) }, Modifier.testTag("jev-preset-${p.name}"))
             }
         }
-        val endpointNote = if (config.protocol == DecisionProtocol.Google) R.string.jev_google_endpoint_note else R.string.jev_endpoint_note
-        GroupCard(note = stringResource(endpointNote)) {
-            InputRow(stringResource(R.string.jev_endpoint), config.endpoint, { if (!busy) onConfig(config.copy(endpoint = it)) },
+        val endpointNote = if (config.protocol == DecisionProtocol.Google) S.settings.jevGoogleEndpointNote else S.settings.jevEndpointNote
+        GroupCard(note = endpointNote) {
+            InputRow(S.settings.jevEndpoint, config.endpoint, { if (!busy) onConfig(config.copy(endpoint = it)) },
                 DecisionConfig.GOOGLE_ENDPOINT, first = true, keyboard = KeyboardType.Uri, modifier = Modifier.testTag("jev-endpoint"))
-            InputRow(stringResource(R.string.jev_model), config.model, { if (!busy) onConfig(config.copy(model = it)) },
+            InputRow(S.settings.jevModel, config.model, { if (!busy) onConfig(config.copy(model = it)) },
                 DecisionConfig.GOOGLE_MODEL, modifier = Modifier.testTag("jev-model"))
-            InputRow("API Key", apiKey, { if (!busy) onKey(it) }, stringResource(R.string.model_key_hint),
+            InputRow("API Key", apiKey, { if (!busy) onKey(it) }, S.settings.modelKeyHint,
                 keyboard = KeyboardType.Password, secret = !showKey, modifier = Modifier.testTag("jev-key")) {
-                TextButton({ showKey = !showKey }) { Text(stringResource(if (showKey) DesignR.string.hide else DesignR.string.show)) }
+                TextButton({ showKey = !showKey }) { Text(if (showKey) S.design.hide else S.design.show) }
             }
         }
-        DetailNote("", stringResource(R.string.jev_details), Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
+        DetailNote("", S.settings.jevDetails, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
         if (!canSave) {
             FooterNote(
-                stringResource(if (aiPlatformUnsupported) R.string.jev_aiplatform_unsupported else R.string.jev_invalid),
+                if (aiPlatformUnsupported) S.settings.jevAiplatformUnsupported else S.settings.jevInvalid,
                 Modifier.testTag("jev-invalid"),
                 color = EzerTheme.colors.warn,
             )
@@ -229,14 +234,14 @@ fun JevSettingsContent(
             KeyPoolSection(keys, showKey, onToggleShow = { showKey = !showKey }, onRemove = null, onAdd = null,
                 rejected = rejectedKeys, onReactivate = onReactivate)
         }
-        FooterNote(stringResource(R.string.jev_apply_note))
-        EzerButton(stringResource(DesignR.string.save), onSave, Modifier.fillMaxWidth().testTag("jev-save"), enabled = canSave && !busy)
+        FooterNote(S.settings.jevApplyNote)
+        EzerButton(S.design.save, onSave, Modifier.fillMaxWidth().testTag("jev-save"), enabled = canSave && !busy)
         Spacer(Modifier.height(10.dp))
-        EzerButton(stringResource(R.string.jev_test), onTest,
+        EzerButton(S.settings.jevTest, onTest,
             Modifier.fillMaxWidth().testTag("jev-test"), kind = ButtonKind.Secondary, enabled = canTest && !busy)
         Spacer(Modifier.height(10.dp))
-        FooterNote(stringResource(R.string.jev_test_note))
-        notice?.let { FooterNote(stringResource(it), Modifier.testTag("jev-result"),
-            color = if (it == R.string.jev_test_failed || it == R.string.jev_save_failed) EzerTheme.colors.warn else EzerTheme.colors.ok) }
+        FooterNote(S.settings.jevTestNote)
+        notice?.let { FooterNote(it.text(), Modifier.testTag("jev-result"),
+            color = if (it.good) EzerTheme.colors.ok else EzerTheme.colors.warn) }
     }
 }

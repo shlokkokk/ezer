@@ -9,7 +9,7 @@ import com.shlok.ezer.core.run.ChannelPeer
 interface ChannelRuntime {
     val channel: Channel
     
-    val titleRes: Int
+    val title: String
     
     val service: Class<out Service>
     

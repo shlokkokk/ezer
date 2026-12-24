@@ -7,18 +7,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import com.shlok.ezer.data.R
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.usage.AllowanceMoney
 import com.shlok.ezer.core.model.usage.AllowanceSource
 import com.shlok.ezer.core.model.usage.ProviderAllowance
 import com.shlok.ezer.core.model.usage.ProviderAllowanceClient
 import com.shlok.ezer.core.model.usage.ResetPeriod
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.uiLocale
 import java.text.NumberFormat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
 
 private val allowanceClient by lazy { ProviderAllowanceClient(ProviderStore.modelHttp) }
 
@@ -55,17 +55,17 @@ fun rememberAllowanceQuery(
 }
 
 fun allowanceText(value: ProviderAllowance): String = when (value) {
-    is ProviderAllowance.Balance -> tr(R.string.usage_allowance_balance, value.amounts.joinToString(" · ", transform = ::formatAmount))
+    is ProviderAllowance.Balance -> S.data.usageAllowanceBalance(amounts = value.amounts.joinToString(" · ", transform = ::formatAmount))
     is ProviderAllowance.KeyLimit -> {
         val remaining = value.remaining
-        if (remaining == null) tr(R.string.usage_allowance_no_key_limit) else {
+        if (remaining == null) S.data.usageAllowanceNoKeyLimit else {
             val reset = when (value.reset) {
-                ResetPeriod.Daily -> tr(R.string.usage_allowance_reset_daily)
-                ResetPeriod.Weekly -> tr(R.string.usage_allowance_reset_weekly)
-                ResetPeriod.Monthly -> tr(R.string.usage_allowance_reset_monthly)
+                ResetPeriod.Daily -> S.data.usageAllowanceResetDaily
+                ResetPeriod.Weekly -> S.data.usageAllowanceResetWeekly
+                ResetPeriod.Monthly -> S.data.usageAllowanceResetMonthly
                 null -> null
             }
-            listOfNotNull(tr(R.string.usage_allowance_key_limit, formatAmount(remaining)), reset).joinToString(" · ")
+            listOfNotNull(S.data.usageAllowanceKeyLimit(amount = formatAmount(remaining)), reset).joinToString(" · ")
         }
     }
 }

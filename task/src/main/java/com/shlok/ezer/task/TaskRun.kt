@@ -5,7 +5,6 @@ import android.graphics.Bitmap
 import android.os.IBinder
 import android.os.SystemClock
 import android.util.Log
-import com.shlok.ezer.task.R
 import com.shlok.ezer.contracts.BrowserLoanAccess
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.cap.phone.display.AgentDisplay
@@ -45,7 +44,6 @@ import com.shlok.ezer.core.run.RunInbox
 import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.model.usage.PriceBook
 import com.shlok.ezer.core.model.usage.RunUsageTally
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.contracts.TaskMemoryAccess
 import com.shlok.ezer.record.RunHandle
 import com.shlok.ezer.knowledge.FileRouteStore
@@ -69,6 +67,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
 
 internal fun restorePipSound(takeover: Takeover?, restorePhone: () -> Unit) {
     if (takeover?.unmute() != true) restorePhone()
@@ -491,7 +491,7 @@ class TaskRun(
     
     private fun withRetestHint(end: TaskState): TaskState {
         if (end !is TaskState.Failed || env.modelFactory !== TaskEnvironment.defaultModelFactory) return end
-        return RetestHint.apply(end, modelSnapshot?.retestProvider) { tr(R.string.fail_model_untested, it) }
+        return RetestHint.apply(end, modelSnapshot?.retestProvider) { S.taskEngine.failModelUntested(model = it) }
     }
 
     
@@ -593,13 +593,13 @@ class TaskRun(
             }.getOrDefault(null to null)
         }
         val snapshot = env.modelSnapshot(service, session, choice, effort).also { modelSnapshot = it }
-        val m = assembleModels(snapshot) ?: return TaskState.Failed(tr(R.string.fail_no_main_model), FailKind.Environment)
+        val m = assembleModels(snapshot) ?: return TaskState.Failed(S.taskEngine.failNoMainModel, FailKind.Environment)
         val ph = assemblePhone(a)
         val taskGate = assembleGate(ph)
         val rec = assembleRecord(a)
         val mem = assembleMemory(m, ph)
         val web = assembleWeb(a, ph)
-        if (conditionCheck && web == null) return TaskState.Failed(tr(R.string.fail_no_web), FailKind.Environment)
+        if (conditionCheck && web == null) return TaskState.Failed(S.taskEngine.failNoWeb, FailKind.Environment)
         lendPage(a, m, ph, web)
         val pr = assemblePrompt(a, priorTurns)
         val t = assembleTools(a, m, ph, mem, rec, pr, web)
@@ -646,7 +646,7 @@ class TaskRun(
         if (!TaskService.loopMayPublish(state)) return
         val shown = when {
             state is TaskState.Running && manualControl.state.value in setOf(com.shlok.ezer.core.run.ManualControl.State.Requesting, com.shlok.ezer.core.run.ManualControl.State.Manual) ->
-                TaskState.Held(TaskGate.paused(tr(R.string.gate_user_on_page)))
+                TaskState.Held(TaskGate.paused(S.taskEngine.gateUserOnPage))
             state is TaskState.Running && gate?.movedAwayPending == true -> TaskState.Held(TaskGate.paused(TaskGate.MOVED_AWAY))
             state is TaskState.Running && gate?.userOnPagePending == true -> TaskState.Held(TaskGate.paused(TaskGate.USER_ON_PAGE))
             else -> state
@@ -667,11 +667,11 @@ class TaskRun(
         const val WEB_FRAME_MS = 500L
         const val SHELL_WAIT_MS = 15_000L
         const val DISPLAY_RETRY_MS = 1_000L
-        val WAITING_DISPLAY: String get() = tr(R.string.task_waiting_display)
+        val WAITING_DISPLAY: String get() = S.taskEngine.waitingDisplay
         const val A11Y_WAIT_MS = 5_000L
-        val NO_PHONE_HELPER: String get() = tr(R.string.task_no_phone_helper)
-        val NO_PHONE_HELPER_USB: String get() = tr(R.string.task_no_phone_helper_usb)
-        val NO_PHONE_HELPER_SHIZUKU: String get() = tr(R.string.task_no_phone_helper_shizuku)
+        val NO_PHONE_HELPER: String get() = S.taskEngine.noPhoneHelper
+        val NO_PHONE_HELPER_USB: String get() = S.taskEngine.noPhoneHelperUsb
+        val NO_PHONE_HELPER_SHIZUKU: String get() = S.taskEngine.noPhoneHelperShizuku
         const val TAG = "EzerTask"
     }
 }

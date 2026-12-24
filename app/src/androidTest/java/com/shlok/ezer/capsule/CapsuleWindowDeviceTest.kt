@@ -1,6 +1,5 @@
 package com.shlok.ezer.capsule
 
-import com.shlok.ezer.design.R as DesignR
 import android.app.UiAutomation
 import android.content.Context
 import android.graphics.Bitmap
@@ -11,12 +10,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.EnglishUi
 import com.shlok.ezer.EzerApp
-import com.shlok.ezer.feature.capsule.R as CapsuleR
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport.pollUntil
 import com.shlok.ezer.cap.phone.a11y.GestureTapTestActivity
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
-import com.shlok.ezer.i18n.tr
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -26,6 +23,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import kotlin.math.abs
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.capsule
+import com.shlok.ezer.strings.design
 
 @RunWith(AndroidJUnit4::class)
 class CapsuleWindowDeviceTest {
@@ -52,7 +52,7 @@ class CapsuleWindowDeviceTest {
             Thread.sleep(3_500)
             val baseline = screenshot()
 
-            openCardFromArc(service, tr(DesignR.string.recommendations_title))
+            openCardFromArc(service, S.design.recommendationsTitle)
             val opened = pollUntil(5_000) { changedFraction(baseline, screenshot()).takeIf { it > 0.002f } }
             assertNotNull("card did not visibly change the page", opened)
 
@@ -91,7 +91,7 @@ class CapsuleWindowDeviceTest {
             DeviceSupport.startTestActivity(Display.DEFAULT_DISPLAY, GestureTapTestActivity::class.java)
             assertNotNull("test page did not open", pollUntil(5_000) { findText(service, "taps:0") })
             assertNotNull("idle capsule did not appear", pollUntil(15_000) { find(service, CapsuleCopy.IDLE) })
-            openCardFromArc(service, tr(CapsuleR.string.capsule_arc_ask_screen))
+            openCardFromArc(service, S.capsule.arcAskScreen)
 
             val screen = windowBounds(service) { it.text?.toString() == "taps:0" } ?: error("test page window not found")
             val card = pollUntil(5_000) { windowBounds(service) { it.contentDescription?.toString() == CardCopy.COLLAPSE } }
@@ -120,7 +120,7 @@ class CapsuleWindowDeviceTest {
         val oldHideAtEdge = flags.capsuleHideAtEdge()
         val oldOpacity = flags.capsuleIdleOpacity()
         val power = app.getSystemService(Context.POWER_SERVICE) as PowerManager
-        val revealLabel = tr(CapsuleR.string.capsule_edge_reveal)
+        val revealLabel = S.capsule.edgeReveal
         fun readTuckState(): Pair<Boolean, Float> {
             var hidden = false
             var currentAlpha = 1f

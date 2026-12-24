@@ -11,10 +11,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.chat.R
 import com.shlok.ezer.i18n.callTime
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 
 @Composable
 internal fun TimeMarkLine(ms: Long, key: String) {
@@ -28,7 +29,7 @@ internal fun TimeMarkLine(ms: Long, key: String) {
 
 internal fun chatTime(context: Context, ms: Long): String =
     if (!DateUtils.isToday(ms) && DateUtils.isToday(ms + DateUtils.DAY_IN_MILLIS)) {
-        context.getString(R.string.chat_time_yesterday, DateUtils.formatDateTime(context, ms, DateUtils.FORMAT_SHOW_TIME))
+        S.chat.timeYesterday(time = DateUtils.formatDateTime(context, ms, DateUtils.FORMAT_SHOW_TIME))
     } else {
         callTime(context, ms)
     }

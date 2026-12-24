@@ -6,11 +6,11 @@
 - **Project:** `Ezer` (IT Diploma Final Year Project by Shlok Shah, GitHub: `shlokkokk`)
 - **Package / App ID:** `com.shlok.ezer`
 - **Core Concept:** 100% pure-software Android AI automation agent that runs multi-step app and web tasks on a hidden background `VirtualDisplay` (so the user keeps using their phone normally), combining Accessibility UI-Tree + on-device OCR + Vision, Bring Your Own Model (BYOM) with zero central server, Desktop-to-Phone MCP Bridge, and switchable Ask vs. Autonomous safety gates.
-- **Key Features Planned:** User-customizable AI name (default `Ezer`) + Siri-style wake-word (`"Hey Ezer"` / `"Hey [Name]"`), full UI/UX & Settings overhaul, extensible English-first i18n (`values/strings.xml`), and clean modular Kotlin/Compose architecture.
+- **Key Features Planned:** User-customizable AI name (default `Ezer`) + Siri-style wake-word (`"Hey Ezer"` / `"Hey [Name]"`), full UI/UX & Settings overhaul, extensible English-first i18n (`strings/en.yaml` in each module), and clean modular Kotlin/Compose architecture.
 
 ## 2. Hard Rules (Every Agent Must Follow)
 1. **Zero Old Branding Before Push:** Do NOT push to GitHub until all old branding/package/resource traces are completely removed.
-2. **English-First, Extensible i18n:** Remove all Chinese comments, KDoc, logs, and hardcoded UI strings. Keep all UI text in `app/src/main/res/values/strings.xml` so future language packs drop in cleanly. English is the only shipped language for now: if a check expects other languages, fix the check, never restore old translations.
+2. **English-First, Extensible i18n:** Remove all Chinese comments, KDoc, logs, and hardcoded UI strings. Keep all UI text in `strings/en.yaml` of the module that shows it (see UI language in `docs/dev/ui.md`) so future language packs drop in cleanly. English is the only shipped language for now: if a check expects other languages, fix the check, never restore old translations.
 3. **Architecture Boundaries:**
    - `:core` must remain **pure JVM Kotlin** (zero Android framework imports).
    - `:app` uses Kotlin + Jetpack Compose (Material 3) + `ViewModel`/`StateFlow`.

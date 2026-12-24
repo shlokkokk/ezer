@@ -1,10 +1,6 @@
 package com.shlok.ezer.capsule
 
-import com.shlok.ezer.feature.capsule.R
-import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.cap.web.KeptPage
-import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.i18n.trPlural
 import com.shlok.ezer.task.ConfirmationCopy
 import com.shlok.ezer.i18n.TaskStatusCopy
 import com.shlok.ezer.core.agent.RunProgress
@@ -14,6 +10,9 @@ import com.shlok.ezer.task.SteerNote
 import com.shlok.ezer.chat.Exchange
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.capsule
+import com.shlok.ezer.strings.platform
 
 enum class CapsuleMode {
     Off, DuringTasks, Always;
@@ -236,12 +235,12 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
         val text = when {
             line.kind == CapsuleKind.HandedOver -> {
                 val behind = spot(top)?.second ?: described.count { it.first !== top && it.second.kind == CapsuleKind.NeedTakeover }
-                detail = if (behind > 0) trPlural(R.plurals.capsule_behind, behind)
-                    else listOfNotNull(line.reason, tr(R.string.capsule_then_tap_right)).joinToString(" · ")
+                detail = if (behind > 0) S.capsule.behind(behind = behind)
+                    else listOfNotNull(line.reason, S.capsule.thenTapRight).joinToString(" · ")
                 line.text
             }
-            count >= 2 && needCount > 0 -> tr(R.string.capsule_need_of_total, needCount, count)
-            count >= 2 -> tr(R.string.capsule_of_total, line.text, count)
+            count >= 2 && needCount > 0 -> S.capsule.needOfTotal(waiting = needCount, total = count)
+            count >= 2 -> S.capsule.ofTotal(state = line.text, total = count)
             else -> line.text
         }
         val pill = line.kind.needsYou && described.any { (r, l) -> l.kind.needsYou && r.mark() !in seen }
@@ -259,9 +258,9 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
     }
 
     private fun endedLine(s: TaskState): Pair<CapsuleKind, String> = when (s) {
-        is TaskState.Succeeded -> CapsuleKind.Done to tr(R.string.capsule_done_tap)
-        is TaskState.Failed -> CapsuleKind.Failed to tr(R.string.capsule_failed_tap)
-        else -> CapsuleKind.Cancelled to tr(R.string.capsule_stopped)
+        is TaskState.Succeeded -> CapsuleKind.Done to S.capsule.doneTap
+        is TaskState.Failed -> CapsuleKind.Failed to S.capsule.failedTap
+        else -> CapsuleKind.Cancelled to S.capsule.stopped
     }
 
     
@@ -346,14 +345,14 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
             Takeover.Stage.HandedOver -> Line(CapsuleKind.HandedOver, HANDED_OVER, reasonLabel(s.reason))
             Takeover.Stage.Waiting -> Line(
                 CapsuleKind.NeedTakeover,
-                tr(R.string.capsule_needs_you, reasonLabel(s.reason) ?: oneLine(s.message).ifEmpty { tr(R.string.capsule_handle_it) }),
+                S.capsule.needsYou(reason = reasonLabel(s.reason) ?: oneLine(s.message).ifEmpty { S.capsule.handleIt }),
             )
             Takeover.Stage.None -> Line(CapsuleKind.Running, CONTINUING)
         }
-        is TaskState.WaitingConfirmation -> Line(CapsuleKind.NeedConfirm, tr(R.string.capsule_needs_ok, ConfirmationCopy.actionLabel(s.request.action)))
-        is TaskState.WaitingInput -> Line(CapsuleKind.NeedAnswer, tr(R.string.capsule_asks, oneLine(s.prompt)))
-        is TaskState.Held -> if (s.reason.needsYou) Line(CapsuleKind.NeedStep, tr(R.string.capsule_needs_you, oneLine(s.reason.why).ifEmpty { tr(R.string.capsule_handle_it) }))
-        else Line(CapsuleKind.Held, oneLine(s.reason.why).let { if (it.isEmpty()) tr(R.string.capsule_hold) else tr(R.string.capsule_hold_why, it) })
+        is TaskState.WaitingConfirmation -> Line(CapsuleKind.NeedConfirm, S.capsule.needsOk(action = ConfirmationCopy.actionLabel(s.request.action)))
+        is TaskState.WaitingInput -> Line(CapsuleKind.NeedAnswer, S.capsule.asks(question = oneLine(s.prompt)))
+        is TaskState.Held -> if (s.reason.needsYou) Line(CapsuleKind.NeedStep, S.capsule.needsYou(reason = oneLine(s.reason.why).ifEmpty { S.capsule.handleIt }))
+        else Line(CapsuleKind.Held, oneLine(s.reason.why).let { if (it.isEmpty()) S.capsule.hold else S.capsule.holdWhy(reason = it) })
         is TaskState.Running -> Line(CapsuleKind.Running, runningText(s))
         else -> Line(CapsuleKind.Running, THINKING)
     }
@@ -366,11 +365,11 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
         const val LINGER_MS = 10_000L
         
         const val UNSEEN_KEEP = 1
-        val HANDED_OVER: String get() = tr(R.string.capsule_you_handle)
-        val THINKING: String get() = tr(R.string.capsule_thinking)
-        val PREPARING: String get() = tr(PlatformR.string.runtime_preparing)
-        val CONTINUING: String get() = tr(R.string.capsule_continuing)
-        val KEPT: String get() = tr(R.string.kept_capsule)
+        val HANDED_OVER: String get() = S.capsule.youHandle
+        val THINKING: String get() = S.capsule.thinking
+        val PREPARING: String get() = S.platform.runtimePreparing
+        val CONTINUING: String get() = S.capsule.continuing
+        val KEPT: String get() = S.capsule.keptCapsule
 
         
         fun runningText(s: TaskState.Running): String {
@@ -381,10 +380,10 @@ class CapsuleModel(private val reasonLabel: (String) -> String? = { null }) {
         }
 
         fun progressText(p: RunProgress): String = when (p) {
-            is RunProgress.Replay -> tr(R.string.capsule_replay, p.step, p.total)
-            is RunProgress.Batch -> trPlural(R.plurals.capsule_batch, p.steps)
+            is RunProgress.Replay -> S.capsule.replay(step = p.step, total = p.total)
+            is RunProgress.Batch -> S.capsule.batch(steps = p.steps)
             is RunProgress.Task -> TaskStatusCopy.progress(p)
-            is RunProgress.WaitingForApp -> tr(PlatformR.string.progress_waiting_app, p.app)
+            is RunProgress.WaitingForApp -> S.platform.progressWaitingApp(app = p.app)
         }
 
         

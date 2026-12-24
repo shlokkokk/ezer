@@ -1,8 +1,5 @@
 package com.shlok.ezer.chat
 
-import com.shlok.ezer.data.R
-import com.shlok.ezer.platform.R as PlatformR
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.uiLocale
 import com.shlok.ezer.i18n.ConfirmationUiCopy
 import com.shlok.ezer.i18n.TaskUiCopy
@@ -17,6 +14,9 @@ import com.shlok.ezer.core.agent.DeskTurn
 import com.shlok.ezer.contracts.SteerNote
 import com.shlok.ezer.contracts.SteerState
 import com.shlok.ezer.i18n.TaskStatusCopy
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
+import com.shlok.ezer.strings.platform
 
 object ChatReduce {
     fun TaskState.active() = when (this) {
@@ -94,7 +94,7 @@ object ChatReduce {
 
     
     
-    internal fun failedLabel(a: RunEvent.Activity) = TaskUiCopy.declinedLabel(a.effect) ?: tr(PlatformR.string.step_failed)
+    internal fun failedLabel(a: RunEvent.Activity) = TaskUiCopy.declinedLabel(a.effect) ?: S.platform.stepFailed
 
     fun rows(ex: Exchange, toolLabel: (String) -> String, appLabel: (String) -> String): List<StepRow> {
         val out = mutableListOf<StepRow>()
@@ -107,7 +107,7 @@ object ChatReduce {
             } else if (a.kind == "observe") {
                 if (where == null && !a.failed) continue
                 val text = if (where == null) toolLabel(a.label)
-                    else a.title?.takeIf(String::isNotBlank)?.let { tr(R.string.step_viewed_part, where, it) } ?: tr(R.string.step_viewed, where)
+                    else a.title?.takeIf(String::isNotBlank)?.let { S.data.stepViewedPart(place = where, part = it) } ?: S.data.stepViewed(place = where)
                 val subtitle = if (a.failed) failedLabel(a) else ""
                 val last = out.lastOrNull()
                 if (last?.title != text || last.subtitle != subtitle) out += StepRow(a.step, text, subtitle, StepState.Ok)

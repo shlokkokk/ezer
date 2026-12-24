@@ -14,13 +14,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.device.R
 import com.shlok.ezer.cap.phone.a11y.OverlayPlacement
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.cap.phone.a11y.overlayThemeWrapper
 import kotlin.math.roundToInt
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.device
 
 /** The setup hint follows the user-started navigation and never handles touches. */
 internal class PhoneSetupProgress(service: ScreenAccessibility) {
@@ -44,7 +44,7 @@ internal class PhoneSetupProgress(service: ScreenAccessibility) {
                         CircularProgressIndicator(Modifier.size(14.dp), color = colors.primary, strokeWidth = 2.dp)
                     }
                     Text(
-                        stringResource(if (waiting.value) R.string.phone_setup_confirm_prompt else R.string.phone_setup_ezer_working),
+                        if (waiting.value) S.device.phoneSetupConfirmPrompt else S.device.phoneSetupEzerWorking,
                         color = colors.onSurface,
                         style = MaterialTheme.typography.labelMedium,
                     )

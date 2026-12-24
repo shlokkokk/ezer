@@ -1,8 +1,6 @@
 package com.shlok.ezer.telegram
 
-import com.shlok.ezer.design.R as DesignR
 import android.content.Context
-import com.shlok.ezer.feature.channels.R
 import com.shlok.ezer.channel.ChannelLinkRuntime
 import com.shlok.ezer.core.cap.telegram.TelegramAccount
 import com.shlok.ezer.core.cap.telegram.TelegramApi
@@ -12,7 +10,6 @@ import com.shlok.ezer.core.cap.telegram.isRevokedToken
 import com.shlok.ezer.core.run.ChannelPairing
 import com.shlok.ezer.core.net.NetProxy
 import com.shlok.ezer.core.run.ChannelPeer
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.task.TaskService
 import kotlinx.coroutines.CancellationException
@@ -22,6 +19,9 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.channels
 
 /**
  * Single-account, private-DM Telegram bot runtime. Foreground keep-alive runs in [TelegramService];
@@ -45,13 +45,13 @@ class TelegramRuntime(
         api,
         activeAsk = ::activeAsk,
         imageFiles = androidTelegramImages(context, api) { AttachmentRules.MAX_BYTES },
-        imageFailureText = { tr(R.string.telegram_image_receive_failed) },
+        imageFailureText = { S.channels.telegramImageReceiveFailed },
         reportImageFailure = ::reportNotice,
     )
 
     override val service = TelegramService::class.java
     override val remoteUnlock = true
-    override val titleRes = DesignR.string.telegram_title
+    override val title get() = S.design.telegramTitle
     override fun canUnlock(peer: ChannelPeer) = store.canUnlock(peer)
     override val groups get() = store.groups
     fun acknowledge(messageId: String) = store.acknowledge(messageId)

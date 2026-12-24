@@ -1,7 +1,7 @@
 package com.shlok.ezer.voice
 
 import com.shlok.ezer.core.model.ListedModel
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderConfig
 import org.junit.Assert.assertEquals
@@ -12,7 +12,7 @@ import org.junit.Rule
 import org.junit.Test
 
 class SpeechOptionsTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private val openAi = Provider(
         "p1", "OpenAI", ProviderConfig.Kind.OpenAiCompat, "https://api.openai.com/v1",

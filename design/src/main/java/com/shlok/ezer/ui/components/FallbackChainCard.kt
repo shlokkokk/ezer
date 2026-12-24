@@ -42,7 +42,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
@@ -52,13 +51,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.design.R
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerMotion
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
 
 data class FallbackChainItem(val name: String, val detail: String = "", val missing: Boolean = false)
 
@@ -138,7 +138,7 @@ fun FallbackChainCard(
                                 .padding(horizontal = 7.dp, vertical = 2.dp),
                         ) {
                             Text(
-                                stringResource(R.string.model_fallback_active_count, fallbacks.size),
+                                S.design.modelFallbackActiveCount(count = fallbacks.size),
                                 style = EzerType.Micro.copy(fontWeight = FontWeight.SemiBold),
                                 color = c.accent,
                                 maxLines = 1,
@@ -147,12 +147,12 @@ fun FallbackChainCard(
                     }
                 }
                 val previewText = when {
-                    expanded -> stringResource(R.string.model_fallback_collapse_hint)
+                    expanded -> S.design.modelFallbackCollapseHint
                     hasAny -> {
-                        val head = primary?.name?.substringAfterLast('/') ?: stringResource(R.string.model_fallback_primary_badge)
+                        val head = primary?.name?.substringAfterLast('/') ?: S.design.modelFallbackPrimaryBadge
                         (listOf(head) + fallbacks.map { it.name.substringAfterLast('/') }).joinToString(" ➔ ")
                     }
-                    else -> stringResource(R.string.model_fallback_empty_preview)
+                    else -> S.design.modelFallbackEmptyPreview
                 }
                 Text(
                     previewText,
@@ -175,7 +175,7 @@ fun FallbackChainCard(
             ) {
                 Icon(
                     EzerIcons.Chevron,
-                    contentDescription = stringResource(if (expanded) R.string.collapse else R.string.expand),
+                    contentDescription = (if (expanded) S.design.collapse else S.design.expand),
                     tint = pillTint,
                     modifier = Modifier
                         .size(13.dp)
@@ -201,7 +201,7 @@ fun FallbackChainCard(
                 if (primary != null) {
                     ChainRow(
                         number = 1,
-                        badge = stringResource(R.string.model_fallback_primary_badge),
+                        badge = S.design.modelFallbackPrimaryBadge,
                         badgeAccent = true,
                         item = primary,
                         Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
@@ -212,9 +212,9 @@ fun FallbackChainCard(
                     Hairline(start = 14.dp)
                     val canUp = slot > 0
                     val canDown = slot < fallbacks.lastIndex
-                    val moveUp = stringResource(R.string.model_fallback_move_up)
-                    val moveDown = stringResource(R.string.model_fallback_move_down)
-                    val remove = stringResource(R.string.model_fallback_remove_desc)
+                    val moveUp = S.design.modelFallbackMoveUp
+                    val moveDown = S.design.modelFallbackMoveDown
+                    val remove = S.design.modelFallbackRemoveDesc
                     Row(
                         Modifier
                             .fillMaxWidth()
@@ -233,7 +233,7 @@ fun FallbackChainCard(
                     ) {
                         ChainRow(
                             number = slot + 2,
-                            badge = stringResource(R.string.model_fallback_backup_badge, slot + 1),
+                            badge = S.design.modelFallbackBackupBadge(position = slot + 1),
                             badgeAccent = false,
                             item = item,
                             Modifier.weight(1f).padding(vertical = 7.dp),
@@ -241,11 +241,11 @@ fun FallbackChainCard(
                         Row {
                             if (fallbacks.size > 1) {
                                 ChainIconButton(
-                                    EzerIcons.Up, stringResource(R.string.model_fallback_move_up_desc, slot + 1), canUp,
+                                    EzerIcons.Up, S.design.modelFallbackMoveUpDesc(position = slot + 1), canUp,
                                     Modifier.testTag("$tagPrefix-$slot-up"),
                                 ) { onMove(slot, slot - 1) }
                                 ChainIconButton(
-                                    EzerIcons.Down, stringResource(R.string.model_fallback_move_down_desc, slot + 1), canDown,
+                                    EzerIcons.Down, S.design.modelFallbackMoveDownDesc(position = slot + 1), canDown,
                                     Modifier.testTag("$tagPrefix-$slot-down"),
                                 ) { onMove(slot, slot + 1) }
                             }
@@ -276,8 +276,8 @@ fun FallbackChainCard(
                             Icon(EzerIcons.Plus, contentDescription = null, tint = c.accent, modifier = Modifier.size(15.dp))
                         }
                         Text(
-                            if (fallbacks.isEmpty()) stringResource(R.string.model_fallback_add_first)
-                            else stringResource(R.string.model_fallback_add_another, fallbacks.size + 1, max),
+                            if (fallbacks.isEmpty()) S.design.modelFallbackAddFirst
+                            else S.design.modelFallbackAddAnother(next = fallbacks.size + 1, most = max),
                             style = EzerType.BodyStrong,
                             color = c.accent,
                             maxLines = 1,
@@ -293,18 +293,18 @@ fun FallbackChainCard(
     if (pendingRemoveSlot != null && pendingRemoveSlot in fallbacks.indices) {
         EzerDialog(
             onDismissRequest = { removingSlot = null },
-            title = { Text(stringResource(R.string.model_fallback_remove_title)) },
+            title = { Text(S.design.modelFallbackRemoveTitle) },
             text = { Text(removeBody(fallbacks[pendingRemoveSlot].name)) },
             confirmButton = {
                 TextButton(onClick = {
                     removingSlot = null
                     onRemove(pendingRemoveSlot)
                 }) {
-                    Text(stringResource(R.string.model_fallback_remove_confirm), color = c.bad)
+                    Text(S.design.modelFallbackRemoveConfirm, color = c.bad)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { removingSlot = null }) { Text(stringResource(R.string.cancel)) }
+                TextButton(onClick = { removingSlot = null }) { Text(S.design.cancel) }
             },
         )
     }

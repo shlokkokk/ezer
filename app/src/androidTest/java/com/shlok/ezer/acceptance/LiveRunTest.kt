@@ -1,6 +1,5 @@
 package com.shlok.ezer.acceptance
 
-import com.shlok.ezer.design.R as DesignR
 import android.app.UiAutomation
 import android.content.Context
 import android.graphics.Bitmap
@@ -20,8 +19,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.DeviceTaskState
 import com.shlok.ezer.EzerApp
-import com.shlok.ezer.feature.chat.R as ChatR
-import com.shlok.ezer.task.R as TaskR
 import com.shlok.ezer.capsule.PageAskModel
 import com.shlok.ezer.capsule.PageConversations
 import com.shlok.ezer.browser.UserBrowser
@@ -52,7 +49,6 @@ import com.shlok.ezer.task.TaskRun
 import com.shlok.ezer.task.TaskService
 import com.shlok.ezer.task.testTasks
 import com.shlok.ezer.ui.MainActivity
-import com.shlok.ezer.ui.appString
 import com.shlok.ezer.ui.awaitOne
 import com.shlok.ezer.ui.typeAndSend
 import java.io.File
@@ -65,6 +61,10 @@ import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.taskEngine
+import com.shlok.ezer.strings.chat
 
 @RunWith(AndroidJUnit4::class)
 class LiveRunTest {
@@ -385,7 +385,7 @@ class LiveRunTest {
         kotlinx.coroutines.runBlocking { kotlinx.coroutines.withTimeoutOrNull(5_000) { keeper.frames().filterNotNull().first() } }?.let { bmp ->
             File(dir, "kept-frame.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         }
-        val notified = ezerNotifications().contains(appString(TaskR.string.kept_notif_title))
+        val notified = ezerNotifications().contains(S.taskEngine.keptNotifTitle)
         var keptUrl: String? = null
         InstrumentationRegistry.getInstrumentation().runOnMainSync { keptUrl = if (tab.destroyed) null else tab.view.url }
         return "keptPage=${page.host}\nkeptUrl=$keptUrl\nkeptMedia=${before.size}\nkeptMediaAdvanced=$mediaAdvanced\n" +
@@ -414,8 +414,8 @@ class LiveRunTest {
         testTasks.modelFactory = { ctx, s -> TaskEnvironment.defaultModelFactory(ctx, s)?.let { recorder.wrap(it) } }
         note("model=${cfg.model} url=$url goal=$goal")
 
-        compose.onNodeWithContentDescription(appString(ChatR.string.chat_menu)).performClick()
-        compose.awaitOne(appString(DesignR.string.drawer_browser)).performClick()
+        compose.onNodeWithContentDescription(S.chat.menu).performClick()
+        compose.awaitOne(S.design.drawerBrowser).performClick()
         compose.waitForIdle()
         val browser = UserBrowser.of(context)
         compose.runOnUiThread { browser.open(url!!)?.let { error("cannot open $url: $it") } }
@@ -526,7 +526,7 @@ class LiveRunTest {
         val origin = app.conversations.pageOrigin(conversationId)
         val urls = recorder.toolCalls.filter { it.first == "web_navigate" }.mapNotNull { Regex("\"url\"\\s*:\\s*\"([^\"]+)\"").find(it.second)?.groupValues?.get(1) }
         val reopened = urls.any { PageConversations.pageKey(it) == PageConversations.pageKey(url!!) }
-        fun menuShown() = compose.onAllNodesWithContentDescription(appString(ChatR.string.chat_menu)).fetchSemanticsNodes().isNotEmpty()
+        fun menuShown() = compose.onAllNodesWithContentDescription(S.chat.menu).fetchSemanticsNodes().isNotEmpty()
         for (i in 0 until 8) {
             if (menuShown()) break
             compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
@@ -537,7 +537,7 @@ class LiveRunTest {
         for (attempt in 1..3) {
             sh("cmd statusbar collapse")
             Thread.sleep(1500)
-            runCatching { compose.onNodeWithContentDescription(appString(ChatR.string.chat_menu)).performSemanticsAction(SemanticsActions.OnClick) }
+            runCatching { compose.onNodeWithContentDescription(S.chat.menu).performSemanticsAction(SemanticsActions.OnClick) }
                 .onFailure { note("menu not clickable: $it") }
             repeat(8) {
                 compose.mainClock.advanceTimeBy(250)

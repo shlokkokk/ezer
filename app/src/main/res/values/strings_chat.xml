@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="personal_history_title">Personal Assistant</string>
-    <string name="chat_branch_title_suffix">" · branch"</string>
-    <!-- Idea examples in the empty-chat ticker; tapping one fills the input -->
-    <!-- One-line blurb on empty-chat promo cards; the full prompt fills the input only on tap -->
-</resources>

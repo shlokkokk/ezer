@@ -24,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import com.shlok.ezer.EzerRootHost
-import com.shlok.ezer.feature.chat.R as ChatR
 import com.shlok.ezer.calls.CallStandbyRecoveryJob
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.cap.phone.setup.DeveloperSettings
@@ -51,6 +50,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 
 class MainActivity : ComponentActivity() {
     private lateinit var monitor: SystemStatusMonitor
@@ -133,7 +134,7 @@ class MainActivity : ComponentActivity() {
                                     setIntent(Intent(this@MainActivity, MainActivity::class.java))
                                     if (!accepted) {
                                         com.shlok.ezer.chat.SharedDraftStore.of(application).discard(draft.attachments)
-                                        showNotice(ChatR.string.share_draft_failed)
+                                        showNotice(S.chat.shareDraftFailed)
                                     }
                                 },
                                 openTeach = openTeach,
@@ -206,7 +207,7 @@ class MainActivity : ComponentActivity() {
     private fun rejectShare() {
         shareHandled = true
         setIntent(Intent(this, MainActivity::class.java))
-        showNotice(ChatR.string.share_draft_failed)
+        showNotice(S.chat.shareDraftFailed)
     }
 
     private fun receiveShare(intent: Intent, inCurrentConversation: Boolean) {

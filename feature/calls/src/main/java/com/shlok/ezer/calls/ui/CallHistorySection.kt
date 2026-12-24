@@ -1,8 +1,8 @@
 package com.shlok.ezer.calls.ui
 
+import com.shlok.ezer.strings.APP_NAME
 import android.content.ClipData
 import android.content.ClipboardManager
-import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -26,7 +26,6 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import com.shlok.ezer.calls.CallAudioConflicts
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
@@ -36,8 +35,6 @@ import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.feature.calls.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.calls.CallActionResult
 import com.shlok.ezer.calls.CallDirection
 import com.shlok.ezer.calls.CallTaskBrief
@@ -51,9 +48,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.calls
 
-private enum class HistoryFilter(@StringRes val label: Int) {
-    ALL(R.string.calls_history_all), OPEN(R.string.calls_history_open), DONE(R.string.calls_history_done),
+private enum class HistoryFilter(val label: () -> String) {
+    ALL(S.calls::historyAll), OPEN(S.calls::historyOpen), DONE(S.calls::historyDone),
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -87,14 +87,14 @@ internal fun CallHistorySection(
             expanded = focusRecordId
         }
     }
-    val failure = stringResource(R.string.calls_action_failed)
-    val clearFailure = stringResource(R.string.calls_history_clear_failed)
-    val summaryFailure = stringResource(R.string.calls_summary_failed)
-    val cleared = stringResource(R.string.calls_history_cleared)
-    val deleted = stringResource(R.string.calls_history_deleted)
-    val summaryUpdated = stringResource(R.string.calls_history_summary_updated)
-    val handled = stringResource(R.string.calls_history_done)
-    val unhandled = stringResource(R.string.calls_history_open)
+    val failure = S.calls.actionFailed
+    val clearFailure = S.calls.historyClearFailed
+    val summaryFailure = S.calls.summaryFailed
+    val cleared = S.calls.historyCleared
+    val deleted = S.calls.historyDeleted
+    val summaryUpdated = S.calls.historySummaryUpdated
+    val handled = S.calls.historyDone
+    val unhandled = S.calls.historyOpen
     val incoming = directionLabel(CallDirection.INCOMING)
     val outgoing = directionLabel(CallDirection.OUTGOING)
     val results = remember(history, filter, query, incoming, outgoing) {
@@ -144,7 +144,7 @@ internal fun CallHistorySection(
     }
 
     if (historyWriteFailed) FooterNote(
-        stringResource(R.string.calls_history_write_failed),
+        S.calls.historyWriteFailed,
         color = MaterialTheme.colorScheme.error,
     )
     feedback?.let { result ->
@@ -152,26 +152,26 @@ internal fun CallHistorySection(
             color = if (result.ok) EzerTheme.colors.ink3 else MaterialTheme.colorScheme.error)
     }
     if (history.isEmpty()) {
-        GroupCard { ListRow(EzerIcons.Clock, stringResource(R.string.calls_history_empty), first = true) }
+        GroupCard { ListRow(EzerIcons.Clock, S.calls.historyEmpty, first = true) }
     } else {
         // Clearing the search keeps the status filter; only "reset filters" goes back to everything.
-        SearchField(query, { query = it; showAll = false }, stringResource(R.string.calls_history_search),
+        SearchField(query, { query = it; showAll = false }, S.calls.historySearch,
             Modifier.testTag("call-history-search"),
             onClear = { query = ""; showAll = false; expanded = null }, clearTag = "call-history-clear-search")
         FlowRow(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HistoryFilter.entries.forEach { choice ->
                 SelectChip(
-                    stringResource(choice.label), filter == choice, { filter = choice; showAll = false },
+                    choice.label(), filter == choice, { filter = choice; showAll = false },
                     Modifier.testTag("call-history-filter-${choice.name.lowercase()}"), small = true,
                 )
             }
         }
         if (results.isEmpty()) {
             GroupCard {
-                ListRow(EzerIcons.Search, stringResource(R.string.calls_history_no_match), first = true)
+                ListRow(EzerIcons.Search, S.calls.historyNoMatch, first = true)
                 ListRow(
                     EzerIcons.Refresh,
-                    stringResource(R.string.calls_reset_history_filters),
+                    S.calls.resetHistoryFilters,
                     titleColor = EzerTheme.colors.ink,
                     tone = TileTone.Accent,
                     onClick = { query = ""; filter = HistoryFilter.ALL; showAll = false; expanded = null },
@@ -204,8 +204,8 @@ internal fun CallHistorySection(
                     onClick = { showAll = !showAll },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text(if (showAll) stringResource(R.string.calls_history_less)
-                        else stringResource(R.string.calls_history_more, results.size))
+                    Text(if (showAll) S.calls.historyLess
+                        else S.calls.historyMore(count = results.size))
                 }
             }
         }
@@ -214,7 +214,7 @@ internal fun CallHistorySection(
         GroupCard {
             ListRow(
                 EzerIcons.Trash,
-                stringResource(R.string.calls_history_clear),
+                S.calls.historyClear,
                 first = true,
                 titleColor = EzerTheme.colors.bad,
                 tone = TileTone.Bad,
@@ -226,33 +226,33 @@ internal fun CallHistorySection(
 
     if (pendingClear) EzerDialog(
         onDismissRequest = { pendingClear = false },
-        title = { Text(stringResource(R.string.calls_history_clear)) },
-        text = { Text(stringResource(R.string.calls_history_clear_confirm)) },
+        title = { Text(S.calls.historyClear) },
+        text = { Text(S.calls.historyClearConfirm) },
         confirmButton = {
             TextButton(onClick = {
                 pendingClear = false
                 change(cleared, clearFailure) { onClear() }
             }, enabled = !busy, modifier = Modifier.testTag("call-history-clear-confirm")) {
-                Text(stringResource(R.string.calls_history_clear), color = MaterialTheme.colorScheme.error)
+                Text(S.calls.historyClear, color = MaterialTheme.colorScheme.error)
             }
         },
         dismissButton = {
-            TextButton(onClick = { pendingClear = false }) { Text(stringResource(R.string.calls_cancel)) }
+            TextButton(onClick = { pendingClear = false }) { Text(S.calls.cancel) }
         },
     )
 
     val toDelete = history.firstOrNull { it.id == pendingDelete }
     if (toDelete != null) EzerDialog(
         onDismissRequest = { pendingDelete = null },
-        title = { Text(stringResource(R.string.calls_history_delete)) },
+        title = { Text(S.calls.historyDelete) },
         text = {
             val locale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
             val formatter = remember(locale) { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, locale) }
             val whenCalled = remember(toDelete.startedAtMs, formatter) { formatter.format(Date(toDelete.startedAtMs)) }
-            val number = toDelete.number?.let { "\u2066$it\u2069" } ?: stringResource(R.string.calls_unknown_number)
+            val number = toDelete.number?.let { "\u2066$it\u2069" } ?: S.calls.unknownNumber
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("$number · $whenCalled", style = MaterialTheme.typography.bodyMedium)
-                Text(stringResource(R.string.calls_history_delete_confirm))
+                Text(S.calls.historyDeleteConfirm)
             }
         },
         confirmButton = {
@@ -260,10 +260,10 @@ internal fun CallHistorySection(
                 pendingDelete = null
                 change(deleted) { onDelete(toDelete.id) }
             }, enabled = !busy, modifier = Modifier.testTag("call-history-delete-confirm")) {
-                Text(stringResource(R.string.calls_history_delete), color = MaterialTheme.colorScheme.error)
+                Text(S.calls.historyDelete, color = MaterialTheme.colorScheme.error)
             }
         },
-        dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text(stringResource(R.string.calls_cancel)) } },
+        dismissButton = { TextButton(onClick = { pendingDelete = null }) { Text(S.calls.cancel) } },
     )
 }
 
@@ -283,9 +283,9 @@ private fun CallHistoryItem(
     val start = remember(record.startedAtMs, formatter) { formatter.format(Date(record.startedAtMs)) }
     val end = remember(record.endedAtMs, formatter) { formatter.format(Date(record.endedAtMs)) }
     val direction = directionLabel(record.direction)
-    val status = stringResource(if (record.handled) R.string.calls_history_done else R.string.calls_history_open)
-    val name = record.number?.let { "\u2066$it\u2069" } ?: stringResource(R.string.calls_unknown_number)
-    val expansion = stringResource(if (expanded) R.string.calls_collapse else R.string.calls_transcript)
+    val status = (if (record.handled) S.calls.historyDone else S.calls.historyOpen)
+    val name = record.number?.let { "\u2066$it\u2069" } ?: S.calls.unknownNumber
+    val expansion = (if (expanded) S.calls.collapse else S.calls.transcript)
     val shortTime = remember(record.startedAtMs, locale) { callShortTime(record.startedAtMs, locale) }
     val c = EzerTheme.colors
     val incoming = record.direction == CallDirection.INCOMING
@@ -409,7 +409,7 @@ private fun CallHistoryItem(
                             }
                         }
                         Text(
-                            stringResource(R.string.calls_history_period, start, end),
+                            S.calls.historyPeriod(start = start, end = end),
                             style = MaterialTheme.typography.bodySmall,
                             color = c.ink3,
                         )
@@ -428,25 +428,25 @@ private fun CallHistoryItem(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.fill).padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        summary.purpose?.let { Text(stringResource(R.string.calls_label_value, stringResource(R.string.calls_summary_purpose), it), style = MaterialTheme.typography.bodyMedium, color = c.ink) }
+                        summary.purpose?.let { Text(S.calls.labelValue(label = S.calls.summaryPurpose, words = it), style = MaterialTheme.typography.bodyMedium, color = c.ink) }
                         if (summary.highlights.isNotEmpty()) {
-                            Text(stringResource(R.string.calls_summary_highlights), style = MaterialTheme.typography.labelLarge, color = c.ink2)
+                            Text(S.calls.summaryHighlights, style = MaterialTheme.typography.labelLarge, color = c.ink2)
                             summary.highlights.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium, color = c.ink) }
                         }
-                        summary.conclusion?.let { Text(stringResource(R.string.calls_label_value, stringResource(R.string.calls_summary_conclusion), it), style = MaterialTheme.typography.bodyMedium, color = c.ink) }
+                        summary.conclusion?.let { Text(S.calls.labelValue(label = S.calls.summaryConclusion, words = it), style = MaterialTheme.typography.bodyMedium, color = c.ink) }
                         if (summary.uncertainties.isNotEmpty()) {
-                            Text(stringResource(R.string.calls_summary_uncertainties), style = MaterialTheme.typography.labelLarge, color = c.ink2)
+                            Text(S.calls.summaryUncertainties, style = MaterialTheme.typography.labelLarge, color = c.ink2)
                             summary.uncertainties.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium, color = c.ink) }
                         }
                         if (summary.actions.isNotEmpty()) {
-                            Text(stringResource(R.string.calls_summary_actions), style = MaterialTheme.typography.labelLarge, color = c.ink2)
+                            Text(S.calls.summaryActions, style = MaterialTheme.typography.labelLarge, color = c.ink2)
                             summary.actions.forEach { item ->
                                 val state = when (item.status) {
-                                    com.shlok.ezer.calls.CallFollowUp.Status.PENDING -> R.string.calls_summary_pending
-                                    com.shlok.ezer.calls.CallFollowUp.Status.DONE -> R.string.calls_summary_done
-                                    com.shlok.ezer.calls.CallFollowUp.Status.UNKNOWN -> R.string.calls_summary_unknown
+                                    com.shlok.ezer.calls.CallFollowUp.Status.PENDING -> S.calls.summaryPending
+                                    com.shlok.ezer.calls.CallFollowUp.Status.DONE -> S.calls.summaryDone
+                                    com.shlok.ezer.calls.CallFollowUp.Status.UNKNOWN -> S.calls.summaryUnknown
                                 }
-                                Text(stringResource(R.string.calls_label_value, stringResource(state), item.text), style = MaterialTheme.typography.bodyMedium, color = c.ink)
+                                Text(S.calls.labelValue(label = state, words = item.text), style = MaterialTheme.typography.bodyMedium, color = c.ink)
                             }
                         }
                     }
@@ -455,12 +455,12 @@ private fun CallHistoryItem(
                     CallFollowUpDraft(record.id, record.summary.followUpDraft, onSaveDraft)
                 }
                 if (record.summaryStatus == SummaryStatus.PENDING) {
-                    Text(stringResource(R.string.calls_summary_generating), style = MaterialTheme.typography.bodySmall, color = c.ink3)
+                    Text(S.calls.summaryGenerating, style = MaterialTheme.typography.bodySmall, color = c.ink3)
                 } else if (record.summaryStatus == SummaryStatus.FAILED) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(stringResource(R.string.calls_summary_failed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        Text(S.calls.summaryFailed, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         EzerButton(
-                            text = stringResource(R.string.calls_summary_retry),
+                            text = S.calls.summaryRetry,
                             onClick = onRetrySummary,
                             enabled = !busy,
                             kind = ButtonKind.Tonal,
@@ -470,11 +470,11 @@ private fun CallHistoryItem(
                     }
                 }
                 record.task?.let { task ->
-                    Text(stringResource(R.string.calls_record_result_unconfirmed),
+                    Text(S.calls.recordResultUnconfirmed,
                         style = MaterialTheme.typography.bodySmall, color = c.ink3)
                     CallHistoryAccordionCard(
                         icon = EzerIcons.ListChecks,
-                        title = stringResource(R.string.calls_record_brief),
+                        title = S.calls.recordBrief,
                         expanded = showTask,
                         testTag = "call-record-task-toggle",
                         onToggle = { showTask = !showTask },
@@ -482,20 +482,20 @@ private fun CallHistoryItem(
                         SelectionContainer {
                             Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(stringResource(R.string.calls_record_goal), style = MaterialTheme.typography.labelMedium, color = c.ink2)
+                                Text(S.calls.recordGoal, style = MaterialTheme.typography.labelMedium, color = c.ink2)
                                 Text(task.goal, style = MaterialTheme.typography.bodyMedium, color = c.ink)
                                 if (task.questions.isNotEmpty()) {
-                                    Text(stringResource(R.string.calls_record_questions), style = MaterialTheme.typography.labelMedium, color = c.ink2)
+                                    Text(S.calls.recordQuestions, style = MaterialTheme.typography.labelMedium, color = c.ink2)
                                     task.questions.forEachIndexed { index, question ->
                                         Text("${index + 1}. $question", style = MaterialTheme.typography.bodyMedium, color = c.ink)
                                     }
                                 }
                                 if (task.context.isNotBlank()) {
-                                    Text(stringResource(R.string.calls_record_context), style = MaterialTheme.typography.labelMedium, color = c.ink2)
+                                    Text(S.calls.recordContext, style = MaterialTheme.typography.labelMedium, color = c.ink2)
                                     Text(task.context, style = MaterialTheme.typography.bodyMedium, color = c.ink)
                                 }
                                 if (task.constraints.isNotBlank()) {
-                                    Text(stringResource(R.string.calls_record_constraints), style = MaterialTheme.typography.labelMedium, color = c.ink2)
+                                    Text(S.calls.recordConstraints, style = MaterialTheme.typography.labelMedium, color = c.ink2)
                                     Text(task.constraints, style = MaterialTheme.typography.bodyMedium, color = c.ink)
                                 }
                             }
@@ -503,7 +503,7 @@ private fun CallHistoryItem(
                     }
                     if (onReuse != null) {
                         EzerButton(
-                            text = stringResource(R.string.calls_record_reuse),
+                            text = S.calls.recordReuse,
                             onClick = onReuse,
                             kind = ButtonKind.Secondary,
                             size = ButtonSize.Small,
@@ -513,13 +513,13 @@ private fun CallHistoryItem(
                 }
                 CallHistoryAccordionCard(
                     icon = EzerIcons.Message,
-                    title = stringResource(R.string.calls_original_transcript),
+                    title = S.calls.originalTranscript,
                     expanded = showTranscript,
                     testTag = "call-record-transcript-toggle",
                     onToggle = { showTranscript = !showTranscript },
                 ) {
                     if (record.transcript.isEmpty()) {
-                        Text(stringResource(R.string.calls_no_transcript),
+                        Text(S.calls.noTranscript,
                             style = MaterialTheme.typography.bodySmall, color = c.ink3,
                             modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp))
                     } else SelectionContainer {
@@ -531,8 +531,8 @@ private fun CallHistoryItem(
                 }
                 if (expanded) recordings?.let { CallRecordingPlayer(record.id, it) }
                 record.audioReport?.let { report ->
-                    val label = stringResource(DesignR.string.diagnostics_copy)
-                    val copied = stringResource(DesignR.string.diagnostics_copied)
+                    val label = S.design.diagnosticsCopy
+                    val copied = S.design.diagnosticsCopied
                     EzerButton(
                         text = label,
                         onClick = {
@@ -549,7 +549,7 @@ private fun CallHistoryItem(
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     EzerButton(
-                        text = stringResource(if (record.handled) R.string.calls_history_reopen else R.string.calls_history_mark_done),
+                        text = (if (record.handled) S.calls.historyReopen else S.calls.historyMarkDone),
                         onClick = onMark,
                         enabled = !busy,
                         kind = ButtonKind.Tonal,
@@ -561,7 +561,7 @@ private fun CallHistoryItem(
                         enabled = !busy,
                         modifier = Modifier.weight(1f).testTag("call-history-delete"),
                     ) {
-                        Text(stringResource(R.string.calls_history_delete),
+                        Text(S.calls.historyDelete,
                             color = if (busy) c.ink3 else c.bad)
                     }
                 }
@@ -573,7 +573,7 @@ private fun CallHistoryItem(
 @Composable
 internal fun CallTranscriptText(line: CallTranscriptLine) {
     Column {
-        val who = stringResource(callTranscriptSpeakerLabel(line.role))
+        val who = callTranscriptSpeakerLabel(line.role)
         val label = if (line.atMs > 0L) "$who  ${transcriptClock(line.atMs)}" else who
         Text(label, style = MaterialTheme.typography.labelMedium, color = EzerTheme.colors.ink3)
         Text(line.text, style = MaterialTheme.typography.bodyMedium)
@@ -584,12 +584,11 @@ internal fun transcriptClock(atMs: Long): String =
     java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.ROOT).format(java.util.Date(atMs))
 
 /** One role mapping for the full transcript and the compact latest-line preview. */
-@StringRes
-internal fun callTranscriptSpeakerLabel(role: String): Int = when (role) {
-    "assistant" -> DesignR.string.app_name
-    "system" -> R.string.calls_dtmf_status_label
-    CallTranscriptLine.OWNER_UNRELAYED -> R.string.calls_transcript_owner_unrelayed
-    else -> R.string.calls_caller
+internal fun callTranscriptSpeakerLabel(role: String): String = when (role) {
+    "assistant" -> APP_NAME
+    "system" -> S.calls.dtmfStatusLabel
+    CallTranscriptLine.OWNER_UNRELAYED -> S.calls.transcriptOwnerUnrelayed
+    else -> S.calls.caller
 }
 
 @Composable

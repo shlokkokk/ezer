@@ -1,6 +1,5 @@
 package com.shlok.ezer.settings.ui
 
-import androidx.annotation.StringRes
 import java.text.Normalizer
 
 enum class SettingsModelRoute { Usage, Speech, Voice, CallMode, VoiceServices, Image, Video }
@@ -41,10 +40,10 @@ internal enum class SettingsRequirement {
 internal data class SettingsSearchEntry(
     val id: String,
     val destination: SettingsDestination,
-    @StringRes val title: Int,
-    val path: List<Int> = emptyList(),
+    val title: () -> String,
+    val path: List<() -> String> = emptyList(),
     val requires: SettingsRequirement? = null,
-    val aliases: List<Int> = emptyList(),
+    val aliases: List<() -> String> = emptyList(),
 )
 
 internal data class SettingsSearchItem(

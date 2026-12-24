@@ -17,11 +17,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import com.shlok.ezer.feature.tools.R
-import com.shlok.ezer.device.R as DeviceR
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.i18n.trPlural
 import com.shlok.ezer.plugin.DEFAULT_PERSONA_CONF
 import com.shlok.ezer.plugin.PluginDisclosure
 import com.shlok.ezer.plugin.PluginErrors
@@ -43,6 +38,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.tools
 
 @Composable
 fun PluginsScreen(
@@ -88,30 +87,30 @@ fun PluginsScreen(
             onRemoved = { selectedId = null },
         )
     } else {
-        PageScaffold(stringResource(DesignR.string.plugins_title), onBack) {
-            GroupCard(note = stringResource(R.string.plugins_trust)) {
+        PageScaffold(S.design.pluginsTitle, onBack) {
+            GroupCard(note = S.tools.pluginsTrust) {
                 ListRow(
                     EzerIcons.Plus,
-                    if (installing) stringResource(R.string.plugins_installing) else stringResource(R.string.plugins_install),
-                    if (installing) null else stringResource(R.string.plugins_install_sub),
+                    if (installing) S.tools.pluginsInstalling else S.tools.pluginsInstall,
+                    if (installing) null else S.tools.pluginsInstallSub,
                     first = true,
                     onClick = if (installing) null else ({ launcher.launch(arrayOf("application/zip")) }),
                 ) { if (!installing) RowChevron() }
                 envVarCount?.let { n ->
-                    ListRow(EzerIcons.Code, stringResource(DesignR.string.env_vars_title), stringResource(R.string.env_vars_sub), onClick = onOpenEnvVars) {
+                    ListRow(EzerIcons.Code, S.design.envVarsTitle, S.tools.envVarsSub, onClick = onOpenEnvVars) {
                         RowValue(n.toString()); RowChevron()
                     }
                 }
             }
             if (plugins.isNotEmpty()) {
-                GroupLabel(stringResource(R.string.plugins_installed))
+                GroupLabel(S.tools.pluginsInstalled)
                 GroupCard {
                     plugins.forEachIndexed { i, record ->
                         ListRow(
                             EzerIcons.Spark,
                             record.name,
-                            subtitle = "${stringResource(R.string.plugins_version, record.version)} · " +
-                                trPlural(R.plurals.plugins_skill_count, record.skillNames.size),
+                            subtitle = "${S.tools.pluginsVersion(version = record.version)} · " +
+                                S.tools.pluginsSkillCount(count = record.skillNames.size),
                             first = i == 0,
                             onClick = { selectedId = record.id },
                         ) {
@@ -127,18 +126,18 @@ fun PluginsScreen(
     failure?.let { e ->
         EzerDialog(
             onDismissRequest = { failure = null },
-            title = { Text(stringResource(DesignR.string.plugins_title)) },
+            title = { Text(S.design.pluginsTitle) },
             text = { Text(installErrorText(e)) },
-            confirmButton = { TextButton({ failure = null }) { Text(stringResource(DeviceR.string.done)) } },
+            confirmButton = { TextButton({ failure = null }) { Text(S.device.done) } },
         )
     }
 
     pendingDisclosure?.let { d ->
-        val promptLine = stringResource(R.string.plugins_disclosure_prompt)
-        val readsLine = stringResource(R.string.plugins_disclosure_reads)
+        val promptLine = S.tools.pluginsDisclosurePrompt
+        val readsLine = S.tools.pluginsDisclosureReads
         EzerDialog(
             onDismissRequest = { pendingDisclosure = null },
-            title = { Text(stringResource(R.string.plugins_disclosure_title)) },
+            title = { Text(S.tools.pluginsDisclosureTitle) },
             text = {
                 Text(
                     (if (d.tools.isNotEmpty()) d.tools.joinToString("\n") { "• ${it.first} (${it.second})" } + "\n\n" else "") +
@@ -146,7 +145,7 @@ fun PluginsScreen(
                         readsLine,
                 )
             },
-            confirmButton = { TextButton({ pendingDisclosure = null }) { Text(stringResource(DeviceR.string.done)) } },
+            confirmButton = { TextButton({ pendingDisclosure = null }) { Text(S.device.done) } },
         )
     }
 }
@@ -162,26 +161,26 @@ private fun PluginDetail(record: PluginRecord, registry: PluginRegistry, onBack:
         GroupCard {
             ListRow(
                 null,
-                stringResource(R.string.plugins_version, record.version),
+                S.tools.pluginsVersion(version = record.version),
                 subtitle = record.description?.takeIf { it.isNotBlank() },
                 first = true,
             )
-            ListRow(null, stringResource(R.string.plugins_enabled)) {
+            ListRow(null, S.tools.pluginsEnabled) {
                 EzerSwitch(record.enabled, { on ->
                     scope.launch(Dispatchers.IO) { registry.setEnabled(record.id, on) }
                 }, Modifier.testTag("plugin-enabled"))
             }
             ListRow(
                 null,
-                stringResource(R.string.plugins_permissions),
-                subtitle = if (record.permissions.isEmpty()) stringResource(R.string.plugins_none)
+                S.tools.pluginsPermissions,
+                subtitle = if (record.permissions.isEmpty()) S.tools.pluginsNone
                 else record.permissions.joinToString(),
             )
         }
-        GroupLabel(stringResource(R.string.plugins_skills))
+        GroupLabel(S.tools.pluginsSkills)
         GroupCard {
             if (record.skillNames.isEmpty()) {
-                ListRow(null, stringResource(R.string.plugins_no_skills), first = true)
+                ListRow(null, S.tools.pluginsNoSkills, first = true)
             } else {
                 record.skillNames.forEachIndexed { i, name ->
                     ListRow(EzerIcons.Doc, name, first = i == 0)
@@ -189,10 +188,10 @@ private fun PluginDetail(record: PluginRecord, registry: PluginRegistry, onBack:
             }
         }
         if (hasRules) {
-            GroupLabel(stringResource(R.string.plugins_rules))
+            GroupLabel(S.tools.pluginsRules)
             GroupCard {
-                ListRow(EzerIcons.Doc, stringResource(R.string.plugins_rules_view), first = true, onClick = { viewingRules = true })
-                ListRow(EzerIcons.Wrench, stringResource(R.string.plugins_rules_restore), onClick = {
+                ListRow(EzerIcons.Doc, S.tools.pluginsRulesView, first = true, onClick = { viewingRules = true })
+                ListRow(EzerIcons.Wrench, S.tools.pluginsRulesRestore, onClick = {
                     scope.launch(Dispatchers.IO) {
                         registry.pluginDir(record.id)?.let { File(it, "persona.conf").writeText(DEFAULT_PERSONA_CONF) }
                     }
@@ -202,7 +201,7 @@ private fun PluginDetail(record: PluginRecord, registry: PluginRegistry, onBack:
         GroupCard {
             ListRow(
                 EzerIcons.Trash,
-                stringResource(R.string.plugins_uninstall),
+                S.tools.pluginsUninstall,
                 titleColor = EzerTheme.colors.bad,
                 first = true,
                 onClick = { confirmUninstall = true },
@@ -212,8 +211,8 @@ private fun PluginDetail(record: PluginRecord, registry: PluginRegistry, onBack:
     if (confirmUninstall) {
         EzerDialog(
             onDismissRequest = { confirmUninstall = false },
-            title = { Text(stringResource(R.string.plugins_uninstall)) },
-            text = { Text(stringResource(R.string.plugins_uninstall_body)) },
+            title = { Text(S.tools.pluginsUninstall) },
+            text = { Text(S.tools.pluginsUninstallBody) },
             confirmButton = {
                 TextButton({
                     confirmUninstall = false
@@ -221,9 +220,9 @@ private fun PluginDetail(record: PluginRecord, registry: PluginRegistry, onBack:
                         withContext(Dispatchers.IO) { registry.uninstall(record.id) }
                         onRemoved()
                     }
-                }) { Text(stringResource(R.string.plugins_uninstall)) }
+                }) { Text(S.tools.pluginsUninstall) }
             },
-            dismissButton = { TextButton({ confirmUninstall = false }) { Text(stringResource(DesignR.string.cancel)) } },
+            dismissButton = { TextButton({ confirmUninstall = false }) { Text(S.design.cancel) } },
         )
     }
     if (viewingRules) {
@@ -233,9 +232,9 @@ private fun PluginDetail(record: PluginRecord, registry: PluginRegistry, onBack:
         }
         EzerDialog(
             onDismissRequest = { viewingRules = false },
-            title = { Text(stringResource(R.string.plugins_rules)) },
+            title = { Text(S.tools.pluginsRules) },
             text = { Text(content) },
-            confirmButton = { TextButton({ viewingRules = false }) { Text(stringResource(DeviceR.string.done)) } },
+            confirmButton = { TextButton({ viewingRules = false }) { Text(S.device.done) } },
         )
     }
 }
@@ -244,12 +243,12 @@ private fun PluginDetail(record: PluginRecord, registry: PluginRegistry, onBack:
 private fun installErrorText(e: Throwable): String {
     val code = (e as? PluginInstallException)?.code
     return when (code) {
-        PluginManifest.ERR_ONLY_SKILLS -> stringResource(R.string.plugins_unsupported_in_version)
-        PluginManifest.ERR_MIN_APP_TOO_HIGH -> stringResource(R.string.plugins_error_too_new)
-        PluginErrors.UNSAFE_PATH -> stringResource(R.string.plugins_error_unsafe)
-        PluginErrors.TOO_LARGE -> stringResource(R.string.plugins_error_too_large)
-        PluginErrors.MISSING_MANIFEST -> stringResource(R.string.plugins_error_missing_manifest)
-        PluginErrors.INVALID_MANIFEST -> stringResource(R.string.plugins_error_invalid)
-        else -> stringResource(R.string.plugins_install_failed, e.message ?: code ?: e.javaClass.simpleName)
+        PluginManifest.ERR_ONLY_SKILLS -> S.tools.pluginsUnsupportedInVersion
+        PluginManifest.ERR_MIN_APP_TOO_HIGH -> S.tools.pluginsErrorTooNew
+        PluginErrors.UNSAFE_PATH -> S.tools.pluginsErrorUnsafe
+        PluginErrors.TOO_LARGE -> S.tools.pluginsErrorTooLarge
+        PluginErrors.MISSING_MANIFEST -> S.tools.pluginsErrorMissingManifest
+        PluginErrors.INVALID_MANIFEST -> S.tools.pluginsErrorInvalid
+        else -> S.tools.pluginsInstallFailed(reason = e.message ?: code ?: e.javaClass.simpleName)
     }
 }

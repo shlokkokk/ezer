@@ -23,12 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.calls.R
-import com.shlok.ezer.voice.R as VoiceR
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.core.model.Author
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelRole
@@ -71,6 +66,11 @@ import com.shlok.ezer.voice.model.VoiceSelections
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.voiceEngine
+import com.shlok.ezer.strings.calls
 
 private enum class PickerMode { OwnPrimary, OwnBackup }
 
@@ -129,36 +129,36 @@ fun CallThinkScreen(
         resolveDeskModelList(store, s).size
     }
 
-    Page(stringResource(R.string.call_mode_think), onBack) {
+    Page(S.calls.callModeThink, onBack) {
         Text(
-            stringResource(R.string.call_think_lead),
+            S.calls.callThinkLead,
             Modifier.padding(top = 4.dp, bottom = 8.dp),
             style = EzerType.Body,
             color = c.ink2,
         )
 
-        GroupLabel(stringResource(R.string.call_think_source_label))
+        GroupLabel(S.calls.callThinkSourceLabel)
         GroupCard {
             RadioRow(
-                stringResource(R.string.call_think_source_own),
+                S.calls.callThinkSourceOwn,
                 selected = s.think == ThinkModel.Own,
                 onClick = { catalog.setCallStyle(think = ThinkModel.Own); testStatus = TestStatus.Idle },
-                subtitle = ownCfg?.let { formatConfigLabel(store, it) } ?: stringResource(R.string.call_think_own_none),
+                subtitle = ownCfg?.let { formatConfigLabel(store, it) } ?: S.calls.callThinkOwnNone,
                 first = true,
                 modifier = Modifier.testTag("call-think-source-own"),
             )
             RadioRow(
-                stringResource(R.string.call_think_source_main),
+                S.calls.callThinkSourceMain,
                 selected = s.think == ThinkModel.Main,
                 onClick = { catalog.setCallStyle(think = ThinkModel.Main); testStatus = TestStatus.Idle },
-                subtitle = mainCfg?.let { formatConfigLabel(store, it) } ?: stringResource(R.string.call_think_main_missing),
+                subtitle = mainCfg?.let { formatConfigLabel(store, it) } ?: S.calls.callThinkMainMissing,
                 modifier = Modifier.testTag("call-think-source-main"),
             )
             RadioRow(
-                stringResource(R.string.call_think_source_light),
+                S.calls.callThinkSourceLight,
                 selected = s.think == ThinkModel.Light,
                 onClick = { catalog.setCallStyle(think = ThinkModel.Light); testStatus = TestStatus.Idle },
-                subtitle = lightCfg?.let { formatConfigLabel(store, it) } ?: stringResource(R.string.call_think_light_missing),
+                subtitle = lightCfg?.let { formatConfigLabel(store, it) } ?: S.calls.callThinkLightMissing,
                 modifier = Modifier.testTag("call-think-source-light"),
             )
         }
@@ -169,23 +169,23 @@ fun CallThinkScreen(
             exit = shrinkVertically() + fadeOut(),
         ) {
             Column {
-                GroupLabel(stringResource(R.string.call_think_own_primary))
+                GroupLabel(S.calls.callThinkOwnPrimary)
                 GroupCard {
                     ListRow(
                         EzerIcons.Spark,
-                        ownCfg?.model ?: stringResource(R.string.call_think_pick_model),
+                        ownCfg?.model ?: S.calls.callThinkPickModel,
                         subtitle = ownCfg?.let { store.provider(it.providerId)?.let { p -> providerLabel(p) } },
                         first = true,
                         onClick = { pickerMode = PickerMode.OwnPrimary },
                         modifier = Modifier.testTag("call-think-own-primary"),
                     ) {
-                        if (ownCfg == null) StatusPill(stringResource(VoiceR.string.voice_hub_setup), PillTone.Warn)
+                        if (ownCfg == null) StatusPill(S.voiceEngine.hubSetup, PillTone.Warn)
                         RowChevron()
                     }
                 }
 
-                GroupLabel(stringResource(R.string.call_think_backups_title))
-                GroupCard(note = stringResource(R.string.call_think_backups_note, VoiceSelections.MAX_THINK_FALLBACKS)) {
+                GroupLabel(S.calls.callThinkBackupsTitle)
+                GroupCard(note = S.calls.callThinkBackupsNote(most = VoiceSelections.MAX_THINK_FALLBACKS)) {
                     ownBackups.forEachIndexed { index, cfg ->
                         ListRow(
                             null,
@@ -199,7 +199,7 @@ fun CallThinkScreen(
                     if (ownCfg != null && ownBackups.size < VoiceSelections.MAX_THINK_FALLBACKS) {
                         ListRow(
                             EzerIcons.Plus,
-                            stringResource(R.string.call_think_add_backup),
+                            S.calls.callThinkAddBackup,
                             first = ownBackups.isEmpty(),
                             titleColor = c.ink,
                             tone = TileTone.Accent,
@@ -211,16 +211,16 @@ fun CallThinkScreen(
             }
         }
 
-        GroupLabel(stringResource(R.string.call_think_failover_section))
-        GroupCard(note = stringResource(R.string.call_think_use_fallback_note)) {
+        GroupLabel(S.calls.callThinkFailoverSection)
+        GroupCard(note = S.calls.callThinkUseFallbackNote) {
             val backupSummary = if (activeBackupCount > 0) {
-                stringResource(R.string.call_think_use_fallback_count, activeBackupCount)
+                S.calls.callThinkUseFallbackCount(count = activeBackupCount)
             } else {
-                stringResource(R.string.call_think_use_fallback_empty)
+                S.calls.callThinkUseFallbackEmpty
             }
             ListRow(
                 EzerIcons.Shield,
-                stringResource(R.string.call_think_use_fallback),
+                S.calls.callThinkUseFallback,
                 subtitle = backupSummary,
                 first = true,
                 modifier = Modifier.testTag("call-think-use-fallback"),
@@ -233,23 +233,23 @@ fun CallThinkScreen(
             if (s.think != ThinkModel.Own) {
                 ListRow(
                     EzerIcons.Spark,
-                    stringResource(R.string.call_think_manage_models),
+                    S.calls.callThinkManageModels,
                     onClick = onOpenModels,
                     modifier = Modifier.testTag("call-think-manage-models"),
                 ) { RowChevron() }
             }
         }
 
-        GroupLabel(stringResource(R.string.call_think_test_section))
+        GroupLabel(S.calls.callThinkTestSection)
         GroupCard {
             val isRunning = testStatus is TestStatus.Running
             ListRow(
                 EzerIcons.Check,
-                stringResource(R.string.call_think_test),
+                S.calls.callThinkTest,
                 subtitle = when (val st = testStatus) {
                     TestStatus.Idle -> null
-                    TestStatus.Running -> stringResource(R.string.call_think_testing)
-                    is TestStatus.Ok -> stringResource(R.string.call_think_test_ok, st.model, st.ms)
+                    TestStatus.Running -> S.calls.callThinkTesting
+                    is TestStatus.Ok -> S.calls.callThinkTestOk(model = st.model, milliseconds = st.ms)
                     is TestStatus.Failed -> st.message
                 },
                 first = true,
@@ -261,7 +261,7 @@ fun CallThinkScreen(
             ) {
                 val resources = androidx.compose.ui.platform.LocalResources.current
                 EzerButton(
-                    stringResource(if (isRunning) R.string.call_think_testing else R.string.call_think_test),
+                    if (isRunning) S.calls.callThinkTesting else S.calls.callThinkTest,
                     onClick = {
                         if (isRunning) return@EzerButton
                         testStatus = TestStatus.Running
@@ -269,7 +269,7 @@ fun CallThinkScreen(
                             val start = System.currentTimeMillis()
                             val model = resolveDeskModel(store, s)
                             if (model == null) {
-                                testStatus = TestStatus.Failed(resources.getString(R.string.call_think_not_configured))
+                                testStatus = TestStatus.Failed(S.calls.callThinkNotConfigured)
                                 return@launch
                             }
                             val result = withContext(Dispatchers.IO) {
@@ -287,7 +287,7 @@ fun CallThinkScreen(
                                     TestStatus.Ok(model.name.ifBlank { ownCfg?.model ?: "OK" }, elapsed)
                                 },
                                 onFailure = { err ->
-                                    TestStatus.Failed(err.message ?: resources.getString(DesignR.string.op_failed))
+                                    TestStatus.Failed(err.message ?: S.design.opFailed)
                                 },
                             )
                         }
@@ -306,20 +306,20 @@ fun CallThinkScreen(
         if (cfg != null) {
             val actions = buildList {
                 if (index > 0) {
-                    add(SheetAction(stringResource(R.string.call_think_move_up)) {
+                    add(SheetAction(S.calls.callThinkMoveUp) {
                         val fromRaw = s.thinkOwnFallbacks.indexOf(cfg.id)
                         val toRaw = s.thinkOwnFallbacks.indexOf(ownBackups[index - 1].id)
                         if (fromRaw >= 0 && toRaw >= 0) catalog.moveThinkFallback(fromRaw, toRaw)
                     })
                 }
                 if (index < ownBackups.lastIndex) {
-                    add(SheetAction(stringResource(R.string.call_think_move_down)) {
+                    add(SheetAction(S.calls.callThinkMoveDown) {
                         val fromRaw = s.thinkOwnFallbacks.indexOf(cfg.id)
                         val toRaw = s.thinkOwnFallbacks.indexOf(ownBackups[index + 1].id)
                         if (fromRaw >= 0 && toRaw >= 0) catalog.moveThinkFallback(fromRaw, toRaw)
                     })
                 }
-                add(SheetAction(stringResource(PlatformR.string.confirm_delete), destructive = true) {
+                add(SheetAction(S.platform.confirmDelete, destructive = true) {
                     // Find actual index in s.thinkOwnFallbacks in case stale IDs were filtered
                     val rawIndex = s.thinkOwnFallbacks.indexOf(cfg.id)
                     if (rawIndex >= 0) catalog.removeThinkFallback(rawIndex)
@@ -398,21 +398,19 @@ private fun ThinkModelPickerDialog(
 
     EzerDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.call_think_pick_model)) },
+        title = { Text(S.calls.callThinkPickModel) },
         text = {
             Column(Modifier.fillMaxWidth()) {
                 SearchField(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = stringResource(R.string.call_think_search_models),
+                    placeholder = S.calls.callThinkSearchModels,
                     modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                 )
                 if (grouped.isEmpty()) {
                     Text(
-                        stringResource(
-                            if (providers.isEmpty()) R.string.call_think_no_providers
-                            else R.string.call_think_no_matching_models,
-                        ),
+                        if (providers.isEmpty()) S.calls.callThinkNoProviders
+                            else S.calls.callThinkNoMatchingModels,
                         style = EzerType.Body,
                         color = EzerTheme.colors.ink3,
                         modifier = Modifier.padding(vertical = 12.dp),
@@ -444,12 +442,12 @@ private fun ThinkModelPickerDialog(
         },
         confirmButton = {
             TextButton(onClick = onOpenModels) {
-                Text(stringResource(R.string.call_think_manage_models))
+                Text(S.calls.callThinkManageModels)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(DesignR.string.cancel))
+                Text(S.design.cancel)
             }
         },
     )

@@ -35,7 +35,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onLongClick
@@ -44,8 +43,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.agent.QuoteMessage
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.TileMode
@@ -59,6 +56,9 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerShapes
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.chat
 
 internal class MessageTarget(
     val key: String,
@@ -91,7 +91,7 @@ internal fun MessageArea(
         return
     }
     val haptic = LocalHapticFeedback.current
-    val label = stringResource(R.string.chat_message_actions)
+    val label = S.chat.messageActions
     val bounds = remember { mutableStateOf(Rect.Zero) }
     val open by rememberUpdatedState({ host.open(MessageTarget(key, from, text, bounds.value, lifted)) })
     Box(
@@ -124,16 +124,16 @@ internal fun MessageMenu(
     onSaveTask: (() -> Unit)? = null,
 ) {
     LongPressMenu(
-        target.bounds, progress, pane = stringResource(R.string.chat_message_actions), tag = "message-menu",
+        target.bounds, progress, pane = S.chat.messageActions, tag = "message-menu",
         entries = buildList {
-            add(MenuEntry(stringResource(DesignR.string.chat_copy), EzerIcons.Copy, "message-menu-copy", onClick = onCopy))
-            add(MenuEntry(stringResource(R.string.chat_quote), EzerIcons.Quote, "message-menu-quote", onClick = onQuote))
-            add(MenuEntry(stringResource(R.string.chat_select_text), EzerIcons.SelectText, "message-menu-select", onClick = onSelect))
-            onSaveTask?.let { add(MenuEntry(stringResource(R.string.saved_task_save), EzerIcons.Star, "message-menu-save-task", onClick = it)) }
-            onBranch?.let { add(MenuEntry(stringResource(R.string.chat_branch), EzerIcons.Route, "message-menu-branch", onClick = it)) }
-            onBranchRetry?.let { add(MenuEntry(stringResource(R.string.chat_branch_retry), EzerIcons.Route, "message-menu-branch-retry", onClick = it)) }
-            onEdit?.let { add(MenuEntry(stringResource(R.string.chat_edit_message), EzerIcons.Edit, "message-menu-edit", onClick = it)) }
-            onWithdraw?.let { add(MenuEntry(stringResource(R.string.chat_withdraw_message), EzerIcons.Close, "message-menu-withdraw", onClick = it)) }
+            add(MenuEntry(S.design.chatCopy, EzerIcons.Copy, "message-menu-copy", onClick = onCopy))
+            add(MenuEntry(S.chat.quote, EzerIcons.Quote, "message-menu-quote", onClick = onQuote))
+            add(MenuEntry(S.chat.selectText, EzerIcons.SelectText, "message-menu-select", onClick = onSelect))
+            onSaveTask?.let { add(MenuEntry(S.chat.savedTaskSave, EzerIcons.Star, "message-menu-save-task", onClick = it)) }
+            onBranch?.let { add(MenuEntry(S.chat.branch, EzerIcons.Route, "message-menu-branch", onClick = it)) }
+            onBranchRetry?.let { add(MenuEntry(S.chat.branchRetry, EzerIcons.Route, "message-menu-branch-retry", onClick = it)) }
+            onEdit?.let { add(MenuEntry(S.chat.editMessage, EzerIcons.Edit, "message-menu-edit", onClick = it)) }
+            onWithdraw?.let { add(MenuEntry(S.chat.withdrawMessage, EzerIcons.Close, "message-menu-withdraw", onClick = it)) }
         },
         onDismiss = onDismiss,
         alignEnd = target.from == QuoteMessage.From.You,
@@ -153,17 +153,17 @@ internal fun Modifier.behindMenu(open: Boolean, progress: () -> Float): Modifier
 
 internal fun copyMessage(context: Context, text: String) {
     context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Ezer", text))
-    context.showNotice(context.getString(DesignR.string.chat_copied))
+    context.showNotice(S.design.chatCopied)
 }
 
 @Composable
 private fun quoteDescription(q: QuoteMessage.Quote): String =
-    stringResource(if (q.from == QuoteMessage.From.Ezer) R.string.chat_quoting_ezer else R.string.chat_quoting_you, q.text)
+    (if (q.from == QuoteMessage.From.Ezer) S.chat.quotingEzer(words = q.text) else S.chat.quotingYou(words = q.text))
 
 @Composable
 internal fun QuoteChip(quote: QuoteMessage.Quote, onRemove: () -> Unit, modifier: Modifier = Modifier) {
     val c = EzerTheme.colors
-    val remove = stringResource(R.string.chat_quote_remove)
+    val remove = S.chat.quoteRemove
     val said = quoteDescription(quote)
     Row(
         modifier.fillMaxWidth().testTag("quote-chip").cardSurface(c, QuoteShape).padding(start = 12.dp, top = 6.dp, bottom = 6.dp),
@@ -205,8 +205,8 @@ internal fun SentQuote(quote: QuoteMessage.Quote, maxWidth: Dp) {
 @Composable
 internal fun EditMessageBanner(editing: EditingMessage, onCancel: () -> Unit, modifier: Modifier = Modifier) {
     val c = EzerTheme.colors
-    val cancelLabel = stringResource(R.string.chat_edit_cancel)
-    val title = stringResource(R.string.chat_editing_message)
+    val cancelLabel = S.chat.editCancel
+    val title = S.chat.editingMessage
     Row(
         modifier.fillMaxWidth().testTag("composer-edit-banner").cardSurface(c, QuoteShape).padding(start = 12.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,

@@ -1,9 +1,7 @@
 package com.shlok.ezer.ui
 
 import org.junit.Rule
-import com.shlok.ezer.i18n.EnglishTexts
-import com.shlok.ezer.i18n.ResFileTexts
-import com.shlok.ezer.i18n.UiText
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.model.usage.UsageCounts
 import com.shlok.ezer.core.model.usage.UsageKey
 import com.shlok.ezer.core.model.usage.UsagePurpose
@@ -19,7 +17,7 @@ import java.time.ZoneOffset
 import com.shlok.ezer.settings.ui.UsageCopy
 
 class UsageCopyTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private val today = LocalDate.of(2026, 10, 27)
 

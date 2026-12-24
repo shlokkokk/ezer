@@ -20,12 +20,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.settings.ReasoningOptions
 import com.shlok.ezer.settings.RoleChoice
@@ -42,6 +39,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.draw.clip
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.settings
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -53,7 +53,7 @@ internal fun ReasoningRow(ui: ModelSetupUi, role: ModelRole, first: Boolean, onS
     val selected = ui.roles.reasoningEffort(role)
     var open by remember(role, cfg.providerId, cfg.model) { mutableStateOf(false) }
     ListRow(
-        EzerIcons.Route, stringResource(R.string.models_advanced_reasoning), ModelsCopy.roleName(role), first = first,
+        EzerIcons.Route, S.settings.modelsAdvancedReasoning, ModelsCopy.roleName(role), first = first,
         onClick = { open = true }, modifier = Modifier.testTag("reasoning-${role.name.lowercase()}"),
     ) {
         RowValue(reasoningLabel(selected))
@@ -61,7 +61,7 @@ internal fun ReasoningRow(ui: ModelSetupUi, role: ModelRole, first: Boolean, onS
     }
     if (open) EzerDialog(
         onDismissRequest = { open = false },
-        title = { Text(stringResource(R.string.model_reasoning_title, ModelsCopy.roleName(role))) },
+        title = { Text(S.settings.modelReasoningTitle(role = ModelsCopy.roleName(role))) },
         text = {
             val c = EzerTheme.colors
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -74,14 +74,14 @@ internal fun ReasoningRow(ui: ModelSetupUi, role: ModelRole, first: Boolean, onS
                     }
                 }
                 val notes = listOfNotNull(
-                    stringResource(R.string.model_reasoning_note),
-                    if (!options.fromProvider) stringResource(R.string.model_reasoning_unknown) else null,
+                    S.settings.modelReasoningNote,
+                    if (!options.fromProvider) S.settings.modelReasoningUnknown else null,
                 )
-                if (selected != null && selected !in options.levels) Text(stringResource(DesignR.string.model_reasoning_unavailable), style = EzerType.Hint, color = c.warn)
+                if (selected != null && selected !in options.levels) Text(S.design.modelReasoningUnavailable, style = EzerType.Hint, color = c.warn)
                 Text(notes.joinToString("\n"), style = EzerType.Hint, color = c.ink3)
             }
         },
-        confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(DesignR.string.cancel)) } },
+        confirmButton = { TextButton(onClick = { open = false }) { Text(S.design.cancel) } },
     )
 }
 

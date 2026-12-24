@@ -1,9 +1,7 @@
 package com.shlok.ezer.task
 
 import org.junit.Rule
-import com.shlok.ezer.task.R as TaskR
-import com.shlok.ezer.i18n.EnglishTexts
-import com.shlok.ezer.i18n.tr
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.run.Attendance
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -19,10 +17,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TaskGateTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private val locked = MutableStateFlow(false)
     private val shellUp = MutableStateFlow(true)
@@ -124,13 +124,13 @@ class TaskGateTest {
         var unlocks = 0
         val channel = TaskGate(locked, shellUp,
             unattendedUnlock = { unlocks++; "disabled" },
-            unlockFailureMessage = { _ -> tr(TaskR.string.device_local_unlock_failed) }) { true }
+            unlockFailureMessage = { _ -> S.taskEngine.deviceLocalUnlockFailed }) { true }
 
         val result = withTimeoutOrNull(1_000) { runCatching { channel.pass { reported += it } } }
 
         val error = result?.exceptionOrNull()
         assertTrue(error is UnattendedLockException)
-        assertEquals("${tr(TaskR.string.device_local_unlock_failed)} [disabled]", error?.message)
+        assertEquals("${S.taskEngine.deviceLocalUnlockFailed} [disabled]", error?.message)
         assertEquals(1, unlocks)
         assertTrue(locked.value)
         assertEquals(listOf(TaskState.Held(TaskGate.LOCKED)), reported)
@@ -335,7 +335,7 @@ class TaskGateTest {
         assertEquals(60_000L, testScheduler.currentTime)
         val error = outcome?.exceptionOrNull()
         assertTrue("should throw when due UnattendedPauseException,actual: $error", error is UnattendedPauseException)
-        assertEquals(tr(TaskR.string.gate_moved_away_gave_up, 1), error?.message)
+        assertEquals(S.taskEngine.gateMovedAwayGaveUp(minutes = 1), error?.message)
         assertEquals(TaskState.Held(TaskGate.paused(TaskGate.MOVED_AWAY)), reported.last())
         assertEquals(0, moveBacks)
     }
@@ -393,7 +393,7 @@ class TaskGateTest {
         val unattended = TaskGate(locked, shellUp, resumeTimeoutMs = 60_000L) { true }
         val outcome = withTimeoutOrNull(61_000) { runCatching { unattended.pass { reported += it } } }
         assertEquals(60_000L, testScheduler.currentTime)
-        assertEquals(tr(TaskR.string.gate_shell_down_gave_up, 1), (outcome?.exceptionOrNull() as? UnattendedPauseException)?.message)
+        assertEquals(S.taskEngine.gateShellDownGaveUp(minutes = 1), (outcome?.exceptionOrNull() as? UnattendedPauseException)?.message)
 
         var passed = false
         launch { unattended.pass { reported += it }; passed = true }

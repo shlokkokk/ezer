@@ -2,7 +2,6 @@ a11y -> cap
 about -> contracts
 about -> diag
 about -> download
-about -> i18n
 about -> platform
 about -> ui
 assist -> assistant
@@ -69,7 +68,6 @@ capsule -> voice
 channel -> cap
 channel -> contracts
 channel -> diag
-channel -> i18n
 channel -> platform
 channel -> settings
 channel -> task
@@ -90,7 +88,6 @@ device -> shell
 discord -> channel
 discord -> contracts
 discord -> diag
-discord -> i18n
 discord -> settings
 discord -> ui
 download -> platform
@@ -148,13 +145,10 @@ miniapp -> settings
 miniapp -> task
 miniapp -> ui
 platform -> diag
-platform -> i18n
-plugin -> i18n
 plugin -> ui
 pocket -> cap
 pocket -> device
 pocket -> diag
-pocket -> i18n
 proactive -> cap
 proactive -> contracts
 proactive -> device
@@ -192,14 +186,12 @@ settings -> voice
 setup -> cap
 setup -> contracts
 setup -> diag
-setup -> i18n
 setup -> task
 setup -> ui
 shell -> cap
 slack -> channel
 slack -> contracts
 slack -> diag
-slack -> i18n
 slack -> settings
 slack -> ui
 task -> cap
@@ -218,7 +210,6 @@ task -> takeover
 task -> ui
 teach -> cap
 teach -> contracts
-teach -> i18n
 teach -> memory
 teach -> platform
 teach -> settings
@@ -227,7 +218,6 @@ teach -> ui
 telegram -> cap
 telegram -> channel
 telegram -> contracts
-telegram -> i18n
 telegram -> settings
 telegram -> task
 telegram -> ui

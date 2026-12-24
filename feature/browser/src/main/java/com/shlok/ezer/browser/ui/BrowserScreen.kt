@@ -1,8 +1,5 @@
 package com.shlok.ezer.browser.ui
 
-import com.shlok.ezer.feature.browser.R
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.i18n.tr
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -71,6 +68,9 @@ import com.shlok.ezer.ui.components.PageBackground
 import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.CoroutineScope
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.browser
+import com.shlok.ezer.strings.design
 
 @Composable
 fun BrowserScreen(
@@ -181,7 +181,7 @@ fun BrowserScreen(
                 onOpenSite = { site -> browser.openFavorite(site)?.let(toast) },
                 onRemoveSite = { site ->
                     browser.favorites.remove(site.host)
-                    toast(tr(R.string.browser_removed, face(site.host).name))
+                    toast(S.browser.removed(site = face(site.host).name))
                 },
                 onAddHint = { toast(BROWSER_ADD_HINT) },
                 onClearRecent = browser.recent::clear,
@@ -248,16 +248,16 @@ fun BrowserScreen(
                     onReload = browser::reload,
                     onCopy = {
                         context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(p.title.ifBlank { p.url }, p.url))
-                        toast(tr(R.string.browser_link_copied))
+                        toast(S.browser.linkCopied)
                     },
                     onOpenOutside = { openOutside(context, p.url)?.let(toast) },
                     bookmarked = bookmarked,
                     onToggleBookmark = {
                         if (bookmarked) {
                             browser.bookmarks.remove(p.url)
-                            toast(tr(R.string.browser_unbookmarked))
+                            toast(S.browser.unbookmarked)
                         } else if (browser.bookmarks.add(p.url, p.title)) {
-                            toast(tr(R.string.browser_bookmarked))
+                            toast(S.browser.bookmarked)
                         }
                     },
                     onDownloads = { downloadsOpen = true },
@@ -265,15 +265,15 @@ fun BrowserScreen(
                         if (host == null) return@BrowserMoreSheet
                         if (favorite) {
                             browser.favorites.remove(host)
-                            toast(tr(R.string.browser_unfavorited))
+                            toast(S.browser.unfavorited)
                         } else {
                             browser.favorites.add(host)
-                            toast(tr(R.string.browser_favorited))
+                            toast(S.browser.favorited)
                         }
                     },
                     onToggleDesktop = {
                         browser.setDesktop(!p.desktop)
-                        toast(if (p.desktop) tr(R.string.browser_switched_mobile) else tr(R.string.browser_switched_desktop))
+                        toast(if (p.desktop) S.browser.switchedMobile else S.browser.switchedDesktop)
                     },
                     onTabs = { tabsOpen = true },
                     tabsCount = tabs.size,
@@ -290,7 +290,7 @@ fun BrowserScreen(
             bookmarks = bookmarks, face = face,
             onDismiss = { bookmarksOpen = false },
             onOpen = { b -> bookmarksOpen = false; browser.open(b.url)?.let(toast) },
-            onRemove = { b -> browser.bookmarks.remove(b.url); toast(tr(R.string.browser_unbookmarked)) },
+            onRemove = { b -> browser.bookmarks.remove(b.url); toast(S.browser.unbookmarked) },
             onRename = { b, title -> browser.bookmarks.rename(b.url, title) },
         )
     }
@@ -318,7 +318,7 @@ fun BrowserScreen(
     geoPermission?.takeUnless { askingAndroid || pagePermission != null }?.let { req ->
         WebPermissionDialog(
             site = req.origin,
-            what = tr(R.string.browser_permission_location),
+            what = S.browser.permissionLocation,
             onAllow = allow@{
                 if (mediaPermissionId != null || locationPermissionId != null) return@allow
                 if (browser.geoPermission.value?.id != req.id) return@allow
@@ -365,7 +365,7 @@ fun BrowserScreen(
         ClearDataSheet(onDismiss = { clearOpen = false }) { history, siteData, cache ->
             browser.clearBrowsingData(history, siteData, cache)
             clearOpen = false
-            toast(tr(R.string.browser_data_cleared))
+            toast(S.browser.dataCleared)
         }
     }
 
@@ -410,9 +410,9 @@ private fun mediaAndroidPermissions(resources: Array<String>): List<String> = bu
 
 private fun mediaPermissionText(resources: Array<String>): String = when {
     PermissionRequest.RESOURCE_AUDIO_CAPTURE in resources && PermissionRequest.RESOURCE_VIDEO_CAPTURE in resources ->
-        tr(R.string.browser_permission_camera_mic)
-    PermissionRequest.RESOURCE_VIDEO_CAPTURE in resources -> tr(R.string.browser_permission_camera)
-    else -> tr(R.string.browser_permission_microphone)
+        S.browser.permissionCameraMic
+    PermissionRequest.RESOURCE_VIDEO_CAPTURE in resources -> S.browser.permissionCamera
+    else -> S.browser.permissionMicrophone
 }
 
 private fun chooserMimeTypes(params: WebChromeClient.FileChooserParams): Array<String> =
@@ -425,12 +425,12 @@ private fun WebPermissionDialog(site: String, what: String, onAllow: () -> Unit,
         title = { Text(site) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(tr(R.string.browser_permission_ask))
+                Text(S.browser.permissionAsk)
                 Text(what, style = EzerType.BodyStrong)
             }
         },
-        confirmButton = { TextButton(onClick = onAllow) { Text(tr(R.string.browser_permission_allow)) } },
-        dismissButton = { TextButton(onClick = onDeny) { Text(tr(R.string.browser_permission_block)) } },
+        confirmButton = { TextButton(onClick = onAllow) { Text(S.browser.permissionAllow) } },
+        dismissButton = { TextButton(onClick = onDeny) { Text(S.browser.permissionBlock) } },
     )
 }
 
@@ -438,10 +438,10 @@ private fun WebPermissionDialog(site: String, what: String, onAllow: () -> Unit,
 private fun AppLinkDialog(ask: AppLinkAsk, onOpen: () -> Unit, onCancel: () -> Unit) {
     EzerDialog(
         onDismissRequest = onCancel,
-        title = { Text(ask.appName?.let { tr(R.string.browser_app_link_ask_named, it) } ?: tr(R.string.browser_app_link_ask_any)) },
-        text = { Text(tr(if (ask.store) R.string.browser_app_link_store_body else R.string.browser_app_link_body)) },
-        confirmButton = { TextButton(onClick = onOpen) { Text(tr(R.string.browser_app_link_open)) } },
-        dismissButton = { TextButton(onClick = onCancel) { Text(tr(DesignR.string.cancel)) } },
+        title = { Text(ask.appName?.let { S.browser.appLinkAskNamed(app = it) } ?: S.browser.appLinkAskAny) },
+        text = { Text(if (ask.store) S.browser.appLinkStoreBody else S.browser.appLinkBody) },
+        confirmButton = { TextButton(onClick = onOpen) { Text(S.browser.appLinkOpen) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(S.design.cancel) } },
     )
 }
 
@@ -452,7 +452,7 @@ private fun share(context: Context, url: String, title: String): String? {
         context.startActivity(Intent.createChooser(send, null))
         null
     } catch (e: ActivityNotFoundException) {
-        tr(R.string.browser_no_share_app)
+        S.browser.noShareApp
     }
 }
 
@@ -460,7 +460,7 @@ private fun openOutside(context: Context, url: String): String? = try {
     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
     null
 } catch (e: ActivityNotFoundException) {
-    tr(R.string.browser_no_other_browser)
+    S.browser.noOtherBrowser
 }
 
 @Composable
@@ -469,17 +469,17 @@ private fun PageDialogBox(d: PageDialog, answer: (Boolean, String?) -> Unit) {
     val leave = d.kind == PageDialog.BEFORE_UNLOAD
     EzerDialog(
         onDismissRequest = { answer(false, null) },
-        title = { Text(if (leave) tr(R.string.browser_leave_q) else tr(R.string.browser_page_says)) },
+        title = { Text(if (leave) S.browser.leaveQ else S.browser.pageSays) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (d.message.isNotBlank()) Text(d.message)
-                if (leave && d.message.isBlank()) Text(tr(R.string.browser_leave_body))
+                if (leave && d.message.isBlank()) Text(S.browser.leaveBody)
                 if (d.kind == PageDialog.PROMPT) EzerTextField(input, { input = it }, singleLine = true)
             }
         },
         confirmButton = {
-            TextButton({ answer(true, if (d.kind == PageDialog.PROMPT) input else null) }) { Text(if (leave) tr(R.string.browser_leave) else tr(DesignR.string.ok_yes)) }
+            TextButton({ answer(true, if (d.kind == PageDialog.PROMPT) input else null) }) { Text(if (leave) S.browser.leave else S.design.okYes) }
         },
-        dismissButton = if (d.kind == PageDialog.ALERT) null else ({ TextButton({ answer(false, null) }) { Text(tr(DesignR.string.cancel)) } }),
+        dismissButton = if (d.kind == PageDialog.ALERT) null else ({ TextButton({ answer(false, null) }) { Text(S.design.cancel) } }),
     )
 }

@@ -1,6 +1,5 @@
 package com.shlok.ezer.task.ui
 
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.LocalFocusTarget
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -24,10 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.shlok.ezer.feature.task.R
 import com.shlok.ezer.device.CredentialUnlock
-import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.i18n.trPlural
 import com.shlok.ezer.settings.DeviceAccessSettings
 import com.shlok.ezer.contracts.SettingsFocusKey
 import com.shlok.ezer.task.TriggerRuntime
@@ -41,6 +37,9 @@ import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.components.focusHighlightTarget
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.task
 
 @Composable
 fun ScreenOffGroup(settings: DeviceAccessSettings, onOpenPermission: (String) -> Unit) {
@@ -50,15 +49,15 @@ fun ScreenOffGroup(settings: DeviceAccessSettings, onOpenPermission: (String) ->
         if (!readiness.exactAlarm) add(SettingsFocusKey.SCREEN_OFF_ALARM)
     }
 
-    GroupLabel(tr(DesignR.string.plans_screen_off_title))
-    GroupCard(note = tr(R.string.plans_screen_off_foot)) {
+    GroupLabel(S.design.plansScreenOffTitle)
+    GroupCard(note = S.task.plansScreenOffFoot) {
         DeviceAccessSection(settings, unlockSupported = CredentialUnlock.supported())
         if (missing.isNotEmpty()) ListRow(
-            EzerIcons.Exclaim, trPlural(R.plurals.perm_screen_off_hint, missing.size), tone = TileTone.Warn,
+            EzerIcons.Exclaim, S.task.permScreenOffHint(count = missing.size), tone = TileTone.Warn,
             onClick = { onOpenPermission(missing.first()) },
             modifier = Modifier.testTag("plan-screen-off-permissions"),
         ) {
-            RowValue(tr(DesignR.string.perm_go), ValueTone.Link)
+            RowValue(S.design.permGo, ValueTone.Link)
             RowChevron()
         }
     }
@@ -82,8 +81,8 @@ internal fun ScreenOffSummaryRow(settings: DeviceAccessSettings, onClick: () -> 
     val pending = rememberScreenOffReadiness(settings).pending
     if (pending == 0) return
     GroupCard(Modifier.padding(top = 12.dp)) {
-        ListRow(EzerIcons.Alarm, tr(R.string.plans_screen_off_row), first = true, onClick = onClick, modifier = Modifier.testTag("plan-screen-off")) {
-            RowValue(trPlural(R.plurals.plans_screen_off_pending, pending), ValueTone.Warn)
+        ListRow(EzerIcons.Alarm, S.task.plansScreenOffRow, first = true, onClick = onClick, modifier = Modifier.testTag("plan-screen-off")) {
+            RowValue(S.task.plansScreenOffPending(count = pending), ValueTone.Warn)
             RowChevron()
         }
     }

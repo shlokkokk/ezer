@@ -1,8 +1,6 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.feature.settings.R as SettingsR
-import com.shlok.ezer.i18n.EnglishTexts
-import com.shlok.ezer.i18n.tr
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.settings.ui.models.AddForm
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -11,9 +9,11 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.settings
 
 class ProviderPresetsTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private fun preset(label: String) = ProviderPresets.all.single { it.label == label }
 
@@ -97,7 +97,7 @@ class ProviderPresetsTest {
         assertTrue(form.isCloudflare)
         assertFalse("Cloudflare shown alone Account ID input field, hide raw URL input box", form.urlEditable)
         assertTrue(form.keyRequired)
-        assertEquals(tr(SettingsR.string.model_url_account_id), form.urlProblem)
+        assertEquals(S.settings.modelUrlAccountId, form.urlProblem)
         assertFalse(form.canTest)
 
         val filledForm = form.copy(

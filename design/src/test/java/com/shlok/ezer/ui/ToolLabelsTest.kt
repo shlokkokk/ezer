@@ -4,9 +4,7 @@ import com.shlok.ezer.core.assembly.knownTools
 import com.shlok.ezer.core.tool.ToolIndex
 import com.shlok.ezer.core.tool.ToolInfo
 import com.shlok.ezer.core.tool.Verb
-import com.shlok.ezer.i18n.EnglishTexts
-import com.shlok.ezer.i18n.ResFileTexts
-import com.shlok.ezer.i18n.UiText
+import com.shlok.ezer.strings.EnglishStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -14,7 +12,7 @@ import org.junit.Rule
 import org.junit.Test
 
 class ToolLabelsTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     
     @Test
@@ -28,7 +26,6 @@ class ToolLabelsTest {
             assertTrue("$name: $label", name in ToolLabels.BY_NAME || info.verb in ToolLabels.BY_VERB)
             assertEquals(name, label, labels.label(name))
         }
-        UiText.source = ResFileTexts.english
         assertEquals("Tap", labels.label("tap"))
         assertEquals("Open web page", labels.label("browser_navigate"))
         assertEquals("Browse device files", labels.label("list_device_files"))
@@ -59,7 +56,6 @@ class ToolLabelsTest {
         }
         val custom = ToolLabels(ToolIndex(listOf(renamed, plugin)))
         assertEquals("the plugin's own wording", custom.label("plugin_x"))
-        UiText.source = ResFileTexts.english
         assertEquals("Send to my chat", labels.label("channel_send_owner"))
         assertEquals("Tap", custom.label("phone_tap"))
         assertEquals("Wait for page change", labels.label("web_wait_for"))

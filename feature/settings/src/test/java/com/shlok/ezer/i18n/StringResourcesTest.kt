@@ -1,5 +1,6 @@
 package com.shlok.ezer.i18n
 
+import com.shlok.ezer.strings.allEnglishTexts
 import com.shlok.ezer.settings.ui.filterLanguages
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -7,30 +8,20 @@ import org.junit.Test
 import java.io.File
 
 class StringResourcesTest {
-    private val en = ResFileTexts.english
+    private val en = allEnglishTexts
 
     @Test
     fun englishIsTheCompleteBase() {
-        assertTrue(en.strings.size > 300)
+        assertTrue(en.size > 4_000)
         // Joiners such as sentence_sep are meant to be a plain space.
-        assertEquals(emptySet<String>(), en.strings.filter { (k, v) -> v.isBlank() && !k.endsWith("_sep") }.keys)
-    }
-
-    @Test
-    fun pluralFormsShareTheirArguments() {
-        for ((name, forms) in en.plurals) {
-            val expected = args(forms.getValue("other"))
-            forms.forEach { (q, v) -> assertEquals("$name/$q", expected, args(v)) }
-        }
+        assertEquals(emptySet<String>(), en.filter { (k, v) -> v.isBlank() && !k.endsWith("_sep") }.keys)
     }
 
     @Test
     fun englishHasNoChineseLeftOver() {
         val cjk = Regex("[\\u3000-\\u303f\\u4e00-\\u9fff\\uff00-\\uffef]")
-        val left = en.strings.filter { (_, v) -> cjk.containsMatchIn(v) }.keys +
-            en.plurals.filter { (_, forms) -> forms.values.any(cjk::containsMatchIn) }.keys
         // Language names are shown in their own script.
-        assertEquals(setOf("language_japanese"), left)
+        assertEquals(setOf("settings.language_japanese"), en.filter { (_, v) -> cjk.containsMatchIn(v) }.keys)
     }
 
     @Test
@@ -75,6 +66,4 @@ class StringResourcesTest {
     fun eachLanguageHasItsOwnTag() {
         for (l in AppLanguage.entries) assertEquals(l, AppLanguage.fromTag(l.tag) { "Hans" })
     }
-
-    private fun args(s: String): Set<String> = Regex("%(\\d+\\$)?[sd]").findAll(s).map { it.value }.toSet()
 }

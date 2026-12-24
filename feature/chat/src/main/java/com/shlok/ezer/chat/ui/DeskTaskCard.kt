@@ -30,13 +30,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.shlok.ezer.feature.chat.R
 import com.shlok.ezer.chat.ChatReduce
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
@@ -47,6 +45,8 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 
 private const val CARD_STEPS_SHOWN = 6
 
@@ -106,7 +106,7 @@ internal fun TaskCard(
                 .clickable(
                     enabled = steps.isNotEmpty(),
                     role = Role.Button,
-                    onClickLabel = stringResource(if (expanded) R.string.desk_tray_collapse else R.string.desk_tray_expand),
+                    onClickLabel = (if (expanded) S.chat.deskTrayCollapse else S.chat.deskTrayExpand),
                 ) { expanded = !expanded }
                 .padding(start = 14.dp, end = 12.dp, top = 12.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -119,7 +119,7 @@ internal fun TaskCard(
                     color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    line ?: steps.lastOrNull()?.text ?: stringResource(R.string.desk_card_preparing),
+                    line ?: steps.lastOrNull()?.text ?: S.chat.deskCardPreparing,
                     Modifier.padding(top = 1.dp).then(onLine?.let { Modifier.clickable(role = Role.Button, onClick = it) } ?: Modifier),
                     style = TrayText, color = if (waiting) c.warn else c.ink2,
                     maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -138,7 +138,7 @@ internal fun TaskCard(
             Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 6.dp)) {
                 if (earlier > 0) {
                     Text(
-                        stringResource(R.string.desk_card_earlier, earlier), Modifier.padding(start = 18.dp, bottom = 2.dp),
+                        S.chat.deskCardEarlier(count = earlier), Modifier.padding(start = 18.dp, bottom = 2.dp),
                         style = EzerType.Hint, color = c.ink3,
                     )
                 }
@@ -157,12 +157,12 @@ internal fun TaskCard(
         HorizontalDivider(thickness = 0.5.dp, color = c.hair)
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
-                stringResource(R.string.desk_tray_stop),
+                S.chat.deskTrayStop,
                 Modifier.clip(EzerShapes.Pill).clickable(role = Role.Button, onClick = onStop).padding(vertical = 9.dp),
                 style = TrayText, fontWeight = FontWeight.Medium, color = c.ink2,
             )
             if (onDetail != null) Text(
-                stringResource(R.string.desk_card_detail),
+                S.chat.deskCardDetail,
                 Modifier.clip(EzerShapes.Pill).clickable(role = Role.Button, onClick = onDetail).padding(vertical = 9.dp),
                 style = TrayText, fontWeight = FontWeight.Medium, color = c.ink2,
             )
@@ -189,7 +189,7 @@ internal fun TaskDoneRow(title: String, phase: DeskTaskPhase, key: String, onDet
             Text(title, Modifier.weight(1f, fill = false), style = TrayText, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(" · ${style.label}", style = TrayText, color = c.ink2, maxLines = 1)
         }
-        if (onDetail != null) Text(stringResource(R.string.desk_card_detail), style = TrayText, color = c.ink2, maxLines = 1)
+        if (onDetail != null) Text(S.chat.deskCardDetail, style = TrayText, color = c.ink2, maxLines = 1)
     }
 }
 

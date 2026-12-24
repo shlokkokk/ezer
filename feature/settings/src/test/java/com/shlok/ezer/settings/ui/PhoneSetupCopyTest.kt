@@ -3,7 +3,7 @@ package com.shlok.ezer.settings.ui
 import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
 
 import org.junit.Rule
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.device.shell.BuiltinShellFailure
 import com.shlok.ezer.core.device.shell.BuiltinShellFix
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
@@ -19,7 +19,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PhoneSetupCopyTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     
     private val jargon = listOf("shell", "port", "mDNS", "TLS", "Binder", "uid", "process")

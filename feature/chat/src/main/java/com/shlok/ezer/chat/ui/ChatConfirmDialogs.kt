@@ -6,12 +6,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.showNotice
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.chat
 
 @Composable
 internal fun ChatConfirmDialogs(
@@ -32,35 +32,33 @@ internal fun ChatConfirmDialogs(
     retryFailures?.takeIf { it.first == ui.conversationId }?.let { (_, details) ->
         EzerDialog(
             onDismissRequest = onDismissRetryFailures,
-            title = { Text(stringResource(R.string.chat_branch_attachments_skipped)) },
+            title = { Text(S.chat.branchAttachmentsSkipped) },
             text = { Text(details) },
-            confirmButton = { TextButton(onDismissRetryFailures) { Text(stringResource(DesignR.string.ok_got_it)) } },
+            confirmButton = { TextButton(onDismissRetryFailures) { Text(S.design.okGotIt) } },
         )
     }
 
     if (confirmEditSave) ui.editing?.let { editing ->
         EzerDialog(
             onDismissRequest = onDismissConfirmEditSave,
-            title = { Text(stringResource(R.string.chat_edit_save_title)) },
+            title = { Text(S.chat.editSaveTitle) },
             text = {
                 Text(
-                    stringResource(
-                        if (editing.hasLaterTurns) R.string.chat_edit_resend_warning_later
-                        else R.string.chat_edit_resend_warning_reply,
-                    ),
+                    if (editing.hasLaterTurns) S.chat.editResendWarningLater
+                        else S.chat.editResendWarningReply,
                 )
             },
             confirmButton = {
                 TextButton({
                     onDismissConfirmEditSave()
                     vm.saveEditAndResend(check)
-                }) { Text(stringResource(R.string.chat_edit_save_and_resend)) }
+                }) { Text(S.chat.editSaveAndResend) }
             },
             dismissButton = {
                 TextButton({
                     onDismissConfirmEditSave()
                     vm.saveEditOnly()
-                }) { Text(stringResource(R.string.chat_edit_save_only)) }
+                }) { Text(S.chat.editSaveOnly) }
             },
         )
     }
@@ -69,23 +67,21 @@ internal fun ChatConfirmDialogs(
         val hasLater = turnIndex < ui.exchanges.lastIndex
         EzerDialog(
             onDismissRequest = onDismissConfirmResendTurn,
-            title = { Text(stringResource(R.string.chat_resend_edited_title)) },
+            title = { Text(S.chat.resendEditedTitle) },
             text = {
                 Text(
-                    stringResource(
-                        if (hasLater) R.string.chat_edit_resend_warning_later
-                        else R.string.chat_edit_resend_warning_reply,
-                    ),
+                    if (hasLater) S.chat.editResendWarningLater
+                        else S.chat.editResendWarningReply,
                 )
             },
             confirmButton = {
                 TextButton({
                     onDismissConfirmResendTurn()
                     vm.resendEditedTurn(turnIndex, check)
-                }) { Text(stringResource(R.string.chat_edited_resend)) }
+                }) { Text(S.chat.editedResend) }
             },
             dismissButton = {
-                TextButton(onDismissConfirmResendTurn) { Text(stringResource(DesignR.string.cancel)) }
+                TextButton(onDismissConfirmResendTurn) { Text(S.design.cancel) }
             },
         )
     }
@@ -93,38 +89,38 @@ internal fun ChatConfirmDialogs(
     pendingExample?.let { example ->
         EzerDialog(
             onDismissRequest = onDismissPendingExample,
-            title = { Text(stringResource(R.string.chat_example_replace_title)) },
-            text = { Text(stringResource(R.string.chat_example_replace_body)) },
+            title = { Text(S.chat.exampleReplaceTitle) },
+            text = { Text(S.chat.exampleReplaceBody) },
             confirmButton = {
                 TextButton(
                     onClick = { vm.input(example); onDismissPendingExample() },
                     Modifier.testTag("confirm-replace-draft"),
-                ) { Text(stringResource(R.string.chat_example_replace_action)) }
+                ) { Text(S.chat.exampleReplaceAction) }
             },
-            dismissButton = { TextButton(onDismissPendingExample) { Text(stringResource(DesignR.string.cancel)) } },
+            dismissButton = { TextButton(onDismissPendingExample) { Text(S.design.cancel) } },
         )
     }
 
     if (ui.pendingSharedDraft != null) {
         EzerDialog(
             onDismissRequest = vm::cancelPendingSharedDraft,
-            title = { Text(stringResource(R.string.chat_example_replace_title)) },
-            text = { Text(stringResource(R.string.share_draft_replace_body)) },
+            title = { Text(S.chat.exampleReplaceTitle) },
+            text = { Text(S.chat.shareDraftReplaceBody) },
             confirmButton = {
                 TextButton(
                     onClick = {
                         if (!vm.confirmPendingSharedDraft()) {
-                            context.showNotice(R.string.share_draft_failed)
+                            context.showNotice(S.chat.shareDraftFailed)
                         }
                     },
                     Modifier.testTag("confirm-replace-shared-draft"),
-                ) { Text(stringResource(R.string.chat_example_replace_action)) }
+                ) { Text(S.chat.exampleReplaceAction) }
             },
             dismissButton = {
                 TextButton(
                     onClick = vm::cancelPendingSharedDraft,
                     Modifier.testTag("cancel-replace-shared-draft"),
-                ) { Text(stringResource(DesignR.string.cancel)) }
+                ) { Text(S.design.cancel) }
             },
         )
     }

@@ -3,7 +3,6 @@ package com.shlok.ezer.task
 import com.shlok.ezer.contracts.TaskNotificationChannels
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.core.miniapp.PageValues
-import com.shlok.ezer.i18n.tr
 import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -15,11 +14,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.IBinder
 import com.shlok.ezer.core.action.ConfirmChoice
-import com.shlok.ezer.task.R
-import com.shlok.ezer.device.R as DeviceR
-import com.shlok.ezer.data.R as DataR
 import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.task.ConfirmationCopy
 import com.shlok.ezer.task.ConfirmationNotifier
 import com.shlok.ezer.core.agent.AgentLoop
@@ -48,6 +43,11 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicInteger
 import com.shlok.ezer.core.cap.web.KeptPageClose
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.taskEngine
 
 internal fun Notification.Builder.alertQuietly(): Notification.Builder =
     setGroup(QUIET_GROUP).setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
@@ -96,7 +96,7 @@ class TaskService : Service() {
     internal fun interaction(threadId: String, source: ChannelPeer? = null, runKey: String? = null): ChannelInteraction {
         val peer = source ?: ChannelPeer(LocalChannel.ID, "phone-owner", threadId)
         return ChannelInteraction(outbox, channelFor(peer), peer, runKey, remote = source != null,
-            confirmText = { tr(R.string.channel_confirm_ask, it) })
+            confirmText = { S.taskEngine.channelConfirmAsk(action = it) })
     }
 
     
@@ -243,9 +243,9 @@ class TaskService : Service() {
             clearStaleAttention(this)
             center.store.interruptUnfinished()
             val remote = RemoteTaskHub.of(application)
-            center.runs().forEach { r -> r.mcpExternalId?.let { remote.ended(it, TaskState.Failed(tr(R.string.task_interrupted), FailKind.Interrupted), r.steers.value, r.runId.value, r.sharedFiles.value) } }
+            center.runs().forEach { r -> r.mcpExternalId?.let { remote.ended(it, TaskState.Failed(S.taskEngine.interrupted, FailKind.Interrupted), r.steers.value, r.runId.value, r.sharedFiles.value) } }
             RunRecovery.of(application).settleInterrupted()
-            taskState._state.value = TaskState.Failed(tr(R.string.task_interrupted), FailKind.Interrupted)
+            taskState._state.value = TaskState.Failed(S.taskEngine.interrupted, FailKind.Interrupted)
             taskState._runs.value = emptyList()
             taskState._activeConversations.value = emptyList()
             taskState.shownRun = null
@@ -260,7 +260,7 @@ class TaskService : Service() {
         
         fun ensureChannels(context: Context) {
             val nm = context.getSystemService(NotificationManager::class.java)
-            val names = mapOf(CHANNEL_PROGRESS to tr(R.string.channel_progress), CHANNEL_RESULT to tr(R.string.channel_result), CHANNEL_ATTENTION to tr(R.string.channel_attention), CHANNEL_COMPUTER to tr(R.string.channel_computer))
+            val names = mapOf(CHANNEL_PROGRESS to S.taskEngine.channelProgress, CHANNEL_RESULT to S.taskEngine.channelResult, CHANNEL_ATTENTION to S.taskEngine.channelAttention, CHANNEL_COMPUTER to S.taskEngine.channelComputer)
             nm.deleteNotificationChannel(OLD_CHANNEL_RESULT)
             CHANNEL_IMPORTANCE.forEach { (id, importance) -> nm.createNotificationChannel(NotificationChannel(id, names.getValue(id), importance)) }
         }
@@ -402,11 +402,11 @@ class TaskService : Service() {
         internal const val ID_RESULT_FIRST = 10_000
         internal const val RESULT_IDS = 1_000
         internal val resultCount = AtomicInteger()
-        internal val TAKEOVER_QUEUED: String get() = tr(R.string.task_takeover_queued)
+        internal val TAKEOVER_QUEUED: String get() = S.taskEngine.takeoverQueued
         internal const val TAG = "EzerTask"
-        val TOO_OLD: String get() = tr(R.string.task_too_old)
-        internal val PREPARING: String get() = tr(PlatformR.string.runtime_preparing)
-        val SHELL_DIED: String get() = tr(R.string.task_shell_died)
+        val TOO_OLD: String get() = S.taskEngine.tooOld
+        internal val PREPARING: String get() = S.platform.runtimePreparing
+        val SHELL_DIED: String get() = S.taskEngine.shellDied
 
         
         internal fun loopMayPublish(state: TaskState) = state.isActive()
@@ -597,32 +597,32 @@ class TaskService : Service() {
         internal fun resultDelivery(deliveryId: String, threadId: String, end: TaskState, failureStreak: Int?): Delivery.Result {
             val (title, text) = describe(end)
             return if (failureStreak == null) Delivery.Result(deliveryId, threadId, text, title = title)
-            else Delivery.Result(deliveryId, threadId, "$text\n${tr(R.string.trigger_failed_streak_hint)}",
-                title = tr(R.string.trigger_failed_streak, failureStreak))
+            else Delivery.Result(deliveryId, threadId, "$text\n${S.taskEngine.triggerFailedStreakHint}",
+                title = S.taskEngine.triggerFailedStreak(count = failureStreak))
         }
 
         
         internal fun describe(state: TaskState, appLabel: (String) -> String = { it }): Pair<String, String> = when (state) {
             TaskState.Idle -> "Ezer" to ""
-            is TaskState.Running -> tr(R.string.task_running) to (state.progress?.let(TaskStatusCopy::progress) ?: when {
+            is TaskState.Running -> S.taskEngine.running to (state.progress?.let(TaskStatusCopy::progress) ?: when {
                 state.step == 0 -> state.note
-                else -> tr(R.string.task_step_note, state.step, state.note).trimEnd(':', ' ')
+                else -> S.taskEngine.stepNote(step = state.step, note = state.note).trimEnd(':', ' ')
             })
             is TaskState.Held -> when {
-                state.reason == TaskGate.LOCKED -> tr(R.string.task_wait_unlock) to tr(R.string.task_wait_unlock_body)
-                state.reason.queued -> tr(R.string.chat_queued) to state.reason.why
-                state.reason.waitingSeat -> tr(R.string.task_running) to state.reason.why
-                state.reason.resumable -> tr(R.string.chat_paused) to state.reason.why
-                else -> tr(R.string.chat_waiting_for_you) to state.reason.why
+                state.reason == TaskGate.LOCKED -> S.taskEngine.waitUnlock to S.taskEngine.waitUnlockBody
+                state.reason.queued -> S.taskEngine.chatQueued to state.reason.why
+                state.reason.waitingSeat -> S.taskEngine.running to state.reason.why
+                state.reason.resumable -> S.taskEngine.chatPaused to state.reason.why
+                else -> S.taskEngine.chatWaitingForYou to state.reason.why
             }
-            is TaskState.WaitingTakeover -> tr(DeviceR.string.takeover_title) to state.message
-            is TaskState.WaitingInput -> tr(R.string.input_title) to state.prompt
+            is TaskState.WaitingTakeover -> S.device.takeoverTitle to state.message
+            is TaskState.WaitingInput -> S.taskEngine.inputTitle to state.prompt
             is TaskState.WaitingConfirmation -> ConfirmationCopy.title(state.request) to ConfirmationCopy.body(state.request, state.copyName ?: appLabel(state.request.app))
             is TaskState.Succeeded ->
-                if (!state.doubtful) tr(R.string.task_done) to state.answer
-                else tr(DataR.string.chat_unverified) to (state.note?.let { tr(R.string.task_reason, it) + "\n" }.orEmpty() + state.answer)
-            is TaskState.Failed -> tr(R.string.task_not_done) to state.reason
-            TaskState.Cancelled -> tr(R.string.task_stopped) to tr(R.string.task_stopped_body)
+                if (!state.doubtful) S.taskEngine.done to state.answer
+                else S.data.chatUnverified to (state.note?.let { S.taskEngine.reason(reason = it) + "\n" }.orEmpty() + state.answer)
+            is TaskState.Failed -> S.taskEngine.notDone to state.reason
+            TaskState.Cancelled -> S.taskEngine.stopped to S.taskEngine.stoppedBody
         }
     }
 }

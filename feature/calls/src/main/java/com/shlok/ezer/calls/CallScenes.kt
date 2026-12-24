@@ -1,8 +1,8 @@
 package com.shlok.ezer.calls
 
-import androidx.annotation.StringRes
-import com.shlok.ezer.feature.calls.R
 import com.shlok.ezer.core.calls.PhoneCallScene
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
 
 internal object CallScenes {
     private val en = mapOf(
@@ -20,14 +20,14 @@ internal object CallScenes {
         "On this kind of call the other party often asks about: ${en.getValue(scene)}. Have answers ready; never invent details " +
             "that are not in the goal or background, and say you are not sure or will confirm later instead."
 
-    @StringRes fun label(scene: PhoneCallScene): Int = when (scene) {
-        PhoneCallScene.Restaurant -> R.string.call_scene_restaurant
-        PhoneCallScene.Salon -> R.string.call_scene_salon
-        PhoneCallScene.Hotel -> R.string.call_scene_hotel
-        PhoneCallScene.Delivery -> R.string.call_scene_delivery
-        PhoneCallScene.Clinic -> R.string.call_scene_clinic
-        PhoneCallScene.Cancellation -> R.string.call_scene_cancellation
-        PhoneCallScene.Repair -> R.string.call_scene_repair
-        PhoneCallScene.CarService -> R.string.call_scene_car_service
+    fun label(scene: PhoneCallScene): String = when (scene) {
+        PhoneCallScene.Restaurant -> S.calls.callSceneRestaurant
+        PhoneCallScene.Salon -> S.calls.callSceneSalon
+        PhoneCallScene.Hotel -> S.calls.callSceneHotel
+        PhoneCallScene.Delivery -> S.calls.callSceneDelivery
+        PhoneCallScene.Clinic -> S.calls.callSceneClinic
+        PhoneCallScene.Cancellation -> S.calls.callSceneCancellation
+        PhoneCallScene.Repair -> S.calls.callSceneRepair
+        PhoneCallScene.CarService -> S.calls.callSceneCarService
     }
 }

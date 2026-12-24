@@ -2,11 +2,12 @@ package com.shlok.ezer.i18n
 
 import android.content.Context
 import android.text.format.DateUtils
-import com.shlok.ezer.platform.R
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.TextStyle
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.platform
 
 fun conversationTime(at: Long, now: Long, zone: ZoneId = ZoneId.systemDefault()): String {
     val t = Instant.ofEpochMilli(at).atZone(zone)
@@ -15,11 +16,17 @@ fun conversationTime(at: Long, now: Long, zone: ZoneId = ZoneId.systemDefault())
     val days = today.toEpochDay() - day.toEpochDay()
     return when {
         days <= 0L -> "%d:%02d".format(t.hour, t.minute)
-        days == 1L -> tr(R.string.drawer_yesterday)
+        days == 1L -> S.platform.drawerYesterday
         days < 7L -> t.dayOfWeek.getDisplayName(TextStyle.SHORT, uiLocale())
-        day.year == today.year -> tr(R.string.date_month_day, day.monthValue, day.month.getDisplayName(TextStyle.SHORT, uiLocale()), day.dayOfMonth)
-        else -> tr(R.string.date_year_month_day, day.year, day.monthValue, day.month.getDisplayName(TextStyle.SHORT, uiLocale()), day.dayOfMonth)
+        else -> dayText(day, today)
     }
+}
+
+/** A day in short words, with the year only when it is not this one. */
+fun dayText(day: LocalDate, today: LocalDate): String {
+    val month = day.month.getDisplayName(TextStyle.SHORT, uiLocale())
+    return if (day.year == today.year) S.platform.dateMonthDay(month = month, day = day.dayOfMonth)
+    else S.platform.dateYearMonthDay(year = "%d".format(uiLocale(), day.year), month = month, day = day.dayOfMonth)
 }
 
 fun callTime(context: Context, ms: Long): String {

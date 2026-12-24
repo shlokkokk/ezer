@@ -13,7 +13,6 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.text.format.DateUtils
 import android.util.Log
-import com.shlok.ezer.feature.proactive.R
 import com.shlok.ezer.core.model.usage.ProactiveBudget
 import com.shlok.ezer.core.proactive.CatchUp
 import com.shlok.ezer.device.MainScreen
@@ -33,7 +32,6 @@ import com.shlok.ezer.core.proactive.TriageConsent
 import com.shlok.ezer.core.proactive.TriageTarget
 import com.shlok.ezer.core.device.shell.ShellCommandRunner
 import com.shlok.ezer.i18n.AppLanguage
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.platform.ListenerComponent
 import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.settings.PlainData
@@ -53,6 +51,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.proactive
 
 class ProactiveRuntime(
     context: Context,
@@ -483,7 +483,7 @@ class ProactiveRuntime(
             talks.open(hintBoard, now) { fresh ->
                 NoticeTalk.compose(fresh.map { talkItem(it, now) }, talkCopy())?.let {
                     NoticeTalks.Draft(
-                        it.text, tr(R.string.notice_talk_title, DateUtils.formatDateTime(app, now, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NO_YEAR)),
+                        it.text, S.proactive.noticeTalkTitle(date = DateUtils.formatDateTime(app, now, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_NO_YEAR)),
                         shown = it.shown,
                     )
                 }
@@ -504,10 +504,10 @@ class ProactiveRuntime(
     )
 
     private fun talkCopy() = NoticeTalk.Copy(
-        intro = { tr(R.string.notice_talk_intro, it) },
-        reason = { tr(R.string.notice_hint_reason, it) },
-        more = { tr(R.string.notice_talk_more, it) },
-        outro = tr(R.string.notice_talk_outro),
+        intro = { S.proactive.noticeTalkIntro(count = it) },
+        reason = { S.proactive.noticeHintReason(reason = it) },
+        more = { S.proactive.noticeTalkMore(count = it) },
+        outro = S.proactive.noticeTalkOutro,
     )
 
     init {

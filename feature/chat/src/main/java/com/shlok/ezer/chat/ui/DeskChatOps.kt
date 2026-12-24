@@ -1,7 +1,5 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.data.R as DataR
 import com.shlok.ezer.chat.BranchWorkspace
 import com.shlok.ezer.chat.RetryAttachmentStatus
 import com.shlok.ezer.contracts.SharedFile
@@ -20,7 +18,6 @@ import com.shlok.ezer.chat.DeskLine
 import com.shlok.ezer.chat.DeskTurnSink
 import com.shlok.ezer.chat.DeskTurns
 import com.shlok.ezer.chat.TaskOutput
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.settings.Problem
 import com.shlok.ezer.chat.DeskReports
@@ -50,6 +47,9 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
+import com.shlok.ezer.strings.chat
 
 class DeskChatDeps(
     
@@ -392,7 +392,7 @@ internal class DeskChatOps(
 
     
     private fun noticeText(report: DeskReport): String {
-        val head = "task_id ${report.event.taskId} · " + tr(DataR.string.desk_report_line, report.title, DeskReports.line(report.event))
+        val head = "task_id ${report.event.taskId} · " + S.data.deskReportLine(title = report.title, result = DeskReports.line(report.event))
         val progress = (report.event as? DeskEvent.Failed)?.progress ?: return head
         return head + "\n" + progress
     }
@@ -401,9 +401,9 @@ internal class DeskChatOps(
     private fun toolLabel(name: String, taskId: String?): String? {
         val title = _ui.value.deskTasks.firstOrNull { it.taskId == taskId }?.title.orEmpty()
         return when (name) {
-            DeskTools.ADD -> tr(R.string.desk_tool_added, title)
-            DeskTools.ANSWER -> tr(R.string.desk_tool_answered, title)
-            DeskTools.CANCEL -> tr(R.string.desk_tool_cancelled, title)
+            DeskTools.ADD -> S.chat.deskToolAdded(title = title)
+            DeskTools.ANSWER -> S.chat.deskToolAnswered(title = title)
+            DeskTools.CANCEL -> S.chat.deskToolCancelled(title = title)
             else -> null
         }
     }
@@ -413,7 +413,7 @@ internal class DeskChatOps(
     }
 
     private fun markUnsaved(runId: String) = update(runId) {
-        if (it.status is ExchangeStatus.Failed) it else it.copy(status = ExchangeStatus.Failed(tr(R.string.chat_not_saved)))
+        if (it.status is ExchangeStatus.Failed) it else it.copy(status = ExchangeStatus.Failed(S.chat.notSaved))
     }
 
     private fun update(runId: String, change: (Exchange) -> Exchange) = _ui.update { ui ->

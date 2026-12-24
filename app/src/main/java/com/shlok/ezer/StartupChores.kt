@@ -10,6 +10,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.app
 
 internal class StartupChore(val dispatcher: CoroutineDispatcher, val run: suspend () -> Unit)
 
@@ -23,7 +25,7 @@ internal fun EzerApp.startupChores(): List<StartupChore> {
     return listOf(
         StartupChore(io) {
             runCatching { sharedDrafts.cleanup() }
-            runCatching { com.shlok.ezer.chat.PersonalHistoryImport.run(filesDir, conversations, getString(R.string.personal_history_title)) }
+            runCatching { com.shlok.ezer.chat.PersonalHistoryImport.run(filesDir, conversations, S.app.personalHistoryTitle) }
                 .onFailure { EzerLog.w("EzerImport", "Could not import personal assistant history", it) }
             runCatching { updateMirrors.ensureLoaded() }
             runCatching { com.shlok.ezer.task.AndroidDeviceFiles.cleanupStaging(SandboxDirs(this)) }

@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import com.shlok.ezer.feature.chat.R
 import com.shlok.ezer.chat.ChatTarget
 import com.shlok.ezer.chat.ConversationCall
 import com.shlok.ezer.chat.RetryAttachmentStatus
@@ -18,6 +17,8 @@ import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.voice.HoldToTalk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 
 @Composable
 internal fun ChatOverlaySheets(
@@ -86,14 +87,14 @@ internal fun ChatQueueActionSheet(
         ChatCopy.plainTitle(item.text),
         buildList {
             if (editableSteer(item.text)) add(
-                SheetAction(androidx.compose.ui.res.stringResource(R.string.follow_up_edit)) {
+                SheetAction(S.chat.followUpEdit) {
                     vm.editQueued(item.id)?.let { onEditRequest() }
                 },
             )
             add(
-                SheetAction(androidx.compose.ui.res.stringResource(R.string.follow_up_cancel), destructive = true) {
+                SheetAction(S.chat.followUpCancel, destructive = true) {
                     if (!vm.cancelQueued(item.id)) {
-                        context.showNotice(resources.getString(R.string.follow_up_already_started))
+                        context.showNotice(S.chat.followUpAlreadyStarted)
                     }
                 },
             )
@@ -135,7 +136,7 @@ internal fun ChatMessageMenuOverlay(
         onSelect = {
             closeMenu {
                 onSelect(menu.key)
-                context.showNotice(resources.getString(R.string.chat_select_hint))
+                context.showNotice(S.chat.selectHint)
             }
         },
         onDismiss = { closeMenu {} },
@@ -146,11 +147,11 @@ internal fun ChatMessageMenuOverlay(
                         val id = vm.branchFrom(turn)
                         val copy = vm.branchCopy.value
                         val message = when {
-                            id == null -> R.string.chat_branch_failed
-                            copy?.truncated == true -> R.string.chat_branch_attachments_skipped
-                            else -> R.string.chat_branch_done
+                            id == null -> S.chat.branchFailed
+                            copy?.truncated == true -> S.chat.branchAttachmentsSkipped
+                            else -> S.chat.branchDone
                         }
-                        context.showNotice(resources.getString(message))
+                        context.showNotice(message)
                         vm.clearBranchCopy()
                     }
                 }
@@ -162,24 +163,24 @@ internal fun ChatMessageMenuOverlay(
                     scope.launch {
                         val result = vm.branchBefore(turn)
                         val message = when {
-                            result == null -> R.string.chat_branch_failed
-                            result.needsReattach -> R.string.chat_branch_attachments_readd
-                            vm.branchCopy.value?.truncated == true -> R.string.chat_branch_attachments_skipped
-                            else -> R.string.chat_branch_done
+                            result == null -> S.chat.branchFailed
+                            result.needsReattach -> S.chat.branchAttachmentsReadd
+                            vm.branchCopy.value?.truncated == true -> S.chat.branchAttachmentsSkipped
+                            else -> S.chat.branchDone
                         }
                         if (result != null && result.failures.isNotEmpty() && vm.ui.value.conversationId == result.conversationId) {
                             val details = result.failures.joinToString("\n") { failure ->
-                                val reason = when (failure.status) {
-                                    RetryAttachmentStatus.MISSING -> R.string.chat_retry_missing
-                                    RetryAttachmentStatus.OVER_LIMIT -> R.string.chat_retry_limit
-                                    else -> R.string.chat_retry_failed
+                                val name = failure.path.substringAfterLast('/')
+                                when (failure.status) {
+                                    RetryAttachmentStatus.MISSING -> S.chat.retryMissing(file = name)
+                                    RetryAttachmentStatus.OVER_LIMIT -> S.chat.retryLimit(file = name)
+                                    else -> S.chat.retryFailed(file = name)
                                 }
-                                resources.getString(reason, failure.path.substringAfterLast('/'))
                             }
-                            val screenHint = if (result.screenNeedsReattach) "\n" + resources.getString(R.string.chat_branch_attachments_readd) else ""
+                            val screenHint = if (result.screenNeedsReattach) "\n" + S.chat.branchAttachmentsReadd else ""
                             onRetryFailures(result.conversationId to (details + screenHint))
                         } else if (result == null || vm.ui.value.conversationId == result.conversationId) {
-                            context.showNotice(resources.getString(message))
+                            context.showNotice(message)
                         }
                         vm.clearBranchCopy()
                     }

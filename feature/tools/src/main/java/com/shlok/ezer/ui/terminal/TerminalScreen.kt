@@ -30,17 +30,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.shlok.ezer.feature.tools.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.cap.sandbox.SandboxState
 import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.contracts.WorkspaceLookup
 import com.shlok.ezer.core.workspace.SandboxError
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.task.TaskCenterState
 import com.shlok.ezer.terminal.TerminalHub
 import com.shlok.ezer.terminal.TerminalSession
@@ -52,6 +48,9 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.flow.MutableStateFlow
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.tools
 
 @Composable
 internal fun TerminalRoute(
@@ -179,18 +178,18 @@ private fun TerminalScreen(
     PageBackground {
         Column(Modifier.fillMaxSize().imePadding()) {
             TopBar(
-                title = tr(R.string.terminal_title),
+                title = S.tools.terminalTitle,
                 left = EzerIcons.Back,
                 onLeft = { if (finished) onBack() else confirmClose = true },
-                leftLabel = stringResource(DesignR.string.back),
+                leftLabel = S.design.back,
                 subtitle = listOfNotNull(
                     conversationTitle?.takeIf { it.isNotBlank() },
-                    tr(if (network) R.string.terminal_network_on else R.string.terminal_network_off),
+                    if (network) S.tools.terminalNetworkOn else S.tools.terminalNetworkOff,
                 ).joinToString(" · "),
                 right = {
                     BarIconButton(
                         EzerIcons.Keyboard,
-                        tr(R.string.terminal_keyboard),
+                        S.tools.terminalKeyboard,
                         onClick = { handle?.showKeyboard() },
                         enabled = handle != null && !finished,
                         modifier = Modifier.testTag("terminal-keyboard"),
@@ -198,7 +197,7 @@ private fun TerminalScreen(
                     )
                     BarIconButton(
                         EzerIcons.Copy,
-                        tr(R.string.terminal_copy_all),
+                        S.tools.terminalCopyAll,
                         onClick = { handle?.copyAll() },
                         enabled = handle != null,
                         modifier = Modifier.testTag("terminal-copy-all"),
@@ -206,7 +205,7 @@ private fun TerminalScreen(
                     )
                     BarIconButton(
                         EzerIcons.Close,
-                        tr(R.string.terminal_close),
+                        S.tools.terminalClose,
                         onClick = { if (finished) onBack() else confirmClose = true },
                         modifier = Modifier.testTag("terminal-close"),
                         iconSize = 20.dp,
@@ -216,7 +215,7 @@ private fun TerminalScreen(
 
             if (taskRunning) {
                 Text(
-                    tr(R.string.terminal_task_running),
+                    S.tools.terminalTaskRunning,
                     Modifier.fillMaxWidth().background(c.warn.copy(alpha = 0.12f)).padding(horizontal = 16.dp, vertical = 8.dp),
                     style = EzerType.Hint,
                     color = c.warn,
@@ -225,9 +224,9 @@ private fun TerminalScreen(
 
             Box(Modifier.weight(1f).fillMaxWidth().background(ConsoleBg)) {
                 when {
-                    opening -> Message(tr(R.string.terminal_preparing))
+                    opening -> Message(S.tools.terminalPreparing)
                     error != null -> ErrorBox(error, onRetry)
-                    session == null -> Message(tr(R.string.terminal_unavailable))
+                    session == null -> Message(S.tools.terminalUnavailable)
                     else -> {
                         val h = handle
                         if (h != null) {
@@ -235,7 +234,7 @@ private fun TerminalScreen(
                                 AndroidView(factory = { h.view }, modifier = Modifier.fillMaxSize())
                             }
                         } else {
-                            Message(tr(R.string.terminal_unavailable))
+                            Message(S.tools.terminalUnavailable)
                         }
                         if (finished) {
                             ResultBanner(phase, exitCode, onRetry, Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
@@ -264,13 +263,13 @@ private fun TerminalScreen(
     if (confirmClose) {
         EzerDialog(
             onDismissRequest = { confirmClose = false },
-            title = { Text(tr(R.string.terminal_close_title)) },
-            text = { Text(tr(R.string.terminal_close_body)) },
+            title = { Text(S.tools.terminalCloseTitle) },
+            text = { Text(S.tools.terminalCloseBody) },
             confirmButton = {
-                TextButton({ confirmClose = false; onClose() }) { Text(tr(R.string.terminal_close_confirm), color = c.bad) }
+                TextButton({ confirmClose = false; onClose() }) { Text(S.tools.terminalCloseConfirm, color = c.bad) }
             },
             dismissButton = {
-                TextButton({ confirmClose = false }) { Text(tr(DesignR.string.cancel)) }
+                TextButton({ confirmClose = false }) { Text(S.design.cancel) }
             },
         )
     }
@@ -288,7 +287,7 @@ private fun ErrorBox(error: SandboxError, onRetry: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(24.dp)) {
         Text(errorText(error), style = EzerType.Body, color = ConsoleFg)
         Spacer(Modifier.height(16.dp))
-        TextButton(onClick = onRetry) { Text(tr(R.string.terminal_retry), color = EzerTheme.colors.ink) }
+        TextButton(onClick = onRetry) { Text(S.tools.terminalRetry, color = EzerTheme.colors.ink) }
     }
 }
 
@@ -300,23 +299,23 @@ private fun ResultBanner(phase: TerminalSession.Phase, exitCode: Int?, onRetry: 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(resultText(phase, exitCode), Modifier.weight(1f), style = EzerType.Body, color = c.ink)
-        TextButton(onClick = onRetry) { Text(tr(R.string.terminal_retry), color = c.ink) }
+        TextButton(onClick = onRetry) { Text(S.tools.terminalRetry, color = c.ink) }
     }
 }
 
 private fun resultText(phase: TerminalSession.Phase, exitCode: Int?): String = when (phase) {
-    TerminalSession.Phase.Revoked -> tr(R.string.terminal_revoked)
-    TerminalSession.Phase.Exited -> exitCode?.let { tr(R.string.terminal_exited, it) } ?: tr(R.string.terminal_closed)
-    else -> tr(R.string.terminal_closed)
+    TerminalSession.Phase.Revoked -> S.tools.terminalRevoked
+    TerminalSession.Phase.Exited -> exitCode?.let { S.tools.terminalExited(code = it.toString()) } ?: S.tools.terminalClosed
+    else -> S.tools.terminalClosed
 }
 
 private fun errorText(error: SandboxError): String = when (error.code) {
-    "sandbox_unsupported" -> tr(R.string.terminal_unsupported)
-    "storage_low" -> tr(R.string.terminal_storage_low)
-    "terminal_limit" -> tr(R.string.terminal_limit)
-    "sandbox_busy" -> tr(R.string.terminal_busy)
-    "sandbox_network_isolation_unavailable" -> tr(DesignR.string.sandbox_isolation_unavailable)
-    else -> error.message ?: tr(R.string.terminal_unavailable)
+    "sandbox_unsupported" -> S.tools.terminalUnsupported
+    "storage_low" -> S.tools.terminalStorageLow
+    "terminal_limit" -> S.tools.terminalLimit
+    "sandbox_busy" -> S.tools.terminalBusy
+    "sandbox_network_isolation_unavailable" -> S.design.sandboxIsolationUnavailable
+    else -> error.message ?: S.tools.terminalUnavailable
 }
 
 private val ConsoleBg = Color(0xFF101210)

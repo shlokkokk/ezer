@@ -1,7 +1,7 @@
 package com.shlok.ezer.task
 
 import org.junit.Rule
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.RunOutcome
 import com.shlok.ezer.core.agent.TaskState
@@ -28,7 +28,7 @@ import com.shlok.ezer.core.assembly.knownTools
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SedimentationWiringTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
 
     private val catalog = GuideCatalog.loadBundled()
     private val tools = setOf("phone_launch_app", "phone_observe", "phone_tap", "phone_type_text", "hand_to_user", "finish")

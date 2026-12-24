@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="perm_go">Turn on</string>
-
-    <string name="op_failed">Something went wrong</string>
-    <string name="plans_screen_off_title">Screen off and locked</string>
-</resources>

@@ -1,6 +1,7 @@
 package com.shlok.ezer.chat.ui
 
 
+import com.shlok.ezer.i18n.TaskUiCopy
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.gestures.scrollBy
@@ -32,12 +33,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.device.R as DeviceR
-import com.shlok.ezer.data.R as DataR
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.core.frontdesk.DeskTaskPhase
 import com.shlok.ezer.core.frontdesk.DeskTaskView
@@ -64,6 +60,11 @@ import com.shlok.ezer.files.ui.DeviceFileBrowser
 import com.shlok.ezer.chat.ui.PhoneSetupLine
 import com.shlok.ezer.ui.LocalAdaptiveLayout
 import com.shlok.ezer.voice.ui.voiceDim
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.data
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.device
+import com.shlok.ezer.strings.chat
 
 @Composable
 fun ChatScreen(
@@ -122,7 +123,7 @@ fun ChatScreen(
     val appContext = LocalContext.current.applicationContext
     val recommendedTasksFlow = remember(recommendationStore) {
         recommendationStore?.also {
-            it.ensureLoaded(seed = { ChatCopy.recommendationSeeds() }, retired = { ChatCopy.retiredRecommendationSeeds(appContext) })
+            it.ensureLoaded(seed = { ChatCopy.recommendationSeeds() }, retired = { TaskUiCopy.RETIRED_SEEDS })
         }?.tasks
             ?: MutableStateFlow<List<RecommendedTask>>(emptyList())
     }
@@ -419,11 +420,11 @@ fun ChatScreen(
                 ui.blocked?.let { problems ->
                     item("blocked") {
                         NeedCard(
-                            stringResource(R.string.chat_cannot_start),
-                            stringResource(R.string.chat_missing, problems.joinToString(stringResource(DataR.string.list_sep)) { problemTitle(it) }),
+                            S.chat.cannotStart,
+                            S.chat.missing(parts = problems.joinToString(S.data.listSep) { problemTitle(it) }),
                         ) {
-                            CardButton(stringResource(DesignR.string.ok_got_it), onClick = vm::dismissBlocked)
-                            CardButton(stringResource(DeviceR.string.chat_go_settings), primary = true, onClick = { vm.dismissBlocked(); openSettings() })
+                            CardButton(S.design.okGotIt, onClick = vm::dismissBlocked)
+                            CardButton(S.device.chatGoSettings, primary = true, onClick = { vm.dismissBlocked(); openSettings() })
                         }
                     }
                 }
@@ -463,7 +464,7 @@ fun ChatScreen(
             queued = ui.queued,
             onQueueActions = { queueActions = it },
             onCancelQueued = { id ->
-                if (!vm.cancelQueued(id)) context.showNotice(resources.getString(R.string.follow_up_already_started))
+                if (!vm.cancelQueued(id)) context.showNotice(S.chat.followUpAlreadyStarted)
             },
             onEditQueued = { id -> vm.editQueued(id)?.let { editRequest++ } },
             onStartQueued = vm::startQueued,
@@ -558,7 +559,7 @@ fun ChatScreen(
                 onPaste = {
                     val pasted = readClipboardText(context)
                     if (pasted.isNullOrBlank()) {
-                        context.showNotice(resources.getString(R.string.plus_clipboard_empty))
+                        context.showNotice(S.chat.plusClipboardEmpty)
                     } else {
                         showPlus = false
                         val now = vm.ui.value.input
@@ -574,7 +575,7 @@ fun ChatScreen(
                 onPickTask = { showPlus = false; pickTask(it) },
                 onPickSkill = { skill ->
                     showPlus = false
-                    val prefix = resources.getString(R.string.plus_skill_directive, skill.display)
+                    val prefix = S.chat.plusSkillDirective(display = skill.display)
                     vm.input(prefix + vm.ui.value.input)
                     editRequest++
                 },
@@ -613,7 +614,7 @@ fun ChatScreen(
                     deskPipClosed = deskPipClosed + deskPip.taskId
                     deskPipExpanded = null
                 } else vm.closePip()
-                context.showNotice(resources.getString(R.string.pip_closed_hint))
+                context.showNotice(S.chat.pipClosedHint)
             },
             onReopen = { if (deskPip != null) deskPipClosed = deskPipClosed - deskPip.taskId else vm.reopenPip() },
             onToggleSound = { if (deskPip != null) vm.togglePipSoundIn(deskPip.taskId) else vm.togglePipSound() },

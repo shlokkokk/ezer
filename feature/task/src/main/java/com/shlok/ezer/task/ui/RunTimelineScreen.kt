@@ -1,11 +1,6 @@
 package com.shlok.ezer.task.ui
 
-import com.shlok.ezer.feature.task.R
-import com.shlok.ezer.design.R as DesignR
-import com.shlok.ezer.platform.R as PlatformR
-import com.shlok.ezer.i18n.trPlural
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Intent
@@ -86,6 +81,10 @@ import com.shlok.ezer.i18n.TaskUiCopy
 import com.shlok.ezer.i18n.TokenFormat
 import com.shlok.ezer.ui.MarkdownModel
 import com.shlok.ezer.ui.MarkdownText
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.task
 
 private const val LIVE_REFRESH_MS = 1_000L
 
@@ -114,7 +113,7 @@ fun RunTimelineScreen(
                     checkNotNull(context.contentResolver.openOutputStream(uri, "wt")).bufferedWriter().use { it.write(log) }
                 }.isSuccess
             }
-            context.showNotice(if (saved) R.string.timeline_exported else R.string.timeline_export_failed)
+            context.showNotice(if (saved) S.task.timelineExported else S.task.timelineExportFailed)
         }
     }
     var sharing by remember { mutableStateOf(false) }
@@ -136,14 +135,14 @@ fun RunTimelineScreen(
                 }
                 sharing = false
                 if (uri == null) {
-                    context.showNotice(R.string.timeline_export_run_failed, long = true)
+                    context.showNotice(S.task.timelineExportRunFailed, long = true)
                 } else {
                     val send = Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, uri)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     send.clipData = ClipData.newUri(context.contentResolver, "", uri)
-                    val chooserTitle = resources.getString(R.string.timeline_export_run)
+                    val chooserTitle = S.task.timelineExportRun
                     runCatching { context.startActivity(Intent.createChooser(send, chooserTitle)) }
-                        .onFailure { context.showNotice(R.string.timeline_export_run_failed, long = true) }
+                        .onFailure { context.showNotice(S.task.timelineExportRunFailed, long = true) }
                 }
             }
         }
@@ -151,7 +150,7 @@ fun RunTimelineScreen(
 
     PageBackground {
         Column(Modifier.fillMaxSize()) {
-            TopBar(stringResource(R.string.timeline_title), left = EzerIcons.Back, leftLabel = stringResource(DesignR.string.back), onLeft = onBack)
+            TopBar(S.task.timelineTitle, left = EzerIcons.Back, leftLabel = S.design.back, onLeft = onBack)
             when (val u = ui) {
                 TimelineUi.Loading -> Unit
                 TimelineUi.Expired -> EmptyNote(TimelineUi.EXPIRED_TEXT, Modifier.padding(top = 80.dp))
@@ -164,20 +163,20 @@ fun RunTimelineScreen(
                             try {
                                 saveLog.launch("ezer-usage-${vm.runId}.jsonl")
                             } catch (_: ActivityNotFoundException) {
-                                context.showNotice(R.string.timeline_export_failed)
+                                context.showNotice(S.task.timelineExportFailed)
                             }
                         }
                     }
                     if (u.pages.report) item("pages") {
                         GroupCard {
-                            ListRow(null, stringResource(R.string.report_title), onClick = onReport) { RowChevron() }
-                            if (u.pages.replay) ListRow(null, stringResource(R.string.playback_title), onClick = onReplay) { RowChevron() }
-                            if (u.pages.sources) ListRow(null, stringResource(R.string.timeline_sources), onClick = onSources) { RowChevron() }
+                            ListRow(null, S.task.reportTitle, onClick = onReport) { RowChevron() }
+                            if (u.pages.replay) ListRow(null, S.task.playbackTitle, onClick = onReplay) { RowChevron() }
+                            if (u.pages.sources) ListRow(null, S.task.timelineSources, onClick = onSources) { RowChevron() }
                         }
                     }
                     item("trace") { RunTraceSection(vm.runId) }
                     if (u.steps.isNotEmpty()) {
-                        item("label") { GroupLabel(trPlural(R.plurals.timeline_total_steps, u.steps.size)) }
+                        item("label") { GroupLabel(S.task.timelineTotalSteps(count = u.steps.size)) }
                         item("steps") {
                             GroupCard {
                                 Column(Modifier.padding(start = 16.dp)) {
@@ -203,8 +202,8 @@ private fun HeaderGroup(h: TimelineHeader, stepCount: Int, onShareRecord: () -> 
         GroupCard {
             Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 13.dp, bottom = 13.dp)) {
                 val ids = h.confirmedIds
-                Text(if (ids == null) stringResource(R.string.timeline_criteria) else
-                    stringResource(PlatformR.string.chat_confirmed_goals, ids.size, h.criteria.size), style = EzerType.Label, color = c.ink3)
+                Text(if (ids == null) S.task.timelineCriteria else
+                    S.platform.chatConfirmedGoals(confirmed = ids.size, total = h.criteria.size), style = EzerType.Label, color = c.ink3)
                 h.criteria.forEachIndexed { i, text ->
                     Text(
                         if (ids != null) "${if (i + 1 in ids) "✓" else "○"}  $text" else if (h.criteria.size > 1) "${i + 1}. $text" else text, Modifier.padding(top = 4.dp),
@@ -215,37 +214,37 @@ private fun HeaderGroup(h: TimelineHeader, stepCount: Int, onShareRecord: () -> 
         }
     }
     GroupCard {
-        ListRow(null, stringResource(R.string.timeline_more), onClick = { more = !more }) {
-            RowValue(if (more) stringResource(DesignR.string.collapse) else stringResource(DesignR.string.expand))
+        ListRow(null, S.task.timelineMore, onClick = { more = !more }) {
+            RowValue(if (more) S.design.collapse else S.design.expand)
             RowChevron()
         }
         if (more) {
             h.metrics?.let { RunMetricsSummary(it) }
             h.metrics?.cost?.let(TaskUiCopy::costEstimate)?.let { cost ->
-                ListRow(null, stringResource(R.string.timeline_cost)) { RowValue(cost) }
+                ListRow(null, S.task.timelineCost) { RowValue(cost) }
             }
             h.stepLimit?.let { limit ->
-                ListRow(null, stringResource(R.string.timeline_step_limit)) {
-                    RowValue(stringResource(R.string.timeline_step_limit_value, h.stepsUsed, limit))
+                ListRow(null, S.task.timelineStepLimit) {
+                    RowValue(S.task.timelineStepLimitValue(used = h.stepsUsed, most = limit))
                 }
             }
             h.persona?.let { persona ->
-                ListRow(null, stringResource(DesignR.string.persona_title)) { RowValue(persona) }
+                ListRow(null, S.design.personaTitle) { RowValue(persona) }
             }
-            if (h.verdict != stringResource(R.string.verify_none)) ListRow(null, stringResource(R.string.timeline_check)) { RowValue(h.verdict) }
-            ListRow(null, stringResource(R.string.timeline_model_calls)) { RowValue(trPlural(DesignR.plurals.times, h.modelCalls)) }
+            if (h.verdict != S.task.verifyNone) ListRow(null, S.task.timelineCheck) { RowValue(h.verdict) }
+            ListRow(null, S.task.timelineModelCalls) { RowValue(S.design.times(count = h.modelCalls)) }
             if (h.usedMemory.isNotEmpty()) {
-                ListRow(null, stringResource(R.string.timeline_memory_used)) { RowValue(trPlural(R.plurals.items, h.usedMemory.size)) }
+                ListRow(null, S.task.timelineMemoryUsed) { RowValue(S.task.items(count = h.usedMemory.size)) }
                 Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
                     h.usedMemory.forEach { memory ->
                         Text("· $memory", Modifier.padding(top = 3.dp), style = EzerType.Hint, color = c.ink2)
                     }
                 }
             }
-            ListRow(null, stringResource(R.string.timeline_export_run), note = stringResource(R.string.timeline_export_run_hint), onClick = onShareRecord) { RowChevron() }
-            ListRow(null, stringResource(R.string.timeline_export), note = stringResource(R.string.timeline_export_hint), onClick = onExport) { RowChevron() }
+            ListRow(null, S.task.timelineExportRun, note = S.task.timelineExportRunHint, onClick = onShareRecord) { RowChevron() }
+            ListRow(null, S.task.timelineExport, note = S.task.timelineExportHint, onClick = onExport) { RowChevron() }
             Text(
-                stringResource(R.string.timeline_timing_note),
+                S.task.timelineTimingNote,
                 Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
                 style = EzerType.Hint, color = c.ink3,
             )
@@ -261,7 +260,7 @@ private fun ResultSummaryCard(h: TimelineHeader, stepCount: Int) {
         TileTone.Bad -> EzerIcons.Close
         else -> EzerIcons.Info
     }
-    val title = if (h.running) stringResource(R.string.timeline_running) else h.outcome
+    val title = if (h.running) S.task.timelineRunning else h.outcome
     GroupCard {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
@@ -282,8 +281,8 @@ private fun ResultSummaryCard(h: TimelineHeader, stepCount: Int) {
         }
         Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.hair))
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-            SummaryStat(stringResource(R.string.timeline_duration), h.duration ?: "—")
-            SummaryStat(stringResource(R.string.metrics_steps), stepCount.toString())
+            SummaryStat(S.task.timelineDuration, h.duration ?: "—")
+            SummaryStat(S.task.metricsSteps, stepCount.toString())
             SummaryStat(TokenFormat.UNIT, TokenFormat.tokens(h.tokensUsed))
         }
     }
@@ -304,7 +303,7 @@ private fun TimelineRow(s: TimelineStep, first: Boolean, last: Boolean, vm: RunT
     val c = EzerTheme.colors
     var open by rememberSaveable(s.step) { mutableStateOf(false) }
     val shot = s.screenshotId
-    val failed = s.result?.startsWith(stringResource(R.string.result_error_prefix)) == true
+    val failed = s.result?.startsWith(S.task.resultErrorPrefix) == true
     val hasMore = s.said.isNotEmpty() || s.activities.isNotEmpty() || s.tags.isNotEmpty() || shot != null
     val mcpLabels = s.activities.filter { it.kind == "mcp" }.map { it.label }.distinct()
     val context = LocalContext.current
@@ -323,7 +322,7 @@ private fun TimelineRow(s: TimelineStep, first: Boolean, last: Boolean, vm: RunT
     ) {
         Column(Modifier.fillMaxWidth().padding(end = 16.dp, top = 11.dp, bottom = 11.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(DesignR.string.step_number, s.step), style = EzerType.Label, color = c.ink3)
+                Text(S.design.stepNumber(number = s.step), style = EzerType.Label, color = c.ink3)
                 Text(
                     title, Modifier.weight(1f).padding(start = 8.dp),
                     style = EzerType.Body, color = c.ink, maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -331,7 +330,7 @@ private fun TimelineRow(s: TimelineStep, first: Boolean, last: Boolean, vm: RunT
                 if (showResult) s.result?.let { result ->
                     val (bg, fg) = when {
                         failed -> c.badSoft to c.bad
-                        result == stringResource(PlatformR.string.result_effective) -> c.okSoft to c.ok
+                        result == S.platform.resultEffective -> c.okSoft to c.ok
                         else -> c.neutralSoft to c.ink2
                     }
                     Text(
@@ -347,7 +346,7 @@ private fun TimelineRow(s: TimelineStep, first: Boolean, last: Boolean, vm: RunT
                     MarkdownText(s.said, EzerType.Caption.copy(color = c.ink2), Modifier.padding(top = 9.dp))
                 }
                 s.activities.forEach { a ->
-                    val action = if (a.count > 1) trPlural(R.plurals.timeline_viewed_times, a.count) else a.label
+                    val action = if (a.count > 1) S.task.timelineViewedTimes(count = a.count) else a.label
                     val effect = TaskUiCopy.effectLabel(a.effect)
                     Text(
                         listOfNotNull(action, a.target?.takeIf(String::isNotBlank), effect.takeIf(String::isNotBlank)).joinToString(" · "),
@@ -396,7 +395,7 @@ private fun Shot(vm: RunTimelineViewModel, id: Int, step: Int) {
     val shape = EzerShapes.Chip
     image?.let {
         Image(
-            it, stringResource(R.string.timeline_step_screen, step),
+            it, S.task.timelineStepScreen(step = step),
             Modifier.padding(top = 8.dp).widthIn(max = 220.dp).clip(shape).background(EzerTheme.colors.fill, shape),
             contentScale = ContentScale.FillWidth,
         )

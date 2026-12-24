@@ -20,21 +20,21 @@ data class ExportLabels(
     val model: String,
     val unknown: String,
     val warnings: String,
-    val truncated: String,
-    val missingAsset: String,
-    val tooLarge: String,
+    val truncated: (length: Int) -> String,
+    val missingAsset: (file: String) -> String,
+    val tooLarge: (file: String) -> String,
     val runRecordMissing: String,
-    val unverified: String,
-    val notDone: String,
+    val unverified: (claim: String) -> String,
+    val notDone: (task: String) -> String,
     val cancelled: String,
     val toolError: String,
-    val step: String,
+    val step: (number: Int) -> String,
 ) {
     
     fun line(warning: ExportWarning): String = when (warning.code) {
         ExportWarning.Code.RunRecordMissing -> runRecordMissing
-        ExportWarning.Code.AssetMissing, ExportWarning.Code.AssetUnreadable -> missingAsset.format(warning.detail)
-        ExportWarning.Code.AssetTooLarge, ExportWarning.Code.AssetTotalTooLarge -> tooLarge.format(warning.detail)
+        ExportWarning.Code.AssetMissing, ExportWarning.Code.AssetUnreadable -> missingAsset(warning.detail)
+        ExportWarning.Code.AssetTooLarge, ExportWarning.Code.AssetTotalTooLarge -> tooLarge(warning.detail)
         ExportWarning.Code.TimestampUnknown -> "$unknown: ${warning.detail}"
     }
 
@@ -49,9 +49,9 @@ data class ExportLabels(
             user = "User", ezer = "Ezer", steer = "Message during the task", answer = "Answer",
             toolSteps = "Tool steps", attachments = "Attachments", screens = "Screenshots", files = "Files",
             quote = "Quoted", page = "From page", exportedAt = "Exported", model = "Model", unknown = "Unknown",
-            warnings = "Warnings", truncated = "truncated, original length %d", missingAsset = "Missing: %s", tooLarge = "Too large: %s", runRecordMissing = "Run record no longer available",
-            unverified = "Not verified: %s", notDone = "Not done: %s", cancelled = "Cancelled", toolError = "Error",
-            step = "Step %d",
+            warnings = "Warnings", truncated = { "truncated, original length $it" }, missingAsset = { "Missing: $it" }, tooLarge = { "Too large: $it" }, runRecordMissing = "Run record no longer available",
+            unverified = { "Not verified: $it" }, notDone = { "Not done: $it" }, cancelled = "Cancelled", toolError = "Error",
+            step = { "Step $it" },
         )
     }
 }

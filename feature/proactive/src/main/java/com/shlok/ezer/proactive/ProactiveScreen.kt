@@ -1,12 +1,10 @@
 package com.shlok.ezer.proactive
 
-import com.shlok.ezer.design.R as DesignR
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,10 +18,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.shlok.ezer.feature.proactive.R
 import com.shlok.ezer.proactive.ui.ProactiveAppsScreen
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.cap.phone.a11y.launchableApps
@@ -47,6 +43,9 @@ import com.shlok.ezer.ui.components.RowChevron
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.proactive
+import com.shlok.ezer.strings.design
 
 @Composable
 fun ProactiveScreen(
@@ -125,24 +124,24 @@ fun ProactiveScreen(
     )
     val gate = TriageGate.of(true, target?.let(TriageConsent::of), target)
 
-    PageScaffold(stringResource(DesignR.string.proactive_title), onBack) {
+    PageScaffold(S.design.proactiveTitle, onBack) {
         GroupCard {
-            ListRow(null, stringResource(R.string.proactive_switch), first = true, onClick = { toggle(!enabled) }) {
+            ListRow(null, S.proactive.switch, first = true, onClick = { toggle(!enabled) }) {
                 EzerSwitch(enabled, toggle, Modifier.testTag("proactive-switch"))
             }
             if (enabled) when {
-                !authorized -> ListRow(null, stringResource(R.string.proactive_unauthorized), onClick = if (granting) null else grant) {
+                !authorized -> ListRow(null, S.proactive.unauthorized, onClick = if (granting) null else grant) {
                     if (granting) CircularProgressIndicator(Modifier.size(20.dp).testTag("proactive-helper-grant-busy"), strokeWidth = 2.dp)
                     else EzerButton(
-                        stringResource(if (onOpenPermission != null) DesignR.string.perm_go else R.string.proactive_grant), onClick = grant,
+                        if (onOpenPermission != null) S.design.permGo else S.proactive.grant, onClick = grant,
                         kind = ButtonKind.Tonal, size = ButtonSize.Small, modifier = Modifier.testTag("proactive-grant"),
                     )
                 }
-                gate == TriageGate.NoModel -> ListRow(null, stringResource(R.string.proactive_triage_no_model))
-                budgetOut -> ListRow(null, stringResource(R.string.proactive_learn_state_budget))
-                triage.status == TriageStatus.Unreachable -> ListRow(null, stringResource(R.string.proactive_triage_state_unreachable))
-                !connected -> ListRow(null, stringResource(R.string.proactive_listener, stringResource(R.string.proactive_state_unbound)))
-                else -> ListRow(null, stringResource(R.string.proactive_status_working, inbox.received))
+                gate == TriageGate.NoModel -> ListRow(null, S.proactive.triageNoModel)
+                budgetOut -> ListRow(null, S.proactive.learnStateBudget)
+                triage.status == TriageStatus.Unreachable -> ListRow(null, S.proactive.triageStateUnreachable)
+                !connected -> ListRow(null, S.proactive.listener(state = S.proactive.stateUnbound))
+                else -> ListRow(null, S.proactive.statusWorking(received = inbox.received))
             }
         }
         val hints by runtime.hints.collectAsStateWithLifecycle()
@@ -152,15 +151,15 @@ fun ProactiveScreen(
         Spacer(Modifier.height(12.dp))
         GroupCard {
             ListRow(
-                null, stringResource(DesignR.string.proactive_apps_title),
+                null, S.design.proactiveAppsTitle,
                 first = true, onClick = { appsOpen = true }, modifier = Modifier.testTag("proactive-apps"),
             ) {
-                RowValue(pluralStringResource(R.plurals.proactive_apps_count, reading.size, reading.size))
+                RowValue(S.proactive.appsCount(count = reading.size))
                 RowChevron()
             }
         }
-        if (!runtime.allowed.readable || unsaved) FooterNote(stringResource(if (unsaved) R.string.proactive_apps_unsaved else R.string.proactive_apps_unreadable))
+        if (!runtime.allowed.readable || unsaved) FooterNote(if (unsaved) S.proactive.appsUnsaved else S.proactive.appsUnreadable)
 
-        FooterNote(stringResource(R.string.proactive_footer))
+        FooterNote(S.proactive.footer)
     }
 }

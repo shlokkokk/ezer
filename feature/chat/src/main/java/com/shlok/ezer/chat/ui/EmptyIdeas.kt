@@ -7,29 +7,29 @@ import android.net.Uri
 import android.provider.MediaStore
 import android.provider.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.uiLocale
 import com.shlok.ezer.settings.RecommendedTask
 import com.shlok.ezer.ui.theme.EzerIcons
 import kotlin.random.Random
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 
 internal data class Idea(val task: RecommendedTask, val icon: ImageVector, val scene: String? = null, val promoId: String? = null)
 
 internal const val EMPTY_IDEAS = 3
 
-private class Seed(val id: String, val text: Int, val intent: () -> Intent, val icon: ImageVector)
+private class Seed(val id: String, val text: () -> String, val intent: () -> Intent, val icon: ImageVector)
 
 private val seeds = listOf(
-    Seed("maps", R.string.chat_idea_maps, { Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=coffee")) }, EzerIcons.Car),
-    Seed("camera", R.string.chat_idea_camera, { Intent(MediaStore.ACTION_IMAGE_CAPTURE) }, EzerIcons.Camera),
-    Seed("sms", R.string.chat_idea_sms, { Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")) }, EzerIcons.Message),
-    Seed("news", R.string.chat_idea_news, { Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")) }, EzerIcons.Search),
-    Seed("dark", R.string.chat_idea_dark, { Intent(Settings.ACTION_SETTINGS) }, EzerIcons.Moon),
-    Seed("music", R.string.chat_idea_music, { Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC) }, EzerIcons.Video),
-    Seed("email", R.string.chat_idea_email, { Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_EMAIL) }, EzerIcons.Message),
-    Seed("screenshot", R.string.chat_idea_screenshot, { Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_GALLERY) }, EzerIcons.Photo),
-    Seed("meeting", R.string.chat_idea_meeting, { Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR) }, EzerIcons.Calendar),
+    Seed("maps", S.chat::ideaMaps, { Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=coffee")) }, EzerIcons.Car),
+    Seed("camera", S.chat::ideaCamera, { Intent(MediaStore.ACTION_IMAGE_CAPTURE) }, EzerIcons.Camera),
+    Seed("sms", S.chat::ideaSms, { Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:")) }, EzerIcons.Message),
+    Seed("news", S.chat::ideaNews, { Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")) }, EzerIcons.Search),
+    Seed("dark", S.chat::ideaDark, { Intent(Settings.ACTION_SETTINGS) }, EzerIcons.Moon),
+    Seed("music", S.chat::ideaMusic, { Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC) }, EzerIcons.Video),
+    Seed("email", S.chat::ideaEmail, { Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_EMAIL) }, EzerIcons.Message),
+    Seed("screenshot", S.chat::ideaScreenshot, { Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_GALLERY) }, EzerIcons.Photo),
+    Seed("meeting", S.chat::ideaMeeting, { Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR) }, EzerIcons.Calendar),
 )
 
 internal object PromoSeen {
@@ -80,7 +80,7 @@ internal fun loadEmptyIdeas(context: Context, random: Random): List<Idea> {
     return pickIdeas(promos, library, random) {
         seeds.mapNotNull { seed ->
             handler(seed.intent()) ?: return@mapNotNull null
-            val text = tr(seed.text)
+            val text = seed.text()
             Idea(RecommendedTask("idea-${seed.id}", text, text), seed.icon)
         }
     }

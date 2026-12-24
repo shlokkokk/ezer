@@ -1,6 +1,5 @@
 package com.shlok.ezer.task.ui
 
-import com.shlok.ezer.design.R as DesignR
 import android.content.ClipData
 import com.shlok.ezer.ui.components.EzerDialog
 import android.content.ClipboardManager
@@ -25,12 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import com.shlok.ezer.feature.task.R
 import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
@@ -42,6 +39,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.task
 
 @Composable
 internal fun ReportExportMenu(runId: String, report: TaskReport?) {
@@ -65,23 +65,23 @@ internal fun ReportExportMenu(runId: String, report: TaskReport?) {
                 catch (_: Exception) { false }
             }
             saving = false
-            context.showNotice(if (ok) R.string.report_saved else R.string.report_save_failed, long = true)
+            context.showNotice(if (ok) S.task.reportSaved else S.task.reportSaveFailed, long = true)
         }
     }
     val resources = androidx.compose.ui.platform.LocalResources.current
     fun copy(text: String) {
         context.getSystemService(ClipboardManager::class.java)
-            ?.setPrimaryClip(ClipData.newPlainText(resources.getString(R.string.report_title), text))
-        context.showNotice(R.string.report_copied)
+            ?.setPrimaryClip(ClipData.newPlainText(S.task.reportTitle, text))
+        context.showNotice(S.task.reportCopied)
     }
     fun shareText(text: String) {
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
         try {
-            context.startActivity(Intent.createChooser(send, resources.getString(R.string.report_title)))
+            context.startActivity(Intent.createChooser(send, S.task.reportTitle))
         } catch (_: TransactionTooLargeException) {
-            context.showNotice(R.string.report_share_too_long, long = true)
+            context.showNotice(S.task.reportShareTooLong, long = true)
         } catch (_: Exception) {
-            context.showNotice(R.string.report_share_failed, long = true)
+            context.showNotice(S.task.reportShareFailed, long = true)
         }
     }
     fun shareFile(format: TaskReportExport.Format) {
@@ -100,16 +100,16 @@ internal fun ReportExportMenu(runId: String, report: TaskReport?) {
             }
             sharing = false
             if (uri == null) {
-                context.showNotice(R.string.report_share_failed, long = true)
+                context.showNotice(S.task.reportShareFailed, long = true)
                 return@launch
             }
             val send = Intent(Intent.ACTION_SEND).setType(format.mime).putExtra(Intent.EXTRA_STREAM, uri)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             send.clipData = ClipData.newUri(context.contentResolver, "", uri)
             try {
-                context.startActivity(Intent.createChooser(send, resources.getString(R.string.report_title)))
+                context.startActivity(Intent.createChooser(send, S.task.reportTitle))
             } catch (_: Exception) {
-                context.showNotice(R.string.report_share_failed, long = true)
+                context.showNotice(S.task.reportShareFailed, long = true)
             }
         }
     }
@@ -117,17 +117,17 @@ internal fun ReportExportMenu(runId: String, report: TaskReport?) {
     val word = rememberLauncherForActivityResult(CreateDocument(TaskReportExport.Format.Word.mime)) { save(it, TaskReportExport.Format.Word) }
     val txt = rememberLauncherForActivityResult(CreateDocument(TaskReportExport.Format.Text.mime)) { save(it, TaskReportExport.Format.Text) }
     Box {
-        TextButton({ open = true }, enabled = report != null && !saving && !sharing) { Text(stringResource(R.string.report_export), style = EzerType.Caption) }
+        TextButton({ open = true }, enabled = report != null && !saving && !sharing) { Text(S.task.reportExport, style = EzerType.Caption) }
         DropdownMenu(open, { open = false }) {
-            DropdownMenuItem(text = { Text(stringResource(R.string.report_copy_markdown)) }, onClick = {
+            DropdownMenuItem(text = { Text(S.task.reportCopyMarkdown) }, onClick = {
                 open = false
                 report?.let { copy(TaskReportExport.markdown(it)) }
             }, modifier = Modifier.testTag("report-copy-markdown"))
-            DropdownMenuItem(text = { Text(stringResource(R.string.report_copy_text)) }, onClick = {
+            DropdownMenuItem(text = { Text(S.task.reportCopyText) }, onClick = {
                 open = false
                 report?.let { copy(TaskReportExport.text(it)) }
             }, modifier = Modifier.testTag("report-copy-text"))
-            DropdownMenuItem(text = { Text(stringResource(R.string.report_share)) }, onClick = {
+            DropdownMenuItem(text = { Text(S.task.reportShare) }, onClick = {
                 open = false
                 choosingShare = true
             }, modifier = Modifier.testTag("report-share"))
@@ -144,35 +144,35 @@ internal fun ReportExportMenu(runId: String, report: TaskReport?) {
     }
     if (choosingShare) EzerDialog(
         onDismissRequest = { choosingShare = false },
-        title = { Text(stringResource(R.string.report_share)) },
+        title = { Text(S.task.reportShare) },
         text = {
             Column(Modifier.fillMaxWidth()) {
-                ShareChoice(R.string.report_share_text, "report-share-text") {
+                ShareChoice(S.task.reportShareText, "report-share-text") {
                     choosingShare = false
                     report?.let { shareText(TaskReportExport.text(it)) }
                 }
-                ShareChoice(R.string.report_share_txt, "report-share-txt") {
+                ShareChoice(S.task.reportShareTxt, "report-share-txt") {
                     choosingShare = false
                     shareFile(TaskReportExport.Format.Text)
                 }
-                ShareChoice(R.string.report_share_md, "report-share-md") {
+                ShareChoice(S.task.reportShareMd, "report-share-md") {
                     choosingShare = false
                     shareFile(TaskReportExport.Format.Markdown)
                 }
-                ShareChoice(R.string.report_share_docx, "report-share-docx") {
+                ShareChoice(S.task.reportShareDocx, "report-share-docx") {
                     choosingShare = false
                     shareFile(TaskReportExport.Format.Word)
                 }
             }
         },
-        confirmButton = { TextButton({ choosingShare = false }) { Text(stringResource(DesignR.string.report_close)) } },
+        confirmButton = { TextButton({ choosingShare = false }) { Text(S.design.reportClose) } },
     )
 }
 
 @Composable
-private fun ShareChoice(label: Int, tag: String, onClick: () -> Unit) {
+private fun ShareChoice(label: String, tag: String, onClick: () -> Unit) {
     Text(
-        stringResource(label),
+        label,
         Modifier.fillMaxWidth().testTag(tag).clip(EzerShapes.Chip)
             .clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 14.dp),
         style = EzerType.Body, color = EzerTheme.colors.ink,

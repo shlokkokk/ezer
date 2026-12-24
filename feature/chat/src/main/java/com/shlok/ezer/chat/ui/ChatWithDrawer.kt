@@ -5,8 +5,6 @@ import kotlinx.coroutines.flow.StateFlow
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.rememberSaveable
 
-import com.shlok.ezer.feature.chat.R
-import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.ui.geometry.CornerRadius
@@ -73,6 +71,8 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import com.shlok.ezer.ui.LocalAdaptiveLayout
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.chat
 
 @Composable
 fun ChatWithDrawer(
@@ -613,11 +613,11 @@ fun ChatWithDrawer(
     }
     if (creatingProject) {
         ProjectNameDialog(
-            title = stringResource(R.string.drawer_project_new_title),
+            title = S.chat.drawerProjectNewTitle,
             initial = "",
             confirmTag = "confirm-create-project",
-            description = stringResource(R.string.drawer_project_new_desc),
-            placeholder = stringResource(R.string.drawer_project_name_example),
+            description = S.chat.drawerProjectNewDesc,
+            placeholder = S.chat.drawerProjectNameExample,
             onSave = { name ->
                 creatingProject = false
                 vm.createProject(name)?.getOrNull()?.let { p ->
@@ -629,7 +629,7 @@ fun ChatWithDrawer(
     }
     renamingProject?.let { project ->
         ProjectNameDialog(
-            title = stringResource(R.string.drawer_project_rename_title),
+            title = S.chat.drawerProjectRenameTitle,
             initial = project.name,
             confirmTag = "confirm-rename-project",
             onSave = { name ->

@@ -23,11 +23,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import com.shlok.ezer.feature.calls.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.calls.persona.CallPersonaConfig
 import com.shlok.ezer.calls.persona.CallPersonaStore
 import com.shlok.ezer.calls.persona.OwnerItem
@@ -52,10 +49,13 @@ import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.calls
 
 @Composable
 internal fun personaSummary(cfg: CallPersonaConfig): String =
-    if (cfg.enabled) cfg.card.name else stringResource(R.string.call_persona_none)
+    if (cfg.enabled) cfg.card.name else S.calls.callPersonaNone
 
 @Composable
 internal fun CallPersonaScreen(store: CallPersonaStore, onBack: () -> Unit) {
@@ -68,7 +68,7 @@ internal fun CallPersonaScreen(store: CallPersonaStore, onBack: () -> Unit) {
     var editingName by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    val failedLabel = stringResource(R.string.call_persona_save_failed)
+    val failedLabel = S.calls.callPersonaSaveFailed
     LaunchedEffect(store) { withContext(Dispatchers.IO) { store.load() } }
     BackHandler {
         when {
@@ -92,24 +92,24 @@ internal fun CallPersonaScreen(store: CallPersonaStore, onBack: () -> Unit) {
     }
     val editable = !loadFailed && !saving
 
-    PageScaffold(stringResource(R.string.call_persona_title), onBack, Modifier.testTag("call-persona").imePadding()) {
-        PageIntro(stringResource(R.string.call_persona_intro))
-        if (loadFailed) NoticeBanner(stringResource(R.string.call_persona_load_failed), Modifier.padding(bottom = 12.dp))
+    PageScaffold(S.calls.callPersonaTitle, onBack, Modifier.testTag("call-persona").imePadding()) {
+        PageIntro(S.calls.callPersonaIntro)
+        if (loadFailed) NoticeBanner(S.calls.callPersonaLoadFailed, Modifier.padding(bottom = 12.dp))
         if (editingCard == null && editingOwner == null && !editingName) {
             error?.let { NoticeBanner(it, Modifier.padding(bottom = 12.dp)) }
         }
 
         GroupCard {
-            ListRow(EzerIcons.Person, stringResource(R.string.call_persona_owner_name), first = true,
-                detail = cfg.ownerName.ifBlank { stringResource(R.string.call_persona_owner_name_empty) },
+            ListRow(EzerIcons.Person, S.calls.callPersonaOwnerName, first = true,
+                detail = cfg.ownerName.ifBlank { S.calls.callPersonaOwnerNameEmpty },
                 onClick = if (editable) ({ error = null; editingName = true }) else null,
                 modifier = Modifier.testTag("call-persona-owner-name")) { RowChevron() }
         }
 
-        GroupLabel(stringResource(R.string.call_persona_cards))
-        GroupCard(Modifier.testTag("call-persona-cards"), note = stringResource(R.string.call_persona_honest)) {
-            RadioRow(stringResource(R.string.call_persona_none), selected = !cfg.enabled, first = true, enabled = editable,
-                subtitle = stringResource(R.string.call_persona_none_sub),
+        GroupLabel(S.calls.callPersonaCards)
+        GroupCard(Modifier.testTag("call-persona-cards"), note = S.calls.callPersonaHonest) {
+            RadioRow(S.calls.callPersonaNone, selected = !cfg.enabled, first = true, enabled = editable,
+                subtitle = S.calls.callPersonaNoneSub,
                 onClick = { if (cfg.enabled) run { store.update { it.copy(enabled = false) } } },
                 modifier = Modifier.testTag("call-persona-none"))
             cfg.personas.forEach { card ->
@@ -120,28 +120,28 @@ internal fun CallPersonaScreen(store: CallPersonaStore, onBack: () -> Unit) {
                         modifier = Modifier.testTag("call-persona-card-${card.id}")) {
                         IconButton(onClick = { error = null; cardActions = card }, enabled = editable,
                             modifier = Modifier.testTag("call-persona-card-edit-${card.id}")) {
-                            Icon(EzerIcons.Edit, stringResource(R.string.call_persona_card_edit), tint = EzerTheme.colors.ink3)
+                            Icon(EzerIcons.Edit, S.calls.callPersonaCardEdit, tint = EzerTheme.colors.ink3)
                         }
                     }
                 }
             }
         }
-        EzerButton(stringResource(R.string.call_persona_card_add),
+        EzerButton(S.calls.callPersonaCardAdd,
             { error = null; editingCard = PersonaCard("", "", "") },
             Modifier.fillMaxWidth().padding(bottom = 12.dp).testTag("call-persona-card-add"),
             enabled = editable && cfg.personas.size < CallPersonaStore.MAX_CARDS)
 
-        GroupLabel(stringResource(R.string.call_persona_profile))
-        GroupCard(Modifier.testTag("call-persona-profile"), note = stringResource(R.string.call_persona_profile_note)) {
+        GroupLabel(S.calls.callPersonaProfile)
+        GroupCard(Modifier.testTag("call-persona-profile"), note = S.calls.callPersonaProfileNote) {
             cfg.owner.forEachIndexed { i, item ->
-                ListRow(null, item.key, item.value.ifBlank { stringResource(R.string.call_persona_profile_empty) }, first = i == 0,
+                ListRow(null, item.key, item.value.ifBlank { S.calls.callPersonaProfileEmpty }, first = i == 0,
                     titleMaxLines = 1, onClick = if (editable) ({ error = null; editingOwner = i to item }) else null,
                     modifier = Modifier.testTag("call-persona-profile-$i")) {
                     EzerSwitch(item.on, { on -> run { store.saveOwner(i, item.copy(on = on)) } }, enabled = editable)
                 }
             }
         }
-        EzerButton(stringResource(R.string.call_persona_profile_add),
+        EzerButton(S.calls.callPersonaProfileAdd,
             { error = null; editingOwner = null to OwnerItem("", "", true) },
             Modifier.fillMaxWidth().padding(bottom = 12.dp).testTag("call-persona-profile-add"),
             enabled = editable && cfg.owner.size < CallPersonaStore.MAX_OWNER_ITEMS)
@@ -149,8 +149,8 @@ internal fun CallPersonaScreen(store: CallPersonaStore, onBack: () -> Unit) {
 
     cardActions?.let { card ->
         val actions = buildList {
-            add(SheetAction(stringResource(R.string.call_persona_card_edit), EzerIcons.Edit) { cardActions = null; editingCard = card })
-            if (cfg.personas.size > 1) add(SheetAction(stringResource(R.string.call_persona_card_delete), EzerIcons.Trash, destructive = true) {
+            add(SheetAction(S.calls.callPersonaCardEdit, EzerIcons.Edit) { cardActions = null; editingCard = card })
+            if (cfg.personas.size > 1) add(SheetAction(S.calls.callPersonaCardDelete, EzerIcons.Trash, destructive = true) {
                 cardActions = null
                 run { store.deleteCard(card.id) }
             })
@@ -188,23 +188,23 @@ private fun CardEditor(
     var okay by remember(card) { mutableStateOf(card.okay) }
     EzerDialog(onDismissRequest = onDismiss, Modifier.imePadding().testTag("call-persona-card-editor"),
         properties = DialogProperties(decorFitsSystemWindows = false, dismissOnClickOutside = false),
-        title = { Text(stringResource(if (card.id.isBlank()) R.string.call_persona_card_add else R.string.call_persona_card_edit)) },
+        title = { Text(if (card.id.isBlank()) S.calls.callPersonaCardAdd else S.calls.callPersonaCardEdit) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.call_persona_card_note), style = EzerType.Hint, color = c.ink3)
-                @Composable fun field(value: String, set: (String) -> Unit, label: Int, max: Int, tag: String, lines: Int = 1) =
+                Text(S.calls.callPersonaCardNote, style = EzerType.Hint, color = c.ink3)
+                @Composable fun field(value: String, set: (String) -> Unit, label: String, max: Int, tag: String, lines: Int = 1) =
                     EzerTextField(value, { set(it.take(max)); onChange() }, Modifier.testTag("call-persona-card-$tag"),
-                        enabled = !saving, label = { Text(stringResource(label)) },
+                        enabled = !saving, label = { Text(label) },
                         singleLine = lines == 1, minLines = lines, maxLines = if (lines == 1) 1 else lines + 4)
-                field(name, { name = it }, R.string.call_persona_card_name, CallPersonaStore.MAX_NAME_CHARS, "name")
-                field(who, { who = it }, R.string.call_persona_card_who, CallPersonaStore.MAX_WHO_CHARS, "who", lines = 3)
-                field(examples, { examples = it }, R.string.call_persona_card_examples, CallPersonaStore.MAX_EXAMPLES_CHARS, "examples", lines = 4)
-                Text(stringResource(R.string.call_persona_card_lines), style = EzerType.Label, color = c.ink2)
-                field(hear, { hear = it }, R.string.call_persona_card_hear, CallPersonaStore.MAX_LINE_CHARS, "hear")
-                field(wait, { wait = it }, R.string.call_persona_card_wait, CallPersonaStore.MAX_LINE_CHARS, "wait")
-                field(whoami, { whoami = it }, R.string.call_persona_card_whoami, CallPersonaStore.MAX_LINE_CHARS, "whoami")
-                field(thinking, { thinking = it }, R.string.call_persona_card_thinking, CallPersonaStore.MAX_LINE_CHARS, "thinking")
-                field(okay, { okay = it }, R.string.call_persona_card_okay, CallPersonaStore.MAX_LINE_CHARS, "okay")
+                field(name, { name = it }, S.calls.callPersonaCardName, CallPersonaStore.MAX_NAME_CHARS, "name")
+                field(who, { who = it }, S.calls.callPersonaCardWho, CallPersonaStore.MAX_WHO_CHARS, "who", lines = 3)
+                field(examples, { examples = it }, S.calls.callPersonaCardExamples, CallPersonaStore.MAX_EXAMPLES_CHARS, "examples", lines = 4)
+                Text(S.calls.callPersonaCardLines, style = EzerType.Label, color = c.ink2)
+                field(hear, { hear = it }, S.calls.callPersonaCardHear, CallPersonaStore.MAX_LINE_CHARS, "hear")
+                field(wait, { wait = it }, S.calls.callPersonaCardWait, CallPersonaStore.MAX_LINE_CHARS, "wait")
+                field(whoami, { whoami = it }, S.calls.callPersonaCardWhoami, CallPersonaStore.MAX_LINE_CHARS, "whoami")
+                field(thinking, { thinking = it }, S.calls.callPersonaCardThinking, CallPersonaStore.MAX_LINE_CHARS, "thinking")
+                field(okay, { okay = it }, S.calls.callPersonaCardOkay, CallPersonaStore.MAX_LINE_CHARS, "okay")
                 saveError?.let { Text(it, style = EzerType.Hint, color = c.bad) }
             }
         },
@@ -212,10 +212,10 @@ private fun CardEditor(
             TextButton({ onSave(card.copy(name = name, who = who, examples = examples, hear = hear, wait = wait,
                 whoami = whoami, thinking = thinking, okay = okay)) },
                 Modifier.testTag("call-persona-card-save"), enabled = !saving && name.isNotBlank() && who.isNotBlank()) {
-                Text(stringResource(DesignR.string.save))
+                Text(S.design.save)
             }
         },
-        dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(stringResource(DesignR.string.cancel)) } },
+        dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(S.design.cancel) } },
     )
 }
 
@@ -229,25 +229,25 @@ private fun OwnerEditor(
     var value by remember(item) { mutableStateOf(item.value) }
     EzerDialog(onDismissRequest = onDismiss, Modifier.imePadding().testTag("call-persona-profile-editor"),
         properties = DialogProperties(decorFitsSystemWindows = false, dismissOnClickOutside = false),
-        title = { Text(stringResource(if (isNew) R.string.call_persona_profile_add else R.string.call_persona_profile_edit)) },
+        title = { Text(if (isNew) S.calls.callPersonaProfileAdd else S.calls.callPersonaProfileEdit) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 EzerTextField(key, { key = it.take(CallPersonaStore.MAX_KEY_CHARS); onChange() }, Modifier.testTag("call-persona-profile-key"),
-                    enabled = !saving, label = { Text(stringResource(R.string.call_persona_profile_key)) }, singleLine = true)
+                    enabled = !saving, label = { Text(S.calls.callPersonaProfileKey) }, singleLine = true)
                 EzerTextField(value, { value = it.take(CallPersonaStore.MAX_VALUE_CHARS); onChange() },
                     Modifier.testTag("call-persona-profile-value"), enabled = !saving,
-                    label = { Text(stringResource(R.string.call_persona_profile_value)) }, minLines = 1, maxLines = 4)
+                    label = { Text(S.calls.callPersonaProfileValue) }, minLines = 1, maxLines = 4)
                 saveError?.let { Text(it, style = EzerType.Hint, color = c.bad) }
                 if (onDelete != null) TextButton(onDelete, Modifier.testTag("call-persona-profile-delete"), enabled = !saving) {
-                    Text(stringResource(R.string.call_persona_profile_delete), color = c.bad)
+                    Text(S.calls.callPersonaProfileDelete, color = c.bad)
                 }
             }
         },
         confirmButton = {
             TextButton({ onSave(item.copy(key = key, value = value)) }, Modifier.testTag("call-persona-profile-save"),
-                enabled = !saving && key.isNotBlank()) { Text(stringResource(DesignR.string.save)) }
+                enabled = !saving && key.isNotBlank()) { Text(S.design.save) }
         },
-        dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(stringResource(DesignR.string.cancel)) } },
+        dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(S.design.cancel) } },
     )
 }
 
@@ -258,10 +258,10 @@ private fun OwnerNameEditor(
     val c = EzerTheme.colors
     var name by remember(current) { mutableStateOf(current) }
     EzerDialog(onDismissRequest = onDismiss, Modifier.imePadding().testTag("call-persona-owner-name-editor"),
-        title = { Text(stringResource(R.string.call_persona_owner_name)) },
+        title = { Text(S.calls.callPersonaOwnerName) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.call_persona_owner_name_note), style = EzerType.Hint, color = c.ink3)
+                Text(S.calls.callPersonaOwnerNameNote, style = EzerType.Hint, color = c.ink3)
                 EzerTextField(name, { name = it.take(CallPersonaStore.MAX_NAME_CHARS); onChange() },
                     Modifier.testTag("call-persona-owner-name-field"), enabled = !saving, singleLine = true)
                 saveError?.let { Text(it, style = EzerType.Hint, color = c.bad) }
@@ -269,9 +269,9 @@ private fun OwnerNameEditor(
         },
         confirmButton = {
             TextButton({ onSave(name) }, Modifier.testTag("call-persona-owner-name-save"), enabled = !saving) {
-                Text(stringResource(DesignR.string.save))
+                Text(S.design.save)
             }
         },
-        dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(stringResource(DesignR.string.cancel)) } },
+        dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(S.design.cancel) } },
     )
 }

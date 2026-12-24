@@ -1,6 +1,5 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.clickable
 import com.shlok.ezer.ui.components.EzerSheet
 import androidx.compose.foundation.layout.Box
@@ -29,9 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.chat.R
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.core.frontdesk.DeskTaskView
 import com.shlok.ezer.ui.components.GlassBackdrop
@@ -42,6 +39,9 @@ import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.chat
 
 @Composable
 internal fun ChatMoreMenu(
@@ -55,7 +55,7 @@ internal fun ChatMoreMenu(
 ) {
     val c = EzerTheme.colors
     var open by remember { mutableStateOf(false) }
-    val label = stringResource(DesignR.string.more)
+    val label = S.design.more
     Box {
         if (bare) {
             TopBarIcon(EzerIcons.More, label, "chat-more") { open = true }
@@ -68,10 +68,10 @@ internal fun ChatMoreMenu(
             }
         }
         DropdownMenu(open, { open = false }, shape = TopBarShape) {
-            MenuRow(R.string.voicecall_records, EzerIcons.Clock, "chat-menu-records") { open = false; onRecords() }
-            MenuRow(R.string.chat_menu_tasks, EzerIcons.ListChecks, "chat-menu-tasks") { open = false; onTasks() }
-            MenuRow(R.string.voicecall_settings, EzerIcons.Wave, "chat-menu-call-settings") { open = false; onCallSettings() }
-            onExport?.let { export -> MenuRow(R.string.export_conversation, EzerIcons.Share, "chat-menu-export") { open = false; export() } }
+            MenuRow(S.chat.voicecallRecords, EzerIcons.Clock, "chat-menu-records") { open = false; onRecords() }
+            MenuRow(S.chat.menuTasks, EzerIcons.ListChecks, "chat-menu-tasks") { open = false; onTasks() }
+            MenuRow(S.chat.voicecallSettings, EzerIcons.Wave, "chat-menu-call-settings") { open = false; onCallSettings() }
+            onExport?.let { export -> MenuRow(S.chat.exportConversation, EzerIcons.Share, "chat-menu-export") { open = false; export() } }
         }
     }
 }
@@ -104,9 +104,9 @@ internal fun TopBarIcon(
 }
 
 @Composable
-private fun MenuRow(text: Int, icon: androidx.compose.ui.graphics.vector.ImageVector, tag: String, onClick: () -> Unit) {
+private fun MenuRow(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, tag: String, onClick: () -> Unit) {
     DropdownMenuItem(
-        text = { Text(stringResource(text)) },
+        text = { Text(text) },
         leadingIcon = { Icon(icon, null, Modifier.size(18.dp)) },
         onClick = onClick,
         modifier = Modifier.testTag(tag),
@@ -134,10 +134,10 @@ internal fun DeskTasksSheet(items: List<DeskTaskItem>, titles: Map<String, Strin
         onDismissRequest = onDismiss,
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp).testTag("desk-tasks-sheet")) {
-            Text(stringResource(R.string.chat_menu_tasks), Modifier.padding(horizontal = 16.dp), style = EzerType.BodyStrong, color = c.ink)
+            Text(S.chat.menuTasks, Modifier.padding(horizontal = 16.dp), style = EzerType.BodyStrong, color = c.ink)
             if (items.isEmpty()) {
                 Text(
-                    stringResource(R.string.desk_tasks_empty),
+                    S.chat.deskTasksEmpty,
                     Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = EzerType.Caption, color = c.ink3,
                 )
             }

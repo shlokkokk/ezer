@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.dismiss
@@ -41,12 +40,13 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.theme.EzerMotion
 import kotlin.math.roundToInt
 import kotlin.math.abs
 import kotlin.math.max
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.chat
 
 internal const val CHAT_DRAWER_OPEN_FRACTION = 0.4f
 private const val MIN_FLING_FRACTION = 0.15f
@@ -133,8 +133,8 @@ internal fun ChatNavigationDrawer(
     onDismiss: () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val title = stringResource(R.string.chat_menu)
-    val collapse = stringResource(DesignR.string.collapse)
+    val title = S.chat.menu
+    val collapse = S.design.collapse
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(modifier.fillMaxSize().draggable(
         state = drawerState.touch,

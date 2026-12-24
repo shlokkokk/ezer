@@ -4,8 +4,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import com.shlok.ezer.feature.settings.R
-import com.shlok.ezer.i18n.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.size
@@ -20,6 +18,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import com.shlok.ezer.platform.AppLaunch
 import com.shlok.ezer.ui.components.showNotice
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.settings
 
 @Composable
 internal fun ChatGptWelcome(onDismiss: () -> Unit) {
@@ -37,7 +37,7 @@ internal class AndroidSignInBrowser(private val context: Context) : SignInBrowse
                 Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
         } catch (e: ActivityNotFoundException) {
-            context.showNotice(tr(R.string.chatgpt_no_browser))
+            context.showNotice(S.settings.chatgptNoBrowser)
         }
     }
 
@@ -50,9 +50,9 @@ internal class AndroidSignInBrowser(private val context: Context) : SignInBrowse
     }
 
     override fun page(failure: String?): String {
-        val text = failure ?: tr(R.string.chatgpt_page_done)
+        val text = failure ?: S.settings.chatgptPageDone
         val back = "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${context.packageName};end"
-        return SignInPage.html(tr(R.string.chatgpt_page_title), text, tr(R.string.chatgpt_page_back), back)
+        return SignInPage.html(S.settings.chatgptPageTitle, text, S.settings.chatgptPageBack, back)
     }
 }
 

@@ -11,7 +11,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
-import com.shlok.ezer.feature.calls.R
 import com.shlok.ezer.platform.enterForeground
 import com.shlok.ezer.contracts.AppIntentExtras
 import com.shlok.ezer.platform.AppLaunch
@@ -23,6 +22,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.calls
 
 /** Keeps an explicitly enabled phone standby visible. Telecom still owns the actual call. */
 class CallStandbyService : Service() {
@@ -49,10 +50,10 @@ class CallStandbyService : Service() {
         // crash the process if we stop before acknowledging a startForegroundService delivery.
         val notificationAllowed = notificationsAvailable(this, create = true)
         if (!promoted) promoted = enterForeground(NOTIFICATION_ID) {
-            notification(Notice(getString(R.string.calls_standby_checking), null))
+            notification(Notice(S.calls.standbyChecking, null))
         }
         if (!promoted) {
-            if (explicit || intent == null) calls?.onStandbyStartFailed(CallText.raw(getString(R.string.calls_standby_start_blocked)))
+            if (explicit || intent == null) calls?.onStandbyStartFailed(CallText.raw(S.calls.standbyStartBlocked))
             requestStop(startId)
             return START_NOT_STICKY
         }
@@ -63,9 +64,7 @@ class CallStandbyService : Service() {
         }
         val incoming = calls.hasAuthorizedIncomingStandby() && (intent == null || calls.isIncomingStandbyStartRequested() || stickyAutoAnswer)
         if (!notificationAllowed || !CallStandbyPolicy.acceptsStart(incoming, explicit, calls.hasOutgoingForegroundWork())) {
-            calls.onStandbyStartFailed(CallText.raw(getString(
-                if (notificationAllowed) R.string.calls_standby_not_ready else R.string.calls_standby_notifications_required,
-            )))
+            calls.onStandbyStartFailed(CallText.raw(if (notificationAllowed) S.calls.standbyNotReady else S.calls.standbyNotificationsRequired))
             requestStop(startId)
             return START_NOT_STICKY
         }
@@ -80,17 +79,17 @@ class CallStandbyService : Service() {
                 val requestId = state.lockedDialRequestId
                 when {
                     state.lockedDialPreparing -> Notice(
-                        getString(R.string.calls_standby_locked_dial_preparing, state.lockedDialRemainingSeconds ?: 0), requestId)
+                        S.calls.standbyLockedDialPreparing(seconds = state.lockedDialRemainingSeconds ?: 0), requestId)
                     requestId != null -> Notice(
-                        getString(R.string.calls_device_locked_dial_remaining, state.lockedDialRemainingSeconds ?: 0), requestId)
-                    lockedDial && state.aiActive -> Notice(getString(R.string.calls_standby_ai_active))
-                    lockedDial -> Notice(getString(R.string.calls_notification_preparing))
-                    state.autoAnswerStage == CallAutoAnswerStage.PAUSED -> Notice(getString(R.string.calls_auto_paused))
+                        S.calls.deviceLockedDialRemaining(seconds = state.lockedDialRemainingSeconds ?: 0), requestId)
+                    lockedDial && state.aiActive -> Notice(S.calls.standbyAiActive)
+                    lockedDial -> Notice(S.calls.notificationPreparing)
+                    state.autoAnswerStage == CallAutoAnswerStage.PAUSED -> Notice(S.calls.autoPaused)
                     // Tapping opens the existing standby checklist with the reason, unless a call is on.
-                    state.backgroundStandbyBlockedReason != null -> Notice(getString(R.string.calls_standby_unavailable),
+                    state.backgroundStandbyBlockedReason != null -> Notice(S.calls.standbyUnavailable,
                         opensStandbySettings = state.phase == CallPhase.IDLE)
-                    state.aiActive -> Notice(getString(R.string.calls_standby_ai_active))
-                    else -> Notice(getString(R.string.calls_standby_running))
+                    state.aiActive -> Notice(S.calls.standbyAiActive)
+                    else -> Notice(S.calls.standbyRunning)
                 }
             }.distinctUntilChanged().collect { notice ->
                 if (notice == null) requestStop()
@@ -138,7 +137,7 @@ class CallStandbyService : Service() {
                         Intent(this@CallStandbyService, CallNotificationAction::class.java)
                             .setAction(CallNotifications.ACTION_CANCEL_LOCKED_DIAL)
                             .setData(Uri.fromParts(CallNotifications.LOCKED_DIAL_SCHEME, id, null)), PendingIntent.FLAG_IMMUTABLE)
-                    addAction(Notification.Action.Builder(null, getString(R.string.calls_device_locked_dial_cancel), cancel).build())
+                    addAction(Notification.Action.Builder(null, S.calls.deviceLockedDialCancel, cancel).build())
                 }
             }
             .build()
@@ -164,7 +163,7 @@ class CallStandbyService : Service() {
 
         internal fun notificationsAvailable(context: Context, create: Boolean = false): Boolean = runCatching {
             val manager = context.getSystemService(NotificationManager::class.java) ?: return false
-            if (create) manager.createNotificationChannel(NotificationChannel(CHANNEL, context.getString(R.string.calls_background_service), NotificationManager.IMPORTANCE_LOW).apply {
+            if (create) manager.createNotificationChannel(NotificationChannel(CHANNEL, S.calls.backgroundService, NotificationManager.IMPORTANCE_LOW).apply {
                 setSound(null, null)
                 enableVibration(false)
                 setShowBadge(false)

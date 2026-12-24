@@ -1,17 +1,16 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.agent.AttachedPage
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.task.R as TaskR
-import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.core.miniapp.PageValues
 import com.shlok.ezer.i18n.elapsedClock
-import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.i18n.trPlural
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.strings.taskEngine
+import com.shlok.ezer.strings.chat
 
 object ChatCopy {
     /** Which wording of a greeting this app launch shows, when a language gives several. */
@@ -20,11 +19,11 @@ object ChatCopy {
     
     fun greeting(hour: Int, turn: Int = this.turn): String = greetingVariant(
         when (hour) {
-            in 5..10 -> tr(R.string.chat_greeting_morning)
-            in 11..12 -> tr(R.string.chat_greeting_noon)
-            in 13..17 -> tr(R.string.chat_greeting_afternoon)
-            in 18..22 -> tr(R.string.chat_greeting_evening)
-            else -> tr(R.string.chat_greeting_night)
+            in 5..10 -> S.chat.greetingMorning
+            in 11..12 -> S.chat.greetingNoon
+            in 13..17 -> S.chat.greetingAfternoon
+            in 18..22 -> S.chat.greetingEvening
+            else -> S.chat.greetingNight
         },
         turn,
     )
@@ -39,7 +38,7 @@ object ChatCopy {
         }
     }
 
-    val EMPTY_PROMPT get() = tr(DesignR.string.chat_empty_prompt)
+    val EMPTY_PROMPT get() = S.design.chatEmptyPrompt
 
     
     enum class ExampleKind { Web, Follow, GroupChat, Share, Alarm, Schedule }
@@ -47,23 +46,20 @@ object ChatCopy {
 
     
     val promos get() = listOf(
-        Example(ExampleKind.Web, tr(PlatformR.string.chat_example_github_star_title), tr(PlatformR.string.chat_example_github_star)),
-        Example(ExampleKind.Follow, tr(PlatformR.string.chat_example_follow_title), tr(PlatformR.string.chat_example_follow)),
-        Example(ExampleKind.GroupChat, tr(PlatformR.string.chat_example_group_summary_title), tr(PlatformR.string.chat_example_group_summary)),
-        Example(ExampleKind.Share, tr(R.string.chat_example_share_title), tr(R.string.chat_example_share)),
+        Example(ExampleKind.Web, S.platform.chatExampleGithubStarTitle, S.platform.chatExampleGithubStar),
+        Example(ExampleKind.Follow, S.platform.chatExampleFollowTitle, S.platform.chatExampleFollow),
+        Example(ExampleKind.GroupChat, S.platform.chatExampleGroupSummaryTitle, S.platform.chatExampleGroupSummary),
+        Example(ExampleKind.Share, S.chat.exampleShareTitle, S.chat.exampleShare),
     )
 
     
     val examples get() = listOf(
-        Example(ExampleKind.Alarm, tr(PlatformR.string.chat_example_alarms_title), tr(PlatformR.string.chat_example_alarms)),
-        Example(ExampleKind.Schedule, tr(PlatformR.string.chat_example_schedule_title), tr(PlatformR.string.chat_example_schedule)),
+        Example(ExampleKind.Alarm, S.platform.chatExampleAlarmsTitle, S.platform.chatExampleAlarms),
+        Example(ExampleKind.Schedule, S.platform.chatExampleScheduleTitle, S.platform.chatExampleSchedule),
     )
 
     fun recommendationSeeds(): List<Pair<String, String>> = examples.map { it.title to it.prompt }
 
-    
-    fun retiredRecommendationSeeds(context: android.content.Context): List<Pair<String, String>> =
-        com.shlok.ezer.i18n.TaskUiCopy.retiredRecommendationSeeds(context)
 
     
     const val APP_TITLE = "Ezer"
@@ -90,16 +86,16 @@ object ChatCopy {
     enum class Tone { Accent, Warn, Ok }
 
     
-    val KEPT_PAGE: String get() = tr(R.string.kept_chat_sub)
+    val KEPT_PAGE: String get() = S.chat.keptChatSub
 
     
     fun subtitle(ex: Exchange?, place: String?): Pair<String, Tone>? = when (ex?.status) {
         null -> null
-        ExchangeStatus.Working -> (if (place.isNullOrBlank()) tr(R.string.chat_working) else tr(R.string.chat_working_on, place)) to Tone.Accent
-        ExchangeStatus.WaitingUnlock -> tr(R.string.chat_wait_unlock) to Tone.Warn
-        is ExchangeStatus.Queued -> tr(TaskR.string.chat_queued) to Tone.Accent
+        ExchangeStatus.Working -> (if (place.isNullOrBlank()) S.chat.working else S.chat.workingOn(place = place)) to Tone.Accent
+        ExchangeStatus.WaitingUnlock -> S.chat.waitUnlock to Tone.Warn
+        is ExchangeStatus.Queued -> S.taskEngine.chatQueued to Tone.Accent
         is ExchangeStatus.NeedsTakeover, is ExchangeStatus.NeedsInput,
-        is ExchangeStatus.NeedsConfirmation, is ExchangeStatus.Paused -> tr(TaskR.string.chat_waiting_for_you) to Tone.Warn
+        is ExchangeStatus.NeedsConfirmation, is ExchangeStatus.Paused -> S.taskEngine.chatWaitingForYou to Tone.Warn
         else -> null
     }
 
@@ -113,15 +109,15 @@ object ChatCopy {
     fun declinedLabel(code: String?): String? = com.shlok.ezer.i18n.TaskUiCopy.declinedLabel(code)
 
     fun placeholder(mode: ComposerMode, hasHistory: Boolean): String = when (mode) {
-        ComposerMode.Busy -> tr(DesignR.string.chat_placeholder_busy)
-        ComposerMode.Answer -> tr(R.string.chat_placeholder_answer)
-        ComposerMode.Idle -> if (hasHistory) tr(R.string.chat_placeholder_more) else EMPTY_PROMPT
+        ComposerMode.Busy -> S.design.chatPlaceholderBusy
+        ComposerMode.Answer -> S.chat.placeholderAnswer
+        ComposerMode.Idle -> if (hasHistory) S.chat.placeholderMore else EMPTY_PROMPT
     }
 
     
     fun voicePlaceholder(mode: ComposerMode): String = when (mode) {
-        ComposerMode.Busy -> tr(R.string.voice_placeholder_busy)
-        ComposerMode.Answer -> tr(R.string.voice_placeholder_answer)
-        ComposerMode.Idle -> tr(R.string.voice_placeholder_idle)
+        ComposerMode.Busy -> S.chat.voicePlaceholderBusy
+        ComposerMode.Answer -> S.chat.voicePlaceholderAnswer
+        ComposerMode.Idle -> S.chat.voicePlaceholderIdle
     }
 }

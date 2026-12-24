@@ -17,7 +17,6 @@ import org.commonmark.ext.gfm.strikethrough.StrikethroughExtension
 import org.commonmark.ext.gfm.tables.TablesExtension
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
-import java.util.Locale
 
 class HtmlExportBackend(private val labels: ExportLabels = ExportLabels.English) : ExportBackend {
     override val extension = "html"
@@ -118,10 +117,10 @@ class HtmlExportBackend(private val labels: ExportLabels = ExportLabels.English)
         when (val outcome = block.outcome) {
             AnswerOutcome.Succeeded -> Unit
             is AnswerOutcome.Unverified -> {
-                out.appendLine("<p class=\"note\">${HtmlText.escape(labels.unverified.format(outcome.note.orEmpty()))}</p>")
+                out.appendLine("<p class=\"note\">${HtmlText.escape(labels.unverified(outcome.note.orEmpty()))}</p>")
                 outcome.unconfirmed.forEach { out.appendLine("<p class=\"note\">${HtmlText.escape(it)}</p>") }
             }
-            is AnswerOutcome.Failed -> out.appendLine("<p class=\"note\">${HtmlText.escape(labels.notDone.format(outcome.reason))}</p>")
+            is AnswerOutcome.Failed -> out.appendLine("<p class=\"note\">${HtmlText.escape(labels.notDone(outcome.reason))}</p>")
             is AnswerOutcome.Cancelled -> {
                 out.appendLine("<p class=\"note\">${HtmlText.escape(labels.cancelled)}</p>")
                 outcome.summary?.let { out.appendLine("<p class=\"note\">${HtmlText.escape(it)}</p>") }
@@ -145,7 +144,7 @@ class HtmlExportBackend(private val labels: ExportLabels = ExportLabels.English)
         val tool = step.tool?.takeIf { it.isNotBlank() }?.let { " · <code>${HtmlText.escape(it)}</code>" }.orEmpty()
         val duration = if (step.durationMs > 0) " · ${step.durationMs} ms" else ""
         val error = if (step.isError) " · ${HtmlText.escape(labels.toolError)}" else ""
-        val title = HtmlText.escape(String.format(Locale.ROOT, labels.step, step.step))
+        val title = HtmlText.escape(labels.step(step.step))
         out.appendLine("<details class=\"tool\"><summary>$title$tool$duration$error</summary>")
         step.note?.takeIf { it.isNotBlank() }?.let { out.appendLine("<p>${HtmlText.escape(it)}</p>") }
         step.argsJson?.takeIf { it.isNotBlank() }?.let { out.appendLine("<pre><code>${HtmlText.escape(it)}</code></pre>") }

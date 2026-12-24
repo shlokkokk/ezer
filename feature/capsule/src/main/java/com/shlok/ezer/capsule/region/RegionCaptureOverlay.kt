@@ -76,28 +76,28 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import com.shlok.ezer.feature.capsule.R
-import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.capsule
 
 internal object RegionCopy {
-    val action: String get() = tr(R.string.region_capture_action)
-    val cancel: String get() = tr(R.string.region_capture_cancel)
-    val done: String get() = tr(R.string.region_capture_done)
-    val redraw: String get() = tr(R.string.region_capture_redraw)
-    val edit: String get() = tr(R.string.region_capture_edit)
-    val mosaic: String get() = tr(R.string.region_capture_mosaic)
-    val mark: String get() = tr(R.string.region_capture_mark)
-    val box: String get() = tr(R.string.region_capture_box)
-    val circle: String get() = tr(R.string.region_capture_circle)
-    val arrow: String get() = tr(R.string.region_capture_arrow)
-    val undo: String get() = tr(R.string.region_capture_undo)
-    val text: String get() = tr(R.string.region_capture_text)
-    val textHint: String get() = tr(R.string.region_capture_text_hint)
-    val frozen: String get() = tr(R.string.region_capture_frozen)
+    val action: String get() = S.capsule.regionCaptureAction
+    val cancel: String get() = S.capsule.regionCaptureCancel
+    val done: String get() = S.capsule.regionCaptureDone
+    val redraw: String get() = S.capsule.regionCaptureRedraw
+    val edit: String get() = S.capsule.regionCaptureEdit
+    val mosaic: String get() = S.capsule.regionCaptureMosaic
+    val mark: String get() = S.capsule.regionCaptureMark
+    val box: String get() = S.capsule.regionCaptureBox
+    val circle: String get() = S.capsule.regionCaptureCircle
+    val arrow: String get() = S.capsule.regionCaptureArrow
+    val undo: String get() = S.capsule.regionCaptureUndo
+    val text: String get() = S.capsule.regionCaptureText
+    val textHint: String get() = S.capsule.regionCaptureTextHint
+    val frozen: String get() = S.capsule.regionCaptureFrozen
 }
 
 @Composable

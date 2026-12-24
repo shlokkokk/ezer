@@ -1,6 +1,5 @@
 package com.shlok.ezer.voice.ui
 
-import com.shlok.ezer.design.R as DesignR
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -22,9 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.voice.R
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.VoiceSettings
@@ -69,6 +66,9 @@ import com.shlok.ezer.voice.model.VoiceVoices
 import com.shlok.ezer.core.model.TtsRequest
 import com.shlok.ezer.ui.components.ModelIdStyle
 import com.shlok.ezer.ui.components.Page
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.voiceEngine
 
 /** Catalog state, probes and account actions shared by the voice pages; one per page, players stop with it. */
 @Composable
@@ -128,24 +128,22 @@ fun VoiceCatalogViewModel.tryChoice(choice: VoiceOption, sample: String, ttsRequ
 
 @Composable
 fun voiceSourceLabel(source: VoiceSource): String = when (source) {
-    VoiceSource.Device -> stringResource(R.string.voice_source_device)
-    VoiceSource.OnDevice -> stringResource(R.string.voice_engine_on_device)
-    is VoiceSource.ChatAccount -> stringResource(R.string.voice_source_account, source.name)
-    is VoiceSource.Service -> stringResource(R.string.voice_source_service, source.name)
+    VoiceSource.Device -> S.voiceEngine.sourceDevice
+    VoiceSource.OnDevice -> S.voiceEngine.engineOnDevice
+    is VoiceSource.ChatAccount -> S.voiceEngine.sourceAccount(account = source.name)
+    is VoiceSource.Service -> S.voiceEngine.sourceService(service = source.name)
 }
 
 @Composable
-private fun voiceTraitLabel(trait: VoiceTrait): String = stringResource(
-    when (trait) {
-        VoiceTrait.Live -> R.string.voice_trait_live
-        VoiceTrait.AfterSpeech -> R.string.voice_trait_after
-        VoiceTrait.Free -> R.string.voice_trait_free
-        VoiceTrait.StreamingRead -> R.string.voice_trait_streaming_read
-        VoiceTrait.WholeRead -> R.string.voice_trait_whole_read
-        VoiceTrait.Interruptible -> R.string.voice_trait_interruptible
-        VoiceTrait.PhoneOnly -> R.string.voice_trait_phone_only
-    },
-)
+private fun voiceTraitLabel(trait: VoiceTrait): String = (when (trait) {
+        VoiceTrait.Live -> S.voiceEngine.traitLive
+        VoiceTrait.AfterSpeech -> S.voiceEngine.traitAfter
+        VoiceTrait.Free -> S.voiceEngine.traitFree
+        VoiceTrait.StreamingRead -> S.voiceEngine.traitStreamingRead
+        VoiceTrait.WholeRead -> S.voiceEngine.traitWholeRead
+        VoiceTrait.Interruptible -> S.voiceEngine.traitInterruptible
+        VoiceTrait.PhoneOnly -> S.voiceEngine.traitPhoneOnly
+    })
 
 /**
  * The options card every use page shares: name, where it comes from, what it is like, and a test right beside it.
@@ -195,14 +193,14 @@ fun VoiceOptionList(
                             }
                         }
                         when (probe) {
-                            VoiceProbeUi.Idle -> if (choice.verified) Text(stringResource(R.string.voice_catalog_verified), Modifier.padding(top = 4.dp), style = EzerType.Hint, color = c.ok)
-                            VoiceProbeUi.Running -> Text(stringResource(R.string.voice_catalog_testing), Modifier.padding(top = 4.dp), style = EzerType.Hint, color = c.ink3)
+                            VoiceProbeUi.Idle -> if (choice.verified) Text(S.voiceEngine.catalogVerified, Modifier.padding(top = 4.dp), style = EzerType.Hint, color = c.ok)
+                            VoiceProbeUi.Running -> Text(S.voiceEngine.catalogTesting, Modifier.padding(top = 4.dp), style = EzerType.Hint, color = c.ink3)
                             is VoiceProbeUi.Listening -> SttListeningPanel(probe) { viewModel.finishStt(choice.ref) }
-                            VoiceProbeUi.Playing -> Text(stringResource(R.string.voice_playing), Modifier.padding(top = 4.dp), style = EzerType.Hint, color = c.ink2)
+                            VoiceProbeUi.Playing -> Text(S.voiceEngine.playing, Modifier.padding(top = 4.dp), style = EzerType.Hint, color = c.ink2)
                             is VoiceProbeUi.Failed -> Text(voiceErrorText(probe.error), Modifier.padding(top = 4.dp), style = EzerType.Hint, color = c.bad)
                             VoiceProbeUi.Verified -> {
-                                val label = if (transcript.isNotBlank()) "${stringResource(R.string.voice_catalog_verified)} · “$transcript”"
-                                else stringResource(R.string.voice_catalog_verified)
+                                val label = if (transcript.isNotBlank()) "${S.voiceEngine.catalogVerified} · “$transcript”"
+                                else S.voiceEngine.catalogVerified
                                 Text(label, Modifier.padding(top = 4.dp), style = EzerType.Hint, color = c.ok)
                             }
                         }
@@ -210,7 +208,7 @@ fun VoiceOptionList(
                 },
                 trailing = {
                     EzerButton(
-                        if (probe.isActive) stringResource(DesignR.string.chat_audio_stop) else testLabel,
+                        if (probe.isActive) S.design.chatAudioStop else testLabel,
                         onClick = { if (probe.isActive) viewModel.stopProbe(choice.ref) else onTest(choice) },
                         kind = if (probe.isActive) ButtonKind.Secondary else ButtonKind.Tonal,
                         size = ButtonSize.Small,
@@ -226,7 +224,7 @@ fun VoiceOptionList(
 fun SttListeningPanel(probe: VoiceProbeUi.Listening, onFinish: () -> Unit) {
     val c = EzerTheme.colors
     if (probe.converting) {
-        Text(stringResource(R.string.voice_catalog_testing), Modifier.padding(top = 4.dp), style = EzerType.Hint, color = c.ink3)
+        Text(S.voiceEngine.catalogTesting, Modifier.padding(top = 4.dp), style = EzerType.Hint, color = c.ink3)
         return
     }
     Row(
@@ -239,10 +237,10 @@ fun SttListeningPanel(probe: VoiceProbeUi.Listening, onFinish: () -> Unit) {
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             VoiceWave(probe.level, flat = false, reduceMotion = EzerTheme.reduceMotion, color = c.accent)
-            Text(probe.transcript.ifBlank { stringResource(R.string.voice_catalog_listening) }, style = EzerType.Hint, color = c.ink2)
+            Text(probe.transcript.ifBlank { S.voiceEngine.catalogListening }, style = EzerType.Hint, color = c.ink2)
         }
         if (probe.canFinish) {
-            EzerButton(stringResource(R.string.voice_result_done), onClick = onFinish, kind = ButtonKind.Primary, size = ButtonSize.Small)
+            EzerButton(S.voiceEngine.resultDone, onClick = onFinish, kind = ButtonKind.Primary, size = ButtonSize.Small)
         }
     }
 }
@@ -265,12 +263,12 @@ fun VoicePickerSheet(
     var typing by remember { mutableStateOf(false) }
     if (typing) {
         TextEntryDialog(
-            title = stringResource(R.string.voice_enter_voice_id), label = stringResource(R.string.voice_voice_id),
+            title = S.voiceEngine.enterVoiceId, label = S.voiceEngine.voiceId,
             onDismiss = onDismiss, onConfirm = { onPick(it); onDismiss() }, tag = "voice-id-input",
         )
         return
     }
-    val actions = listOf(SheetAction(stringResource(R.string.voice_voice_default), searchable = false) { onPick("") }) +
+    val actions = listOf(SheetAction(S.voiceEngine.voiceDefault, searchable = false) { onPick("") }) +
         voices.filter { it.isNotBlank() }.map { voice ->
             val label = VoiceVoices.label(model, voice)
             val playing = auditioningVoice == voice
@@ -279,31 +277,31 @@ fun VoicePickerSheet(
                 trailing = onAudition?.let { play ->
                     SheetTrailing(
                         if (playing) EzerIcons.Stop else EzerIcons.Sound,
-                        if (playing) stringResource(DesignR.string.chat_audio_stop) else stringResource(R.string.voice_audition, label),
+                        if (playing) S.design.chatAudioStop else S.voiceEngine.audition(voice = label),
                     ) { play(voice) }
                 },
             ) {
                 onPick(voice)
             }
         } +
-        SheetAction(stringResource(R.string.voice_enter_voice_id), EzerIcons.Edit, searchable = false) { typing = true }
-    ActionSheet(stringResource(R.string.voice_voice), actions, searchHint = stringResource(DesignR.string.search)) { if (!typing) onDismiss() }
+        SheetAction(S.voiceEngine.enterVoiceId, EzerIcons.Edit, searchable = false) { typing = true }
+    ActionSheet(S.voiceEngine.voice, actions, searchHint = S.design.search) { if (!typing) onDismiss() }
 }
 
 @Composable
 fun voiceErrorText(error: VoiceModelError): String = when (error) {
-    is VoiceModelError.PackMissing -> stringResource(R.string.voice_pack_needs_download)
-    is VoiceModelError.OnDeviceFailed -> stringResource(onDeviceFailureText(error))
-    is VoiceModelError.NoSpeechDetected -> stringResource(R.string.voice_catalog_no_speech)
+    is VoiceModelError.PackMissing -> S.voiceEngine.packNeedsDownload
+    is VoiceModelError.OnDeviceFailed -> onDeviceFailureText(error)
+    is VoiceModelError.NoSpeechDetected -> S.voiceEngine.catalogNoSpeech
     else -> error.detail
 }
 
 /** Shown under each use page: where to connect more services. */
 @Composable
 fun VoiceMoreServices(onOpenServices: () -> Unit) {
-    GroupLabel(stringResource(R.string.voice_more_label))
+    GroupLabel(S.voiceEngine.moreLabel)
     GroupCard {
-        ListRow(EzerIcons.Plus, stringResource(R.string.voice_more_services), first = true, onClick = onOpenServices) { RowChevron() }
+        ListRow(EzerIcons.Plus, S.voiceEngine.moreServices, first = true, onClick = onOpenServices) { RowChevron() }
     }
 }
 
@@ -326,27 +324,27 @@ fun VoiceHubSection(
 ) {
     val selections = snapshot.selections
     val sttLine = when (val stt = selections.stt) {
-        SttSelection.Off -> stringResource(R.string.voice_hub_off)
-        SttSelection.Auto -> stringResource(R.string.voice_source_device)
-        is SttSelection.Model -> snapshot.nameOf(stt.ref) ?: stringResource(R.string.voice_hub_none)
+        SttSelection.Off -> S.voiceEngine.hubOff
+        SttSelection.Auto -> S.voiceEngine.sourceDevice
+        is SttSelection.Model -> snapshot.nameOf(stt.ref) ?: S.voiceEngine.hubNone
     }
     val ttsName = snapshot.nameOf(selections.tts)
     val realtimeName = snapshot.nameOf(selections.realtime)
-    GroupLabel(stringResource(R.string.voice_hub_group))
-    GroupCard(Modifier.testTag("voice-hub"), note = stringResource(R.string.voice_hub_footer)) {
-        ListRow(EzerIcons.Mic, stringResource(R.string.voice_hub_stt), sttLine, first = true, onClick = onStt,
+    GroupLabel(S.voiceEngine.hubGroup)
+    GroupCard(Modifier.testTag("voice-hub"), note = S.voiceEngine.hubFooter) {
+        ListRow(EzerIcons.Mic, S.voiceEngine.hubStt, sttLine, first = true, onClick = onStt,
             modifier = Modifier.testTag("voice-hub-stt")) { RowChevron() }
-        ListRow(EzerIcons.Sound, stringResource(R.string.voice_hub_tts),
-            if (readAloudOn) ttsName ?: stringResource(R.string.voice_hub_none) else stringResource(R.string.voice_hub_off),
+        ListRow(EzerIcons.Sound, S.voiceEngine.hubTts,
+            if (readAloudOn) ttsName ?: S.voiceEngine.hubNone else S.voiceEngine.hubOff,
             onClick = onTts, modifier = Modifier.testTag("voice-hub-tts")) { RowChevron() }
         val engine = selections.resolvedEngine
         val needsSetup = when (engine) {
             CallEngine.Standard -> selections.listenUnusableForCalls() || selections.tts == null
             CallEngine.Realtime -> realtimeName == null
         }
-        ListRow(EzerIcons.Handset, stringResource(R.string.voice_hub_call_mode), callModeLine(snapshot, engine),
+        ListRow(EzerIcons.Handset, S.voiceEngine.hubCallMode, callModeLine(snapshot, engine),
             onClick = onCallMode, modifier = Modifier.testTag("voice-hub-call-mode")) {
-            if (needsSetup) StatusPill(stringResource(R.string.voice_hub_setup), PillTone.Warn)
+            if (needsSetup) StatusPill(S.voiceEngine.hubSetup, PillTone.Warn)
             RowChevron()
         }
     }
@@ -370,11 +368,8 @@ fun VoiceModelRef.usableForCalls(): Boolean =
 /** One line for the hub row and the phone page: which engine calls use. */
 @Composable
 fun callModeLine(snapshot: VoiceCatalogSnapshot, engine: CallEngine): String = when (engine) {
-    CallEngine.Standard -> stringResource(R.string.voice_call_mode_standard_line)
-    CallEngine.Realtime -> stringResource(
-        R.string.voice_call_mode_realtime_line,
-        snapshot.nameOf(snapshot.selections.realtime) ?: stringResource(R.string.voice_hub_none),
-    )
+    CallEngine.Standard -> S.voiceEngine.callModeStandardLine
+    CallEngine.Realtime -> S.voiceEngine.callModeRealtimeLine(model = snapshot.nameOf(snapshot.selections.realtime) ?: S.voiceEngine.hubNone)
 }
 
 @Composable
@@ -389,19 +384,19 @@ fun RealtimeVoiceScreen(store: ProviderStore, onBack: () -> Unit, onOpenCalls: (
     val selectedModel = snapshot.modelOf(selected)
     var voicesOpen by rememberSaveable { mutableStateOf(false) }
     val c = EzerTheme.colors
-    Page(stringResource(R.string.voice_hub_realtime), onBack) {
-        PageIntro(stringResource(R.string.realtime_lead))
+    Page(S.voiceEngine.hubRealtime, onBack) {
+        PageIntro(S.voiceEngine.realtimeLead)
         if (selected == null) {
             GroupCard {
-                ListRow(null, stringResource(R.string.realtime_empty), subtitle = stringResource(R.string.realtime_empty_note), first = true)
+                ListRow(null, S.voiceEngine.realtimeEmpty, subtitle = S.voiceEngine.realtimeEmptyNote, first = true)
             }
         }
         if (choices.isEmpty()) {
-            FooterNote(stringResource(R.string.realtime_none_available), Modifier.padding(top = 8.dp))
+            FooterNote(S.voiceEngine.realtimeNoneAvailable, Modifier.padding(top = 8.dp))
         } else {
-            GroupLabel(stringResource(R.string.voice_choices_label))
+            GroupLabel(S.voiceEngine.choicesLabel)
             VoiceOptionList(
-                choices, selected, stringResource(R.string.voice_try_realtime), viewModel,
+                choices, selected, S.voiceEngine.tryRealtime, viewModel,
                 onPick = { choice -> voiceModels.realtime.select(viewModel.ensureInCatalog(choice)) },
                 onTest = { choice -> viewModel.tryChoice(choice, "") },
                 pickable = { VoiceTrait.PhoneOnly !in it.traits },
@@ -409,12 +404,12 @@ fun RealtimeVoiceScreen(store: ProviderStore, onBack: () -> Unit, onOpenCalls: (
         }
         val binding = selectedModel?.realtime
         if (selectedModel != null && binding != null) {
-            GroupLabel(stringResource(R.string.voice_settings_of, voiceModelDisplayName(selectedModel)))
+            GroupLabel(S.voiceEngine.settingsOf(model = voiceModelDisplayName(selectedModel)))
             GroupCard {
                 val speaker = binding.speaker
-                ListRow(null, stringResource(R.string.voice_voice), first = true, onClick = { voicesOpen = true },
+                ListRow(null, S.voiceEngine.voice, first = true, onClick = { voicesOpen = true },
                     modifier = Modifier.testTag("realtime-voice")) {
-                    RowValue(if (speaker.isBlank()) stringResource(R.string.voice_voice_default) else VoiceVoices.label(speaker))
+                    RowValue(if (speaker.isBlank()) S.voiceEngine.voiceDefault else VoiceVoices.label(speaker))
                     RowChevron()
                 }
             }
@@ -426,17 +421,17 @@ fun RealtimeVoiceScreen(store: ProviderStore, onBack: () -> Unit, onOpenCalls: (
                 )
             }
         }
-        GroupLabel(stringResource(R.string.realtime_also_used))
+        GroupLabel(S.voiceEngine.realtimeAlsoUsed)
         GroupCard {
             val own = snapshot.selections.callRealtime
             ListRow(
-                EzerIcons.Phone, stringResource(R.string.calls_title),
-                if (own == null) stringResource(R.string.realtime_calls_follow)
-                else stringResource(R.string.realtime_calls_own, snapshot.nameOf(own) ?: own.modelId),
+                EzerIcons.Phone, S.voiceEngine.callsTitle,
+                if (own == null) S.voiceEngine.realtimeCallsFollow
+                else S.voiceEngine.realtimeCallsOwn(model = snapshot.nameOf(own) ?: own.modelId),
                 first = true, onClick = onOpenCalls,
             ) { RowChevron() }
         }
         VoiceMoreServices(onOpenServices)
-        FooterNote(stringResource(R.string.realtime_footer))
+        FooterNote(S.voiceEngine.realtimeFooter)
     }
 }

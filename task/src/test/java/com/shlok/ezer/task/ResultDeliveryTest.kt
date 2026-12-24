@@ -10,7 +10,7 @@ import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.DeliveryState
 import com.shlok.ezer.core.run.Outbox
 import com.shlok.ezer.core.run.SendOutcome
-import com.shlok.ezer.i18n.EnglishTexts
+import com.shlok.ezer.strings.EnglishStrings
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -18,7 +18,7 @@ import org.junit.Rule
 import org.junit.Test
 
 class ResultDeliveryTest {
-    @get:Rule val texts = EnglishTexts()
+    @get:Rule val texts = EnglishStrings()
     private val peer = ChannelPeer("chatapp", "owner", "thread")
     private val result = Delivery.Result("result:run", "thread", "done")
     private fun file(name: String, id: Int) = SharedFile(name, 12L, "Download/Ezer/$name", "content://downloads/$id", "a".repeat(64))

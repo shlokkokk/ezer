@@ -1,0 +1,128 @@
+switch:
+  text: "Turn on"
+listener:
+  text: "Listener: {state}"
+  args: { state: text }
+state_connected:
+  text: "connected"
+state_unbound:
+  text: "unbound"
+state_unauthorized:
+  text: "no notification access"
+counts:
+  text: "Today: received {received} / kept {kept}"
+  args: { received: number, kept: number }
+inbox:
+  text: "Recent notifications"
+inbox_empty:
+  text: "Nothing yet"
+history_more:
+  text: "+{count} earlier"
+  args: { count: number }
+triage_no_model:
+  text: "No model is set up. Choose one in Settings › Model first."
+triage_counts:
+  text: "Pending {waiting} · judged {judged} · failed {failed} · cooling down {cooling}"
+  args: { waiting: number, judged: number, failed: number, cooling: number }
+triage_sending:
+  text: "sending a batch"
+triage_state_tokens:
+  text: "Today's triage token share is used up. Triage resumes tomorrow."
+triage_state_calls:
+  text: "Today's triage request share is used up. Triage resumes tomorrow."
+triage_state_busy:
+  text: "Waiting for the running task to finish"
+triage_state_unreachable:
+  text: "Can't reach the model; will try again later."
+triage_retry:
+  text: "Retry the failed ones once"
+triage_budget:
+  text: "Today {tokens} / limit {tokenLimit} tokens, {calls} / {callLimit} requests"
+  args: { tokens: text, tokenLimit: text, calls: number, callLimit: number }
+triage_ignore:
+  text: "Ignore"
+triage_remember:
+  text: "Remember"
+triage_surface:
+  text: "Worth a look"
+triage_failed:
+  text: "Triage failed"
+triage_newer:
+  text: "new content, will check again later"
+triage_no_verdict:
+  text: "no decision given"
+triage_capped:
+  text: "this app reached today's alert limit"
+notice_hint_entry:
+  text: "Worth a look ({count})"
+  args: { count: number }
+notice_hint_feedback:
+  text: "Seen {seen} · handled before seeing {handled}"
+  args: { seen: number, handled: number }
+notice_hint_reason:
+  text: "Why: {reason}"
+  args: { reason: text }
+notice_talk_title:
+  text: "Notifications · {date}"
+  args: { date: text }
+notice_talk_intro:
+  text: "I picked out {count} notifications you may want to look at:"
+  args: { count: number }
+notice_talk_more:
+  text: "{count} more are not listed; open the reminder again to see them."
+  args: { count: number }
+notice_talk_outro:
+  text: "Tell me which one you want me to handle. Just reply here."
+status_working:
+  text: "Working · {received} notifications received today"
+  args: { received: number }
+apps_unreadable:
+  text: "The list of apps to read could not be loaded, so nothing is being read. Choose the apps again; what was gathered before is not affected."
+apps_unsaved:
+  text: "That change could not be saved (storage may be full). Please choose it again. If you chose “Not read”, the app is already no longer being read."
+apps_auto_note:
+  text: "Apps that often get messages were picked when you turned this on. You can change them."
+footer:
+  text: "Notification text is sent to the model you chose; the original text is stored encrypted on the phone for up to 2 days."
+apps_search:
+  text: "Search apps"
+apps_reading:
+  text: "Reading · {count}"
+  args: { count: number }
+apps_others:
+  text: "Other apps · {count}"
+  args: { count: number }
+apps_none:
+  text: "Deselect all"
+apps_none_body:
+  text: "Topics and contacts learned from their notifications will be deleted too."
+apps_count:
+  text: "{count, plural, one {# app} other {# apps}}"
+apps_none_q:
+  text: "{count, plural, one {Stop reading # app?} other {Stop reading these # apps?}}"
+unauthorized:
+  text: "Notification access is off"
+grant:
+  text: "Grant"
+learn_state:
+  text: "Waiting {waiting} · in memory {inMemory}"
+  args: { waiting: number, inMemory: number }
+learn_state_budget:
+  text: "Today’s proactive budget is used up. Learning resumes tomorrow."
+learn_state_store:
+  text: "The topic store can’t be opened right now. It will try again later."
+learn_state_sending:
+  text: "sending a batch"
+learn_last:
+  text: "last learned {time}"
+  args: { time: text }
+learn_never:
+  text: "nothing learned yet"
+learn_apps:
+  text: "Apps to learn from"
+learn_feed:
+  text: "Captured {captured} · learned {learned} · batches {batches} (failed {failed}) · topics kept {kept}, rejected {rejected}"
+  args: { captured: number, learned: number, batches: number, failed: number, kept: number, rejected: number }
+learn_contacts_feed:
+  text: "Contacts {contacts} · names {names} · contact entries kept {kept}, rejected {rejected}"
+  args: { contacts: number, names: number, kept: number, rejected: number }

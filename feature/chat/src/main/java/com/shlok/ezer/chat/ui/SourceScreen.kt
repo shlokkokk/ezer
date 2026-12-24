@@ -1,8 +1,5 @@
 package com.shlok.ezer.chat.ui
 
-import com.shlok.ezer.feature.chat.R
-import com.shlok.ezer.design.R as DesignR
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.graphics.Color
@@ -52,6 +49,9 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerShapes
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.chat
 
 @Composable
 fun SourceScreen(vm: SourceViewModel, onBack: () -> Unit) {
@@ -61,7 +61,7 @@ fun SourceScreen(vm: SourceViewModel, onBack: () -> Unit) {
     val c = EzerTheme.colors
     PageBackground {
         Column(Modifier.fillMaxSize()) {
-            TopBar(stringResource(R.string.source_label), left = EzerIcons.Back, leftLabel = stringResource(DesignR.string.back), onLeft = onBack)
+            TopBar(S.chat.sourceLabel, left = EzerIcons.Back, leftLabel = S.design.back, onLeft = onBack)
             ui?.let { source ->
                 LazyColumn(
                     Modifier.fillMaxSize(),
@@ -75,7 +75,7 @@ fun SourceScreen(vm: SourceViewModel, onBack: () -> Unit) {
                             GroupCard {
                                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
                                     Text(
-                                        listOfNotNull(stringResource(DesignR.string.step_number, entry.step), entry.place, entry.title).joinToString(" · "),
+                                        listOfNotNull(S.design.stepNumber(number = entry.step), entry.place, entry.title).joinToString(" · "),
                                         style = EzerType.BodyStrong, color = c.ink,
                                     )
                                     if (entry.screenshots.isEmpty()) {
@@ -87,7 +87,7 @@ fun SourceScreen(vm: SourceViewModel, onBack: () -> Unit) {
                         }
                     }
                     if (source.legacyText.isNullOrBlank() && source.entries.isEmpty()) {
-                        item("empty") { EmptyNote(stringResource(R.string.source_none)) }
+                        item("empty") { EmptyNote(S.chat.sourceNone) }
                     }
                 }
             }
@@ -102,8 +102,8 @@ private fun SourceShot(vm: SourceViewModel, id: Int) {
     }
     var zoomed by remember { mutableStateOf(false) }
     image?.let {
-        Image(it, stringResource(R.string.source_image), Modifier.fillMaxWidth().padding(top = 10.dp).clip(EzerShapes.Chip)
-            .clickable(onClickLabel = stringResource(R.string.zoom_in)) { zoomed = true },
+        Image(it, S.chat.sourceImage, Modifier.fillMaxWidth().padding(top = 10.dp).clip(EzerShapes.Chip)
+            .clickable(onClickLabel = S.chat.zoomIn) { zoomed = true },
             contentScale = ContentScale.FillWidth)
         if (zoomed) ZoomedShot(it) { zoomed = false }
     }
@@ -113,10 +113,10 @@ private fun SourceShot(vm: SourceViewModel, id: Int) {
 private fun ZoomedShot(image: ImageBitmap, onClose: () -> Unit) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
-            Modifier.fillMaxSize().background(Color.Black).clickable(onClickLabel = stringResource(DesignR.string.collapse), onClick = onClose),
+            Modifier.fillMaxSize().background(Color.Black).clickable(onClickLabel = S.design.collapse, onClick = onClose),
             contentAlignment = Alignment.Center,
         ) {
-            Image(image, stringResource(R.string.source_image), Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+            Image(image, S.chat.sourceImage, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
         }
     }
 }

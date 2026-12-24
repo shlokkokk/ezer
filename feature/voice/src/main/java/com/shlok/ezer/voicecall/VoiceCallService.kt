@@ -11,7 +11,6 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
-import com.shlok.ezer.feature.voice.R
 import com.shlok.ezer.platform.enterForeground
 import com.shlok.ezer.platform.AppLaunch
 import kotlinx.coroutines.CoroutineScope
@@ -24,6 +23,8 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.voice
 
 class VoiceCallService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -100,7 +101,7 @@ class VoiceCallService : Service() {
 
     private fun notification(): Notification {
         val manager = checkNotNull(getSystemService(NotificationManager::class.java))
-        manager.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.voicecall_notification_channel), NotificationManager.IMPORTANCE_LOW).apply {
+        manager.createNotificationChannel(NotificationChannel(CHANNEL, S.voice.voicecallNotificationChannel, NotificationManager.IMPORTANCE_LOW).apply {
             setSound(null, null)
             enableVibration(false)
             setShowBadge(false)
@@ -116,7 +117,7 @@ class VoiceCallService : Service() {
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.sym_action_call)
             .setContentTitle(getString(DesignR.string.app_name))
-            .setContentText(getString(R.string.voicecall_notification_ongoing))
+            .setContentText(S.voice.voicecallNotificationOngoing)
             .setContentIntent(open)
             .setCategory(Notification.CATEGORY_CALL)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
@@ -124,7 +125,7 @@ class VoiceCallService : Service() {
             .setOngoing(true)
             .apply {
                 if (Build.VERSION.SDK_INT >= 31) setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
-                addAction(Notification.Action.Builder(null, getString(R.string.voicecall_hangup), hangup).build())
+                addAction(Notification.Action.Builder(null, S.voice.voicecallHangup, hangup).build())
             }
             .build()
     }

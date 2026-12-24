@@ -10,13 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.mcp.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.settings.McpServerConfig
 import com.shlok.ezer.ui.components.FoldRow
 import com.shlok.ezer.ui.components.GroupCard
@@ -29,6 +26,9 @@ import com.shlok.ezer.ui.components.keepsKeyboard
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.mcp
 
 internal fun mcpServerIcon(server: McpServerConfig, logos: McpLogos): Pair<ImageVector, Color?> {
     val icon = server.presetId?.let { logos.logo(it) }
@@ -76,7 +76,7 @@ internal fun McpToolsFoldCard(
 ) {
     val c = EzerTheme.colors
     val trailingText = when {
-        loading -> stringResource(R.string.mcp_servers_testing)
+        loading -> S.mcp.serversTesting
         error == null && tools != null -> tools.size.toString()
         else -> null
     }
@@ -84,7 +84,7 @@ internal fun McpToolsFoldCard(
 
     GroupCard {
         FoldRow(
-            title = stringResource(R.string.mcp_connect_view_tools),
+            title = S.mcp.connectViewTools,
             expanded = expanded,
             onToggle = onToggle,
             icon = EzerIcons.ListChecks,
@@ -95,14 +95,14 @@ internal fun McpToolsFoldCard(
             Hairline(start = 0.dp)
             when {
                 loading -> Text(
-                    stringResource(R.string.mcp_servers_testing),
+                    S.mcp.serversTesting,
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                     style = EzerType.Caption,
                     color = c.ink3,
                 )
                 error != null -> {
                     Text(
-                        stringResource(R.string.mcp_servers_status_fail, error),
+                        S.mcp.serversStatusFail(reason = error),
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
                         style = EzerType.Caption,
                         color = c.bad,
@@ -110,14 +110,14 @@ internal fun McpToolsFoldCard(
                     if (onRetry != null) {
                         ListRow(
                             EzerIcons.Refresh,
-                            stringResource(R.string.mcp_connect_retry),
+                            S.mcp.connectRetry,
                             titleColor = c.ink,
                             onClick = onRetry,
                         )
                     }
                 }
                 tools.isNullOrEmpty() -> Text(
-                    stringResource(R.string.mcp_connect_success_tools, 0),
+                    S.mcp.connectSuccessTools(count = 0),
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                     style = EzerType.Caption,
                     color = c.ink3,
@@ -146,15 +146,15 @@ internal fun McpDeleteDialog(
     EzerDialog(
         onDismissRequest = onDismiss,
         title = { Text(serverName) },
-        text = { Text(stringResource(R.string.mcp_manage_delete_note)) },
+        text = { Text(S.mcp.manageDeleteNote) },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text(stringResource(R.string.mcp_servers_delete), color = EzerTheme.colors.bad)
+                Text(S.mcp.serversDelete, color = EzerTheme.colors.bad)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(DesignR.string.cancel))
+                Text(S.design.cancel)
             }
         },
     )

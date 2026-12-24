@@ -2,9 +2,6 @@ package com.shlok.ezer.settings.ui
 
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.feature.settings.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
 import com.shlok.ezer.contracts.ThemeAccent
 import com.shlok.ezer.contracts.ThemeMode
@@ -21,23 +18,23 @@ import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.RowValue
 import kotlin.math.roundToInt
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.settings
 
 @Composable
 fun SandboxScreen(onBack: () -> Unit, onOpenTerminal: (com.shlok.ezer.cap.sandbox.WorkspaceUsage) -> Unit = {}) {
-    PageScaffold(stringResource(R.string.settings_sandbox), onBack) { AdvancedSettings(onOpenTerminal) }
+    PageScaffold(S.settings.sandbox, onBack) { AdvancedSettings(onOpenTerminal) }
 }
 
-fun appearanceLabel(mode: ThemeMode): String = tr(
-    when (mode) {
-        ThemeMode.System -> R.string.appearance_system
-        ThemeMode.Light -> R.string.appearance_light
-        ThemeMode.Dark -> R.string.appearance_dark
-    },
-)
+fun appearanceLabel(mode: ThemeMode): String = (when (mode) {
+        ThemeMode.System -> S.settings.appearanceSystem
+        ThemeMode.Light -> S.settings.appearanceLight
+        ThemeMode.Dark -> S.settings.appearanceDark
+    })
 
 @Composable
 internal fun SkinControls(skin: SkinSpec, onChange: (SkinSpec) -> Unit) {
-    val scrimLabel = stringResource(R.string.skin_scrim)
+    val scrimLabel = S.settings.skinScrim
     ListRow(null, scrimLabel) { RowValue("${skin.scrim}%") }
     Slider(
         value = skin.scrim.toFloat(),
@@ -45,7 +42,7 @@ internal fun SkinControls(skin: SkinSpec, onChange: (SkinSpec) -> Unit) {
         valueRange = SkinSpec.MIN_SCRIM.toFloat()..SkinSpec.MAX_SCRIM.toFloat(),
         modifier = Modifier.padding(horizontal = 16.dp).semantics { contentDescription = scrimLabel }.testTag("skin-scrim"),
     )
-    val positionLabel = stringResource(R.string.skin_position)
+    val positionLabel = S.settings.skinPosition
     ListRow(null, positionLabel)
     Slider(
         value = skin.focus,
@@ -53,28 +50,26 @@ internal fun SkinControls(skin: SkinSpec, onChange: (SkinSpec) -> Unit) {
         valueRange = -1f..1f,
         modifier = Modifier.padding(horizontal = 16.dp).semantics { contentDescription = positionLabel }.testTag("skin-position"),
     )
-    ListRow(null, stringResource(R.string.skin_blur))
+    ListRow(null, S.settings.skinBlur)
     SegmentedControl(
-        listOf(stringResource(R.string.skin_blur_off), stringResource(R.string.skin_blur_light), stringResource(R.string.skin_blur_strong)),
+        listOf(S.settings.skinBlurOff, S.settings.skinBlurLight, S.settings.skinBlurStrong),
         selected = skin.blur.ordinal,
         onSelect = { onChange(skin.copy(blur = SkinBlur.entries[it])) },
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
     )
     ListRow(
-        null, stringResource(R.string.skin_accent_follow), note = stringResource(R.string.skin_accent_follow_sub),
+        null, S.settings.skinAccentFollow, note = S.settings.skinAccentFollowSub,
         onClick = { onChange(skin.copy(accentFromImage = !skin.accentFromImage)) },
     ) {
         EzerSwitch(skin.accentFromImage, { onChange(skin.copy(accentFromImage = it)) }, Modifier.testTag("skin-accent-follow"))
     }
 }
 
-fun accentLabel(accent: ThemeAccent): String = tr(
-    when (accent) {
-        ThemeAccent.Blue -> R.string.accent_blue
-        ThemeAccent.Indigo -> R.string.accent_indigo
-        ThemeAccent.Purple -> R.string.accent_purple
-        ThemeAccent.Pink -> R.string.accent_pink
-        ThemeAccent.Teal -> R.string.accent_teal
-        ThemeAccent.Graphite -> R.string.accent_graphite
-    },
-)
+fun accentLabel(accent: ThemeAccent): String = (when (accent) {
+        ThemeAccent.Blue -> S.settings.accentBlue
+        ThemeAccent.Indigo -> S.settings.accentIndigo
+        ThemeAccent.Purple -> S.settings.accentPurple
+        ThemeAccent.Pink -> S.settings.accentPink
+        ThemeAccent.Teal -> S.settings.accentTeal
+        ThemeAccent.Graphite -> S.settings.accentGraphite
+    })

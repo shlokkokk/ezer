@@ -33,12 +33,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.mcp.R
-import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.settings.McpServerConfig
 import com.shlok.ezer.settings.McpServerStore
 import com.shlok.ezer.ui.components.ButtonKind
@@ -62,6 +59,9 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.launch
 import java.util.UUID
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.design
+import com.shlok.ezer.strings.mcp
 
 @Composable
 fun McpCustomServerScreen(
@@ -96,13 +96,13 @@ fun McpCustomServerScreen(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val c = EzerTheme.colors
-    val signInLabel = stringResource(R.string.mcp_servers_sign_in)
-    val signInOk = stringResource(R.string.mcp_servers_sign_in_ok)
+    val signInLabel = S.mcp.serversSignIn
+    val signInOk = S.mcp.serversSignInOk
     val transportIds = listOf("streamable-http", "http-sse", "stdio")
     val transportLabels = listOf(
-        stringResource(R.string.mcp_servers_transport_http),
-        stringResource(R.string.mcp_servers_transport_sse),
-        stringResource(R.string.mcp_servers_transport_stdio),
+        S.mcp.serversTransportHttp,
+        S.mcp.serversTransportSse,
+        S.mcp.serversTransportStdio,
     )
     val busy = testing || signingIn
 
@@ -170,22 +170,22 @@ fun McpCustomServerScreen(
         PageBackground {
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).imePadding()) {
                 TopBar(
-                    if (initial == null) stringResource(R.string.mcp_catalog_custom_server) else name.ifBlank { initial.name },
+                    if (initial == null) S.mcp.catalogCustomServer else name.ifBlank { initial.name },
                     EzerIcons.Back,
                     onBack,
-                    stringResource(DesignR.string.back),
+                    S.design.back,
                 )
                 Column(
                     Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = EzerSpace.Page),
                 ) {
                     Spacer(Modifier.height(EzerSpace.S4))
-                    GroupCard(note = if (transport == "stdio") stringResource(R.string.mcp_servers_stdio_help) else null) {
+                    GroupCard(note = if (transport == "stdio") S.mcp.serversStdioHelp else null) {
                         Column(
                             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             McpFieldBox(
-                                label = stringResource(R.string.mcp_servers_name),
+                                label = S.mcp.serversName,
                                 value = name,
                                 onValueChange = { name = it; feedback = null },
                                 containerModifier = Modifier.fillMaxWidth(),
@@ -201,7 +201,7 @@ fun McpCustomServerScreen(
                             )
                             if (transport == "stdio") {
                                 McpFieldBox(
-                                    label = stringResource(R.string.mcp_servers_command),
+                                    label = S.mcp.serversCommand,
                                     value = command,
                                     onValueChange = { command = it; feedback = null },
                                     containerModifier = Modifier.fillMaxWidth(),
@@ -209,7 +209,7 @@ fun McpCustomServerScreen(
                                 )
                             } else {
                                 McpFieldBox(
-                                    label = stringResource(R.string.mcp_servers_url),
+                                    label = S.mcp.serversUrl,
                                     value = url,
                                     onValueChange = { url = it; feedback = null },
                                     containerModifier = Modifier.fillMaxWidth(),
@@ -218,11 +218,11 @@ fun McpCustomServerScreen(
                                 )
                                 if (!oauth) {
                                     McpFieldBox(
-                                        label = stringResource(R.string.mcp_servers_token),
+                                        label = S.mcp.serversToken,
                                         value = token,
                                         onValueChange = { token = it; feedback = null },
                                         containerModifier = Modifier.fillMaxWidth(),
-                                        placeholder = if (hasSavedToken) stringResource(R.string.mcp_manage_replace_hint) else null,
+                                        placeholder = if (hasSavedToken) S.mcp.manageReplaceHint else null,
                                         secret = true,
                                         enabled = !busy,
                                     )
@@ -232,14 +232,14 @@ fun McpCustomServerScreen(
                         if (transport != "stdio") {
                             ListRow(
                                 null,
-                                stringResource(R.string.mcp_servers_use_oauth),
+                                S.mcp.serversUseOauth,
                                 onClick = if (busy) null else ({ oauth = !oauth; feedback = null }),
                             ) {
                                 EzerSwitch(oauth, { oauth = it; feedback = null }, enabled = !busy)
                             }
                             ListRow(
                                 null,
-                                stringResource(R.string.mcp_servers_allow_local_http),
+                                S.mcp.serversAllowLocalHttp,
                                 onClick = if (busy) null else ({ allowLocal = !allowLocal; feedback = null }),
                             ) {
                                 EzerSwitch(allowLocal, { allowLocal = it; feedback = null }, enabled = !busy)
@@ -250,7 +250,7 @@ fun McpCustomServerScreen(
                     if (oauth && transport != "stdio") {
                         val resources = androidx.compose.ui.platform.LocalResources.current
                         EzerButton(
-                            text = if (signingIn) stringResource(R.string.mcp_servers_signing_in) else signInLabel,
+                            text = if (signingIn) S.mcp.serversSigningIn else signInLabel,
                             onClick = {
                                 val saved = save() ?: return@EzerButton
                                 signingIn = true
@@ -260,10 +260,7 @@ fun McpCustomServerScreen(
                                         result.fold(
                                             onSuccess = { feedback = signInOk to false },
                                             onFailure = { err ->
-                                                feedback = resources.getString(
-                                                    R.string.mcp_servers_sign_in_failed,
-                                                    err.message ?: err.javaClass.simpleName,
-                                                ) to true
+                                                feedback = S.mcp.serversSignInFailed(reason = err.message ?: err.javaClass.simpleName) to true
                                             },
                                         )
                                     } finally {
@@ -278,7 +275,7 @@ fun McpCustomServerScreen(
                         )
                     }
 
-                    GroupLabel(stringResource(R.string.mcp_custom_headers))
+                    GroupLabel(S.mcp.customHeaders)
                     GroupCard {
                         headers.forEachIndexed { i, (hname, hvalue) ->
                             if (i > 0) Hairline(start = 16.dp)
@@ -292,7 +289,7 @@ fun McpCustomServerScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     McpFieldBox(
-                                        label = stringResource(R.string.mcp_custom_header_name),
+                                        label = S.mcp.customHeaderName,
                                         value = hname,
                                         onValueChange = { v ->
                                             headers = headers.toMutableList().also { it[i] = it[i].copy(first = v) }
@@ -308,7 +305,7 @@ fun McpCustomServerScreen(
                                             .clickable(
                                                 enabled = !busy,
                                                 role = Role.Button,
-                                                onClickLabel = stringResource(R.string.mcp_servers_delete),
+                                                onClickLabel = S.mcp.serversDelete,
                                             ) {
                                                 headers = headers.filterIndexed { idx, _ -> idx != i }
                                                 feedback = null
@@ -317,14 +314,14 @@ fun McpCustomServerScreen(
                                     ) {
                                         Icon(
                                             EzerIcons.Trash,
-                                            contentDescription = stringResource(R.string.mcp_servers_delete),
+                                            contentDescription = S.mcp.serversDelete,
                                             modifier = Modifier.size(18.dp),
                                             tint = c.bad,
                                         )
                                     }
                                 }
                                 McpFieldBox(
-                                    label = stringResource(R.string.mcp_custom_header_value),
+                                    label = S.mcp.customHeaderValue,
                                     value = hvalue,
                                     onValueChange = { v ->
                                         headers = headers.toMutableList().also { it[i] = it[i].copy(second = v) }
@@ -337,7 +334,7 @@ fun McpCustomServerScreen(
                         }
                         ListRow(
                             EzerIcons.Plus,
-                            stringResource(R.string.mcp_custom_add_header),
+                            S.mcp.customAddHeader,
                             first = headers.isEmpty(),
                             titleColor = c.ink,
                             onClick = if (busy) null else ({
@@ -349,7 +346,7 @@ fun McpCustomServerScreen(
 
                     GroupCard {
                         McpFieldBox(
-                            label = stringResource(R.string.mcp_servers_allowlist),
+                            label = S.mcp.serversAllowlist,
                             value = allowlist,
                             onValueChange = { allowlist = it; feedback = null },
                             containerModifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
@@ -357,7 +354,7 @@ fun McpCustomServerScreen(
                         )
                         ListRow(
                             null,
-                            stringResource(R.string.mcp_servers_trust_annotations),
+                            S.mcp.serversTrustAnnotations,
                             onClick = if (busy) null else ({ trustAnnotations = !trustAnnotations; feedback = null }),
                         ) {
                             EzerSwitch(trustAnnotations, { trustAnnotations = it; feedback = null }, enabled = !busy)
@@ -366,7 +363,7 @@ fun McpCustomServerScreen(
 
                     GroupCard {
                         FoldRow(
-                            title = stringResource(R.string.mcp_custom_advanced),
+                            title = S.mcp.customAdvanced,
                             expanded = advanced,
                             onToggle = { advanced = !advanced },
                             icon = EzerIcons.Gear,
@@ -378,7 +375,7 @@ fun McpCustomServerScreen(
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
                                 McpFieldBox(
-                                    label = stringResource(R.string.mcp_custom_timeout),
+                                    label = S.mcp.customTimeout,
                                     value = timeout,
                                     onValueChange = { timeout = it.filter(Char::isDigit).take(4); feedback = null },
                                     containerModifier = Modifier.fillMaxWidth(),
@@ -386,7 +383,7 @@ fun McpCustomServerScreen(
                                     enabled = !busy,
                                 )
                                 McpFieldBox(
-                                    label = stringResource(R.string.mcp_custom_preview),
+                                    label = S.mcp.customPreview,
                                     value = preview,
                                     onValueChange = { preview = it.filter(Char::isDigit).take(6); feedback = null },
                                     containerModifier = Modifier.fillMaxWidth(),
@@ -394,7 +391,7 @@ fun McpCustomServerScreen(
                                     enabled = !busy,
                                 )
                                 McpFieldBox(
-                                    label = stringResource(R.string.mcp_custom_budget),
+                                    label = S.mcp.customBudget,
                                     value = budget,
                                     onValueChange = { budget = it.filter(Char::isDigit).take(9); feedback = null },
                                     containerModifier = Modifier.fillMaxWidth(),
@@ -409,7 +406,7 @@ fun McpCustomServerScreen(
                         GroupCard {
                             ListRow(
                                 EzerIcons.Trash,
-                                stringResource(R.string.mcp_servers_delete),
+                                S.mcp.serversDelete,
                                 titleColor = c.bad,
                                 tone = TileTone.Bad,
                                 first = true,
@@ -439,7 +436,7 @@ fun McpCustomServerScreen(
                         ) {
                             val resources = androidx.compose.ui.platform.LocalResources.current
                         EzerButton(
-                                text = stringResource(if (testing) R.string.mcp_servers_testing else R.string.mcp_servers_save_test),
+                                text = (if (testing) S.mcp.serversTesting else S.mcp.serversSaveTest),
                                 onClick = {
                                     val saved = save() ?: return@EzerButton
                                     testing = true
@@ -448,7 +445,7 @@ fun McpCustomServerScreen(
                                             val result = store.test(saved)
                                             result.fold(
                                                 onSuccess = {
-                                                    val okSummary = resources.getString(R.string.mcp_servers_status_ok, it.tools.size)
+                                                    val okSummary = S.mcp.serversStatusOk(count = it.tools.size)
                                                     val label = it.serverName?.takeIf { n -> n.isNotBlank() }
                                                         ?.let { n -> "$n · $okSummary" } ?: okSummary
                                                     feedback = label to false
@@ -468,7 +465,7 @@ fun McpCustomServerScreen(
                                 enabled = !busy,
                             )
                             EzerButton(
-                                text = stringResource(R.string.mcp_servers_save),
+                                text = S.mcp.serversSave,
                                 onClick = {
                                     if (save() != null) onSaved()
                                 },

@@ -1,7 +1,6 @@
 package com.shlok.ezer.task
 
 import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.i18n.tr
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationManager
@@ -12,7 +11,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import com.shlok.ezer.task.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.core.agent.Turn
@@ -38,13 +36,15 @@ import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.taskEngine
 
 object TriggerRuntime {
     private var recovered = false
     
     @Synchronized fun schedule(context: Context, definition: TriggerDefinition, original: TriggerDefinition? = null): Scheduled {
         val store = store(context)
-        if (original != null) check(store.edit(definition, original)) { tr(R.string.trigger_deleted) }
+        if (original != null) check(store.edit(definition, original)) { S.taskEngine.triggerDeleted }
         else store.upsert(definition)
         engine(context, store).rearm(System.currentTimeMillis())
         val granted = canScheduleExactly(context)
@@ -185,8 +185,8 @@ object TriggerRuntime {
 
     @Synchronized fun runNow(context: Context, id: String) {
         val store = store(context)
-        val trigger = store.get(id) ?: error(tr(R.string.trigger_deleted))
-        val window = store.claimNow(id, System.currentTimeMillis()) ?: error(tr(R.string.trigger_busy))
+        val trigger = store.get(id) ?: error(S.taskEngine.triggerDeleted)
+        val window = store.claimNow(id, System.currentTimeMillis()) ?: error(S.taskEngine.triggerBusy)
         try {
             if (trigger.reminderText != null) deliverReminder(context, store, trigger, window.key)
             else startTrigger(context, trigger, window.key)
@@ -272,7 +272,7 @@ object TriggerRuntime {
         if (conversations.turns(trigger.threadId).none { it.runId == runId }) {
             conversations.append(trigger.threadId, Turn(trigger.goal, text, "succeeded", runId = runId))
         }
-        notifyLocal(context, trigger.threadId, key, tr(R.string.trigger_reminder), text)
+        notifyLocal(context, trigger.threadId, key, S.taskEngine.triggerReminder, text)
         (context.applicationContext as? com.shlok.ezer.contracts.ChannelTaskAccess.Owner)
             ?.channelTaskAccess?.pushToOwnerChannel(context, "reminder:$key", text, trigger.channelPeer)
         store.mark(key, TriggerWindowState.Delivered)
@@ -281,16 +281,16 @@ object TriggerRuntime {
 
     private fun reportStartFailure(context: Context, store: FileTriggerStore, trigger: TriggerDefinition,
         key: String, error: Exception, before: TriggerDefinition? = null) {
-        val message = tr(R.string.trigger_not_started_body)
+        val message = S.taskEngine.triggerNotStartedBody
         EzerLog.w("EzerTrigger", "scheduled task could not start", error)
-        if (store.mark(key, TriggerWindowState.Failed, tr(R.string.trigger_start_failed))) finishQueuedRuns(context, key)
+        if (store.mark(key, TriggerWindowState.Failed, S.taskEngine.triggerStartFailed)) finishQueuedRuns(context, key)
         if (before != null) store.get(trigger.id)?.let { store.upsert(it.revertFire(before)) }
         val conversations = ConversationOps.of(context)
         val runId = "schedule-failed:$key"
         if (conversations.turns(trigger.threadId).none { it.runId == runId }) {
             conversations.append(trigger.threadId, Turn(trigger.goal, message, "failed", runId = runId))
         }
-        notifyLocal(context, trigger.threadId, key, tr(R.string.trigger_not_started), message)
+        notifyLocal(context, trigger.threadId, key, S.taskEngine.triggerNotStarted, message)
     }
 
     private fun finishQueuedRuns(context: Context, key: String) {
@@ -307,11 +307,11 @@ object TriggerRuntime {
         }
 
     private fun reportUncertain(context: Context, trigger: TriggerDefinition, key: String) {
-        val message = tr(R.string.trigger_interrupted_body)
+        val message = S.taskEngine.triggerInterruptedBody
         val conversations = ConversationOps.of(context)
         val runs = RunStoreOwner.of(context).all()
         writeUncertainTurn(runs, conversations, trigger.threadId, trigger.goal, message, key)
-        notifyLocal(context, trigger.threadId, key, tr(R.string.trigger_unconfirmed), message)
+        notifyLocal(context, trigger.threadId, key, S.taskEngine.triggerUnconfirmed, message)
     }
 
     private fun notifyLocal(context: Context, threadId: String, key: String, title: String, text: String) {
@@ -368,8 +368,8 @@ internal fun writeUncertainTurn(
 }
 
 object ExactAlarmGuide {
-    val TITLE: String get() = tr(R.string.trigger_alarm_title)
-    val BODY: String get() = tr(R.string.trigger_alarm_body)
+    val TITLE: String get() = S.taskEngine.triggerAlarmTitle
+    val BODY: String get() = S.taskEngine.triggerAlarmBody
 
     fun shouldPrompt(granted: Boolean, prompted: Boolean): Boolean = !granted && !prompted
 }

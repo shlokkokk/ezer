@@ -23,11 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.shlok.ezer.calls.CallAudioConflicts
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.feature.calls.R
-import com.shlok.ezer.voice.R as VoiceR
 import com.shlok.ezer.calls.CallActionResult
 import com.shlok.ezer.calls.CallText
 import com.shlok.ezer.calls.callText
@@ -70,6 +67,9 @@ import com.shlok.ezer.voice.ui.nameOf
 import com.shlok.ezer.voice.ui.rememberVoiceCatalogViewModel
 import com.shlok.ezer.voice.ui.tryChoice
 import com.shlok.ezer.voice.ui.voiceOptions
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.voiceEngine
+import com.shlok.ezer.strings.calls
 
 @Composable
 internal fun CallVoiceScreen(runtime: CallRuntime, onBack: () -> Unit, onOpenServices: () -> Unit) {
@@ -79,8 +79,8 @@ internal fun CallVoiceScreen(runtime: CallRuntime, onBack: () -> Unit, onOpenSer
     val snapshot by runtime.realtimeCatalog.collectAsStateWithLifecycle()
     val providers by remember { ProviderStore.get(context) }.providers.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    val failureText = stringResource(R.string.calls_action_failed)
-    val sample = stringResource(VoiceR.string.voice_try_sample)
+    val failureText = S.calls.actionFailed
+    val sample = S.voiceEngine.trySample
     var busy by remember { mutableStateOf(false) }
     var feedback by remember { mutableStateOf<CallActionResult?>(null) }
     var voicesOpen by rememberSaveable { mutableStateOf(false) }
@@ -106,21 +106,21 @@ internal fun CallVoiceScreen(runtime: CallRuntime, onBack: () -> Unit, onOpenSer
         }
     }
 
-    PageScaffold(stringResource(R.string.calls_voice_title), onBack, Modifier.testTag("call-voice")) {
-        PageIntro(stringResource(R.string.calls_voice_phone_lead))
+    PageScaffold(S.calls.voiceTitle, onBack, Modifier.testTag("call-voice")) {
+        PageIntro(S.calls.voicePhoneLead)
         feedback?.let { CallFeedback(it) }
         GroupCard {
             val followBad = s.resolvedEngine == CallEngine.Standard && sharedListen == null
             RadioRow(
-                stringResource(R.string.calls_voice_follow_settings), selected = follows, enabled = !busy, first = true,
+                S.calls.voiceFollowSettings, selected = follows, enabled = !busy, first = true,
                 subtitle = followLine(snapshot),
-                below = if (followBad) { { Text(stringResource(R.string.calls_voice_device_warn), style = EzerType.Hint, color = EzerTheme.colors.warn) } } else null,
+                below = if (followBad) { { Text(S.calls.voiceDeviceWarn, style = EzerType.Hint, color = EzerTheme.colors.warn) } } else null,
                 onClick = { if (!follows) run { runtime.selectPhoneVoice(null, null, null) } },
                 modifier = Modifier.testTag("call-voice-follow"),
             )
             RadioRow(
-                stringResource(R.string.calls_voice_own_settings), selected = !follows, enabled = !busy,
-                note = stringResource(R.string.calls_voice_own_settings_sub),
+                S.calls.voiceOwnSettings, selected = !follows, enabled = !busy,
+                note = S.calls.voiceOwnSettingsSub,
                 onClick = {
                     if (follows) run { runtime.selectPhoneVoice(engine, sharedListen, s.tts) }
                 },
@@ -128,9 +128,9 @@ internal fun CallVoiceScreen(runtime: CallRuntime, onBack: () -> Unit, onOpenSer
             )
         }
         if (!follows) {
-            GroupLabel(stringResource(R.string.calls_voice_for_calls))
+            GroupLabel(S.calls.voiceForCalls)
             SegmentedControl(
-                listOf(stringResource(R.string.call_mode_standard), stringResource(R.string.call_mode_realtime)),
+                listOf(S.calls.callModeStandard, S.calls.callModeRealtime),
                 if (engine == CallEngine.Standard) 0 else 1,
                 { i ->
                     val picked = if (i == 0) CallEngine.Standard else CallEngine.Realtime
@@ -140,19 +140,19 @@ internal fun CallVoiceScreen(runtime: CallRuntime, onBack: () -> Unit, onOpenSer
             )
             if (engine == CallEngine.Standard) {
                 val listen = s.callStt ?: sharedListen
-                GroupLabel(stringResource(R.string.call_mode_listen))
+                GroupLabel(S.calls.callModeListen)
                 VoiceOptionList(
                     callListenOptions(snapshot, providers),
-                    listen, stringResource(VoiceR.string.voice_try_stt), viewModel,
+                    listen, S.voiceEngine.tryStt, viewModel,
                     onPick = { option -> run { runtime.selectPhoneVoice(CallEngine.Standard, viewModel.ensureInCatalog(option), s.callTts, s.callTtsVoice) } },
                     onTest = { option -> viewModel.tryChoice(option, sample) },
                     pickable = { !busy },
                 )
                 val speak = s.callTts ?: s.tts
-                GroupLabel(stringResource(R.string.call_mode_speak))
+                GroupLabel(S.calls.callModeSpeak)
                 VoiceOptionList(
                     voiceOptions(VoiceCapability.TTS, snapshot, providers).filter { it.ref != TtsSelectionController.SYSTEM_TTS_REF },
-                    speak, stringResource(VoiceR.string.voice_try_tts), viewModel,
+                    speak, S.voiceEngine.tryTts, viewModel,
                     onPick = { option -> run { runtime.selectPhoneVoice(CallEngine.Standard, s.callStt, viewModel.ensureInCatalog(option), "") } },
                     onTest = { option -> viewModel.tryChoice(option, sample) },
                     pickable = { !busy },
@@ -161,9 +161,9 @@ internal fun CallVoiceScreen(runtime: CallRuntime, onBack: () -> Unit, onOpenSer
                 val model = snapshot.modelOf(own)
                 if (own != null && model != null) {
                     GroupCard(Modifier.padding(top = 8.dp)) {
-                        ListRow(null, stringResource(VoiceR.string.voice_voice), first = true, onClick = { voicesOpen = true },
+                        ListRow(null, S.voiceEngine.voice, first = true, onClick = { voicesOpen = true },
                             modifier = Modifier.testTag("call-voice-tts-voice")) {
-                            RowValue(if (s.callTtsVoice.isBlank()) stringResource(VoiceR.string.voice_voice_default) else VoiceVoices.label(model, s.callTtsVoice))
+                            RowValue(if (s.callTtsVoice.isBlank()) S.voiceEngine.voiceDefault else VoiceVoices.label(model, s.callTtsVoice))
                             RowChevron()
                         }
                     }
@@ -187,11 +187,11 @@ internal fun CallVoiceScreen(runtime: CallRuntime, onBack: () -> Unit, onOpenSer
 @Composable
 private fun followLine(snapshot: VoiceCatalogSnapshot): String {
     val s = snapshot.selections
-    val none = stringResource(VoiceR.string.voice_hub_none)
+    val none = S.voiceEngine.hubNone
     return when (s.resolvedEngine) {
         CallEngine.Standard -> {
-            val listen = (s.stt as? SttSelection.Model)?.let { snapshot.nameOf(it.ref) } ?: stringResource(VoiceR.string.voice_source_device)
-            stringResource(R.string.calls_voice_listen_speak, listen, snapshot.nameOf(s.tts) ?: none)
+            val listen = (s.stt as? SttSelection.Model)?.let { snapshot.nameOf(it.ref) } ?: S.voiceEngine.sourceDevice
+            S.calls.voiceListenSpeak(listen = listen, speak = snapshot.nameOf(s.tts) ?: none)
         }
         CallEngine.Realtime -> callModeLine(snapshot, CallEngine.Realtime)
     }
@@ -207,9 +207,9 @@ private fun RealtimeForCalls(
     val s = snapshot.selections
     val own = s.callRealtime
     val effective = own ?: s.realtime
-    GroupLabel(stringResource(R.string.call_mode_realtime_model))
+    GroupLabel(S.calls.callModeRealtimeModel)
     VoiceOptionList(
-        voiceOptions(VoiceCapability.REALTIME, snapshot, providers), effective, stringResource(VoiceR.string.voice_try_realtime), viewModel,
+        voiceOptions(VoiceCapability.REALTIME, snapshot, providers), effective, S.voiceEngine.tryRealtime, viewModel,
         onPick = { option -> run { runtime.selectCallVoice(viewModel.ensureInCatalog(option)) } },
         onTest = { option -> viewModel.tryChoice(option, "") },
         pickable = { !busy },
@@ -220,11 +220,11 @@ private fun RealtimeForCalls(
         val voice = if (own != null) s.callSpeaker.ifBlank { binding.speaker } else binding.speaker
         GroupCard(
             Modifier.padding(top = 8.dp),
-            note = if (own == null) stringResource(R.string.calls_voice_shared_note) else null,
+            note = if (own == null) S.calls.voiceSharedNote else null,
         ) {
-            ListRow(null, stringResource(VoiceR.string.voice_voice), first = true, onClick = { setVoicesOpen(true) },
+            ListRow(null, S.voiceEngine.voice, first = true, onClick = { setVoicesOpen(true) },
                 modifier = Modifier.testTag("call-voice-speaker")) {
-                RowValue(if (voice.isBlank()) stringResource(VoiceR.string.voice_voice_default) else VoiceVoices.label(voice))
+                RowValue(if (voice.isBlank()) S.voiceEngine.voiceDefault else VoiceVoices.label(voice))
                 RowChevron()
             }
         }
@@ -247,14 +247,10 @@ internal fun callVoiceSummary(runtime: CallRuntime): String {
     val snapshot by runtime.realtimeCatalog.collectAsStateWithLifecycle()
     val s = snapshot.selections
     val follows = s.callEngine == null && s.callStt == null && s.callTts == null && s.callRealtime == null
-    if (follows) return stringResource(R.string.calls_voice_follow_settings) + " · " + followLine(snapshot)
-    val none = stringResource(VoiceR.string.voice_hub_none)
-    return stringResource(R.string.calls_voice_own_settings) + " · " + when (s.resolvedCallEngine) {
-        CallEngine.Standard -> stringResource(
-            R.string.calls_voice_listen_speak,
-            snapshot.nameOf(s.callStt ?: (s.stt as? SttSelection.Model)?.ref) ?: none,
-            snapshot.nameOf(s.callTts ?: s.tts) ?: none,
-        )
+    if (follows) return S.calls.voiceFollowSettings + " · " + followLine(snapshot)
+    val none = S.voiceEngine.hubNone
+    return S.calls.voiceOwnSettings + " · " + when (s.resolvedCallEngine) {
+        CallEngine.Standard -> S.calls.voiceListenSpeak(listen = snapshot.nameOf(s.callStt ?: (s.stt as? SttSelection.Model)?.ref) ?: none, speak = snapshot.nameOf(s.callTts ?: s.tts) ?: none)
         CallEngine.Realtime -> snapshot.nameOf(s.callRealtime ?: s.realtime) ?: none
     }
 }
@@ -266,16 +262,16 @@ internal fun CallAudioScreen(
 ) {
     val context = LocalContext.current
     val audioNote = listOfNotNull(audioDetail, CallAudioConflicts.hint(context)).joinToString("\n")
-    PageScaffold(stringResource(R.string.calls_audio_title), onBack, Modifier.testTag("call-audio")) {
-        PageIntro(stringResource(R.string.calls_audio_lead))
-        GroupLabel(stringResource(R.string.calls_audio_route))
+    PageScaffold(S.calls.audioTitle, onBack, Modifier.testTag("call-audio")) {
+        PageIntro(S.calls.audioLead)
+        GroupLabel(S.calls.audioRoute)
         GroupCard(note = audioNote) {
             CallAudioMode.entries.forEachIndexed { i, mode ->
                 RadioRow(
-                    stringResource(if (mode == CallAudioMode.DIRECT) R.string.calls_audio_direct else R.string.calls_audio_redirect),
+                    if (mode == CallAudioMode.DIRECT) S.calls.audioDirect else S.calls.audioRedirect,
                     selected = config.audioMode == mode, onClick = { if (config.audioMode != mode) onMode(mode) },
                     first = i == 0, enabled = canConfigure,
-                    note = stringResource(if (mode == CallAudioMode.DIRECT) R.string.calls_audio_direct_note else R.string.calls_audio_redirect_note),
+                    note = (if (mode == CallAudioMode.DIRECT) S.calls.audioDirectNote else S.calls.audioRedirectNote),
                     modifier = Modifier.testTag("call-audio-${mode.name.lowercase()}"),
                 )
             }

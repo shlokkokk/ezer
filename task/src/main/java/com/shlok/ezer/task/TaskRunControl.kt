@@ -1,6 +1,5 @@
 package com.shlok.ezer.task
 
-import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.core.action.ConfirmChoice
 import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.GateReason
@@ -12,12 +11,12 @@ import com.shlok.ezer.core.run.RunInbox
 import com.shlok.ezer.core.run.RunInput
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.task.ConfirmationNotifier
-import com.shlok.ezer.i18n.tr
-import com.shlok.ezer.i18n.trPlural
 import com.shlok.ezer.takeover.Takeover
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.platform
 
 internal class TaskRunControl(
     private val service: TaskService,
@@ -104,7 +103,7 @@ internal class TaskRunControl(
     }
 
     
-    fun queue(position: Int) { state.setState(TaskState.Held(GateReason.queued(trPlural(PlatformR.plurals.queue_ahead, position)))) }
+    fun queue(position: Int) { state.setState(TaskState.Held(GateReason.queued(S.platform.queueAhead(position = position)))) }
     fun dequeue() { state.setState(TaskState.Running(0, TaskService.PREPARING)) }
 
     
@@ -112,9 +111,9 @@ internal class TaskRunControl(
         val w = state as? TaskState.WaitingTakeover ?: return null
         return listOfNotNull(
             w.message.takeIf { it.isNotBlank() },
-            w.item?.let { tr(PlatformR.string.payment_item, it) },
-            w.amount?.let { tr(PlatformR.string.payment_amount, it) },
-            w.address?.let { tr(PlatformR.string.payment_address, it) },
+            w.item?.let { S.platform.paymentItem(item = it) },
+            w.amount?.let { S.platform.paymentAmount(amount = it) },
+            w.address?.let { S.platform.paymentAddress(address = it) },
         ).joinToString("\n").ifEmpty { null }
     }
 }
