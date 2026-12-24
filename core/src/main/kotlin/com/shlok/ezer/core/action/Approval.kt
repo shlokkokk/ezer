@@ -86,9 +86,13 @@ object ApprovalPolicy {
 
     /**
      * What [mode] means for [run]. A plan or a message from another app is never only a preview: the owner would wait for something that
-     * was never going to happen. It asks first instead, as the nearest careful way.
+     * was never going to happen. It asks first instead, as the nearest careful way. A helper task previews when its task does: see [inherited].
      */
-    fun modeOf(mode: ApprovalMode, run: RunProvenance): ApprovalMode = if (mode == ApprovalMode.Preview && !(run.ownerTask && byUser(run))) ApprovalMode.Ask else mode
+    fun modeOf(mode: ApprovalMode, run: RunProvenance): ApprovalMode =
+        if (mode == ApprovalMode.Preview && !(run.ownerTask && (byUser(run) || run.origin == RunOrigin.Child))) ApprovalMode.Ask else mode
+
+    /** A helper task is never freer than the task that started it, also when that changes on the way. */
+    fun inherited(parent: ApprovalSettings, run: RunProvenance): ApprovalSettings = ApprovalSettings { modeOf(parent.mode(), run) }
 
     /** What a call says about itself. [askFirst] are its words for [ApprovalMode.Ask]: a call that has some is asked about there, however mild it calls itself. */
     fun declared(own: Risk?, askFirst: ConfirmationRequest?): Risk? =

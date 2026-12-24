@@ -12,6 +12,7 @@ import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.phone.setup.RootShell
 import com.shlok.ezer.cap.root.RootCommands
 import com.shlok.ezer.core.agent.AgentLoop
+import com.shlok.ezer.core.run.record.HelperSteps
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.run.RunOrigin
@@ -97,6 +98,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
             sink.event(RunEvent.State(System.currentTimeMillis(), "vision_fallback", "${from.name} -> ${to.name}"))
         })
     }
+    val approvals = com.shlok.ezer.core.action.ApprovalPolicy.inherited(a.approvals(this), provenance)
     val childRunner = if (allowed.childAgents && web != null) ChildAgentRunner(
         create = { childSpec, childResources ->
             val childWeb = if (childSpec.parallelChild) {
@@ -116,7 +118,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
                 miniapps = miniApps)
             childTools.manualControl = manualControl
             AgentLoop(model, childTools, basePrompt, maxSteps = childSpec.stepBudget ?: AgentLoop.UNLIMITED_STEPS,
-                confirmations = ConfirmationGate(),
+                confirmations = ConfirmationGate(), approvals = approvals, sink = HelperSteps(sink),
                 promptTransform = promptTransform,
                 gate = gate?.let { g -> stepGate(ph, g) { childTools.surface } } ?: {}, selfPackage = service.packageName,
                 reviewFinalAnswer = false, flags = speed, outwardPacing = pace.outwardPacing(), personaLabel = personaLabel)

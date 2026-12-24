@@ -64,7 +64,7 @@ class ApprovalTableTest {
     @Test fun aPreviewDoesNothingThatAskWouldAskAbout() = everyCase { risk, run ->
         val asked = ApprovalPolicy.decide(risk, run, ApprovalMode.Ask)
         val decided = ApprovalPolicy.decide(risk, run, ApprovalMode.Preview)
-        val here = run.ownerTask && ApprovalPolicy.byUser(run)
+        val here = run.ownerTask && (ApprovalPolicy.byUser(run) || run.origin == RunOrigin.Child)
         assertEquals("$run $risk", if (here && asked != Approval.Allow) Approval.Preview else asked, decided)
     }
 

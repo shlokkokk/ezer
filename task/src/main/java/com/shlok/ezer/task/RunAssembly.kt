@@ -1,5 +1,7 @@
 package com.shlok.ezer.task
 
+import com.shlok.ezer.core.action.ApprovalSettings
+import com.shlok.ezer.core.action.TaskApproval
 import android.os.IBinder
 import android.util.DisplayMetrics
 import com.shlok.ezer.contracts.BrowserLoanAccess
@@ -53,6 +55,12 @@ internal class RunAssembly(
     var mcpEvents: AutoCloseable? = null
     var liveFeed: AutoCloseable? = null
     var accessGuard: com.shlok.ezer.core.screen.uistate.AppAccessScreenPort? = null
+
+    private var approvals: ApprovalSettings? = null
+
+    /** One for the task and its helpers, taken once: what the mode was at the start counts for all of them. */
+    fun approvals(run: TaskRun): ApprovalSettings =
+        approvals ?: TaskApproval { com.shlok.ezer.chat.approvalMode(run.service, run.conversationId) }.also { approvals = it }
 
     suspend fun previewAllowed(): Boolean {
         val guard = accessGuard ?: return false

@@ -57,6 +57,7 @@ data class Receipt(val lines: List<Line>, val opened: List<Place>) {
                 is RunEvent.Approval -> {
                     val outward = ActionRisk.entries.find { it.name == e.risk }?.outward != false || e.payment
                     if (outward && e.decision == "allowed") waiting += e to Line(kindOf(e.action, e.payment), Result.Unsure, e.atMs, e.tool, e.matched, null, place)
+                    if (outward && e.decision == HelperSteps.DONE) lines += Line(kindOf(e.action, e.payment), Result.Done, e.atMs, e.tool, e.matched)
                     if (e.decision == "denied") lines += Line(kindOf(e.action, e.payment), Result.Refused, e.atMs, e.tool, e.matched, null, place)
                 }
                 is RunEvent.ToolResult -> {
@@ -108,6 +109,8 @@ data class Receipt(val lines: List<Line>, val opened: List<Place>) {
             Verb.WriteFile, Verb.EditFile, Verb.SetAlarm, Verb.SetTimer, Verb.AddCalendarEvent, Verb.BulkAddCalendarEvents, Verb.PhoneDataWrite,
             Verb.SettingsSet, Verb.SkillSave, Verb.SkillImport, Verb.MiniAppSave, Verb.CopyDeviceFile, Verb.ImageSave, Verb.AudioSave, Verb.VideoSave,
         )
+
+        internal fun worked(e: RunEvent.ToolResult): Boolean = resultOf(e) != Result.Failed
 
         private val NOT_OK = Regex(""""ok"\s*:\s*false""")
 
