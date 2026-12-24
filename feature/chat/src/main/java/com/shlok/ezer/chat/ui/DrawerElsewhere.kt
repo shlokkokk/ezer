@@ -30,6 +30,7 @@ import com.shlok.ezer.core.general.text.FoldedText
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.chat
 import com.shlok.ezer.strings.design
+import com.shlok.ezer.ui.components.FoundText
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
