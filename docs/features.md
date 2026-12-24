@@ -178,7 +178,7 @@ The apps and websites that already have usage knowledge are listed in the collap
 
 - Under Settings › Advanced › Extensions › Plugins, tap "Install plugin" and pick a plugin zip to add skills Ezer can read. Each plugin can be enabled or disabled on its own, and you can see its skills and permissions; uninstalling a plugin leaves conversations and memory alone.
 - A plugin that only brings skills is just text and cannot read your data. Some plugins also bring script tools or rewrite the system prompt: those scripts run on the phone as Ezer (not inside the Linux sandbox), so they can read your conversations, memory and model keys, and change Ezer's data and settings. For those, a dialog after installing says what the plugin can do and points this out, so only install ones you trust.
-- Settings › Advanced › Plugins › Environment variables stores name = value pairs, such as an API key a plugin needs; plugin scripts and prompt hooks receive them when they run. Values are hidden on screen by default.
+- Settings › Advanced › Plugins › Environment variables stores name = value pairs, such as an API key a plugin needs; plugin scripts and prompt hooks receive them when they run. Values are hidden on screen by default, stored encrypted and left out of the cloud backup of the phone.
 
 ## Batch jobs
 

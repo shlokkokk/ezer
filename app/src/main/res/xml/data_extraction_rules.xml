@@ -26,6 +26,10 @@
         <exclude domain="file" path="settings/device-access.bin" />
         <!-- Decision model key -->
         <exclude domain="file" path="settings/decision-model.bin" />
+        <!-- Environment variables (often hold secrets); the .json is the plain file of older versions -->
+        <exclude domain="file" path="settings/env-vars.bin" />
+        <exclude domain="file" path="settings/env-vars.bin.aside" />
+        <exclude domain="file" path="settings/env-vars.json" />
         <!-- Project environment variables (often hold secrets) -->
         <exclude domain="file" path="projects/env/" />
         <!-- Chat channel account tokens -->
@@ -77,6 +81,10 @@
         <exclude domain="file" path="settings/device-access.bin" />
         <!-- Decision model key -->
         <exclude domain="file" path="settings/decision-model.bin" />
+        <!-- Environment variables (often hold secrets); the .json is the plain file of older versions -->
+        <exclude domain="file" path="settings/env-vars.bin" />
+        <exclude domain="file" path="settings/env-vars.bin.aside" />
+        <exclude domain="file" path="settings/env-vars.json" />
         <!-- Project environment variables (often hold secrets) -->
         <exclude domain="file" path="projects/env/" />
         <!-- Chat channel account tokens -->
