@@ -257,6 +257,9 @@ class CallRecordings(val dir: File, private val cipher: KeyCipher) {
         private const val BLOCK = 256 * 1024
 
         
+        /** The readable copy of the recording that is playing. Deleted when it ends, and at the next start in case Ezer was closed. */
+        fun playbackCopy(context: android.content.Context): File = File(context.cacheDir, "call-recording-play.wav")
+
         fun cleanupTemp(dir: File) {
             dir.listFiles { f -> f.name.endsWith(".tmp") }?.forEach { it.delete() }
         }

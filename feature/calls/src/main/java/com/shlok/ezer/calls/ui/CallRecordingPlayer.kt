@@ -17,10 +17,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.shlok.ezer.calls.CallRecordings
 import com.shlok.ezer.feature.calls.R
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.EzerButton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -40,7 +42,7 @@ internal fun CallRecordingPlayer(id: String, access: CallRecordingAccess) {
     var present by remember(id) { mutableStateOf(access.exists(id)) }
     var player by remember(id) { mutableStateOf<MediaPlayer?>(null) }
     var loading by remember(id) { mutableStateOf(false) }
-    val temp = remember(id) { File(context.cacheDir, "call-recording-play.wav") }
+    val temp = remember(id) { CallRecordings.playbackCopy(context) }
     fun stop() {
         player?.runCatching { stop(); release() }
         player = null
@@ -55,9 +57,15 @@ internal fun CallRecordingPlayer(id: String, access: CallRecordingAccess) {
                 if (player != null) stop()
                 else if (!loading) scope.launch {
                     loading = true
-                    val file = withContext(Dispatchers.IO) { runCatching { access.open(id, temp) }.getOrNull() }
+                    // The page can be left meanwhile. The readable copy must not outlive it.
+                    val file = try {
+                        withContext(Dispatchers.IO) { runCatching { access.open(id, temp) }.getOrNull() }
+                    } catch (e: CancellationException) {
+                        temp.delete()
+                        throw e
+                    }
                     loading = false
-                    if (file == null) { present = access.exists(id); return@launch }
+                    if (file == null) { temp.delete(); present = access.exists(id); return@launch }
                     player = runCatching {
                         MediaPlayer().apply {
                             setDataSource(file.path)
