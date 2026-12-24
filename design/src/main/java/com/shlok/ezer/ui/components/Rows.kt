@@ -453,7 +453,7 @@ private object RowEnds : Arrangement.Horizontal by Arrangement.SpaceBetween {
 private const val TrailingMaxFraction = 0.52f
 
 /** From this text size on, a long value goes below the title of its row. */
-private const val LARGE_TEXT = 1.3f
+internal const val LARGE_TEXT = 1.3f
 
 /** The title keeps space below itself, which the value under it uses in part. */
 private val STACK_LIFT = 8.dp
