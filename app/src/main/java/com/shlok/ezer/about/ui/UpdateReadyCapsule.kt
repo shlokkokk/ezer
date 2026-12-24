@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.about.ReleaseInfo
 import com.shlok.ezer.ui.components.GlassBackdrop
 import com.shlok.ezer.ui.theme.EzerIcons
@@ -140,7 +141,7 @@ internal fun BoxScope.UpdateReadyCapsule(
         Box(Modifier.matchParentSize().testTag("update-glass-confirmation"), contentAlignment = Alignment.Center) {
             Box(Modifier.matchParentSize().background(UpdateGlassScrim.copy(alpha = dialog.scrim))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null,
-                    onClickLabel = stringResource(R.string.cancel), onClick = close))
+                    onClickLabel = stringResource(DesignR.string.cancel), onClick = close))
             UpdateGlassSurface(dialog, backdrop,
                 Modifier.size(dialog.width.dp, dialog.height.dp).semantics { paneTitle = title },
             ) {
@@ -156,7 +157,7 @@ internal fun BoxScope.UpdateReadyCapsule(
                             onClick = { close(); onDisable() }, modifier = Modifier.weight(1f))
                     }
                 }
-                UpdateGlassClose(stringResource(R.string.cancel), close, Modifier.align(Alignment.TopEnd))
+                UpdateGlassClose(stringResource(DesignR.string.cancel), close, Modifier.align(Alignment.TopEnd))
             }
         }
     }

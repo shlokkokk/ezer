@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.agent.QuoteMessage
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.TileMode
@@ -125,7 +126,7 @@ internal fun MessageMenu(
     LongPressMenu(
         target.bounds, progress, pane = stringResource(R.string.chat_message_actions), tag = "message-menu",
         entries = buildList {
-            add(MenuEntry(stringResource(R.string.chat_copy), EzerIcons.Copy, "message-menu-copy", onClick = onCopy))
+            add(MenuEntry(stringResource(DesignR.string.chat_copy), EzerIcons.Copy, "message-menu-copy", onClick = onCopy))
             add(MenuEntry(stringResource(R.string.chat_quote), EzerIcons.Quote, "message-menu-quote", onClick = onQuote))
             add(MenuEntry(stringResource(R.string.chat_select_text), EzerIcons.SelectText, "message-menu-select", onClick = onSelect))
             onSaveTask?.let { add(MenuEntry(stringResource(R.string.saved_task_save), EzerIcons.Star, "message-menu-save-task", onClick = it)) }
@@ -152,7 +153,7 @@ internal fun Modifier.behindMenu(open: Boolean, progress: () -> Float): Modifier
 
 internal fun copyMessage(context: Context, text: String) {
     context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Ezer", text))
-    Toast.makeText(context, context.getString(R.string.chat_copied), Toast.LENGTH_SHORT).show()
+    Toast.makeText(context, context.getString(DesignR.string.chat_copied), Toast.LENGTH_SHORT).show()
 }
 
 @Composable

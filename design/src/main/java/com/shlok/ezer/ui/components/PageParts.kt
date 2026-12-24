@@ -1,6 +1,6 @@
 package com.shlok.ezer.ui.components
 
-import com.shlok.ezer.R
+import com.shlok.ezer.design.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.ui.platform.testTag

@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.ConversationSummary
 import com.shlok.ezer.chat.FileLibrary
@@ -556,7 +557,7 @@ internal fun FileLibraryScreen(
                     add(item, vm.libraryTargetConversation())
                 }.padding(vertical = 12.dp))
             }
-        }, confirmButton = { TextButton(onClick = { choosing = null }) { Text(stringResource(R.string.cancel)) } })
+        }, confirmButton = { TextButton(onClick = { choosing = null }) { Text(stringResource(DesignR.string.cancel)) } })
     }
     if (choosingBatch) {
         EzerDialog(onDismissRequest = { choosingBatch = false }, title = { Text(stringResource(R.string.file_library_choose)) }, text = {
@@ -578,7 +579,7 @@ internal fun FileLibraryScreen(
                     addSelected(vm.libraryTargetConversation())
                 }.padding(vertical = 12.dp))
             }
-        }, confirmButton = { TextButton(onClick = { choosingBatch = false }) { Text(stringResource(R.string.cancel)) } })
+        }, confirmButton = { TextButton(onClick = { choosingBatch = false }) { Text(stringResource(DesignR.string.cancel)) } })
     }
     batchResult?.let { result ->
         val outcome = result.outcome

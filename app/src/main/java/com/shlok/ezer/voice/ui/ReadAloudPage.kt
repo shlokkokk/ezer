@@ -21,6 +21,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.model.TtsRequest
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.voice.streamable
@@ -136,7 +137,7 @@ internal fun ReadAloudPage(
                         tr(R.string.voice_tts_shut_down, catalog.shutDownNotice.joinToString(", ")),
                         style = EzerType.Caption, color = EzerTheme.colors.ink2,
                     )
-                    TextButton(onClick = { voiceModels.catalog.clearShutDownNotice() }) { Text(tr(R.string.ok_got_it)) }
+                    TextButton(onClick = { voiceModels.catalog.clearShutDownNotice() }) { Text(tr(DesignR.string.ok_got_it)) }
                 }
             }
         }

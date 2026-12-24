@@ -37,10 +37,10 @@ import androidx.window.layout.WindowInfoTracker
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.platform.findActivity
 
-internal val LocalAdaptiveLayout = staticCompositionLocalOf { AdaptiveLayout(PaneBounds(0f, 0f, 0f, 0f)) }
+val LocalAdaptiveLayout = staticCompositionLocalOf { AdaptiveLayout(PaneBounds(0f, 0f, 0f, 0f)) }
 
 @Composable
-internal fun AdaptiveWindow(navigation: Boolean = false, content: @Composable () -> Unit) {
+fun AdaptiveWindow(navigation: Boolean = false, content: @Composable () -> Unit) {
     val activity = LocalContext.current.findActivity()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var folds by remember(activity, lifecycle) { mutableStateOf<List<FoldingFeature>>(emptyList()) }

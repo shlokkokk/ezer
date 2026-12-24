@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.trigger.ConditionNotify
 import com.shlok.ezer.core.trigger.PlanDraft
 import com.shlok.ezer.core.trigger.PlanExecutionWindow
@@ -194,7 +195,7 @@ fun PlanEditorDialog(
                     title = tr(titleRes),
                     left = EzerIcons.Close,
                     onLeft = onDismiss,
-                    leftLabel = tr(R.string.cancel),
+                    leftLabel = tr(DesignR.string.cancel),
                     right = {
                         EzerButton(
                             tr(R.string.save),

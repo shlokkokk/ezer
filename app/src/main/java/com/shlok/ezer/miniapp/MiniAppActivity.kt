@@ -47,6 +47,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
 import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.core.miniapp.MiniAppEntry
 import com.shlok.ezer.core.miniapp.MiniAppManifest
@@ -213,7 +214,7 @@ class MiniAppActivity : ComponentActivity() {
                     Modifier.testTag("miniapp-delete-yes"), enabled = !deleting,
                 ) { Text(getString(R.string.miniapp_menu_delete), color = EzerTheme.colors.bad) }
             },
-            dismissButton = { TextButton({ manage = null }, enabled = !deleting) { Text(getString(R.string.cancel)) } },
+            dismissButton = { TextButton({ manage = null }, enabled = !deleting) { Text(getString(DesignR.string.cancel)) } },
         )
     }
 
@@ -262,7 +263,7 @@ class MiniAppActivity : ComponentActivity() {
                     Text(getString(R.string.miniapp_export_data_confirm))
                 }
             },
-            dismissButton = { TextButton({ exportRows = null }) { Text(getString(R.string.cancel)) } },
+            dismissButton = { TextButton({ exportRows = null }) { Text(getString(DesignR.string.cancel)) } },
         )
     }
 

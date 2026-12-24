@@ -1,6 +1,7 @@
 package com.shlok.ezer.chat.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.Dialog
@@ -60,7 +61,7 @@ fun SourceScreen(vm: SourceViewModel, onBack: () -> Unit) {
     val c = EzerTheme.colors
     PageBackground {
         Column(Modifier.fillMaxSize()) {
-            TopBar(stringResource(R.string.source_label), left = EzerIcons.Back, leftLabel = stringResource(R.string.back), onLeft = onBack)
+            TopBar(stringResource(R.string.source_label), left = EzerIcons.Back, leftLabel = stringResource(DesignR.string.back), onLeft = onBack)
             ui?.let { source ->
                 LazyColumn(
                     Modifier.fillMaxSize(),
@@ -112,7 +113,7 @@ private fun SourceShot(vm: SourceViewModel, id: Int) {
 private fun ZoomedShot(image: ImageBitmap, onClose: () -> Unit) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(
-            Modifier.fillMaxSize().background(Color.Black).clickable(onClickLabel = stringResource(R.string.collapse), onClick = onClose),
+            Modifier.fillMaxSize().background(Color.Black).clickable(onClickLabel = stringResource(DesignR.string.collapse), onClick = onClose),
             contentAlignment = Alignment.Center,
         ) {
             Image(image, stringResource(R.string.source_image), Modifier.fillMaxSize(), contentScale = ContentScale.Fit)

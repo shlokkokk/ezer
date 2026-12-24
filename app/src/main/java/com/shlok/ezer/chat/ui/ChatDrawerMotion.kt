@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.theme.EzerMotion
 import kotlin.math.roundToInt
 import kotlin.math.abs
@@ -133,7 +134,7 @@ internal fun ChatNavigationDrawer(
     content: @Composable () -> Unit,
 ) {
     val title = stringResource(R.string.chat_menu)
-    val collapse = stringResource(R.string.collapse)
+    val collapse = stringResource(DesignR.string.collapse)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(modifier.fillMaxSize().draggable(
         state = drawerState.touch,

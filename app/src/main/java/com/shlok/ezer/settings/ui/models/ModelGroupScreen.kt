@@ -39,7 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.model.GroupLimits
 import com.shlok.ezer.core.model.GroupMember
 import com.shlok.ezer.core.model.GroupStrategy
@@ -192,7 +192,7 @@ fun ModelGroupEditorScreen(
                 first = true,
                 modifier = Modifier.testTag("group-name"),
                 onClear = { name = ""; error = null },
-                clearDescription = stringResource(R.string.clear),
+                clearDescription = stringResource(DesignR.string.clear),
                 clearModifier = Modifier.testTag("group-name-clear"),
             )
         }

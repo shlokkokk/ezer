@@ -1,6 +1,7 @@
 package com.shlok.ezer.settings.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import androidx.compose.foundation.layout.Row
@@ -199,7 +200,7 @@ fun AdvancedSection(
                     }
                 }
             },
-            dismissButton = { TextButton({ clearing = null }) { Text(tr(R.string.cancel)) } },
+            dismissButton = { TextButton({ clearing = null }) { Text(tr(DesignR.string.cancel)) } },
         )
     }
     if (clearingAll) {
@@ -208,7 +209,7 @@ fun AdvancedSection(
             title = { Text(SandboxCopy.CLEAR_ALL_TITLE) },
             text = { Text(SandboxCopy.CLEAR_ALL_BODY) },
             confirmButton = { TextButton({ clearingAll = false; onClearAll() }) { Text(SandboxCopy.CLEAR, color = EzerTheme.colors.bad) } },
-            dismissButton = { TextButton({ clearingAll = false }) { Text(tr(R.string.cancel)) } },
+            dismissButton = { TextButton({ clearingAll = false }) { Text(tr(DesignR.string.cancel)) } },
         )
     }
 
@@ -218,7 +219,7 @@ fun AdvancedSection(
             title = { Text(SandboxCopy.RESET_TITLE) },
             text = { Text(SandboxCopy.RESET_BODY) },
             confirmButton = { TextButton({ confirming = false; onReset() }) { Text(tr(R.string.reset), color = EzerTheme.colors.bad) } },
-            dismissButton = { TextButton({ confirming = false }) { Text(tr(R.string.cancel)) } },
+            dismissButton = { TextButton({ confirming = false }) { Text(tr(DesignR.string.cancel)) } },
         )
     }
 }

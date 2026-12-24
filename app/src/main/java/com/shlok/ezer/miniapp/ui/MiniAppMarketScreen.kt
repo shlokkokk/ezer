@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.miniapp.AppOrigin
 import com.shlok.ezer.miniapp.MarketApp
 import com.shlok.ezer.miniapp.MiniAppImportActivity
@@ -183,6 +184,6 @@ private fun MiniAppRepoDialog(initial: String, onDismiss: () -> Unit, onSave: (S
         confirmButton = {
             TextButton({ onSave(trimmed) }, enabled = trimmed.isEmpty() || MiniAppMarket.validRepo(trimmed)) { Text(stringResource(R.string.save)) }
         },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
     )
 }

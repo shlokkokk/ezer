@@ -1,6 +1,6 @@
 package com.shlok.ezer.ui
 
-import com.shlok.ezer.R
+import com.shlok.ezer.design.R
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.platform.InAppLinks
 import android.content.ActivityNotFoundException
@@ -82,7 +82,7 @@ import com.shlok.ezer.ui.theme.EzerShapes
 
 private val LocalReportStyle = staticCompositionLocalOf { false }
 
-internal class FindHighlight(
+class FindHighlight(
     val query: String,
     val soft: Color,
     val strong: Color,
@@ -90,7 +90,7 @@ internal class FindHighlight(
     val focusIndex: Int = 0,
 )
 
-internal val LocalFindHighlight = compositionLocalOf<FindHighlight?> { null }
+val LocalFindHighlight = compositionLocalOf<FindHighlight?> { null }
 
 @Immutable
 data class MarkdownLook(
@@ -123,7 +123,7 @@ fun MarkdownText(markdown: String, style: TextStyle, modifier: Modifier = Modifi
 }
 
 @Composable
-internal fun MarkdownDocument(markdown: String, streaming: Boolean = false, reportStyle: Boolean = false, content: @Composable (List<MdBlock>) -> Unit) {
+fun MarkdownDocument(markdown: String, streaming: Boolean = false, reportStyle: Boolean = false, content: @Composable (List<MdBlock>) -> Unit) {
     val colors = EzerTheme.colors
     val look = LocalMarkdownLook.current
     val styles = remember(colors, reportStyle, look) {
@@ -157,14 +157,14 @@ internal fun MarkdownDocument(markdown: String, streaming: Boolean = false, repo
 }
 
 @Composable
-internal fun MarkdownBlocks(blocks: List<MdBlock>, style: TextStyle, modifier: Modifier = Modifier, depth: Int = 0, gap: Int = 8) {
+fun MarkdownBlocks(blocks: List<MdBlock>, style: TextStyle, modifier: Modifier = Modifier, depth: Int = 0, gap: Int = 8) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(gap.dp)) {
         blocks.forEach { Block(it, style, depth) }
     }
 }
 
 @Composable
-internal fun MarkdownBlock(b: MdBlock, style: TextStyle) {
+fun MarkdownBlock(b: MdBlock, style: TextStyle) {
     Block(b, style, depth = 0)
 }
 

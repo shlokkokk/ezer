@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.model.decision.DecisionConfig
 import com.shlok.ezer.core.model.decision.DecisionModel
 import com.shlok.ezer.core.model.decision.DecisionProtocol
@@ -213,7 +214,7 @@ fun JevSettingsContent(
                 DecisionConfig.GOOGLE_MODEL, modifier = Modifier.testTag("jev-model"))
             InputRow("API Key", apiKey, { if (!busy) onKey(it) }, stringResource(R.string.model_key_hint),
                 keyboard = KeyboardType.Password, secret = !showKey, modifier = Modifier.testTag("jev-key")) {
-                TextButton({ showKey = !showKey }) { Text(stringResource(if (showKey) R.string.hide else R.string.show)) }
+                TextButton({ showKey = !showKey }) { Text(stringResource(if (showKey) DesignR.string.hide else DesignR.string.show)) }
             }
         }
         DetailNote("", stringResource(R.string.jev_details), Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))

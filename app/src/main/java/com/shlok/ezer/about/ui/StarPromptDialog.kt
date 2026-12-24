@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.pressScale
@@ -58,7 +59,7 @@ internal fun StarPromptDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Image(
-                    painterResource(R.drawable.ezer_launcher_art), contentDescription = null,
+                    painterResource(DesignR.drawable.ezer_launcher_art), contentDescription = null,
                     Modifier.size(60.dp).clip(RoundedCornerShape(17.dp)),
                 )
                 Text(stringResource(R.string.star_title), Modifier.padding(top = 16.dp), style = EzerType.Title, color = c.ink)

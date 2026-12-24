@@ -1,6 +1,7 @@
 package com.shlok.ezer.chat.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
@@ -209,7 +210,7 @@ internal fun RenameConversationDialog(title: String, onSave: (String) -> Unit, o
                 Text(stringResource(R.string.save))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
     )
 }
 
@@ -230,7 +231,7 @@ internal fun DeleteConversationDialog(title: String, impact: DeleteImpact, onCon
                 Text(stringResource(PlatformR.string.confirm_delete), color = EzerTheme.colors.bad)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
     )
 }
 
@@ -257,7 +258,7 @@ internal fun DeleteManyConversationsDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss, Modifier.testTag("dismiss-delete-many-conversation")) {
-                Text(stringResource(R.string.cancel))
+                Text(stringResource(DesignR.string.cancel))
             }
         },
     )

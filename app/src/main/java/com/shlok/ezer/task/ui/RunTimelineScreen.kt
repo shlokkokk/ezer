@@ -1,6 +1,7 @@
 package com.shlok.ezer.task.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.trPlural
 import androidx.compose.ui.platform.LocalContext
@@ -147,7 +148,7 @@ fun RunTimelineScreen(vm: RunTimelineViewModel, onBack: () -> Unit) {
 
     PageBackground {
         Column(Modifier.fillMaxSize()) {
-            TopBar(stringResource(R.string.timeline_title), left = EzerIcons.Back, leftLabel = stringResource(R.string.back), onLeft = onBack)
+            TopBar(stringResource(R.string.timeline_title), left = EzerIcons.Back, leftLabel = stringResource(DesignR.string.back), onLeft = onBack)
             when (val u = ui) {
                 TimelineUi.Loading -> Unit
                 TimelineUi.Expired -> EmptyNote(TimelineUi.EXPIRED_TEXT, Modifier.padding(top = 80.dp))
@@ -205,7 +206,7 @@ private fun HeaderGroup(h: TimelineHeader, stepCount: Int, onShareRecord: () -> 
     }
     GroupCard {
         ListRow(null, stringResource(R.string.timeline_more), onClick = { more = !more }) {
-            RowValue(if (more) stringResource(R.string.collapse) else stringResource(R.string.expand))
+            RowValue(if (more) stringResource(DesignR.string.collapse) else stringResource(DesignR.string.expand))
             RowChevron()
         }
         if (more) {

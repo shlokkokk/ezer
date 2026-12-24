@@ -1,6 +1,7 @@
 package com.shlok.ezer.chat.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import android.view.Display
@@ -598,7 +599,7 @@ private fun PipWindow(
                     }
                     PipButton(
                         icon = EzerIcons.Close,
-                        label = stringResource(R.string.collapse),
+                        label = stringResource(DesignR.string.collapse),
                         onClick = onCollapse,
                         size = buttonSize,
                     )

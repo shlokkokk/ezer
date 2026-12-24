@@ -24,13 +24,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.asComposeRenderEffect
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.ui.components.GlassBackdrop
+import com.shlok.ezer.ui.components.drawGlassBackdrop
 import com.shlok.ezer.ui.theme.EzerTheme
 
 internal enum class UpdateGlassMaterial(
@@ -95,8 +94,7 @@ internal fun UpdateGlassSurface(
                     clip = true
                 }
                 .drawBehind {
-                    val delta = backdrop.origin - origin
-                    translate(delta.x, delta.y) { drawLayer(backdrop.layer) }
+                    drawGlassBackdrop(backdrop, at = origin)
                     if (material.scrim > 0f) drawRect(UpdateGlassScrim.copy(alpha = material.scrim))
                     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
                         drawRect(base.copy(alpha = if (dark) 0.90f else 0.67f))

@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.learn.skills.ImportCandidate
 import com.shlok.ezer.core.learn.skills.SkillOrigin
 import com.shlok.ezer.i18n.tr
@@ -174,7 +175,7 @@ internal fun SkillImportScreen(
                 if (loading) LoadingNote()
                 error?.let { e ->
                     Text(e, Modifier.padding(horizontal = 4.dp, vertical = 8.dp), style = EzerType.Hint, color = EzerTheme.colors.bad)
-                    if (autoSource != null) RowActions { EzerButton(stringResource(R.string.retry), { run { flow.load(autoSource, autoKind) } }) }
+                    if (autoSource != null) RowActions { EzerButton(stringResource(DesignR.string.retry), { run { flow.load(autoSource, autoKind) } }) }
                 }
             }
         }
@@ -201,7 +202,7 @@ private fun Preview(flow: SkillImportFlow, origin: SkillOrigin, c: ImportCandida
     RowActions(Modifier.padding(top = 12.dp)) {
         EzerButton(stringResource(R.string.skill_import_add), onAdd, enabled = c.blocked == null, size = ButtonSize.Small)
         EzerButton(stringResource(R.string.skill_import_rewrite), onRewrite, kind = ButtonKind.Tonal, size = ButtonSize.Small)
-        EzerButton(stringResource(R.string.cancel), onCancel, kind = ButtonKind.Tonal, size = ButtonSize.Small)
+        EzerButton(stringResource(DesignR.string.cancel), onCancel, kind = ButtonKind.Tonal, size = ButtonSize.Small)
     }
     GroupCard(Modifier.padding(top = 12.dp)) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { SkillReadingView(c.meta.body.ifBlank { c.markdown }) }

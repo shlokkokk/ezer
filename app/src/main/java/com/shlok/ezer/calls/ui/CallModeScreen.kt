@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.settings.VoiceSettings
 import com.shlok.ezer.voice.ui.listenUnusableForCalls
 import com.shlok.ezer.voice.ui.usableForCalls
@@ -283,6 +284,6 @@ private fun CustomIdleDialog(initial: Int, onDismiss: () -> Unit, onSave: (Int) 
                 Text(stringResource(R.string.save))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
     )
 }

@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.settings.McpServerConfig
 import com.shlok.ezer.settings.McpServerStore
@@ -286,7 +287,7 @@ fun McpServerManageScreen(
                 }
             },
             dismissButton = {
-                TextButton({ replacing = false }) { Text(stringResource(R.string.cancel)) }
+                TextButton({ replacing = false }) { Text(stringResource(DesignR.string.cancel)) }
             },
         )
     }
@@ -306,10 +307,10 @@ fun McpServerManageScreen(
                         confirmingClearToken = false
                     },
                     modifier = Modifier.testTag("mcp-clear-token-confirm"),
-                ) { Text(stringResource(R.string.clear), color = c.bad) }
+                ) { Text(stringResource(DesignR.string.clear), color = c.bad) }
             },
             dismissButton = {
-                TextButton({ confirmingClearToken = false }) { Text(stringResource(R.string.cancel)) }
+                TextButton({ confirmingClearToken = false }) { Text(stringResource(DesignR.string.cancel)) }
             },
         )
     }

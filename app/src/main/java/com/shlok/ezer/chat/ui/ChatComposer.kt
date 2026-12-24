@@ -55,6 +55,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.ui.components.GlassBackdrop
@@ -214,7 +215,7 @@ internal fun Composer(
                         ).joinToString("\n")
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(why, Modifier.weight(1f), style = EzerType.Caption, color = c.warn)
-                            TextLink(stringResource(R.string.ok_got_it), onDismissRejected)
+                            TextLink(stringResource(DesignR.string.ok_got_it), onDismissRejected)
                         }
                     }
                 }

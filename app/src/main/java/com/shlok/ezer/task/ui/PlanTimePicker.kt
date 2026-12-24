@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.uiLocale
 import com.shlok.ezer.ui.components.EzerDialog
@@ -71,7 +72,7 @@ internal fun PlanDatePickerDialog(initial: LocalDate, onDismiss: () -> Unit, onP
                 },
             ) { Text(tr(R.string.done)) }
         },
-        dismissButton = { TextButton(onDismiss) { Text(tr(R.string.cancel)) } },
+        dismissButton = { TextButton(onDismiss) { Text(tr(DesignR.string.cancel)) } },
     ) {
         DatePicker(state, Modifier.testTag("plan-date-picker"), showModeToggle = false)
     }
@@ -135,7 +136,7 @@ internal fun PlanTimePickerDialog(
                 },
             ) { Text(tr(R.string.save)) }
         },
-        dismissButton = { TextButton(onDismiss, modifier = Modifier.fillMaxWidth()) { Text(tr(R.string.cancel)) } },
+        dismissButton = { TextButton(onDismiss, modifier = Modifier.fillMaxWidth()) { Text(tr(DesignR.string.cancel)) } },
     )
 }
 

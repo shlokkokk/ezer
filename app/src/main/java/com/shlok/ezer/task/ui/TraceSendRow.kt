@@ -20,6 +20,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.findViewTreeViewModelStoreOwner
 import androidx.lifecycle.viewModelScope
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.run.trace.TraceArchive
 import com.shlok.ezer.record.OtlpReceipt
 import com.shlok.ezer.record.OtlpSender
@@ -95,6 +96,6 @@ internal fun TraceSendRow(archive: TraceArchive) {
                 dialog = false
                 sender.send(archive, address, name, value)
             }) { Text(stringResource(R.string.trace_send)) } },
-            dismissButton = { TextButton(onClick = { dialog = false }) { Text(stringResource(R.string.cancel)) } })
+            dismissButton = { TextButton(onClick = { dialog = false }) { Text(stringResource(DesignR.string.cancel)) } })
     }
 }

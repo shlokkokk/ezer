@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.cap.sandbox.SandboxState
 import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.contracts.WorkspaceLookup
@@ -180,7 +181,7 @@ private fun TerminalScreen(
                 title = tr(R.string.terminal_title),
                 left = EzerIcons.Back,
                 onLeft = { if (finished) onBack() else confirmClose = true },
-                leftLabel = stringResource(R.string.back),
+                leftLabel = stringResource(DesignR.string.back),
                 subtitle = listOfNotNull(
                     conversationTitle?.takeIf { it.isNotBlank() },
                     tr(if (network) R.string.terminal_network_on else R.string.terminal_network_off),
@@ -268,7 +269,7 @@ private fun TerminalScreen(
                 TextButton({ confirmClose = false; onClose() }) { Text(tr(R.string.terminal_close_confirm), color = c.bad) }
             },
             dismissButton = {
-                TextButton({ confirmClose = false }) { Text(tr(R.string.cancel)) }
+                TextButton({ confirmClose = false }) { Text(tr(DesignR.string.cancel)) }
             },
         )
     }

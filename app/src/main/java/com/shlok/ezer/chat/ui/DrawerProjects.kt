@@ -1,6 +1,7 @@
 package com.shlok.ezer.chat.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.rotate
@@ -169,7 +170,7 @@ internal fun ProjectNameDialog(
                 Text(stringResource(R.string.save))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
     )
 }
 
@@ -204,7 +205,7 @@ internal fun ProjectEnvDialog(project: Project, store: ProjectEnvStore, onDismis
                 Text(stringResource(R.string.save))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
     )
 }
 
@@ -230,6 +231,6 @@ internal fun DeleteProjectDialog(
                 Text(stringResource(PlatformR.string.confirm_delete), color = EzerTheme.colors.bad)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
     )
 }

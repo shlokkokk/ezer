@@ -1,6 +1,7 @@
 package com.shlok.ezer.settings.ui.models
 
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -120,7 +121,7 @@ internal fun ModelContextDialog(
         confirmButton = { TextButton(onClick = {
             if (onSave(settings)) onDismiss() else saveFailed = true
         }, enabled = !badWindow && !badTrigger && !badReadTimeout, modifier = Modifier.testTag("$tagPrefix-save")) { Text(stringResource(R.string.save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
     )
 }
 

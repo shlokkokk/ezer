@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recommendations_drag">Drag to reorder</string>
+    <string name="recommendations_move_up">Move up</string>
+    <string name="recommendations_move_down">Move down</string>
+    <string name="chat_scroll_to_bottom">Scroll to bottom</string>
+    <string name="collapse">Collapse</string>
+    <string name="no_app_for_link">No app can open this link</string>
+    <string name="chat_copy">Copy</string>
+    <string name="chat_copied">Copied</string>
+</resources>

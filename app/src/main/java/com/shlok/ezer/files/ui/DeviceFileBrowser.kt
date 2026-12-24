@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.cap.sandbox.AndroidSandbox
 import com.shlok.ezer.cap.sandbox.SandboxDirs
@@ -362,7 +363,7 @@ internal fun DeviceFileBrowserScreen(
         ) {
             TopBar(
                 stringResource(if (showHistory) R.string.device_browser_history else R.string.device_browser_title),
-                EzerIcons.Back, ::handleBack, stringResource(R.string.back),
+                EzerIcons.Back, ::handleBack, stringResource(DesignR.string.back),
                 right = {
                     BarIconButton(
                         if (showHistory) EzerIcons.Folder else EzerIcons.Clock,

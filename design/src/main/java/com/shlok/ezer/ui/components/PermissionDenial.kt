@@ -7,7 +7,7 @@ import android.provider.Settings
 import androidx.core.app.ActivityCompat
 import com.shlok.ezer.platform.findActivity
 
-internal class PermissionDenial(
+class PermissionDenial(
     private val prefs: String,
     private val key: String,
     private vararg val permissions: String,
@@ -29,6 +29,6 @@ internal class PermissionDenial(
         denied && permissions.none(showRationale)
 }
 
-internal fun appDetailsIntent(context: Context): Intent =
+fun appDetailsIntent(context: Context): Intent =
     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.browser.BrowserTab
 import com.shlok.ezer.browser.FindState
 import com.shlok.ezer.browser.RecentItem
@@ -198,9 +199,9 @@ fun HistorySheet(
             onDismissRequest = { clearing = false },
             title = { Text(tr(R.string.browser_clear_history_q)) },
             confirmButton = {
-                TextButton(onClick = { clearing = false; editing = false; onClear() }) { Text(tr(R.string.clear)) }
+                TextButton(onClick = { clearing = false; editing = false; onClear() }) { Text(tr(DesignR.string.clear)) }
             },
-            dismissButton = { TextButton(onClick = { clearing = false }) { Text(tr(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { clearing = false }) { Text(tr(DesignR.string.cancel)) } },
         )
     }
 }
@@ -227,12 +228,12 @@ fun ClearDataSheet(onDismiss: () -> Unit, onClear: (history: Boolean, siteData: 
             )
             ListRow(EzerIcons.Refresh, tr(R.string.browser_clear_cache), trailing = { EzerSwitch(cache, { cache = it }) })
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text(tr(R.string.cancel)) }
+                TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text(tr(DesignR.string.cancel)) }
                 TextButton(
                     onClick = { onClear(history, siteData, cache) },
                     enabled = history || siteData || cache,
                     modifier = Modifier.weight(1f),
-                ) { Text(tr(R.string.clear)) }
+                ) { Text(tr(DesignR.string.clear)) }
             }
         }
     }

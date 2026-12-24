@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.calls.persona.CallPersonaConfig
 import com.shlok.ezer.calls.persona.CallPersonaStore
 import com.shlok.ezer.calls.persona.OwnerItem
@@ -214,7 +215,7 @@ private fun CardEditor(
                 Text(stringResource(R.string.save))
             }
         },
-        dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(stringResource(DesignR.string.cancel)) } },
     )
 }
 
@@ -246,7 +247,7 @@ private fun OwnerEditor(
             TextButton({ onSave(item.copy(key = key, value = value)) }, Modifier.testTag("call-persona-profile-save"),
                 enabled = !saving && key.isNotBlank()) { Text(stringResource(R.string.save)) }
         },
-        dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(stringResource(DesignR.string.cancel)) } },
     )
 }
 
@@ -271,6 +272,6 @@ private fun OwnerNameEditor(
                 Text(stringResource(R.string.save))
             }
         },
-        dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(stringResource(DesignR.string.cancel)) } },
     )
 }

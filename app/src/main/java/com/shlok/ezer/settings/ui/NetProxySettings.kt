@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.cap.web.WebProxy
 import com.shlok.ezer.core.net.ProxyAddress
 import com.shlok.ezer.i18n.tr
@@ -64,6 +65,6 @@ fun NetProxyDialog(initial: String, onDismiss: () -> Unit, onSave: (String) -> U
             }
         },
         confirmButton = { TextButton({ onSave(text) }, enabled = ok) { Text(stringResource(R.string.save)) } },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
     )
 }

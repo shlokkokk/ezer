@@ -36,6 +36,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.channel.ui.ChannelDetails
 import com.shlok.ezer.channel.ui.ChannelGroupMentionSection
 import com.shlok.ezer.core.cap.slack.SlackApi
@@ -176,7 +177,7 @@ fun SlackSettingsScreen(
                         onClick = copyManifest,
                     ) {
                         EzerButton(
-                            stringResource(R.string.chat_copy),
+                            stringResource(DesignR.string.chat_copy),
                             onClick = copyManifest,
                             kind = ButtonKind.Tonal,
                             size = ButtonSize.Small,
@@ -228,7 +229,7 @@ fun SlackSettingsScreen(
                                         }
                                     }) { Text(stringResource(R.string.slack_paste)) }
                                     TextButton(onClick = { showBotToken = !showBotToken }) {
-                                        Text(stringResource(if (showBotToken) R.string.hide else R.string.show))
+                                        Text(stringResource(if (showBotToken) DesignR.string.hide else DesignR.string.show))
                                     }
                                 }
                             },
@@ -253,7 +254,7 @@ fun SlackSettingsScreen(
                                         }
                                     }) { Text(stringResource(R.string.slack_paste)) }
                                     TextButton(onClick = { showAppToken = !showAppToken }) {
-                                        Text(stringResource(if (showAppToken) R.string.hide else R.string.show))
+                                        Text(stringResource(if (showAppToken) DesignR.string.hide else DesignR.string.show))
                                     }
                                 }
                             },
@@ -339,7 +340,7 @@ fun SlackSettingsScreen(
                         onClick = copyPair,
                     ) {
                         EzerButton(
-                            stringResource(R.string.chat_copy),
+                            stringResource(DesignR.string.chat_copy),
                             onClick = copyPair,
                             kind = ButtonKind.Tonal,
                             size = ButtonSize.Small,
@@ -548,7 +549,7 @@ fun SlackSettingsScreen(
                 ) { Text(stringResource(R.string.slack_unbind), color = c.bad) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmUnbind = false }) { Text(stringResource(R.string.cancel)) }
+                TextButton(onClick = { confirmUnbind = false }) { Text(stringResource(DesignR.string.cancel)) }
             },
         )
     }

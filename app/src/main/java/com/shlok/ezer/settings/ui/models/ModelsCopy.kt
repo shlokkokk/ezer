@@ -1,6 +1,7 @@
 package com.shlok.ezer.settings.ui.models
 
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.core.model.oauth.AccountSignInException
 import com.shlok.ezer.core.model.oauth.AccountSignInFailure
@@ -90,7 +91,7 @@ object ModelsCopy {
     val GROUP_SAVE_FAILED: String get() = tr(R.string.models_group_save_failed)
     val GROUP_DELETE: String get() = tr(R.string.models_group_delete)
     val GROUP_DELETE_BODY: String get() = tr(R.string.models_group_delete_body)
-    val CANCEL: String get() = tr(R.string.cancel)
+    val CANCEL: String get() = tr(DesignR.string.cancel)
     val ADD: String get() = tr(R.string.models_group_add)
     val groupLead: String get() = tr(R.string.models_group_lead)
     val groupEmpty: String get() = tr(R.string.models_group_empty)

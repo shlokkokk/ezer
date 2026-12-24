@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.chat.Project
 import com.shlok.ezer.ui.components.GlassBlurSupported
@@ -157,7 +158,7 @@ internal fun LongPressMenu(
     val c = EzerTheme.colors
     val insets = WindowInsets.safeDrawing
     val view = LocalView.current
-    val close = stringResource(R.string.collapse)
+    val close = stringResource(DesignR.string.collapse)
     val dim = c.floatShadow.copy(alpha = if (GlassBlurSupported) 0.16f else 0.32f)
     BackHandler(onBack = onDismiss)
     Layout(

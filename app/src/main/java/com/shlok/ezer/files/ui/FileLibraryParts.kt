@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.*
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -55,7 +56,7 @@ internal fun LibraryTopBar(canSelect: Boolean, working: Boolean, onBack: () -> U
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            BarIconButton(EzerIcons.Back, stringResource(R.string.back), onBack)
+            BarIconButton(EzerIcons.Back, stringResource(DesignR.string.back), onBack)
             TextButton(
                 onClick = onSelect, enabled = enabled,
                 contentPadding = PaddingValues(horizontal = 12.dp),
@@ -93,7 +94,7 @@ internal fun LibrarySelectionTopBar(
                 contentPadding = PaddingValues(horizontal = 12.dp),
                 modifier = Modifier.testTag("file-library-select-cancel"),
             ) {
-                Text(stringResource(R.string.cancel), style = EzerType.Body, color = if (working) c.ink3 else c.accent)
+                Text(stringResource(DesignR.string.cancel), style = EzerType.Body, color = if (working) c.ink3 else c.accent)
             }
             TextButton(
                 onClick = onSelectAll, enabled = !working && canSelectAll,

@@ -33,6 +33,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.channel.ui.ChannelDetails
 import com.shlok.ezer.channel.ui.ChannelGroupMentionSection
 import com.shlok.ezer.core.cap.telegram.TelegramApi
@@ -269,7 +270,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                             size = ButtonSize.Small,
                         )
                         EzerButton(
-                            stringResource(R.string.cancel),
+                            stringResource(DesignR.string.cancel),
                             onClick = ::cancelPairing,
                             modifier = Modifier.weight(1f),
                             kind = ButtonKind.Secondary,
@@ -327,7 +328,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                             }
                         }) { Text(stringResource(R.string.telegram_paste)) }
                         TextButton(onClick = { showToken = !showToken }) {
-                            Text(stringResource(if (showToken) R.string.hide else R.string.show))
+                            Text(stringResource(if (showToken) DesignR.string.hide else DesignR.string.show))
                         }
                     }
                 }
@@ -477,7 +478,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                 }) { Text(stringResource(R.string.telegram_unbind), color = c.bad) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmUnbind = false }) { Text(stringResource(R.string.cancel)) }
+                TextButton(onClick = { confirmUnbind = false }) { Text(stringResource(DesignR.string.cancel)) }
             },
         )
     }

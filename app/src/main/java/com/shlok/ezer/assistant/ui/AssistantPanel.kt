@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.assistant.AssistantUi
 import com.shlok.ezer.ui.theme.EzerIcons
@@ -86,7 +87,7 @@ internal fun AssistantPanel(
                 Text(stringResource(R.string.app_name), style = EzerType.BodyStrong, color = colors.ink)
                 Spacer(Modifier.weight(1f))
                 Icon(
-                    EzerIcons.Close, stringResource(R.string.cancel), tint = colors.ink3,
+                    EzerIcons.Close, stringResource(DesignR.string.cancel), tint = colors.ink3,
                     modifier = Modifier.size(22.dp).clickable(onClick = onDismiss),
                 )
             }

@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.settings.EnvVarStore
 import com.shlok.ezer.ui.components.BarIconButton
@@ -187,7 +188,7 @@ private fun EnvVarRow(
 ) {
     val c = EzerTheme.colors
     val displayValue = formatEnvVarDisplayValue(value, revealed)
-    val revealLabel = stringResource(if (revealed) R.string.hide else R.string.show)
+    val revealLabel = stringResource(if (revealed) DesignR.string.hide else DesignR.string.show)
     val editLabel = stringResource(R.string.env_vars_edit)
     val deleteLabel = stringResource(PlatformR.string.confirm_delete)
     val hiddenLabel = stringResource(R.string.env_vars_value_hidden)
@@ -342,7 +343,7 @@ private fun EnvVarEditorDialog(
                 onClick = onDismiss,
                 modifier = Modifier.testTag("env-var-dialog-cancel"),
             ) {
-                Text(stringResource(R.string.cancel))
+                Text(stringResource(DesignR.string.cancel))
             }
         },
         properties = DialogProperties(dismissOnClickOutside = false),
@@ -372,7 +373,7 @@ private fun EnvVarDeleteDialog(
                 onClick = onDismiss,
                 modifier = Modifier.testTag("env-var-delete-cancel"),
             ) {
-                Text(stringResource(R.string.cancel))
+                Text(stringResource(DesignR.string.cancel))
             }
         },
     )

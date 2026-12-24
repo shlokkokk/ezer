@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.miniapp.RollbackResult
 import com.shlok.ezer.core.miniapp.VersionInfo
 import com.shlok.ezer.i18n.uiLocale
@@ -106,7 +107,7 @@ fun MiniAppVersionsSheet(appId: String, onDismiss: () -> Unit) {
                     Text(stringResource(R.string.miniapp_version_restore_confirm), color = EzerTheme.colors.bad)
                 }
             },
-            dismissButton = { TextButton({ ask = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton({ ask = null }) { Text(stringResource(DesignR.string.cancel)) } },
         )
     }
 }

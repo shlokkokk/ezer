@@ -2,6 +2,7 @@ package com.shlok.ezer.settings.ui.models
 
 import android.net.Uri
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.tr
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
@@ -114,7 +115,7 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
                 modifier = Modifier.weight(1f),
             )
             Text(
-                if (showKey) stringResource(R.string.hide) else stringResource(R.string.show),
+                if (showKey) stringResource(DesignR.string.hide) else stringResource(DesignR.string.show),
                 Modifier.clickable { showKey = !showKey }.padding(start = 8.dp),
                 fontSize = 13.sp, color = c.ink,
             )

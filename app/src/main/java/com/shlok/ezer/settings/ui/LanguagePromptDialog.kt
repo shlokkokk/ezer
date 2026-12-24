@@ -43,6 +43,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.RadioRow
@@ -169,7 +170,7 @@ internal fun LanguagePromptDialog(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                stringResource(R.string.sheet_no_matches),
+                                stringResource(DesignR.string.sheet_no_matches),
                                 style = EzerType.Caption,
                                 color = colors.ink3,
                             )

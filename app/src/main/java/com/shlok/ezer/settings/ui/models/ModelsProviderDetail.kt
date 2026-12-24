@@ -1,6 +1,7 @@
 package com.shlok.ezer.settings.ui.models
 
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.tr
 import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.ui.components.keepsKeyboard
@@ -380,7 +381,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
                     Text(stringResource(R.string.model_key_add), Modifier.weight(1f))
                     if (newKeyText.isNotEmpty()) {
                         Text(
-                            stringResource(if (showAddKey) R.string.hide else R.string.show),
+                            stringResource(if (showAddKey) DesignR.string.hide else DesignR.string.show),
                             color = c.ink,
                             fontSize = 13.sp,
                             modifier = Modifier
@@ -533,7 +534,7 @@ internal fun ProviderBaseUrlDialog(current: String, onDismiss: () -> Unit, onSav
                         placeholder = { Text(stringResource(R.string.provider_url_edit_hint)) },
                         trailingIcon = {
                             if (text.isNotEmpty()) {
-                                FieldClearButton(stringResource(R.string.clear), { text = ""; saveError = null })
+                                FieldClearButton(stringResource(DesignR.string.clear), { text = ""; saveError = null })
                             }
                         },
                         supportingText = errorText?.let { msg -> { Text(msg) } }

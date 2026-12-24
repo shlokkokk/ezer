@@ -11,6 +11,6 @@ import androidx.compose.ui.unit.dp
 import com.shlok.ezer.ui.theme.EzerTheme
 
 @Composable
-internal fun UpdateDot(modifier: Modifier = Modifier) {
+fun UpdateDot(modifier: Modifier = Modifier) {
     Box(modifier.size(8.dp).background(EzerTheme.colors.bad, CircleShape).testTag("update-dot"))
 }

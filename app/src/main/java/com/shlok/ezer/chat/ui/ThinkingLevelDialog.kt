@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.settings.reasoningLabel
 import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.RadioRow
@@ -52,6 +53,6 @@ internal fun ThinkingLevelDialog(ui: MainModelUi, onPick: (String?) -> Unit, onD
                 Text(stringResource(R.string.chat_thinking_note), style = EzerType.Hint, color = c.ink3)
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
     )
 }

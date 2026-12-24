@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.core.device.CredentialKind
 import com.shlok.ezer.core.device.DeviceCredential
 import com.shlok.ezer.settings.DeviceAccessSettings
@@ -187,7 +188,7 @@ fun DeviceAccessSection(settings: DeviceAccessSettings, unlockSupported: Boolean
                 ) { Text(stringResource(R.string.save), maxLines = 1) }
             },
             dismissButton = {
-                TextButton(onClick = ::closeEditor, enabled = !busy) { Text(stringResource(R.string.cancel), maxLines = 1) }
+                TextButton(onClick = ::closeEditor, enabled = !busy) { Text(stringResource(DesignR.string.cancel), maxLines = 1) }
             },
             properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn),
         )

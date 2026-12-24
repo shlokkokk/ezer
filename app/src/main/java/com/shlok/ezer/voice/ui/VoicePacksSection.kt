@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.download.DownloadPhase
 import com.shlok.ezer.download.DownloadProgress
 import com.shlok.ezer.ui.components.Page
@@ -113,7 +114,7 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
             onDismissRequest = viewModel::dismissPrompt,
             title = { Text(stringResource(R.string.voice_pack_metered_title)) },
             text = { Text(stringResource(R.string.voice_pack_metered_body, size(context, p.bytes))) },
-            dismissButton = { TextButton(onClick = viewModel::dismissPrompt) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = viewModel::dismissPrompt) { Text(stringResource(DesignR.string.cancel)) } },
             confirmButton = {
                 TextButton(onClick = viewModel::confirmMetered, modifier = Modifier.testTag("voice-pack-metered-confirm")) {
                     Text(stringResource(R.string.voice_pack_metered_confirm))
@@ -127,7 +128,7 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
             onDismissRequest = { deleting = null },
             title = { Text(stringResource(R.string.voice_pack_delete_title)) },
             text = { Text(stringResource(R.string.voice_pack_delete_body, entry.displayName)) },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(DesignR.string.cancel)) } },
             confirmButton = {
                 TextButton(
                     onClick = {

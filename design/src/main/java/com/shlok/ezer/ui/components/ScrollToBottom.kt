@@ -24,7 +24,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.design.R
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerMotion
 import com.shlok.ezer.ui.theme.EzerSize
@@ -71,7 +71,7 @@ private const val PRE_JUMP_KEEP_ITEMS = 10
 private const val APPROACH_RATE = 8.5f
 private const val RAMP_SECONDS = 0.07f
 
-internal suspend fun scrollListToBottom(listState: LazyListState, density: Density, reduceMotion: Boolean) {
+suspend fun scrollListToBottom(listState: LazyListState, density: Density, reduceMotion: Boolean) {
     val initialLayout = listState.layoutInfo
     val initialEnd = initialLayout.totalItemsCount - 1
     if (initialEnd < 0 || !listState.canScrollForward) return

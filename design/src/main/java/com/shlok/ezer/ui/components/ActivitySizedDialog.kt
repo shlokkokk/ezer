@@ -29,7 +29,7 @@ import kotlin.math.roundToInt
 
 /** The root can be offset below the status bar while retaining the full display height. */
 @Composable
-internal fun ActivitySizedDialog(
+fun ActivitySizedDialog(
     onDismiss: () -> Unit,
     dismissOnClickOutside: Boolean = true,
     dismissOnBackPress: Boolean = true,

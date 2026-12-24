@@ -4,6 +4,7 @@ import com.shlok.ezer.i18n.ClockFormat
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.trPlural
@@ -194,7 +195,7 @@ fun PlansScreen(
             text = { Text(feedTitles[plan.id] ?: plan.goal) },
             confirmButton = { TextButton(onClick = { act { TriggerRuntime.remove(context, plan.id) }; deleting = null }) {
                 Text(tr(PlatformR.string.confirm_delete), color = EzerTheme.colors.bad)
-            } }, dismissButton = { TextButton(onClick = { deleting = null }) { Text(tr(R.string.cancel)) } })
+            } }, dismissButton = { TextButton(onClick = { deleting = null }) { Text(tr(DesignR.string.cancel)) } })
     }
 }
 
@@ -221,7 +222,7 @@ private fun PlanRunHistoryDialog(snapshot: TriggerSnapshot, planId: String, onDi
                 }
             }
         },
-        confirmButton = { TextButton(onDismiss) { Text(tr(R.string.ok_got_it)) } },
+        confirmButton = { TextButton(onDismiss) { Text(tr(DesignR.string.ok_got_it)) } },
     )
 }
 

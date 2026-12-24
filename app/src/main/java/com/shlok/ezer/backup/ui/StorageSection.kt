@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.backup.StorageEntry
 import com.shlok.ezer.backup.StorageItem
 import com.shlok.ezer.backup.StorageUsage
@@ -96,7 +97,7 @@ fun StorageSection(clearWebData: suspend () -> Unit) {
             confirmButton = {
                 TextButton({ confirm = null; clear(item) }) { Text(stringResource(R.string.sandbox_usage_clear), color = EzerTheme.colors.bad) }
             },
-            dismissButton = { TextButton({ confirm = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton({ confirm = null }) { Text(stringResource(DesignR.string.cancel)) } },
         )
     }
 }

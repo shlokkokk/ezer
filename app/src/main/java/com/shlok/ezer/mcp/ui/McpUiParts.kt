@@ -16,6 +16,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.settings.McpServerConfig
 import com.shlok.ezer.ui.components.FoldRow
 import com.shlok.ezer.ui.components.GroupCard
@@ -153,7 +154,7 @@ internal fun McpDeleteDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.cancel))
+                Text(stringResource(DesignR.string.cancel))
             }
         },
     )

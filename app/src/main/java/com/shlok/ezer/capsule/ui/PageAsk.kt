@@ -2,6 +2,7 @@ package com.shlok.ezer.capsule.ui
 
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import android.content.Context
@@ -513,7 +514,7 @@ fun PagePanel(chat: PageChat, site: String, pageTitle: String, modifier: Modifie
             .padding(horizontal = 14.dp).testTag("page-panel"),
     ) {
         Box(
-            Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = tr(R.string.collapse)) { chat.open = false }.padding(vertical = 8.dp),
+            Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = tr(DesignR.string.collapse)) { chat.open = false }.padding(vertical = 8.dp),
             contentAlignment = Alignment.Center,
         ) { Box(Modifier.width(36.dp).height(4.dp).clip(EzerShapes.Pill).background(c.hair)) }
         Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -536,7 +537,7 @@ fun PagePanel(chat: PageChat, site: String, pageTitle: String, modifier: Modifie
             }
             Box(
                 Modifier.size(30.dp).clip(EzerShapes.Pill).clickable(role = Role.Button, onClick = chat.actions::collapse)
-                    .semantics { contentDescription = tr(R.string.collapse) }.testTag("page-panel-collapse"),
+                    .semantics { contentDescription = tr(DesignR.string.collapse) }.testTag("page-panel-collapse"),
                 contentAlignment = Alignment.Center,
             ) { Icon(EzerIcons.Close, null, Modifier.size(17.dp), tint = c.ink3) }
         }

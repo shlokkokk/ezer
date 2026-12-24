@@ -1,13 +1,13 @@
 package com.shlok.ezer.ui
 
-internal data class PaneBounds(val left: Float, val top: Float, val right: Float, val bottom: Float) {
+data class PaneBounds(val left: Float, val top: Float, val right: Float, val bottom: Float) {
     val width get() = right - left
     val height get() = bottom - top
 }
 
-internal data class FoldObstacle(val bounds: PaneBounds, val vertical: Boolean)
+data class FoldObstacle(val bounds: PaneBounds, val vertical: Boolean)
 
-internal data class AdaptiveLayout(
+data class AdaptiveLayout(
     val content: PaneBounds,
     val navigationWidth: Float = 0f,
     val hingeGap: Float = 0f,
@@ -16,7 +16,7 @@ internal data class AdaptiveLayout(
     val hasNavigation get() = navigationWidth > 0f
 }
 
-internal fun adaptiveLayout(width: Float, height: Float, folds: List<FoldObstacle>, navigation: Boolean): AdaptiveLayout {
+fun adaptiveLayout(width: Float, height: Float, folds: List<FoldObstacle>, navigation: Boolean): AdaptiveLayout {
     val full = PaneBounds(0f, 0f, width.coerceAtLeast(0f), height.coerceAtLeast(0f))
     val relevant = folds.filter { fold ->
         val b = fold.bounds
@@ -53,7 +53,7 @@ internal fun adaptiveLayout(width: Float, height: Float, folds: List<FoldObstacl
     return AdaptiveLayout(pane, navWidth)
 }
 
-internal const val SplitHandleWidth = 16f
-internal fun splitNavigationWidth(layout: AdaptiveLayout, requested: Float?): Float =
+const val SplitHandleWidth = 16f
+fun splitNavigationWidth(layout: AdaptiveLayout, requested: Float?): Float =
     if (!layout.hasNavigation || layout.fixedNavigation) layout.navigationWidth
     else (requested ?: layout.navigationWidth).coerceIn(280f, (layout.content.width - 320f - SplitHandleWidth).coerceAtLeast(280f))

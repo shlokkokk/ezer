@@ -39,6 +39,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
@@ -296,6 +297,12 @@ fun Modifier.glassSource(backdrop: GlassBackdrop?): Modifier =
             backdrop.layer.record { this@drawWithContent.drawContent() }
             drawLayer(backdrop.layer)
         }
+
+/** Draws what is behind a glass surface that starts at [at] in the window. */
+fun DrawScope.drawGlassBackdrop(backdrop: GlassBackdrop, at: Offset) {
+    val delta = backdrop.origin - at
+    translate(delta.x, delta.y) { drawLayer(backdrop.layer) }
+}
 
 private val GlassBlur = BlurEffect(30f, 30f, TileMode.Clamp)
 

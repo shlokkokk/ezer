@@ -20,14 +20,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.design.R
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerSpace
 import com.shlok.ezer.ui.theme.EzerTheme
 
 @Composable
-internal fun LazyPage(title: String, onBack: () -> Unit, state: LazyListState, content: LazyListScope.() -> Unit) {
+fun LazyPage(title: String, onBack: () -> Unit, state: LazyListState, content: LazyListScope.() -> Unit) {
     PageBackground {
         Column(Modifier.fillMaxSize()) {
             TopBar(title, EzerIcons.Back, onBack, stringResource(R.string.back))
@@ -41,7 +41,7 @@ internal fun LazyPage(title: String, onBack: () -> Unit, state: LazyListState, c
     }
 }
 
-internal class CardRows {
+class CardRows {
     class Entry(val key: String?, val isRow: Boolean, val content: @Composable (first: Boolean) -> Unit)
 
     val entries = ArrayList<Entry>()
@@ -64,7 +64,7 @@ private fun cardRowShape(i: Int, n: Int): RoundedCornerShape {
     )
 }
 
-internal fun LazyListScope.card(id: String, build: CardRows.() -> Unit) {
+fun LazyListScope.card(id: String, build: CardRows.() -> Unit) {
     val entries = CardRows().apply(build).entries
     if (entries.isEmpty()) return
     val firstRow = entries.indexOfFirst { it.isRow }
@@ -78,6 +78,6 @@ internal fun LazyListScope.card(id: String, build: CardRows.() -> Unit) {
     }
 }
 
-internal fun LazyListScope.label(id: String, text: @Composable () -> String) {
+fun LazyListScope.label(id: String, text: @Composable () -> String) {
     item(key = "label:$id", contentType = 2) { GroupLabel(text()) }
 }

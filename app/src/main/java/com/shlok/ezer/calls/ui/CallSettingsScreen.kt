@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.calls.*
 import com.shlok.ezer.ui.NavSlide
@@ -289,7 +290,7 @@ private fun CallSettingsWorkspace(
                 stringResource(R.string.calls_settings_title), right = {
                     BarIconButton(EzerIcons.Info, stringResource(R.string.about_check), onAbout, badge = updateAvailable)
                 })
-            else TopBar(stringResource(R.string.calls_title), EzerIcons.Back, onBack, stringResource(R.string.back), right = {
+            else TopBar(stringResource(R.string.calls_title), EzerIcons.Back, onBack, stringResource(DesignR.string.back), right = {
                 BarIconButton(EzerIcons.Gear, stringResource(R.string.calls_settings_title), { settingsOpen = true })
             })
             if (!idle) {
