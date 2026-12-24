@@ -126,7 +126,7 @@ Open the call record to review, edit, save and copy the draft. It stays encrypte
 
 ## What Ezer asks first
 
-- Only spending money (orders and payments that actually charge you), placing calls, and uninstalling or clearing app data are confirmed with you first; sending messages and SMS, submitting and deleting are done directly. See [What Ezer asks first](modes.md).
+- Three ways to choose from, for everything or for one chat: "Ask first" shows you each message, post or deletion before it happens; "Balanced" does what you asked and asks before calls, uninstalling and clearing data; "On its own" does those too. Paying is asked about in all three. See [What Ezer asks first](modes.md).
 
 ## Memory
 

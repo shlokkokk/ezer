@@ -277,6 +277,7 @@ Good to know:
 
 ## After setup
 
+- **Choose how often Ezer asks** under Settings › Safety and privacy. It starts at "Balanced"; "Ask first" shows you every message before it is sent, which is a good way to get to know it. See [What Ezer asks first](modes.md).
 - **Keep USB debugging on.** Turning it off stops phone control.
 - **The system may turn wireless debugging off**: Android turns it off when Wi-Fi disconnects or changes, and after a restart. That's normal. Ezer doesn't need it day to day, only when restarting its built-in helper (for example after a phone restart or a Ezer update). Ezer turns it back on by itself while on Wi-Fi, with no new pairing code.
 - **The first time on a new Wi-Fi network**: the system hasn't allowed wireless debugging on that network yet, so Ezer can't turn it on. Turn on "Wireless debugging" once yourself and, in the dialog, **tick "Always allow on this network"** and tap "Allow". After that, nothing more to do on that Wi-Fi.

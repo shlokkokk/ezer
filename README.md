@@ -21,7 +21,7 @@ Tell Ezer what you want in one sentence. It operates apps on a hidden virtual di
 | **Works with any app** | Combines the accessibility UI tree, on-device OCR and screenshots to read the screen like a person, with no per-app integration |
 | **Bring your own model** | Connect OpenAI, Anthropic, Gemini, OpenRouter, DeepSeek, local models and many more, using your own key or account |
 | **No central server** | Requests go only to the model provider you configure; data stays on the device |
-| **Ask or Autonomous** | Ask mode pauses for confirmation before payments and other irreversible actions; Autonomous mode runs end to end |
+| **You choose how much it asks** | "Ask first" shows you every message or deletion before it happens, "Balanced" asks about the big steps, "On its own" gets on with it. Paying is asked about every time, and Stop is always in reach |
 | **Desktop to phone** | Coding agents on your computer (Claude Code, Codex, Cursor) can hand tasks to the phone over MCP |
 
 ## What it can do
