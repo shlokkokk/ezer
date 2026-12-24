@@ -41,7 +41,7 @@ internal fun ChatConfirmDialogs(
     if (confirmEditSave) ui.editing?.let { editing ->
         EzerDialog(
             onDismissRequest = onDismissConfirmEditSave,
-            title = { Text(S.chat.editSaveTitle) },
+            title = { Text(S.chat.resendEditedTitle) },
             text = {
                 Text(
                     if (editing.hasLaterTurns) S.chat.editResendWarningLater

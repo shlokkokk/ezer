@@ -108,7 +108,6 @@ internal fun ChatUi.draft() = ComposerDraft(input, attachments, quote, sharedDra
 data class EditingMessage(
     val turnIndex: Int,
     val originalGoal: String,
-    val previewText: String,
     val hasLaterTurns: Boolean,
     val hasReply: Boolean,
     val hasNonTextPayload: Boolean,
