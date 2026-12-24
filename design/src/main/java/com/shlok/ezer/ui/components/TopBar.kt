@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -95,7 +96,9 @@ fun TopBar(
                     .then(titleModifier),
                 verticalArrangement = Arrangement.Center,
             ) {
-                Text(title, style = EzerType.Title, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // With large text a page name needs a second line; nothing else on a low window says where the user is.
+                val lines = if (subtitle.isNullOrEmpty() && LocalDensity.current.fontScale > 1.3f) 2 else 1
+                Text(title, style = EzerType.Title, color = c.ink, maxLines = lines, overflow = TextOverflow.Ellipsis)
                 if (!subtitle.isNullOrEmpty()) {
                     Text(
                         subtitle, style = EzerType.Hint, fontWeight = FontWeight.Medium,

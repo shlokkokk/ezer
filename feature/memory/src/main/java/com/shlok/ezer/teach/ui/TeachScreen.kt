@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerSize
@@ -216,7 +217,7 @@ private fun TeachStep(n: Int, title: String, note: String, first: Boolean = fals
             .padding(horizontal = EzerTheme.rowInset, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Box(Modifier.size(22.dp).background(c.ink, CircleShape), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(22.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)).background(c.ink, CircleShape), contentAlignment = Alignment.Center) {
             Text("$n", style = EzerType.Caption, color = c.surface)
         }
         Column(Modifier.weight(1f)) {

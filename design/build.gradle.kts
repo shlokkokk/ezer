@@ -22,6 +22,7 @@ dependencies {
     implementation(libs.zxing.core)
     testFixturesImplementation(platform(libs.compose.bom))
     testFixturesImplementation(libs.compose.ui)
+    testFixturesImplementation(libs.compose.material3)
     testFixturesImplementation(libs.compose.ui.test.junit4)
     testFixturesImplementation(libs.junit)
     testImplementation(testFixtures(project(":platform")))
