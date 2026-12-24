@@ -27,6 +27,30 @@ class UnseenMoveTest {
         assertEquals(listOf("hide", "move", "show", "hide", "move", "show"), steps)
     }
 
+    private fun behind(hides: Boolean = true, moves: Boolean = true, shows: List<Boolean> = listOf(true)): UnseenMove.Behind {
+        val answers = shows.iterator()
+        return UnseenMove.behind(
+            setHidden = { hidden -> steps += if (hidden) "hide" else "show"; if (hidden) hides else answers.next() },
+            move = { steps += "move"; moves }, toBack = { steps += "to the back"; true },
+        )
+    }
+
+    /** Shown before it is at the back, the app lay over the open page for a moment when a task ended. */
+    @Test
+    fun onTheWayBackTheAppIsAtTheBackBeforeItIsShown() {
+        assertEquals(UnseenMove.Behind.Kept, behind())
+        assertEquals(listOf("hide", "move", "to the back", "show"), steps)
+    }
+
+    @Test
+    fun aWayBackThatFailsLeavesNothingHiddenUnnoticed() {
+        assertEquals(UnseenMove.Behind.NotMoved, behind(hides = false))
+        assertEquals(UnseenMove.Behind.NotMoved, behind(moves = false))
+        assertEquals(listOf("hide", "hide", "move", "show"), steps)
+        assertEquals(UnseenMove.Behind.Kept, behind(shows = listOf(false, true)))
+        assertEquals(UnseenMove.Behind.LeftHidden, behind(shows = listOf(false, false)))
+    }
+
     @Test
     fun theMoveStillHappensOnPhonesThatCannotHide() {
         assertTrue(run(hides = false, unhides = false) { true })

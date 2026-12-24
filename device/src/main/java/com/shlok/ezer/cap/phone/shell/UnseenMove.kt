@@ -12,4 +12,21 @@ internal object UnseenMove {
         val moved = try { move() } finally { if (!setHidden(false)) stillHidden() }
         return moved
     }
+
+    enum class Behind { Kept, LeftHidden, NotMoved }
+
+    /**
+     * The way back when a task ends: the app goes to the user's screen, behind the page that is open there. It has to be at the back
+     * before it is shown again, in a step of its own. Android shows an app before it puts it in its place when it is asked for both at
+     * once, and then the app lies in front for a moment.
+     */
+    fun behind(setHidden: (Boolean) -> Boolean, move: () -> Boolean, toBack: () -> Boolean): Behind {
+        if (!setHidden(true)) return Behind.NotMoved
+        if (!move()) {
+            setHidden(false)
+            return Behind.NotMoved
+        }
+        toBack()
+        return if (setHidden(false) || setHidden(false)) Behind.Kept else Behind.LeftHidden
+    }
 }
