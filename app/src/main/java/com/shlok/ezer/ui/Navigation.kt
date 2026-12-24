@@ -271,3 +271,12 @@ internal object AppRouteCodec {
 @Composable
 fun rememberNavStack(first: AppRoute = AppRoute.Chat): NavStack =
     rememberSaveable(saver = NavStack.Saver) { NavStack(listOf(first)) }
+
+/**
+ * The name the scroll place and open sub page of the top page are kept under. The same page can be open twice, such as
+ * settings above calls above settings, and then each keeps its own. There is only one chat.
+ */
+internal fun savedPlace(stack: List<AppRoute>): String {
+    val top = stack.last()
+    return if (top == AppRoute.Chat) top.name else "${top.name}@${stack.size}"
+}

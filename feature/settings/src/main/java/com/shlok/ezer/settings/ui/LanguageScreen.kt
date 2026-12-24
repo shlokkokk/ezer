@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.ui.components.SubPages
 import com.shlok.ezer.contracts.SettingsFocusKey
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.selection.selectable
@@ -102,81 +103,82 @@ fun LanguageScreen(language: String?, onLanguage: (String?) -> Unit, onBack: () 
         }
     }
     var languageOpen by rememberSaveable { mutableStateOf(false) }
-    if (languageOpen) {
-        BackHandler { languageOpen = false }
-        return LanguagePacksScreen(language, onLanguage, onBack = { languageOpen = false })
-    }
-    PageScaffold(S.settings.appearanceTitle, onBack) {
-        GroupLabel(S.settings.appearanceGroup)
-        GroupCard {
-            Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.APPEARANCE)) {
-                ThemeMode.entries.forEachIndexed { idx, m ->
-                    RadioRow(
-                        appearanceLabel(m), selected = m == themeMode, first = idx == 0,
-                        note = if (m == ThemeMode.System) S.settings.appearanceSystemDetail else null,
-                        onClick = {
-                            if (m != themeMode) flags.setThemeMode(m)
-                        },
-                    )
+    SubPages(
+        "languages".takeIf { languageOpen }, onClose = { languageOpen = false },
+        page = { LanguagePacksScreen(language, onLanguage, onBack = { languageOpen = false }) },
+    ) {
+        PageScaffold(S.settings.appearanceTitle, onBack) {
+            GroupLabel(S.settings.appearanceGroup)
+            GroupCard {
+                Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.APPEARANCE)) {
+                    ThemeMode.entries.forEachIndexed { idx, m ->
+                        RadioRow(
+                            appearanceLabel(m), selected = m == themeMode, first = idx == 0,
+                            note = if (m == ThemeMode.System) S.settings.appearanceSystemDetail else null,
+                            onClick = {
+                                if (m != themeMode) flags.setThemeMode(m)
+                            },
+                        )
+                    }
                 }
             }
-        }
-        GroupLabel(S.settings.accentGroup)
-        GroupCard {
-            AccentSwatches(themeAccent, enabled = skin.accentHue == null, onPick = { if (it != themeAccent) flags.setThemeAccent(it) })
-        }
-        GroupLabel(S.settings.appearanceImagesGroup)
-        GroupCard {
-            Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.BACKGROUND_SKIN)) {
+            GroupLabel(S.settings.accentGroup)
+            GroupCard {
+                AccentSwatches(themeAccent, enabled = skin.accentHue == null, onPick = { if (it != themeAccent) flags.setThemeAccent(it) })
+            }
+            GroupLabel(S.settings.appearanceImagesGroup)
+            GroupCard {
+                Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.BACKGROUND_SKIN)) {
+                    ListRow(
+                        null, S.settings.skinGroup, first = true,
+                        onClick = { pickSkin.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                    ) {
+                        RowValue(if (skin.active) S.settings.skinChange else S.design.settingsNotSet)
+                        RowChevron()
+                    }
+                    if (skin.active) {
+                        ListRow(null, S.settings.skinClear, onClick = {
+                            SkinImage.clear(context)
+                            flags.setSkin(flags.skin().copy(version = 0L, hue = null))
+                        }, modifier = Modifier.testTag("skin-clear"))
+                        SkinControls(skin, flags::setSkin)
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            GroupCard {
+                Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.CUSTOM_LOGO)) {
+                    ListRow(
+                        null, S.settings.logoGroup, first = true,
+                        note = S.settings.logoAbout,
+                        onClick = { pickLogo.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                    ) {
+                        EzerLogo(28.dp)
+                        RowChevron()
+                    }
+                    if (logoVersion != 0L) ListRow(null, S.settings.logoReset, onClick = {
+                        LogoImage.clear(context)
+                        flags.setLogoVersion(0L)
+                    })
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            GroupCard(note = S.settings.touchFeedbackNote) {
+                val touchFeedback by remember(flags) { flags.touchFeedbackChanges() }.collectAsStateWithLifecycle(flags.touchFeedback())
+                ListRow(null, S.settings.touchFeedback, first = true, modifier = Modifier.focusHighlightTarget(SettingsFocusKey.TOUCH_FEEDBACK)) {
+                    EzerSwitch(touchFeedback, flags::setTouchFeedback, Modifier.testTag("touch-feedback"))
+                }
+            }
+            GroupLabel(S.settings.languageTitle)
+            GroupCard {
                 ListRow(
-                    null, S.settings.skinGroup, first = true,
-                    onClick = { pickSkin.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                    // In English too, so it can be found in a language the reader does not know.
+                    EzerIcons.Globe, S.settings.languageTitle, first = true, subtitle = ENGLISH_HINT.takeIf { it != S.settings.languageTitle }, onClick = { languageOpen = true },
+                    modifier = Modifier.focusHighlightTarget(SettingsFocusKey.APP_LANGUAGE).testTag("language-row"),
                 ) {
-                    RowValue(if (skin.active) S.settings.skinChange else S.design.settingsNotSet)
+                    RowValue(languageName(language))
                     RowChevron()
                 }
-                if (skin.active) {
-                    ListRow(null, S.settings.skinClear, onClick = {
-                        SkinImage.clear(context)
-                        flags.setSkin(flags.skin().copy(version = 0L, hue = null))
-                    }, modifier = Modifier.testTag("skin-clear"))
-                    SkinControls(skin, flags::setSkin)
-                }
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        GroupCard {
-            Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.CUSTOM_LOGO)) {
-                ListRow(
-                    null, S.settings.logoGroup, first = true,
-                    note = S.settings.logoAbout,
-                    onClick = { pickLogo.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                ) {
-                    EzerLogo(28.dp)
-                    RowChevron()
-                }
-                if (logoVersion != 0L) ListRow(null, S.settings.logoReset, onClick = {
-                    LogoImage.clear(context)
-                    flags.setLogoVersion(0L)
-                })
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        GroupCard(note = S.settings.touchFeedbackNote) {
-            val touchFeedback by remember(flags) { flags.touchFeedbackChanges() }.collectAsStateWithLifecycle(flags.touchFeedback())
-            ListRow(null, S.settings.touchFeedback, first = true, modifier = Modifier.focusHighlightTarget(SettingsFocusKey.TOUCH_FEEDBACK)) {
-                EzerSwitch(touchFeedback, flags::setTouchFeedback, Modifier.testTag("touch-feedback"))
-            }
-        }
-        GroupLabel(S.settings.languageTitle)
-        GroupCard {
-            ListRow(
-                // In English too, so it can be found in a language the reader does not know.
-                EzerIcons.Globe, S.settings.languageTitle, first = true, subtitle = ENGLISH_HINT.takeIf { it != S.settings.languageTitle }, onClick = { languageOpen = true },
-                modifier = Modifier.focusHighlightTarget(SettingsFocusKey.APP_LANGUAGE).testTag("language-row"),
-            ) {
-                RowValue(languageName(language))
-                RowChevron()
             }
         }
     }

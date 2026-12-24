@@ -63,9 +63,9 @@ import com.shlok.ezer.settings.ui.JevSettingsScreen
 import com.shlok.ezer.settings.ui.UsageCopy
 import com.shlok.ezer.contracts.Onboarding
 import com.shlok.ezer.contracts.OnboardingStep
-import com.shlok.ezer.ui.NavSlide
+import com.shlok.ezer.ui.components.NavSlide
 import com.shlok.ezer.ui.components.Page
-import com.shlok.ezer.ui.rememberPageStates
+import com.shlok.ezer.ui.components.rememberPageStates
 import com.shlok.ezer.ui.openInBrowser
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.design
@@ -411,7 +411,7 @@ fun ModelSetupScreen(
                     pickManual = { pid, model -> vm.pickManual(role, pid, model) { picking = null } },
                     choose = { vm.choose(role, it); picking = null },
                     chooseGroup = { vm.chooseGroup(role, it); picking = null },
-                    manageGroups = { picking = null; groupsOpen = true },
+                    manageGroups = { groupsOpen = true },
                     addProvider = { providersFilter = VendorFilter.Chat; showProviders = true },
                 ),
                 onBack = { picking = null },

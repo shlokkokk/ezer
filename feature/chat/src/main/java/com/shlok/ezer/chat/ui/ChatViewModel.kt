@@ -510,6 +510,12 @@ class ChatViewModel(
     fun resendEditedTurn(turnIndex: Int, check: Prerequisites.Check): Boolean = sending.resendEditedTurn(turnIndex, check)
     fun dismissBlocked() = sending.dismissBlocked()
     fun cancel() = sending.cancel()
+
+    /** Stops everything at work for this chat, also when another chat is on the screen. */
+    fun stopIn(id: String) = if (id == _ui.value.conversationId) {
+        sending.cancel()
+        desking?.stopAll()
+    } else runningByShown.value[id].orEmpty().forEach(actions::cancelIn)
     fun resume() = sending.resume()
     fun takeOver() = sending.takeOver()
     fun handBack() = sending.handBack()

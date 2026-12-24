@@ -1,5 +1,6 @@
 package com.shlok.ezer.proactive
 
+import com.shlok.ezer.ui.components.SubPages
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.layout.size
@@ -118,48 +119,51 @@ fun ProactiveScreen(
     val (tokens, calls) = remember(enabled, usageTick, triage, learnState) { if (enabled) runtime.triageUsage() else 0L to 0L }
     val budgetOut = enabled && ProactiveBudget.exhausted(tokens, calls, limit) != null
     var appsOpen by rememberSaveable { mutableStateOf(false) }
-    if (appsOpen) return ProactiveAppsScreen(
-        apps, allowed, auto = appsAuto, unreadable = !runtime.allowed.readable, unsaved = unsaved,
-        onReading = setReading, onBack = { appsOpen = false },
-    )
     val gate = TriageGate.of(true, target?.let(TriageConsent::of), target)
 
-    PageScaffold(S.design.proactiveTitle, onBack) {
-        GroupCard {
-            ListRow(null, S.proactive.switch, first = true) {
-                EzerSwitch(enabled, toggle, Modifier.testTag("proactive-switch"))
-            }
-            if (enabled) when {
-                !authorized -> ListRow(null, S.proactive.unauthorized, onClick = if (granting) null else grant) {
-                    if (granting) CircularProgressIndicator(Modifier.size(20.dp).testTag("proactive-helper-grant-busy"), strokeWidth = 2.dp)
-                    else EzerButton(
-                        if (onOpenPermission != null) S.design.permGo else S.proactive.grant, onClick = grant,
-                        kind = ButtonKind.Tonal, size = ButtonSize.Small, modifier = Modifier.testTag("proactive-grant"),
-                    )
+    SubPages("apps".takeIf { appsOpen }, onClose = { appsOpen = false }, page = {
+        ProactiveAppsScreen(
+            apps, allowed, auto = appsAuto, unreadable = !runtime.allowed.readable, unsaved = unsaved,
+            onReading = setReading, onBack = { appsOpen = false },
+        )
+    }) {
+        PageScaffold(S.design.proactiveTitle, onBack) {
+            GroupCard {
+                ListRow(null, S.proactive.switch, first = true) {
+                    EzerSwitch(enabled, toggle, Modifier.testTag("proactive-switch"))
                 }
-                gate == TriageGate.NoModel -> ListRow(null, S.proactive.triageNoModel)
-                budgetOut -> ListRow(null, S.proactive.learnStateBudget)
-                triage.status == TriageStatus.Unreachable -> ListRow(null, S.proactive.triageStateUnreachable)
-                !connected -> ListRow(null, S.proactive.listener(state = S.proactive.stateUnbound))
-                else -> ListRow(null, S.proactive.statusWorking(received = inbox.received))
+                if (enabled) when {
+                    !authorized -> ListRow(null, S.proactive.unauthorized, onClick = if (granting) null else grant) {
+                        if (granting) CircularProgressIndicator(Modifier.size(20.dp).testTag("proactive-helper-grant-busy"), strokeWidth = 2.dp)
+                        else EzerButton(
+                            if (onOpenPermission != null) S.design.permGo else S.proactive.grant, onClick = grant,
+                            kind = ButtonKind.Tonal, size = ButtonSize.Small, modifier = Modifier.testTag("proactive-grant"),
+                        )
+                    }
+                    gate == TriageGate.NoModel -> ListRow(null, S.proactive.triageNoModel)
+                    budgetOut -> ListRow(null, S.proactive.learnStateBudget)
+                    triage.status == TriageStatus.Unreachable -> ListRow(null, S.proactive.triageStateUnreachable)
+                    !connected -> ListRow(null, S.proactive.listener(state = S.proactive.stateUnbound))
+                    else -> ListRow(null, S.proactive.statusWorking(received = inbox.received))
+                }
             }
-        }
-        val hints by runtime.hints.collectAsStateWithLifecycle()
-        if (enabled && hints.unseen > 0) NoticeHintEntry(hints)
+            val hints by runtime.hints.collectAsStateWithLifecycle()
+            if (enabled && hints.unseen > 0) NoticeHintEntry(hints)
 
-        val reading = allowed.filterNot(NoticeFilter::isSelf)
-        Spacer(Modifier.height(12.dp))
-        GroupCard {
-            ListRow(
-                null, S.design.proactiveAppsTitle,
-                first = true, onClick = { appsOpen = true }, modifier = Modifier.testTag("proactive-apps"),
-            ) {
-                RowValue(S.proactive.appsCount(count = reading.size))
-                RowChevron()
+            val reading = allowed.filterNot(NoticeFilter::isSelf)
+            Spacer(Modifier.height(12.dp))
+            GroupCard {
+                ListRow(
+                    null, S.design.proactiveAppsTitle,
+                    first = true, onClick = { appsOpen = true }, modifier = Modifier.testTag("proactive-apps"),
+                ) {
+                    RowValue(S.proactive.appsCount(count = reading.size))
+                    RowChevron()
+                }
             }
-        }
-        if (!runtime.allowed.readable || unsaved) FooterNote(if (unsaved) S.proactive.appsUnsaved else S.proactive.appsUnreadable)
+            if (!runtime.allowed.readable || unsaved) FooterNote(if (unsaved) S.proactive.appsUnsaved else S.proactive.appsUnreadable)
 
-        FooterNote(S.proactive.footer)
+            FooterNote(S.proactive.footer)
+        }
     }
 }

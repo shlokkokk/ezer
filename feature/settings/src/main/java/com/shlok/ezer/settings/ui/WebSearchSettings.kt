@@ -144,7 +144,7 @@ fun WebSearchScreen(initial: WebSearchConfig, onSave: (WebSearchConfig) -> Unit,
             GroupCard {
                 Column(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 12.dp)) {
                     if (provider.needsEndpoint) {
-                        val error = problem == WebSearchProvider.Problem.Endpoint && entry.endpoint.isNotBlank()
+                        val error = problem == WebSearchProvider.Problem.Endpoint
                         EzerTextField(
                             entry.endpoint, { entries[provider] = entry.copy(endpoint = it) },
                             Modifier.fillMaxWidth().testTag("web-search-endpoint"),

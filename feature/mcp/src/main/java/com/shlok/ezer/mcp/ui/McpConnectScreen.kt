@@ -159,17 +159,10 @@ private fun ConnectForm(
             GroupCard(note = S.mcp.connectDataNote) {
                 ListRow(
                     EzerIcons.External,
-                    S.mcp.connectOfficial,
+                    if (preset.auth == "fields") S.mcp.connectHelp else S.mcp.connectOfficial,
                     first = true,
                     onClick = { openInBrowser(context, preset.officialSource) },
                 ) { RowChevron() }
-                if (preset.auth == "fields") {
-                    ListRow(
-                        EzerIcons.Key,
-                        S.mcp.connectHelp,
-                        onClick = { openInBrowser(context, preset.officialSource) },
-                    ) { RowChevron() }
-                }
             }
         }
     }

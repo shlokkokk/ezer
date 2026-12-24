@@ -50,7 +50,7 @@ import com.shlok.ezer.settings.WebSearchConfig
 import com.shlok.ezer.settings.WebSearchSettings
 import com.shlok.ezer.settings.configFor
 import com.shlok.ezer.settings.setVisionGroundingVerified
-import com.shlok.ezer.ui.NavSlide
+import com.shlok.ezer.ui.components.NavSlide
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.FocusTargetHost
@@ -125,11 +125,9 @@ fun SettingsScreen(
     val roles by store.roles.collectAsStateWithLifecycle()
     val groups by store.groups.collectAsStateWithLifecycle()
     val visionConfig = remember(configs, roles) { store.configFor(ModelRole.Vision) }
-    var page by rememberSaveable { mutableStateOf(openPage ?: SettingsPage.Home) }
-    var entry by rememberSaveable { mutableStateOf(openPage) }
-    var jumpFrom by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
-    var jumpTo by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
-    fun setJump(v: SettingsJump?) { jumpFrom = v?.from; jumpTo = v?.to }
+    var trail by rememberSaveable(stateSaver = SettingsTrail.Saver) { mutableStateOf(SettingsTrail.from(openPage)) }
+    val page = trail.page
+    fun open(to: SettingsPage) { trail = trail.open(to) }
     val pageScrolls = rememberSaveable(saver = PageScrolls.Saver) { PageScrolls() }
     val focusHost = remember { FocusTargetHost() }
     var explaining by remember { mutableStateOf<Problem?>(null) }
@@ -149,7 +147,7 @@ fun SettingsScreen(
                 SettingsRoute.Personas -> onOpenPersonas?.invoke()
                 SettingsRoute.Voice -> onOpenModels()
                 SettingsRoute.Calls -> onOpenModels()
-                SettingsRoute.Capsule -> page = SettingsPage.Capsule
+                SettingsRoute.Capsule -> open(SettingsPage.Capsule)
                 is SettingsRoute.Conversation -> onOpenConversation?.invoke(route.conversationId)
                 is SettingsRoute.ModelRoute -> onOpenModelRoute?.invoke(route.route)
             }
@@ -160,22 +158,20 @@ fun SettingsScreen(
         if (openPage != null) {
             focusHost.clear()
             openFocus?.let(focusHost::request)
-            page = openPage
-            entry = openPage
+            trail = SettingsTrail.from(openPage)
             onPageOpened()
         }
     }
 
     fun fix(f: Fix) = when (f) {
         Fix.AddModel -> effectiveNavigator.open(SettingsRoute.Models)
-        Fix.OpenPhoneHelper -> { focusHost.request(SettingsFocusKey.SHIZUKU); page = SettingsPage.PhoneOps }
+        Fix.OpenPhoneHelper -> { focusHost.request(SettingsFocusKey.SHIZUKU); open(SettingsPage.PhoneOps) }
         else -> onFix(f)
     }
     val onProblem: (Problem) -> Unit = { p -> StatusCopy.directFix(p)?.let(::fix) ?: run { explaining = p } }
-    fun openPermission(from: SettingsPage, key: String) {
-        setJump(SettingsJump(from, SettingsPage.Permissions))
+    fun openPermission(key: String) {
         focusHost.request(key)
-        page = SettingsPage.Permissions
+        open(SettingsPage.Permissions)
     }
 
     val context = LocalContext.current
@@ -211,13 +207,7 @@ fun SettingsScreen(
     )
     val back: () -> Unit = {
         focusHost.clear()
-        val from = page
-        val jump = jumpFrom?.let { f -> jumpTo?.let { t -> SettingsJump(f, t) } }
-        when (val to = page.backTo(entry, jump)) {
-            null -> { entry = null; onBack() }
-            else -> page = to
-        }
-        if (jump?.to == from) setJump(null)
+        trail.back()?.let { trail = it } ?: onBack()
     }
 
     if (page != SettingsPage.Home) BackHandler { back() }
@@ -241,7 +231,7 @@ fun SettingsScreen(
                 if (d.page == SettingsPage.Home) {
                     searchQuery = ""
                 } else {
-                    page = d.page
+                    open(d.page)
                 }
             }
             SettingsDestination.Models -> effectiveNavigator.open(SettingsRoute.Models)
@@ -264,21 +254,21 @@ fun SettingsScreen(
         else -> page
     }
     CompositionLocalProvider(LocalFocusTarget provides focusHost) {
-    NavSlide(visiblePage, depth = { it.depth() }) { currentPage ->
-    when (currentPage) {
+    NavSlide(ShownPage(visiblePage, trail.pages.size), depth = { it.depth }) { shown ->
+    when (shown.page) {
         SettingsPage.Home -> SettingsContent(
             status = status, androidRelease = androidRelease,
             mainModel = roles.main?.let { id -> configs.firstOrNull { it.id == id } }?.let(ProviderConnection::displayName)
                 ?: roles.mainGroup?.let { id -> groups.firstOrNull { it.id == id }?.name },
             onBack = onBack, onProblem = onProblem, onOpenModels = { effectiveNavigator.open(SettingsRoute.Models) },
-            onOpenSection = { page = it },
+            onOpenSection = { open(it) },
             permissions = permissionsSummary(status), summaries = summaries, updateVersion = updateVersion,
             searchQuery = searchQuery, onSearchQuery = { searchQuery = it },
             searchAvailable = searchAvailable, onOpenSearchResult = openSearchResult,
             scrollState = pageScrolls.of(SettingsPage.Home),
         )
         SettingsPage.Assistant -> AssistantSettings(
-            summaries, onBack = back, onOpenPage = { page = it },
+            summaries, onBack = back, onOpenPage = { open(it) },
             onOpenPersonas = onOpenPersonas?.let { { effectiveNavigator.open(SettingsRoute.Personas) } },
             onOpenMemory = onOpenMemory?.let { { effectiveNavigator.open(SettingsRoute.Memory) } },
             onOpenSkills = onOpenSkills?.let { { effectiveNavigator.open(SettingsRoute.Skills) } },
@@ -288,36 +278,36 @@ fun SettingsScreen(
             onBack = back, onOpen = effectiveNavigator::open, scrollState = pageScrolls.of(SettingsPage.VoiceCalls),
         )
         SettingsPage.Connections -> ConnectionsSettings(
-            summaries, onBack = back, onOpenPage = { page = it }, scrollState = pageScrolls.of(SettingsPage.Connections),
+            summaries, onBack = back, onOpenPage = { open(it) }, scrollState = pageScrolls.of(SettingsPage.Connections),
         )
         SettingsPage.Safety -> SafetySettings(
             permissions = permissionsSummary(status), onBack = back,
-            onOpenPage = { to -> if (to.parent() != SettingsPage.Safety) setJump(SettingsJump(SettingsPage.Safety, to)); page = to },
+            onOpenPage = ::open,
             scrollState = pageScrolls.of(SettingsPage.Safety),
         )
         SettingsPage.App -> AppSettings(
-            summaries, language, onBack = back, onOpenPage = { page = it },
+            summaries, language, onBack = back, onOpenPage = { open(it) },
             onOpenAbout = { effectiveNavigator.open(SettingsRoute.About) }, scrollState = pageScrolls.of(SettingsPage.App),
         )
         SettingsPage.Advanced -> AdvancedSettingsContent(
             proxy = proxy, proxyNote = proxy?.let { NetProxyCopy.subtitle(it, browserProxy) }, onOpenProxy = { editingProxy = true },
-            sandbox = sandboxStatus, onOpenSandbox = { page = SettingsPage.Sandbox },
-            pluginsCount = summaries.pluginsCount, onOpenPlugins = { page = SettingsPage.Plugins },
-            showRoot = rootState.suPresent, rootCommands = rootState.commands, onOpenRoot = { page = SettingsPage.Root },
-            showDeveloper = showDeveloper, onOpenDeveloper = { page = SettingsPage.Developer },
+            sandbox = sandboxStatus, onOpenSandbox = { open(SettingsPage.Sandbox) },
+            pluginsCount = summaries.pluginsCount, onOpenPlugins = { open(SettingsPage.Plugins) },
+            showRoot = rootState.suPresent, rootCommands = rootState.commands, onOpenRoot = { open(SettingsPage.Root) },
+            showDeveloper = showDeveloper, onOpenDeveloper = { open(SettingsPage.Developer) },
             onBack = back,
             scrollState = pageScrolls.of(SettingsPage.Advanced),
         )
         SettingsPage.AppAccess -> AppAccessScreen(onBack = back)
         SettingsPage.MessagingChannels -> MessagingChannelsScreen(
             telegramBadge = summaries.telegramBadge,
-            onOpenTelegram = { page = SettingsPage.Telegram },
+            onOpenTelegram = { open(SettingsPage.Telegram) },
             hasDiscord = summaries.hasDiscord,
             discordBadge = summaries.discordBadge,
-            onOpenDiscord = { page = SettingsPage.Discord },
+            onOpenDiscord = { open(SettingsPage.Discord) },
             hasSlack = summaries.hasSlack,
             slackBadge = summaries.slackBadge,
-            onOpenSlack = { page = SettingsPage.Slack },
+            onOpenSlack = { open(SettingsPage.Slack) },
             onBack = back,
             scrollState = pageScrolls.of(SettingsPage.MessagingChannels),
         )
@@ -353,19 +343,19 @@ fun SettingsScreen(
                     }
                 },
                 onOpenShizukuGuide = { slots.onOpenUrl(SHIZUKU_SETUP_GUIDE_URL) },
-                onOpenRoot = { setJump(SettingsJump(SettingsPage.PhoneOps, SettingsPage.Root)); page = SettingsPage.Root },
+                onOpenRoot = { open(SettingsPage.Root) },
                 splashSkip = splashSkip,
                 onSplashSkip = { flags.setSplashSkip(it); splashSkip = it },
                 folders = folderRoots,
-                onOpenFolders = { page = SettingsPage.DeviceDirectories },
-                permissions = permissionsSummary(status), onOpenPermissions = { page = SettingsPage.Permissions },
-                onOpenSelfCheck = { page = SettingsPage.SelfCheck },
+                onOpenFolders = { open(SettingsPage.DeviceDirectories) },
+                permissions = permissionsSummary(status), onOpenPermissions = { open(SettingsPage.Permissions) },
+                onOpenSelfCheck = { open(SettingsPage.SelfCheck) },
                 blockedApps = remember { com.shlok.ezer.settings.AppAccessStore.of(context).state }.collectAsStateWithLifecycle().value.blocked.size,
-                onOpenAppAccess = { page = SettingsPage.AppAccess },
-                operatingPace = operatingPace, onOpenPace = { page = SettingsPage.AppPace },
+                onOpenAppAccess = { open(SettingsPage.AppAccess) },
+                operatingPace = operatingPace, onOpenPace = { open(SettingsPage.AppPace) },
                 pocketAvailable = remember { com.shlok.ezer.pocket.PocketGuardManager.sensorsAvailable(context) },
                 screenOff = {
-                    slots.screenOff?.invoke { openPermission(SettingsPage.PhoneOps, it) }
+                    slots.screenOff?.invoke { openPermission(it) }
                 },
                 scrollState = pageScrolls.of(SettingsPage.PhoneOps),
             )
@@ -374,11 +364,11 @@ fun SettingsScreen(
         SettingsPage.AppPace -> AppPaceScreen(operatingPace, onGlobal = { flags.setOperatingPace(it); operatingPace = it }, flags, onBack = back)
         SettingsPage.Language -> LanguageScreen(language, onLanguage = { AppLanguage.setTag(context, it); language = it }, onBack = back)
         SettingsPage.Recommendations -> slots.recommendations?.invoke(back, onUseSavedTask)
-        SettingsPage.Capsule -> slots.capsule?.invoke(back) { page = SettingsPage.CapsuleEntries }
+        SettingsPage.Capsule -> slots.capsule?.invoke(back) { open(SettingsPage.CapsuleEntries) }
         SettingsPage.CapsuleEntries -> slots.capsuleEntries?.invoke(back)
         SettingsPage.Plugins -> slots.plugins?.invoke(
             back, envVars.changes.collectAsStateWithLifecycle(envVars.all()).value.size,
-            { setJump(SettingsJump(SettingsPage.Plugins, SettingsPage.EnvVars)); page = SettingsPage.EnvVars },
+            { open(SettingsPage.EnvVars) },
         )
         SettingsPage.EnvVars -> EnvVarSettingsScreen(envVars, onBack = back)
         SettingsPage.WebSearch -> webSearch?.let { initial ->
@@ -403,9 +393,9 @@ fun SettingsScreen(
             speed, onSpeed = { flags.setSpeed(it); speed = it }, onBack = back,
             grounding = visionConfig?.let { GroundingSetting(it.model, it.capabilities.groundingVerified) },
             onGrounding = { verified -> scope.launch { withContext(Dispatchers.IO) { store.setVisionGroundingVerified(verified) } } },
-            onOpenRunStats = { page = SettingsPage.RunStats },
+            onOpenRunStats = { open(SettingsPage.RunStats) },
             onOpenProactiveDiag = {
-                setJump(SettingsJump(SettingsPage.Developer, SettingsPage.ProactiveDiag)); page = SettingsPage.ProactiveDiag
+                open(SettingsPage.ProactiveDiag)
             },
             onMiniAppSelfTest = slots.onMiniAppSelfTest,
             traceRows = slots.developerTraceRows,
@@ -413,7 +403,7 @@ fun SettingsScreen(
         )
         SettingsPage.DeviceDirectories -> slots.deviceDirectories?.invoke(back)
         SettingsPage.RunStats -> slots.runStats?.invoke(back)
-        SettingsPage.Proactive -> slots.proactive?.invoke(back) { openPermission(SettingsPage.Proactive, it) }
+        SettingsPage.Proactive -> slots.proactive?.invoke(back) { openPermission(it) }
         SettingsPage.ProactiveDiag -> slots.proactiveDiag?.invoke(back)
         SettingsPage.Backup -> slots.backup?.invoke(back)
     }

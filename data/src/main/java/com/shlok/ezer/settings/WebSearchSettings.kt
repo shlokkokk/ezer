@@ -32,12 +32,9 @@ data class WebSearchConfig(
 ) {
     val current: WebSearchEntry get() = entries[provider] ?: WebSearchEntry()
 
-    
-    val problem: WebSearchProvider.Problem? get() = when {
-        provider.keyRequired && current.apiKey.isBlank() -> WebSearchProvider.Problem.Key
-        enabled -> provider.problem(current.endpoint, current.apiKey, grounding.available)
-        else -> null
-    }
+    /** What still has to be filled in before search can run. Turning it off never needs anything. */
+    val problem: WebSearchProvider.Problem?
+        get() = if (enabled) provider.problem(current.endpoint, current.apiKey, grounding.available) else null
 }
 
 class WebSearchSettings(

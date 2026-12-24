@@ -106,21 +106,45 @@ drawer_phone_not_ready:
 all_ready:
   text: "All set"
 drawer_all_features:
-  text: "More"
-drawer_nav_pinned_hint:
-  text: "Show in sidebar"
-drawer_nav_more_hint:
-  text: "Kept in More"
-drawer_nav_move_up:
-  text: "Move up"
-drawer_nav_move_down:
-  text: "Move down"
-drawer_nav_pin:
-  text: "Show in sidebar"
-drawer_nav_unpin:
-  text: "Remove from sidebar"
-drawer_recent:
-  text: "Recent"
+  text: "All features"
+drawer_dock_open:
+  text: "Expanded"
+drawer_dock_closed:
+  text: "Collapsed"
+drawer_dock_move_earlier:
+  text: "Move earlier"
+drawer_dock_move_later:
+  text: "Move later"
+drawer_dock_to_first_row:
+  text: "Keep in the first row"
+dock_connect:
+  text: "Other AIs"
+dock_channels:
+  text: "Channels"
+dock_saved:
+  text: "Saved"
+dock_plans:
+  text: "Scheduled"
+dock_calls:
+  text: "Calls"
+dock_teach:
+  text: "Teach"
+dock_project:
+  text: "Project"
+drawer_live_stop:
+  text: "Stop “{title}”"
+  args: { title: text }
+drawer_deleted_one:
+  text: "Deleted “{title}”"
+  args: { title: text }
+drawer_day_today:
+  text: "Today"
+drawer_day_week:
+  text: "Last 7 days"
+drawer_day_month:
+  text: "Last 30 days"
+drawer_day_earlier:
+  text: "Earlier"
 drawer_delete_title:
   text: "Delete this chat?"
 drawer_delete_body:
@@ -435,8 +459,6 @@ resend_edited_title:
   text: "Resend edited message"
 hide_edits:
   text: "Hide edits"
-drawer_nav_drag_hint:
-  text: "Long-press to reorder"
 drawer_update:
   text: "Update"
 plus_no_attach:

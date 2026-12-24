@@ -219,7 +219,7 @@ private fun SavedGroup(title: String, list: List<ModelOption>, ui: ModelSetupUi,
     GroupLabel(title, Modifier.padding(top = 8.dp))
     GroupCard(Modifier.testTag(tag)) {
         val shown = if (open) list else list.take(SAVED_PREVIEW)
-        shown.forEachIndexed { i, o -> ModelListRow(o, ui.rolesOf(providerId, o.id), first = i == 0) {} }
+        shown.forEachIndexed { i, o -> ModelListRow(o, ui.rolesOf(providerId, o.id), first = i == 0, onClick = null) }
         if (!open && list.size > SAVED_PREVIEW) {
             ListRow(null, ModelsCopy.viewAll(list.size), onClick = { open = true }, modifier = Modifier.testTag("$tag-all"))
         }

@@ -1,5 +1,7 @@
 package com.shlok.ezer.ui
 
+import com.shlok.ezer.ui.components.NavSlide
+import com.shlok.ezer.ui.components.rememberPageStates
 import android.os.Build
 import com.shlok.ezer.platform.InAppLinks
 import androidx.activity.compose.BackHandler
@@ -348,7 +350,7 @@ internal fun EzerRoot(
         val movablePage = remember { movableContentOf<@Composable () -> Unit> { body -> body() } }
         val page: @Composable () -> Unit = {
             val openDrawer: () -> Unit = { openDrawerAction[0]() }
-    NavSlide(nav.stack, depth = { it.size }, states = screenStates, pageKey = { it.last().name }) { stack ->
+    NavSlide(nav.stack, depth = { it.size }, states = screenStates, pageKey = ::savedPlace) { stack ->
     val route = stack.last()
     when (route) {
         is AppRoute.PhoneSetup -> PhoneSetupScreen(status, route.repair, onFix, onboarding = onboarding == OnboardingStep.Phone,
@@ -592,6 +594,7 @@ internal fun EzerRoot(
         AppRoute.Teach -> TeachScreen(
             app.teach,
             onBack = { nav.back() },
+            onBackToChat = nav::reset,
         )
         is AppRoute.Calls -> CallSettingsScreen(app.calls, onBack = back, initialHistoryCallId = route.historyCallId,
             openStandbyChecklist = requestedCallStandby, onStandbyChecklistOpened = onCallStandbyOpened,

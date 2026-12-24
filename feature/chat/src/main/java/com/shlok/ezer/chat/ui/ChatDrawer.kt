@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -55,10 +56,11 @@ import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.chat
 
 @Composable
-fun ChatDrawer(
+internal fun ChatDrawer(
     check: Prerequisites.Check,
     sections: DrawerSections,
     
+    reveal: (() -> Float)? = null,
     query: String = "",
     onQueryChange: (String) -> Unit = {},
     
@@ -122,6 +124,9 @@ fun ChatDrawer(
     permanent: Boolean = false,
     open: Boolean = true,
     onShowScreen: (() -> Unit)? = null,
+    onStop: (String) -> Unit = {},
+    /** Null while a chat cannot be pulled away. */
+    onSwipe: ((DrawerConversation, SwipeAct) -> Boolean)? = null,
 ) {
     val c = EzerTheme.colors
     val searchActive = canSearch && !archivedView && query.isNotBlank()
@@ -154,20 +159,24 @@ fun ChatDrawer(
             }
         }
         val entries = listOf(
-            DrawerEntry("connect", EzerIcons.Link, S.design.mcpTitle, "drawer-connect-ai", onConnectAi),
-            DrawerEntry("channels", EzerIcons.Chats, S.design.messagingChannelsTitle, "drawer-channels", onChannels),
-            DrawerEntry("saved", EzerIcons.Star, S.design.recommendationsTitle, "drawer-saved-tasks", onSavedTasks),
-            DrawerEntry("plans", EzerIcons.Clock, S.design.drawerPlans, "drawer-plans", onPlans),
-            DrawerEntry("files", EzerIcons.Doc, S.design.fileLibraryTitle, "drawer-files", onFiles),
-            DrawerEntry("browser", EzerIcons.Globe, S.design.drawerBrowser, "drawer-browser", onBrowser),
-            DrawerEntry("mini", EzerIcons.Cube, S.design.miniappFlagTitle, "drawer-miniapps", onMiniApps),
-            DrawerEntry("calls", EzerIcons.Handset, S.chat.drawerCalls, "drawer-calls", onCalls),
-            DrawerEntry("teach", EzerIcons.Hand, S.design.teachTitle, "drawer-teach", onTeach),
-            DrawerEntry("project", EzerIcons.FolderPlus, S.chat.drawerNewProject, "drawer-new-project", onNewProject),
+            DrawerEntry("connect", EzerIcons.Link, S.design.mcpTitle, S.chat.dockConnect, "drawer-connect-ai", onConnectAi),
+            DrawerEntry("channels", EzerIcons.Chats, S.design.messagingChannelsTitle, S.chat.dockChannels, "drawer-channels", onChannels),
+            DrawerEntry("saved", EzerIcons.Star, S.design.recommendationsTitle, S.chat.dockSaved, "drawer-saved-tasks", onSavedTasks),
+            DrawerEntry("plans", EzerIcons.Clock, S.design.drawerPlans, S.chat.dockPlans, "drawer-plans", onPlans),
+            DrawerEntry("files", EzerIcons.Doc, S.design.fileLibraryTitle, S.design.fileLibraryTitle, "drawer-files", onFiles),
+            DrawerEntry("browser", EzerIcons.Globe, S.design.drawerBrowser, S.design.drawerBrowser, "drawer-browser", onBrowser),
+            DrawerEntry("mini", EzerIcons.Cube, S.design.miniappFlagTitle, S.design.miniappFlagTitle, "drawer-miniapps", onMiniApps),
+            DrawerEntry("calls", EzerIcons.Handset, S.chat.drawerCalls, S.chat.dockCalls, "drawer-calls", onCalls),
+            DrawerEntry("teach", EzerIcons.Hand, S.design.teachTitle, S.chat.dockTeach, "drawer-teach", onTeach),
+            DrawerEntry("project", EzerIcons.FolderPlus, S.chat.drawerNewProject, S.chat.dockProject, "drawer-new-project", onNewProject),
         ).filter { it.key != "project" || !showProjectsSection }
         if (searchActive && !selecting) SearchArchiveFilterRow(searchFilter, onSearchFilterChange)
+        // Of the closed dock: an open one lies over the chats, which stay where they are.
+        var barHeight by remember { mutableStateOf(132.dp) }
         val normalList = rememberLazyListState()
-        val normalFirst = drawerNormalFirstKey(sections, showProjectsSection, hasArchiveEntry = !selecting && archived.isNotEmpty())
+        val folds = rememberDrawerFolds()
+        val days = remember(sections.recent) { chatDays(sections.recent, System.currentTimeMillis()) }
+        val normalFirst = drawerNormalFirstKey(sections, showProjectsSection, days.firstOrNull()?.first, hasArchiveEntry = !selecting && archived.isNotEmpty())
         var lastNormalFirst by remember { mutableStateOf<String?>(null) }
         val mode = when {
             searchActive -> DrawerListMode.Search
@@ -196,9 +205,10 @@ fun ChatDrawer(
                         list.requestScrollToItem(0)
                     }
                 }
+                CompositionLocalProvider(LocalDrawerReveal provides reveal) {
                 LazyColumn(
                     Modifier.fillMaxSize(), state = list,
-                    contentPadding = PaddingValues(bottom = if (barShown) 84.dp else 12.dp),
+                    contentPadding = PaddingValues(bottom = if (barShown) barHeight + 12.dp else 12.dp),
                 ) {
                     if (searchActive) {
                         item("h-search") { SectionLabel(S.chat.drawerSearchResults) }
@@ -229,24 +239,28 @@ fun ChatDrawer(
                             }
                         }
                     } else {
-                        item("nav") {
-                            if (!searchMode && !selecting) {
-                                Column {
-                                    DrawerNavList(entries, Modifier.padding(top = 2.dp, bottom = 4.dp))
-                                    if (permanent) onShowScreen?.let {
-                                        Column(Modifier.padding(horizontal = 12.dp)) { NavEntry(EzerIcons.Screens, S.chat.screensPreview, onClick = it) }
-                                    }
-                                }
-                            }
-                        }
+                        if (permanent && !selecting) onShowScreen?.let { item("screen") {
+                            Column(Modifier.padding(horizontal = 12.dp)) { NavEntry(EzerIcons.Screens, S.chat.screensPreview, onClick = it) }
+                        } }
                         if (sections.running.isNotEmpty()) {
                             item("h-running") { SectionLabel(S.design.drawerRunning) }
                             items(sections.running, key = { "r-${it.id}" }) {
-                                ConversationEntry(it, onOpen, onActions, selecting = selecting, selected = it.id in selected, onToggleSelect = onToggleSelect, showProjectMark = true)
+                                if (selecting) ConversationEntry(it, onOpen, onActions, selecting = true, selected = it.id in selected, onToggleSelect = onToggleSelect, showProjectMark = true)
+                                else LiveRow(it, onOpen = { onOpen(it) }, onStop = it.id?.let { id -> { onStop(id) } }, Modifier.animateItem())
+                            }
+                        }
+                        if (sections.pinned.isNotEmpty()) {
+                            val folded = !selecting && folds.closed(PINNED_FOLD, first = true)
+                            item("h-pinned") { FoldHeader(S.chat.drawerPinned, sections.pinned.size, folded, onToggle = { folds.toggle(PINNED_FOLD, first = true) }, enabled = !selecting, modifier = Modifier.animateItem()) }
+                            if (!folded) items(sections.pinned, key = { "p-${it.id}" }) {
+                                ConversationEntry(
+                                    it, onOpen, onActions, swipe = onSwipe, modifier = Modifier.animateItem(), selecting = selecting, selected = it.id in selected,
+                                    onToggleSelect = onToggleSelect,
+                                )
                             }
                         }
                         if (showProjectsSection) {
-                            item("h-projects") { ProjectsHeader(onNewProject = onNewProject) }
+                            item("h-projects") { ProjectsHeader(Modifier.animateItem(), onNewProject = onNewProject) }
                             sections.projects.forEach { group ->
                                 val collapsed = group.project.id in collapsedProjects
                                 item("proj-h-${group.project.id}") {
@@ -257,6 +271,7 @@ fun ChatDrawer(
                                         onToggle = { onToggleProject(group.project.id) },
                                         onNewChat = { onNewInProject(group.project.id) },
                                         onActions = { bounds -> onProjectActions(group.project, bounds) },
+                                        modifier = Modifier.animateItem(),
                                     )
                                 }
                                 if (!collapsed) {
@@ -264,7 +279,7 @@ fun ChatDrawer(
                                         item("proj-empty-${group.project.id}") {
                                             Text(
                                                 S.chat.drawerProjectEmpty,
-                                                Modifier.padding(start = ProjectContentStart, end = 20.dp, top = 2.dp, bottom = 6.dp),
+                                                Modifier.animateItem().padding(start = ProjectContentStart, end = 20.dp, top = 2.dp, bottom = 6.dp),
                                                 style = EzerType.Hint, color = c.ink3,
                                             )
                                         }
@@ -272,28 +287,21 @@ fun ChatDrawer(
                                         items(group.rows, key = { "proj-${group.project.id}-${it.id}" }) {
                                             ConversationEntry(
                                                 it, onOpen, onActions, selecting = selecting, selected = it.id in selected,
-                                                onToggleSelect = onToggleSelect, indent = ProjectRowIndent,
+                                                swipe = onSwipe, modifier = Modifier.animateItem(), onToggleSelect = onToggleSelect, indent = ProjectRowIndent,
                                             )
                                         }
                                     }
                                 }
                             }
                         }
-                        if (sections.pinned.isNotEmpty()) {
-                            item("h-pinned") { SectionLabel(S.chat.drawerPinned) }
-                            items(sections.pinned, key = { "p-${it.id}" }) {
+                        days.forEachIndexed { at, (day, rows) ->
+                            // While chats are being chosen every one of them is in sight.
+                            val folded = !selecting && folds.closed(day.name, first = at == 0)
+                            item("h-${day.name}") { FoldHeader(chatDayLabel(day), rows.size, folded, onToggle = { folds.toggle(day.name, first = at == 0) }, enabled = !selecting, modifier = Modifier.animateItem()) }
+                            if (!folded) items(rows, key = { "c-${it.id}" }) {
                                 ConversationEntry(
                                     it, onOpen, onActions, selecting = selecting, selected = it.id in selected,
-                                    onToggleSelect = onToggleSelect,
-                                )
-                            }
-                        }
-                        if (sections.recent.isNotEmpty()) {
-                            item("h-recent") { SectionLabel(S.chat.drawerRecent) }
-                            items(sections.recent, key = { "c-${it.id}" }) {
-                                ConversationEntry(
-                                    it, onOpen, onActions, selecting = selecting, selected = it.id in selected,
-                                    onToggleSelect = onToggleSelect,
+                                    onToggleSelect = onToggleSelect, swipe = onSwipe, modifier = Modifier.animateItem(),
                                 )
                             }
                         }
@@ -303,10 +311,12 @@ fun ChatDrawer(
                     }
                     item(DRAWER_END_KEY) { Box(Modifier.height(1.dp)) }
                 }
+                }
             }
         }
         if (barShown) {
             DrawerBottomBar(
+                entries = entries, onHeight = { barHeight = it },
                 searching = searchMode, canSearch = canSearch,
                 query = query, onQueryChange = onQueryChange,
                 onFocusChange = { searchFocused = it },
