@@ -12,6 +12,7 @@ import kotlinx.coroutines.withContext
 import leakcanary.ActivityWatcher
 import leakcanary.AppWatcher
 import leakcanary.FragmentAndViewModelWatcher
+import leakcanary.KeyedWeakReference
 import leakcanary.ObjectWatcher
 import shark.AndroidObjectInspectors
 import shark.AndroidReferenceMatchers
@@ -21,6 +22,7 @@ import shark.HeapAnalyzer
 import shark.KeyedWeakReferenceFinder
 import shark.ObjectInspector
 import shark.OnAnalysisProgressListener
+import shark.ReferenceMatcher
 
 private const val TAG = "EzerLeak"
 private const val OUT_OF_SIGHT_MS = 5_000L
@@ -33,7 +35,10 @@ internal fun EzerApp.watchLeaks() {
     if (android.app.Application.getProcessName() != packageName) return
     val objects = AppWatcher.objectWatcher
     AppWatcher.manualInstall(this, watchersToInstall = listOf(ActivityWatcher(this, objects), FragmentAndViewModelWatcher(this, objects)))
-    val finder = LeakFinder(File(cacheDir, "leaks"), objects, AndroidObjectInspectors.appDefaults, android.os.SystemClock::uptimeMillis, Debug::dumpHprofData)
+    val finder = LeakFinder(
+        File(cacheDir, "leaks"), objects, AndroidObjectInspectors.appDefaults, AndroidReferenceMatchers.appDefaults,
+        android.os.SystemClock::uptimeMillis, Debug::dumpHprofData,
+    )
     appScope.launch {
         combine(foreground.visible, taskState.busy) { visible, busy -> !visible && !busy }.collectLatest { quiet ->
             if (!quiet) return@collectLatest
@@ -47,6 +52,7 @@ internal class LeakFinder(
     private val folder: File,
     private val objects: ObjectWatcher,
     private val inspectors: List<ObjectInspector>,
+    private val known: List<ReferenceMatcher>,
     private val now: () -> Long,
     private val saveMemory: (path: String) -> Unit,
 ) {
@@ -62,6 +68,7 @@ internal class LeakFinder(
             folder.mkdirs()
             val image = File(folder, "memory.hprof")
             val taken = now()
+            KeyedWeakReference.heapDumpUptimeMillis = taken
             saveMemory(image.path)
             report(image)
             objects.clearObjectsWatchedBefore(taken)
@@ -77,7 +84,7 @@ internal class LeakFinder(
 
     private fun report(image: File) {
         val result = HeapAnalyzer(OnAnalysisProgressListener.NO_OP).analyze(
-            image, KeyedWeakReferenceFinder, AndroidReferenceMatchers.appDefaults, objectInspectors = inspectors,
+            image, KeyedWeakReferenceFinder, known, objectInspectors = inspectors,
         )
         when (result) {
             is HeapAnalysisFailure -> EzerLog.w(TAG, "could not look for leaks", result.exception)

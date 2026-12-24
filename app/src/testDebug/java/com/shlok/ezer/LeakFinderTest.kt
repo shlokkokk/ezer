@@ -9,11 +9,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import shark.AndroidReferenceMatchers
 
 class LeakFinderTest {
     @get:Rule val folder = TemporaryFolder()
-    private val images = folder.root.parentFile!!.resolve("leaks-${System.nanoTime()}")
+    private val images by lazy { folder.root.resolve("leaks") }
     private val objects = ObjectWatcher({ now() }, { it.run() })
+    private val known = AndroidReferenceMatchers.ignoredReferencesOnly // the others ask which phone it is
     private var saved = 0
 
     private fun now() = System.nanoTime() / 1_000_000
@@ -22,7 +24,7 @@ class LeakFinderTest {
 
     private object StillHolding { var page: ClosedPage? = null }
 
-    private fun finder() = LeakFinder(images, objects, emptyList(), ::now) { path ->
+    private fun finder() = LeakFinder(images, objects, emptyList(), known, ::now) { path ->
         saved++
         // The image of this JVM stands in for the phone's: same format.
         val bean = ManagementFactory.newPlatformMXBeanProxy(
@@ -55,7 +57,7 @@ class LeakFinderTest {
     @Test fun aFailedLookIsNotedAndLeavesNothing() {
         StillHolding.page = ClosedPage()
         objects.expectWeaklyReachable(StillHolding.page!!, "page was closed")
-        LeakFinder(images, objects, emptyList(), ::now) { path -> java.io.File(path).writeText("half"); throw java.io.IOException("disk full") }.look()
+        LeakFinder(images, objects, emptyList(), known, ::now) { path -> java.io.File(path).writeText("half"); throw java.io.IOException("disk full") }.look()
         StillHolding.page = null
         assertTrue(EzerLog.recent().last { "EzerLeak" in it }.contains("could not look for leaks"))
         assertFalse(images.exists())

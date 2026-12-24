@@ -53,7 +53,7 @@ android {
     sourceSets.getByName("androidTest").assets.directories.add(rootProject.file("eval/tasks").absolutePath)
     sourceSets.getByName("main").jniLibs.directories.add(layout.buildDirectory.dir("generated/tailscale/jniLibs").get().asFile.absolutePath)
 
-    listOf("release", "perf", "logs").forEach { sourceSets.maybeCreate(it).java.directories.add("src/noLeaks/java") }
+    listOf("release", "perf", "logs").forEach { sourceSets.maybeCreate(it).kotlin.directories.add("src/noLeaks/java") }
 
     buildTypes {
         if (providers.gradleProperty("devInstall").isPresent) getByName("debug") {
