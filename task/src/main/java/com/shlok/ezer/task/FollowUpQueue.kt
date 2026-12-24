@@ -115,7 +115,11 @@ class FileFollowUpQueueStore(private val file: File) : FollowUpQueueStore {
     }
 }
 
-class FollowUpQueue(private val store: FollowUpQueueStore = MemoryFollowUpQueueStore()) {
+class FollowUpQueue(
+    private val store: FollowUpQueueStore = MemoryFollowUpQueueStore(),
+    /** A chat that a computer works on. What waits there waits until it is back. */
+    private val held: (conversationId: String) -> Boolean = { false },
+) {
     private val _changes = MutableStateFlow(store.load())
     val changes: StateFlow<List<QueuedFollowUp>> = _changes.asStateFlow()
 
@@ -145,6 +149,7 @@ class FollowUpQueue(private val store: FollowUpQueueStore = MemoryFollowUpQueueS
         for (item in _changes.value) {
             if (item.claimed || alreadyStarted(item)) continue
             if (onlyConversation != null && item.conversationId != onlyConversation) continue
+            if (held(item.conversationId)) continue
             if (!conversations.add(item.conversationId)) continue
             if (!isFree(item.conversationId)) { conversations.remove(item.conversationId); continue }
             picked += item

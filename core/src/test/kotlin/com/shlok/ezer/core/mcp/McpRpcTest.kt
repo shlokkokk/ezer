@@ -59,7 +59,7 @@ class McpRpcTest {
         val list = post("""{"jsonrpc":"2.0","id":"a","method":"tools/list"}""", mapOf("MCP-Protocol-Version" to "2025-06-18"))
         assertEquals(200, list.status)
         val names = list.json()["result"]!!.jsonObject["tools"]!!.jsonArray.map { it.jsonObject["name"]!!.jsonPrimitive.content }
-        assertEquals(listOf("ezer_send", "ezer_read", "ezer_file"), names)
+        assertEquals(listOf("ezer_send", "ezer_read", "ezer_file", "ezer_take_over"), names)
         assertEquals("a", list.json()["id"]!!.jsonPrimitive.content)
 
         val call = post("""{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"ezer_send","arguments":{"text":"check battery"}}}""")
@@ -137,7 +137,7 @@ class McpRpcTest {
         assertEquals("ezer", result["_meta"]!!.jsonObject[McpRpc.META_SERVER]!!.jsonObject["name"]!!.jsonPrimitive.content)
 
         val l = post("""{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{${modernMeta()}}}""", modernHeaders("tools/list"))
-        assertEquals(3, l.json()["result"]!!.jsonObject["tools"]!!.jsonArray.size)
+        assertEquals(4, l.json()["result"]!!.jsonObject["tools"]!!.jsonArray.size)
 
         for (r in listOf(result, l.json()["result"]!!.jsonObject)) {
             assertTrue(r["ttlMs"]!!.jsonPrimitive.content.toLong() >= 0)

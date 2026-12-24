@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import com.shlok.ezer.ui.components.showNotice
+import com.shlok.ezer.ui.theme.WallpaperAccent
 import com.shlok.ezer.ui.theme.accentTone
 import com.shlok.ezer.ui.theme.SkinImage
 import com.shlok.ezer.ui.theme.LogoImage
@@ -178,6 +179,13 @@ fun LanguageScreen(language: String?, onLanguage: (String?) -> Unit, onBack: () 
                     EzerSwitch(touchFeedback, flags::setTouchFeedback, Modifier.testTag("touch-feedback"))
                 }
             }
+            GroupLabel(S.settings.homeGroup)
+            GroupCard(note = S.settings.homeTitlesNote) {
+                val titles by remember(flags) { flags.homeTitlesChanges() }.collectAsStateWithLifecycle(flags.homeTitles())
+                ListRow(null, S.settings.homeTitles, first = true, modifier = Modifier.focusHighlightTarget(SettingsFocusKey.HOME_TITLES)) {
+                    EzerSwitch(titles, flags::setHomeTitles, Modifier.testTag("home-titles"))
+                }
+            }
         }
     }
 }
@@ -187,11 +195,13 @@ private fun AccentSwatches(selected: ThemeAccent, enabled: Boolean, onPick: (The
     val c = EzerTheme.colors
     val dark = c.isDark
     Column(Modifier.fillMaxWidth().focusHighlightTarget(SettingsFocusKey.ACCENT_COLOR).alpha(if (enabled) 1f else 0.4f)) {
-        Row(
+        val context = LocalContext.current
+        remember(context) { WallpaperAccent.read(context) }
+        androidx.compose.foundation.layout.FlowRow(
             Modifier.fillMaxWidth().padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 16.dp, bottom = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            ThemeAccent.entries.forEach { a ->
+            ThemeAccent.entries.filter { it != ThemeAccent.Wallpaper || WallpaperAccent.available }.forEach { a ->
                 val on = a == selected
                 val label = accentLabel(a)
                 Box(

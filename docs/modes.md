@@ -11,6 +11,15 @@ You choose how often Ezer asks before it does something, under **Settings › Sa
 
 **Paying is always asked about, every time, in every mode.** Free bookings and sign-ups, cancelling an order, requesting a refund and removing items from a cart are not paying. The payment itself is done by you.
 
+## Preview
+
+For one chat you can also choose **Preview**: Ezer goes through the task for real, opens the app, finds the person and writes the text, but stops before anything is sent, posted, bought, deleted or saved on the phone. At the end it lists what it would do, and "Do it now" sends the task again for real, with the choice this chat had before.
+
+- What only exists after a step that was not done, such as an order number, cannot be previewed. Ezer says where the preview ends.
+- Text that was typed into a message box is taken out again. If the app keeps drafts, look at it once.
+- Nothing is learned from a preview, and no memory is saved.
+- Only tasks you start on the phone are previews. A scheduled task or a message from Telegram in that chat asks first instead.
+
 ## The question
 
 - The card shows what is about to happen: who gets it, the exact text, or what would be deleted. For an order it says where, what and how much.
@@ -19,6 +28,17 @@ You choose how often Ezer asks before it does something, under **Settings › Sa
 - A message to several people is one question with the whole list. Your yes covers exactly those people and those texts, each once.
 - No answer in time means no. Ezer goes on with the rest and tells you what it did not do.
 - The question appears in the chat, on the floating capsule and as a notification.
+
+## People you no longer want to be asked about
+
+With "Ask first" on, Ezer counts how often you say yes to the same person in the same app. After three tasks it offers, under the finished task, to stop asking about that person. Nothing changes unless you tap "Stop asking".
+
+- It is one person in one app, by the whole name: "Sam" says nothing about "Sam Work". When two contacts have that name, Ezer still asks which one.
+- It covers messages in a chat. Mail, posts, deletions, calls and payments are asked about as before.
+- It ends after 90 days. A "no" to that person ends it at once.
+- A preview, a scheduled task and another phone do not use it, and it is not part of a backup.
+
+See and remove them under Settings > Safety and privacy > No longer asked about.
 
 ## Who a message goes to
 

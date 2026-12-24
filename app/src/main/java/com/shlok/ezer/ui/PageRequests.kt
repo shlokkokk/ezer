@@ -44,6 +44,8 @@ internal data class MainRequest(
     val teachGoal: String? = null,
     val capsuleSettings: Boolean = false,
     val draftText: String? = null,
+    /** An empty chat with the keyboard open. */
+    val newChat: Boolean = false,
 ) {
     companion object {
         fun read(text: (String) -> String?, flag: (String) -> Boolean): MainRequest {
@@ -59,6 +61,7 @@ internal data class MainRequest(
                 teachGoal = if (teach) words(AppIntentExtras.EXTRA_TEACH_GOAL) else null,
                 capsuleSettings = flag(AppIntentExtras.EXTRA_OPEN_CAPSULE_SETTINGS),
                 draftText = words(AppIntentExtras.EXTRA_DRAFT_TEXT),
+                newChat = flag(AppIntentExtras.EXTRA_NEW_CHAT),
             )
         }
 

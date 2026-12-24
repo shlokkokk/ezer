@@ -38,6 +38,15 @@ object ExportPackage {
     }
 
     
+    /** Adds everything under [root] to an open [zip], below [folder]. */
+    fun addTo(zip: ZipOutputStream, root: File, folder: String) {
+        for (file in files(root)) {
+            zip.putNextEntry(ZipEntry(ExportNames.entryPath(folder + "/" + file.relativeTo(root).invariantSeparatorsPath)))
+            file.inputStream().use { it.copyTo(zip) }
+            zip.closeEntry()
+        }
+    }
+
     fun copySingle(root: File, out: File): Boolean {
         val single = files(root).filter { it.relativeTo(root).invariantSeparatorsPath != MANIFEST }
         if (single.size != 1) return false

@@ -4,8 +4,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -545,44 +543,22 @@ fun FileLibraryScreen(
         ActionSheet(title = item.name, actions = actions, onDismiss = { actionsFor = null })
     }
     choosing?.let { item ->
-        EzerDialog(onDismissRequest = { choosing = null }, title = { Text(S.chat.fileLibraryChoose) }, text = {
-            Column(Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState())) {
-                Text(S.chat.fileLibraryNew, Modifier.fillMaxWidth().clickable {
-                    choosing = null
-                    add(item, store.newConversation())
-                }.padding(vertical = 12.dp))
-                titles.forEach { (id, title) -> Text(displayTitle(id) ?: title, Modifier.fillMaxWidth().clickable {
-                    choosing = null
-                    add(item, id)
-                }.padding(vertical = 12.dp), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                if (currentConversation == null) Text(S.chat.fileLibraryCurrent, Modifier.fillMaxWidth().clickable {
-                    choosing = null
-                    add(item, vm.libraryTargetConversation())
-                }.padding(vertical = 12.dp))
-            }
-        }, confirmButton = { TextButton(onClick = { choosing = null }) { Text(S.design.cancel) } })
+        ChatChooser(
+            chats = titles.map { (id, title) -> id to (displayTitle(id) ?: title) },
+            current = if (currentConversation == null) { { vm.libraryTargetConversation() } } else null,
+            onNew = { store.newConversation() }, onChosen = { add(item, it) }, onDismiss = { choosing = null },
+        )
     }
     if (choosingBatch) {
-        EzerDialog(onDismissRequest = { choosingBatch = false }, title = { Text(S.chat.fileLibraryChoose) }, text = {
-            Column(Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState())) {
-                Text(S.chat.fileLibraryNew, Modifier.fillMaxWidth().clickable {
-                    choosingBatch = false
-                    addSelected(store.newConversation())
-                }.padding(vertical = 12.dp))
-                titles.forEach { (id, title) -> Text(displayTitle(id) ?: title, Modifier.fillMaxWidth().clickable {
-                    choosingBatch = false
-                    addSelected(id)
-                }.padding(vertical = 12.dp), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                if (initialConversation != null && initialConversation !in titles) Text(S.chat.fileLibraryCurrent, Modifier.fillMaxWidth().clickable {
-                    choosingBatch = false
-                    addSelected(initialConversation)
-                }.padding(vertical = 12.dp))
-                if (currentConversation == null) Text(S.chat.fileLibraryCurrent, Modifier.fillMaxWidth().clickable {
-                    choosingBatch = false
-                    addSelected(vm.libraryTargetConversation())
-                }.padding(vertical = 12.dp))
-            }
-        }, confirmButton = { TextButton(onClick = { choosingBatch = false }) { Text(S.design.cancel) } })
+        ChatChooser(
+            chats = titles.map { (id, title) -> id to (displayTitle(id) ?: title) },
+            current = when {
+                initialConversation != null && initialConversation !in titles -> { { initialConversation } }
+                currentConversation == null -> { { vm.libraryTargetConversation() } }
+                else -> null
+            },
+            onNew = { store.newConversation() }, onChosen = { addSelected(it) }, onDismiss = { choosingBatch = false },
+        )
     }
     batchResult?.let { result ->
         val outcome = result.outcome

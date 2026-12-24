@@ -56,6 +56,7 @@ internal fun chatViewModel(app: EzerApp): ChatViewModel = with(app) {
             approvals = com.shlok.ezer.settings.ApprovalPrefs.get(app),
             ownerAnswer = { id, text -> ownerQuestions.answerIn(id, text) },
             followUps = followUpQueue.changes,
+            handovers = handovers,
             appLabel = { AppLabels.label(app, it) },
             screenOpen = tasks.previewOpen
                 .stateIn(appScope, SharingStarted.Eagerly, tasks.agentAppShown.value || tasks.webScreenOpen.value),

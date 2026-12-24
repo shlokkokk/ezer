@@ -562,7 +562,7 @@ fun ExportConversationDialog(
 }
 
 @Composable
-private fun exportFormatLabel(id: String): String = (when (id) {
+internal fun exportFormatLabel(id: String): String = (when (id) {
         "json" -> S.tools.exportFormatJson
         "html" -> S.tools.exportFormatHtml
         "pdf" -> S.tools.exportFormatPdf

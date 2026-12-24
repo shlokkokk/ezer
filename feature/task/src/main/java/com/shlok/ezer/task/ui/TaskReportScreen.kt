@@ -40,7 +40,9 @@ internal fun rememberReport(vm: TaskReportViewModel): Pair<Boolean, TaskReport?>
 }
 
 @Composable
-fun TaskReportScreen(vm: TaskReportViewModel, onBack: () -> Unit, onReplay: (Int?) -> Unit, onTimeline: () -> Unit) {
+fun TaskReportScreen(
+    vm: TaskReportViewModel, onBack: () -> Unit, onReplay: (Int?) -> Unit, onTimeline: () -> Unit, undo: ReceiptUndo = ReceiptUndo.None,
+) {
     BackHandler(onBack = onBack)
     val (loaded, report) = rememberReport(vm)
     val c = EzerTheme.colors
@@ -68,6 +70,7 @@ fun TaskReportScreen(vm: TaskReportViewModel, onBack: () -> Unit, onReplay: (Int
                         else MarkdownText(TaskReportExport.displayMarkdown(r.answer, r.header.goal), EzerType.Body.copy(color = c.ink, lineHeight = 25.sp), Modifier.fillMaxWidth(), reportStyle = true)
                     }
                 }
+                item("receipt") { ReceiptCard(r.receipt, undo) }
                 if (r.pages.isNotEmpty()) {
                     item("screens-heading") { Text(S.task.reportScreens, style = EzerType.BodyStrong, color = c.ink) }
                     itemsIndexed(r.pages, key = { _, p -> "page-${p.screenshotId}" }) { _, page ->

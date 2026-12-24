@@ -37,6 +37,7 @@ ui.Navigation        app
 ui.SplashOverlay     app
 ui.ReportFilesProvider app
 ui                   app
+home                 app
 
 # Data stores
 chat.ui              feature:chat
@@ -83,6 +84,7 @@ mcp                  feature:mcp
 miniapp              feature:miniapp
 browser              feature:browser
 voicecall            feature:voice
+wake                 feature:voice
 assistant            feature:voice
 assist               feature:voice
 calls                feature:calls

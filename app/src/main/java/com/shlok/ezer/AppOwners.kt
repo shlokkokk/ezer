@@ -93,7 +93,9 @@ interface AppOwners :
     com.shlok.ezer.ui.components.ScreenShots.Owner,
     com.shlok.ezer.voice.SpeechSettings.Owner,
     com.shlok.ezer.voice.VoiceInput.Owner,
-    com.shlok.ezer.voice.VoicePlayer.Owner {
+    com.shlok.ezer.voice.VoicePlayer.Owner,
+    com.shlok.ezer.assist.EzerVoiceInteractionService.Owner,
+    com.shlok.ezer.wake.WakeService.AppVisible {
     val stores: AppStores
     val services: AppServices
 
@@ -108,6 +110,7 @@ interface AppOwners :
     override val childRuns get() = stores.childRuns()
     override val outbox get() = stores.outbox()
     override val followUpQueue get() = stores.followUps()
+    val handovers get() = stores.handovers()
     override val recommendedTasks get() = stores.recommendedTasks()
     override val routes get() = stores.routes()
     override val webSites get() = stores.webSites()
@@ -126,6 +129,7 @@ interface AppOwners :
     override val phoneData get() = services.phoneData()
     override val deviceAccess get() = services.deviceAccessPort()
     val foreground get() = services.foreground()
+    override val appVisible get() = foreground.visible
     val capsule get() = services.capsule()
     override val screenShots get() = services.screenShots()
     override val userScreens get() = services.userScreens()
@@ -188,4 +192,5 @@ interface AppOwners :
     override val desks get() = services.desks().value
     override val tabBudget get() = resources.tabBudget
     override val capsuleShowing get() = capsule.showing
+    override fun assistantReady(context: android.content.Context) = com.shlok.ezer.wake.WakeService.sync(context)
 }

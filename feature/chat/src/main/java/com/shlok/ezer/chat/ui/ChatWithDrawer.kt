@@ -142,6 +142,8 @@ fun ChatWithDrawer(
         then()
     }
     
+    val searchNow by SearchNow.step.collectAsStateWithLifecycle()
+    LaunchedEffect(searchNow) { if (searchNow == SearchNow.Step.Open) { if (!permanent) drawer.open(); SearchNow.opened() } }
     fun leave(go: () -> Unit) {
         scope.launch { drawer.snapTo(DrawerValue.Closed) }
         go()

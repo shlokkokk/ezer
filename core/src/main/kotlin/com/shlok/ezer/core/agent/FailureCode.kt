@@ -20,6 +20,7 @@ sealed interface FailureCode {
     data object IllegalHeader : FailureCode
     data object QuotaExceeded : FailureCode
     data object ProactiveBudget : FailureCode
+    data class TaskLimit(val limit: Long) : FailureCode
     
     data class ModelNotFound(val model: String, val detail: String) : FailureCode
     data class ModelNotAvailable(val model: String) : FailureCode
@@ -57,6 +58,7 @@ sealed interface FailureCode {
             is ModelError.IllegalHeader -> IllegalHeader
             is ModelError.QuotaExceeded -> QuotaExceeded
             is ModelError.ProactiveBudgetExceeded -> ProactiveBudget
+            is ModelError.TaskLimitReached -> TaskLimit(e.limit)
             is ModelError.ModelNotFound -> ModelNotFound(e.model, if (e.detail.isEmpty()) "" else quoted(e.detail))
             is ModelError.ModelNotAvailable -> ModelNotAvailable(e.model)
             is ModelError.ToolsUnsupported -> ToolsUnsupported(e.model)
@@ -111,6 +113,7 @@ object FailureTexts {
         FailureCode.IllegalHeader -> "The API key contains unusable characters. In Settings › Models, paste only the key itself, without notes, line breaks or emoji."
         FailureCode.QuotaExceeded -> "The model account quota is used up. Check the balance or plan with your provider."
         FailureCode.ProactiveBudget -> "Proactive features reached today's budget limit. They resume automatically when the local date changes."
+        is FailureCode.TaskLimit -> "Stopped: this task used the ${code.limit} tokens allowed for one task."
         is FailureCode.ModelNotFound -> {
             val check = if (code.model.isEmpty()) "Check the model name and Base URL in Settings › Models."
                 else "Go to Settings › Models and check the model name (use the full model ID, for example a Gemini model looks like gemini-flash-latest) or switch to the matching preset."

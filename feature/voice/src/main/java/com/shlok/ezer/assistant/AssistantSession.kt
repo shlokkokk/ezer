@@ -79,6 +79,10 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
     
     private var tapMode = false
 
+    /** Called up by the wake-up phrase and not touched since. */
+    private var woken = false
+    private var sending: Job? = null
+
     
     private var round = 0
     private val states = ArrayList<AssistState>()
@@ -117,6 +121,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
                     onHoldEnd = { talk.finish(TalkDrop.Send) },
                     onShareChoice = ::allowShare,
                     onOpenEzer = ::openEzer,
+                    onEdit = ::keep,
                 )
             }
         }
@@ -133,10 +138,23 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         wantsAssist = showFlags and SHOW_WITH_ASSIST != 0
         wantsScreenshot = showFlags and SHOW_WITH_SCREENSHOT != 0
         ui.reset(collecting = wantsAssist || wantsScreenshot)
+        sending?.cancel()
+        woken = args?.getBoolean(EXTRA_LISTEN) == true
+        // The phrase may have been heard by mistake: then the screen is only sent after a tap.
+        ui.attach = !woken
         waiting?.cancel()
         if (ui.collecting) waiting = scope.launch {
             delay(WAIT_MS)
             build()
+        }
+    }
+
+    override fun onShow(args: Bundle?, showFlags: Int) {
+        super.onShow(args, showFlags)
+        if (woken) {
+            begin(byTouch = false)
+            // Hands-free: no second tap is needed after the last word.
+            tapMode = false
         }
     }
 
@@ -205,7 +223,18 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         }
     }
 
+    /** The user took over: nothing is sent until they send it. */
+    private fun keep() {
+        if (sending?.isActive == true) ui.note = null
+        sending?.cancel()
+        if (!woken) return
+        woken = false
+        // Still talking: the words land in the field like after a tap on the microphone.
+        tapMode = true
+    }
+
     private fun micTap() {
+        keep()
         if (talk.active && !talk.released) {
             talk.finish(TalkDrop.Edit)
             return
@@ -231,16 +260,36 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         when (state) {
             is HoldToTalk.State.Done -> {
                 val text = HoldToTalk.join(ui.draft.trim(), state.text)
-                if (tapped || drop == TalkDrop.Edit) ui.draft = text else send(text)
+                if (tapped || drop == TalkDrop.Edit) ui.draft = text else if (woken) sendSoon(text) else send(text)
             }
             is HoldToTalk.State.Problem -> when (val why = state.why) {
-                null -> note(VoiceCopy.NO_MATCH, opensEzer = false)
+                null -> { note(VoiceCopy.NO_MATCH, opensEzer = false); if (woken) closeSoon() }
                 SpeechFailure.NoPermission -> note(S.design.capsuleVoiceNeedMic, opensEzer = true)
                 is SpeechFailure.ServiceNoPermission -> note(S.design.capsuleVoiceServiceNeedMic, opensEzer = true)
                 is SpeechFailure.Unavailable -> note(S.design.capsuleVoiceNotReady, opensEzer = true)
                 else -> note(VoiceCopy.failure(why), opensEzer = false)
             }
             else -> Unit
+        }
+    }
+
+    /** Nobody touched the phone, so the words stay readable for a moment. Typing, talking again or closing the panel stops it. */
+    private fun sendSoon(text: String) {
+        woken = false
+        ui.draft = text
+        note(S.voice.wakeSending, opensEzer = false)
+        sending = scope.launch {
+            delay(READ_MS)
+            ui.note = null
+            if (ui.draft == text && !talk.active) send(null)
+        }
+    }
+
+    /** Nobody said anything after the phrase, so it was a mistake: the panel does not stay over what the user is doing. */
+    private fun closeSoon() {
+        sending = scope.launch {
+            delay(READ_MS)
+            if (ui.draft.isBlank() && !talk.active) hide()
         }
     }
 
@@ -258,6 +307,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
     }
 
     override fun onHide() {
+        sending?.cancel()
         talk.abort()
         waiting?.cancel()
         super.onHide()
@@ -270,9 +320,12 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         super.onDestroy()
     }
 
-    private companion object {
-        const val TAG = "EzerAssistant"
-        
-        const val WAIT_MS = 2_500L
+    companion object {
+        /** In the arguments of the session: the phrase was heard, so it listens at once. */
+        const val EXTRA_LISTEN = "com.shlok.ezer.assist.LISTEN"
+
+        private const val TAG = "EzerAssistant"
+        private const val WAIT_MS = 2_500L
+        private const val READ_MS = 2_500L
     }
 }

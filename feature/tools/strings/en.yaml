@@ -202,6 +202,23 @@ storage_clear_web_title:
   text: "Clear web data?"
 storage_clear_web_body:
   text: "Clears cookies, site data and cache. This signs you out of every website, including the ones Ezer uses for tasks."
+export_all:
+  text: "Export all chats"
+export_all_sub:
+  text: "As files you can read, without Ezer"
+export_all_body:
+  text: "One ZIP with a folder for each chat, archived ones too, with their pictures and files. Known keys and passwords are blanked out. This is not a backup: Ezer cannot read it back in."
+export_all_running:
+  text: "Exporting chat {done} of {count}"
+  args: { done: number, count: number }
+export_all_done:
+  text: "{count, plural, one {# chat exported} other {# chats exported}}"
+export_all_skipped:
+  text: "{count, plural, one {# chat could not be read and is missing.} other {# chats could not be read and are missing.}}"
+export_all_no_room:
+  text: "The phone is almost full. Free some space and try again."
+export_all_failed:
+  text: "The file could not be written. Choose another place and try again."
 export_title:
   text: "Export conversation"
 export_messages:

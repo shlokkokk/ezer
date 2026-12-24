@@ -14,7 +14,9 @@ import java.io.File
  * from a backup never makes Ezer ask less than the user agreed to on this phone.
  */
 class ApprovalPrefs(private val prefs: SharedPreferences, private val consent: File) {
+    /** A preview belongs to one chat. As the setting for everything nothing would ever be done, so it asks instead. */
     fun mode(): ApprovalMode = allowed(ApprovalMode.saved(runCatching { prefs.getString(MODE, null) }.getOrDefault("?")))
+        .let { if (it == ApprovalMode.Preview) ApprovalMode.Ask else it }
 
     /** The mode a chat chose for itself, else the one for everything. */
     fun mode(ofChat: ApprovalMode?): ApprovalMode = ofChat?.let(::allowed) ?: mode()

@@ -54,6 +54,7 @@ internal fun ChatTopBar(
     onTasks: () -> Unit,
     onCallSettings: () -> Unit,
     onExport: () -> Unit,
+    onComputer: (() -> Unit)? = null,
 ) {
     val c = EzerTheme.colors
     val margin = EzerTheme.dims.margin
@@ -90,6 +91,7 @@ internal fun ChatTopBar(
             onTasks = onTasks,
             onCallSettings = onCallSettings,
             onExport = onExport.takeIf { canExport },
+            onComputer = onComputer.takeIf { canExport },
         )
     }
 }

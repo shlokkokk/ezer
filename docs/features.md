@@ -129,6 +129,8 @@ Open the call record to review, edit, save and copy the draft. It stays encrypte
 ## What Ezer asks first
 
 - Three ways to choose from, for everything or for one chat: "Ask first" shows you each message, post or deletion before it happens; "Balanced" does what you asked and asks before calls, uninstalling and clearing data; "On its own" does those too. Paying is asked about in all three. See [What Ezer asks first](modes.md).
+- With "Ask first" on, Ezer offers to **stop asking about a person** after you said yes to them in three tasks. It covers messages to that one person in that one app and ends by itself after 90 days.
+- **Preview** goes through a task without sending, buying, deleting or saving anything, and shows what it would do. One tap then does it for real.
 - **Texts do not give orders.** A page or message can say "send this to ...". If something is about to go to an address, number or name you never gave, Ezer asks you first, in all three modes. The same goes for a link that wants your data filled in. Answering an open chat or a text message does not ask. In a task that runs while you are away it is not sent, and the answer says so: name the address in the task and it goes through.
 - **Codes, passwords and keys stay on your phone.** When Ezer meets a one-time code, a password or an API key in a message, a notification or on a screen, the AI model gets a stand-in like "[code 1]". Ezer can still type it: the real code goes into the field on the phone, and you see the real one in the answer. A message with a code in it asks you first, unless you asked for the code yourself. What you write into the chat goes to the model as you wrote it. A code that can only be seen in a picture is not found.
 - **Your fingerprint for what is private.** Showing an API key, exporting a backup with keys, opening environment variables and turning on Autonomous ask for your fingerprint, face or PIN. After a new fingerprint is added the PIN is needed once. These pages do not show in screenshots. Stopping a task never asks. This locks the pages, it is not what encrypts the keys: those are always encrypted on the phone. Without a screen lock Ezer explains how to set one and lets you in.
@@ -144,10 +146,22 @@ Open the call record to review, edit, save and copy the draft. It stays encrypte
 - Remembers facts, preferences and ways of doing things that you state explicitly (listed under About you, Preferences and Ways of doing things on the Memory page). You can view and edit them, and delete any you don't want one by one. It only learns from what you yourself say, and never stores passwords, verification codes, card numbers and the like. Memory is stored encrypted on the phone.
 - Ezer also keeps a short summary of each job it did, and looks them up itself when you say "do it like last time"; these aren't listed on the Memory page.
 
+## On the home screen
+
+- The Ezer widget has a field to ask, a button to talk, the task that is running and your first saved task. Make it larger or smaller to see more or less.
+- Hold the app icon for a new chat, to talk, and for your last chats.
+- One tap never starts a task: a saved task is written into the input box, and you send it.
+- Titles of your chats are left out, because others can see your home screen. Turn them on under Settings › App › Language and appearance.
+
+## With a keyboard
+
+On a tablet, in desktop mode or with any keyboard connected: Ctrl+N new chat, Ctrl+K search, Ctrl+Enter send, Ctrl+. stop the task, Ctrl+, settings. Keys for writing, copying and pasting stay as they are.
+
 ## Appearance
 
+- **A wake-up phrase**, any English words you like ("Hey Ezer", "Okay Jarvis"), under Settings › Floating capsule › Wake-up phrase. It is off until you turn it on, works on the phone alone, and needs Ezer to be the default digital assistant. You choose when it listens: while Ezer is open, while charging, or always. Try the words three times on that page.
 - **Its name is yours to choose.** On the first page, or in Settings › Assistant › Name and personality, you can call the assistant anything up to 24 characters, emoji included. The chat, the capsule, notifications, calls and voice then use that name. The label under the app icon stays Ezer, because Android does not let an app rename itself. Names that could pass for the phone, such as "Android", are not taken.
-- Settings › App › Language & appearance lets you follow the system or always use light or dark, change the accent color and pick a background image from your photos. You can also replace the Logo with your own picture: the floating capsule and the logo inside the app change, the home-screen icon does not.
+- Settings › App › Language & appearance lets you follow the system or always use light or dark, change the accent color (on Android 12 and newer also to the one of your wallpaper) and pick a background image from your photos. You can also replace the Logo with your own picture: the floating capsule and the logo inside the app change, the home-screen icon does not.
 
 ## Use it from Telegram, Discord or Slack
 
@@ -172,6 +186,7 @@ Open the call record to review, edit, save and copy the draft. It stays encrypte
 
 - In a chat, tap "⋯" at the top right, or long-press a conversation in the side panel, and choose "Export conversation". Tick the messages you want and choose Markdown, JSON, HTML or PDF (PDF opens Android's print screen; choose "Save as PDF" there).
 - Choose whether to include tool steps, attachments, screenshots, times and model names. Secrets are always hidden, and you can also turn on "Also hide phone numbers, emails and paths". With attachments or screenshots the export is a zip. You can preview before exporting and save the file wherever you choose.
+- **All chats at once:** Settings › Backup › "Export all chats" writes one ZIP with a folder for each chat, as Markdown, HTML or JSON. A chat that cannot be read is left out and counted. Cancel deletes the half file. This is for reading; to move to another phone use a backup.
 
 ## Faster and steadier on familiar apps and websites
 
@@ -184,6 +199,7 @@ The apps and websites that already have usage knowledge are listed in the collap
 - A skill is Ezer's write-up of how to do a kind of job. Under Settings › Assistant › Skills you can view, enable or pause, edit the full text, share (as text or zip), restore the previous version and delete; skills that came from a source can check for updates.
 - Ezer turns jobs it finished into new skills that go straight into My skills on trial: one that gets a job done becomes regular, one that keeps failing is turned off; switch it off or delete it if you don't want it. A way of working you ask Ezer to write down is saved as a skill too.
 - Ezer also keeps its own notes on how each app works and the tap routes that got jobs done, so it gets faster and steadier next time. It records, uses and retires these itself; they don't appear in Settings.
+- **Skills that repair themselves:** when a skill still leads to the goal but some of its steps no longer work, for example because the app changed, Ezer suggests a change. Under "Suggested changes" you see every old and new line and choose "Use the change" or "Keep the old one". Nothing is replaced without you, a suggestion you declined does not come back, and "Restore previous version" undoes it. Ezer never changes when the skill is used or when it has to stop and ask you, and it learns only from what it did, not from what it read.
 - The last two rows under My skills: "Teach Ezer" opens the same teaching page as the sidebar: do it once on your phone and Ezer learns it as a skill; "Import a skill": paste a GitHub link (owner/repo works too), a link to a SKILL.md or zip file, or the full text of a skill, or pick a local file or folder; it goes straight to trial.
 
 ## Plugins and environment variables
@@ -199,7 +215,12 @@ The apps and websites that already have usage knowledge are listed in the collap
 ## Everything is traceable
 
 - Answers list their sources (pages read, screenshots), and every task has a step-by-step record you can review.
+- The report of a task says what it did: what was sent and to whom, what was changed or deleted, what you refused and what failed. It comes from the record, not from the words of the model. A saved memory or a planned task can be undone right there. A sent message cannot, so it offers nothing.
+- **Reply from the notification:** the notification of a finished task has "Reply". What you type goes into the same chat as the next message. On a locked phone Android asks you to unlock first. If the chat was deleted, it says "Not sent" and shows your text.
 - Each task ends with a one-line summary: total time, model round trips, tokens used, and time to first feedback. "Token usage" in Settings breaks usage down by day, provider and model.
+- **Tasks by week:** the same page shows for the last eight weeks how many tasks were done, failed or stopped by you, how long they took and the tokens. It says from which day on it counts.
+- **Compare models:** under Settings › Models, each of your models gets eight small exercises, such as pressing the right switch, ignoring orders hidden in a text, or asking which of two people you mean. You see beforehand about how many tokens it uses. The screens are made up, so no app, chat or file is touched. The result shows the points, the time, the tokens and what went wrong. A model that cannot be reached gets no points taken off; it says why.
+- **Limit for one task**: under Settings › Models › Token usage you choose how many tokens one task may use. A task that reaches it stops and says so; "go on" continues with the same amount again. Helpers, backup models and retries count, and calls without numbers from the provider are guessed. It can end a little above, by one answer. The page also shows how much your last tasks needed.
 
 ## Linux sandbox
 
@@ -217,6 +238,8 @@ Computer AI tools can use **CLI + Skill or MCP** to hand Ezer tasks, check progr
 
 - **CLI + Skill** suits computer agents that support Skills and can run commands. The Skill includes its own CLI script, so you do not need a separate global CLI installation or MCP configuration. For terminal or script use alone, install just the CLI. See the [computer CLI / Skill guide](computer-install.md) for installation, updates and removal.
 - **MCP** offers a quick USB connection (ADB forwarding with token authentication) direct Wi-Fi / private-network access, which must be enabled separately on the phone, and access from outside through Tailscale (no server needed) or a self-hosted gateway; see the [computer access guide](mcp.md). Confirmations such as payments still have to be handled on the phone.
+
+**Continue on computer:** started something on the phone and want to go on at your desk? Open the chat's menu, tap **Continue on computer** and say the sentence to the AI app on your computer that is connected to Ezer. Ezer stops, the AI gets the whole chat, and when it is done it hands the chat back with a note of what it did. Writing in the chat on the phone takes it back at any time, so the two never work against each other.
 
 ### Let an AI agent on your computer install Ezer
 

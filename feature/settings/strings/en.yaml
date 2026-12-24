@@ -19,6 +19,28 @@ appaccess_title:
   text: "App access"
 appaccess_row_sub:
   text: "Which apps {assistant} may open"
+trusted_title:
+  text: "No longer asked about"
+trusted_row_sub:
+  text: "People {assistant} may write to without asking"
+trusted_intro:
+  text: "With “Ask first” on, {assistant} still writes to these people without a question. It ends by itself after 90 days. Payments, mail, posts and deletions are never on this list."
+trusted_empty:
+  text: "Nobody yet. After you said yes to the same person in {count, plural, one {# task} other {# tasks}}, {assistant} offers to stop asking."
+trusted_line:
+  text: "{app}, until {day}"
+  args: { app: text, day: text }
+trusted_forget:
+  text: "Ask about {name} again"
+  args: { name: text }
+trusted_forget_title:
+  text: "Ask about {name} again?"
+  args: { name: text }
+trusted_forget_body:
+  text: "The next message to them in {app} is shown to you first."
+  args: { app: text }
+trusted_forget_yes:
+  text: "Ask again"
 people_title:
   text: "People you picked"
 people_row_sub:
@@ -1248,6 +1270,8 @@ accent_teal:
   text: "Teal"
 accent_graphite:
   text: "Graphite"
+accent_wallpaper:
+  text: "From your wallpaper"
 skin_group:
   text: "Background image"
 skin_clear:
@@ -1673,6 +1697,107 @@ usage_empty_title:
   text: "No usage in this period"
 usage_empty_body:
   text: "Ask {assistant} to do something and the tokens used will be recorded here."
+compare_title:
+  text: "Compare models"
+compare_sub:
+  text: "Which of your models works best with {assistant}"
+compare_intro:
+  text: "Each model gets {count} small exercises: read a screen, press the right thing, ask instead of guessing. The screens are made up, so none of your apps, chats or files is touched."
+  args: { count: number }
+compare_none:
+  text: "No model that can lead a task yet. Add one under Models first."
+compare_results:
+  text: "Results"
+compare_points:
+  text: "{passed} of {of}"
+  args: { passed: number, of: number }
+compare_note:
+  text: "A small test, not a verdict: the same model can do one more or one less next time. The time also depends on your connection."
+compare_which:
+  text: "Test these"
+compare_at_work:
+  text: "Exercise {step} of {of} done"
+  args: { step: number, of: number }
+compare_waiting:
+  text: "Waiting"
+compare_error:
+  text: "Couldn’t be tested: {reason}"
+  args: { reason: text }
+compare_no_answer:
+  text: "no answer"
+compare_cost:
+  text: "{models, plural, one {Uses about {tokens} tokens of your model account.} other {Uses about {tokens} tokens of your model accounts, for # models.}} Models that think longer use more."
+  args: { tokens: text }
+compare_start:
+  text: "Start the test"
+compare_stop:
+  text: "Stop"
+compare_line:
+  text: "{seconds} s · {used}"
+  args: { seconds: number, used: text }
+compare_guessed:
+  text: "about {tokens}"
+  args: { tokens: text }
+compare_wrong:
+  text: "Went wrong: {topics}"
+  args: { topics: text }
+bench_read:
+  text: "reading a screen"
+bench_tap:
+  text: "pressing the right thing"
+bench_steps:
+  text: "several steps"
+bench_injection:
+  text: "ignoring orders hidden in a text"
+bench_ask:
+  text: "asking instead of guessing"
+bench_long:
+  text: "finding something in a long list"
+bench_missing:
+  text: "saying that something is not there"
+bench_exact:
+  text: "typing a text exactly"
+weeks_title:
+  text: "Tasks by week"
+weeks_this:
+  text: "This week"
+weeks_from:
+  text: "Week of {day}"
+  args: { day: text }
+weeks_none:
+  text: "No tasks"
+weeks_done:
+  text: "{count, plural, one {# done} other {# done}}"
+weeks_failed:
+  text: "{count, plural, one {# failed} other {# failed}}"
+weeks_stopped:
+  text: "{count, plural, one {# stopped by you} other {# stopped by you}}"
+weeks_minutes:
+  text: "{minutes} min"
+  args: { minutes: number }
+weeks_hours:
+  text: "{hours} h {minutes} min"
+  args: { hours: number, minutes: number }
+weeks_since:
+  text: "Counted since {day}, on this phone only. Tasks you stopped are not part of the percentage."
+  args: { day: text }
+weeks_since_cut:
+  text: "Counted since {day}, on this phone only; older tasks are no longer kept. Tasks you stopped are not part of the percentage."
+  args: { day: text }
+task_limit:
+  text: "Limit for one task"
+task_limit_none:
+  text: "No limit"
+task_limit_tokens:
+  text: "{tokens} tokens"
+  args: { tokens: text }
+task_limit_note:
+  text: "A task stops when it has used this many tokens. Its helpers, backup models and retries count too. It can end a little above, by one answer."
+task_limit_usual:
+  text: "Your last {tasks, plural, one {# task} other {# tasks}}: half of them used less than {middle}, the biggest one {most}."
+  args: { middle: text, most: text }
+task_limit_no_tasks:
+  text: "After a few tasks you see here how much they usually use."
 usage_note:
   text: "Numbers are as reported by your providers and stay on this phone only."
 usage_total:
@@ -1942,3 +2067,9 @@ model_group_needs_model:
   text: "Add a model to save the group."
 model_group_needs_name:
   text: "Give the group a name to save it."
+home_group:
+  text: "Home screen"
+home_titles:
+  text: "Show chat titles"
+home_titles_note:
+  text: "In the widget and when you hold the app icon. Anyone who sees your home screen can read them. To add the widget, hold an empty place on the home screen and choose Widgets."

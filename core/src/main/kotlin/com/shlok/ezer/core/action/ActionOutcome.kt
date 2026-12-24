@@ -45,6 +45,7 @@ fun ActionOutcome.execution(): ToolExecution = when (this) {
 internal object Refusals {
     const val PERSON = "person_unclear"
     const val OUTSIDE = "outside_target"
+    const val PREVIEW = "preview_only"
     /** Marks a step held back only because the owner wants to be asked first. It has nothing to do with money. */
     const val ASK_FIRST = "ask_first"
 
@@ -77,6 +78,11 @@ internal object Refusals {
             notRun(code, message) { hit?.let { put("action", it.action.name); put("matched", it.matched) } }
         }
         RefusalStyle.Code -> notRun(code, code)
+    }
+
+    fun preview(): JsonObject = buildJsonObject {
+        put("ok", false); put("error", PREVIEW); put("message", Feedback["preview"])
+        put("executed", false); put("recoverable", true); put("counts_as_failure", false)
     }
 
     

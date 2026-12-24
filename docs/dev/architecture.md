@@ -125,7 +125,7 @@ Repository root:
 | `calls/` | AI call capability: `PhoneCallsCapability`, `phone_call_*` tools and the call port (§19) |
 | `proactive/` | Proactive notification learning: filtering, judging, summarizing, topics and contacts (§21) |
 | `trigger/` | Scheduled and condition triggers (§10) |
-| `remote/`, `mcp/` | `remote/`: the local service, gate, relay client, task service and HTTP interface for computer connections, plus protocol-independent phone tools (`PhoneTools`); `mcp/`: only the MCP JSON-RPC adaptation (`McpRpc`, `McpEndpoint`) and the three external tools (`McpDeskTools`, with messages handed to the chat's front desk through `remote/ExternalDesk`), depending on `remote/` and never the reverse |
+| `remote/`, `mcp/` | `remote/`: the local service, gate, relay client, task service and HTTP interface for computer connections, plus protocol-independent phone tools (`PhoneTools`); `mcp/`: only the MCP JSON-RPC adaptation (`McpRpc`, `McpEndpoint`) and the four external tools (`McpDeskTools`, with messages handed to the chat's front desk through `remote/ExternalDesk`), depending on `remote/` and never the reverse |
 | `search/`, `net/` | Web search providers; HTTP, proxies, local addresses and rate limiting |
 | `export/` | Chat export: Markdown and JSON backends, redaction and zip packaging with attachments (`ExportPackage`); warning copy and time formats in documents are in `ExportLabels`, shared by backends |
 | `prompt/` | Prompt loading and persona |
@@ -763,6 +763,8 @@ Each run writes a record (`data/record/RunRecordStore.kt`, one instance made in 
 Event types are in `core/run/record/RunEvent.kt` (model replies and usage, tool results, observations, activities, confirmations, takeovers, sources, compaction, outcome decisions and so on); before writing, `Redactor` masks password field input and strings that look like secrets.
 "View process" in the UI opens the timeline (`feature/task/task/ui/RunTimelineScreen.kt`): the top shows goal, criteria, outcome and duration, with details like model call counts under "More details", followed by vertical step lines (`components/StepLine.kt`) listing each step, and tapping a step with a picture shows the screen at that moment.
 While a task runs, the chat page shows "Run process" under the steps: the ID is taken by the chat the card belongs to (`TaskCenterState.run(chat).runId`, the same source as `endedRunIds` at the end, not the ID in the service's external display); the top of the page shows the outcome as "In progress", rereads the record every second as steps grow, without auto-scrolling to the bottom; it stops once there is an end record or the task is gone (`alive` in `RunTimelineViewModel`, for cases like a killed process with an unfinished record).
+
+`core/run/record/Receipt.kt` turns the record into what a task did (`ReceiptCard` in the report). A step that went outside counts as done only with its result: allowed but without one is "not sure". `ReceiptUndo` covers only what can really be taken back.
 
 "Export this record" in "View process" (`task/task/RunRecordZip.kt`): first takes a snapshot with `RunRecordStore.copyTo` (never reading a half-written directory even while the task runs), then redacts it into `run.jsonl` the same way computers pull run records (`RunRecordExport`), zipping it with Ezer's own logs (`logs/`) and crash records (`crash/`, redacted the diagnostics way), and hands it to the system share sheet (the same exit as sharing task reports); screenshots are not included.
 

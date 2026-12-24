@@ -37,10 +37,22 @@ Once chosen as the assistant, the system's "Default voice recognition" becomes E
 
 At the bottom of the floating capsule settings page is a "Set as default digital assistant" group. It shows whether Ezer currently is the assistant (`RoleManager.isRoleHeld(ROLE_ASSISTANT)`, rechecked when returning to the page). Tapping it opens the system "Assist and voice input" page, or "Default apps" if that does not exist, or the settings home otherwise. Regular apps cannot request this role themselves; when the built-in helper (shell) is connected and the role is not yet set, an extra row "Set up with the built-in helper" runs `cmd role add-role-holder android.app.role.ASSISTANT <package>`, with the same effect as the user choosing it in system settings.
 
+## The wake-up phrase
+
+Off by default. The row is below "Default digital assistant", because Android lets only the assistant start a microphone service from the background.
+
+- **Settings** (`WakePrefs`): the words, and when to listen (while the app is open, while charging, always). Without words of their own the phrase is "Hey" and the name of the assistant. The two settings are separate.
+- **Rules** (`WakeRules` in `core/src/main/kotlin/com/shlok/ezer/core/voice`): the one place that decides. It pauses while the phone is locked, in calls, while anything else records, while Ezer reads something aloud, in the battery saver (unless charging) and when the phone is warm.
+- **Listening** (`WakeEar`): a small sherpa-onnx keyword model (GigaSpeech, 3.3M parameters, about 5 MB, in `voice/src/main/assets/wake/`). `WakePhrase` cuts any English words into the pieces that model knows, so a new phrase needs no training. `SoundGate` keeps the model asleep in a quiet room.
+- **Your voice** (`WakeEar.learn`): the same model writes down what it hears when the user says the phrase three times ("hey as her" for "Hey Ezer"), and Ezer listens for that too. Only those letters are saved, no sound. `WakePhrase.taught` refuses coughs and other words.
+- **Privacy**: sound stays in memory for about a second and is never written down or sent before the phrase is heard. Android shows the microphone dot the whole time.
+- **After the phrase**: the panel opens and listens. The screen is shown but not attached, and the words stay readable for 2.5 seconds before they are sent, because a phrase can be heard by mistake. Touching the text or closing the panel stops it.
+- **Restart**: `EzerVoiceInteractionService.onReady` starts it again after a restart of the phone. If the system refuses, the settings row says that it is not listening.
+
 ## Not done
 
 - Content an app actively hands to the assistant (URLs, structured data) is not used.
-- Not shown on the lock screen; no hotword wake-up.
+- Not shown on the lock screen.
 - The manifest's `voice-interaction-service` has no attribute to separately switch "screen structure / screenshot" on or off; whether they are provided depends on how it was called up and on system settings.
 
 ## Verification

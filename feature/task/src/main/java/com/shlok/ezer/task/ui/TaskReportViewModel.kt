@@ -1,7 +1,10 @@
 package com.shlok.ezer.task.ui
 
 import com.shlok.ezer.core.run.record.PlaybackMark
+import com.shlok.ezer.core.assembly.knownTools
+import com.shlok.ezer.core.run.record.Receipt
 import com.shlok.ezer.core.run.record.RunEvent
+import com.shlok.ezer.core.tool.ToolIndex
 import com.shlok.ezer.record.RunRecordStore
 import com.shlok.ezer.core.model.takeWhole
 import java.io.File
@@ -32,9 +35,10 @@ data class TaskReport(
     val header: TimelineHeader, val answer: String, val playback: List<PlaybackStep>,
     val frames: List<ReplayFrame> = emptyList(), val pages: List<ReportPage> = emptyList(),
     val stages: List<PlaybackStage> = emptyList(), val missingFrames: Int = 0,
+    val receipt: Receipt = Receipt(emptyList(), emptyList()),
 )
 
-class TaskReportViewModel(private val store: RunRecordStore, val runId: String) {
+class TaskReportViewModel(private val store: RunRecordStore, val runId: String, private val tools: () -> ToolIndex = ::knownTools) {
     fun load(): TaskReport? {
         val timeline = RunTimelineViewModel(store, runId).load() as? TimelineUi.Ready ?: return null
         val events = store.events(runId)
@@ -47,7 +51,8 @@ class TaskReportViewModel(private val store: RunRecordStore, val runId: String) 
         val available = all.filter { screen(it.frame.screenshotId)?.length()?.let { n -> n > 0 } == true }
         val pages = keyPages(events, answer, steps, available)
         val frames = available
-        return TaskReport(timeline.header, answer, steps, frames, pages, stages(steps, frames, pages), all.size - available.size)
+        return TaskReport(timeline.header, answer, steps, frames, pages, stages(steps, frames, pages), all.size - available.size,
+            Receipt.of(events, tools()))
     }
 
     fun screen(id: Int): File? = store.screen(runId, id)

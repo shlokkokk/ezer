@@ -1,5 +1,7 @@
 package com.shlok.ezer.task
 
+import com.shlok.ezer.core.action.ApprovalSettings
+import com.shlok.ezer.core.action.TaskApproval
 import android.os.IBinder
 import android.util.DisplayMetrics
 import com.shlok.ezer.contracts.BrowserLoanAccess
@@ -34,12 +36,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 
 internal class RunAssembly(
+    tokenLimit: Long?,
     val traces: DetailedTraces,
     val side: CoroutineScope,
 ) {
     val resources = ResourceScope()
     val traceTicket = traces.ticket()
-    val tally = RunUsageTally(cost = RunCost())
+    val tally = RunUsageTally(cost = RunCost(), limit = tokenLimit)
     var connection: com.shlok.ezer.cap.phone.shell.ShellBinding? = null
     var watcher: DeviceStateWatcher? = null
     var mute: AudioMute? = null
@@ -53,6 +56,12 @@ internal class RunAssembly(
     var mcpEvents: AutoCloseable? = null
     var liveFeed: AutoCloseable? = null
     var accessGuard: com.shlok.ezer.core.screen.uistate.AppAccessScreenPort? = null
+
+    private var approvals: ApprovalSettings? = null
+
+    /** One for the task and its helpers, taken once: what the mode was at the start counts for all of them. */
+    fun approvals(run: TaskRun): ApprovalSettings =
+        approvals ?: TaskApproval { com.shlok.ezer.chat.approvalMode(run.service, run.conversationId) }.also { approvals = it }
 
     suspend fun previewAllowed(): Boolean {
         val guard = accessGuard ?: return false

@@ -58,8 +58,11 @@ uses-permission	com.shlok.ezer.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 uses-permission	moe.shizuku.manager.permission.API_V23
 permission	com.shlok.ezer.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 activity	androidx.activity.ComponentActivity	exported=true
+activity	androidx.glance.appwidget.action.ActionTrampolineActivity	exported=false
+activity	androidx.glance.appwidget.action.InvisibleActionTrampolineActivity	exported=false
 activity	com.google.android.gms.common.api.GoogleApiActivity	exported=false
 activity	com.shlok.ezer.assist.EzerAssistActivity	exported=true filters=[a=android.intent.action.ASSIST c=android.intent.category.DEFAULT | a=android.intent.action.VOICE_COMMAND c=android.intent.category.DEFAULT]
+activity	com.shlok.ezer.home.HomeVoiceActivity	exported=false
 activity	com.shlok.ezer.miniapp.MiniAppActivity	exported=false
 activity	com.shlok.ezer.miniapp.MiniAppImportActivity	exported=true filters=[a=android.intent.action.SEND c=android.intent.category.DEFAULT m=application/octet-stream,application/zip | a=android.intent.action.VIEW c=android.intent.category.DEFAULT s=content h=* m=application/octet-stream,application/zip p=.*\\..*\\..*\\.ezerapp,.*\\..*\\.ezerapp,.*\\.ezerapp]
 activity	com.shlok.ezer.self.SelfNotificationActivity	exported=false
@@ -71,7 +74,7 @@ activity	com.shlok.ezer.ui.terminal.TerminalActivity	exported=false
 activity	com.shlok.ezer.ui.viewer.FileViewerActivity	exported=false
 activity	com.shlok.ezer.web.WebTakeoverActivity	exported=false
 activity-alias	com.shlok.ezer.HealthPermissionsRationale	exported=true perm=android.permission.START_VIEW_PERMISSION_USAGE filters=[a=android.intent.action.VIEW_PERMISSION_USAGE c=android.intent.category.HEALTH_PERMISSIONS]
-provider	androidx.startup.InitializationProvider	exported=false auth=com.shlok.ezer.androidx-startup meta=[androidx.emoji2.text.EmojiCompatInitializer=androidx.startup,androidx.lifecycle.ProcessLifecycleInitializer=androidx.startup,androidx.profileinstaller.ProfileInstallerInitializer=androidx.startup]
+provider	androidx.startup.InitializationProvider	exported=false auth=com.shlok.ezer.androidx-startup meta=[androidx.emoji2.text.EmojiCompatInitializer=androidx.startup,androidx.lifecycle.ProcessLifecycleInitializer=androidx.startup,androidx.profileinstaller.ProfileInstallerInitializer=androidx.startup,androidx.work.WorkManagerInitializer=androidx.startup]
 provider	com.google.mlkit.common.internal.MlKitInitProvider	exported=false auth=com.shlok.ezer.mlkitinitprovider
 provider	com.shlok.ezer.about.UpdateFilesProvider	exported=false auth=com.shlok.ezer.updatefiles meta=[android.support.FILE_PROVIDER_PATHS=@xml/update_files]
 provider	com.shlok.ezer.chat.AttachFilesProvider	exported=false auth=com.shlok.ezer.attachfiles meta=[android.support.FILE_PROVIDER_PATHS=@xml/attach_files]
@@ -81,15 +84,33 @@ provider	com.shlok.ezer.shell.HelperHandoffProvider	exported=true perm=android.p
 provider	com.shlok.ezer.ui.ReportFilesProvider	exported=false auth=com.shlok.ezer.reportfiles meta=[android.support.FILE_PROVIDER_PATHS=@xml/report_files]
 provider	com.shlok.ezer.web.WebFilesProvider	exported=false auth=com.shlok.ezer.webfiles meta=[android.support.FILE_PROVIDER_PATHS=@xml/web_files]
 provider	rikka.shizuku.ShizukuProvider	exported=true perm=android.permission.INTERACT_ACROSS_USERS_FULL auth=com.shlok.ezer.shizuku
+receiver	androidx.glance.appwidget.MyPackageReplacedReceiver	exported=false filters=[a=android.intent.action.MY_PACKAGE_REPLACED]
+receiver	androidx.glance.appwidget.UnmanagedSessionReceiver	exported=false
+receiver	androidx.glance.appwidget.action.ActionCallbackBroadcastReceiver	exported=false
 receiver	androidx.profileinstaller.ProfileInstallReceiver	exported=true perm=android.permission.DUMP filters=[a=androidx.profileinstaller.action.BENCHMARK_OPERATION | a=androidx.profileinstaller.action.INSTALL_PROFILE | a=androidx.profileinstaller.action.SAVE_PROFILE | a=androidx.profileinstaller.action.SKIP_FILE]
+receiver	androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy	exported=false filters=[a=android.intent.action.ACTION_POWER_CONNECTED,android.intent.action.ACTION_POWER_DISCONNECTED]
+receiver	androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy	exported=false filters=[a=android.intent.action.BATTERY_LOW,android.intent.action.BATTERY_OKAY]
+receiver	androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy	exported=false filters=[a=android.net.conn.CONNECTIVITY_CHANGE]
+receiver	androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy	exported=false filters=[a=android.intent.action.DEVICE_STORAGE_LOW,android.intent.action.DEVICE_STORAGE_OK]
+receiver	androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver	exported=false filters=[a=androidx.work.impl.background.systemalarm.UpdateProxies]
+receiver	androidx.work.impl.background.systemalarm.RescheduleReceiver	exported=false filters=[a=android.intent.action.BOOT_COMPLETED,android.intent.action.TIMEZONE_CHANGED,android.intent.action.TIME_SET]
+receiver	androidx.work.impl.diagnostics.DiagnosticsReceiver	exported=true perm=android.permission.DUMP filters=[a=androidx.work.diagnostics.REQUEST_DIAGNOSTICS]
+receiver	androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver	exported=false
 receiver	com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver	exported=false
 receiver	com.shlok.ezer.calls.CallNotificationAction	exported=false
 receiver	com.shlok.ezer.calls.OwnerReplyReceiver	exported=false
+receiver	com.shlok.ezer.home.HomeWidgetReceiver	exported=true meta=[android.appwidget.provider=@xml/home_widget] filters=[a=android.appwidget.action.APPWIDGET_UPDATE]
 receiver	com.shlok.ezer.setup.BootRestoreReceiver	exported=true filters=[a=android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,android.intent.action.BOOT_COMPLETED,android.intent.action.MY_PACKAGE_REPLACED,android.intent.action.TIMEZONE_CHANGED,android.intent.action.TIME_SET]
 receiver	com.shlok.ezer.setup.PairingCodeReceiver	exported=false
 receiver	com.shlok.ezer.task.LatePeopleReceiver	exported=false
 receiver	com.shlok.ezer.task.TriggerAlarmReceiver	exported=false
 receiver	com.shlok.ezer.teach.TeachReceiver	exported=false
+service	androidx.core.widget.RemoteViewsCompatService	exported=<unset> perm=android.permission.BIND_REMOTEVIEWS
+service	androidx.glance.appwidget.GlanceRemoteViewsService	exported=true perm=android.permission.BIND_REMOTEVIEWS
+service	androidx.room.MultiInstanceInvalidationService	exported=false
+service	androidx.work.impl.background.systemalarm.SystemAlarmService	exported=false
+service	androidx.work.impl.background.systemjob.SystemJobService	exported=true perm=android.permission.BIND_JOB_SERVICE
+service	androidx.work.impl.foreground.SystemForegroundService	exported=false
 service	com.google.android.datatransport.runtime.backends.TransportBackendDiscovery	exported=false meta=[backend:com.google.android.datatransport.cct.CctBackendFactory=cct]
 service	com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService	exported=false perm=android.permission.BIND_JOB_SERVICE
 service	com.google.mlkit.common.internal.MlKitComponentDiscoveryService	exported=false meta=[com.google.firebase.components:com.google.mlkit.common.internal.CommonComponentRegistrar=com.google.firebase.components.ComponentRegistrar,com.google.firebase.components:com.google.mlkit.vision.common.internal.VisionCommonRegistrar=com.google.firebase.components.ComponentRegistrar,com.google.firebase.components:com.google.mlkit.vision.text.internal.TextRegistrar=com.google.firebase.components.ComponentRegistrar]
@@ -111,3 +132,4 @@ service	com.shlok.ezer.slack.SlackService	exported=false fgs=specialUse
 service	com.shlok.ezer.task.TaskService	exported=false fgs=specialUse
 service	com.shlok.ezer.telegram.TelegramService	exported=false fgs=specialUse
 service	com.shlok.ezer.voicecall.VoiceCallService	exported=false fgs=microphone
+service	com.shlok.ezer.wake.WakeService	exported=false fgs=microphone

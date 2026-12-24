@@ -104,6 +104,7 @@ internal fun MoreModelsSection(ui: ModelSetupUi, actions: ModelSetupActions) {
                 RowChevron()
             }
         }
+        actions.openCompare?.let { ListRow(EzerIcons.Chart, S.settings.compareTitle, S.settings.compareSub, onClick = it, modifier = Modifier.testTag("models-compare")) { RowChevron() } }
     }
 }
 

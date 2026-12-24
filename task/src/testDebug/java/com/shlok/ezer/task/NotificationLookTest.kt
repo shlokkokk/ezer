@@ -57,4 +57,16 @@ class NotificationLookTest {
         assertEquals("Your code is 4711", sent.extras.getString(Notification.EXTRA_TEXT))
         assertFalse("4711" in sent.publicVersion.text())
     }
+
+    /** Android 14 refuses an open intent that anybody could fill in, and a locked phone must not start tasks. */
+    @Test
+    fun aResultCanBeAnswered() {
+        TaskService.notifyDelivery(context, Delivery.Result("r", "chat", "Done"), resultId = 7)
+        val reply = shadowOf(context.getSystemService(NotificationManager::class.java)).allNotifications.single().actions.single()
+        assertEquals(1, reply.remoteInputs.size)
+        assertEquals(true, reply.isAuthenticationRequired)
+        val intent = shadowOf(reply.actionIntent).savedIntent
+        assertEquals(TaskService::class.java.name, intent.component?.className)
+        assertEquals("chat", intent.getStringExtra(TaskService.EXTRA_CONVERSATION))
+    }
 }

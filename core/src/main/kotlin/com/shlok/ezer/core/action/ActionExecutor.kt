@@ -161,6 +161,7 @@ class ActionExecutor(
         when (d) {
             is Decision.Required -> return blocked(call, args, origin, before, d.hit, null, followUp, d.byMode)
             is Decision.Mismatch -> return blocked(call, args, origin, before, d.hit, d.reason, followUp, d.byMode)
+            is Decision.Preview -> return previewed(call, args, origin, before, d, followUp)
             is Decision.Denied -> return approvalUnavailable(call, args, origin, before, d.hit, followUp, d.byMode)
             Decision.Unresolved -> return refuse("target_unresolved", origin, before)
             Decision.OwnApp -> return ownApp(call, args, origin, before, followUp)
@@ -348,6 +349,19 @@ class ActionExecutor(
     private fun refuse(code: String, origin: Origin, before: List<GuardVerdict>) =
         ActionOutcome.Refused(code, Refusals.content(code, origin.policy.refusals, before, null, null), before)
 
+    private fun previewed(
+        call: Part.ToolCall, args: JsonObject, origin: Origin, before: List<GuardVerdict>, d: Decision.Preview, followUp: FollowUp,
+    ): ActionOutcome {
+        recorder.previewed(call.name, d.would)
+        val content = Refusals.preview()
+        if (origin.policy.recordsRefusal) {
+            followUp.refused(content)
+            recorder.result(origin.step, call.name, tools.verb(call.name), content, tools.portRecord(call.name, args), null, null, 0, origin.policy.source, call.id)
+        }
+        return ActionOutcome.Refused(Refusals.PREVIEW, content, before, d.hit)
+    }
+
+    
     private fun approvalUnavailable(
         call: Part.ToolCall, args: JsonObject, origin: Origin, before: List<GuardVerdict>, hit: Irreversible, followUp: FollowUp,
         byMode: Boolean,

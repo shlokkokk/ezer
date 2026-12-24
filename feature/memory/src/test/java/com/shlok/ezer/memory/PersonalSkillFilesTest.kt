@@ -45,6 +45,18 @@ class PersonalSkillFilesTest {
         assertTrue(runCatching { f.put(skill("../evil")) }.isFailure)
     }
 
+    @Test fun whatWasDeclinedIsRemembered() {
+        val f = files()
+        f.putPending("repair-a-1", skill("a", replaces = "a"))
+        assertFalse(f.rejected("repair-a-1"))
+        f.reject("repair-a-1")
+        assertTrue(files().rejected("repair-a-1"))
+        assertFalse(files().rejected("repair-a-2"))
+        f.putPending("repair-a-2", skill("a", replaces = "a"))
+        f.approve("repair-a-2")
+        assertFalse(files().rejected("repair-a-2"))
+    }
+
     @Test fun approveMovesDraftAndAppliesEdit() {
         val f = files()
         f.putPending("d1", skill("draft-one"))

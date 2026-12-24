@@ -72,6 +72,10 @@ internal fun SkillsSection(
     val scope = rememberCoroutineScope()
     fun toggle(id: String) { viewing = if (viewing == id) null else id }
 
+    if (ui.changes.isNotEmpty()) {
+        GroupLabel(S.memory.skillChanges)
+        ui.changes.forEach { change -> SkillChangeCard(change, onUse = { vm.acceptChange(change.id) }, onKeep = { vm.declineChange(change.id) }) }
+    }
     GroupLabel(S.memory.skillsMine)
     GroupCard {
         if (ui.installed.isEmpty()) EmptyNote(S.memory.skillsEmpty)

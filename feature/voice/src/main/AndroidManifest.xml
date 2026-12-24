@@ -50,6 +50,11 @@
         </service>
 
         <service
+            android:name="com.shlok.ezer.wake.WakeService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <service
             android:name="com.shlok.ezer.voicecall.VoiceCallService"
             android:exported="false"
             android:foregroundServiceType="microphone" />

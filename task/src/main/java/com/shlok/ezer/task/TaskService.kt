@@ -148,6 +148,7 @@ class TaskService : Service() {
         when (intent?.action) {
             ACTION_START -> begin(intent.getStringExtra(EXTRA_GOAL).orEmpty(), intent.getStringExtra(EXTRA_CONVERSATION),
                 messageId = intent.getStringExtra(EXTRA_MESSAGE_ID), brief = intent.getStringExtra(EXTRA_BRIEF))
+            ReplyToResult.ACTION -> ReplyToResult.take(this, intent)?.let { begin(com.shlok.ezer.core.miniapp.PageValues.plain(it.text), it.threadId) }
             ACTION_ENQUEUE_FOLLOWUP -> {
                 val thread = intent.getStringExtra(EXTRA_CONVERSATION)
                 val text = intent.getStringExtra(EXTRA_GOAL).orEmpty()
@@ -303,6 +304,7 @@ class TaskService : Service() {
                     .setContentText(delivery.text)
                     .setStyle(Notification.BigTextStyle().bigText(delivery.text))
                     .setContentIntent(openApp(context, delivery.threadId))
+                    .addAction(ReplyToResult.action(context, delivery.threadId, resultId))
                     .privateWhenLocked(context, CHANNEL_RESULT, S.taskEngine.lockedResult)
                     .setAutoCancel(true)
                     .build())
@@ -326,7 +328,7 @@ class TaskService : Service() {
         const val ACTION_START_MCP = "com.shlok.ezer.task.START_MCP"
         const val ACTION_START_CHANNEL = "com.shlok.ezer.task.START_CHANNEL"
         /** Sent with `startForegroundService`. */
-        private val SHOWN_STARTS = setOf(ACTION_START, ACTION_START_TRIGGER, ACTION_START_MCP, ACTION_START_CHANNEL)
+        private val SHOWN_STARTS = setOf(ACTION_START, ReplyToResult.ACTION, ACTION_START_TRIGGER, ACTION_START_MCP, ACTION_START_CHANNEL)
         const val ACTION_CANCEL_MCP = "com.shlok.ezer.task.CANCEL_MCP"
         const val ACTION_CANCEL = "com.shlok.ezer.task.CANCEL"
         internal const val ACTION_STOP_CHANNEL_THREAD = "com.shlok.ezer.task.STOP_CHANNEL_THREAD"

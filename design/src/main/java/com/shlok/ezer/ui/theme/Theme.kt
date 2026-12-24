@@ -118,8 +118,14 @@ fun EzerTheme(
     content: @Composable () -> Unit,
 ) {
     val imageHue = skin.accentHue
-    val colors = remember(dark, accent, imageHue) { colorsOf(dark, accent, imageHue) }
-    val onBlack = remember(accent, imageHue) { colorsOf(dark = true, accent, imageHue) }
+    if (accent == ThemeAccent.Wallpaper) {
+        val context = androidx.compose.ui.platform.LocalContext.current
+        val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+        remember(context, configuration) { WallpaperAccent.read(context) }
+    }
+    val wallpaper = if (accent == ThemeAccent.Wallpaper) WallpaperAccent.tone(dark) else null
+    val colors = remember(dark, accent, imageHue, wallpaper) { colorsOf(dark, accent, imageHue) }
+    val onBlack = remember(accent, imageHue, wallpaper) { colorsOf(dark = true, accent, imageHue) }
     val materialColors = remember(colors) { scheme(colors) }
     val layoutDirection = if (androidx.compose.ui.platform.LocalConfiguration.current.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
         LayoutDirection.Rtl

@@ -41,6 +41,12 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
@@ -243,21 +249,27 @@ internal fun Composer(
                             if (vh != null) VoicePlaceholder(ChatCopy.voicePlaceholder(mode))
                             else Text(ChatCopy.placeholder(mode, hasHistory), style = EzerType.Body, color = c.ink3, maxLines = 1)
                         }
+                        fun sendIfReady() {
+                            val ready = if (editing != null) EditableMessageParts.canSave(editing.originalGoal, text)
+                            else AttachTray.canSend(text, attachments, importing)
+                            if (ready) onSend()
+                        }
                         BasicTextField(
                             shownValue,
                             { v -> fieldValue = v; if (v.text != text) onText(v.text) },
                             Modifier.fillMaxWidth().testTag("composer-field").nameWhenEmpty(text, ChatCopy.placeholder(mode, hasHistory)).focusRequester(field)
+                                .onPreviewKeyEvent { e ->
+                                    val send = e.isCtrlPressed && (e.key == Key.Enter || e.key == Key.NumPadEnter)
+                                    if (send && e.type == KeyEventType.KeyDown) sendIfReady()
+                                    send
+                                }
                                 .alpha(if (converting) 0f else 1f)
                                 .onFocusChanged { fieldFocused = it.isFocused; onFieldFocusChanged(it.isFocused) },
                             textStyle = EzerType.Body.copy(color = c.ink, textDirection = TextDirection.Content),
                             cursorBrush = SolidColor(c.accent),
                             maxLines = 5,
                             keyboardOptions = if (sendFromIme) KeyboardOptions(imeAction = ImeAction.Send) else KeyboardOptions.Default,
-                            keyboardActions = if (sendFromIme) KeyboardActions(onSend = {
-                                val ready = if (editing != null) EditableMessageParts.canSave(editing.originalGoal, text)
-                                else AttachTray.canSend(text, attachments, importing)
-                                if (ready) onSend()
-                            }) else KeyboardActions.Default,
+                            keyboardActions = if (sendFromIme) KeyboardActions(onSend = { sendIfReady() }) else KeyboardActions.Default,
                         )
                         if (converting) VoiceConverting(Modifier.align(Alignment.CenterStart))
                         if (voiceGesture && vh != null) {

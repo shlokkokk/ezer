@@ -31,19 +31,29 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import java.io.BufferedOutputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.time.Instant
+import java.time.ZoneId
 import java.util.Locale
 import java.util.UUID
+import java.util.zip.ZipOutputStream
 
 data class ExportOutcome(
     val warnings: List<ExportWarning>,
     val entryCount: Int,
     val bytes: Long,
 )
+
+/** One chat of [ExportRuntime.exportAll]. [open] reads it when its turn comes, not all of them at once. */
+class ChatToExport(val id: String, val title: String, val updatedAt: Long, val open: suspend () -> Pair<ExportSource, ExportAssetReader>)
+
+data class AllExported(val chats: Int, val skipped: Int)
+
+class NoRoom : IOException("no room left on the phone")
 
 class ExportRuntime(private val context: Context) {
     private val processor = ExportProcessor(
@@ -77,6 +87,13 @@ class ExportRuntime(private val context: Context) {
             onProgress(ExportProgress(ExportPhase.Delivering, 0, 0, done))
         }
     }
+
+    /** Writes straight into [destination], so a phone with little space needs room for one chat at a time only. */
+    suspend fun exportAll(chats: List<ChatToExport>, formatId: String, destination: Uri, onProgress: (Int) -> Unit): AllExported =
+        withContext(Dispatchers.IO) {
+            val output = context.contentResolver.openOutputStream(destination, "wt") ?: throw IOException("cannot open destination")
+            output.use { processor.exportAll(chats, formatId, it, onProgress) }
+        }
 
     suspend fun preview(
         source: ConversationExportSource,
@@ -147,6 +164,59 @@ internal class ExportProcessor(
         } finally {
             staging.deleteRecursively()
             temp.delete()
+        }
+    }
+
+    /**
+     * One ZIP with a folder for each chat. A chat that cannot be read is left out and counted, it does not end the others. An [output]
+     * that cannot be written, or a full phone, ends it.
+     */
+    suspend fun exportAll(chats: List<ChatToExport>, formatId: String, output: OutputStream, onProgress: (Int) -> Unit = {}): AllExported =
+        withContext(Dispatchers.IO) {
+            if (formatId !in backends) throw IOException("unknown format: $formatId")
+            val used = mutableSetOf<String>()
+            var skipped = 0
+            ZipOutputStream(BufferedOutputStream(output)).use { zip ->
+                chats.forEachIndexed { index, chat ->
+                    currentCoroutineContext().ensureActive()
+                    onProgress(index)
+                    val staging = File(cacheDir, "exports/staging/${UUID.randomUUID()}")
+                    try {
+                        val staged = try {
+                            staging.mkdirs()
+                            if (staging.usableSpace < ROOM_LEFT) throw NoRoom()
+                            val source = chat.open()
+                            stage(source.first, source.second, chat.title, ExportSelection(chat.id), ExportContent(includeTimestamps = true), formatId, staging, true) {}
+                            true
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: NoRoom) {
+                            throw e
+                        } catch (e: Exception) {
+                            if (staging.usableSpace < ROOM_LEFT) throw NoRoom()
+                            false
+                        }
+                        if (staged) ExportPackage.addTo(zip, staging, folderName(chat, used)) else skipped++
+                    } finally {
+                        staging.deleteRecursively()
+                    }
+                }
+                onProgress(chats.size)
+                // A ZIP without any entry cannot be opened everywhere.
+                if (skipped == chats.size) throw IOException("nothing to export")
+            }
+            AllExported(chats.size - skipped, skipped)
+        }
+
+    /** The day in front, so the folders are in order. Two names that differ only in case would be one folder on some computers. */
+    private fun folderName(chat: ChatToExport, used: MutableSet<String>): String {
+        val name = Instant.ofEpochMilli(chat.updatedAt).atZone(ZoneId.systemDefault()).toLocalDate().toString() + " " +
+            ExportNames.folder(com.shlok.ezer.core.export.ExportRedactor.apply(chat.title, com.shlok.ezer.core.export.RedactionLevel.Secrets), "chat")
+        var n = 1
+        while (true) {
+            val candidate = if (n == 1) name else "$name ($n)"
+            if (used.add(candidate.lowercase(Locale.ROOT))) return candidate
+            n++
         }
     }
 
@@ -327,6 +397,7 @@ internal class ExportProcessor(
     private companion object {
         const val MAX_ASSET_BYTES = 50L shl 20
         const val MAX_TOTAL_ASSETS = 200L shl 20
+        const val ROOM_LEFT = 50L shl 20
         const val MAX_PREVIEW_CHARS = 200_000
 
         fun defaultBackends(labels: com.shlok.ezer.core.export.ExportLabels): Map<String, ExportBackend> = mapOf(

@@ -19,6 +19,15 @@ object ExportNames {
     }
 
     
+    /** A folder that every computer can unpack: Windows takes none of these signs, and no dot or space at the end. */
+    fun folder(name: String, fallback: String): String =
+        safeFileName(name.replace(NOT_IN_FOLDERS, " ").replace(SPACES, " "), fallback).codePoints().limit(FOLDER_MAX)
+            .collect(::StringBuilder, StringBuilder::appendCodePoint, StringBuilder::append).toString().trimEnd(' ', '.').ifEmpty { fallback }
+
+    private val NOT_IN_FOLDERS = Regex("[:*?\"<>|]")
+    private val SPACES = Regex("\\s+")
+    private const val FOLDER_MAX = 60L
+
     fun fit(name: String): String = fit(name, "")
 
     private fun fit(name: String, suffix: String): String {

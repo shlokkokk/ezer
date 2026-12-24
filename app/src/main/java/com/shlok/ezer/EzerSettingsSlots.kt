@@ -106,7 +106,7 @@ internal fun rememberEzerSettingsSlots(
                     ) onFix(Fix.OpenAccessibility)
                 },
                 onBack = onSlotBack,
-                assistantRole = { AssistantRoleRow() },
+                assistantRole = { AssistantRoleRow(); com.shlok.ezer.wake.WakeRow() },
                 idleOpacity = idleOpacity,
                 onIdleOpacity = { prefs.setCapsuleIdleOpacity(it); idleOpacity = it },
                 cardScale = cardScale,
@@ -226,7 +226,7 @@ internal fun rememberEzerSettingsSlots(
             DeviceDirectoriesScreen(DeviceDirectoryStore.get(context), remember { PhoneServices.of(context).hub }, onBack = onSlotBack)
         },
         backup = { onSlotBack ->
-            BackupScreen(onBack = onSlotBack, clearWebData = {
+            BackupScreen(onBack = onSlotBack, exportAll = { com.shlok.ezer.export.ExportAllSection() }, clearWebData = {
                 UserBrowser.of(context).clearBrowsingData(history = false, siteData = true, cache = true)
             })
         },

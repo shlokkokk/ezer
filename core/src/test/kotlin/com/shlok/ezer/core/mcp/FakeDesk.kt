@@ -21,6 +21,19 @@ class FakeDesk : ExternalDesk {
         return ExternalDesk.Reply(conversation, "", "cur2")
     }
 
+    val taken = mutableListOf<List<Any?>>()
+    val givenBack = mutableListOf<List<Any?>>()
+
+    override suspend fun takeOver(caller: ExternalDesk.Caller, conversation: String?, waitMs: Long): ExternalDesk.Reply {
+        taken += listOf(caller.label, conversation)
+        return ExternalDesk.Reply("c1", "Ezer: I found three.", "cur3", note = "yours")
+    }
+
+    override suspend fun giveBack(caller: ExternalDesk.Caller, conversation: String, done: String, waitMs: Long): ExternalDesk.Reply {
+        givenBack += listOf(caller.label, conversation, done)
+        return ExternalDesk.Reply("c1", "Ezer: Good.", "cur4")
+    }
+
     override fun list(caller: ExternalDesk.Caller) = listOf(
         ExternalDesk.Line("c1", "Compare robot vacuums", "Claude", 1L, "- task_id t1 · Compare · running"),
         ExternalDesk.Line("c2", "Morning alarm", null, 2L, null),

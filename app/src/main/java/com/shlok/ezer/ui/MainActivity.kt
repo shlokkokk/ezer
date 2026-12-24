@@ -69,6 +69,8 @@ class MainActivity : ComponentActivity() {
     private var requestedCallStandby by mutableStateOf(false)
     private var openTeach by mutableStateOf(false)
     private var openCapsuleSettings by mutableStateOf(false)
+    private var requestedNewChat by mutableStateOf(false)
+    private var keyShortcut by mutableStateOf<KeyShortcut?>(null)
     private var requestedSharedDraft by mutableStateOf<SharedDraftRequest?>(null)
     private var shareJob: Job? = null
     private var shareSerial = 0L
@@ -115,6 +117,7 @@ class MainActivity : ComponentActivity() {
             !requestedCallStandby &&
             !openTeach &&
             !openCapsuleSettings &&
+            !requestedNewChat &&
             requestedSharedDraft == null &&
             !isShareIntent(intent)
         val firstStart = coldMainLaunch && FirstStart.take(this)
@@ -154,6 +157,9 @@ class MainActivity : ComponentActivity() {
                                     onCallStandbyOpened = { requestedCallStandby = false },
                                     openCapsuleSettings = openCapsuleSettings,
                                     onCapsuleSettingsOpened = { openCapsuleSettings = false },
+                                    keyShortcut = keyShortcut, onKeyShortcutDone = { keyShortcut = null },
+                                    requestedNewChat = requestedNewChat,
+                                    onNewChatOpened = { requestedNewChat = false },
                                 )
                             }
                             EzerNoticeHost()
@@ -179,7 +185,7 @@ class MainActivity : ComponentActivity() {
         }
         shareJob?.cancel()
         val request = MainRequest.of(intent)
-        if (request.conversation != null || request.teach) {
+        if (request.conversation != null || request.teach || request.newChat) {
             com.shlok.ezer.chat.ui.ChatViewModel.of(this).cancelPendingSharedDraft()
         }
         openPages(request)
@@ -193,12 +199,23 @@ class MainActivity : ComponentActivity() {
         takeDraftText(request)
     }
 
+    override fun onKeyShortcut(keyCode: Int, event: android.view.KeyEvent): Boolean {
+        keyShortcut = KeyShortcut.of(event) ?: return super.onKeyShortcut(keyCode, event)
+        return true
+    }
+
+    override fun onProvideKeyboardShortcuts(data: MutableList<android.view.KeyboardShortcutGroup>, menu: android.view.Menu?, deviceId: Int) {
+        super.onProvideKeyboardShortcuts(data, menu, deviceId)
+        data += KeyShortcut.group()
+    }
+
     private fun openPages(request: MainRequest) {
         requestedConversation = request.conversation
         requestedCalls = request.calls
         requestedCallHistoryId = request.callHistoryId
         if (request.callStandby) requestedCallStandby = true
         if (request.capsuleSettings) openCapsuleSettings = true
+        if (request.newChat) requestedNewChat = true
         if (request.teach) {
             openTeach = true
             com.shlok.ezer.teach.TeachRuntime.of(application).prefill(request.teachGoal)

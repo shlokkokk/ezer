@@ -38,3 +38,26 @@ a11y_service_description:
   note: "Shown by Android on the page where this permission is given"
   android: a11y_service_description
   critical: true
+home_ask:
+  text: "Ask {name}"
+  args: { name: text }
+home_voice:
+  text: "Talk"
+home_idle:
+  text: "Nothing is running"
+home_working:
+  text: "Working on it"
+home_needs_you:
+  text: "Waiting for you"
+home_more:
+  text: "{count} more"
+  args: { count: number }
+home_chat_gone:
+  text: "This chat was deleted"
+home_widget_description:
+  text: "Ask something, see what is running, and keep one saved task at hand"
+  android: home_widget_description
+key_stop:
+  text: "Stop the task"
+key_send:
+  text: "Send"

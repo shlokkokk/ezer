@@ -56,6 +56,15 @@ class AppearancePrefs(private val prefs: SharedPreferences) {
             .commit()
     }
 
+    /** Titles of chats on the home screen, where others can read them too. */
+    fun homeTitles(): Boolean = prefs.getBoolean(HOME_TITLES, false)
+
+    fun homeTitlesChanges(): Flow<Boolean> = prefs.changesFlow(setOf(HOME_TITLES), ::homeTitles)
+
+    fun setHomeTitles(on: Boolean) {
+        prefs.edit().putBoolean(HOME_TITLES, on).apply()
+    }
+
     /** Short vibrations when a switch flips or something is moved. Android's own setting still comes first. */
     fun touchFeedback(): Boolean = prefs.getBoolean(TOUCH_FEEDBACK, true)
 
@@ -84,6 +93,7 @@ class AppearancePrefs(private val prefs: SharedPreferences) {
         private const val SKIN_ACCENT_FOLLOW = "skin_accent_follow"
         private const val SKIN_HUE = "skin_hue"
         private const val TOUCH_FEEDBACK = "touch_feedback"
+        private const val HOME_TITLES = "home_titles"
         private const val LOGO_VERSION = "logo_version"
         private val SKIN_KEYS = setOf(SKIN_VERSION, SKIN_SCRIM, SKIN_BLUR, SKIN_FOCUS, SKIN_ACCENT_FOLLOW, SKIN_HUE)
 

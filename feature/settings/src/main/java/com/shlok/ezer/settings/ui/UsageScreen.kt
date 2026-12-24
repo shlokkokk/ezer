@@ -239,6 +239,8 @@ fun UsageScreen(ledger: UsageLedger, store: ProviderStore, onBack: () -> Unit) {
         onPickCustom = { picking = true },
         onSelect = { selected = it },
         onBack = onBack,
+        limit = { TaskLimitCard() },
+        weeks = { TaskWeeksSection() },
     )
 
     if (picking) {
@@ -265,9 +267,12 @@ fun UsageContent(
     onPickCustom: () -> Unit,
     onSelect: (String?) -> Unit,
     onBack: () -> Unit,
+    limit: @Composable () -> Unit = {},
+    weeks: @Composable () -> Unit = {},
 ) {
     val c = EzerTheme.colors
     PageScaffold(UsageCopy.TITLE, onBack) {
+        limit()
         SegmentedControl(
             UsagePreset.entries.map { it.label }, preset.ordinal, { onPreset(UsagePreset.entries[it]) },
             tags = UsagePreset.entries.map { "usage-range-${it.name}" },
@@ -282,6 +287,7 @@ fun UsageContent(
         }
         if (report.providers.isEmpty()) {
             EmptyCard()
+            weeks()
             return@PageScaffold
         }
         val pick = selected?.takeIf { report.provider(it) != null }
@@ -331,6 +337,7 @@ fun UsageContent(
             FooterNote(UsageCopy.missing(report.totals.callsWithoutUsage), Modifier.testTag("usage-missing"))
         }
         FooterNote(UsageCopy.NOTE)
+        weeks()
     }
 }
 

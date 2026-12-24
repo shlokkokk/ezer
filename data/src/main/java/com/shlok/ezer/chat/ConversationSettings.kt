@@ -8,4 +8,6 @@ data class ConversationSettings(
     val effort: String? = null,
     /** Null follows the setting for everything. */
     val approval: ApprovalMode? = null,
+    /** What [approval] was before the chat became a preview, to go back to. */
+    val beforePreview: ApprovalMode? = null,
 )

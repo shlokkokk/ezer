@@ -57,7 +57,7 @@ import com.shlok.ezer.strings.tools
  * [BackupRestoredDialog] from the moment an import succeeds until the app is closed.
  */
 @Composable
-fun BackupScreen(onBack: () -> Unit, clearWebData: suspend () -> Unit) {
+fun BackupScreen(onBack: () -> Unit, exportAll: @Composable () -> Unit = {}, clearWebData: suspend () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val vm = remember(context.applicationContext, scope) {
@@ -121,6 +121,9 @@ fun BackupScreen(onBack: () -> Unit, clearWebData: suspend () -> Unit) {
                 }
             }
         }
+
+        Spacer(Modifier.height(12.dp))
+        exportAll()
 
         Spacer(Modifier.height(12.dp))
         StorageSection(clearWebData)

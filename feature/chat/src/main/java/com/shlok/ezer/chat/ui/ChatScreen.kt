@@ -207,6 +207,7 @@ fun ChatScreen(
     var retryFailures by remember { mutableStateOf<Pair<String, String>?>(null) }
     var voiceHolding by remember { mutableStateOf(false) }
     var editRequest by remember { mutableIntStateOf(0) }
+    LaunchedEffect(vm) { vm.writeNow.collect { if (it) { editRequest++; vm.writeNow.value = false } } }
     var composerHeight by rememberSaveable { mutableIntStateOf(0) }
     var composerFocused by remember { mutableStateOf(false) }
     var topHeight by rememberSaveable { mutableIntStateOf(0) }
@@ -413,6 +414,8 @@ fun ChatScreen(
                         )
                         if (setupRow == i) item("ps$i") { PhoneSetupLine(openPhoneSetup) }
                     }
+                    previewRow(ui, vm, check)
+                    trustRow(ui)
                     callMarkRows(calls.tail, highlightKey, reduceMotion)
                     deskNeedRows(ui.deskTasks.filter { it.taskId !in desk.carded }, highlightKey, reduceMotion, vm::answerDeskTask, vm::cancelDeskTask, vm)
                     if (setupRow == -1) item("phone-setup") { PhoneSetupLine(openPhoneSetup) }
@@ -448,6 +451,7 @@ fun ChatScreen(
             onTasks = { showTasks = true },
             onCallSettings = openCallSettings,
             onExport = { showExport = true },
+            onComputer = vm.offerToComputer(ui),
         )
 
         Composer(
@@ -498,7 +502,7 @@ fun ChatScreen(
             editRequest = editRequest,
             deskHidden = deskHidden,
             onTaskOpen = { if (!jumpToTask(it)) openDeskTask(it) },
-            notice = { ModelSwitchNotice(switches, ui) },
+            notice = { ModelSwitchNotice(switches, ui); ComputerNotice(vm, ui) },
         )
 
         val composerBottomDp = with(density) { composerHeight.toDp() }

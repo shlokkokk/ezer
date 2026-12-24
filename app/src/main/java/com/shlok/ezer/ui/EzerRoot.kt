@@ -140,6 +140,9 @@ internal fun EzerRoot(
     onCallStandbyOpened: () -> Unit = {},
     openCapsuleSettings: Boolean = false,
     onCapsuleSettingsOpened: () -> Unit = {},
+    keyShortcut: KeyShortcut? = null, onKeyShortcutDone: () -> Unit = {},
+    requestedNewChat: Boolean = false,
+    onNewChatOpened: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val nav = rememberNavStack(AppRoute.Chat)
@@ -219,6 +222,14 @@ internal fun EzerRoot(
             app.chat.openRequestedOrTell(context, requestedConversation)
             nav.reset()
             onConversationOpened()
+        }
+    }
+    KeyShortcutEffect(keyShortcut, settingUp = onboarding != null, nav, app.chat, onKeyShortcutDone)
+    LaunchedEffect(requestedNewChat) {
+        if (requestedNewChat) {
+            app.chat.newChatToWriteIn()
+            nav.reset()
+            onNewChatOpened()
         }
     }
     LaunchedEffect(requestedCalls, requestedCallHistoryId) {
@@ -579,7 +590,7 @@ internal fun EzerRoot(
         is AppRoute.Report -> {
             val id = route.runId
             TaskReportScreen(remember(id) { TaskReportViewModel(app.runRecords, id) }, back,
-                onReplay = { nav.push(AppRoute.Playback(id, it)) }, onTimeline = { nav.bringToTop(AppRoute.Run(id)) })
+                onReplay = { nav.push(AppRoute.Playback(id, it)) }, onTimeline = { nav.bringToTop(AppRoute.Run(id)) }, undo = remember { com.shlok.ezer.EzerReceiptUndo(context) })
         }
         is AppRoute.Playback ->
             TaskPlaybackScreen(remember(route.runId) { TaskReportViewModel(app.runRecords, route.runId) }, route.screenshotId, back)

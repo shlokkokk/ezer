@@ -1,4 +1,5 @@
 activity	com.shlok.ezer.assist.EzerAssistActivity
+activity	com.shlok.ezer.home.HomeVoiceActivity
 activity	com.shlok.ezer.miniapp.MiniAppActivity
 activity	com.shlok.ezer.miniapp.MiniAppImportActivity
 activity	com.shlok.ezer.self.SelfNotificationActivity
@@ -19,6 +20,7 @@ provider	com.shlok.ezer.web.WebFilesProvider
 provider	rikka.shizuku.ShizukuProvider
 receiver	com.shlok.ezer.calls.CallNotificationAction
 receiver	com.shlok.ezer.calls.OwnerReplyReceiver
+receiver	com.shlok.ezer.home.HomeWidgetReceiver
 receiver	com.shlok.ezer.setup.BootRestoreReceiver
 receiver	com.shlok.ezer.setup.PairingCodeReceiver
 receiver	com.shlok.ezer.task.LatePeopleReceiver
@@ -42,3 +44,4 @@ service	com.shlok.ezer.slack.SlackService
 service	com.shlok.ezer.task.TaskService
 service	com.shlok.ezer.telegram.TelegramService
 service	com.shlok.ezer.voicecall.VoiceCallService
+service	com.shlok.ezer.wake.WakeService

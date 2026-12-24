@@ -52,6 +52,9 @@ interface PersonalSkills {
     
     fun approve(id: String, editedMarkdown: String? = null): PersonalSkill?
     fun reject(id: String)
+
+    /** True when the user said no to exactly this suggestion before. */
+    fun rejected(id: String): Boolean = false
     fun revisions(name: String): List<SkillRevision> = emptyList()
     fun restore(revision: String): Boolean = false
 

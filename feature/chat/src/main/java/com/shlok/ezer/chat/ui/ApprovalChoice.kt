@@ -34,6 +34,7 @@ import com.shlok.ezer.ui.components.EzerSheet
 import com.shlok.ezer.ui.components.RadioRow
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.flow.update
 
@@ -54,7 +55,17 @@ internal fun ChatViewModel.refreshApproval() {
 fun ChatViewModel.chooseApproval(mode: ApprovalMode?) {
     val prefs = approvals ?: return
     if (mode == ApprovalMode.Autonomous) prefs.agree()
-    updateSettings { it.copy(approval = mode) }
+    updateSettings { old ->
+        val before = if (mode != ApprovalMode.Preview) null else if (old.approval == ApprovalMode.Preview) old.beforePreview else old.approval
+        old.copy(approval = mode, beforePreview = before)
+    }
+}
+
+/** The chat goes back to how it asked before the preview, and the task is sent once more, for real. */
+fun ChatViewModel.doPreviewedNow(check: Prerequisites.Check): Boolean {
+    val before = chatSettings(ui.value.conversationId)?.beforePreview
+    chooseApproval(before)
+    return send(S.chat.previewDoItText, check).also { sent -> if (!sent) chooseApproval(ApprovalMode.Preview) }
 }
 
 @Composable
@@ -86,7 +97,7 @@ internal fun ApprovalSheet(ui: ApprovalUi, onPick: (ApprovalMode?) -> Unit, onDi
             Text(S.chat.approvalSheetNote, Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 4.dp), style = EzerType.Caption, color = c.ink3)
             fun pick(mode: ApprovalMode?) { onPick(mode); onDismiss() }
             RadioRow(S.chat.modelChipFollow, ui.own == null, { pick(null) }, subtitle = ApprovalCopy.name(ui.general), first = true)
-            ApprovalRows(ui.own, { pick(it) }, first = false)
+            ApprovalRows(ui.own, { pick(it) }, first = false, preview = true)
         }
     }
 }

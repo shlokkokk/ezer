@@ -1,0 +1,45 @@
+package com.shlok.ezer.core.voice
+
+/** When Ezer may listen for its name. Saved by name. */
+enum class WakeWhen { Off, AppOpen, Charging, Always }
+
+/** Everything that decides about listening at one moment. */
+data class WakeSituation(
+    val choice: WakeWhen,
+    val micAllowed: Boolean,
+    val isAssistant: Boolean,
+    val phraseUsable: Boolean,
+    val appOpen: Boolean = false,
+    val charging: Boolean = false,
+    val locked: Boolean = false,
+    val batterySaver: Boolean = false,
+    val hot: Boolean = false,
+    /** A call, a recording, a video app or Ezer's own dictation. */
+    val micInUse: Boolean = false,
+    val inCall: Boolean = false,
+    /** Ezer reads something aloud, which could be its own name. */
+    val ezerSpeaks: Boolean = false,
+)
+
+/** Listening, or the one reason that matters most to the user. */
+enum class WakeState { Listening, Off, NoMic, NotAssistant, NoPhrase, Locked, WaitsForApp, WaitsForCharger, BatterySaver, Hot, MicInUse, EzerSpeaks }
+
+object WakeRules {
+    fun state(s: WakeSituation): WakeState = when {
+        s.choice == WakeWhen.Off -> WakeState.Off
+        !s.micAllowed -> WakeState.NoMic
+        !s.isAssistant -> WakeState.NotAssistant
+        !s.phraseUsable -> WakeState.NoPhrase
+        s.micInUse || s.inCall -> WakeState.MicInUse
+        s.ezerSpeaks -> WakeState.EzerSpeaks
+        s.locked -> WakeState.Locked
+        s.choice == WakeWhen.AppOpen && !s.appOpen -> WakeState.WaitsForApp
+        s.choice == WakeWhen.Charging && !s.charging -> WakeState.WaitsForCharger
+        s.hot -> WakeState.Hot
+        s.batterySaver && !s.charging -> WakeState.BatterySaver
+        else -> WakeState.Listening
+    }
+
+    /** Off, or nothing the phone does by itself can change it: then no service has to wait. */
+    fun gone(state: WakeState): Boolean = state in setOf(WakeState.Off, WakeState.NoMic, WakeState.NotAssistant, WakeState.NoPhrase)
+}

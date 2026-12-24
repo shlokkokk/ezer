@@ -72,4 +72,5 @@ fun accentLabel(accent: ThemeAccent): String = (when (accent) {
         ThemeAccent.Pink -> S.settings.accentPink
         ThemeAccent.Teal -> S.settings.accentTeal
         ThemeAccent.Graphite -> S.settings.accentGraphite
+        ThemeAccent.Wallpaper -> S.settings.accentWallpaper
     })

@@ -8,6 +8,7 @@ import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.prompt.PersonaPrompt
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.run.RunProvenance
+import com.shlok.ezer.core.run.record.RunEvent
 import java.util.Locale
 
 object SystemPrompt {
@@ -74,10 +75,11 @@ object SystemPrompt {
     fun inGroup(base: String, owner: Boolean, member: String): String = "$base\n\n" +
         if (owner) Prompts.system("group_owner") else Prompts.fill(Prompts.system("group_member"), mapOf("member" to member))
 
-    fun asksFirst(mode: ApprovalMode, run: RunProvenance): Boolean = run.ownerTask && mode == ApprovalMode.Ask
+    fun asksFirst(mode: ApprovalMode, run: RunProvenance): Boolean = run.ownerTask && ApprovalPolicy.modeOf(mode, run) == ApprovalMode.Ask
 
     /** What [mode] changes for the model. Nothing in [ApprovalMode.Balanced], and nothing for tasks a mode does not concern. */
     fun modeSections(mode: ApprovalMode, run: RunProvenance): List<String> = when {
+        ApprovalPolicy.modeOf(mode, run) == ApprovalMode.Preview -> listOf(read("mode-preview"))
         asksFirst(mode, run) -> listOf(read("mode-ask"))
         run.ownerTask && mode == ApprovalMode.Autonomous && ApprovalPolicy.byUser(run) -> listOf(read("mode-autonomous"))
         else -> emptyList()
@@ -106,3 +108,11 @@ internal fun AgentLoop.systemPrompt(offered: List<ToolSpec>, all: Boolean = fals
     SystemPrompt.assemble(basePrompt, tools.promptSections(offered, all) + SystemPrompt.modeSections(approvals.mode(), provenance))
 
 internal val AgentLoop.asksForLists: Boolean get() = confirmations != null && SystemPrompt.asksFirst(approvals.mode(), provenance)
+
+/** The whole task is a preview: nothing of it stays or leaves the phone, so nothing is learned from it either. */
+val AgentLoop.previewOnly: Boolean get() = approvals.previews && ApprovalPolicy.modeOf(ApprovalMode.Preview, provenance) == ApprovalMode.Preview
+
+internal fun AgentLoop.noteStart() {
+    personaLabel?.let { emit(RunEvent.State(now(), "persona", it)) }
+    if (previewOnly) emit(RunEvent.State(now(), RunEvent.State.PREVIEW, ""))
+}

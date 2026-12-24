@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.model.usage
 
+import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.Usage
 import com.shlok.ezer.core.run.record.RunEvent
 import java.util.concurrent.atomic.AtomicInteger
@@ -7,7 +8,13 @@ import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
 
-class RunUsageTally(val cost: RunCost? = null) : AbstractCoroutineContextElement(Key) {
+/**
+ * What one task used, with its helpers, backup models and retries.
+ *
+ * [limit] is what its owner allows. It is looked at before each call, because nobody knows before how long an answer gets: a task
+ * can end a little above it, by one call.
+ */
+class RunUsageTally(val cost: RunCost? = null, val limit: Long? = null) : AbstractCoroutineContextElement(Key) {
     companion object Key : CoroutineContext.Key<RunUsageTally>
 
     private val logicalCalls = AtomicInteger()
@@ -17,6 +24,18 @@ class RunUsageTally(val cost: RunCost? = null) : AbstractCoroutineContextElement
     private val input = AtomicLong()
     private val output = AtomicLong()
     private val cached = AtomicLong()
+    private val guessed = AtomicLong()
+
+    /** Reported tokens, and a guess for calls whose provider does not report any. */
+    val spent: Long get() = input.get() + output.get() + guessed.get()
+
+    fun check() {
+        val most = limit ?: return
+        if (spent >= most) throw ModelError.TaskLimitReached(most, spent)
+    }
+
+    /** For a call that was paid but came without numbers. */
+    fun guess(tokens: Int) { guessed.addAndGet(tokens.coerceAtLeast(0).toLong()) }
 
     
     fun add(usage: Usage?, httpAttempts: Int) {

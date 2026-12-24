@@ -2,7 +2,7 @@ package com.shlok.ezer.settings.ui
 
 import androidx.compose.runtime.saveable.listSaver
 
-enum class SettingsPage { Home, Advanced, AppAccess, PhoneOps, MessagingChannels, Telegram, Discord, Slack, AppPace, Capsule, CapsuleEntries, Language, Recommendations, Sandbox, Plugins, EnvVars, SelfCheck, ComputerAccess, McpServers, Root, Developer, DeviceDirectories, RunStats, Proactive, ProactiveDiag, Backup, WebSearch, Permissions, Assistant, VoiceCalls, Connections, Safety, App, People }
+enum class SettingsPage { Home, Advanced, AppAccess, PhoneOps, MessagingChannels, Telegram, Discord, Slack, AppPace, Capsule, CapsuleEntries, Language, Recommendations, Sandbox, Plugins, EnvVars, SelfCheck, ComputerAccess, McpServers, Root, Developer, DeviceDirectories, RunStats, Proactive, ProactiveDiag, Backup, WebSearch, Permissions, Assistant, VoiceCalls, Connections, Safety, App, People, Trusted }
 
 internal fun SettingsPage.parent(): SettingsPage = when (this) {
     SettingsPage.Home -> SettingsPage.Home
@@ -10,7 +10,7 @@ internal fun SettingsPage.parent(): SettingsPage = when (this) {
     SettingsPage.Connections, SettingsPage.Safety, SettingsPage.App, SettingsPage.WebSearch -> SettingsPage.Home
     SettingsPage.Recommendations, SettingsPage.Proactive -> SettingsPage.Assistant
     SettingsPage.MessagingChannels, SettingsPage.ComputerAccess, SettingsPage.McpServers -> SettingsPage.Connections
-    SettingsPage.Permissions, SettingsPage.AppAccess, SettingsPage.People -> SettingsPage.Safety
+    SettingsPage.Permissions, SettingsPage.AppAccess, SettingsPage.People, SettingsPage.Trusted -> SettingsPage.Safety
     SettingsPage.EnvVars -> SettingsPage.Plugins
     // Advanced has no page of its own any more. The name stays, because it may be saved.
     SettingsPage.Language, SettingsPage.Backup, SettingsPage.Advanced, SettingsPage.Sandbox, SettingsPage.Plugins,

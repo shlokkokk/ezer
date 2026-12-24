@@ -42,12 +42,16 @@ import kotlinx.coroutines.launch
  * `Stores.kt` and `Services.kt`.
  */
 @HiltAndroidApp
-class EzerApp : Application(), AppOwners {
+class EzerApp : Application(), AppOwners, com.shlok.ezer.home.HomeFaceOwner {
     override val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /** Both work before [onCreate] too: content providers start earlier. */
     override val stores: AppStores by lazy { EntryPoints.get(this, AppStores::class.java) }
     override val services: AppServices by lazy { EntryPoints.get(this, AppServices::class.java).also { it.self().app = this } }
+
+    /** The widget and the shortcuts of the app icon. */
+    internal val homeScreen by lazy { com.shlok.ezer.home.HomeScreen(this, taskState, conversations, recommendedTasks) }
+    override val homeFace get() = homeScreen.face
 
     override fun ensureTaskChannels() = TaskService.ensureChannels(this)
 
@@ -119,6 +123,8 @@ class EzerApp : Application(), AppOwners {
             this, conversations, desks, deskTurns,
             buildTextDeskBrain = { id, choice, via -> textDeskBrain(this, { desks.background(it) }, id, choice, via) },
             uploads = uploads,
+            handovers = handovers,
+            work = ChatWorkNow(this),
         )
 
     override fun resumeSkippedAutoStart() {

@@ -20,6 +20,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.Role
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shlok.ezer.core.general.text.FoldedText
 import com.shlok.ezer.ui.components.SegmentedControl
 import com.shlok.ezer.ui.components.keepsKeyboard
@@ -68,6 +70,8 @@ internal fun DrawerSearchField(
     val focus = LocalFocusManager.current
     val requester = remember { FocusRequester() }
     val source = interactionSource ?: remember { MutableInteractionSource() }
+    val now by SearchNow.step.collectAsStateWithLifecycle()
+    LaunchedEffect(now) { if (now == SearchNow.Step.Write && runCatching { requester.requestFocus() }.isSuccess) SearchNow.done() }
     Row(
         modifier
             .height(DrawerBottomHeight)

@@ -406,6 +406,16 @@ connect_auth_none:
   text: "No sign-in required"
 connect_auth_stdio:
   text: "Runs on this device"
+connect_address:
+  text: "Address"
+connect_program:
+  text: "Program on this phone"
+connect_sign_in:
+  text: "Sign-in"
+connect_may:
+  text: "{assistant} can use every tool this service offers, in your name. You see the list after connecting. A tool that changes something asks first, depending on how you set “Ask first”. You can turn the service off or remove it at any time."
+connect_may_here:
+  text: "The program runs inside {assistant}’s Linux sandbox, not in your other apps. You see its tools after connecting. A tool that changes something asks first, depending on how you set “Ask first”. You can turn it off or remove it at any time."
 connect_authorize:
   text: "Sign in and connect"
 connect_connect:

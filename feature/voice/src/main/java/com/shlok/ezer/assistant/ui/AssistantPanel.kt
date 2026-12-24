@@ -33,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -71,6 +72,7 @@ internal fun AssistantPanel(
     onHoldEnd: () -> Unit,
     onShareChoice: (Int) -> Unit,
     onOpenEzer: () -> Unit,
+    onEdit: () -> Unit = {},
 ) {
     val colors = EzerTheme.colors
     val none = remember { MutableInteractionSource() }
@@ -108,7 +110,7 @@ internal fun AssistantPanel(
                         textStyle = EzerType.Body.copy(color = colors.ink),
                         cursorBrush = SolidColor(colors.accent),
                         maxLines = 5,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 22.dp).testTag("assistant-input").nameWhenEmpty(ui.draft, S.voice.assistantHint),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 22.dp).onFocusChanged { if (it.isFocused) onEdit() }.testTag("assistant-input").nameWhenEmpty(ui.draft, S.voice.assistantHint),
                     )
                 }
                 MicButton(talk, onMicTap, onHoldStart, onHoldEnd)

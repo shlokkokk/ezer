@@ -36,7 +36,8 @@ sealed interface Permit {
     data class Mismatch(val reason: String) : Permit
 }
 
-class ConfirmationGate {
+/** [trust]: whom the owner no longer wants to be asked about. Without it every message is asked about. */
+class ConfirmationGate(private val trust: TaskTrust? = null) {
     private var pending: ConfirmationRequest? = null
     private var grant: ConfirmationRequest? = null
     private val declined = mutableSetOf<Pair<IrrevAction, String>>()
@@ -64,6 +65,8 @@ class ConfirmationGate {
     @Synchronized fun allowsForTask(ask: ConfirmationRequest): Boolean = sameKind(ask) in taskGrants
 
     
+    fun trusts(ask: ConfirmationRequest): Boolean = trust?.covers(ask) == true
+
     fun decide(approved: Boolean, step: Int = 0) {
         decide(if (approved) ConfirmChoice.Once else ConfirmChoice.Deny, step)
     }
@@ -72,6 +75,7 @@ class ConfirmationGate {
     @Synchronized fun decide(choice: ConfirmChoice, step: Int) {
         val req = pending ?: return
         pending = null
+        if (pendingAlone && (pendingTaskWide || !choice.approved)) trust?.answered(req, choice.approved)
         if (!choice.approved) {
             if (pendingAlone) declinedAlone += req else declined += req.action to req.app
             return

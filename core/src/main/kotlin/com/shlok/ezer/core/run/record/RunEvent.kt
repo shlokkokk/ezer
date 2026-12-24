@@ -182,6 +182,9 @@ sealed interface RunEvent {
             const val REPLY_FINISHED_BEFORE_STEER = "reply_finished_before_steer"
             
             const val STEER_RECEIVED = "steer_received"
+
+            /** The task was only a preview from its start. */
+            const val PREVIEW = "preview"
         }
     }
 
@@ -193,6 +196,8 @@ sealed interface RunEvent {
         val content: String?,
         val amount: String?,
         val decision: String?,
+        /** The call it is about, where that is known. */
+        val tool: String? = null,
     ) : RunEvent
 
     

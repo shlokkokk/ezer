@@ -123,6 +123,10 @@ confirm_content:
   args: { content: text }
 approval_title:
   text: "When {assistant} asks"
+approval_preview:
+  text: "Preview"
+approval_preview_about:
+  text: "Goes through the task but sends, buys and changes nothing. Then shows what it would do. Example: shows “On my way” to Mum, unsent."
 approval_ask:
   text: "Ask first"
 approval_ask_about:

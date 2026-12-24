@@ -91,6 +91,7 @@ private fun ConnectForm(
                     brandTile = logos.tile(preset.id),
                 )
             }
+            PresetDetails(preset, authLabel)
             if (preset.fields.isNotEmpty()) {
                 GroupCard {
                     Column(
@@ -165,6 +166,17 @@ private fun ConnectForm(
                 ) { RowChevron() }
             }
         }
+    }
+}
+
+/** Where it goes, how it signs in and what it may do, all before anything is connected or downloaded. */
+@Composable
+internal fun PresetDetails(preset: McpPreset, authLabel: String) {
+    val here = preset.transport == "stdio"
+    GroupCard(note = if (here) S.mcp.connectMayHere else S.mcp.connectMay) {
+        ListRow(null, if (here) S.mcp.connectProgram else S.mcp.connectAddress, subtitle = if (here) preset.command.joinToString(" ") else preset.endpoint,
+            first = true, modifier = Modifier.testTag("mcp-connect-address"))
+        ListRow(null, S.mcp.connectSignIn, subtitle = if (here && preset.auth == "fields") S.mcp.connectAuthFields else if (here) S.mcp.connectAuthNone else authLabel)
     }
 }
 

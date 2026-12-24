@@ -56,7 +56,7 @@ object Eligibility {
         else -> null
     }
 
-    private val DECLINED = setOf("declined", "declined_before")
+    private val DECLINED = setOf("declined", "declined_before", com.shlok.ezer.core.action.PREVIEWED)
 }
 
 data class ActionLine(
@@ -192,6 +192,35 @@ class SkillDrafter(private val model: ChatModel) {
         return DraftResult.Draft(skill, updateOf, pending?.key)
     }
 
+    /** A correction of a skill that was followed and stumbled. Neither the answer nor what was read goes along, only what was done. */
+    suspend fun repair(input: DraftInput, skill: PersonalSkill, catalog: GuideCatalog): DraftResult {
+        if (skill.standardImport) return DraftResult.Dropped("imported")
+        val literals = SkillRedactor.literals(input.goal, emptyList()) + SkillRedactor.textLiterals(typedTexts(input.events, input.tools))
+        val keepDigits = catalogDigits(catalog) + Regex("\\d{2,}").findAll(SkillRedactor.norm(skill.markdown)).map { it.value }
+        val run = "Goal: ${input.goal}\nActions:\n${ActionDigest.render(ActionDigest.of(input.events, input.tools))}\nAvailable tools: ${input.toolNames.sorted().joinToString(", ")}"
+        val request = SkillRedactor.scrubNumbers(SkillRedactor.redact(run, literals), keepDigits) + "\nThe skill:\n" + skill.markdown
+        val reply = try {
+            model.complete(REPAIR_PROMPT, listOf(Message(Role.User, listOf(Part.Text(request)), Author.Ezer)), emptyList())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return DraftResult.Dropped("model_error")
+        }
+        val text = stripFence(reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text })
+        if (text.trim('.', ' ', '\n') == SkillRepair.UNCHANGED) return DraftResult.Dropped("unchanged")
+        val md = SkillRepair.keep(skill.markdown, SkillRedactor.scrubNumbers(SkillRedactor.redact(text, literals), keepDigits))
+        validate(md, input.toolNames, input.tools.nameOf(Verb.RunBundledScript), catalog.runnableScripts())?.let { return DraftResult.Dropped(it) }
+        if (SkillRepair.stranger(skill.markdown, md, input.events.filterIsInstance<RunEvent.Observed>().mapNotNull { it.place?.name }.toSet()) != null) {
+            return DraftResult.Dropped("stranger")
+        }
+        if (md.lines().map { it.trim() }.filter { it.isNotEmpty() } == skill.markdown.lines().map { it.trim() }.filter { it.isNotEmpty() }) return DraftResult.Dropped("unchanged")
+        return DraftResult.Draft(
+            skill.copy(markdown = md, status = SkillStatus.pending, replacesDraftOf = skill.name, createdAt = input.events.lastOrNull()?.atMs ?: 0L,
+                outcomes = emptyList(), baseHash = PersonalSkills.fingerprint(skill.markdown)),
+            skill.name,
+        )
+    }
+
     
     private fun existingSkills(existing: PersonalSkills): String {
         val lines = (existing.list().sortedBy { it.name } + existing.pending().sortedBy { it.name }).map { s ->
@@ -262,5 +291,6 @@ class SkillDrafter(private val model: ChatModel) {
         private val SCRIPT_PATH = Regex("[A-Za-z0-9_./-]*scripts/[A-Za-z0-9_./-]+\\.(?:py|mjs|js|sh)(?![A-Za-z0-9_])")
 
         val PROMPT: String by lazy { Prompts.role("skill_draft") }
+        val REPAIR_PROMPT: String by lazy { Prompts.role("skill_repair") }
     }
 }
