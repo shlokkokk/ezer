@@ -44,6 +44,14 @@ class PluginScriptRunnerTest {
         assertTrue(out.stderr.contains("boom"))
     }
 
+    @Test fun everyToolHasANameTheModelServicesTake() {
+        assertEquals("plugin_com_ezer_purge-lite_scan", pluginToolName("com.ezer.purge-lite", "scan"))
+        val odd = listOf("scan file", "scan.file", "scan_file", "\u00e9", "", "x".repeat(200), "x".repeat(201))
+        val names = odd.map { pluginToolName("com.ezer.test", it) }
+        names.forEach { assertTrue(it, Regex("[a-zA-Z0-9_-]{1,64}").matches(it)) }
+        assertEquals("no two are the same", odd.size, names.toSet().size)
+    }
+
     @Test fun toolSpecsMapEnabledPluginTools() {
         val files = tmp.newFolder("files")
         val dir = File(files, "plugins/com.ezer.purge-lite")
