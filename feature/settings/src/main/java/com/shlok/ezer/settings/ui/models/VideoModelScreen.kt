@@ -166,7 +166,7 @@ private fun VideoVendorKeyPage(vendor: Vendor, settings: VideoSettings, onDone: 
     val context = LocalContext.current
     val backend = vendor.video.firstNotNullOfOrNull { VideoBackends.of(it) } ?: return
     val url = backend.defaultBaseUrl ?: return
-    var key by rememberSaveable { mutableStateOf("") }
+    var key by remember { mutableStateOf("") }
     Page(vendor.name, onDone) {
         GroupCard(Modifier.padding(top = 8.dp)) {
             androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
