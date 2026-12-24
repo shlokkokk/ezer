@@ -309,7 +309,7 @@ fail_quota:
 fail_proactive_budget:
   text: "Proactive features reached today’s budget. It resets automatically when the local date changes."
 fail_task_limit:
-  text: "I stopped here: this task used the {limit} tokens you allow for one task. Write \"go on\" and I continue with the same amount again. Change the limit in Settings › Token usage."
+  text: "I stopped here: this task used the {limit} tokens you allow for one task. Write \"go on\" and I continue with the same amount again. Change the limit in Settings › Models › Token usage."
   args: { limit: text }
 fail_check_generic:
   text: "Check the model name and Base URL in Settings › Models."
