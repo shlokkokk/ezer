@@ -266,6 +266,26 @@ class McpConnectorStateTest {
         assertNull(store.servers.value.firstOrNull())
     }
 
+    @Test fun cancellingASignInLeavesTheServerOff() = runBlocking {
+        val cat = catalog(oauthPreset())
+        val asked = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val http = OkHttpClient.Builder().addInterceptor {
+            asked.complete(Unit)
+            Thread.sleep(200)
+            throw java.io.IOException("offline")
+        }.build()
+        val store = McpServerStore(tmp.root, ReverseCipher(), "test", http, catalog = cat)
+        val connector = McpConnectorState(store, cat, this)
+        connector.openPreset("cloud")
+        connector.updateField("tenant", "acme")
+        connector.authorize { }
+        val job = connector.inFlight!!
+        asked.await()
+        connector.cancel()
+        job.join()
+        assertFalse(store.servers.value.single().enabled)
+    }
+
     @Test fun updateFieldClearsError() = runBlocking {
         val cat = catalog(httpFieldsPreset())
         val store = McpServerStore(tmp.root, ReverseCipher(), "test", OkHttpClient(), catalog = cat)

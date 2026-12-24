@@ -21,6 +21,7 @@ import com.shlok.ezer.core.cap.mcp.McpTrust
 import com.shlok.ezer.core.net.LocalHosts
 import com.shlok.ezer.core.net.NetProxy
 import com.shlok.ezer.core.model.oauth.LoopbackCallback
+import com.shlok.ezer.core.model.oauth.finishRefresh
 import com.shlok.ezer.core.run.ResourceScope
 import com.shlok.ezer.core.workspace.AtomicFiles
 import com.shlok.ezer.diag.EzerLog
@@ -31,6 +32,8 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -488,20 +491,34 @@ class McpServerStore(
         return buildMap {
             putAll(config.headers)
             if (config.auth == "oauth") {
-                var tokens = oauthTokens(config.id) ?: throw McpOAuthException("oauth_login_required")
-                if (!tokens.isFresh()) {
-                    tokens = oauth.refresh(tokens)
-                    setOAuthTokens(config.id, tokens)
-                }
-                put("Authorization", "Bearer ${tokens.accessToken}")
+                put("Authorization", "Bearer ${freshOAuthTokens(config.id).accessToken}")
             } else if (config.auth == "token") {
                 token(config.id)?.let { put("Authorization", "Bearer $it") }
             }
         }
     }
 
+    private val refreshing = java.util.concurrent.ConcurrentHashMap<String, Mutex>()
+
+    /** One refresh per server at a time: many servers accept a refresh token once, so a second one would sign the user out. */
+    internal suspend fun freshOAuthTokens(id: String): McpOAuthTokens {
+        fun saved() = oauthTokens(id) ?: throw McpOAuthException("oauth_login_required")
+        saved().takeIf { it.isFresh() }?.let { return it }
+        return finishRefresh {
+            refreshing.getOrPut(id) { Mutex() }.withLock {
+                val tokens = saved()
+                if (tokens.isFresh()) tokens else oauth.refresh(tokens).also { replaceOAuthTokens(id, tokens, it) }
+            }
+        }
+    }
+
     @Synchronized fun oauthTokens(id: String): McpOAuthTokens? =
         loadSecrets()["oauth:$id"]?.let { runCatching { tokenJson.decodeFromString<McpOAuthTokens>(it) }.getOrNull() }
+
+    /** The user may have signed out, or in again, while the refresh was running. */
+    @Synchronized private fun replaceOAuthTokens(id: String, before: McpOAuthTokens, after: McpOAuthTokens) {
+        if (oauthTokens(id) == before) setOAuthTokens(id, after)
+    }
 
     @Synchronized fun setOAuthTokens(id: String, tokens: McpOAuthTokens) {
         val secrets = loadSecrets().toMutableMap()

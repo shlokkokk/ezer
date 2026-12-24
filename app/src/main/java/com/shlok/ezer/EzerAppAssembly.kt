@@ -36,7 +36,10 @@ internal fun runRecovery(app: EzerApp): RunRecovery {
     }, app.conversations, app.appScope, records = app.runRecords.reader(), label = labels::label,
         appLabel = { AppLabels.label(app, it) },
         languageTag = { com.shlok.ezer.i18n.AppLanguage.resolvedTag(app) },
-        clearStaleNotices = { TaskService.clearStaleAttention(app) })
+        clearStaleNotices = {
+            TaskService.clearStaleAttention(app)
+            com.shlok.ezer.calls.OwnerAskNotifier.clearStale(app)
+        })
 }
 
 internal fun projectDeleter(app: EzerApp): ProjectDeleter {

@@ -83,7 +83,12 @@ object TriggerRuntime {
     }
 
     @Synchronized fun rearm(context: Context) {
-        engine(context, store(context)).rearm(System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        val store = store(context)
+        // A clock from before the last install is itself wrong (a phone that starts with an empty battery), so nothing is undone for it.
+        val installed = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime }.getOrNull()
+        if (installed != null && now >= installed) store.undoFutureRuns(now)
+        engine(context, store).rearm(now)
     }
 
     @Synchronized fun fire(context: Context) {

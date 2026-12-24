@@ -345,14 +345,17 @@ class WebTab(
     }
 
     
+    /** Not the view's own queue: a view that is on no window keeps its queue waiting, and the page would hang on the dialog. */
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+
     private fun held(kind: String, message: String?, defaultText: String?, result: JsResult): Boolean {
         val text = message.orEmpty().take(PageDialog.MAX_MESSAGE)
         dialogs.open(PageDialog(kind, text, defaultText?.take(PageDialog.MAX_MESSAGE)), object : DialogReply {
             override fun accept(text: String?) {
-                view.post { if (result is JsPromptResult && text != null) result.confirm(text) else result.confirm() }
+                main.post { if (result is JsPromptResult && text != null) result.confirm(text) else result.confirm() }
             }
             override fun dismiss() {
-                view.post { result.cancel() }
+                main.post { result.cancel() }
             }
         })
         Log.i(TAG, "page dialog $kind held on tab $id")

@@ -111,6 +111,9 @@ fun failureStreakBefore(windows: List<TriggerWindow>, currentKey: String): Int {
     return streak
 }
 
+/** Smaller corrections are normal clock adjustments, and undoing a run for those would run the plan twice. */
+private const val CLOCK_BACK_MS = 10 * 60_000L
+
 interface TriggerStore {
     fun upsert(trigger: TriggerDefinition)
     fun get(id: String): TriggerDefinition?
@@ -120,6 +123,12 @@ interface TriggerStore {
     
     fun claimNow(id: String, nowMs: Long): TriggerWindow?
     fun mark(key: String, state: TriggerWindowState, reason: String? = null): Boolean
+
+    /**
+     * Brings repeating plans back that ran while the clock was wrongly set ahead. Their next time was counted from
+     * that wrong time, so without this they would wait until the real clock gets there.
+     */
+    fun undoFutureRuns(nowMs: Long): Boolean = false
     
     fun retireDeliveredOneShots()
     fun remove(id: String)
@@ -211,6 +220,28 @@ class MemoryTriggerStore(initial: TriggerSnapshot = TriggerSnapshot(emptyList(),
             TriggerWindowState.Delivered, TriggerWindowState.Skipped, TriggerWindowState.Failed,
             TriggerWindowState.Unknown) }
             .sortedByDescending { it.dueAtMs }.drop(100).forEach { ledger.remove(it.key) }
+    }
+
+    @Synchronized override fun undoFutureRuns(nowMs: Long): Boolean {
+        var changed = false
+        for (t in triggers.values.toList()) {
+            if (t.intervalMs == null && t.calendarTime == null) continue
+            val windows = ledger.values.filter { it.triggerId == t.id }
+            if (windows.any { it.state == TriggerWindowState.Claimed || it.state == TriggerWindowState.Dispatched ||
+                    it.state == TriggerWindowState.ActionDispatched }) continue
+            val ahead = windows.filter { it.claimedAtMs - nowMs > CLOCK_BACK_MS }
+            if (ahead.isEmpty()) continue
+            ahead.forEach { ledger.remove(it.key) }
+            val next = if (t.calendarTime != null) nextCalendarAt(t.calendarClocks(), t.calendarZone!!, t.calendarDays, nowMs)
+                else nowMs + t.intervalMs!!
+            triggers[t.id] = t.copy(
+                nextAtMs = minOf(t.nextAtMs, next),
+                lastFiredAtMs = t.lastFiredAtMs?.coerceAtMost(nowMs),
+                baselineAtMs = t.baselineAtMs?.coerceAtMost(nowMs),
+            )
+            changed = true
+        }
+        return changed
     }
 
     @Synchronized override fun retireDeliveredOneShots() {

@@ -82,4 +82,13 @@ class ScreenDiagnosisTest {
         assertTrue(ScreenDiagnosis.classify(facts(texts = listOf("Verify you are human"))).needsHuman)
         assertFalse(ScreenDiagnosis.classify(facts(texts = listOf("Password & security", "Privacy"))).needsHuman)
     }
+
+    @Test fun upiPinAndOtpPagesNeedTheUser() {
+        fun reason(text: String) = ScreenDiagnosis.classify(ScreenFacts("com.a", true, 5, false, emptyList(), listOf(text), false)).takeoverReason
+        assertEquals("payment", reason("ENTER 6-DIGIT UPI PIN"))
+        assertEquals("payment", reason("Enter UPI PIN"))
+        assertEquals("login", reason("Resend OTP in 30s"))
+        assertEquals(null, reason("Reset UPI PIN"))
+        assertEquals(null, reason("Potpourri"))
+    }
 }

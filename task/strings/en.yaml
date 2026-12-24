@@ -38,6 +38,8 @@ reply_hint:
 channel_stop_reply:
   text: "Stopped {count} task(s) in this chat."
   args: { count: number }
+channel_ask_closed:
+  text: "That question is no longer open, so this answer was not used. Send a new message to start a task."
 channel_stop_none:
   text: "No task is running or queued in this chat."
 chat_waiting_for_you:

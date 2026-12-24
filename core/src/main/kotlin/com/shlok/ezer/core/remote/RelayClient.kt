@@ -71,10 +71,11 @@ class RelayClient(private val scope: CoroutineScope, private val handle: (HttpRe
                     mutable.value = if (session.incompatible) RelayState.Incompatible else if (unauthorized) RelayState.Unauthorized else RelayState.Offline
                 }
                 if (unauthorized) return@launch
-                attempts = if (session.opened) 0 else (attempts + 1).coerceAtMost(6)
+                // A connection that drops right away also waits longer: two phones with one pairing keep replacing each other.
+                attempts = if (session.lasted(STEADY_MS)) 0 else (attempts + 1).coerceAtMost(6)
                 coroutineScope {
                     val waiting = async { reconnectDelay((1_000L shl attempts).coerceAtMost(60_000) + Random.nextLong(500)) }
-                    try { select { waiting.onAwait { }; networkChanges.onReceive { } } } finally { waiting.cancel() }
+                    try { select { waiting.onAwait { }; networkChanges.onReceive { attempts = 0 } } } finally { waiting.cancel() }
                 }
             }
         }
@@ -92,7 +93,7 @@ class RelayClient(private val scope: CoroutineScope, private val handle: (HttpRe
         val finished = CompletableDeferred<Boolean>()
         val workers = CoroutineScope(parent.coroutineContext + SupervisorJob(parent.coroutineContext[Job]))
         var socket: WebSocket? = null
-        @Volatile var opened = false
+        @Volatile private var openedAt: Long? = null
         @Volatile var incompatible = false
         private val jobs = LinkedHashMap<String, Job>()
         private val seen = HashSet<String>()
@@ -101,7 +102,7 @@ class RelayClient(private val scope: CoroutineScope, private val handle: (HttpRe
             if (response.header("Sec-WebSocket-Protocol") !in setOf(PROTOCOL, PROTOCOL_V2)) { incompatible = true; webSocket.cancel(); finished.complete(true); return }
             synchronized(this@RelayClient) {
                 if (current !== this) { webSocket.cancel(); return }
-                opened = true; mutable.value = RelayState.Online
+                openedAt = System.nanoTime(); mutable.value = RelayState.Online
             }
         }
 
@@ -159,6 +160,8 @@ class RelayClient(private val scope: CoroutineScope, private val handle: (HttpRe
             }
         }
 
+        fun lasted(ms: Long): Boolean = openedAt?.let { System.nanoTime() - it >= ms * 1_000_000 } == true
+
         fun dispose() { workers.cancel(); socket?.cancel(); finished.complete(false) }
     }
 
@@ -167,6 +170,7 @@ class RelayClient(private val scope: CoroutineScope, private val handle: (HttpRe
         const val PROTOCOL = "ezer-relay.v3"
         const val PROTOCOL_V2 = "ezer-relay.v2"
         const val MAX_BODY = 1_048_576
+        private const val STEADY_MS = 30_000L
         private const val MAX_FRAME = 2 * MAX_BODY
         private val json = Json { encodeDefaults = false }
         private val REQUEST_HEADERS = setOf("authorization", "origin", "x-ezer-client", "content-type", "accept", "mcp-protocol-version", "mcp-method", "mcp-name", "mcp-session-id", "last-event-id", "accept-language")

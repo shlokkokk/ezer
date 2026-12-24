@@ -105,4 +105,17 @@ class TaskReportViewModelTest {
         assertTrue(TaskReportViewModel.FRAME_DURATION_MS >= 2400)
     }
 
+    /** The report lists pages by screenshot, and a list with the same key twice closes the app. */
+    @Test fun twoFindingsOnOneScreenshotAreOnePage() {
+        val steps = listOf(PlaybackStep(1, "phone_tap", 1, 2, callId = "read"))
+        val frames = steps.flatMapIndexed { i, s -> s.frames.map { ReplayFrame(i, it, null) } }
+        val events = listOf(
+            RunEvent.Observed(1, 1, "Train leaves at nine in the morning", id = 1),
+            RunEvent.Observed(2, 1, "Ticket price is five hundred rupees", id = 2),
+            RunEvent.Activity(3, 1, "act", "phone_tap", obsIds = listOf(1, 2), callId = "read"),
+        )
+        val answer = "Train leaves at nine in the morning. Ticket price is five hundred rupees."
+        val pages = TaskReportViewModel.keyPages(events, answer, steps, frames)
+        assertEquals(listOf(2), pages.map { it.screenshotId })
+    }
 }

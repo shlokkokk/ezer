@@ -1,5 +1,7 @@
 package com.shlok.ezer.settings
 
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.async
 import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.cap.mcp.McpCopy
 import com.shlok.ezer.core.cap.mcp.McpOAuthTokens
@@ -831,5 +833,25 @@ class McpServerStoreTest {
         s.clearToken(presetServer.id)
         assertEquals("oauth-at", s.oauthTokens(oauthServer.id)?.accessToken)
         assertEquals("preset-secret", s.secret(presetServer.id, "apiKey"))
+    }
+
+    @Test fun twoCallsWithAnExpiredTokenRefreshItOnce() = runBlocking {
+        val server = MockWebServer().also { it.start() }
+        try {
+            repeat(2) {
+                server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBodyDelay(200, java.util.concurrent.TimeUnit.MILLISECONDS)
+                    .setBody("""{"access_token":"new-$it","refresh_token":"rt-$it","expires_in":3600}"""))
+            }
+            val s = store()
+            val url = server.url("/token").newBuilder().host("127.0.0.1").build().toString()
+            s.setOAuthTokens("one", McpOAuthTokens("old-at", "rt", 0L, "cid", null, url))
+
+            val got = List(2) { async(Dispatchers.IO) { s.freshOAuthTokens("one").accessToken } }.awaitAll()
+
+            assertEquals(listOf("new-0", "new-0"), got)
+            assertEquals(1, server.requestCount)
+        } finally {
+            server.shutdown()
+        }
     }
 }

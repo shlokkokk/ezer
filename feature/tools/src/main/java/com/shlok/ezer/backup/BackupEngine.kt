@@ -368,8 +368,8 @@ class BackupEngine(
                     }
                     target.parentFile?.mkdirs()
                     val tmp = File(target.parentFile, "${target.name}.import-tmp")
-                    tmp.writeBytes(out)
                     staged += tmp to target
+                    tmp.writeBytes(out)
                 }
                 released = true
                 beforeReplace()

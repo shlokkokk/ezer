@@ -120,7 +120,14 @@ class McpConnectorState(
             val saved = store.savePreset(config).getOrElse {
                 return@launch form.copy(connecting = false, error = it.message)
             }
-            store.authorize(saved, openBrowser).getOrElse {
+            val signedIn = try {
+                store.authorize(saved, openBrowser)
+            } catch (e: CancellationException) {
+                // Without a sign-in every task would try this server and fail.
+                if (store.oauthTokens(saved.id) == null) store.setEnabled(saved.id, false)
+                throw e
+            }
+            signedIn.getOrElse {
                 store.setEnabled(saved.id, false)
                 return@launch form.copy(connecting = false, error = it.message)
             }

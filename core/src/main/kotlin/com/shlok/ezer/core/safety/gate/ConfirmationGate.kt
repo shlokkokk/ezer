@@ -180,7 +180,7 @@ class ConfirmationGate {
         return after(label.name) ?: after(IrreversibleDetector.rowText(label, shown))
     }
 
-    private fun currencyFree(t: String) = t.replace(THOUSANDS, "")
+    private fun currencyFree(t: String) = MoneyText.withoutGrouping(t)
 
     
     private fun amounts(name: String): List<BigDecimal> {
@@ -212,8 +212,7 @@ class ConfirmationGate {
         
         const val TITLE_BAND = 150
         private val NUMBER = Regex("\\d+(\\.\\d+)?")
-        private val CURRENCY = Regex("[¥$€£₹]\\s*(\\d+(?:\\.\\d+)?)|(\\d+(?:\\.\\d+)?)\\s*(?:USD|EUR|GBP|INR|dollars?|rupees?)", RegexOption.IGNORE_CASE)
-        private val THOUSANDS = Regex("(?<=\\d),(?=\\d{3}(?!\\d))")
+        private val CURRENCY = Regex(MoneyText.BEFORE + "\\s*(\\d+(?:\\.\\d+)?)|(\\d+(?:\\.\\d+)?)\\s*(?i:USD|EUR|GBP|INR|dollars?|rupees?)")
         private val TOTAL_LABEL = IrreversibleDetector.TOTAL_LABEL
         private val DISCOUNTS = Regex("(?<!\\p{L})(?:discount|off|coupon|promo|shipping|delivery|save|saved|savings|voucher)(?!\\p{L})", RegexOption.IGNORE_CASE)
         /** English names the discount after the number: "$150 off", "$5 coupon". */

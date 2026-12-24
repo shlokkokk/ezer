@@ -132,7 +132,13 @@ internal fun ConversationStore.stripMemoryImpl(ids: Set<String>?) {
         targets.forEach { id ->
             val records = read(file(id)) ?: return@forEach
             val stripped = ConversationRecords.stripMemoryIds(records, ids)
-            if (stripped != records) write(id, stripped)
+            if (stripped != records) {
+                val f = file(id)
+                val modified = f.lastModified()
+                write(id, stripped)
+                // Nothing was said, so the chat keeps its date and its place in the list.
+                if (f.setLastModified(modified)) touch(id) { it.copy(updatedAt = f.lastModified()) }
+            }
         }
     }
 }

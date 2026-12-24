@@ -75,7 +75,9 @@ class AccountTokens(
     private val lock = Mutex()
     override val refreshable: Boolean get() = true
 
-    override suspend fun get(fresh: Boolean): String = lock.withLock {
+    override suspend fun get(fresh: Boolean): String = finishRefresh { locked(fresh) }
+
+    private suspend fun locked(fresh: Boolean): String = lock.withLock {
         val s = load()?.takeIf { it.signedIn } ?: throw ModelError.SignInExpired(account)
         if (!fresh && s.accessToken.isNotEmpty() && now() < s.expiresAtMs - refreshAheadMs) return@withLock s.accessToken
         when (val r = refresh(s)) {

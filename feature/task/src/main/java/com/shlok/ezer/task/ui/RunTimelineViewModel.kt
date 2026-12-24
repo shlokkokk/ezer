@@ -55,6 +55,7 @@ data class TimelineStep(
     val timing: StepTiming = StepTiming(),
     
     val targetName: String? = null,
+    val failed: Boolean = false,
 )
 
 data class TimelineHeader(
@@ -189,6 +190,7 @@ class RunTimelineViewModel(
                     val row = at(e.step)
                     rows[e.step] = row.copy(
                         result = resultLabel(e.resultJson, e.changed),
+                        failed = countsAsFailure(e.resultJson),
                         tags = row.tags + guardTags(e.resultJson),
                         screenshotId = row.screenshotId ?: e.screenshotId,
                     )
@@ -284,6 +286,9 @@ class RunTimelineViewModel(
                 ?: code?.takeIf { it.isNotBlank() }?.take(100)
             return reason?.let { S.task.resultErrorDetail(reason = it) }
         }
+
+        private fun countsAsFailure(json: String): Boolean = NOT_OK.containsMatchIn(json) &&
+            !(NOT_COUNTED.containsMatchIn(json) && TaskUiCopy.declinedLabel(ERROR.find(json)?.groupValues?.get(1)) != null)
 
         private fun resultLabel(json: String, changed: Boolean?): String = when {
             // A write declined by policy and marked as not counting as failure (memory writes) is not an error: report the decline and reason only.
