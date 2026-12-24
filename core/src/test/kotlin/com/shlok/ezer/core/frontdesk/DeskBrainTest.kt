@@ -469,10 +469,41 @@ class DeskBrainTest {
 
     @Test
     fun everyRoundAfterToolResultsIsMarked() = runBlocking {
-        val model = Scripted(listOf(Part.Text("I will carry on with it.")) + dispatch, listOf(Part.Text("It has started.")))
+        val model = Scripted(listOf(Part.Text("I will carry on with it.")) + listOf(Part.ToolCall("c1", DeskTools.READ_RESULT, "{}")), listOf(Part.Text("It has started.")))
         val ctx = ToolRecorder()
         LlmBrain(model, "rules", deskTools).reply("Look at my profile page", ctx)
         assertEquals(listOf("0:I will carry on with it.", "1:It has started."), ctx.rounds)
+    }
+
+    /** One more request could only fail, or report work as done that has just begun. */
+    @Test
+    fun aReplyThatSpokeAndStartedItsWorkAsksNoMore() = runBlocking {
+        val model = Scripted(listOf(Part.Text("I will open it.")) + dispatch, listOf(Part.Text("I have opened it.")))
+        val ctx = ToolRecorder()
+        val brain = LlmBrain(model, "rules", deskTools)
+        brain.reply("Open it", ctx)
+        assertEquals("I will open it.", ctx.said.toString())
+        assertEquals(1, model.seen.size)
+
+        brain.reply("Thanks", ctx)
+        val next = model.seen[1]
+        assertEquals(listOf(Role.User, Role.Assistant, Role.Tool, Role.Assistant, Role.User), next.map { it.role })
+        assertTrue(next[1].parts.all { it is Part.ToolCall })
+        assertEquals("I will open it.", next[3].text())
+    }
+
+    @Test
+    fun workThatCouldNotStartOrLacksItsResultIsTalkedAbout() = runBlocking {
+        for (result in listOf("""{"status":"failed","reason":"busy"}""", """{"status":"started","task_id":"t1","result_of":"not_found"}""", """{"status":"already_dispatched"}""")) {
+            val model = Scripted(listOf(Part.Text("I will open it.")) + dispatch, listOf(Part.Text("That did not work.")))
+            val said = StringBuilder()
+            LlmBrain(model, "rules", deskTools).reply("Open it", object : ReplyContext {
+                override suspend fun say(delta: String) { said.append(delta) }
+                override suspend fun callTool(name: String, arguments: JsonObject) = kotlinx.serialization.json.Json.parseToJsonElement(result) as JsonObject
+            })
+            assertEquals(result, 2, model.seen.size)
+            assertTrue(said.endsWith("That did not work."))
+        }
     }
 
     @Test

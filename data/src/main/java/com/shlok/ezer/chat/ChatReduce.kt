@@ -138,7 +138,8 @@ object ChatReduce {
 
     fun fromTurn(t: Turn): Exchange {
         if (DeskTurn.isDesk(t)) {
-            val status = DeskTurn.failure(t)?.let { ExchangeStatus.Failed(it) } ?: ExchangeStatus.Done(t.outcome, null)
+            // Started work speaks for itself, also when the words about it broke off.
+            val status = DeskTurn.failure(t)?.takeIf { t.deskTasks.isEmpty() }?.let { ExchangeStatus.Failed(it) } ?: ExchangeStatus.Done(t.outcome, null)
             return Exchange(t.userText, emptyList(), status, live = false, runId = t.runId, deskReply = t.outcome, deskTasks = t.deskTasks,
                 callId = t.callId, atMs = t.atMs, miniapps = t.miniapps, photos = t.photos, videos = t.videos, edited = t.edited, editHistory = t.editHistory,
                 via = t.via)

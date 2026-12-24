@@ -86,10 +86,17 @@ private fun DeskReply(ex: Exchange, key: String, conversationId: String?, reduce
                 scope.launch { if (!AttachFiles.openSent(context, id, item.path)) context.showNotice(AttachCopy.GONE) }
             }
         }
-        if (ex.status is ExchangeStatus.Failed) {
-            Text(S.chat.deskReplyFailed, Modifier.padding(top = 2.dp), style = EzerType.Caption, color = c.ink3)
+        (ex.status as? ExchangeStatus.Failed)?.let { failed ->
+            Text(replyFailedLine(failed.reason), Modifier.padding(top = 2.dp), style = EzerType.Caption, color = c.ink3)
         }
     }
+}
+
+/** What went wrong and what helps. A message that was answered but not saved is not called unanswered. */
+internal fun replyFailedLine(reason: String): String = when {
+    reason.isBlank() -> S.chat.deskReplyFailed
+    reason == S.chat.notSaved -> reason
+    else -> S.chat.deskReplyFailedWhy(reason = reason)
 }
 
 @Composable

@@ -151,6 +151,11 @@ class DeskLine internal constructor(
             throw e
         } catch (e: Exception) {
             failure = (e as? ModelError)?.let { FailureTexts.text(FailureCode.of(it)) } ?: e.message ?: e::class.simpleName ?: "error"
+            // The work runs and shows how it goes. That the model could not add another word to it is no failure of the turn.
+            if (tasks.isNotEmpty()) {
+                EzerLog.w("EzerChat", "the work was started, but the reply about it broke off: $failure")
+                failure = null
+            }
         }
         current = null
         val spoken = reply.toString()

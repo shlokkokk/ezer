@@ -504,6 +504,9 @@ desk_tool_cancelled:
   args: { title: text }
 desk_reply_failed:
   text: "Couldn’t reply just now. Say it again?"
+desk_reply_failed_why:
+  text: "Couldn’t reply. {reason}"
+  args: { reason: text }
 desk_thinking:
   text: "Thinking"
 desk_phase_running:
