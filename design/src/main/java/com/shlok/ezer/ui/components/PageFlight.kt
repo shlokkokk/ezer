@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
@@ -106,6 +107,8 @@ internal class PageFlight(private val scope: CoroutineScope) {
         val at = spot.at?.takeIf { it.isAttached } ?: return null
         val text = spot.text ?: return null
         val on = layer?.takeIf { it.isAttached } ?: return null
+        // A sheet or a popup is a window of its own. Compose throws when asked where something in it lies in the page.
+        if (on.findRootCoordinates() !== at.findRootCoordinates()) return null
         val left = text.getLineLeft(0)
         val start = on.localPositionOf(at, Offset(left, 0f))
         val end = on.localPositionOf(at, Offset(text.getLineRight(0), text.size.height.toFloat()))

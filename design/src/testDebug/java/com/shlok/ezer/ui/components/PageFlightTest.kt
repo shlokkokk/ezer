@@ -94,6 +94,23 @@ class PageFlightTest {
         openAndClose()
     }
 
+    /** A sheet is a window of its own. A tap on a row in it closed the app. */
+    @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+    @Test
+    fun aRowInASheetCanBeTapped() {
+        var tapped = 0
+        compose.setContent {
+            GalleryFrame(GalleryLook()) {
+                NavSlide("Settings", depth = { 0 }) {
+                    EzerSheet(onDismissRequest = {}) { ListRow(EzerIcons.Gear, "In a sheet", first = true, onClick = { tapped++ }) }
+                }
+            }
+        }
+        tap("In a sheet")
+        compose.waitForIdle()
+        assertEquals(1, tapped)
+    }
+
     @Test
     fun aPageWithAnotherTitleOnlySlidesIn() {
         show()
