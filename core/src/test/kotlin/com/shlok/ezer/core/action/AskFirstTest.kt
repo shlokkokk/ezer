@@ -27,7 +27,10 @@ import com.shlok.ezer.core.run.record.Receipt
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.safety.gate.ConfirmationRequest
+import com.shlok.ezer.core.safety.gate.EarnedTrust
 import com.shlok.ezer.core.safety.gate.IrrevAction
+import com.shlok.ezer.core.safety.gate.TaskTrust
 import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
@@ -47,7 +50,9 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 private fun item(ref: String, role: String, name: String, b: List<Int>, editable: Boolean = false) =
     UiElement(ref, role, name, 0, 0, b, null, !editable && role == "button", editable, false)
@@ -104,8 +109,10 @@ private fun JsonObject.s(k: String) = this[k]!!.jsonPrimitive.content
 /** What the owner is asked in [ApprovalMode.Ask], and what one answer covers. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AskFirstTest {
-    private fun loop(m: FakeModel, s: Page, mode: ApprovalMode = ApprovalMode.Ask) =
-        AgentLoop(m, toolDispatcher(s), "BASE", confirmations = ConfirmationGate(), approvals = ApprovalSettings { mode }, flags = SpeedFlags(batchSteps = true))
+    @get:Rule val folder = TemporaryFolder()
+
+    private fun loop(m: FakeModel, s: Page, mode: ApprovalMode = ApprovalMode.Ask, trust: TaskTrust? = null) =
+        AgentLoop(m, toolDispatcher(s), "BASE", confirmations = ConfirmationGate(trust), approvals = ApprovalSettings { mode }, flags = SpeedFlags(batchSteps = true))
 
     /** Runs until the end and answers every card. Returns the cards. */
     private suspend fun TestScope.answering(l: AgentLoop, vararg answers: ConfirmChoice, between: (Int) -> Unit = {}): List<TaskState.WaitingConfirmation> {
@@ -142,6 +149,34 @@ class AskFirstTest {
         val cards = answering(loop(n, other), ConfirmChoice.Deny, ConfirmChoice.Once) { if (it == 0) other.page = chatWith("Sam") }
         assertEquals(listOf("Pari", "Sam"), cards.map { it.request.target })
         assertEquals(listOf("@e3"), other.taps)
+    }
+
+    @Test fun aTrustedPersonIsWrittenToWithoutAQuestionAndNobodyElse() = runTest {
+        val trust = EarnedTrust(folder.root.resolve("trust.json"))
+        repeat(EarnedTrust.ENOUGH) {
+            val s = Page(chatWith("Pari")); val m = FakeModel(LOOK, tap("@e3"), DONE)
+            answering(loop(m, s, trust = TaskTrust(trust, "chat")), ConfirmChoice.Task)
+        }
+        trust.accept(trust.offer("chat")!!)
+
+        val s = Page(chatWith("Pari")); val m = FakeModel(LOOK, tap("@e3"), DONE)
+        answering(loop(m, s, trust = TaskTrust(trust, "chat")))
+        assertEquals(listOf("@e3"), s.taps)
+
+        val sam = Page(chatWith("Sam"))
+        assertEquals("Sam", answering(loop(FakeModel(LOOK, tap("@e3"), DONE), sam, trust = TaskTrust(trust, "chat")), ConfirmChoice.Deny).single().request.target)
+        val letter = Page(mail)
+        answering(loop(FakeModel(LOOK, tap("@e3"), DONE), letter, trust = TaskTrust(trust, "chat")), ConfirmChoice.Deny)
+        assertTrue(sam.taps.isEmpty() && letter.taps.isEmpty())
+    }
+
+    @Test fun aPreviewSendsNothingToATrustedPersonEither() = runTest {
+        val trust = EarnedTrust(folder.root.resolve("trust.json"))
+        trust.accept(EarnedTrust.Entry("com.chat", "Pari"))
+        assertTrue(trust.covers(ConfirmationRequest(IrrevAction.send, "Pari", "x", null, "com.chat")))
+        val s = Page(chatWith("Pari"))
+        answering(loop(FakeModel(LOOK, tap("@e3"), DONE), s, ApprovalMode.Preview, TaskTrust(trust, "chat")))
+        assertTrue(s.taps.isEmpty())
     }
 
     @Test fun oneYesForTheTaskCoversTheSamePersonOnly() = runTest {

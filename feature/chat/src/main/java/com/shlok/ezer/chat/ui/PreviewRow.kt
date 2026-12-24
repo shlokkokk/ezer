@@ -37,7 +37,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** Under the last task, while the chat still previews. An older preview may no longer fit what is on the phone. */
-internal fun LazyListScope.previewRow(ui: ChatUiState, vm: ChatViewModel, check: Prerequisites.Check) {
+internal fun LazyListScope.previewRow(ui: ChatUi, vm: ChatViewModel, check: Prerequisites.Check) {
     val run = previewedRun(ui.approval, ui.exchanges.lastOrNull()) ?: return
     item("preview") { if (rememberPreviewed(run)) PreviewDone { vm.doPreviewedNow(check) } }
 }

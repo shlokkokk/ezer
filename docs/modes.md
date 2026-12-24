@@ -29,6 +29,17 @@ For one chat you can also choose **Preview**: Ezer goes through the task for rea
 - No answer in time means no. Ezer goes on with the rest and tells you what it did not do.
 - The question appears in the chat, on the floating capsule and as a notification.
 
+## People you no longer want to be asked about
+
+With "Ask first" on, Ezer counts how often you say yes to the same person in the same app. After three tasks it offers, under the finished task, to stop asking about that person. Nothing changes unless you tap "Stop asking".
+
+- It is one person in one app, by the whole name: "Sam" says nothing about "Sam Work". When two contacts have that name, Ezer still asks which one.
+- It covers messages in a chat. Mail, posts, deletions, calls and payments are asked about as before.
+- It ends after 90 days. A "no" to that person ends it at once.
+- A preview, a scheduled task and another phone do not use it, and it is not part of a backup.
+
+See and remove them under Settings > Safety and privacy > No longer asked about.
+
 ## Who a message goes to
 
 Before a message goes out, Ezer compares the open chat with the name you said. This works the same in all three modes.

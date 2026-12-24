@@ -3,9 +3,10 @@ package com.shlok.ezer.home
 import com.shlok.ezer.chat.ConversationSummary
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.settings.RecommendedTask
+import kotlinx.coroutines.flow.Flow
 
 /** All that the home screen shows of Ezer. Others can see a home screen, so titles of chats are in it only with [titles] on. */
-internal data class HomeFace(val name: String, val titles: Boolean, val task: Task?, val favourite: Favourite?, val chats: List<Chat>) {
+data class HomeFace(val name: String, val titles: Boolean, val task: Task?, val favourite: Favourite?, val chats: List<Chat>) {
     /** [id] is the chat it runs in. [others]: how many more tasks there are. */
     data class Task(val id: String, val needsUser: Boolean, val title: String?, val others: Int)
 
@@ -35,3 +36,6 @@ internal data class HomeFace(val name: String, val titles: Boolean, val task: Ta
 
 private val TaskState.needsUser: Boolean
     get() = this is TaskState.WaitingInput || this is TaskState.WaitingConfirmation || this is TaskState.WaitingTakeover
+
+/** Where the widget reads from. The system makes the widget, so nothing can be handed to it. */
+interface HomeFaceOwner { val homeFace: Flow<HomeFace> }
