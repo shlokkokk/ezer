@@ -1,8 +1,11 @@
 package com.shlok.ezer.chat.ui
 
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
-import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.getBoundsInRoot
@@ -173,17 +176,52 @@ class ChatLookTest {
 
     @Test fun drawerRightToLeft() = looks("chat-drawer-rtl", GalleryLook(rightToLeft = true)) { Drawer() }
 
+    private fun prefs() = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>().getSharedPreferences("drawer_nav", android.content.Context.MODE_PRIVATE)
+
     @Test
-    fun theDockOpensOverTheChats() {
+    fun everyFeatureIsInSightAndTheTilesTellWhatIsGoingOn() {
+        val facts: suspend () -> Map<String, String> = { mapOf("plans" to "Next: Tomorrow 3:00", "calls" to "Answering for you") }
+        looks("chat-drawer-board", before = { compose.waitForIdle() }) {
+            androidx.compose.runtime.CompositionLocalProvider(LocalBoardFacts provides facts) { Drawer() }
+        }
+        for (key in listOf("calls", "plans", "miniapps", "files", "browser", "saved-tasks", "teach", "connect-ai", "channels", "new-project")) {
+            compose.onNodeWithTag("drawer-$key").assertIsDisplayed()
+        }
+        compose.onNodeWithText("Next: Tomorrow 3:00", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun aTileIsHeldAndCarriedToItsPlace() {
+        compose.setContent { GalleryFrame(GalleryLook()) { Drawer() } }
+        compose.onNodeWithTag("board-hint").assertIsDisplayed()
+        val teach = compose.onNodeWithTag("drawer-teach").getBoundsInRoot()
+        val calls = compose.onNodeWithTag("drawer-calls").getBoundsInRoot()
+        compose.onNodeWithTag("drawer-teach").performTouchInput {
+            down(center)
+            advanceEventTime(700)
+            repeat(10) { moveBy(Offset((calls.left - teach.left).toPx() / 10, (calls.top - teach.top).toPx() / 10)) }
+            up()
+        }
+        compose.waitForIdle()
+        assertEquals("teach", prefs().getString("order", "")!!.substringBefore(','))
+        compose.onNodeWithTag("board-hint").assertDoesNotExist()
+        compose.onNodeWithTag("board-done").assertDoesNotExist()
+    }
+
+    @Test
+    fun holdingWithoutMovingChangesTheSizes() {
         compose.setContent { GalleryFrame(GalleryLook()) { Box(Modifier.testTag("page").fillMaxSize().background(EzerTheme.colors.bg)) { Drawer() } } }
-        val before = compose.onNodeWithText("Dinner with Mia on Friday", useUnmergedTree = true).getBoundsInRoot().top
-        compose.onNodeWithTag("drawer-teach").assertDoesNotExist()
-        compose.onNodeWithTag("drawer-nav").performTouchInput { swipeUp(startY = centerY, endY = centerY - 400f) }
-        compose.onNodeWithTag("drawer-teach").assertIsDisplayed()
-        assertEquals(before, compose.onNodeWithText("Dinner with Mia on Friday", useUnmergedTree = true).getBoundsInRoot().top)
-        compose.onNodeWithTag("page").captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "chat-drawer-dock-open.png"))
-        compose.onNodeWithTag("drawer-all-features").performClick()
-        compose.onNodeWithTag("drawer-teach").assertDoesNotExist()
+        val small = compose.onNodeWithTag("drawer-teach").getBoundsInRoot()
+        compose.onNodeWithTag("drawer-teach").performTouchInput { longClick() }
+        compose.onNodeWithTag("board-done").assertIsDisplayed()
+        compose.onNodeWithTag("drawer-teach").performTouchInput { click() }
+        compose.waitForIdle()
+        val large = compose.onNodeWithTag("drawer-teach").getBoundsInRoot()
+        assertEquals(true, large.right - large.left > (small.right - small.left) * 1.5f)
+        assertEquals(setOf("calls", "plans", "teach"), prefs().getString("wide", "")!!.split(',').toSet())
+        compose.onNodeWithTag("page").captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "chat-drawer-board-sizes.png"))
+        compose.onNodeWithTag("board-done").performClick()
+        compose.onNodeWithTag("board-done").assertDoesNotExist()
     }
 
     @Composable
@@ -232,6 +270,7 @@ class ChatLookTest {
         compose.setContent { GalleryFrame(GalleryLook()) { Drawer() } }
         compose.onNodeWithText("Weekly shopping list", useUnmergedTree = true).assertDoesNotExist()
         compose.onNodeWithText("Last 7 days").performClick()
+        compose.onNode(hasScrollToNodeAction()).performScrollToIndex(12)
         fun pull(from: Float, to: Float) {
             compose.onNodeWithText("Weekly shopping list", useUnmergedTree = true).performTouchInput { swipe(Offset(from, centerY), Offset(to, centerY), 600) }
             compose.waitForIdle()

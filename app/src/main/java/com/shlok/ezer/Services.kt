@@ -167,7 +167,9 @@ internal object ServiceModule {
     @Provides @Singleton fun voicePlayer(app: Application): VoicePlayer = VoicePlayer(app)
 
     // Calls and channels
-    @Provides @Singleton fun calls(app: Application, foreground: AppForeground): CallRuntime = CallRuntime(app, foreground.visible)
+    @Provides @Singleton fun callsOnDemand(app: Application, foreground: AppForeground): OnDemand<CallRuntime> =
+        OnDemand { CallRuntime(app, foreground.visible) }
+    @Provides @Singleton fun calls(calls: OnDemand<CallRuntime>): CallRuntime = calls.value
     @Provides @Singleton fun callPort(calls: CallRuntime): AndroidPhoneCallPort = AndroidPhoneCallPort(calls)
     @Provides @Singleton fun ownerQuestions(app: EzerApp): OwnerQuestions = com.shlok.ezer.ownerQuestions(app)
     @Provides @Singleton fun telegram(app: Application): TelegramRuntime =
@@ -257,6 +259,7 @@ interface AppServices {
     fun voice(): VoiceInput
     fun voicePlayer(): VoicePlayer
     fun calls(): CallRuntime
+    fun callsOnDemand(): OnDemand<CallRuntime>
     fun callPort(): AndroidPhoneCallPort
     fun ownerQuestions(): OwnerQuestions
     fun telegram(): TelegramRuntime

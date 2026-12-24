@@ -107,8 +107,6 @@ drawer_phone_not_ready:
   text: "Phone control isn’t ready"
 all_ready:
   text: "All set"
-drawer_all_features:
-  text: "All features"
 drawer_dock_open:
   text: "Expanded"
 drawer_dock_closed:
@@ -117,8 +115,44 @@ drawer_dock_move_earlier:
   text: "Move earlier"
 drawer_dock_move_later:
   text: "Move later"
-drawer_dock_to_first_row:
-  text: "Keep in the first row"
+board_hint:
+  text: "Hold one to move it or change its size."
+board_sizing:
+  text: "Tap one to make it wide or small. Hold and drag to move it."
+board_done:
+  text: "Done"
+board_wider:
+  text: "Make wide"
+board_smaller:
+  text: "Make small"
+tile_connect:
+  text: "Use {assistant} from them"
+tile_channels:
+  text: "Write from other apps"
+tile_saved:
+  text: "One tap to start"
+tile_plans:
+  text: "At the time you set"
+tile_files:
+  text: "From all your chats"
+tile_browser:
+  text: "Stays signed in"
+tile_mini:
+  text: "Small tools made for you"
+tile_calls:
+  text: "{assistant} talks for you"
+tile_teach:
+  text: "Show it once"
+tile_project:
+  text: "Chats that share files"
+tile_plans_next:
+  text: "Next: {time}"
+  args: { time: text }
+tile_calls_on:
+  text: "Answering for you"
+tile_calls_last:
+  text: "Last one: {time}"
+  args: { time: text }
 dock_connect:
   text: "Other AIs"
 dock_channels:

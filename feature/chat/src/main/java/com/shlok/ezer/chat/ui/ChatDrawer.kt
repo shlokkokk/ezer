@@ -164,24 +164,23 @@ internal fun ChatDrawer(
             }
         }
         val entries = listOf(
-            DrawerEntry("connect", EzerIcons.Link, S.design.mcpTitle, S.chat.dockConnect, "drawer-connect-ai", onConnectAi),
-            DrawerEntry("channels", EzerIcons.Chats, S.design.messagingChannelsTitle, S.chat.dockChannels, "drawer-channels", onChannels),
-            DrawerEntry("saved", EzerIcons.Star, S.design.recommendationsTitle, S.chat.dockSaved, "drawer-saved-tasks", onSavedTasks),
-            DrawerEntry("plans", EzerIcons.Clock, S.design.drawerPlans, S.chat.dockPlans, "drawer-plans", onPlans),
-            DrawerEntry("files", EzerIcons.Doc, S.design.fileLibraryTitle, S.design.fileLibraryTitle, "drawer-files", onFiles),
-            DrawerEntry("browser", EzerIcons.Globe, S.design.drawerBrowser, S.design.drawerBrowser, "drawer-browser", onBrowser),
-            DrawerEntry("mini", EzerIcons.Cube, S.design.miniappFlagTitle, S.design.miniappFlagTitle, "drawer-miniapps", onMiniApps),
-            DrawerEntry("calls", EzerIcons.Handset, S.chat.drawerCalls, S.chat.dockCalls, "drawer-calls", onCalls),
-            DrawerEntry("teach", EzerIcons.Hand, S.design.teachTitle, S.chat.dockTeach, "drawer-teach", onTeach),
-            DrawerEntry("project", EzerIcons.FolderPlus, S.chat.drawerNewProject, S.chat.dockProject, "drawer-new-project", onNewProject),
+            DrawerEntry("connect", EzerIcons.Link, S.design.mcpTitle, S.chat.dockConnect, S.chat.tileConnect, "drawer-connect-ai", onConnectAi),
+            DrawerEntry("channels", EzerIcons.Chats, S.design.messagingChannelsTitle, S.chat.dockChannels, S.chat.tileChannels, "drawer-channels", onChannels),
+            DrawerEntry("saved", EzerIcons.Star, S.design.recommendationsTitle, S.chat.dockSaved, S.chat.tileSaved, "drawer-saved-tasks", onSavedTasks),
+            DrawerEntry("plans", EzerIcons.Clock, S.design.drawerPlans, S.chat.dockPlans, S.chat.tilePlans, "drawer-plans", onPlans),
+            DrawerEntry("files", EzerIcons.Doc, S.design.fileLibraryTitle, S.design.fileLibraryTitle, S.chat.tileFiles, "drawer-files", onFiles),
+            DrawerEntry("browser", EzerIcons.Globe, S.design.drawerBrowser, S.design.drawerBrowser, S.chat.tileBrowser, "drawer-browser", onBrowser),
+            DrawerEntry("mini", EzerIcons.Cube, S.design.miniappFlagTitle, S.design.miniappFlagTitle, S.chat.tileMini, "drawer-miniapps", onMiniApps),
+            DrawerEntry("calls", EzerIcons.Handset, S.chat.drawerCalls, S.chat.dockCalls, S.chat.tileCalls, "drawer-calls", onCalls),
+            DrawerEntry("teach", EzerIcons.Hand, S.design.teachTitle, S.chat.dockTeach, S.chat.tileTeach, "drawer-teach", onTeach),
+            DrawerEntry("project", EzerIcons.FolderPlus, S.chat.drawerNewProject, S.chat.dockProject, S.chat.tileProject, "drawer-new-project", onNewProject),
         ).filter { it.key != "project" || !showProjectsSection }
         if (searchActive && !selecting) SearchArchiveFilterRow(searchFilter, onSearchFilterChange)
-        // Of the closed dock: an open one lies over the chats, which stay where they are.
-        var barHeight by remember { mutableStateOf(132.dp) }
+        var barHeight by remember { mutableStateOf(64.dp) }
         val normalList = rememberLazyListState()
         val folds = rememberDrawerFolds()
         val days = remember(sections.recent) { chatDays(sections.recent, System.currentTimeMillis()) }
-        val normalFirst = drawerNormalFirstKey(sections, showProjectsSection, days.firstOrNull()?.first, hasArchiveEntry = !selecting && archived.isNotEmpty())
+        val normalFirst = if (barShown) BOARD_KEY else drawerNormalFirstKey(sections, showProjectsSection, days.firstOrNull()?.first, hasArchiveEntry = !selecting && archived.isNotEmpty())
         var lastNormalFirst by remember { mutableStateOf<String?>(null) }
         val mode = when {
             searchActive -> DrawerListMode.Search
@@ -247,6 +246,7 @@ internal fun ChatDrawer(
                             }
                         }
                     } else {
+                        if (barShown) item(BOARD_KEY) { DrawerBoard(entries, Modifier.padding(top = 4.dp)) }
                         if (permanent && !selecting) onShowScreen?.let { item("screen") {
                             Column(Modifier.padding(horizontal = 12.dp)) { NavEntry(EzerIcons.Screens, S.chat.screensPreview, onClick = it) }
                         } }
@@ -325,7 +325,7 @@ internal fun ChatDrawer(
         }
         if (barShown) {
             DrawerBottomBar(
-                entries = entries, onHeight = { barHeight = it },
+                onHeight = { barHeight = it },
                 searching = searchMode, canSearch = canSearch,
                 query = query, onQueryChange = onQueryChange,
                 onFocusChange = { searchFocused = it },
@@ -348,5 +348,7 @@ internal fun ChatDrawer(
         }
     }
 }
+
+private const val BOARD_KEY = "board"
 
 private enum class DrawerListMode { Normal, Search, Archive }

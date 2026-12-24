@@ -12,7 +12,6 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
@@ -121,9 +120,6 @@ class ProjectDrawerUiTest {
         show(vm, drawerOpen = true)
 
         compose.onNodeWithTag("drawer-projects-new").assertDoesNotExist()
-        if (compose.onAllNodesWithTag("drawer-new-project").fetchSemanticsNodes().isEmpty()) {
-            compose.onNodeWithTag("drawer-all-features").performClick()
-        }
         compose.onNodeWithTag("drawer-new-project").performClick()
         compose.onNodeWithText("Chats in a project share files", substring = true).assertIsDisplayed()
         compose.onNodeWithTag("project-name-field").performTextReplacement("Ezer R&D")
