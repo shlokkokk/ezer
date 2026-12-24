@@ -62,23 +62,33 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+      - id: passed
+        uses: ./.github/actions/passed-before
+        with:
+          job: core
       - uses: actions/setup-java@v6
+        if: steps.passed.outputs.hit != 'true'
         with:
           distribution: temurin
           java-version: "17"
       # Gradle's downloads and finished build steps are kept by restore-gradle and save-gradle, see there.
       - uses: gradle/actions/setup-gradle@v6
+        if: steps.passed.outputs.hit != 'true'
         with:
           cache-disabled: true
       - uses: ./.github/actions/restore-gradle
+        if: steps.passed.outputs.hit != 'true'
         with:
           job: core
       - name: Unit tests
+        if: steps.passed.outputs.hit != 'true'
         run: tools/check.sh core
       - uses: ./.github/actions/save-gradle
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.passed.outputs.hit != 'true'
         with:
           job: core
+      - if: steps.passed.outputs.hit != 'true'
+        uses: ./.github/actions/mark-passed
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v7
@@ -101,31 +111,38 @@ jobs:
         run: echo "No CLI, core, or tool files changed; skipping cli job."
       - uses: actions/checkout@v7
         if: needs.changes.outputs.cli == 'true'
-      - uses: actions/setup-java@v6
+      - id: passed
         if: needs.changes.outputs.cli == 'true'
+        uses: ./.github/actions/passed-before
+        with:
+          job: cli
+      - uses: actions/setup-java@v6
+        if: needs.changes.outputs.cli == 'true' && steps.passed.outputs.hit != 'true'
         with:
           distribution: temurin
           java-version: "17"
       - uses: actions/setup-python@v7
-        if: needs.changes.outputs.cli == 'true'
+        if: needs.changes.outputs.cli == 'true' && steps.passed.outputs.hit != 'true'
         with:
           python-version: "3.12"
       - uses: gradle/actions/setup-gradle@v6
-        if: needs.changes.outputs.cli == 'true'
+        if: needs.changes.outputs.cli == 'true' && steps.passed.outputs.hit != 'true'
         with:
           cache-disabled: true
       - uses: ./.github/actions/restore-gradle
-        if: needs.changes.outputs.cli == 'true'
+        if: needs.changes.outputs.cli == 'true' && steps.passed.outputs.hit != 'true'
         with:
           job: cli
       # Exact commands are in tools/check.sh (the same script used locally).
       - name: CLI contract and tool tests
-        if: needs.changes.outputs.cli == 'true'
+        if: needs.changes.outputs.cli == 'true' && steps.passed.outputs.hit != 'true'
         run: tools/check.sh cli
       - uses: ./.github/actions/save-gradle
-        if: github.ref == 'refs/heads/main' && needs.changes.outputs.cli == 'true'
+        if: github.ref == 'refs/heads/main' && needs.changes.outputs.cli == 'true' && steps.passed.outputs.hit != 'true'
         with:
           job: cli
+      - if: needs.changes.outputs.cli == 'true' && steps.passed.outputs.hit != 'true'
+        uses: ./.github/actions/mark-passed
       - name: Upload test reports
         if: failure() && needs.changes.outputs.cli == 'true'
         uses: actions/upload-artifact@v7
@@ -148,39 +165,46 @@ jobs:
         run: echo "No Android, core, or build files changed; skipping app job."
       - uses: actions/checkout@v7
         if: needs.changes.outputs.android == 'true'
-      - uses: actions/setup-java@v6
+      - id: passed
         if: needs.changes.outputs.android == 'true'
+        uses: ./.github/actions/passed-before
+        with:
+          job: app
+      - uses: actions/setup-java@v6
+        if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
         with:
           distribution: temurin
           java-version: "17"
-      # compileSdk 36; build tools version follows the AGP 8.7.3 default. The action also accepts the SDK licenses.
+      # Also accepts the SDK licenses. Gradle fetches what is not named here.
       - uses: android-actions/setup-android@v4
-        if: needs.changes.outputs.android == 'true'
+        if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
         with:
           packages: "platform-tools platforms;android-36 build-tools;35.0.0"
       # The debug build includes the "Use Tailscale" child process (companions/tailscale), compiled with Go at build time.
       - uses: actions/setup-go@v7
-        if: needs.changes.outputs.android == 'true'
+        if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
         with:
           go-version-file: companions/tailscale/go.mod
           cache: true
           cache-dependency-path: companions/tailscale/go.sum
       - uses: gradle/actions/setup-gradle@v6
-        if: needs.changes.outputs.android == 'true'
+        if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
         with:
           cache-disabled: true
       - uses: ./.github/actions/restore-gradle
-        if: needs.changes.outputs.android == 'true'
+        if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
         with:
           job: app
       # Unit tests, debug build and device test compilation (not executed); lint runs in parallel in app-lint.
       - name: Unit tests, debug build and device test compilation
-        if: needs.changes.outputs.android == 'true'
+        if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
         run: tools/check.sh app-build
       - uses: ./.github/actions/save-gradle
-        if: github.ref == 'refs/heads/main' && needs.changes.outputs.android == 'true'
+        if: github.ref == 'refs/heads/main' && needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
         with:
           job: app
+      - if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
+        uses: ./.github/actions/mark-passed
       - name: Upload test reports
         if: failure() && needs.changes.outputs.android == 'true'
         uses: actions/upload-artifact@v7
@@ -204,36 +228,44 @@ jobs:
         run: echo "No Android, core, or build files changed; skipping app-lint job."
       - uses: actions/checkout@v7
         if: needs.changes.outputs.android == 'true'
-      - uses: actions/setup-java@v6
+      - id: passed
         if: needs.changes.outputs.android == 'true'
+        uses: ./.github/actions/passed-before
+        with:
+          job: app-lint
+      - uses: actions/setup-java@v6
+        if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
         with:
           distribution: temurin
           java-version: "17"
       - uses: android-actions/setup-android@v4
-        if: needs.changes.outputs.android == 'true'
+        if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
         with:
           packages: "platform-tools platforms;android-36 build-tools;35.0.0"
       - uses: actions/setup-go@v7
-        if: needs.changes.outputs.android == 'true'
+        if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
         with:
           go-version-file: companions/tailscale/go.mod
           cache: true
           cache-dependency-path: companions/tailscale/go.sum
       - uses: gradle/actions/setup-gradle@v6
-        if: needs.changes.outputs.android == 'true'
+        if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
         with:
           cache-disabled: true
       - uses: ./.github/actions/restore-gradle
-        if: needs.changes.outputs.android == 'true'
+        if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
         with:
           job: app-lint
       - name: Android Lint
-        if: needs.changes.outputs.android == 'true'
-        run: tools/check.sh app-lint
+        if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
+        # Pull requests lint the code of the app. Test code is linted on main: it is half of the work and rarely finds anything.
+        run: tools/check.sh ${{ github.event_name == 'pull_request' && 'app-lint-main' || 'app-lint' }}
       - uses: ./.github/actions/save-gradle
-        if: github.ref == 'refs/heads/main' && needs.changes.outputs.android == 'true'
+        if: github.ref == 'refs/heads/main' && needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
         with:
           job: app-lint
+      - if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
+        uses: ./.github/actions/mark-passed
       - name: Upload lint report
         if: failure() && needs.changes.outputs.android == 'true'
         uses: actions/upload-artifact@v7
@@ -254,33 +286,40 @@ jobs:
         run: echo "No relay or core files changed; skipping relay job."
       - uses: actions/checkout@v7
         if: needs.changes.outputs.relay == 'true'
-      - uses: actions/setup-java@v6
+      - id: passed
         if: needs.changes.outputs.relay == 'true'
+        uses: ./.github/actions/passed-before
+        with:
+          job: relay
+      - uses: actions/setup-java@v6
+        if: needs.changes.outputs.relay == 'true' && steps.passed.outputs.hit != 'true'
         with:
           distribution: temurin
           java-version: "17"
       - uses: actions/setup-go@v7
-        if: needs.changes.outputs.relay == 'true'
+        if: needs.changes.outputs.relay == 'true' && steps.passed.outputs.hit != 'true'
         with:
           go-version-file: companions/relay/go.mod
           cache: true
           cache-dependency-path: companions/relay/go.sum
       - uses: gradle/actions/setup-gradle@v6
-        if: needs.changes.outputs.relay == 'true'
+        if: needs.changes.outputs.relay == 'true' && steps.passed.outputs.hit != 'true'
         with:
           cache-disabled: true
       - uses: ./.github/actions/restore-gradle
-        if: needs.changes.outputs.relay == 'true'
+        if: needs.changes.outputs.relay == 'true' && steps.passed.outputs.hit != 'true'
         with:
           job: relay
       # Go unit tests and the full Kotlin → gateway → tunnel path; commands in tools/check.sh.
       - name: Relay unit and integration tests
-        if: needs.changes.outputs.relay == 'true'
+        if: needs.changes.outputs.relay == 'true' && steps.passed.outputs.hit != 'true'
         run: tools/check.sh relay
       - uses: ./.github/actions/save-gradle
-        if: github.ref == 'refs/heads/main' && needs.changes.outputs.relay == 'true'
+        if: github.ref == 'refs/heads/main' && needs.changes.outputs.relay == 'true' && steps.passed.outputs.hit != 'true'
         with:
           job: relay
+      - if: needs.changes.outputs.relay == 'true' && steps.passed.outputs.hit != 'true'
+        uses: ./.github/actions/mark-passed
       - name: Upload test reports
         if: failure() && needs.changes.outputs.relay == 'true'
         uses: actions/upload-artifact@v7

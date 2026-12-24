@@ -1,0 +1,10 @@
+name: Mark passed
+description: Remembers that this job passed on these files, for passed-before. Only later runs of the same pull request can read it.
+runs:
+  using: composite
+  steps:
+    - if: github.event_name == 'pull_request'
+      uses: actions/cache/save@v6
+      with:
+        path: ${{ runner.temp }}/passed
+        key: ${{ env.PASSED_KEY }}
