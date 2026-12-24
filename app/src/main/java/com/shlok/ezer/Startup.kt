@@ -33,6 +33,7 @@ import com.shlok.ezer.diag.LogZip
 import com.shlok.ezer.diag.StartupReport
 import com.shlok.ezer.diag.StartupTimer
 import com.shlok.ezer.i18n.AppLanguage
+import com.shlok.ezer.i18n.LanguagePacks
 import com.shlok.ezer.i18n.ClockFormat
 import com.shlok.ezer.media.BitmapImageOps
 import com.shlok.ezer.miniapp.NoticeFeedListener
@@ -43,7 +44,10 @@ import com.shlok.ezer.settings.PlainData
 import com.shlok.ezer.settings.RecoverySettings
 import com.shlok.ezer.settings.rememberAppearance
 import com.shlok.ezer.takeover.TakeoverHost
+import com.shlok.ezer.settings.ui.language.TranslationWork
+import com.shlok.ezer.strings.Strings
 import com.shlok.ezer.task.TaskRecovery
+import com.shlok.ezer.task.TaskService
 import com.shlok.ezer.task.TaskTakeoverHost
 import com.shlok.ezer.task.TriggerRuntime
 import com.shlok.ezer.task.failureText
@@ -99,7 +103,13 @@ internal fun EzerApp.startupSteps(): List<StartupStep> = listOf(
     StartupStep("legacy voice migration") { runCatching { migrateLegacyVoice(this) } },
     StartupStep("plain data migration") { runCatching { PlainData.migrate(this) } },
     StartupStep("chores") { runStartupChores(appScope, startupChores()) },
-    StartupStep("app language") { AppLanguage.applyDefaultLocale(this) },
+    StartupStep("app language") {
+        AppLanguage.applyDefaultLocale(this)
+        // Quick when the pack was checked before. After an update of the app it is checked again, and until then the texts are English.
+        if (LanguagePacks.showQuick(this)) appScope.launch(Dispatchers.IO) { LanguagePacks.show(this@startupSteps) }
+        // Android keeps the names of the notification settings, so they have to be told again.
+        appScope.launch { Strings.changes.drop(1).collect { TaskService.ensureChannels(this@startupSteps) } }
+    },
     StartupStep("texts and overlays") { installTexts() },
     StartupStep("teach recover") { teach.recover() },
     StartupStep("foreground watch") { registerActivityLifecycleCallbacks(foreground) },
@@ -131,6 +141,7 @@ internal fun EzerApp.startupSteps(): List<StartupStep> = listOf(
     },
     StartupStep("channels", automatic = true) { channels.ensureRunning() },
     StartupStep("proactive", automatic = true) { if (FeatureFlags.get(this).proactive()) proactive.start() },
+    StartupStep("translation", automatic = true) { appScope.launch(Dispatchers.IO) { TranslationWork.of(this@startupSteps).resume() } },
     StartupStep("background upkeep") {
         appScope.launch(Dispatchers.IO) { NoticeFeedListener.sync(this@startupSteps) }
         appScope.launch(Dispatchers.IO) { runCatching { TriggerRuntime.syncTimeZone(this@startupSteps); TriggerRuntime.rearm(this@startupSteps) } }

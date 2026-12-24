@@ -91,6 +91,7 @@ chat_example_schedule:
   text: "Every morning at 8, remind me to check the weather."
 confirm_note:
   text: "Anything that spends money needs your OK every time."
+  critical: true
 confirm_pay:
   text: "Pay"
 confirm_delete:

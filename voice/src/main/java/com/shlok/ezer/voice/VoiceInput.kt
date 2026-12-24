@@ -41,7 +41,7 @@ class VoiceInput(
     
     private val autoPack: (speechTag: String?) -> String? = { tag -> OnDeviceAuto.installedPack(voiceModels, tag) },
     
-    private val appSpeechTag: () -> String = { SystemSpeech.speechTag(AppLanguage.current(context)) },
+    private val appSpeechTag: () -> String = { SystemSpeech.speechTag(context) },
 ) : VoiceSource {
     private val context = context.applicationContext
 
@@ -139,7 +139,7 @@ class VoiceInput(
         if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             return FailedSession(SpeechFailure.NoPermission)
         }
-        val tag = language ?: SystemSpeech.speechTag(AppLanguage.current(context))
+        val tag = language ?: SystemSpeech.speechTag(context)
         return when (spec) {
             is SpeechEngineSpec.FunAsr -> LiveSpeech(PcmRecorder(streaming = true, unbounded = true), FunAsrProtocol(spec.language), { LiveAsrTransport().connect(spec.url) })
             is SpeechEngineSpec.Bailian -> {

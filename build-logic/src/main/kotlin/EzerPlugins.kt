@@ -64,10 +64,13 @@ private fun Project.typedStrings() {
         group = "build"
         description = "Turns strings/en.yaml into Kotlin."
         texts.set(english)
+        packs.from(rootProject.fileTree("app/src/main/assets/languages"))
         module.set(textsName(this@typedStrings.path))
     }
     extensions.getByType(AndroidComponentsExtension::class.java).onVariants { variant ->
         variant.sources.kotlin?.addGeneratedSourceDirectory(generate, GenerateStrings::folder)
+        variant.sources.assets?.addGeneratedSourceDirectory(generate, GenerateStrings::assets)
+        variant.sources.res?.addGeneratedSourceDirectory(generate, GenerateStrings::resources)
     }
 }
 

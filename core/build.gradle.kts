@@ -39,6 +39,9 @@ dependencies {
     testImplementation(libs.sqlite.jdbc)
     testFixturesImplementation(libs.sqlite.jdbc)
     testFixturesImplementation(libs.kotlinx.serialization.json)
+    testFixturesImplementation(libs.kotlinx.coroutines.core)
+    testFixturesImplementation(libs.okhttp)
+    testFixturesImplementation(libs.snakeyaml.engine)
 }
 
 val knowledgeIndex by tasks.registering(JavaExec::class) {
@@ -61,6 +64,16 @@ val updateReadme by tasks.registering(JavaExec::class) {
     classpath = sourceSets["testFixtures"].runtimeClasspath
     mainClass.set("com.shlok.ezer.core.docs.ReadmeSections")
     args(rootProject.projectDir.absolutePath)
+    outputs.upToDateWhen { false }
+}
+
+val translate by tasks.registering(JavaExec::class) {
+    group = "documentation"
+    description = "Writes a language pack with a model: -Planguage=hi -Purl=<service> -Pmodel=<name>, key in EZER_TRANSLATE_KEY; -Planguage=qps makes a test language"
+    classpath = sourceSets["testFixtures"].runtimeClasspath
+    mainClass.set("com.shlok.ezer.core.translate.TranslateRepoKt")
+    args("root=${rootProject.projectDir.absolutePath}", "build=${layout.buildDirectory.dir("languages").get().asFile.absolutePath}")
+    listOf("language", "url", "model").forEach { name -> providers.gradleProperty(name).orNull?.let { args("$name=$it") } }
     outputs.upToDateWhen { false }
 }
 
@@ -92,6 +105,7 @@ val repoTestClasses = listOf(
     "**/core/SingleStoreTest*",
     "**/docs/ReadmeSectionsTest*",
     "**/docs/UiPagesDocumentedTest*",
+    "**/translate/LanguagePacksInRepoTest*",
     "**/capability/PackageDependencyTest*",
     "**/capability/ModuleDependencyTest*",
     "**/action/SingleEntryTest*",

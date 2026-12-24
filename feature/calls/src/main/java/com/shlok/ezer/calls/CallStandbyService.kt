@@ -1,6 +1,6 @@
 package com.shlok.ezer.calls
 
-import com.shlok.ezer.design.R as DesignR
+import com.shlok.ezer.strings.APP_NAME
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -123,7 +123,7 @@ class CallStandbyService : Service() {
     private fun notification(notice: Notice): Notification {
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.sym_action_call)
-            .setContentTitle(getString(DesignR.string.app_name))
+            .setContentTitle(APP_NAME)
             .setContentText(notice.summary)
             .setContentIntent(notificationContentIntent(this, notice.opensStandbySettings))
             .setCategory(Notification.CATEGORY_SERVICE)

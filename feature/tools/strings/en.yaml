@@ -97,6 +97,7 @@ backup_included_body:
   text: "Providers and keys, chats, personas, skills, memory, workflows, task runs, mini apps and their data, and settings."
 backup_excluded_body:
   text: "Not included: wireless-debugging pairing (re-pair after import), the accessibility service setting (turn it back on in Android Settings), the sandbox workspace, and file library attachments. Offline voice packs are large and are not backed up; download them again after restoring. Call recordings on this phone are not included. Screenshots saved with task runs and personal-mode replay frames are not included either."
+  critical: true
 backup_export:
   text: "Export backup"
 backup_export_sub:
@@ -195,6 +196,7 @@ storage_clear_screens_title:
   text: "Delete all run screenshots?"
 storage_clear_screens_body:
   text: "The screens saved in run records will be deleted. Events and summaries stay."
+  critical: true
 storage_clear_web_title:
   text: "Clear web data?"
 storage_clear_web_body:
@@ -343,6 +345,7 @@ plugins_uninstall:
   text: "Uninstall"
 plugins_uninstall_body:
   text: "Remove this plugin and its skills? Conversations and memories are not affected."
+  critical: true
 plugins_install_failed:
   text: "Installation failed: {reason}"
   args: { reason: text }

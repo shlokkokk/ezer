@@ -33,3 +33,8 @@ self_browser_notice:
   args: { site: text }
 self_browser_failed:
   text: "Could not open that page"
+a11y_service_description:
+  text: "This system permission lets Ezer read and operate what's on any screen. Ezer uses it only on its own virtual screen to do the tasks you give it, and acts on your main screen only when you hand it a task there."
+  note: "Shown by Android on the page where this permission is given"
+  android: a11y_service_description
+  critical: true

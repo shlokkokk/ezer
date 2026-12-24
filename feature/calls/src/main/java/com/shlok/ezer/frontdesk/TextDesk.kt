@@ -40,6 +40,6 @@ suspend fun titleDeskConversation(app: Context, conversationId: String, first: S
             val models = TaskEnvironment.of(app).modelSnapshot(session = ModelSession.of(conversationId), context = app,
                 mainOverride = conversations.settings(conversationId).main)
             listOfNotNull(models.oneShotLight, models.oneShotMain)
-        }, language = AppLanguage.resolved(app).tag)
+        }, language = AppLanguage.resolvedTag(app))
     }
 }

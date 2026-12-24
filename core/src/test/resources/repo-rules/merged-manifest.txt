@@ -104,6 +104,7 @@ service	com.shlok.ezer.mcp.McpService	exported=true perm=android.permission.INTE
 service	com.shlok.ezer.proactive.NoticeListenerService	exported=false perm=android.permission.BIND_NOTIFICATION_LISTENER_SERVICE meta=[android.service.notification.disabled_filter_types=ongoing] filters=[a=android.service.notification.NotificationListenerService]
 service	com.shlok.ezer.sandbox.SandboxService	exported=false fgs=dataSync
 service	com.shlok.ezer.settings.ChatGptSignInService	exported=false fgs=specialUse
+service	com.shlok.ezer.settings.ui.language.TranslationService	exported=false fgs=dataSync
 service	com.shlok.ezer.slack.SlackService	exported=false fgs=specialUse
 service	com.shlok.ezer.task.TaskService	exported=false fgs=specialUse
 service	com.shlok.ezer.telegram.TelegramService	exported=false fgs=specialUse

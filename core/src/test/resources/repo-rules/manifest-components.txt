@@ -36,6 +36,7 @@ service	com.shlok.ezer.mcp.McpService
 service	com.shlok.ezer.proactive.NoticeListenerService
 service	com.shlok.ezer.sandbox.SandboxService
 service	com.shlok.ezer.settings.ChatGptSignInService
+service	com.shlok.ezer.settings.ui.language.TranslationService
 service	com.shlok.ezer.slack.SlackService
 service	com.shlok.ezer.task.TaskService
 service	com.shlok.ezer.telegram.TelegramService

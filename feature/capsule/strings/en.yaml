@@ -340,3 +340,4 @@ kept_card_live:
   text: "Live view"
 tile_label:
   text: "Ezer capsule"
+  android: capsule_tile_label

@@ -201,7 +201,7 @@ fun SettingsScreen(
     val flags = remember { FeatureFlags.get(context) }
     var splashSkip by remember { mutableStateOf(flags.splashSkip()) }
     var operatingPace by remember { mutableStateOf(flags.operatingPace()) }
-    val language = remember { AppLanguage.current(context) }
+    var language by remember { mutableStateOf(AppLanguage.tag(context)) }
     var speed by remember { mutableStateOf(flags.speedFlags()) }
     val deviceDirectories = remember { com.shlok.ezer.settings.DeviceDirectoryStore.get(context) }
     val envVars = remember { com.shlok.ezer.settings.EnvVarStore.get(context) }
@@ -361,7 +361,7 @@ fun SettingsScreen(
         }
         SettingsPage.Permissions -> PermissionsScreen(status, onBack = back, scrollState = pageScrolls.of(SettingsPage.Permissions), onFix = ::fix, grantNoticeAccess = slots.grantNoticeAccess)
         SettingsPage.AppPace -> AppPaceScreen(operatingPace, onGlobal = { flags.setOperatingPace(it); operatingPace = it }, flags, onBack = back)
-        SettingsPage.Language -> LanguageScreen(language, onLanguage = { AppLanguage.set(context, it) }, onBack = back)
+        SettingsPage.Language -> LanguageScreen(language, onLanguage = { AppLanguage.setTag(context, it); language = it }, onBack = back)
         SettingsPage.Recommendations -> slots.recommendations?.invoke(back, onUseSavedTask)
         SettingsPage.Capsule -> slots.capsule?.invoke(back) { page = SettingsPage.CapsuleEntries }
         SettingsPage.CapsuleEntries -> slots.capsuleEntries?.invoke(back)
@@ -469,7 +469,7 @@ internal fun SettingsContent(
     onOpenSkills: (() -> Unit)? = null,
     onOpenCapsule: () -> Unit = {},
     
-    language: AppLanguage = AppLanguage.System,
+    language: String? = null,
     onOpenLanguage: () -> Unit = {},
     onOpenBackup: (() -> Unit)? = null,
     onOpenPersonas: (() -> Unit)? = null,
@@ -577,10 +577,7 @@ internal fun SettingsContent(
                 if (summaries.capsuleModeLabel.isNotEmpty()) RowValue(summaries.capsuleModeLabel)
                 RowChevron()
             }
-            ListRow(EzerIcons.Globe, S.settings.languageAppearance, onClick = onOpenLanguage) {
-                RowValue(languageLabel(language))
-                RowChevron()
-            }
+            LanguageAppearanceRow(language, onOpenLanguage)
         }
 
         CardGap()

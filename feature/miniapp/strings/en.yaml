@@ -99,6 +99,7 @@ delete_title:
   args: { app: text }
 delete_body:
   text: "Its pages, data, versions and data sources will all be removed. This can't be undone."
+  critical: true
 deleted:
   text: "Deleted {app}"
   args: { app: text }
@@ -153,6 +154,7 @@ version_restore_title:
 version_restore_body:
   text: "Going back to this version restores the data snapshot from {time}. Records added or changed after that will be lost: {newer}."
   args: { time: text, newer: number }
+  critical: true
 version_restore_confirm:
   text: "Restore"
 version_done:
@@ -201,6 +203,7 @@ export_data_title:
 export_data_body:
   text: "The file will contain all {count} records in this mini app, along with any links in them (such as product links). Anyone who gets the file can read them."
   args: { count: number }
+  critical: true
 export_data_confirm:
   text: "Export with data"
 export_too_large:
@@ -321,3 +324,4 @@ import_data_skipped:
   args: { count: number }
 import_title:
   text: "Add mini app"
+  android: miniapp_import_title

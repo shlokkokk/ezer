@@ -301,7 +301,7 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
 
     
     private fun chosenAcceptLanguage(): String? {
-        val tag = appContext?.let { runCatching { AppLanguage.current(it).tag }.getOrNull() } ?: return null
+        val tag = appContext?.let { runCatching { AppLanguage.tag(it) }.getOrNull() } ?: return null
         return PageLanguage.acceptLanguage(ULocale.addLikelySubtags(ULocale.forLanguageTag(tag)).toLanguageTag())
     }
 

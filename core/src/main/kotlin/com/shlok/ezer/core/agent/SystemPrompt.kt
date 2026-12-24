@@ -4,6 +4,7 @@ import com.shlok.ezer.core.capability.PromptEnv
 import com.shlok.ezer.core.capability.PromptSections
 import com.shlok.ezer.core.prompt.PersonaPrompt
 import com.shlok.ezer.core.prompt.Prompts
+import java.util.Locale
 
 object SystemPrompt {
     
@@ -51,8 +52,11 @@ object SystemPrompt {
                 "## Языковая директива\nВы должны думать, формулировать все заметки о ходе выполнения, причины вызова инструментов и окончательные ответы на русском языке."
             tag.startsWith("tr") ->
                 "## Dil Yönergesi\nTüm düşünceleri, ilerleme notlarını, araç çağrı nedenlerini ve nihai yanıtları Türkçe olarak oluşturmalısınız."
-            else ->
-                "## Communication & Reasoning Language\nAlways mirror the language of the user's prompt for all internal thinking, progress notes, tool call reasons, and final replies."
+            else -> {
+                val name = Locale.forLanguageTag(tag).let { if (it.language.isEmpty()) "" else it.getDisplayLanguage(Locale.ENGLISH) }.takeIf { it.isNotEmpty() && !it.equals(Locale.forLanguageTag(tag).language, ignoreCase = true) }
+                if (name == null) "## Communication & Reasoning Language\nAlways mirror the language of the user's prompt for all internal thinking, progress notes, tool call reasons, and final replies."
+                else "## Communication & Reasoning Language\nYou must think, formulate all progress notes, tool call reasons, and final replies in $name."
+            }
         }
     }
 

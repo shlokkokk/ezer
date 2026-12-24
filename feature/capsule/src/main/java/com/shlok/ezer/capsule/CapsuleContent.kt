@@ -1,6 +1,6 @@
 package com.shlok.ezer.capsule
 
-import com.shlok.ezer.design.R as DesignR
+import com.shlok.ezer.strings.APP_NAME
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
@@ -61,7 +61,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -193,7 +192,7 @@ private fun DynamicIslandPill(
         animationSpec = if (still) tween(0) else tween(240),
         label = "island-rim",
     )
-    val labelText = view.text.ifBlank { stringResource(DesignR.string.app_name) }
+    val labelText = view.text.ifBlank { APP_NAME }
     val showWave = !still && (holding || view.kind == CapsuleKind.Running)
     Box(
         Modifier

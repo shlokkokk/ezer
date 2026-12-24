@@ -19,19 +19,7 @@ class StringResourcesTest {
     @Test
     fun englishHasNoChineseLeftOver() {
         val cjk = Regex("[\\u3000-\\u303f\\u4e00-\\u9fff\\uff00-\\uffef]")
-        // Language names are shown in their own script.
-        assertEquals(setOf("settings.language_japanese"), en.filter { (_, v) -> cjk.containsMatchIn(v) }.keys)
-    }
-
-    @Test
-    fun onlyLanguagesWithATextPackAreOffered() {
-        assertEquals(listOf(AppLanguage.System, AppLanguage.English), AppLanguage.entries.filter { it.hasUiPack })
-        val packs = AppLanguage.entries.filter { it.hasUiPack && it.tag != null && it != AppLanguage.English }
-        val folders = com.shlok.ezer.core.RepoSources().allResDirs().flatMap { res ->
-            res.listFiles { f -> f.isDirectory && f.name.startsWith("values-") && f.name != "values-night" }
-                .orEmpty().map { it.name }
-        }.distinct()
-        assertEquals("every locale folder needs a matching text pack", packs.size, folders.size)
+        assertEquals(emptySet<String>(), en.filter { (_, v) -> cjk.containsMatchIn(v) }.keys)
     }
 
     @Test

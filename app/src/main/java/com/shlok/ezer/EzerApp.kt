@@ -2,6 +2,7 @@ package com.shlok.ezer
 
 import android.app.Application
 import android.content.ComponentCallbacks2
+import android.content.res.Configuration
 import android.os.Process
 import android.os.SystemClock
 import android.service.notification.StatusBarNotification
@@ -25,6 +26,7 @@ import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.diag.StartupReport
 import com.shlok.ezer.frontdesk.ExternalDeskEntry
 import com.shlok.ezer.frontdesk.textDeskBrain
+import com.shlok.ezer.i18n.LanguagePacks
 import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.task.TaskService
 import com.shlok.ezer.voice.ondevice.OnDeviceEngines
@@ -33,6 +35,7 @@ import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
  * The application: starts Ezer (`Startup.kt`) and answers what other modules ask for ([AppOwners]). Objects are made in
@@ -73,6 +76,12 @@ class EzerApp : Application(), AppOwners {
 
     override fun selfPort(conversationId: String, runKey: String): SelfPort =
         AndroidSelfPort(this, conversationId, runKey)
+
+    /** Android reports a new language here, also one chosen in its own settings. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (LanguagePacks.showQuick(this)) appScope.launch(Dispatchers.IO) { LanguagePacks.show(this@EzerApp) }
+    }
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)

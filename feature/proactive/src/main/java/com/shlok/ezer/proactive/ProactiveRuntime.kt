@@ -281,7 +281,7 @@ class ProactiveRuntime(
 
     
     private fun triageLanguage(): String {
-        val tag = runCatching { AppLanguage.current(app).tag }.getOrNull()
+        val tag = runCatching { AppLanguage.tag(app) }.getOrNull()
         val locale = tag?.let(java.util.Locale::forLanguageTag) ?: app.resources.configuration.locales[0]
         return classifierLanguage(locale)
     }

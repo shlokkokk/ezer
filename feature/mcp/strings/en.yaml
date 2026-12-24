@@ -454,10 +454,12 @@ clear_token_title:
   text: "Clear saved access token?"
 clear_token_body:
   text: "Removes the saved access token for this server from this phone. Future requests will connect without a token."
+  critical: true
 manage_edit:
   text: "Edit details"
 manage_delete_note:
   text: "Deleting removes this server and its saved credentials from Ezer. It does not revoke access you granted on the service's own site."
+  critical: true
 custom_headers:
   text: "Request headers"
 custom_header_name:

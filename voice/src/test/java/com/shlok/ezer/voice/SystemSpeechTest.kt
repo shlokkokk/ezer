@@ -63,6 +63,15 @@ class SystemSpeechTest {
     }
 
     @Test
+    fun anyChosenLanguageGetsARegion() {
+        val usual = { _: java.util.Locale -> "DE" }
+        fun of(chosen: String, system: String) = SystemSpeech.regionFor(java.util.Locale.forLanguageTag(chosen), java.util.Locale.forLanguageTag(system), usual)
+        assertEquals("pt-BR", of("pt-BR", "pt-PT"))
+        assertEquals("de-AT", of("de", "de-AT"))
+        assertEquals("de-DE", of("de", "hi-IN"))
+    }
+
+    @Test
     fun languageTagsFollowAppLanguage() {
         assertEquals("en-US", SystemSpeech.speechTag(com.shlok.ezer.i18n.AppLanguage.English, java.util.Locale.CHINA))
         assertEquals("ar-MA", SystemSpeech.speechTag(com.shlok.ezer.i18n.AppLanguage.Arabic, java.util.Locale.US))

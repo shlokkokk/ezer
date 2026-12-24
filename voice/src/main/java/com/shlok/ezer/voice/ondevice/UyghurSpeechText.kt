@@ -2,7 +2,7 @@ package com.shlok.ezer.voice.ondevice
 
 /**
  * Writes Arabic-script Uyghur recognition output in the Latin script (ULY) for the Latin interface,
- * using the same rules as the interface translation (`tools/uyghur/ug_latn.py`); other text stays.
+ * using the same rules as the interface translation; other text stays.
  */
 object UyghurSpeechText {
     /** Look-alike Arabic letters other keyboards produce, mapped to the Uyghur ones the models were trained on. */

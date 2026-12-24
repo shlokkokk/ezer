@@ -22,6 +22,7 @@ drawer_project_delete_title:
 drawer_project_delete_body:
   text: "All chats and shared workspace files in {project} will be deleted and cannot be recovered."
   args: { project: text }
+  critical: true
 drawer_project_actions:
   text: "Project actions"
 drawer_project_env:
@@ -123,6 +124,7 @@ drawer_delete_title:
 drawer_delete_body:
   text: "“{title}” and the files in it will be deleted."
   args: { title: text }
+  critical: true
 drawer_delete_running:
   text: "Its running task will be stopped."
 drawer_delete_schedules:
@@ -139,6 +141,7 @@ drawer_delete_many_title:
   text: "Delete selected chats?"
 drawer_delete_many_body:
   text: "{count, plural, one {Will delete # chat and the files in it.} other {Will delete # chats and the files in them.}}"
+  critical: true
 drawer_delete_many_running:
   text: "{count, plural, one {# running task will be stopped.} other {# running tasks will be stopped.}}"
 drawer_delete_many_schedules:
@@ -415,6 +418,7 @@ edit_save_title:
   text: "Save edited message"
 edit_resend_warning_later:
   text: "Resending will remove this reply and all later messages in the conversation."
+  critical: true
 edit_resend_warning_reply:
   text: "Resending will replace the current reply."
 edit_save_and_resend:

@@ -3,6 +3,7 @@ package com.shlok.ezer.voice
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.icu.util.ULocale
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -120,6 +121,18 @@ object SystemSpeech {
     internal fun languageMissing(code: Int) = code == ERROR_LANGUAGE_NOT_SUPPORTED || code == ERROR_LANGUAGE_UNAVAILABLE
 
     
+    /** The language to listen for and speak in: what the user chose for the app, in the region of the phone where that fits. */
+    fun speechTag(context: Context): String {
+        val tag = AppLanguage.tag(context)
+        val known = AppLanguage.current(context)
+        return if (tag == known.tag) speechTag(known) else regionFor(Locale.forLanguageTag(tag!!)) { ULocale.addLikelySubtags(ULocale.forLocale(it)).country }
+    }
+
+    internal fun regionFor(chosen: Locale, system: Locale = Locale.getDefault(), usual: (Locale) -> String): String {
+        val region = chosen.country.ifEmpty { if (system.language == chosen.language) system.country else "" }.ifEmpty { usual(chosen) }
+        return Locale.Builder().setLanguage(chosen.language).setRegion(region).build().toLanguageTag()
+    }
+
     fun speechTag(language: AppLanguage, system: Locale = Locale.getDefault()): String = when {
         language == AppLanguage.System -> languageRegion(system)
         language.language == "zh" -> language.speechTag!!

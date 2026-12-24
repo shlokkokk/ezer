@@ -1,4 +1,5 @@
 package com.shlok.ezer
+import com.shlok.ezer.strings.APP_NAME
 import com.shlok.ezer.self.SelfFileRequest
 import com.shlok.ezer.self.SelfIntents
 import com.shlok.ezer.self.SelfNotificationActivity
@@ -103,7 +104,7 @@ class AndroidSelfPort(
             SelfResult(ok = true, requested = true, foreground = true)
         } else {
             val ok = post(
-                title = app.getString(DesignR.string.app_name),
+                title = APP_NAME,
                 body = S.app.selfScreenNotice(screen = screenLabel(screen)),
                 screen = screen,
                 file = null,
@@ -119,7 +120,7 @@ class AndroidSelfPort(
             SelfResult(ok = true, requested = true, foreground = true)
         } else {
             val ok = post(
-                title = app.getString(DesignR.string.app_name),
+                title = APP_NAME,
                 body = S.app.selfFileNotice,
                 screen = null,
                 file = file,
@@ -167,7 +168,7 @@ class AndroidSelfPort(
             SelfResult(ok = true, requested = true, foreground = true)
         } else {
             val ok = post(
-                title = app.getString(DesignR.string.app_name),
+                title = APP_NAME,
                 body = S.app.selfBrowserNotice(site = WebUrlPolicy.host(url) ?: url),
                 screen = SelfScreen.Browser,
                 file = null,
@@ -202,7 +203,7 @@ class AndroidSelfPort(
             SelfResult(ok = true, requested = true, foreground = true)
         } else {
             val ok = post(
-                title = app.getString(DesignR.string.app_name),
+                title = APP_NAME,
                 body = S.app.selfBrowserNotice(site = host),
                 screen = SelfScreen.Browser,
                 file = null,
@@ -286,7 +287,7 @@ class AndroidSelfPort(
     }
 
     private fun screenLabel(screen: SelfScreen): String = when (screen) {
-        SelfScreen.Chat -> app.getString(DesignR.string.app_name)
+        SelfScreen.Chat -> APP_NAME
         SelfScreen.Settings -> S.design.settingsTitle
         SelfScreen.Memory -> S.design.memoryMemory
         SelfScreen.Plans -> S.design.drawerPlans

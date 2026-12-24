@@ -35,7 +35,7 @@ internal fun runRecovery(app: EzerApp): RunRecovery {
         override fun actionFailed(key: String, reason: String) = TriggerRuntime.actionFailed(app, key, reason)
     }, app.conversations, app.appScope, records = app.runRecords.reader(), label = labels::label,
         appLabel = { AppLabels.label(app, it) },
-        languageTag = { com.shlok.ezer.i18n.AppLanguage.resolved(app).tag },
+        languageTag = { com.shlok.ezer.i18n.AppLanguage.resolvedTag(app) },
         clearStaleNotices = { TaskService.clearStaleAttention(app) })
 }
 

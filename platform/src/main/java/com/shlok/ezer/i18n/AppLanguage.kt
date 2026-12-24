@@ -31,7 +31,6 @@ enum class AppLanguage(val tag: String?, val speechTag: String?) {
     val language: String? get() = tag?.let { Locale.forLanguageTag(it).language.let(::modernCode) }
 
     // Speech and OCR still honor every entry; only these have a UI text pack.
-    val hasUiPack: Boolean get() = this == System || this == English
 
     companion object {
         private const val PREFS = "app_language"
@@ -59,13 +58,27 @@ enum class AppLanguage(val tag: String?, val speechTag: String?) {
 
         private val systemManaged get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 
-        fun current(context: Context): AppLanguage = fromTag(
+        fun current(context: Context): AppLanguage = fromTag(rawTag(context))
+
+        private fun rawTag(context: Context): String? =
             if (systemManaged) {
                 context.getSystemService(LocaleManager::class.java).applicationLocales.takeUnless { it.isEmpty }?.get(0)?.toLanguageTag()
             } else {
                 legacy(context)
-            },
-        )
+            }
+
+        /** What the user chose, null for the phone's language. Not limited to the [entries]: a pack can be in any language. */
+        fun tag(context: Context): String? = rawTag(context)?.takeIf { it.isNotEmpty() }?.let { raw ->
+            val known = fromTag(raw)
+            if (known.language == modernCode(Locale.forLanguageTag(raw).language)) known.tag else raw
+        }
+
+        /** Like [tag], with the phone's language where that is one of the [entries]. */
+        fun resolvedTag(context: Context): String? = tag(context) ?: resolved(context).tag
+
+        /** The language the texts should be in. */
+        fun wantedLocale(context: Context): Locale =
+            rawTag(context)?.takeIf { it.isNotEmpty() }?.let(Locale::forLanguageTag) ?: Resources.getSystem().configuration.locales[0]
 
         
         fun resolved(context: Context): AppLanguage {
@@ -96,14 +109,19 @@ enum class AppLanguage(val tag: String?, val speechTag: String?) {
 
         
         fun set(context: Context, language: AppLanguage) {
+            setTag(context, language.tag)
+        }
+
+        /** Any language, also one that is no [AppLanguage] but has a pack. Null follows the phone. */
+        fun setTag(context: Context, tag: String?) {
             markPrompted(context)
             if (systemManaged) {
                 context.getSystemService(LocaleManager::class.java).applicationLocales =
-                    language.tag?.let(LocaleList::forLanguageTags) ?: LocaleList.getEmptyLocaleList()
+                    tag?.let(LocaleList::forLanguageTags) ?: LocaleList.getEmptyLocaleList()
                 return
             }
-            context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_TAG, language.tag).commit()
-            legacyTag = language.tag
+            context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_TAG, tag).commit()
+            legacyTag = tag
             legacyLoaded = true
             cached = null
             applyDefaultLocale(context)

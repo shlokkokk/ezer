@@ -15,7 +15,7 @@ All fixed text the model sees lives here; code no longer holds it as string lite
 | `tools/` | P3 one description per tool (the description in the tool definition): how to use it, parameters, how to handle results. When several tools share one template, the tool names it with `promptFile` | Tool definitions | The tool itself |
 | `entries/` | Short descriptions of entry tools while their group is collapsed (one or two sentences: what it does and which tools appear after calling it); replaced by the full `tools/` text once expanded, with the same parameters | Tool definitions | `ToolRegistry` |
 | `feedback/` | Feedback to the model from tool results and the main loop: hints, error notes (`failure.<code>`), reminders, source labels for reference material; one key per entry | Tool results, context messages | Tools, `AgentLoop` |
-| `roles/` | Prompts for internal roles: verification, describing the screen, locating, memory extraction, route matching, skill drafts, turning demonstrations into skills, app knowledge additions, judging the outcome after an answer, mini app ai actions, extracting mini app data-source parameters from notifications, drafting mini app improvement suggestions | Each role's own request | Each role |
+| `roles/` | Prompts for internal roles: verification, describing the screen, locating, memory extraction, route matching, skill drafts, turning demonstrations into skills, app knowledge additions, judging the outcome after an answer, mini app ai actions, extracting mini app data-source parameters from notifications, drafting mini app improvement suggestions, translating the interface | Each role's own request | Each role |
 
 App and site knowledge and skills are not here; see `knowledge/` and `skills/`.
 

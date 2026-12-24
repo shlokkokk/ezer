@@ -1,9 +1,11 @@
 package com.shlok.ezer.strings
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import java.util.Locale
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.Flow
 
 /** The name of the app. It is the same in every language, so it is not a text. */
 public const val APP_NAME: String = "Ezer"
@@ -14,14 +16,18 @@ public object S
 /**
  * The language that texts are in right now. English is part of the code, so a text can be read before the app has started:
  * by a content provider, a boot receiver or the crash page. Texts are looked up when they are shown, never kept.
+ *
+ * [current] is Compose state: a page that reads a text draws itself again when the language changes, without a restart.
  */
 public object Strings {
-    private val state = MutableStateFlow(StringsSnapshot(Locale.ENGLISH))
-    val changes: StateFlow<StringsSnapshot> = state.asStateFlow()
-    val current: StringsSnapshot get() = state.value
+    var current: StringsSnapshot by mutableStateOf(StringsSnapshot(Locale.ENGLISH))
+        private set
+
+    /** For what is not a page: notifications, the tile. Starts with the language of right now. */
+    val changes: Flow<StringsSnapshot> get() = snapshotFlow { current }
 
     fun use(snapshot: StringsSnapshot) {
-        state.value = snapshot
+        current = snapshot
     }
 }
 
@@ -35,6 +41,8 @@ class StringsSnapshot(
     private val formatter: MessageFormatter = IcuFormatter,
 ) {
     private val rightToLeft = locale.language in RIGHT_TO_LEFT || locale.script == "Arab"
+
+    fun sameAs(other: StringsSnapshot): Boolean = locale == other.locale && lines == other.lines
 
     fun plain(id: String, english: String): String = lines[id] ?: english
 

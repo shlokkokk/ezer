@@ -1,3 +1,5 @@
+import com.shlok.ezer.core.general.text.MessagePattern
+
 /**
  * Kotlin for the texts of one module: `S.about.version(name = "1.2")`. Every text is a constant in its own small getter, so no
  * method or constructor grows with the number of texts, and English needs no loading.
@@ -45,3 +47,42 @@ private fun literal(text: String) = buildString {
     }
     append('"')
 }
+
+/** Read by `EnglishLine` in `:core`. */
+internal fun StringsFile.toJson(): String = entries.joinToString(",\n", "{\n", "\n}\n") { entry ->
+    val fields = buildList {
+        add("\"text\": ${json(entry.text)}")
+        if (entry.args.isNotEmpty()) add("\"args\": {${entry.args.entries.joinToString { (name, kind) -> "${json(name)}: ${json(kind.word)}" }}}")
+        entry.note?.let { add("\"note\": ${json(it)}") }
+        if (entry.critical) add("\"critical\": true")
+    }
+    "${json(entry.key)}: {${fields.joinToString()}}"
+}
+
+private fun json(text: String) = buildString {
+    append('"')
+    text.forEach { c ->
+        when {
+            c == '\\' || c == '"' -> append('\\').append(c)
+            c == '\n' -> append("\\n")
+            c < ' ' || c.category == CharCategory.FORMAT -> append("\\u%04x".format(java.util.Locale.ROOT, c.code))
+            else -> append(c)
+        }
+    }
+    append('"')
+}
+
+/**
+ * The texts Android reads by itself, as a resource file. [translated] are the lines of a language pack by id, and then only
+ * those made for the English of today are written: Android shows English for the others.
+ */
+internal fun StringsFile.toResources(module: String, translated: Map<String, String>? = null): String? {
+    val lines = entries.filter { it.android != null }.mapNotNull { entry ->
+        val text = if (translated == null) entry.pattern.plain else translated["$module.${entry.key}"]?.let { runCatching { MessagePattern.parse(it).plain }.getOrNull() }
+        text?.let { "    <string name=\"${entry.android}\">${resource(it)}</string>\n" }
+    }
+    return if (lines.isEmpty()) null else "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n${lines.joinToString("")}</resources>\n"
+}
+
+private fun resource(text: String) = '"' + text.replace("\\", "\\\\").replace("\"", "\\\"").replace("'", "\\'").replace("\n", "\\n")
+    .replace("&", "&amp;").replace("<", "&lt;") + '"'
