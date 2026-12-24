@@ -26,6 +26,10 @@ This tool does **not** replace `app/src/test/.../StringResourcesTest.kt`. The JV
 ./gradlew :app:testDebugUnitTest --tests 'com.shlok.ezer.i18n.StringResourcesTest'
 ```
 
+## Text audit
+
+`python3 tools/i18n/text_audit.py` sorts every English text by how it moves to the typed language system: plain, with text, with a number, plural, by hand, or read by Android itself. It also counts what a conversion must keep exactly, such as escaped signs and spaces at the edge. `--list` prints each text a person has to look at. `--check` fails on a text nothing uses.
+
 ## Reference CSV
 
 `export` writes UTF-8 CSV with a BOM for spreadsheet applications. Its columns are:

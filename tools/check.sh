@@ -16,6 +16,7 @@ cli() {
   ./gradlew :core:cliTest -PezerPython="$PY" --stacktrace
   "$PY" -m unittest discover -s tools/i18n -v
   "$PY" tools/i18n/translations.py check
+  "$PY" tools/i18n/text_audit.py --check
   "$PY" -m unittest discover -s tools -p 'test_pull_logs.py' -v
   "$PY" -m unittest discover -s tools -p 'test_repo_paths.py' -v
   "$PY" -m unittest discover -s tools/voice-models -v
