@@ -18,7 +18,7 @@ abstract class GenerateStrings : DefaultTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val texts: RegularFileProperty
 
-    /** Last part of the module's path: `about` for `:feature:about`. */
+    /** What the texts are called in code: `about` for `:feature:about`. */
     @get:Input
     abstract val module: Property<String>
 

@@ -113,7 +113,7 @@ class StringsFile private constructor(val entries: List<StringEntry>) {
             return (pattern.plurals + pattern.values).sortedBy { textNodeOrder(pattern, it) }.mapNotNull { name ->
                 if (name in KEYWORDS) problem(textNode, "$name in $key is a word of Kotlin")
                 val kind = told[name] ?: if (name in pattern.plurals) ArgKind.Count else null
-                if (kind == null && node == null || kind == null && !isTold(node, name)) problem(textNode, "$key does not say what $name is. Add it to args")
+                if (kind == null && !isTold(node, name)) problem(textNode, "$key does not say what $name is. Add it to args")
                 kind?.let { name to it }
             }.toMap()
         }

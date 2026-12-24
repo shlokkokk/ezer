@@ -1,7 +1,7 @@
 import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.dsl.CommonExtension
 import com.android.build.api.dsl.LibraryExtension
-import com.android.build.api.variant.LibraryAndroidComponentsExtension
+import com.android.build.api.variant.AndroidComponentsExtension
 import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -48,6 +48,12 @@ private fun Project.testsSeeInternals() {
     }
 }
 
+/** `:feature:task` is `S.task`. Two modules below the features have the same last word, and one name can be there only once. */
+internal fun textsName(path: String): String = when (path) {
+    ":task", ":voice" -> path.drop(1) + "_engine"
+    else -> path.substringAfterLast(':')
+}
+
 /** A module with a `strings/en.yaml` gets its texts as Kotlin. */
 private fun Project.typedStrings() {
     val english = layout.projectDirectory.file("strings/en.yaml")
@@ -56,9 +62,9 @@ private fun Project.typedStrings() {
         group = "build"
         description = "Turns strings/en.yaml into Kotlin."
         texts.set(english)
-        module.set(this@typedStrings.name)
+        module.set(textsName(this@typedStrings.path))
     }
-    extensions.getByType<LibraryAndroidComponentsExtension>().onVariants { variant ->
+    extensions.getByType(AndroidComponentsExtension::class.java).onVariants { variant ->
         variant.sources.kotlin?.addGeneratedSourceDirectory(generate, GenerateStrings::folder)
     }
 }

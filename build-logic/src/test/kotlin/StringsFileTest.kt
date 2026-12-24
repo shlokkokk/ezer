@@ -114,6 +114,13 @@ class StringsFileTest {
         assertEquals(listOf("en.yaml:3: step_2 and step2 give the same Kotlin name step2"), same)
     }
 
+    @Test fun noTwoModulesShareAName() {
+        val modules = Regex("include\\((.*?)\\)", RegexOption.DOT_MATCHES_ALL).findAll(java.io.File("../settings.gradle.kts").readText())
+            .flatMap { Regex("\"(:[^\"]+)\"").findAll(it.groupValues[1]) }.map { it.groupValues[1] }.toList()
+        assertTrue(modules.toString(), modules.size > 20)
+        assertEquals(modules.size, modules.map(::textsName).toSet().size)
+    }
+
     @Test fun brokenYamlNamesItsLine() {
         assertTrue(problems("a:\n  text: \"open").single().startsWith("en.yaml:"))
         assertTrue(problems("- a\n- b").single().startsWith("en.yaml:1: "))
