@@ -31,6 +31,14 @@ class SingleStoreTest {
         assertEquals(emptyList<String>(), files.filter { (_, text) -> copiesItsMemory(text) }.map { it.first })
     }
 
+    @Test fun hiltMakesEveryObjectOnce() {
+        val provided = RepoSources().modules.flatMap { it.mainSourceDirs }.flatMap { dir ->
+            dir.walkTopDown().filter { it.extension == "kt" }.flatMap { file -> file.readLines().filter { "@Provides" in it } }
+        }
+        assertTrue("only ${provided.size} provided objects found", provided.size >= 20)
+        assertEquals("write @Provides @Singleton on one line", emptyList<String>(), provided.filterNot { "@Provides @Singleton fun " in it }.map { it.trim() })
+    }
+
     @Test fun theCheckSeesACopyAndAcceptsOneObject() {
         fun store(field: String, get: String) = "class A(p: P) {\n    $field\n    companion object {\n        $get\n    }\n}\n"
         val copy = "fun get(context: Context) = A(context.prefs())"
