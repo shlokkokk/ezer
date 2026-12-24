@@ -94,7 +94,7 @@ terminal_combo_line_end:
 backup_included_label:
   text: "What is included"
 backup_included_body:
-  text: "Providers and keys, chats, personas, skills, memory, workflows, task runs, mini apps and their data, and settings."
+  text: "All model choices with their keys and backups: main, vision, light, listening, speaking, live calls, phone calls, pictures, video, decisions and web search. Also chats, personas, skills, memory, workflows, plans, people you picked, task runs, mini apps and their data, and settings."
 backup_excluded_body:
   text: "Not included: wireless-debugging pairing (re-pair after import), the accessibility service setting (turn it back on in Android Settings), the sandbox workspace, and file library attachments. Offline voice packs are large and are not backed up; download them again after restoring. Call recordings on this phone are not included. Screenshots saved with task runs and personal-mode replay frames are not included either."
   critical: true
