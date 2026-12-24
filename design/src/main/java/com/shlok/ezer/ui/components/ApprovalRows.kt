@@ -12,6 +12,7 @@ import com.shlok.ezer.strings.platform
 @Composable
 fun ApprovalRows(selected: ApprovalMode?, onPick: (ApprovalMode) -> Unit, first: Boolean = true) {
     val ask = rememberAsk()
+    val owner = LocalOwnerCheck.current
     ApprovalMode.entries.forEachIndexed { i, mode ->
         RadioRow(
             ApprovalCopy.name(mode), selected == mode,
@@ -19,7 +20,9 @@ fun ApprovalRows(selected: ApprovalMode?, onPick: (ApprovalMode) -> Unit, first:
                 when (mode) {
                     selected -> Unit
                     ApprovalMode.Autonomous -> ask(Question(S.platform.approvalAutonomousQuestion, S.platform.approvalAutonomousBody,
-                        S.platform.approvalAutonomousYes, tag = "approval-yes")) { onPick(mode) }
+                        S.platform.approvalAutonomousYes, tag = "approval-yes")) {
+                        owner.ask(S.platform.approvalAutonomousQuestion, always = true) { onPick(mode) }
+                    }
                     else -> onPick(mode)
                 }
             },

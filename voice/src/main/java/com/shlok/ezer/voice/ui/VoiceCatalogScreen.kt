@@ -84,6 +84,7 @@ import com.shlok.ezer.ui.components.EzerSwitch
 import com.shlok.ezer.ui.components.PageIntro
 import com.shlok.ezer.ui.components.PillTone
 import com.shlok.ezer.ui.components.SecretToggle
+import com.shlok.ezer.ui.components.rememberReveal
 import com.shlok.ezer.ui.components.SelectChip
 import com.shlok.ezer.ui.components.StatusPill
 import com.shlok.ezer.ui.components.SubPage
@@ -794,7 +795,8 @@ private fun SheetField(
     keyboardType: KeyboardType = KeyboardType.Text,
 ) {
     val c = EzerTheme.colors
-    var revealed by remember { mutableStateOf(false) }
+    val reveal = rememberReveal(saved = secret && remember { value.isNotEmpty() })
+    val revealed = reveal.shown
     val transformed = secret && !revealed
     Column(Modifier.fillMaxWidth().padding(top = 12.dp)) {
         Text(label, style = EzerType.Hint, color = if (error) c.bad else c.ink3)
@@ -826,7 +828,7 @@ private fun SheetField(
                 },
             )
             if (secret) {
-                SecretToggle(revealed, { revealed = !revealed }, Modifier.testTag("$tag-reveal").size(24.dp))
+                SecretToggle(revealed, reveal::toggle, Modifier.testTag("$tag-reveal").size(24.dp))
             }
         }
         HorizontalDivider(

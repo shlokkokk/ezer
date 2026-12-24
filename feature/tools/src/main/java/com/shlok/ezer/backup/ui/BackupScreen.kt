@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.shlok.ezer.backup.BackupImportMode
 import com.shlok.ezer.backup.BackupManifest
+import com.shlok.ezer.ui.components.LocalOwnerCheck
 import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.ListRow
@@ -63,6 +64,7 @@ fun BackupScreen(onBack: () -> Unit, clearWebData: suspend () -> Unit) {
         BackupViewModel(AndroidBackupGateway(context.applicationContext), scope)
     }
     val ui by vm.state.collectAsStateWithLifecycle()
+    val owner = LocalOwnerCheck.current
     var showContents by remember { mutableStateOf(false) }
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
@@ -80,7 +82,7 @@ fun BackupScreen(onBack: () -> Unit, clearWebData: suspend () -> Unit) {
                 first = true, onClick = {
                     if (!ui.isBusy) {
                         val name = "ezer-backup-${com.shlok.ezer.platform.AppInfo.of(context).versionName}-${LocalDate.now()}.zip"
-                        exportLauncher.launch(name)
+                        owner.ask(S.tools.backupOwnerWhy, always = false) { exportLauncher.launch(name) }
                     }
                 },
             ) { RowChevron() }

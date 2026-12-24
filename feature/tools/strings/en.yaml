@@ -596,3 +596,6 @@ plugins_rules_restore_yes:
 plugins_uninstall_title:
   text: "Uninstall {plugin}?"
   args: { plugin: text }
+backup_owner_why:
+  text: "Export a backup with your keys"
+  note: "Title of the fingerprint window"

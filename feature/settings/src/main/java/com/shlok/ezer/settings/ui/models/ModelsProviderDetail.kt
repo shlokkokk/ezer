@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui.models
 
+import com.shlok.ezer.ui.components.rememberReveal
 import com.shlok.ezer.ui.components.nameWhenEmpty
 import com.shlok.ezer.ui.components.rememberAsk
 import com.shlok.ezer.ui.components.Question
@@ -156,7 +157,8 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
     val c = EzerTheme.colors
     var changingKey by remember { mutableStateOf(false) }
     var addingKey by remember { mutableStateOf(false) }
-    var showKeys by remember { mutableStateOf(false) }
+    val reveal = rememberReveal(saved = true)
+    val showKeys = reveal.shown
     var confirmDelete by remember { mutableStateOf(false) }
     var confirmRetest by remember(p.id) { mutableStateOf<String?>(null) }
     var renaming by remember { mutableStateOf(false) }
@@ -216,7 +218,7 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
 
             KeyPoolSection(
                 ui.providerKeyMap[p.id].orEmpty(), showKeys,
-                onToggleShow = { showKeys = !showKeys },
+                onToggleShow = { reveal.toggle() },
                 onRemove = actions.removeKey,
                 onAdd = { addingKey = true },
                 rejected = ui.rejectedProviderKeys[p.id].orEmpty(),
