@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui.models
 
+import com.shlok.ezer.ui.SubPages
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.LaunchedEffect
@@ -69,16 +70,15 @@ fun VideoModelScreen(
         val backends = Vendors.all.firstOrNull { it.id == id }?.video.orEmpty()
         if (settings.state.value.services.none { it.backendId in backends }) keyFor = id
     }
-    val vendor = keyFor?.let { id -> Vendors.all.firstOrNull { it.id == id } }
-    if (vendor != null) {
-        BackHandler { keyFor = null }
-        VideoVendorKeyPage(vendor, settings, onDone = { keyFor = null })
-        return
+    SubPages(keyFor?.takeIf { id -> Vendors.all.any { it.id == id } }, onClose = { keyFor = null }, page = { id ->
+        VideoVendorKeyPage(Vendors.all.first { it.id == id }, settings, onDone = { keyFor = null })
+    }) {
+        VideoModelPage(store, settings, onBack, onAsk = { ask ->
+            if (ask.vendor != null && Vendors.all.firstOrNull { it.id == ask.vendor }?.let(::ownVideoKeyPage) == true) keyFor = ask.vendor
+            else onAsk(ask)
+        })
     }
-    VideoModelPage(store, settings, onBack, onAsk = { ask ->
-        if (ask.vendor != null && Vendors.all.firstOrNull { it.id == ask.vendor }?.let(::ownVideoKeyPage) == true) keyFor = ask.vendor
-        else onAsk(ask)
-    })
+
 }
 
 @Composable

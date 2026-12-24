@@ -1,5 +1,7 @@
 package com.shlok.ezer.mcp.ui
 
+import com.shlok.ezer.ui.rememberPageStates
+import com.shlok.ezer.ui.NavSlide
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -80,7 +82,6 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((Str
     var editingPort by remember { mutableStateOf(false) }
     var openLogin by rememberSaveable { mutableStateOf(false) }
     var stack by rememberSaveable { mutableStateOf(listOf(ConnectPage.Home.name)) }
-    val page = ConnectPage.valueOf(stack.last())
     fun go(p: ConnectPage) { stack = stack + p.name }
     fun back() { if (stack.size > 1) stack = stack.dropLast(1) else onBack() }
     fun open(url: String) = runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -143,11 +144,12 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((Str
         },
     )
     BackHandler(enabled = stack.size > 1) { back() }
-    if (page == ConnectPage.Conversations) {
-        ExternalConversationsScreen(conversations, onOpenConversation, onBack = ::back)
-        return
+    NavSlide(stack, depth = { it.size }, states = rememberPageStates(), pageKey = { it.last() }) { pages ->
+        when (val shown = ConnectPage.valueOf(pages.last())) {
+            ConnectPage.Conversations -> ExternalConversationsScreen(conversations, onOpenConversation, onBack = ::back)
+            else -> ConnectAiPage(shown, ui, actions, busy, onBack = ::back, gateway = { GatewayPage(runtime) { copy(context, it) } })
+        }
     }
-    ConnectAiPage(page, ui, actions, busy, onBack = ::back, gateway = { GatewayPage(runtime) { copy(context, it) } })
     if (editingPort) PortDialog(current = ui.port, onPick = { runtime.setPort(it); editingPort = false }, onDismiss = { editingPort = false })
 }
 

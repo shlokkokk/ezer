@@ -1,5 +1,6 @@
 package com.shlok.ezer.memory.ui
 
+import com.shlok.ezer.ui.SubPages
 import androidx.compose.ui.platform.LocalContext
 import com.shlok.ezer.ui.components.keepsKeyboard
 import com.shlok.ezer.ui.components.KeyboardDismissArea
@@ -121,14 +122,14 @@ fun SkillsScreen(
     onTeach: (() -> Unit)? = null,
 ) {
     var importing by rememberSaveable(importRequest) { mutableStateOf(importRequest != null) }
-    BackHandler { if (importing) importing = false else onBack() }
-    if (importing) {
-        SkillImportScreen(vm, onBack = { importing = false }, request = importRequest)
-        return
-    }
+    BackHandler(onBack = onBack)
     val ui by vm.ui.collectAsStateWithLifecycle()
-    SubPage(S.design.memorySkills, onBack) {
-        SkillsSection(vm, ui.skills, onImport = { importing = true }, onTeach = onTeach)
+    SubPages("import".takeIf { importing }, onClose = { importing = false }, page = {
+        SkillImportScreen(vm, onBack = { importing = false }, request = importRequest)
+    }) {
+        SubPage(S.design.memorySkills, onBack) {
+            SkillsSection(vm, ui.skills, onImport = { importing = true }, onTeach = onTeach)
+        }
     }
     MemoryMessage(vm, ui.message)
 }
