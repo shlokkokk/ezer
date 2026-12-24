@@ -43,7 +43,8 @@ class ConvertTextsTest(unittest.TestCase):
         self.xml = self.write("feature/chat/src/main/res/values/strings.xml", XML)
         self.code = self.write("feature/chat/src/main/java/A.kt", CODE)
         self.write("feature/chat/src/main/AndroidManifest.xml", '<a label="@string/chat_kept"/>')
-        self.write("settings.gradle.kts", 'include(":feature:chat")')
+        self.write("settings.gradle.kts", 'include(":feature:chat", ":app")')
+        self.write("feature/chat/build.gradle.kts", 'namespace = "com.shlok.ezer.feature.chat"')
 
     def write(self, path, content):
         file = self.root / path
@@ -81,6 +82,26 @@ class ConvertTextsTest(unittest.TestCase):
         self.assertNotIn("chat_send", self.xml.read_text(encoding="utf-8"))
         yaml = (self.root / "feature/chat/strings/en.yaml").read_text(encoding="utf-8")
         self.assertIn('steps:\n  text: "{n, plural, one {# step in {label}} other {# steps in {label}}}"\n  args: { label: text }\n', yaml)
+
+    def test_other_modules_and_choices(self):
+        self.write("app/build.gradle.kts", "")
+        other = self.write("app/src/main/java/B.kt", '''package b
+
+import com.shlok.ezer.design.R
+import com.shlok.ezer.feature.chat.R as ChatR
+
+val a = resources.getString(ChatR.string.chat_send) + tr(R.string.chat_send)
+val b = Text(stringResource(if (x) ChatR.string.chat_send else ChatR.string.chat_send), y)
+val c = stringResource(if (x) ChatR.string.chat_send else ChatR.string.chat_send) + "."
+val d = stringResource(if (x) ChatR.string.chat_send else R.string.other)
+val e = tr(ChatR.string.chat_two, *all)
+''')
+        left = convert.apply(self.root, "feature/chat", self.names())
+        self.assertEqual(["app/src/main/java/B.kt:11: chat_send", "app/src/main/java/B.kt:12: chat_two"], left)
+        code = other.read_text(encoding="utf-8")
+        self.assertIn("val a = S.chat.send + tr(R.string.chat_send)\n", code)
+        self.assertIn("val b = Text(if (x) S.chat.send else S.chat.send, y)\n", code)
+        self.assertIn('val c = (if (x) S.chat.send else S.chat.send) + "."\n', code)
 
     def test_any_words_look_the_same_before_and_after(self):
         source = random.Random(3)

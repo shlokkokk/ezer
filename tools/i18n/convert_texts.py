@@ -18,10 +18,12 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from text_audit import ARGUMENT, REPO_ROOT, read  # noqa: E402
+from text_audit import ARGUMENT, REPO_ROOT, module_dirs, read  # noqa: E402
 
 FORM_ORDER = ["zero", "one", "two", "few", "many", "other"]
-CALLS = re.compile(r"(?<![\w.])(?:(?:[A-Za-z]+\.)*getString|stringResource|tr|trPlural|pluralStringResource)\(\s*(?:id = )?R\.(?:string|plurals)\.(\w+)")
+CALLS = re.compile(r"(?<![\w.])(?:(?:[A-Za-z]+\??\.)*getString|(?:[A-Za-z]+\??\.)*getQuantityString|stringResource|tr|trPlural|pluralStringResource)\(")
+USE = re.compile(r"(?<![\w.])(\w*R)\.(?:string|plurals)\.(\w+)")
+ONE_USE = re.compile(r"(?:id = )?(\w*R)\.(?:string|plurals)\.(\w+)")
 SIMPLE_NAME = re.compile(r"(?:.*\.)?([a-z][A-Za-z0-9]*)(?:\(\))?$")
 
 
@@ -142,22 +144,47 @@ def split_arguments(code: str, start: int) -> Tuple[List[str], int]:
     raise ValueError("a call without its end")
 
 
-def calls(code: str):
-    """(start, end, name, arguments, plural) of every plain use of a text."""
+def namespace_of(folder: Path) -> str:
+    return re.search(r'namespace = "([\w.]+)"', (folder / "build.gradle.kts").read_text(encoding="utf-8")).group(1)
+
+
+def resource_names(code: str, namespace: str) -> set:
+    """What this file calls the R class of the module with [namespace]."""
+    package = re.search(r"^package ([\w.]+)", code, flags=re.M)
+    names = {m.group(2) or "R" for m in re.finditer(r"^import ([\w.]+)\.R(?: as (\w+))?$", code, flags=re.M) if m.group(1) == namespace}
+    if package and package.group(1) == namespace and not re.search(r"^import [\w.]+\.R$", code, flags=re.M):
+        names.add("R")
+    return names
+
+
+def calls(code: str, resources: set):
+    """(start, end, name, arguments, plural) of every plain use of a text. The name is None for a choice between texts."""
     for m in CALLS.finditer(code):
-        arguments, end = split_arguments(code, code.index("(", m.start()))
-        if arguments[0].removeprefix("id = ").startswith("R.") and re.fullmatch(r"(id = )?R\.\w+\.\w+", arguments[0]):
-            yield m.start(), end, m.group(1), arguments[1:], "lural" in m.group()
+        arguments, end = split_arguments(code, m.end() - 1)
+        if not arguments:
+            continue
+        one = ONE_USE.fullmatch(arguments[0])
+        if one and one.group(1) in resources:
+            yield m.start(), end, one.group(2), arguments[1:], "lural" in m.group() or "Quantity" in m.group()
+        elif not one and len(arguments) == 1 and re.match(r"(if|when)\b", arguments[0]) and {u.group(1) for u in USE.finditer(arguments[0])} & resources:
+            yield m.start(), end, None, arguments, False
 
 
-def sources(module: Path) -> List[Path]:
-    return sorted((module / "src").glob("**/*.kt"))
+def group_of(module: str) -> str:
+    """The same names as `textsName` in build-logic."""
+    return module + "_engine" if module in ("task", "voice") else module.split("/")[-1]
+
+
+def every_source(root: Path) -> List[Path]:
+    return sorted(f for m in module_dirs(str(root)) for f in (Path(m) / "src").glob("**/*.kt"))
 
 
 def plan(root: Path, module: str) -> Dict:
     used: Dict[str, List[List[str]]] = {}
-    for file in sources(root / module):
-        for _, _, name, arguments, plural in calls(file.read_text(encoding="utf-8")):
+    namespace = namespace_of(root / module)
+    for file in every_source(root):
+        code = file.read_text(encoding="utf-8")
+        for _, _, name, arguments, plural in calls(code, resource_names(code, namespace)):
             used.setdefault(name, []).append(arguments[1:] or arguments[:1] if plural else arguments)
     prefix = module.split("/")[-1] + "_"
     out = {}
@@ -235,52 +262,80 @@ def yaml_text(text: str) -> str:
     return "".join(c if c == " " or c.isprintable() else "\\u%04x" % ord(c) for c in out)
 
 
-def replace_calls(code: str, names: Dict, group: str) -> str:
+def replace_calls(code: str, names: Dict, group: str, resources: set) -> str:
     out, end = [], 0
-    for start, stop, name, arguments, plural in calls(code):
-        entry = names.get(name)
-        if start < end or entry is None or "stays" in entry:
-            continue
-        if plural:
-            arguments = arguments[1:] or arguments[:1]
-        if len(arguments) != len(entry["args"]):
-            continue
+
+    def moved(name: str) -> bool:
+        return name in names and "stays" not in names[name]
+
+    def again(part: str) -> str:
         # A call inside an argument is a text too.
-        inside = [f"{a['name']} = {replace_calls(code_, names, group)}" for a, code_ in zip(entry["args"], arguments)]
-        out.append(code[end:start] + f"S.{group}.{camel(entry['key'])}" + (f"({', '.join(inside)})" if inside else ""))
+        return replace_calls(part, names, group, resources)
+
+    for start, stop, name, arguments, plural in calls(code, resources):
+        if start < end:
+            continue
+        if name is None:
+            uses = list(USE.finditer(arguments[0]))
+            if any(u.group(1) not in resources or not moved(u.group(2)) or names[u.group(2)]["args"] for u in uses):
+                continue
+            choice = USE.sub(lambda u: f"S.{group}.{camel(names[u.group(2)]['key'])}", again(arguments[0]))
+            alone = code[:start].rstrip()[-1:] in ("(", ",") and code[stop:].lstrip()[:1] in (")", ",")
+            new = choice if alone else f"({choice})"
+        elif not moved(name):
+            continue
+        else:
+            entry = names[name]
+            if plural:
+                arguments = arguments[1:] or arguments[:1]
+            if len(arguments) != len(entry["args"]) or any(a.startswith("*") for a in arguments):
+                continue
+            inside = [f"{a['name']} = {again(argument)}" for a, argument in zip(entry["args"], arguments)]
+            new = f"S.{group}.{camel(entry['key'])}" + (f"({', '.join(inside)})" if inside else "")
+        out.append(code[end:start] + new)
         end = stop
     return "".join(out) + code[end:]
 
 
 def with_imports(code: str, group: str) -> str:
     wanted = [f"import com.shlok.ezer.strings.{n}" for n in ("S", group)]
-    missing = [w for w in wanted if w + "\n" not in code]
     lines = code.split("\n")
+    missing = [w for w in wanted if w not in lines]
     if missing:
-        last = max(i for i, line in enumerate(lines) if line.startswith("import "))
+        last = max((i for i, line in enumerate(lines) if line.startswith("import ")), default=None)
+        if last is None:
+            last = next(i for i, line in enumerate(lines) if line.startswith("package "))
+            missing = ["", *missing]
         lines[last + 1:last + 1] = missing
     body = "\n".join(line for line in lines if not line.startswith("import "))
-    for symbol in ("R", "stringResource", "pluralStringResource", "tr", "trPlural"):
-        if not re.search(rf"(?<![\w.]){symbol}\b", body):
-            lines = [line for line in lines if not re.fullmatch(rf"import [\w.]+\.{symbol}", line)]
-    return "\n".join(lines)
+
+    def unused(line: str) -> bool:
+        m = re.fullmatch(r"import [\w.]+\.(?:R as (\w*R)|(R|stringResource|pluralStringResource|tr|trPlural))", line)
+        return bool(m) and not re.search(rf"(?<![\w.]){m.group(1) or m.group(2)}\b", body)
+
+    return "\n".join(line for line in lines if not unused(line))
 
 
 def apply(root: Path, module: str, names: Dict) -> List[str]:
-    group = camel(module.split("/")[-1])
+    group = camel(group_of(module))
     folder = root / module / "strings"
     folder.mkdir(exist_ok=True)
     (folder / "en.yaml").write_text(yaml_of(names), encoding="utf-8")
+    namespace = namespace_of(root / module)
     left = []
-    for file in sources(root / module):
+    for file in every_source(root):
         code = file.read_text(encoding="utf-8")
-        new = replace_calls(code, names, group)
+        resources = resource_names(code, namespace)
+        if not resources:
+            continue
+        new = replace_calls(code, names, group, resources)
         if new != code:
-            file.write_text(with_imports(new, group), encoding="utf-8")
+            new = with_imports(new, group)
+            file.write_text(new, encoding="utf-8")
         for number, line in enumerate(new.split("\n"), 1):
-            for name in re.findall(r"(?<!\w)R\.(?:string|plurals)\.(\w+)", line):
-                if name in names and "stays" not in names[name]:
-                    left.append(f"{file.relative_to(root)}:{number}: {name}")
+            for use in USE.finditer(line):
+                if use.group(1) in resources and use.group(2) in names and "stays" not in names[use.group(2)]:
+                    left.append(f"{file.relative_to(root)}:{number}: {use.group(2)}")
     moved = {n for n, e in names.items() if "stays" not in e}
     for file in sorted((root / module / "src").glob("main/res/values/*.xml")):
         raw = file.read_text(encoding="utf-8")
