@@ -258,10 +258,14 @@ Good to know:
 
 ## Phone with Shizuku: start it with Shizuku
 
-If Shizuku is already installed and running on your phone, you can use it to start the same built-in helper, with no pairing and no computer. Under "Connection" in Settings › Phone control:
+Shizuku can start the same built-in helper, with no computer. Open Settings › Phone control › Connection and tap "Shizuku". Four steps show there, each ticks itself when it is done, and the one to do now is explained:
 
-1. Tap the "Shizuku" row and allow Ezer in Shizuku's prompt. When it shows "Running · Permission granted", you're done. If Shizuku isn't running yet, tapping the row opens Shizuku; if it isn't installed, it opens the install and start guide.
-2. There is nothing else to choose: Ezer prefers Shizuku whenever it's ready and falls back to Wireless debugging when it isn't.
+1. **Install Shizuku.** "Get Shizuku" opens its official site. Install it and come back to Ezer.
+2. **Start Shizuku.** Stay on Wi-Fi and turn on Wireless debugging in Android's Developer options. In Shizuku, tap Pairing, then tap "Pair device with pairing code" on Android's Wireless debugging page and type the six digits into Shizuku's notification (Shizuku must be allowed to show notifications). Go back to Shizuku and start it. If you paired before, turn on Wireless debugging and start Shizuku; no new code is needed.
+3. **Allow Ezer.** Tap "Allow" and confirm in Shizuku's window. If no window comes up, open Shizuku and turn Ezer on in its list of authorized apps.
+4. **Connected.** Ezer connects by itself within a few seconds. If it can't, the step says why and offers "Try again".
+
+There is nothing else to choose: Ezer prefers Shizuku whenever it's ready and falls back to Wireless debugging when it isn't.
 
 Good to know:
 

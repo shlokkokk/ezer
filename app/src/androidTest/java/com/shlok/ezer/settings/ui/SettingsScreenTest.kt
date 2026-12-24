@@ -431,7 +431,7 @@ class SettingsScreenTest {
             PhoneOpsScreen(
                 status, "14", onProblem = { opened += 1000 }, onBack = {},
                 onRepair = { opened++ }, usbCommand = "adb shell sh /x",
-                onGrantShizuku = { opened += 100 }, onOpenShizukuGuide = { opened += 10 },
+                shizukuActions = ShizukuActions(onAllow = { opened += 100 }, onGet = { opened += 10 }),
                 splashSkip = true, onSplashSkip = {}, folders = listOf("Download"), onOpenFolders = { opened += 10000 },
                 onOpenSelfCheck = { opened += 1000000 },
             )
@@ -444,6 +444,7 @@ class SettingsScreenTest {
         compose.onNodeWithTag("phone-connection").performScrollTo().performClick()
         compose.onNodeWithTag("phone-wireless").performScrollTo().performClick()
         compose.onNodeWithTag("phone-shizuku-status").performScrollTo().performClick()
+        compose.onNodeWithTag("shizuku-get").performScrollTo().performClick()
         compose.onAllNodesWithTag("helper-start-root").assertCountEquals(0)
         compose.onNodeWithTag("helper-start-usb").performScrollTo().performClick()
         compose.onNodeWithText("adb shell sh /x").assertExists()
@@ -455,7 +456,7 @@ class SettingsScreenTest {
         status = status.copy(shizuku = ShizukuPlatformState(installed = true, running = true, permissionGranted = false))
         compose.onNodeWithText("Running · Permission needed", substring = true).assertExists()
         compose.onAllNodesWithTag("helper-start-prefer").assertCountEquals(0)
-        compose.onNodeWithTag("phone-shizuku-status").performScrollTo().performClick()
+        compose.onNodeWithTag("shizuku-allow").performScrollTo().performClick()
         assertEquals(1110111, opened)
         status = ready.copy(accessibility = AccessibilityState.Off)
         compose.onAllNodesWithText("Ezer can use this phone").assertCountEquals(0)

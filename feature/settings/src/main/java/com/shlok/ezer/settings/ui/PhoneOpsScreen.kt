@@ -61,8 +61,7 @@ fun PhoneOpsScreen(
     
     usbCommand: String = "",
     onCopyUsbCommand: () -> Unit = {},
-    onGrantShizuku: () -> Unit = {},
-    onOpenShizukuGuide: () -> Unit = {},
+    shizukuActions: ShizukuActions = ShizukuActions(),
     onOpenRoot: () -> Unit = {},
     
     splashSkip: Boolean = true,
@@ -90,7 +89,7 @@ fun PhoneOpsScreen(
         PhoneOpsStatusCard(status, check.problems, onProblem)
         if (modern) {
             Spacer(Modifier.height(12.dp))
-            ConnectionRows(status, rootPresent, usbCommand, onCopyUsbCommand, onRepair, onGrantShizuku, onOpenShizukuGuide, onOpenRoot)
+            ConnectionRows(status, rootPresent, usbCommand, onCopyUsbCommand, onRepair, shizukuActions, onOpenRoot)
         }
         // Permissions live under safety. They are named here only while a missing one is in the way.
         permissions?.takeIf { it.second == ValueTone.Warn }?.let { (value, tone) ->
@@ -168,8 +167,7 @@ private fun ConnectionRows(
     usbCommand: String,
     onCopyUsbCommand: () -> Unit,
     onRepair: () -> Unit,
-    onGrantShizuku: () -> Unit,
-    onOpenShizukuGuide: () -> Unit,
+    shizukuActions: ShizukuActions,
     onOpenRoot: () -> Unit,
 ) {
     var usbOpen by rememberSaveable { mutableStateOf(false) }
@@ -181,6 +179,10 @@ private fun ConnectionRows(
     val paired = status.wirelessPaired ?: (helper != BuiltinShellStatus.NotPaired)
     val shizuku = status.shizuku
     val installed = shizuku.installed || shizuku.running
+    // Someone who has Shizuku but is not through with it wants the next step, not a closed row.
+    var shizukuOpen by rememberSaveable {
+        mutableStateOf(focusId == SettingsFocusKey.SHIZUKU || (installed && !shizuku.ready && helper != BuiltinShellStatus.Running))
+    }
     GroupCard {
         FoldRow(
             title = S.settings.phoneConnection,
@@ -215,28 +217,21 @@ private fun ConnectionRows(
                 UsbStartCard(status.helperRestart, usbCommand, onCopyUsbCommand)
             }
         }
-        val bad = !shizuku.ready && shizuku.running
-        ListRow(
-            EzerIcons.Shield, S.settings.phoneShizukuGroup,
-            tone = if (shizuku.ready) TileTone.Ok else if (bad) TileTone.Bad else TileTone.Neutral,
-            onClick = if (installed) onGrantShizuku else onOpenShizukuGuide,
-            modifier = Modifier.testTag("phone-shizuku-status").focusHighlightTarget(SettingsFocusKey.SHIZUKU),
-        ) {
-            RowValue(
-                when {
-                        !installed -> S.settings.phoneShizukuNotInstalled
-                        !shizuku.running -> S.settings.phoneShizukuNotRunning
-                        !shizuku.permissionGranted -> S.settings.phoneShizukuPermNeeded
-                        else -> S.settings.phoneShizukuReady
-                    },
-                when {
-                    shizuku.ready -> ValueTone.Ok
-                    bad -> ValueTone.Bad
-                    else -> ValueTone.Plain
-                },
-            )
-            RowChevron()
-        }
+        FoldRow(
+            title = S.settings.phoneShizukuGroup,
+            expanded = shizukuOpen,
+            onToggle = { shizukuOpen = !shizukuOpen },
+            icon = EzerIcons.Shield,
+            tone = if (shizuku.ready) TileTone.Ok else if (shizuku.running) TileTone.Bad else TileTone.Neutral,
+            subtitle = when {
+                !installed -> S.settings.phoneShizukuNotInstalled
+                !shizuku.running -> S.settings.phoneShizukuNotRunning
+                !shizuku.permissionGranted -> S.settings.phoneShizukuPermNeeded
+                else -> S.settings.phoneShizukuReady
+            },
+            bottomBreathingSpace = 0.dp,
+            headerModifier = Modifier.testTag("phone-shizuku-status").focusHighlightTarget(SettingsFocusKey.SHIZUKU),
+        ) { ShizukuSteps(shizuku, helper, shizukuActions) }
         if (rootPresent) ListRow(
             EzerIcons.Key, PhoneSetupCopy.ROOT_GROUP,
             onClick = onOpenRoot, modifier = Modifier.testTag("helper-start-root"),
