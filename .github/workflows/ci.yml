@@ -166,6 +166,7 @@ jobs:
           path: |
             **/build/test-results/testDebugUnitTest
             **/build/reports/tests/testDebugUnitTest
+            **/build/reports/ui-snapshots
           retention-days: 7
           if-no-files-found: ignore
 
