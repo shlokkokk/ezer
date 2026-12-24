@@ -179,9 +179,9 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
     grants.find { it.path == selected }?.let { grant ->
         EzerSheet(onDismissRequest = { selected = null }) {
             Column(Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(bottom = 8.dp)) {
-                Text(grant.name, Modifier.padding(horizontal = 16.dp), style = EzerType.BodyStrong, color = c.ink,
+                Text(grant.name, Modifier.padding(horizontal = EzerTheme.rowInset), style = EzerType.BodyStrong, color = c.ink,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(folderLabel(grant.displayLocation, grant.name), Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 8.dp),
+                Text(folderLabel(grant.displayLocation, grant.name), Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 2.dp, bottom = 8.dp),
                     style = EzerType.Caption, color = c.ink3)
                 if (grant.available) {
                     val label = S.chat.deviceDirsAllowWrite

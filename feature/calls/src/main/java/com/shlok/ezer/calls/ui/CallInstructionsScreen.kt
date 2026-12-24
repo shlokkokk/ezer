@@ -158,7 +158,7 @@ private fun RuleCard(rule: CallInstruction, onToggle: (Boolean) -> Unit, onEdit:
     val ink = if (rule.enabled && !expired) c.ink else c.ink2
     val action = EzerType.Body.copy(fontWeight = FontWeight.Medium)
     EzerCard(Modifier.padding(bottom = 12.dp).testTag("call-instruction-card-${rule.id}")) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(rule.title, style = EzerType.BodyStrong, color = ink)

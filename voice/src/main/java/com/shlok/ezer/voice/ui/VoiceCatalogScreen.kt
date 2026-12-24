@@ -250,7 +250,7 @@ private fun ServiceGroup(
     val system = service.id == SttSelectionController.SYSTEM_STT_SERVICE.id
     GroupCard(Modifier.padding(top = 12.dp)) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -300,7 +300,7 @@ private fun ModelRow(
             .testTag("voice-model-${model.id}"),
     ) {
         HorizontalDivider(Modifier.padding(start = 16.dp), thickness = 0.5.dp, color = c.hair)
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(voiceModelDisplayName(model), style = EzerType.Body.copy(fontWeight = FontWeight.SemiBold), color = c.ink)

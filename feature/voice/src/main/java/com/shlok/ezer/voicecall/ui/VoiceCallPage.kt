@@ -183,7 +183,7 @@ fun VoiceCallPage(
                 }
             }
             if (state is VoiceCallState.Ended) {
-                PillButton(S.voice.voicecallBackToChat, Modifier.navigationBarsPadding().padding(16.dp).testTag("voicecall-back"), onCollapse)
+                PillButton(S.voice.voicecallBackToChat, Modifier.navigationBarsPadding().padding(horizontal = EzerTheme.rowInset, vertical = 16.dp).testTag("voicecall-back"), onCollapse)
             } else {
                 CallDock(
                     active = active,
@@ -346,7 +346,7 @@ private fun CallFeed(
         LazyColumn(
             Modifier.fillMaxSize().testTag("voicecall-feed"),
             state = list,
-            contentPadding = PaddingValues(horizontal = EzerSpace.Page, vertical = EzerSpace.S12),
+            contentPadding = PaddingValues(horizontal = EzerTheme.rowInset, vertical = EzerSpace.S12),
             verticalArrangement = Arrangement.spacedBy(EzerSpace.S8),
         ) {
             if (lastCall != null) item("last-call") { LastCallLink(lastCall.first, lastCall.second) }
@@ -499,7 +499,7 @@ private fun FailedCard(text: String, onRetry: () -> Unit) {
         Text(text, Modifier.weight(1f), style = EzerType.Body, color = c.bad)
         Box(
             Modifier.clip(EzerShapes.Button).background(c.bad).clickable(onClick = onRetry)
-                .padding(horizontal = 16.dp, vertical = 8.dp).testTag("voicecall-retry"),
+                .padding(horizontal = EzerTheme.rowInset, vertical = 8.dp).testTag("voicecall-retry"),
         ) {
             Text(S.voice.voicecallRetry, style = EzerType.Label, color = Color.White)
         }
@@ -757,7 +757,7 @@ private fun WatchedScreen(call: VoiceCallHolder, items: List<VoiceCallFeedItem>,
     val frames = remember(source) { source.filterNotNull().previewFrames(same = ::sameFrame) }
     val frame by frames.collectAsState(initial = null)
     Column(
-        Modifier.fillMaxWidth().padding(start = EzerSpace.Page, end = EzerSpace.Page, top = EzerSpace.S8)
+        Modifier.fillMaxWidth().padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = EzerSpace.S8)
             .clip(EzerShapes.Card).background(c.surface, EzerShapes.Card).border(1.dp, c.hair, EzerShapes.Card)
             .testTag("voicecall-screen-panel"),
     ) {

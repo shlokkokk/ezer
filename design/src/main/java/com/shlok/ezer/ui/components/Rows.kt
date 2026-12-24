@@ -1,5 +1,8 @@
 package com.shlok.ezer.ui.components
 
+import androidx.compose.ui.semantics.heading
+import com.shlok.ezer.ui.theme.LocalFlatGroup
+import com.shlok.ezer.ui.theme.LocalPageMargin
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -93,15 +96,20 @@ import kotlin.math.roundToInt
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.design
 
+/** Text between groups starts at the page edge, or in line with the rows of a sheet. */
+@Composable
+private fun pageStart(): Dp = if (LocalPageMargin.current != null) 0.dp else EzerTheme.rowInset
+
 @Composable
 fun GroupLabel(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier.padding(start = 16.dp, top = 6.dp, bottom = 8.dp), style = EzerType.Label, color = EzerTheme.colors.ink3)
+    Text(text, modifier.padding(start = pageStart(), top = EzerTheme.dims.sectionGap / 2, bottom = 6.dp).semantics { heading() },
+        style = EzerType.Label.copy(fontWeight = FontWeight.SemiBold), color = EzerTheme.colors.ink2)
 }
 
 @Composable
 fun FooterNote(text: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
     Text(
-        text, modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
+        text, modifier.fillMaxWidth().padding(start = pageStart(), end = pageStart(), top = 4.dp, bottom = 12.dp),
         style = EzerType.Hint, color = color.takeOrElse { EzerTheme.colors.ink3 },
     )
 }
@@ -219,8 +227,8 @@ fun FoldRow(
                     },
                 )
                 .then(if (stateLabel != null) Modifier.semantics { stateDescription = stateLabel } else Modifier)
-                .heightIn(min = EzerSize.RowMin)
-                .padding(horizontal = 16.dp),
+                .heightIn(min = EzerTheme.dims.rowMin)
+                .padding(horizontal = EzerTheme.rowInset),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) {
@@ -241,7 +249,7 @@ fun FoldRow(
                 if (!trailingText.isNullOrEmpty()) {
                     val valColor = when (trailingTone) {
                         ValueTone.Plain -> c.ink3
-                        ValueTone.Ok -> if (LocalPlainList.current) c.ink3 else c.ok
+                        ValueTone.Ok -> c.ink3
                         ValueTone.Warn -> c.warn
                         ValueTone.Bad -> c.bad
                         ValueTone.Link -> c.ink
@@ -300,21 +308,26 @@ enum class TileTone {
 @Composable
 fun IconTile(icon: ImageVector, tone: TileTone = TileTone.Neutral, brandTile: Color? = null) {
     val (bg, fg) = if (brandTile != null) (brandTile to Color.Unspecified) else tone.colors(EzerTheme.colors)
-    if (brandTile == null && LocalPlainList.current) {
-        Box(Modifier.size(EzerSize.Tile), contentAlignment = Alignment.Center) {
-            Icon(icon, null, Modifier.size(22.dp), tint = if (tone == TileTone.Neutral || tone == TileTone.Ok) EzerTheme.colors.ink2 else fg)
+    if (brandTile == null) {
+        Box(Modifier.size(RowIcon), contentAlignment = Alignment.CenterStart) {
+            Icon(icon, null, Modifier.size(24.dp), tint = if (tone == TileTone.Neutral || tone == TileTone.Ok) EzerTheme.colors.ink2 else fg)
         }
         return
     }
-    Box(Modifier.size(EzerSize.Tile).background(bg, EzerShapes.Tile), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(RowIcon).background(bg, EzerShapes.Tile), contentAlignment = Alignment.Center) {
         Icon(icon, null, Modifier.size(EzerSize.TileIcon), tint = fg)
     }
 }
 
+private val RowIcon = 28.dp
+
+/** Rows on a page are told apart by space. Inside an outline they need a line. */
+@Composable
 private fun Modifier.topHairline(first: Boolean, start: Dp, color: Color): Modifier = topHairline(first, color) { start }
 
+@Composable
 private fun Modifier.topHairline(first: Boolean, color: Color, start: () -> Dp): Modifier =
-    if (first) this
+    if (first || LocalFlatGroup.current) this
     else drawBehind {
         val y = 0.25.dp.toPx()
         drawLine(color, Offset(start().toPx(), y), Offset(size.width, y), strokeWidth = 0.5.dp.toPx())
@@ -328,7 +341,7 @@ private fun Modifier.collapsedUnless(shown: () -> Boolean): Modifier = layout { 
     }
 }
 
-private val TextStartWithIcon = 60.dp
+private val TextStartWithIcon = 58.dp
 private val TextStartPlain = 16.dp
 
 @Composable
@@ -353,16 +366,15 @@ fun ListRow(
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     val c = EzerTheme.colors
-    val noteInCard = rememberCardNote(title, note)
     val iconShown = if (brandTile != null) AlwaysShowIcon else rememberCardIcon(icon)
-    val sub = listOfNotNull(subtitle?.takeIf { it.isNotEmpty() }, note?.takeIf { !noteInCard && it.isNotEmpty() }).joinToString("\n").ifEmpty { null }
+    val sub = listOfNotNull(subtitle?.takeIf { it.isNotEmpty() }, note?.takeIf { it.isNotEmpty() }).joinToString("\n").ifEmpty { null }
     val rowSwitch = remember { RowSwitch() }
     RowSlots(
         modifier.fillMaxWidth()
             .topHairline(first, c.hair) { if (icon != null && iconShown()) TextStartWithIcon else TextStartPlain }
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else if (rowSwitch.present) rowSwitch.target() else Modifier)
-            .heightIn(min = EzerSize.RowMin)
-            .padding(horizontal = 16.dp),
+            .heightIn(min = EzerTheme.dims.rowMin)
+            .padding(horizontal = EzerTheme.rowInset),
         icon = {
             if (icon != null) {
                 Row(Modifier.collapsedUnless(iconShown), verticalAlignment = Alignment.CenterVertically) {
@@ -456,7 +468,7 @@ fun RowScope.RowValue(text: String, tone: ValueTone = ValueTone.Plain, modifier:
         fontWeight = if (tone == ValueTone.Link) FontWeight.Medium else FontWeight.Normal,
         color = when (tone) {
             ValueTone.Plain -> c.ink3
-            ValueTone.Ok -> if (LocalPlainList.current) c.ink3 else c.ok
+            ValueTone.Ok -> c.ink3
             ValueTone.Warn -> c.warn
             ValueTone.Bad -> c.bad
             ValueTone.Link -> c.ink
@@ -500,14 +512,13 @@ fun RadioRow(
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     val c = EzerTheme.colors
-    val noteInCard = rememberCardNote(title, note, selected)
-    val sub = listOfNotNull(subtitle?.takeIf { it.isNotEmpty() }, note?.takeIf { !noteInCard && it.isNotEmpty() }).joinToString("\n").ifEmpty { null }
+    val sub = listOfNotNull(subtitle?.takeIf { it.isNotEmpty() }, note?.takeIf { it.isNotEmpty() }).joinToString("\n").ifEmpty { null }
     Row(
         modifier.fillMaxWidth()
             .topHairline(first, 50.dp, c.hair)
             .selectable(selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
-            .heightIn(min = 56.dp)
-            .padding(horizontal = 16.dp),
+            .heightIn(min = EzerTheme.dims.rowMin)
+            .padding(horizontal = EzerTheme.rowInset),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -526,7 +537,7 @@ private fun RadioMark(selected: Boolean, enabled: Boolean = true) {
     val c = EzerTheme.colors
     val reduce = EzerTheme.reduceMotion
     val active = selected && enabled
-    val fillTarget = if (active) (if (LocalPlainList.current) c.ink else c.accent) else Color.Transparent
+    val fillTarget = if (active) c.accent else Color.Transparent
     val borderTarget = if (active) fillTarget else c.hair
     val fill by animateColorAsState(fillTarget, EzerMotion.switch(reduce), label = "radio-fill")
     val borderColor by animateColorAsState(borderTarget, EzerMotion.switch(reduce), label = "radio-border")
@@ -545,7 +556,7 @@ private fun RadioMark(selected: Boolean, enabled: Boolean = true) {
             Box(
                 Modifier.size(10.dp)
                     .graphicsLayer { scaleX = dotScale; scaleY = dotScale }
-                    .background(if (LocalPlainList.current) c.surface else c.onAccent, CircleShape),
+                    .background(c.onAccent, CircleShape),
             )
         }
     }
@@ -570,7 +581,7 @@ fun InputRow(
     val c = EzerTheme.colors
     Row(
         Modifier.fillMaxWidth().topHairline(first, TextStartPlain, c.hair).keepsKeyboard()
-            .heightIn(min = EzerSize.RowMin).padding(horizontal = 16.dp, vertical = 12.dp),
+            .heightIn(min = EzerTheme.dims.rowMin).padding(horizontal = EzerTheme.rowInset, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(label, Modifier.width(labelWidth), style = EzerType.Body, color = c.ink)

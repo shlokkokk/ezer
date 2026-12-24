@@ -54,7 +54,7 @@ fun EzerSheet(
         shape = EzerShapes.SheetTop,
         dragHandle = dragHandle,
         scrimColor = scrimColor,
-        content = content,
+        content = { Contained { content() } },
     )
 }
 
@@ -92,12 +92,12 @@ fun ActionSheet(title: String?, actions: List<SheetAction>, searchHint: String? 
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp)) {
             if (!title.isNullOrEmpty()) {
                 Text(
-                    title, Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    title, Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 4.dp),
                     style = EzerType.Caption, color = c.ink3, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
             }
             if (searching) {
-                Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                Box(Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 8.dp)) {
                     SearchField(
                         query, { query = it }, searchHint!!,
                         modifier = Modifier.testTag("sheet-search"),

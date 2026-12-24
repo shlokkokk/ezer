@@ -216,7 +216,7 @@ private fun TerminalScreen(
             if (taskRunning) {
                 Text(
                     S.tools.terminalTaskRunning,
-                    Modifier.fillMaxWidth().background(c.warn.copy(alpha = 0.12f)).padding(horizontal = 16.dp, vertical = 8.dp),
+                    Modifier.fillMaxWidth().background(c.warn.copy(alpha = 0.12f)).padding(horizontal = EzerTheme.rowInset, vertical = 8.dp),
                     style = EzerType.Hint,
                     color = c.warn,
                 )
@@ -295,7 +295,7 @@ private fun ErrorBox(error: SandboxError, onRetry: () -> Unit) {
 private fun ResultBanner(phase: TerminalSession.Phase, exitCode: Int?, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     val c = EzerTheme.colors
     Row(
-        modifier.fillMaxWidth().background(c.surface.copy(alpha = 0.96f)).padding(horizontal = 16.dp, vertical = 10.dp),
+        modifier.fillMaxWidth().background(c.surface.copy(alpha = 0.96f)).padding(horizontal = EzerTheme.rowInset, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(resultText(phase, exitCode), Modifier.weight(1f), style = EzerType.Body, color = c.ink)

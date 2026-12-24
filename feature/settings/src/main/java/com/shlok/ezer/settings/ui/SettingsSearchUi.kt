@@ -68,7 +68,7 @@ internal fun SettingsSearchResults(
 private fun SettingsSearchResultRow(hit: SettingsSearchHit, accent: Color, onClick: () -> Unit) {
     val c = EzerTheme.colors
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = EzerSize.RowMin).padding(horizontal = 16.dp)
+        Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = EzerSize.RowMin).padding(horizontal = EzerTheme.rowInset)
             .testTag("settings-search-${hit.item.entry.id}"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp),

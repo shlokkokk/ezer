@@ -39,7 +39,6 @@ import com.shlok.ezer.ui.NavSlide
 import com.shlok.ezer.ui.components.*
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
-import com.shlok.ezer.ui.theme.EzerSpace
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.LocalEzerColors
@@ -103,21 +102,19 @@ fun CallSettingsScreen(runtime: CallRuntime, onInstructions: (() -> Unit)? = nul
         personaOpen -> 5
         else -> 0
     }
-    PlainListTheme {
-        NavSlide(subPage, depth = { if (it == 0) 0 else 1 }) { page ->
-            when (page) {
-                1 -> CallVoiceScreen(
-                    runtime, onBack = { voiceProfilesOpen = false }, onOpenServices = onOpenVoiceCatalog,
-                )
-                2 -> CallVoiceProfilesScreen(runtime) { voiceProfilesOpen = false }
-                3 -> CallInstructionsScreen(runtime.instructions) { instructionsOpen = false }
-                4 -> CallTemplatesScreen(runtime.templates) { templatesOpen = false }
-                5 -> CallPersonaScreen(runtime.personas) { personaOpen = false }
-                else -> workspaceState.SaveableStateProvider("call-workspace") {
-                    CallSettingsWorkspace(runtime, taskDraft, onBack, onInstructions ?: { instructionsOpen = true },
-                        { voiceProfilesOpen = true }, { templatesOpen = true }, { personaOpen = true }, standalone, onHelperSetup, onAbout, updateAvailable, focusRequest, initialHistoryCallId,
-                        openStandbyChecklist, onStandbyChecklistOpened, onOpenPermission)
-                }
+    NavSlide(subPage, depth = { if (it == 0) 0 else 1 }) { page ->
+        when (page) {
+            1 -> CallVoiceScreen(
+                runtime, onBack = { voiceProfilesOpen = false }, onOpenServices = onOpenVoiceCatalog,
+            )
+            2 -> CallVoiceProfilesScreen(runtime) { voiceProfilesOpen = false }
+            3 -> CallInstructionsScreen(runtime.instructions) { instructionsOpen = false }
+            4 -> CallTemplatesScreen(runtime.templates) { templatesOpen = false }
+            5 -> CallPersonaScreen(runtime.personas) { personaOpen = false }
+            else -> workspaceState.SaveableStateProvider("call-workspace") {
+                CallSettingsWorkspace(runtime, taskDraft, onBack, onInstructions ?: { instructionsOpen = true },
+                    { voiceProfilesOpen = true }, { templatesOpen = true }, { personaOpen = true }, standalone, onHelperSetup, onAbout, updateAvailable, focusRequest, initialHistoryCallId,
+                    openStandbyChecklist, onStandbyChecklistOpened, onOpenPermission)
             }
         }
     }
@@ -301,7 +298,7 @@ private fun CallSettingsWorkspace(
                     state = state, feedback = feedback,
                     canAnswer = ready && !busy && !controlBusy && callId != null && state.canAnswer,
                     canControl = !controlBusy && callId != null,
-                    modifier = Modifier.padding(horizontal = EzerSpace.Page),
+                    modifier = Modifier.padding(horizontal = EzerTheme.rowInset),
                     onAnswer = { callId?.let { perform { runtime.answer(it) } } },
                     onHangup = { callId?.let { perform(priority = true) { runtime.hangup(it) } } },
                     onTakeover = {
@@ -344,7 +341,7 @@ private fun CallSettingsWorkspace(
                 }
                 Column(
                     Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll)
-                        .padding(horizontal = EzerSpace.Page).padding(top = 8.dp, bottom = 24.dp)
+                        .padding(horizontal = EzerTheme.rowInset).padding(top = 8.dp, bottom = 24.dp)
                         .testTag("call-page-" + tab.name.lowercase()),
                 ) {
                     val visibleFeedback = feedback?.takeIf {
@@ -469,7 +466,7 @@ private fun CallWorkspaceTabs(selected: CallWorkspaceTab, onSelect: (CallWorkspa
         SegmentedControl(
             CallWorkspaceTab.entries.map { it.label() }, selected.ordinal,
             { onSelect(CallWorkspaceTab.entries[it]) },
-            Modifier.padding(horizontal = EzerSpace.Page).padding(top = 4.dp, bottom = 4.dp),
+            Modifier.padding(horizontal = EzerTheme.rowInset).padding(top = 4.dp, bottom = 4.dp),
             tags = CallWorkspaceTab.entries.map { "call-tab-" + it.name.lowercase() },
         )
     }
@@ -653,7 +650,7 @@ internal fun CallReceivePage(
     if (missing.isNotEmpty()) CallReadyCard(missing, config, standby = false, onOpen = onSetup)
     if (state.aiActive || state.liveTranscript.isNotEmpty()) {
         GroupCard {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 LiveCallTranscript(state.callId, state.liveTranscript)
             }
         }

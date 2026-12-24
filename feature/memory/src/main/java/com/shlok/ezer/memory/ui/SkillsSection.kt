@@ -225,7 +225,7 @@ internal fun skillPreviewBody(markdown: String): String {
 private fun ChangesAndText(changed: List<String>, expanded: Boolean, content: @Composable () -> Unit) {
     val c = EzerTheme.colors
     if (changed.isEmpty() && !expanded) return
-    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
+    Column(Modifier.fillMaxWidth().padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, bottom = 12.dp)) {
         if (changed.isNotEmpty()) {
             Text(S.memory.skillsChangedLines, style = EzerType.Hint, color = c.ink3)
             changed.forEach { Text(it, style = EzerType.Hint, color = if (it.startsWith("+")) c.ok else c.bad) }

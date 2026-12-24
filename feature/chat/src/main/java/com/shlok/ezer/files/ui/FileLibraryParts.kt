@@ -348,7 +348,7 @@ internal fun LibraryBatchBar(
     Column(Modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.hair))
         Row(
-            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 10.dp)
+            Modifier.fillMaxWidth().padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 12.dp, bottom = 10.dp)
                 .testTag("file-library-select-bar"),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -357,7 +357,7 @@ internal fun LibraryBatchBar(
                 Modifier.height(48.dp).clip(EzerShapes.Button).background(c.fill)
                     .clickable(enabled = enabled, role = Role.Button, onClick = onShare)
                     .testTag("file-library-share-selected")
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = EzerTheme.rowInset),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(7.dp),
             ) {

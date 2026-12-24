@@ -110,11 +110,9 @@ fun EzerSwitch(
     val position by animateFloatAsState(goal, if (drag) EzerMotion.quick(reduce) else EzerMotion.expressive(reduce), label = "switch")
     val held by animateFloatAsState(if ((pressed || drag) && enabled && !reduce) 1f else 0f, EzerMotion.quick(reduce), label = "switch-held")
 
-    val plain = LocalPlainList.current
-    val on = if (plain) c.ink else c.accent
     val off = c.greySoft.copy(alpha = c.greySoft.alpha * 2f)
-    val track by animateColorAsState(if (checked) on else off, EzerMotion.quick(reduce), label = "switch-track")
-    val thumb = if (plain && c.isDark && checked) c.surface else c.thumb
+    val track by animateColorAsState(if (checked) c.accent else off, EzerMotion.quick(reduce), label = "switch-track")
+    val thumb = if (checked) c.onAccent else c.thumb
     val shadow = c.floatShadow
     Box(
         (if (row == null) modifier else Modifier)

@@ -59,7 +59,7 @@ import com.shlok.ezer.ui.openInSystemBrowser
 internal fun KindRow(f: AddForm, setKind: (ProviderConfig.Kind) -> Unit) {
     val c = EzerTheme.colors
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(ModelSetupCopy.KIND, Modifier.padding(end = 12.dp), style = EzerType.Body, color = c.ink)
@@ -72,7 +72,7 @@ internal fun KindRow(f: AddForm, setKind: (ProviderConfig.Kind) -> Unit) {
 @Composable
 internal fun AccountIdField(f: AddForm, setAccountId: (String) -> Unit) {
     val c = EzerTheme.colors
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 10.dp, bottom = 4.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset).padding(top = 10.dp, bottom = 4.dp)) {
         Text(S.settings.modelSetupAccountId, style = EzerType.Body, color = c.ink, modifier = Modifier.padding(bottom = 6.dp))
         Box(Modifier.fillMaxWidth().background(c.fill, EzerShapes.Button).padding(horizontal = 14.dp, vertical = 12.dp)) {
             if (f.accountId.isEmpty()) {
@@ -100,7 +100,7 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = EzerTheme.rowInset)
             .padding(bottom = 2.dp)
     ) {
         if (topHairline) Hairline(start = 0.dp)

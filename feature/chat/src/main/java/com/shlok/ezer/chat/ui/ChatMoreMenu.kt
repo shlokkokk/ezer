@@ -134,11 +134,11 @@ internal fun DeskTasksSheet(items: List<DeskTaskItem>, titles: Map<String, Strin
         onDismissRequest = onDismiss,
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp).testTag("desk-tasks-sheet")) {
-            Text(S.chat.menuTasks, Modifier.padding(horizontal = 16.dp), style = EzerType.BodyStrong, color = c.ink)
+            Text(S.chat.menuTasks, Modifier.padding(horizontal = EzerTheme.rowInset), style = EzerType.BodyStrong, color = c.ink)
             if (items.isEmpty()) {
                 Text(
                     S.chat.deskTasksEmpty,
-                    Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = EzerType.Caption, color = c.ink3,
+                    Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 4.dp), style = EzerType.Caption, color = c.ink3,
                 )
             }
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 460.dp)) {

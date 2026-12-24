@@ -106,7 +106,7 @@ fun LicensesScreen(onBack: () -> Unit) {
         if (licenseText.isNotEmpty()) {
             EzerCard(Modifier.padding(bottom = 12.dp).testTag("license-text")) {
                 Text(
-                    licenseText.trimEnd(), Modifier.padding(16.dp),
+                    licenseText.trimEnd(), Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 16.dp),
                     style = EzerType.Micro.copy(fontFamily = FontFamily.Monospace),
                     color = EzerTheme.colors.ink2,
                 )
@@ -117,7 +117,7 @@ fun LicensesScreen(onBack: () -> Unit) {
             thirdParty.forEachIndexed { i, e ->
                 Column {
                     ListRow(null, e.name, e.license, first = i == 0)
-                    Text(e.note, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp), style = EzerType.Hint, color = EzerTheme.colors.ink2)
+                    Text(e.note, Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, bottom = 12.dp), style = EzerType.Hint, color = EzerTheme.colors.ink2)
                 }
             }
         }

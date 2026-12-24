@@ -124,7 +124,7 @@ internal fun MiniAppSheet(title: String, tag: String, onDismiss: () -> Unit, con
         onDismissRequest = onDismiss,
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp).testTag(tag)) {
-            Text(title, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = EzerType.Title, color = c.ink)
+            Text(title, Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 4.dp), style = EzerType.Title, color = c.ink)
             Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()), content = content)
         }
     }

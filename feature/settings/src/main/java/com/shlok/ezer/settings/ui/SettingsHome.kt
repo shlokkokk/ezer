@@ -82,7 +82,6 @@ internal fun SettingsContent(
             }
         }
 
-        SectionGap()
         GroupCard {
             ListRow(EzerIcons.Phone, S.device.settingsPhoneOps, first = true, onClick = { onOpenSection(SettingsPage.PhoneOps) }, modifier = tag(SettingsPage.PhoneOps)) {
                 val missing = permissions?.takeIf { it.second == ValueTone.Warn && phoneOpsReady(status) }
@@ -98,7 +97,6 @@ internal fun SettingsContent(
             }
         }
 
-        SectionGap()
         GroupCard {
             ListRow(EzerIcons.Shield, S.settings.sectionSafety, first = true, onClick = { onOpenSection(SettingsPage.Safety) }, modifier = tag(SettingsPage.Safety)) {
                 RowChevron()
@@ -111,17 +109,15 @@ internal fun SettingsContent(
     }
 }
 
-@Composable
-internal fun SectionGap() = Spacer(Modifier.height(12.dp))
-
 private fun phoneOpsReady(status: SystemStatus) = status.sdkInt >= Prerequisites.MIN_SDK &&
     status.builtinShell == BuiltinShellStatus.Running && status.accessibility == AccessibilityState.On
 
+/** Silent while everything works: a badge that is always there says nothing. */
 @Composable
 private fun PhoneOpsPill(status: SystemStatus) {
     when {
         status.sdkInt < Prerequisites.MIN_SDK -> StatusPill(S.settings.pillUnsupported, PillTone.Neutral)
-        phoneOpsReady(status) -> StatusPill(S.settings.pillAvailable, PillTone.Ok)
+        phoneOpsReady(status) -> Unit
         else -> StatusPill(S.settings.pillNeedsAttention, PillTone.Warn)
     }
 }

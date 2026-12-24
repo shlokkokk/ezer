@@ -136,7 +136,7 @@ fun RunMetricsSummary(m: RunMetrics) {
     var open by rememberSaveable { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }.testTag("run-metrics-summary")
-            .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
+            .padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 10.dp, bottom = 10.dp),
     ) {
         Text(RunMetricsCopy.summaryLine(m), style = EzerType.Caption, color = c.ink2)
         Text(if (open) S.design.collapse else S.task.metricsWhereTime, Modifier.padding(top = 2.dp), style = EzerType.Hint, color = c.accent)

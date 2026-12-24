@@ -188,7 +188,7 @@ fun CallModeScreen(
                 var dragging by remember(s.silenceMs) { mutableFloatStateOf(s.silenceMs.toFloat()) }
                 ListRow(null, S.calls.callModeSilence,
                     S.calls.callModeSilenceSub(seconds = silenceSeconds(dragging.roundToInt())), first = true)
-                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset)) {
                     Slider(
                         value = dragging,
                         onValueChange = { dragging = (it / 250f).roundToInt() * 250f },

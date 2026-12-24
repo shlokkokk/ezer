@@ -97,7 +97,7 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
                 SegmentedControl(
                     o.choices.map { it() }, selected = o.selected,
                     onSelect = { style = o.pick(style, it); persist() },
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).testTag("persona-opt-${o.tag}"),
+                    modifier = Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, bottom = 12.dp).testTag("persona-opt-${o.tag}"),
                 )
             }
         }
@@ -110,7 +110,7 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
             S.settings.personaAppliesNote,
         ).joinToString("\n")
         GroupCard(note = promptNote, noteColor = if (tooLong) c.bad else Color.Unspecified) {
-            Box(Modifier.fillMaxWidth().heightIn(min = 132.dp).padding(horizontal = 16.dp, vertical = 14.dp)) {
+            Box(Modifier.fillMaxWidth().heightIn(min = 132.dp).padding(horizontal = EzerTheme.rowInset, vertical = 14.dp)) {
                 if (prompt.isEmpty()) Text(S.settings.personaPromptHint, style = EzerType.Body, color = c.ink3)
                 BasicTextField(
                     prompt, { prompt = it },

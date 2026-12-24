@@ -13,7 +13,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
-import com.shlok.ezer.ui.components.PlainListTheme
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerSize
 import androidx.compose.foundation.clickable
@@ -52,6 +51,7 @@ import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.EzerCard
+import com.shlok.ezer.ui.components.PageBackground
 import com.shlok.ezer.ui.components.TopBar
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -74,8 +74,7 @@ internal data class TeachSummaryView(
 fun TeachScreen(runtime: TeachRuntime, onBack: () -> Unit) {
     val ui by runtime.ui.collectAsStateWithLifecycle()
     val session = ui.session
-    PlainListTheme {
-    Column(Modifier.fillMaxSize().background(EzerTheme.colors.bg)) {
+    PageBackground { Column(Modifier.fillMaxSize()) {
         TopBar(S.design.teachTitle, EzerIcons.Back, onBack, S.design.back)
         Notice(ui.notice)
         val draft = ui.draft
@@ -101,8 +100,7 @@ fun TeachScreen(runtime: TeachRuntime, onBack: () -> Unit) {
                 onTeachAgain = { teachAgain(runtime, session.goal) },
             ) else Intro(ui.hint.orEmpty(), runtime)
         }
-    }
-    }
+    } }
 }
 
 internal fun showDone(session: TeachSession?, hint: String?): Boolean =
@@ -142,7 +140,7 @@ internal fun TeachIntroPage(initial: String, onStart: (String) -> Unit) {
     var empty by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).testTag("teach-form"),
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = EzerTheme.rowInset).testTag("teach-form"),
         ) {
             Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(EzerIcons.Hand, null, Modifier.size(34.dp), tint = c.ink)
@@ -158,7 +156,7 @@ internal fun TeachIntroPage(initial: String, onStart: (String) -> Unit) {
             }
             Text(
                 S.memory.teachGoodFor,
-                Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), style = EzerType.Caption, color = c.ink3,
+                Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 8.dp), style = EzerType.Caption, color = c.ink3,
             )
             Text(
                 S.memory.teachGoalLabel,
@@ -166,7 +164,7 @@ internal fun TeachIntroPage(initial: String, onStart: (String) -> Unit) {
             )
             Box(
                 Modifier.fillMaxWidth().background(if (empty) c.badSoft else c.surface, RoundedCornerShape(18.dp))
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                    .padding(horizontal = EzerTheme.rowInset, vertical = 14.dp),
             ) {
                 if (goal.isEmpty()) Text(S.memory.teachGoalHint, style = EzerType.Body, color = c.ink3)
                 BasicTextField(
@@ -194,7 +192,7 @@ internal fun TeachIntroPage(initial: String, onStart: (String) -> Unit) {
         InkButton(
             S.memory.teachStart,
             { if (goal.isBlank()) empty = true else onStart(goal) },
-            Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp).testTag("teach-start"),
+            Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 8.dp, bottom = 16.dp).testTag("teach-start"),
         )
     }
 }
@@ -207,7 +205,7 @@ private fun TeachStep(n: Int, title: String, note: String, first: Boolean = fals
             .then(if (first) Modifier else Modifier.drawBehind {
                 drawLine(c.hair, Offset(52.dp.toPx(), 0f), Offset(size.width, 0f), strokeWidth = 0.5.dp.toPx())
             })
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = EzerTheme.rowInset, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Box(Modifier.size(22.dp).background(c.ink, CircleShape), contentAlignment = Alignment.Center) {

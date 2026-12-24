@@ -133,7 +133,7 @@ internal fun ReadAloudPage(
     Page(S.voiceEngine.hubTts, onBack) {
         if (catalog.shutDownNotice.isNotEmpty()) {
             GroupCard(Modifier.testTag("voice-tts-shut-down")) {
-                Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
+                Column(Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 12.dp)) {
                     Text(
                         S.settings.voiceTtsShutDown(models = catalog.shutDownNotice.joinToString(", ")),
                         style = EzerType.Caption, color = EzerTheme.colors.ink2,

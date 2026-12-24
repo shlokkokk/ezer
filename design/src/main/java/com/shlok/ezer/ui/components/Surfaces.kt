@@ -1,5 +1,15 @@
 package com.shlok.ezer.ui.components
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.offset
+import androidx.compose.ui.layout.layout
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.staticCompositionLocalOf
+import com.shlok.ezer.ui.theme.LocalFlatGroup
+import com.shlok.ezer.ui.theme.LocalRowInset
+import com.shlok.ezer.ui.theme.LocalPageMargin
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -79,7 +89,13 @@ fun PageBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.
                 .drawBehind { backdrop.draw(this, backdrop.pageOrigin) },
         ),
     ) {
-        CompositionLocalProvider(LocalSkinBackdrop provides backdrop) { content() }
+        val margin = EzerTheme.dims.margin
+        CompositionLocalProvider(
+            LocalSkinBackdrop provides backdrop,
+            // Over a picture, rows stay on a card, or they could not be read.
+            LocalPageMargin provides margin.takeIf { backdrop == null },
+            LocalRowInset provides margin,
+        ) { content() }
     }
 }
 
@@ -100,20 +116,26 @@ fun Modifier.pageBackground(color: Color, fade: Brush? = null): Modifier = compo
 }
 
 fun Modifier.cardSurface(colors: EzerColors, shape: Shape = EzerShapes.Card): Modifier =
-    (if (colors.cardShadow.alpha > 0f) {
-        shadow(6.dp, shape, clip = false, ambientColor = colors.cardShadow.copy(alpha = 0.45f), spotColor = colors.cardShadow.copy(alpha = 0.16f))
-    } else this)
-        .background(colors.surface, shape)
-        .border(0.5.dp, colors.edge, shape)
+    background(colors.surface, shape).border(1.dp, colors.edge, shape)
 
 fun Modifier.floatShadow(colors: EzerColors, shape: Shape): Modifier =
     shadow(14.dp, shape, clip = false, ambientColor = colors.floatShadow.copy(alpha = 0.3f), spotColor = colors.floatShadow.copy(alpha = 0.35f))
 
+/** One separate thing on the page, with a thin outline. A list of settings is a [GroupCard]. */
 @Composable
-fun EzerCard(modifier: Modifier = Modifier, shape: Shape = if (LocalPlainList.current) PlainCardShape else EzerShapes.Card, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.fillMaxWidth().cardSurface(EzerTheme.colors, shape).clip(shape), content = content)
+fun EzerCard(modifier: Modifier = Modifier, shape: Shape = EzerShapes.Card, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.fillMaxWidth().cardSurface(EzerTheme.colors, shape).clip(shape)) { Contained { content() } }
 }
 
+/** Content that has its own edges: rows inside use the small inset and stay inside. */
+@Composable
+internal fun Contained(content: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalPageMargin provides null, LocalRowInset provides 16.dp, LocalFlatGroup provides false, content = content)
+
+/**
+ * Rows that belong together. On a page they have no box: the text starts at the page margin and a tap colours the
+ * row up to the screen edge. In a sheet or card, or over a picture, they get an outline.
+ */
 @Composable
 fun GroupCard(
     modifier: Modifier = Modifier,
@@ -121,91 +143,53 @@ fun GroupCard(
     noteColor: Color = Color.Unspecified,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    if (!LocalPlainList.current) {
-        EzerCard(modifier.padding(bottom = 8.dp)) {
-            content()
-            if (!note.isNullOrBlank()) AttachedCardNote(note, noteColor)
-        }
-        return
+    val margin = LocalPageMargin.current
+    val icons = remember { CardIcons() }
+    val body: @Composable ColumnScope.() -> Unit = {
+        CompositionLocalProvider(LocalCardIcons provides icons) { content() }
+        if (!note.isNullOrBlank()) Text(
+            note, Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 4.dp, bottom = 12.dp),
+            style = EzerType.Caption, color = noteColor.takeOrElse { EzerTheme.colors.ink3 },
+        )
     }
-    val notes = remember { CardNotes() }
-    EzerCard(modifier.padding(bottom = 8.dp)) {
-        CompositionLocalProvider(LocalCardNotes provides notes) {
-            content()
-        }
-        ComposedAfterRows {
-            val rowNote = notes.footnote()?.takeIf { it.isNotBlank() }
-            val cardNote = note?.takeIf { it.isNotBlank() }
-            when {
-                rowNote != null && cardNote != null && rowNote != cardNote -> {
-                    AttachedCardNote(rowNote)
-                    AttachedCardNote(cardNote, noteColor)
-                }
-                cardNote != null -> AttachedCardNote(cardNote, noteColor)
-                rowNote != null -> AttachedCardNote(rowNote)
-            }
-        }
+    if (margin == null) return EzerCard(modifier.padding(bottom = 8.dp), content = body)
+    Column(modifier.fillMaxWidth().bleed(margin).padding(bottom = EzerTheme.dims.sectionGap / 2)) {
+        CompositionLocalProvider(LocalPageMargin provides null, LocalRowInset provides margin, LocalFlatGroup provides true) { body() }
     }
 }
 
-@Composable
-private fun ComposedAfterRows(content: @Composable ColumnScope.() -> Unit) {
-    androidx.compose.ui.layout.SubcomposeLayout(Modifier.fillMaxWidth()) { constraints ->
-        val p = subcompose(Unit) { Column(Modifier.fillMaxWidth(), content = content) }.single().measure(constraints)
-        layout(p.width, p.height) { p.place(0, 0) }
-    }
+/** Wider than its place by [by] on both sides. */
+internal fun Modifier.bleed(by: Dp): Modifier = layout { measurable, constraints ->
+    val extra = by.roundToPx()
+    val p = measurable.measure(constraints.offset(horizontal = extra * 2))
+    layout((p.width - extra * 2).coerceAtLeast(0), p.height) { p.place(-extra, 0) }
 }
 
-@Composable
-private fun AttachedCardNote(note: String, color: Color = Color.Unspecified) {
-    val c = EzerTheme.colors
-    Box(Modifier.fillMaxWidth().height(0.5.dp).background(c.hair))
-    Box(
-        Modifier.fillMaxWidth()
-            .background(c.fill)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-    ) {
-        Text(note, style = EzerType.Hint, color = color.takeOrElse { c.ink3 })
-    }
-}
+/** Decides for a whole group whether its icons help. Only some rows with one, or the same one again and again, do not. */
+internal class CardIcons {
+    val items = mutableStateMapOf<Any, Any?>()
 
-class CardNotes {
-    internal class Note(val title: String, val text: String, val selected: Boolean?)
-    internal val items = androidx.compose.runtime.mutableStateMapOf<Any, Note>()
-    
-    internal val icons = androidx.compose.runtime.mutableStateMapOf<Any, Any?>()
-
-    
-    internal val hideIcons: Boolean
+    val hide: Boolean
         get() {
-            val all = icons.values.toList()
+            val all = items.values.toList()
             if (all.size < 2) return false
             val shown = all.filterNotNull()
             return shown.isNotEmpty() && (shown.size < all.size || shown.groupingBy { it }.eachCount().values.any { it >= 3 })
         }
-
-    
-    internal fun footnote(): String? {
-        val all = items.values.toList()
-        if (all.isEmpty()) return null
-        all.firstOrNull { it.selected == true }?.let { return it.text }
-        if (all.any { it.selected != null }) return null
-        if (all.size == 1) return all[0].text
-        return all.joinToString("\n") { "${it.title}:${it.text}" }
-    }
 }
 
-val LocalCardNotes = androidx.compose.runtime.staticCompositionLocalOf<CardNotes?> { null }
+internal val LocalCardIcons = staticCompositionLocalOf<CardIcons?> { null }
 
 @Composable
-internal fun rememberCardNote(title: String, note: String?, selected: Boolean? = null): Boolean {
-    val sink = LocalCardNotes.current ?: return false
-    if (note.isNullOrEmpty()) return true
+internal fun rememberCardIcon(icon: ImageVector?): () -> Boolean {
+    val sink = LocalCardIcons.current ?: return AlwaysShowIcon
     val key = remember { Any() }
-    androidx.compose.runtime.DisposableEffect(sink, key) { onDispose { sink.items.remove(key) } }
-    androidx.compose.runtime.SideEffect { sink.items[key] = CardNotes.Note(title, note, selected) }
-    return true
+    DisposableEffect(sink, key) { onDispose { sink.items.remove(key) } }
+    SideEffect { sink.items[key] = icon }
+    return remember(sink) { { !sink.hide } }
 }
+
+internal val AlwaysShowIcon: () -> Boolean = { true }
 
 @Composable
 fun StateCard(
@@ -219,17 +203,12 @@ fun StateCard(
     val c = EzerTheme.colors
     EzerCard(modifier.padding(bottom = 12.dp)) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            val (bg, fg) = tone.colors(c)
-            if (LocalPlainList.current) {
-                val tint = if (tone == TileTone.Neutral || tone == TileTone.Ok) c.ink else fg
-                Icon(icon, null, Modifier.size(22.dp), tint = tint)
-            } else Box(Modifier.size(36.dp).background(bg, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(icon, null, Modifier.size(20.dp), tint = fg)
-            }
+            val fg = tone.colors(c).second
+            Icon(icon, null, Modifier.size(24.dp), tint = if (tone == TileTone.Neutral || tone == TileTone.Ok) c.ink2 else fg)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(title, style = EzerType.BodyStrong, color = c.ink)
                 if (!subtitle.isNullOrEmpty()) Text(subtitle, style = EzerType.Caption, color = c.ink3)
@@ -246,9 +225,9 @@ fun PageIntro(
 ) {
     Text(
         text,
-        modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 12.dp),
-        style = EzerType.Caption,
-        color = EzerTheme.colors.ink3,
+        modifier.fillMaxWidth().padding(bottom = 16.dp),
+        style = EzerType.Body,
+        color = EzerTheme.colors.ink2,
     )
 }
 
@@ -260,7 +239,7 @@ fun NoticeBanner(
     icon: ImageVector = if (tone == TileTone.Ok) EzerIcons.Check else EzerIcons.Exclaim,
 ) {
     val (bg, fg) = tone.colors(EzerTheme.colors)
-    val shape = if (LocalPlainList.current) PlainCardShape else EzerShapes.Card
+    val shape = EzerShapes.Card
     Row(
         modifier
             .fillMaxWidth()
@@ -369,29 +348,3 @@ fun GlassSurface(
         )
     }
 }
-
-val LocalPlainList = androidx.compose.runtime.staticCompositionLocalOf { false }
-
-val PlainCardShape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp)
-
-@Composable
-fun PlainListTheme(content: @Composable () -> Unit) {
-    val base = EzerTheme.colors
-    val colors = androidx.compose.runtime.remember(base) { base.forPlainList() }
-    androidx.compose.runtime.CompositionLocalProvider(
-        com.shlok.ezer.ui.theme.LocalEzerColors provides colors,
-        LocalPlainList provides true,
-        content = content,
-    )
-}
-
-@Composable
-internal fun rememberCardIcon(icon: androidx.compose.ui.graphics.vector.ImageVector?): () -> Boolean {
-    val sink = LocalCardNotes.current ?: return AlwaysShowIcon
-    val key = remember { Any() }
-    androidx.compose.runtime.DisposableEffect(sink, key) { onDispose { sink.icons.remove(key) } }
-    androidx.compose.runtime.SideEffect { sink.icons[key] = icon }
-    return remember(sink) { { !sink.hideIcons } }
-}
-
-internal val AlwaysShowIcon: () -> Boolean = { true }

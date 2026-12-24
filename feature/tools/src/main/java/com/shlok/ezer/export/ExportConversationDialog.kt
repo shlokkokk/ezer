@@ -618,7 +618,7 @@ internal fun ExportPreviewDialog(
             if (hasWarnings) {
                 Row(
                     Modifier.fillMaxWidth()
-                        .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = if (isTruncated) 0.dp else 4.dp)
+                        .padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 8.dp, bottom = if (isTruncated) 0.dp else 4.dp)
                         .background(c.warnSoft, EzerShapes.Chip)
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -635,7 +635,7 @@ internal fun ExportPreviewDialog(
             if (isTruncated) {
                 Row(
                     Modifier.fillMaxWidth()
-                        .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)
+                        .padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 8.dp, bottom = 4.dp)
                         .background(c.fill, EzerShapes.Chip)
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -656,7 +656,7 @@ internal fun ExportPreviewDialog(
                     }
                     LazyColumn(
                         Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                        contentPadding = PaddingValues(horizontal = EzerTheme.rowInset, vertical = 12.dp),
                     ) {
                         items(chunks) { chunk ->
                             Text(chunk, style = MonoPreviewStyle, color = c.ink)

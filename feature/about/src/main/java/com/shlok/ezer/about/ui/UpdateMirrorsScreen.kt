@@ -70,7 +70,7 @@ fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
     }
     if (!ready) {
         PageScaffold(S.about.mirrorSources, onBack) {
-            CircularProgressIndicator(Modifier.padding(16.dp).size(24.dp), color = EzerTheme.colors.accent)
+            CircularProgressIndicator(Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 16.dp).size(24.dp), color = EzerTheme.colors.accent)
         }
         return
     }
@@ -120,7 +120,7 @@ fun UpdateMirrorsScreen(store: UpdateMirrorStore, onBack: () -> Unit) {
             FooterNote(S.about.mirrorsUnreadable, color = c.bad)
             EzerButton(
                 S.about.mirrorsReset, { resetting = true },
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp), kind = ButtonKind.Tonal,
+                Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset), kind = ButtonKind.Tonal,
             )
         } else {
             GroupLabel(S.about.mirrorsIntro)

@@ -379,7 +379,7 @@ private fun Stat(label: String, value: String, modifier: Modifier) {
 private fun ChartCard(title: String, hint: String, content: @Composable () -> Unit) {
     val c = EzerTheme.colors
     EzerCard(Modifier.padding(top = 12.dp)) {
-        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 14.dp)) {
+        Column(Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 16.dp, bottom = 14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, Modifier.weight(1f), style = CardTitle, color = c.ink)
                 Text(hint, style = EzerType.Hint, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)

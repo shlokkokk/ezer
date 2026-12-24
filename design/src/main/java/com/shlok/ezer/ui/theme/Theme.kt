@@ -9,6 +9,7 @@ import android.content.Context
 import android.provider.Settings
 import android.view.View
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.unit.Dp
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
@@ -60,6 +61,12 @@ val LocalReduceMotion = staticCompositionLocalOf { false }
 object EzerTheme {
     val colors: EzerColors
         @Composable @ReadOnlyComposable get() = LocalEzerColors.current
+
+    val dims: EzerDims
+        @Composable @ReadOnlyComposable get() = LocalEzerDims.current
+
+    val rowInset: Dp
+        @Composable @ReadOnlyComposable get() = LocalRowInset.current
 
     val reduceMotion: Boolean
         @Composable @ReadOnlyComposable get() = LocalReduceMotion.current
@@ -116,6 +123,7 @@ fun EzerTheme(
         LocalReduceMotion provides reduceMotion,
         LocalSkinSpec provides skin,
         LocalHapticFeedback provides rememberHaptics(),
+        LocalEzerDims provides rememberDims(),
     ) {
         MaterialTheme(colorScheme = materialColors, typography = EzerTypography) {
             CompositionLocalProvider(LocalContentColor provides colors.ink, content = content)

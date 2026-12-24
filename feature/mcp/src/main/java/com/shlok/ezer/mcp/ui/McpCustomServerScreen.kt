@@ -176,12 +176,12 @@ fun McpCustomServerScreen(
                     S.design.back,
                 )
                 Column(
-                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = EzerSpace.Page),
+                    Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = EzerTheme.rowInset),
                 ) {
                     Spacer(Modifier.height(EzerSpace.S4))
                     GroupCard(note = if (transport == "stdio") S.mcp.serversStdioHelp else null) {
                         Column(
-                            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                            Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 14.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             McpFieldBox(
@@ -278,7 +278,7 @@ fun McpCustomServerScreen(
                         headers.forEachIndexed { i, (hname, hvalue) ->
                             if (i > 0) Hairline(start = 16.dp)
                             Column(
-                                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                                Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 12.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Row(
@@ -347,7 +347,7 @@ fun McpCustomServerScreen(
                             label = S.mcp.serversAllowlist,
                             value = allowlist,
                             onValueChange = { allowlist = it; feedback = null },
-                            containerModifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                            containerModifier = Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 14.dp),
                             enabled = !busy,
                         )
                         ListRow(
@@ -368,7 +368,7 @@ fun McpCustomServerScreen(
                         ) {
                             Hairline(start = 0.dp)
                             Column(
-                                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                                Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 14.dp),
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
                                 McpFieldBox(
@@ -417,7 +417,7 @@ fun McpCustomServerScreen(
                 Column(Modifier.fillMaxWidth().background(c.bg)) {
                     Hairline(start = 0.dp)
                     Column(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                        Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         feedback?.let { (text, isError) ->

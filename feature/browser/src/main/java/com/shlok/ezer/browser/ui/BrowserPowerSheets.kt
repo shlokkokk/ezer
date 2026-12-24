@@ -228,7 +228,7 @@ fun ClearDataSheet(onDismiss: () -> Unit, onClear: (history: Boolean, siteData: 
                 trailing = { EzerSwitch(siteData, { siteData = it }) },
             )
             ListRow(EzerIcons.Refresh, S.browser.clearCache, trailing = { EzerSwitch(cache, { cache = it }) })
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text(S.design.cancel) }
                 TextButton(
                     onClick = { onClear(history, siteData, cache) },

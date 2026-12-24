@@ -102,7 +102,7 @@ fun MemoryScreen(vm: MemoryViewModel, onBack: () -> Unit) {
         right = { BarIconButton(EzerIcons.Search, S.design.search, { searching = !searching; if (!searching) vm.search("") }) },
     ) {
         ui.brokenNotice?.let {
-            GroupCard { Text(S.memory.unreadable, Modifier.padding(16.dp), style = EzerType.Caption, color = EzerTheme.colors.warn) }
+            GroupCard { Text(S.memory.unreadable, Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 16.dp), style = EzerType.Caption, color = EzerTheme.colors.warn) }
         }
         if (searching || ui.query.isNotEmpty()) {
             SearchField(ui.query, vm::search, S.design.search, Modifier.testTag("memory-search"))

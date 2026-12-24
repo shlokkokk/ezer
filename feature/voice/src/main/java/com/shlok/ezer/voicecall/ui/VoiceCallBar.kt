@@ -52,7 +52,7 @@ fun VoiceCallBar(call: VoiceCallHolder, onClick: () -> Unit) {
     }
     Row(
         Modifier.fillMaxWidth().background(c.ok).clickable(role = Role.Button, onClick = onClick)
-            .statusBarsPadding().height(36.dp).padding(horizontal = 16.dp).testTag("voicecall-bar"),
+            .statusBarsPadding().height(36.dp).padding(horizontal = EzerTheme.rowInset).testTag("voicecall-bar"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {

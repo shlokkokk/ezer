@@ -222,7 +222,7 @@ fun JevSettingsContent(
                 TextButton({ showKey = !showKey }) { Text(if (showKey) S.design.hide else S.design.show) }
             }
         }
-        DetailNote("", S.settings.jevDetails, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp))
+        DetailNote("", S.settings.jevDetails, Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, bottom = 12.dp))
         if (!canSave) {
             FooterNote(
                 if (aiPlatformUnsupported) S.settings.jevAiplatformUnsupported else S.settings.jevInvalid,

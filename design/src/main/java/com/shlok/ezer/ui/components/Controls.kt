@@ -92,10 +92,6 @@ enum class PillTone { Ok, Warn, Neutral, Accent }
 @Composable
 fun StatusPill(text: String, tone: PillTone = PillTone.Neutral, modifier: Modifier = Modifier) {
     val c = EzerTheme.colors
-    if (LocalPlainList.current) {
-        Text(text, modifier, style = EzerType.Value, color = if (tone == PillTone.Warn) c.warn else c.ink3, maxLines = 1)
-        return
-    }
     val (bg, fg) = when (tone) {
         PillTone.Ok -> c.okSoft to c.ok
         PillTone.Warn -> c.warnSoft to c.warn
@@ -215,11 +211,11 @@ fun BarIconButton(
     badge: Boolean = false,
     modifier: Modifier = Modifier,
     tint: Color = Color.Unspecified,
-    iconSize: Dp = EzerSize.Icon,
+    iconSize: Dp = 24.dp,
 ) {
     val c = EzerTheme.colors
     Box(
-        modifier.size(EzerSize.IconButton)
+        modifier.size(EzerSize.Touch)
             .then(if (glass) Modifier.floatShadow(c, CircleShape).background(c.surface, CircleShape) else Modifier)
             .clip(CircleShape)
             .clickable(enabled = enabled, onClickLabel = label, role = Role.Button, onClick = onClick),
@@ -228,47 +224,9 @@ fun BarIconButton(
         DirectionalIcon(icon, label, Modifier.size(iconSize).alpha(if (enabled) 1f else 0.35f), tint = tint.takeOrElse { c.ink })
         if (badge) {
             Box(
-                Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 7.dp).size(8.dp)
+                Modifier.align(Alignment.TopEnd).padding(top = 11.dp, end = 10.dp).size(8.dp)
                     .background(c.bg, CircleShape).padding(1.dp).background(c.accent, CircleShape),
             )
-        }
-    }
-}
-
-@Composable
-fun TopBar(
-    title: String,
-    left: ImageVector? = null,
-    onLeft: () -> Unit = {},
-    leftLabel: String = "",
-    
-    leftBadge: Boolean = false,
-    right: (@Composable RowScope.() -> Unit)? = null,
-    subtitle: String? = null,
-    subtitleColor: Color = Color.Unspecified,
-    background: Color = EzerTheme.colors.bg,
-    titleModifier: Modifier = Modifier,
-) {
-    val c = EzerTheme.colors
-    Box(Modifier.fillMaxWidth().pageBackground(background).windowInsetsPadding(WindowInsets.statusBars)) {
-        Row(
-            Modifier.fillMaxWidth().height(EzerSize.TopBar).padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            if (left != null) BarIconButton(left, leftLabel, onLeft, badge = leftBadge) else Spacer(Modifier.size(EzerSize.IconButton))
-            Column(Modifier.weight(1f).padding(horizontal = 4.dp).then(titleModifier), horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center) {
-                Text(title, style = EzerType.Title, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (!subtitle.isNullOrEmpty()) {
-                    Text(
-                        subtitle, style = EzerType.Hint, fontWeight = FontWeight.Medium,
-                        color = if (subtitleColor == Color.Unspecified) c.ink3 else subtitleColor, maxLines = 1,
-                    )
-                }
-            }
-            if (right != null) Row(verticalAlignment = Alignment.CenterVertically, content = right)
-            else Spacer(Modifier.size(EzerSize.IconButton))
         }
     }
 }

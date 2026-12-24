@@ -85,7 +85,7 @@ internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismi
                     }) { Text(S.calls.save) }
                 })
                 if (saveFailed) FooterNote(S.calls.actionFailed, color = MaterialTheme.colorScheme.error)
-                LazyColumn(contentPadding = PaddingValues(horizontal = EzerSpace.Page, vertical = 10.dp),
+                LazyColumn(contentPadding = PaddingValues(horizontal = EzerTheme.rowInset, vertical = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (personal) item { PageIntro(S.calls.bypassNote) }
                     else item {
@@ -116,7 +116,7 @@ internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismi
                                 val checked = type in types
                                 Row(Modifier.fillMaxWidth().toggleable(checked, !busy, Role.Checkbox) {
                                     types = if (it) types + type else types - type
-                                }.heightIn(min = 48.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically,
+                                }.heightIn(min = 48.dp).padding(horizontal = EzerTheme.rowInset), verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                     Text(type.title(), Modifier.weight(1f), style = EzerType.Body)
                                     Checkbox(checked, onCheckedChange = null, enabled = !busy)
@@ -127,7 +127,7 @@ internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismi
                     if (!personal) item {
                         val delayLabel = S.calls.ruleDelaySummary(seconds = seconds)
                         GroupCard {
-                            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 8.dp)) {
                                 Text(delayLabel, style = EzerType.Body)
                                 Slider(value = seconds.toFloat(), onValueChange = { seconds = it.roundToInt() },
                                     valueRange = min.toFloat()..max.toFloat(), steps = max - min - 1, enabled = !busy,
@@ -192,7 +192,7 @@ internal fun CallNumberRuleEditor(config: CallConfig, personal: Boolean, onDismi
                                     Row(Modifier.fillMaxWidth().toggleable(checked, enabled, Role.Checkbox) {
                                         text = draft.toggle(contact.number)
                                         saveFailed = false
-                                    }.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+                                    }.heightIn(min = 52.dp).padding(horizontal = EzerTheme.rowInset, vertical = 8.dp),
                                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                         Column(Modifier.weight(1f)) {
                                             if (contact.name.isNotBlank() && contact.name != contact.number)

@@ -14,7 +14,6 @@ import com.shlok.ezer.EnglishUi
 import com.shlok.ezer.core.cap.phone.OperatingPace
 import com.shlok.ezer.settings.FeatureFlags
 import com.shlok.ezer.settings.ui.AppPaceScreen
-import com.shlok.ezer.ui.components.PlainListTheme
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.After
@@ -50,7 +49,7 @@ class AppPaceScreenTest {
 
     private fun show(flags: FeatureFlags, loadApps: suspend () -> List<Pair<String, String>>) {
         compose.setContent {
-            EzerTheme { PlainListTheme { AppPaceScreen(OperatingPace.FAST, onGlobal = { globalPicked += it }, flags, onBack = {}, loadApps = loadApps) } }
+            EzerTheme { AppPaceScreen(OperatingPace.FAST, onGlobal = { globalPicked += it }, flags, onBack = {}, loadApps = loadApps) }
         }
     }
 

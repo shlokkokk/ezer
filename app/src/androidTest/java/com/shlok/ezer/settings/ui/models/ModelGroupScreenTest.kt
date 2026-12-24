@@ -26,7 +26,6 @@ import com.shlok.ezer.settings.ProviderConfig
 import com.shlok.ezer.settings.ProviderPresets
 import com.shlok.ezer.settings.RoleChoices
 import com.shlok.ezer.ui.awaitOne
-import com.shlok.ezer.ui.components.PlainListTheme
 import com.shlok.ezer.ui.theme.EzerTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -64,20 +63,18 @@ class ModelGroupScreenTest {
         var saved: ModelGroup? = null
         compose.setContent {
             EzerTheme {
-                PlainListTheme {
-                    ModelGroupEditorScreen(
-                        ui(), groupId = null, onBack = {},
-                        onSave = { saved = it; true },
-                        onDelete = {},
-                        ensureConfig = { pid, m ->
-                            when (pid to m) {
-                                ds.id to "deepseek-chat" -> cChat.id
-                                qw.id to "qwen-max" -> cQwen.id
-                                else -> null
-                            }
-                        },
-                    )
-                }
+                ModelGroupEditorScreen(
+                    ui(), groupId = null, onBack = {},
+                    onSave = { saved = it; true },
+                    onDelete = {},
+                    ensureConfig = { pid, m ->
+                        when (pid to m) {
+                            ds.id to "deepseek-chat" -> cChat.id
+                            qw.id to "qwen-max" -> cQwen.id
+                            else -> null
+                        }
+                    },
+                )
             }
         }
         compose.onNodeWithTag("group-members-empty").performScrollTo().assertIsDisplayed()
@@ -102,14 +99,12 @@ class ModelGroupScreenTest {
         var saved: ModelGroup? = null
         compose.setContent {
             EzerTheme {
-                PlainListTheme {
-                    ModelGroupEditorScreen(
-                        ui(groups = listOf(g)), groupId = "g1", onBack = {},
-                        onSave = { saved = it; true },
-                        onDelete = {},
-                        ensureConfig = { _, _ -> null },
-                    )
-                }
+                ModelGroupEditorScreen(
+                    ui(groups = listOf(g)), groupId = "g1", onBack = {},
+                    onSave = { saved = it; true },
+                    onDelete = {},
+                    ensureConfig = { _, _ -> null },
+                )
             }
         }
         compose.onNodeWithTag("group-up-0").performScrollTo().assertIsNotEnabled()
@@ -148,12 +143,10 @@ class ModelGroupScreenTest {
 
         compose.setContent {
             EzerTheme {
-                PlainListTheme {
-                    ModelGroupEditorScreen(
-                        ui(providers = listOf(single, many), configs = listOf(cfgOnly), groups = listOf(group)),
-                        groupId = "g1", onBack = {}, onSave = { true }, onDelete = {}, ensureConfig = { _, _ -> null },
-                    )
-                }
+                ModelGroupEditorScreen(
+                    ui(providers = listOf(single, many), configs = listOf(cfgOnly), groups = listOf(group)),
+                    groupId = "g1", onBack = {}, onSave = { true }, onDelete = {}, ensureConfig = { _, _ -> null },
+                )
             }
         }
         compose.onNodeWithTag("group-add-member").performScrollTo().performClick()

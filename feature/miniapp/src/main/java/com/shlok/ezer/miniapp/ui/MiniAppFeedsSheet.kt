@@ -220,7 +220,7 @@ private fun AppPickerSheet(chosen: List<String>, onDismiss: () -> Unit, onDone: 
     }
     MiniAppSheet(S.miniapp.feedAppsTitle, "miniapp-feed-apps", onDismiss) {
         val c = EzerTheme.colors
-        Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Box(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 8.dp)) {
             SearchField(query, { query = it }, S.design.search, onClear = { query = "" })
         }
         ListRow(
@@ -240,7 +240,7 @@ private fun AppPickerSheet(chosen: List<String>, onDismiss: () -> Unit, onDone: 
                 if (on) Icon(EzerIcons.Check, null, Modifier.size(20.dp), tint = c.accent)
             }
         }
-        Box(Modifier.fillMaxWidth().padding(16.dp)) {
+        Box(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 16.dp)) {
             EzerButton(S.device.done, { onDone(picked) }, Modifier.fillMaxWidth().testTag("miniapp-feed-apps-done"))
         }
     }

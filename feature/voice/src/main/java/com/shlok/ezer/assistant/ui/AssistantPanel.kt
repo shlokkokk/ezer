@@ -82,7 +82,7 @@ internal fun AssistantPanel(
             Modifier.fillMaxWidth().imePadding().navigationBarsPadding().padding(10.dp)
                 .clip(RoundedCornerShape(24.dp)).background(colors.surface)
                 .clickable(interactionSource = none, indication = null) {}
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .padding(horizontal = EzerTheme.rowInset, vertical = 12.dp)
                 .testTag("assistant-panel"),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {

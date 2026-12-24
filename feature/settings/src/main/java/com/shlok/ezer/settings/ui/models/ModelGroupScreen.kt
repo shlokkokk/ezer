@@ -56,7 +56,6 @@ import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.Hairline
 import com.shlok.ezer.ui.components.InputRow
 import com.shlok.ezer.ui.components.ListRow
-import com.shlok.ezer.ui.components.LocalPlainList
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.EzerSwitch
@@ -344,7 +343,7 @@ private fun GroupMemberRow(
         Row(
             Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 2.dp),
+                .padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 12.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -454,13 +453,11 @@ private fun AddMemberDialog(
         text = {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (showFilter) {
-                    CompositionLocalProvider(LocalPlainList provides false) {
-                        SearchField(
-                            filter, { filter = it }, ModelsCopy.FILTER_HINT,
-                            Modifier.testTag("group-member-filter"),
-                            onClear = { filter = "" }, clearTag = "group-member-filter-clear",
-                        )
-                    }
+                    SearchField(
+                        filter, { filter = it }, ModelsCopy.FILTER_HINT,
+                        Modifier.testTag("group-member-filter"),
+                        onClear = { filter = "" }, clearTag = "group-member-filter-clear",
+                    )
                 }
                 when {
                     available.isEmpty() && (ui.providers.isEmpty() || !hasListedModels) -> EmptyNote(ModelsCopy.ROLE_EMPTY)

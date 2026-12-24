@@ -73,10 +73,10 @@ fun MainModelSheet(
         onDismissRequest = onDismiss,
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp).testTag("main-model-sheet")) {
-            Text(S.chat.modelSheetTitle, Modifier.padding(horizontal = 16.dp), style = EzerType.BodyStrong, color = c.ink)
-            Text(S.chat.modelSheetNote, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = EzerType.Caption, color = c.ink3)
+            Text(S.chat.modelSheetTitle, Modifier.padding(horizontal = EzerTheme.rowInset), style = EzerType.BodyStrong, color = c.ink)
+            Text(S.chat.modelSheetNote, Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 4.dp), style = EzerType.Caption, color = c.ink3)
             if (ui.fallback) {
-                Text(S.chat.modelUnavailable, Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = EzerType.Caption, color = c.warn)
+                Text(S.chat.modelUnavailable, Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 4.dp), style = EzerType.Caption, color = c.warn)
             }
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 480.dp)) {
                 item(key = "follow") {

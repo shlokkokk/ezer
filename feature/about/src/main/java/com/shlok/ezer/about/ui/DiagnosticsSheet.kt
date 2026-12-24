@@ -63,7 +63,7 @@ fun DiagnosticsSheet(load: () -> String, onDismiss: () -> Unit) {
         }
     }
     EzerSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 16.dp).testTag("diagnostics-sheet")) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, bottom = 16.dp).testTag("diagnostics-sheet")) {
             Text(AboutCopy.DIAGNOSTICS_TITLE, style = EzerType.Title, color = c.ink)
             Text(AboutCopy.DIAGNOSTICS_NOTE, Modifier.padding(top = 2.dp), style = EzerType.Caption, color = c.ink3)
             Box(

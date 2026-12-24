@@ -77,7 +77,6 @@ import com.shlok.ezer.ui.components.LoadingNote
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.NoticeBanner
 import com.shlok.ezer.ui.components.PageBackground
-import com.shlok.ezer.ui.components.PlainListTheme
 import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.SearchField
 import com.shlok.ezer.ui.components.TileTone
@@ -297,11 +296,9 @@ internal fun DeviceFileBrowserScreen(
         if (location.path == null) append = false
     }
     if (managing && manageFolders != null) {
-        PlainListTheme {
-            PageBackground {
-                Box(Modifier.fillMaxSize().then(safeAreaModifier).consumeWindowInsets(WindowInsets.systemBars)) {
-                    manageFolders(::handleBack)
-                }
+        PageBackground {
+            Box(Modifier.fillMaxSize().then(safeAreaModifier).consumeWindowInsets(WindowInsets.systemBars)) {
+                manageFolders(::handleBack)
             }
         }
         return
@@ -415,7 +412,7 @@ internal fun DeviceFileBrowserScreen(
                     }
                 }
                 notice?.let {
-                    NoticeBanner(it(), Modifier.padding(horizontal = 16.dp, vertical = 4.dp), TileTone.Warn)
+                    NoticeBanner(it(), Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 4.dp), TileTone.Warn)
                 }
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     when {
@@ -588,7 +585,7 @@ private fun DeviceSearchBar(
     onClear: () -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -710,7 +707,7 @@ private fun DeviceImportHistoryBody(
         } else {
             Text(
                 S.chat.deviceBrowserHistoryHint,
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 8.dp),
                 style = EzerType.Caption, color = c.ink3,
             )
             Hairline(0.dp)
@@ -755,7 +752,7 @@ private fun DeviceBrowserBottomBar(
     Column(Modifier.fillMaxWidth()) {
         Hairline(0.dp)
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

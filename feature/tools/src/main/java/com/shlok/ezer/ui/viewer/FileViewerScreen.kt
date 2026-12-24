@@ -371,7 +371,7 @@ private fun PlainTextView(l: Loaded.Text, find: FindState) {
         LazyColumn(
             Modifier.fillMaxSize().testTag("viewer.text"),
             state = list,
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
+            contentPadding = PaddingValues(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 12.dp, bottom = 24.dp),
         ) {
             if (l.truncated) item { TruncatedNote(Modifier.padding(bottom = 12.dp)) }
             itemsIndexed(chunks) { index, chunk ->

@@ -73,7 +73,7 @@ internal fun ChatTopBar(
                 GlassSurface(backdrop = backdrop, modifier = Modifier.align(Alignment.Center), shape = TopBarShape) {
                     Row(
                         Modifier.clip(TopBarShape).clickable(role = Role.Button, onClickLabel = S.chat.usageTitle) { onShowUsage() }
-                            .testTag("chat-usage-title").height(EzerSize.IconButton + 4.dp).padding(horizontal = 16.dp),
+                            .testTag("chat-usage-title").height(EzerSize.IconButton + 4.dp).padding(horizontal = EzerTheme.rowInset),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {

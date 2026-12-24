@@ -348,7 +348,7 @@ private fun relayStatus(state: RelayState): String = when (state) {
 
 @Composable
 private fun HeroBody(text: String? = null, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth().padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (text != null) Text(text, style = EzerType.Body, color = EzerTheme.colors.ink2)
         content()
     }
@@ -378,7 +378,7 @@ private fun Danger(text: String, onClick: () -> Unit, tag: String? = null) {
 private fun ValueRow(title: String?, value: String, copy: (String) -> Unit, shown: String = value, tag: String? = null,
                      copyTag: String? = tag?.let { "$it-action" }, enabled: Boolean = true, more: @Composable () -> Unit = {}) {
     val c = EzerTheme.colors
-    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = EzerTheme.rowInset, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             if (title != null) Text(title, style = EzerType.Body, color = c.ink)
             Text(shown, if (tag != null) Modifier.testTag(tag) else Modifier, style = EzerType.Hint, color = c.ink2,
@@ -396,7 +396,7 @@ private fun StepRow(n: String?, title: String, first: Boolean = false, value: (@
     val c = EzerTheme.colors
     Column {
         if (!first) Box(Modifier.fillMaxWidth().padding(start = if (n != null) 48.dp else 16.dp).height(0.5.dp).background(c.hair))
-        Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(horizontal = 16.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(horizontal = EzerTheme.rowInset, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
             if (n != null) Box(Modifier.padding(end = 12.dp).size(20.dp).border(1.dp, c.ink3.copy(alpha = 0.5f), CircleShape), contentAlignment = Alignment.Center) {
                 Text(n, style = EzerType.Hint.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold), color = c.ink2)
             }
@@ -522,7 +522,7 @@ private fun clientLabel(raw: String): String = when (raw.lowercase()) {
 @Composable
 internal fun ColumnScope.ConnectAdd(ui: ConnectAiUi, a: ConnectActions) {
     val c = EzerTheme.colors
-    Text(S.mcp.connectAddIntro, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 12.dp),
+    Text(S.mcp.connectAddIntro, Modifier.fillMaxWidth().padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 2.dp, bottom = 12.dp),
         style = EzerType.Hint, color = c.ink2)
     val mcp = ui.remoteMcp
     Way(EzerIcons.Key, S.mcp.connectWayHeader, "connect-way-config") {
@@ -577,7 +577,7 @@ private const val HEADER = "Authorization"
 private fun OrSeparator(text: String) {
     val c = EzerTheme.colors
     Box(Modifier.fillMaxWidth().height(6.dp).background(c.fill))
-    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 12.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f).height(0.5.dp).background(c.hair))
         Text(text, Modifier.padding(horizontal = 10.dp), style = EzerType.Hint, color = c.ink3)
         Box(Modifier.weight(1f).height(0.5.dp).background(c.hair))
@@ -593,7 +593,7 @@ private fun NeedRemote(a: ConnectActions) {
 private fun Way(icon: ImageVector, title: String, tag: String, content: @Composable ColumnScope.() -> Unit) {
     val c = EzerTheme.colors
     GroupCard(Modifier.testTag(tag)) {
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 15.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 15.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, null, Modifier.size(18.dp), tint = c.ink2)
             Text(title, Modifier.padding(start = 10.dp), style = EzerType.BodyStrong, color = c.ink)
         }

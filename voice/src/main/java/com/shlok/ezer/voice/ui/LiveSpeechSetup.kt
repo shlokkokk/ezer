@@ -272,7 +272,7 @@ private fun BailianFunAsr(
         Box(Modifier.fillMaxWidth().padding(top = 6.dp), contentAlignment = Alignment.Center) {
             Text(
                 S.voiceEngine.speechBailianRemove,
-                Modifier.clip(EzerShapes.Pill).clickable(onClick = { onClear(region) }).padding(horizontal = 16.dp, vertical = 12.dp)
+                Modifier.clip(EzerShapes.Pill).clickable(onClick = { onClear(region) }).padding(horizontal = EzerTheme.rowInset, vertical = 12.dp)
                     .testTag("speech-bailian-remove"),
                 style = EzerType.Body, color = c.bad,
             )

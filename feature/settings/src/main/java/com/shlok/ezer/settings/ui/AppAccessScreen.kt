@@ -220,7 +220,7 @@ private fun AppAccessRow(pkg: String, label: String, first: Boolean, onClick: ()
             .drawBehind { if (!first) drawLine(c.hair, Offset(hairStart, 0f), Offset(size.width, 0f), strokeWidth = 1f) }
             .clickable(onClick = onClick)
             .heightIn(min = EzerSize.RowMin)
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = EzerTheme.rowInset)
             .testTag("appaccess-row-$pkg"),
         verticalAlignment = Alignment.CenterVertically,
     ) {

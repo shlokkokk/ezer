@@ -240,7 +240,7 @@ private fun MenuItem(text: String, icon: ImageVector, tag: String, color: Color,
         Modifier.fillMaxWidth().heightIn(min = 48.dp)
             .clickable(role = Role.Button, onClick = onClick)
             .testTag(tag)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = EzerTheme.rowInset),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text, Modifier.weight(1f), style = EzerType.Body, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)

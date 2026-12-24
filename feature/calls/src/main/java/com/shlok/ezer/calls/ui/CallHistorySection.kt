@@ -296,7 +296,7 @@ private fun CallHistoryItem(
             Modifier.fillMaxWidth()
                 .clickable(role = Role.Button, onClick = onExpand)
                 .heightIn(min = 60.dp)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = EzerTheme.rowInset, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -361,7 +361,7 @@ private fun CallHistoryItem(
             exit = shrinkVertically() + fadeOut(),
         ) {
             val resultText = record.resultDisplay()
-            Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            Column(Modifier.fillMaxWidth().padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 HorizontalDivider()
                 Surface(

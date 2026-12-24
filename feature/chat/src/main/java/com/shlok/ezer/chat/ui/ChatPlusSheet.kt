@@ -62,7 +62,6 @@ import com.shlok.ezer.ui.components.DirectionalIcon
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.EzerCard
 import com.shlok.ezer.ui.components.RowChevron
-import com.shlok.ezer.ui.components.PlainListTheme
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -118,7 +117,6 @@ internal fun ChatPlusSheet(
         }
     }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    PlainListTheme {
     val c = EzerTheme.colors
     EzerSheet(
         onDismissRequest = onDismiss,
@@ -155,7 +153,7 @@ internal fun ChatPlusSheet(
                         }
                         if (!canAttach) {
                             Text(
-                                S.chat.plusNoAttach, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).testTag("plus-no-attach"),
+                                S.chat.plusNoAttach, Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 8.dp).testTag("plus-no-attach"),
                                 style = EzerType.Caption, color = c.ink3,
                             )
                         }
@@ -229,7 +227,6 @@ internal fun ChatPlusSheet(
             }
         }
     }
-}
 }
 
 @Composable
@@ -400,7 +397,7 @@ private fun PlusSkillsPage(skills: List<PlusSkill>?, onPick: (PlusSkill) -> Unit
             skills == null -> Box(Modifier.fillMaxWidth())
             skills.isEmpty() -> Text(
                 S.chat.plusSkillsEmpty,
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 20.dp),
+                Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 20.dp),
                 style = EzerType.Caption, color = c.ink3,
             )
             else -> EzerCard {
@@ -425,7 +422,7 @@ private fun PlusReusePage(
         if (tasks.isEmpty()) {
             Text(
                 S.design.recommendationsEmpty,
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 12.dp),
                 style = EzerType.Caption, color = c.ink3,
             )
         } else {

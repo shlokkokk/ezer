@@ -228,7 +228,7 @@ private fun Panel(talk: HoldTalk, state: HoldToTalk.State, below: Boolean, tapSe
         Modifier.padding(horizontal = 14.dp).widthIn(max = 520.dp).fillMaxWidth()
             .glass(c, PanelShape, need = false)
             .then(if (cancel) Modifier.border(1.5.dp, c.bad, PanelShape) else Modifier)
-            .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 14.dp)
+            .padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 14.dp, bottom = 14.dp)
             .testTag("capsule-voice-panel"),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
