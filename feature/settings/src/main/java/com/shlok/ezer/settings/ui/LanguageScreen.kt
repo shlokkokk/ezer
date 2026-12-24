@@ -6,7 +6,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.platform.testTag
@@ -204,7 +203,7 @@ private fun AccentSwatches(selected: ThemeAccent, enabled: Boolean, onPick: (The
                         .testTag("accent-${a.name.lowercase()}"),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (on) Icon(EzerIcons.Check, null, Modifier.size(16.dp), tint = Color.White)
+                    if (on) Icon(EzerIcons.Check, null, Modifier.size(16.dp), tint = accentTone(a, dark).second)
                 }
             }
         }

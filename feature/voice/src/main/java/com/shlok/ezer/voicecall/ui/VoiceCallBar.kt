@@ -19,7 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -56,12 +55,12 @@ fun VoiceCallBar(call: VoiceCallHolder, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
-        Icon(EzerIcons.Wave, null, Modifier.size(15.dp), tint = Color.White)
+        Icon(EzerIcons.Wave, null, Modifier.size(15.dp), tint = c.onSolid)
         Spacer(Modifier.width(8.dp))
-        Text(S.voice.voicecallBar, style = EzerType.Label, color = Color.White, maxLines = 1)
+        Text(S.voice.voicecallBar, style = EzerType.Label, color = c.onSolid, maxLines = 1)
         if (clock.isNotEmpty()) {
             Spacer(Modifier.width(8.dp))
-            Text(clock, style = EzerType.Label, color = Color.White.copy(alpha = 0.85f), maxLines = 1)
+            Text(clock, style = EzerType.Label, color = c.onSolid, maxLines = 1)
         }
     }
 }

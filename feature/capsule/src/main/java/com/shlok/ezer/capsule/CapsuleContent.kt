@@ -80,6 +80,7 @@ import com.shlok.ezer.ui.theme.EzerColors
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
+import com.shlok.ezer.ui.theme.OnBlack
 import kotlin.math.ceil
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.capsule
@@ -150,7 +151,7 @@ fun CapsuleContent(
     Box(modifier.padding(CapsuleShadowRoom)) {
         when {
             view.kind == CapsuleKind.HandedOver -> TakeoverBar(view, onStop, onHandBack)
-            island -> DynamicIslandPill(view, onTap, tapLabel, a11y, shown, flash, holding)
+            island -> OnBlack { DynamicIslandPill(view, onTap, tapLabel, a11y, shown, flash, holding) }
             else -> Capsule(view, side == DockSide.Right, onTap, tapLabel, a11y, shown, flash, holding)
         }
     }
