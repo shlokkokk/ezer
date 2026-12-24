@@ -15,7 +15,7 @@ This guide walks you through "Set up phone control" in Ezer. No technical knowle
 ## Where to find the wizard
 
 - The first time you open Ezer, "Set up phone control" is the last step after setting up a model.
-- If you tapped "Not now" back then, that's fine: open Ezer's Settings and tap the notice in the status card at the top, or go to Settings › Phone control and tap "Wireless debugging" under "Connection" to pair.
+- If you tapped "Not now" back then, that's fine: open Ezer's Settings and tap the notice in the status card at the top, or go to Settings › Phone control and open "Wireless debugging" under "Connection". It shows the steps, ticks the ones that are done, and "Guided setup" takes you through the rest.
 - If a task needs your phone before you've set it up, a line appears in the chat; tap "Open Settings".
 
 When Ezer recognizes this phone's system settings, you only turn on accessibility and Ezer taps through the rest; see "[Turn on accessibility first, then Ezer taps for you](#turn-on-accessibility-first-then-ezer-taps-for-you)" below. Otherwise, or if you choose to set up manually, the wizard is a numbered checklist of six steps that you do yourself. **Each step ticks itself off when it's done**: Ezer checks the system switches by itself, so you usually don't need to press "Next". The current step is highlighted and has a button that takes you straight to the right system settings page; when you're done there, press Back to return to Ezer.
@@ -280,7 +280,7 @@ Good to know:
 - **Keep USB debugging on.** Turning it off stops phone control.
 - **The system may turn wireless debugging off**: Android turns it off when Wi-Fi disconnects or changes, and after a restart. That's normal. Ezer doesn't need it day to day, only when restarting its built-in helper (for example after a phone restart or a Ezer update). Ezer turns it back on by itself while on Wi-Fi, with no new pairing code.
 - **The first time on a new Wi-Fi network**: the system hasn't allowed wireless debugging on that network yet, so Ezer can't turn it on. Turn on "Wireless debugging" once yourself and, in the dialog, **tick "Always allow on this network"** and tap "Allow". After that, nothing more to do on that Wi-Fi.
-- **To start over**: Settings › Phone control, under "Connection" tap "Wireless debugging" to pair again.
+- **To start over**: Settings › Phone control, under "Connection" open "Wireless debugging" and tap "Pair again".
 - **To stop using it**: remove Ezer under Wireless debugging › Paired devices in system settings.
 
 ## Troubleshooting

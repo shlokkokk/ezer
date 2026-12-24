@@ -430,7 +430,7 @@ class SettingsScreenTest {
         compose.setContent {
             PhoneOpsScreen(
                 status, "14", onProblem = { opened += 1000 }, onBack = {},
-                onRepair = { opened++ }, usbCommand = "adb shell sh /x",
+                wirelessActions = WirelessActions(onPairAgain = { opened++ }), usbCommand = "adb shell sh /x",
                 shizukuActions = ShizukuActions(onAllow = { opened += 100 }, onGet = { opened += 10 }),
                 splashSkip = true, onSplashSkip = {}, folders = listOf("Download"), onOpenFolders = { opened += 10000 },
                 onOpenSelfCheck = { opened += 1000000 },
@@ -443,6 +443,7 @@ class SettingsScreenTest {
         compose.onAllNodesWithTag("phone-wireless").assertCountEquals(0)
         compose.onNodeWithTag("phone-connection").performScrollTo().performClick()
         compose.onNodeWithTag("phone-wireless").performScrollTo().performClick()
+        compose.onNodeWithTag("wireless-pair-again").performScrollTo().performClick()
         compose.onNodeWithTag("phone-shizuku-status").performScrollTo().performClick()
         compose.onNodeWithTag("shizuku-get").performScrollTo().performClick()
         compose.onAllNodesWithTag("helper-start-root").assertCountEquals(0)

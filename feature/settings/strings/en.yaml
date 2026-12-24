@@ -841,6 +841,16 @@ phone_shizuku_restart_note:
   text: "After a phone restart, start Shizuku again. Ezer then connects by itself."
 phone_shizuku_guide:
   text: "Full guide"
+phone_wireless_guided:
+  text: "Guided setup"
+phone_wireless_pair_code:
+  text: "Guided setup opens that page and takes the 6-digit code. You do this only once."
+phone_wireless_other_way:
+  text: "Paired and ready. Ezer is connected another way right now."
+phone_wireless_restart_note:
+  text: "After a phone restart, just join Wi-Fi. Ezer connects by itself. If it doesn’t, turn on Wireless debugging."
+phone_wireless_missing:
+  text: "This phone has no Wireless debugging. Start from a computer instead."
 phone_transport_wireless:
   text: "Wireless debugging"
 phone_transport_shizuku:

@@ -19,7 +19,11 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.padding
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
+import kotlinx.coroutines.delay
 import com.shlok.ezer.core.device.shell.HelperRestart
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -48,6 +52,8 @@ import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.device
 import com.shlok.ezer.strings.settings
 
+private const val SHIZUKU_LOOK_MS = 1_500L
+
 @Composable
 fun PhoneOpsScreen(
     status: SystemStatus,
@@ -56,7 +62,7 @@ fun PhoneOpsScreen(
     onBack: () -> Unit,
     onRefreshShizuku: () -> Unit = {},
     
-    onRepair: () -> Unit = {},
+    wirelessActions: WirelessActions = WirelessActions(),
     rootPresent: Boolean = false,
     
     usbCommand: String = "",
@@ -82,14 +88,22 @@ fun PhoneOpsScreen(
     screenOff: (@Composable () -> Unit)? = null,
     scrollState: ScrollState = rememberScrollState(),
 ) {
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { onRefreshShizuku() }
+    // Android says when a switch changes, but not when Shizuku is installed or allows Ezer from its own list. In split screen
+    // this page stays in front all the while, so it asks again while it can be seen.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val refreshShizuku by rememberUpdatedState(onRefreshShizuku)
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) { refreshShizuku(); delay(SHIZUKU_LOOK_MS) }
+        }
+    }
     val check = Prerequisites.check(status, hasMainModel = true)
     PageScaffold(S.device.settingsPhoneOps, onBack, scrollState = scrollState) {
         val modern = status.sdkInt >= Prerequisites.MIN_SDK
         PhoneOpsStatusCard(status, check.problems, onProblem)
         if (modern) {
             Spacer(Modifier.height(12.dp))
-            ConnectionRows(status, rootPresent, usbCommand, onCopyUsbCommand, onRepair, shizukuActions, onOpenRoot)
+            ConnectionRows(status, rootPresent, usbCommand, onCopyUsbCommand, wirelessActions, shizukuActions, onOpenRoot)
         }
         // Permissions live under safety. They are named here only while a missing one is in the way.
         permissions?.takeIf { it.second == ValueTone.Warn }?.let { (value, tone) ->
@@ -166,7 +180,7 @@ private fun ConnectionRows(
     rootPresent: Boolean,
     usbCommand: String,
     onCopyUsbCommand: () -> Unit,
-    onRepair: () -> Unit,
+    wirelessActions: WirelessActions,
     shizukuActions: ShizukuActions,
     onOpenRoot: () -> Unit,
 ) {
@@ -176,12 +190,14 @@ private fun ConnectionRows(
         mutableStateOf(status.builtinShell != BuiltinShellStatus.Running || focusId == SettingsFocusKey.WIRELESS || focusId == SettingsFocusKey.SHIZUKU)
     }
     val helper = status.builtinShell
-    val paired = status.wirelessPaired ?: (helper != BuiltinShellStatus.NotPaired)
     val shizuku = status.shizuku
     val installed = shizuku.installed || shizuku.running
     // Someone who has Shizuku but is not through with it wants the next step, not a closed row.
     var shizukuOpen by rememberSaveable {
         mutableStateOf(focusId == SettingsFocusKey.SHIZUKU || (installed && !shizuku.ready && helper != BuiltinShellStatus.Running))
+    }
+    var wirelessOpen by rememberSaveable {
+        mutableStateOf(focusId == SettingsFocusKey.WIRELESS || (helper != BuiltinShellStatus.Running && !shizukuOpen))
     }
     GroupCard {
         FoldRow(
@@ -194,25 +210,29 @@ private fun ConnectionRows(
             bottomBreathingSpace = 0.dp,
             headerModifier = Modifier.testTag("phone-connection"),
         ) {
-        ListRow(
-            EzerIcons.Globe, S.settings.phoneTransportWireless, onClick = onRepair,
-            modifier = Modifier.testTag("phone-wireless").focusHighlightTarget(SettingsFocusKey.WIRELESS),
+        FoldRow(
+            title = S.settings.phoneTransportWireless,
+            expanded = wirelessOpen,
+            onToggle = { wirelessOpen = !wirelessOpen },
+            icon = EzerIcons.Globe,
+            tone = if (status.connectedWirelessly) TileTone.Ok else TileTone.Neutral,
+            subtitle = when {
+                status.connectedWirelessly -> S.device.phoneConnected
+                helper == BuiltinShellStatus.WirelessDebuggingOff -> S.settings.phoneWirelessOff
+                status.pairedWirelessly -> S.settings.phoneWirelessPaired
+                else -> S.settings.phoneWirelessNotPaired
+            },
+            bottomBreathingSpace = 0.dp,
+            headerModifier = Modifier.testTag("phone-wireless").focusHighlightTarget(SettingsFocusKey.WIRELESS),
+        ) { WirelessSteps(status, wirelessActions) }
+        FoldRow(
+            title = S.settings.phoneStartUsb,
+            expanded = usbOpen,
+            onToggle = { usbOpen = !usbOpen },
+            icon = EzerIcons.Desktop,
+            bottomBreathingSpace = 0.dp,
+            headerModifier = Modifier.testTag("helper-start-usb"),
         ) {
-            RowValue(
-                when {
-                    helper == BuiltinShellStatus.WirelessDebuggingOff -> S.settings.phoneWirelessOff
-                    paired -> S.settings.phoneWirelessPaired
-                    else -> S.settings.phoneWirelessNotPaired
-                },
-                if (paired || helper == BuiltinShellStatus.Running) ValueTone.Plain else ValueTone.Bad,
-            )
-            RowChevron()
-        }
-        ListRow(
-            EzerIcons.Desktop, S.settings.phoneStartUsb,
-            onClick = { usbOpen = !usbOpen }, modifier = Modifier.testTag("helper-start-usb"),
-        ) { RowChevron() }
-        if (usbOpen) {
             Box(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) {
                 UsbStartCard(status.helperRestart, usbCommand, onCopyUsbCommand)
             }
