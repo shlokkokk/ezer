@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -59,6 +60,7 @@ internal fun ChatDrawer(
     check: Prerequisites.Check,
     sections: DrawerSections,
     
+    reveal: (() -> Float)? = null,
     query: String = "",
     onQueryChange: (String) -> Unit = {},
     
@@ -203,6 +205,7 @@ internal fun ChatDrawer(
                         list.requestScrollToItem(0)
                     }
                 }
+                CompositionLocalProvider(LocalDrawerReveal provides reveal) {
                 LazyColumn(
                     Modifier.fillMaxSize(), state = list,
                     contentPadding = PaddingValues(bottom = if (barShown) barHeight + 12.dp else 12.dp),
@@ -283,7 +286,7 @@ internal fun ChatDrawer(
                                         items(group.rows, key = { "proj-${group.project.id}-${it.id}" }) {
                                             ConversationEntry(
                                                 it, onOpen, onActions, selecting = selecting, selected = it.id in selected,
-                                                onToggleSelect = onToggleSelect, indent = ProjectRowIndent,
+                                                swipe = onSwipe, modifier = Modifier.animateItem(), onToggleSelect = onToggleSelect, indent = ProjectRowIndent,
                                             )
                                         }
                                     }
@@ -306,6 +309,7 @@ internal fun ChatDrawer(
                         item("archive-entry") { ArchiveEntry(archived.size, onOpenArchive) }
                     }
                     item(DRAWER_END_KEY) { Box(Modifier.height(1.dp)) }
+                }
                 }
             }
         }

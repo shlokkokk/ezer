@@ -293,6 +293,9 @@ fun ChatWithDrawer(
             drawer.snapTo(DrawerValue.Closed)
         }
     }
+    fun pulled(): Float = drawer.currentOffset.let { if (drawerWidthPx > 0 && it.isFinite()) ((drawerWidthPx + it) / drawerWidthPx).coerceIn(0f, 1f) else 0f }
+    /** How much of the menu shows, from 0 to 1. A back swipe takes it away again. */
+    fun shown(): Float = pulled() * (1f - backProgress.value)
     val menuOpen = acting != null || actingProject != null
     val projects by vm.projects.collectAsStateWithLifecycle()
     val collapsedProjects by vm.collapsedProjects.collectAsStateWithLifecycle()
@@ -400,10 +403,9 @@ fun ChatWithDrawer(
                 ChatDrawer(
                     check, sections,
                     modifier = (if (permanent) Modifier else Modifier.width(drawerWidth)).onSizeChanged { drawerWidthPx = it.width }.offset {
-                        val offset = drawer.currentOffset
-                        val reveal = if (offset.isFinite()) (drawerWidthPx + offset).coerceIn(0f, drawerWidthPx.toFloat()) else 0f
-                        IntOffset(-(reveal * backProgress.value).roundToInt(), 0)
+                        IntOffset(-(drawerWidthPx * pulled() * backProgress.value).roundToInt(), 0)
                     },
+                    reveal = if (permanent || reduceMotion) null else ::shown,
                     containerColor = Color.Transparent,
                     permanent = permanent,
                     open = open,
@@ -518,11 +520,7 @@ fun ChatWithDrawer(
                 ChatNavigationDrawer(
                     drawerContent = navigation,
                     drawerState = drawer,
-                    contentOffset = {
-                        val offset = drawer.currentOffset
-                        val reveal = if (offset.isFinite()) (drawerWidthPx + offset).coerceIn(0f, drawerWidthPx.toFloat()) else 0f
-                        reveal * (1f - backProgress.value)
-                    },
+                    contentOffset = { drawerWidthPx * shown() },
                     onDismiss = { close() },
                     gesturesEnabled = !menuOpen,
                 ) { detail() }
@@ -530,13 +528,9 @@ fun ChatWithDrawer(
         ) {
             Box(
                 (if (permanent) Modifier else Modifier.offset {
-                    val offset = drawer.currentOffset
-                    val push = if (offset.isFinite()) (drawerWidthPx + offset).coerceIn(0f, drawerWidthPx.toFloat()) else 0f
-                    IntOffset((push * (1f - backProgress.value)).roundToInt(), 0)
+                    IntOffset((drawerWidthPx * shown()).roundToInt(), 0)
                 }.fillMaxSize().graphicsLayer {
-                    val offset = drawer.currentOffset
-                    val progress = if (drawerWidthPx > 0 && offset.isFinite())
-                        ((drawerWidthPx + offset) / drawerWidthPx).coerceIn(0f, 1f) * (1f - backProgress.value) else 0f
+                    val progress = shown()
                     scaleY = 1f - 0.04f * progress
                     shape = DrawerCardShape(progress)
                     clip = progress > 0f
@@ -545,9 +539,7 @@ fun ChatWithDrawer(
                     spotShadowColor = drawerColors.floatShadow.copy(alpha = 0.18f)
                 }.background(EzerTheme.colors.bg).drawWithContent {
                     drawContent()
-                    val offset = drawer.currentOffset
-                    val progress = if (drawerWidthPx > 0 && offset.isFinite())
-                        ((drawerWidthPx + offset) / drawerWidthPx).coerceIn(0f, 1f) * (1f - backProgress.value) else 0f
+                    val progress = shown()
                     if (drawerColors.isDark && progress > 0f) drawRoundRect(
                         color = drawerColors.edge.copy(alpha = drawerColors.edge.alpha * progress),
                         cornerRadius = CornerRadius(32.dp.toPx() * progress, 32.dp.toPx() * progress / (1f - 0.04f * progress)),
@@ -564,9 +556,7 @@ fun ChatWithDrawer(
                     }
                 }
                 if (!permanent) Box(Modifier.fillMaxSize().drawBehind {
-                    val offset = drawer.currentOffset
-                    val progress = if (drawerWidthPx > 0 && offset.isFinite())
-                        ((drawerWidthPx + offset) / drawerWidthPx).coerceIn(0f, 1f) * (1f - backProgress.value) else 0f
+                    val progress = shown()
                     drawRect(color = drawerColors.bg, alpha = 0.45f * progress)
                 })
             }

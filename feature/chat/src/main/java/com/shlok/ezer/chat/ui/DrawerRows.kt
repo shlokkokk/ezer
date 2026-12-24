@@ -88,7 +88,7 @@ internal fun ConversationEntry(
     val bounds = remember { mutableStateOf(Rect.Zero) }
     val row: @Composable () -> Unit = {
         Column(
-            Modifier.padding(start = DrawerRowOuter + indent, end = DrawerRowOuter).fillMaxWidth()
+            Modifier.drawerArrives().padding(start = DrawerRowOuter + indent, end = DrawerRowOuter).fillMaxWidth()
                 .onGloballyPositioned { bounds.value = Rect(it.positionInWindow(), it.size.toSize()) }
                 .background(c.bg, NavShape)
                 .then(if (item.current) Modifier.background(c.fill, NavShape) else Modifier)

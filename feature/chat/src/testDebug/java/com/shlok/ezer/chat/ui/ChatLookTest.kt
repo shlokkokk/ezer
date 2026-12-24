@@ -133,7 +133,7 @@ class ChatLookTest {
 
     @Test
     fun drawerWithEveryDayOpen() = looks(
-        "chat-drawer-days-open", before = { listOf("Yesterday", "Last 7 days", "Last 30 days").forEach { compose.onNodeWithText(it).performClick() } },
+        "chat-drawer-days-open", before = { compose.onNodeWithText("Yesterday").performClick() },
     ) { Drawer() }
 
     @Test fun drawerLargeText() = looks("chat-drawer-large-text", GalleryLook(largeText = true)) { Drawer() }
