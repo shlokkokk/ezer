@@ -114,7 +114,7 @@ fun PluginsScreen(
                             first = i == 0,
                             onClick = { selectedId = record.id },
                         ) {
-                            EzerSwitch(record.enabled, null)
+                            RowValue(if (record.enabled) S.design.stateOn else S.design.stateOff)
                             RowChevron()
                         }
                     }

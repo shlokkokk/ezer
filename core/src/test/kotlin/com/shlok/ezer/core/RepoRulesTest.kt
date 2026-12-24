@@ -103,7 +103,18 @@ class RepoRulesTest {
         )
     }
 
-    
+    /** A switch without a callback is only a picture. The row around it has to do the switching. */
+    @Test fun everySwitchCanBeSwitched() {
+        val silent = Regex("""EzerSwitch\([^{]*?,\s*null\s*[,)]""")
+        val found = appKtFiles.filterNot { appRel(it).startsWith("ui/components/") }.flatMap { f ->
+            val text = f.readText()
+            silent.findAll(text).map { m -> "${appRel(f)}:${text.take(m.range.first).count { it == '\n' } + 1}" to text.take(m.range.first).takeLast(700) }
+        }.toList()
+        assertTrue("The rule no longer finds switches without a callback", found.isNotEmpty())
+        val dead = found.filterNot { "toggleable(" in it.second }.map { it.first }
+        assertTrue("These switches do nothing when tapped. Give them an onCheckedChange:\n" + dead.joinToString("\n"), dead.isEmpty())
+    }
+
     /** When two modules use one resource name, the build silently keeps only one of them. */
     @Test fun resourceNamesAreUniqueAcrossModules() {
         val owners = sources.modules.flatMap { module -> module.resDirs.flatMap(::resourceNames).distinct().map { it to module.gradlePath } }
