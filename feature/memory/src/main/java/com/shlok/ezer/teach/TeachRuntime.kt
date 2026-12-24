@@ -468,7 +468,9 @@ class TeachRuntime(
 
     interface Owner {
         val teach: TeachRuntime
-        val teachReady: Boolean
+
+        /** Null until the app has made it. Asking does not make it. */
+        val teachOrNull: TeachRuntime?
     }
 
     companion object {
@@ -476,6 +478,6 @@ class TeachRuntime(
             ?: error("the Application (${context.applicationContext.javaClass.name}) must implement TeachRuntime.Owner")
 
         fun orNull(context: Context): TeachRuntime? =
-            (context.applicationContext as? Owner)?.takeIf { it.teachReady }?.teach
+            (context.applicationContext as? Owner)?.teachOrNull
     }
 }

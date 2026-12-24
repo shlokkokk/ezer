@@ -12,7 +12,7 @@ The repository has twenty-five Gradle modules:
 - `:platform`: small Android helpers every feature may use: logs and crash records (`diag/`), UI language and text (`i18n/`), downloads (`download/`), and helpers for contexts, links and file viewing (`platform/`). It depends only on `:core`. Texts these packages need live in its own `res/values/`; code in another module imports its `R` class under the name PlatformR.
 - `:contracts`: interfaces and plain types that let one part of the app use another without knowing it (`contracts/`), such as `TaskControl` or `Appearance`. No logic, no texts, no storage. It depends only on `:core`.
 - `:design`: how Ezer looks: colors, type, motion and icons (`ui/theme/`), shared components (`ui/components/`), Markdown and page layout (`ui/`). No settings, storage or navigation; the app hands it the appearance to draw.
-- `:data`: everything that owns files on the phone: chats and projects (`chat/`), settings, model services and keys (`settings/`), run records (`record/`) and app knowledge files (`knowledge/`). No screens. Pages of these packages are still in `:app`.
+- `:data`: everything that owns files on the phone: chats and projects (`chat/`), settings, model services and keys (`settings/`), run records (`record/`) and app knowledge files (`knowledge/`). No screens.
 - `:device`: everything that touches the phone itself: screen reading and taps, the built-in phone helper, the web engine, the Linux sandbox (`cap/`), accessibility (`a11y/`), device profiles (`device/`), media ports (`media/`) and pocket mode (`pocket/`). It knows no chat, task or page. The native binaries and assets it loads are still in `:app`.
 - `:task`: the task service and everything a running task needs: task center, phone seats, triggers and learning after a run (`task/`), and handing the phone to the user (`takeover/`). It knows no page.
 - `:voice`: speech recognition, read aloud, voice models and accounts, and hold to talk (`voice/`).
@@ -32,7 +32,7 @@ The repository has twenty-five Gradle modules:
 - `:feature:calls`: AI phone calls (`calls/`) and the front desk that takes work from calls and chats (`frontdesk/`).
 - `:feature:settings`: settings pages, model setup and the voice settings pages (`settings/ui/`, `voice/ui/`).
 - `:feature:chat`: the chat page, its composer and cards (`chat/ui/`), and file pages (`files/`).
-- `:app`: the Android host. It creates the long-lived objects and connects the modules (`EzerApp`), holds the page stack (`EzerRoot`), and packs the assets and native binaries.
+- `:app`: the Android host. It creates the long-lived objects (`Stores.kt`, `EzerApp`), starts them in a written order (`Startup.kt`) and connects the modules, holds the page stack (`EzerRoot`), and packs the assets and native binaries.
 
 Build rules shared by the modules (SDK levels, Java level, lint, unit test setup, Compose, Hilt) live in `build-logic/`, an included build. A module applies `ezer.android.library`, `ezer.android.feature` or `ezer.jvm.library` and only adds its namespace and dependencies.
 
@@ -112,7 +112,7 @@ In `:app` (`app/…`), only the shell that puts the modules together:
 
 | Package | Contents |
 |---|---|
-| root | `EzerApp` creates the long-lived objects; the assembly and slot files (`EzerAppAssembly.kt`, `EzerChatSlots.kt`, `EzerSettingsSlots.kt`) connect features that may not know each other |
+| root | `Stores.kt` makes everything that owns a file, once, through Hilt; `EzerApp` creates the other long-lived objects; `Startup.kt` lists what a start does, in order; the assembly and slot files (`EzerAppAssembly.kt`, `EzerChatSlots.kt`, `EzerSettingsSlots.kt`) connect features that may not know each other |
 | `ui/` | `MainActivity`, `EzerRoot` with the page stack, splash |
 
 Pages of a feature are in its own `ui/` subpackage (such as `chat/ui/`, `settings/ui/models/`).
@@ -819,7 +819,7 @@ New interfaces still go through `RemoteAccess` first; model request and reply bo
 Control interfaces still only recognize tasks registered in `RemoteTaskHub`; history reading does not widen task control.
 Task status carries the actual `"run_id"` so the frontend can merge remote tasks with the same history turn; the task desk updates recordings within the existing visible page refresh schedule, keeping the selected turn and draft.
 
-Each run writes a record (`data/record/RunRecordStore.kt`, one instance held by `EzerApp.runRecords`, distinct from core's run ledger `RunStore`): `run.json`, `events.jsonl` and screenshots under `files/runs/<time>-<id>/`, keeping everything within 7 days and at least the last 30 runs, then deleting from the oldest by a total byte limit.
+Each run writes a record (`data/record/RunRecordStore.kt`, one instance made in `Stores.kt`, distinct from core's run ledger `RunStore`): `run.json`, `events.jsonl` and screenshots under `files/runs/<time>-<id>/`, keeping everything within 7 days and at least the last 30 runs, then deleting from the oldest by a total byte limit.
 Event types are in `core/run/record/RunEvent.kt` (model replies and usage, tool results, observations, activities, confirmations, takeovers, sources, compaction, outcome decisions and so on); before writing, `Redactor` masks password field input and strings that look like secrets.
 "View process" in the UI opens the timeline (`feature/task/task/ui/RunTimelineScreen.kt`): the top shows goal, criteria, outcome and duration, with details like model call counts under "More details", followed by vertical step lines (`components/StepLine.kt`) listing each step, and tapping a step with a picture shows the screen at that moment.
 While a task runs, the chat page shows "Run process" under the steps: the ID is taken by the chat the card belongs to (`TaskCenterState.run(chat).runId`, the same source as `endedRunIds` at the end, not the ID in the service's external display); the top of the page shows the outcome as "In progress", rereads the record every second as steps grow, without auto-scrolling to the bottom; it stops once there is an end record or the task is gone (`alive` in `RunTimelineViewModel`, for cases like a killed process with an unfinished record).

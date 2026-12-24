@@ -99,6 +99,8 @@ class HiltPlugin : Plugin<Project> {
         dependencies {
             add("implementation", lib("hilt-android"))
             add("ksp", lib("hilt-compiler"))
+            // Hilt brings a version that cannot read classes of our newer Kotlin. Build time only, not in the app.
+            add("ksp", lib("kotlin-metadata"))
         }
     }
 }
