@@ -28,6 +28,8 @@ import com.shlok.ezer.core.learn.skills.SkillDrafter
 import com.shlok.ezer.core.learn.skills.SkillFollow
 import com.shlok.ezer.core.learn.skills.SkillNote
 import com.shlok.ezer.core.learn.skills.SkillOutcomes
+import com.shlok.ezer.core.learn.skills.PersonalSkill
+import com.shlok.ezer.core.learn.skills.SkillRepair
 import com.shlok.ezer.core.learn.skills.SkillResult
 import com.shlok.ezer.core.learn.skills.SkillStatus
 import com.shlok.ezer.core.screen.map.ScreenMapBuilder
@@ -142,17 +144,47 @@ class RunLearning(
         if (events.any { it is RunEvent.Replay && it.matched }) return null
         val followed = used.firstOrNull().takeIf { SkillOutcomes.resultOf(a.end, a.outcome) == SkillResult.verified }
         val done = a.end as? TaskState.Succeeded
-        if (Eligibility.check(events, followed, a.tools, done = LearnGate.done(a.end, a.outcome)) != null) return null
+        if (followed != null) return if (a.noticeTainted) null else repair(d, a, runId, events, followed)
+        if (Eligibility.check(events, null, a.tools, done = LearnGate.done(a.end, a.outcome)) != null) return null
         val r = guarded(null) {
             yieldToForeground()
             d.draft(DraftInput(runId, a.goal, done?.answer.orEmpty(), done?.sources.orEmpty(), events, a.toolNames, a.tools), skills, catalog)
         }
         val draft = r as? DraftResult.Draft ?: return null
+        draft.isUpdateOf?.let { return suggest(draft.skill, it) }
         val id = draft.replacesPending ?: ids()
         guarded(Unit) { skills.putPending(id, draft.skill) }
         guarded(null) { skills.approve(id) } ?: return null
         val description = FrontMatter.parse(draft.skill.markdown).first["description"] as? String ?: draft.skill.name
         return SkillNote(S.taskEngine.skillLearnedTrial(description = description), draftId = id)
+    }
+
+    /** The skill was followed and it worked, but only after steps that did not: the app probably changed. */
+    private suspend fun repair(d: SkillDrafter, a: RunAftermath, runId: String, events: List<RunEvent>, name: String): SkillNote? {
+        val why = Eligibility.check(events, null, a.tools, done = LearnGate.done(a.end, a.outcome))
+        if (why != null && (why != "too_few_actions" || Eligibility.interrupted(events) != null)) return null
+        if (!SkillRepair.stumbled(events, name, a.tools)) return null
+        val skill = guarded(null) { skills.get(name) } ?: return null
+        if (guarded(true) { skills.rejected(SkillRepair.id(skill)) }) return null
+        val r = guarded(null) {
+            yieldToForeground()
+            d.repair(DraftInput(runId, a.goal, "", emptyList(), events, a.toolNames, a.tools), skill, catalog)
+        }
+        return (r as? DraftResult.Draft)?.let { suggest(it.skill, name) }
+    }
+
+    /** A skill the user has is never replaced behind their back: the change waits until they have seen it. */
+    private suspend fun suggest(change: PersonalSkill, name: String): SkillNote? {
+        val current = guarded(null) { skills.get(name) } ?: return null
+        val id = SkillRepair.id(current)
+        if (change.baseHash != PersonalSkills.fingerprint(current.markdown) || guarded(true) { skills.rejected(id) }) return null
+        val saved = guarded(false) {
+            skills.drafts().filter { (key, d) -> d.replacesDraftOf == name && key != id }.keys.forEach(skills::reject)
+            skills.putPending(id, change)
+            true
+        }
+        val display = FrontMatter.parse(current.markdown).first["display"] as? String ?: name
+        return if (saved) SkillNote(S.taskEngine.skillRepairSuggested(skill = display), draftId = id) else null
     }
 
     

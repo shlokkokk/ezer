@@ -227,4 +227,27 @@ class SedimentationWiringTest {
         val notes = runBlocking { learning(MapSkills(), learn = false, routes = SavedRoutes(route)).learn(after(events(extra = stated))) }
         assertTrue(notes.skillNotes.isEmpty())
     }
+
+    /** It used to be replaced at once, and nobody saw it. */
+    @Test fun aSkillTheUserHasOnlyChangesAfterTheirYes() {
+        val skill = PersonalSkill("chatapp-msg", draftMd.replace("send-chatapp-message", "chatapp-msg"), SkillStatus.active, "r0", null, 0, emptyList())
+        val better = skill.markdown.replace("1. tap search", "1. tap the magnifier")
+        val used = RunEvent.SkillUsed(41, "chatapp-msg", "viewed")
+        val slips = List(2) { RunEvent.ToolResult(60L + it, 3, "phone_tap", """{"ok":false,"error":"not_found"}""", null, null) }
+
+        val followed = MapSkills(skill)
+        val note = runBlocking { learning(followed, learn = true, model = TextModel(better)).learn(after(events(extra = listOf(used) + slips))) }.skillNotes.single()
+        assertEquals(skill.markdown, followed.get("chatapp-msg")!!.markdown)
+        assertEquals(better, followed.drafts.getValue(note.draftId!!).markdown)
+
+        val smooth = MapSkills(skill)
+        val model = TextModel(better)
+        runBlocking { learning(smooth, learn = true, model = model).learn(after(events(extra = listOf(used)))) }
+        assertTrue(smooth.drafted.isEmpty() && model.requests.isEmpty())
+
+        val other = MapSkills(skill)
+        runBlocking { learning(other, learn = true, model = TextModel(better.replace("source: learned", "updates: chatapp-msg\nsource: learned"))).learn(after(events())) }
+        assertEquals(skill.markdown, other.get("chatapp-msg")!!.markdown)
+        assertEquals("chatapp-msg", other.drafts.values.single().replacesDraftOf)
+    }
 }

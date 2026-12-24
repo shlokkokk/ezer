@@ -14,6 +14,7 @@ import com.shlok.ezer.memory.SkillImportFlow
 import com.shlok.ezer.core.assembly.knownToolNames
 import com.shlok.ezer.core.learn.skills.PersonalSkill
 import com.shlok.ezer.core.learn.skills.PersonalSkills
+import com.shlok.ezer.core.learn.skills.SkillRepair
 import com.shlok.ezer.core.learn.skills.SkillStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -130,7 +131,23 @@ class MemoryViewModel(
     fun deleteSkill(name: String) {
         val before = skills?.get(name)
         skills?.remove(name)
+        skills?.let { all -> all.drafts().filterValues { it.replacesDraftOf == name }.keys.forEach(all::reject) }
         before?.let(onSkillRetired)
+        skillsChanged()
+    }
+
+    /** The old text stays in the history, so "Restore previous version" brings it back. */
+    fun acceptChange(id: String) {
+        val p = skills ?: return
+        val done = runCatching { p.approve(id) }.getOrNull() != null
+        // The skill was edited or deleted since. A change made for the old text must not overwrite the new one.
+        if (!done) p.reject(id)
+        say(if (done) S.memory.skillChangeUsed else S.memory.skillChangeGone)
+        skillsChanged()
+    }
+
+    fun declineChange(id: String) {
+        skills?.reject(id)
         skillsChanged()
     }
 
@@ -182,10 +199,21 @@ class MemoryViewModel(
     }
 }
 
-data class SkillsUi(val installed: List<SkillRow> = emptyList()) {
+/** A change of a skill that waits for the user, line by line. */
+data class SkillChange(val id: String, val display: String, val lines: List<String>)
+
+data class SkillsUi(val installed: List<SkillRow> = emptyList(), val changes: List<SkillChange> = emptyList()) {
     companion object {
         fun of(skills: PersonalSkills): SkillsUi =
-            SkillsUi(skills.list().sortedBy { it.status == SkillStatus.suspended }.map { row(it.name, it, skills) })
+            SkillsUi(skills.list().sortedBy { it.status == SkillStatus.suspended }.map { row(it.name, it, skills) }, changes(skills))
+
+        // A skill that is being shown to Ezer waits as a draft as well, but on its own page.
+        private fun changes(skills: PersonalSkills): List<SkillChange> =
+            skills.drafts().filter { (id, d) -> d.replacesDraftOf != null && id.startsWith(SkillRepair.ID_PREFIX) }.map { (id, d) ->
+                val old = skills.get(d.replacesDraftOf!!)
+                val display = FrontMatter.parse((old ?: d).markdown).first["display"] as? String ?: d.name
+                SkillChange(id, display, changedLines(FrontMatter.parse(old?.markdown.orEmpty()).second, FrontMatter.parse(d.markdown).second))
+            }
 
         private fun row(id: String, s: PersonalSkill, skills: PersonalSkills? = null): SkillRow {
             val origin = s.origin

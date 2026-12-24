@@ -272,6 +272,9 @@ video_queued:
   text: "Video job queued"
 video_running:
   text: "Generating video…"
+skill_repair_suggested:
+  text: "{skill} worked, but some of its steps no longer fit. {assistant} suggests a change."
+  args: { skill: text }
 skill_learned_trial:
   text: "{assistant} learned a skill, now on trial: {description}"
   args: { description: text }

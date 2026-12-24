@@ -67,6 +67,27 @@ skills_hide_full:
   text: "Hide full text"
 skills_view_full:
   text: "View full text"
+skill_changes:
+  text: "Suggested changes"
+skill_change_why:
+  text: "Some steps no longer worked and {assistant} found another way. Nothing changes until you say so."
+skill_change_new:
+  text: "New: {line}"
+  args: { line: text }
+skill_change_old:
+  text: "Old: {line}"
+  args: { line: text }
+skill_change_all:
+  text: "Show all {count} lines"
+  args: { count: count }
+skill_change_use:
+  text: "Use the change"
+skill_change_keep:
+  text: "Keep the old one"
+skill_change_used:
+  text: "Changed. “Restore previous version” brings back the old one."
+skill_change_gone:
+  text: "The skill was changed or deleted in the meantime, so this suggestion no longer fits and was removed."
 skills_mine:
   text: "My skills"
 skills_empty:

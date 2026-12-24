@@ -115,6 +115,13 @@ class PersonalSkillFiles(dir: File) : PersonalSkills {
         }
     }
 
+    @Synchronized override fun rejected(id: String): Boolean = journal.takeIf { it.exists() }?.useLines { lines ->
+        lines.any { line ->
+            val row = runCatching { Json.parseToJsonElement(line) as? JsonObject }.getOrNull() ?: return@any false
+            (row["operation"] as? JsonPrimitive)?.contentOrNull == "reject" && (row["name"] as? JsonPrimitive)?.contentOrNull == id
+        }
+    } ?: false
+
     
     @Synchronized override fun revisions(name: String): List<SkillRevision> {
         if (!PersonalSkills.NAME.matches(name)) return emptyList()
