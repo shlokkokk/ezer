@@ -9,6 +9,8 @@ sealed class ModelError(message: String, cause: Throwable? = null) : Exception(m
     class QuotaExceeded : ModelError("Quota used up")
     
     class ProactiveBudgetExceeded(val limit: Long, val used: Long, val byCalls: Boolean = false) : ModelError("Today's proactive budget is used up")
+    /** The task used as many tokens as its owner allows for one task. */
+    class TaskLimitReached(val limit: Long, val used: Long) : ModelError("The token limit for one task is reached")
     class RateLimited(val retryAfterMs: Long?) : ModelError("Too many requests, try again later")
     class ContextTooLong : ModelError("The conversation exceeds the model's context length")
     

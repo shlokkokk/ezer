@@ -1675,6 +1675,20 @@ usage_empty_title:
   text: "No usage in this period"
 usage_empty_body:
   text: "Ask {assistant} to do something and the tokens used will be recorded here."
+task_limit:
+  text: "Limit for one task"
+task_limit_none:
+  text: "No limit"
+task_limit_tokens:
+  text: "{tokens} tokens"
+  args: { tokens: text }
+task_limit_note:
+  text: "A task stops when it has used this many tokens. Its helpers, backup models and retries count too. It can end a little above, by one answer."
+task_limit_usual:
+  text: "Your last {tasks, plural, one {# task} other {# tasks}}: half of them used less than {middle}, the biggest one {most}."
+  args: { middle: text, most: text }
+task_limit_no_tasks:
+  text: "After a few tasks you see here how much they usually use."
 usage_note:
   text: "Numbers are as reported by your providers and stay on this phone only."
 usage_total:

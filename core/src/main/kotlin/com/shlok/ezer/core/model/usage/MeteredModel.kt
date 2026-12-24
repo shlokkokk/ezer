@@ -2,6 +2,9 @@ package com.shlok.ezer.core.model.usage
 
 import com.shlok.ezer.core.model.ChatModel
 import com.shlok.ezer.core.model.Message
+import com.shlok.ezer.core.model.TokenEstimate
+import com.shlok.ezer.core.model.Role
+import com.shlok.ezer.core.model.ModelErrors
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.model.StreamingChatModel
@@ -63,6 +66,7 @@ private open class MeteredModel(
         val context = currentCoroutineContext()
         val tally = context[RunUsageTally]
         val conversation = context[ConversationMeter]
+        tally?.check()
         beforeCall(source)
         val step = context[ConversationMeter.MainRequest]?.step
         if (step != null && conversation != null) {
@@ -75,12 +79,18 @@ private open class MeteredModel(
         } catch (e: Throwable) {
             runCatching { conversation?.record(null, attempts.started) }
             note(null, tally, attempts.started, startedAt)
+            // It broke off while answering: that much was sent and is paid. A refused call costs nothing.
+            if (tally?.limit != null && ModelErrors.streamFault(e)) tally.guess(sent(system, messages, tools))
             throw e
         }
         runCatching { conversation?.record(reply.usage, attempts.started) }
         note(reply.usage, tally, attempts.started, startedAt)
+        if (tally?.limit != null && reply.usage == null) tally.guess(sent(system, messages, tools) + TokenEstimate.of(listOf(Message(Role.Assistant, reply.parts))))
         return reply
     }
+
+    private fun sent(system: String, messages: List<Message>, tools: List<ToolSpec>): Int =
+        TokenEstimate.of(system) + TokenEstimate.of(messages) + tools.sumOf { TokenEstimate.of(it.name + it.description + it.parametersJsonSchema) }
 
     private fun note(usage: Usage?, tally: RunUsageTally?, httpAttempts: Int, startedAt: Instant?) {
         runCatching { sink.record(source, usage, httpAttempts) }

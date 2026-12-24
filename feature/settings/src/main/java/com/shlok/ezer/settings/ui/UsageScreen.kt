@@ -239,6 +239,7 @@ fun UsageScreen(ledger: UsageLedger, store: ProviderStore, onBack: () -> Unit) {
         onPickCustom = { picking = true },
         onSelect = { selected = it },
         onBack = onBack,
+        limit = { TaskLimitCard() },
     )
 
     if (picking) {
@@ -265,9 +266,11 @@ fun UsageContent(
     onPickCustom: () -> Unit,
     onSelect: (String?) -> Unit,
     onBack: () -> Unit,
+    limit: @Composable () -> Unit = {},
 ) {
     val c = EzerTheme.colors
     PageScaffold(UsageCopy.TITLE, onBack) {
+        limit()
         SegmentedControl(
             UsagePreset.entries.map { it.label }, preset.ordinal, { onPreset(UsagePreset.entries[it]) },
             tags = UsagePreset.entries.map { "usage-range-${it.name}" },

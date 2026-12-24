@@ -575,6 +575,7 @@ class TaskRun(
         phone = null
         startWatch = com.shlok.ezer.cap.phone.watch.StartWatch.start(service, phoneServices.sharedShell, runState._appShown.flow)
         val a = RunAssembly(
+            tokenLimit = withContext(Dispatchers.IO) { com.shlok.ezer.settings.TaskLimitPrefs.get(service).limit() },
             traces = com.shlok.ezer.record.DetailedTraces.of(service.application),
             side = CoroutineScope(
                 scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]) +

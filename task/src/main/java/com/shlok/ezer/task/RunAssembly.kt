@@ -36,12 +36,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 
 internal class RunAssembly(
+    tokenLimit: Long?,
     val traces: DetailedTraces,
     val side: CoroutineScope,
 ) {
     val resources = ResourceScope()
     val traceTicket = traces.ticket()
-    val tally = RunUsageTally(cost = RunCost())
+    val tally = RunUsageTally(cost = RunCost(), limit = tokenLimit)
     var connection: com.shlok.ezer.cap.phone.shell.ShellBinding? = null
     var watcher: DeviceStateWatcher? = null
     var mute: AudioMute? = null

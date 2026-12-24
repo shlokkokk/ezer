@@ -3,6 +3,7 @@ package com.shlok.ezer.task
 import com.shlok.ezer.core.agent.FailureCode
 import com.shlok.ezer.core.agent.GuardWhy
 import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.i18n.TokenFormat
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.taskEngine
 
@@ -18,6 +19,7 @@ fun failureText(code: FailureCode): String = when (code) {
     FailureCode.IllegalHeader -> S.taskEngine.failIllegalHeader
     FailureCode.QuotaExceeded -> S.taskEngine.failQuota
     FailureCode.ProactiveBudget -> S.taskEngine.failProactiveBudget
+    is FailureCode.TaskLimit -> S.taskEngine.failTaskLimit(limit = TokenFormat.tokens(code.limit))
     is FailureCode.ModelNotFound -> {
         val check = (if (code.model.isEmpty()) S.taskEngine.failCheckGeneric else S.taskEngine.failCheckNamed)
         when {

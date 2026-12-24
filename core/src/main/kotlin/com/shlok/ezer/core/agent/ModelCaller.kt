@@ -213,7 +213,7 @@ internal class ModelCaller(
 
     
     private fun terminalError(e: ModelError): ModelError {
-        return if (trialLog.size < 2) e
+        return if (trialLog.size < 2 || e is ModelError.TaskLimitReached) e
         else ModelError.ChainFailed(headError ?: e, trialLog.map { (index, err) -> chain[index].name to err })
     }
 
