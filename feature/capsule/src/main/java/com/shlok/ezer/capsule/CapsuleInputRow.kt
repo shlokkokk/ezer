@@ -1,5 +1,6 @@
 package com.shlok.ezer.capsule
 
+import com.shlok.ezer.ui.theme.EzerType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -48,7 +49,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shlok.ezer.chat.FollowUpMode
 import com.shlok.ezer.i18n.ScreenCopy
 import com.shlok.ezer.ui.components.ScreenThumb
@@ -106,7 +106,7 @@ private fun ScreenChip(p: PendingScreen, onRemove: () -> Unit) {
         if (s.blocked) Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) { Icon(EzerIcons.Lock, null, Modifier.size(16.dp), tint = c.ink2) }
         else ScreenThumb(p.thumb, 34.dp)
         Column(Modifier.weight(1f)) {
-            Text(if (s.blocked) ScreenCopy.BLOCKED else ScreenCopy.TAG, style = Strong.copy(fontSize = 12.5.sp), color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (s.blocked) ScreenCopy.BLOCKED else ScreenCopy.TAG, style = EzerType.Label, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(ScreenCopy.detail(s), style = Sub, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Box(

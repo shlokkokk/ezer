@@ -1,5 +1,6 @@
 package com.shlok.ezer.capsule
 
+import com.shlok.ezer.ui.theme.EzerType
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.Color
 import com.shlok.ezer.strings.APP_NAME
@@ -66,7 +67,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -101,9 +101,9 @@ private const val HOLD_SCALE = 0.06f
 private val HoldRing = 3.dp
 private const val HOLD_MS = 180
 
-private val CapsuleText = TextStyle(fontSize = 13.5.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
-private val BarDetail = TextStyle(fontSize = 11.5.sp, lineHeight = 15.sp)
-private val CountText = TextStyle(fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.SemiBold)
+private val CapsuleText = EzerType.Label
+private val BarDetail = EzerType.Micro
+private val CountText = EzerType.Micro.copy(lineHeight = 12.sp, fontWeight = FontWeight.SemiBold)
 
 object CapsuleCopy {
     val STOP: String get() = S.capsule.stop

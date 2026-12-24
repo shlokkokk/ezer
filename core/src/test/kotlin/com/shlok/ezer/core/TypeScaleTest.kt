@@ -10,7 +10,7 @@ class TypeScaleTest {
         var files = 0
         val own = RepoSources().modules.flatMap { it.mainSourceDirs }.flatMap { dir ->
             dir.walkTopDown().filter { it.extension == "kt" }.onEach { files++ }
-                .filter { file -> file.name !in OWN_SIZES && !file.name.startsWith("Capsule") }
+                .filter { file -> file.name !in OWN_SIZES }
                 .flatMap { file -> file.readLines().filter { SIZE.containsMatchIn(it) }.map { "${file.name}: ${it.trim().take(90)}" } }
         }
         assertTrue("no files read", files > 0)

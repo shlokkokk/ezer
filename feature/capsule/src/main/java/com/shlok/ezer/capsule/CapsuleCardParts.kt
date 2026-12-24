@@ -1,5 +1,6 @@
 package com.shlok.ezer.capsule
 
+import com.shlok.ezer.ui.theme.EzerType
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -44,13 +45,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.EzerButton
@@ -94,7 +93,7 @@ internal fun Steps(steps: List<String>, max: Dp, tags: List<String?> = emptyList
                     tags.getOrNull(i)?.let { t ->
                         Text(
                             t, Modifier.padding(top = 3.dp, end = 5.dp).background(c.accentSoft, RoundedCornerShape(6.dp)).padding(horizontal = 5.dp),
-                            style = TextStyle(fontSize = 10.5.sp, lineHeight = 15.sp, fontWeight = FontWeight.Medium), color = c.accent, maxLines = 1,
+                            style = EzerType.Micro.copy(fontWeight = FontWeight.Medium), color = c.accent, maxLines = 1,
                         )
                     }
                     Text(
@@ -118,7 +117,7 @@ internal fun Action(text: String, kind: ButtonKind, onClick: () -> Unit) {
 internal fun TextLink(text: String, color: Color = EzerTheme.colors.accent, onClick: () -> Unit) {
     Text(
         text, Modifier.clip(EzerShapes.Pill).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 6.dp, vertical = 8.dp),
-        style = Sub.copy(fontSize = 13.sp), color = color, textAlign = TextAlign.Center,
+        style = EzerType.Caption, color = color, textAlign = TextAlign.Center,
     )
 }
 
@@ -136,7 +135,7 @@ internal fun MiniScreen(frame: Bitmap, onZoom: () -> Unit) {
         Text(
             CardCopy.SCREEN_LABEL, Modifier.align(Alignment.BottomStart).padding(6.dp)
                 .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
-            style = TextStyle(fontSize = 10.sp, lineHeight = 14.sp), color = Color.White,
+            style = EzerType.Micro, color = Color.White,
         )
     }
 }
