@@ -198,7 +198,7 @@ fun PlanEditorDialog(
                     leftLabel = tr(DesignR.string.cancel),
                     right = {
                         EzerButton(
-                            tr(R.string.save),
+                            tr(DesignR.string.save),
                             onClick = {
                                 val saved = runCatching {
                                     editedTrigger(draft, original, newId, newThreadId, System.currentTimeMillis())

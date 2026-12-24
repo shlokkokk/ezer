@@ -281,7 +281,7 @@ private fun CustomIdleDialog(initial: Int, onDismiss: () -> Unit, onSave: (Int) 
         },
         confirmButton = {
             TextButton(onClick = { value?.let(onSave) }, enabled = value != null, modifier = Modifier.testTag("call-idle-custom-save")) {
-                Text(stringResource(R.string.save))
+                Text(stringResource(DesignR.string.save))
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(DesignR.string.cancel)) } },

@@ -33,7 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.about.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.download.UpdateMirror
 import com.shlok.ezer.download.UpdateMirrorError
@@ -282,7 +282,7 @@ private fun MirrorDialog(store: UpdateMirrorStore, initial: UpdateMirror?, onDis
         },
         confirmButton = {
             TextButton({ save() }, Modifier.testTag("mirror-save"), enabled = !saving && prefixOk) {
-                Text(stringResource(R.string.save))
+                Text(stringResource(DesignR.string.save))
             }
         },
         dismissButton = { TextButton({ if (!saving) onDismiss() }) { Text(stringResource(DesignR.string.cancel)) } },
@@ -307,6 +307,6 @@ private fun mirrorError(error: UpdateMirrorError): String = when (error) {
     UpdateMirrorError.InvalidPrefix -> stringResource(R.string.about_mirrors_invalid_prefix)
     UpdateMirrorError.Duplicate -> stringResource(R.string.about_mirrors_duplicate)
     UpdateMirrorError.TooMany -> stringResource(R.string.about_mirrors_too_many, UpdateMirrors.MAX)
-    UpdateMirrorError.SaveFailed -> stringResource(R.string.about_mirrors_save_failed)
+    UpdateMirrorError.SaveFailed -> stringResource(DesignR.string.about_mirrors_save_failed)
     UpdateMirrorError.Unreadable -> stringResource(R.string.about_mirrors_unreadable)
 }

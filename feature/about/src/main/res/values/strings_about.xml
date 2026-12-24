@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about_tagline">Your personal assistant on your phone, getting things done for you</string>
-    <string name="about_check">Check for updates</string>
     <string name="about_up_to_date">Up to date</string>
     <string name="about_up_to_date_toast">You’re on the latest version</string>
     <string name="about_offline">Can’t reach GitHub</string>
@@ -43,13 +42,11 @@
     <string name="about_released_under">Released under %1$s</string>
     <string name="licenses_third_party">Third-party components · %1$d</string>
     <string name="licenses_footer">Full license texts and copyright notices are in LICENSE and the licenses/ folder (including THIRD_PARTY_NOTICES.md) of the source repository.</string>
-    <string name="diagnostics_copy">Copy diagnostics</string>
     <string name="diagnostics_copy_sub">Version, device and setup state, ready to paste to the author</string>
     <string name="diagnostics_title">Diagnostics</string>
     <string name="diagnostics_note">Contains no API keys, chat content or screen content</string>
     <string name="diagnostics_copy_button">Copy</string>
     <string name="diagnostics_share">Share</string>
-    <string name="diagnostics_copied">Copied</string>
     <string name="diagnostics_loading">Collecting…</string>
     <string name="about_auto_update">Auto-update</string>
     <string name="about_auto_update_detail">Downloads in the background on Wi-Fi; asks before installing</string>
@@ -76,7 +73,6 @@
     <string name="about_mirrors_invalid_name">Name is too long.</string>
     <string name="about_mirrors_duplicate">This mirror is already in the list.</string>
     <string name="about_mirrors_too_many">You can add up to %1$d mirrors.</string>
-    <string name="about_mirrors_save_failed">Couldn’t save. Please try again.</string>
     <string name="about_mirrors_unreadable">The saved mirror list can’t be read. Restore the presets to continue.</string>
     <string name="about_mirrors_delete_title">Delete this mirror?</string>
     <string name="about_mirrors_delete_body">It will no longer be used for update checks or downloads.</string>

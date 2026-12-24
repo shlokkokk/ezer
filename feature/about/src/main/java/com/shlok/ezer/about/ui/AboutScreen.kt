@@ -49,7 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.about.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.about.CheckStatus
 import com.shlok.ezer.platform.EzerLinks
@@ -211,7 +211,7 @@ private fun Hero(versionName: String, build: String, beta: Boolean) {
 }
 
 @Composable
-internal fun RowScope.TrailingValue(v: AboutCopy.CheckValue) {
+fun RowScope.TrailingValue(v: AboutCopy.CheckValue) {
     if (v.spinner) {
         CircularProgressIndicator(Modifier.size(16.dp).testTag("update-spinner"), color = EzerTheme.colors.accent, strokeWidth = 2.dp)
         return
@@ -250,7 +250,7 @@ private fun NotesBox(notes: String) {
 }
 
 @Composable
-internal fun UpdateSheet(r: ReleaseInfo, current: String, beta: Boolean, onOpenUrl: (String) -> Unit, onDismiss: () -> Unit) {
+fun UpdateSheet(r: ReleaseInfo, current: String, beta: Boolean, onOpenUrl: (String) -> Unit, onDismiss: () -> Unit) {
     AboutSheetFrame(AboutCopy.updateTitle(r.version), AboutCopy.updateSub(current, beta, r.date), "update-sheet", onDismiss) {
         if (r.notes.isNotBlank()) NotesBox(r.notes)
         if (r.apkUrl != null) UpdateDownloadControls(r)

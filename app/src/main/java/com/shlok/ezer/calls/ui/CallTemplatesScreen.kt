@@ -248,7 +248,7 @@ private fun TemplateEditor(
                     contact = contact.takeIf { number == contactNumber }.orEmpty()))
             }, Modifier.testTag("call-template-save"),
                 enabled = !saving && name.isNotBlank() && task.isNotBlank() && !taskTooLong && !numberBad) {
-                Text(stringResource(R.string.save))
+                Text(stringResource(DesignR.string.save))
             }
         },
         dismissButton = { TextButton(onDismiss, enabled = !saving) { Text(stringResource(DesignR.string.cancel)) } })

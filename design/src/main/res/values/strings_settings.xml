@@ -3,4 +3,6 @@
     <string name="loading">Loading</string>
     <string name="clear">Clear</string>
     <string name="details">Details</string>
+
+    <string name="settings_about">About Ezer</string>
 </resources>

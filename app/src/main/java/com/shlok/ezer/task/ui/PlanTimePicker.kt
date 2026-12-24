@@ -134,7 +134,7 @@ internal fun PlanTimePickerDialog(
                         else PlanTimeFormat.from12Hour(hour12Index + 1, minute, amPmIndex == 1),
                     )
                 },
-            ) { Text(tr(R.string.save)) }
+            ) { Text(tr(DesignR.string.save)) }
         },
         dismissButton = { TextButton(onDismiss, modifier = Modifier.fillMaxWidth()) { Text(tr(DesignR.string.cancel)) } },
     )

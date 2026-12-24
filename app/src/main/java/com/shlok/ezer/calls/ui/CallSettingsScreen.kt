@@ -288,7 +288,7 @@ private fun CallSettingsWorkspace(
         Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
             if (standalone) TopBar(stringResource(R.string.app_name), EzerIcons.Gear, { settingsOpen = true },
                 stringResource(R.string.calls_settings_title), right = {
-                    BarIconButton(EzerIcons.Info, stringResource(R.string.about_check), onAbout, badge = updateAvailable)
+                    BarIconButton(EzerIcons.Info, stringResource(DesignR.string.about_check), onAbout, badge = updateAvailable)
                 })
             else TopBar(stringResource(R.string.calls_title), EzerIcons.Back, onBack, stringResource(DesignR.string.back), right = {
                 BarIconButton(EzerIcons.Gear, stringResource(R.string.calls_settings_title), { settingsOpen = true })

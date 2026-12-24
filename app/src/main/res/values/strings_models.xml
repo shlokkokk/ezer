@@ -41,7 +41,6 @@
     <string name="models_key_saved">Saved</string>
     <string name="models_change">Change</string>
     <string name="models_change_key">Change API key</string>
-    <string name="save">Save</string>
     <string name="models_models">Models</string>
     <string name="models_models_note">Tap a model to choose its role.</string>
     <string name="models_no_list_note">This provider does not return a model list. In the field above, enter a model ID from the provider’s documentation.</string>

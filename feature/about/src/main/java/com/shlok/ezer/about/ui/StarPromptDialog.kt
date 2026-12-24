@@ -30,7 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.about.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.EzerButton
@@ -42,7 +42,7 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 
 @Composable
-internal fun StarPromptDialog(
+fun StarPromptDialog(
     onGoGitHub: () -> Unit,
     onStarred: () -> Unit,
     onDismiss: () -> Unit,

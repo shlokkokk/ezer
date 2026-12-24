@@ -14,7 +14,7 @@ import com.shlok.ezer.core.device.shell.SetupSuspect
 object PhoneSetupCopy {
     val TITLE: String get() = tr(R.string.phone_title)
     val INTRO: String get() = tr(R.string.phone_intro)
-    val DIAGNOSTICS: String get() = tr(R.string.diagnostics_copy)
+    val DIAGNOSTICS: String get() = tr(DesignR.string.diagnostics_copy)
     val LATER: String get() = tr(R.string.phone_later)
     
     val BAR_TITLE: String get() = tr(R.string.phone_bar_title)

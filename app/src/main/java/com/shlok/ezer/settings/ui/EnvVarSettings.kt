@@ -335,7 +335,7 @@ private fun EnvVarEditorDialog(
                 enabled = validation.canSave,
                 modifier = Modifier.testTag("env-var-dialog-confirm"),
             ) {
-                Text(stringResource(if (mode is EnvVarEditorMode.Edit) R.string.save else R.string.add))
+                Text(stringResource(if (mode is EnvVarEditorMode.Edit) DesignR.string.save else R.string.add))
             }
         },
         dismissButton = {

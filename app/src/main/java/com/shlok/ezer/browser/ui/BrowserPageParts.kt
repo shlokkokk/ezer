@@ -428,7 +428,7 @@ private fun RenameBookmarkDialog(bookmark: PageBookmark, onSave: (String) -> Uni
             EzerTextField(title, { title = it }, singleLine = true, placeholder = { Text(tr(R.string.browser_bookmark_name)) })
         },
         confirmButton = {
-            TextButton(onClick = { title.trim().takeIf { it.isNotEmpty() }?.let(onSave) }) { Text(tr(R.string.save)) }
+            TextButton(onClick = { title.trim().takeIf { it.isNotEmpty() }?.let(onSave) }) { Text(tr(DesignR.string.save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(tr(DesignR.string.cancel)) } },
     )

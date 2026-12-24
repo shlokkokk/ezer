@@ -64,7 +64,7 @@ fun NetProxyDialog(initial: String, onDismiss: () -> Unit, onSave: (String) -> U
                 if (!ok) Text(NetProxyCopy.INVALID, Modifier.padding(top = 4.dp), style = EzerType.Hint, color = EzerTheme.colors.bad)
             }
         },
-        confirmButton = { TextButton({ onSave(text) }, enabled = ok) { Text(stringResource(R.string.save)) } },
+        confirmButton = { TextButton({ onSave(text) }, enabled = ok) { Text(stringResource(DesignR.string.save)) } },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(DesignR.string.cancel)) } },
     )
 }

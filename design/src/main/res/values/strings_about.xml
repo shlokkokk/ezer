@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about_no_browser">No browser available to open the link</string>
+
+    <string name="about_check">Check for updates</string>
+    <string name="diagnostics_copy">Copy diagnostics</string>
+    <string name="diagnostics_copied">Copied</string>
+    <string name="about_mirrors_save_failed">Couldn’t save. Please try again.</string>
 </resources>

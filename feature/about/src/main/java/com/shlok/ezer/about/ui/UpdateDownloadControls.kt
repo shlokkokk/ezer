@@ -35,7 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.about.R
 import com.shlok.ezer.about.ApkDownloadState
 import com.shlok.ezer.download.ApkRejected
 import com.shlok.ezer.download.DownloadPhase

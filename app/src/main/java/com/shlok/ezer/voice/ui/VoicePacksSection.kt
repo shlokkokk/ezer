@@ -253,7 +253,7 @@ private fun noticeText(n: VoicePackNotice): String {
         VoicePackNotice.Unsupported -> stringResource(R.string.voice_pack_unsupported)
         VoicePackNotice.NotStarted -> stringResource(R.string.voice_pack_not_started)
         VoicePackNotice.DeleteFailed -> stringResource(R.string.voice_pack_delete_failed)
-        VoicePackNotice.MirrorSaveFailed -> stringResource(R.string.about_mirrors_save_failed)
+        VoicePackNotice.MirrorSaveFailed -> stringResource(DesignR.string.about_mirrors_save_failed)
     }
 }
 

@@ -61,7 +61,7 @@ object ModelsCopy {
     const val API_KEY = "API Key"
     val CHANGE: String get() = tr(R.string.models_change)
     val CHANGE_KEY: String get() = tr(R.string.models_change_key)
-    val SAVE: String get() = tr(R.string.save)
+    val SAVE: String get() = tr(DesignR.string.save)
     val MODELS: String get() = tr(R.string.models_models)
     val MODELS_NOTE: String get() = tr(R.string.models_models_note)
     val NO_LIST_NOTE: String get() = tr(R.string.models_no_list_note)
