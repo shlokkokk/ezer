@@ -133,18 +133,5 @@ class MessagePattern private constructor(val parts: List<Part>) {
 
         /** Throws [SyntaxError] and nothing else. */
         fun parse(text: String): MessagePattern = MessagePattern(Reader(text).parts(plural = false))
-
-        /** [words] as a pattern that shows exactly these words. */
-        fun quote(words: String): String {
-            val out = StringBuilder()
-            words.forEachIndexed { i, c ->
-                when (c) {
-                    '{', '}' -> out.append('\'').append(c).append('\'')
-                    '\'' -> out.append(if (words.getOrNull(i + 1).let { it == null || it in "{}'#" } || words.getOrNull(i - 1).let { it != null && it in "{}'" }) "''" else "'")
-                    else -> out.append(c)
-                }
-            }
-            return out.toString()
-        }
     }
 }

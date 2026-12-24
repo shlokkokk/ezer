@@ -50,16 +50,6 @@ class MessagePatternTest {
         }
     }
 
-    @Test fun quotedWordsComeBackExactly() {
-        val random = Random(4)
-        val signs = "{}'#a ,%\\"
-        repeat(20_000) {
-            val words = String(CharArray(random.nextInt(7)) { signs[random.nextInt(signs.length)] })
-            assertEquals(words, MessagePattern.parse(MessagePattern.quote(words)).plain)
-        }
-        assertEquals("don't", MessagePattern.quote("don't"))
-    }
-
     @Test fun anyInputEitherParsesOrIsASyntaxError() {
         val random = Random(5)
         val pieces = listOf("{", "}", "'", "#", ",", " ", "n", "plural", "other", "one", "=1", "é", "{n, plural, other {")
