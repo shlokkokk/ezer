@@ -509,3 +509,42 @@ func TestForwardedRequestCarriesCallerForPhoneCooldown(t *testing.T) {
 	sendFrame(t, c, frame{Type: "response", ID: in.ID, Status: 200})
 	<-done
 }
+
+func TestReplacedPhoneIsToldAndTheNewOneStays(t *testing.T) {
+	f := newFixture(t)
+	f.pair(t)
+	first := f.connect(t)
+	second := f.connect(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	if _, _, err := first.Read(ctx); websocket.CloseStatus(err) != replacedCode {
+		t.Fatalf("first phone was not told: %v", err)
+	}
+	quiet, stop := context.WithTimeout(context.Background(), 300*time.Millisecond)
+	defer stop()
+	if _, _, err := second.Read(quiet); quiet.Err() == nil {
+		t.Fatalf("second phone lost its connection: %v", err)
+	}
+}
+
+func TestANewPhoneDoesNotWaitForOneThatIsGone(t *testing.T) {
+	f := newFixture(t)
+	f.pair(t)
+	_ = f.connect(t) // never answers the goodbye
+	started := time.Now()
+	second := f.connect(t)
+	go func() {
+		_, b, err := second.Read(context.Background())
+		if err != nil {
+			return
+		}
+		var in frame
+		_ = json.Unmarshal(b, &in)
+		out, _ := json.Marshal(frame{Type: "response", ID: in.ID, Status: 202})
+		_ = second.Write(context.Background(), websocket.MessageText, out)
+	}()
+	status, _, _ := f.request(t, "POST", "/mcp", f.token, "{}", "application/json")
+	if status != 202 || time.Since(started) > 2*time.Second {
+		t.Fatalf("status %d after %s", status, time.Since(started))
+	}
+}

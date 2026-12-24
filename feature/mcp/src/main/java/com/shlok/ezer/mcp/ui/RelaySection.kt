@@ -127,6 +127,7 @@ internal fun RelayControls(config: RelayConfig, state: RelayState, busy: Boolean
             state == RelayState.Online -> S.mcp.relayOnline
             state == RelayState.Unauthorized -> S.mcp.relayUnauthorized
             state == RelayState.Incompatible -> S.mcp.relayIncompatible
+            state == RelayState.Replaced -> S.mcp.relayReplaced
             state == RelayState.Offline -> S.mcp.relayOffline
             else -> S.mcp.relayConnecting
         }

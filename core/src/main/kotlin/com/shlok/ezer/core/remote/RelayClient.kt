@@ -28,7 +28,7 @@ import java.util.Base64
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 
-enum class RelayState { Off, Connecting, Online, Offline, Unauthorized, Incompatible }
+enum class RelayState { Off, Connecting, Online, Offline, Unauthorized, Incompatible, Replaced }
 
 class RelayClient(private val scope: CoroutineScope, private val handle: (HttpRequest) -> HttpResponse,
     private val http: OkHttpClient = RelayGateway.http().newBuilder().callTimeout(0, TimeUnit.SECONDS)
@@ -68,10 +68,16 @@ class RelayClient(private val scope: CoroutineScope, private val handle: (HttpRe
                 synchronized(this@RelayClient) {
                     if (identity != key) return@launch
                     current = null
-                    mutable.value = if (session.incompatible) RelayState.Incompatible else if (unauthorized) RelayState.Unauthorized else RelayState.Offline
+                    mutable.value = when {
+                        session.replaced -> RelayState.Replaced
+                        session.incompatible -> RelayState.Incompatible
+                        unauthorized -> RelayState.Unauthorized
+                        else -> RelayState.Offline
+                    }
                 }
-                if (unauthorized) return@launch
-                // A connection that drops right away also waits longer: two phones with one pairing keep replacing each other.
+                // Connecting again would take the pairing from the other phone, which would take it back, without end.
+                if (unauthorized || session.replaced) return@launch
+                // A connection that drops right away also waits longer: older gateways do not say that another phone took over.
                 attempts = if (session.lasted(STEADY_MS)) 0 else (attempts + 1).coerceAtMost(6)
                 coroutineScope {
                     val waiting = async { reconnectDelay((1_000L shl attempts).coerceAtMost(60_000) + Random.nextLong(500)) }
@@ -95,6 +101,7 @@ class RelayClient(private val scope: CoroutineScope, private val handle: (HttpRe
         var socket: WebSocket? = null
         @Volatile private var openedAt: Long? = null
         @Volatile var incompatible = false
+        @Volatile var replaced = false
         private val jobs = LinkedHashMap<String, Job>()
         private val seen = HashSet<String>()
 
@@ -140,7 +147,11 @@ class RelayClient(private val scope: CoroutineScope, private val handle: (HttpRe
         }
 
         override fun onMessage(webSocket: WebSocket, bytes: ByteString) { reject(webSocket) }
-        override fun onClosing(webSocket: WebSocket, code: Int, reason: String) { webSocket.close(code, null); finished.complete(code == 1008) }
+        override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+            replaced = code == REPLACED
+            webSocket.close(code, null)
+            finished.complete(code == 1008)
+        }
         override fun onClosed(webSocket: WebSocket, code: Int, reason: String) { finished.complete(code == 1008) }
         override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
             incompatible = response?.code == 426
@@ -170,6 +181,8 @@ class RelayClient(private val scope: CoroutineScope, private val handle: (HttpRe
         const val PROTOCOL = "ezer-relay.v3"
         const val PROTOCOL_V2 = "ezer-relay.v2"
         const val MAX_BODY = 1_048_576
+        /** The gateway closes with this code when another phone connected with the same pairing. */
+        private const val REPLACED = 4001
         private const val STEADY_MS = 30_000L
         private const val MAX_FRAME = 2 * MAX_BODY
         private val json = Json { encodeDefaults = false }
