@@ -59,7 +59,7 @@ object SkinAccent {
         return base.accent to base.onAccent
     }
 
-    private fun hueOf(r: Float, g: Float, b: Float, hi: Float, lo: Float): Float {
+    internal fun hueOf(r: Float, g: Float, b: Float, hi: Float, lo: Float): Float {
         val d = hi - lo
         if (d == 0f) return 0f
         val h = when (hi) {

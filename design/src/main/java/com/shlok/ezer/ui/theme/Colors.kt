@@ -176,6 +176,7 @@ fun accentTone(accent: ThemeAccent, dark: Boolean): Pair<Color, Color> {
         ThemeAccent.Pink -> Color(if (dark) 0xFFFF5A88 else 0xFFCE1F58) to on
         ThemeAccent.Teal -> Color(if (dark) 0xFF1FA79F else 0xFF087874) to on
         ThemeAccent.Graphite -> if (dark) Color(0xFFE5E5EA) to Color(0xFF1C1C1E) else Color(0xFF3A3A3C) to Color.White
+        ThemeAccent.Wallpaper -> WallpaperAccent.tone(dark)
     }
 }
 

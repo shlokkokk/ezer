@@ -1248,6 +1248,8 @@ accent_teal:
   text: "Teal"
 accent_graphite:
   text: "Graphite"
+accent_wallpaper:
+  text: "From your wallpaper"
 skin_group:
   text: "Background image"
 skin_clear:

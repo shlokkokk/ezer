@@ -59,6 +59,7 @@ class HomeWidget : GlanceAppWidget() {
         val home = (context.applicationContext as EzerApp).homeScreen
         val first = home.face.first()
         val flags = FeatureFlags.get(context)
+        com.shlok.ezer.ui.theme.WallpaperAccent.read(context)
         provideContent {
             val face by home.face.collectAsState(first)
             Content(face, HomeColors(flags.themeMode(), palette(false, flags.themeAccent()), palette(true, flags.themeAccent())))

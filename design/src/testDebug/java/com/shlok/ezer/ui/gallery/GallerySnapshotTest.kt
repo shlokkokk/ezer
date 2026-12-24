@@ -52,7 +52,7 @@ class GallerySnapshotTest(private val name: String, private val section: Gallery
         @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
         fun cases(): List<Array<Any>> {
             val sections = GallerySection.entries.flatMap { s -> looks.map { (n, look) -> arrayOf<Any>("${s.name.lowercase()}-$n", s, look) } }
-            val accents = ThemeAccent.entries.flatMap { a ->
+            val accents = (ThemeAccent.entries - ThemeAccent.Wallpaper).flatMap { a ->
                 listOf(false, true).map { dark ->
                     arrayOf<Any>("controls-${a.name.lowercase()}-${if (dark) "dark" else "light"}", GallerySection.Controls, GalleryLook(dark = dark, accent = a))
                 }
