@@ -519,7 +519,9 @@ class ProactiveRuntime(
 
     interface Owner {
         val proactive: ProactiveRuntime
-        val proactiveCreated: Boolean get() = true
+
+        /** Null until something has used it. Asking does not make it. */
+        val proactiveOrNull: ProactiveRuntime?
     }
 
     companion object {
@@ -527,7 +529,7 @@ class ProactiveRuntime(
             ?: error("the Application (${context.applicationContext.javaClass.name}) must implement ProactiveRuntime.Owner")
 
         fun orNull(context: Context): ProactiveRuntime? =
-            (context.applicationContext as? Owner)?.takeIf { it.proactiveCreated }?.proactive
+            (context.applicationContext as? Owner)?.proactiveOrNull
 
         private const val NOTICES_WAIT_MS = 5_000L
 
