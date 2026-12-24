@@ -93,7 +93,8 @@ interface AppOwners :
     com.shlok.ezer.ui.components.ScreenShots.Owner,
     com.shlok.ezer.voice.SpeechSettings.Owner,
     com.shlok.ezer.voice.VoiceInput.Owner,
-    com.shlok.ezer.voice.VoicePlayer.Owner {
+    com.shlok.ezer.voice.VoicePlayer.Owner,
+    com.shlok.ezer.wake.WakeService.AppVisible {
     val stores: AppStores
     val services: AppServices
 
@@ -127,6 +128,7 @@ interface AppOwners :
     override val phoneData get() = services.phoneData()
     override val deviceAccess get() = services.deviceAccessPort()
     val foreground get() = services.foreground()
+    override val appVisible get() = foreground.visible
     val capsule get() = services.capsule()
     override val screenShots get() = services.screenShots()
     override val userScreens get() = services.userScreens()

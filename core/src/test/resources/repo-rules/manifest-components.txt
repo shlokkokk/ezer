@@ -44,3 +44,4 @@ service	com.shlok.ezer.slack.SlackService
 service	com.shlok.ezer.task.TaskService
 service	com.shlok.ezer.telegram.TelegramService
 service	com.shlok.ezer.voicecall.VoiceCallService
+service	com.shlok.ezer.wake.WakeService

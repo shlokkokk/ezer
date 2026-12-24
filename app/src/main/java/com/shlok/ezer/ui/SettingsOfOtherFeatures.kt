@@ -50,6 +50,7 @@ internal val settingsOfOtherFeatures: List<SettingsSearchExtra> = listOf(
     SettingsSearchExtra("auto_update", S.about::autoUpdate, listOf(APP, S.design::settingsAbout), route = SettingsRoute.About),
     SettingsSearchExtra("full_log", S.about::fullLog, listOf(APP, S.design::settingsAbout), route = SettingsRoute.About),
     SettingsSearchExtra("assistant_role", S.voice::assistantRoleTitle, listOf(S.design::capsuleSettingsTitle), SettingsPage.Capsule),
+    SettingsSearchExtra("wake_phrase", S.voice::wakeTitle, listOf(S.design::capsuleSettingsTitle), SettingsPage.Capsule),
     SettingsSearchExtra("mcp_relay", S.mcp::relayRow, listOf(S.settings::sectionConnections, S.design::mcpTitle), SettingsPage.ComputerAccess),
     SettingsSearchExtra("mcp_custom", S.mcp::catalogCustom, listOf(S.settings::sectionConnections, S.design::mcpServersTitle), SettingsPage.McpServers),
     SettingsSearchExtra("skill_import", S.memory::skillsImport, listOf(S.settings::sectionAssistant, S.design::memorySkills), route = SettingsRoute.Skills),

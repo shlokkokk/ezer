@@ -22,6 +22,75 @@ assistant_share_blocked:
   args: { app: text }
 assistant_mic:
   text: "Hold to talk, tap to dictate"
+wake_title:
+  text: "Wake-up phrase"
+wake_sub:
+  text: "Say it and {assistant} listens, no tap needed"
+wake_about:
+  text: "Choose any English words you like. They don’t have to be the name of your assistant."
+wake_field:
+  text: "Say this to wake {assistant}"
+wake_good:
+  text: "Sounds good. Longer phrases like this are rarely heard by mistake."
+wake_short:
+  text: "Short phrases are heard by mistake more often. Two words work better."
+wake_empty:
+  text: "Type the words you want to say."
+wake_long:
+  text: "That is too long to say each time."
+wake_letters:
+  text: "Only English letters can be heard for now. Write numbers and other names the way they sound."
+wake_reset:
+  text: "Use the name of my assistant"
+wake_off:
+  text: "Off"
+wake_when_open:
+  text: "While {assistant} is open"
+wake_when_charging:
+  text: "While the phone is charging"
+wake_when_always:
+  text: "Always, uses more battery"
+wake_privacy:
+  text: "The phone listens by itself: nothing is saved or sent before it hears the phrase. Android shows the microphone dot the whole time. It pauses while the phone is locked, during calls and recordings, and while {assistant} is speaking."
+wake_say:
+  text: "Say “{phrase}”"
+  args: { phrase: text }
+wake_paused:
+  text: "Not listening for the wake-up phrase"
+wake_turn_off:
+  text: "Turn off"
+wake_listening:
+  text: "Listening on this phone only"
+wake_no_mic:
+  text: "The microphone is not allowed or not free"
+wake_not_assistant:
+  text: "Android lets only the default digital assistant listen like this. Choose Ezer under “Default digital assistant” first."
+wake_no_phrase:
+  text: "This phone or phrase does not work with the wake-up phrase"
+wake_locked:
+  text: "Paused while the phone is locked"
+wake_waits_app:
+  text: "Starts when you open {assistant}"
+wake_waits_charger:
+  text: "Starts when the phone charges"
+wake_saver:
+  text: "Paused by the battery saver"
+wake_hot:
+  text: "Paused, the phone is warm"
+wake_mic_used:
+  text: "Paused, something else uses the microphone"
+wake_speaks:
+  text: "Paused while {assistant} is speaking"
+wake_sending:
+  text: "Sending in a moment. Tap the text or close this to stop."
+wake_test:
+  text: "Try it: say “{phrase}”"
+  args: { phrase: text }
+wake_test_count:
+  text: "Heard {times} of {of} times"
+  args: { times: number, of: number }
+wake_test_done:
+  text: "Works. Close this and say it any time"
 assistant_role_title:
   text: "Default digital assistant"
 assistant_role_on:

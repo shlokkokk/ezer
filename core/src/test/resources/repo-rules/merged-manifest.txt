@@ -132,3 +132,4 @@ service	com.shlok.ezer.slack.SlackService	exported=false fgs=specialUse
 service	com.shlok.ezer.task.TaskService	exported=false fgs=specialUse
 service	com.shlok.ezer.telegram.TelegramService	exported=false fgs=specialUse
 service	com.shlok.ezer.voicecall.VoiceCallService	exported=false fgs=microphone
+service	com.shlok.ezer.wake.WakeService	exported=false fgs=microphone

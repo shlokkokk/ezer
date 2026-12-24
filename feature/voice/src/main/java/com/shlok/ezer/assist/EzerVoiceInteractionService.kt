@@ -8,6 +8,7 @@ class EzerVoiceInteractionService : VoiceInteractionService() {
     override fun onReady() {
         super.onReady()
         active = this
+        com.shlok.ezer.wake.WakeService.sync(this)
     }
 
     override fun onShutdown() {
@@ -19,10 +20,17 @@ class EzerVoiceInteractionService : VoiceInteractionService() {
         @Volatile private var active: EzerVoiceInteractionService? = null
 
         
-        fun showSession(): Boolean {
+        fun showSession(): Boolean = show(Bundle())
+
+        /** The user said the phrase: the panel opens and listens at once. */
+        fun wake(): Boolean = show(Bundle().apply { putBoolean(EXTRA_LISTEN, true) })
+
+        const val EXTRA_LISTEN = "com.shlok.ezer.assist.LISTEN"
+
+        private fun show(args: Bundle): Boolean {
             val service = active ?: return false
             return runCatching {
-                service.showSession(Bundle(), VoiceInteractionSession.SHOW_WITH_ASSIST or VoiceInteractionSession.SHOW_WITH_SCREENSHOT)
+                service.showSession(args, VoiceInteractionSession.SHOW_WITH_ASSIST or VoiceInteractionSession.SHOW_WITH_SCREENSHOT)
             }.isSuccess
         }
     }

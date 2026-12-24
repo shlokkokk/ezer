@@ -83,6 +83,7 @@ mcp                  feature:mcp
 miniapp              feature:miniapp
 browser              feature:browser
 voicecall            feature:voice
+wake                 feature:voice
 assistant            feature:voice
 assist               feature:voice
 calls                feature:calls
