@@ -57,8 +57,9 @@ class ChatLookTest {
         Idea(RecommendedTask("c", "Summarize today's unread emails", ""), EzerIcons.Message),
     )
 
-    private fun looks(name: String, look: GalleryLook = GalleryLook(), page: @Composable () -> Unit) {
+    private fun looks(name: String, look: GalleryLook = GalleryLook(), before: () -> Unit = {}, page: @Composable () -> Unit) {
         compose.setContent { GalleryFrame(look) { Box(Modifier.testTag("page").fillMaxSize().background(EzerTheme.colors.bg)) { page() } } }
+        before()
         compose.onNodeWithTag("page").captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "$name.png"))
     }
 
@@ -131,11 +132,9 @@ class ChatLookTest {
     @Test fun drawerDark() = looks("chat-drawer-dark", GalleryLook(dark = true)) { Drawer() }
 
     @Test
-    fun drawerWithEveryDayOpen() {
-        looks("chat-drawer-days-open") { Drawer() }
-        listOf("Yesterday", "Last 7 days").forEach { compose.onNodeWithText(it).performClick() }
-        compose.onNodeWithTag("page").captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "chat-drawer-days-open.png"))
-    }
+    fun drawerWithEveryDayOpen() = looks(
+        "chat-drawer-days-open", before = { listOf("Yesterday", "Last 7 days", "Last 30 days").forEach { compose.onNodeWithText(it).performClick() } },
+    ) { Drawer() }
 
     @Test fun drawerLargeText() = looks("chat-drawer-large-text", GalleryLook(largeText = true)) { Drawer() }
 
