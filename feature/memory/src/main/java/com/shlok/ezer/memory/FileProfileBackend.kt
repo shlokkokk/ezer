@@ -3,7 +3,9 @@ package com.shlok.ezer.memory
 import com.shlok.ezer.core.learn.memory.ProfileBackend
 import com.shlok.ezer.core.learn.memory.ProfileEntry
 import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.settings.KeyCipher
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -11,11 +13,21 @@ import java.io.File
 class FileProfileBackend(private val file: File, private val cipher: KeyCipher) : ProfileBackend {
     private val codec = ListSerializer(ProfileEntry.serializer())
 
-    @Synchronized override fun read(): List<ProfileEntry> =
-        if (!file.exists()) emptyList() else Json.decodeFromString(codec, cipher.decrypt(file.readBytes()).toString(Charsets.UTF_8))
+    /** A file that cannot be read is set aside. Without that nothing could be remembered or recalled any more. */
+    @Synchronized override fun read(): List<ProfileEntry> {
+        if (!file.exists()) return emptyList()
+        val text = cipher.decrypt(file.readBytes()).toString(Charsets.UTF_8)
+        return try {
+            Json.decodeFromString(codec, text)
+        } catch (e: SerializationException) {
+            EzerLog.e("EzerMemory", "${file.name} cannot be read", e)
+            AtomicFiles.quarantine(file, AtomicFiles.Quarantine.RenameCorrupt)
+            emptyList()
+        }
+    }
 
     @Synchronized override fun write(entries: List<ProfileEntry>) {
         file.parentFile.mkdirs()
-        AtomicFiles.write(file, cipher.encrypt(Json.encodeToString(codec, entries).toByteArray(Charsets.UTF_8)), durable = false)
+        AtomicFiles.write(file, cipher.encrypt(Json.encodeToString(codec, entries).toByteArray(Charsets.UTF_8)), durable = true)
     }
 }
