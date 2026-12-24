@@ -209,7 +209,15 @@ class TaskService : Service() {
                 run?.confirm(choice, key)
             }
         }
-        if (!taskState._busy.value && keeper.page.value == null) stopSelf(startId)
+        if (!taskState._busy.value && keeper.page.value == null) {
+            // Nothing was started: a demonstration is recorded, or the message is known already. Android ends the whole app
+            // when a service it was asked to show never showed itself, so show and leave at once.
+            if (intent?.action in SHOWN_STARTS) {
+                keepForeground()
+                stopForeground(STOP_FOREGROUND_REMOVE)
+            }
+            stopSelf(startId)
+        }
         return START_NOT_STICKY
     }
 
@@ -312,6 +320,8 @@ class TaskService : Service() {
         const val ACTION_START_TRIGGER = "com.shlok.ezer.task.START_TRIGGER"
         const val ACTION_START_MCP = "com.shlok.ezer.task.START_MCP"
         const val ACTION_START_CHANNEL = "com.shlok.ezer.task.START_CHANNEL"
+        /** Sent with `startForegroundService`. */
+        private val SHOWN_STARTS = setOf(ACTION_START, ACTION_START_TRIGGER, ACTION_START_MCP, ACTION_START_CHANNEL)
         const val ACTION_CANCEL_MCP = "com.shlok.ezer.task.CANCEL_MCP"
         const val ACTION_CANCEL = "com.shlok.ezer.task.CANCEL"
         internal const val ACTION_STOP_CHANNEL_THREAD = "com.shlok.ezer.task.STOP_CHANNEL_THREAD"
