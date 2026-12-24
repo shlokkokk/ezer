@@ -48,7 +48,7 @@ internal class PageFlight(private val scope: CoroutineScope, private val now: ()
     }
 
     private class Leg(val title: String, val from: Rect, val fromText: TextLayoutResult, val to: Spot)
-    private class Start(val title: String, val from: Rect, val text: TextLayoutResult, val at: Long)
+    private class Start(val title: String, val fromRow: Boolean, val from: Rect, val text: TextLayoutResult, val at: Long)
 
     var layer: LayoutCoordinates? = null
     private val openedFrom = HashMap<String, Any>()
@@ -60,22 +60,22 @@ internal class PageFlight(private val scope: CoroutineScope, private val now: ()
     /** The row [row] was tapped. */
     fun tapped(title: String, row: Any, spot: Spot) {
         openedFrom[title] = row
-        ready(title, spot)
+        ready(title, spot, fromRow = true)
     }
 
     /** The page with this title starts to close, or is covered by another one. */
     fun leaves(title: String, spot: Spot) {
-        if (title in openedFrom) ready(title, spot)
+        if (title in openedFrom) ready(title, spot, fromRow = false)
     }
 
-    private fun ready(title: String, spot: Spot) {
+    private fun ready(title: String, spot: Spot, fromRow: Boolean) {
         val text = spot.text ?: return
-        ready = if (spot.flies) Start(title, rect(spot) ?: return, text, now()) else null
+        ready = if (spot.flies) Start(title, fromRow, rect(spot) ?: return, text, now()) else null
     }
 
-    /** The other text of the pair is in place: go. */
-    fun arrives(title: String, spot: Spot) {
-        val start = ready?.takeIf { it.title == title && now() - it.at < FRESH_NS } ?: return
+    /** The other text of the pair is in place: go. A row waits for a title and a title for a row, never for its own kind. */
+    fun arrives(title: String, spot: Spot, isRow: Boolean) {
+        val start = ready?.takeIf { it.title == title && it.fromRow != isRow && now() - it.at < FRESH_NS } ?: return
         if (!spot.flies) return
         ready = null
         // Turned around half way: continue from where the text is, not from where it wanted to be.
@@ -154,7 +154,7 @@ internal fun Modifier.fliesFromRow(title: String, row: Any, spot: PageFlight.Spo
     val shown = LocalPageShown.current
     return onPlaced {
         spot.at = it
-        if (shown && flight.isFrom(title, row)) flight.arrives(title, spot)
+        if (shown && flight.isFrom(title, row)) flight.arrives(title, spot, isRow = true)
     }.graphicsLayer { alpha = if (flight.flying(title) && flight.isFrom(title, row)) 0f else 1f }
 }
 
@@ -170,16 +170,16 @@ internal fun Modifier.fliesToTitle(title: String, spot: PageFlight.Spot): Modifi
     }
     return onPlaced {
         spot.at = it
-        if (shown) flight.arrives(title, spot)
+        if (shown) flight.arrives(title, spot, isRow = false)
     }.graphicsLayer { alpha = if (flight.flying(title)) 0f else 1f }
 }
 
 /** 1 while the page is or becomes visible, 0 while it leaves. */
 internal val EnterExitState.arrived: Float get() = if (this == EnterExitState.Visible) 1f else 0f
 
-/** How far a row that lies [down] (0 top, 1 bottom) still is from its place: rows further down arrive a little later. */
+/** How far a row that lies [down] (0 top, 1 bottom) still is from its place. The title goes first, rows further down later. */
 internal fun cascade(arrival: Float, down: Float): Float {
-    val start = down.coerceIn(0f, 1f) * 0.45f
+    val start = down.coerceIn(0f, 1f) * 0.35f + 0.2f
     val left = 1f - ((arrival - start) / (1f - start)).coerceIn(0f, 1f)
     return left * left
 }

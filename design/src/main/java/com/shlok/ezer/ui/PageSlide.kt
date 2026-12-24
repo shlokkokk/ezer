@@ -10,7 +10,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
@@ -80,14 +79,14 @@ fun <T> NavSlide(
             modifier = inner,
             transitionSpec = {
                 val forward = depth(targetState) >= depth(initialState)
-                if (reduce) fadeIn(snap()) togetherWith fadeOut(snap())
-                else pageChange(forward).apply { targetContentZIndex = if (forward) 1f else -1f }
+                if (reduce) ContentTransform(fadeIn(snap()), fadeOut(snap()), sizeTransform = null)
+                else pageChange(forward)
             },
             label = "nav-slide",
             contentKey = { if (states != null) pageKey(it) else it },
         ) { page ->
             val current = if (states != null) pageKey(page) == pageKey(targetState) else page == targetState
-            val arrival = transition.animateFloat({ EzerMotion.arrive() }, label = "arrival") { it.arrived }
+            val arrival = transition.animateFloat({ if (reduce) snap() else EzerMotion.arrive() }, label = "arrival") { it.arrived }
             CompositionLocalProvider(LocalPageShown provides (shown && current), LocalPageArrival provides arrival.takeUnless { reduce }) {
                 if (states != null) states.holder.SaveableStateProvider(pageKey(page)) { content(page) }
                 else content(page)
@@ -100,10 +99,14 @@ fun <T> NavSlide(
 private fun pageChange(forward: Boolean): ContentTransform {
     val slide = EzerMotion.standard<IntOffset>(false)
     val fade = EzerMotion.quick<Float>(false)
-    return if (forward) (slideInHorizontally(slide) { it / PAGE_STEP } + fadeIn(fade)) togetherWith
-        (slideOutHorizontally(slide) { -it / PAGE_STEP } + fadeOut(fade))
-    else (slideInHorizontally(slide) { -it / PAGE_STEP } + fadeIn(fade)) togetherWith
-        (slideOutHorizontally(slide) { it / PAGE_STEP } + fadeOut(fade))
+    // Every page fills the window, so there is no size to animate, and the old page can go as soon as it is gone.
+    return if (forward) ContentTransform(
+        slideInHorizontally(slide) { it / PAGE_STEP } + fadeIn(fade),
+        slideOutHorizontally(slide) { -it / PAGE_STEP } + fadeOut(fade), targetContentZIndex = 1f, sizeTransform = null,
+    ) else ContentTransform(
+        slideInHorizontally(slide) { -it / PAGE_STEP } + fadeIn(fade),
+        slideOutHorizontally(slide) { it / PAGE_STEP } + fadeOut(fade), targetContentZIndex = -1f, sizeTransform = null,
+    )
 }
 
 private const val PAGE_STEP = 7
