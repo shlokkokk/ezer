@@ -88,7 +88,7 @@ class ActionExecutorOriginsTest(private val label: String, private val action: I
             tools.execute(Part.ToolCall("o", "phone_observe", "{}"))
             val executor = ActionExecutor(tools, OperationGuards(), ConfirmationGate(), gate = {}, recorder = ActionRecorder(sink), approvals = { mode })
             val out = executor.run(Part.ToolCall("c3", "phone_tap", """{"ref":"@e1","snapshotId":"s1"}"""), origin)
-            assertEquals("$mode $out", "confirmation_required", (out as ActionOutcome.Refused).code)
+            assertEquals("$mode $out", if (mode == ApprovalMode.Preview) "preview_only" else "confirmation_required", (out as ActionOutcome.Refused).code)
             assertTrue("$mode", screen.taps.isEmpty())
         }
     }
