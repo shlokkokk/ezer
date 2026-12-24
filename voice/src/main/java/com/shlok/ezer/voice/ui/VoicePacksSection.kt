@@ -35,7 +35,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.shlok.ezer.download.DownloadPhase
 import com.shlok.ezer.download.DownloadProgress
@@ -168,7 +167,7 @@ private fun VoicePackRow(
                     Text(entry.displayName, style = EzerType.Body, color = c.ink)
                     if (card.recommended) StatusPill(S.voiceEngine.packRecommended, PillTone.Accent, Modifier.testTag("voice-pack-recommended-$id"))
                 }
-                Text(meta, Modifier.padding(top = 2.dp).testTag("voice-pack-status-$id"), fontSize = 13.sp, lineHeight = 18.sp, color = c.ink3)
+                Text(meta, Modifier.padding(top = 2.dp).testTag("voice-pack-status-$id"), style = EzerType.Caption, color = c.ink3)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 when {
@@ -206,7 +205,7 @@ private fun VoicePackRow(
             else -> null
         }
         problem?.let {
-            Text(it, Modifier.padding(top = 6.dp).testTag("voice-pack-failed-$id"), fontSize = 13.sp, lineHeight = 18.sp, color = c.bad)
+            Text(it, Modifier.padding(top = 6.dp).testTag("voice-pack-failed-$id"), style = EzerType.Caption, color = c.bad)
         }
     }
 }
@@ -217,7 +216,7 @@ private fun PackPill(label: String, tag: String, onClick: () -> Unit, color: Col
         label,
         Modifier.clip(RoundedCornerShape(15.dp)).background(EzerTheme.colors.fill).clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp).testTag(tag),
-        fontSize = 13.5.sp, color = color, maxLines = 1,
+        style = EzerType.Label, color = color, maxLines = 1,
     )
 }
 

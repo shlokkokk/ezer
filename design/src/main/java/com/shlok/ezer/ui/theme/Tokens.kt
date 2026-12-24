@@ -14,6 +14,9 @@ object EzerType {
     
     val LargeTitle = TextStyle(fontSize = 28.sp, lineHeight = 1.2.em, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.02).em)
     
+    /** Between a page title and a card title: the one sentence of a page that explains a step, or a code to compare. */
+    val Heading = TextStyle(fontSize = 22.sp, lineHeight = 29.sp, fontWeight = FontWeight.SemiBold)
+
     val Title = TextStyle(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold)
     
     val Body = TextStyle(fontSize = 16.sp, lineHeight = 23.sp, fontWeight = FontWeight.Normal)
