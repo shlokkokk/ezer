@@ -12,7 +12,7 @@ takeover_web_busy:
 takeover_move_to_main_failed:
   text: "Couldn’t move the app to the main screen. Tap “I’ll handle it” to try again."
 takeover_move_back_failed:
-  text: "Couldn’t move the app back to Ezer’s screen. Try again."
+  text: "Couldn’t move the app back to {assistant}’s screen. Try again."
 action_take_over:
   text: "I’ll handle it"
 action_skip:
@@ -20,10 +20,10 @@ action_skip:
 input_title:
   text: "Needs your answer"
 no_answer_note:
-  text: "If there’s no answer within {minutes} min, Ezer will go on without one."
+  text: "If there’s no answer within {minutes} min, {assistant} will go on without one."
   args: { minutes: number }
 input_too_late:
-  text: "Too late: after {minutes} min Ezer went on without an answer."
+  text: "Too late: after {minutes} min {assistant} went on without an answer."
   args: { minutes: number }
 action_approve:
   text: "Approve"
@@ -32,13 +32,13 @@ action_decline:
 locked_hint:
   text: "Unlock to see the details"
 locked_working:
-  text: "Ezer is working"
+  text: "{assistant} is working"
 locked_needs_you:
-  text: "Ezer needs you"
+  text: "{assistant} needs you"
 locked_result:
-  text: "Ezer has a result"
+  text: "{assistant} has a result"
 locked_notice:
-  text: "Ezer has a message"
+  text: "{assistant} has a message"
 confirmation_locked_hint:
   text: "Unlock to see the recipient and content"
 action_reply:
@@ -76,11 +76,11 @@ device_unlock_keys_refused:
 device_local_unlock_paused:
   text: "Automatic unlock is paused. To resume it, save the screen-lock credential again under Settings › Phone control."
 channel_confirm_ask:
-  text: "Ezer needs your OK first: {action}\nReply 1 to go ahead; any other reply, or no reply, means no."
+  text: "{assistant} needs your OK first: {action}\nReply 1 to go ahead; any other reply, or no reply, means no."
   args: { action: text }
   critical: true
 trigger_reminder:
-  text: "Ezer reminder"
+  text: "{assistant} reminder"
 trigger_not_started_body:
   text: "A scheduled task couldn’t start. Check it on the Scheduled tasks page and run it again."
 trigger_start_failed:
@@ -88,7 +88,7 @@ trigger_start_failed:
 trigger_not_started:
   text: "Scheduled task didn’t start"
 trigger_interrupted_body:
-  text: "A scheduled task was interrupted and its result can’t be confirmed. Check what actually happened first; Ezer won’t repeat it automatically."
+  text: "A scheduled task was interrupted and its result can’t be confirmed. Check what actually happened first; {assistant} won’t repeat it automatically."
 trigger_unconfirmed:
   text: "Scheduled task result needs checking"
 trigger_alarm_title:
@@ -121,7 +121,7 @@ channel_computer:
 channel_result:
   text: "Task results"
 notif_result_title:
-  text: "Ezer task result"
+  text: "{assistant} task result"
 parallel_needs_14:
   text: "Operating the phone for several tasks at once needs Android 14 or later"
 parallel_low_ram:
@@ -164,7 +164,7 @@ gate_shell_down_gave_up:
   text: "Phone control was disconnected and did not come back within {minutes} minutes, so the task stopped. Reconnect it in Settings."
   args: { minutes: number }
 gate_move_back_failed:
-  text: "Couldn’t move the app back to Ezer’s screen. Tap Continue to retry"
+  text: "Couldn’t move the app back to {assistant}’s screen. Tap Continue to retry"
 gate_shell_down:
   text: "Phone control disconnected. Tap Continue once it reconnects (or fix it in Settings)"
 fail_no_main_model:
@@ -187,12 +187,12 @@ error:
   text: "Task error: {reason}"
   args: { reason: text }
 app_blocked:
-  text: "“{app}” is disabled, so Ezer can’t read or operate it. Allow it in Settings › Safety and privacy › App access and try again."
+  text: "“{app}” is disabled, so {assistant} can’t read or operate it. Allow it in Settings › Safety and privacy › App access and try again."
   args: { app: text }
 app_this_app:
   text: "This app"
 app_protected:
-  text: "This screen needs you to handle it yourself; Ezer can’t automate it."
+  text: "This screen needs you to handle it yourself; {assistant} can’t automate it."
 app_unverified:
   text: "Couldn’t confirm which app is in front, so nothing more was done. Try again, or open the target app first."
 condition_interrupted:
@@ -203,7 +203,7 @@ check_unfinished:
 may_make_sound:
   text: "This app may make sound"
 notif_title:
-  text: "Ezer: {task}"
+  text: "{assistant}: {task}"
   args: { task: text }
 active:
   text: "{active, plural, one {# task running} other {# tasks running}}"
@@ -224,7 +224,7 @@ chip_thinking:
 chip_take_over:
   text: "Take over"
 channel_task_accepted:
-  text: "Ezer is thinking…"
+  text: "{assistant} is thinking…"
 model_switched:
   text: "{failed} failed. Trying {next}"
   args: { failed: text, next: text }
@@ -247,7 +247,7 @@ stopped:
 stopped_body:
   text: "You stopped this task"
 gate_user_on_page:
-  text: "You’re using the page, so Ezer paused"
+  text: "You’re using the page, so {assistant} paused"
 no_phone_helper_usb:
   text: "The phone helper has stopped (usually after a phone restart). Open Ezer and run the USB start command again; you can copy it in “Set up phone control”. Web and file tasks aren’t affected."
 screens_needs_you:
@@ -266,7 +266,7 @@ video_queued:
 video_running:
   text: "Generating video…"
 skill_learned_trial:
-  text: "Ezer learned a skill, now on trial: {description}"
+  text: "{assistant} learned a skill, now on trial: {description}"
   args: { description: text }
 model_rate_limited:
   text: "The model service is rate limiting requests, even after retrying. Please try again later or check your account’s rate limits."
@@ -408,7 +408,7 @@ fail_cancelled:
 fail_aborted:
   text: "The task stopped unexpectedly"
 teach_blocked_task:
-  text: "Ezer is learning from you, so this task was not started."
+  text: "{assistant} is learning from you, so this task was not started."
 kept_notif_title:
   text: "Web page running in the background"
 kept_close:
@@ -471,7 +471,7 @@ person_late_goal_plan:
   text: "{goal} (By “{said}” I mean {to}. Do only the part that is for this person. The rest is done.)"
   args: { goal: text, said: text, to: text }
 person_outside:
-  text: "You did not give “{to}” to Ezer. It may come from a page or message Ezer read. Go on with it?"
+  text: "You did not give “{to}” to {assistant}. It may come from a page or message {assistant} read. Go on with it?"
   args: { to: text }
 person_outside_yes:
   text: "Yes, go on"

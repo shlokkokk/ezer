@@ -107,6 +107,7 @@ class StringsFile private constructor(val entries: List<StringEntry>) {
                 val word = (pair.second as? ScalarNode)?.value
                 val kind = ArgKind.entries.firstOrNull { it.word == word }
                 when {
+                    name == ASSISTANT -> problem(pair.first, "$ASSISTANT of $key is always known. Leave it out of args")
                     kind == null -> problem(pair.second, "$name of $key is one of ${ArgKind.entries.joinToString { it.word }}, not $word")
                     name !in pattern.values && name !in pattern.plurals -> problem(pair.first, "$key does not use $name")
                     name in pattern.plurals && kind != ArgKind.Count -> problem(pair.second, "$name of $key chooses a plural, so it is a count")
@@ -116,7 +117,7 @@ class StringsFile private constructor(val entries: List<StringEntry>) {
             // In the order of the text, so callers read them as the reader does.
             return (pattern.plurals + pattern.values).sortedBy { textNodeOrder(pattern, it) }.mapNotNull { name ->
                 if (name in KEYWORDS) problem(textNode, "$name in $key is a word of Kotlin")
-                val kind = told[name] ?: if (name in pattern.plurals) ArgKind.Count else null
+                val kind = told[name] ?: if (name in pattern.plurals) ArgKind.Count else if (name == ASSISTANT) ArgKind.Text else null
                 if (kind == null && !isTold(node, name)) problem(textNode, "$key does not say what $name is. Add it to args")
                 kind?.let { name to it }
             }.toMap()
@@ -136,6 +137,9 @@ class StringsFile private constructor(val entries: List<StringEntry>) {
     companion object {
         private val KEY = Regex("[a-z][a-z0-9]*(_[a-z0-9]+)*")
         private val FIELDS = setOf("text", "note", "args", "critical", "android")
+
+        /** `{assistant}` is what the user calls the assistant. Every text may use it, and no caller passes it. */
+        internal const val ASSISTANT = "assistant"
         private const val MAX_BYTES = 65_000
         internal val KEYWORDS = setOf(
             "as", "break", "class", "continue", "do", "else", "false", "for", "fun", "if", "in", "interface", "is", "null", "object",

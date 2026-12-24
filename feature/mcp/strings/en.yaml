@@ -59,14 +59,14 @@ cli_remote_hint:
   text: "Remote connection is on. Connect to this phone remotely, not over a USB cable: {publicBase} (MCP: {publicBase}/mcp), access token {command}. Save the token as a private token file; don’t print it or paste it back into the chat."
   args: { publicBase: text, command: text }
 external_title:
-  text: "Conversations with Ezer"
+  text: "Conversations with {assistant}"
 external_count:
   text: "{count}"
   args: { count: number }
 external_empty:
-  text: "No other AI has talked to Ezer yet. Add one under “Connect a new AI”."
+  text: "No other AI has talked to {assistant} yet. Add one under “Connect a new AI”."
 external_foot:
-  text: "Conversations where another AI talked to Ezer. They are the same conversations as in the sidebar; deleting one removes it from both."
+  text: "Conversations where another AI talked to {assistant}. They are the same conversations as in the sidebar; deleting one removes it from both."
 connect_ais:
   text: "Connected AIs"
 connect_add:
@@ -84,9 +84,9 @@ connect_local_title:
 connect_intro_title:
   text: "Connect the AI you already use"
 connect_intro_body:
-  text: "AIs like Claude Code, claude.ai, Manus and Today can hand tasks to Ezer on this phone, follow the progress and get the results. First turn on remote connection: with your own free Tailscale account, they can reach Ezer from anywhere."
+  text: "AIs like Claude Code, claude.ai, Manus and Today can hand tasks to {assistant} on this phone, follow the progress and get the results. First turn on remote connection: with your own free Tailscale account, they can reach {assistant} from anywhere."
 connect_intro_body_gateway:
-  text: "AIs like Claude Code, claude.ai, Manus and Today can hand tasks to Ezer on this phone, follow the progress and get the results. First set up remote connection through your own gateway, so they can reach Ezer from anywhere."
+  text: "AIs like Claude Code, claude.ai, Manus and Today can hand tasks to {assistant} on this phone, follow the progress and get the results. First set up remote connection through your own gateway, so they can reach {assistant} from anywhere."
 connect_setup_remote:
   text: "Set up remote connection"
 connect_ais_empty:
@@ -161,7 +161,7 @@ connect_tag_remote:
 connect_unnamed:
   text: "Unnamed AI"
 connect_ais_foot:
-  text: "Tap one to see its conversations, or remove it there if it shouldn’t use Ezer anymore."
+  text: "Tap one to see its conversations, or remove it there if it shouldn’t use {assistant} anymore."
 connect_ai_gone:
   text: "This AI has been removed."
 connect_ai_via:
@@ -196,7 +196,7 @@ connect_ai_remove:
   text: "Remove {app}"
   args: { app: text }
 connect_remove_foot:
-  text: "Once removed it can’t use Ezer anymore. Its conversations stay."
+  text: "Once removed it can’t use {assistant} anymore. Its conversations stay."
 connect_usb_unplug:
   text: "It’s connected over a USB cable; unplug it to disconnect."
 connect_shared_body:
@@ -318,7 +318,7 @@ relay_use_gateway:
 relay_use_tailscale:
   text: "Use Tailscale instead"
 servers_empty_sub:
-  text: "Add an external MCP server to expose its tools to Ezer."
+  text: "Add an external MCP server to expose its tools to {assistant}."
 servers_name:
   text: "Name"
 servers_url:
@@ -490,7 +490,7 @@ connect_ai_remove_title:
   text: "Remove {app}?"
   args: { app: text }
 connect_ai_remove_body:
-  text: "It can no longer use Ezer until you connect it again. Its conversations stay."
+  text: "It can no longer use {assistant} until you connect it again. Its conversations stay."
   critical: true
 manage_delete_title:
   text: "Delete “{server}”?"

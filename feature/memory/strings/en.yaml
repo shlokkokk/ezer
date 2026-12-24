@@ -5,7 +5,7 @@ preferences:
 procedures:
   text: "How-tos"
 unreadable:
-  text: "Earlier memory couldn’t be read; it was set aside and Ezer starts fresh."
+  text: "Earlier memory couldn’t be read; it was set aside and {assistant} starts fresh."
 empty:
   text: "Nothing remembered yet"
 not_found:
@@ -47,7 +47,7 @@ skill_missing_section:
 skill_too_long:
   text: "The skill is too long; 4000 characters max"
 skill_unknown_tool:
-  text: "It mentions tools Ezer doesn’t have"
+  text: "It mentions tools {assistant} doesn’t have"
 manual:
   text: "Written by you"
 date_pattern_md:
@@ -59,7 +59,7 @@ said:
   text: "You said on {day}: “{words}”"
   args: { day: text, words: text }
 inferred:
-  text: "Ezer's conclusion on {day}, at your request: “{words}”"
+  text: "{assistant}'s conclusion on {day}, at your request: “{words}”"
   args: { day: text, words: text }
 verify_returned:
   text: "Sent back by the check"
@@ -95,7 +95,7 @@ skill_builtin_name:
 skill_draft_pending:
   text: "A draft with this name is already waiting for review. Handle that one first."
 skills_teach_sub:
-  text: "Do it once on your phone and Ezer learns it as a skill"
+  text: "Do it once on your phone and {assistant} learns it as a skill"
 skill_import_hint:
   text: "Paste a GitHub link (owner/repo works too), a link to a SKILL.md or zip file, or the full text of a skill. Skills you add go straight to trial."
 skill_import_read:
@@ -120,7 +120,7 @@ skill_import_add_selected:
 skill_import_add:
   text: "Add and try"
 skill_import_rewrite:
-  text: "Let Ezer rewrite it"
+  text: "Let {assistant} rewrite it"
 skill_import_added:
   text: "Added {count} skill(s). They are on trial now."
   args: { count: number }
@@ -203,7 +203,7 @@ skill_fix_name_deduplicated:
 skill_warn_description_long:
   text: "Long description; shortened in the skill index"
 skill_warn_body_long:
-  text: "Long text; Ezer reads it in parts"
+  text: "Long text; {assistant} reads it in parts"
 skill_warn_sensitive:
   text: "May contain personal or secret information. Take a look before adding."
 skill_warn_needs_mcp:

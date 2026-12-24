@@ -81,7 +81,7 @@ share_draft_failed:
 wait_unlock:
   text: "Waiting for you to unlock"
 placeholder_answer:
-  text: "Answer Ezer’s question"
+  text: "Answer {assistant}’s question"
 placeholder_first:
   text: "Describe a task"
 placeholder_more:
@@ -94,7 +94,7 @@ missing:
 menu:
   text: "Menu"
 unlock_body:
-  text: "Your phone is locked. Ezer will continue once you unlock it."
+  text: "Your phone is locked. {assistant} will continue once you unlock it."
 refuse:
   text: "Refuse"
 allow_once:
@@ -293,7 +293,7 @@ attach_select:
 attach_view_large:
   text: "View full size"
 pip_screen:
-  text: "Ezer’s virtual screen"
+  text: "{assistant}’s virtual screen"
 source_none:
   text: "No source was saved for this answer"
 source_image:
@@ -346,7 +346,7 @@ select_hint:
 quote_remove:
   text: "Remove quote"
 quoting_ezer:
-  text: "Quoting Ezer: {words}"
+  text: "Quoting {assistant}: {words}"
   args: { words: text }
 quoting_you:
   text: "Quoting you: {words}"
@@ -402,9 +402,9 @@ audio_play:
 plus_clipboard:
   text: "Clipboard"
 plus_sub_teach:
-  text: "Show it once and Ezer learns"
+  text: "Show it once and {assistant} learns"
 plus_skills_empty:
-  text: "No personal skills yet. Skills Ezer learns from finished tasks appear here."
+  text: "No personal skills yet. Skills {assistant} learns from finished tasks appear here."
 plus_clipboard_empty:
   text: "Nothing to paste from the clipboard"
 plus_skill_directive:
@@ -441,10 +441,10 @@ video_play:
 edit_cancel:
   text: "Cancel editing"
 edit_resend_warning_later:
-  text: "Ezer reads your new message and answers it. This answer and all later messages are removed."
+  text: "{assistant} reads your new message and answers it. This answer and all later messages are removed."
   critical: true
 edit_resend_warning_reply:
-  text: "Ezer reads your new message and answers it. The answer that is there now is replaced."
+  text: "{assistant} reads your new message and answers it. The answer that is there now is replaced."
 edit_save_and_resend:
   text: "Answer again"
 edit_save_only:
@@ -468,7 +468,7 @@ source_trigger:
 model_chip_follow:
   text: "Default"
 approval_sheet_title:
-  text: "When Ezer asks in this chat"
+  text: "When {assistant} asks in this chat"
 approval_sheet_note:
   text: "Asking more counts right away. Asking less counts from the next task."
 model_sheet_title:
@@ -614,7 +614,7 @@ device_browser_download:
 device_dirs_title:
   text: "Folder access"
 device_dirs_group:
-  text: "Folders Ezer can read"
+  text: "Folders {assistant} can read"
 device_dirs_folder:
   text: "Device folders"
 device_dirs_add:
@@ -626,7 +626,7 @@ device_dirs_description:
 device_dirs_download:
   text: "Read files in Download"
 device_dirs_download_note:
-  text: "Ezer can read files saved directly in Download. Subfolders are excluded. Requires the built-in helper."
+  text: "{assistant} can read files saved directly in Download. Subfolders are excluded. Requires the built-in helper."
 device_dirs_disconnected:
   text: "Unavailable until the built-in helper connects"
 device_dirs_unreadable:
@@ -640,13 +640,13 @@ device_dirs_save:
 device_dirs_cancel:
   text: "Cancel"
 device_dirs_footer:
-  text: "Choose folders for Ezer to browse and search. With write access, Ezer can also save text files there."
+  text: "Choose folders for {assistant} to browse and search. With write access, {assistant} can also save text files there."
 device_dirs_write_failed:
   text: "Could not save folder settings. Restart the app and try again."
 device_dirs_internal:
   text: "Internal storage"
 device_dirs_remove_hint:
-  text: "Ezer can no longer open this folder. Files you already added to chats stay."
+  text: "{assistant} can no longer open this folder. Files you already added to chats stay."
   critical: true
 device_dirs_allow_write:
   text: "Allow writing"
@@ -768,7 +768,7 @@ miniapp_import_card:
 miniapp_import_card_failed:
   text: "Couldn't read this file"
 screen_control_hint:
-  text: "Ezer controls · Tap to take over"
+  text: "{assistant} controls · Tap to take over"
 screen_control_wait:
   text: "Waiting for the current action to finish…"
 screen_control_active:
@@ -776,7 +776,7 @@ screen_control_active:
 screen_control_failed:
   text: "Control is unavailable or the screen changed. Please try again."
 screen_control_resume:
-  text: "Continue Ezer"
+  text: "Continue {assistant}"
 screen_control_start:
   text: "Take control"
 screen_control_text:
@@ -869,7 +869,7 @@ kept_chat_sub:
 follow_up_cancel_title:
   text: "Remove this message?"
 follow_up_cancel_body:
-  text: "“{message}” will not be sent to Ezer."
+  text: "“{message}” will not be sent to {assistant}."
   args: { message: text }
   critical: true
 follow_up_cancel_yes:

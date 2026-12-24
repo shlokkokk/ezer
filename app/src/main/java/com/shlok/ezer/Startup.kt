@@ -114,6 +114,8 @@ internal fun EzerApp.startupSteps(): List<StartupStep> = listOf(
         AppLanguage.applyDefaultLocale(this)
         // Quick when the pack was checked before. After an update of the app it is checked again, and until then the texts are English.
         if (LanguagePacks.showQuick(this)) appScope.launch(Dispatchers.IO) { LanguagePacks.show(this@startupSteps) }
+        Strings.call(personas.assistant.value)
+        appScope.launch { personas.assistant.collect(Strings::call) }
         // Android keeps the names of the notification settings, so they have to be told again.
         appScope.launch { Strings.changes.drop(1).collect { TaskService.ensureChannels(this@startupSteps) } }
     },

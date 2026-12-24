@@ -22,9 +22,10 @@ internal fun StringsFile.toKotlin(module: String): String = buildString {
         if (plain != null) {
             appendLine("    public val ${entry.name}: String get() = Strings.current.plain($id, ${literal(plain)})")
         } else {
-            val params = entry.args.entries.joinToString { (name, kind) -> "$name: ${kind.type}" }
-            val values = entry.args.entries.joinToString { (name, kind) -> "${literal(name)} to ${if (kind == ArgKind.Id) "$name.toString()" else name}" }
-            appendLine("    public fun ${entry.name}($params): String =")
+            val asked = entry.args - StringsFile.ASSISTANT
+            val params = asked.entries.joinToString { (name, kind) -> "$name: ${kind.type}" }
+            val values = entry.args.entries.joinToString { (name, kind) -> "${literal(name)} to ${if (name == StringsFile.ASSISTANT) "Strings.assistant" else if (kind == ArgKind.Id) "$name.toString()" else name}" }
+            appendLine(if (asked.isEmpty()) "    public val ${entry.name}: String get() =" else "    public fun ${entry.name}($params): String =")
             appendLine("        Strings.current.format($id, ${literal(entry.text)}, $values)")
         }
     }

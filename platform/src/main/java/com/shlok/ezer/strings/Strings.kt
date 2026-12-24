@@ -7,7 +7,7 @@ import androidx.compose.runtime.snapshotFlow
 import java.util.Locale
 import kotlinx.coroutines.flow.Flow
 
-/** The name of the app. It is the same in every language, so it is not a text. */
+/** The name of the app. It is the same in every language, so it is not a text. What the user calls the assistant is [Strings.assistant]. */
 public const val APP_NAME: String = "Ezer"
 
 /** The door to every text: `S.about.version("1.2")`. The build adds one group for each module with a `strings/en.yaml`. */
@@ -23,8 +23,16 @@ public object Strings {
     var current: StringsSnapshot by mutableStateOf(StringsSnapshot(Locale.ENGLISH))
         private set
 
-    /** For what is not a page: notifications, the tile. Starts with the language of right now. */
-    val changes: Flow<StringsSnapshot> get() = snapshotFlow { current }
+    /** What the user calls the assistant: `{assistant}` in a text. Compose state too, so a new name is there at once. */
+    var assistant: String by mutableStateOf(APP_NAME)
+        private set
+
+    fun call(assistant: String) {
+        this.assistant = assistant
+    }
+
+    /** For what is not a page: notifications, the tile. Starts with the texts of right now. */
+    val changes: Flow<Pair<StringsSnapshot, String>> get() = snapshotFlow { current to assistant }
 
     fun use(snapshot: StringsSnapshot) {
         current = snapshot

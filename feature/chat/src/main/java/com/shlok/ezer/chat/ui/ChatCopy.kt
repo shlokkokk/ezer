@@ -7,6 +7,7 @@ import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.core.miniapp.PageValues
 import com.shlok.ezer.i18n.elapsedClock
 import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.Strings
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.platform
 import com.shlok.ezer.strings.taskEngine
@@ -62,7 +63,7 @@ object ChatCopy {
 
 
     
-    const val APP_TITLE = "Ezer"
+    val APP_TITLE: String get() = Strings.assistant
 
     
     fun title(exchanges: List<Exchange>): String =

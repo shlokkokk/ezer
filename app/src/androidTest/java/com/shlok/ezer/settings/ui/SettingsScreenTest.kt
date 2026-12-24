@@ -155,7 +155,7 @@ class SettingsScreenTest {
             }
         }
         val rows = mapOf(
-            SettingsPage.Assistant to listOf("Personality" to "personas", "Memory" to "memory", "Skills" to "skills", "Saved tasks" to "Recommendations", "Read notifications" to "Proactive"),
+            SettingsPage.Assistant to listOf("Name and personality" to "personas", "Memory" to "memory", "Skills" to "skills", "Saved tasks" to "Recommendations", "Read notifications" to "Proactive"),
             SettingsPage.VoiceCalls to listOf(
                 "Voice input" to "Speech", "Read replies aloud" to "Voice", "Live calls" to "CallMode", "AI phone calls" to "Calls",
                 "Voice services" to "VoiceServices", "Offline voice packs" to "VoicePacks",

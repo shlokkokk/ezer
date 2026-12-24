@@ -3,7 +3,6 @@ package com.shlok.ezer.capsule
 import com.shlok.ezer.ui.theme.EzerType
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.Color
-import com.shlok.ezer.strings.APP_NAME
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
@@ -85,6 +84,7 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.OnBlack
 import kotlin.math.ceil
 import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.Strings
 import com.shlok.ezer.strings.capsule
 import com.shlok.ezer.strings.device
 
@@ -111,7 +111,7 @@ object CapsuleCopy {
     val STOP: String get() = S.capsule.stop
     val EXPAND: String get() = S.capsule.expand
     val SWAP_SIDE: String get() = S.capsule.swapSide
-    const val IDLE = "Ezer"
+    val IDLE: String get() = Strings.assistant
 
     
     fun describe(view: CapsuleView.Shown): String = when {
@@ -194,7 +194,7 @@ private fun DynamicIslandPill(
         animationSpec = if (still) tween(0) else tween(240),
         label = "island-rim",
     )
-    val labelText = view.text.ifBlank { APP_NAME }
+    val labelText = view.text.ifBlank { Strings.assistant }
     Box(
         Modifier
             .graphicsLayer {

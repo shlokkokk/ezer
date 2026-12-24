@@ -267,4 +267,24 @@ class PersonaStoreTest {
         const val NAME = com.shlok.ezer.core.prompt.PersonaPrompt.MAX_NAME
         const val CHARS = com.shlok.ezer.core.prompt.PersonaPrompt.MAX_PROMPT_CHARS
     }
+    @Test fun oneNameForEveryPersonaWithoutItsOwn() {
+        val dir = java.nio.file.Files.createTempDirectory("personas").toFile()
+        val s = PersonaStore(dir)
+        assertEquals("Ezer", s.assistant.value)
+        assertTrue(s.call("  Jarvis ").isSuccess)
+        assertEquals("Jarvis", s.assistant.value)
+        assertTrue("No persona is made for a name", s.personas.value.isEmpty())
+        val own = s.create("Work").getOrThrow()
+        assertEquals("Jarvis", s.assistant.value)
+        s.update(own.copy(nickname = "Friday")).getOrThrow()
+        assertEquals("Friday", s.assistant.value)
+        assertTrue(s.call("Google Play").isFailure)
+        assertEquals("Friday", PersonaStore(dir).assistant.value)
+        s.call("Edith").getOrThrow()
+        assertEquals("The newest name counts, in this persona too", "Edith", PersonaStore(dir).assistant.value)
+        s.call("").getOrThrow()
+        assertEquals("Ezer", PersonaStore(dir).assistant.value)
+        dir.deleteRecursively()
+    }
+
 }

@@ -46,6 +46,7 @@ import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicInteger
 import com.shlok.ezer.core.cap.web.KeptPageClose
 import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.Strings
 import com.shlok.ezer.strings.data
 import com.shlok.ezer.strings.platform
 import com.shlok.ezer.strings.device
@@ -306,7 +307,7 @@ class TaskService : Service() {
                     .setAutoCancel(true)
                     .build())
                 is Delivery.Notice -> nm.notify(nextResultId(), Notification.Builder(context, CHANNEL_RESULT)
-                    .setSmallIcon(DesignR.drawable.ic_notification).setContentTitle("Ezer")
+                    .setSmallIcon(DesignR.drawable.ic_notification).setContentTitle(Strings.assistant)
                     .setContentText(delivery.text).setContentIntent(openApp(context, delivery.threadId)).setAutoCancel(true)
                     .privateWhenLocked(context, CHANNEL_RESULT, S.taskEngine.lockedNotice)
                     .build())
@@ -607,7 +608,7 @@ class TaskService : Service() {
 
         
         internal fun describe(state: TaskState, appLabel: (String) -> String = { it }): Pair<String, String> = when (state) {
-            TaskState.Idle -> "Ezer" to ""
+            TaskState.Idle -> Strings.assistant to ""
             is TaskState.Running -> S.taskEngine.running to (state.progress?.let(TaskStatusCopy::progress) ?: when {
                 state.step == 0 -> state.note
                 else -> S.taskEngine.stepNote(step = state.step, note = state.note).trimEnd(':', ' ')

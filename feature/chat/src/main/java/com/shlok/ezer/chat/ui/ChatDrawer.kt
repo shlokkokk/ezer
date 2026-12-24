@@ -53,6 +53,7 @@ import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.WordmarkWeight
 import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.Strings
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.chat
 
@@ -153,7 +154,7 @@ internal fun ChatDrawer(
             Modifier.fillMaxWidth().heightIn(min = EzerSize.TopBar).padding(start = DrawerEdge, end = DrawerRowOuter),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Ezer", style = EzerType.Title.copy(fontSize = 20.sp, fontWeight = WordmarkWeight), color = c.ink)
+            Text(Strings.assistant, style = EzerType.Title.copy(fontSize = 20.sp, fontWeight = WordmarkWeight), color = c.ink)
             Spacer(Modifier.weight(1f))
             if (selecting) HeaderAction(S.design.cancel, "drawer-select-cancel", c.ink2, onExitSelect)
             else {

@@ -60,17 +60,17 @@ step_declined_sensitive:
 step_declined_not_asked:
   text: "Not changed: you did not ask for it"
 step_declined_not_requested:
-  text: "Not written: this message did not ask Ezer to remember"
+  text: "Not written: this message did not ask {assistant} to remember"
 screen_tag:
   text: "Your screen right now"
 screen_blocked:
   text: "Couldn’t capture: this page doesn’t allow screenshots"
 screen_camera:
-  text: "Capture this screen for Ezer"
+  text: "Capture this screen for {assistant}"
 screen_remove:
   text: "Remove this screenshot"
 screen_send:
-  text: "Send your current screen to Ezer"
+  text: "Send your current screen to {assistant}"
 chat_task_cost_estimate:
   text: "Est. {amount}"
   args: { amount: text }
@@ -122,7 +122,7 @@ confirm_content:
   text: "Content: {content}"
   args: { content: text }
 approval_title:
-  text: "When Ezer asks"
+  text: "When {assistant} asks"
 approval_ask:
   text: "Ask first"
 approval_ask_about:
@@ -136,7 +136,7 @@ approval_autonomous:
 approval_autonomous_about:
   text: "Also calls and uninstalls without asking, in tasks you start here. Example: “Call Mum” rings right away."
 approval_autonomous_question:
-  text: "Let Ezer work on its own?"
+  text: "Let {assistant} work on its own?"
 approval_autonomous_body:
   text: "It calls people and removes apps without asking when a task needs it, and that can’t always be undone. It still asks before paying. Tasks on a schedule or from other apps keep asking."
 approval_autonomous_yes:
@@ -382,7 +382,7 @@ tool_type:
 tool_clear:
   text: "Clear field"
 tool_ezer_status:
-  text: "Look at Ezer’s state"
+  text: "Look at {assistant}’s state"
 tool_ezer_open_screen:
   text: "Open an Ezer page"
 tool_ezer_open_file:

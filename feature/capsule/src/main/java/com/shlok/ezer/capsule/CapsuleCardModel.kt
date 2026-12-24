@@ -8,6 +8,7 @@ import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.i18n.TaskStatusCopy
 import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.Strings
 import com.shlok.ezer.strings.capsule
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.device
@@ -177,7 +178,7 @@ object CapsuleCards {
         CapsuleKind.Cancelled -> S.capsule.stopped
         CapsuleKind.KeptPage -> S.capsule.keptCapsule
         CapsuleKind.Notice -> S.capsule.noticeHintTitle
-        CapsuleKind.Idle -> "Ezer"
+        CapsuleKind.Idle -> Strings.assistant
     }
 
     

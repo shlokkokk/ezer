@@ -83,7 +83,7 @@ permission_block:
 crashed:
   text: "The page ran into a problem and was closed. You can open it again."
 logged_in:
-  text: "Signed in. Ezer can use it for tasks too."
+  text: "Signed in. {assistant} can use it for tasks too."
 desktop:
   text: "Desktop"
 login_done:
@@ -99,9 +99,9 @@ forward:
 home:
   text: "Start page"
 login_for_ezer:
-  text: "Sign in for Ezer"
+  text: "Sign in for {assistant}"
 login_for_ezer_sub:
-  text: " · opens the {version} version Ezer uses for tasks; once you sign in Ezer can use it too"
+  text: " · opens the {version} version {assistant} uses for tasks; once you sign in {assistant} can use it too"
   note: "Follows another sentence. The place is “desktop” or “mobile”"
   args: { version: text }
 mobile:
@@ -156,7 +156,7 @@ typing_note:
   text: "URLs open directly; anything else is searched with {engine}"
   args: { engine: text }
 login_legend:
-  text: "Signed in. Ezer can use it directly for tasks"
+  text: "Signed in. {assistant} can use it directly for tasks"
 add_hint:
   text: "Open a site, then tap “Add to favorites” under “More”"
 edit_favorites:
@@ -214,7 +214,7 @@ clear_data:
 clear_site_data:
   text: "Cookies and site data"
 clear_site_data_sub:
-  text: "Signs you out of sites, including ones Ezer uses for tasks"
+  text: "Signs you out of sites, including ones {assistant} uses for tasks"
 clear_cache:
   text: "Cached files"
 data_cleared:
@@ -232,7 +232,7 @@ add_favorite:
 no_recent:
   text: "No pages opened yet"
 ask_menu:
-  text: "Ask Ezer"
+  text: "Ask {assistant}"
 app_link_ask_named:
   text: "Open in {app}?"
   args: { app: text }
@@ -256,7 +256,7 @@ clear_data_body:
   text: "What you picked will be deleted from Ezer’s browser. This cannot be undone."
   critical: true
 clear_data_body_sites:
-  text: "You will be signed out of every website, also the ones Ezer uses for tasks. This cannot be undone."
+  text: "You will be signed out of every website, also the ones {assistant} uses for tasks. This cannot be undone."
   critical: true
 clear_history_body:
   text: "Every page you visited will be forgotten. You stay signed in to websites."

@@ -34,7 +34,7 @@ terminal_close_confirm:
 terminal_retry:
   text: "Open again"
 terminal_task_running:
-  text: "Ezer is working in this workspace too; changes from both sides may interfere."
+  text: "{assistant} is working in this workspace too; changes from both sides may interfere."
 terminal_copy_all:
   text: "Copy all"
 terminal_copied:
@@ -266,11 +266,11 @@ export_warnings:
   text: "{count} items could not be included."
   args: { count: number }
 export_filename_fallback:
-  text: "Ezer conversation"
+  text: "{assistant} conversation"
 export_label_user:
   text: "User"
 export_label_ezer:
-  text: "Ezer"
+  text: "{assistant}"
 export_label_steer:
   text: "Message during the task"
 export_label_answer:

@@ -1,5 +1,5 @@
 welcome_title:
-  text: "Hi, I’m Ezer"
+  text: "Hi, I’m {assistant}"
 welcome_lead:
   text: "Tell me what you need. I do it in the background while you keep using your phone."
 welcome_ask_app:
@@ -20,8 +20,15 @@ welcome_step_model:
   text: "Connect an AI model"
 welcome_step_model_body:
   text: "With an account, an API key, or a model on your own computer"
+welcome_name:
+  text: "Name"
+welcome_name_note:
+  text: "Call me what you like. You can change it later in Settings."
+welcome_name_wrong:
+  text: "Up to {most} characters: letters, digits, spaces and emoji. Names of the phone itself are not possible."
+  args: { most: number }
 welcome_step_phone:
-  text: "Let Ezer use your apps"
+  text: "Let {assistant} use your apps"
 welcome_step_phone_body:
   text: "You can skip this and only chat"
 welcome_start:

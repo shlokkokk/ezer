@@ -50,6 +50,15 @@ class StringsFileTest {
         )
     }
 
+    @Test fun theNameOfTheAssistantIsFilledInByItself() {
+        val texts = read("a:\n  text: \"{assistant} is here\"\nb:\n  text: \"{assistant} opens {app}\"\n  args: { app: text }")
+        val kotlin = texts.toKotlin("x")
+        assertTrue(kotlin, kotlin.contains("val a: String get() =\n        Strings.current.format(\"x.a\", \"{assistant} is here\", \"assistant\" to Strings.assistant)"))
+        assertTrue(kotlin, kotlin.contains("fun b(app: String): String ="))
+        assertTrue(texts.toJson().contains("\"args\": {\"assistant\": \"text\"}"))
+        assertTrue(problems("a:\n  text: \"{assistant}\"\n  args: { assistant: text }").single().contains("Leave it out"))
+    }
+
     @Test fun theAppGetsTheSameTexts() {
         val texts = read("a:\n  text: \"\\\"{n}\\\" \\\\\\n\\u200f\"\n  note: \"Title\"\n  args: { n: id }\n  critical: true\nb:\n  text: \"B\"")
         assertEquals("""

@@ -514,7 +514,7 @@ try_tts:
 try_realtime:
   text: "Connect"
 try_sample:
-  text: "Hi, I'm Ezer. This is a voice test."
+  text: "Hi, I'm {assistant}. This is a voice test."
 choices_label:
   text: "Choose"
 more_label:
@@ -533,7 +533,7 @@ tts_engine:
 engine_default:
   text: "System default"
 realtime_lead:
-  text: "Talk with Ezer and interrupt it any time. AI phone calls use the same choice unless they pick their own."
+  text: "Talk with {assistant} and interrupt it any time. AI phone calls use the same choice unless they pick their own."
 realtime_empty:
   text: "No voice call model yet"
 realtime_empty_note:
@@ -637,9 +637,9 @@ service_deleted:
   text: "Deleted “{service}”"
   args: { service: text }
 backups_note_stt:
-  text: "Ezer sends the same recording to the next model. Only models that write after you finish speaking can do that."
+  text: "{assistant} sends the same recording to the next model. Only models that write after you finish speaking can do that."
 backups_note_tts:
-  text: "Ezer tries the next model before it starts to speak. A backup uses its own voice."
+  text: "{assistant} tries the next model before it starts to speak. A backup uses its own voice."
 backups_pick:
   text: "Choose a backup"
 backups_option:

@@ -171,10 +171,11 @@ internal suspend fun TaskRun.lendPage(a: RunAssembly, m: RunModels, ph: RunPhone
 
 internal suspend fun TaskRun.assemblePrompt(a: RunAssembly, priorTurns: List<Turn>): RunPrompt {
     val userScreens = com.shlok.ezer.contracts.ConversationOps.of(service.application).userScreenSource(conversationId)
+    val personas = com.shlok.ezer.settings.PersonaStore.of(service.application)
     val persona = if (conditionCheck || !FeatureFlags.get(service).persona() ||
         env.modelFactory !== TaskEnvironment.defaultModelFactory) null
-    else com.shlok.ezer.settings.PersonaStore.of(service.application).active()
-    val assistant = PersonaPrompt.nickname(persona?.nickname)
+    else personas.active()
+    val assistant = if (env.modelFactory === TaskEnvironment.defaultModelFactory) personas.assistant(persona) else PersonaPrompt.DEFAULT_NICKNAME
     val personaLayer = persona?.let { PersonaPrompt.layer(it.name, it.prompt, it.style, assistant) }
     val appLang = AppLanguage.tag(service)
     val promptWithPersona = SystemPrompt.withPersona(SystemPrompt.identity(assistant), personaLayer)
@@ -185,7 +186,7 @@ internal suspend fun TaskRun.assemblePrompt(a: RunAssembly, priorTurns: List<Tur
         SystemPrompt.inGroup(promptWithPersona, owner, peer.peerId)
     } ?: promptWithPersona
     val basePrompt = SystemPrompt.withLanguage(withGroup, appLang)
-    val personaLabel = if (persona != null && (personaLayer != null || assistant != PersonaPrompt.DEFAULT_NICKNAME)) {
+    val personaLabel = if (persona != null && (personaLayer != null || persona.nickname.isNotBlank())) {
         Redactor.text("${persona.name} · v${persona.revision}")
     } else null
     val plan = triggerWindowKey?.let { TriggerRuntime.plan(service, it) }

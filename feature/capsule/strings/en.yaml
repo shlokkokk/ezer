@@ -1,5 +1,5 @@
 browser_ask_hint:
-  text: "Ask Ezer, or have it do something on this page…"
+  text: "Ask {assistant}, or have it do something on this page…"
 browser_ask_from_page:
   text: "From this page"
 browser_ask_open_chat:
@@ -12,11 +12,11 @@ browser_ask_selection:
 browser_ask_drop_selection:
   text: "Don’t include the selected text"
 browser_ask_paused:
-  text: "You’re using the page, so Ezer paused"
+  text: "You’re using the page, so {assistant} paused"
 browser_ask_paused_card:
   text: "Paused"
 browser_ask_paused_hint:
-  text: "When you’re done, tap Continue and Ezer picks up from here."
+  text: "When you’re done, tap Continue and {assistant} picks up from here."
 browser_ask_expand:
   text: "Show the conversation"
 browser_ask_app:
@@ -41,14 +41,14 @@ card_screen_label:
 card_zoomed:
   text: "Enlarged background screen, tap to close"
 card_zoom_hint:
-  text: "Ezer is working in the background · tap to close"
+  text: "{assistant} is working in the background · tap to close"
 card_continuing:
   text: "Continue “{title}”"
   args: { title: text }
 card_queued_ahead:
   text: "Finish the other takeover first, then this one"
 card_hint_answer:
-  text: "Answer Ezer…"
+  text: "Answer {assistant}…"
 card_hint_continue:
   text: "Keep talking…"
 behind:
@@ -73,10 +73,10 @@ desc_needs:
   text: "{state}, tap to handle"
   args: { state: text }
 desc_running:
-  text: "Ezer is working: {step}, tap for details"
+  text: "{assistant} is working: {step}, tap for details"
   args: { step: text }
 desc_other:
-  text: "Ezer: {state}, tap for details"
+  text: "{assistant}: {state}, tap for details"
   args: { state: text }
 then_tap_right:
   text: "Tap the right side when done"
@@ -99,7 +99,7 @@ needs_ok:
   text: "Needs your OK: {action}"
   args: { action: text }
 asks:
-  text: "Ezer asks: {question}"
+  text: "{assistant} asks: {question}"
   args: { question: text }
 hold_why:
   text: "On hold: {reason}"
@@ -158,7 +158,7 @@ region_capture_rotated:
 look_group:
   text: "Look"
 assistant_group:
-  text: "Call Ezer without the capsule"
+  text: "Call {assistant} without the capsule"
 edge_reveal:
   text: "Show capsule"
 tile_setup:
@@ -178,7 +178,7 @@ arc_new_chat:
 arc_voice_call:
   text: "Voice call"
 arc_teach:
-  text: "Teach Ezer"
+  text: "Teach {assistant}"
 arc_open_ezer:
   text: "Open Ezer"
 arc_progress:
@@ -215,7 +215,7 @@ entries_status_detail:
 entries_hide_detail:
   text: "Always at the bottom"
 entries_auto_foot:
-  text: "Ezer places these two itself. They cannot be swapped or removed."
+  text: "{assistant} places these two itself. They cannot be swapped or removed."
 entries_fixed:
   text: "Your shortcuts"
 entries_fixed_foot:
@@ -253,7 +253,7 @@ miniapp_capsule_deleted:
 notice_hint_title:
   text: "Worth a look"
 notice_hint_capsule_desc:
-  text: "Ezer, {count} notifications worth a look"
+  text: "{assistant}, {count} notifications worth a look"
   args: { count: number }
 settings_background:
   text: "Some phones close apps in the background. If the capsule disappears, allow Ezer to run in the background and to start automatically in your phone’s system settings."
@@ -268,7 +268,7 @@ mode_off_detail:
 mode_tasks_detail:
   text: "Appears while a task runs or waits for you, and goes away a few seconds after"
 mode_always_detail:
-  text: "Keeps an Ezer icon on screen even with no tasks"
+  text: "Keeps the {assistant} icon on screen even with no tasks"
 card_size_small:
   text: "Small"
 card_size_normal:
@@ -288,15 +288,15 @@ style_island:
 style_island_detail:
   text: "Sleek centered pill anchored near the top of the screen"
 teach_shelf_expand:
-  text: "Show Teach Ezer"
+  text: "Show Teach {assistant}"
 teach_shelf_collapse:
-  text: "Hide Teach Ezer"
+  text: "Hide Teach {assistant}"
 voice_talk:
   text: "Talk"
 voice_send:
   text: "Send"
 voice_answer_title:
-  text: "Answering Ezer"
+  text: "Answering {assistant}"
 voice_continue_title:
   text: "Continuing “{title}”"
   args: { title: text }

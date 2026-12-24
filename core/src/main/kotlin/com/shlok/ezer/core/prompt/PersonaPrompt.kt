@@ -1,13 +1,15 @@
 package com.shlok.ezer.core.prompt
 
 import com.shlok.ezer.core.model.TokenEstimate
+import java.text.Normalizer
+import java.util.Locale
 
 object PersonaPrompt {
     const val MAX_NAME = 40
     
     const val DEFAULT_NICKNAME = "Ezer"
     
-    const val MAX_NICKNAME = 16
+    const val MAX_NICKNAME = 24
     const val MAX_PROMPT_CHARS = 4_000
     
     const val MAX_PROMPT_TOKENS = 3_000
@@ -38,30 +40,50 @@ object PersonaPrompt {
         listOf(styleLines(style), cleanBody(body)).filter { it.isNotBlank() }.joinToString("\n\n")
 
     
-    fun nickname(raw: String?): String {
+    fun nickname(raw: String?, fallback: String = DEFAULT_NICKNAME): String = clean(raw).takeUnless { it.isEmpty() || imitates(it) } ?: fallback
+
+    /** Only what names are made of, in any script, and emoji. Signs that could end a sentence or open a tag are left out. */
+    private fun clean(raw: String?): String {
         val kept = StringBuilder()
+        var count = 0
+        var named = false
         var i = 0
-        val text = raw.orEmpty()
-        while (i < text.length) {
+        val text = raw.orEmpty().trim()
+        while (i < text.length && count < MAX_NICKNAME) {
             val cp = text.codePointAt(i)
             i += Character.charCount(cp)
+            val type = Character.getType(cp).toByte()
             when {
-                Character.isLetterOrDigit(cp) || cp in NICKNAME_MARKS -> kept.appendCodePoint(cp)
-                Character.getType(cp).toByte() in COMBINING -> kept.appendCodePoint(cp)
-                Character.isWhitespace(cp) -> kept.append(' ')
+                Character.isWhitespace(cp) || Character.isSpaceChar(cp) -> if (kept.isNotEmpty() && kept.last() != ' ') { kept.append(' '); count++ }
+                Character.isLetterOrDigit(cp) || type == Character.OTHER_SYMBOL -> { kept.appendCodePoint(cp); count++; named = true }
+                cp in NICKNAME_MARKS || cp in EMOJI_PARTS || type in COMBINING -> { kept.appendCodePoint(cp); count++ }
             }
         }
-        val collapsed = kept.toString().replace(Regex(" +"), " ").trim()
-        val clipped = if (collapsed.codePointCount(0, collapsed.length) <= MAX_NICKNAME) collapsed
-        else collapsed.substring(0, collapsed.offsetByCodePoints(0, MAX_NICKNAME)).trim()
-        return clipped.ifEmpty { DEFAULT_NICKNAME }
+        return if (named) kept.toString().trim().trim(ZERO_WIDTH_JOINER) else ""
     }
 
     
-    fun nicknameAccepted(raw: String): Boolean = raw.isBlank() || nickname(raw) == raw.trim().replace(Regex("\\s+"), " ")
+    fun nicknameAccepted(raw: String): Boolean = raw.isBlank() || clean(raw).let { it == raw.trim().replace(SPACES, " ") && !imitates(it) }
 
-    private val NICKNAME_MARKS = setOf('-'.code, '·'.code, '・'.code, 0x200C)
+    /** Whether a name would make the assistant look like the phone itself: "Android needs you" on the lock screen has to be Android. */
+    fun imitates(raw: String): Boolean {
+        val plain = Normalizer.normalize(raw, Normalizer.Form.NFKD).lowercase(Locale.ROOT).map { LOOKALIKES[it] ?: it }.joinToString("")
+        val words = plain.split(Regex("[^\\p{L}\\p{N}]+")).filter(String::isNotEmpty)
+        val joined = words.joinToString("")
+        return joined in SYSTEM_NAMES || SYSTEM_STARTS.any(joined::startsWith) || words.any(SYSTEM_STARTS::contains)
+    }
+
+    private val SPACES = Regex("\\s+")
+    private const val ZERO_WIDTH_JOINER = '\u200D'
+    private val NICKNAME_MARKS = setOf('-'.code, '·'.code, '・'.code, '\''.code, '’'.code, 0x200C)
+    private val EMOJI_PARTS = setOf(ZERO_WIDTH_JOINER.code, 0xFE0F) + (0x1F3FB..0x1F3FF)
     private val COMBINING = setOf(Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK)
+    private val SYSTEM_STARTS = setOf("android", "google")
+    private val SYSTEM_NAMES = setOf("system", "systemui", "systemupdate", "settings", "playstore", "playprotect", "playservices", "security", "admin", "administrator")
+
+    /** Greek and Cyrillic letters that look like Latin ones. */
+    private val LOOKALIKES = "аеорсухіјѕԁαοрε".zip("aeopcyxijsdaope").toMap()
+
 
     
     internal fun styleLines(style: PersonaStyle): String =

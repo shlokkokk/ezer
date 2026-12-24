@@ -24,20 +24,30 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.contracts.Onboarding
 import com.shlok.ezer.contracts.OnboardingStep
+import com.shlok.ezer.core.prompt.PersonaPrompt
+import com.shlok.ezer.settings.PersonaStore
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.setup
 import com.shlok.ezer.ui.components.EzerButton
+import com.shlok.ezer.ui.components.GroupCard
+import com.shlok.ezer.ui.components.InputRow
 import com.shlok.ezer.ui.components.PageBackground
 import com.shlok.ezer.ui.components.ProgressDots
 import com.shlok.ezer.ui.components.rememberEzerLogoPainter
@@ -62,6 +72,7 @@ fun WelcomeScreen(onStart: () -> Unit) {
                     Image(rememberEzerLogoPainter(), null, Modifier.size(56.dp).clip(RoundedCornerShape(EzerRadius.Bubble)), contentScale = ContentScale.Crop)
                     Text(S.setup.welcomeTitle, Modifier.padding(top = 18.dp), style = EzerType.LargeTitle, color = c.ink)
                     Text(S.setup.welcomeLead, Modifier.padding(top = 6.dp), style = EzerType.Value, color = c.ink2)
+                    (LocalContext.current.applicationContext as? PersonaStore.Owner)?.personas?.let { AssistantName(it) }
                 }
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     WelcomeCopy.EXAMPLES.forEachIndexed { i, example -> Asked(example, i) }
@@ -77,6 +88,22 @@ fun WelcomeScreen(onStart: () -> Unit) {
                 EzerButton(S.setup.welcomeStart, onStart, Modifier.fillMaxWidth().testTag("welcome-start"))
             }
         }
+    }
+}
+
+/** The title above greets with the name while it is typed. A name that cannot be used is not taken. */
+@Composable
+private fun AssistantName(store: PersonaStore) {
+    var name by rememberSaveable { mutableStateOf(store.assistant.value.takeIf { it != PersonaPrompt.DEFAULT_NICKNAME }.orEmpty()) }
+    val fine = PersonaPrompt.nicknameAccepted(name)
+    GroupCard(
+        Modifier.padding(top = 18.dp), note = if (fine) S.setup.welcomeNameNote else S.setup.welcomeNameWrong(most = PersonaPrompt.MAX_NICKNAME),
+        noteColor = if (fine) Color.Unspecified else EzerTheme.colors.bad,
+    ) {
+        InputRow(
+            S.setup.welcomeName, name, { name = it.replace('\n', ' '); if (PersonaPrompt.nicknameAccepted(name)) store.call(name) },
+            placeholder = PersonaPrompt.DEFAULT_NICKNAME, first = true, modifier = Modifier.testTag("welcome-name"),
+        )
     }
 }
 

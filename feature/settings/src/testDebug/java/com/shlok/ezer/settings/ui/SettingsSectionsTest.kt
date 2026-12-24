@@ -108,7 +108,7 @@ class SettingsSectionsTest {
     @Test fun assistantRowsOpenTheirPages() {
         show { Assistant() }
         tapAll(
-            "Personality" to "personas", "Memory" to "memory", "Skills" to "skills", "Saved tasks" to "Recommendations",
+            "Name and personality" to "personas", "Memory" to "memory", "Skills" to "skills", "Saved tasks" to "Recommendations",
             "Read notifications" to "Proactive",
         )
     }
