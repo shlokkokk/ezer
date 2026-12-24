@@ -138,6 +138,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
         wantsAssist = showFlags and SHOW_WITH_ASSIST != 0
         wantsScreenshot = showFlags and SHOW_WITH_SCREENSHOT != 0
         ui.reset(collecting = wantsAssist || wantsScreenshot)
+        sending?.cancel()
         woken = args?.getBoolean(EXTRA_LISTEN) == true
         // The phrase may have been heard by mistake: then the screen is only sent after a tap.
         ui.attach = !woken
@@ -226,6 +227,10 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
     private fun keep() {
         if (sending?.isActive == true) ui.note = null
         sending?.cancel()
+        if (!woken) return
+        woken = false
+        // Still talking: the words land in the field like after a tap on the microphone.
+        tapMode = true
     }
 
     private fun micTap() {
@@ -258,7 +263,7 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
                 if (tapped || drop == TalkDrop.Edit) ui.draft = text else if (woken) sendSoon(text) else send(text)
             }
             is HoldToTalk.State.Problem -> when (val why = state.why) {
-                null -> note(VoiceCopy.NO_MATCH, opensEzer = false)
+                null -> { note(VoiceCopy.NO_MATCH, opensEzer = false); if (woken) closeSoon() }
                 SpeechFailure.NoPermission -> note(S.design.capsuleVoiceNeedMic, opensEzer = true)
                 is SpeechFailure.ServiceNoPermission -> note(S.design.capsuleVoiceServiceNeedMic, opensEzer = true)
                 is SpeechFailure.Unavailable -> note(S.design.capsuleVoiceNotReady, opensEzer = true)
@@ -277,6 +282,14 @@ class AssistantSession(context: Context) : VoiceInteractionSession(context) {
             delay(READ_MS)
             ui.note = null
             if (ui.draft == text && !talk.active) send(null)
+        }
+    }
+
+    /** Nobody said anything after the phrase, so it was a mistake: the panel does not stay over what the user is doing. */
+    private fun closeSoon() {
+        sending = scope.launch {
+            delay(READ_MS)
+            if (ui.draft.isBlank() && !talk.active) hide()
         }
     }
 
