@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -104,11 +105,12 @@ internal fun WakeContent(choice: WakeWhen, phrase: String, own: Boolean, state: 
             style = EzerType.Heading, color = c.ink,
         )
         Text(S.voice.wakeAbout, Modifier.padding(horizontal = EzerTheme.rowInset).padding(bottom = 8.dp), style = EzerType.Caption, color = c.ink3)
-        EzerTextField(
-            text, { new -> text = new.take(WakePhrase.MAX_LENGTH + 1); if (WakePhrase.usable(text)) onPhrase(text) },
-            Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset).testTag("wake-text"),
-            label = { Text(S.voice.wakeField) }, singleLine = true,
-        )
+        Box(Modifier.padding(horizontal = EzerTheme.rowInset)) {
+            EzerTextField(
+                text, { new -> text = new.take(WakePhrase.MAX_LENGTH + 1); if (WakePhrase.usable(text)) onPhrase(text) },
+                Modifier.fillMaxWidth().testTag("wake-text"), label = { Text(S.voice.wakeField) }, singleLine = true,
+            )
+        }
         Text(
             WakeCopy.quality(quality),
             Modifier.padding(horizontal = EzerTheme.rowInset, vertical = 6.dp).semantics { liveRegion = LiveRegionMode.Polite },

@@ -51,7 +51,7 @@ wake_when_charging:
 wake_when_always:
   text: "Always, uses more battery"
 wake_privacy:
-  text: "The phone listens by itself: nothing is saved or sent before it hears the phrase. Android shows the microphone dot the whole time. It pauses while the phone is locked, during calls and recordings, and while {assistant} is speaking."
+  text: "The phone listens by itself: no sound is saved, and nothing is sent before it hears the phrase. Android shows the microphone dot the whole time. It pauses while the phone is locked, during calls and recordings, and while {assistant} is speaking."
 wake_say:
   text: "Say “{phrase}”"
   args: { phrase: text }
