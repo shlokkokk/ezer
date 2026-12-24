@@ -1,5 +1,5 @@
 package com.shlok.ezer.calls.ui
-import com.shlok.ezer.ui.rememberPageStates
+import com.shlok.ezer.ui.components.rememberPageStates
 import com.shlok.ezer.strings.APP_NAME
 import com.shlok.ezer.voice.*
 
@@ -36,7 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.calls.*
-import com.shlok.ezer.ui.NavSlide
+import com.shlok.ezer.ui.components.NavSlide
 import com.shlok.ezer.ui.components.*
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes

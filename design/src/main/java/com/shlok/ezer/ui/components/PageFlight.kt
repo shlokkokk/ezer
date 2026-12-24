@@ -1,4 +1,4 @@
-package com.shlok.ezer.ui
+package com.shlok.ezer.ui.components
 
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.Animatable
