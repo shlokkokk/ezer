@@ -815,7 +815,19 @@ phone_ops_ready:
 phone_hero_title:
   text: "Let Ezer use the apps on your phone"
 phone_hero_lead:
-  text: "Turn on accessibility and Ezer does the rest"
+  text: "Accessibility lets Ezer see the screen and tap for you while it works on a task. You can turn it off at any time. Once it is on, Ezer does the rest of the setup."
+phone_chat_only:
+  text: "Only chat for now"
+phone_blocked_title:
+  text: "Android says “Restricted setting”?"
+phone_blocked_step1:
+  text: "Open the app info of Ezer with the button below."
+phone_blocked_step2:
+  text: "Tap the three dots at the top right, then “Allow restricted settings”."
+phone_blocked_step3:
+  text: "Come back here and turn on accessibility again."
+phone_blocked_action:
+  text: "Open app info"
 phone_hero_action:
   text: "Turn on accessibility"
 phone_ready_title:

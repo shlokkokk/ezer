@@ -316,6 +316,7 @@ internal fun EzerRoot(
         modelSetupDone = onboardingState.modelSetupDone(),
         phoneNeeded = status.builtinShell != BuiltinShellStatus.Running && status.sdkInt >= Prerequisites.MIN_SDK,
         phoneGuideSeen = phoneSetup.guideSeen(),
+        welcomeSeen = onboardingState.welcomeSeen(),
     )
     fun goOnboarding(step: OnboardingStep?) {
         onboarding = step
@@ -354,7 +355,10 @@ internal fun EzerRoot(
             phoneSetup.markGuideSeen()
             if (onboarding == OnboardingStep.Phone) goOnboarding(null) else nav.back()
         }
-        AppRoute.Welcome -> WelcomeScreen { goOnboarding(OnboardingStep.Model) }
+        AppRoute.Welcome -> WelcomeScreen {
+            onboardingState.markWelcomeSeen()
+            goOnboarding(OnboardingStep.Model)
+        }
         AppRoute.ModelSetup -> {
             val inOnboarding = onboarding == OnboardingStep.Model
             ModelSetupScreen(

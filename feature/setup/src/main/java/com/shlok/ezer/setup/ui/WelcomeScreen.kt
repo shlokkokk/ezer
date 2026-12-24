@@ -1,7 +1,10 @@
 package com.shlok.ezer.setup.ui
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -13,100 +16,118 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import com.shlok.ezer.ui.components.rememberEzerLogoPainter
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shlok.ezer.contracts.Onboarding
 import com.shlok.ezer.contracts.OnboardingStep
-import com.shlok.ezer.ui.components.GroupCard
-import com.shlok.ezer.ui.components.Hairline
-import com.shlok.ezer.ui.components.IconTile
+import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.setup
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.PageBackground
 import com.shlok.ezer.ui.components.ProgressDots
+import com.shlok.ezer.ui.components.rememberEzerLogoPainter
 import com.shlok.ezer.ui.theme.EzerIcons
+import com.shlok.ezer.ui.theme.EzerMotion
+import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.ui.theme.EzerRadius
-import com.shlok.ezer.strings.S
-import com.shlok.ezer.strings.setup
+import kotlinx.coroutines.delay
 
+/** The first page: what can be asked, shown the way it is asked, and what is still to do before the first chat. */
 @Composable
 fun WelcomeScreen(onStart: () -> Unit) {
     val c = EzerTheme.colors
     PageBackground {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars)) {
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = EzerTheme.rowInset)) {
-                Column(Modifier.fillMaxWidth().padding(top = 40.dp, start = 8.dp, end = 8.dp, bottom = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Image(
-                        rememberEzerLogoPainter(), null,
-                        Modifier.size(76.dp).shadow(14.dp, LogoShape, clip = false).clip(LogoShape),
-                        contentScale = ContentScale.Crop,
-                    )
-                    Text(WelcomeCopy.TITLE, Modifier.padding(top = 20.dp), style = EzerType.LargeTitle, color = c.ink, textAlign = TextAlign.Center)
-                    Text(
-                        WelcomeCopy.LEAD, Modifier.padding(top = 8.dp),
-                        style = EzerType.Value, color = c.ink2, textAlign = TextAlign.Center,
-                    )
+            Column(
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(top = 32.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(28.dp),
+            ) {
+                Column {
+                    Image(rememberEzerLogoPainter(), null, Modifier.size(56.dp).clip(RoundedCornerShape(EzerRadius.Bubble)), contentScale = ContentScale.Crop)
+                    Text(S.setup.welcomeTitle, Modifier.padding(top = 18.dp), style = EzerType.LargeTitle, color = c.ink)
+                    Text(S.setup.welcomeLead, Modifier.padding(top = 6.dp), style = EzerType.Value, color = c.ink2)
                 }
-                GroupCard(Modifier.padding(top = 28.dp)) {
-                    WelcomeCopy.FEATURES.forEachIndexed { i, f -> Feature(f.icon, f.title, f.body, first = i == 0) }
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    WelcomeCopy.EXAMPLES.forEachIndexed { i, example -> Asked(example, i) }
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(S.setup.welcomeNext, style = EzerType.BodyStrong, color = c.ink)
+                    Step(1, S.setup.welcomeStepModel, S.setup.welcomeStepModelBody)
+                    Step(2, S.setup.welcomeStepPhone, S.setup.welcomeStepPhoneBody)
                 }
             }
             Column(Modifier.fillMaxWidth().padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 8.dp, bottom = 12.dp)) {
-                ProgressDots(Onboarding.DOTS, Onboarding.dot(OnboardingStep.Welcome), Modifier.padding(top = 4.dp))
-                Text(
-                    WelcomeCopy.NOTE, Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 12.dp, start = 16.dp, end = 16.dp),
-                    style = EzerType.Hint, color = c.ink3, textAlign = TextAlign.Center,
-                )
-                EzerButton(WelcomeCopy.START, onStart, Modifier.fillMaxWidth().testTag("welcome-start"))
+                ProgressDots(Onboarding.DOTS, Onboarding.dot(OnboardingStep.Welcome), Modifier.padding(bottom = 14.dp))
+                EzerButton(S.setup.welcomeStart, onStart, Modifier.fillMaxWidth().testTag("welcome-start"))
             }
+        }
+    }
+}
+
+/** A request as it looks in the chat, and below it how Ezer does it. They come in one after the other. */
+@Composable
+private fun Asked(example: WelcomeCopy.Example, index: Int) {
+    val c = EzerTheme.colors
+    val still = EzerTheme.reduceMotion
+    val shown = remember { Animatable(if (still) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        delay(120L * index)
+        shown.animateTo(1f, EzerMotion.expressive(still))
+    }
+    Column(
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.graphicsLayer {
+            alpha = shown.value.coerceIn(0f, 1f)
+            translationY = (1f - shown.value) * 18.dp.toPx()
+        },
+        horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(
+            example.request,
+            Modifier.padding(start = 32.dp).background(c.userBubble, RoundedCornerShape(EzerRadius.Bubble)).padding(horizontal = 16.dp, vertical = 10.dp),
+            style = EzerType.Body, color = c.ink,
+        )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(EzerIcons.Check, null, Modifier.size(16.dp), tint = c.ok)
+            Text(example.how, style = EzerType.Caption, color = c.ink3)
         }
     }
 }
 
 @Composable
-private fun Feature(icon: ImageVector, title: String, body: String, first: Boolean) {
+private fun Step(number: Int, title: String, body: String) {
     val c = EzerTheme.colors
-    Column {
-        if (!first) Hairline(start = 0.dp)
-        Row(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 13.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            IconTile(icon)
-            Column(Modifier.weight(1f)) {
-                Text(title, style = EzerType.Value.copy(fontWeight = FontWeight.SemiBold), color = c.ink)
-                Text(body, Modifier.padding(top = 2.dp), style = EzerType.Caption, color = c.ink2)
-            }
+    Row(Modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.size(24.dp).background(c.accentSoft, CircleShape), contentAlignment = Alignment.Center) {
+            Text("$number", style = EzerType.Label, color = c.accent)
+        }
+        Column(Modifier.weight(1f)) {
+            Text(title, style = EzerType.Body, color = c.ink)
+            Text(body, style = EzerType.Caption, color = c.ink3)
         }
     }
 }
 
-private val LogoShape = RoundedCornerShape(EzerRadius.Bubble)
+internal object WelcomeCopy {
+    class Example(val request: String, val how: String)
 
-object WelcomeCopy {
-    val TITLE: String get() = S.setup.welcomeTitle
-    val LEAD: String get() = S.setup.welcomeLead
-    val NOTE: String get() = S.setup.welcomeNote
-    val START: String get() = S.setup.welcomeStart
-
-    data class Item(val icon: ImageVector, val title: String, val body: String)
-
-    val FEATURES get() = listOf(
-        Item(EzerIcons.Apps, S.setup.welcomeApps, S.setup.welcomeAppsBody),
-        Item(EzerIcons.Globe, S.setup.welcomeWeb, S.setup.welcomeWebBody),
-        Item(EzerIcons.Doc, S.setup.welcomeFiles, S.setup.welcomeFilesBody),
-        Item(EzerIcons.Clock, S.setup.welcomeSchedule, S.setup.welcomeScheduleBody),
+    val EXAMPLES get() = listOf(
+        Example(S.setup.welcomeAskApp, S.setup.welcomeAskAppHow),
+        Example(S.setup.welcomeAskFile, S.setup.welcomeAskFileHow),
+        Example(S.setup.welcomeAskPlan, S.setup.welcomeAskPlanHow),
     )
 }

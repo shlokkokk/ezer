@@ -42,7 +42,7 @@ import com.shlok.ezer.strings.settings
 internal fun ProvidersSection(ui: ModelSetupUi, actions: ModelSetupActions) {
     val c = EzerTheme.colors
     if (ui.providers.isEmpty()) {
-        actions.directory?.let { VendorDirectoryContent(AddedVendors(ui.providers, null, null), VendorFilter.All, it) }
+        actions.directory?.let { VendorDirectoryContent(AddedVendors(ui.providers, null, null), VendorFilter.Chat, it) }
         return
     }
     GroupCard {

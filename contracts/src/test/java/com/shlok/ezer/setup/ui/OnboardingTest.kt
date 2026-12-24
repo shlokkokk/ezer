@@ -18,6 +18,12 @@ class OnboardingTest {
         assertNull(Onboarding.next(OnboardingStep.Phone, i))
     }
 
+    @Test fun aRestartGoesOnAtTheStepItWasClosedIn() {
+        assertEquals(OnboardingStep.Model, Onboarding.start(inputs().copy(welcomeSeen = true)))
+        assertEquals(OnboardingStep.Phone, Onboarding.start(inputs(modelDone = true).copy(welcomeSeen = true)))
+        assertNull(Onboarding.start(inputs(modelDone = true, phoneSeen = true).copy(welcomeSeen = true)))
+    }
+
     @Test fun configuredModelSkipsFirstTwoSteps() {
         assertEquals(OnboardingStep.Phone, Onboarding.start(inputs(hasMain = true)))
         assertNull(Onboarding.start(inputs(hasMain = true, phoneSeen = true)))

@@ -137,6 +137,10 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
         mutableStateOf(status.accessibility != AccessibilityState.On)
     }
     var accessibilityFirst by rememberSaveable { mutableStateOf(false) }
+    // Android 13 and later refuse accessibility for an app from outside a store, and only that refusal adds the way out to
+    // the app info page. So the steps for it are of use only after the user has been there once and come back without it.
+    var askedAccessibility by rememberSaveable { mutableStateOf(false) }
+    var triedAccessibility by rememberSaveable { mutableStateOf(false) }
     var assistFailed by rememberSaveable { mutableStateOf(false) }
     var manualChosen by rememberSaveable { mutableStateOf(false) }
     var assisting by remember { mutableStateOf(false) }
@@ -166,9 +170,13 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
         (view.current == SetupStep.PairingCode || (view.current == SetupStep.WirelessDebugging &&
             PhoneSetupFlow.effectiveStatus(shell, repairing) == BuiltinShellStatus.NotPaired))
 
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { navigation?.cancel() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        navigation?.cancel()
+        triedAccessibility = askedAccessibility
+    }
 
     fun openAccessibility() {
+        askedAccessibility = true
         if (!accessibilityFirst) {
             onFix(Fix.OpenAccessibility)
             return
@@ -336,6 +344,7 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
         onSkipAccessibility = { accessibilityConfirmationPending = false; accessibilitySkipped = true; revisit = null },
         onRevisit = { step -> revisit = step },
         onboarding = onboarding,
+        accessibilityBlocked = triedAccessibility && view.showAppInfo && status.accessibility == AccessibilityState.Off,
         onDiagnostics = { diagnosticsOpen = true },
         scanning = scanning,
         onConnectPort = { port ->
@@ -426,6 +435,8 @@ fun PhoneSetupContent(
     assistDeveloperOptions: Boolean = false,
     onManualDeveloperOptions: () -> Unit = {},
     assistFailed: Boolean = false,
+    /** Android did not let the user turn accessibility on. */
+    accessibilityBlocked: Boolean = false,
 ) {
     val canRevisit = view.phase == SetupPhase.Guide || view.phase == SetupPhase.Failed
     fun revisitable(step: SetupStep) = canRevisit && step != view.current && step in PhoneSetupFlow.REVISITABLE &&
@@ -471,6 +482,7 @@ fun PhoneSetupContent(
                 }
                 shown == SetupScreen.Start -> Centered(Modifier.weight(1f)) {
                     Hero({ ArtTile(EzerIcons.Phone, dark = false) }, S.settings.phoneHeroTitle, S.settings.phoneHeroLead, Modifier.testTag("setup-start"))
+                    if (accessibilityBlocked) BlockedCard(Modifier.padding(horizontal = 24.dp).padding(top = 20.dp))
                 }
                 shown == SetupScreen.Ready -> Centered(Modifier.weight(1f)) {
                     Hero(
@@ -505,6 +517,7 @@ fun PhoneSetupContent(
                                 step, index + 1, mark, expanded = step == view.current || connecting, first = index == 0, value = value,
                                 onClick = if (revisitable(step)) ({ onRevisit(step) }) else null,
                             ) {
+                                if (step == SetupStep.Accessibility && step == view.current && accessibilityBlocked) BlockedCard(Modifier.padding(top = 10.dp))
                                 if (step == view.current) CurrentStepBody(
                                     step, view, onStepAction, onFailureFix, onAllowNotifications, onOpenPairingChannel, headsUpLowered, onOpenHeadsUp,
                                     onConfirmStep, onSubmit, onAppInfo, onSkipAccessibility, onRevisit, onDiagnostics, onConnectPort,
@@ -523,7 +536,7 @@ fun PhoneSetupContent(
             Column(Modifier.fillMaxWidth().padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, top = 8.dp, bottom = 12.dp)) {
                 if (onboarding) ProgressDots(Onboarding.DOTS, Onboarding.dot(OnboardingStep.Phone), Modifier.padding(bottom = 14.dp))
                 val later = @Composable {
-                    EzerButton(PhoneSetupCopy.LATER, onClose, Modifier.fillMaxWidth().testTag("setup-later"), kind = ButtonKind.Text, size = ButtonSize.Medium)
+                    EzerButton(if (onboarding) S.settings.phoneChatOnly else PhoneSetupCopy.LATER, onClose, Modifier.fillMaxWidth().testTag("setup-later"), kind = ButtonKind.Text, size = ButtonSize.Medium)
                 }
                 when {
                     view.phase == SetupPhase.Success -> EzerButton(
@@ -532,10 +545,11 @@ fun PhoneSetupContent(
                     )
                     view.phase == SetupPhase.Unavailable -> EzerButton(S.design.okGotIt, onClose, Modifier.fillMaxWidth().testTag("setup-got-it"))
                     shown == SetupScreen.Start -> {
-                        EzerButton(S.settings.phoneHeroAction, { onStepAction(SetupStep.Accessibility) }, Modifier.fillMaxWidth().testTag("setup-action"))
-                        if (view.showAppInfo) EzerButton(
-                            PhoneSetupCopy.APP_INFO, onAppInfo, Modifier.padding(top = 10.dp).fillMaxWidth().testTag("setup-app-info"), kind = ButtonKind.Tonal,
-                        )
+                        val turnOn = { onStepAction(SetupStep.Accessibility) }
+                        if (accessibilityBlocked) {
+                            EzerButton(S.settings.phoneBlockedAction, onAppInfo, Modifier.fillMaxWidth().testTag("setup-app-info"))
+                            EzerButton(S.settings.phoneHeroAction, turnOn, Modifier.padding(top = 10.dp).fillMaxWidth().testTag("setup-action"), kind = ButtonKind.Tonal)
+                        } else EzerButton(S.settings.phoneHeroAction, turnOn, Modifier.fillMaxWidth().testTag("setup-action"))
                         later()
                     }
                     shown == SetupScreen.Ready -> {
@@ -950,19 +964,6 @@ private fun Trouble(lines: List<String>) {
     )
     if (!open) return
     lines.forEach { Text("· $it", Modifier.padding(top = 2.dp), style = EzerType.Hint, color = c.ink2) }
-}
-
-@Composable
-private fun NotifyGuide() {
-    val c = EzerTheme.colors
-    Column(Modifier.padding(top = 6.dp).testTag("setup-pairing-guide"), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        PhoneSetupCopy.NOTIFY_GUIDE.forEachIndexed { i, line ->
-            Row {
-                Text("${i + 1}.", Modifier.width(18.dp), style = EzerType.Caption, color = c.ink3)
-                Text(line, Modifier.weight(1f), style = EzerType.Caption, color = c.ink2)
-            }
-        }
-    }
 }
 
 @Composable

@@ -53,7 +53,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import com.shlok.ezer.settings.ui.UsageCopy
-import com.shlok.ezer.setup.ui.WelcomeCopy
+import com.shlok.ezer.strings.setup
 import com.shlok.ezer.setup.ui.WelcomeScreen
 import com.shlok.ezer.ui.awaitOne
 import com.shlok.ezer.voice.ui.VoiceModelContent
@@ -96,7 +96,7 @@ class ModelSetupScreenTest {
 
     @Test fun welcomeStarts() {
         compose.setContent { EzerTheme { WelcomeScreen { calls += "start" } } }
-        compose.onNodeWithText(WelcomeCopy.TITLE).assertIsDisplayed()
+        compose.onNodeWithText(S.setup.welcomeTitle).assertIsDisplayed()
         compose.onNodeWithTag("welcome-start").performClick()
         assertEquals(listOf("start"), calls)
     }
