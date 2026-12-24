@@ -7,7 +7,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.calls.R as CallsR
 import com.shlok.ezer.calls.CallConfig
 import com.shlok.ezer.calls.CallRuntimeState
 import com.shlok.ezer.calls.IncomingCallType
@@ -50,11 +50,11 @@ class CallTypeRulesUiTest {
             }
         }
         fun row(id: Int) = compose.onNodeWithText(compose.activity.getString(id))
-        row(R.string.calls_only_types).performScrollTo().performClick()
-        row(R.string.calls_save).assertIsNotEnabled()
-        row(R.string.calls_type_takeout).performScrollTo().performClick()
-        row(R.string.calls_type_parcel).performScrollTo().performClick()
-        row(R.string.calls_save).performClick()
+        row(CallsR.string.calls_only_types).performScrollTo().performClick()
+        row(CallsR.string.calls_save).assertIsNotEnabled()
+        row(CallsR.string.calls_type_takeout).performScrollTo().performClick()
+        row(CallsR.string.calls_type_parcel).performScrollTo().performClick()
+        row(CallsR.string.calls_save).performClick()
         compose.runOnIdle {
             assertEquals(IncomingScope.TYPES, saved?.incomingScope)
             assertEquals(setOf(IncomingCallType.TAKEOUT, IncomingCallType.PARCEL), saved?.allowedCallTypes)

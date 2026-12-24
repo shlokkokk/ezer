@@ -10,7 +10,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.chat.R as ChatR
 import com.shlok.ezer.task.R as TaskR
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -28,7 +28,7 @@ class OperationScreenPaneTest {
         compose.setContent {
             OperationScreenPane(frame, mode, onConversations = { navigationRequests++ }, onClose = { closeRequests++ })
         }
-        compose.onNodeWithText(context.getString(R.string.screens_waiting)).assertExists()
+        compose.onNodeWithText(context.getString(ChatR.string.screens_waiting)).assertExists()
         compose.onNodeWithTag("operation-screen-frame").assertDoesNotExist()
         compose.runOnIdle {
             frame = Bitmap.createBitmap(120, 240, Bitmap.Config.ARGB_8888)
@@ -36,8 +36,8 @@ class OperationScreenPaneTest {
         }
         compose.onNodeWithTag("operation-screen-frame").assertExists()
         compose.onNodeWithText(context.getString(TaskR.string.screens_needs_you)).assertExists()
-        compose.onNodeWithContentDescription(context.getString(R.string.chat_menu)).performClick()
-        compose.onNodeWithContentDescription(context.getString(R.string.screens_hide_preview)).performClick()
+        compose.onNodeWithContentDescription(context.getString(ChatR.string.chat_menu)).performClick()
+        compose.onNodeWithContentDescription(context.getString(ChatR.string.screens_hide_preview)).performClick()
         compose.runOnIdle {
             assertEquals(1, navigationRequests)
             assertEquals(1, closeRequests)

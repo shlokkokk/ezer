@@ -17,6 +17,7 @@ import androidx.webkit.WebViewCompat
 import com.shlok.ezer.BuildConfig
 import com.shlok.ezer.EzerApp
 import com.shlok.ezer.R
+import com.shlok.ezer.feature.settings.R as SettingsR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.browser.AddressInput
 import com.shlok.ezer.browser.BrowserFavorites
@@ -100,7 +101,7 @@ class AndroidSelfPort(
             SelfResult(ok = true, requested = true, foreground = true)
         } else {
             val ok = post(
-                title = app.getString(R.string.app_name),
+                title = app.getString(DesignR.string.app_name),
                 body = app.getString(R.string.self_screen_notice, screenLabel(screen)),
                 screen = screen,
                 file = null,
@@ -116,7 +117,7 @@ class AndroidSelfPort(
             SelfResult(ok = true, requested = true, foreground = true)
         } else {
             val ok = post(
-                title = app.getString(R.string.app_name),
+                title = app.getString(DesignR.string.app_name),
                 body = app.getString(R.string.self_file_notice),
                 screen = null,
                 file = file,
@@ -164,7 +165,7 @@ class AndroidSelfPort(
             SelfResult(ok = true, requested = true, foreground = true)
         } else {
             val ok = post(
-                title = app.getString(R.string.app_name),
+                title = app.getString(DesignR.string.app_name),
                 body = app.getString(R.string.self_browser_notice, WebUrlPolicy.host(url) ?: url),
                 screen = SelfScreen.Browser,
                 file = null,
@@ -199,7 +200,7 @@ class AndroidSelfPort(
             SelfResult(ok = true, requested = true, foreground = true)
         } else {
             val ok = post(
-                title = app.getString(R.string.app_name),
+                title = app.getString(DesignR.string.app_name),
                 body = app.getString(R.string.self_browser_notice, host),
                 screen = SelfScreen.Browser,
                 file = null,
@@ -283,13 +284,13 @@ class AndroidSelfPort(
     }
 
     private fun screenLabel(screen: SelfScreen): String = when (screen) {
-        SelfScreen.Chat -> app.getString(R.string.app_name)
-        SelfScreen.Settings -> app.getString(R.string.settings_title)
+        SelfScreen.Chat -> app.getString(DesignR.string.app_name)
+        SelfScreen.Settings -> app.getString(DesignR.string.settings_title)
         SelfScreen.Memory -> app.getString(DesignR.string.memory_memory)
-        SelfScreen.Plans -> app.getString(R.string.drawer_plans)
+        SelfScreen.Plans -> app.getString(DesignR.string.drawer_plans)
         SelfScreen.Browser -> app.getString(DesignR.string.drawer_browser)
-        SelfScreen.Models -> app.getString(R.string.settings_model)
-        SelfScreen.Usage -> app.getString(R.string.usage_title)
+        SelfScreen.Models -> app.getString(SettingsR.string.settings_model)
+        SelfScreen.Usage -> app.getString(SettingsR.string.usage_title)
         SelfScreen.About -> app.getString(DesignR.string.settings_about)
     }
 

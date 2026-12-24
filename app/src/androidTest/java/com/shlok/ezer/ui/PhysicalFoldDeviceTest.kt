@@ -17,7 +17,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
 import com.shlok.ezer.EzerApp
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.chat.R as ChatR
 import com.shlok.ezer.cap.phone.a11y.DeviceSupport
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -104,7 +104,7 @@ class PhysicalFoldDeviceTest {
         waitPhysical("CLOSED")
         assertDraft()
         compose.onNodeWithTag("permanent-navigation").assertDoesNotExist()
-        compose.onNodeWithContentDescription(context.getString(R.string.chat_menu)).assertIsDisplayed()
+        compose.onNodeWithContentDescription(context.getString(ChatR.string.chat_menu)).assertIsDisplayed()
         record("closed")
 
         waitPhysical("HALF_OPENED")
@@ -135,7 +135,7 @@ class PhysicalFoldDeviceTest {
             assertTrue("Sidebar $side crosses hinge $b", avoidsHinge(side))
             assertTrue("Chat $detail crosses hinge $b", avoidsHinge(detail))
         } else {
-            val menu = compose.onNodeWithContentDescription(context.getString(R.string.chat_menu)).fetchSemanticsNode().boundsInWindow
+            val menu = compose.onNodeWithContentDescription(context.getString(ChatR.string.chat_menu)).fetchSemanticsNode().boundsInWindow
             assertTrue("Chat header $menu crosses hinge $b", avoidsHinge(menu))
             assertTrue("Header and composer must stay in the same intact pane", if (vertical)
                 (menu.right <= b.left) == (composer.right <= b.left) else (menu.bottom <= b.top) == (composer.bottom <= b.top))

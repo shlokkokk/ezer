@@ -12,4 +12,8 @@
     <string name="sandbox_usage_clear_all_body">Files in every chat’s workspace will be deleted: attachments, shared screens and files tasks wrote. Chats stay. Chats with a running task are skipped.</string>
 
     <string name="mcp_servers_title">MCP servers</string>
+
+    <string name="capsule_settings_title">Floating capsule</string>
+    <string name="capsule_idle_opacity">Idle opacity</string>
+    <string name="capsule_card_size">Card size</string>
 </resources>

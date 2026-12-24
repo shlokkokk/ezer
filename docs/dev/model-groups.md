@@ -95,7 +95,7 @@ Members in cooldown are not selected. When no member is available `ModelError.Gr
 - `core/src/main/kotlin/com/shlok/ezer/core/agent/ModelPool.kt`: `ModelPool`, `SingleMemberPool`, `GroupPool`, health and stickiness, `FailoverPolicy`.
 - `core/src/main/kotlin/com/shlok/ezer/core/agent/ModelCaller.kt`: routing by member, trying members in turn, preparing history when switching.
 - `data/src/main/java/com/shlok/ezer/settings/ProviderStore.kt`: group storage, `RoleChoice.Group`, building pools in `modelFor`, prune.
-- `app/src/main/java/com/shlok/ezer/settings/ui/models/ModelGroupScreen.kt`: group list and editing.
+- `feature/settings/src/main/java/com/shlok/ezer/settings/ui/models/ModelGroupScreen.kt`: group list and editing.
 
 ## Later (v2/v3)
 

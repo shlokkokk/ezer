@@ -12,4 +12,19 @@
     <string name="chat_audio_stop">Stop</string>
 
     <string name="drawer_browser">Browser</string>
+
+    <string name="recommendations_title">Saved tasks</string>
+    <string name="recommendations_empty">No saved tasks</string>
+    <string name="drawer_running">Running</string>
+    <string name="drawer_plans">Scheduled tasks</string>
+    <string name="step_number">Step %1$d</string>
+    <string name="task_fields_too_many">Use at most %1$d different fields.</string>
+
+    <string name="chat_empty_prompt">What should Ezer do?</string>
+    <string name="chat_placeholder_busy">Add or change details…</string>
+    <string name="chat_new">New chat</string>
+    <string name="settings_title">Settings</string>
+    <string name="follow_up_count">Queued · %1$d</string>
+
+    <string name="drawer_selected_count">%1$d selected</string>
 </resources>

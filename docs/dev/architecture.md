@@ -6,7 +6,7 @@ Path abbreviations: `core/…` = `core/src/main/kotlin/com/shlok/ezer/core/`, `a
 
 ## 1. Modules and layers
 
-The repository has nineteen Gradle modules:
+The repository has twenty-five Gradle modules:
 
 - `:core`: pure Kotlin (JVM), with no Android dependency. The main loop, tools, platform-independent parts of capabilities, context, verification, memory, knowledge, triggers and run records live here, and can run on a computer with unit tests and fake models. Prompts and built-in knowledge and skills are its resources (`core/src/main/resources/`).
 - `:platform`: small Android helpers every feature may use: logs and crash records (`diag/`), UI language and text (`i18n/`), downloads (`download/`), and helpers for contexts, links and file viewing (`platform/`). It depends only on `:core`. Texts these packages need live in its own `res/values/`; code in another module imports its `R` class under the name PlatformR.
@@ -14,8 +14,8 @@ The repository has nineteen Gradle modules:
 - `:design`: how Ezer looks: colors, type, motion and icons (`ui/theme/`), shared components (`ui/components/`), Markdown and page layout (`ui/`). No settings, storage or navigation; the app hands it the appearance to draw.
 - `:data`: everything that owns files on the phone: chats and projects (`chat/`), settings, model services and keys (`settings/`), run records (`record/`) and app knowledge files (`knowledge/`). No screens. Pages of these packages are still in `:app`.
 - `:device`: everything that touches the phone itself: screen reading and taps, the built-in phone helper, the web engine, the Linux sandbox (`cap/`), accessibility (`a11y/`), device profiles (`device/`), media ports (`media/`) and pocket mode (`pocket/`). It knows no chat, task or page. The native binaries and assets it loads are still in `:app`.
-- `:task`: the task service and everything a running task needs: task center, phone seats, triggers and learning after a run (`task/`), and handing the phone to the user (`takeover/`). It knows no page. The result and playback pages in `task/ui/` are still in `:app`.
-- `:voice`: speech recognition, read aloud, voice models and accounts, and hold to talk (`voice/`). The voice settings pages in `voice/ui/` are still in `:app`.
+- `:task`: the task service and everything a running task needs: task center, phone seats, triggers and learning after a run (`task/`), and handing the phone to the user (`takeover/`). It knows no page.
+- `:voice`: speech recognition, read aloud, voice models and accounts, and hold to talk (`voice/`).
 - `:feature:about`: the About page, app updates and the diagnostics text (`about/`). The app collects the diagnostics values, because they come from every part of it.
 - `:feature:tools`: pages that stand on their own: backup, chat export, plugins, phone check, terminal and the file viewer.
 - `:feature:memory`: memory, personal skills (`memory/`) and Teach Ezer (`teach/`).
@@ -26,17 +26,23 @@ The repository has nineteen Gradle modules:
 - `:feature:proactive`: learning from notifications (`proactive/`).
 - `:feature:setup`: phone control pairing and restoring it after a restart (`setup/`).
 - `:feature:self`: what Ezer may read and open about itself (`self/`).
-- `:app`: the Android host. UI, foreground services, and what is not yet its own module.
+- `:feature:voice`: talking to Ezer: voice calls inside the app (`voicecall/`), the assistant panel (`assistant/`) and the Android assistant services (`assist/`).
+- `:feature:task`: pages for a result, the run timeline, playback and plans (`task/ui/`).
+- `:feature:capsule`: the floating capsule and its cards (`capsule/`).
+- `:feature:calls`: AI phone calls (`calls/`) and the front desk that takes work from calls and chats (`frontdesk/`).
+- `:feature:settings`: settings pages, model setup and the voice settings pages (`settings/ui/`, `voice/ui/`).
+- `:feature:chat`: the chat page, its composer and cards (`chat/ui/`), and file pages (`files/`).
+- `:app`: the Android host. It creates the long-lived objects and connects the modules (`EzerApp`), holds the page stack (`EzerRoot`), and packs the assets and native binaries.
 
 Build rules shared by the modules (SDK levels, Java level, lint, unit test setup, Compose, Hilt) live in `build-logic/`, an included build. A module applies `ezer.android.library`, `ezer.android.feature` or `ezer.jvm.library` and only adds its namespace and dependencies.
 
 There is also an optional standalone Go gateway, `companions/relay/`, for single-user, single-device public remote CLI / MCP. It is not part of the APK; the phone connects to it over outbound WSS. Deployment and phone authentication are in [remote-mcp.md](remote-mcp.md).
 
 ```
- Chat page (app/chat/ui DeskChatOps)   Voice calls (VoiceDeskBridge)
+ Chat page (chat/ui/DeskChatOps.kt)    Voice calls (VoiceDeskBridge)
           └──────────┬──────────┘
           FrontDesk (core/frontdesk, one per chat, managed by DeskRegistry): talks with the user, dispatches, adds, relays answers, cancels
-                     │ DeskTaskPort (app/frontdesk/AppDeskTaskPort.kt)
+                     │ DeskTaskPort (feature/calls/frontdesk/AppDeskTaskPort.kt)
  Other sources  scheduled/condition triggers │ parent task (subtasks) │ computer (CLI / MCP) │ Telegram/Discord/Slack channels
                      │
           TaskService (foreground service, Android host)
@@ -51,7 +57,7 @@ There is also an optional standalone Go gateway, `companions/relay/`, for single
           phone   web   sandbox   calls (AI calls)  other capabilities (see §6)  (mcp client)
 ```
 
-Each item the front desk dispatches opens a child conversation under the original chat and goes into `TaskService`; text typed in a child conversation bypasses the front desk and goes straight to its task. AI calls are dialed by `phone_call_dial` in a task or answered from incoming call standby, and the front desk inside a call (`app/calls/PhoneDesk.kt`) can only consult the owner and does not dispatch work (see §19). Proactive notification learning (§21) does not start tasks directly: notifications worth a reminder are written as a message from Ezer in the chat when the user opens them, and summarized topics and daily summaries are brought into task context by level.
+Each item the front desk dispatches opens a child conversation under the original chat and goes into `TaskService`; text typed in a child conversation bypasses the front desk and goes straight to its task. AI calls are dialed by `phone_call_dial` in a task or answered from incoming call standby, and the front desk inside a call (`feature/calls/calls/PhoneDesk.kt`) can only consult the owner and does not dispatch work (see §19). Proactive notification learning (§21) does not start tasks directly: notifications worth a reminder are written as a message from Ezer in the chat when the user opens them, and summarized topics and daily summaries are brought into task context by level.
 
 Dependency directions between packages in `:core` (checked by `PackageDependencyTest`):
 
@@ -69,7 +75,7 @@ Repository root:
 
 | Directory | Contents |
 |---|---|
-| `app/`, `core/` | The two Gradle modules |
+| `app/`, `feature/`, `task/`, `voice/`, `data/`, `device/`, `design/`, `contracts/`, `platform/`, `core/` | The Gradle modules (see above) |
 | `companions/` | Companion programs published separately to users, not in the APK: `ezer` (computer CLI and agent skill) and `relay` (Go remote gateway) |
 | `plugins/` | Official plugins; `plugins/examples/` are examples for plugin authors |
 | `tools/` | Development-only scripts: translation checks, MCP catalog generation, logo resource generation, sandbox runtime builds, log pulling, offline voice pack publishing |
@@ -102,17 +108,14 @@ Repository root:
 | `workspace/` | Sandbox workspace paths and file reading and writing |
 | `eval/` | Evaluation checks and scoring |
 
-In `:app` (`app/…`) each top-level package is a feature, with its pages in its own `ui/` subpackage (such as `chat/ui/`, `settings/ui/models/`):
+In `:app` (`app/…`), only the shell that puts the modules together:
 
 | Package | Contents |
 |---|---|
-| `chat/` | The chat page connects to the front desk (`chat/ui/DeskChatOps.kt`) |
-| `frontdesk/` | The Android side of the front desk: one front desk per chat (`DeskRegistry`), dispatch port, related memory, fallback notifications (§18) |
-| `task/ui/` | Pages for results, run timeline, playback and plans |
-| `calls/`, `voicecall/` | AI phone calls; in-app voice calls (§19) |
-| `capsule/`, `assistant/` | Floating capsule and fan launcher; the panel summoned when Ezer is the default digital assistant |
-| `settings/` | Settings pages |
-| `files/` | File pages |
+| root | `EzerApp` creates the long-lived objects; the assembly and slot files (`EzerAppAssembly.kt`, `EzerChatSlots.kt`, `EzerSettingsSlots.kt`) connect features that may not know each other |
+| `ui/` | `MainActivity`, `EzerRoot` with the page stack, splash |
+
+Pages of a feature are in its own `ui/` subpackage (such as `chat/ui/`, `settings/ui/models/`).
 
 In `:data` (`data/…`):
 
@@ -122,6 +125,40 @@ In `:data` (`data/…`):
 | `settings/` | Providers and keys, `FeatureFlags`, and the stores behind the settings pages |
 | `record/` | Run record storage and trace export |
 | `knowledge/` | File storage for app knowledge, experience routes and screen maps |
+
+In `:feature:chat` (`feature/chat/…`):
+
+| Package | Contents |
+|---|---|
+| `chat/` | The chat page connects to the front desk (`chat/ui/DeskChatOps.kt`) |
+| `files/` | File pages |
+
+In `:feature:settings` (`feature/settings/…`):
+
+| Package | Contents |
+|---|---|
+| `settings/ui/` | Settings pages and model setup (`settings/ui/models/`) |
+| `voice/ui/` | Speech input, speech model and read aloud settings |
+
+In `:feature:calls` (`feature/calls/…`):
+
+| Package | Contents |
+|---|---|
+| `calls/` | AI phone calls (§19) |
+| `frontdesk/` | The Android side of the front desk: one front desk per chat (`DeskRegistry`), dispatch port, related memory, fallback notifications (§18) |
+
+In `:feature:capsule` (`feature/capsule/…`):
+
+| Package | Contents |
+|---|---|
+| `capsule/` | Floating capsule and fan launcher |
+
+In `:feature:voice` (`feature/voice/…`):
+
+| Package | Contents |
+|---|---|
+| `voicecall/` | In-app voice calls (§19) |
+| `assistant/`, `assist/` | The panel summoned when Ezer is the default digital assistant, and the services Android starts for it |
 
 In `:feature:tools` (`feature/tools/…`):
 
@@ -176,6 +213,12 @@ In `:feature:self` (`feature/self/…`):
 | Package | Contents |
 |---|---|
 | `self/` | Android implementation of self tools |
+
+In `:feature:task` (`feature/task/…`):
+
+| Package | Contents |
+|---|---|
+| `task/ui/` | Pages for results, run timeline, playback and plans |
 
 In `:voice` (`voice/…`):
 
@@ -539,7 +582,7 @@ Routes are only recorded from accomplished runs (`LearnGate`, taken from persist
   Kept web pages hold no CPU lock.
   Turning the screen on only happens through the unlock flow (the built-in helper's wake key), never adding turnScreenOn/showWhenLocked to any UI.
 - **Process killed midway**: reminders are redelivered (deduplicated by ID); tasks not yet registered (only the pre-dispatch handoff record in the ledger) or only queued and never started are not treated as result unknown and do not prompt the user to verify; they are redispatched in the original slot as still queued (the process restart and task service destruction paths are the same, both left by `RunStore.interruptUnfinished`; when dispatch fails it is reported as "could not start", the window recorded Failed and not left in progress); other claimed windows are marked result unknown, explained in the original chat with a notification that "Ezer will not repeat the operation automatically".
-- **Scheduled tasks page** (`app/task/ui/PlansScreen.kt`): no sections, two cards: plans that are on (including running) on top, plans that are off and one-time tasks that finished unsuccessfully below (see `planSection` for the split); flipping a switch changes it in place without moving it. Each entry has three lines: what it does; when (`planRepeatText`: "Daily 08:00", "Every 30 minutes", "Today 19:00 · Once", with the time zone written only if different from the phone's); last result (today and tomorrow written directly; skips are split into "Condition not met yet", "Condition unchanged", "In cooldown", with the checked value shown when recorded). No source labels and no separate "next" line. Tapping an entry raises an action sheet: view chat, run history, run now, edit, duplicate, delete; the top right can create a new one directly.
+- **Scheduled tasks page** (`feature/task/task/ui/PlansScreen.kt`): no sections, two cards: plans that are on (including running) on top, plans that are off and one-time tasks that finished unsuccessfully below (see `planSection` for the split); flipping a switch changes it in place without moving it. Each entry has three lines: what it does; when (`planRepeatText`: "Daily 08:00", "Every 30 minutes", "Today 19:00 · Once", with the time zone written only if different from the phone's); last result (today and tomorrow written directly; skips are split into "Condition not met yet", "Condition unchanged", "In cooldown", with the checked value shown when recorded). No source labels and no separate "next" line. Tapping an entry raises an action sheet: view chat, run history, run now, edit, duplicate, delete; the top right can create a new one directly.
   The editor (`PlanEditorDialog`, with the draft `PlanDraft` as the single source of truth) needs no typing: dates and times use pickers (`PlanTimePicker.kt`; 12/24 hour follows the system setting, the AM/PM wording and position follow the UI language, and the time format is derived from the language's short time format by `PlanTimeFormat.timePattern`), daily/weekly can have several times, and quick times count from the moment they are tapped; a line under the time says when it will run (in how many hours); condition, run window (any time / custom, custom using time pickers in this task's time zone; DeepSeek's off-peak window is no longer offered for new tasks, but previously set ones still show and run), time zone, run only when idle, and allowing direct dialing of one number are under "More options", which opens directly when any of them is in use; the editor has no enable switch, and new and duplicated plans are on. Time zone selection (`PlanTimezonePicker.kt`) shows city names in the UI language, with localized names indexed once in the background and searchable by city, ID or offset ("+8", "GMT+5:30").
   Whether work can happen with the screen off or locked concerns all tasks, so the settings are in the "When the screen is off or locked" group of Settings › Phone control (`ScreenOffSetup.kt`): wake and unlock (one switch shared by all sources, merged into one row with the lock screen credential; when on, the credential state is in the subtitle and tapping the row saves or changes it; `DeviceAccessSection` only draws rows, and the credential editor uses `SecureFlagPolicy.SecureOn`); work on the virtual screen while locked (shared by all sources, on by default; when on, `TaskGate`'s lock screen gate does not block phone steps, and the task only reads and writes on Ezer's hidden virtual screen without waking or physically unlocking); battery and exact alarms are system permissions turned on in Settings › Permissions (`PermissionsScreen`, state read in `SystemPermissions`), and this group only shows a hint row when the battery is restricted or alarms are off, which jumps to that row of the permissions page; below Android 12 phone control is unavailable, but this group still shows.
   The bottom of the scheduled tasks page shows a line "May not run on time with the screen off · N items to handle" only when there are items to handle (exact alarms off, battery restricted, unlock needs a credential or is disabled; the unlock decision matches the branch `RunPhoneStage` actually takes), and tapping it opens Phone control through `SettingsScreen`'s `openPage` / `openFocus` with this group highlighted.
@@ -734,7 +777,7 @@ Routes are only recorded from accomplished runs (`LearnGate`, taken from persist
   Older versions had only model configurations with keys stored by configuration id: on load they are grouped into providers by `ProviderConnection.keyOf` (interface type, address, name), taking the key from any entry in the group, then the per-configuration keys are cleared.
   Older versions' `roles` recorded only explicitly chosen configuration ids: on load the assignment effective at that time is written as `uses` (main takes the first configuration if unset; vision is "Use main model" if unset and the main model can see images, otherwise none; lightweight is "Use main model" if unset), done only once, leaving migrated data alone, so repeating it has no side effects.
   Deleting a provider deletes its configurations and key together, and uses relying on it return to defaults (main becomes unset, vision none, lightweight uses main).
-- **Model setup page** (`app/settings/ui/models/ModelSetupScreen.kt`, state in `ModelSetupViewModel`): "Set up models" during onboarding and Settings › "Models" (`app/settings/ui/models/ModelsScreen.kt` is the same page without guidance) share the page and state, and the user handles only two parts: uses (two cards, main model and vision model, each stating what is chosen: the model name, "Use main model" and which model that is, "None" or not set), "Advanced settings" (lightweight model, reasoning effort and context per use, fallback models, model groups, decision model) and providers (one row each, stating which uses it serves).
+- **Model setup page** (`feature/settings/settings/ui/models/ModelSetupScreen.kt`, state in `ModelSetupViewModel`): "Set up models" during onboarding and Settings › "Models" (`feature/settings/settings/ui/models/ModelsScreen.kt` is the same page without guidance) share the page and state, and the user handles only two parts: uses (two cards, main model and vision model, each stating what is chosen: the model name, "Use main model" and which model that is, "None" or not set), "Advanced settings" (lightweight model, reasoning effort and context per use, fallback models, model groups, decision model) and providers (one row each, stating which uses it serves).
   During onboarding providers come first, the add form is laid out directly on the page when there are none, and the bottom "Next" is only enabled once a main model is chosen; in settings uses come first, there is no bottom button, and changes take effect immediately.
   Adding a provider means picking a preset or custom, entering a key, then "Test and save": it lists models once, and if that works (or the service provides no list) it tries one real call, in the order of `ModelOptions.candidates` (the vendor's own models first: model or display names containing the preset's `ProviderPreset.familyTokens`, such as qwen for Qwen; then those the list says can call tools; within the vendor's own tier, newer versions in the model name first (`ModelVersion` in `settings/ModelOptions.kt`: version numbers like `x-3.1-pro`, `qwen3`, `claude-4-5`, `4o`, not counting parameter counts ending in b / k or context lengths; for the same version, stable first, `latest` aliases next, `preview` / `exp` / `beta` and the like after; within a tier, undated first, then newer dates like `-2025-08-07` or `-0827` first; unreadable versions after readable ones; flash, pro and lite are not ranked against each other, and the same version keeps list order; other vendors' models are not sorted by version, since provider lists often put old models first and old models may be retired); the rest in list order; models the list says cannot call tools, and ones that look like embedding / reranking / speech / image models, are not tried (following the list's `type` and output modalities when stated, `ListedModel.chat`, otherwise words in the model name); if there is no candidate at all it tries the first), giving the model a parameterless tool `get_time` and asking it to call it, with a reply limit of 1024 tokens (enough for one tool call plus thinking for models that think first; given for Messages and generateContent; not for Chat Completions, since vendors accept `max_tokens` and `max_completion_tokens` differently and the wrong one rejects the whole request; nor for Responses, since the ChatGPT plan path does not accept `max_output_tokens`), going the same model-building path as real tasks (`ProviderStore.probe` uses the same `modelFactory`, carrying request headers and a fresh session ID), waiting at most 20 seconds (ChatGPT sign-in does not use this form and is not tested, since sign-in itself already verified it); wrong keys or missing headers the provider requires show up here, with the server's error shown as is and nothing saved.
   `ProviderStore.probe` returns `ProbeResult`: a tool call (`ToolCalled`) passes; only text (`NoToolCall`) means the interface works but this model cannot call tools.
@@ -746,7 +789,7 @@ Routes are only recorded from accomplished runs (`LearnGate`, taken from persist
   Model names that got a reply from the test call are recorded in `Provider.verifiedModels` (saved with the provider; older files lack it, and back then providers without a list were not tested).
   Only when all of this succeeds does `ProviderStore.connect` save the provider and list (updating the existing one with the same interface type, address and name), with the preset name as its name; custom providers can be named in the form (`AddForm.name`, at most `ModelSetupViewModel.MAX_NAME` characters, counted in code points so emoji are never cut in half; empty uses `AddForm.defaultName`: the address host name, or the preset name if the address belongs to a preset, shown as the input hint), and the same address with different names is saved as two providers (for example two keys on the same relay); if listing fails it explains why and saves nothing.
   When the first provider is connected and there is no main model yet, one of its models is chosen automatically.
-  The use selection page (in `app/settings/ui/models/ModelsScreen.kt`) has "Use main model" and "None" at the top for vision and "Use main model" for lightweight, with all models listed below grouped by provider (filterable by name when there are many); tags are for reference only and nothing is filtered or grayed out; under each provider a model name can be entered manually (for providers without lists, or models missing from the list), and manual entries are test-called first (`ModelSetupViewModel.pickManual`; main models must also call tools), chosen and recorded as verified only if it works (recorded as manual if not in the list), with the reason explained under that provider if not; everything else takes effect with one tap and returns.
+  The use selection page (in `feature/settings/settings/ui/models/ModelsScreen.kt`) has "Use main model" and "None" at the top for vision and "Use main model" for lightweight, with all models listed below grouped by provider (filterable by name when there are many); tags are for reference only and nothing is filtered or grayed out; under each provider a model name can be entered manually (for providers without lists, or models missing from the list), and manual entries are test-called first (`ModelSetupViewModel.pickManual`; main models must also call tools), chosen and recorded as verified only if it works (recorded as manual if not in the list), with the reason explained under that provider if not; everything else takes effect with one tap and returns.
   For models in use from providers without lists that were never verified (`ModelSetupUi.unverified`), the provider row warns "Test not passed", and the details page has "Test again" (`ModelSetupViewModel.retest`).
   When a model call in a task returns 404, the failure reason says which model does not exist and to check the model name in Settings › Models or use the matching preset; when the server's JSON error has its own words it does not assert the model is missing but quotes them ("Server reply: …"), saying the model name may be wrong or the service may be temporarily unavailable, with the same checking advice (quoted words drop one trailing period, and the "server explanation" for ChatGPT quota and subscription tier works the same way); models the account cannot use say which one and to switch in Settings › Models or enable it in the provider's console; unsupported tools say to switch to one that can call tools (`FailureCode.of` and `FailureTexts` in `core/agent/FailureCode.kt`; when the lightweight model hits any of these, the rest of the task uses the main model).
   Provider details (same file) show the connection (status, interface, address, replaceable key), at most three models (those in use first, marked with which use they serve) with "View all N models", and delete (saying first which uses need to be chosen again); the "All models" page keeps the search box at the top, and refresh at the top right lists again.
@@ -763,7 +806,7 @@ Routes are only recorded from accomplished runs (`LearnGate`, taken from persist
   Each provider has a fixed order (`ProviderUsage.order`: connected ones by connection order, deleted ones after, by earliest accounting time), and colors follow it using the theme's categorical colors (`EzerColors.series`, three of them, the rest gray and grouped as "Other" in the trend chart), unchanged when switching ranges or selecting providers; text is always in the ink color.
   History stays after a provider is deleted, labeled with the name at accounting time plus "(deleted)".
   Use is only a storage dimension; the UI does not split by use, and the usage page shows no prices (task cost estimates are in the next item).
-  Settings › Models › "Token usage" opens a standalone page (`Route.Usage`, `app/settings/ui/UsageScreen.kt`, with no deeper level): time (24 hours / 7 days / 30 days / 90 days / Custom, with the actual range in a line below and "Change dates" for custom), the total usage card (always all providers: a large number, input / output / cache hits / call count), then three charts: "Usage trend" (bars stacked by provider, with legend, two dashed grid lines and a right axis; tapping a bar shows that cell's total and per-vendor usage), "By provider" horizontal bar ranking (usage and share; tapping one selects it and tapping again deselects; while selected others fade, and in the trend chart others fade to a quarter), and "By model" horizontal bar ranking (the row of chips above shares the provider ranking's selection; with one selected only that provider's models are listed, bars in its color, with shares within that row); the footer gives the number of calls without reported usage and "Figures are as reported by providers".
+  Settings › Models › "Token usage" opens a standalone page (`Route.Usage`, `feature/settings/settings/ui/UsageScreen.kt`, with no deeper level): time (24 hours / 7 days / 30 days / 90 days / Custom, with the actual range in a line below and "Change dates" for custom), the total usage card (always all providers: a large number, input / output / cache hits / call count), then three charts: "Usage trend" (bars stacked by provider, with legend, two dashed grid lines and a right axis; tapping a bar shows that cell's total and per-vendor usage), "By provider" horizontal bar ranking (usage and share; tapping one selects it and tapping again deselects; while selected others fade, and in the trend chart others fade to a quarter), and "By model" horizontal bar ranking (the row of chips above shares the provider ranking's selection; with one selected only that provider's models are listed, bars in its color, with shares within that row); the footer gives the number of calls without reported usage and "Figures are as reported by providers".
 - **Cost estimates** (`core/model/usage/Pricing.kt`): every task uses `RunCost` (no switch) to accumulate tokens by tariff, model and time window, and at wrap-up estimates an amount range from the price table (`TaskCost`: minimum, maximum, currency, `partial`), recorded in the run record's `model_calls` event; "More details" in task details writes "Cost" via `ChatTokensCopy.cost`, omitting the line when no price can be computed (providers without a price table, or the table cannot be read). Tasks have no token budget; runaways are bounded by Ezer's step limit.
   Tariffs are registered per provider in `Tariffs.all` (`Tariff`: recognizing only official API addresses, currency, pricing windows and the price table source); no tariff is registered at the moment, so costs are not estimated yet; calls to providers without a tariff, calls without reported usage, and models missing from the table are recorded as not included (`partial`). A task totals in only one currency.
 
@@ -778,7 +821,7 @@ Task status carries the actual `"run_id"` so the frontend can merge remote tasks
 
 Each run writes a record (`data/record/RunRecordStore.kt`, one instance held by `EzerApp.runRecords`, distinct from core's run ledger `RunStore`): `run.json`, `events.jsonl` and screenshots under `files/runs/<time>-<id>/`, keeping everything within 7 days and at least the last 30 runs, then deleting from the oldest by a total byte limit.
 Event types are in `core/run/record/RunEvent.kt` (model replies and usage, tool results, observations, activities, confirmations, takeovers, sources, compaction, outcome decisions and so on); before writing, `Redactor` masks password field input and strings that look like secrets.
-"View process" in the UI opens the timeline (`app/task/ui/RunTimelineScreen.kt`): the top shows goal, criteria, outcome and duration, with details like model call counts under "More details", followed by vertical step lines (`components/StepLine.kt`) listing each step, and tapping a step with a picture shows the screen at that moment.
+"View process" in the UI opens the timeline (`feature/task/task/ui/RunTimelineScreen.kt`): the top shows goal, criteria, outcome and duration, with details like model call counts under "More details", followed by vertical step lines (`components/StepLine.kt`) listing each step, and tapping a step with a picture shows the screen at that moment.
 While a task runs, the chat page shows "Run process" under the steps: the ID is taken by the chat the card belongs to (`TaskCenterState.run(chat).runId`, the same source as `endedRunIds` at the end, not the ID in the service's external display); the top of the page shows the outcome as "In progress", rereads the record every second as steps grow, without auto-scrolling to the bottom; it stops once there is an end record or the task is gone (`alive` in `RunTimelineViewModel`, for cases like a killed process with an unfinished record).
 
 "Export this record" in "View process" (`task/task/RunRecordZip.kt`): first takes a snapshot with `RunRecordStore.copyTo` (never reading a half-written directory even while the task runs), then redacts it into `run.jsonl` the same way computers pull run records (`RunRecordExport`), zipping it with Ezer's own logs (`logs/`) and crash records (`crash/`, redacted the diagnostics way), and hands it to the system share sheet (the same exit as sharing task reports); screenshots are not included.
@@ -813,8 +856,8 @@ The total capacity of app-private archives defaults to 100 MiB and can be adjust
   The summary adds each step's items up, and the evaluation report gains lines for "of which waiting for UI to settle / pacing pauses / typing" and "of which reading the control tree / screenshots / recognizing on-screen text / the action itself".
 - **Where the opening was slow**: before the first model call, `AgentLoop.reportOpening` records an `opening_ms` status event with milliseconds per segment: `opening` (organizing the original words, finding memories), `tools` (pre-expanding tool groups), `apps` (reading installed apps), `knowledge` (matching knowledge), `stages` (task stages), `candidates` (finding installed apps the message may mean), `context` (assembling the starting context), `replay` (replaying routes), `ask` (preparing the first model call). Recorded only once per run.
 - The run record's writer thread computes as it writes (`RunMetrics.Builder`, keeping only a few numbers per tool result), and on close hands the summary to `RunMetricsStore`: one line each in `files/run-metrics.jsonl`, keeping only the last 500, not cleaned with the 30 run records; the outcome is filled in once judged. Unreadable lines are skipped, and writes replace the whole file. The main loop does no extra reads or writes.
-- UI: the top of "View process" shows a line such as "2 min 13 s total · 14 round trips with the model · 86K tokens · first feedback 3.2 s", expanding to time and share for model thinking / screen reading / operation / other, input / output / cache-hit tokens, and step count (`app/task/ui/RunMetricsUi.kt`; tokens written the same way as on the token usage page).
-  The chat page shows it without expanding (`app/chat/ui/ChatTokens.kt`): the line at the end of each turn continues with this turn's tokens ("5 steps · 32 s · 12K tokens"; turns without steps show only tokens).
+- UI: the top of "View process" shows a line such as "2 min 13 s total · 14 round trips with the model · 86K tokens · first feedback 3.2 s", expanding to time and share for model thinking / screen reading / operation / other, input / output / cache-hit tokens, and step count (`feature/task/task/ui/RunMetricsUi.kt`; tokens written the same way as on the token usage page).
+  The chat page shows it without expanding (`feature/chat/chat/ui/ChatTokens.kt`): the line at the end of each turn continues with this turn's tokens ("5 steps · 32 s · 12K tokens"; turns without steps show only tokens).
   Tapping the Ezer title at the top opens "Chat usage and context" during or after a run.
   The panel totals the main model and auxiliary calls belonging to this chat (including title generation, verification and learning at wrap-up), with the cache hit rate weighted by input tokens that have cache reports.
   The "Current model" section shows the main model the next task in this chat will use (`chat/CurrentModelAllowance.kt`, going through `ProviderStore.effectiveRoles` like task start), with model groups deduplicated by the providers of enabled members and balances looked up live per vendor (using `rememberAllowanceQuery` like the token usage page); "View token usage" at the bottom goes to `Route.Usage`.
@@ -849,7 +892,7 @@ Limits by package name which apps the standard phone tools can read and operate;
   `ScreenSession` clears old element references, screenshots and locating caches by permission revision.
 - **Overhead**: with an empty list nothing extra is done (no window queries, and no app access section in the system prompt). With a non-empty list, screen reads check directly against the window ownership in the screen just read, without querying windows again; other reads' and actions' check results are reused for at most 1 second while windows are unchanged (the accessibility window change counter is unchanged) and the list is unchanged, so screenshots right after a screen read and task preview frames need not query windows each time.
 - **Prompt**: app access rules are in `prompts/capabilities/app-access.md`, appended after the phone section only when the list is non-empty (or the setting cannot be read); for apps blocked only while a task is running, the explanation in the refusal result still tells the model what to do next.
-- **Storage and UI** (`data/settings/AppAccessStore.kt`, `app/settings/ui/AppAccessScreen.kt`): shared across the process with atomic writes; opening the settings page only reads local apps and sends nothing to the model; the page has only search and a switch per app, with blocked apps at the top. The page and sharing text follow the UI language.
+- **Storage and UI** (`data/settings/AppAccessStore.kt`, `feature/settings/settings/ui/AppAccessScreen.kt`): shared across the process with atomic writes; opening the settings page only reads local apps and sends nothing to the model; the page has only search and a switch per app, with blocked apps at the top. The page and sharing text follow the UI language.
 - **Active sharing** (`device/cap/phone/a11y/ScreenShareConsent.kt`, `ShareChoice.kt`): the user can allow sharing the screen only, allow this app, or cancel; a separate sharing permission does not lift the automatic operation restriction, and the source and permission are rechecked before and after capture. Sensitive authorization screens can only be operated by the user.
 - **Boundaries**: shell commands, the sandbox and computer access (MCP) are not limited by this gate; standard phone tools called from scripts are still checked. When the model meets a restricted app it should reassess its route, and if really needed, point to where to allow it in "Settings › Phone control › App access".
 
@@ -859,19 +902,19 @@ On the chat page and in voice calls, the user talks to the front desk first; the
 
 - **The front desk itself** (`core/frontdesk/FrontDesk.kt`): one per chat, resident; it subscribes by task ID to the tasks it dispatched, queues changes worth mentioning, and hands them one by one to the surface currently attached (`DeskSurface`: chat page, voice call); when no surface is online it hands them to the fallback (`DeskSink`, in the app `DeskNotifier`: final results are written back to the chat as a `desk_report` line, and endings and unmet preconditions also send a notification). The front desk holds no model; how things are said is decided by each surface.
 - **What to say** (`ReportPolicy`): start, queued, needing the user to answer or act, and wrap-up are all mentioned; tasks the user cancelled are not; progress of the same task is not mentioned again within a while after the last report.
-- **Task board** (`DeskBoard`): the tasks this chat dispatched, listed as a few lines of text; together with related memories and the user's mini apps, code places it as a note at the end of the request before each model call (`DeskBackground`), never in the system prompt or history. The front desk has no lookup tools. Related memories are retrieved once by the user's message (`app/frontdesk/AppDeskMemory.kt`, reading only local memory, dropping this section on timeout).
+- **Task board** (`DeskBoard`): the tasks this chat dispatched, listed as a few lines of text; together with related memories and the user's mini apps, code places it as a note at the end of the request before each model call (`DeskBackground`), never in the system prompt or history. The front desk has no lookup tools. Related memories are retrieved once by the user's message (`feature/calls/frontdesk/AppDeskMemory.kt`, reading only local memory, dropping this section on timeout).
 - **Tools** (`DeskTools`, executed in `DeskToolExecutor`): when talking with the user themselves there are `dispatch_task`, `add_to_task`, `answer_task`, `cancel_task` and `read_task_result`.
   The first four all carry the user's original words, which code verifies were actually said by the user (`DeskWords`), and what goes to the background is that whole sentence, not a fragment the front desk picked.
   Task IDs are only accepted if dispatched in this chat (`DeskLedger`), and redispatching the same original words within a short time counts as a duplicate.
   The description of `dispatch_task` and `front_desk.md` state what dispatched work can do (apps on the phone, web pages and downloads, running commands in the Linux environment, files, writing and testing code); the front desk lacking those tools does not mean it cannot be done, and everything to be executed is dispatched.
-- **Dispatch** (`app/frontdesk/AppDeskTaskPort.kt`): each item opens a child chat under the front desk chat, with the user's original words and the front desk's note handed separately to `TaskService`; the task ID is the child chat ID. Text typed in a child chat bypasses the front desk and goes straight to its task. When runs the front desk follows wrap up, the task no longer sends "Task complete" itself (`DeskRegistry.reportsEnding`), so an item has only one result.
-- **Registry** (`app/frontdesk/DeskRegistry.kt`): front desks are created lazily per chat ID, reconnecting to dispatched tasks recorded in the chat when created; when a chat is deleted its front desk is closed too. The chat page attaches through `app/chat/ui/DeskChatOps.kt`, building a fresh front desk model from the current model for each turn and seeding it with saved turns; messages with attachments bypass the front desk model and are dispatched directly as new tasks. Voice calls attach through `app/voicecall/VoiceDeskBridge.kt`.
+- **Dispatch** (`feature/calls/frontdesk/AppDeskTaskPort.kt`): each item opens a child chat under the front desk chat, with the user's original words and the front desk's note handed separately to `TaskService`; the task ID is the child chat ID. Text typed in a child chat bypasses the front desk and goes straight to its task. When runs the front desk follows wrap up, the task no longer sends "Task complete" itself (`DeskRegistry.reportsEnding`), so an item has only one result.
+- **Registry** (`feature/calls/frontdesk/DeskRegistry.kt`): front desks are created lazily per chat ID, reconnecting to dispatched tasks recorded in the chat when created; when a chat is deleted its front desk is closed too. The chat page attaches through `feature/chat/chat/ui/DeskChatOps.kt`, building a fresh front desk model from the current model for each turn and seeding it with saved turns; messages with attachments bypass the front desk model and are dispatched directly as new tasks. Voice calls attach through `feature/voice/voicecall/VoiceDeskBridge.kt`.
 - **Task tool index** (`core/assembly/DeskToolIndex.kt`): the tools available to tasks, grouped by capability into one section, generated live by the caller and passed into the front desk prompt (the same for the chat page, standard calls and realtime calls), placed after the persona layer.
   The index lives in the assembly layer: by rule the front desk side does not know capabilities, and only the assembly layer knows several capabilities at once.
   Each group's entry tool (calling it brings out the whole group) carries a short description, the first sentence of `prompts/entries/<tool name>.md` (the entry description tasks see while the group is folded); the rest are listed by name only.
   The whole section is generated live from `allTools()`, so tool additions, removals and renames are picked up automatically without hand copying; it is knowledge only, and the front desk still only talks and dispatches, never calling them itself.
   Each generation is byte-identical, so the prompt cache is unaffected.
-- **Model and persona**: the front desk model is built from the custom / lightweight / main model chosen under "Call mode" with its fallback chain (`app/frontdesk/DeskModel.kt`); the persona is the same as background tasks (`DeskPersonas`).
+- **Model and persona**: the front desk model is built from the custom / lightweight / main model chosen under "Call mode" with its fallback chain (`feature/calls/frontdesk/DeskModel.kt`); the persona is the same as background tasks (`DeskPersonas`).
 
 ## 19. AI phone calls and voice calls
 

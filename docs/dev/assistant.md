@@ -4,11 +4,11 @@ Users can choose Ezer as the "Default digital assistant" in Android settings. Th
 
 ## Components
 
-- **Entry** (`app/assist/`; the full names registered in the manifest must not change):
+- **Entry** (`feature/voice/assist/`; the full names registered in the manifest must not change):
   - `EzerVoiceInteractionService`: the assistant service the system recognizes. It does nothing itself and only declares (`res/xml/voice_interaction.xml`: session service, recognition service, `supportsAssist`; not shown on the lock screen).
   - `EzerVoiceSessionService`: creates a new `AssistantSession` each time it is called up.
   - `EzerRecognitionService`: a placeholder recognition service. Android requires an assistant to ship a recognition service, and choosing the assistant also switches the "Default voice recognition" to it. It does not recognize anything and returns a client error immediately.
-- **Feature** (`app/assistant/`):
+- **Feature** (`feature/voice/assistant/`):
   - `AssistantSession`: the session itself, drawn in the session window the system provides (no overlay permission needed); the UI is in `assistant/ui/AssistantPanel.kt`.
   - `AssistScreen`: turns the screen handed over by the system into the same `CapturedScreen` the capsule uses.
   - `AssistantRole` / `ui/AssistantRoleRow.kt`: the row in settings.

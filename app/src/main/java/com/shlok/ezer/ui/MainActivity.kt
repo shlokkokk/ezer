@@ -25,7 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import com.shlok.ezer.EzerRootHost
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.chat.R as ChatR
 import com.shlok.ezer.calls.CallStandbyRecoveryJob
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.cap.phone.setup.DeveloperSettings
@@ -136,7 +136,7 @@ class MainActivity : ComponentActivity() {
                                     setIntent(Intent(this@MainActivity, MainActivity::class.java))
                                     if (!accepted) {
                                         com.shlok.ezer.chat.SharedDraftStore.of(application).discard(draft.attachments)
-                                        Toast.makeText(this@MainActivity, R.string.share_draft_failed, Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(this@MainActivity, ChatR.string.share_draft_failed, Toast.LENGTH_SHORT).show()
                                     }
                                 },
                                 openTeach = openTeach,
@@ -200,7 +200,7 @@ class MainActivity : ComponentActivity() {
     private fun rejectShare() {
         shareHandled = true
         setIntent(Intent(this, MainActivity::class.java))
-        Toast.makeText(this, R.string.share_draft_failed, Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, ChatR.string.share_draft_failed, Toast.LENGTH_SHORT).show()
     }
 
     private fun receiveShare(intent: Intent, inCurrentConversation: Boolean) {

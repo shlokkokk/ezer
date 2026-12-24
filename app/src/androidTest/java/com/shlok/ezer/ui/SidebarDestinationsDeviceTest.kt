@@ -14,7 +14,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.EzerApp
-import com.shlok.ezer.R
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
@@ -69,7 +68,7 @@ class SidebarDestinationsDeviceTest {
         compose.onNodeWithTag("composer-field").assertTextEquals("Keep this foldable draft")
         compose.onNodeWithTag("permanent-navigation").assertIsDisplayed()
         open(DesignR.string.drawer_browser)
-        open(R.string.chat_new)
+        open(DesignR.string.chat_new)
         compose.onNodeWithTag("composer-field").assertIsDisplayed()
     }
 }

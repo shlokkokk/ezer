@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dev_miniapp_selftest">Mini app self-test</string>
+    <string name="dev_miniapp_selftest_sub">Database and UI trial run</string>
+    <string name="dev_miniapp_selftest_running">Checking…</string>
+    <string name="dev_miniapp_selftest_passed">All checks passed</string>
+    <string name="dev_miniapp_selftest_failed">%1$d failed: %2$s</string>
+</resources>

@@ -9,7 +9,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.shlok.ezer.EnglishUi
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.calls.R as CallsR
 import com.shlok.ezer.calls.CallActionResult
 import com.shlok.ezer.calls.CallTaskBrief
 import com.shlok.ezer.calls.CallPhase
@@ -70,7 +70,7 @@ class CallDtmfUiTest {
             compose.waitForIdle()
         }
         compose.runOnIdle { assertEquals("0123456789*#".map { "synthetic-a" to it.toString() }, sent) }
-        compose.onNodeWithText(compose.activity.getString(R.string.calls_dtmf_sent)).assertIsDisplayed()
+        compose.onNodeWithText(compose.activity.getString(CallsR.string.calls_dtmf_sent)).assertIsDisplayed()
         compose.onNodeWithTag("call-dtmf-close").assertIsDisplayed().performClick()
         compose.onNodeWithTag("call-current-transcript").assertIsDisplayed().performClick()
         compose.onNodeWithTag("call-takeover").assertIsDisplayed().performClick()
@@ -89,7 +89,7 @@ class CallDtmfUiTest {
         }
         compose.onNodeWithTag("call-dtmf-open").performClick()
         compose.onNodeWithTag("call-dtmf-key-1").performScrollTo().performClick()
-        compose.onNodeWithText(compose.activity.getString(R.string.calls_dtmf_sending)).assertIsDisplayed()
+        compose.onNodeWithText(compose.activity.getString(CallsR.string.calls_dtmf_sending)).assertIsDisplayed()
         compose.onNodeWithTag("call-dtmf-key-2").assertIsNotEnabled().performTouchInput { click() }
         compose.onNodeWithTag("call-dtmf-batch").assertIsNotEnabled()
         compose.onNodeWithTag("call-dtmf-close").performClick()
@@ -139,17 +139,17 @@ class CallDtmfUiTest {
         val sequence = "12*#".repeat(8)
         compose.onNodeWithTag("call-dtmf-input").performTextReplacement(sequence)
         compose.onNodeWithTag("call-dtmf-input").performTextReplacement(sequence + "1")
-        compose.onNodeWithText(compose.activity.getString(R.string.calls_dtmf_invalid)).assertIsDisplayed()
+        compose.onNodeWithText(compose.activity.getString(CallsR.string.calls_dtmf_invalid)).assertIsDisplayed()
         compose.onNodeWithTag("call-dtmf-input").assertTextContains(sequence)
         compose.onNodeWithTag("call-dtmf-send").performScrollTo().performClick()
         compose.onNodeWithText("synthetic failure").assertIsDisplayed()
         compose.onNodeWithTag("call-dtmf-input").assertTextContains(sequence)
         compose.onNodeWithTag("call-dtmf-send").performScrollTo().performClick()
-        compose.onNodeWithText(compose.activity.getString(R.string.calls_dtmf_sent)).assertIsDisplayed()
+        compose.onNodeWithText(compose.activity.getString(CallsR.string.calls_dtmf_sent)).assertIsDisplayed()
         compose.runOnIdle { assertEquals(listOf(sequence, sequence), sent) }
         compose.onNodeWithTag("call-dtmf-send").assertIsNotEnabled()
         compose.onNodeWithTag("call-dtmf-input").performTextReplacement("12A")
-        compose.onNodeWithText(compose.activity.getString(R.string.calls_dtmf_invalid)).assertIsDisplayed()
+        compose.onNodeWithText(compose.activity.getString(CallsR.string.calls_dtmf_invalid)).assertIsDisplayed()
         compose.onNodeWithTag("call-dtmf-send").assertIsNotEnabled()
         compose.onNodeWithTag("call-dtmf-input").performTextReplacement("12")
         compose.onNodeWithTag("call-dtmf-delete").performScrollTo().performClick()
@@ -165,7 +165,7 @@ class CallDtmfUiTest {
         compose.onNodeWithTag("call-dtmf-open").performClick()
         compose.runOnIdle { state.value = active.copy(dtmfBusy = true) }
         compose.onNodeWithTag("call-dtmf-key-1").assertIsNotEnabled()
-        compose.onNodeWithText(compose.activity.getString(R.string.calls_dtmf_sending)).assertIsDisplayed()
+        compose.onNodeWithText(compose.activity.getString(CallsR.string.calls_dtmf_sending)).assertIsDisplayed()
         compose.onNodeWithTag("call-dtmf-close").assertIsDisplayed().performClick()
         compose.onNodeWithTag("call-dtmf-open").assertIsNotEnabled()
         compose.runOnIdle { assertEquals(0, sends) }
@@ -187,7 +187,7 @@ class CallDtmfUiTest {
                 CallTranscriptText(CallTranscriptLine("system", "synthetic submission status"))
             }
         }
-        compose.onNodeWithText(compose.activity.getString(R.string.calls_dtmf_status_label)).assertIsDisplayed()
-        compose.onNodeWithText(compose.activity.getString(R.string.calls_caller)).assertDoesNotExist()
+        compose.onNodeWithText(compose.activity.getString(CallsR.string.calls_dtmf_status_label)).assertIsDisplayed()
+        compose.onNodeWithText(compose.activity.getString(CallsR.string.calls_caller)).assertDoesNotExist()
     }
 }

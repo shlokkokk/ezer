@@ -1,5 +1,6 @@
 package com.shlok.ezer.ui
 
+import com.shlok.ezer.design.R as DesignR
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
@@ -19,7 +20,6 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.shlok.ezer.R
 import com.shlok.ezer.EnglishUi
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.chat.DeleteImpact
@@ -164,7 +164,7 @@ class ProjectDrawerUiTest {
         fun bounds(node: androidx.compose.ui.test.SemanticsMatcher) = compose.onAllNodes(node, useUnmergedTree = true)[0].getUnclippedBoundsInRoot()
         val drawer = bounds(hasTestTag("drawer"))
         fun fromLeft(node: androidx.compose.ui.test.SemanticsMatcher) = (bounds(node).left - drawer.left).value
-        val navText = context.getString(R.string.recommendations_title)
+        val navText = context.getString(DesignR.string.recommendations_title)
         val second = fromLeft(hasTestTag("project-name"))
         assertEquals(60f, second, 0.5f)
         assertEquals(second, fromLeft(hasText(navText) and hasAnyAncestor(hasTestTag("drawer-saved-tasks"))), 0.5f)

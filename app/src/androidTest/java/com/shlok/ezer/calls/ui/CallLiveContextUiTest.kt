@@ -16,7 +16,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.shlok.ezer.EnglishUi
-import com.shlok.ezer.R
+import com.shlok.ezer.feature.calls.R as CallsR
 import com.shlok.ezer.calls.*
 import com.shlok.ezer.ui.theme.EzerTheme
 import org.junit.Assert.*
@@ -48,18 +48,18 @@ class CallLiveContextUiTest {
         )))
         compose.setContent { EzerTheme(dark = false) { Column { Card(state.value) } } }
         compose.onNodeWithText("new caller line").assertIsDisplayed()
-        compose.onNodeWithText(compose.activity.getString(R.string.calls_caller)).assertIsDisplayed()
+        compose.onNodeWithText(compose.activity.getString(CallsR.string.calls_caller)).assertIsDisplayed()
         compose.onNodeWithText("older assistant line").assertDoesNotExist()
         compose.onNodeWithTag("call-takeover").assertIsDisplayed()
         compose.onNodeWithTag("call-hangup").assertIsDisplayed()
         compose.runOnIdle {
             state.value = active.copy(liveTranscript = listOf(CallTranscriptLine("system", "local device status")))
         }
-        compose.onNodeWithText(compose.activity.getString(R.string.calls_dtmf_status_label)).assertIsDisplayed()
+        compose.onNodeWithText(compose.activity.getString(CallsR.string.calls_dtmf_status_label)).assertIsDisplayed()
         compose.onNodeWithText("new caller line").assertDoesNotExist()
         compose.runOnIdle { state.value = active.copy(liveTranscript = emptyList()) }
         compose.onNodeWithTag("call-current-latest").assertDoesNotExist()
-        compose.onNodeWithText(compose.activity.getString(R.string.calls_ai_active)).assertIsDisplayed()
+        compose.onNodeWithText(compose.activity.getString(CallsR.string.calls_ai_active)).assertIsDisplayed()
     }
 
     @Test fun confirmedTaskRemainsAfterAiHandoffAndEndsWithItsCarrierCall() {
@@ -99,7 +99,7 @@ class CallLiveContextUiTest {
                 } else Text("another page")
             }
         }
-        compose.onNodeWithText(compose.activity.getString(R.string.calls_expand)).performClick()
+        compose.onNodeWithText(compose.activity.getString(CallsR.string.calls_expand)).performClick()
         compose.onNodeWithTag("reading-page").performSemanticsAction(
             androidx.compose.ui.semantics.SemanticsActions.ScrollBy,
         ) { it(0f, 120f) }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pip_size_smaller">Smaller preview</string>
+    <string name="pip_size_larger">Larger preview</string>
+    <string name="pip_size_reset">Reset preview size</string>
+</resources>
