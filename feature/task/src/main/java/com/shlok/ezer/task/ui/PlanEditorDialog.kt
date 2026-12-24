@@ -1,5 +1,6 @@
 package com.shlok.ezer.task.ui
 
+import com.shlok.ezer.ui.components.FullPage
 import com.shlok.ezer.ui.components.rememberLeave
 import com.shlok.ezer.i18n.ClockFormat
 import com.shlok.ezer.ui.components.EzerTextField
@@ -192,7 +193,7 @@ fun PlanEditorDialog(
     Dialog(
         onDismissRequest = leave,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
-    ) {
+    ) { FullPage {
         PageBackground {
             Column(Modifier.fillMaxSize().imePadding()) {
                 TopBar(
@@ -591,7 +592,7 @@ fun PlanEditorDialog(
                 }
             }
         }
-    }
+    } }
 }
 
 @Composable
