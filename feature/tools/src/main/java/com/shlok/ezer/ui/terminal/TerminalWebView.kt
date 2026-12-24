@@ -32,6 +32,7 @@ import com.shlok.ezer.feature.tools.R
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.terminal.TerminalSession
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -40,6 +41,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.lang.ref.WeakReference
 import java.util.concurrent.Executors
 import com.shlok.ezer.ui.components.showNotice
@@ -308,17 +310,21 @@ internal class TerminalBridge(
         main.post {
             if (closed || ready) return@post
             ready = true
-            val snapshot = session.snapshot()
-            var offset = 0
-            while (offset < snapshot.size) {
-                val n = minOf(64 * 1024, snapshot.size - offset)
-                feed(snapshot.copyOfRange(offset, offset + n))
-                offset += n
-            }
             scope.launch {
-                session.output.collect { chunk -> feed(chunk) }
+                session.output.collect { bytes ->
+                    for (from in bytes.indices step PIECE) feed(bytes.copyOfRange(from, minOf(from + PIECE, bytes.size)))
+                }
             }
         }
+    }
+
+    @Volatile
+    private var taken: CompletableDeferred<Unit>? = null
+
+    /** The page has shown the last piece. */
+    @JavascriptInterface
+    fun taken() {
+        taken?.complete(Unit)
     }
 
     @JavascriptInterface
@@ -356,9 +362,17 @@ internal class TerminalBridge(
         writes.shutdownNow()
     }
 
-    private fun feed(bytes: ByteArray) {
+    /** Waits until the page has taken the text. A program that prints without end would otherwise fill the memory of the page. */
+    private suspend fun feed(bytes: ByteArray) {
         if (closed || bytes.isEmpty()) return
         val base64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
+        val answer = CompletableDeferred<Unit>().also { taken = it }
         view.evaluateJavascript("ezerWrite('$base64')", null)
+        withTimeoutOrNull(PAGE_ANSWER_MS) { answer.await() }
+    }
+
+    private companion object {
+        const val PIECE = 64 * 1024
+        const val PAGE_ANSWER_MS = 2_000L
     }
 }
