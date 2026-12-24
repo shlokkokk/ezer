@@ -65,6 +65,8 @@ internal class SessionEvents {
 
     val flow: Flow<SpeechEvent> = channel.receiveAsFlow().filter { !cancelled }
 
+    // Shares the lock of finish, so nothing slips in behind the result.
+    @Synchronized
     fun send(e: SpeechEvent) {
         if (!finished && !cancelled) channel.trySend(e)
     }
