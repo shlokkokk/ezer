@@ -39,7 +39,7 @@ Every directory with scripts has a `scripts/manifest.json`, an array with one en
 - `runnable`: whether it can run in the sandbox. Scripts with `false` only document what is missing, and `run_bundled_script` refuses them.
 - `reason`: optional, the reason when `runnable` is `false`.
 - `needs`: the dependency list. `apk:<package>` means the Alpine package is required (it must be in `SANDBOX_PACKAGES`); `net` means network access is required.
-- `network`: whether network access is needed. When it is `true` and the user turned off "Allow scripts to go online" under Settings › App › Advanced › Runtime (on by default), `run_bundled_script` refuses to run and suggests turning it on.
+- `network`: whether network access is needed. When it is `true` and the user turned off "Allow scripts to go online" under Settings › App › Files and scripts (on by default), `run_bundled_script` refuses to run and suggests turning it on.
 
 Parsing and the "can it run right now" check are in `core/.../knowledge/ScriptManifest.kt`; `BundledScriptsManifestTest` checks that scripts named in manifests and docs match the script files.
 

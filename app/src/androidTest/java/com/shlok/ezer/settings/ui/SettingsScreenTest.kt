@@ -150,19 +150,19 @@ class SettingsScreenTest {
                 )
                 SettingsPage.VoiceCalls -> VoiceCallsSettings(onBack = {}, onOpen = { opened += (it as? SettingsRoute.ModelRoute)?.route?.name ?: "$it" })
                 SettingsPage.Connections -> ConnectionsSettings(summaries, onBack = {}, onOpenPage = { opened += it.name })
-                SettingsPage.Safety -> SafetySettings(null, onBack = {}, onOpenPage = { opened += it.name })
+                SettingsPage.Safety -> SafetySettings(null, blockedApps = 0, onBack = {}, onOpenPage = { opened += it.name })
                 else -> AppSettings(summaries, null, onBack = {}, onOpenPage = { opened += it.name }, onOpenAbout = { opened += "about" })
             }
         }
         val rows = mapOf(
-            SettingsPage.Assistant to listOf("Persona" to "personas", "Memory" to "memory", "Skills" to "skills", "Saved tasks" to "Recommendations", "Read notifications" to "Proactive"),
+            SettingsPage.Assistant to listOf("Personality" to "personas", "Memory" to "memory", "Skills" to "skills", "Saved tasks" to "Recommendations", "Read notifications" to "Proactive"),
             SettingsPage.VoiceCalls to listOf(
-                "Voice input" to "Speech", "Read replies aloud" to "Voice", "Call mode" to "CallMode", "AI phone calls" to "Calls",
-                "Voice services" to "VoiceServices", "Voice packs" to "VoicePacks",
+                "Voice input" to "Speech", "Read replies aloud" to "Voice", "Live calls" to "CallMode", "AI phone calls" to "Calls",
+                "Voice services" to "VoiceServices", "Offline voice packs" to "VoicePacks",
             ),
             SettingsPage.Connections to listOf("Messaging channels" to "MessagingChannels", "Use from other AIs" to "ComputerAccess", "MCP servers" to "McpServers"),
-            SettingsPage.Safety to listOf("Permissions" to "Permissions", "App access" to "AppAccess", "Environment variables" to "EnvVars"),
-            SettingsPage.App to listOf("Language & appearance" to "Language", "Backup & data" to "Backup", "Advanced" to "Advanced", "About Ezer" to "about"),
+            SettingsPage.Safety to listOf("Permissions" to "Permissions", "App access" to "AppAccess"),
+            SettingsPage.App to listOf("Language & appearance" to "Language", "Backup & data" to "Backup", "About Ezer" to "about"),
         )
         for ((page, expected) in rows) {
             section = page
@@ -186,28 +186,27 @@ class SettingsScreenTest {
 
     
     @Test
-    fun advancedRowsOpenTheirPages() {
+    fun toolRowsOpenTheirPages() {
         val opened = mutableListOf<String>()
         compose.setContent {
-            AdvancedSettingsContent(
-                onBack = {}, proxy = "", onOpenProxy = { opened += "proxy" },
-                sandbox = SandboxStatus.Ready(network = false), onOpenSandbox = { opened += "sandbox" },
-                pluginsCount = 0, onOpenPlugins = { opened += "plugins" },
-                showDeveloper = true, onOpenDeveloper = { opened += "dev" },
+            AppSettings(
+                SettingsRowSummaries(), null, onBack = {}, onOpenPage = { opened += it.name }, onOpenAbout = {},
+                tools = AppToolRows(proxy = "", sandbox = SandboxStatus.Ready(network = false), pluginsCount = 0, developer = true),
+                onOpenProxy = { opened += "proxy" },
             )
         }
-        for (t in listOf("Recovery and repair", "Environment variables", "Web search", "Phone folders", "Compatibility self-check", "Allow scripts to create scheduled tasks")) compose.onAllNodesWithText(t).assertCountEquals(0)
-        for (t in listOf("Plugins", "Runtime", "Network proxy", "Developer options")) {
+        for (t in listOf("Recovery and repair", "Environment variables", "Web search", "Phone folders", "Check this phone", "Allow scripts to create scheduled tasks")) compose.onAllNodesWithText(t).assertCountEquals(0)
+        for (t in listOf("Plugins", "Files and scripts", "Network proxy", "Developer options")) {
             scrollTo(t)
             compose.onNodeWithText(t).performClick()
         }
-        assertEquals(listOf("plugins", "sandbox", "proxy", "dev"), opened)
+        assertEquals(listOf("Plugins", "Sandbox", "proxy", "Developer"), opened)
     }
 
     
     @Test
     fun developerRowHiddenInRelease() {
-        compose.setContent { AdvancedSettingsContent(onBack = {}, showDeveloper = false) }
+        compose.setContent { AppSettings(SettingsRowSummaries(), null, onBack = {}, onOpenPage = {}, onOpenAbout = {}) }
         compose.onAllNodesWithText("Developer options").assertCountEquals(0)
     }
 
@@ -434,7 +433,6 @@ class SettingsScreenTest {
                 onRepair = { opened++ }, usbCommand = "adb shell sh /x",
                 onGrantShizuku = { opened += 100 }, onOpenShizukuGuide = { opened += 10 },
                 splashSkip = true, onSplashSkip = {}, folders = listOf("Download"), onOpenFolders = { opened += 10000 },
-                blockedApps = 2, onOpenAppAccess = { opened += 100000 },
                 onOpenSelfCheck = { opened += 1000000 },
             )
         }
@@ -452,10 +450,8 @@ class SettingsScreenTest {
         compose.onNodeWithText("Skip splash ads").performScrollTo().assertExists()
         compose.onNodeWithText("1 folders").performScrollTo().assertExists()
         compose.onNodeWithTag("phone-folders").performScrollTo().performClick()
-        compose.onNodeWithText("2 blocked").performScrollTo().assertExists()
-        compose.onNodeWithTag("phone-app-access").performScrollTo().performClick()
         compose.onNodeWithTag("phone-self-check").performScrollTo().performClick()
-        assertEquals(1110011, opened)
+        assertEquals(1010011, opened)
         status = status.copy(shizuku = ShizukuPlatformState(installed = true, running = true, permissionGranted = false))
         compose.onNodeWithText("Running · Permission needed", substring = true).assertExists()
         compose.onAllNodesWithTag("helper-start-prefer").assertCountEquals(0)
@@ -490,7 +486,7 @@ class SettingsScreenTest {
     fun workRowsLiveInPhoneOps() {
         var status by mutableStateOf(ready)
         compose.setContent {
-            PhoneOpsScreen(status, "14", onProblem = {}, onBack = {}, blockedApps = 0, operatingPace = OperatingPace.FAST, pocketAvailable = true)
+            PhoneOpsScreen(status, "14", onProblem = {}, onBack = {}, operatingPace = OperatingPace.FAST, pocketAvailable = true)
         }
         for (t in listOf("Keep screen on", "Mute the app being operated", "Operate the phone for several tasks at once", "Step limit per task", "Lock screen when a task finishes", "Token budget per task", "Autonomous mode", "Pocket mode")) {
             compose.onAllNodesWithText(t).assertCountEquals(0)

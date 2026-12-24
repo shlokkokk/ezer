@@ -177,7 +177,7 @@ error:
   text: "Task error: {reason}"
   args: { reason: text }
 app_blocked:
-  text: "“{app}” is disabled, so Ezer can’t read or operate it. Allow it in Settings › Phone control › App access and try again."
+  text: "“{app}” is disabled, so Ezer can’t read or operate it. Allow it in Settings › Safety and privacy › App access and try again."
   args: { app: text }
 app_this_app:
   text: "This app"
@@ -337,9 +337,9 @@ fail_tier_rejected_detail:
 fail_network:
   text: "Could not connect to the model service, even after retrying. Check your network and the Base URL."
 fail_proxy_unreachable:
-  text: "Could not reach the network proxy, or the proxy did not forward this request, even after retrying. Check that the proxy is running and that the address and port in Settings › App › Advanced › Network proxy are correct; clear it if you don’t need a proxy."
+  text: "Could not reach the network proxy, or the proxy did not forward this request, even after retrying. Check that the proxy is running and that the address and port in Settings › App › Network proxy are correct; clear it if you don’t need a proxy."
 fail_proxy_auth:
-  text: "The network proxy rejected the username or password (HTTP 407). Check the username and password in the proxy address under Settings › App › Advanced › Network proxy."
+  text: "The network proxy rejected the username or password (HTTP 407). Check the username and password in the proxy address under Settings › App › Network proxy."
 fail_server:
   text: "The model service returned an error (HTTP {status}). Please try again later."
   args: { status: text }

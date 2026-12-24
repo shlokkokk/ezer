@@ -185,7 +185,7 @@ models_off:
 refresh:
   text: "Refresh"
 persona_title:
-  text: "Persona"
+  text: "Personality"
 retry:
   text: "Retry"
 perm_go:
@@ -209,7 +209,7 @@ report_close:
 sandbox_isolation_unavailable:
   text: "This device can’t keep scripts offline: Ezer can only work with files and run scripts when “Allow scripts to go online” is on"
 selfcheck_title:
-  text: "Compatibility self-check"
+  text: "Check this phone"
 selfcheck_check_helper:
   text: "Built-in helper"
 loading:
