@@ -553,6 +553,7 @@ fun PagePanel(chat: PageChat, site: String, pageTitle: String, modifier: Modifie
             Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(PageAskCopy.HANDLING, style = EzerType.Caption, color = c.ink2)
                 EzerButton(S.device.actionHandBack, chat::handBack, Modifier.fillMaxWidth().testTag("page-panel-hand-back"), kind = ButtonKind.Primary, size = ButtonSize.Medium)
+                EzerButton(S.taskEngine.chatStop, { chat.actions.stop(card.run.key) }, Modifier.fillMaxWidth().testTag("page-panel-stop"), kind = ButtonKind.Tonal, size = ButtonSize.Medium)
             }
         } else if (card != null && content != null && live) {
             Box(Modifier.padding(top = 4.dp)) { Pinned(content, card.run.key, chat.actions) }

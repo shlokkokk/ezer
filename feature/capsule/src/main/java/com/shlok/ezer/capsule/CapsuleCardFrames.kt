@@ -319,7 +319,10 @@ internal fun Pinned(content: CardContent?, key: String, actions: CardActions) {
                 val question = key to content.key
                 Action(CardCopy.APPROVE_ONCE_ONLY, ButtonKind.Primary, rememberSafeTap(question) { actions.approve(key, content.key) })
                 if (content.taskWide) Action(CardCopy.APPROVE_FOR_TASK, ButtonKind.Tonal, rememberSafeTap(question) { actions.approveForTask(key, content.key) })
-                Action(CardCopy.DECLINE, ButtonKind.Tonal) { actions.decline(key, content.key) }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    EzerButton(CardCopy.DECLINE, { actions.decline(key, content.key) }, Modifier.weight(1f), kind = ButtonKind.Tonal, size = ButtonSize.Medium)
+                    EzerButton(CardCopy.STOP, { actions.stop(key) }, Modifier.weight(1f).testTag("capsule-confirm-stop"), kind = ButtonKind.Tonal, size = ButtonSize.Medium)
+                }
             }
             is CardContent.Question -> if (content.options.isNotEmpty()) {
                 Spacer(Modifier.height(0.dp))

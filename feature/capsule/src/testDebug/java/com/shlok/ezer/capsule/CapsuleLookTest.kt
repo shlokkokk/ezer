@@ -104,6 +104,17 @@ class CapsuleLookTest {
     }
 
     @Test
+    fun aQuestionBeforeSendingCanAlsoStopTheTask() {
+        val stopped = mutableListOf<String>()
+        val actions = object : CardActions by NoActions { override fun stop(runKey: String) { stopped += runKey } }
+        val asks = CardView.Detail(chat.run!!, CardContent.Confirm("Needs your OK: send", "In Chat · To: Pari · Content: On my way", 1, taskWide = true))
+        compose.setContent { GalleryFrame(GalleryLook()) { CapsuleCard(asks, null, false, actions, { null }, Modifier.testTag("card")) } }
+        compose.onNodeWithTag("capsule-confirm-stop").performClick()
+        assertEquals(listOf("a"), stopped)
+        compose.onNodeWithTag("card").captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "capsule-card-confirm.png"))
+    }
+
+    @Test
     fun everyWorkingStateHasAShapeOfItsOwn() {
         assertEquals(RingShape.entries.toSet(), states.mapNotNull { RingShape.of(it, it.kind.needsYou) }.toSet())
         for (kind in listOf(CapsuleKind.Idle, CapsuleKind.Done, CapsuleKind.Failed, CapsuleKind.Cancelled)) assertNull("$kind", RingShape.of(shown(kind), need = false))

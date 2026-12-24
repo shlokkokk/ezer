@@ -153,3 +153,6 @@ internal suspend fun AgentLoop.appendSteers(history: MutableList<Message>, updat
     }
     return updates.isNotEmpty()
 }
+
+/** From now on nothing is tapped, typed or sent, also while the end of the task is still being tidied up. [AgentLoop.cancel] ends it. */
+fun AgentLoop.startNothingMore() { cancelRequested = true }

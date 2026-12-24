@@ -26,7 +26,10 @@ import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.Verb
 import com.shlok.ezer.core.tool.parseArgs
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -57,6 +60,8 @@ class ActionExecutor(
     selfPackage: String? = null,
     private val pacing: OutwardPacing = OutwardPacing.Off,
     private val onScreenAction: ((Verb?, JsonObject, ToolExecution) -> Unit)? = null,
+    /** True once the user pressed Stop. A reply that comes late, a batch and a running script then start nothing more. */
+    private val stopped: () -> Boolean = { false },
 ) {
     private val decision = ConfirmDecision(tools, confirmations, approvals, recorder = recorder, provenance = provenance, selfPackage = selfPackage)
     private val pass = ActionPass()
@@ -86,6 +91,7 @@ class ActionExecutor(
     }
 
     private suspend fun runAutomatic(call: Part.ToolCall, origin: Origin, followUp: FollowUp, reads: GuardScope?): ActionOutcome {
+        stayStopped()
         val args = parseArgs(call.argsJson)
         val offScreen = tools.offScreen(call.name)
         val verb = tools.verb(call.name)
@@ -170,6 +176,7 @@ class ActionExecutor(
         dwelt.stop?.let { stop ->
             return ran(Step(call, args, origin, before, writing = false, offScreen, verb, null, followUp, reads, preset = stop, pacedMs = paced + dwelt.waitMs))
         }
+        stayStopped()
         if (writing) guards.noteAction()
         val step = Step(call, args, origin, before, writing, offScreen, verb, (d as? Decision.Traced)?.detail, followUp, reads, note = note,
             pacedMs = paced + dwelt.waitMs, idleScrolls = dwelt.idleScrolls, outward = site != null)
@@ -191,6 +198,11 @@ class ActionExecutor(
         } finally {
             site?.let { tools.outwardEnd(it, done) }
         }
+    }
+
+    private suspend fun stayStopped() {
+        currentCoroutineContext().ensureActive()
+        if (stopped()) throw CancellationException("The user stopped the task")
     }
 
     private class Step(

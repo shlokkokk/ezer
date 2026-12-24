@@ -149,6 +149,7 @@ internal fun Composer(
     val c = EzerTheme.colors
     var fieldFocused by remember { mutableStateOf(false) }
     val busy = mode == ComposerMode.Busy
+    val stoppable = mode != ComposerMode.Idle || working
     val context = LocalContext.current
     val showAttach = (onPlus != null || attachBlocked) && editing == null
     val density = LocalDensity.current
@@ -292,16 +293,16 @@ internal fun Composer(
                                 Icon(EzerIcons.Mic, hint, Modifier.size(EzerSize.Icon), tint = c.ink)
                             }
                         }
-                        if ((busy || working) && !canSend) {
+                        if (stoppable) {
                             Box(
                                 Modifier.size(EzerSize.IconButton).clip(CircleShape)
-                                    .clickable(onClickLabel = S.taskEngine.chatStop, onClick = onStop),
+                                    .clickable(onClickLabel = S.taskEngine.chatStop, onClick = onStop).testTag("composer-stop"),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(EzerIcons.Stop, S.taskEngine.chatStop, Modifier.size(26.dp), tint = c.ink)
                             }
                         }
-                        if (!(busy || working) || canSend) {
+                        if (!stoppable || canSend) {
                             Box(
                                 Modifier.size(EzerSize.IconButton)
                                     .clip(CircleShape)

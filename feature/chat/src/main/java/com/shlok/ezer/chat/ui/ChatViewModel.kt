@@ -551,7 +551,7 @@ class ChatViewModel(
 
     
     fun stopAll() {
-        if (ui.value.composer == ComposerMode.Busy) cancel()
+        if (ui.value.composer != ComposerMode.Idle) cancel()
         desking?.stopAll()
     }
 

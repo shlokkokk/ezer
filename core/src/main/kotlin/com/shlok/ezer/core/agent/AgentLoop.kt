@@ -403,7 +403,7 @@ class AgentLoop(
         val recorder = ActionRecorder(sink, clock, saveScreen = { id, png -> sink.media(id, png) })
         val executor = ActionExecutor(tools, guards, confirmations, gate = ::awaitGate, recorder = recorder, offScreen = tools.offScreenGuard(), approvals = approvals,
             provenance = provenance,
-            selfPackage = selfPackage, pacing = outwardPacing, onScreenAction = stages?.let { it::action })
+            selfPackage = selfPackage, pacing = outwardPacing, onScreenAction = stages?.let { it::action }, stopped = { cancelRequested })
         media.clear()
         gapsNudged = false
         interruptedStep = 0

@@ -5,12 +5,16 @@ import com.shlok.ezer.core.agent.FakeModel
 import com.shlok.ezer.core.agent.SpeedFlags
 import com.shlok.ezer.core.agent.SystemPrompt
 import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.agent.startNothingMore
 import com.shlok.ezer.core.assembly.allTools
 import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.model.ChatModel
+import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.ModelReply
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StopReason
+import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.run.Attendance
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunInbox
@@ -274,5 +278,20 @@ class AskFirstTest {
                 .map { """{"kind":"$it"}""" },
             "sms_send" to listOf("""{"to":"10086","text":"hi"}"""),
         )
+    }
+
+    /** The model answers after the user pressed Stop, while the task is still being tidied up. */
+    @Test fun aReplyThatComesAfterStopDoesNothing() = runTest {
+        val s = Page(chatWith("Pari -"))
+        lateinit var l: AgentLoop
+        val script = FakeModel(LOOK, tap("@e3"), DONE)
+        val late = object : ChatModel by script {
+            override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply =
+                script.complete(system, messages, tools).also { if (script.requests.size == 2) l.startNothingMore() }
+        }
+        l = AgentLoop(late, toolDispatcher(s), "BASE", confirmations = ConfirmationGate())
+        assertEquals(TaskState.Cancelled, l.run("t"))
+        assertEquals(emptyList<String>(), s.taps)
+        assertEquals("And the model is not asked again", 2, script.requests.size)
     }
 }
