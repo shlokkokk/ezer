@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from text_audit import ARGUMENT, REPO_ROOT, module_dirs, read  # noqa: E402
 
 FORM_ORDER = ["zero", "one", "two", "few", "many", "other"]
-CALLS = re.compile(r"(?<![\w.])(?:(?:[A-Za-z]+\??\.)*getString|(?:[A-Za-z]+\??\.)*getQuantityString|stringResource|tr|trPlural|pluralStringResource)\(")
+CALLS = re.compile(r"(?<![\w.])(?:(?:[A-Za-z]+\??\.)*getString|(?:[A-Za-z]+\??\.)*getQuantityString|stringResource|tr|trPlural|pluralStringResource|str)\(")
 USE = re.compile(r"(?<![\w.])(\w*R)\.(?:string|plurals)\.(\w+)")
 ONE_USE = re.compile(r"(?:id = )?(\w*R)\.(?:string|plurals)\.(\w+)")
 SIMPLE_NAME = re.compile(r"(?:.*\.)?([a-z][A-Za-z0-9]*)(?:\(\))?$")
@@ -115,6 +115,9 @@ def camel(key: str) -> str:
     return first + "".join(w[:1].upper() + w[1:] for w in rest)
 
 
+NOTICE = re.compile(r"(?<=\bshowNotice\()(\w*R)\.string\.(\w+)")
+
+
 def split_arguments(code: str, start: int) -> Tuple[List[str], int]:
     """The arguments of a call whose ( is at [start], and the place after its )."""
     depth, parts, begin, i, text = 0, [], start + 1, start, None
@@ -166,7 +169,7 @@ def calls(code: str, resources: set):
         one = ONE_USE.fullmatch(arguments[0])
         if one and one.group(1) in resources:
             yield m.start(), end, one.group(2), arguments[1:], "lural" in m.group() or "Quantity" in m.group()
-        elif not one and len(arguments) == 1 and re.match(r"(if|when)\b", arguments[0]) and {u.group(1) for u in USE.finditer(arguments[0])} & resources:
+        elif not one and re.match(r"(if|when)\b", arguments[0]) and {u.group(1) for u in USE.finditer(arguments[0])} & resources:
             yield m.start(), end, None, arguments, False
 
 
@@ -276,10 +279,21 @@ def replace_calls(code: str, names: Dict, group: str, resources: set) -> str:
         if start < end:
             continue
         if name is None:
-            uses = list(USE.finditer(arguments[0]))
-            if any(u.group(1) not in resources or not moved(u.group(2)) or names[u.group(2)]["args"] for u in uses):
+            uses = [u for u in USE.finditer(arguments[0]) if u.group(1) in resources and moved(u.group(2))]
+            if not uses or any(len(names[u.group(2)]["args"]) != len(arguments) - 1 for u in uses):
                 continue
-            choice = USE.sub(lambda u: f"S.{group}.{camel(names[u.group(2)]['key'])}", again(arguments[0]))
+            # A text of another module, or one that stays, keeps its old call.
+            old_call = code[start:code.index("(", start)]
+            rest = "".join(f", {again(a)}" for a in arguments[1:])
+
+            def one_text(u) -> str:
+                if u.group(1) not in resources or not moved(u.group(2)):
+                    return f"{old_call}({u.group()}{rest})"
+                entry = names[u.group(2)]
+                inside = ", ".join(f"{a['name']} = {again(v)}" for a, v in zip(entry["args"], arguments[1:]))
+                return f"S.{group}.{camel(entry['key'])}" + (f"({inside})" if inside else "")
+
+            choice = USE.sub(one_text, again(arguments[0]))
             alone = code[:start].rstrip()[-1:] in ("(", ",") and code[stop:].lstrip()[:1] in (")", ",")
             new = choice if alone else f"({choice})"
         elif not moved(name):
@@ -328,7 +342,10 @@ def apply(root: Path, module: str, names: Dict) -> List[str]:
         resources = resource_names(code, namespace)
         if not resources:
             continue
-        new = replace_calls(code, names, group, resources)
+        new = NOTICE.sub(
+            lambda m: f"S.{group}.{camel(names[m.group(2)]['key'])}" if m.group(1) in resources and "stays" not in names.get(m.group(2), {"stays": 1}) else m.group(),
+            replace_calls(code, names, group, resources),
+        )
         if new != code:
             new = with_imports(new, group)
             file.write_text(new, encoding="utf-8")
