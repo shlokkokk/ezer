@@ -154,22 +154,27 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  app:
-    name: app (Android)
+  # The Android work in four parts on four machines. The jobs app and app-lint below are the results a pull request needs.
+  app-parts:
+    name: android ${{ matrix.part }}
     needs: changes
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [tests, package, lint-lower, lint-upper]
     steps:
       - name: Skip when no Android or core files changed
         if: needs.changes.outputs.android != 'true'
-        run: echo "No Android, core, or build files changed; skipping app job."
+        run: echo "No Android, core, or build files changed; skipping this part."
       - uses: actions/checkout@v7
         if: needs.changes.outputs.android == 'true'
       - id: passed
         if: needs.changes.outputs.android == 'true'
         uses: ./.github/actions/passed-before
         with:
-          job: app
+          job: app-${{ matrix.part }}
       - uses: actions/setup-java@v6
         if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
         with:
@@ -194,86 +199,50 @@ jobs:
       - uses: ./.github/actions/restore-gradle
         if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
         with:
-          job: app
-      # Unit tests, debug build and device test compilation (not executed); lint runs in parallel in app-lint.
-      - name: Unit tests, debug build and device test compilation
+          job: app-${{ matrix.part }}
+      # Commands are in tools/check.sh. Pull requests lint the code of the app; test code is linted on main, it is half of the work.
+      - name: Check
         if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
-        run: tools/check.sh app-build
+        env:
+          LINT_TESTS: ${{ github.event_name != 'pull_request' }}
+        run: tools/check.sh app-${{ matrix.part }}
       - uses: ./.github/actions/save-gradle
         if: github.ref == 'refs/heads/main' && needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
         with:
-          job: app
+          job: app-${{ matrix.part }}
       - if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
         uses: ./.github/actions/mark-passed
-      - name: Upload test reports
+      - name: Upload reports
         if: failure() && needs.changes.outputs.android == 'true'
         uses: actions/upload-artifact@v7
         with:
-          name: app-test-results
+          name: app-${{ matrix.part }}-results
           path: |
             **/build/test-results/testDebugUnitTest
             **/build/reports/tests/testDebugUnitTest
             **/build/reports/ui-snapshots
+            **/build/reports/lint-results-debug.html
           retention-days: 7
           if-no-files-found: ignore
 
+  # Both names are required by the rules of the main branch. A part that fails, is cancelled or never ran makes them fail.
+  app:
+    name: app (Android)
+    needs: app-parts
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.app-parts.result }}" = success
+
   app-lint:
     name: app-lint (Android Lint)
-    needs: changes
+    needs: app-parts
+    if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
     steps:
-      - name: Skip when no Android or core files changed
-        if: needs.changes.outputs.android != 'true'
-        run: echo "No Android, core, or build files changed; skipping app-lint job."
-      - uses: actions/checkout@v7
-        if: needs.changes.outputs.android == 'true'
-      - id: passed
-        if: needs.changes.outputs.android == 'true'
-        uses: ./.github/actions/passed-before
-        with:
-          job: app-lint
-      - uses: actions/setup-java@v6
-        if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
-        with:
-          distribution: temurin
-          java-version: "17"
-      - uses: android-actions/setup-android@v4
-        if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
-        with:
-          packages: "platform-tools platforms;android-36 build-tools;35.0.0"
-      - uses: actions/setup-go@v7
-        if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
-        with:
-          go-version-file: companions/tailscale/go.mod
-          cache: true
-          cache-dependency-path: companions/tailscale/go.sum
-      - uses: gradle/actions/setup-gradle@v6
-        if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
-        with:
-          cache-disabled: true
-      - uses: ./.github/actions/restore-gradle
-        if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
-        with:
-          job: app-lint
-      - name: Android Lint
-        if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
-        # Pull requests lint the code of the app. Test code is linted on main: it is half of the work and rarely finds anything.
-        run: tools/check.sh ${{ github.event_name == 'pull_request' && 'app-lint-main' || 'app-lint' }}
-      - uses: ./.github/actions/save-gradle
-        if: github.ref == 'refs/heads/main' && needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
-        with:
-          job: app-lint
-      - if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
-        uses: ./.github/actions/mark-passed
-      - name: Upload lint report
-        if: failure() && needs.changes.outputs.android == 'true'
-        uses: actions/upload-artifact@v7
-        with:
-          name: app-lint-results
-          path: "**/build/reports/lint-results-debug.html"
-          retention-days: 7
-          if-no-files-found: ignore
+      - run: test "${{ needs.app-parts.result }}" = success
 
   relay:
     name: relay (Go)
