@@ -7,6 +7,7 @@ import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Every combination the policy can be asked about, one line per kind of task. The files were read before they were accepted. */
@@ -35,6 +36,34 @@ class ApprovalTableTest {
 
     /** Written down before there were modes. It must never change with them. */
     @Test fun balanced() = check("balanced", table { risk, run -> ApprovalPolicy.decide(risk, run) })
+
+    @Test fun ask() = check("ask", table { risk, run -> ApprovalPolicy.decide(risk, run, ApprovalMode.Ask) })
+
+    @Test fun autonomous() = check("autonomous", table { risk, run -> ApprovalPolicy.decide(risk, run, ApprovalMode.Autonomous) })
+
+    /** What no mode may change, checked by its own rule and not by the files. */
+    @Test fun noModeTouchesMoneyOrTheTasksOfOthers() = everyCase { risk, run ->
+        val today = ApprovalPolicy.decide(risk, run)
+        for (mode in ApprovalMode.entries) {
+            val decided = ApprovalPolicy.decide(risk, run, mode)
+            if (risk.payment || !run.ownerTask) assertEquals("$mode $run $risk", today, decided)
+            if (run.origin != RunOrigin.Ui || run.attendance == Attendance.Unattended) {
+                assertTrue("$mode gives $run more than today for $risk", today == Approval.Allow || decided != Approval.Allow)
+            }
+        }
+    }
+
+    /** Ask is never looser than today, and Autonomous never stricter. */
+    @Test fun theModesAreInOrder() = everyCase { risk, run ->
+        val today = ApprovalPolicy.decide(risk, run)
+        if (today != Approval.Allow) assertEquals("Ask $run $risk", today, ApprovalPolicy.decide(risk, run, ApprovalMode.Ask))
+        if (today == Approval.Allow) assertEquals("Autonomous $run $risk", today, ApprovalPolicy.decide(risk, run, ApprovalMode.Autonomous))
+    }
+
+    private fun everyCase(check: (Risk, RunProvenance) -> Unit) {
+        for (origin in RunOrigin.entries) for (attendance in Attendance.entries) for (group in FLAGS) for (parent in FLAGS) for (level in ActionRisk.entries)
+            for (payment in FLAGS) for (asked in FLAGS) check(Risk(level, payment, ask.takeIf { asked }), RunProvenance(origin, attendance, group, parent))
+    }
 
     private companion object {
         val FLAGS = listOf(false, true)

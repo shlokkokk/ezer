@@ -25,6 +25,8 @@ fun interface ApprovalSettings {
     
     fun autonomous(): Boolean
 
+    fun mode(): ApprovalMode = ApprovalMode.Balanced
+
     companion object {
         
         val ASK = ApprovalSettings { false }
@@ -40,12 +42,34 @@ sealed interface Approval {
     data object Deny : Approval
 }
 
+/** How often Ezer asks before it acts. It only ever concerns the tasks of the owner, and never what is paid. */
+enum class ApprovalMode {
+    /** Asks before anything leaves the phone, is deleted or cannot be undone. */
+    Ask,
+
+    /** Asks before calls, uninstalling and clearing data. */
+    Balanced,
+
+    /** Asks before paying and does the rest, in tasks the owner started on the phone. All other tasks stay as in [Balanced]. */
+    Autonomous,
+}
+
 object ApprovalPolicy {
-    fun decide(risk: Risk, run: RunProvenance = RunProvenance()): Approval = when {
-        risk.payment -> if (run.origin == RunOrigin.Ui && run.attendance != Attendance.Unattended) Approval.Ask else Approval.Deny
-        !run.ownerTask -> if (risk.ask != null || risk.level == ActionRisk.Irreversible) Approval.Deny else Approval.Allow
-        risk.ask == null -> Approval.Allow
-        run.origin == RunOrigin.Ui && run.attendance == Attendance.Unattended -> Approval.Deny
-        else -> Approval.Ask
+    fun decide(risk: Risk, run: RunProvenance = RunProvenance(), mode: ApprovalMode = ApprovalMode.Balanced): Approval {
+        val byUser = run.origin == RunOrigin.Ui && run.attendance != Attendance.Unattended
+        return when {
+            risk.payment -> if (byUser) Approval.Ask else Approval.Deny
+            !run.ownerTask -> if (risk.ask != null || risk.level == ActionRisk.Irreversible) Approval.Deny else Approval.Allow
+            !asks(risk, byUser, mode) -> Approval.Allow
+            run.origin == RunOrigin.Ui && !byUser -> Approval.Deny
+            else -> Approval.Ask
+        }
+    }
+
+    private fun asks(risk: Risk, byUser: Boolean, mode: ApprovalMode): Boolean = when (mode) {
+        ApprovalMode.Ask -> risk.ask != null || risk.level.outward
+        ApprovalMode.Balanced -> risk.ask != null
+        // A question about something harmless exists only because the owner switched it on, such as asking before a picture is saved.
+        ApprovalMode.Autonomous -> risk.ask != null && !(byUser && risk.level.outward)
     }
 }
