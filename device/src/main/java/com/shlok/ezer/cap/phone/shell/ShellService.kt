@@ -159,6 +159,7 @@ class ShellService(
     }
 
     override fun releaseDisplay(displayId: Int) {
+        giveBack(displayId)
         awake.stop(displayId)
         val (vd, watch) = synchronized(displays) {
             displays.remove(displayId) to (if (displays.isEmpty()) orientationWatch.also { orientationWatch = null } else null)
@@ -213,18 +214,18 @@ class ShellService(
 
     
     override fun startView(displayId: Int, action: String?, uri: String?, packageName: String?): Int =
-        launchView(displayId, action, uri, packageName)
+        withParkedPages(displayId) { launchView(displayId, action, uri, packageName) }
 
     
-    override fun startShare(displayId: Int, packageName: String, text: String): Int = launchShare(displayId, packageName, text)
+    override fun startShare(displayId: Int, packageName: String, text: String): Int = withParkedPages(displayId) { launchShare(displayId, packageName, text) }
 
     
     override fun startShareFile(displayId: Int, packageName: String, uri: String, mime: String, text: String): Int =
-        launchShareFile(displayId, packageName, uri, mime, text)
+        withParkedPages(displayId) { launchShareFile(displayId, packageName, uri, mime, text) }
 
     
     override fun startSystemAction(displayId: Int, intent: Intent, asEzer: android.app.PendingIntent?): Int =
-        launchSystemAction(displayId, intent, asEzer)
+        withParkedPages(displayId) { launchSystemAction(displayId, intent, asEzer) }
 
     override fun displayOfTask(taskId: Int): Int = try {
         task(taskId)?.let { TASK_INFO.getField("displayId").getInt(it) } ?: -1
@@ -297,16 +298,9 @@ class ShellService(
     }
 
     
-    override fun moveTask(taskId: Int, displayId: Int): Boolean = try {
-        taskManager.javaClass.getMethod("moveRootTaskToDisplay", Int::class.java, Int::class.java)
-            .invoke(taskManager, taskId, displayId)
-        true
-    } catch (t: Throwable) {
-        EzerLog.w(TAG, "moveRootTaskToDisplay unavailable, falling back to am", t)
-        exec("am", "display", "move-stack", "$taskId", "$displayId") == 0
-    }
+    override fun moveTask(taskId: Int, displayId: Int): Boolean = moveUnseen(taskId, displayId)
 
-    
+    internal val brought = HashMap<Int, ParkedPages.Brought>()
     internal val kept = HashMap<Int, KeptTask>()
 
     
@@ -325,6 +319,7 @@ class ShellService(
         val closed: MutableList<String>,
         val notes: MutableSet<String>,
         val hidden: Set<Int>,
+        val ids: Set<Int>,
     )
 
     
