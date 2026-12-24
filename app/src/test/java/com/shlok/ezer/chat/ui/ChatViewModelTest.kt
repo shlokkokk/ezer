@@ -874,6 +874,20 @@ class ChatViewModelTest {
         assertEquals("A", restored.ui.value.input)
     }
 
+    @Test fun aHugeDraftIsNotPutIntoTheSavedStateAndTheOthersAre() = runTest {
+        val vm = vm(ConversationStore(tmp.newFolder()))
+        vm.openConversation("a")
+        vm.input("A")
+        vm.openConversation("b")
+        vm.input("x".repeat(600_000))
+        val saved = vm.saveDraftTexts()
+        assertTrue(saved.sumOf { it.length } <= 100_001)
+        assertEquals(listOf("b", "a", "A"), saved)
+        vm.openConversation("a")
+        vm.openConversation("b")
+        assertEquals("still there while Ezer runs", 600_000, vm.ui.value.input.length)
+    }
+
     @Test fun consecutiveSharesRetainEditedTextAndPrivateImagesInTheirOwnConversations() = runTest {
         val store = ConversationStore(tmp.newFolder())
         val shared = SharedDraftStore(tmp.newFolder())
