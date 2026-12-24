@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.ui.components.nameWhenEmpty
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.shlok.ezer.ui.components.SegmentedControl
@@ -114,7 +115,7 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
                 if (prompt.isEmpty()) Text(S.settings.personaPromptHint, style = EzerType.Body, color = c.ink3)
                 BasicTextField(
                     prompt, { prompt = it },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 104.dp).keepsKeyboard().testTag("persona-prompt"),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 104.dp).keepsKeyboard().testTag("persona-prompt").nameWhenEmpty(prompt, S.settings.personaPromptHint),
                     textStyle = EzerType.Body.copy(color = c.ink, textDirection = TextDirection.Content),
                     cursorBrush = SolidColor(c.accent),
                 )

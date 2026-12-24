@@ -28,4 +28,5 @@ dependencies {
     testImplementation(testFixtures(project(":task")))
     testImplementation(testFixtures(project(":voice")))
     testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(testFixtures(project(":design")))
 }

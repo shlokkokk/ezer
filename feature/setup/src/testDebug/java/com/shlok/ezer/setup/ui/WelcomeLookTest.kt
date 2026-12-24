@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.shlok.ezer.ui.gallery.GalleryFrame
+import com.shlok.ezer.ui.gallery.assertForEveryone
 import com.shlok.ezer.ui.gallery.GalleryLook
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -27,6 +28,7 @@ class WelcomeLookTest {
     private fun looks(name: String, look: GalleryLook) {
         compose.setContent { GalleryFrame(look) { WelcomeScreen { starts++ } } }
         compose.onRoot().captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "$name.png"))
+        compose.assertForEveryone()
         // However large the text is, the way on stays in sight.
         compose.onNodeWithTag("welcome-start").assertIsDisplayed().performClick()
         assertEquals(1, starts)

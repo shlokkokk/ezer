@@ -1,5 +1,6 @@
 package com.shlok.ezer.teach.ui
 
+import com.shlok.ezer.ui.components.nameWhenEmpty
 import com.shlok.ezer.ui.components.DrawnCheck
 import com.shlok.ezer.ui.components.rememberAsk
 import com.shlok.ezer.ui.components.Question
@@ -176,7 +177,7 @@ internal fun TeachIntroPage(initial: String, onStart: (String) -> Unit) {
                 if (goal.isEmpty()) Text(S.memory.teachGoalHint, style = EzerType.Body, color = c.ink3)
                 BasicTextField(
                     goal, { goal = it; empty = false },
-                    Modifier.fillMaxWidth().testTag("teach-goal"),
+                    Modifier.fillMaxWidth().testTag("teach-goal").nameWhenEmpty(goal, S.memory.teachGoalHint),
                     textStyle = EzerType.Body.copy(color = c.ink),
                     cursorBrush = SolidColor(c.ink),
                 )
