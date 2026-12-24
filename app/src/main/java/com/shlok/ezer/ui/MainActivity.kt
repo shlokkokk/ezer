@@ -1,7 +1,7 @@
 package com.shlok.ezer.ui
 
 import com.shlok.ezer.strings.app
-import com.shlok.ezer.strings.APP_NAME
+import com.shlok.ezer.ui.components.ProvideOwnerCheck
 import com.shlok.ezer.ui.components.StartScene
 import android.Manifest
 import android.content.ActivityNotFoundException
@@ -56,6 +56,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.Strings
 import com.shlok.ezer.strings.chat
 
 class MainActivity : ComponentActivity() {
@@ -131,7 +132,7 @@ class MainActivity : ComponentActivity() {
                     com.shlok.ezer.chat.ui.LocalChatSlots provides com.shlok.ezer.rememberEzerChatSlots(),
                 ) {
                     EzerTheme(appearance = appearance, dark = dark, reduceMotion = animationsOff(this)) {
-                        Box(Modifier.fillMaxSize()) {
+                        ProvideOwnerCheck { Box(Modifier.fillMaxSize()) {
                             KeyboardDismissArea(Modifier.fillMaxSize()) {
                                 EzerRoot(
                                     EzerRootHost.of(this@MainActivity), store, monitor, ::perform, requestedConversation, { requestedConversation = null },
@@ -159,10 +160,10 @@ class MainActivity : ComponentActivity() {
                             if (showSplash) {
                                 StartScene(
                                     first = firstStart && !EzerTheme.reduceMotion,
-                                    name = APP_NAME, tagline = S.app.splashTagline, onFinished = { showSplash = false },
+                                    name = Strings.assistant, tagline = S.app.splashTagline, onFinished = { showSplash = false },
                                 )
                             }
-                        }
+                        } }
                     }
                 }
             }

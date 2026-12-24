@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.action
 
+import com.shlok.ezer.core.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.safety.guard.OperationGuards
 import com.shlok.ezer.core.model.Part
@@ -30,8 +31,8 @@ class ManualControlExecutionTest {
         val control = ManualControl()
         val tools = toolDispatcher(FakeScreen(), web = web).also { it.manualControl = control }
         tools.execute(Part.ToolCall("nav", "web_navigate", """{"url":"https://example.com"}"""))
-        val executor = ActionExecutor(tools, OperationGuards(), null, gate = {},
-            recorder = ActionRecorder(com.shlok.ezer.core.run.record.RunSink.NONE), autonomous = true)
+        val executor = ActionExecutor(tools, OperationGuards(), ConfirmationGate(), gate = {},
+            recorder = ActionRecorder(com.shlok.ezer.core.run.record.RunSink.NONE))
         val script = async {
             executor.run(Part.ToolCall("script", com.shlok.ezer.core.testing.WEB_SCRIPT_TOOL, """{"code":"wait"}"""), Origin.Model(1))
         }
@@ -59,7 +60,7 @@ class ManualControlExecutionTest {
             val recorder = ActionRecorder(object : com.shlok.ezer.core.run.record.RunSink {
                 override fun event(e: com.shlok.ezer.core.run.record.RunEvent) = Unit
             })
-            val executor = ActionExecutor(tools, OperationGuards(), null, gate = {}, recorder = recorder, autonomous = true)
+            val executor = ActionExecutor(tools, OperationGuards(), ConfirmationGate(), gate = {}, recorder = recorder)
             val tap = Part.ToolCall("tap", "phone_tap", """{"x":50,"y":50}""")
             assertTrue(control.begin())
             control.end()
@@ -80,8 +81,8 @@ class ManualControlExecutionTest {
             }
             val tools = toolDispatcher(screen)
             tools.execute(Part.ToolCall("read", "phone_observe", "{}"))
-            val executor = ActionExecutor(tools, OperationGuards(), null, gate = {},
-                recorder = ActionRecorder(com.shlok.ezer.core.run.record.RunSink.NONE), autonomous = true)
+            val executor = ActionExecutor(tools, OperationGuards(), ConfirmationGate(), gate = {},
+                recorder = ActionRecorder(com.shlok.ezer.core.run.record.RunSink.NONE))
             val out = executor.run(Part.ToolCall("tap", "phone_tap", """{"x":50,"y":50}"""), origin)
             assertTrue("$origin: $out", out is ActionOutcome.Ran)
             assertEquals("$origin", kotlinx.serialization.json.JsonPrimitive("action_timeout"), (out as ActionOutcome.Ran).exec.content["error"])

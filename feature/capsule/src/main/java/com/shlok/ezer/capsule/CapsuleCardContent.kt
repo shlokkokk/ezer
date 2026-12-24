@@ -160,7 +160,10 @@ fun CapsuleCard(
     onQueued: (() -> Unit)? = null,
     /** The model that failed and the one that is trying now, of the task on this card. */
     switched: ModelSwitch? = null,
+    /** How often Ezer asks in this task, when that is not the usual way. */
+    asks: String? = null,
 ) {
+    val times: @Composable (Long?) -> String? = { start -> listOfNotNull(elapsed(start), asks).joinToString(" · ").ifEmpty { null } }
     val field = CapsuleCards.input(card)
     val stopKey = CapsuleCards.stopKey(card)
     val h = if (height == Dp.Unspecified) (LocalConfiguration.current.screenHeightDp * CardDocking.SHARE).dp else height
@@ -176,8 +179,8 @@ fun CapsuleCard(
     Box(modifier.padding(CapsuleShadowRoom)) {
         when {
             zoomed && preview != null -> Zoomed(preview, actions)
-            card is CardView.Detail -> Detail(card, preview, actions, elapsed, h, handle, inputRow, queuedCount, onQueued)
-            card is CardView.Chat -> ChatCard(card, thread, actions, elapsed, h, handle, inputRow, queuedCount, onQueued)
+            card is CardView.Detail -> Detail(card, preview, actions, times, h, handle, inputRow, queuedCount, onQueued)
+            card is CardView.Chat -> ChatCard(card, thread, actions, times, h, handle, inputRow, queuedCount, onQueued)
             card is CardView.Kept -> KeptCard(card, preview, actions, h, handle)
         }
     }

@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui.models
 
+import com.shlok.ezer.ui.components.rememberReveal
 import com.shlok.ezer.ui.components.nameWhenEmpty
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -94,7 +95,8 @@ internal fun AccountIdField(f: AddForm, setAccountId: (String) -> Unit) {
 @Composable
 internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: Boolean, keySite: Boolean = true) {
     val c = EzerTheme.colors
-    var showKey by remember { mutableStateOf(false) }
+    val reveal = rememberReveal(saved = remember { f.apiKey.isNotEmpty() })
+    val showKey = reveal.shown
     val parsedKeys = remember(f.apiKey) { com.shlok.ezer.core.model.KeyPoolManager.shared.parseKeys(f.apiKey) }
     val poolActive = parsedKeys.size > 1
     Column(
@@ -113,7 +115,7 @@ internal fun ApiKeyField(f: AddForm, setApiKey: (String) -> Unit, topHairline: B
                 style = EzerType.Body, color = c.ink,
                 modifier = Modifier.weight(1f),
             )
-            Link(if (showKey) S.design.hide else S.design.show, { showKey = !showKey })
+            Link(if (showKey) S.design.hide else S.design.show, { reveal.toggle() })
         }
         // Large text area for single or multi-key paste
         Box(

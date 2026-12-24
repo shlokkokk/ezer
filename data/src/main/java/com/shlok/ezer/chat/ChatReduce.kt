@@ -43,7 +43,7 @@ object ChatReduce {
         is TaskState.WaitingTakeover -> ExchangeStatus.NeedsTakeover(s.reason, s.message, s.item, s.amount, s.address)
         is TaskState.WaitingConfirmation -> ExchangeStatus.NeedsConfirmation(
             ConfirmationUiCopy.title(s.request), ConfirmationUiCopy.detail(s.request, s.copyName ?: appLabel(s.request.app)),
-            System.identityHashCode(s), s.taskWide,
+            System.identityHashCode(s), s.taskWide, s.request.spends,
         )
         is TaskState.Held -> if (s.reason == TaskUiCopy.LOCKED_GATE_REASON || s.reason.queued || s.reason.waitingSeat) null else ExchangeStatus.Paused(s.reason.why, s.reason.resumable)
         else -> null
@@ -83,7 +83,7 @@ object ChatReduce {
             draft = null,
             status = ExchangeStatus.NeedsConfirmation(
                 ConfirmationUiCopy.title(s.request), ConfirmationUiCopy.detail(s.request, s.copyName ?: appLabel(s.request.app)),
-                System.identityHashCode(s), s.taskWide,
+                System.identityHashCode(s), s.taskWide, s.request.spends,
             ),
         )
         is TaskState.Succeeded -> ex.copy(status = ExchangeStatus.Done(s.answer.trim(), null, s.verified, s.note, s.unconfirmed, s.reviewed),

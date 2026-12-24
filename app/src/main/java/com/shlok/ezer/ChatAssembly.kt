@@ -53,6 +53,7 @@ internal fun chatViewModel(app: EzerApp): ChatViewModel = with(app) {
             },
             conversations,
             mainModels = com.shlok.ezer.chat.ui.ProviderMainModelCatalog(providers),
+            approvals = com.shlok.ezer.settings.ApprovalPrefs.get(app),
             ownerAnswer = { id, text -> ownerQuestions.answerIn(id, text) },
             followUps = followUpQueue.changes,
             appLabel = { AppLabels.label(app, it) },

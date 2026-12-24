@@ -1,10 +1,53 @@
 # What Ezer asks first
 
-When Ezer works for you, which steps it checks with you first is fixed; there is nothing to set.
+You choose how often Ezer asks before it does something, under **Settings › Safety and privacy › When Ezer asks**. One chat can have its own choice: tap **+** in that chat, then "When Ezer asks".
 
-Only three kinds of step are confirmed with you first. One is the step that spends money: an order or payment that actually charges you, or a confirm while the page shows an amount to pay; the card says where, what and how much. Free bookings and sign-ups, cancelling an order, requesting a refund and removing items from a cart are not spending money and are just done. The second is placing a phone call. The third is a reset or clear that can't be undone, such as uninstalling an app or clearing its data. The card says what will be done, and you can approve just this once or decline; for calls and resets you can also choose "Allow for this task": the same action on the same target (such as calling the same number) is not asked about again for the rest of this task, a different target is asked about as usual, and it expires when the task ends. The step that spends money is asked about every time. Once you approve, Ezer can swipe or tap elsewhere in between and the approval still holds for the step you approved. The payment itself is done by you. Sending an SMS, deleting a single SMS / call log entry / contact / calendar event, answering and hanging up calls, saving video to the media library, and sending messages, posting, submitting forms, deleting and changing settings by tapping in apps are not asked about; they are just done. Whether saving images or audio to the gallery asks depends on the matching setting.
+| | Ask first | Balanced (the usual way) | On its own |
+|---|---|---|---|
+| Reading, searching, opening apps | does it | does it | does it |
+| Sending, posting, submitting, deleting | asks | does it | does it |
+| Placing a call, uninstalling an app, clearing its data | asks | asks | does it, in tasks you start on the phone |
+| Orders and payments that charge you | asks | asks | asks |
 
-- Ezer asks you to take over for things only you should do, like logging in, verification codes and payment passwords. It also asks when information is missing or only you can decide (e.g. which of two contacts with the same name).
-- Tasks you give Ezer in a private chat on a chat channel, and scheduled tasks, can do the same things as tasks you give on the phone (send SMS, delete calendar events, save to the gallery, hang up, read notifications, read files, push results to your channel). Before placing a call or a reset/clear, Ezer asks you in your channel: reply "1" to go ahead; any other reply, or no reply, means no. If a scheduled task has no bound channel to ask in, it skips that step and tells you plainly which step was not done; everything else is completed as usual. The step that spends money is only asked about on the phone; tasks not started on the phone don't pay. Tasks from group chats or strangers still can't do these.
+**Paying is always asked about, every time, in every mode.** Free bookings and sign-ups, cancelling an order, requesting a refund and removing items from a cart are not paying. The payment itself is done by you.
 
-You are responsible for actions you approve. For anything important, check the results; see the [disclaimer](disclaimer.md).
+## The question
+
+- The card shows what is about to happen: who gets it, the exact text, or what would be deleted. For an order it says where, what and how much.
+- **Allow once** covers exactly that step. If the text, the person or the item changes afterwards, Ezer asks again.
+- **Allow for this task** covers the same action on the same target until the task ends. It is not offered for payments.
+- A message to several people is one question with the whole list. Your yes covers exactly those people and those texts, each once.
+- No answer in time means no. Ezer goes on with the rest and tells you what it did not do.
+- The question appears in the chat, on the floating capsule and as a notification.
+
+## Who a message goes to
+
+Before a message goes out, Ezer compares the open chat with the name you said. This works the same in all three modes.
+
+- One person fits: it is sent.
+- Two or more fit, even if one of them is spelled exactly like you said: Ezer asks once, with the names, the numbers and the text. It remembers your choice for that app and asks again only when somebody new fits.
+- Nobody is called that, but a name comes close: Ezer asks whether you mean that person.
+- You said a number: only that number counts.
+- Nobody answers: nothing is sent, and Ezer tells you.
+
+Ezer looks at the contacts of this phone when it may read them, and at the names the app shows. See and remove your choices under Settings > Safety and privacy > People you picked. Mail is not covered: there the address decides.
+
+## Changing it while a task runs
+
+A stricter choice counts at once, also for the task that is running. A freer one counts from the next task. "On its own" is confirmed once more when you choose it, and it does not come along when you restore a backup: Ezer goes back to Balanced and you choose again.
+
+## Stop
+
+Every task has a Stop button in the chat, on the capsule and in its notification, also while Ezer waits for your answer. After you tap it, Ezer starts nothing more, even if a reply from the model is still on its way. What was already sent stays sent.
+
+## Tasks you did not start on the phone
+
+- **Private chat on a chat channel, and scheduled tasks**: Ezer asks in your channel. Reply "1" to go ahead; any other reply, or none, means no. A scheduled task without a channel skips the step and tells you which one. "On its own" does not reach these tasks: calls and uninstalling are still asked about.
+- **Paying** is only possible in tasks started on the phone.
+- **Group chats and strangers** can never make Ezer send, delete, call or pay in your name.
+
+## Other times Ezer comes to you
+
+Ezer hands over to you for things only you should do, like logging in, verification codes and payment passwords. It also asks when information is missing or only you can decide, for example which of two contacts with the same name.
+
+You are responsible for actions you approve, and for what Ezer does in the mode you chose. For anything important, check the results; see the [disclaimer](disclaimer.md).

@@ -16,7 +16,8 @@ sealed interface Outcome {
     ) : Outcome
     data class Input(val prompt: String, val options: List<String>? = null) : Outcome
     
-    data class Confirm(val request: ConfirmationRequest, val foregroundApp: String?, val taskWide: Boolean = false, val payment: Boolean = true) : Outcome
+    data class Confirm(val request: ConfirmationRequest, val foregroundApp: String?, val taskWide: Boolean = false, val payment: Boolean = true,
+        val byMode: Boolean = false) : Outcome
 }
 
 class ToolExecution(

@@ -1,6 +1,5 @@
 package com.shlok.ezer.calls
 
-import com.shlok.ezer.strings.APP_NAME
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -23,6 +22,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.Strings
 import com.shlok.ezer.strings.calls
 
 /** Keeps an explicitly enabled phone standby visible. Telecom still owns the actual call. */
@@ -123,7 +123,7 @@ class CallStandbyService : Service() {
     private fun notification(notice: Notice): Notification {
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.sym_action_call)
-            .setContentTitle(APP_NAME)
+            .setContentTitle(Strings.assistant)
             .setContentText(notice.summary)
             .setContentIntent(notificationContentIntent(this, notice.opensStandbySettings))
             .setCategory(Notification.CATEGORY_SERVICE)

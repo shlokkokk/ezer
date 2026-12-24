@@ -18,9 +18,33 @@ terminal_open_action:
 appaccess_title:
   text: "App access"
 appaccess_row_sub:
-  text: "Which apps Ezer may open"
+  text: "Which apps {assistant} may open"
+people_title:
+  text: "People you picked"
+people_row_sub:
+  text: "Who you mean by a name"
+people_intro:
+  text: "When a name fits more than one person, {assistant} asks you once who you mean and remembers it for that app. Remove one here to be asked again."
+people_empty:
+  text: "Nothing yet. {assistant} asks when a name fits more than one person."
+people_line:
+  text: "“{name}” in {app}"
+  args: { name: text, app: text }
+people_line_no_app:
+  text: "“{name}”"
+  args: { name: text }
+people_forget:
+  text: "Forget {name}"
+  args: { name: text }
+people_forget_title:
+  text: "Forget this choice?"
+people_forget_body:
+  text: "{assistant} asks you again the next time you say “{name}”."
+  args: { name: text }
+people_forget_yes:
+  text: "Forget"
 appaccess_intro:
-  text: "Choose which apps Ezer can open and operate."
+  text: "Choose which apps {assistant} can open and operate."
 appaccess_unavailable:
   text: "App access settings can’t be read, so every app is allowed for now. Reset to set them up again."
 appaccess_reset:
@@ -75,7 +99,7 @@ device_dirs_entry:
 device_dirs_count:
   text: "{count, plural, one {# folder} other {# folders}}"
 discord_entry_subtitle:
-  text: "Control Ezer via private Discord DMs with your own bot"
+  text: "Control {assistant} via private Discord DMs with your own bot"
 jev_title:
   text: "Decision model"
 jev_enabled:
@@ -116,7 +140,7 @@ connect_ais_in_use:
   text: "{count} in use"
   args: { count: number }
 messaging_channels_intro:
-  text: "Connect Telegram, Discord, or Slack to message Ezer and run tasks remotely from any device."
+  text: "Connect Telegram, Discord, or Slack to message {assistant} and run tasks remotely from any device."
 messaging_channels_section:
   text: "Platforms"
 messaging_channels_connected_count:
@@ -135,7 +159,7 @@ notices_need_access:
 notices_need_access_short:
   text: "Needs access"
 messaging_telegram_subtitle:
-  text: "Control Ezer via private Telegram bot DMs"
+  text: "Control {assistant} via private Telegram bot DMs"
 dev_miniapp_selftest:
   text: "Mini app self-test"
 dev_miniapp_selftest_sub:
@@ -277,7 +301,7 @@ main_fallback_failed:
 main_fallback_is_main:
   text: "This is the current main model, so it cannot also be its fallback"
 role_vision_hint:
-  text: "Looks at pictures and screenshots. Without it Ezer reads the screen as text."
+  text: "Looks at pictures and screenshots. Without it {assistant} reads the screen as text."
 role_light_hint:
   text: "Does small jobs such as notes and checks. A cheap and fast model is best."
 models_delete_title:
@@ -469,7 +493,7 @@ signin_openrouter_signed_out_note:
 signin_set_main:
   text: "Set as main model"
 signin_set_main_note:
-  text: "Ezer uses it to get things done"
+  text: "{assistant} uses it to get things done"
 signin_sign_out_note:
   text: "Only clears the sign-in on this phone"
 signin_busy:
@@ -501,9 +525,9 @@ speech_footer:
 role_voice:
   text: "Voice model"
 role_voice_what:
-  text: "Lets Ezer speak and read answers aloud"
+  text: "Lets {assistant} speak and read answers aloud"
 voice_enable:
-  text: "Allow Ezer to speak"
+  text: "Allow {assistant} to speak"
 voice_enable_note:
   text: "Speech is only made when you tap Read aloud, unless auto-read is on"
 voice_no_providers:
@@ -521,15 +545,15 @@ voice_speed:
 voice_auto_read:
   text: "Read every answer aloud"
 voice_speak_tool:
-  text: "Let Ezer speak on its own"
+  text: "Let {assistant} speak on its own"
 read_aloud_hint:
-  text: "Which voice Ezer uses to read replies."
+  text: "Which voice {assistant} uses to read replies."
 read_aloud_off_note:
-  text: "Ezer won't read replies or speak on its own"
+  text: "{assistant} won't read replies or speak on its own"
 voice_system_tts:
   text: "System text-to-speech"
 voice_speak_tool_note:
-  text: "Ezer says something when it thinks it should"
+  text: "{assistant} says something when it thinks it should"
 read_aloud_when:
   text: "When to read"
 voice_try_reading:
@@ -553,11 +577,11 @@ voice_play_failed:
 role_image:
   text: "Image model"
 image_hint:
-  text: "Pick a model that can make pictures, and Ezer can create images in the conversation. Images stay in that conversation’s workspace."
+  text: "Pick a model that can make pictures, and {assistant} can create images in the conversation. Images stay in that conversation’s workspace."
 image_none:
   text: "Don’t use"
 image_none_sub:
-  text: "Ezer won’t make pictures"
+  text: "{assistant} won’t make pictures"
 image_service_delete:
   text: "Delete this image service"
 image_test_failed:
@@ -645,15 +669,15 @@ models_group_used_by:
 models_group_member_context:
   text: "Context"
 model_not_chat_capable:
-  text: "Ezer can’t use this model for chat. You can still mark it as speech-only below."
+  text: "{assistant} can’t use this model for chat. You can still mark it as speech-only below."
 role_video:
   text: "Video model"
 video_hint:
-  text: "Pick a model that can make videos, and Ezer can turn your description into a short video. Say the length and aspect ratio in the chat; each video is billed by the provider."
+  text: "Pick a model that can make videos, and {assistant} can turn your description into a short video. Say the length and aspect ratio in the chat; each video is billed by the provider."
 video_none:
   text: "Don’t use"
 video_none_sub:
-  text: "Ezer won’t make videos"
+  text: "{assistant} won’t make videos"
 video_service_delete:
   text: "Delete this video service"
 video_test_failed:
@@ -709,7 +733,7 @@ media_add_provider_sub:
 persona_default:
   text: "Default"
 persona_default_sub:
-  text: "Ezer’s usual voice"
+  text: "{assistant}’s usual voice"
 persona_prompt:
   text: "Instructions"
 persona_prompt_hint:
@@ -765,13 +789,15 @@ persona_my_style:
 persona_adjusted:
   text: "Adjusted"
 persona_applies_note:
-  text: "Only changes how Ezer talks; applies from the next message."
+  text: "Only changes how {assistant} talks; applies from the next message."
 persona_nickname:
-  text: "Nickname"
+  text: "Name"
 persona_nickname_about:
-  text: "The name Ezer uses for itself. Leave empty for Ezer. The app is still called Ezer."
+  text: "Call your assistant what you like. The name is used in chats, notifications and calls. Leave it empty for Ezer. Android keeps showing Ezer under the app icon."
+persona_nickname_taken:
+  text: "This name could be mistaken for the phone itself. Choose another one."
 persona_nickname_invalid:
-  text: "Up to {most} characters: letters, digits and spaces only."
+  text: "Up to {most} characters: letters, digits, spaces and emoji."
   args: { most: number }
 phone_step_dev_assisted_action:
   text: "Turn on for me"
@@ -871,9 +897,9 @@ phone_helper_via:
 phone_connection:
   text: "Connection"
 phone_ops_ready:
-  text: "Ezer can use this phone"
+  text: "{assistant} can use this phone"
 phone_hero_title:
-  text: "Let Ezer use the apps on your phone"
+  text: "Let {assistant} use the apps on your phone"
 phone_hero_lead:
   text: "Accessibility lets Ezer see the screen and tap for you while it works on a task. You can turn it off at any time. Once it is on, Ezer does the rest of the setup."
 phone_chat_only:
@@ -1269,8 +1295,10 @@ section_connections_sub:
   text: "Telegram, other AIs, MCP servers"
 section_safety:
   text: "Safety and privacy"
+approval_note:
+  text: "{assistant} always asks before it pays. A chat can have its own choice: tap + in the chat."
 section_safety_sub:
-  text: "What Ezer may see and use"
+  text: "What {assistant} may see and use"
 section_app:
   text: "App"
 section_app_sub:
@@ -1280,13 +1308,13 @@ messaging_channels_row_sub:
 computer_access_row_sub:
   text: "Let other AIs use this phone"
 mcp_servers_row_sub:
-  text: "More tools that Ezer can use"
+  text: "More tools that {assistant} can use"
 proactive_row_sub:
   text: "Reads them and offers help"
 models_sub:
   text: "Which AI does what"
 phone_ops_sub:
-  text: "How Ezer works in your apps"
+  text: "How {assistant} works in your apps"
 capsule_sub:
   text: "On top of other apps"
 phone_calls:
@@ -1306,7 +1334,7 @@ search_empty:
 splash_skip:
   text: "Skip splash ads"
 splash_skip_sub:
-  text: "When you open an app yourself, Ezer taps Skip"
+  text: "When you open an app yourself, {assistant} taps Skip"
 memory_count:
   text: "{count, plural, one {# item} other {# items}}"
 skills_count:
@@ -1320,7 +1348,7 @@ sandbox_aliases:
 model_setup_title:
   text: "Set up a model"
 model_setup_lead:
-  text: "Ezer thinks with your own model service. Connect a provider first; once it's connected, the main model is picked for you."
+  text: "{assistant} thinks with your own model service. Connect a provider first; once it's connected, the main model is picked for you."
 model_setup_onboarding_note:
   text: "Only the main model is required; the vision model can wait."
 model_kind:
@@ -1439,7 +1467,7 @@ model_probe_not_found:
   text: "Model “{model}” doesn’t exist. Enter the full model ID from the provider’s docs ({example})."
   args: { model: text, example: text }
 model_probe_no_tools_pick:
-  text: "{model} didn’t call the tool. Ezer needs a model that can call tools to get things done; pick another main model."
+  text: "{model} didn’t call the tool. {assistant} needs a model that can call tools to get things done; pick another main model."
   args: { model: text }
 model_preset_match:
   text: "This is {provider}’s official address. Its preset fills in the address and interface type for you."
@@ -1489,11 +1517,11 @@ model_key_add:
 model_key_add_first_hint:
   text: "Paste your key to connect"
 model_key_add_another_hint:
-  text: "With one more key, Ezer can go on when this one is at its limit"
+  text: "With one more key, {assistant} can go on when this one is at its limit"
 model_keys_rotate_note:
-  text: "Ezer uses the keys in turn. A key that is at its limit or does not answer is left out until it works again."
+  text: "{assistant} uses the keys in turn. A key that is at its limit or does not answer is left out until it works again."
 model_keys_add_more_note:
-  text: "With more than one key, Ezer goes on with the next when one is at its limit."
+  text: "With more than one key, {assistant} goes on with the next when one is at its limit."
 model_key_add_note:
   text: "Paste one key, or several with commas or new lines between them."
 model_keys_detected_add:
@@ -1505,7 +1533,7 @@ model_provider_line_pool:
   text: "{provider} · {keys}"
   args: { provider: text, keys: text }
 model_keys_detected_setup:
-  text: "{keys} found. Ezer uses them in turn and skips one that is at its limit."
+  text: "{keys} found. {assistant} uses them in turn and skips one that is at its limit."
   args: { keys: text }
 model_providers_none:
   text: "No providers connected"
@@ -1523,7 +1551,7 @@ model_keys_detected_change:
 model_key_add_count:
   text: "{count, plural, one {Add # key} other {Add # keys}}"
 slack_entry_subtitle:
-  text: "Control Ezer via private Slack DMs using Socket Mode"
+  text: "Control {assistant} via private Slack DMs using Socket Mode"
 notif_lowered:
   text: "{lowered, plural, one {# won’t pop up} other {# won’t pop up}}"
 state_turned_off:
@@ -1644,7 +1672,7 @@ usage_none:
 usage_empty_title:
   text: "No usage in this period"
 usage_empty_body:
-  text: "Ask Ezer to do something and the tokens used will be recorded here."
+  text: "Ask {assistant} to do something and the tokens used will be recorded here."
 usage_note:
   text: "Numbers are as reported by your providers and stay on this phone only."
 usage_total:
@@ -1799,7 +1827,7 @@ voice_heard:
 web_search_title:
   text: "Web search"
 web_search_sub:
-  text: "Lets Ezer look things up online"
+  text: "Lets {assistant} look things up online"
 web_search_sub_google:
   text: "Built into your Gemini main model"
 web_search_sub_you:
@@ -1837,7 +1865,7 @@ web_search_google_unavailable_value:
 web_search_google_needs_gemini:
   text: "Available once your main model is Gemini"
 models_group_uses:
-  text: "Models Ezer uses"
+  text: "Models {assistant} uses"
 models_group_accounts:
   text: "Accounts"
 models_group_more:

@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat
 
+import com.shlok.ezer.core.action.ApprovalMode
 import com.shlok.ezer.core.workspace.AtomicFiles
 import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.settings.PersonaStore
@@ -86,7 +87,7 @@ internal object ConversationMetadata {
                 else -> null
             }
         }
-        ConversationSettings(main, str(o, "effort")?.takeIf(String::isNotEmpty))
+        ConversationSettings(main, str(o, "effort")?.takeIf(String::isNotEmpty), o["approval"]?.let { ApprovalMode.saved(str(o, "approval") ?: "?") })
     }.getOrDefault(ConversationSettings())
 
     fun writeSettings(f: File, settings: ConversationSettings, ensureDir: () -> Unit): Boolean = runCatching {
@@ -105,6 +106,7 @@ internal object ConversationMetadata {
                     })
                 }
                 settings.effort?.let { put("effort", it) }
+                settings.approval?.let { put("approval", it.name) }
             }
             AtomicFiles.write(f, json.toString(), durable = false)
             true

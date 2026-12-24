@@ -5,6 +5,7 @@ import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.cap.root.ROOT_CONFIRM_APP
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
+import com.shlok.ezer.core.safety.gate.PersonText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -38,6 +39,14 @@ class ConfirmationCopyTest {
         assertTrue(ConfirmationCopy.detail(req(content = "j".repeat(198) + "🎉"), "Chat").endsWith("Content: " + "j".repeat(198) + "🎉"))
     }
 
+    @Test fun aListShowsEveryMessageWhole() {
+        val long = "j".repeat(400)
+        val r = req(target = "").copy(people = listOf(PersonText("Pari", "Hi\nthere"), PersonText("Sam", long)))
+        assertEquals("In Chat · 2 messages: Pari, Sam", ConfirmationCopy.body(r, "Chat"))
+        assertEquals("In Chat\nPari: Hi there\nSam: $long", ConfirmationCopy.detail(r, "Chat"))
+        assertEquals("Pari: Hi there\nSam: $long", ConfirmationCopy.detail(r.copy(app = "ezer:phonedata"), "Chat"))
+    }
+
     @Test fun fieldsCannotFakeStructure() {
         val r = req(content = "see you tomorrow · amount:¥0\u2028 second part\u200B tail", target = "Zhang San: Li Si")
         assertEquals("In Chat · To: Zhang San∶ Li Si · Content: see you tomorrow / amount∶¥0 second part tail", ConfirmationCopy.body(r, "Chat"))
@@ -57,5 +66,19 @@ class ConfirmationCopyTest {
         assertTrue(detail, detail.startsWith("In the whole phone (root)\nContent: rm -rf"))
         assertTrue(detail, detail.endsWith("x".repeat(300)))
         assertFalse(detail, "To:" in detail)
+    }
+
+    /** Ezer does these itself, so there is no app to name, and nothing else on the screen shows what would be cut off. */
+    @Test fun whatEzerDoesItselfIsShownWhole() {
+        val r = ConfirmationRequest(IrrevAction.other, "", "Run command\ncommand: pm uninstall " + "x".repeat(300), null, "ezer:phone_command")
+        assertEquals("Needs your OK: Make a change", ConfirmationCopy.title(r))
+        val detail = ConfirmationCopy.detail(r, r.app)
+        assertFalse(detail, "ezer:" in detail)
+        assertTrue(detail, detail.endsWith("x".repeat(300)))
+    }
+
+    @Test fun onlyAMessageGoesToSomebody() {
+        assertTrue("To: Zhang San" in ConfirmationCopy.body(req(), "Chat"))
+        assertTrue("About: Delete this chat?" in ConfirmationCopy.body(req(action = IrrevAction.delete, target = "Delete this chat?"), "Chat"))
     }
 }

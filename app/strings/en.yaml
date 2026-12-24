@@ -18,14 +18,14 @@ miniapp_new_draft:
 self_notify_channel:
   text: "Ezer actions"
 self_notify_channel_desc:
-  text: "What Ezer opens or asks you to see"
+  text: "What {assistant} opens or asks you to see"
 self_notify_open:
   text: "View"
 self_screen_notice:
-  text: "Ezer wants to show you {screen}"
+  text: "{assistant} wants to show you {screen}"
   args: { screen: text }
 self_file_notice:
-  text: "Ezer has a file to show you"
+  text: "{assistant} has a file to show you"
 self_file_failed:
   text: "Could not open that file"
 self_browser_notice:

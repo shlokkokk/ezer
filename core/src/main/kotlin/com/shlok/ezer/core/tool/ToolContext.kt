@@ -60,6 +60,8 @@ internal class ToolConfig(
     val skillFetch: com.shlok.ezer.core.learn.skills.SkillFetch? = null,
     
     val webFetch: com.shlok.ezer.core.search.WebFetch? = null,
+    val people: com.shlok.ezer.core.person.PeoplePort? = null,
+    val secrets: com.shlok.ezer.core.safety.gate.SecretText = com.shlok.ezer.core.safety.gate.SecretText(),
 )
 
 internal const val MAX_QUIET_MEMORY_REFUSALS = 12
@@ -95,6 +97,9 @@ internal class ToolContext(
     var sub: SubActions? = null
     
     var ask: AskPort? = null
+
+    /** Settles whom a new plan writes to. */
+    var persons: com.shlok.ezer.core.person.PersonGuard? = null
     
     var selfNotifies = 0
     

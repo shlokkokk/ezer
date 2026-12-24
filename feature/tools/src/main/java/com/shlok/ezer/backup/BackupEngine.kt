@@ -173,7 +173,10 @@ class BackupEngine(
                 readAppLanguage = { com.shlok.ezer.i18n.AppLanguage.tag(app) },
                 applyAppLanguage = { tag -> com.shlok.ezer.i18n.AppLanguage.restoreTag(app, tag) },
                 beforeExport = { MiniAppsAccess.of(app).beforeBackup() },
-                beforeReplace = { MiniAppsAccess.of(app).beforeRestore() },
+                beforeReplace = {
+                    com.shlok.ezer.settings.ApprovalPrefs.get(app).forgetConsent()
+                    MiniAppsAccess.of(app).beforeRestore()
+                },
                 reloadPrefs = { names ->
                     @Suppress("DEPRECATION")
                     names.forEach { app.getSharedPreferences(it, android.content.Context.MODE_MULTI_PROCESS) }

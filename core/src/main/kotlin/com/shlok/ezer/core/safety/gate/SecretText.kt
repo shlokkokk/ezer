@@ -1,0 +1,98 @@
+package com.shlok.ezer.core.safety.gate
+
+import com.shlok.ezer.core.proactive.LearnText
+import com.shlok.ezer.core.run.record.Redactor
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+
+/**
+ * Codes, passwords and keys of one task. The model gets a stand-in such as "[code 1]" and can work with that: when it types the stand-in,
+ * Ezer writes the real one, and in the answer the user reads the real one. The values live in memory only, for as long as the task runs.
+ */
+class SecretText {
+    private val names = LinkedHashMap<String, String>()
+    private val counts = HashMap<String, Int>()
+
+    @Synchronized private fun name(kind: String, value: String): String =
+        names.getOrPut(value) { "[$kind ${counts.merge(kind, 1, Int::plus)}]" }
+
+    /** Something that is a code for certain, because it was asked for as one. */
+    fun code(value: String) { name("code", value) }
+
+    val any: Boolean @Synchronized get() = names.isNotEmpty()
+
+    fun hide(text: String): String {
+        if (text.length < SHORTEST) return text
+        var out = KEYS.fold(text) { t, re -> re.replace(t) { name("key", it.value) } }
+        if (HINT.containsMatchIn(out)) out = out.split('\n').joinToString("\n", transform = ::line)
+        return known(out)
+    }
+
+    /** Values that were found before are hidden everywhere. A short one could be a year or an amount, so it has to stand alone. */
+    private fun known(text: String): String = synchronized(this) { names.toList() }.fold(text) { t, (value, name) ->
+        when {
+            value !in t -> t
+            t.trim() == value -> t.replace(value, name)
+            value.length <= SHORT -> t
+            else -> alone(value).replace(t) { name }
+        }
+    }
+
+    private fun alone(value: String) = Regex("(?<![\\p{L}\\p{N}])" + Regex.escape(value) + "(?![\\p{L}\\p{N}])")
+
+    private fun line(text: String): String {
+        var out = PASSWORD.replace(text) { m -> m.groupValues[1] + name("password", m.groupValues[2]) }
+        repeat(MOST_IN_LINE) {
+            val code = codeIn(out) ?: return out
+            out = alone(code).replace(out) { name("code", code) }.also { if (it == out) return out }
+        }
+        return out
+    }
+
+    private fun codeIn(line: String): String? {
+        OTP.find(line)?.let { m -> return m.groupValues.drop(1).first(String::isNotEmpty) }
+        if (!LearnText.authCode(POSTAL.replace(line, " "))) return null
+        return VerificationCode.find(line) ?: SOME_CODE.find(line)?.value
+    }
+
+    /** Puts the real values back. */
+    fun fill(text: String): String {
+        if ('[' !in text) return text
+        val values = synchronized(this) { names.entries.associate { (value, name) -> name to value } }
+        return STAND_IN.replace(text) { values[it.value] ?: it.value }
+    }
+
+    fun holds(text: String): Boolean = fill(text) != text || known(text) != text
+
+    fun hide(e: JsonElement): JsonElement = when (e) {
+        is JsonObject -> JsonObject(e.mapValues { hide(it.value) })
+        is JsonArray -> JsonArray(e.map(::hide))
+        is JsonPrimitive -> if (e.isString) hide(e.content).let { if (it == e.content) e else JsonPrimitive(it) } else e
+    }
+
+    /** For what is written into a field or a message. An address stays as it is, so that no page is opened with a code in it. */
+    fun fill(e: JsonElement): JsonElement = when (e) {
+        is JsonObject -> JsonObject(e.mapValues { fill(it.value) })
+        is JsonArray -> JsonArray(e.map(::fill))
+        is JsonPrimitive -> if (e.isString && !ADDRESS.containsMatchIn(e.content)) fill(e.content).let { if (it == e.content) e else JsonPrimitive(it) } else e
+    }
+
+    private companion object {
+        const val SHORTEST = 4
+        const val SHORT = 4
+        const val MOST_IN_LINE = 4
+        val STAND_IN = Regex("\\[(?:code|password|key) \\d+]")
+        val ADDRESS = Regex("://|^\\s*www\\.|^\\s*[\\w-]+(?:\\.[\\w-]+)+[/?]", RegexOption.IGNORE_CASE)
+        val HINT = Regex("\\p{Nd}")
+        val KEYS = Redactor.KEYS
+        private const val DIGITS = "(?<![\\d.,])(?<!(?:Rs\\.?|INR|USD|EUR|GBP|[$€£₹]) ?)([0-9]{4,8})(?![\\d]|[.,]\\d)"
+        val OTP = Regex("(?<![a-z])OTP(?![a-z])[^\\n\\[]{0,40}?$DIGITS|$DIGITS[^0-9\\n\\[]{0,24}?(?<![a-z])OTP(?![a-z])", RegexOption.IGNORE_CASE)
+        val SOME_CODE = Regex("(?<![\\p{L}\\p{N}\\[])(?:[A-Za-z]{1,3}-)?\\p{Nd}{4,8}(?!\\p{N})")
+
+        /** "PIN 560001" is an Indian postal code. */
+        private val POSTAL = Regex("(?<![a-z])pin(?:\\s*code)?\\s*[:=-]?\\s*[1-9][0-9]{5}(?!\\d)", RegexOption.IGNORE_CASE)
+        val PASSWORD = Regex("((?<![a-z])(?:password|passcode|passwd|pin(?!\\s*(?:code)?\\s*[:=-]?\\s*[1-9][0-9]{5}(?!\\d)))(?![a-z])\\s*(?:is|was|:|=)+\\s*[\"“]?)(?=\\S*\\d)([^\\s\"”,;\\[]{4,64})", RegexOption.IGNORE_CASE)
+    }
+}

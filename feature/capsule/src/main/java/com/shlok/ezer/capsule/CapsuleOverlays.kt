@@ -19,7 +19,13 @@ import com.shlok.ezer.task.TaskService
 import com.shlok.ezer.i18n.elapsedClock
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.animationsOff
+import androidx.compose.runtime.produceState
+import com.shlok.ezer.chat.approvalMode
+import com.shlok.ezer.core.action.ApprovalMode
+import com.shlok.ezer.i18n.ApprovalCopy
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.capsule
 import com.shlok.ezer.strings.device
@@ -64,10 +70,24 @@ internal fun CapsuleController.CardOverlay() {
                     } ?: 0,
                     onQueued = { CapsuleCards.conversationOf(c)?.let(::open) },
                     switched = CapsuleCards.conversationOf(c)?.let { switches[it]?.lastOrNull() },
+                    asks = asks(c),
                 )
             }
         }
     }
+}
+
+/** Shown while a task runs, and only when it is not Balanced. */
+@Composable
+private fun CapsuleController.asks(card: CardView): String? {
+    val run = when (card) {
+        is CardView.Detail -> card.run
+        is CardView.Chat -> card.run
+        else -> null
+    }?.takeIf { it.kind.active } ?: return null
+    val id = run.run.conversationId
+    val mode by produceState<ApprovalMode?>(null, id, run.run.runId, run.kind) { value = withContext(Dispatchers.IO) { approvalMode(context, id) } }
+    return mode?.takeIf { it != ApprovalMode.Balanced }?.let(ApprovalCopy::name)
 }
 
 @Composable

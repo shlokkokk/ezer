@@ -38,6 +38,10 @@ private data class ConditionPlanState(
     val miniappFeed: String? = null,
     
     val channelPeer: com.shlok.ezer.core.run.ChannelPeer? = null,
+
+    val people: List<com.shlok.ezer.core.person.Person> = emptyList(),
+    val openPeople: List<String> = emptyList(),
+    val sendsAllowed: Boolean = false,
 )
 
 @Serializable
@@ -64,6 +68,7 @@ private fun ByteArray.sha256(): String =
 private fun TriggerDefinition.conditionState() = ConditionPlanState(
     notifyWhen, cooldownMs, lastValue, baselineValue, baselineAtMs, lastFiredAtMs, calendarTimes, source,
     executionWindowZone, executionWindows, preauthorizedCallNumber, miniappId, miniappFeed, channelPeer,
+    people, openPeople, sendsAllowed,
 )
 
 private fun TriggerSnapshot.conditionStates(): Map<String, ConditionPlanState> =
@@ -84,6 +89,9 @@ private fun TriggerDefinition.legacy() = copy(
     miniappId = null,
     miniappFeed = null,
     channelPeer = null,
+    people = emptyList(),
+    openPeople = emptyList(),
+    sendsAllowed = false,
 )
 
 private fun TriggerDefinition.withConditionState(state: ConditionPlanState?): TriggerDefinition {
@@ -103,6 +111,9 @@ private fun TriggerDefinition.withConditionState(state: ConditionPlanState?): Tr
         miniappId = state.miniappId?.takeIf { state.miniappFeed != null },
         miniappFeed = state.miniappFeed?.takeIf { state.miniappId != null },
         channelPeer = state.channelPeer,
+        people = state.people,
+        openPeople = state.openPeople,
+        sendsAllowed = state.sendsAllowed && state.people.isNotEmpty(),
     )
     if (conditionGoal == null) return plan
     return plan.copy(

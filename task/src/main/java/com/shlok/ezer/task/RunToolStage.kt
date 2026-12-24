@@ -157,7 +157,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         adaptiveVision = speed.adaptiveVision,
         deepLinks = speed.deepLinks, memory = memory, profile = if (memory != null) memoryRuntime.profile() else null,
         taskMemory = taskMemory,
-        utterances = utterances, conversationId = conversationId,
+        utterances = utterances, conversationId = conversationId, people = people(provenance),
         web = web,
         webPacing = { pace.pagePacing() },
         webIdleScroll = { IdleScroll(Random.Default) },
@@ -236,4 +236,14 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
     }
     side.launch { manualControl.state.collect { loop?.state?.value?.let(::publish) } }
     return RunTools(promptTransform, tools)
+}
+
+/** Nobody waits for a plan at night, so what is unclear then stays open until the user answers. */
+private fun TaskRun.people(provenance: com.shlok.ezer.core.run.RunProvenance): AndroidPeople? {
+    if (!provenance.ownerTask) return null
+    if (provenance.origin != RunOrigin.Trigger) return AndroidPeople(service)
+    return AndroidPeople(service, leave = { open ->
+        LatePeople(service.applicationContext).add(open.copy(goal = goal, threadId = conversationId,
+            triggerId = triggerWindowKey?.let { TriggerRuntime.plan(service, it)?.id }, at = System.currentTimeMillis()), channelPeer)
+    })
 }

@@ -414,6 +414,7 @@ fun ChatWithDrawer(
                     onPlans = { leave(onPlans) },
                     onMiniApps = { leave(onMiniApps) },
                     onFiles = { leave(onFiles) },
+                    onElsewhere = { leave(it.open) },
                     onSavedTasks = { leave(onSavedTasks) },
                     onBrowser = { leave(onBrowser) },
                     onTeach = { leave(onTeach) },

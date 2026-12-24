@@ -15,13 +15,13 @@ ui_undone:
 ui_empty:
   text: "No data yet"
 ui_by_ezer:
-  text: "Added by Ezer"
+  text: "Added by {assistant}"
 ui_auto:
   text: "Added automatically"
 ui_imported:
   text: "Imported"
 ui_asked:
-  text: "Sent to Ezer"
+  text: "Sent to {assistant}"
 ui_load_failed:
   text: "Couldn't load"
 ui_failed:
@@ -39,20 +39,20 @@ ui_done:
 ui_cannot_run:
   text: "This phone can't run scripts"
 ui_needs_tap:
-  text: "Tap a button to hand this to Ezer"
+  text: "Tap a button to hand this to {assistant}"
 ui_busy:
   text: "Still working on the last one, try again in a moment"
 ui_ai_timeout:
   text: "No answer in time, please try again"
 ask_ezer:
-  text: "Ask Ezer"
+  text: "Ask {assistant}"
 edit:
   text: "Edit"
 ask_about:
   text: "About {app}: "
   args: { app: text }
 suggestion:
-  text: "Ezer suggests: {suggestion}"
+  text: "{assistant} suggests: {suggestion}"
   args: { suggestion: text }
 suggestion_yes:
   text: "OK"
@@ -63,7 +63,7 @@ unavailable:
 new:
   text: "New"
 list_empty:
-  text: "No mini apps yet. Tell Ezer what you need and it will build one for you."
+  text: "No mini apps yet. Tell {assistant} what you need and it will build one for you."
 add_to_home:
   text: "Add to home screen"
 shortcut_failed:
@@ -171,7 +171,7 @@ log_note:
 log_by_you:
   text: "You"
 log_by_ezer:
-  text: "Ezer"
+  text: "{assistant}"
 log_by_computer:
   text: "Computer"
 log_by_feed:
@@ -230,7 +230,7 @@ import_use_net:
 import_use_ai:
   text: "Use AI"
 import_use_task:
-  text: "Hand tasks to Ezer"
+  text: "Hand tasks to {assistant}"
 import_use_script:
   text: "Run scripts"
 import_use_notifications:
@@ -240,7 +240,7 @@ import_uses_none:
 import_section_feeds:
   text: "Data sources (all off until you turn them on)"
 import_section_goals:
-  text: "What it asks Ezer to do"
+  text: "What it asks {assistant} to do"
 import_section_package:
   text: "Package"
 import_size:

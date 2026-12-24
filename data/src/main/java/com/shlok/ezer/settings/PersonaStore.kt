@@ -30,6 +30,7 @@ data class Persona(
     val builtin: Boolean = false,
 )
 
+/** What this persona calls the assistant. [PersonaStore.assistant] also knows the name for all personas. */
 val Persona.assistant: String get() = PersonaPrompt.nickname(nickname)
 
 val Persona.changesNothing: Boolean
@@ -41,6 +42,9 @@ private data class PersonaFile(
     val personas: List<Persona> = emptyList(),
     
     val active: String? = null,
+
+    /** What the user calls the assistant, in every persona without a name of its own. Empty: Ezer. */
+    val name: String = "",
 )
 
 class PersonaStore(private val dir: File) {
@@ -49,10 +53,30 @@ class PersonaStore(private val dir: File) {
     private val _personas: MutableStateFlow<List<Persona>>
     private val _activeId: MutableStateFlow<String?>
 
+    private val _assistant: MutableStateFlow<String>
+
+    @Volatile private var name: String
+
     init {
         val loaded = load()
+        name = loaded.name
         _personas = MutableStateFlow(loaded.personas)
         _activeId = MutableStateFlow(loaded.active)
+        _assistant = MutableStateFlow(assistant(active()))
+    }
+
+    /** What the assistant is called right now: the name of the active persona, else the one the user gave, else Ezer. */
+    val assistant: StateFlow<String> = _assistant.asStateFlow()
+
+    fun assistant(persona: Persona?): String = PersonaPrompt.nickname(persona?.nickname, fallback = PersonaPrompt.nickname(name))
+
+    /** Gives the assistant a [name], also in the active persona. Empty: Ezer again. */
+    @Synchronized fun call(name: String): Result<Unit> = runCatching {
+        require(PersonaPrompt.nicknameAccepted(name)) { "name cannot be used" }
+        val clean = name.trim().replace(Regex("\\s+"), " ")
+        val own = active()?.nickname.orEmpty()
+        if (clean == this.name && own.isEmpty()) return@runCatching
+        save(if (own.isEmpty()) _personas.value else _personas.value.map { if (it.id == _activeId.value) it.copy(nickname = "") else it }, name = clean)
     }
 
     val personas: StateFlow<List<Persona>> = _personas.asStateFlow()
@@ -161,22 +185,25 @@ class PersonaStore(private val dir: File) {
         require(PersonaPrompt.nicknameAccepted(persona.nickname)) { "nickname has characters that cannot be used" }
     }
 
-    @Synchronized private fun save(list: List<Persona>, active: String? = _activeId.value) {
+    @Synchronized private fun save(list: List<Persona>, active: String? = _activeId.value, name: String = this.name) {
         dir.mkdirs()
-        val text = json.encodeToString(PersonaFile(personas = list, active = active))
+        val text = json.encodeToString(PersonaFile(personas = list, active = active, name = name))
         AtomicFiles.write(file, text, durable = false, move = AtomicFiles.Move.Rename, fallback = AtomicFiles.Fallback.WriteDirect)
         _personas.value = list
         _activeId.value = active
+        this.name = name
+        _assistant.value = assistant(active())
     }
 
-    private class Loaded(val personas: List<Persona>, val active: String?)
+    private class Loaded(val personas: List<Persona>, val active: String?, val name: String = "")
 
     private fun load(): Loaded {
         if (!file.isFile) return Loaded(emptyList(), null)
         return runCatching {
             val stored = json.decodeFromString<PersonaFile>(file.readText())
             val personas = stored.personas.filter { ID.matches(it.id) }
-            Loaded(personas, stored.active?.takeIf { id -> personas.any { it.id == id } })
+                .map { if (PersonaPrompt.nicknameAccepted(it.nickname)) it else it.copy(nickname = "") }
+            Loaded(personas, stored.active?.takeIf { id -> personas.any { it.id == id } }, stored.name)
         }.getOrElse {
             runCatching { AtomicFiles.quarantine(file, AtomicFiles.Quarantine.RenameBad, dedupe = false) }
             Loaded(emptyList(), null)

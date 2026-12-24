@@ -3,7 +3,7 @@ star_title:
 star_subtitle:
   text: "Free and open source. Your data stays on your own phone. Thank you for your support."
 star_head:
-  text: "Say it, and Ezer helps"
+  text: "Say it, and {assistant} helps"
   note: "Heading above what Ezer can do"
 star_feat_app:
   text: "Operate apps"
@@ -139,7 +139,7 @@ diagnostics_share:
 full_log:
   text: "Full log"
 full_log_sub:
-  text: "What Ezer did, to find a problem"
+  text: "What {assistant} did, to find a problem"
 diagnostics_log_share:
   text: "Share full log"
 diagnostics_log_note:

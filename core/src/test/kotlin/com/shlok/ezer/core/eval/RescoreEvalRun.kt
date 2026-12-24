@@ -153,7 +153,7 @@ class RescoreEvalRun {
         task.checks.forEachIndexed { i, c ->
             when (c) {
                 is Check.ScreenHas -> screenHas[Checks.screenKey(c)] = passedThen(i, "screen_has")
-                is Check.WebHas -> webHas[Checks.webKey(c)] = passedThen(i, "web_has")
+                is Check.WebHas -> webHas[Checks.webKey(c)] = passedThen(i, "web_has") == c.expected
                 is Check.ProbeEquals -> probes[c.probe] = if (passedThen(i, "probe_equals")) c.expected else ""
                 else -> Unit
             }

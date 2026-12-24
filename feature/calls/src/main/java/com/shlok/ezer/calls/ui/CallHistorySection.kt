@@ -1,6 +1,5 @@
 package com.shlok.ezer.calls.ui
 
-import com.shlok.ezer.strings.APP_NAME
 import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.compose.animation.AnimatedVisibility
@@ -49,6 +48,7 @@ import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
 import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.Strings
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.calls
 
@@ -585,7 +585,7 @@ internal fun transcriptClock(atMs: Long): String =
 
 /** One role mapping for the full transcript and the compact latest-line preview. */
 internal fun callTranscriptSpeakerLabel(role: String): String = when (role) {
-    "assistant" -> APP_NAME
+    "assistant" -> Strings.assistant
     "system" -> S.calls.dtmfStatusLabel
     CallTranscriptLine.OWNER_UNRELAYED -> S.calls.transcriptOwnerUnrelayed
     else -> S.calls.caller

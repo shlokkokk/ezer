@@ -1,0 +1,102 @@
+package com.shlok.ezer.task.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.dp
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.shlok.ezer.core.person.Person
+import com.shlok.ezer.core.trigger.PlanDraft
+import com.shlok.ezer.ui.gallery.GalleryFrame
+import com.shlok.ezer.ui.gallery.GalleryLook
+import com.shlok.ezer.ui.theme.EzerTheme
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "en-rUS-w360dp-h800dp-notnight-xhdpi")
+class PlanPeopleTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val pari = Person("Pari", listOf("+91 98765 43210", "022 1234567"), "1")
+    private val dash = Person("Pari -", listOf("+91 91234 56789"), "2")
+    private var draft by mutableStateOf(PlanDraft("text pari good night", firstAt = "2026-12-24 23:00", zone = "UTC"))
+    private var allowed = 0
+
+    private fun show(asksFirst: Boolean = false, contacts: List<Person> = listOf(pari, dash), mayRead: Boolean = true) = compose.setContent {
+        GalleryFrame(GalleryLook()) {
+            Column(Modifier.testTag("page").width(360.dp).background(EzerTheme.colors.bg).padding(horizontal = EzerTheme.rowInset)) {
+                PlanPeople(draft, asksFirst, contacts, { draft = it }, onAllow = { allowed++; Unit }.takeIf { !mayRead })
+            }
+        }
+    }
+
+    private fun looks(name: String) = compose.onNodeWithTag("page").captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "$name.png"))
+
+    @Test fun theClosestContactsAppearAndOneIsPicked() {
+        show()
+        compose.onNodeWithTag("plan-to-input").performTextInput("pari")
+        compose.onAllNodesWithTag("plan-to-found-2").assertCountEquals(1)
+        looks("plan-to-search")
+        compose.onNodeWithTag("plan-to-found-2").performClick()
+        assertEquals("Each number is its own line", listOf(dash), draft.people)
+        compose.onAllNodesWithTag("plan-to-found-0").assertCountEquals(0)
+        compose.onNodeWithTag("plan-to-remove-0").performClick()
+        assertEquals(emptyList<Person>(), draft.people)
+    }
+
+    @Test fun anOpenNameIsSettledWithOneTap() {
+        draft = draft.copy(openPeople = listOf("pari", "ved"))
+        show()
+        looks("plan-to-open")
+        compose.onNodeWithTag("plan-to-open-0").performClick()
+        compose.onNodeWithTag("plan-to-found-0").performClick()
+        assertEquals(listOf("ved"), draft.openPeople)
+        assertEquals(listOf(pari.copy(numbers = pari.numbers.take(1))), draft.people)
+    }
+
+    @Test fun aNumberWorksWithoutContacts() {
+        show(contacts = emptyList(), mayRead = false)
+        compose.onNodeWithTag("plan-to-input").performTextInput("+91 97777 77777")
+        compose.onNodeWithTag("plan-to-found-0").performClick()
+        assertEquals(listOf(Person("+91 97777 77777", listOf("+91 97777 77777"))), draft.people)
+        compose.onNodeWithTag("plan-to-allow").performClick()
+        assertEquals(1, allowed)
+    }
+
+    @Test fun sendingWithoutAskingIsOfferedOnlyInAskFirstAndGoesWithTheLastPerson() {
+        draft = draft.copy(people = listOf(dash))
+        show(asksFirst = true)
+        compose.onNodeWithTag("plan-to-always").performClick()
+        assertEquals(true, draft.sendsAllowed)
+        looks("plan-to-always")
+        compose.onNodeWithTag("plan-to-remove-0").performClick()
+        assertEquals(false, draft.sendsAllowed)
+        compose.onAllNodesWithTag("plan-to-always").assertCountEquals(0)
+    }
+
+    @Test fun nobodyFoundSaysWhatToDo() {
+        show()
+        compose.onNodeWithTag("plan-to-input").performTextInput("zoe")
+        compose.onNodeWithTag("plan-to-nobody").assertExists()
+    }
+}

@@ -11,7 +11,7 @@ channel_group_phone_others_title:
 channel_group_phone_warn_title:
   text: "Let others control your phone?"
 channel_group_phone_warn_body:
-  text: "Anyone in the group who @mentions Ezer will be able to open apps and run tasks on your phone and see the results, and Ezer can use your saved info for them. Only turn this on in small groups you trust. Group messages never unlock your screen."
+  text: "Anyone in the group who @mentions {assistant} will be able to open apps and run tasks on your phone and see the results, and {assistant} can use your saved info for them. Only turn this on in small groups you trust. Group messages never unlock your screen."
   critical: true
 channel_group_phone_warn_confirm:
   text: "Allow"
@@ -104,7 +104,7 @@ discord_test_failed:
 discord_unbind:
   text: "Disconnect"
 discord_unbind_confirm:
-  text: "Ezer will no longer get or answer messages there. The saved token is deleted, so you have to paste it again to reconnect."
+  text: "{assistant} will no longer get or answer messages there. The saved token is deleted, so you have to paste it again to reconnect."
   critical: true
 discord_capabilities_title:
   text: "What it can do"
@@ -161,7 +161,7 @@ discord_cap_phone:
 discord_supported:
   text: "Supported"
 discord_footer:
-  text: "Private DMs: only your paired Discord account can talk to Ezer here. Server channels and other people are ignored unless you turn on Servers & groups. Your bot token is saved safely on your phone."
+  text: "Private DMs: only your paired Discord account can talk to {assistant} here. Server channels and other people are ignored unless you turn on Servers & groups. Your bot token is saved safely on your phone."
 discord_group_step1_title:
   text: "1. Add the bot to your server"
 discord_group_step1_sub:
@@ -173,9 +173,9 @@ discord_group_step2_sub:
 discord_group_step3_title:
   text: "3. @mention the bot"
 discord_group_step3_sub:
-  text: "In that channel, write @your_bot and what you need. Ezer replies in the channel."
+  text: "In that channel, write @your_bot and what you need. {assistant} replies in the channel."
 channel_unsupported_message:
-  text: "Ezer can’t handle this kind of message yet. Please send text or images."
+  text: "{assistant} can’t handle this kind of message yet. Please send text or images."
 slack_entry_unbound:
   text: "Not connected"
 slack_entry_paused:
@@ -273,7 +273,7 @@ slack_test_failed:
 slack_unbind:
   text: "Disconnect"
 slack_unbind_confirm:
-  text: "Ezer will no longer get or answer messages there. The saved token is deleted, so you have to paste it again to reconnect."
+  text: "{assistant} will no longer get or answer messages there. The saved token is deleted, so you have to paste it again to reconnect."
   critical: true
 slack_capabilities_title:
   text: "What it can do"
@@ -330,7 +330,7 @@ slack_cap_phone:
 slack_supported:
   text: "Supported"
 slack_footer:
-  text: "Private DMs: only your paired Slack account can talk to Ezer here. Workspace channels and other people are ignored unless you turn on Servers & groups. Your tokens are saved safely on your phone."
+  text: "Private DMs: only your paired Slack account can talk to {assistant} here. Workspace channels and other people are ignored unless you turn on Servers & groups. Your tokens are saved safely on your phone."
 slack_group_step1_title:
   text: "1. Let the app see @mentions"
 slack_group_step1_sub:
@@ -344,7 +344,7 @@ slack_group_step2_sub:
 slack_group_step3_title:
   text: "3. @mention the app"
 slack_group_step3_sub:
-  text: "Write @Ezer and what you need. Ezer replies in a thread under your message."
+  text: "Write @Ezer and what you need. {assistant} replies in a thread under your message."
 telegram_status_connected:
   text: "Connected"
 telegram_status_connecting:
@@ -412,7 +412,7 @@ telegram_copy_pair_link:
 telegram_pair_failed:
   text: "Pairing failed or timed out. Please try again."
 telegram_pair_welcome:
-  text: "Connected to Ezer. Send any task, question, or image here."
+  text: "Connected to {assistant}. Send any task, question, or image here."
 telegram_connection:
   text: "Connection"
 telegram_receive:
@@ -432,7 +432,7 @@ telegram_test_ok:
 telegram_unbind:
   text: "Disconnect"
 telegram_unbind_confirm:
-  text: "Ezer will no longer get or answer messages there. The saved token is deleted, so you have to paste it again to reconnect."
+  text: "{assistant} will no longer get or answer messages there. The saved token is deleted, so you have to paste it again to reconnect."
   critical: true
 telegram_action_failed:
   text: "Could not update Telegram settings"
@@ -449,7 +449,7 @@ telegram_cap_long_replies:
 telegram_cap_phone:
   text: "Remote phone tasks"
 telegram_footer:
-  text: "Private chats: only your paired Telegram account can talk to Ezer here. Group chats and other people are ignored unless you turn on Servers & groups."
+  text: "Private chats: only your paired Telegram account can talk to {assistant} here. Group chats and other people are ignored unless you turn on Servers & groups."
 telegram_notif_title:
   text: "Ezer Telegram active"
 telegram_notif_body:
@@ -479,7 +479,7 @@ slack_unbind_title:
 telegram_unbind_title:
   text: "Disconnect the Telegram bot?"
 channel_group_anyone_ask:
-  text: "Let anyone in the group talk to Ezer?"
+  text: "Let anyone in the group talk to {assistant}?"
 channel_group_anyone_ask_body:
   text: "Every message uses your model and can cost money. Others cannot use your phone or see your personal details."
   critical: true

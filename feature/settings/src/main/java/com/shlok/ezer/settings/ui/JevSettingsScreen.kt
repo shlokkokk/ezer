@@ -1,5 +1,6 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.ui.components.rememberReveal
 import com.shlok.ezer.ui.components.rememberLeave
 import com.shlok.ezer.ui.components.SheetAction
 import com.shlok.ezer.ui.components.ActionSheet
@@ -246,7 +247,8 @@ fun JevSettingsContent(
     onReactivate: () -> Unit = {},
     backups: @Composable () -> Unit = {},
 ) {
-    var showKey by remember { mutableStateOf(false) }
+    val reveal = rememberReveal(saved = true)
+    val showKey = reveal.shown
     PageScaffold(S.settings.jevTitle, onBack, Modifier.imePadding()) {
         GroupCard(note = S.settings.jevPrivacy) {
             ListRow(EzerIcons.Route, S.settings.jevEnabled, first = true) {
@@ -274,7 +276,7 @@ fun JevSettingsContent(
                 DecisionConfig.GOOGLE_MODEL, modifier = Modifier.testTag("jev-model"))
             InputRow("API Key", apiKey, { if (!busy) onKey(it) }, S.settings.modelKeyHint,
                 keyboard = KeyboardType.Password, secret = !showKey, modifier = Modifier.testTag("jev-key")) {
-                TextButton({ showKey = !showKey }) { Text(if (showKey) S.design.hide else S.design.show) }
+                TextButton({ reveal.toggle() }) { Text(if (showKey) S.design.hide else S.design.show) }
             }
         }
         DetailNote("", S.settings.jevDetails, Modifier.padding(start = EzerTheme.rowInset, end = EzerTheme.rowInset, bottom = 12.dp))
@@ -286,7 +288,7 @@ fun JevSettingsContent(
             )
         }
         if (keys.isNotEmpty()) {
-            KeyPoolSection(keys, showKey, onToggleShow = { showKey = !showKey }, onRemove = null, onAdd = null,
+            KeyPoolSection(keys, showKey, onToggleShow = { reveal.toggle() }, onRemove = null, onAdd = null,
                 rejected = rejectedKeys, onReactivate = onReactivate)
         }
         FooterNote(S.settings.jevApplyNote)

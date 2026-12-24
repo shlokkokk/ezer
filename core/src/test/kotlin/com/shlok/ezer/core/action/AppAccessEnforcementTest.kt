@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.action
 
+import com.shlok.ezer.core.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.device.access.*
 import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.TaskState
@@ -29,7 +30,7 @@ class AppAccessEnforcementTest {
             override suspend fun snapshot(): ScreenSnapshot { reads++; error("must not read") }
             override suspend fun systemCommand(command: String): SystemCommandResult { commands++; return SystemCommandResult(0, "shell output") }
         }
-        val executor = ActionExecutor(toolDispatcher(screen), OperationGuards(), null, gate = {}, recorder = ActionRecorder(com.shlok.ezer.core.run.record.RunSink.NONE), autonomous = true)
+        val executor = ActionExecutor(toolDispatcher(screen), OperationGuards(), ConfirmationGate(), gate = {}, recorder = ActionRecorder(com.shlok.ezer.core.run.record.RunSink.NONE))
         val blocked = executor.run(Part.ToolCall("read", "phone_observe", "{}"), Origin.Model(1))
         assertTrue(blocked is ActionOutcome.Refused)
         assertEquals("app_blocked", (blocked as ActionOutcome.Refused).code)
@@ -56,8 +57,8 @@ class AppAccessEnforcementTest {
         }
         val screen = AppAccessScreenPort(native, AppAccessPolicy { AppAccessState(blocked = setOf("bank")) },
             packages = { listOf(pkg) })
-        val executor = ActionExecutor(toolDispatcher(screen), OperationGuards(), null, gate = {},
-            recorder = ActionRecorder(com.shlok.ezer.core.run.record.RunSink.NONE), autonomous = true)
+        val executor = ActionExecutor(toolDispatcher(screen), OperationGuards(), ConfirmationGate(), gate = {},
+            recorder = ActionRecorder(com.shlok.ezer.core.run.record.RunSink.NONE))
         val outcome = executor.run(Part.ToolCall("launch", "phone_launch_app", """{"package":"com.allowed"}"""), Origin.Model(1))
         assertTrue("$outcome", outcome is ActionOutcome.Ran)
         assertEquals("com.allowed", pkg)
@@ -74,8 +75,8 @@ class AppAccessEnforcementTest {
         }
         val screen = AppAccessScreenPort(native, AppAccessPolicy { AppAccessState(blocked = setOf("bank")) },
             packages = { listOf(pkg) })
-        val executor = ActionExecutor(toolDispatcher(screen), OperationGuards(), null, gate = {},
-            recorder = ActionRecorder(com.shlok.ezer.core.run.record.RunSink.NONE), autonomous = true)
+        val executor = ActionExecutor(toolDispatcher(screen), OperationGuards(), ConfirmationGate(), gate = {},
+            recorder = ActionRecorder(com.shlok.ezer.core.run.record.RunSink.NONE))
         val outcome = executor.run(Part.ToolCall("tap", "phone_tap", """{"x":100,"y":100}"""), Origin.Model(1))
         assertTrue("$outcome", outcome is ActionOutcome.Refused)
         assertEquals("app_blocked", (outcome as ActionOutcome.Refused).code)

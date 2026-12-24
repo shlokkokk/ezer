@@ -169,6 +169,9 @@ The user did not approve. Do not try this action again; report where things stan
 ## confirmation_approved
 The user approved this once. Do this action next; tapping, scrolling or going back on the way does not cancel the approval. The next matching action uses it up whether it succeeds or not, and doing it again needs a new request.
 
+## list_approved
+The user approved this list. Send the messages one by one now, each to exactly the chat and with exactly the text of the list. Each approval counts for one message.
+
 ## no_answer_message
 No answer came within the time limit.
 

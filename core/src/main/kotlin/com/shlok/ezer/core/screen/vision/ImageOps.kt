@@ -12,6 +12,9 @@ interface ImageOps {
     
     fun drawFrame(img: ByteArray, box: IntArray, expandPx: Int = 3, strokePx: Int = 4): ByteArray
 
+    /** The picture with the [boxes] painted black, given in the 0 to 999 scale of the screen. */
+    fun cover(img: ByteArray, boxes: List<IntArray>): ByteArray
+
     fun crop(img: ByteArray, box: IntArray): ByteArray
 
     fun scale(img: ByteArray, factor: Double): ByteArray

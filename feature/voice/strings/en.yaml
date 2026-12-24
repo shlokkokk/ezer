@@ -1,5 +1,5 @@
 assistant_hint:
-  text: "Ask Ezer…"
+  text: "Ask {assistant}…"
 assistant_this_screen:
   text: "this screen"
 assistant_screen_reading:
@@ -25,7 +25,7 @@ assistant_mic:
 assistant_role_title:
   text: "Default digital assistant"
 assistant_role_on:
-  text: "Long-press the power or home button to call Ezer with the current screen"
+  text: "Long-press the power or home button to call {assistant} with the current screen"
 assistant_role_off:
   text: "Set Ezer as the default digital assistant to call it with a long press, no capsule needed"
 assistant_role_held:
@@ -37,7 +37,7 @@ assistant_role_set_now:
 assistant_role_set_failed:
   text: "Couldn’t set it. Choose Ezer in system settings instead."
 voicecall_standard_title:
-  text: "Choose how Ezer listens and speaks"
+  text: "Choose how {assistant} listens and speaks"
 voicecall_standard_body:
   text: "Voice calls listen → think → speak: a service's recognition model hears you, your chat model answers, and a speech model reads the answer aloud."
 voicecall_see_task_page:
@@ -128,13 +128,13 @@ voicecall_protocol_title:
 voicecall_protocol_body:
   text: "Voice chat only runs on a duplex realtime voice setup. The selected one uses a different protocol. Add a compatible setup to start."
 voicecall_title:
-  text: "On a call with Ezer"
+  text: "On a call with {assistant}"
 voicecall_status_listening:
   text: "Listening"
 voicecall_status_thinking:
   text: "Thinking…"
 voicecall_status_speaking:
-  text: "Ezer is talking"
+  text: "{assistant} is talking"
 voicecall_status_working:
   text: "Working on it · keep talking"
 voicecall_status_muted:

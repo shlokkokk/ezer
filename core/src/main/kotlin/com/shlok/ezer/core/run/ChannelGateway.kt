@@ -14,6 +14,9 @@ class ChannelGateway(
         suspend fun stop(runId: RunId)
         suspend fun cancelAsk(threadId: String)
 
+        /** The owner may be answering what an earlier task left open. True when that was it, then no task starts. */
+        suspend fun answersLate(peer: ChannelPeer, messageId: String, text: String): Boolean = false
+
         /** The owner answered a question that is no longer open. */
         suspend fun askClosed(peer: ChannelPeer, messageId: String) = Unit
         
@@ -42,6 +45,8 @@ class ChannelGateway(
                     if (route.answer(input.peer.threadId, ask.askId, input.text)) channel.acknowledge(input.messageId)
                 } else if (input.replyToAskId != null && input.requireMatchingAsk) {
                     route.askClosed(input.peer, input.messageId)
+                    channel.acknowledge(input.messageId)
+                } else if (ask == null && route.answersLate(input.peer, input.messageId, input.text)) {
                     channel.acknowledge(input.messageId)
                 } else {
                     if (ask != null) route.cancelAsk(input.peer.threadId)

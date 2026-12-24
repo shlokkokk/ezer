@@ -112,7 +112,7 @@ class AgentLoop(
     
     internal val confirmations: ConfirmationGate? = ConfirmationGate(),
     
-    internal val approvals: ApprovalSettings = ApprovalSettings.ASK,
+    internal val approvals: ApprovalSettings = ApprovalSettings.BALANCED,
     
     confirmTimeoutMs: Long? = null,
     
@@ -144,8 +144,6 @@ class AgentLoop(
     internal val beforeAccept: suspend (answer: String) -> BeforeAccept = { BeforeAccept.Accept },
     internal val interaction: Interaction = LocalInteraction,
     internal val profileSnapshot: List<ProfileEntry> = emptyList(),
-    internal val autonomous: Boolean = false,
-    
     internal val observed: String? = null,
     
     internal val deskNote: String? = null,
@@ -186,7 +184,7 @@ class AgentLoop(
         tools.observer = { record { order.observed(RunEvent.Observed.of(it)) } }
     }
 
-    internal val caller = ModelCaller(model, tools, router, flags, retry, ::emit, ::now, autonomous, trace, modelFallbacks)
+    internal val caller = ModelCaller(model, tools, router, flags, retry, ::emit, ::now, trace, modelFallbacks)
     
     internal var ctx = ContextBuilder()
     
@@ -214,9 +212,9 @@ class AgentLoop(
     internal val utterances get() = tools.utterances
 
     internal val user = UserExchange(tools, confirmations, confirmTimeoutMs, inputTimeoutMs, { utterances }, { _state.value = it }, ::emit, ::now, copyName)
-    
     internal val askPort = object : AskPort {
-        override suspend fun awaitAnswer(prompt: String, options: List<String>?) = user.awaitAnswer(prompt, options)
+        override val asksFirst get() = approvals.asksFirst
+        override suspend fun awaitAnswer(prompt: String, options: List<String>?) = user.awaitAnswer(prompt, options).also { _state.value = gateState }
     }
     init { tools.ctx.ask = askPort }
     internal val replay = routes?.let { RouteReplay(it, tools, ::awaitGate, { r -> gateState = r; _state.value = r }, ::emit, clock) }
@@ -372,12 +370,12 @@ class AgentLoop(
 
         private fun keep(spec: ToolSpec): Boolean {
             val verb = tools.verb(spec.name)
-            return (confirmations != null || verb != Verb.RequestConfirmation) && (memory != null || verb !in MEMORY_VERBS)
+            return (confirmations != null || verb != Verb.RequestConfirmation) && (memory != null || verb !in MEMORY_VERBS) && (verb != Verb.AskForList || asksForLists)
         }
 
         fun recordPromptVersion(): List<String> {
             val everything = tools.offeredNow(extra, all = true).filter(::keep)
-            emit(RunEvent.PromptVersion(now(), PromptVersion.of(SystemPrompt.assemble(basePrompt, tools.promptSections(everything, all = true)), everything)))
+            emit(RunEvent.PromptVersion(now(), PromptVersion.of(systemPrompt(everything, all = true), everything)))
             return everything.map { it.name }
         }
 
@@ -385,7 +383,7 @@ class AgentLoop(
             val offer = tools.offeredNow(extra).filter(::keep)
             if (offer == current) return
             current = offer
-            caller.systemPrompt = SystemPrompt.assemble(basePrompt, tools.promptSections(current))
+            caller.systemPrompt = systemPrompt(current)
             (tools.expanded - openGroups).forEach { emit(RunEvent.State(now(), "tools_opened", it)) }
             openGroups = tools.expanded
         }
@@ -405,7 +403,7 @@ class AgentLoop(
         val recorder = ActionRecorder(sink, clock, saveScreen = { id, png -> sink.media(id, png) })
         val executor = ActionExecutor(tools, guards, confirmations, gate = ::awaitGate, recorder = recorder, offScreen = tools.offScreenGuard(), approvals = approvals,
             provenance = provenance,
-            selfPackage = selfPackage, autonomous = autonomous, pacing = outwardPacing, onScreenAction = stages?.let { it::action })
+            selfPackage = selfPackage, pacing = outwardPacing, onScreenAction = stages?.let { it::action }, stopped = { cancelRequested })
         media.clear()
         gapsNudged = false
         interruptedStep = 0
@@ -522,7 +520,7 @@ class AgentLoop(
             val latencyMs = repliedAtMs - asked - retryWaitMs
             val narration = text.takeIf { !calls.isEmpty && it.isNotEmpty() }
             _state.value = TaskState.Running(step, note, tool, progress = progress.state(step), reason = reason, narration = narration,
-                preview = text.takeIf { streamReplies && calls.isEmpty && it.isNotEmpty() })
+                preview = tools.secrets.fill(text).takeIf { streamReplies && calls.isEmpty && it.isNotEmpty() })
             fun recordReply(argsJson: String?) = emit(RunEvent.ModelReply(
                 now(), step, RunEvent.clip(Redactor.text(text)), tool, argsJson,
                 reply.usage?.inputTokens, reply.usage?.outputTokens, reply.usage?.cachedInputTokens, latencyMs,
@@ -630,7 +628,7 @@ class AgentLoop(
             if (firstToolStep == null) firstToolStep = step
             answered = null
 
-            if (stages != null && tools.verb(first.name) !in setOf(Verb.AskUser, Verb.RequestConfirmation, Verb.HandToUser)) {
+            if (stages != null && tools.verb(first.name) !in setOf(Verb.AskUser, Verb.RequestConfirmation, Verb.AskForList, Verb.HandToUser)) {
                 stages.planIfNeeded(latestWords, stagePlanner ?: model)
             }
             trace?.toolStarted(step, first.name, first.id, now())
@@ -696,8 +694,8 @@ class AgentLoop(
                     recordReply(Redactor.args(tools.verb(first.name), first.argsJson, secretField = true))
                 }
 
-                override suspend fun approve(request: ConfirmationRequest, taskWide: Boolean): ToolExecution =
-                    user.confirm(Outcome.Confirm(request, request.app, taskWide, payment = false), step, running)
+                override suspend fun approve(request: ConfirmationRequest, taskWide: Boolean, byMode: Boolean): ToolExecution =
+                    user.confirm(Outcome.Confirm(request, request.app, taskWide, payment = false, byMode), step, running)
             })
             val ran = when (action) {
                 is ActionOutcome.Cancelled -> return TaskState.Cancelled

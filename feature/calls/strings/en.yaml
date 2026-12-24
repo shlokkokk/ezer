@@ -109,19 +109,19 @@ call_instructions_review_limit:
 call_persona_title:
   text: "Call persona"
 call_persona_none_sub:
-  text: "Ezer speaks in its usual way"
+  text: "{assistant} speaks in its usual way"
 call_persona_none:
   text: "No persona"
 call_persona_intro:
-  text: "Ezer can speak in the persona you pick on calls and use the personal details you allow."
+  text: "{assistant} can speak in the persona you pick on calls and use the personal details you allow."
 call_persona_honest:
-  text: "When seriously asked whether it is a robot, Ezer says truthfully that it is an AI."
+  text: "When seriously asked whether it is a robot, {assistant} says truthfully that it is an AI."
 call_persona_owner_name:
   text: "What to call you"
 call_persona_owner_name_empty:
   text: "Not set"
 call_persona_owner_name_note:
-  text: "How Ezer refers to you on calls, such as your surname with a title. '{'owner'}' on persona cards is replaced with it."
+  text: "How {assistant} refers to you on calls, such as your surname with a title. '{'owner'}' on persona cards is replaced with it."
 call_persona_cards:
   text: "Persona cards"
 call_persona_card_add:
@@ -131,7 +131,7 @@ call_persona_card_edit:
 call_persona_card_delete:
   text: "Delete"
 call_persona_card_note:
-  text: "Card text goes straight to the model, so write it in the language you want Ezer to speak. '{'owner'}' is replaced with what to call you. The common lines below are synthesized while dialing; leave one empty to let the model come up with it."
+  text: "Card text goes straight to the model, so write it in the language you want {assistant} to speak. '{'owner'}' is replaced with what to call you. The common lines below are synthesized while dialing; leave one empty to let the model come up with it."
 call_persona_card_name:
   text: "Name"
 call_persona_card_who:
@@ -141,7 +141,7 @@ call_persona_card_examples:
 call_persona_card_lines:
   text: "Common lines"
 call_persona_card_hear:
-  text: "When asked if they can hear Ezer"
+  text: "When asked if they can hear {assistant}"
 call_persona_card_wait:
   text: "When asked to wait"
 call_persona_card_whoami:
@@ -220,7 +220,7 @@ record_result_unconfirmed:
 call_templates_title:
   text: "Call templates"
 call_templates_intro:
-  text: "Save the kinds of calls you make often. On the call page, pick one to fill in the goal, then adjust it for this call. You can also ask Ezer to call with a template by name."
+  text: "Save the kinds of calls you make often. On the call page, pick one to fill in the goal, then adjust it for this call. You can also ask {assistant} to call with a template by name."
 call_templates_add:
   text: "New template"
 call_templates_empty:
@@ -234,7 +234,7 @@ call_templates_task:
 call_templates_scene:
   text: "Kind of call"
 call_templates_scene_note:
-  text: "Ezer gets ready for what the other side usually asks on this kind of call."
+  text: "{assistant} gets ready for what the other side usually asks on this kind of call."
 call_templates_number:
   text: "Saved number (optional)"
 call_templates_delete:
@@ -550,7 +550,7 @@ clear_draft:
 reset_history_filters:
   text: "Reset filters"
 default_greeting:
-  text: "Hello, I'm Ezer, an AI phone assistant. Is there anything you'd like me to pass along?"
+  text: "Hello, I'm {assistant}, an AI phone assistant. Is there anything you'd like me to pass along?"
 audio_probe_ready:
   text: "Audio path is ready"
 audio_probe_unavailable:
@@ -599,7 +599,7 @@ voice_openai_key:
 audio_check_title:
   text: "Could both sides hear each other?"
 audio_check_text:
-  text: "On that AI call, could Ezer and the other person hear each other? The call record shows what was heard."
+  text: "On that AI call, could {assistant} and the other person hear each other? The call record shows what was heard."
 audio_check_ok:
   text: "Yes"
 audio_check_bad:
@@ -610,7 +610,7 @@ audio_check_off:
 audio_check_note:
   text: "After the first AI call, Ezer asks once whether both sides could hear each other. If not, auto-answer turns off."
 task_greeting:
-  text: "Hello, I'm Ezer, an AI phone assistant. Is now a good time to talk?"
+  text: "Hello, I'm {assistant}, an AI phone assistant. Is now a good time to talk?"
 closing_line:
   text: "Our time is almost up, let's wrap up here. Goodbye."
 auto_standby_short:
@@ -1565,7 +1565,7 @@ call_mode_silence_sub:
 call_mode_barge:
   text: "Stop when they talk"
 call_mode_barge_sub:
-  text: "If they speak while Ezer talks, Ezer stops and listens"
+  text: "If they speak while {assistant} talks, {assistant} stops and listens"
 call_mode_realtime_model:
   text: "Realtime model"
 call_mode_realtime_note:
@@ -1598,7 +1598,7 @@ call_mode_idle_custom_sub:
 call_mode_idle_never:
   text: "Never"
 call_mode_idle_note:
-  text: "Hangs up when nothing new happens in the call for this long: no one speaks or types and no task moves on. Ezer asks if you're still there 30 seconds before."
+  text: "Hangs up when nothing new happens in the call for this long: no one speaks or types and no task moves on. {assistant} asks if you're still there 30 seconds before."
 call_mode_idle_dialog_title:
   text: "Hang up after"
 call_mode_idle_dialog_hint:
@@ -1636,7 +1636,7 @@ call_think_use_fallback_count:
 call_think_use_fallback_empty:
   text: "No backup models configured yet"
 call_think_use_fallback_note:
-  text: "When on, if the selected model fails, Ezer tries its configured backup models in order."
+  text: "When on, if the selected model fails, {assistant} tries its configured backup models in order."
 call_think_manage_models:
   text: "Manage in Models"
 call_think_test_section:
@@ -1663,11 +1663,11 @@ voice_shared_note:
 audio_title:
   text: "Phone call audio"
 audio_lead:
-  text: "How Ezer hears and speaks during a phone call. Phones differ, so pick the route that works on this one."
+  text: "How {assistant} hears and speaks during a phone call. Phones differ, so pick the route that works on this one."
 audio_direct_note:
   text: "Ezer plays and records the call audio directly. Works on most phones."
 audio_redirect_note:
-  text: "Routes call audio through the speaker and microphone. Try this if the other side cannot hear Ezer."
+  text: "Routes call audio through the speaker and microphone. Try this if the other side cannot hear {assistant}."
 call_voice_backup:
   text: "{failed} failed. Trying {next}"
   args: { failed: text, next: text }
@@ -1681,7 +1681,7 @@ call_persona_profile_delete_title:
   text: "Delete “{detail}”?"
   args: { detail: text }
 call_persona_profile_delete_body:
-  text: "Ezer will no longer know this during calls."
+  text: "{assistant} will no longer know this during calls."
   critical: true
 recording_delete_title:
   text: "Delete this recording?"
@@ -1703,7 +1703,7 @@ history_delete_title:
 disable_title:
   text: "Turn off AI calls?"
 disable_body:
-  text: "Ezer stops answering and making calls. Your call settings and records stay."
+  text: "{assistant} stops answering and making calls. Your call settings and records stay."
   critical: true
 disable_yes:
   text: "Turn off"

@@ -127,7 +127,7 @@ task_fields_too_many:
   text: "Use at most {most} different fields."
   args: { most: number }
 chat_empty_prompt:
-  text: "What should Ezer do?"
+  text: "What should {assistant} do?"
 chat_placeholder_busy:
   text: "Add or change details…"
 chat_new:
@@ -183,7 +183,7 @@ models_off:
 refresh:
   text: "Refresh"
 persona_title:
-  text: "Personality"
+  text: "Name and personality"
 retry:
   text: "Retry"
 perm_go:
@@ -252,9 +252,9 @@ state_off:
 add:
   text: "Add"
 teach_title:
-  text: "Teach Ezer"
+  text: "Teach {assistant}"
 teach_menu:
-  text: "Teach Ezer"
+  text: "Teach {assistant}"
 telegram_title:
   text: "Telegram"
 expand:
@@ -291,9 +291,9 @@ backup_notice_trying:
 backups_title:
   text: "If this fails"
 backups_empty:
-  text: "Without a backup Ezer stops with an error. With one it goes on with the next model."
+  text: "Without a backup {assistant} stops with an error. With one it goes on with the next model."
 backups_note:
-  text: "Ezer tries these in order. Each one is billed by its own provider."
+  text: "{assistant} tries these in order. Each one is billed by its own provider."
 backups_add:
   text: "Add a backup"
 backups_remove:
@@ -313,3 +313,18 @@ discard:
   text: "Discard"
 keep_editing:
   text: "Keep editing"
+owner_why_key:
+  text: "Show the key"
+  note: "Title of the fingerprint window"
+owner_new_finger:
+  text: "A fingerprint or face was added on this phone. Enter your PIN, pattern or password once."
+owner_failed:
+  text: "The check could not be opened. Try again."
+owner_no_lock_title:
+  text: "This phone has no screen lock"
+owner_no_lock_body:
+  text: "Anyone who holds your phone can see this. With a screen lock, Ezer asks for your fingerprint or PIN first."
+owner_no_lock_set:
+  text: "Set a screen lock"
+owner_no_lock_go:
+  text: "Go on without"

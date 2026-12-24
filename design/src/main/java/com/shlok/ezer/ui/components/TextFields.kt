@@ -114,7 +114,8 @@ fun EzerTextField(
     secret: Boolean = false,
 ) {
     val c = EzerTheme.colors
-    var revealed by remember { mutableStateOf(false) }
+    val reveal = rememberReveal(saved = secret && remember { value.text.isNotEmpty() })
+    val revealed = reveal.shown
     val visual = if (secret && !revealed) PasswordVisualTransformation() else visualTransformation
     val keyboard = if (secret && keyboardOptions.keyboardType == KeyboardType.Unspecified) {
         keyboardOptions.copy(keyboardType = KeyboardType.Password, autoCorrectEnabled = false)
@@ -122,7 +123,7 @@ fun EzerTextField(
     val trailing: (@Composable () -> Unit)? = if (!secret) trailingIcon else ({
         Row(verticalAlignment = Alignment.CenterVertically) {
             trailingIcon?.invoke()
-            SecretToggle(revealed, { revealed = !revealed }, enabled = enabled)
+            SecretToggle(revealed, reveal::toggle, enabled = enabled)
         }
     })
     val reduce = EzerTheme.reduceMotion

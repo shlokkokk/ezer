@@ -98,7 +98,7 @@ metrics_other:
 metrics_sub:
   text: "Time, model round trips and tokens of recent runs"
 metrics_empty:
-  text: "No run stats yet. Ask Ezer to do something and it’ll be recorded here."
+  text: "No run stats yet. Ask {assistant} to do something and it’ll be recorded here."
 metrics_note:
   text: "Only the last {most} runs on this phone are counted. Time starts when Ezer begins working; first feedback is when you first see what it’s doing."
   args: { most: number }
@@ -180,7 +180,7 @@ miniapp_plan_belongs:
   text: "Part of {app}"
   args: { app: text }
 plans_empty:
-  text: "No scheduled tasks yet\nTap + to create one, or tell Ezer in a chat when to remind you or do something for you."
+  text: "No scheduled tasks yet\nTap + to create one, or tell {assistant} in a chat when to remind you or do something for you."
 plans_footer:
   text: "You can also say “every day at 8…” or “tell me when the price drops” in a chat."
 plans_open_chat:
@@ -202,7 +202,7 @@ plans_task_mode:
 plans_reminder_mode:
   text: "Reminder only"
 plans_content_task:
-  text: "What should Ezer do?"
+  text: "What should {assistant} do?"
 plans_content_reminder:
   text: "Reminder text"
 plans_repeat_interval:
@@ -226,7 +226,7 @@ plans_notify_each:
 plans_cooldown_minutes:
   text: "Minimum minutes between runs (optional)"
 plans_when_idle:
-  text: "Wait until Ezer is free"
+  text: "Wait until {assistant} is free"
 plans_execution_window:
   text: "Only run during"
 plans_window_anytime:
@@ -693,7 +693,7 @@ trace_send_failed:
 device_access_clear_title:
   text: "Remove your saved PIN or password?"
 device_access_clear_body:
-  text: "Ezer can no longer unlock this phone. Tasks that need it unlocked will wait for you."
+  text: "{assistant} can no longer unlock this phone. Tasks that need it unlocked will wait for you."
   critical: true
 device_access_clear_yes:
   text: "Remove"
@@ -702,3 +702,27 @@ plans_delete_body:
   critical: true
 recommendations_reset_title:
   text: "Clear all saved tasks?"
+plans_to:
+  text: "To"
+plans_to_hint:
+  text: "Name or number"
+plans_to_foot:
+  text: "Only needed when the task writes to or calls somebody. If a name fits several people, this one is meant."
+plans_to_names:
+  text: "To {names}"
+  args: { names: text }
+plans_to_choose:
+  text: "Choose who"
+plans_to_remove:
+  text: "Remove {name}"
+  args: { name: text }
+plans_to_allow:
+  text: "Show my contacts"
+plans_to_allow_sub:
+  text: "A number works without this"
+plans_to_nobody:
+  text: "Nobody with this name in your contacts. Type the number instead."
+plans_to_always:
+  text: "Send without asking"
+plans_to_always_sub:
+  text: "You chose to be asked before every message. This plan may write to these people anyway."

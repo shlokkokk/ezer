@@ -74,6 +74,7 @@ import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.Strings
 import com.shlok.ezer.strings.capsule
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.taskEngine
@@ -221,7 +222,7 @@ internal fun Detail(
     val r = card.run
     val sub = listOfNotNull(CapsuleCards.status(r.kind), elapsed(r.startedAt)).joinToString(" · ")
     CardFrame(height, fixed = false) {
-        Header(ScreenCopy.plain(r.run.goal).ifBlank { "Ezer" }, sub, actions, handle)
+        Header(ScreenCopy.plain(r.run.goal).ifBlank { Strings.assistant }, sub, actions, handle)
         val screen = preview?.takeIf { CapsuleCards.showsScreen(card.content) }
         val config = LocalConfiguration.current
         val stepsMax = ScreenWidth / (screen?.let(::ratio) ?: ratio(config.screenWidthDp, config.screenHeightDp))
@@ -244,7 +245,7 @@ internal fun Detail(
                             is CardContent.Confirm -> {
                                 Text(content.title, style = Strong, color = c.warn)
                                 Text(content.body, style = Body, color = c.ink2)
-                                Text(ConfirmationCopy.NOTE, style = Sub, color = c.ink3)
+                                if (content.spends) Text(ConfirmationCopy.NOTE, style = Sub, color = c.ink3)
                             }
                             is CardContent.Question -> Text(content.prompt, style = Body, color = c.ink)
                             is CardContent.Held -> Text(content.why, style = Body, color = c.ink2)
@@ -319,7 +320,10 @@ internal fun Pinned(content: CardContent?, key: String, actions: CardActions) {
                 val question = key to content.key
                 Action(CardCopy.APPROVE_ONCE_ONLY, ButtonKind.Primary, rememberSafeTap(question) { actions.approve(key, content.key) })
                 if (content.taskWide) Action(CardCopy.APPROVE_FOR_TASK, ButtonKind.Tonal, rememberSafeTap(question) { actions.approveForTask(key, content.key) })
-                Action(CardCopy.DECLINE, ButtonKind.Tonal) { actions.decline(key, content.key) }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    EzerButton(CardCopy.DECLINE, { actions.decline(key, content.key) }, Modifier.weight(1f), kind = ButtonKind.Tonal, size = ButtonSize.Medium)
+                    EzerButton(CardCopy.STOP, { actions.stop(key) }, Modifier.weight(1f).testTag("capsule-confirm-stop"), kind = ButtonKind.Tonal, size = ButtonSize.Medium)
+                }
             }
             is CardContent.Question -> if (content.options.isNotEmpty()) {
                 Spacer(Modifier.height(0.dp))

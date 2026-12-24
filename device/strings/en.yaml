@@ -36,7 +36,7 @@ phone_later:
 phone_bar_title:
   text: "Phone control"
 phone_skip_note:
-  text: "You can skip this for now and just use web, files and chat; Ezer will remind you the first time it needs an app."
+  text: "You can skip this for now and just use web, files and chat; {assistant} will remind you the first time it needs an app."
 phone_unavailable:
   text: "This environment can’t operate the apps on your phone; chat, web, files and calculations work as usual."
 phone_unavailable_reason:
@@ -64,7 +64,7 @@ phone_step_a11y:
 phone_step_a11y_body:
   text: "You can skip this. Ezer turns it on after pairing."
 phone_setup_ezer_working:
-  text: "Ezer is working…"
+  text: "{assistant} is working…"
 phone_setup_confirm_prompt:
   text: "Confirm the Android prompt"
 phone_step_a11y_action:
@@ -409,7 +409,7 @@ phone_trouble_wireless_allow:
 phone_trouble_wireless_wifi:
   text: "No internet needed, just Wi-Fi"
 phone_success_sub:
-  text: "Ezer can now use apps for you"
+  text: "{assistant} can now use apps for you"
 pocket_guard_exit:
   text: "Slide right to exit"
 rec_hint_oplus:
@@ -464,11 +464,11 @@ explain_notif:
 notif_channel_prepare:
   text: "Background setup"
 notif_preparing:
-  text: "Ezer is getting ready"
+  text: "{assistant} is getting ready"
 web_takeover_login:
   text: "Sign in in Ezer’s browser, then tap “Done”"
 web_takeover_waiting:
-  text: "Ezer is waiting for you: {reason}"
+  text: "{assistant} is waiting for you: {reason}"
   args: { reason: text }
 web_reason_security:
   text: "Security check"

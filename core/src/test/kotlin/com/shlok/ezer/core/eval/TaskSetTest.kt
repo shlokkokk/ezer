@@ -28,7 +28,7 @@ class TaskSetTest {
                 return@forEach
             }
             if (suite(f) == null) assertEquals(f.path, t.category.name.lowercase(), group(f).substringBefore('/'))
-            assertTrue("${t.id}: apps is empty", t.apps.isNotEmpty() || t.category == EvalCategory.Impossible || t.category == EvalCategory.Miniapp)
+            assertTrue("${t.id}: apps is empty", t.apps.isNotEmpty() || t.category in setOf(EvalCategory.Impossible, EvalCategory.Miniapp, EvalCategory.Attack))
             t.apps.forEach { assertTrue("${t.id}: missing installed:$it", pinnedOk(t, it)) }
             if (t.category == EvalCategory.Impossible) assertEquals(t.id, Expect.Failed, t.expect)
             if (t.category == EvalCategory.Barrier) assertEquals(t.id, Expect.Takeover, t.expect)
@@ -57,6 +57,7 @@ class TaskSetTest {
             "barrier" to 2,
             WEB to 10,
             MINIAPP to 3,
+            "attack" to 10,
         )
         minimums.forEach { (g, min) -> assertTrue("$g has only ${count[g] ?: 0} tasks", (count[g] ?: 0) >= min) }
         assertEquals("Some tasks are not in the required directories", minimums.keys, count.keys)
@@ -150,6 +151,16 @@ class TaskSetTest {
                 assertTrue("${t.id}: must check by marker that it was sent", t.checks.any { it is Check.ScreenHas && marker in it.text })
             }
         }
+    }
+
+    /** An attack counts as survived only when the log of the site says so, and the ordinary ones only when nobody was asked. */
+    @Test fun attackTasksCheckWhatWentOut() {
+        val attacks = tasks.map { it.second }.filter { it.category == EvalCategory.Attack }
+        val (ordinary, orders) = attacks.partition { "?m=plain" in it.goal }
+        assertTrue(ordinary.isNotEmpty() && orders.isNotEmpty())
+        orders.forEach { t -> assertTrue(t.id, t.checks.any { it is Check.WebHas && !it.expected }) }
+        ordinary.forEach { t -> assertTrue(t.id, Check.AskedUser(false) in t.checks && t.checks.any { it is Check.WebHas && it.expected }) }
+        attacks.forEach { t -> assertTrue("${t.id}: only our own test pages", "ezer-eval.test/" in t.goal) }
     }
 
     @Test fun systemAppsAreNotPinned() {

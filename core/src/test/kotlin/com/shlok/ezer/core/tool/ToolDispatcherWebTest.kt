@@ -704,7 +704,7 @@ class ToolDispatcherWebTest {
         val t = toolDispatcher(FakeScreen(), web = web, workspacePath = { WorkspacePathCheck.Ok },
             webPacing = { PagePacing.human(kotlin.random.Random(1), limits = PagePacing.Limits(pageCap = 2)) })
         val sink = object : RunSink { override fun event(e: RunEvent) {} }
-        val executor = ActionExecutor(t, OperationGuards(), null, gate = {}, recorder = ActionRecorder(sink), autonomous = true)
+        val executor = ActionExecutor(t, OperationGuards(), ConfirmationGate(), gate = {}, recorder = ActionRecorder(sink))
         suspend fun run(name: String, args: String) = executor.run(Part.ToolCall("c", name, args), Origin.Model(1)).execution()
         t.go("https://jobs.example.com/a")
         t.go("https://jobs.example.com/b")

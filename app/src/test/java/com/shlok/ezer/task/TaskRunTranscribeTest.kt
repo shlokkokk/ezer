@@ -1,5 +1,6 @@
 package com.shlok.ezer.task
 
+import com.shlok.ezer.core.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.action.ActionExecutor
 import com.shlok.ezer.core.action.ActionRecorder
 import com.shlok.ezer.core.action.Origin
@@ -144,10 +145,9 @@ class TaskRunTranscribeTest {
         val executor = ActionExecutor(
             tools,
             OperationGuards(),
-            null,
+            ConfirmationGate(),
             gate = {},
-            recorder = ActionRecorder(RunSink.NONE),
-            autonomous = true,
+            recorder = ActionRecorder(RunSink.NONE)
         )
         var step = 0
         suspend fun transcribe() = executor.run(

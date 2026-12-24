@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.trigger
 
+import com.shlok.ezer.core.person.Person
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -56,6 +57,9 @@ data class PlanDraft(
     val windowStart: String = "22:00",
     val windowEnd: String = "02:00",
     val preauthorizedCallNumber: String = "",
+    val people: List<Person> = emptyList(),
+    val openPeople: List<String> = emptyList(),
+    val sendsAllowed: Boolean = false,
     
     val copiedFirstAt: ZonedDateTime? = null,
 )
@@ -130,6 +134,9 @@ fun TriggerDefinition.toPlanDraft(): PlanDraft {
         windowStart = custom?.let { formatExecutionWindowMinute(it.startMinute) } ?: "22:00",
         windowEnd = custom?.let { formatExecutionWindowMinute(it.endMinute) } ?: "02:00",
         preauthorizedCallNumber = preauthorizedCallNumber.orEmpty(),
+        people = people,
+        openPeople = openPeople,
+        sendsAllowed = sendsAllowed,
     )
 }
 
@@ -271,6 +278,9 @@ fun editedTrigger(
         executionWindowZone = execution?.first,
         executionWindows = execution?.second.orEmpty(),
         preauthorizedCallNumber = preauthorizedCallNumber,
+        people = draft.people.takeUnless { draft.reminder }.orEmpty(),
+        openPeople = draft.openPeople.takeUnless { draft.reminder }.orEmpty(),
+        sendsAllowed = draft.sendsAllowed && !draft.reminder && draft.people.isNotEmpty(),
     )
     return if (original == null) updated else updated.withConditionHistoryFrom(original)
 }

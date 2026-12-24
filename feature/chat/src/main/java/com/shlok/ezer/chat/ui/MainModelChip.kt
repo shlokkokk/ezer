@@ -49,7 +49,7 @@ fun MainModelChip(ui: MainModelUi, onClick: () -> Unit, onReset: () -> Unit, mod
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Icon(EzerIcons.Cube, null, Modifier.size(13.dp), tint = tint)
-        Text(label, Modifier.widthIn(max = 120.dp), style = EzerType.Hint, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, Modifier.weight(1f, fill = false).widthIn(max = 120.dp), style = EzerType.Hint, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Box(
             Modifier.size(28.dp).clip(CircleShape).clickable(onClickLabel = S.chat.modelReset, onClick = onReset)
                 .testTag("main-model-chip-reset"),

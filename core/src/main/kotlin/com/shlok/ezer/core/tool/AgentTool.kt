@@ -1,6 +1,7 @@
 package com.shlok.ezer.core.tool
 
 import com.shlok.ezer.core.screen.observation.Observation
+import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.GateTarget
 import com.shlok.ezer.core.action.Risk as ApprovalRisk
 import kotlinx.serialization.json.JsonObject
@@ -26,7 +27,7 @@ enum class Verb {
     MiniAppOpen, MiniAppQuery, MiniAppRun, MiniAppUndo, MiniAppSave,
     RootCommand,
     CallState, CallDial, CallAnswer, CallHangup, CallTakeover,
-    Wait, AskUser, RequestConfirmation, HandToUser, HandleObstacle, EndNotDone,
+    Wait, AskUser, RequestConfirmation, AskForList, HandToUser, HandleObstacle, EndNotDone,
     KnowledgeSearch, KnowledgeRead, SkillSearch, SkillRead, SkillSave, SkillImport, MemorySearch, MemorySave, MemoryEdit, ProfileEdit, HistoryRead, NoticesRead, WebSearch, WebFetch, ChannelSendOwner,
     TaskMemorySearch, TaskMemoryTimeline, TaskMemoryStep,
     ScheduleTask,
@@ -83,6 +84,15 @@ internal interface AgentTool : ToolInfo {
     val approvalRisk: ApprovalRisk? get() = null
     
     fun approvalRisk(args: JsonObject): ApprovalRisk? = approvalRisk
+
+    /**
+     * What the owner reads in [com.shlok.ezer.core.action.ApprovalMode.Ask] before this call runs. For calls that send, delete or change
+     * something without a button on the screen that says so. Null: nothing to ask, or the screen or [approvalRisk] says it.
+     */
+    fun askFirst(args: JsonObject): ConfirmationRequest? = null
+
+    /** Who gets it, for a call that writes to or rings a number without opening a chat. */
+    fun recipient(args: JsonObject): Recipient? = null
     val concurrency: Concurrency get() = Concurrency.Serial
     
     val gateTarget: GateTarget? get() = null
@@ -138,3 +148,6 @@ internal interface AgentTool : ToolInfo {
 internal val AgentTool.writesScreen: Boolean get() = risk != Risk.Read && !offScreen && !composite
 
 internal val AgentTool.readOnly: Boolean get() = risk == Risk.Read && !offScreen && !composite
+
+/** [text]: what is sent. Empty for a call. */
+data class Recipient(val number: String, val app: String, val text: String)

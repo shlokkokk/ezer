@@ -11,6 +11,7 @@ import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
 import com.shlok.ezer.core.tool.FakeScreen
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -80,15 +81,30 @@ class ActionExecutorOriginsTest(private val label: String, private val action: I
         assertTrue(events.none { it is RunEvent.Confirmation })
     }
 
-    @Test fun autonomousActionRunsWithoutApproval() = runTest {
-        val screen = OneButton(label)
+    @Test fun noModeRunsAPaymentWithoutApproval() = runTest {
+        for (mode in ApprovalMode.entries) {
+            val screen = OneButton(label)
+            val tools = toolDispatcher(screen)
+            tools.execute(Part.ToolCall("o", "phone_observe", "{}"))
+            val executor = ActionExecutor(tools, OperationGuards(), ConfirmationGate(), gate = {}, recorder = ActionRecorder(sink), approvals = { mode })
+            val out = executor.run(Part.ToolCall("c3", "phone_tap", """{"ref":"@e1","snapshotId":"s1"}"""), origin)
+            assertEquals("$mode $out", "confirmation_required", (out as ActionOutcome.Refused).code)
+            assertTrue("$mode", screen.taps.isEmpty())
+        }
+    }
+
+    @Test fun afterStopNothingMoreRuns() = runTest {
+        val screen = OneButton("Next")
         val tools = toolDispatcher(screen)
         tools.execute(Part.ToolCall("o", "phone_observe", "{}"))
-        val executor = ActionExecutor(tools, OperationGuards(), null, gate = {}, recorder = ActionRecorder(sink), autonomous = true)
-        val out = executor.run(Part.ToolCall("c3", "phone_tap", """{"ref":"@e1","snapshotId":"s1"}"""), origin)
-        assertTrue("$out", out is ActionOutcome.Ran)
-        assertEquals(listOf("@e1"), screen.taps)
-        assertTrue(events.none { it is RunEvent.Confirmation || it is RunEvent.Approval })
+        var stopped = false
+        val executor = ActionExecutor(tools, OperationGuards(), ConfirmationGate(), gate = {}, recorder = ActionRecorder(sink), stopped = { stopped })
+        val tap = Part.ToolCall("c5", "phone_tap", """{"ref":"@e1","snapshotId":"s1"}""")
+        executor.run(tap, origin)
+        stopped = true
+        val end = runCatching { executor.run(tap, origin) }
+        assertTrue("$end", end.exceptionOrNull() is CancellationException)
+        assertEquals("Only the tap before Stop", listOf("@e1"), screen.taps)
     }
 
     companion object {

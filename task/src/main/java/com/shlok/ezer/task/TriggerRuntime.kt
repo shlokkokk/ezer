@@ -160,6 +160,15 @@ object TriggerRuntime {
 
     @Synchronized fun list(context: Context): List<TriggerDefinition> = store(context).all()
 
+    /** The plan that started the run with this key, as it is now. */
+    /** Only for plans that run again. One that is over stays as it is. */
+    @Synchronized fun changePeople(context: Context, id: String, change: (TriggerDefinition) -> TriggerDefinition) {
+        val store = store(context)
+        store.get(id)?.takeIf { it.intervalMs != null || it.calendarTime != null }?.let { store.upsert(change(it)) }
+    }
+
+    @Synchronized fun plan(context: Context, key: String): TriggerDefinition? = store(context).run { windows().firstOrNull { it.key == key }?.let { get(it.triggerId) } }
+
     
     @Synchronized fun failureStreakBefore(context: Context, key: String): Int = com.shlok.ezer.core.trigger.failureStreakBefore(store(context).windows(), key)
 

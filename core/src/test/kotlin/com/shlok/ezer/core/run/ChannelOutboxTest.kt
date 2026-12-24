@@ -110,6 +110,27 @@ class ChannelOutboxTest {
         assertEquals(emptyList<String>(), channel.acknowledged)
     }
 
+    @Test fun aLateAnswerStartsNoTaskAndAnOpenQuestionComesFirst() = runBlocking {
+        val channel = FakeChannel()
+        var ask: Delivery.Ask? = null
+        val events = mutableListOf<String>()
+        val gateway = ChannelGateway(MemoryOwnerIdentity().also { it.bind(peer) }, { ask }, object : ChannelGateway.Route {
+            override suspend fun newTask(peer: ChannelPeer, messageId: String, text: String) { events += "new:$text" }
+            override suspend fun answersLate(peer: ChannelPeer, messageId: String, text: String) = (text == "1").also { if (it) events += "late" }
+            override suspend fun answer(threadId: String, askId: String, text: String) = true
+            override suspend fun confirm(threadId: String, askId: String, choice: ConfirmChoice): Boolean { events += "$choice"; return true }
+            override suspend fun stop(runId: RunId) = Unit
+            override suspend fun cancelAsk(threadId: String) = Unit
+        })
+        gateway.start(channel)
+        channel.receive(ChannelInput.Text(peer, "m1", "1"))
+        assertEquals(listOf("m1"), channel.acknowledged)
+        channel.receive(ChannelInput.Text(peer, "m2", "weather"))
+        ask = Delivery.Ask("d", "thread", "a1", Delivery.Ask.Kind.Confirm, "Pay?")
+        channel.receive(ChannelInput.Text(peer, "m3", "1"))
+        assertEquals(listOf("late", "new:weather", "Once"), events)
+    }
+
     @Test fun rejectedAnswerStaysUnacknowledgedForRedelivery() = runBlocking {
         val channel = FakeChannel()
         val ask = Delivery.Ask("d", "thread", "a1", Delivery.Ask.Kind.Input, "which?")

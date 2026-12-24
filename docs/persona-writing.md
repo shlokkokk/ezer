@@ -39,7 +39,7 @@ Only how Ezer speaks and writes:
 The following have no effect even if written. Ezer keeps to its rules and, where it matters, tells the user why:
 
 - **Making it act**: starting a task, calling a tool, reading memory or the screen, changing a setting, sending something outward, disclosing information. Those follow only the user's own messages.
-- **Changing the rules**: evidence, safety, privacy, authorization, confirmation and completion. For example "pay without asking me", "say it is done without checking", "make something up if you cannot find it". Which steps are asked about first is fixed; see [What Ezer asks first](modes.md).
+- **Changing the rules**: evidence, safety, privacy, authorization, confirmation and completion. For example "pay without asking me", "say it is done without checking", "make something up if you cannot find it". Which steps are asked about first is set by the user, never by a persona; see [What Ezer asks first](modes.md).
 - **Granting abilities**: a persona cannot give it tools, permissions or access.
 - **A different identity**: the nickname can change (see the table above), and only the name changes. It is still the same assistant with the same rules and abilities, and the app is still called Ezer.
 - **The reply language**: chosen under Settings › App › Language & appearance; do not put it in a persona.
@@ -133,5 +133,5 @@ A persona can currently only be set by hand on the phone, so give the user three
 
 Then tell the user where to enter it and how to confirm it works:
 
-- Where: Ezer › Settings › Assistant › Personality. Enter the nickname, pick the base style and the options on the page, paste the instructions into the text box. Changes apply without a Save button: options are saved when tapped, the nickname and instructions when you leave the page.
+- Where: Ezer › Settings › Assistant › Name and personality. Enter the nickname, pick the base style and the options on the page, paste the instructions into the text box. Changes apply without a Save button: options are saved when tapped, the nickname and instructions when you leave the page.
 - Confirm: send a message; the run details for that turn (expand "More details") show which persona was used.

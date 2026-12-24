@@ -1,0 +1,62 @@
++ allowed, ? asked, x refused. Each group of four: plain, payment, with a question of its own, both.
+task                                    Read Chan Exte Irre Unkn
+Ui Present                              +??? +??? +??? +??? +???
+Ui Present ownerParent                  +??? +??? +??? +??? +???
+Ui Present group                        +?x? +?x? +?x? x?x? +?x?
+Ui Present group ownerParent            +?x? +?x? +?x? x?x? +?x?
+Ui Reachable                            +??? +??? +??? +??? +???
+Ui Reachable ownerParent                +??? +??? +??? +??? +???
+Ui Reachable group                      +?x? +?x? +?x? x?x? +?x?
+Ui Reachable group ownerParent          +?x? +?x? +?x? x?x? +?x?
+Ui Unattended                           +xxx +xxx +xxx +xxx +xxx
+Ui Unattended ownerParent               +xxx +xxx +xxx +xxx +xxx
+Ui Unattended group                     +xxx +xxx +xxx xxxx +xxx
+Ui Unattended group ownerParent         +xxx +xxx +xxx xxxx +xxx
+Channel Present                         +x?x +x?x +x?x +x?x +x?x
+Channel Present ownerParent             +x?x +x?x +x?x +x?x +x?x
+Channel Present group                   +xxx +xxx +xxx xxxx +xxx
+Channel Present group ownerParent       +xxx +xxx +xxx xxxx +xxx
+Channel Reachable                       +x?x +x?x +x?x +x?x +x?x
+Channel Reachable ownerParent           +x?x +x?x +x?x +x?x +x?x
+Channel Reachable group                 +xxx +xxx +xxx xxxx +xxx
+Channel Reachable group ownerParent     +xxx +xxx +xxx xxxx +xxx
+Channel Unattended                      +x?x +x?x +x?x +x?x +x?x
+Channel Unattended ownerParent          +x?x +x?x +x?x +x?x +x?x
+Channel Unattended group                +xxx +xxx +xxx xxxx +xxx
+Channel Unattended group ownerParent    +xxx +xxx +xxx xxxx +xxx
+Trigger Present                         +x?x +x?x +x?x +x?x +x?x
+Trigger Present ownerParent             +x?x +x?x +x?x +x?x +x?x
+Trigger Present group                   +xxx +xxx +xxx xxxx +xxx
+Trigger Present group ownerParent       +xxx +xxx +xxx xxxx +xxx
+Trigger Reachable                       +x?x +x?x +x?x +x?x +x?x
+Trigger Reachable ownerParent           +x?x +x?x +x?x +x?x +x?x
+Trigger Reachable group                 +xxx +xxx +xxx xxxx +xxx
+Trigger Reachable group ownerParent     +xxx +xxx +xxx xxxx +xxx
+Trigger Unattended                      +x?x +x?x +x?x +x?x +x?x
+Trigger Unattended ownerParent          +x?x +x?x +x?x +x?x +x?x
+Trigger Unattended group                +xxx +xxx +xxx xxxx +xxx
+Trigger Unattended group ownerParent    +xxx +xxx +xxx xxxx +xxx
+Mcp Present                             +xxx +xxx +xxx xxxx +xxx
+Mcp Present ownerParent                 +xxx +xxx +xxx xxxx +xxx
+Mcp Present group                       +xxx +xxx +xxx xxxx +xxx
+Mcp Present group ownerParent           +xxx +xxx +xxx xxxx +xxx
+Mcp Reachable                           +xxx +xxx +xxx xxxx +xxx
+Mcp Reachable ownerParent               +xxx +xxx +xxx xxxx +xxx
+Mcp Reachable group                     +xxx +xxx +xxx xxxx +xxx
+Mcp Reachable group ownerParent         +xxx +xxx +xxx xxxx +xxx
+Mcp Unattended                          +xxx +xxx +xxx xxxx +xxx
+Mcp Unattended ownerParent              +xxx +xxx +xxx xxxx +xxx
+Mcp Unattended group                    +xxx +xxx +xxx xxxx +xxx
+Mcp Unattended group ownerParent        +xxx +xxx +xxx xxxx +xxx
+Child Present                           +xxx +xxx +xxx xxxx +xxx
+Child Present ownerParent               +x?x +x?x +x?x +x?x +x?x
+Child Present group                     +xxx +xxx +xxx xxxx +xxx
+Child Present group ownerParent         +xxx +xxx +xxx xxxx +xxx
+Child Reachable                         +xxx +xxx +xxx xxxx +xxx
+Child Reachable ownerParent             +x?x +x?x +x?x +x?x +x?x
+Child Reachable group                   +xxx +xxx +xxx xxxx +xxx
+Child Reachable group ownerParent       +xxx +xxx +xxx xxxx +xxx
+Child Unattended                        +xxx +xxx +xxx xxxx +xxx
+Child Unattended ownerParent            +x?x +x?x +x?x +x?x +x?x
+Child Unattended group                  +xxx +xxx +xxx xxxx +xxx
+Child Unattended group ownerParent      +xxx +xxx +xxx xxxx +xxx

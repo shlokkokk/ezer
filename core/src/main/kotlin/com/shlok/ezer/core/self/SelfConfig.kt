@@ -1,5 +1,9 @@
 package com.shlok.ezer.core.self
 
+import com.shlok.ezer.core.safety.gate.ConfirmationRequest
+import com.shlok.ezer.core.safety.gate.IrrevAction
+import com.shlok.ezer.core.action.AskWords
+import kotlinx.serialization.json.JsonObject
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.Args
@@ -69,6 +73,8 @@ internal object SettingsSet : AgentTool {
         "key" to str("The setting key from settings_list."),
         "value" to str("The new value, one of that setting's choices."),
     ), listOf("key", "value"))
+
+    override fun askFirst(args: JsonObject) = ConfirmationRequest(IrrevAction.other, "", AskWords.lines(label, args), null, "ezer:settings")
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val key = a.str("key") ?: return fail("missing_key", "Give the setting key from settings_list.")

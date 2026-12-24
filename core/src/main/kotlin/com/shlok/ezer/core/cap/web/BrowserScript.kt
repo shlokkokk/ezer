@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.cap.web
 
+import com.shlok.ezer.core.action.Refusals
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.takeWhole
 import kotlinx.serialization.json.JsonArray
@@ -124,7 +125,8 @@ internal class ScriptCalls(private val callId: String, private val sub: SubActio
         if (!ok) {
             val message = (c["message"] as? JsonPrimitive)?.contentOrNull ?: error ?: "failed"
             if (error in FATAL) {
-                abortExtra = buildJsonObject { c["action"]?.let { put("action", it) }; c["matched"]?.let { put("matched", it) } }
+                abortExtra = buildJsonObject { c["action"]?.let { put("action", it) }; c["matched"]?.let { put("matched", it) }
+                    c[Refusals.ASK_FIRST]?.let { put(Refusals.ASK_FIRST, it) } }
                 stop(error!!, "ezer.$op (action ${steps.size}) stopped the script: $message")
             }
             return fail(error ?: "failed", message)
@@ -196,7 +198,7 @@ internal class ScriptCalls(private val callId: String, private val sub: SubActio
         return buildJsonObject {
             when {
                 stopped != null -> {
-                    put("ok", false); put("error", stopped.error); put("message", stopped.message + hintFor(stopped.error))
+                    put("ok", false); put("error", stopped.error); put("message", stopped.message + if (abortExtra[Refusals.ASK_FIRST] != null) "" else hintFor(stopped.error))
                     abortExtra.forEach { (k, v) -> put(k, v) }
                     if (stopped.error == "confirmation_required") put("counts_as_failure", false)
                     put("recoverable", true)

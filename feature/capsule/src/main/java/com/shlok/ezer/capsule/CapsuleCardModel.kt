@@ -8,6 +8,7 @@ import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.i18n.TaskStatusCopy
 import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.Strings
 import com.shlok.ezer.strings.capsule
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.device
@@ -57,7 +58,7 @@ sealed interface CardContent {
 
     
     
-    data class Confirm(val title: String, val body: String, val key: Int, val taskWide: Boolean = false) : CardContent
+    data class Confirm(val title: String, val body: String, val key: Int, val taskWide: Boolean = false, val spends: Boolean = false) : CardContent
 
     
     data class Question(val prompt: String, val options: List<String>) : CardContent
@@ -142,10 +143,10 @@ object CapsuleCards {
                 canTakeOver = r.ahead == 0 && r.kind == CapsuleKind.NeedTakeover,
             )
             is TaskState.WaitingConfirmation -> (ex?.status as? ExchangeStatus.NeedsConfirmation)
-                ?.let { CardContent.Confirm(it.title, it.body, it.key, it.taskWide) }
+                ?.let { CardContent.Confirm(it.title, it.body, it.key, it.taskWide, it.spends) }
                 ?: CardContent.Confirm(
-                    ConfirmationCopy.title(s.request), ConfirmationCopy.detail(s.request, s.request.app),
-                    ConfirmationNotifier.requestKey(s), s.taskWide,
+                    ConfirmationCopy.title(s.request), ConfirmationCopy.detail(s.request, s.copyName ?: s.request.app),
+                    ConfirmationNotifier.requestKey(s), s.taskWide, s.request.spends,
                 )
             is TaskState.WaitingInput -> CardContent.Question(s.prompt.trim(), s.options.orEmpty().filter(String::isNotBlank))
             is TaskState.Held -> CardContent.Held(s.reason.why.trim().ifEmpty { S.capsule.hold }, s.reason.resumable)
@@ -177,7 +178,7 @@ object CapsuleCards {
         CapsuleKind.Cancelled -> S.capsule.stopped
         CapsuleKind.KeptPage -> S.capsule.keptCapsule
         CapsuleKind.Notice -> S.capsule.noticeHintTitle
-        CapsuleKind.Idle -> "Ezer"
+        CapsuleKind.Idle -> Strings.assistant
     }
 
     

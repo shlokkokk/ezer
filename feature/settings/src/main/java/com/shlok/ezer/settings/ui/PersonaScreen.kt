@@ -52,19 +52,17 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
 
     var style by remember { mutableStateOf(active?.style ?: PersonaStyle.DEFAULT) }
     var prompt by remember { mutableStateOf(active?.prompt.orEmpty()) }
-    var nickname by remember { mutableStateOf(active?.nickname.orEmpty()) }
+    var nickname by remember { mutableStateOf(store.assistant.value.takeIf { it != PersonaPrompt.DEFAULT_NICKNAME }.orEmpty()) }
 
     val tooLong = prompt.length > PersonaPrompt.MAX_PROMPT_CHARS
     val nicknameOk = PersonaPrompt.nicknameAccepted(nickname)
     fun persist() {
         val cur = store.personas.value.firstOrNull { it.id == store.activeId.value }
         val p = if (tooLong) cur?.prompt.orEmpty() else prompt.trim()
-        val n = if (nicknameOk) nickname.trim() else cur?.nickname.orEmpty()
-        if (cur != null && cur.style == style && cur.prompt == p && cur.nickname == n) return
-        if (cur == null && style == PersonaStyle.DEFAULT && p.isEmpty() && n.isEmpty()) return
-        if (store.editActive(myStyle) { it.copy(style = style, prompt = p, nickname = n) }.isFailure) {
-            context.showNotice(saveFailed)
-        }
+        if (nicknameOk && store.call(nickname).isFailure) return context.showNotice(saveFailed)
+        if (cur != null && cur.style == style && cur.prompt == p) return
+        if (cur == null && style == PersonaStyle.DEFAULT && p.isEmpty()) return
+        if (store.editActive(myStyle) { it.copy(style = style, prompt = p) }.isFailure) context.showNotice(saveFailed)
     }
     val latestPersist by rememberUpdatedState(::persist)
     LifecycleResumeEffect(Unit) { onPauseOrDispose { latestPersist() } }
@@ -72,6 +70,7 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
     PageScaffold(S.design.personaTitle, onBack) {
         GroupCard(
             note = if (nicknameOk) S.settings.personaNicknameAbout
+            else if (PersonaPrompt.imitates(nickname)) S.settings.personaNicknameTaken
             else S.settings.personaNicknameInvalid(most = PersonaPrompt.MAX_NICKNAME),
             noteColor = if (nicknameOk) Color.Unspecified else c.bad,
         ) {

@@ -21,6 +21,7 @@ receiver	com.shlok.ezer.calls.CallNotificationAction
 receiver	com.shlok.ezer.calls.OwnerReplyReceiver
 receiver	com.shlok.ezer.setup.BootRestoreReceiver
 receiver	com.shlok.ezer.setup.PairingCodeReceiver
+receiver	com.shlok.ezer.task.LatePeopleReceiver
 receiver	com.shlok.ezer.task.TriggerAlarmReceiver
 receiver	com.shlok.ezer.teach.TeachReceiver
 service	com.shlok.ezer.a11y.EzerAccessibilityService

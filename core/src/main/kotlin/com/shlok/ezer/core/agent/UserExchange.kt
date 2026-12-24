@@ -102,7 +102,8 @@ internal class UserExchange(
     }
 
     
-    suspend fun awaitAnswer(prompt: String, options: List<String>?): String? {
+    suspend fun awaitAnswer(asked: String, options: List<String>?): String? {
+        val prompt = tools.secrets.fill(asked)
         if (provenance.attendance == Attendance.Unattended) return null
         val pending = CompletableDeferred<String>().also { inputReply = it }
         val ask = ask(Delivery.Ask.Kind.Input, prompt)
@@ -185,7 +186,7 @@ internal class UserExchange(
             put("ok", false); put("error", code); put("message", message)
             put("recoverable", recoverable); put("counts_as_failure", false)
         })
-        when (g.declare(r, o.foregroundApp, o.taskWide)) {
+        when (g.declare(r, o.foregroundApp, o.taskWide, o.byMode)) {
             DeclareResult.Mismatch -> {
                 emit(event("mismatch"))
                 return ToolExecution(buildJsonObject {
@@ -233,7 +234,7 @@ internal class UserExchange(
             choice.approved -> "approved"
             else -> "declined"
         }))
-        return if (choice.approved) ToolExecution(buildJsonObject { put("ok", true); put("approved", true); put("message", CONFIRMATION_APPROVED) })
+        return if (choice.approved) ToolExecution(buildJsonObject { put("ok", true); put("approved", true); put("message", if (r.people.isEmpty()) CONFIRMATION_APPROVED else Feedback["list_approved"]) })
         else error("confirmation_declined", CONFIRMATION_DECLINED, recoverable = false)
     }
 

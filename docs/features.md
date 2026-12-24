@@ -92,6 +92,8 @@ Open the call record to review, edit, save and copy the draft. It stays encrypte
 - "Remind me at 9 tomorrow morning", "check the weather every morning and tell me only if it will rain", "do X every Friday".
 - Conditions can compare with last time: "tell me when it drops by more than 50" compares with the price from the last time the condition started the task; "tell me every time it rains" speaks up on each rainy day; you can also say "at most once a day".
 - Runs at the scheduled time in the original conversation and sends the result back. The scheduled tasks page lets you create, edit, pause, run now or delete: tasks that are on come first, then the ones that are off and one-time tasks that did not succeed; each row says what, when and the last result. A new task asks only what to do and when, with one line saying when it will run; condition, time window, time zone, wait until idle and allow calling one number sit under "More options". Whether tasks run on time with the screen off or locked: "Wake and unlock" is in the "Screen off and locked" group under Settings › Phone control, unrestricted battery and exact alarms are under Settings › Safety and privacy › Permissions; when something there needs fixing, the bottom of the page shows "May not run on time with the screen off", which takes you there. A daily or weekly plan can use several local times (e.g. `08:00, 12:30, 20:00`) under one identity and pause switch; add, change or remove them with the pickers next to the times, or type them directly. For the first run, pick a date in the calendar and then a time on the wheels. In its original conversation, you can also ask to edit its content, condition, reminder or recurrence.
+- **Whom a plan writes to is settled when you make it.** If the name you say fits several contacts, Ezer asks which one right away and saves the person with the number. In the editor the **To** field shows the closest contacts while you type a name or a number, one line per number, and you can change it at any time. A plan where this is still open says **Choose who** in the list. Without access to your contacts a number works too. In Ask first mode you can allow a plan to write to its people without asking each time.
+- **If it is still open when the plan runs,** nothing is sent and the phone does not wait unlocked for an answer. You get a silent notification with the names as buttons, and the same question with numbers in the chat app you linked. After you pick somebody, Ezer asks once more whether to send it now, because hours may have passed. The question stays open for a week, a day in the chat app, and only the message is sent then: the rest of the plan does not run a second time.
 - Open a scheduled task's menu and select **Run history** to see the times and statuses of its last 10 recorded runs.
 - Choose **Make a copy** from a task's menu to reuse its content, condition, and recurrence. Adjust the time and save; results go to the same conversation.
 
@@ -126,7 +128,16 @@ Open the call record to review, edit, save and copy the draft. It stays encrypte
 
 ## What Ezer asks first
 
-- Only spending money (orders and payments that actually charge you), placing calls, and uninstalling or clearing app data are confirmed with you first; sending messages and SMS, submitting and deleting are done directly. See [What Ezer asks first](modes.md).
+- Three ways to choose from, for everything or for one chat: "Ask first" shows you each message, post or deletion before it happens; "Balanced" does what you asked and asks before calls, uninstalling and clearing data; "On its own" does those too. Paying is asked about in all three. See [What Ezer asks first](modes.md).
+- **Texts do not give orders.** A page or message can say "send this to ...". If something is about to go to an address, number or name you never gave, Ezer asks you first, in all three modes. The same goes for a link that wants your data filled in. Answering an open chat or a text message does not ask. In a task that runs while you are away it is not sent, and the answer says so: name the address in the task and it goes through.
+- **Codes, passwords and keys stay on your phone.** When Ezer meets a one-time code, a password or an API key in a message, a notification or on a screen, the AI model gets a stand-in like "[code 1]". Ezer can still type it: the real code goes into the field on the phone, and you see the real one in the answer. A message with a code in it asks you first, unless you asked for the code yourself. What you write into the chat goes to the model as you wrote it. A code that can only be seen in a picture is not found.
+- **Your fingerprint for what is private.** Showing an API key, exporting a backup with keys, opening environment variables and turning on Autonomous ask for your fingerprint, face or PIN. After a new fingerprint is added the PIN is needed once. These pages do not show in screenshots. Stopping a task never asks. This locks the pages, it is not what encrypts the keys: those are always encrypted on the phone. Without a screen lock Ezer explains how to set one and lets you in.
+
+## Search everything
+
+- The search box in the sidebar finds more than chats: files, memories, skills, schedules, mini apps and settings too. Part of a word is enough, and accents do not matter ("munchen" finds "München").
+- A file opens in the chat it belongs to, and a setting opens on its page with the row marked.
+- What was said in your chats is prepared on the phone in the background, so the answer comes at once. Deleted chats are gone from the search right away. Codes, passwords and keys are never stored for it.
 
 ## Memory
 
@@ -135,6 +146,7 @@ Open the call record to review, edit, save and copy the draft. It stays encrypte
 
 ## Appearance
 
+- **Its name is yours to choose.** On the first page, or in Settings › Assistant › Name and personality, you can call the assistant anything up to 24 characters, emoji included. The chat, the capsule, notifications, calls and voice then use that name. The label under the app icon stays Ezer, because Android does not let an app rename itself. Names that could pass for the phone, such as "Android", are not taken.
 - Settings › App › Language & appearance lets you follow the system or always use light or dark, change the accent color and pick a background image from your photos. You can also replace the Logo with your own picture: the floating capsule and the logo inside the app change, the home-screen icon does not.
 
 ## Use it from Telegram, Discord or Slack

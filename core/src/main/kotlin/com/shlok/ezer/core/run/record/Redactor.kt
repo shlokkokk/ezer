@@ -18,6 +18,8 @@ object Redactor {
     private val GOOGLE_AUTH_KEY = Regex("""\bAQ\.[0-9A-Za-z_\-]{20,}""")
     private val GITHUB_TOKEN = Regex("""\bgh[pousr]_[A-Za-z0-9]{20,}""")
 
+    val KEYS = listOf(SK_KEY, BEARER, GOOGLE_KEY, GOOGLE_AUTH_KEY, GITHUB_TOKEN)
+
     
     
     fun args(verb: Verb?, argsJson: String, secretField: Boolean): String {

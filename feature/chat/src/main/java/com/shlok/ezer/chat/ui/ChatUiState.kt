@@ -57,6 +57,7 @@ data class ChatUi(
     val projectId: String? = null,
     
     val mainModel: MainModelUi = MainModelUi(),
+    val approval: ApprovalUi = ApprovalUi(),
     
     val blocked: List<Problem>? = null,
     val pip: PipUi = PipUi(),

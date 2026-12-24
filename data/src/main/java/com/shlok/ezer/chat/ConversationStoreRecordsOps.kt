@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat
 
+import com.shlok.ezer.core.action.ApprovalMode
 import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.agent.NoticeTurn
 import com.shlok.ezer.core.agent.Turn
@@ -200,3 +201,10 @@ internal fun ConversationStore.setArchivedImpl(conversationId: String, archived:
 
 /** Like [ConversationStore.exists], for an id from outside: one with other characters than an id has is never a chat. */
 fun ConversationStore.hasSaved(id: String): Boolean = id.isNotEmpty() && safe(id) == id && exists(id)
+
+/** What this chat chose, or for a task given by the main chat what that one chose. */
+fun ConversationStore.runApproval(conversationId: String): ApprovalMode? {
+    (pendingSettings(conversationId) ?: settings(conversationId)).approval?.let { return it }
+    val parent = deskParent(conversationId)?.takeIf { it != conversationId } ?: return null
+    return (pendingSettings(parent) ?: settings(parent)).approval
+}

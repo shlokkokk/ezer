@@ -76,7 +76,7 @@ internal suspend fun AgentLoop.conclude(task: String, reply: String, step: Int, 
     if (!reviewFinalAnswer) {
         val sources = review.sourcesOnly(task, answer, media)
         if (sources.isNotEmpty()) emit(RunEvent.Sources(now(), sources))
-        return TaskState.Succeeded(answer, verified = false, sources = sources, reviewed = false)
+        return TaskState.Succeeded(tools.secrets.fill(answer), verified = false, sources = sources, reviewed = false)
     }
     val r = review.review(task, answer, step, facts, earlierGoals, media) {
         _state.value = TaskState.Running(step, VERIFYING_NOTE, reason = VERIFYING_NOTE,
@@ -90,8 +90,8 @@ internal suspend fun AgentLoop.conclude(task: String, reply: String, step: Int, 
     }
     if (missing.isNotEmpty()) emit(RunEvent.Unconfirmed(now(), step, missing.map(::detail)))
     if (r.sources.isNotEmpty()) emit(RunEvent.Sources(now(), r.sources))
-    return if (missing.isEmpty()) TaskState.Succeeded(answer, r.verified, r.note, r.sources, reviewed = r.reviewed)
-    else TaskState.Succeeded(answer, verified = false, note = UNCONFIRMED_NOTE + missing.joinToString(", "), sources = r.sources, unconfirmed = missing)
+    return if (missing.isEmpty()) TaskState.Succeeded(tools.secrets.fill(answer), r.verified, r.note, r.sources, reviewed = r.reviewed)
+    else TaskState.Succeeded(tools.secrets.fill(answer), verified = false, note = UNCONFIRMED_NOTE + missing.joinToString(", "), sources = r.sources, unconfirmed = missing)
 }
 
 internal suspend fun AgentLoop.finalTurn(

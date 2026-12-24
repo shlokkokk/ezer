@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.action
 
+import com.shlok.ezer.core.safety.gate.ConfirmationGate
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.safety.gate.ScreenRecoveryRequired
 import com.shlok.ezer.core.safety.gate.TargetAppRestoreFailed
@@ -39,8 +40,8 @@ class ScreenRecoveryTest {
             }
         }
         val tools = toolDispatcher(screen)
-        val executor = ActionExecutor(tools, OperationGuards(), null,
-            gate = { throw failure }, recorder = ActionRecorder(RunSink.NONE), autonomous = true)
+        val executor = ActionExecutor(tools, OperationGuards(), ConfirmationGate(),
+            gate = { throw failure }, recorder = ActionRecorder(RunSink.NONE))
         val result = executor.run(Part.ToolCall("tap", "phone_tap", """{"x":10,"y":20}"""), Origin.Model(1))
         assertTrue(result is ActionOutcome.Ran)
         val content = (result as ActionOutcome.Ran).content

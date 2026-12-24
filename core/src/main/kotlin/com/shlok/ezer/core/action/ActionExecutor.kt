@@ -26,7 +26,10 @@ import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.Verb
 import com.shlok.ezer.core.tool.parseArgs
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -52,15 +55,15 @@ class ActionExecutor(
     val recorder: ActionRecorder,
     
     private val offScreen: OffScreenGuard? = null,
-    approvals: ApprovalSettings = ApprovalSettings.ASK,
+    approvals: ApprovalSettings = ApprovalSettings.BALANCED,
     provenance: RunProvenance = RunProvenance(),
     selfPackage: String? = null,
-    autonomous: Boolean = false,
-    
     private val pacing: OutwardPacing = OutwardPacing.Off,
     private val onScreenAction: ((Verb?, JsonObject, ToolExecution) -> Unit)? = null,
+    /** True once the user pressed Stop. A reply that comes late, a batch and a running script then start nothing more. */
+    private val stopped: () -> Boolean = { false },
 ) {
-    private val decision = ConfirmDecision(tools, confirmations, approvals, recorder = recorder, provenance = provenance, selfPackage = selfPackage, autonomous = autonomous)
+    private val decision = ConfirmDecision(tools, confirmations, approvals, recorder = recorder, provenance = provenance, selfPackage = selfPackage)
     private val pass = ActionPass()
 
     
@@ -88,6 +91,7 @@ class ActionExecutor(
     }
 
     private suspend fun runAutomatic(call: Part.ToolCall, origin: Origin, followUp: FollowUp, reads: GuardScope?): ActionOutcome {
+        stayStopped()
         val args = parseArgs(call.argsJson)
         val offScreen = tools.offScreen(call.name)
         val verb = tools.verb(call.name)
@@ -141,23 +145,27 @@ class ActionExecutor(
             })
             return ran(Step(call, args, origin, before, writing = false, offScreen, verb, null, followUp, reads, preset = failure))
         }
-        var d = decision.judge(call.name, args, origin)
-        val declared = if (d is Decision.Required || d is Decision.Denied) tools.approvalRisk(call.name, args) else null
-        val ask = declared?.ask
+        var d = decision.judge(call.name, tools.filled(verb, args), origin)
+        val declared = if (d is Decision.Required || d is Decision.Denied) tools.approvalRisk(call.name, tools.filled(verb, args)) else null
+        // A batch or a script cannot show a card. It stops there, and the model does that step on its own.
+        val byMode = (d as? Decision.Required)?.takeIf { it.byMode && policy.usesGrant }
+        val ask = declared?.ask ?: byMode?.ask
         if (ask != null) {
             val hit = Irreversible(ask.action, ask.content)
-            val answer = (if (d is Decision.Required) followUp.approve(ask, declared.taskWide) else null)
+            val answer = (if (d is Decision.Required) followUp.approve(ask, byMode?.taskWide ?: declared?.taskWide == true, byMode != null) else null)
                 ?: return declined(call, args, origin, before, hit, ToolExecution(Refusals.unavailable()), followUp, "approval_unavailable")
             if (answer.content["ok"] != JsonPrimitive(true)) return declined(call, args, origin, before, hit, answer, followUp,
                 if (answer.content["error"] == JsonPrimitive("approval_unavailable")) "approval_unavailable" else "confirmation_declined")
-            d = decision.judge(call.name, args, origin)
+            d = decision.judge(call.name, tools.filled(verb, args), origin)
         }
         when (d) {
-            is Decision.Required -> return blocked(call, args, origin, before, d.hit, null, followUp)
-            is Decision.Mismatch -> return blocked(call, args, origin, before, d.hit, d.reason, followUp)
-            is Decision.Denied -> return approvalUnavailable(call, args, origin, before, d.hit, followUp)
+            is Decision.Required -> return blocked(call, args, origin, before, d.hit, null, followUp, d.byMode)
+            is Decision.Mismatch -> return blocked(call, args, origin, before, d.hit, d.reason, followUp, d.byMode)
+            is Decision.Denied -> return approvalUnavailable(call, args, origin, before, d.hit, followUp, d.byMode)
             Decision.Unresolved -> return refuse("target_unresolved", origin, before)
             Decision.OwnApp -> return ownApp(call, args, origin, before, followUp)
+            is Decision.WrongPerson -> return notThere(call, args, origin, before, d.hit, Refusals.PERSON, Refusals.person(d.verdict), followUp)
+            is Decision.OutsideTarget -> return notThere(call, args, origin, before, d.hit, Refusals.OUTSIDE, Refusals.outside(d.outside), followUp)
             else -> Unit
         }
         val site = decision.outwardSite
@@ -170,6 +178,7 @@ class ActionExecutor(
         dwelt.stop?.let { stop ->
             return ran(Step(call, args, origin, before, writing = false, offScreen, verb, null, followUp, reads, preset = stop, pacedMs = paced + dwelt.waitMs))
         }
+        stayStopped()
         if (writing) guards.noteAction()
         val step = Step(call, args, origin, before, writing, offScreen, verb, (d as? Decision.Traced)?.detail, followUp, reads, note = note,
             pacedMs = paced + dwelt.waitMs, idleScrolls = dwelt.idleScrolls, outward = site != null)
@@ -191,6 +200,11 @@ class ActionExecutor(
         } finally {
             site?.let { tools.outwardEnd(it, done) }
         }
+    }
+
+    private suspend fun stayStopped() {
+        currentCoroutineContext().ensureActive()
+        if (stopped()) throw CancellationException("The user stopped the task")
     }
 
     private class Step(
@@ -261,6 +275,9 @@ class ActionExecutor(
         val (exec, content) = s.followUp.present(resolved, s.before + after)
 
         if (!s.offScreen) onScreenAction?.invoke(s.verb, s.args, exec)
+        val screens = tools.interfaces.recent()
+        tools.persons?.after(screens, s.args)
+        if (!tools.composite(call.name)) tools.outside?.after(s.writing || tools.declaredRisk(call.name) != Risk.Read, s.args, content, screens, s.verb == Verb.PhoneDataRead)
 
         val picture = if (policy.frames == Frames.Caller && s.verb != Verb.ViewPastScreens && !s.offScreen) exec.image ?: exec.frame else null
         val shotId = when (policy.frames) {
@@ -333,9 +350,10 @@ class ActionExecutor(
 
     private fun approvalUnavailable(
         call: Part.ToolCall, args: JsonObject, origin: Origin, before: List<GuardVerdict>, hit: Irreversible, followUp: FollowUp,
+        byMode: Boolean,
     ): ActionOutcome {
         val code = "approval_unavailable"
-        val content = Refusals.content(code, origin.policy.refusals, before, hit, null)
+        val content = if (byMode) Refusals.unavailable() else Refusals.content(code, origin.policy.refusals, before, hit, null)
         if (origin.policy.recordsRefusal) {
             followUp.refused(content)
             recorder.result(origin.step, call.name, tools.verb(call.name), content, tools.portRecord(call.name, args), null, null, 0, origin.policy.source, call.id)
@@ -356,12 +374,24 @@ class ActionExecutor(
         return ActionOutcome.Refused(code, answer.content, before, hit)
     }
 
+    /** It would go to somebody, or somewhere, the user did not mean. */
+    private fun notThere(
+        call: Part.ToolCall, args: JsonObject, origin: Origin, before: List<GuardVerdict>, hit: Irreversible, code: String, content: JsonObject, followUp: FollowUp,
+    ): ActionOutcome {
+        if (origin.policy.recordsRefusal) {
+            followUp.refused(content)
+            recorder.result(origin.step, call.name, tools.verb(call.name), content, tools.portRecord(call.name, args), null, null, 0, origin.policy.source, call.id)
+        }
+        return ActionOutcome.Refused(code, content, before, hit)
+    }
+
     private fun blocked(
         call: Part.ToolCall, args: JsonObject, origin: Origin, before: List<GuardVerdict>, hit: Irreversible, reason: String?, followUp: FollowUp,
+        byMode: Boolean,
     ): ActionOutcome {
         recorder.confirmation(hit, if (reason != null) "mismatch" else "required")
         val code = if (reason != null) "confirmation_mismatch" else "confirmation_required"
-        val content = Refusals.content(code, origin.policy.refusals, before, hit, reason)
+        val content = if (byMode) Refusals.askFirst(code, hit) else Refusals.content(code, origin.policy.refusals, before, hit, reason)
         if (origin.policy.recordsRefusal) {
             followUp.refused(content)
             recorder.result(origin.step, call.name, tools.verb(call.name), content, tools.portRecord(call.name, args), null, null, 0, origin.policy.source, call.id)

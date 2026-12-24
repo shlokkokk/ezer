@@ -337,7 +337,7 @@ class ContextCompressor(
         private val CODE = Regex("[a-z][a-z0-9_:]{0,63}")
         
         private val OBSERVATIONS = setOf(Verb.Observe, Verb.ListElements)
-        private val PINNED_VERBS = setOf(Verb.HandToUser, Verb.AskUser, Verb.RequestConfirmation)
+        private val PINNED_VERBS = setOf(Verb.HandToUser, Verb.AskUser, Verb.RequestConfirmation, Verb.AskForList)
         private val TARGET_KEYS = listOf("target", "text", "package", "query", "direction", "key", "name", "ref", "seconds")
     }
 }

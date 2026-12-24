@@ -13,6 +13,10 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import com.shlok.ezer.core.tool.Verb
+import com.shlok.ezer.core.person.Outside
+import com.shlok.ezer.core.person.OutsideGuard
+import com.shlok.ezer.core.person.PersonGuard
+import com.shlok.ezer.core.person.PersonVerdict
 import com.shlok.ezer.core.run.RunProvenance
 
 sealed interface Decision {
@@ -23,24 +27,31 @@ sealed interface Decision {
     
     data object Unresolved : Decision
     
-    data class Required(val hit: Irreversible, val ask: ConfirmationRequest? = null) : Decision
+    /** [byMode]: only asked about because the owner wants to be asked first. [taskWide]: one answer may stand for the whole task. */
+    data class Required(
+        val hit: Irreversible, val ask: ConfirmationRequest? = null, val taskWide: Boolean = false, val byMode: Boolean = false,
+    ) : Decision
     
-    data class Mismatch(val hit: Irreversible, val reason: String) : Decision
+    data class Mismatch(val hit: Irreversible, val reason: String, val byMode: Boolean = false) : Decision
     
-    data class Denied(val hit: Irreversible) : Decision
+    data class Denied(val hit: Irreversible, val byMode: Boolean = false) : Decision
     
     data object OwnApp : Decision
+
+    /** It is not certain that this goes to the person the user means. */
+    data class WrongPerson(val hit: Irreversible, val verdict: PersonVerdict) : Decision
+
+    /** It would go somewhere only a text spoke of, not the user. */
+    data class OutsideTarget(val hit: Irreversible, val outside: Outside) : Decision
 }
 
 class ConfirmDecision(
     private val tools: ToolDispatcher,
     private val confirmations: ConfirmationGate?,
-    private val approvals: ApprovalSettings = ApprovalSettings.ASK,
+    private val approvals: ApprovalSettings = ApprovalSettings.BALANCED,
     private val risks: RiskJudge = ClassifiedRisk,
     private val recorder: ActionRecorder? = null,
     private val provenance: RunProvenance = RunProvenance(),
-    
-    private val autonomous: Boolean = false,
     
     private val selfPackage: String? = null,
 ) {
@@ -51,23 +62,29 @@ class ConfirmDecision(
     
     suspend fun judge(tool: String, args: JsonObject, origin: Origin): Decision {
         outwardSite = null
-        if (autonomous || approvals.autonomous()) {
-            val target = tools.gateTarget(tool)
-            if (IrreversibleDetector.needsCheck(target, args)) {
-                val aim = tools.interfaces.actionTarget(tools.declared(tool), args)
-                outwardSite = outward(IrreversibleDetector.classify(target, aim.args, aim.aimed), aim.aimed)
-            }
-            return Decision.Clear
-        }
         val policy = origin.policy
         val target = tools.gateTarget(tool)
         val aim = tools.interfaces.actionTarget(tools.declared(tool), args)
         val checked = aim.args
         if (ownApp(tool, args, aim.aimed)) return Decision.OwnApp
-        tools.approvalRisk(tool, checked)?.let { declared ->
-            return approve(tool, checked, origin, null, declared, null, null, null) ?: Decision.Clear
+        outside(Irreversible(IrrevAction.other, tool)) { it.link(checked, policy.usesGrant) }?.let { return it }
+        val asksFirst = provenance.ownerTask && approvals.mode() == ApprovalMode.Ask
+        val words = if (asksFirst) tools.askFirst(tool, checked) else null
+        tools.recipient(tool, checked)?.let { to ->
+            person(Irreversible(IrrevAction.send, to.number)) { guard ->
+                guard.check(to.number, to.app, to.text, policy.usesGrant).also {
+                    if (it.allowsText()) (words ?: tools.approvalRisk(tool, checked)?.ask)?.let { ask -> confirmations?.allowExactly(ask) }
+                }
+            }?.let { return it }
         }
-        if (confirmations == null && !policy.judgeWithoutGate) return Decision.Clear
+        ApprovalPolicy.declared(tools.approvalRisk(tool, checked), words)?.let { declared ->
+            approve(tool, checked, origin, null, declared, null, null, null) { words ?: AskWords.ofTool(tools.label(tool) ?: tool, tool, checked) }?.let { return it }
+            // A card has shown where it goes. Without one, the user has to have named it.
+            val to = tools.recipient(tool, checked)
+            if (!declared.level.outward || declared.quiet || asksFirst || cards(declared)) return Decision.Clear
+            return outside(Irreversible(IrrevAction.send, to?.number ?: tool)) { it.tool(to?.number, checked, to?.text.orEmpty(), policy.usesGrant) } ?: Decision.Clear
+        }
+        if (confirmations == null && !policy.judgeWithoutGate && !asksFirst) return Decision.Clear
         val verb = tools.verb(tool)
         val typing = if (verb == Verb.TypeText) (args["text"] as? JsonPrimitive)?.contentOrNull else null
         if (!IrreversibleDetector.needsCheck(target, args)) return Decision.Clear
@@ -78,14 +95,45 @@ class ConfirmDecision(
         val hit = IrreversibleDetector.classify(target, checked, snap, fresh)
         val risk = risks.assess(verb, hit) { fresh ?: snap }
         outwardSite = outward(hit, fresh ?: snap)
-        approve(tool, checked, origin, hit, risk, fresh ?: snap, typing, seen)?.let { return it }
+        val shown = fresh ?: snap
+        if (hit?.action == IrrevAction.send && shown != null) person(hit) { guard ->
+            val text = AskWords.written(shown, typing)
+            val first = guard.check(shown, text, policy.usesGrant)
+            // The user may have taken minutes to answer: another chat can be open by now.
+            val now = if (first != PersonVerdict.Go(chose = true)) first else aim.now()?.let { guard.check(it, text, mayAsk = false) } ?: first
+            if (asksFirst && first.allowsText() && now is PersonVerdict.Go) confirmations?.allowOnce(AskWords.ofScreen(hit, shown, typing))
+            now
+        }?.let { return it }
+        approve(tool, checked, origin, hit, risk, fresh ?: snap, typing, seen) { AskWords.ofScreen(it, fresh ?: snap, typing) }?.let { return it }
+        if ((hit?.action == IrrevAction.send || hit?.action == IrrevAction.submit) && shown != null && !asksFirst) {
+            val text = AskWords.written(shown, typing)
+            outside(hit) { guard ->
+                guard.screen(shown, text, policy.usesGrant, message = hit.action == IrrevAction.send) ?: aim.now()?.takeIf { AskWords.written(it, typing) != text }?.let { Outside(AskWords.title(it.elements).orEmpty(), answered = false) }
+            }?.let { return it }
+        }
         if (hit != null || !IrreversibleDetector.unresolved(target, checked, snap, fresh)) return Decision.Clear
+        if (asksFirst && !policy.refuseUnresolved) {
+            approve(tool, checked, origin, null, Risk(ActionRisk.Unknown), fresh ?: snap, typing, seen) { AskWords.ofUnknownSpot(fresh ?: snap) }?.let { return it }
+        }
         return if (policy.refuseUnresolved) Decision.Unresolved else Decision.Traced(unresolvedDetail(args, aim.readAgeMs, fresh != null))
     }
 
     
     private fun outward(hit: Irreversible?, screen: ScreenSnapshot?): String? =
         if (hit?.action == IrrevAction.send || hit?.action == IrrevAction.submit) OutwardPacing.siteOf(screen?.packageName, screen?.web != null) else null
+
+    
+    private suspend fun person(hit: Irreversible, check: suspend (PersonGuard) -> PersonVerdict): Decision? =
+        if (!provenance.ownerTask) null else tools.persons?.let { check(it) }?.takeIf { it !is PersonVerdict.Go }?.let { Decision.WrongPerson(hit, it) }
+
+    private suspend fun outside(hit: Irreversible, check: suspend (OutsideGuard) -> Outside?): Decision? =
+        if (!provenance.ownerTask) null else tools.outside?.let { check(it) }?.let { Decision.OutsideTarget(hit, it) }
+
+    /** Whether the user saw a card about this step, with all of it. */
+    private fun cards(risk: Risk) = ApprovalPolicy.decide(risk, provenance, approvals.mode()) == Approval.Ask
+
+    /** The question about the person showed the whole text, so its answer is also the yes. For a plan the user may have given it beforehand. */
+    private fun PersonVerdict.allowsText() = this is PersonVerdict.Go && (chose || planned && tools.sendsAllowed)
 
     
     private fun ownApp(tool: String, args: JsonObject, screen: ScreenSnapshot?): Boolean {
@@ -98,7 +146,7 @@ class ConfirmDecision(
     
     private fun approve(
         tool: String, checked: JsonObject, origin: Origin, hit: Irreversible?, risk: Risk, screen: ScreenSnapshot?,
-        typing: String?, seen: String?,
+        typing: String?, seen: String?, words: (Irreversible) -> ConfirmationRequest,
     ): Decision? {
         val policy = origin.policy
         val asked = hit ?: risk.ask?.let { Irreversible(it.action, it.content) } ?: Irreversible(IrrevAction.other,
@@ -106,19 +154,25 @@ class ConfirmDecision(
         fun audit(decision: String) {
             if (decision != "allowed" || risk.level.outward || risk.payment) recorder?.approval(origin, tool, asked, risk, decision)
         }
-        when (ApprovalPolicy.decide(risk, provenance)) {
+        val byMode = risk.ask == null && !risk.payment && provenance.ownerTask && approvals.mode() == ApprovalMode.Ask
+        when (ApprovalPolicy.decide(risk, provenance, approvals.mode())) {
             Approval.Allow -> return null.also { audit("allowed") }
-            Approval.Deny -> return Decision.Denied(asked).also { audit("denied") }
+            Approval.Deny -> return Decision.Denied(asked, byMode).also { audit("denied") }
             Approval.Ask -> Unit
         }
-        val required = Decision.Required(asked, risk.ask)
+        val ask = if (byMode) words(asked) else risk.ask
+        val taskWide = if (byMode) AskWords.standsForTask(ask!!, screen) else risk.taskWide
+        val required = Decision.Required(asked, ask, taskWide, byMode)
         val gate = confirmations?.takeIf { policy.usesGrant } ?: return required.also { audit("required") }
-        if (risk.taskWide && risk.ask?.let(gate::allowsForTask) == true) return null.also { audit("allowed") }
-        val permit = risk.ask?.let { gate.permitsExactly(it, origin.step) } ?: gate.permits(asked, screen, origin.step, typing, listOfNotNull(seen))
+        if (taskWide && ask?.let(gate::allowsForTask) == true) return null.also { audit("allowed") }
+        if (byMode && AskWords.oneField(screen) && gate.takeListed(ask!!, screen)) return null.also { audit("allowed") }
+        // The model may have asked on its own before. That approval is checked against the screen, as in the other modes.
+        val exact = ask?.takeIf { !byMode || hit == null || gate.granted == it }
+        val permit = exact?.let { gate.permitsExactly(it, origin.step) } ?: gate.permits(asked, screen, origin.step, typing, listOfNotNull(seen))
         return when (val p = permit) {
             Permit.Allowed -> null.also { audit("allowed") }
             Permit.NoGrant -> required.also { audit("required") }
-            is Permit.Mismatch -> Decision.Mismatch(asked, p.reason).also { audit("mismatch") }
+            is Permit.Mismatch -> Decision.Mismatch(asked, p.reason, byMode).also { audit("mismatch") }
         }
     }
 

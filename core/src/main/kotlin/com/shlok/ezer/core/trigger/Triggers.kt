@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.trigger
 
+import com.shlok.ezer.core.person.Person
 import kotlinx.serialization.Serializable
 import java.time.Instant
 import java.time.LocalTime
@@ -57,6 +58,15 @@ data class TriggerDefinition(
     val miniappFeed: String? = null,
     
     val channelPeer: com.shlok.ezer.core.run.ChannelPeer? = null,
+
+    /** Whom the plan writes to or calls, settled when it was made. */
+    val people: List<Person> = emptyList(),
+
+    /** Names that fit nobody or several people, and nobody has chosen yet. */
+    val openPeople: List<String> = emptyList(),
+
+    /** The user allowed the messages to [people] once and for all, so [com.shlok.ezer.core.action.ApprovalMode.Ask] lets them through. */
+    val sendsAllowed: Boolean = false,
 ) {
     init {
         require(id.isNotBlank() && threadId.isNotBlank() && goal.isNotBlank())

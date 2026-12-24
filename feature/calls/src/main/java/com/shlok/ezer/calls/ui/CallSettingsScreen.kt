@@ -8,7 +8,6 @@ import com.shlok.ezer.ui.components.*
 import com.shlok.ezer.ui.components.rememberAsk
 import com.shlok.ezer.ui.components.Question
 import com.shlok.ezer.ui.components.rememberPageStates
-import com.shlok.ezer.strings.APP_NAME
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.BackHandler
@@ -47,6 +46,7 @@ import java.text.DateFormat
 import java.util.Date
 import com.shlok.ezer.ui.components.Page
 import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.Strings
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.platform
 import com.shlok.ezer.strings.voiceEngine
@@ -259,7 +259,7 @@ private fun CallSettingsWorkspace(
         null ->
         PageBackground(Modifier.testTag("call-settings")) {
             Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
-                if (standalone) TopBar(APP_NAME, EzerIcons.Gear, { settingsOpen = true },
+                if (standalone) TopBar(Strings.assistant, EzerIcons.Gear, { settingsOpen = true },
                     S.calls.settingsTitle, right = {
                         BarIconButton(EzerIcons.Info, S.design.aboutCheck, onAbout, badge = updateAvailable)
                     })

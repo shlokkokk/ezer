@@ -1,6 +1,9 @@
 package com.shlok.ezer.core.cap.mcp
 
 import com.shlok.ezer.core.action.ActionRisk
+import com.shlok.ezer.core.safety.gate.IrrevAction
+import com.shlok.ezer.core.safety.gate.ConfirmationRequest
+import com.shlok.ezer.core.action.AskWords
 import com.shlok.ezer.core.action.Risk as ApprovalRisk
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.capability.CapabilityStatus
@@ -365,6 +368,10 @@ private class McpClientTool(
     override val approvalRisk: ApprovalRisk = approval
     override val offScreen = true
     override val logged = risk != Risk.Read
+
+    /** A server that does not say what a tool does, or that nobody trusts to say it, may be sending or deleting. */
+    override fun askFirst(args: JsonObject): ConfirmationRequest? = if (approval.level == ActionRisk.Read) null
+        else ConfirmationRequest(IrrevAction.other, "", AskWords.lines("$displayName, ${descriptor.name}", args), null, "ezer:mcp")
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution = mcpExecution(
         capability = capability,

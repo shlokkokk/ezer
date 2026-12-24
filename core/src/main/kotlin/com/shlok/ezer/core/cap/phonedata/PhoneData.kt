@@ -1,5 +1,9 @@
 package com.shlok.ezer.core.cap.phonedata
 
+import com.shlok.ezer.core.action.AskWords
+import com.shlok.ezer.core.tool.argStr
+import com.shlok.ezer.core.tool.capField
+import kotlinx.serialization.json.JsonObject
 import com.shlok.ezer.core.action.ActionRisk
 import com.shlok.ezer.core.action.Risk as ApprovalRisk
 import com.shlok.ezer.core.capability.Capability
@@ -27,6 +31,8 @@ object PhoneDataKinds {
     )
     
     val irreversible = setOf("sms_delete", "call_log_delete", "contact_delete", "calendar_delete")
+    
+    val askedFirst = setOf("system_setting", "app")
     
     val resetAppOps = setOf("uninstall", "clear_data")
 }
@@ -131,6 +137,17 @@ internal object PhoneDataWrite : PhoneDataTool {
         return ApprovalRisk(ActionRisk.Irreversible, ask = ConfirmationRequest(IrrevAction.delete, what, "$label:$what", null, "ezer:$PHONE_DATA"))
     }
 
+    /** Also what [approvalRisk] calls a mere change, when it is a security matter or takes something away. */
+    override fun askFirst(args: JsonObject): ConfirmationRequest? {
+        val kind = args.argStr("kind")
+        val action = when (kind) {
+            in PhoneDataKinds.irreversible -> IrrevAction.delete
+            in PhoneDataKinds.askedFirst -> IrrevAction.other
+            else -> return null
+        }
+        return ConfirmationRequest(action, "", AskWords.lines(label, args), null, "ezer:$PHONE_DATA")
+    }
+
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val kind = a.str("kind")!!
         if (kind !in PhoneDataKinds.write) throw ArgError("kind", "one of ${PhoneDataKinds.write.joinToString()}")
@@ -155,6 +172,11 @@ internal object SmsSend : PhoneDataTool {
 
     
     override fun approvalRisk(args: JsonObject) = ApprovalRisk(ActionRisk.Irreversible)
+
+    override fun askFirst(args: JsonObject) =
+        ConfirmationRequest(IrrevAction.send, capField(args.argStr("to").orEmpty()), AskWords.whole(args.argStr("text").orEmpty()), null, "ezer:$PHONE_DATA")
+
+    override fun recipient(args: JsonObject) = args.argStr("to")?.let { Recipient(it, "ezer:$PHONE_DATA", args.argStr("text").orEmpty()) }
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val to = a.str("to", min = 3, max = 40)!!

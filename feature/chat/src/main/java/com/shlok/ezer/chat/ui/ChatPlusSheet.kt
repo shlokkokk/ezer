@@ -71,6 +71,7 @@ import kotlinx.coroutines.withContext
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.chat
+import com.shlok.ezer.strings.platform
 
 internal data class PlusSkill(val name: String, val display: String, val description: String)
 
@@ -96,6 +97,8 @@ internal fun ChatPlusSheet(
     onMainModel: () -> Unit = {},
     
     onThinking: () -> Unit = {},
+    approval: ApprovalUi = ApprovalUi(),
+    onApproval: () -> Unit = {},
     onDismiss: () -> Unit,
     onPicked: (List<String>) -> Unit,
     onToggle: (PendingAttachment) -> Boolean,
@@ -187,6 +190,17 @@ internal fun ChatPlusSheet(
                                         },
                                     )
                                 }
+                            }
+                            if (approval.available) {
+                                PlusRow(
+                                    EzerIcons.Shield, S.platform.approvalTitle, null, first = first, onClick = onApproval, tag = "plus-approval",
+                                    trailing = {
+                                        Text(approvalText(approval), Modifier.widthIn(max = 160.dp), style = EzerType.Caption,
+                                            color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        RowChevron()
+                                    },
+                                )
+                                first = false
                             }
                             onTeach?.let { teach ->
                                 PlusRow(EzerIcons.Hand, S.design.teachMenu, S.chat.plusSubTeach, first = first, onClick = teach, tag = "plus-teach")

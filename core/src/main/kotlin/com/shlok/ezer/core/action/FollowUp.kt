@@ -16,7 +16,7 @@ interface FollowUp {
     fun refused(content: JsonObject) {}
 
     
-    suspend fun approve(request: ConfirmationRequest, taskWide: Boolean = false): ToolExecution? = null
+    suspend fun approve(request: ConfirmationRequest, taskWide: Boolean = false, byMode: Boolean = false): ToolExecution? = null
 
     companion object {
         val NONE = object : FollowUp {}

@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.agent
 
+import com.shlok.ezer.core.action.Refusals
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.run.SKIPPED_FOR_NEW_MESSAGE
 import com.shlok.ezer.core.safety.guard.OperationGuards
@@ -101,7 +102,10 @@ class BatchRunner(
                     val hit = out.hit
                     val message = (out.content["message"] as? JsonPrimitive)?.contentOrNull?.takeIf { appAccessDenied(out.code) }
                     stop = if (hit == null) notRun(out.code, message = message)
-                    else notRun(out.code, buildJsonObject { put("action", hit.action.name); put("matched", hit.matched) }, message)
+                    else notRun(out.code, buildJsonObject {
+                        put("action", hit.action.name); put("matched", hit.matched)
+                        out.content[Refusals.ASK_FIRST]?.let { put(Refusals.ASK_FIRST, it) }
+                    }, message)
                     break
                 }
                 is ActionOutcome.Cancelled -> { stop = notRun("cancelled"); break }
@@ -186,7 +190,8 @@ class BatchRunner(
                     put("error", "confirmation_required")
                     stop.extra.forEach { (k, v) -> put(k, v) }
                     val what = stop.extra["matched"]?.let { (it as JsonPrimitive).content }
-                    put("message", "Step ${stop.index + 1} of ${steps.size} spends money ($what). " +
+                    if (stop.extra[Refusals.ASK_FIRST] != null) put("message", Feedback.format("ask_first.in_steps", "step" to "${stop.index + 1}", "of" to "${steps.size}", "what" to what.orEmpty()))
+                    else put("message", "Step ${stop.index + 1} of ${steps.size} spends money ($what). " +
                         "It was not run, and the steps after it were not run either. Payment steps never go in do_steps: " +
                         if (executor.confirms) "follow the step's message (request_confirmation, or hand_to_user for a payment), then do that step on its own as a single tool call."
                         else "do it on its own as a single tool call, not as part of a batch.")

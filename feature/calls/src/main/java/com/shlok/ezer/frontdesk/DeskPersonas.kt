@@ -8,6 +8,6 @@ import com.shlok.ezer.settings.PersonaStore
 
 fun deskPersona(context: Context, personas: PersonaStore): DeskPersona {
     val persona = if (FeatureFlags.get(context).persona()) personas.active() else null
-    val assistant = PersonaPrompt.nickname(persona?.nickname)
+    val assistant = personas.assistant(persona)
     return DeskPersona(assistant, persona?.let { PersonaPrompt.layer(it.name, it.prompt, it.style, assistant) })
 }

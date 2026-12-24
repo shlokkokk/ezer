@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.cap.root
 
+import com.shlok.ezer.core.action.ApprovalMode
 import com.shlok.ezer.core.action.ApprovalSettings
 import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.FakeModel
@@ -60,7 +61,7 @@ private fun JsonObject.s(k: String) = this[k]!!.jsonPrimitive.content
 class RootCommandToolTest {
     private fun loop(m: FakeModel, port: RootPort, autonomous: Boolean = false, sink: RunSink = RunSink.NONE) =
         AgentLoop(m, toolDispatcher(FakeScreen(), root = port), "BASE", sink = sink, confirmations = ConfirmationGate(),
-            approvals = ApprovalSettings { autonomous })
+            approvals = ApprovalSettings { if (autonomous) ApprovalMode.Autonomous else ApprovalMode.Balanced })
 
     @Test
     fun registeredOnlyWithAPort() {

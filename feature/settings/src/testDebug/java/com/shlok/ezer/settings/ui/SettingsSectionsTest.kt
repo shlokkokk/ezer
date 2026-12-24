@@ -21,7 +21,9 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.shlok.ezer.settings.ChosenPeople
 import com.shlok.ezer.contracts.AccessibilityState
+import com.shlok.ezer.core.action.ApprovalMode
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.settings.Problem
 import com.shlok.ezer.settings.SystemStatus
@@ -106,7 +108,7 @@ class SettingsSectionsTest {
     @Test fun assistantRowsOpenTheirPages() {
         show { Assistant() }
         tapAll(
-            "Personality" to "personas", "Memory" to "memory", "Skills" to "skills", "Saved tasks" to "Recommendations",
+            "Name and personality" to "personas", "Memory" to "memory", "Skills" to "skills", "Saved tasks" to "Recommendations",
             "Read notifications" to "Proactive",
         )
     }
@@ -138,7 +140,20 @@ class SettingsSectionsTest {
 
     @Test fun appLooks() { show { AppSettings(summaries, "English", onBack = {}, onOpenPage = {}, onOpenAbout = {}, tools = tools) }; looks("app-light") }
 
-    @Test fun safetyLooks() { show { SafetySettings("1 to fix" to ValueTone.Warn, blockedApps = 2, onBack = {}, onOpenPage = {}) }; looks("safety-light") }
+    @Test fun safetyLooks() { show { SafetySettings("1 to fix" to ValueTone.Warn, blockedApps = 2, onBack = {}, onOpenPage = {}, approval = ApprovalMode.Balanced) }; looks("safety-light") }
+
+    @Test fun askingLessIsConfirmedAndAskingMoreIsNot() {
+        val picked = mutableListOf<ApprovalMode>()
+        show { SafetySettings(null, blockedApps = 0, onBack = {}, onOpenPage = {}, approval = ApprovalMode.Balanced, onApproval = { picked += it }) }
+        compose.onNodeWithTag("approval-Autonomous").performClick()
+        compose.onNodeWithTag("confirm-no").performClick()
+        assertEquals(emptyList<ApprovalMode>(), picked)
+        compose.onNodeWithTag("approval-Autonomous").performClick()
+        compose.onNodeWithTag("approval-yes").performClick()
+        compose.onNodeWithTag("approval-Ask").performClick()
+        compose.onNodeWithTag("approval-Balanced").performClick()
+        assertEquals(listOf(ApprovalMode.Autonomous, ApprovalMode.Ask), picked)
+    }
 
     @Test fun connectionsLooks() { show { ConnectionsSettings(summaries, onBack = {}, onOpenPage = {}) }; looks("connections-light") }
 
@@ -164,7 +179,25 @@ class SettingsSectionsTest {
 
     @Test fun safetyRowsOpenTheirPages() {
         show { SafetySettings("1 to fix" to ValueTone.Warn, blockedApps = 2, onBack = {}, onOpenPage = { opened += it.name }) }
-        tapAll("Permissions" to "Permissions", "App access" to "AppAccess")
+        tapAll("Permissions" to "Permissions", "App access" to "AppAccess", "People you picked" to "People")
+    }
+
+    private val picked = listOf(
+        ChosenPeople.Choice("pari", "com.chat", ChosenPeople.Someone("Pari -", listOf("+91 91234 56789"), "2")),
+        ChosenPeople.Choice("ved", "ezer:phone", ChosenPeople.Someone("Ved Thakkar")),
+    )
+
+    @Test fun peopleLooks() { show { PeoplePage(picked, onBack = {}, onForget = {}) { if (it == "com.chat") "WhatsApp" else null } }; looks("people-light") }
+
+    @Test fun aPickedPersonIsForgottenAfterAYes() {
+        val forgotten = mutableListOf<String>()
+        show { PeoplePage(picked, onBack = {}, onForget = { forgotten += it.said }) { null } }
+        compose.onNodeWithTag("people-forget-1").performClick()
+        compose.onNodeWithTag("confirm-no").performClick()
+        assertEquals(emptyList<String>(), forgotten)
+        compose.onNodeWithTag("people-forget-1").performClick()
+        compose.onNodeWithTag("confirm-yes").performClick()
+        assertEquals(listOf("ved"), forgotten)
     }
 
     @Test fun appRowsOpenTheirPages() {

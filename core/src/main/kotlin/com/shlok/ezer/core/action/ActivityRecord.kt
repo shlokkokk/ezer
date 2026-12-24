@@ -12,7 +12,7 @@ import kotlinx.serialization.json.contentOrNull
 
 internal object ActivityRecord {
     private val controls = setOf(
-        Verb.Wait, Verb.AskUser, Verb.RequestConfirmation, Verb.HandToUser,
+        Verb.Wait, Verb.AskUser, Verb.RequestConfirmation, Verb.AskForList, Verb.HandToUser,
         Verb.HandleObstacle, Verb.EndNotDone,
     )
     private val targetKeys = listOf("package", "url", "path", "query")

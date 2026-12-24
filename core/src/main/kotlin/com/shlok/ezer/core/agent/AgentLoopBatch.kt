@@ -70,7 +70,7 @@ internal suspend fun AgentLoop.batch(
 }
 
 internal fun AgentLoop.previewFor(step: Int): ((String) -> Unit)? = if (!streamReplies) null else { raw ->
-    val preview = CompletionPlanBlock.visible(raw)
+    val preview = tools.secrets.fill(CompletionPlanBlock.visible(raw))
     val current = _state.value as? TaskState.Running
     if (current?.step == step && interruptedStep != step) _state.value = current.copy(preview = preview.takeIf(String::isNotEmpty))
 }

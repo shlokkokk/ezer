@@ -60,17 +60,17 @@ step_declined_sensitive:
 step_declined_not_asked:
   text: "Not changed: you did not ask for it"
 step_declined_not_requested:
-  text: "Not written: this message did not ask Ezer to remember"
+  text: "Not written: this message did not ask {assistant} to remember"
 screen_tag:
   text: "Your screen right now"
 screen_blocked:
   text: "Couldn’t capture: this page doesn’t allow screenshots"
 screen_camera:
-  text: "Capture this screen for Ezer"
+  text: "Capture this screen for {assistant}"
 screen_remove:
   text: "Remove this screenshot"
 screen_send:
-  text: "Send your current screen to Ezer"
+  text: "Send your current screen to {assistant}"
 chat_task_cost_estimate:
   text: "Est. {amount}"
   args: { amount: text }
@@ -101,7 +101,7 @@ confirm_order:
 confirm_submit:
   text: "Submit"
 confirm_other:
-  text: "Other action"
+  text: "Make a change"
 confirm_root:
   text: "Root command"
 confirm_root_where:
@@ -115,9 +115,35 @@ confirm_in_app:
 confirm_target:
   text: "To: {target}"
   args: { target: text }
+confirm_about:
+  text: "About: {target}"
+  args: { target: text }
 confirm_content:
   text: "Content: {content}"
   args: { content: text }
+approval_title:
+  text: "When {assistant} asks"
+approval_ask:
+  text: "Ask first"
+approval_ask_about:
+  text: "Shows you each message, post or deletion before it happens. Example: asks before it sends “On my way”."
+approval_balanced:
+  text: "Balanced"
+approval_balanced_about:
+  text: "Does what you asked. Asks before calls, uninstalling and clearing data. Example: sends “On my way” right away."
+approval_autonomous:
+  text: "On its own"
+approval_autonomous_about:
+  text: "Also calls and uninstalls without asking, in tasks you start here. Example: “Call Mum” rings right away."
+approval_autonomous_question:
+  text: "Let {assistant} work on its own?"
+approval_autonomous_body:
+  text: "It calls people and removes apps without asking when a task needs it, and that can’t always be undone. It still asks before paying. Tasks on a schedule or from other apps keep asking."
+approval_autonomous_yes:
+  text: "Allow"
+confirm_people:
+  text: "{count, plural, one {# message} other {# messages}}: {names}"
+  args: { count: count, names: text }
 tool_search_device_files:
   text: "Search device files"
 progress_calling_mcp:
@@ -356,7 +382,7 @@ tool_type:
 tool_clear:
   text: "Clear field"
 tool_ezer_status:
-  text: "Look at Ezer’s state"
+  text: "Look at {assistant}’s state"
 tool_ezer_open_screen:
   text: "Open an Ezer page"
 tool_ezer_open_file:

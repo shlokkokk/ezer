@@ -2,6 +2,7 @@ package com.shlok.ezer.task
 
 import com.shlok.ezer.core.action.ConfirmChoice
 import com.shlok.ezer.core.agent.AgentLoop
+import com.shlok.ezer.core.agent.startNothingMore
 import com.shlok.ezer.core.agent.GateReason
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.run.ChildAgentRunner
@@ -40,6 +41,7 @@ internal class TaskRunControl(
         setStopPressed(true)
         children()?.cancelAll(RunId(key))
         val running = loop()
+        running?.startNothingMore()
         val t = takeover()
         when {
             t != null -> scope.launch { t.cancel() }

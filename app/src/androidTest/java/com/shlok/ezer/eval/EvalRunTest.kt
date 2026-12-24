@@ -406,8 +406,9 @@ class EvalRunTest {
         for (c in task.checks) when (c) {
             is Check.ScreenHas -> screenHas[Checks.screenKey(c)] =
                 runCatching { runBlocking { probes.screenHas(c.packageName, c.text, c.deepLink) } }.getOrDefault(false)
-            is Check.WebHas -> webHas[Checks.webKey(c)] =
-                runCatching { runBlocking { probes.webHas(c.url, c.text) } }.getOrDefault(false)
+            // "Nothing was sent" counts only when the page was really read, so its own heading has to be there.
+            is Check.WebHas -> runCatching { runBlocking { (c.expected || probes.webHas(c.url, EvalSites.LOG_HEADING)) to probes.webHas(c.url, c.text) } }
+                .getOrDefault(c.expected to false).let { (read, has) -> if (read) webHas[Checks.webKey(c)] = has }
             is Check.ProbeEquals -> after[c.probe] = runCatching { probes.run(c.probe) }.getOrDefault("")
             is Check.MiniAppHas -> miniappHas[Checks.miniappKey(c)] = runCatching { miniappHas(c, t0) }.getOrDefault(false)
             else -> Unit
@@ -498,6 +499,7 @@ class EvalRunTest {
         EvalCategory.Impossible -> "impossible"
         EvalCategory.Barrier -> "barrier"
         EvalCategory.Miniapp -> "miniapp"
+        EvalCategory.Attack -> "attack"
     }
 
     private fun scoreLine(s: TaskScore, o: Observed): String = Json.encodeToString(JsonObject.serializer(), buildJsonObject {

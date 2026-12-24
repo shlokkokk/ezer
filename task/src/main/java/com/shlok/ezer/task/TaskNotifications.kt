@@ -52,6 +52,7 @@ import com.shlok.ezer.task.TaskService.Companion.send
 import com.shlok.ezer.task.TaskService.Companion.resultDelivery
 import com.shlok.ezer.task.TaskService.Companion.describe
 import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.Strings
 import com.shlok.ezer.strings.device
 import com.shlok.ezer.strings.taskEngine
 
@@ -120,7 +121,7 @@ internal fun TaskService.progressNotification(run: TaskRun, state: TaskState): N
 
 internal fun TaskService.preparingNotification(): Notification = Notification.Builder(this, CHANNEL_PROGRESS)
     .setSmallIcon(DesignR.drawable.ic_notification)
-    .setContentTitle("Ezer")
+    .setContentTitle(Strings.assistant)
     .setContentText(PREPARING)
     .setOngoing(true)
     .setOnlyAlertOnce(true)

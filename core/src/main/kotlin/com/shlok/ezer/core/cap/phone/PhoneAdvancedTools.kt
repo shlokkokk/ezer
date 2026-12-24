@@ -1,5 +1,9 @@
 package com.shlok.ezer.core.cap.phone
 
+import com.shlok.ezer.core.safety.gate.ConfirmationRequest
+import com.shlok.ezer.core.safety.gate.IrrevAction
+import com.shlok.ezer.core.tool.argStr
+import com.shlok.ezer.core.safety.gate.RootCommandClass
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.screen.observation.Untrusted
 import com.shlok.ezer.core.prompt.Feedback
@@ -315,6 +319,10 @@ internal object PhoneCommand : PhoneTool {
     override val def = ToolDef("phone_system_command", Prompts.tool("phone_system_command"), mapOf(
         "command" to str("Android shell command. EZER_DISPLAY_ID is the current task's virtual display ID."),
     ), listOf("command"))
+
+    override fun askFirst(args: JsonObject): ConfirmationRequest? = args.argStr("command")?.trim()
+        ?.takeIf { it.isNotEmpty() && RootCommandClass.classify(it) == RootCommandClass.Kind.Changes }
+        ?.let { ConfirmationRequest(IrrevAction.other, "", it, null, "ezer:phone_command") }
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val command = a.str("command", max = 4_000)!!

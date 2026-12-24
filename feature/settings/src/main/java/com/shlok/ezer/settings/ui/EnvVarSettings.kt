@@ -1,5 +1,7 @@
 package com.shlok.ezer.settings.ui
 
+import com.shlok.ezer.ui.components.LocalOwnerCheck
+import com.shlok.ezer.ui.components.HiddenFromScreenshots
 import com.shlok.ezer.ui.components.rememberLeave
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -106,6 +108,9 @@ fun EnvVarSettingsScreen(store: EnvVarStore, onBack: () -> Unit) {
     var deletingKey by remember { mutableStateOf<String?>(null) }
     var revealedKeys by remember { mutableStateOf(emptySet<String>()) }
 
+    val owner = LocalOwnerCheck.current
+    if (revealedKeys.isNotEmpty()) HiddenFromScreenshots()
+
     PageScaffold(S.design.envVarsTitle, onBack) {
         if (entries.isEmpty()) {
             StateCard(
@@ -132,7 +137,10 @@ fun EnvVarSettingsScreen(store: EnvVarStore, onBack: () -> Unit) {
                         value = value,
                         revealed = name in revealedKeys,
                         first = index == 0,
-                        onToggleReveal = { revealedKeys = toggleRevealedKey(revealedKeys, name) },
+                        onToggleReveal = {
+                            val toggle = { revealedKeys = toggleRevealedKey(revealedKeys, name) }
+                            if (name in revealedKeys) toggle() else owner.ask(S.design.ownerWhyKey, always = false, toggle)
+                        },
                         onEdit = { editor = EnvVarEditorMode.Edit(name, value) },
                         onDelete = { deletingKey = name },
                     )

@@ -1,5 +1,8 @@
 package com.shlok.ezer.core.cap.root
 
+import com.shlok.ezer.core.safety.gate.RootCommandClass
+import com.shlok.ezer.core.safety.gate.ConfirmationRequest
+import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.action.ActionRisk
 import com.shlok.ezer.core.action.Risk as ApprovalRisk
 import com.shlok.ezer.core.tool.OutputClip
@@ -55,6 +58,9 @@ internal object RootRunCommand : AgentTool {
         return if (command.isNotEmpty() && RootCommandClass.classify(command) == RootCommandClass.Kind.ReadOnly) ApprovalRisk(ActionRisk.Read)
         else ApprovalRisk(ActionRisk.Irreversible)
     }
+
+    override fun askFirst(args: JsonObject) = if (approvalRisk(args).level == ActionRisk.Read) null
+        else ConfirmationRequest(IrrevAction.other, "", args.argStr("command").orEmpty(), null, ROOT_CONFIRM_APP)
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val command = a.str("command", max = COMMAND_MAX)!!

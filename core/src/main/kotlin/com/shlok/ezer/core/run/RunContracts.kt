@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.run
 
+import com.shlok.ezer.core.person.Person
 import com.shlok.ezer.core.action.ConfirmChoice
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.tool.Verb
@@ -26,6 +27,10 @@ data class RunSpec(
     
     val parallelChild: Boolean = false,
     val preauthorizedCallNumber: String? = null,
+
+    /** Whom a plan writes to. Everybody else who goes by the same name is somebody else. */
+    val people: List<Person> = emptyList(),
+    val sendsAllowed: Boolean = false,
     
     val miniappScope: String? = null,
     

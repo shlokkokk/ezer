@@ -1,7 +1,6 @@
 package com.shlok.ezer.assistant.ui
 
 import com.shlok.ezer.ui.components.nameWhenEmpty
-import com.shlok.ezer.strings.APP_NAME
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -52,6 +51,7 @@ import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.voice.HoldTalk
 import com.shlok.ezer.voice.HoldToTalk
 import com.shlok.ezer.strings.S
+import com.shlok.ezer.strings.Strings
 import com.shlok.ezer.strings.voice
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.platform
@@ -88,7 +88,7 @@ internal fun AssistantPanel(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(APP_NAME, style = EzerType.BodyStrong, color = colors.ink)
+                Text(Strings.assistant, style = EzerType.BodyStrong, color = colors.ink)
                 Spacer(Modifier.weight(1f))
                 Icon(
                     EzerIcons.Close, S.design.cancel, tint = colors.ink3,
