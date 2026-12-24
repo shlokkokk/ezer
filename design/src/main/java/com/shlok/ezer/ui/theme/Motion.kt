@@ -16,7 +16,6 @@ import androidx.compose.animation.core.spring
 object EzerMotion {
     const val PAGE_MS = 220
     const val SWITCH_MS = 200
-    const val NAV_PARALLAX = 4
 
     val Decelerate: Easing = CubicBezierEasing(0f, 0f, 0.2f, 1f)
 
@@ -28,6 +27,9 @@ object EzerMotion {
 
     fun <T> expressive(reduceMotion: Boolean): FiniteAnimationSpec<T> =
         if (reduceMotion) snap() else spring(dampingRatio = 0.74f, stiffness = 480f)
+
+    /** Slower than [standard]: the rows of a new page settle after its title is on the way. */
+    fun <T> arrive(): FiniteAnimationSpec<T> = spring(Spring.DampingRatioNoBouncy, stiffness = 210f)
 
     fun <T> switch(reduceMotion: Boolean): AnimationSpec<T> = quick(reduceMotion)
 }

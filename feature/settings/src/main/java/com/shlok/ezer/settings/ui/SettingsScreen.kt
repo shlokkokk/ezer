@@ -50,7 +50,7 @@ import com.shlok.ezer.settings.WebSearchConfig
 import com.shlok.ezer.settings.WebSearchSettings
 import com.shlok.ezer.settings.configFor
 import com.shlok.ezer.settings.setVisionGroundingVerified
-import com.shlok.ezer.ui.NavSlide
+import com.shlok.ezer.ui.components.NavSlide
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.FocusTargetHost
