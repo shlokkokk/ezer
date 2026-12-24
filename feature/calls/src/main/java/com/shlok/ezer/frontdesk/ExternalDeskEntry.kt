@@ -21,6 +21,7 @@ import com.shlok.ezer.core.frontdesk.DeskTaskView
 import com.shlok.ezer.core.frontdesk.DeskTranscript
 import com.shlok.ezer.core.remote.ClientHolds
 import com.shlok.ezer.core.remote.ExternalDesk
+import com.shlok.ezer.core.remote.Handovers
 import com.shlok.ezer.core.remote.RemoteUploads
 import com.shlok.ezer.core.remote.Upload
 import com.shlok.ezer.diag.EzerLog
@@ -53,6 +54,8 @@ class ExternalDeskEntry(
     private val deskTurns: DeskTurns,
     private val buildTextDeskBrain: (conversationId: String, mainOverride: com.shlok.ezer.settings.ModelChoice?, via: String?) -> com.shlok.ezer.core.frontdesk.DeskBrain?,
     override val uploads: RemoteUploads?,
+    private val handovers: Handovers,
+    private val work: ChatWork,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 ) : ExternalDesk {
     private val latest = LatestConversations(File(context.filesDir, "external-desk/latest.json"))
@@ -70,6 +73,9 @@ class ExternalDeskEntry(
 
         
         const val DESK_RECHECK_MS = 100L
+
+        /** A step that has begun is finished first. */
+        private const val MIN_STOP_MS = 8_000L
 
         fun chunk(input: java.io.InputStream, offset: Long): ByteArray {
             var skip = offset
@@ -121,7 +127,9 @@ class ExternalDeskEntry(
         val line = target.line
         val id = line.conversationId
         checkWrite(caller, id)
-        val note = target.note
+        // Asking Ezer for something means that Ezer works on it again.
+        val note = target.note ?: lostNote(caller, id)
+        handovers.giveBack(id, caller.key)
         val before = target.before
         val brain = if (attachments.isEmpty()) {
             buildTextDeskBrain(id, conversations.runMainChoice(id), caller.label)
@@ -167,6 +175,11 @@ class ExternalDeskEntry(
             checkWrite(caller, conversation)
             throw ExternalDesk.Refused(S.calls.externalConversationGone)
         }
+        lostNote(caller, conversation)?.let { note ->
+            val now = withContext(Dispatchers.IO) { snapshot(conversation) }
+            val delta = DeskFeed.since(now.rows, now.views, DeskFeed.Cursor.decode(cursor))
+            return ExternalDesk.Reply(conversation, delta.text, delta.cursor.encode(), replying = pending.replying(conversation), note = note)
+        }
         val since = DeskFeed.Cursor.decode(cursor)
         val deadline = System.currentTimeMillis() + waitMs
         val surface = Follower(conversation)
@@ -203,6 +216,39 @@ class ExternalDeskEntry(
             handle?.close()
         }
     }
+
+    override suspend fun takeOver(caller: ExternalDesk.Caller, conversation: String?, waitMs: Long): ExternalDesk.Reply {
+        val id = conversation ?: handovers.state.value.offered ?: throw ExternalDesk.Refused(S.calls.externalNothingOffered)
+        if (!withContext(Dispatchers.IO) { pending.available(id) }) {
+            handovers.forget(id)
+            throw ExternalDesk.Refused(S.calls.externalConversationGone)
+        }
+        // Held before Ezer is stopped, so nothing that waits in line can start in between.
+        val before = handovers.state.value.held[id]
+        handovers.take(id, caller.key, caller.label, System.currentTimeMillis())
+        val stopped = withTimeoutOrNull(waitMs.coerceAtLeast(MIN_STOP_MS)) {
+            work.stop(id)
+            while (pending.replying(id) || work.busy(id)) {
+                kotlinx.coroutines.delay(DESK_RECHECK_MS)
+                work.stop(id)
+            }
+        } != null
+        if (!stopped) {
+            if (before?.key != caller.key) handovers.giveBack(id, caller.key)
+            throw ExternalDesk.Refused(S.calls.externalStillStopping)
+        }
+        if (!handovers.held(id)) throw ExternalDesk.Refused(S.calls.externalTakenBack)
+        latest.remember(caller.key, id)
+        val now = withContext(Dispatchers.IO) { snapshot(id) }
+        val all = DeskFeed.since(now.rows, now.views, null)
+        return ExternalDesk.Reply(id, all.text, all.cursor.encode(), note = S.calls.externalYours)
+    }
+
+    override suspend fun giveBack(caller: ExternalDesk.Caller, conversation: String, done: String, waitMs: Long): ExternalDesk.Reply =
+        send(caller, S.calls.externalDone(done = done.trim()), conversation, false, emptyList(), waitMs)
+
+    private fun lostNote(caller: ExternalDesk.Caller, conversation: String): String? =
+        if (handovers.lost(conversation, caller.key)) S.calls.externalTakenBack else null
 
     override fun list(caller: ExternalDesk.Caller): List<ExternalDesk.Line> =
         conversations.listPage(0, LIST_SIZE).map { s ->
@@ -358,6 +404,12 @@ class ExternalDeskEntry(
             return true
         }
     }
+}
+
+/** What Ezer is doing in one chat, in the chat itself and in the tasks it started. */
+interface ChatWork {
+    fun busy(conversation: String): Boolean
+    fun stop(conversation: String)
 }
 
 private class LatestConversations(private val file: File) {

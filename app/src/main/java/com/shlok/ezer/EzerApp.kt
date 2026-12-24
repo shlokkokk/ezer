@@ -122,6 +122,8 @@ class EzerApp : Application(), AppOwners {
             this, conversations, desks, deskTurns,
             buildTextDeskBrain = { id, choice, via -> textDeskBrain(this, { desks.background(it) }, id, choice, via) },
             uploads = uploads,
+            handovers = handovers,
+            work = ChatWorkNow(this),
         )
 
     override fun resumeSkippedAutoStart() {

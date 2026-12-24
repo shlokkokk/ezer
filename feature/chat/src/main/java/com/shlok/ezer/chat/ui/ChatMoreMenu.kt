@@ -45,7 +45,10 @@ internal fun ChatMoreMenu(
     onTasks: () -> Unit,
     onCallSettings: () -> Unit,
     onExport: (() -> Unit)? = null,
+    onComputer: (() -> Unit)? = null,
 ) {
+    var toComputer by remember { mutableStateOf(false) }
+    if (toComputer) ToComputerSheet { toComputer = false }
     var open by remember { mutableStateOf(false) }
     val label = S.design.more
     Box {
@@ -55,6 +58,7 @@ internal fun ChatMoreMenu(
             MenuRow(S.chat.menuTasks, EzerIcons.ListChecks, "chat-menu-tasks") { open = false; onTasks() }
             MenuRow(S.chat.voicecallSettings, EzerIcons.Wave, "chat-menu-call-settings") { open = false; onCallSettings() }
             onExport?.let { export -> MenuRow(S.chat.exportConversation, EzerIcons.Share, "chat-menu-export") { open = false; export() } }
+            onComputer?.let { offer -> MenuRow(S.chat.toComputer, EzerIcons.Desktop, "chat-menu-computer") { open = false; offer(); toComputer = true } }
         }
     }
 }

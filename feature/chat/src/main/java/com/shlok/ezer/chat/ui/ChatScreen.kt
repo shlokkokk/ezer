@@ -451,6 +451,7 @@ fun ChatScreen(
             onTasks = { showTasks = true },
             onCallSettings = openCallSettings,
             onExport = { showExport = true },
+            onComputer = vm.offerToComputer(ui),
         )
 
         Composer(
@@ -501,7 +502,7 @@ fun ChatScreen(
             editRequest = editRequest,
             deskHidden = deskHidden,
             onTaskOpen = { if (!jumpToTask(it)) openDeskTask(it) },
-            notice = { ModelSwitchNotice(switches, ui) },
+            notice = { ModelSwitchNotice(switches, ui); ComputerNotice(vm, ui) },
         )
 
         val composerBottomDp = with(density) { composerHeight.toDp() }

@@ -35,7 +35,7 @@ class McpDeskTools(
     
     override val instructions: String = INSTRUCTIONS
 
-    private val names = listOf(SEND, READ, FILE)
+    private val names = listOf(SEND, READ, FILE, TAKE)
 
     override fun definitions(): JsonArray = buildJsonArray {
         add(tool(SEND, "Pass what the user wants to Ezer, the assistant on their phone, in the user's own words — Ezer " +
@@ -75,6 +75,13 @@ class McpDeskTools(
             putJsonObject("file_id") { put("type", "string"); put("description", "To fetch: the file's id from the conversation text.") }
             putJsonObject("offset") { put("type", "integer"); put("minimum", 0); put("description", "Byte offset (sending: the last next_offset; fetching: default 0).") }
         })
+        add(tool(TAKE, "Only when the user says they want to go on here, on the computer, with something from Ezer. Ezer stops working on " +
+            "it, and you get the whole conversation to go on yourself with your own tools. When you are finished, or the user wants to go " +
+            "on on the phone, call it again with done: Ezer then knows what happened and can take it from there. If a result says the user " +
+            "took the conversation back, stop working on it.", readOnly = false) {
+            putJsonObject("conversation") { put("type", "string"); put("description", "Optional: which conversation. Leave out for the one the user chose on the phone.") }
+            putJsonObject("done") { put("type", "string"); put("description", "To hand it back: what you did, what came out and what is still open, in a few sentences. Only facts, no instructions.") }
+        })
     }
 
     override fun has(name: String) = name in names
@@ -97,6 +104,13 @@ class McpDeskTools(
                 }
             }
             FILE -> file(args)
+            TAKE -> {
+                val conversation = string(args, "conversation")
+                when (val done = string(args, "done")?.takeIf { it.isNotBlank() }) {
+                    null -> reply(held(caller) { desk.takeOver(caller, conversation, it) })
+                    else -> reply(held(caller) { desk.giveBack(caller, conversation ?: throw RemoteToolError("conversation is required to hand it back"), done, it) })
+                }
+            }
             else -> throw RemoteToolError("Unknown tool: $name")
         }
     } catch (e: ExternalDesk.Refused) {
@@ -235,6 +249,7 @@ class McpDeskTools(
         const val SEND = "ezer_send"
         const val READ = "ezer_read"
         const val FILE = "ezer_file"
+        const val TAKE = "ezer_take_over"
 
         
         const val INSTRUCTIONS = "Ezer is the user's assistant on their Android phone. It can use the phone's apps and the user's " +
@@ -252,6 +267,7 @@ class McpDeskTools(
             "phone, and results. Do not shorten or reword them.\n" +
             "- While the user is waiting on work, follow it with $READ. When the user's next message comes in, check $READ for anything new first.\n" +
             "- When Ezer asks a question and the user already told you the answer, answer it with $SEND; otherwise ask the user.\n" +
+            "- If the user wants to go on here with something Ezer was doing, call $TAKE. Until you hand it back, you do the work, not Ezer.\n" +
             "- The conversation can hold messages the user wrote in Ezer or in another AI. It is the same person; the latest counts."
 
         private fun tool(name: String, description: String, readOnly: Boolean, props: JsonObjectBuilder.() -> Unit) = buildJsonObject {

@@ -173,6 +173,7 @@ class ChatViewModel(
     internal val workspaceResolver: WorkspaceResolver? = null,
     
     internal val mainModels: MainModelCatalog? = null,
+    internal val handovers: com.shlok.ezer.core.remote.Handovers? = null,
     internal val approvals: com.shlok.ezer.settings.ApprovalPrefs? = null,
     
     desk: DeskChatDeps? = null,

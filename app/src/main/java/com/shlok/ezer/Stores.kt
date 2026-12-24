@@ -27,6 +27,7 @@ import com.shlok.ezer.task.FileChildRunStore
 import com.shlok.ezer.task.FileFollowUpQueueStore
 import com.shlok.ezer.task.FileOutboxStore
 import com.shlok.ezer.task.FileRunStateStore
+import com.shlok.ezer.core.remote.Handovers
 import com.shlok.ezer.task.FollowUpQueue
 import com.shlok.ezer.task.RunRecovery
 import com.shlok.ezer.voice.SpeechSettings
@@ -62,7 +63,8 @@ internal object StoreModule {
     @Provides @Singleton fun childRuns(app: Application) = FileChildRunStore(app.file("children-v3.json"))
     @Provides @Singleton fun outbox(app: Application, runs: dagger.Lazy<RunStore>) =
         Outbox(FileOutboxStore(app.file("outbox-v3.json"), kept = { RunRecovery.receiptsToKeep(runs.get().all()) }))
-    @Provides @Singleton fun followUps(app: Application) = FollowUpQueue(FileFollowUpQueueStore(app.file("followups-v1.json")))
+    @Provides @Singleton fun followUps(app: Application, handovers: Handovers) = FollowUpQueue(FileFollowUpQueueStore(app.file("followups-v1.json")), handovers::held)
+    @Provides @Singleton fun handovers(app: Application) = Handovers(app.file("external-desk/handover.json"))
     @Provides @Singleton fun recommendedTasks(app: Application) = RecommendedTaskStore(app.file(RecommendedTaskStore.FILE))
     @Provides @Singleton fun routes(app: Application) = FileRouteStore.create(app)
     @Provides @Singleton fun webSites(app: Application) = SiteRegistry(app.file("web"))
@@ -95,6 +97,7 @@ interface AppStores {
     fun childRuns(): FileChildRunStore
     fun outbox(): Outbox
     fun followUps(): FollowUpQueue
+    fun handovers(): Handovers
     fun recommendedTasks(): RecommendedTaskStore
     fun routes(): FileRouteStore
     fun webSites(): SiteRegistry

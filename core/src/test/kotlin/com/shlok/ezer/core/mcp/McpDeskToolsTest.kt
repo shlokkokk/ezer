@@ -36,9 +36,9 @@ class McpDeskToolsTest {
 
     private fun JsonObject.text() = this["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
 
-    @Test fun onlyThreeToolsAndInstructionsThatHandOverWhatNotHow() {
+    @Test fun onlyFourToolsAndInstructionsThatHandOverWhatNotHow() {
         val tools = McpDeskTools(desk)
-        assertEquals(listOf("ezer_send", "ezer_read", "ezer_file"), tools.definitions().map { it.jsonObject["name"]!!.jsonPrimitive.content })
+        assertEquals(listOf("ezer_send", "ezer_read", "ezer_file", "ezer_take_over"), tools.definitions().map { it.jsonObject["name"]!!.jsonPrimitive.content })
         assertEquals(McpDeskTools.INSTRUCTIONS, tools.instructions)
         assertTrue(tools.instructions.contains("without expanding it"))
         assertTrue(tools.instructions.contains("Do not add anything the user did not say"))
@@ -75,6 +75,14 @@ class McpDeskToolsTest {
         assertTrue(r.text().startsWith("(nothing new)"))
         val list = call("ezer_read", "{}").text()
         assertEquals("- c1 · Compare robot vacuums · via Claude · in progress: - task_id t1 · Compare · running\n- c2 · Morning alarm · in Ezer", list)
+    }
+
+    @Test fun aChatIsTakenOverAndHandedBack() {
+        assertTrue(call("ezer_take_over", "{}").text().startsWith("yours"))
+        assertEquals(listOf<Any?>("claude-ai", null), desk.taken.single())
+        assertTrue(call("ezer_take_over", """{"done":"Booked it"}""")["isError"]!!.jsonPrimitive.boolean)
+        call("ezer_take_over", """{"conversation":"c1","done":"Booked it"}""")
+        assertEquals(listOf("claude-ai", "c1", "Booked it"), desk.givenBack.single())
     }
 
     @Test fun imagesComeBackAsImagesOtherFilesAsChunks() {

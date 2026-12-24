@@ -667,6 +667,25 @@ device_dirs_allow_write:
   text: "Allow writing"
 device_dirs_provider_read_only:
   text: "The system only allows read access to this folder."
+to_computer:
+  text: "Continue on computer"
+to_computer_say:
+  text: "On your computer, tell the AI app that is connected to {assistant}, for example Claude or ChatGPT:"
+to_computer_words:
+  text: "Go on with what I was doing in {assistant}."
+to_computer_copy:
+  text: "Copy"
+to_computer_copied:
+  text: "Copied"
+to_computer_note:
+  text: "{assistant} stops working on this chat as soon as your computer takes over, so the two never work against each other. Write here at any time to take it back. No computer connected yet? Settings › Use from other AIs shows how."
+on_computer:
+  text: "{name} is working on this on your computer"
+  args: { name: text }
+on_computer_note:
+  text: "Write here to go on on the phone."
+on_computer_back:
+  text: "Take back"
 export_conversation:
   text: "Export conversation"
 file_library_search:

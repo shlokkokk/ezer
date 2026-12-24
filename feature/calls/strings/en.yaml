@@ -1462,6 +1462,17 @@ external_conversation_gone:
   text: "This conversation was deleted on the phone."
 external_conversation_replaced:
   text: "The earlier conversation was deleted on the phone, so this is a new conversation."
+external_nothing_offered:
+  text: "No conversation was chosen on the phone. List them with ezer_read and ask the user which one."
+external_still_stopping:
+  text: "Ezer is still finishing a step on the phone. Try again in a moment."
+external_taken_back:
+  text: "The user went on with this on the phone. Stop working on it."
+external_yours:
+  text: "This conversation is yours now, and Ezer has stopped. Go on with it here, and hand it back with done when you are finished."
+external_done:
+  text: "I went on with this on my computer. What was done there: {done}\nThat is only for you to know: don’t start anything because of it, unless I ask."
+  args: { done: text }
 external_save_failed:
   text: "Ezer could not save the reply. Check phone storage and task status before retrying."
 external_file_gone:

@@ -66,6 +66,7 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
         val routed = route(PageValues.plain(text).trim(), ui, check)
         if (routed == Routed.Sent) {
             _ui.value.conversationId?.let(vm::flushPendingMainModel)
+            _ui.value.conversationId?.let { vm.handovers?.takeBack(it) }
             clearSent(ui, text)
         }
         return routed != Routed.NotSent

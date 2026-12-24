@@ -108,6 +108,7 @@ interface AppOwners :
     override val childRuns get() = stores.childRuns()
     override val outbox get() = stores.outbox()
     override val followUpQueue get() = stores.followUps()
+    val handovers get() = stores.handovers()
     override val recommendedTasks get() = stores.recommendedTasks()
     override val routes get() = stores.routes()
     override val webSites get() = stores.webSites()
