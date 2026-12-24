@@ -1,5 +1,7 @@
 package com.shlok.ezer.settings.ui.models
 
+import com.shlok.ezer.strings.settings
+import com.shlok.ezer.strings.S
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,22 +37,19 @@ import com.shlok.ezer.ui.theme.EzerType
 
 @Composable
 fun ModelsScreen(
-    store: ProviderStore, voice: ModelVoiceSlots, onBack: () -> Unit,
-    onOpenSpeech: (() -> Unit)? = null,
-    onOpenVoice: (() -> Unit)? = null,
+    store: ProviderStore, onBack: () -> Unit,
     onOpenImage: (() -> Unit)? = null,
     onOpenVideo: (() -> Unit)? = null,
     onOpenUsage: (() -> Unit)? = null,
     onOpenVoiceCatalog: (() -> Unit)? = null,
-    onOpenCallMode: (() -> Unit)? = null,
     onOpenWebSearch: (() -> Unit)? = null,
 ) {
-    ModelSetupScreen(store, onboarding = false, voice = voice, onBack = onBack, onDone = onBack, onOpenSpeech = onOpenSpeech, onOpenVoice = onOpenVoice, onOpenImage = onOpenImage, onOpenVideo = onOpenVideo, onOpenUsage = onOpenUsage, onOpenVoiceCatalog = onOpenVoiceCatalog, onOpenCallMode = onOpenCallMode, onOpenWebSearch = onOpenWebSearch)
+    ModelSetupScreen(store, onboarding = false, onBack = onBack, onDone = onBack, onOpenImage = onOpenImage, onOpenVideo = onOpenVideo, onOpenUsage = onOpenUsage, onOpenVoiceCatalog = onOpenVoiceCatalog, onOpenWebSearch = onOpenWebSearch)
 }
 
 @Composable
-internal fun RoleCard(icon: ImageVector, label: String, line: ModelsCopy.RoleLine, first: Boolean = false, tag: String, onClick: () -> Unit) {
-    val sub = if (line.isModel) listOf(line.title, line.subtitle).filter { it.isNotEmpty() }.joinToString(" · ") else line.subtitle
+internal fun RoleCard(icon: ImageVector, label: String, line: ModelsCopy.RoleLine, first: Boolean = false, tag: String, backups: Int = 0, onClick: () -> Unit) {
+    val sub = if (line.isModel) listOf(line.title, line.subtitle, if (backups > 0) S.settings.roleBackups(backups = backups) else "").filter { it.isNotEmpty() }.joinToString(" · ") else line.subtitle
     ListRow(icon, label, subtitle = sub.ifEmpty { null }, first = first, onClick = onClick, modifier = Modifier.testTag(tag), titleMaxLines = 1) {
         if (!line.isModel) RowValue(line.title)
         RowChevron()

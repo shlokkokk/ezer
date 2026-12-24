@@ -54,9 +54,9 @@ internal fun MediaModelGroups(
     selectedGroup: String?,
     selectedModel: String?,
     onPick: (MediaGroup, String) -> Unit,
-    test: MediaTest,
-    onTest: () -> Unit,
-    copy: MediaTryCopy,
+    test: MediaTest = MediaTest.Idle,
+    onTest: (() -> Unit)? = null,
+    copy: MediaTryCopy? = null,
     
     idleNote: String? = null,
 ) {
@@ -78,7 +78,7 @@ internal fun MediaModelGroups(
                         { Text(text, fontSize = 13.sp, lineHeight = 18.sp, color = if (bad) EzerTheme.colors.bad else EzerTheme.colors.ink3) }
                     },
                     modifier = Modifier.testTag("media-model-$m"),
-                ) { if (on) MediaTryPill(test, copy.idle, copy.running, onTest) }
+                ) { if (on && copy != null && onTest != null) MediaTryPill(test, copy.idle, copy.running, onTest) }
             }
             var name by rememberSaveable(g.id) { mutableStateOf("") }
             InputRow(ModelsCopy.MODEL_NAME, name, { name = it }, g.example, first = shown.isEmpty(),
@@ -90,7 +90,7 @@ internal fun MediaModelGroups(
                 )
             }
             g.onDelete?.let { delete ->
-                ListRow(EzerIcons.Trash, copy.deleteService, titleColor = EzerTheme.colors.bad, tone = TileTone.Bad, onClick = delete)
+                if (copy != null) ListRow(EzerIcons.Trash, copy.deleteService, titleColor = EzerTheme.colors.bad, tone = TileTone.Bad, onClick = delete)
             }
         }
     }

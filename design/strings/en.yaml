@@ -178,16 +178,6 @@ usage_cached:
   text: "Cache hits"
 miniapp_flag_title:
   text: "Mini apps"
-model_fallback_move_up:
-  text: "Move up"
-model_fallback_move_down:
-  text: "Move down"
-model_fallback_move_up_desc:
-  text: "Move backup #{position} up"
-  args: { position: number }
-model_fallback_move_down_desc:
-  text: "Move backup #{position} down"
-  args: { position: number }
 save:
   text: "Save"
 models_off:
@@ -253,29 +243,6 @@ hide:
   text: "Hide"
 show:
   text: "Show"
-model_fallback_remove_title:
-  text: "Remove backup model?"
-model_fallback_remove_confirm:
-  text: "Remove"
-model_fallback_active_count:
-  text: "{count} active"
-  args: { count: number }
-model_fallback_empty_preview:
-  text: "No backup models · Tap to configure"
-model_fallback_primary_badge:
-  text: "Primary"
-model_fallback_backup_badge:
-  text: "Backup #{position}"
-  args: { position: number }
-model_fallback_add_first:
-  text: "Add Backup Model"
-model_fallback_add_another:
-  text: "Add Another Backup Model ({next}/{most})"
-  args: { next: number, most: number }
-model_fallback_collapse_hint:
-  text: "Active cascade · Tap to collapse"
-model_fallback_remove_desc:
-  text: "Remove backup"
 slack_title:
   text: "Slack"
 state_on:
@@ -321,3 +288,19 @@ backup_notice_failed:
 backup_notice_trying:
   text: "Trying {model}"
   args: { model: text }
+backups_title:
+  text: "If this fails"
+backups_empty:
+  text: "Without a backup Ezer stops with an error. With one it goes on with the next model."
+backups_note:
+  text: "Ezer tries these in order. Each one is billed by its own provider."
+backups_add:
+  text: "Add a backup"
+backups_remove:
+  text: "Remove {model}"
+  args: { model: text }
+backups_removed:
+  text: "{model} removed"
+  args: { model: text }
+backups_missing:
+  text: "No longer available"

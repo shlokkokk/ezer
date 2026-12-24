@@ -105,6 +105,17 @@ private fun VideoModelPage(store: ProviderStore, settings: VideoSettings, onBack
             MediaGroup(s.id, s.name, b?.models.orEmpty(), b?.modelHint ?: "", onDelete = { settings.removeService(s.id) })
         }
 
+    val backups = MediaBackups(
+        S.settings.videoBackupTitle, choice?.takeIf { target != null }?.let { MediaPick(it.providerId, it.model) },
+        state.backups.map { MediaPick(it.providerId, it.model) }, VideoSettings.MAX_BACKUPS,
+        save = { picks ->
+            settings.setBackups(picks.mapNotNull { p ->
+                state.backups.firstOrNull { it.providerId == p.group && it.model == p.model }
+                    ?: backends[p.group]?.let { VideoChoice(p.group, p.model, it.id) }
+            })
+        },
+    )
+    MediaBackupPages(backups, groups, Ability.Video, VendorFilter.Video, providers, onAsk, ::ownVideoKeyPage) { pickBackup ->
     Page(S.settings.roleVideo, onBack) {
         Text(S.settings.videoHint, Modifier.padding(top = 4.dp, bottom = 12.dp), fontSize = 14.5.sp, lineHeight = 22.sp, color = c.ink2)
         if (selection is VideoSelection.Stale) FooterNote(S.settings.videoChoiceStale, Modifier.padding(bottom = 8.dp))
@@ -149,7 +160,9 @@ private fun VideoModelPage(store: ProviderStore, settings: VideoSettings, onBack
             copy = MediaTryCopy(S.settings.videoTry, S.settings.videoTrying, S.settings.videoServiceDelete),
             idleNote = S.settings.videoTestNote,
         )
+        MediaBackupList(backups, groups, "video-backup", pickBackup)
         MediaAddProvider(Ability.Video, VendorFilter.Video, providers, noneConnected = groups.isEmpty(), onAsk = onAsk, ownKeyPage = ::ownVideoKeyPage)
+    }
     }
 }
 

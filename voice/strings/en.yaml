@@ -644,3 +644,18 @@ service_delete_cancel:
 service_deleted:
   text: "Deleted “{service}”"
   args: { service: text }
+backups_note_stt:
+  text: "Ezer sends the same recording to the next model. Only models that write after you finish speaking can do that."
+backups_note_tts:
+  text: "Ezer tries the next model before it starts to speak. A backup uses its own voice."
+backups_pick:
+  text: "Choose a backup"
+backups_option:
+  text: "{voice} · {source}"
+  args: { voice: text, source: text }
+backups_add_account:
+  text: "Add an account"
+backups_then_steps:
+  text: "Then go on step by step"
+backups_then_steps_note:
+  text: "When every live model fails, the call goes on with voice input, your main model and read aloud. It answers slower."

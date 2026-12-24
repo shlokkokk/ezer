@@ -78,96 +78,57 @@ internal fun ProbeNote(ui: ModelSetupUi, actions: ModelSetupActions) {
     }
 }
 
+/** The models a new user has to know about. */
 internal val PAGE_ROLES = listOf(ModelRole.Main, ModelRole.Vision)
 
 @Composable
-internal fun RolesSection(ui: ModelSetupUi, onPick: (ModelRole) -> Unit,
-    onVoice: (() -> Unit)? = null, voiceChoice: VoiceChoice? = null,
-) {
+internal fun RolesSection(ui: ModelSetupUi, onOpen: (ModelRole) -> Unit, roles: List<ModelRole> = PAGE_ROLES) {
     GroupCard {
-        PAGE_ROLES.forEachIndexed { i, role ->
-            RoleCard(ModelsCopy.roleIcon(role), ModelsCopy.roleLabel(role), ModelsCopy.roleLine(ui, role), first = i == 0, tag = "role-${role.name.lowercase()}") {
-                onPick(role)
-            }
-        }
-        if (onVoice != null) {
+        roles.forEachIndexed { i, role ->
             RoleCard(
-                ModelsCopy.VOICE_ICON, S.settings.roleVoice, ModelsCopy.voiceLine(ui.providers, voiceChoice),
-                tag = "role-voice", onClick = onVoice,
-            )
+                ModelsCopy.roleIcon(role), ModelsCopy.roleLabel(role), ModelsCopy.roleLine(ui, role), first = i == 0,
+                tag = "role-${role.name.lowercase()}", backups = if (ui.roles[role] is RoleChoice.Model) ui.roles.fallbacks(role).size else 0,
+            ) { onOpen(role) }
         }
     }
 }
 
 @Composable
-internal fun AdvancedModelsContent(ui: ModelSetupUi, actions: ModelSetupActions) {
-    GroupLabel(S.settings.modelsAdvancedRun)
+internal fun MoreModelsSection(ui: ModelSetupUi, actions: ModelSetupActions) {
+    GroupLabel(S.settings.modelsGroupMore)
     GroupCard {
-        val light = ModelRole.Light
-        RoleCard(ModelsCopy.roleIcon(light), ModelsCopy.roleLabel(light), ModelsCopy.roleLine(ui, light), first = true, tag = "role-light") {
-            actions.pickRole(light)
-        }
-        for (role in ModelRole.entries) ReasoningRow(ui, role, first = false) { actions.setReasoningEffort(role, it) }
-        for (role in ModelRole.entries) ModelContextRow(ui, role, first = false, actions.setModelContext)
-    }
-    GroupLabel(S.settings.modelsAdvancedFailover)
-    GroupCard {
-        val anyFallback = ModelRole.entries.any { ui.roles.fallbacks(it).isNotEmpty() }
-        ListRow(ModelsCopy.FALLBACK_ICON, S.settings.modelsFallbacks, first = true, onClick = actions.openFallbacks,
-            modifier = Modifier.testTag("models-fallbacks")) {
-            RowValue(if (anyFallback) S.design.stateOn else ModelsCopy.UNSET)
+        ListRow(EzerIcons.Copy, ModelsCopy.GROUPS, S.settings.modelsGroupsSub, first = true, onClick = actions.openGroups, modifier = Modifier.testTag("models-groups")) {
+            if (ui.groups.isNotEmpty()) RowValue("${ui.groups.size}")
             RowChevron()
         }
-        ListRow(EzerIcons.Copy, ModelsCopy.GROUPS, onClick = actions.openGroups) { RowChevron() }
-    }
-    actions.openDecision?.let { openDecision ->
-        GroupLabel(S.settings.advancedOther)
-        GroupCard {
+        actions.openDecision?.let { openDecision ->
             val context = androidx.compose.ui.platform.LocalContext.current
             val decision by remember { com.shlok.ezer.settings.DecisionSettings.get(context) }.state.collectAsStateWithLifecycle()
-            ListRow(EzerIcons.Route, S.settings.modelsDecision, first = true, onClick = openDecision,
-                modifier = Modifier.testTag("models-decision")) {
+            ListRow(EzerIcons.Route, S.settings.modelsDecision, S.settings.modelsDecisionSub, onClick = openDecision, modifier = Modifier.testTag("models-decision")) {
                 RowValue(if (decision.enabled) S.design.stateOn else S.settings.stateTurnedOff)
                 RowChevron()
             }
         }
     }
-    FooterNote(S.settings.modelsAdvancedNote)
 }
 
 @Composable
-internal fun WebSearchSection(onOpen: (() -> Unit)?) {
-    if (onOpen == null) return
+private fun WebSearchRow(first: Boolean, onOpen: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val config by androidx.compose.runtime.produceState<com.shlok.ezer.settings.WebSearchConfig?>(null) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             com.shlok.ezer.settings.WebSearchSettings.get(context).get()
         }
     }
-    GroupLabel(S.settings.modelsGroupWeb)
-    GroupCard {
-        ListRow(EzerIcons.Search, S.settings.webSearchTitle, first = true, onClick = onOpen,
-            modifier = Modifier.testTag("models-web-search")) {
-            config?.let { RowValue(com.shlok.ezer.settings.ui.WebSearchCopy.value(it)) }
-            RowChevron()
-        }
+    ListRow(EzerIcons.Search, S.settings.webSearchTitle, first = first, onClick = onOpen, modifier = Modifier.testTag("models-web-search")) {
+        config?.let { RowValue(com.shlok.ezer.settings.ui.WebSearchCopy.value(it)) }
+        RowChevron()
     }
 }
 
 @Composable
-internal fun SpeechSection(ui: ModelSetupUi, onSpeech: (() -> Unit)?) {
-    if (onSpeech == null) return
-    GroupCard {
-        ListRow(ModelsCopy.SPEECH_ICON, S.settings.roleSpeech, first = true, onClick = onSpeech) {
-            RowValue(ModelsCopy.speechLine(ui).title)
-            RowChevron()
-        }
-    }
-}
-
-@Composable
-internal fun GenerateSection(onImage: (() -> Unit)?, onVideo: (() -> Unit)?) {
-    if (onImage == null && onVideo == null) return
+internal fun CreateAndSearchSection(onImage: (() -> Unit)?, onVideo: (() -> Unit)?, onWebSearch: (() -> Unit)?) {
+    if (onImage == null && onVideo == null && onWebSearch == null) return
     val context = androidx.compose.ui.platform.LocalContext.current
     GroupLabel(S.settings.modelsGroupGenerate)
     GroupCard {
@@ -185,16 +146,6 @@ internal fun GenerateSection(onImage: (() -> Unit)?, onVideo: (() -> Unit)?) {
                 RowChevron()
             }
         }
-    }
-}
-
-@Composable
-internal fun VoiceCatalogSection(onOpenVoiceCatalog: (() -> Unit)?) {
-    if (onOpenVoiceCatalog == null) return
-    GroupCard {
-        ListRow(
-            ModelsCopy.VOICE_ICON, S.settings.modelsVoiceCatalog,
-            first = true, onClick = onOpenVoiceCatalog,
-        ) { RowChevron() }
+        if (onWebSearch != null) WebSearchRow(first = onImage == null && onVideo == null, onWebSearch)
     }
 }

@@ -136,7 +136,7 @@ dev_miniapp_selftest_failed:
   text: "{count} failed: {checks}"
   args: { count: number, checks: text }
 model_context_title:
-  text: "Context and compaction"
+  text: "Memory limit"
 model_context_note:
   text: "Blank fields use automatic values. Settings apply on the next task to all roles using this provider and model."
 model_context_window:
@@ -172,7 +172,7 @@ models_main_add_first:
 models_main_pick:
   text: "Tap to choose one"
 models_same_as_main:
-  text: "Use main model"
+  text: "Same as main model"
 models_main_not_picked:
   text: "Main model not chosen yet"
 models_off_note:
@@ -250,7 +250,7 @@ role_vision_what:
 role_light_what:
   text: "Small jobs like checks and notes"
 role_main_hint:
-  text: "Pick a model with tool calling so tasks go reliably."
+  text: "Thinks, answers and does the work. Pick one that can use tools."
 main_fallback_name:
   text: "Fallback model {number}"
   args: { number: number }
@@ -265,9 +265,9 @@ main_fallback_failed:
 main_fallback_is_main:
   text: "This is the current main model, so it cannot also be its fallback"
 role_vision_hint:
-  text: "Optional: without it Ezer reads the screen as text."
+  text: "Looks at pictures and screenshots. Without it Ezer reads the screen as text."
 role_light_hint:
-  text: "Cheap and fast is best."
+  text: "Does small jobs such as notes and checks. A cheap and fast model is best."
 models_delete_title:
   text: "Delete “{provider}”?"
   args: { provider: text }
@@ -670,25 +670,11 @@ provider_url_duplicate:
 provider_url_save_failed:
   text: "Couldn’t save the URL; try again"
 models_group_generate:
-  text: "Generate"
+  text: "Create and search"
 models_decision:
   text: "Decision model"
-models_fallbacks:
-  text: "Backup models"
-models_advanced:
-  text: "Advanced settings"
-models_advanced_sub:
-  text: "Light model, thinking effort, backup models and more"
-models_advanced_run:
-  text: "How models run"
-models_advanced_failover:
-  text: "When a model fails"
-models_advanced_note:
-  text: "Ezer works fine without changing anything here."
 models_advanced_reasoning:
   text: "Thinking effort"
-models_group_web:
-  text: "Web"
 image_try:
   text: "Try"
 image_trying:
@@ -1372,15 +1358,6 @@ model_saved_no_main:
   args: { reason: text }
 model_pick_main:
   text: "Choose main model"
-model_fallback_remove_body:
-  text: "Remove {model} from the {role} failover chain?"
-  args: { model: text, role: text }
-model_fallback_chain_title:
-  text: "{role} Failover Chain"
-  args: { role: text }
-model_fallback_footer_note:
-  text: "If {role} hits rate limits or quota, Ezer automatically switches down the chain in order so tasks finish without interruption."
-  args: { role: text }
 model_keys_title:
   text: "API Keys"
 model_keys_pool_one:
@@ -1708,18 +1685,6 @@ voice_packs_entry_more:
 voice_packs_installed:
   text: "{count} downloaded"
   args: { count: number }
-voice_fallback_footer_stt:
-  text: "If voice input is rate-limited, the service is overloaded or it doesn't answer in time, Ezer sends the same recording to the next model in order. Only models that transcribe after you finish speaking can be backups."
-voice_fallback_footer_tts:
-  text: "If reading aloud is rate-limited, the service is overloaded or it doesn't answer in time, Ezer tries the next model in order before playback starts. Backups use their own default voice."
-voice_fallback_pick_title:
-  text: "Backup for {role}"
-  args: { role: text }
-voice_fallback_none:
-  text: "No other model can be a backup yet"
-voice_fallback_pick_option:
-  text: "{voice} · {source}"
-  args: { voice: text, source: text }
 voice_this_phone:
   text: "This phone"
 voice_system_stt:
@@ -1773,3 +1738,39 @@ web_search_google_unavailable_value:
   text: "Unavailable"
 web_search_google_needs_gemini:
   text: "Available once your main model is Gemini"
+models_group_uses:
+  text: "Models Ezer uses"
+models_group_accounts:
+  text: "Accounts"
+models_group_more:
+  text: "More"
+models_groups_sub:
+  text: "Several models that act as one"
+models_decision_sub:
+  text: "A fast helper for small choices"
+role_choose:
+  text: "Choose a model"
+role_backups:
+  text: "{backups, plural, one {# backup} other {# backups}}"
+  args: { backups: count }
+role_how_it_runs:
+  text: "How it runs"
+role_group_members:
+  text: "Models in this group"
+role_group_note:
+  text: "The group switches between its models by itself, so it needs no backups here."
+role_same_as_main_alone:
+  text: "Follows the main model. Give the main model a backup and it counts here too."
+role_same_as_main_note:
+  text: "{backups, plural, one {Follows the main model and its backup.} other {Follows the main model and its # backups.}}"
+  args: { backups: count }
+image_backup_title:
+  text: "Backup image model"
+video_backup_title:
+  text: "Backup video model"
+media_backup_hint:
+  text: "Pick a model from an account you already have, or add a new one."
+jev_backup_pick:
+  text: "Choose a backup"
+jev_backup_none:
+  text: "Add a Google, TypeSafe or OpenRouter account under Providers first"

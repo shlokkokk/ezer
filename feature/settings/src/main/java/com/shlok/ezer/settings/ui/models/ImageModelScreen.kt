@@ -72,6 +72,18 @@ fun ImageModelScreen(
         MediaGroup(s.id, s.name, emptyList(), "gpt-image-1", onDelete = { settings.removeService(s.id) })
     }
 
+    val backups = MediaBackups(
+        S.settings.imageBackupTitle, choice?.let { MediaPick(it.providerId, it.model) },
+        state.backups.map { MediaPick(it.providerId, it.model) }, ImageModelSettings.MAX_BACKUPS,
+        save = { picks ->
+            settings.setBackups(picks.mapNotNull { p ->
+                state.backups.firstOrNull { it.providerId == p.group && it.model == p.model }
+                    ?: (eligible.firstOrNull { it.id == p.group }?.imageProtocol() ?: settings.service(p.group)?.protocol)
+                        ?.let { ImageChoice(p.group, p.model, it) }
+            })
+        },
+    )
+    MediaBackupPages(backups, groups, Ability.Image, VendorFilter.Image, providers, onAsk) { pickBackup ->
     Page(S.settings.roleImage, onBack) {
         Text(S.settings.imageHint, Modifier.padding(top = 4.dp, bottom = 12.dp), fontSize = 14.5.sp, lineHeight = 22.sp, color = c.ink2)
         GroupCard {
@@ -105,6 +117,8 @@ fun ImageModelScreen(
             },
             copy = MediaTryCopy(S.settings.imageTry, S.settings.imageTrying, S.settings.imageServiceDelete),
         )
+        MediaBackupList(backups, groups, "image-backup", pickBackup)
         MediaAddProvider(Ability.Image, VendorFilter.Image, providers, noneConnected = groups.isEmpty(), onAsk = onAsk)
+    }
     }
 }
