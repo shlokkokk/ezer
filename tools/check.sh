@@ -38,6 +38,11 @@ app-lint() {
   ./gradlew lintDebug --stacktrace
 }
 
+app-lint-main() {
+  # Without test sources. Pull requests run this, main runs app-lint.
+  ./gradlew lintDebug -PlintTests=false --stacktrace
+}
+
 app() {
   app-build
   app-lint
@@ -53,7 +58,7 @@ steps=("$@")
 [ ${#steps[@]} -eq 0 ] && steps=(core cli app relay)
 for s in "${steps[@]}"; do
   case "$s" in
-    core|cli|app|app-build|app-lint|relay) echo "== $s"; "$s" ;;
-    *) echo "Unknown check section: $s (choose core, cli, app, app-build, app-lint, relay)" >&2; exit 2 ;;
+    core|cli|app|app-build|app-lint|app-lint-main|relay) echo "== $s"; "$s" ;;
+    *) echo "Unknown check section: $s (choose core, cli, app, app-build, app-lint, app-lint-main, relay)" >&2; exit 2 ;;
   esac
 done
