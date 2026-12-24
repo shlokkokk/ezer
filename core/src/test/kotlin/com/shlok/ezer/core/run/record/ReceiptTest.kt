@@ -30,7 +30,7 @@ class ReceiptTest {
         val r = of(seen(chat), RunEvent.Confirmation(++clock, "send", "Pari", "hello", null, "approved"), allowed(1), result(1))
         val line = r.lines.single()
         assertEquals(listOf(Kind.Sent, Result.Done, "Pari", chat), listOf(line.kind, line.result, line.to, line.place))
-        assertNull(line.undo, "nobody can take back a message")
+        assertNull("nobody can take back a message", line.undo)
         assertEquals(listOf(chat), r.opened)
     }
 
@@ -38,7 +38,7 @@ class ReceiptTest {
         assertEquals(Result.Failed, of(allowed(1), result(1, json = """{"ok":false,"error":"x"}""")).lines.single().result)
         assertEquals(Result.Failed, of(allowed(1), result(1, json = """{"ok": false,"error":"cut in the mid""")).lines.single().result)
         assertEquals(Result.Unsure, of(allowed(1), result(1, changed = false)).lines.single().result)
-        assertEquals(Result.Unsure, of(allowed(1)).lines.single().result, "stopped before the result came")
+        assertEquals("stopped before the result came", Result.Unsure, of(allowed(1)).lines.single().result)
     }
 
     @Test fun theNameOfAnEarlierMessageIsNotUsedForTheNext() {
