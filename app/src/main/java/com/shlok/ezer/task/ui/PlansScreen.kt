@@ -4,6 +4,7 @@ import com.shlok.ezer.i18n.ClockFormat
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import com.shlok.ezer.R
+import com.shlok.ezer.data.R as DataR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
@@ -327,10 +328,10 @@ internal fun planRepeatText(plan: TriggerDefinition, use24Hour: Boolean): String
     val zone = plan.calendarZone.takeIf { plan.calendarTime != null && it != ZoneId.systemDefault().id }?.let { " ($it)" }.orEmpty()
     return when {
         plan.calendarTime != null -> {
-            val days = if (plan.calendarDays.isEmpty()) tr(R.string.plans_every_day) else plan.calendarDays.joinToString(tr(R.string.list_sep)) {
+            val days = if (plan.calendarDays.isEmpty()) tr(R.string.plans_every_day) else plan.calendarDays.joinToString(tr(DataR.string.list_sep)) {
                 if (it in 1..7) java.time.DayOfWeek.of(it).getDisplayName(java.time.format.TextStyle.SHORT, uiLocale()) else "?"
             }
-            "$days ${plan.calendarClocks().joinToString(tr(R.string.list_sep))}$zone"
+            "$days ${plan.calendarClocks().joinToString(tr(DataR.string.list_sep))}$zone"
         }
         plan.intervalMs != null -> trPlural(R.plurals.plans_every_minutes, (plan.intervalMs!! / 60_000).toInt())
         else -> tr(R.string.plans_once_at, formatPlanTime(upcoming(plan, System.currentTimeMillis(), 1).firstOrNull() ?: plan.nextAtMs, use24Hour))

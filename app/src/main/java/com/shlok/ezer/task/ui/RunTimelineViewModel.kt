@@ -2,6 +2,7 @@ package com.shlok.ezer.task.ui
 
 import com.shlok.ezer.core.safety.guard.GuardCode
 import com.shlok.ezer.R
+import com.shlok.ezer.data.R as DataR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.run.record.RunEvent
@@ -381,7 +382,7 @@ class RunTimelineViewModel(
             "succeeded" -> tr(R.string.outcome_succeeded)
             "unverified" -> tr(R.string.outcome_unverified)
             "failed" -> tr(R.string.outcome_failed)
-            "cancelled" -> tr(R.string.steer_cancelled)
+            "cancelled" -> tr(DataR.string.steer_cancelled)
             "error" -> tr(R.string.result_error)
             null -> tr(R.string.outcome_unfinished)
             else -> outcome

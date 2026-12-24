@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.learn.teach.TeachPhase
 
@@ -33,7 +34,7 @@ object TeachNotifier {
         nm.createNotificationChannel(NotificationChannel(CHANNEL, tr(R.string.teach_channel), NotificationManager.IMPORTANCE_LOW))
         val learning = phase == TeachPhase.Recording
         val builder = Notification.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_notification)
+            .setSmallIcon(DesignR.drawable.ic_notification)
             .setContentTitle(tr(if (learning) R.string.teach_learning else R.string.teach_paused))
             .setContentText(tr(R.string.teach_notification))
             .setOngoing(learning)
@@ -54,7 +55,7 @@ object TeachNotifier {
         val pending = PendingIntent.getBroadcast(
             context, request, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val icon = Icon.createWithResource(context, R.drawable.ic_notification)
+        val icon = Icon.createWithResource(context, DesignR.drawable.ic_notification)
         return Notification.Action.Builder(icon, title, pending).build()
     }
 

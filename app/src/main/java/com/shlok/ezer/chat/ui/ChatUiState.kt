@@ -19,7 +19,7 @@ val Exchange.deskCards: List<String> get() = if (goal.isEmpty()) deskTasks.drop(
 val Exchange.deskRef: String? get() = if (goal.isEmpty()) deskTasks.firstOrNull() else null
 
 internal fun deskReplyShown(ex: Exchange): Boolean =
-    ex.deskReply != null && (ex.status == ExchangeStatus.Working || ex.deskReply.isNotBlank() || ex.status is ExchangeStatus.Failed)
+    ex.deskReply?.let { ex.status == ExchangeStatus.Working || it.isNotBlank() || ex.status is ExchangeStatus.Failed } ?: false
 
 internal fun editableSteer(text: String): Boolean = !UserScreenMessage.has(text) && AttachedPage.parse(text).page == null
 

@@ -258,13 +258,13 @@ class AndroidSelfPort(
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val notification = NotificationCompat.Builder(app, CHANNEL)
-            .setSmallIcon(R.drawable.ic_notification)
+            .setSmallIcon(DesignR.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)
             .setContentIntent(pending)
-            .addAction(R.drawable.ic_notification, app.getString(R.string.self_notify_open), pending)
+            .addAction(DesignR.drawable.ic_notification, app.getString(R.string.self_notify_open), pending)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()
         return runCatching {

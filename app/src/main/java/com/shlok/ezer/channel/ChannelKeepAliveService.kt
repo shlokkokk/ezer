@@ -6,7 +6,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.os.IBinder
-import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.enterForeground
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.task.TaskService
@@ -55,7 +55,7 @@ abstract class ChannelKeepAliveService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         return Notification.Builder(this, TaskService.CHANNEL_PROGRESS)
-            .setSmallIcon(R.drawable.ic_notification)
+            .setSmallIcon(DesignR.drawable.ic_notification)
             .setContentTitle(tr(titleRes))
             .setContentText(tr(bodyRes))
             .setOngoing(true)

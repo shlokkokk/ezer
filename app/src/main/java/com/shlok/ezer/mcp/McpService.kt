@@ -7,6 +7,7 @@ import android.app.Service
 import android.content.Intent
 import android.os.IBinder
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.enterForeground
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.task.TaskService
@@ -53,7 +54,7 @@ class McpService : Service() {
         val off = PendingIntent.getService(this, 1, Intent(this, McpService::class.java).setAction(McpModes.ACTION_TURN_OFF),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         return Notification.Builder(this, TaskService.CHANNEL_COMPUTER)
-            .setSmallIcon(R.drawable.ic_notification)
+            .setSmallIcon(DesignR.drawable.ic_notification)
             .setContentTitle(tr(R.string.mcp_notif_title))
             .setContentText(tr(body, port))
             .setOngoing(true)

@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.R
+import com.shlok.ezer.data.R as DataR
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
 import com.shlok.ezer.ui.MarkdownText
@@ -48,7 +49,7 @@ internal fun LazyListScope.deskExchange(
     if (ex.goal.isNotEmpty()) item("u$index") {
         JumpHighlight(highlightKey == "u$index", reduceMotion) {
             UserBubble(ex.goal, conversationId, key = "u$index", edited = ex.edited, editHistory = ex.editHistory, turnIndex = index,
-                source = via?.let { stringResource(R.string.chat_source_via, it) })
+                source = via?.let { stringResource(DataR.string.chat_source_via, it) })
         }
     }
     item("r$index") {

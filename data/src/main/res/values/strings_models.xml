@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chatgpt_signin_notif_title">Signing in to ChatGPT</string>
+    <string name="chatgpt_signin_notif_body">Waiting for you to sign in to ChatGPT in the browser</string>
+    <string name="signin_openrouter_name">%1$s (signed in)</string>
+    <string name="provider_name_with_note">%1$s (%2$s)</string>
+</resources>

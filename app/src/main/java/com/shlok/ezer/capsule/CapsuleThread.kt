@@ -1,6 +1,7 @@
 package com.shlok.ezer.capsule
 
 import com.shlok.ezer.R
+import com.shlok.ezer.data.R as DataR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.core.agent.Conversation
 import com.shlok.ezer.core.agent.DeskTurn
@@ -135,7 +136,7 @@ object CapsuleThreads {
 
     
     fun appLine(places: List<String>, kind: CapsuleKind): String {
-        val where = places.take(2).joinToString(tr(R.string.list_sep)) + if (places.size > 2) tr(R.string.and_more) else ""
+        val where = places.take(2).joinToString(tr(DataR.string.list_sep)) + if (places.size > 2) tr(R.string.and_more) else ""
         val mark = if (kind == CapsuleKind.Done) "✓ " else ""
         return "$mark$where · ${CapsuleCards.status(kind)}"
     }

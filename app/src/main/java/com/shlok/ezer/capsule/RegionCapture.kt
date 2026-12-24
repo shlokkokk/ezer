@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.view.Gravity
 import android.widget.Toast
 import com.shlok.ezer.R
+import com.shlok.ezer.data.R as DataR
 import com.shlok.ezer.cap.phone.a11y.MainScreenCapture
 import com.shlok.ezer.cap.phone.a11y.OverlayConceal
 import com.shlok.ezer.cap.phone.a11y.OverlayPlacement
@@ -83,7 +84,7 @@ internal suspend fun CapsuleController.runRegionCapture(snapshot: CardInputUi, i
                         if (delivery == RegionDelivery.Restore || edit == null || crop == null) {
                             confirmed = false
                         } else if (fresh.sources.any { !com.shlok.ezer.settings.AppAccessStore.of(context).current().canShare(it) }) {
-                            Toast.makeText(context, tr(R.string.appaccess_share_expired), Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, tr(DataR.string.appaccess_share_expired), Toast.LENGTH_SHORT).show()
                             confirmed = false
                         } else {
                             val recognized = if (snap != null && UserScreenText.needsOcr(snap)) recognizeRegion(bmp) else null

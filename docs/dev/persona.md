@@ -89,7 +89,7 @@ A persona can carry a name (`Persona.nickname`): what the assistant calls itself
 
 ```bash
 ./gradlew :core:test --tests "*PersonaPromptTest*" --tests "*PromptSurfaceTest*"
-./gradlew :app:testDebugUnitTest --tests "*PersonaStoreTest*" --tests "*ConversationStoreTest*" --tests "*StringResourcesTest*"
+./gradlew :data:testDebugUnitTest --tests "*PersonaStoreTest*" --tests "*ConversationStoreTest*" :app:testDebugUnitTest --tests "*StringResourcesTest*"
 ./gradlew :app:compileDebugKotlin
 ```
 
@@ -99,8 +99,8 @@ Prompt golden files: `core/src/test/resources/prompt-surface/persona/layer.txt`,
 
 - `core/.../core/prompt/PersonaPrompt.kt`, `PersonaStyle.kt`
 - `core/src/main/resources/prompts/persona/layer.md`, `style.md`, `renamed.md`
-- `app/.../settings/PersonaStore.kt`
-- `app/.../chat/ConversationStore.kt` (`persona` / `setPersona`: the earlier per-conversation binding, no longer used)
+- `data/.../settings/PersonaStore.kt`
+- `data/.../chat/ConversationStore.kt` (`persona` / `setPersona`: the earlier per-conversation binding, no longer used)
 - `app/.../task/TaskRun.kt` (assembly at start, condition check exclusion, shared by sub-tasks)
 - `app/.../settings/ui/PersonaScreen.kt`
 - `app/.../settings/ui/SettingsScreen.kt`, `app/.../ui/MainActivity.kt`, `Navigation.kt`

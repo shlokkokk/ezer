@@ -10,6 +10,7 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.widget.Toast
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.capsule.CapsulePrefs
@@ -69,7 +70,7 @@ class CapsuleTileService : TileService() {
     private fun refresh(mode: CapsuleMode, ready: Boolean) {
         val tile = qsTile ?: return
         tile.label = tr(R.string.capsule_tile_label)
-        tile.icon = Icon.createWithResource(this, R.drawable.ic_notification)
+        tile.icon = Icon.createWithResource(this, DesignR.drawable.ic_notification)
         tile.state = if (mode != CapsuleMode.Off && ready) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.subtitle = tr(when {
             mode == CapsuleMode.Off -> R.string.capsule_mode_off

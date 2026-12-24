@@ -1,6 +1,7 @@
 package com.shlok.ezer.chat.ui
 
 import com.shlok.ezer.R
+import com.shlok.ezer.data.R as DataR
 import com.shlok.ezer.chat.BranchWorkspace
 import com.shlok.ezer.chat.RetryAttachmentStatus
 import com.shlok.ezer.contracts.SharedFile
@@ -386,7 +387,7 @@ internal class DeskChatOps(
 
     
     private fun noticeText(report: DeskReport): String {
-        val head = "task_id ${report.event.taskId} · " + tr(R.string.desk_report_line, report.title, DeskReports.line(report.event))
+        val head = "task_id ${report.event.taskId} · " + tr(DataR.string.desk_report_line, report.title, DeskReports.line(report.event))
         val progress = (report.event as? DeskEvent.Failed)?.progress ?: return head
         return head + "\n" + progress
     }

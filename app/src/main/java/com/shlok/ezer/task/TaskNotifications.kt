@@ -14,6 +14,7 @@ import android.os.SystemClock
 import android.util.Log
 import android.widget.Toast
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.AppLabels
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.run.ChannelPeer
@@ -75,7 +76,7 @@ internal fun TaskService.progressNotification(run: TaskRun, state: TaskState): N
     val warning = run.muteFailedFor?.let { "\n" + tr(R.string.task_may_make_sound) }.orEmpty() +
         (if (state is TaskState.WaitingTakeover && !takeoverFirst(run)) "\n$TAKEOVER_QUEUED" else "")
     val b = Notification.Builder(this, CHANNEL_PROGRESS)
-        .setSmallIcon(R.drawable.ic_notification)
+        .setSmallIcon(DesignR.drawable.ic_notification)
         .setContentTitle(tr(R.string.task_notif_title, TaskUiCopy.plainGoal(run.shownGoal)))
         .setContentText(text + warning)
         .setStyle(Notification.BigTextStyle().bigText(text + warning))
@@ -107,7 +108,7 @@ internal fun TaskService.progressNotification(run: TaskRun, state: TaskState): N
 }
 
 internal fun TaskService.preparingNotification(): Notification = Notification.Builder(this, CHANNEL_PROGRESS)
-    .setSmallIcon(R.drawable.ic_notification)
+    .setSmallIcon(DesignR.drawable.ic_notification)
     .setContentTitle("Ezer")
     .setContentText(PREPARING)
     .setOngoing(true)
@@ -147,7 +148,7 @@ internal fun TaskService.attentionNotification(run: TaskRun, state: TaskState): 
         else -> return null
     }
     val b = Notification.Builder(this, CHANNEL_ATTENTION)
-        .setSmallIcon(R.drawable.ic_notification)
+        .setSmallIcon(DesignR.drawable.ic_notification)
         .setContentTitle(title)
         .setContentText(text)
         .setStyle(Notification.BigTextStyle().bigText(text))

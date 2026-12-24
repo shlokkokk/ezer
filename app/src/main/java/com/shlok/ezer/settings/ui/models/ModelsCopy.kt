@@ -1,6 +1,7 @@
 package com.shlok.ezer.settings.ui.models
 
 import com.shlok.ezer.R
+import com.shlok.ezer.data.R as DataR
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.core.model.oauth.AccountSignInException
@@ -104,7 +105,7 @@ object ModelsCopy {
 
     fun groupRoles(roles: RoleChoices, groupId: String): String {
         val used = ModelRole.entries.filter { roles.resolveGroup(it) == groupId }.map { roleLabel(it) }
-        return if (used.isEmpty()) "" else tr(R.string.models_group_used_by, used.joinToString(tr(R.string.list_sep)))
+        return if (used.isEmpty()) "" else tr(R.string.models_group_used_by, used.joinToString(tr(DataR.string.list_sep)))
     }
 
     fun strategyTitle(s: GroupStrategy): String = tr(when (s) {
@@ -129,7 +130,7 @@ object ModelsCopy {
         else -> R.string.models_sees_note_unconfirmed
     })
 
-    fun unverifiedNote(models: List<String>) = tr(R.string.models_unverified_note, models.joinToString(tr(R.string.list_sep)))
+    fun unverifiedNote(models: List<String>) = tr(R.string.models_unverified_note, models.joinToString(tr(DataR.string.list_sep)))
     val NOT_LISTED: String get() = tr(R.string.models_not_listed)
     val REFRESH: String get() = tr(R.string.refresh)
     val IN_USE: String get() = tr(R.string.models_in_use)
@@ -369,7 +370,7 @@ object ModelsCopy {
         else -> LIGHT_SAME_NOTE
     }
 
-    fun roleNames(roles: List<ModelRole>) = roles.joinToString(tr(R.string.list_sep)) { roleName(it) }
+    fun roleNames(roles: List<ModelRole>) = roles.joinToString(tr(DataR.string.list_sep)) { roleName(it) }
 
     fun deleteTitle(name: String) = tr(R.string.models_delete_title, name)
 
@@ -380,7 +381,7 @@ object ModelsCopy {
             if (voiceModels.isEmpty()) "" else tr(R.string.models_delete_voice, voiceModelNames(voiceModels))
 
     private fun voiceModelNames(refs: List<VoiceModelRef>) =
-        refs.map { it.modelId }.distinct().joinToString(tr(R.string.list_sep))
+        refs.map { it.modelId }.distinct().joinToString(tr(DataR.string.list_sep))
 
     fun more(n: Int) = trPlural(R.plurals.models_more, n)
 
@@ -404,10 +405,13 @@ object ModelsCopy {
     fun shortUrl(url: String) = url.removePrefix("https://").removePrefix("http://")
 
     
-    fun modelCount(p: Provider): String? = when {
-        p.models == null -> null
-        p.models.isEmpty() -> tr(R.string.models_no_list)
-        else -> trPlural(R.plurals.models_count, p.models.count { it.usable })
+    fun modelCount(p: Provider): String? {
+        val models = p.models
+        return when {
+            models == null -> null
+            models.isEmpty() -> tr(R.string.models_no_list)
+            else -> trPlural(R.plurals.models_count, models.count { it.usable })
+        }
     }
 
     

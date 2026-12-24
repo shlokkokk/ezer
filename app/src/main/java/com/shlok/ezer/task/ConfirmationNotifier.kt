@@ -11,6 +11,7 @@ import com.shlok.ezer.platform.AppLabels
 import android.net.Uri
 import android.os.Build
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.task.alertQuietly
 import com.shlok.ezer.core.agent.TaskState
@@ -101,12 +102,12 @@ object ConfirmationNotifier {
             }.build()
         }
         val public = Notification.Builder(context, channel)
-            .setSmallIcon(R.drawable.ic_notification)
+            .setSmallIcon(DesignR.drawable.ic_notification)
             .setContentTitle(ConfirmationCopy.title(r))
             .setContentText(context.getString(R.string.confirmation_locked_hint))
             .build()
         return Notification.Builder(context, channel)
-            .setSmallIcon(R.drawable.ic_notification)
+            .setSmallIcon(DesignR.drawable.ic_notification)
             .setContentTitle(ConfirmationCopy.title(r))
             .setContentText(ConfirmationCopy.body(r, app))
             .setStyle(Notification.BigTextStyle().bigText(ConfirmationCopy.detail(r, app)))

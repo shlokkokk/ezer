@@ -5,6 +5,7 @@ import com.shlok.ezer.core.device.DeviceAccess
 import android.app.Notification
 import android.app.NotificationManager
 import com.shlok.ezer.R
+import com.shlok.ezer.design.R as DesignR
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.withLock
@@ -72,7 +73,7 @@ internal fun TaskService.startUnlockGuard(): Boolean {
     val channel = manager.getNotificationChannel(CHANNEL_ATTENTION) ?: return false
     if (!manager.areNotificationsEnabled() || channel.importance == NotificationManager.IMPORTANCE_NONE) return false
     return runCatching {
-        manager.notify(ID_RELOCK, Notification.Builder(this, CHANNEL_ATTENTION).setSmallIcon(R.drawable.ic_notification)
+        manager.notify(ID_RELOCK, Notification.Builder(this, CHANNEL_ATTENTION).setSmallIcon(DesignR.drawable.ic_notification)
             .setContentTitle(tr(R.string.relock_guard_title))
             .setContentText(tr(R.string.relock_guard_body))
             .setStyle(Notification.BigTextStyle().bigText(tr(R.string.relock_guard_body)))
@@ -89,7 +90,7 @@ internal fun TaskService.notifyRelockFailed() {
     ensureChannels(this)
     runCatching {
         getSystemService(NotificationManager::class.java).notify(ID_RELOCK,
-            Notification.Builder(this, CHANNEL_ATTENTION).setSmallIcon(R.drawable.ic_notification)
+            Notification.Builder(this, CHANNEL_ATTENTION).setSmallIcon(DesignR.drawable.ic_notification)
                 .setContentTitle(tr(R.string.relock_failed_title))
                 .setContentText(tr(R.string.relock_failed_body))
                 .setStyle(Notification.BigTextStyle().bigText(tr(R.string.relock_failed_body)))
@@ -104,7 +105,7 @@ internal fun TaskService.notifyUnlockRecoveryNeeded(conversationId: String, stat
         else tr(R.string.unlock_recovery_body) + if (safeStatus.isBlank()) "" else " ($safeStatus)"
     runCatching {
         getSystemService(NotificationManager::class.java).notify(nextResultId(),
-            Notification.Builder(this, CHANNEL_ATTENTION).setSmallIcon(R.drawable.ic_notification)
+            Notification.Builder(this, CHANNEL_ATTENTION).setSmallIcon(DesignR.drawable.ic_notification)
                 .setContentTitle(tr(R.string.unlock_recovery_title)).setContentText(message)
                 .setStyle(Notification.BigTextStyle().bigText(message))
                 .setContentIntent(openApp(conversationId)).setAutoCancel(true).build())

@@ -97,7 +97,7 @@ The browser page, login sessions and the `/web/api` read-only proxy are in `comp
 ```sh
 # Kotlin read-only API and app reader
 ./gradlew :core:test --tests "com.shlok.ezer.core.remote.CompanionApiTest" \
-  :app:testDebugUnitTest --tests "com.shlok.ezer.chat.RemoteConversationReaderTest"
+  :data:testDebugUnitTest --tests "com.shlok.ezer.chat.RemoteConversationReaderTest"
 
 # Compile
 ./gradlew :app:compileDebugKotlin
