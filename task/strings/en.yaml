@@ -426,6 +426,50 @@ person_text:
   args: { text: text }
 person_nobody:
   text: "None of these"
+person_late_title:
+  text: "Message to {name} not sent"
+  args: { name: text }
+person_late_call:
+  text: "Call to {name} not made"
+  args: { name: text }
+person_late_which:
+  text: "Which one do you mean?"
+person_late_other:
+  text: "Somebody else"
+person_late_hint:
+  text: "Number from the list, or 0 for none"
+person_late_number:
+  text: "Answer with the number, or 0 for none of these."
+person_late_yes_no:
+  text: "Answer 1 for yes or 0 for no."
+person_late_sending:
+  text: "OK, doing it now."
+person_late_dropped:
+  text: "OK, nothing will be sent."
+person_send_now:
+  text: "Send it to {name} now?"
+  args: { name: text }
+person_call_now:
+  text: "Call {name} now?"
+  args: { name: text }
+person_send:
+  text: "Send now"
+person_call:
+  text: "Call now"
+person_no:
+  text: "No"
+person_late_goal:
+  text: "Send this message to {to} in {app}: {text}"
+  args: { to: text, app: text, text: text }
+person_late_goal_sms:
+  text: "Send this text message (SMS) to {to}: {text}"
+  args: { to: text, text: text }
+person_late_goal_call:
+  text: "Call {to}"
+  args: { to: text }
+person_late_goal_plan:
+  text: "{goal} (By “{said}” I mean {to}. Do only the part that is for this person. The rest is done.)"
+  args: { goal: text, said: text, to: text }
 person_always:
   text: "You chose to be asked before every message. When this plan runs you may not be there. May it write to {names} without asking?"
   args: { names: text }

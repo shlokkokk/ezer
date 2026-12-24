@@ -92,7 +92,7 @@ internal object Refusals {
             is PersonVerdict.Unknown -> {
                 put("fits", JsonArray(v.people.map { JsonPrimitive(it.name) }))
                 v.answer?.let { put("answer", it) }
-                put("message", Feedback.format(if (v.answer != null) "person.answered" else "person.unclear", "said" to v.said))
+                put("message", Feedback.format(when { v.asksLater -> "person.later"; v.answer != null -> "person.answered"; else -> "person.unclear" }, "said" to v.said))
             }
             is PersonVerdict.Go -> error("nothing was refused")
         }

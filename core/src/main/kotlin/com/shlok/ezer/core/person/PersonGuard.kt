@@ -10,7 +10,8 @@ import kotlinx.serialization.json.JsonPrimitive
 sealed interface PersonVerdict {
     data class Go(val chose: Boolean = false, val planned: Boolean = false) : PersonVerdict
     data class Elsewhere(val said: String, val meant: Person) : PersonVerdict
-    data class Unknown(val said: String, val people: List<Person>, val answer: String?) : PersonVerdict
+    /** [asksLater]: nobody is there, so the question stays open and the user answers it when they can. */
+    data class Unknown(val said: String, val people: List<Person>, val answer: String?, val asksLater: Boolean = false) : PersonVerdict
 }
 
 /**
@@ -86,10 +87,11 @@ internal class PersonGuard(private val port: PeoplePort, private val words: () -
                 // Only an open chat that is the remembered one goes through. Any other may be on purpose: "the other Pari".
                 if (before != null && RightPerson.isAt(before.person, here) && proved(before.person, here, known)) return PersonVerdict.Go()
                 val key = first.said to app
+                if (port.leavesOpen(OpenPerson(first.said, app, text, first.people, first.similar))) return PersonVerdict.Unknown(first.said, first.people, null, asksLater = true)
                 if (!mayAsk || asked.merge(key, 1, Int::plus)!! > ASK_MOST) return PersonVerdict.Unknown(first.said, first.people, null)
                 val lines = first.people.associateBy(port::option)
                 val answer = ask()?.awaitAnswer(port.question(first.said, first.similar, text), lines.keys.toList() + port.nobody)?.trim()
-                val person = answer?.let { a -> lines[a] ?: named(a, first.people) } ?: return PersonVerdict.Unknown(first.said, first.people, answer)
+                val person = answer?.let { a -> lines[a] ?: RightPerson.picked(a, first.people) } ?: return PersonVerdict.Unknown(first.said, first.people, answer)
                 chosen[key] = person
                 port.remember(first.said, app, Chosen(person, first.people))
                 return if (RightPerson.isAt(person, here) && proved(person, here, known)) PersonVerdict.Go(chose = true) else PersonVerdict.Elsewhere(first.said, person)
@@ -123,14 +125,7 @@ internal class PersonGuard(private val port: PeoplePort, private val words: () -
         val near = fits.ifEmpty { RightPerson.nearly(said, people) }.ifEmpty { return null }
         val lines = near.associateBy(port::option)
         val answer = ask()?.awaitAnswer(port.question(said, fits.isEmpty(), ""), lines.keys.toList() + port.nobody)?.trim() ?: return null
-        return lines[answer] ?: named(answer, near) ?: answer.takeIf { RightPerson.isNumber(it) }?.let { Person(it, listOf(it)) }
-    }
-
-    /** An answer in the user's own words counts when it can only be one of them. "1" is the first line, as in a chat channel. */
-    private fun named(answer: String, people: List<Person>): Person? {
-        answer.toIntOrNull()?.let { return people.getOrNull(it - 1) }
-        return people.singleOrNull { RightPerson.shown(it.name).equals(RightPerson.shown(answer), ignoreCase = true) }
-            ?: people.singleOrNull { it.has(answer) }
+        return lines[answer] ?: RightPerson.picked(answer, near) ?: answer.takeIf { RightPerson.isNumber(it) }?.let { Person(it, listOf(it)) }
     }
 
     /** With two contacts of the same name the title proves nothing: the number has to be the last one of theirs that was opened or shown. */

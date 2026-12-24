@@ -664,6 +664,9 @@ The screen changed while the user was being asked, so the step was not run. Look
 ## person.unclear
 Nothing was sent: more than one chat or contact goes by "{{said}}", or the name only comes close, and nobody chose yet. If this was one of several steps, do the send on its own as a single tool call: the user is asked by itself then. If it was a single step already, nobody can be asked now: do not send it to anyone, finish the rest, and say in your answer that it was not sent and who "{{said}}" could be, with the names in fits.
 
+## person.later
+Nothing was sent: more than one chat or contact goes by "{{said}}", or the name only comes close, and the user is not there to say who. Ezer keeps the message and asks the user by itself later. Do not send it to anyone and do not ask. Clear the text you left, finish the rest, and say in your answer that the message to "{{said}}" was not sent because the name fits several people, with the names in fits.
+
 ## person.answered
 Nothing was sent. The user was asked who "{{said}}" is and gave the answer in this result instead of picking a name. Follow that answer; when it says not to send, do not send.
 
@@ -671,7 +674,7 @@ Nothing was sent. The user was asked who "{{said}}" is and gave the answer in th
 Nothing was sent: this is somebody else. By "{{said}}" the user means {{meant}}. Open that chat, by the number when there is one, look at the title, write the text there and send it. Clear the text you left here. In your answer, call the chat exactly what the app calls it.
 
 ## plan.people
-The user settled whom this task writes to or calls: {{people}}. Nobody else with a similar name is meant. When there is a number, open the chat by the number if the app can do that, instead of searching for the name.
+The user settled whom this task writes to or calls: {{people}}. Nobody else with a similar name is meant. When there is a number, open the chat by the number if the app can do that, instead of searching for the name. If the app has nobody with that number, send it to nobody else and say so.
 
 ## plan.people_open
 The plan is saved, but it is not settled who the names in notChosen are: they are not in the contacts, or the user did not pick one. Tell the user, and say they can choose the person in the plan under Scheduled tasks. If nobody chooses, the message is not sent when the plan runs and the user is asked then.

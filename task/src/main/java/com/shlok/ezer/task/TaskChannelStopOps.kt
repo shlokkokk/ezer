@@ -30,6 +30,9 @@ suspend fun replyStopped(outbox: Outbox, channel: Channel, peer: ChannelPeer, me
 suspend fun replyAskClosed(outbox: Outbox, channel: Channel, peer: ChannelPeer, messageId: String) =
     reply(outbox, channel, peer, "ask-closed:${peer.channelId}:$messageId", S.taskEngine.channelAskClosed)
 
+suspend fun replyLate(outbox: Outbox, channel: Channel, peer: ChannelPeer, messageId: String, text: String) =
+    reply(outbox, channel, peer, "late-answer:${peer.channelId}:$messageId", text)
+
 private suspend fun reply(outbox: Outbox, channel: Channel, peer: ChannelPeer, id: String, text: String) {
     try {
         outbox.deliver(channel, peer, Delivery.Notice(id, peer.threadId, text))

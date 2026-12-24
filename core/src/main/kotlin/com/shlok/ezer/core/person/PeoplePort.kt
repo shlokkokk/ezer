@@ -9,6 +9,9 @@ interface PeoplePort {
     fun remembered(said: String, app: String): Chosen?
     fun remember(said: String, app: String, chosen: Chosen)
 
+    /** True when nobody is there to ask, as when a plan runs at night: the task goes on and [open] waits for the user. */
+    fun leavesOpen(open: OpenPerson): Boolean = false
+
     /** [text] is what will be sent. [similar]: nobody is called [said], the names only come close. */
     fun question(said: String, similar: Boolean, text: String): String
 

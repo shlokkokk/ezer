@@ -20,6 +20,8 @@ class PersonGuardTest {
         override fun question(said: String, similar: Boolean, text: String) = "Which $said? $text"
         override fun option(person: Person) = listOfNotNull(person.name, person.numbers.firstOrNull()).joinToString(" · ")
         override val nobody = "None of these"
+        var later: MutableList<OpenPerson>? = null
+        override fun leavesOpen(open: OpenPerson) = later?.add(open) == true
         override fun alwaysSend(people: List<Person>) = Triple("Always?", "Yes", "No")
     }
 
@@ -42,6 +44,13 @@ class PersonGuardTest {
         assertEquals(PersonVerdict.Go(), g.check(chat("Pari -"), "hello", true))
         assertEquals("Not asked again", PersonVerdict.Elsewhere("pari", dash), g.check(chat("Pari"), "hello", true))
         assertEquals(1, questions.size)
+    }
+
+    @Test fun aPlanAtNightLeavesTheQuestionOpenAndAsksNobody() = runTest {
+        val phone = Phone(listOf(pari, dash)).apply { later = mutableListOf() }
+        assertEquals(PersonVerdict.Unknown("pari", listOf(pari, dash), null, asksLater = true), guard(phone, "say hello to pari").check(chat("Pari"), "hello", false))
+        assertEquals(listOf(OpenPerson("pari", "com.chat", "hello", listOf(pari, dash))), phone.later)
+        assertEquals(0, questions.size)
     }
 
     @Test fun theOpenChatChosenIsAlsoTheYes() = runTest {

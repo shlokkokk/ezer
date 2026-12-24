@@ -159,4 +159,10 @@ object RightPerson {
 
     private val WORD = Regex("[\\p{L}\\p{M}\\p{N}]+")
     private val NUMBER = Regex("\\+?\\d[\\d\\s().-]{5,}\\d")
+
+    /** An answer in the user's own words counts when it can only be one of them. "1" is the first line, as in a chat channel. */
+    fun picked(answer: String, people: List<Person>): Person? {
+        answer.trim().toIntOrNull()?.takeIf { it in 1..people.size }?.let { return people[it - 1] }
+        return people.singleOrNull { shown(it.name).equals(shown(answer), ignoreCase = true) } ?: people.singleOrNull { isNumber(answer) && it.has(answer) }
+    }
 }

@@ -2,6 +2,7 @@ package com.shlok.ezer.task
 
 import android.content.Context
 import com.shlok.ezer.core.person.Chosen
+import com.shlok.ezer.core.person.OpenPerson
 import com.shlok.ezer.core.person.PeoplePort
 import com.shlok.ezer.core.person.Person
 import com.shlok.ezer.settings.ChosenPeople
@@ -10,7 +11,10 @@ import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.taskEngine
 
 /** The contacts of this phone. Nothing of it leaves the phone unless two people fit and the user is asked which one. */
-internal class AndroidPeople(private val context: Context, private val chosen: ChosenPeople = ChosenPeople.get(context)) : PeoplePort {
+internal class AndroidPeople(private val context: Context, private val chosen: ChosenPeople = ChosenPeople.get(context),
+    private val leave: ((OpenPerson) -> Unit)? = null) : PeoplePort {
+    override fun leavesOpen(open: OpenPerson): Boolean = leave?.invoke(open) != null
+
     override suspend fun contacts(): List<Person> = PhoneContacts(context).all()
 
     override fun remembered(said: String, app: String): Chosen? = chosen.find(said, app)
@@ -21,9 +25,13 @@ internal class AndroidPeople(private val context: Context, private val chosen: C
         return if (text.isBlank()) which else which + "\n\n" + S.taskEngine.personText(text = text)
     }
 
-    override fun option(person: Person): String = listOfNotNull(person.name, person.numbers.firstOrNull()?.takeIf { it != person.name }).joinToString(" · ")
+    override fun option(person: Person): String = line(person)
     override fun alwaysSend(people: List<Person>) =
         Triple(S.taskEngine.personAlways(names = people.joinToString(", ") { it.name }), S.taskEngine.personAlwaysYes, S.taskEngine.personAlwaysNo)
 
     override val nobody: String get() = S.taskEngine.personNobody
+
+    companion object {
+        fun line(person: Person): String = listOfNotNull(person.name, person.numbers.firstOrNull()?.takeIf { it != person.name }).joinToString(" · ")
+    }
 }
