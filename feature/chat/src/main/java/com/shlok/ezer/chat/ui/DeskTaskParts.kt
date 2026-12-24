@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.components.FloatingSurface
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -18,29 +19,21 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
@@ -52,8 +45,6 @@ import androidx.compose.ui.unit.sp
 import com.shlok.ezer.core.frontdesk.DeskStep
 import com.shlok.ezer.core.frontdesk.DeskTaskPhase
 import com.shlok.ezer.core.frontdesk.DeskTaskView
-import com.shlok.ezer.ui.components.GlassBackdrop
-import com.shlok.ezer.ui.components.GlassSurface
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -73,7 +64,7 @@ internal fun trayOrder(tasks: List<DeskTaskView>): List<DeskTaskView> =
     )
 
 @Composable
-internal fun DeskPill(hidden: List<DeskTaskView>, reduceMotion: Boolean, backdrop: GlassBackdrop?, onOpen: (String) -> Unit) {
+internal fun DeskPill(hidden: List<DeskTaskView>, reduceMotion: Boolean, onOpen: (String) -> Unit) {
     val active = trayOrder(hidden)
     if (active.isEmpty()) return
     val c = EzerTheme.colors
@@ -81,7 +72,7 @@ internal fun DeskPill(hidden: List<DeskTaskView>, reduceMotion: Boolean, backdro
     val waiting = active.count { it.state == DeskTaskPhase.NeedsYou }
     val now = rememberNow(head.startedAt != null)
     Box(Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.Center) {
-        GlassSurface(Modifier.testTag("desk-pill"), backdrop, EzerShapes.Pill) {
+        FloatingSurface(Modifier.testTag("desk-pill")) {
             Row(
                 Modifier.clip(EzerShapes.Pill).clickable(role = Role.Button) { onOpen(head.taskId) }
                     .height(38.dp).padding(start = 14.dp, end = 10.dp),

@@ -4,7 +4,6 @@ import androidx.compose.foundation.clickable
 import com.shlok.ezer.ui.components.EzerSheet
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -31,11 +30,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.core.frontdesk.DeskTaskView
-import com.shlok.ezer.ui.components.GlassBackdrop
-import com.shlok.ezer.ui.components.GlassSurface
 import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.theme.EzerIcons
-import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
@@ -45,28 +41,15 @@ import com.shlok.ezer.strings.chat
 
 @Composable
 internal fun ChatMoreMenu(
-    backdrop: GlassBackdrop?,
     onRecords: () -> Unit,
     onTasks: () -> Unit,
     onCallSettings: () -> Unit,
     onExport: (() -> Unit)? = null,
-    
-    bare: Boolean = false,
 ) {
-    val c = EzerTheme.colors
     var open by remember { mutableStateOf(false) }
     val label = S.design.more
     Box {
-        if (bare) {
-            TopBarIcon(EzerIcons.More, label, "chat-more") { open = true }
-        } else GlassSurface(modifier = Modifier.size(EzerSize.IconButton), backdrop = backdrop, shape = CircleShape) {
-            Box(
-                Modifier.fillMaxSize().clip(CircleShape).clickable(onClickLabel = label) { open = true }.testTag("chat-more"),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(EzerIcons.More, label, Modifier.size(EzerSize.Icon), tint = c.ink)
-            }
-        }
+        TopBarIcon(EzerIcons.More, label, "chat-more") { open = true }
         DropdownMenu(open, { open = false }, shape = TopBarShape) {
             MenuRow(S.chat.voicecallRecords, EzerIcons.Clock, "chat-menu-records") { open = false; onRecords() }
             MenuRow(S.chat.menuTasks, EzerIcons.ListChecks, "chat-menu-tasks") { open = false; onTasks() }
@@ -88,15 +71,15 @@ internal fun TopBarIcon(
 ) {
     val c = EzerTheme.colors
     Box(
-        Modifier.size(width = 44.dp, height = EzerSize.IconButton + 4.dp).clip(TopBarShape)
+        Modifier.size(EzerSize.Touch).clip(CircleShape)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = label, onClick = onClick)
             .testTag(tag),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, label, Modifier.size(EzerSize.Icon), tint = c.ink)
+        Icon(icon, label, Modifier.size(24.dp), tint = c.ink)
         if (badge) {
             Box(
-                Modifier.align(Alignment.TopEnd).padding(top = 9.dp, end = 9.dp).size(8.dp)
+                Modifier.align(Alignment.TopEnd).padding(top = 11.dp, end = 10.dp).size(8.dp)
                     .background(c.bg, CircleShape).padding(1.dp).background(c.accent, CircleShape),
             )
         }

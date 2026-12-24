@@ -1,8 +1,5 @@
 package com.shlok.ezer.chat.ui
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.runtime.remember
-import dev.chrisbanes.haze.HazeState
 import com.shlok.ezer.ui.components.DirectionalIcon
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.geometry.Offset
@@ -238,41 +235,25 @@ internal fun UpdateButton(onClick: () -> Unit) {
 }
 
 @Composable
-internal fun SettingsButton(haze: HazeState, dot: Boolean, onClick: () -> Unit) {
-    val c = EzerTheme.colors
-    val label = S.design.settingsTitle
-    val source = remember { MutableInteractionSource() }
-    Box(contentAlignment = Alignment.Center) {
-        Box(
-            Modifier.size(DrawerBottomHeight).glass(haze, CircleShape, source)
-                .clickable(source, indication = null, role = Role.Button, onClickLabel = label, onClick = onClick)
-                .testTag("drawer-settings"),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(EzerIcons.Gear, label, Modifier.size(20.dp), tint = c.ink)
-        }
-        if (dot) {
-            Box(
-                Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp).size(12.dp)
-                    .background(c.bg, CircleShape).padding(2.dp)
-                    .background(c.bad, CircleShape).testTag("drawer-settings-dot"),
-            )
-        }
-    }
-}
+internal fun SettingsButton(dot: Boolean, onClick: () -> Unit) =
+    DrawerButton(EzerIcons.Gear, S.design.settingsTitle, "drawer-settings", onClick, if (dot) "drawer-settings-dot" else null)
 
 @Composable
-internal fun NewChatButton(haze: HazeState, onClick: () -> Unit) {
+internal fun NewChatButton(onClick: () -> Unit) = DrawerButton(EzerIcons.New, S.design.chatNew, "drawer-new", onClick)
+
+/** [dotTag] shows a red dot: something behind this button needs attention. */
+@Composable
+private fun DrawerButton(icon: ImageVector, label: String, tag: String, onClick: () -> Unit, dotTag: String? = null) {
     val c = EzerTheme.colors
-    val label = S.design.chatNew
-    val source = remember { MutableInteractionSource() }
     Box(
-        Modifier.size(DrawerBottomHeight).glass(haze, CircleShape, source)
-            .clickable(source, indication = null, role = Role.Button, onClickLabel = label, onClick = onClick)
-            .testTag("drawer-new"),
+        Modifier.size(EzerSize.Touch).clip(CircleShape).clickable(role = Role.Button, onClickLabel = label, onClick = onClick).testTag(tag),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(EzerIcons.New, label, Modifier.size(20.dp), tint = c.ink)
+        Icon(icon, label, Modifier.size(24.dp), tint = c.ink)
+        if (dotTag != null) Box(
+            Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp).size(12.dp)
+                .background(c.bg, CircleShape).padding(2.dp).background(c.bad, CircleShape).testTag(dotTag),
+        )
     }
 }
 

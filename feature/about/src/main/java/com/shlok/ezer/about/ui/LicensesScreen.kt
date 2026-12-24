@@ -70,7 +70,6 @@ object Licenses {
         Entry("ZXing", "Apache-2.0", S.about.licensesNoteZxing(version = "3.5.3", link = "https://github.com/zxing/zxing")),
         Entry("commonmark-java", "BSD-2-Clause", S.about.licensesNoteCommonmark(version = "0.30.1", copyright = "Copyright (c) 2015, Atlassian Pty Ltd. https://github.com/commonmark/commonmark-java")),
         Entry("jsoup", "MIT", S.about.licensesNoteJsoup(version = "1.18.3", copyright = "Copyright (c) 2009-2025 Jonathan Hedley. https://jsoup.org/")),
-        Entry("Haze", "Apache-2.0", S.about.licensesNoteHaze(version = "1.2.2", link = "https://github.com/chrisbanes/haze")),
         Entry("xterm.js", "MIT", S.about.licensesNoteXterm(version = "5.5.0", addon = "@xterm/addon-fit 0.10.0", link = "https://github.com/xtermjs/xterm.js")),
         Entry("Shizuku API", "Apache-2.0", S.about.licensesNoteShizuku(version = "13.1.5", link = "https://github.com/RikkaApps/Shizuku-API")),
         Entry("Dagger / Hilt", "Apache-2.0", S.about.licensesNoteVersion(version = "2.61", link = "https://dagger.dev/hilt/")),

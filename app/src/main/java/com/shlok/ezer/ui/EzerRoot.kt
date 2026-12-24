@@ -94,8 +94,6 @@ import com.shlok.ezer.task.ui.TaskReportScreen
 import com.shlok.ezer.task.ui.TaskReportViewModel
 import com.shlok.ezer.teach.ui.TeachScreen
 import com.shlok.ezer.ui.components.SubPage
-import com.shlok.ezer.ui.components.glassSource
-import com.shlok.ezer.ui.components.rememberGlassBackdrop
 import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.voice.ui.RealtimeVoiceScreen
@@ -382,8 +380,7 @@ internal fun EzerRoot(
             }
             Box(Modifier.fillMaxSize()) {
                     val readyRelease = readyUpdate?.takeIf { autoUpdate && it.apkUrl == updateState.update?.apkUrl }
-                    val updateBackdrop = if (readyRelease != null) rememberGlassBackdrop() else null
-                    Box(Modifier.fillMaxSize().glassSource(updateBackdrop)) {
+                    Box(Modifier.fillMaxSize()) {
                         ChatScreen(
                             vm = app.chat,
                             check = check,
@@ -435,7 +432,6 @@ internal fun EzerRoot(
                             },
                             onTimeout = { app.automaticUpdates.dismiss(release) },
                             onDisable = { app.automaticUpdates.setEnabled(false) },
-                            backdrop = updateBackdrop,
                             modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 54.dp),
                         )
                     }

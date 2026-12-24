@@ -1,5 +1,6 @@
 package com.shlok.ezer.voice.ui
 
+import com.shlok.ezer.ui.components.FieldBar
 import android.Manifest
 import com.shlok.ezer.ui.components.EzerSheet
 import android.content.Intent
@@ -82,13 +83,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import com.shlok.ezer.ui.components.appDetailsIntent
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
-import com.shlok.ezer.ui.components.GlassBackdrop
-import com.shlok.ezer.ui.components.GlassBar
 import com.shlok.ezer.ui.components.GlassBlurSupported
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.floatShadow
@@ -491,7 +489,7 @@ fun VoiceWave(level: Float, flat: Boolean, reduceMotion: Boolean, color: Color) 
 private const val WAVE_BARS = 14
 
 @Composable
-fun VoiceFloat(vh: VoiceHold, state: HoldToTalk.State, title: String, backdrop: GlassBackdrop?, reduceMotion: Boolean) {
+fun VoiceFloat(vh: VoiceHold, state: HoldToTalk.State, title: String, reduceMotion: Boolean) {
     val gap = with(LocalDensity.current) { 12.dp.roundToPx() }
     val listening = state as? HoldToTalk.State.Listening
     val last = remember { arrayOfNulls<HoldToTalk.State.Listening>(1) }
@@ -513,7 +511,7 @@ fun VoiceFloat(vh: VoiceHold, state: HoldToTalk.State, title: String, backdrop: 
                     fadeIn(tween(200)) + slideInVertically(tween(200)) { it / 12 } + scaleIn(tween(200), initialScale = 0.98f),
                 exit = fadeOut(tween(if (reduceMotion) 0 else 150)),
             ) {
-                last[0]?.let { ListenCard(it, title, vh.engine, backdrop) { at -> vh.cardAt = at } }
+                last[0]?.let { ListenCard(it, title, vh.engine) { at -> vh.cardAt = at } }
             }
             val toast = vh.toast
             if (toast != null && listening == null) VoiceToast(toast)
@@ -539,14 +537,14 @@ private fun CancelHint(armed: Boolean, modifier: Modifier = Modifier) {
 
 @Composable
 private fun ListenCard(
-    s: HoldToTalk.State.Listening, title: String, engine: String, backdrop: GlassBackdrop?, onPlaced: (Rect) -> Unit,
+    s: HoldToTalk.State.Listening, title: String, engine: String, onPlaced: (Rect) -> Unit,
 ) {
     val c = EzerTheme.colors
     val shape = RoundedCornerShape(EzerRadius.Bubble)
-    GlassBar(
+    FieldBar(
         Modifier.fillMaxWidth().testTag("voice-listen").onGloballyPositioned { onPlaced(it.boundsInRoot()) }
             .then(if (s.cancelArmed || s.sendArmed) Modifier.border(1.5.dp, aimTone(s, c.accent), shape) else Modifier),
-        backdrop, shape,
+        shape,
     ) {
         Column(Modifier.weight(1f).padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
