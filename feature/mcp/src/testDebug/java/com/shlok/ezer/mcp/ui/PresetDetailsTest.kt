@@ -1,8 +1,10 @@
 package com.shlok.ezer.mcp.ui
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.shlok.ezer.core.cap.mcp.McpCatalogParser
+import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.gallery.checkForEveryone
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -28,7 +30,10 @@ class PresetDetailsTest {
     @Test fun theDetailsAreReadableForEveryone() {
         val remote = presets.first { it.transport != "stdio" }
         val local = presets.first { it.transport == "stdio" }
-        compose.checkForEveryone(mapOf<String, @Composable () -> Unit>("remote" to { PresetDetails(remote, "Sign in with your account") }, "local" to { PresetDetails(local, "") }),
+        compose.checkForEveryone(mapOf<String, @Composable () -> Unit>("remote" to { Page { PresetDetails(remote, "Sign in with your account") } }, "local" to { Page { PresetDetails(local, "") } }),
             remote.endpoint, local.command.joinToString(" "), "Sign in with your account")
     }
+
+    /** On the page the details stand above the button. */
+    @Composable private fun Page(details: @Composable () -> Unit) = Column { details(); EzerButton("Connect", {}) }
 }
