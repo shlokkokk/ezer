@@ -1,4 +1,4 @@
-package com.shlok.ezer.ui
+package com.shlok.ezer.ui.components
 
 import androidx.compose.runtime.saveable.SaverScope
 import org.junit.Assert.assertEquals
