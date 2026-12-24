@@ -46,9 +46,12 @@ internal fun ProviderStore.prune() {
 }
 
 internal fun ProviderStore.load() = com.shlok.ezer.diag.traceSection("Ezer:ProviderStore.load") {
-    if (configFile.isFile) runCatching {
-        val root = json.parseToJsonElement(configFile.readText()).jsonObject
-        _providers.value = root["services"]?.jsonArray?.mapNotNull { runCatching { providerOf(it.jsonObject) }.getOrNull() }.orEmpty()
+    // Keys belong to the providers in this file. Without a complete list of them, no key may be thrown away.
+    var complete = true
+    configRoot { complete = false }?.let { root ->
+        _providers.value = root["services"]?.jsonArray?.mapNotNull {
+            runCatching { providerOf(it.jsonObject) }.onFailure { complete = false }.getOrNull()
+        }.orEmpty()
         _configs.value = root["providers"]?.jsonArray?.mapNotNull { runCatching { configOf(it.jsonObject) }.getOrNull() }.orEmpty()
         _groups.value = root["groups"]?.jsonArray?.mapNotNull { runCatching { groupOf(it.jsonObject) }.getOrNull() }.orEmpty()
         val uses = root["uses"]?.jsonObject
@@ -60,7 +63,7 @@ internal fun ProviderStore.load() = com.shlok.ezer.diag.traceSection("Ezer:Provi
             providerKey(pid)?.let { rawKey -> KeyPoolManager.shared.register(pid, rawKey) }
         }
     }
-    migrate()
+    migrate(dropKeys = complete)
     repairStaleContextDefaults()
     val validConfigIds = _configs.value.map { it.id }.toSet()
     _groups.value = _groups.value
@@ -74,6 +77,19 @@ internal fun ProviderStore.load() = com.shlok.ezer.diag.traceSection("Ezer:Provi
     if (configFile.isFile) {
         val text = configJson()
         if (runCatching { configFile.readText() }.getOrNull() != text) writeAtomically(configFile, text)
+        if (complete && runCatching { goodConfigFile.readText() }.getOrNull() != text) runCatching { writeAtomically(goodConfigFile, text) }
+    }
+}
+
+/** The saved settings, or the copy of the last start that could read them. A file that cannot be read is set aside, never overwritten. */
+private fun ProviderStore.configRoot(damaged: () -> Unit): JsonObject? {
+    if (!configFile.isFile) return null
+    fun read(file: File) = json.parseToJsonElement(file.readText()).jsonObject
+    return runCatching { read(configFile) }.getOrElse { e ->
+        damaged()
+        com.shlok.ezer.diag.EzerLog.e("EzerProviders", "providers.json cannot be read", e)
+        runCatching { AtomicFiles.quarantine(configFile, AtomicFiles.Quarantine.CopyCorrupt) }
+        if (goodConfigFile.isFile) runCatching { read(goodConfigFile) }.getOrNull() else null
     }
 }
 
@@ -89,7 +105,7 @@ internal fun ProviderStore.migrateRoles(old: JsonObject?): RoleChoices {
     )
 }
 
-internal fun ProviderStore.migrate() {
+internal fun ProviderStore.migrate(dropKeys: Boolean = true) {
     val known = _providers.value.map { it.id }.toSet()
     val orphans = _configs.value.filter { it.providerId !in known }
     if (orphans.isNotEmpty()) {
@@ -107,7 +123,7 @@ internal fun ProviderStore.migrate() {
         writeConfig()
     }
     val ids = _providers.value.map { it.id }.toSet()
-    if (keys.keys.any { it !in ids }) {
+    if (dropKeys && keys.keys.any { it !in ids }) {
         keys = keys.filterKeys { it in ids }
         writeAtomically(keyFile, keysJson())
     }
@@ -400,7 +416,8 @@ internal fun ProviderStore.configJson(
 internal fun ProviderStore.keysJson() = buildJsonObject { keys.forEach { (id, v) -> put(id, v) } }.toString()
 
 internal fun ProviderStore.writeAtomically(f: File, text: String) {
-    AtomicFiles.write(f, text, durable = false)
+    // On the disk before it takes the old file's place: a phone that loses power must not come back with an empty one.
+    AtomicFiles.write(f, text, durable = true)
 }
 
 internal fun ProviderStore.encode(b: ByteArray) = Base64.getEncoder().encodeToString(b)

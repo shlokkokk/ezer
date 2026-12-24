@@ -74,6 +74,47 @@ class ProviderStoreTest {
 
     private val none = Capabilities(toolCalls = false, vision = false, contextTokens = 64_000, reasoning = false)
 
+    private fun twoProviders(): Pair<String, String> = store().run {
+        val a = connect("DeepSeek", ProviderConfig.Kind.OpenAiCompat, "https://api.deepseek.com", "key-a", emptyList())
+        val b = connect("Other", ProviderConfig.Kind.OpenAiCompat, "https://other.test/v1", "key-b", emptyList())
+        a.id to b.id
+    }
+
+    @Test fun aDamagedSettingsFileCostsNoKeyAndTheLastGoodOneIsUsed() {
+        val (a, b) = twoProviders()
+        store()
+        listOf("", "{\"services\":[{", "[]").forEach { damaged ->
+            val file = File(tmp.root, "providers.json").apply { writeText(damaged) }
+            repeat(2) {
+                val s = store()
+                assertEquals(damaged, listOf(a, b), s.providers.value.map { it.id })
+                assertEquals("key-a", s.providerKey(a))
+                assertEquals("key-b", s.providerKey(b))
+            }
+            assertTrue(tmp.root.listFiles()!!.any { it.name.startsWith("providers.json.corrupt-") && it.readText() == damaged })
+            assertTrue(file.readText().contains(a))
+        }
+    }
+
+    @Test fun oneUnreadableProviderKeepsItsKeyAndTheOthersWork() {
+        val (a, b) = twoProviders()
+        val file = File(tmp.root, "providers.json")
+        val kind = "\"kind\":\"OpenAiCompat\""
+        assertTrue(file.readText(), kind in file.readText())
+        file.writeText(file.readText().replaceFirst(kind, "\"kind\":\"FromTheFuture\""))
+        val s = store()
+        assertEquals(listOf(b), s.providers.value.map { it.id })
+        assertTrue(File(tmp.root, "provider-keys.json").readText().contains(a))
+    }
+
+    @Test fun withNoGoodCopyTheKeysStillStay() {
+        val (a, _) = twoProviders()
+        File(tmp.root, "providers.json.good").delete()
+        File(tmp.root, "providers.json").writeText("")
+        assertEquals(emptyList<Provider>(), store().providers.value)
+        assertTrue(File(tmp.root, "provider-keys.json").readText().contains(a))
+    }
+
     @Test fun nicknameSurvivesReloadAndIsNotPartOfProviderIdentity() {
         val s = store()
         val base = "https://api.deepseek.com"

@@ -66,6 +66,7 @@ class ProviderStore(
     
     internal val accountTokens = mutableMapOf<String, AccountTokens>()
     internal val configFile = File(dir, CONFIG_FILE)
+    internal val goodConfigFile = File(dir, "$CONFIG_FILE.good")
     internal val keyFile = File(dir, KEY_FILE)
     internal val chatGptHostFile = File(dir, CHATGPT_HOST_FILE)
     internal val json = Json { ignoreUnknownKeys = true }
