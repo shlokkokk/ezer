@@ -6,7 +6,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.shlok.ezer.core.agent.SpeedFlags
 import com.shlok.ezer.ui.components.focusHighlightTarget
-import androidx.activity.compose.BackHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
@@ -29,7 +28,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.activity.compose.BackHandler
 import androidx.compose.ui.platform.testTag
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.cap.sandbox.SandboxState
@@ -51,6 +49,7 @@ import com.shlok.ezer.settings.WebSearchSettings
 import com.shlok.ezer.settings.configFor
 import com.shlok.ezer.settings.setVisionGroundingVerified
 import com.shlok.ezer.ui.components.NavSlide
+import com.shlok.ezer.ui.components.PageBack
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.FocusTargetHost
@@ -211,8 +210,6 @@ fun SettingsScreen(
         trail.back()?.let { trail = it } ?: onBack()
     }
 
-    if (page != SettingsPage.Home) BackHandler { back() }
-
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val searchAvailable = buildSet {
         if (status.sdkInt >= Prerequisites.MIN_SDK) add(SettingsRequirement.Recovery)
@@ -249,13 +246,15 @@ fun SettingsScreen(
         }
     }
 
-    val visiblePage = when {
+    fun visible(page: SettingsPage) = when {
         !showDeveloper && (page == SettingsPage.Developer || page == SettingsPage.RunStats || page == SettingsPage.ProactiveDiag) -> SettingsPage.Home
         page == SettingsPage.Root && !rootState.suPresent -> SettingsPage.App
         else -> page
     }
+    // The first page of the trail leaves settings, which the shell shows.
+    val before = trail.back()?.let { PageBack(ShownPage(visible(it.page), it.pages.size), back) }
     CompositionLocalProvider(LocalFocusTarget provides focusHost) {
-    NavSlide(ShownPage(visiblePage, trail.pages.size), depth = { it.depth }) { shown ->
+    NavSlide(ShownPage(visible(page), trail.pages.size), depth = { it.depth }, back = before) { shown ->
     when (shown.page) {
         SettingsPage.Home -> SettingsContent(
             status = status, androidRelease = androidRelease,
