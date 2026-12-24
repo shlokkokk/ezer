@@ -1,0 +1,27 @@
+name: Passed before
+description: Tells whether this job already passed on exactly these files, in an earlier run of the same pull request.
+# After another pull request is merged, a branch has to take main in. When it had the same changes already, no file changes,
+# and running everything again would test the same files a second time. Runs on main never skip.
+inputs:
+  job:
+    description: Name of the job.
+    required: true
+outputs:
+  hit:
+    description: "'true' when the job can be skipped."
+    value: ${{ steps.look.outputs.cache-hit }}
+runs:
+  using: composite
+  steps:
+    # The tree is the hash of every file in the checkout, this workflow included.
+    - shell: bash
+      run: |
+        echo "PASSED_KEY=passed.${{ inputs.job }}.$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_ENV"
+        echo passed > "$RUNNER_TEMP/passed"
+    - id: look
+      if: github.event_name == 'pull_request'
+      uses: actions/cache/restore@v6
+      with:
+        path: ${{ runner.temp }}/passed
+        key: ${{ env.PASSED_KEY }}
+        lookup-only: true

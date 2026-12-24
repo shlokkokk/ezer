@@ -5,6 +5,7 @@ inputs:
   job:
     description: Name of the job. Each job builds different things and keeps its own entries.
     required: true
+# A dot ends the name of the job: with a dash, "app" also finds what "app-lint" saved.
 runs:
   using: composite
   steps:
@@ -13,12 +14,12 @@ runs:
         path: |
           ~/.gradle/wrapper
           ~/.gradle/caches/modules-2
-        key: gradle-downloads-${{ inputs.job }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
-        restore-keys: gradle-downloads-${{ inputs.job }}-
+        key: gradle-downloads.${{ inputs.job }}.${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
+        restore-keys: gradle-downloads.${{ inputs.job }}.
     # Pull requests only: a run on main builds everything itself, so a wrong entry cannot live on.
     - if: github.event_name == 'pull_request'
       uses: actions/cache/restore@v6
       with:
         path: ~/.gradle/caches/build-cache-1
-        key: gradle-outputs-${{ inputs.job }}-${{ github.sha }}
-        restore-keys: gradle-outputs-${{ inputs.job }}-
+        key: gradle-outputs.${{ inputs.job }}.${{ github.sha }}
+        restore-keys: gradle-outputs.${{ inputs.job }}.

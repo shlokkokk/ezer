@@ -142,6 +142,7 @@ tasks.test {
     dependsOn(repoTest)
     classpath = sourceSets.main.get().output + classpath
     mustRunAfter(updateReadme)
+    maxParallelForks = 2
     systemProperty("ezer.snapshotDir", file("src/test/resources/loop-snapshots").absolutePath)
     systemProperty("ezer.promptSurfaceDir", file("src/test/resources/prompt-surface").absolutePath)
     val updateSnapshots = project.hasProperty("updateSnapshots")

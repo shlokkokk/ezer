@@ -12,8 +12,8 @@ runs:
         path: |
           ~/.gradle/wrapper
           ~/.gradle/caches/modules-2
-        key: gradle-downloads-${{ inputs.job }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
+        key: gradle-downloads.${{ inputs.job }}.${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
     - uses: actions/cache/save@v6
       with:
         path: ~/.gradle/caches/build-cache-1
-        key: gradle-outputs-${{ inputs.job }}-${{ github.sha }}
+        key: gradle-outputs.${{ inputs.job }}.${{ github.sha }}
