@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Slider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -86,9 +86,9 @@ fun CapsuleScreen(
 ) {
     val context = LocalContext.current
     val flags = remember { CapsulePrefs.get(context) }
-    val hideAtEdge by remember(flags) { flags.capsuleHideAtEdgeChanges() }.collectAsState(flags.capsuleHideAtEdge())
-    val hideFullscreen by remember(flags) { flags.capsuleHideFullscreenChanges() }.collectAsState(flags.capsuleHideFullscreen())
-    val style by remember(flags) { flags.capsuleStyleChanges() }.collectAsState(flags.capsuleStyle())
+    val hideAtEdge by remember(flags) { flags.capsuleHideAtEdgeChanges() }.collectAsStateWithLifecycle(flags.capsuleHideAtEdge())
+    val hideFullscreen by remember(flags) { flags.capsuleHideFullscreenChanges() }.collectAsStateWithLifecycle(flags.capsuleHideFullscreen())
+    val style by remember(flags) { flags.capsuleStyleChanges() }.collectAsStateWithLifecycle(flags.capsuleStyle())
     var quickSettings by remember { mutableStateOf(CapsuleTileService.isAvailable(context)) }
     fun setQuickSettings(on: Boolean) {
         CapsuleTileService.setAvailable(context, on)

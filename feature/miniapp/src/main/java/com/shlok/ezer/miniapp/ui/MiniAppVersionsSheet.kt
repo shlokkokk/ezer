@@ -1,7 +1,6 @@
 package com.shlok.ezer.miniapp.ui
 
 import com.shlok.ezer.diag.EzerLog
-import android.widget.Toast
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -28,6 +27,7 @@ import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.EzerDialog
 import com.shlok.ezer.ui.components.RowValue
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -70,10 +70,10 @@ fun MiniAppVersionsSheet(appId: String, onDismiss: () -> Unit) {
             }
             busy = false
             when (result) {
-                RollbackResult.Done -> Toast.makeText(context, resources.getString(R.string.miniapp_version_done, version), Toast.LENGTH_SHORT).show()
+                RollbackResult.Done -> context.showNotice(resources.getString(R.string.miniapp_version_done, version))
                 is RollbackResult.NeedsSnapshot -> ask = SnapshotAsk(version, result.atMs, result.newerRows)
-                RollbackResult.NoSnapshot -> Toast.makeText(context, R.string.miniapp_version_no_snapshot, Toast.LENGTH_LONG).show()
-                null -> Toast.makeText(context, R.string.miniapp_version_failed, Toast.LENGTH_SHORT).show()
+                RollbackResult.NoSnapshot -> context.showNotice(R.string.miniapp_version_no_snapshot, long = true)
+                null -> context.showNotice(R.string.miniapp_version_failed)
             }
             reload++
         }

@@ -11,7 +11,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -76,8 +76,8 @@ internal fun CallVoiceScreen(runtime: CallRuntime, onBack: () -> Unit, onOpenSer
     val context = LocalContext.current
     val voiceModels = remember { VoiceModelEnvironment.get(context) }
     val viewModel = rememberVoiceCatalogViewModel(voiceModels)
-    val snapshot by runtime.realtimeCatalog.collectAsState()
-    val providers by remember { ProviderStore.get(context) }.providers.collectAsState()
+    val snapshot by runtime.realtimeCatalog.collectAsStateWithLifecycle()
+    val providers by remember { ProviderStore.get(context) }.providers.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val failureText = stringResource(R.string.calls_action_failed)
     val sample = stringResource(VoiceR.string.voice_try_sample)
@@ -244,7 +244,7 @@ private fun RealtimeForCalls(
 /** One-line summary for the call settings row: how phone calls listen and speak. */
 @Composable
 internal fun callVoiceSummary(runtime: CallRuntime): String {
-    val snapshot by runtime.realtimeCatalog.collectAsState()
+    val snapshot by runtime.realtimeCatalog.collectAsStateWithLifecycle()
     val s = snapshot.selections
     val follows = s.callEngine == null && s.callStt == null && s.callTts == null && s.callRealtime == null
     if (follows) return stringResource(R.string.calls_voice_follow_settings) + " · " + followLine(snapshot)

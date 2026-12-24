@@ -1,12 +1,12 @@
 package com.shlok.ezer.chat.ui
 
 import android.graphics.Bitmap
-import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.unit.IntSize
 import com.shlok.ezer.ui.components.BarIconButton
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -65,9 +65,9 @@ internal fun InteractiveOperationScreen(run: ScreenControl, frame: Bitmap?, mode
         busy = true
         scope.launch {
             try {
-                if (!action()) Toast.makeText(context, R.string.screen_control_failed, Toast.LENGTH_SHORT).show()
+                if (!action()) context.showNotice(R.string.screen_control_failed)
             } catch (e: CancellationException) { throw e }
-            catch (_: Exception) { Toast.makeText(context, R.string.screen_control_failed, Toast.LENGTH_SHORT).show() }
+            catch (_: Exception) { context.showNotice(R.string.screen_control_failed) }
             finally { busy = false }
         }
     }

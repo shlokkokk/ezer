@@ -20,7 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -57,7 +57,7 @@ internal fun sceneLabel(scene: PhoneCallScene?): String =
 
 @Composable
 internal fun CallTemplatePickerRow(store: CallTemplateStore, draft: CallTaskDraft, enabled: Boolean, onManage: () -> Unit) {
-    val templates by store.items.collectAsState()
+    val templates by store.items.collectAsStateWithLifecycle()
     var picking by remember { mutableStateOf(false) }
     var replacing by remember { mutableStateOf<CallTemplate?>(null) }
     LaunchedEffect(store) { withContext(Dispatchers.IO) { store.load() } }
@@ -131,8 +131,8 @@ private fun TemplateReplaceDialog(t: CallTemplate, draft: CallTaskDraft, onConfi
 
 @Composable
 internal fun CallTemplatesScreen(store: CallTemplateStore, onBack: () -> Unit) {
-    val templates by store.items.collectAsState()
-    val loadFailed by store.loadFailed.collectAsState()
+    val templates by store.items.collectAsStateWithLifecycle()
+    val loadFailed by store.loadFailed.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var draft by remember { mutableStateOf<CallTemplate?>(null) }
     var saving by remember { mutableStateOf(false) }

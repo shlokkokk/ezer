@@ -14,7 +14,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -72,10 +72,10 @@ fun VoicePacksScreen(onBack: () -> Unit) {
 fun VoicePacksSection(viewModel: VoicePacksViewModel) {
     if (!viewModel.visible) return
     val context = LocalContext.current
-    val cards by viewModel.cards.collectAsState()
-    val prompt by viewModel.prompt.collectAsState()
-    val notice by viewModel.notice.collectAsState()
-    val mirrorEnabled by viewModel.mirrorEnabled.collectAsState()
+    val cards by viewModel.cards.collectAsStateWithLifecycle()
+    val prompt by viewModel.prompt.collectAsStateWithLifecycle()
+    val notice by viewModel.notice.collectAsStateWithLifecycle()
+    val mirrorEnabled by viewModel.mirrorEnabled.collectAsStateWithLifecycle()
     var deleting by remember { mutableStateOf<VoicePackEntry?>(null) }
     LifecycleResumeEffect(viewModel) {
         viewModel.refresh()

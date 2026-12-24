@@ -1,6 +1,6 @@
 package com.shlok.ezer.voice.ui
 
-import android.widget.Toast
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.voice.ondevice.OnDeviceCatalog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +22,7 @@ import com.shlok.ezer.voice.model.VoiceModelOrigin
 import com.shlok.ezer.voice.model.VoiceModelRefresher
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -101,8 +101,8 @@ fun VoiceServicesScreen(store: ProviderStore, onBack: () -> Unit, onOpenCustom: 
     val context = LocalContext.current
     val voiceModels = remember { VoiceModelEnvironment.get(context) }
     val viewModel = rememberVoiceCatalogViewModel(voiceModels)
-    val snapshot by voiceModels.catalog.state.collectAsState()
-    val providers by store.providers.collectAsState()
+    val snapshot by voiceModels.catalog.state.collectAsStateWithLifecycle()
+    val providers by store.providers.collectAsStateWithLifecycle()
     var vendorForm by rememberSaveable { mutableStateOf<String?>(null) }
     var detail by rememberSaveable { mutableStateOf<String?>(null) }
     var preset by rememberSaveable { mutableStateOf<PresetKind?>(null) }
@@ -149,7 +149,7 @@ fun VoiceServicesScreen(store: ProviderStore, onBack: () -> Unit, onOpenCustom: 
                         onDelete = {
                             viewModel.deleteService(service.id) { deleted ->
                                 if (deleted) {
-                                    Toast.makeText(context, resources.getString(R.string.voice_service_deleted, service.name), Toast.LENGTH_SHORT).show()
+                                    context.showNotice(resources.getString(R.string.voice_service_deleted, service.name))
                                     back()
                                 }
                             }
@@ -473,7 +473,7 @@ private fun regionLabel(choice: String): String = when (choice) {
 private fun VendorForm(vendor: VoiceVendor, onBack: () -> Unit, onSave: (VoicePresetPlan) -> Unit) {
     val c = EzerTheme.colors
     val values = rememberSaveable(vendor.id, saver = mapSaver(
-        save = { it.toMap() },
+        save = { typed -> typed.toMap() - vendor.fields.filter { it.secret }.map { it.key }.toSet() },
         restore = { saved -> mutableStateMapOf<String, String>().apply { saved.forEach { (k, v) -> put(k, v as String) } } },
     )) { mutableStateMapOf<String, String>().apply { vendor.fields.forEach { f -> f.choices.firstOrNull()?.let { put(f.key, it) } } } }
     var error by remember { mutableStateOf<String?>(null) }
@@ -520,7 +520,7 @@ private fun VendorForm(vendor: VoiceVendor, onBack: () -> Unit, onSave: (VoicePr
 @Composable
 private fun PresetForm(kind: PresetKind, onBack: () -> Unit, onSave: (VoicePresetPlan) -> Unit) {
     val c = EzerTheme.colors
-    var apiKey by rememberSaveable { mutableStateOf("") }
+    var apiKey by remember { mutableStateOf("") }
     var name by rememberSaveable { mutableStateOf("") }
     var url by rememberSaveable { mutableStateOf("") }
     var sttModel by rememberSaveable { mutableStateOf("") }
@@ -615,8 +615,8 @@ private fun PresetResult(
     voiceModels: VoiceModelEnvironment, onDone: () -> Unit,
 ) {
     val c = EzerTheme.colors
-    val probes by viewModel.probes.collectAsState()
-    val transcripts by viewModel.transcripts.collectAsState()
+    val probes by viewModel.probes.collectAsStateWithLifecycle()
+    val transcripts by viewModel.transcripts.collectAsStateWithLifecycle()
     val voiceSettings = VoiceSettings.get(LocalContext.current)
     val sample = stringResource(R.string.voice_try_sample)
     Page(stringResource(R.string.voice_result_title), onDone) {

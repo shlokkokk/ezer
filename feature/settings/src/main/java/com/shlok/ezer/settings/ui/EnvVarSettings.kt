@@ -13,7 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -99,7 +99,7 @@ private sealed interface EnvVarEditorMode {
 @Composable
 fun EnvVarSettingsScreen(store: EnvVarStore, onBack: () -> Unit) {
     remember(store) { store.all() }
-    val vars by store.changes.collectAsState()
+    val vars by store.changes.collectAsStateWithLifecycle()
     val entries = remember(vars) { sortedEnvVarEntries(vars) }
     var editor by remember { mutableStateOf<EnvVarEditorMode?>(null) }
     var deletingKey by remember { mutableStateOf<String?>(null) }

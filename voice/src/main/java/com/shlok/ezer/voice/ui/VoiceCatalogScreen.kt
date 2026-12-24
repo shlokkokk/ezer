@@ -28,7 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -114,9 +114,9 @@ fun VoiceCatalogScreen(voiceModels: VoiceModelEnvironment, onBack: () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun VoiceCatalogContent(viewModel: VoiceCatalogViewModel, onBack: () -> Unit) {
-    val snapshot by viewModel.snapshot.collectAsState()
-    val probes by viewModel.probes.collectAsState()
-    val transcripts by viewModel.transcripts.collectAsState()
+    val snapshot by viewModel.snapshot.collectAsStateWithLifecycle()
+    val probes by viewModel.probes.collectAsStateWithLifecycle()
+    val transcripts by viewModel.transcripts.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var sheetOpen by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<VoiceModel?>(null) }
@@ -543,7 +543,7 @@ private fun VoiceCatalogSheet(
     editing: VoiceModel?,
     onDismiss: () -> Unit,
 ) {
-    val snapshot by viewModel.snapshot.collectAsState()
+    val snapshot by viewModel.snapshot.collectAsStateWithLifecycle()
     val existingService = editing?.let { model ->
         snapshot.services.firstOrNull { it.id == model.serviceId }
     }

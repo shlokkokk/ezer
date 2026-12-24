@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -165,8 +165,8 @@ fun VoiceOptionList(
     
     badge: (VoiceOption) -> String? = { null },
 ) {
-    val probes by viewModel.probes.collectAsState()
-    val transcripts by viewModel.transcripts.collectAsState()
+    val probes by viewModel.probes.collectAsStateWithLifecycle()
+    val transcripts by viewModel.transcripts.collectAsStateWithLifecycle()
     val c = EzerTheme.colors
     GroupCard {
         extraTop?.invoke()
@@ -382,8 +382,8 @@ fun RealtimeVoiceScreen(store: ProviderStore, onBack: () -> Unit, onOpenCalls: (
     val context = LocalContext.current
     val voiceModels = remember { VoiceModelEnvironment.get(context) }
     val viewModel = rememberVoiceCatalogViewModel(voiceModels)
-    val snapshot by voiceModels.catalog.state.collectAsState()
-    val providers by store.providers.collectAsState()
+    val snapshot by voiceModels.catalog.state.collectAsStateWithLifecycle()
+    val providers by store.providers.collectAsStateWithLifecycle()
     val choices = voiceOptions(VoiceCapability.REALTIME, snapshot, providers)
     val selected = snapshot.selections.realtime
     val selectedModel = snapshot.modelOf(selected)

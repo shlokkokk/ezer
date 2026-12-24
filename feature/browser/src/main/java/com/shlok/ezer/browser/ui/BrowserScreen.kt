@@ -15,7 +15,6 @@ import android.net.Uri
 import android.webkit.MimeTypeMap
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -36,7 +35,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -69,6 +68,7 @@ import com.shlok.ezer.browser.AppLinkAsk
 import com.shlok.ezer.core.cap.web.WebUrlPolicy
 import com.shlok.ezer.core.screen.uistate.PageDialog
 import com.shlok.ezer.ui.components.PageBackground
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerType
 import kotlinx.coroutines.CoroutineScope
 
@@ -103,22 +103,22 @@ fun BrowserScreen(
         locationPermissionId = null
         if (id != null) browser.answerGeolocation(id, granted.values.any { it })
     }
-    val page by browser.page.collectAsState()
-    val dialog by browser.dialog.collectAsState()
-    val notice by browser.notice.collectAsState()
-    val filePick by browser.filePick.collectAsState()
-    val pagePermission by browser.pagePermission.collectAsState()
-    val geoPermission by browser.geoPermission.collectAsState()
-    val appLink by browser.appLink.collectAsState()
-    val registry by browser.sites.entries.collectAsState()
-    val recentPages by browser.recent.entries.collectAsState()
-    val edits by browser.favorites.edits.collectAsState()
-    val bookmarks by browser.bookmarks.entries.collectAsState()
-    val looks by browser.looks.entries.collectAsState()
-    val tabs by browser.tabs.collectAsState()
-    val find by browser.find.collectAsState()
-    val fullscreen by browser.fullscreen.collectAsState()
-    val searchEngines by browser.searchEngine.choices.collectAsState()
+    val page by browser.page.collectAsStateWithLifecycle()
+    val dialog by browser.dialog.collectAsStateWithLifecycle()
+    val notice by browser.notice.collectAsStateWithLifecycle()
+    val filePick by browser.filePick.collectAsStateWithLifecycle()
+    val pagePermission by browser.pagePermission.collectAsStateWithLifecycle()
+    val geoPermission by browser.geoPermission.collectAsStateWithLifecycle()
+    val appLink by browser.appLink.collectAsStateWithLifecycle()
+    val registry by browser.sites.entries.collectAsStateWithLifecycle()
+    val recentPages by browser.recent.entries.collectAsStateWithLifecycle()
+    val edits by browser.favorites.edits.collectAsStateWithLifecycle()
+    val bookmarks by browser.bookmarks.entries.collectAsStateWithLifecycle()
+    val looks by browser.looks.entries.collectAsStateWithLifecycle()
+    val tabs by browser.tabs.collectAsStateWithLifecycle()
+    val find by browser.find.collectAsStateWithLifecycle()
+    val fullscreen by browser.fullscreen.collectAsStateWithLifecycle()
+    val searchEngines by browser.searchEngine.choices.collectAsStateWithLifecycle()
     val activity = remember(context) { context.findActivity() }
     var moreOpen by rememberSaveable { mutableStateOf(false) }
     var bookmarksOpen by rememberSaveable { mutableStateOf(false) }
@@ -132,7 +132,7 @@ fun BrowserScreen(
     val favorites = remember(edits, registry) { BrowserFavorites.combine(edits, registry) }
     val allRecent = remember(recentPages, looks, searchEngines) { StartPageModel.recentRows(recentPages, { face(it).name }, searchEngines.all) }
     val recent = remember(allRecent) { allRecent.take(RecentPages.START_LIMIT) }
-    val toast: (String) -> Unit = { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
+    val toast: (String) -> Unit = { context.showNotice(it) }
     val scope = rememberCoroutineScope()
     val ask = remember(browser) { newPageAsk(context, scope) }
     val pageUrl = page?.url

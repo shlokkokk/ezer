@@ -44,6 +44,7 @@ import com.shlok.ezer.ui.components.Link
 import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.LoadingNote
 import com.shlok.ezer.ui.components.NoticeBanner
+import com.shlok.ezer.ui.components.NoticePill
 import com.shlok.ezer.ui.components.PageIntro
 import com.shlok.ezer.ui.components.PillTone
 import com.shlok.ezer.ui.components.ProgressDots
@@ -151,6 +152,7 @@ private fun States(long: Boolean) {
     EmptyNote(stringResource(R.string.gallery_empty))
     ErrorNote(error, onRetry = {})
     TileTone.entries.forEach { NoticeBanner(sampleNote(long), tone = it) }
+    NoticePill(sampleNote(long))
     StateCard(EzerIcons.Wifi, sample(long), sampleNote(long), TileTone.Ok) { RowChevron() }
     DetailNote(sample(long), error)
 }

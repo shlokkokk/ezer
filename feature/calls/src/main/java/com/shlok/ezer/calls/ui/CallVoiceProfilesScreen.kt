@@ -1,4 +1,6 @@
 package com.shlok.ezer.calls.ui
+
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shlok.ezer.voice.*
 
 import androidx.compose.foundation.layout.*
@@ -24,8 +26,8 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun CallVoiceProfilesScreen(runtime: CallRuntime, onBack: () -> Unit) {
-    val profiles by runtime.voiceProfiles.state.collectAsState()
-    val config by runtime.settings.state.collectAsState()
+    val profiles by runtime.voiceProfiles.state.collectAsStateWithLifecycle()
+    val config by runtime.settings.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val failureText = stringResource(R.string.calls_action_failed)
     var busy by remember { mutableStateOf(false) }

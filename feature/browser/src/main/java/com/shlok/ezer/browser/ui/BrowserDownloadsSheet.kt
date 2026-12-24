@@ -6,7 +6,6 @@ import com.shlok.ezer.ui.components.EmptyNote
 import android.content.Context
 import android.content.Intent
 import android.text.format.Formatter
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -51,6 +50,7 @@ import com.shlok.ezer.browser.BrowserDownloads
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.ui.components.Hairline
 import com.shlok.ezer.ui.components.EzerDialog
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
@@ -66,7 +66,7 @@ fun DownloadsSheet(downloads: BrowserDownloads, onDismiss: () -> Unit) {
     var items by remember { mutableStateOf<List<BrowserDownload>>(emptyList()) }
     var loaded by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf<BrowserDownload?>(null) }
-    val toast: (String) -> Unit = { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
+    val toast: (String) -> Unit = { context.showNotice(it) }
 
     LaunchedEffect(Unit) {
         while (true) {

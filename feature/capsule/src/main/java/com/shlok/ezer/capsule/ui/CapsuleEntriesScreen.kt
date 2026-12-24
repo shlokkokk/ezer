@@ -7,7 +7,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -59,10 +59,10 @@ fun CapsuleEntriesScreen(onBack: () -> Unit) {
             ensureLoaded(seed = { TaskUiCopy.recommendationSeeds() }, retired = { TaskUiCopy.retiredRecommendationSeeds(context.applicationContext) })
         }
     }
-    val saved by remember(store) { store?.tasks ?: MutableStateFlow(emptyList()) }.collectAsState()
-    val slots by remember(flags) { flags.capsuleSlotsChanges() }.collectAsState(flags.capsuleSlots())
-    val holdToTalk by remember(flags) { flags.capsuleHoldToTalkChanges() }.collectAsState(flags.capsuleHoldToTalk())
-    val speech by remember { (context.applicationContext as? com.shlok.ezer.voice.SpeechSettings.Owner)?.speech?.choice ?: MutableStateFlow(SpeechChoice.Off) }.collectAsState()
+    val saved by remember(store) { store?.tasks ?: MutableStateFlow(emptyList()) }.collectAsStateWithLifecycle()
+    val slots by remember(flags) { flags.capsuleSlotsChanges() }.collectAsStateWithLifecycle(flags.capsuleSlots())
+    val holdToTalk by remember(flags) { flags.capsuleHoldToTalkChanges() }.collectAsStateWithLifecycle(flags.capsuleHoldToTalk())
+    val speech by remember { (context.applicationContext as? com.shlok.ezer.voice.SpeechSettings.Owner)?.speech?.choice ?: MutableStateFlow(SpeechChoice.Off) }.collectAsStateWithLifecycle()
     val hasMiniApp = slots.any { it.entry == LaunchEntry.MiniApp }
     val miniApps by produceState<Map<String, String>?>(null, hasMiniApp) {
         value = if (!hasMiniApp) null else withContext(Dispatchers.IO) {

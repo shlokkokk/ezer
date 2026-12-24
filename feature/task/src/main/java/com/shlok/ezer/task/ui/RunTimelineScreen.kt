@@ -13,7 +13,6 @@ import androidx.core.content.FileProvider
 import com.shlok.ezer.diag.CrashGuard
 import com.shlok.ezer.diag.EzerLog
 import android.graphics.BitmapFactory
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
@@ -73,6 +72,7 @@ import com.shlok.ezer.ui.components.StepState
 import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.components.TopBar
 import com.shlok.ezer.ui.components.ValueTone
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
@@ -114,7 +114,7 @@ fun RunTimelineScreen(
                     checkNotNull(context.contentResolver.openOutputStream(uri, "wt")).bufferedWriter().use { it.write(log) }
                 }.isSuccess
             }
-            Toast.makeText(context, if (saved) R.string.timeline_exported else R.string.timeline_export_failed, Toast.LENGTH_SHORT).show()
+            context.showNotice(if (saved) R.string.timeline_exported else R.string.timeline_export_failed)
         }
     }
     var sharing by remember { mutableStateOf(false) }
@@ -136,14 +136,14 @@ fun RunTimelineScreen(
                 }
                 sharing = false
                 if (uri == null) {
-                    Toast.makeText(context, R.string.timeline_export_run_failed, Toast.LENGTH_LONG).show()
+                    context.showNotice(R.string.timeline_export_run_failed, long = true)
                 } else {
                     val send = Intent(Intent.ACTION_SEND).setType("application/zip").putExtra(Intent.EXTRA_STREAM, uri)
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     send.clipData = ClipData.newUri(context.contentResolver, "", uri)
                     val chooserTitle = resources.getString(R.string.timeline_export_run)
                     runCatching { context.startActivity(Intent.createChooser(send, chooserTitle)) }
-                        .onFailure { Toast.makeText(context, R.string.timeline_export_run_failed, Toast.LENGTH_LONG).show() }
+                        .onFailure { context.showNotice(R.string.timeline_export_run_failed, long = true) }
                 }
             }
         }
@@ -164,7 +164,7 @@ fun RunTimelineScreen(
                             try {
                                 saveLog.launch("ezer-usage-${vm.runId}.jsonl")
                             } catch (_: ActivityNotFoundException) {
-                                Toast.makeText(context, R.string.timeline_export_failed, Toast.LENGTH_SHORT).show()
+                                context.showNotice(R.string.timeline_export_failed)
                             }
                         }
                     }

@@ -4,7 +4,6 @@ import com.shlok.ezer.design.R as DesignR
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,6 +56,7 @@ import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.components.ValueTone
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
@@ -159,16 +159,16 @@ fun SelfCheckScreen(status: SystemStatus, onBack: () -> Unit) {
     val context = LocalContext.current
     val taskState = remember(context) { com.shlok.ezer.task.TaskCenterState.of(context) }
     val current = rememberUpdatedState(status)
-    val taskBusy by taskState.busy.collectAsState()
+    val taskBusy by taskState.busy.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var runner by remember { mutableStateOf<SelfCheckRunner?>(null) }
     var job by remember { mutableStateOf<Job?>(null) }
     var screenOffJob by remember { mutableStateOf<Job?>(null) }
     var screenOffRunning by remember { mutableStateOf(false) }
     val screenOffResults = remember { MutableStateFlow(emptyList<Pair<Int, CheckOutcome>>()) }
-    val screenOffReport by screenOffResults.collectAsState()
+    val screenOffReport by screenOffResults.collectAsStateWithLifecycle()
     val idle = remember { MutableStateFlow(SelfCheckState()) }
-    val state by (runner?.state ?: idle).collectAsState()
+    val state by (runner?.state ?: idle).collectAsStateWithLifecycle()
     SelfCheckContent(
         state = state,
         taskBusy = taskBusy,
@@ -233,7 +233,7 @@ private fun render(s: SelfCheckState) = SelfCheckReport.render(s, LogRedaction::
 
 private fun copyReport(context: Context, text: String, toast: String) {
     context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(SelfCheckReport.HEADER, text))
-    Toast.makeText(context, toast, Toast.LENGTH_LONG).show()
+    context.showNotice(toast, long = true)
 }
 
 @Composable

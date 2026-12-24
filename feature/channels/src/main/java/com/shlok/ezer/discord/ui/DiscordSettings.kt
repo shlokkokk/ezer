@@ -4,7 +4,6 @@ import android.content.Intent
 import com.shlok.ezer.core.run.ChannelPairing
 import com.shlok.ezer.ui.components.EzerTextField
 import android.net.Uri
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,12 +17,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,6 +56,7 @@ import com.shlok.ezer.ui.components.EzerSwitch
 import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.StateCard
 import com.shlok.ezer.ui.components.TileTone
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
@@ -68,8 +67,8 @@ import kotlinx.coroutines.withContext
 
 @Composable
 fun DiscordEntryStatus(runtime: DiscordRuntime): String {
-    val account by runtime.account.collectAsState()
-    val state by runtime.state.collectAsState()
+    val account by runtime.account.collectAsStateWithLifecycle()
+    val state by runtime.state.collectAsStateWithLifecycle()
     return when {
         account == null -> stringResource(R.string.discord_entry_unbound)
         state is ChannelConnectionState.NeedsBinding -> stringResource(R.string.discord_entry_auth_failed)
@@ -90,11 +89,11 @@ fun DiscordSettingsScreen(
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
 
-    val account by runtime.account.collectAsState()
-    val state by runtime.state.collectAsState()
+    val account by runtime.account.collectAsStateWithLifecycle()
+    val state by runtime.state.collectAsStateWithLifecycle()
 
-    var rawToken by rememberSaveable { mutableStateOf("") }
-    var showToken by rememberSaveable { mutableStateOf(false) }
+    var rawToken by remember { mutableStateOf("") }
+    var showToken by remember { mutableStateOf(false) }
     var verifying by remember { mutableStateOf(false) }
     var verifyError by remember { mutableStateOf<String?>(null) }
     var verifiedBot by remember { mutableStateOf<DiscordBotIdentity?>(null) }
@@ -115,7 +114,7 @@ fun DiscordSettingsScreen(
             pairing = null
             verifiedBot = null
             rawToken = ""
-            Toast.makeText(context, resources.getString(R.string.discord_pair_success), Toast.LENGTH_SHORT).show()
+            context.showNotice(resources.getString(R.string.discord_pair_success))
         } catch (e: CancellationException) {
             throw e
         } catch (_: DiscordAuthException) {
@@ -138,7 +137,7 @@ fun DiscordSettingsScreen(
         runCatching {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }.onFailure {
-            Toast.makeText(context, resources.getString(R.string.discord_open_link_failed), Toast.LENGTH_SHORT).show()
+            context.showNotice(resources.getString(R.string.discord_open_link_failed))
         }
     }
 
@@ -292,14 +291,14 @@ fun DiscordSettingsScreen(
                         subtitle = ChannelPairing.command(session.code),
                         onClick = {
                             clipboard.setText(AnnotatedString(ChannelPairing.command(session.code)))
-                            Toast.makeText(context, resources.getString(R.string.discord_code_copied), Toast.LENGTH_SHORT).show()
+                            context.showNotice(resources.getString(R.string.discord_code_copied))
                         },
                     ) {
                         EzerButton(
                             stringResource(DesignR.string.chat_copy),
                             onClick = {
                                 clipboard.setText(AnnotatedString(ChannelPairing.command(session.code)))
-                                Toast.makeText(context, resources.getString(R.string.discord_code_copied), Toast.LENGTH_SHORT).show()
+                                context.showNotice(resources.getString(R.string.discord_code_copied))
                             },
                             kind = ButtonKind.Tonal,
                             size = ButtonSize.Small,
@@ -438,13 +437,9 @@ fun DiscordSettingsScreen(
                         scope.launch {
                             try {
                                 runtime.sendTestMessage(testText)
-                                Toast.makeText(context, resources.getString(R.string.discord_test_sent), Toast.LENGTH_SHORT).show()
+                                context.showNotice(resources.getString(R.string.discord_test_sent))
                             } catch (e: Exception) {
-                                Toast.makeText(
-                                    context,
-                                    e.message ?: resources.getString(R.string.discord_test_failed),
-                                    Toast.LENGTH_SHORT,
-                                ).show()
+                                context.showNotice(e.message ?: resources.getString(R.string.discord_test_failed))
                             } finally {
                                 sendingTest = false
                             }
@@ -464,7 +459,7 @@ fun DiscordSettingsScreen(
                 )
             }
 
-            val groupPolicy by runtime.groupPolicy.collectAsState()
+            val groupPolicy by runtime.groupPolicy.collectAsStateWithLifecycle()
             ChannelGroupMentionSection(
                 policy = groupPolicy,
                 onPolicyChange = { next ->

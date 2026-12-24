@@ -1,9 +1,8 @@
 package com.shlok.ezer.miniapp.ui
 
-import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -30,6 +29,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.ZoneId
+import com.shlok.ezer.ui.components.showNotice
 
 enum class UndoOutcome(@StringRes val message: Int) {
     Done(R.string.miniapp_ui_undone),
@@ -96,7 +96,7 @@ fun MiniAppLogSheet(appId: String, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val mini = remember { MiniApps.get(context) }
     val scope = rememberCoroutineScope()
-    val version = mini.changes.collectAsState().value[appId]
+    val version = mini.changes.collectAsStateWithLifecycle().value[appId]
     val batches by produceState<List<LogBatch>?>(null, version) {
         value = withContext(Dispatchers.IO) {
             runCatching {
@@ -113,7 +113,7 @@ fun MiniAppLogSheet(appId: String, onDismiss: () -> Unit) {
         scope.launch {
             val r = withContext(Dispatchers.IO) { runCatching { mini.port.undo(appId, batch, "user") }.getOrNull() }
             undoing = null
-            Toast.makeText(context, undoOutcome(r).message, Toast.LENGTH_SHORT).show()
+            context.showNotice(undoOutcome(r).message)
         }
     }
 

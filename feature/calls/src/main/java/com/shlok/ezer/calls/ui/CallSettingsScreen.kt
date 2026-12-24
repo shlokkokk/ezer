@@ -1,6 +1,7 @@
 package com.shlok.ezer.calls.ui
 import com.shlok.ezer.voice.*
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.BackHandler
 import com.shlok.ezer.ui.theme.LocalSkinBackdrop
 import androidx.compose.ui.graphics.Color
@@ -39,7 +40,6 @@ import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.calls.*
 import com.shlok.ezer.ui.NavSlide
-import com.shlok.ezer.ui.components.PlainListTheme
 import com.shlok.ezer.ui.components.*
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
@@ -134,11 +134,11 @@ private fun CallSettingsWorkspace(
     onStandbyChecklistOpened: () -> Unit,
     onOpenPermission: ((String) -> Unit)?,
 ) {
-    val config by runtime.settings.state.collectAsState()
-    val state by runtime.state.collectAsState()
-    val history by runtime.history.collectAsState()
-    val persona by runtime.personas.state.collectAsState()
-    val instructionRows by runtime.instructions.items.collectAsState()
+    val config by runtime.settings.state.collectAsStateWithLifecycle()
+    val state by runtime.state.collectAsStateWithLifecycle()
+    val history by runtime.history.collectAsStateWithLifecycle()
+    val persona by runtime.personas.state.collectAsStateWithLifecycle()
+    val instructionRows by runtime.instructions.items.collectAsStateWithLifecycle()
     LaunchedEffect(runtime) { withContext(Dispatchers.IO) { runCatching { runtime.instructions.load() } } }
     val activeInstructions = instructionRows.count { it.enabled && (it.expiresAtMs == null || it.expiresAtMs > System.currentTimeMillis()) }
     val scope = rememberCoroutineScope()

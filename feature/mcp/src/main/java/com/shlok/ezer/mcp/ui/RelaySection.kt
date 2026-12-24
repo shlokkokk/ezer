@@ -4,7 +4,7 @@ import com.shlok.ezer.ui.components.EzerDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,8 +42,8 @@ import kotlinx.coroutines.withContext
 
 @Composable
 internal fun GatewayPage(runtime: McpRuntime, onCopy: (String) -> Unit) {
-    val tailscaleConfig by runtime.tailscaleSettings.config.collectAsState()
-    val relayConfig by runtime.relaySettings.config.collectAsState()
+    val tailscaleConfig by runtime.tailscaleSettings.config.collectAsStateWithLifecycle()
+    val relayConfig by runtime.relaySettings.config.collectAsStateWithLifecycle()
     val mode = remember(tailscaleConfig, relayConfig) { runtime.remoteMode }
     if (mode == TailscaleSettings.TAILSCALE && runtime.tailscale != null)
         UseGateway(tailscaleOn = tailscaleConfig.on, onUseGateway = { runtime.setRemoteMode(TailscaleSettings.GATEWAY) })
@@ -64,8 +64,8 @@ internal fun UseGateway(tailscaleOn: Boolean, onUseGateway: () -> Unit) {
 
 @Composable
 private fun GatewaySection(runtime: McpRuntime, onCopy: (String) -> Unit, onUseTailscale: (() -> Unit)?) {
-    val config by runtime.relaySettings.config.collectAsState()
-    val state by runtime.relayState.collectAsState()
+    val config by runtime.relaySettings.config.collectAsStateWithLifecycle()
+    val state by runtime.relayState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var failure by remember { mutableStateOf<RelayFailure?>(null) }

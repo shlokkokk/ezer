@@ -4,7 +4,6 @@ import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.ui.components.DirectionalIcon
 import android.content.Context
 import android.net.Uri
-import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -52,6 +51,7 @@ import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.EzerCard
 import com.shlok.ezer.ui.components.cardSurface
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerSize
@@ -154,7 +154,7 @@ internal fun TurnReply(
                 MarkdownText(text, AnswerText.copy(color = EzerTheme.colors.ink))
                 OutputRefs(text, conversationId) { item ->
                     val id = conversationId ?: return@OutputRefs
-                    scope.launch { if (!AttachFiles.openSent(context, id, item.path)) Toast.makeText(context, AttachCopy.GONE, Toast.LENGTH_SHORT).show() }
+                    scope.launch { if (!AttachFiles.openSent(context, id, item.path)) context.showNotice(AttachCopy.GONE) }
                 }
             }
         }

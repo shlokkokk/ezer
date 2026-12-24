@@ -5,7 +5,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,6 +44,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.shlok.ezer.ui.components.showNotice
 
 @Composable
 fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((String) -> Unit)? = null) {
@@ -60,18 +60,18 @@ fun McpScreen(runtime: McpRuntime, onBack: () -> Unit, onOpenConversation: ((Str
             delay(2_000)
         }
     }
-    val enabled by runtime.settings.enabled.collectAsState()
-    val usbOn by runtime.usb.enabled.collectAsState()
-    val relayConfig by runtime.relaySettings.config.collectAsState()
-    val relayState by runtime.relayState.collectAsState()
-    val tailscaleConfig by runtime.tailscaleSettings.config.collectAsState()
-    val tailscaleState by (runtime.tailscale?.state ?: MutableStateFlow(TailscaleNode.State.Off)).collectAsState()
-    val code by runtime.oauth.code.collectAsState()
-    val clients by runtime.oauth.clients.collectAsState()
-    val tokenClients by runtime.tokenClients.clients.collectAsState()
+    val enabled by runtime.settings.enabled.collectAsStateWithLifecycle()
+    val usbOn by runtime.usb.enabled.collectAsStateWithLifecycle()
+    val relayConfig by runtime.relaySettings.config.collectAsStateWithLifecycle()
+    val relayState by runtime.relayState.collectAsStateWithLifecycle()
+    val tailscaleConfig by runtime.tailscaleSettings.config.collectAsStateWithLifecycle()
+    val tailscaleState by (runtime.tailscale?.state ?: MutableStateFlow(TailscaleNode.State.Off)).collectAsStateWithLifecycle()
+    val code by runtime.oauth.code.collectAsStateWithLifecycle()
+    val clients by runtime.oauth.clients.collectAsStateWithLifecycle()
+    val tokenClients by runtime.tokenClients.clients.collectAsStateWithLifecycle()
     val tailscaleMode = remember(tailscaleConfig, relayConfig) { runtime.remoteMode == TailscaleSettings.TAILSCALE && runtime.tailscale != null }
     val remoteOn = remember(tailscaleConfig, relayConfig) { runtime.remoteOn }
-    val state by runtime.state.collectAsState()
+    val state by runtime.state.collectAsStateWithLifecycle()
     var addresses by remember { mutableStateOf<List<String>>(emptyList()) }
     var token by remember { mutableStateOf(runtime.tokenClients.newToken()) }
     fun issue(source: String) { val t = token; token = runtime.tokenClients.newToken(); scope.launch(Dispatchers.IO) { runtime.issueToken(t, source) } }
@@ -204,7 +204,7 @@ private fun PortDialog(current: Int, onPick: (Int) -> Unit, onDismiss: () -> Uni
 
 private fun copy(context: Context, text: String) {
     context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Ezer", text))
-    Toast.makeText(context, context.getString(R.string.mcp_copied), Toast.LENGTH_SHORT).show()
+    context.showNotice(context.getString(R.string.mcp_copied))
 }
 
 private const val DOCS_BASE = "https://github.com/shlokkokk/Ezer/blob/main/docs/"

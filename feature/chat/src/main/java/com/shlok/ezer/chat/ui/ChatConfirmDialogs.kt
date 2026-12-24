@@ -1,6 +1,5 @@
 package com.shlok.ezer.chat.ui
 
-import android.widget.Toast
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -12,6 +11,7 @@ import com.shlok.ezer.feature.chat.R
 import com.shlok.ezer.design.R as DesignR
 import com.shlok.ezer.settings.Prerequisites
 import com.shlok.ezer.ui.components.EzerDialog
+import com.shlok.ezer.ui.components.showNotice
 
 @Composable
 internal fun ChatConfirmDialogs(
@@ -114,7 +114,7 @@ internal fun ChatConfirmDialogs(
                 TextButton(
                     onClick = {
                         if (!vm.confirmPendingSharedDraft()) {
-                            Toast.makeText(context, R.string.share_draft_failed, Toast.LENGTH_SHORT).show()
+                            context.showNotice(R.string.share_draft_failed)
                         }
                     },
                     Modifier.testTag("confirm-replace-shared-draft"),

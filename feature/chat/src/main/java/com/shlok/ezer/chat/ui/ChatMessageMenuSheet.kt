@@ -2,7 +2,6 @@ package com.shlok.ezer.chat.ui
 
 import android.content.Context
 import android.content.res.Resources
-import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -15,6 +14,7 @@ import com.shlok.ezer.contracts.QueuedFollowUp
 import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.ui.components.ActionSheet
 import com.shlok.ezer.ui.components.SheetAction
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.voice.HoldToTalk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -93,7 +93,7 @@ internal fun ChatQueueActionSheet(
             add(
                 SheetAction(androidx.compose.ui.res.stringResource(R.string.follow_up_cancel), destructive = true) {
                     if (!vm.cancelQueued(item.id)) {
-                        Toast.makeText(context, resources.getString(R.string.follow_up_already_started), Toast.LENGTH_SHORT).show()
+                        context.showNotice(resources.getString(R.string.follow_up_already_started))
                     }
                 },
             )
@@ -135,7 +135,7 @@ internal fun ChatMessageMenuOverlay(
         onSelect = {
             closeMenu {
                 onSelect(menu.key)
-                Toast.makeText(context, resources.getString(R.string.chat_select_hint), Toast.LENGTH_SHORT).show()
+                context.showNotice(resources.getString(R.string.chat_select_hint))
             }
         },
         onDismiss = { closeMenu {} },
@@ -150,7 +150,7 @@ internal fun ChatMessageMenuOverlay(
                             copy?.truncated == true -> R.string.chat_branch_attachments_skipped
                             else -> R.string.chat_branch_done
                         }
-                        Toast.makeText(context, resources.getString(message), Toast.LENGTH_SHORT).show()
+                        context.showNotice(resources.getString(message))
                         vm.clearBranchCopy()
                     }
                 }
@@ -179,7 +179,7 @@ internal fun ChatMessageMenuOverlay(
                             val screenHint = if (result.screenNeedsReattach) "\n" + resources.getString(R.string.chat_branch_attachments_readd) else ""
                             onRetryFailures(result.conversationId to (details + screenHint))
                         } else if (result == null || vm.ui.value.conversationId == result.conversationId) {
-                            Toast.makeText(context, resources.getString(message), Toast.LENGTH_SHORT).show()
+                            context.showNotice(resources.getString(message))
                         }
                         vm.clearBranchCopy()
                     }

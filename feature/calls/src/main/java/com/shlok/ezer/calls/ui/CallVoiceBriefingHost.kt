@@ -7,6 +7,7 @@ import com.shlok.ezer.ui.components.EzerDialog
 import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.content.pm.PackageManager
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -43,7 +44,7 @@ internal fun rememberCallVoiceBriefing(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val resources = androidx.compose.ui.platform.LocalResources.current
     val controller = remember(runtime, profile.endpoint) { VoiceBriefingController(context, scope, profile.endpoint) }
-    val voice by controller.state.collectAsState()
+    val voice by controller.state.collectAsStateWithLifecycle()
     val currentAllowed by rememberUpdatedState(allowed)
     val currentAuthorized by rememberUpdatedState(onAuthorized)
     var open by remember { mutableStateOf(false) }

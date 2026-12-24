@@ -21,7 +21,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,6 +78,7 @@ import com.shlok.ezer.ui.components.StateCard
 import com.shlok.ezer.ui.components.StatusPill
 import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.components.ValueTone
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import kotlinx.coroutines.Dispatchers
@@ -124,9 +125,9 @@ fun SettingsScreen(
     navigator: SettingsNavigator? = null,
     slots: SettingsSlots = SettingsSlots(),
 ) {
-    val configs by store.configs.collectAsState()
-    val roles by store.roles.collectAsState()
-    val groups by store.groups.collectAsState()
+    val configs by store.configs.collectAsStateWithLifecycle()
+    val roles by store.roles.collectAsStateWithLifecycle()
+    val groups by store.groups.collectAsStateWithLifecycle()
     val visionConfig = remember(configs, roles) { store.configFor(ModelRole.Vision) }
     var page by rememberSaveable { mutableStateOf(openPage ?: SettingsPage.Home) }
     var entry by rememberSaveable { mutableStateOf(openPage) }
@@ -185,10 +186,10 @@ fun SettingsScreen(
     val recommendedTasks = remember { com.shlok.ezer.settings.RecommendedTaskStore.of(context) }
     val shellManager = remember { com.shlok.ezer.cap.phone.PhoneServices.of(context).shellManager }
     val root = remember { shellManager.root }
-    val rootState by root.state.collectAsState()
+    val rootState by root.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { root.refresh() }
     val scope = rememberCoroutineScope()
-    val sandboxStatus by remember { SandboxState.get(context) }.status.collectAsState()
+    val sandboxStatus by remember { SandboxState.get(context) }.status.collectAsStateWithLifecycle()
     val proxies = remember { NetProxyStore.get(context) }
     var proxy by remember { mutableStateOf<String?>(null) }
     var browserProxy by remember { mutableStateOf<WebProxy.Mode?>(null) }
@@ -210,7 +211,7 @@ fun SettingsScreen(
     val envVars = remember { com.shlok.ezer.settings.EnvVarStore.get(context) }
     val showDeveloper = com.shlok.ezer.platform.AppInfo.of(context).detailedTraces
     val summaries = slots.rowSummaries?.invoke(updateVersion, com.shlok.ezer.platform.AppInfo.of(context).versionName) ?: SettingsRowSummaries(
-        mcpServersCount = mcpServers?.servers?.collectAsState()?.value?.size,
+        mcpServersCount = mcpServers?.servers?.collectAsStateWithLifecycle()?.value?.size,
     )
     val back: () -> Unit = {
         focusHost.clear()
@@ -322,9 +323,8 @@ fun SettingsScreen(
             var folderRoots by remember { mutableStateOf<List<String>>(emptyList()) }
             LaunchedEffect(Unit) {
                 folderRoots = withContext(Dispatchers.IO) {
-                    val roots = com.shlok.ezer.cap.sandbox.GrantedFolderFiles(context, deviceDirectories).roots()
                     buildList {
-                        addAll(roots.keys)
+                        addAll(com.shlok.ezer.cap.sandbox.GrantedFolderFiles(context, deviceDirectories).roots().keys)
                         if (deviceDirectories.download().enabled) add(com.shlok.ezer.core.cap.sandbox.FolderFiles.DOWNLOAD)
                     }
                 }
@@ -339,7 +339,7 @@ fun SettingsScreen(
                 onCopyUsbCommand = {
                     context.getSystemService(android.content.ClipboardManager::class.java)
                         .setPrimaryClip(android.content.ClipData.newPlainText(PhoneSetupCopy.USB_TITLE, usbCommand))
-                    android.widget.Toast.makeText(context, PhoneSetupCopy.USB_COPIED, android.widget.Toast.LENGTH_SHORT).show()
+                    context.showNotice(PhoneSetupCopy.USB_COPIED)
                 },
                 onGrantShizuku = {
                     if (!shellManager.shizuku.openGrantPermissionOrApp(context)) {
@@ -353,7 +353,7 @@ fun SettingsScreen(
                 folders = folderRoots,
                 onOpenFolders = { page = SettingsPage.DeviceDirectories },
                 onOpenSelfCheck = { page = SettingsPage.SelfCheck },
-                blockedApps = remember { com.shlok.ezer.settings.AppAccessStore.of(context).state }.collectAsState().value.blocked.size,
+                blockedApps = remember { com.shlok.ezer.settings.AppAccessStore.of(context).state }.collectAsStateWithLifecycle().value.blocked.size,
                 onOpenAppAccess = { page = SettingsPage.AppAccess },
                 operatingPace = operatingPace, onOpenPace = { page = SettingsPage.AppPace },
                 pocketAvailable = remember { com.shlok.ezer.pocket.PocketGuardManager.sensorsAvailable(context) },
@@ -370,7 +370,7 @@ fun SettingsScreen(
         SettingsPage.Capsule -> slots.capsule?.invoke(back) { page = SettingsPage.CapsuleEntries }
         SettingsPage.CapsuleEntries -> slots.capsuleEntries?.invoke(back)
         SettingsPage.Plugins -> slots.plugins?.invoke(
-            back, envVars.changes.collectAsState(envVars.all()).value.size, { page = SettingsPage.EnvVars },
+            back, envVars.changes.collectAsStateWithLifecycle(envVars.all()).value.size, { page = SettingsPage.EnvVars },
         )
         SettingsPage.EnvVars -> EnvVarSettingsScreen(envVars, onBack = back)
         SettingsPage.WebSearch -> webSearch?.let { initial ->

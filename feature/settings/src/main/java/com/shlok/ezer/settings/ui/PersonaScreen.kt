@@ -4,7 +4,6 @@ import com.shlok.ezer.design.R as DesignR
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.shlok.ezer.ui.components.SegmentedControl
-import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -12,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +36,7 @@ import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.components.RadioRow
 import com.shlok.ezer.ui.components.keepsKeyboard
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.settings.ui.models.pick
@@ -62,7 +62,7 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
         if (cur != null && cur.style == style && cur.prompt == p && cur.nickname == n) return
         if (cur == null && style == PersonaStyle.DEFAULT && p.isEmpty() && n.isEmpty()) return
         if (store.editActive(myStyle) { it.copy(style = style, prompt = p, nickname = n) }.isFailure) {
-            Toast.makeText(context, saveFailed, Toast.LENGTH_SHORT).show()
+            context.showNotice(saveFailed)
         }
     }
     val latestPersist by rememberUpdatedState(::persist)
@@ -125,8 +125,8 @@ fun PersonaScreen(store: PersonaStore, onBack: () -> Unit) {
 
 @Composable
 internal fun personaSummaryValue(store: PersonaStore): String {
-    val personas by store.personas.collectAsState()
-    val activeId by store.activeId.collectAsState()
+    val personas by store.personas.collectAsStateWithLifecycle()
+    val activeId by store.activeId.collectAsStateWithLifecycle()
     val active = personas.firstOrNull { it.id == activeId }
     return when {
         active == null || active.changesNothing -> stringResource(R.string.persona_default)

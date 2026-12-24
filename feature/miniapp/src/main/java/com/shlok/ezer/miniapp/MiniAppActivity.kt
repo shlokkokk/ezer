@@ -18,7 +18,6 @@ import android.view.accessibility.AccessibilityNodeProvider
 import android.webkit.ConsoleMessage
 import android.webkit.WebChromeClient
 import android.webkit.WebView
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -30,7 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -64,7 +63,9 @@ import com.shlok.ezer.contracts.CapsulePins
 import com.shlok.ezer.platform.AppLaunch
 import com.shlok.ezer.ui.components.ActionSheet
 import com.shlok.ezer.ui.components.EzerDialog
+import com.shlok.ezer.ui.components.EzerNoticeHost
 import com.shlok.ezer.ui.components.SheetAction
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerRadius
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -117,7 +118,10 @@ class MiniAppActivity : ComponentActivity() {
                 com.shlok.ezer.ui.theme.LocalLogoVersion provides com.shlok.ezer.settings.rememberLogoVersion(),
             ) {
                 EzerTheme(appearance = appearance, dark = dark, reduceMotion = animationsOff(this)) {
-                    Screen(entry, dark)
+                    Box(Modifier.fillMaxSize()) {
+                        Screen(entry, dark)
+                        EzerNoticeHost()
+                    }
                 }
             }
         }
@@ -135,14 +139,14 @@ class MiniAppActivity : ComponentActivity() {
 
     
     private fun gone() {
-        Toast.makeText(this, R.string.miniapp_unavailable, Toast.LENGTH_SHORT).show()
+        showNotice(R.string.miniapp_unavailable)
         finishAndRemoveTask()
     }
 
     @Composable
     private fun Screen(first: MiniAppEntry, dark: Boolean) {
         var entry by remember { mutableStateOf(first) }
-        val version = mini.changes.collectAsState().value[appId]
+        val version = mini.changes.collectAsStateWithLifecycle().value[appId]
         LaunchedEffect(version, resumes) {
             val now = withContext(Dispatchers.IO) { mini.store.entry(appId) }
             if (now == null) gone() else entry = now
@@ -225,10 +229,10 @@ class MiniAppActivity : ComponentActivity() {
             }
             manage = null
             if (!ok) {
-                Toast.makeText(this@MiniAppActivity, R.string.miniapp_delete_failed, Toast.LENGTH_SHORT).show()
+                showNotice(R.string.miniapp_delete_failed)
                 return@launch
             }
-            Toast.makeText(this@MiniAppActivity, getString(R.string.miniapp_deleted, name), Toast.LENGTH_SHORT).show()
+            showNotice(getString(R.string.miniapp_deleted, name))
             finishAndRemoveTask()
         }
     }
@@ -245,7 +249,7 @@ class MiniAppActivity : ComponentActivity() {
             val rows = withContext(Dispatchers.IO) {
                 runCatching { MiniAppTransfer.dataRows(this@MiniAppActivity, appId) }.onFailure { EzerLog.w(TAG, "count rows of $appId", it) }.getOrNull()
             }
-            if (rows == null) Toast.makeText(this@MiniAppActivity, R.string.miniapp_export_failed, Toast.LENGTH_SHORT).show()
+            if (rows == null) showNotice(R.string.miniapp_export_failed)
             else exportRows = rows
         }
     }
@@ -280,7 +284,7 @@ class MiniAppActivity : ComponentActivity() {
             }.onFailure { e ->
                 EzerLog.w(TAG, "export $appId", e)
                 val text = if (e is MiniAppTransfer.TooLarge) R.string.miniapp_export_too_large else R.string.miniapp_export_failed
-                Toast.makeText(this@MiniAppActivity, text, Toast.LENGTH_LONG).show()
+                showNotice(text, long = true)
             }
         }
     }
@@ -290,7 +294,7 @@ class MiniAppActivity : ComponentActivity() {
         lifecycleScope.launch {
             val icon = withContext(Dispatchers.IO) { MiniAppShortcuts.icon(mini.store, entry.id) }
             if (!MiniAppShortcuts.pin(this@MiniAppActivity, entry, icon)) {
-                Toast.makeText(this@MiniAppActivity, R.string.miniapp_shortcut_failed, Toast.LENGTH_SHORT).show()
+                showNotice(R.string.miniapp_shortcut_failed)
                 return@launch
             }
             withContext(Dispatchers.IO) { runCatching { mini.store.update(entry.id) { it.copy(shortcut = true) } } }
@@ -306,7 +310,7 @@ class MiniAppActivity : ComponentActivity() {
     private fun pinToCapsule(entry: MiniAppEntry) {
         val pins = CapsulePins.of(this)
         if (pins.isPinned(entry.id)) {
-            Toast.makeText(this, R.string.miniapp_capsule_already, Toast.LENGTH_SHORT).show()
+            showNotice(R.string.miniapp_capsule_already)
             return
         }
         lifecycleScope.launch {
@@ -314,7 +318,7 @@ class MiniAppActivity : ComponentActivity() {
             capsulePick = CapsulePick(places.mapIndexed { index, place ->
                 SheetAction(place.label, place.icon) {
                     pins.pin(index, entry.id)
-                    Toast.makeText(this@MiniAppActivity, R.string.miniapp_capsule_pinned, Toast.LENGTH_SHORT).show()
+                    showNotice(R.string.miniapp_capsule_pinned)
                 }
             })
         }
@@ -484,7 +488,7 @@ class MiniAppActivity : ComponentActivity() {
 
     private val screen = object : MiniAppBridge.Ui {
         override suspend fun toast(text: String) = withContext(Dispatchers.Main) {
-            Toast.makeText(this@MiniAppActivity, text.take(MAX_TOAST), Toast.LENGTH_SHORT).show()
+            showNotice(text.take(MAX_TOAST))
         }
 
         override suspend fun shareText(text: String) = withContext(Dispatchers.Main) {
@@ -492,7 +496,7 @@ class MiniAppActivity : ComponentActivity() {
             try {
                 startActivity(Intent.createChooser(send, null))
             } catch (_: ActivityNotFoundException) {
-                Toast.makeText(this@MiniAppActivity, PlatformR.string.viewer_no_share_app, Toast.LENGTH_SHORT).show()
+                showNotice(PlatformR.string.viewer_no_share_app)
             }
         }
 

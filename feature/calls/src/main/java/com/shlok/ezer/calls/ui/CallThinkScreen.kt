@@ -14,7 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -94,10 +94,10 @@ fun CallThinkScreen(
 ) {
     val context = LocalContext.current
     val catalog = remember { VoiceModelEnvironment.get(context).catalog }
-    val snapshot by catalog.state.collectAsState()
-    val providers by store.providers.collectAsState()
-    val configs by store.configs.collectAsState()
-    val roles by store.roles.collectAsState()
+    val snapshot by catalog.state.collectAsStateWithLifecycle()
+    val providers by store.providers.collectAsStateWithLifecycle()
+    val configs by store.configs.collectAsStateWithLifecycle()
+    val roles by store.roles.collectAsStateWithLifecycle()
     val s = snapshot.selections
     val c = EzerTheme.colors
     val scope = rememberCoroutineScope()

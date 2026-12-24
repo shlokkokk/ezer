@@ -1,5 +1,6 @@
 package com.shlok.ezer.files.ui
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.shlok.ezer.design.R as DesignR
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -63,7 +64,7 @@ fun DeviceDirectoriesScreen(store: DeviceDirectoryStore, hub: HelperHub, onBack:
     val folders = remember(context, store) { GrantedFolderFiles(context.applicationContext, store) }
     val scope = rememberCoroutineScope()
     val lock = remember { Mutex() }
-    val shell by hub.shell.collectAsState()
+    val shell by hub.shell.collectAsStateWithLifecycle()
     var loaded by remember { mutableStateOf<List<GrantedFolderFiles.Grant>?>(null) }
     val grants = loaded.orEmpty()
     var download by remember { mutableStateOf(store.download().enabled) }

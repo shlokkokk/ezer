@@ -11,7 +11,6 @@ import com.shlok.ezer.platform.R as PlatformR
 import com.shlok.ezer.i18n.tr
 import com.shlok.ezer.i18n.trPlural
 import android.content.Context
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -53,6 +52,7 @@ import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.EzerSwitch
 import com.shlok.ezer.ui.components.SheetAction
 import com.shlok.ezer.ui.components.SubPage
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
@@ -140,7 +140,7 @@ fun PlansScreen(
                 },
                 SheetAction(tr(R.string.plans_run_now)) {
                     if (act { TriggerRuntime.runNow(context, plan.id) }) {
-                        Toast.makeText(context, tr(R.string.plans_started_toast), Toast.LENGTH_SHORT).show()
+                        context.showNotice(tr(R.string.plans_started_toast))
                     }
                 },
                 SheetAction(tr(R.string.plans_edit_time)) { editing = plan },

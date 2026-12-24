@@ -21,7 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -87,7 +87,7 @@ fun AppAccessScreen(
 ) {
     val context = LocalContext.current
     val accessStore = store ?: com.shlok.ezer.settings.AppAccessStore.of(context)
-    val state by accessStore.state.collectAsState()
+    val state by accessStore.state.collectAsStateWithLifecycle()
     val c = EzerTheme.colors
     var apps by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
     var loaded by remember { mutableStateOf(false) }

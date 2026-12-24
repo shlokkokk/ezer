@@ -13,7 +13,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.shlok.ezer.ui.components.EzerDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -123,11 +123,11 @@ fun CallModeScreen(
     val context = LocalContext.current
     val voiceModels = remember { VoiceModelEnvironment.get(context) }
     val catalog = voiceModels.catalog
-    val snapshot by catalog.state.collectAsState()
-    val voice by remember { VoiceSettings.get(context) }.state.collectAsState()
+    val snapshot by catalog.state.collectAsStateWithLifecycle()
+    val voice by remember { VoiceSettings.get(context) }.state.collectAsStateWithLifecycle()
     val store = remember { ProviderStore.get(context) }
-    val configs by store.configs.collectAsState()
-    val roles by store.roles.collectAsState()
+    val configs by store.configs.collectAsStateWithLifecycle()
+    val roles by store.roles.collectAsStateWithLifecycle()
     val s = snapshot.selections
     val engine = s.resolvedEngine
     val c = EzerTheme.colors

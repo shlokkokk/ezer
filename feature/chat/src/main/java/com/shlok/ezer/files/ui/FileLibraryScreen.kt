@@ -1,5 +1,6 @@
 package com.shlok.ezer.files.ui
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
@@ -152,8 +153,8 @@ fun FileLibraryScreen(
     var revision by remember { mutableIntStateOf(0) }
     LaunchedEffect(store) { store.changes.collect { revision++ } }
     LaunchedEffect(imports) { imports.recordsFlow().catch { revision++ }.collect { revision++ } }
-    val drafts by vm.draftConversations.collectAsState()
-    val currentConversation = vm.ui.collectAsState().value.conversationId
+    val drafts by vm.draftConversations.collectAsStateWithLifecycle()
+    val currentConversation = vm.ui.collectAsStateWithLifecycle().value.conversationId
     val loaded by produceState<LibraryLoaded?>(null, revision, drafts) {
         value = try { withContext(Dispatchers.IO) {
             val result = loadLibraryData(
@@ -234,7 +235,7 @@ fun FileLibraryScreen(
     }
     val titles = loaded?.titles.orEmpty()
     val projectIds = loaded?.projectIds.orEmpty()
-    val projects by vm.projects.collectAsState()
+    val projects by vm.projects.collectAsStateWithLifecycle()
     val projectNames = remember(projects) { projects.associate { it.id to it.name } }
     fun displayTitle(id: String): String? = libraryConversationDisplay(id, titles, projectIds, projectNames)
     val archivedIds = loaded?.archived.orEmpty()

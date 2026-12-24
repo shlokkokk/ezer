@@ -10,34 +10,33 @@ import org.junit.Test
 /** Runs the table [EzerRoot] uses against a real [NavStack] and checks the page that ends up on screen. */
 class ShellSettingsNavigatorTest {
     private val log = mutableListOf<String>()
-    private val nav = NavStack().apply { push(Route.Settings) }
+    private val nav = NavStack().apply { push(AppRoute.Settings()) }
     private val navigator = ShellSettingsNavigator(
         nav,
-        prepareFiles = { log += "files prepared on ${nav.current}" },
+        filesConversation = { "current chat" },
         openConversation = { log += "conversation $it" },
-        showSettingsPage = { log += "settings page $it" },
     )
 
-    private val pages: Map<SettingsRoute, Route> = mapOf(
-        SettingsRoute.Models to Route.Models,
-        SettingsRoute.Memory to Route.Memory,
-        SettingsRoute.Skills to Route.Skills,
-        SettingsRoute.Files to Route.Files,
-        SettingsRoute.Plans to Route.Plans,
-        SettingsRoute.MiniApps to Route.MiniApps,
-        SettingsRoute.About to Route.About,
-        SettingsRoute.Personas to Route.Persona,
-        SettingsRoute.Voice to Route.VoiceModel,
-        SettingsRoute.Calls to Route.Calls,
-        SettingsRoute.Capsule to Route.Settings,
-        SettingsRoute.Conversation("c1") to Route.Chat,
-        SettingsRoute.ModelRoute(SettingsModelRoute.Usage) to Route.Usage,
-        SettingsRoute.ModelRoute(SettingsModelRoute.Speech) to Route.SpeechModel,
-        SettingsRoute.ModelRoute(SettingsModelRoute.Voice) to Route.VoiceModel,
-        SettingsRoute.ModelRoute(SettingsModelRoute.CallMode) to Route.CallMode,
-        SettingsRoute.ModelRoute(SettingsModelRoute.VoiceServices) to Route.VoiceServices,
-        SettingsRoute.ModelRoute(SettingsModelRoute.Image) to Route.ImageModel,
-        SettingsRoute.ModelRoute(SettingsModelRoute.Video) to Route.VideoModel,
+    private val pages: Map<SettingsRoute, AppRoute> = mapOf(
+        SettingsRoute.Models to AppRoute.Models,
+        SettingsRoute.Memory to AppRoute.Memory,
+        SettingsRoute.Skills to AppRoute.Skills,
+        SettingsRoute.Files to AppRoute.Files("current chat"),
+        SettingsRoute.Plans to AppRoute.Plans,
+        SettingsRoute.MiniApps to AppRoute.MiniApps,
+        SettingsRoute.About to AppRoute.About,
+        SettingsRoute.Personas to AppRoute.Persona,
+        SettingsRoute.Voice to AppRoute.VoiceModel,
+        SettingsRoute.Calls to AppRoute.Calls(),
+        SettingsRoute.Capsule to AppRoute.Settings(SettingsPage.Capsule),
+        SettingsRoute.Conversation("c1") to AppRoute.Chat,
+        SettingsRoute.ModelRoute(SettingsModelRoute.Usage) to AppRoute.Usage,
+        SettingsRoute.ModelRoute(SettingsModelRoute.Speech) to AppRoute.SpeechModel,
+        SettingsRoute.ModelRoute(SettingsModelRoute.Voice) to AppRoute.VoiceModel,
+        SettingsRoute.ModelRoute(SettingsModelRoute.CallMode) to AppRoute.CallMode,
+        SettingsRoute.ModelRoute(SettingsModelRoute.VoiceServices) to AppRoute.VoiceServices,
+        SettingsRoute.ModelRoute(SettingsModelRoute.Image) to AppRoute.ImageModel,
+        SettingsRoute.ModelRoute(SettingsModelRoute.Video) to AppRoute.VideoModel,
     )
 
     @Test fun everyRouteHasAnExpectedPage() {
@@ -50,37 +49,37 @@ class ShellSettingsNavigatorTest {
     @Test fun everyRouteOpensItsPageAndBackReturnsToSettings() {
         pages.forEach { (route, page) ->
             nav.reset()
-            nav.push(Route.Settings)
+            nav.push(AppRoute.Settings())
             navigator.open(route)
             assertEquals("$route", page, nav.current)
-            if (page != Route.Settings && page != Route.Chat) {
+            if (page !is AppRoute.Settings && page != AppRoute.Chat) {
                 nav.back()
-                assertEquals("back from $route", Route.Settings, nav.current)
+                assertEquals("back from $route", AppRoute.Settings(), nav.current)
             }
         }
     }
 
     @Test fun capsuleShowsTheCapsulePageWithoutStackingSettingsTwice() {
         navigator.open(SettingsRoute.Capsule)
-        assertEquals(listOf("settings page ${SettingsPage.Capsule}"), log)
-        assertEquals(listOf(Route.Chat, Route.Settings), nav.stack)
+        assertEquals(listOf(AppRoute.Chat, AppRoute.Settings(SettingsPage.Capsule)), nav.stack)
     }
 
     @Test fun capsuleOpensSettingsFromAnotherPage() {
-        nav.push(Route.Models)
+        nav.push(AppRoute.Models)
         navigator.open(SettingsRoute.Capsule)
-        assertEquals(listOf("settings page ${SettingsPage.Capsule}"), log)
-        assertEquals(Route.Settings, nav.current)
+        assertEquals(AppRoute.Settings(SettingsPage.Capsule), nav.current)
+        nav.back()
+        assertEquals(AppRoute.Models, nav.current)
     }
 
-    @Test fun filesArePreparedBeforeThePageOpens() {
+    @Test fun filesOpenOnTheCurrentConversation() {
         navigator.open(SettingsRoute.Files)
-        assertEquals(listOf("files prepared on ${Route.Settings}"), log)
+        assertEquals(AppRoute.Files("current chat", fromDrawer = false), nav.current)
     }
 
     @Test fun conversationIsOpenedAndTheStackIsCleared() {
         navigator.open(SettingsRoute.Conversation("c1"))
         assertEquals(listOf("conversation c1"), log)
-        assertEquals(listOf(Route.Chat), nav.stack)
+        assertEquals(listOf(AppRoute.Chat), nav.stack)
     }
 }

@@ -4,7 +4,6 @@ import android.content.ClipData
 import com.shlok.ezer.ui.components.EzerSheet
 import android.content.ClipboardManager
 import android.content.Context
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -40,6 +39,7 @@ import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.RowValue
 import com.shlok.ezer.ui.components.ValueTone
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.EzerRadius
@@ -221,6 +221,6 @@ private fun Note(text: String, bg: Color, fg: Color, modifier: Modifier = Modifi
 
 private fun copyAndReopen(context: Context, code: String, url: String) {
     context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("code", code))
-    Toast.makeText(context, tr(R.string.account_signin_copied), Toast.LENGTH_SHORT).show()
+    context.showNotice(tr(R.string.account_signin_copied))
     if (url.isNotBlank()) com.shlok.ezer.ui.openInSystemBrowser(context, url)
 }

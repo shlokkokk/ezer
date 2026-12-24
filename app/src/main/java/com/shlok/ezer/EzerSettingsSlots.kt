@@ -4,7 +4,7 @@ import com.shlok.ezer.feature.settings.R as SettingsR
 import com.shlok.ezer.feature.capsule.R as CapsuleR
 import android.content.Context
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -87,7 +87,7 @@ internal fun rememberEzerSettingsSlots(
         },
         capsule = { onSlotBack, onOpenEntries ->
             val prefs = remember { CapsulePrefs.get(context) }
-            val mode by remember(prefs) { prefs.capsuleModeChanges() }.collectAsState(prefs.capsuleMode())
+            val mode by remember(prefs) { prefs.capsuleModeChanges() }.collectAsStateWithLifecycle(prefs.capsuleMode())
             var idleOpacity by remember { mutableStateOf(prefs.capsuleIdleOpacity()) }
             var cardScale by remember { mutableStateOf(prefs.capsuleCardScale()) }
             CapsuleScreen(
@@ -144,12 +144,12 @@ internal fun rememberEzerSettingsSlots(
         },
         rowSummaries = { updateVersion, versionName ->
             val telegram = remember { TelegramRuntime.of(context) }
-            val telegramState by telegram.state.collectAsState()
+            val telegramState by telegram.state.collectAsStateWithLifecycle()
             val telegramBound = telegram.store.account() != null
             val discord = remember { DiscordRuntime.of(context) }
-            val discordState by discord.state.collectAsState()
+            val discordState by discord.state.collectAsStateWithLifecycle()
             val slack = remember { SlackRuntime.of(context) }
-            val slackState by slack.state.collectAsState()
+            val slackState by slack.state.collectAsStateWithLifecycle()
             val connectedChannels = countConnectedChannels(
                 telegramConnected = telegramState is ChannelConnectionState.Connected,
                 discordConnected = discordState is ChannelConnectionState.Connected,
@@ -157,24 +157,24 @@ internal fun rememberEzerSettingsSlots(
             )
             val capsulePrefs = remember { CapsulePrefs.get(context) }
             val capsuleMode by remember(capsulePrefs) { capsulePrefs.capsuleModeChanges() }
-                .collectAsState(capsulePrefs.capsuleMode())
+                .collectAsStateWithLifecycle(capsulePrefs.capsuleMode())
             val capsuleLabel = when (capsuleMode) {
                 CapsuleMode.Off -> stringResource(SettingsR.string.state_turned_off)
                 CapsuleMode.DuringTasks -> stringResource(CapsuleR.string.capsule_mode_tasks)
                 CapsuleMode.Always -> stringResource(CapsuleR.string.capsule_mode_always)
             }
             val mcp = remember { McpRuntime.of(context) }
-            val mcpNetworkOn by mcp.settings.enabled.collectAsState()
-            val mcpUsbOn by mcp.usb.enabled.collectAsState()
-            val relayConfig by mcp.relaySettings.config.collectAsState()
-            val tailscaleConfig by mcp.tailscaleSettings.config.collectAsState()
+            val mcpNetworkOn by mcp.settings.enabled.collectAsStateWithLifecycle()
+            val mcpUsbOn by mcp.usb.enabled.collectAsStateWithLifecycle()
+            val relayConfig by mcp.relaySettings.config.collectAsStateWithLifecycle()
+            val tailscaleConfig by mcp.tailscaleSettings.config.collectAsStateWithLifecycle()
             val mcpOn = mcpNetworkOn || mcpUsbOn || remember(relayConfig, tailscaleConfig) { mcp.remoteOn }
-            val mcpClients by mcp.oauth.clients.collectAsState()
-            val mcpTokenClients by mcp.tokenClients.clients.collectAsState()
-            val mcpServerList = McpServerStore.of(context).servers.collectAsState().value
-            val readNotices by remember { ProactiveRuntime.of(context).enabled }.collectAsState()
+            val mcpClients by mcp.oauth.clients.collectAsStateWithLifecycle()
+            val mcpTokenClients by mcp.tokenClients.clients.collectAsStateWithLifecycle()
+            val mcpServerList = McpServerStore.of(context).servers.collectAsStateWithLifecycle().value
+            val readNotices by remember { ProactiveRuntime.of(context).enabled }.collectAsStateWithLifecycle()
             val memSummary = rememberMemorySummary(remember { MemoryRuntime.of(context) }).value
-            val plugins by remember { PluginRegistry.of(context) }.plugins.collectAsState()
+            val plugins by remember { PluginRegistry.of(context) }.plugins.collectAsStateWithLifecycle()
             SettingsRowSummaries(
                 pluginsCount = plugins.size,
                 connectedChannels = connectedChannels,

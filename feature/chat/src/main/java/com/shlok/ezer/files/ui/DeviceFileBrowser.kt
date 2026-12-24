@@ -1,6 +1,5 @@
 package com.shlok.ezer.files.ui
 
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -34,7 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -86,6 +85,7 @@ import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.SearchField
 import com.shlok.ezer.ui.components.TileTone
 import com.shlok.ezer.ui.components.TopBar
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -138,10 +138,10 @@ internal fun DeviceFileBrowser(vm: ChatViewModel, conversationId: String, attach
     val directories = remember(context) { DeviceDirectoryStore.get(context) }
     val importStore = remember(context) { DeviceImportStore.get(context) }
     val hub = remember(context) { PhoneServices.of(context).hub }
-    val shell by hub.shell.collectAsState()
+    val shell by hub.shell.collectAsStateWithLifecycle()
     val download by remember(directories) {
         directories.changes().map { directories.download().enabled }
-    }.collectAsState(initial = directories.download().enabled)
+    }.collectAsStateWithLifecycle(initialValue = directories.download().enabled)
     val files = remember(context) {
         AndroidDeviceFiles(
             hub,
@@ -155,7 +155,7 @@ internal fun DeviceFileBrowser(vm: ChatViewModel, conversationId: String, attach
     }
     val records by remember(importStore) {
         importStore.recordsFlow().catch { emit(emptyList()) }
-    }.collectAsState(initial = emptyList())
+    }.collectAsStateWithLifecycle(initialValue = emptyList())
     val workspaceId = remember(context, conversationId) { workspaceKeyOf(context, conversationId).wire }
     DeviceFileBrowserDialog(
         files = files,
@@ -257,7 +257,7 @@ internal fun DeviceFileBrowserScreen(
         when {
             file in selected -> selected = selected - file
             selected.size < selectionLimit -> selected = selected + file
-            else -> Toast.makeText(context, resources.getString(R.string.attach_full, AttachTray.LIMIT), Toast.LENGTH_SHORT).show()
+            else -> context.showNotice(resources.getString(R.string.attach_full, AttachTray.LIMIT))
         }
     }
 

@@ -9,7 +9,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -42,7 +41,9 @@ import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.SystemStatusMonitor
 import com.shlok.ezer.settings.ui.Fix
 import com.shlok.ezer.task.TaskService
+import com.shlok.ezer.ui.components.EzerNoticeHost
 import com.shlok.ezer.ui.components.KeyboardDismissArea
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.animationsOff
 import com.shlok.ezer.ui.theme.systemBarsFor
@@ -85,14 +86,10 @@ class MainActivity : ComponentActivity() {
         }
         val restored = savedInstanceState != null
         val openPages = PageRequests.openPages(restored, intent.flags)
+        val request = MainRequest.of(intent)
         if (openPages) {
-            requestedConversation = intent.getStringExtra(EXTRA_OPEN_CONVERSATION)
-            requestedCalls = intent.getBooleanExtra(EXTRA_OPEN_CALLS, false)
-            requestedCallHistoryId = intent.getStringExtra(EXTRA_CALL_HISTORY_ID)
+            openPages(request)
             takeVoiceCall(intent)
-            takeCallStandby(intent)
-            takeTeach(intent)
-            takeCapsuleSettings(intent)
         }
         shareInCurrent = savedInstanceState?.getBoolean(STATE_SHARE_IN_CURRENT, false) ?: false
         shareHandled = savedInstanceState?.getBoolean(STATE_SHARE_HANDLED, false) ?: false
@@ -100,7 +97,7 @@ class MainActivity : ComponentActivity() {
         if (PageRequests.takeShare(restored, shareHandled, isShareIntent(intent), intent.flags)) {
             receiveShare(intent, inCurrentConversation = shareInCurrent)
         }
-        if (openPages) takeDraftText(intent)
+        if (openPages) takeDraftText(request)
         monitor = SystemStatusMonitor(this, PhoneServices.of(this).shellControl)
         val store = ProviderStore.get(this)
         val coldMainLaunch = savedInstanceState == null &&
@@ -136,7 +133,7 @@ class MainActivity : ComponentActivity() {
                                     setIntent(Intent(this@MainActivity, MainActivity::class.java))
                                     if (!accepted) {
                                         com.shlok.ezer.chat.SharedDraftStore.of(application).discard(draft.attachments)
-                                        Toast.makeText(this@MainActivity, ChatR.string.share_draft_failed, Toast.LENGTH_SHORT).show()
+                                        showNotice(ChatR.string.share_draft_failed)
                                     }
                                 },
                                 openTeach = openTeach,
@@ -147,6 +144,7 @@ class MainActivity : ComponentActivity() {
                                 onCapsuleSettingsOpened = { openCapsuleSettings = false },
                             )
                         }
+                        EzerNoticeHost()
                         if (showSplash) {
                             SplashOverlay(onFinished = { showSplash = false })
                         }
@@ -164,27 +162,35 @@ class MainActivity : ComponentActivity() {
             setIntent(intent)
         }
         shareJob?.cancel()
-        requestedConversation = intent.getStringExtra(EXTRA_OPEN_CONVERSATION)
-        requestedCalls = intent.getBooleanExtra(EXTRA_OPEN_CALLS, false)
-        requestedCallHistoryId = intent.getStringExtra(EXTRA_CALL_HISTORY_ID)
-        if (requestedConversation != null || intent.getBooleanExtra(EXTRA_OPEN_TEACH, false)) {
+        val request = MainRequest.of(intent)
+        if (request.conversation != null || request.teach) {
             com.shlok.ezer.chat.ui.ChatViewModel.of(this).cancelPendingSharedDraft()
         }
+        openPages(request)
         takeVoiceCall(intent)
-        takeCallStandby(intent)
-        takeTeach(intent)
-        takeCapsuleSettings(intent)
         requestedSharedDraft?.let { com.shlok.ezer.chat.SharedDraftStore.of(this).discard(it.draft.attachments) }
         requestedSharedDraft = null
         shareInCurrent = true
         shareHandled = false
         verifiedShareUris = emptyList()
         receiveShare(intent, inCurrentConversation = true)
-        takeDraftText(intent)
+        takeDraftText(request)
     }
 
-    private fun takeDraftText(intent: Intent) {
-        val text = intent.getStringExtra(EXTRA_DRAFT_TEXT)?.takeIf { it.isNotBlank() } ?: return
+    private fun openPages(request: MainRequest) {
+        requestedConversation = request.conversation
+        requestedCalls = request.calls
+        requestedCallHistoryId = request.callHistoryId
+        if (request.callStandby) requestedCallStandby = true
+        if (request.capsuleSettings) openCapsuleSettings = true
+        if (request.teach) {
+            openTeach = true
+            com.shlok.ezer.teach.TeachRuntime.of(application).prefill(request.teachGoal)
+        }
+    }
+
+    private fun takeDraftText(request: MainRequest) {
+        val text = request.draftText ?: return
         requestedSharedDraft = SharedDraftRequest(SharedDraft("", text), ++shareSerial, inCurrentConversation = false)
     }
 
@@ -200,7 +206,7 @@ class MainActivity : ComponentActivity() {
     private fun rejectShare() {
         shareHandled = true
         setIntent(Intent(this, MainActivity::class.java))
-        Toast.makeText(this, ChatR.string.share_draft_failed, Toast.LENGTH_SHORT).show()
+        showNotice(ChatR.string.share_draft_failed)
     }
 
     private fun receiveShare(intent: Intent, inCurrentConversation: Boolean) {
@@ -338,15 +344,9 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun takeTeach(intent: Intent) {
-        if (!intent.getBooleanExtra(EXTRA_OPEN_TEACH, false)) return
-        openTeach = true
-        com.shlok.ezer.teach.TeachRuntime.of(application).prefill(intent.getStringExtra(EXTRA_TEACH_GOAL))
-        intent.removeExtra(EXTRA_OPEN_TEACH)
-    }
-
     private fun takeVoiceCall(intent: Intent) {
-        if (!intent.getBooleanExtra(EXTRA_OPEN_VOICE_CALL, false)) return
+        val asked = runCatching { intent.getBooleanExtra(EXTRA_OPEN_VOICE_CALL, false) }.getOrDefault(false)
+        if (!asked) return
         val fromOwnButton = com.shlok.ezer.contracts.OwnVoiceCallTap.use(
             intent.getStringExtra(com.shlok.ezer.contracts.AppIntentExtras.EXTRA_VOICE_CALL_PASS))
         if (fromOwnButton) voiceCallSignal++ else EzerLog.w(TAG, "ignored a voice call request from outside")
@@ -354,28 +354,9 @@ class MainActivity : ComponentActivity() {
         intent.removeExtra(com.shlok.ezer.contracts.AppIntentExtras.EXTRA_VOICE_CALL_PASS)
     }
 
-    private fun takeCallStandby(intent: Intent) {
-        if (!intent.getBooleanExtra(EXTRA_OPEN_CALL_STANDBY, false)) return
-        requestedCallStandby = true
-        intent.removeExtra(EXTRA_OPEN_CALL_STANDBY)
-    }
-
-    private fun takeCapsuleSettings(intent: Intent) {
-        if (!intent.getBooleanExtra(EXTRA_OPEN_CAPSULE_SETTINGS, false)) return
-        openCapsuleSettings = true
-        intent.removeExtra(EXTRA_OPEN_CAPSULE_SETTINGS)
-    }
-
     companion object {
         const val EXTRA_OPEN_CONVERSATION = com.shlok.ezer.contracts.AppIntentExtras.EXTRA_OPEN_CONVERSATION
-        const val EXTRA_DRAFT_TEXT = com.shlok.ezer.contracts.AppIntentExtras.EXTRA_DRAFT_TEXT
-        const val EXTRA_OPEN_CALLS = com.shlok.ezer.contracts.AppIntentExtras.EXTRA_OPEN_CALLS
-        const val EXTRA_CALL_HISTORY_ID = com.shlok.ezer.contracts.AppIntentExtras.EXTRA_CALL_HISTORY_ID
-        const val EXTRA_OPEN_CALL_STANDBY = com.shlok.ezer.contracts.AppIntentExtras.EXTRA_OPEN_CALL_STANDBY
-        const val EXTRA_OPEN_TEACH = com.shlok.ezer.contracts.AppIntentExtras.EXTRA_OPEN_TEACH
-        const val EXTRA_TEACH_GOAL = com.shlok.ezer.contracts.AppIntentExtras.EXTRA_TEACH_GOAL
         const val EXTRA_OPEN_VOICE_CALL = com.shlok.ezer.contracts.AppIntentExtras.EXTRA_OPEN_VOICE_CALL
-        const val EXTRA_OPEN_CAPSULE_SETTINGS = com.shlok.ezer.contracts.AppIntentExtras.EXTRA_OPEN_CAPSULE_SETTINGS
         private const val STATE_SHARE_IN_CURRENT = "share_in_current"
         private const val STATE_SHARE_HANDLED = "share_handled"
         private const val STATE_VERIFIED_SHARE_URIS = "verified_share_uris"

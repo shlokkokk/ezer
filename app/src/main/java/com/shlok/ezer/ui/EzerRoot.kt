@@ -3,7 +3,6 @@ package com.shlok.ezer.ui
 import com.shlok.ezer.design.R as DesignR
 import android.os.Build
 import com.shlok.ezer.platform.InAppLinks
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +16,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -100,6 +99,7 @@ import com.shlok.ezer.teach.ui.TeachScreen
 import com.shlok.ezer.ui.components.SubPage
 import com.shlok.ezer.ui.components.glassSource
 import com.shlok.ezer.ui.components.rememberGlassBackdrop
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.voice.ui.RealtimeVoiceScreen
 import com.shlok.ezer.voice.ui.SpeechModelScreen
@@ -140,47 +140,32 @@ internal fun EzerRoot(
     onCapsuleSettingsOpened: () -> Unit = {},
 ) {
     val context = LocalContext.current
-    var focusedCallHistoryId by remember { mutableStateOf<String?>(null) }
-    val nav = rememberNavStack(Route.Chat)
-    var filesFromDrawer by rememberSaveable { mutableStateOf(false) }
-    var filesConversation by rememberSaveable { mutableStateOf<String?>(null) }
-    var setupRepair by rememberSaveable { mutableStateOf(false) }
+    val nav = rememberNavStack(AppRoute.Chat)
     var onboarding by rememberSaveable { mutableStateOf<OnboardingStep?>(null) }
     var starPrompt by remember { mutableStateOf(false) }
     var starAwaitingReturn by remember { mutableStateOf(false) }
     LaunchedEffect(nav.current) {
-        if (starAwaitingReturn && nav.current == Route.Chat) {
+        if (starAwaitingReturn && nav.current == AppRoute.Chat) {
             starPrompt = true
             starAwaitingReturn = false
         }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        if (starAwaitingReturn && nav.current == Route.Chat) {
+        if (starAwaitingReturn && nav.current == AppRoute.Chat) {
             starPrompt = true
             starAwaitingReturn = false
         }
     }
-    var settingsOpen by rememberSaveable { mutableStateOf<SettingsPage?>(null) }
-    var settingsFocus by rememberSaveable { mutableStateOf<String?>(null) }
     val onFix: (Fix) -> Unit = { fix ->
         when (fix) {
-            Fix.AddModel -> nav.push(Route.Models)
-            Fix.OpenPhoneSetup, Fix.RepairPhoneHelper -> {
-                setupRepair = fix == Fix.RepairPhoneHelper
-                nav.push(Route.PhoneSetup)
-            }
-            Fix.OpenPhoneHelper -> {
-                settingsOpen = SettingsPage.PhoneOps
-                nav.push(Route.Settings)
-            }
+            Fix.AddModel -> nav.push(AppRoute.Models)
+            Fix.OpenPhoneSetup, Fix.RepairPhoneHelper -> nav.push(AppRoute.PhoneSetup(repair = fix == Fix.RepairPhoneHelper))
+            Fix.OpenPhoneHelper -> nav.push(AppRoute.Settings(SettingsPage.PhoneOps))
             else -> activityFix(fix)
         }
     }
-    var runId by rememberSaveable { mutableStateOf<String?>(null) }
-    var reportRunId by rememberSaveable { mutableStateOf<String?>(null) }
-    var playbackScreenshotId by rememberSaveable { mutableStateOf<Int?>(null) }
-    val status by monitor.status.collectAsState()
-    val roles by store.roles.collectAsState()
+    val status by monitor.status.collectAsStateWithLifecycle()
+    val roles by store.roles.collectAsStateWithLifecycle()
     val hasMain = roles.hasMain
     val check = Prerequisites.check(status, hasMain)
     val personasOn = FeatureFlags.get(context).persona()
@@ -210,10 +195,7 @@ internal fun EzerRoot(
                 app.chat.openConversation(id)
                 nav.reset()
             },
-            openRun = { id ->
-                runId = id
-                nav.push(Route.Run)
-            },
+            openRun = { id -> nav.push(AppRoute.Run(id)) },
             calls = { ConversationStore.shared(context).observeCalls(it) },
             openCallRecord = { id, callId ->
                 app.chat.openConversationAt(id, com.shlok.ezer.chat.ChatTarget.Call(callId))
@@ -226,11 +208,11 @@ internal fun EzerRoot(
         )
     }
     val voiceCall = rememberVoiceCallController(voiceCallDeps)
-    val updateState by app.updates.state.collectAsState()
-    val autoUpdate by app.automaticUpdates.enabled.collectAsState()
-    val readyUpdate by app.automaticUpdates.ready.collectAsState()
-    val mirrorEnabled by app.updateMirrors.enabled.collectAsState()
-    val mirrors by app.updateMirrors.mirrors.collectAsState()
+    val updateState by app.updates.state.collectAsStateWithLifecycle()
+    val autoUpdate by app.automaticUpdates.enabled.collectAsStateWithLifecycle()
+    val readyUpdate by app.automaticUpdates.ready.collectAsStateWithLifecycle()
+    val mirrorEnabled by app.updateMirrors.enabled.collectAsStateWithLifecycle()
+    val mirrors by app.updateMirrors.mirrors.collectAsStateWithLifecycle()
     LaunchedEffect(requestedConversation) {
         if (requestedConversation != null) {
             app.chat.openRequestedOrTell(context, requestedConversation)
@@ -240,16 +222,12 @@ internal fun EzerRoot(
     }
     LaunchedEffect(requestedCalls, requestedCallHistoryId) {
         if (requestedCalls) {
-            focusedCallHistoryId = requestedCallHistoryId
-            nav.push(Route.Calls)
+            nav.push(AppRoute.Calls(requestedCallHistoryId))
             onCallsOpened()
         }
     }
     LaunchedEffect(requestedCallStandby) {
-        if (requestedCallStandby) {
-            focusedCallHistoryId = null
-            nav.bringToTop(Route.Calls)
-        }
+        if (requestedCallStandby) nav.bringToTop(AppRoute.Calls())
     }
     LaunchedEffect(Unit) {
         val state = StarPromptState(context)
@@ -277,19 +255,19 @@ internal fun EzerRoot(
     }
     suspend fun openSelfFile(file: com.shlok.ezer.self.SelfFileRequest) {
         if (!AttachFiles.openSent(context, file.conversationId, file.path)) {
-            Toast.makeText(context, R.string.self_file_failed, Toast.LENGTH_SHORT).show()
+            context.showNotice(R.string.self_file_failed)
         }
     }
     fun openSelfUrl(url: String, newTab: Boolean = false, show: Boolean = true) {
-        nav.push(Route.Browser)
+        nav.push(AppRoute.Browser)
         val browser = UserBrowser.of(context)
         val error = if (newTab) browser.openInNewTab(url, select = show) else browser.open(url)
-        error?.let { Toast.makeText(context, R.string.self_browser_failed, Toast.LENGTH_SHORT).show() }
+        error?.let { context.showNotice(R.string.self_browser_failed) }
     }
     fun openSelfLogin(host: String) {
-        nav.push(Route.Browser)
+        nav.push(AppRoute.Browser)
         UserBrowser.of(context).openFavorite(com.shlok.ezer.browser.FavoriteSite(host, loggedIn = false))
-            ?.let { Toast.makeText(context, R.string.self_browser_failed, Toast.LENGTH_SHORT).show() }
+            ?.let { context.showNotice(R.string.self_browser_failed) }
     }
     var browserReturn by remember { mutableStateOf(false) }
     DisposableEffect(Unit) {
@@ -297,7 +275,7 @@ internal fun EzerRoot(
         InAppLinks.open = open
         onDispose { if (InAppLinks.open === open) InAppLinks.open = null }
     }
-    val selfRequest by app.selfUi.request.collectAsState()
+    val selfRequest by app.selfUi.request.collectAsStateWithLifecycle()
     LaunchedEffect(selfRequest?.id) {
         val r = selfRequest ?: return@LaunchedEffect
         // Exactly one of these runs: the first that is set.
@@ -310,18 +288,17 @@ internal fun EzerRoot(
     val release = remember { Build.VERSION.RELEASE }
     val memoryRuntime = remember { MemoryRuntime.of(context) }
     val phoneSetup = remember { PhoneServices.of(context).setupPrompt }
-    val openMemory by memoryRuntime.openRequest.collectAsState()
-    LaunchedEffect(openMemory) { if (openMemory != null) nav.push(Route.Skills) }
+    val openMemory by memoryRuntime.openRequest.collectAsStateWithLifecycle()
+    LaunchedEffect(openMemory) { if (openMemory != null) nav.push(AppRoute.Skills) }
     LaunchedEffect(openTeach) {
         if (openTeach) {
-            nav.push(Route.Teach)
+            nav.push(AppRoute.Teach)
             onTeachOpened()
         }
     }
     LaunchedEffect(openCapsuleSettings) {
         if (openCapsuleSettings) {
-            settingsOpen = SettingsPage.Capsule
-            nav.push(Route.Settings)
+            nav.push(AppRoute.Settings(SettingsPage.Capsule))
             onCapsuleSettingsOpened()
         }
     }
@@ -335,9 +312,9 @@ internal fun EzerRoot(
     fun goOnboarding(step: OnboardingStep?) {
         onboarding = step
         when (step) {
-            OnboardingStep.Welcome -> nav.show(Route.Welcome)
-            OnboardingStep.Model -> nav.show(Route.ModelSetup)
-            OnboardingStep.Phone -> { setupRepair = false; nav.show(Route.PhoneSetup) }
+            OnboardingStep.Welcome -> nav.show(AppRoute.Welcome)
+            OnboardingStep.Model -> nav.show(AppRoute.ModelSetup)
+            OnboardingStep.Phone -> nav.show(AppRoute.PhoneSetup())
             null -> nav.reset()
         }
     }
@@ -346,15 +323,15 @@ internal fun EzerRoot(
             Onboarding.start(onboardingInputs())?.let(::goOnboarding)
         }
     }
-    val phoneSetupNeed by phoneSetup.needed.collectAsState()
+    val phoneSetupNeed by phoneSetup.needed.collectAsStateWithLifecycle()
     BackHandler(enabled = nav.canGoBack) { nav.back() }
     val back: () -> Unit = { nav.back() }
-    val screenStates = rememberPageStates(keep = { it == Route.Chat.name })
-    val sidebarPage = nav.current in setOf(Route.Chat, Route.Plans, Route.Browser)
+    val screenStates = rememberPageStates(keep = { it == AppRoute.Chat.name })
+    val sidebarPage = nav.current in setOf(AppRoute.Chat, AppRoute.Plans, AppRoute.Browser)
     val liveCall = voiceCall.liveCall()
-    val callBar = liveCall != null && nav.current != Route.VoiceCall
+    val callBar = liveCall != null && nav.current != AppRoute.VoiceCall
     Column(Modifier.fillMaxSize()) {
-    if (callBar && liveCall != null) VoiceCallBar(liveCall) { nav.bringToTop(Route.VoiceCall) }
+    if (callBar && liveCall != null) VoiceCallBar(liveCall) { nav.bringToTop(AppRoute.VoiceCall) }
     Box(Modifier.weight(1f).fillMaxWidth().then(if (callBar) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier)) {
     AdaptiveWindow(navigation = sidebarPage) {
         val openDrawerAction = remember { arrayOf<() -> Unit>({}) }
@@ -365,13 +342,13 @@ internal fun EzerRoot(
     val route = stack.last()
     RouteStyle(route.style) {
     when (route) {
-        Route.PhoneSetup -> PhoneSetupScreen(status, setupRepair, onFix, onboarding = onboarding == OnboardingStep.Phone,
+        is AppRoute.PhoneSetup -> PhoneSetupScreen(status, route.repair, onFix, onboarding = onboarding == OnboardingStep.Phone,
             diagnostics = { inputs, close -> com.shlok.ezer.PhoneSetupDiagnostics(status, inputs, close) }) {
             phoneSetup.markGuideSeen()
             if (onboarding == OnboardingStep.Phone) goOnboarding(null) else nav.back()
         }
-        Route.Welcome -> WelcomeScreen { goOnboarding(OnboardingStep.Model) }
-        Route.ModelSetup -> {
+        AppRoute.Welcome -> WelcomeScreen { goOnboarding(OnboardingStep.Model) }
+        AppRoute.ModelSetup -> {
             val inOnboarding = onboarding == OnboardingStep.Model
             ModelSetupScreen(
                 store, onboarding = inOnboarding, voice = ezerModelVoiceSlots,
@@ -384,13 +361,13 @@ internal fun EzerRoot(
                 },
             )
         }
-        Route.Chat -> {
+        AppRoute.Chat -> {
             LifecycleStartEffect(Unit) {
                 app.chat.refresh()
                 onStopOrDispose {}
             }
             LifecycleStartEffect(route) {
-                app.chat.pageShown(route == Route.Chat)
+                app.chat.pageShown(route == AppRoute.Chat)
                 onStopOrDispose { app.chat.pageShown(false) }
             }
             Box(Modifier.fillMaxSize()) {
@@ -407,18 +384,18 @@ internal fun EzerRoot(
                             pipSoundOn = app.taskState.pipSoundOn,
                             reduceMotion = EzerTheme.reduceMotion,
                             onOpenDrawer = openDrawer,
-                            openSettings = { nav.push(Route.Settings) },
-                            openUsage = { nav.push(Route.Usage) },
-                            onOpenBrowser = { nav.push(Route.Browser) },
-                            openRun = { runId = it; nav.push(Route.Run) },
+                            openSettings = { nav.push(AppRoute.Settings()) },
+                            openUsage = { nav.push(AppRoute.Usage) },
+                            onOpenBrowser = { nav.push(AppRoute.Browser) },
+                            openRun = { nav.push(AppRoute.Run(it)) },
                             phoneSetupNeed = (if (status.builtinShell != BuiltinShellStatus.Running) phoneSetupNeed else null),
                             openPhoneSetup = { onFix(Fix.OpenPhoneSetup) },
                             voice = app.voice,
-                            openSpeechModel = { nav.push(Route.SpeechModel) },
-                            openVoicePacks = { nav.push(Route.VoicePacks) },
+                            openSpeechModel = { nav.push(AppRoute.SpeechModel) },
+                            openVoicePacks = { nav.push(AppRoute.VoicePacks) },
                             onOpenTeach = { hint ->
                                 app.teach.prefill(hint)
-                                nav.push(Route.Teach)
+                                nav.push(AppRoute.Teach)
                             },
                             onVoiceCall = { localVoiceCall++ },
                             openDeskRun = { id, phase ->
@@ -427,10 +404,10 @@ internal fun EzerRoot(
                                     val run = withContext(Dispatchers.IO) {
                                         com.shlok.ezer.voicecall.VoiceCallTaskLink.runFor(phase, live) { ConversationStore.shared(context).turns(id) }
                                     }
-                                    if (run == null) app.chat.openConversation(id) else { runId = run; nav.push(Route.Run) }
+                                    if (run == null) app.chat.openConversation(id) else nav.push(AppRoute.Run(run))
                                 }
                             },
-                            openCallSettings = { nav.push(Route.CallMode) },
+                            openCallSettings = { nav.push(AppRoute.CallMode) },
                             saveTaskDialog = { store, prompt, onDismiss ->
                                 com.shlok.ezer.task.ui.RecommendedTaskDialog(store, initial = null, onDismiss = onDismiss, seedPrompt = prompt)
                             },
@@ -459,66 +436,65 @@ internal fun EzerRoot(
                     }
                 }
         }
-        Route.Settings -> {
+        is AppRoute.Settings -> {
             val settingsNavigator = remember(nav, app) {
                 ShellSettingsNavigator(
                     nav,
-                    prepareFiles = { filesFromDrawer = false; filesConversation = app.chat.ui.value.conversationId },
+                    filesConversation = { app.chat.ui.value.conversationId },
                     openConversation = { app.chat.openConversation(it) },
-                    showSettingsPage = { settingsOpen = it },
                 )
             }
             val settingsSlots = com.shlok.ezer.rememberEzerSettingsSlots(context, onFix)
-            SettingsScreen(store, status, release, onFix, onBack = back, onOpenMemory = { nav.push(Route.Memory) }, onOpenSkills = { nav.push(Route.Skills) },
+            SettingsScreen(store, status, release, onFix, onBack = back, onOpenMemory = { nav.push(AppRoute.Memory) }, onOpenSkills = { nav.push(AppRoute.Skills) },
                 onUseSavedTask = { prompt -> if (app.chat.openSharedDraft(SharedDraft("", prompt), inCurrentConversation = false)) nav.reset() },
                 onOpenConversation = { app.chat.openConversation(it); nav.reset() },
-                onOpenModels = { nav.push(Route.Models) },
-                onOpenFiles = { filesFromDrawer = false; filesConversation = app.chat.ui.value.conversationId; nav.push(Route.Files) },
-                onOpenPlans = { nav.push(Route.Plans) },
-                onOpenMiniApps = { nav.push(Route.MiniApps) },
-                onOpenPersonas = if (personasOn) ({ nav.push(Route.Persona) }) else null,
-                updateVersion = updateState.update?.version, onOpenAbout = { nav.push(Route.About) },
+                onOpenModels = { nav.push(AppRoute.Models) },
+                onOpenFiles = { nav.push(AppRoute.Files(app.chat.ui.value.conversationId)) },
+                onOpenPlans = { nav.push(AppRoute.Plans) },
+                onOpenMiniApps = { nav.push(AppRoute.MiniApps) },
+                onOpenPersonas = if (personasOn) ({ nav.push(AppRoute.Persona) }) else null,
+                updateVersion = updateState.update?.version, onOpenAbout = { nav.push(AppRoute.About) },
                 mcpServers = app.mcpServers,
-                openPage = settingsOpen, openFocus = settingsFocus, onPageOpened = { settingsOpen = null; settingsFocus = null },
+                openPage = route.open, openFocus = route.focus, onPageOpened = { nav.settle(route, AppRoute.Settings()) },
                 onOpenModelRoute = { settingsNavigator.open(SettingsRoute.ModelRoute(it)) },
                 navigator = settingsNavigator,
                 slots = settingsSlots,
             )
         }
-        Route.Models -> ModelsScreen(store, voice = ezerModelVoiceSlots, onBack = back, onOpenSpeech = { nav.push(Route.SpeechModel) }, onOpenVoice = { nav.push(Route.VoiceModel) }, onOpenImage = { nav.push(Route.ImageModel) }, onOpenVideo = { nav.push(Route.VideoModel) }, onOpenUsage = { nav.push(Route.Usage) }, onOpenVoiceCatalog = { nav.push(Route.VoiceServices) }, onOpenCallMode = { nav.push(Route.CallMode) },
-            onOpenWebSearch = { settingsOpen = SettingsPage.WebSearch; nav.push(Route.Settings) })
-        Route.VoiceModel -> VoiceModelScreen(store, onBack = back, onAsk = { ask ->
+        AppRoute.Models -> ModelsScreen(store, voice = ezerModelVoiceSlots, onBack = back, onOpenSpeech = { nav.push(AppRoute.SpeechModel) }, onOpenVoice = { nav.push(AppRoute.VoiceModel) }, onOpenImage = { nav.push(AppRoute.ImageModel) }, onOpenVideo = { nav.push(AppRoute.VideoModel) }, onOpenUsage = { nav.push(AppRoute.Usage) }, onOpenVoiceCatalog = { nav.push(AppRoute.VoiceServices) }, onOpenCallMode = { nav.push(AppRoute.CallMode) },
+            onOpenWebSearch = { nav.push(AppRoute.Settings(SettingsPage.WebSearch)) })
+        AppRoute.VoiceModel -> VoiceModelScreen(store, onBack = back, onAsk = { ask ->
             com.shlok.ezer.settings.ui.models.VendorDirectoryRequest.pending.value = ask
-            nav.push(Route.Models)
+            nav.push(AppRoute.Models)
         })
-        Route.VoiceCall -> VoiceCallScreen(voiceCall, onGone = { nav.leave(Route.VoiceCall) })
-        Route.CallMode -> CallModeScreen(onBack = back, onOpenStt = { nav.push(Route.SpeechModel) }, onOpenThink = { nav.push(Route.CallThink) }, onOpenTts = { nav.push(Route.VoiceModel) }, onOpenRealtime = { nav.push(Route.RealtimeVoice) })
-        Route.CallThink -> com.shlok.ezer.calls.ui.CallThinkScreen(store, onBack = back, onOpenModels = { nav.push(Route.Models) })
-        Route.RealtimeVoice -> RealtimeVoiceScreen(store, onBack = back, onOpenCalls = { nav.push(Route.Calls) }, onOpenServices = { nav.push(Route.VoiceServices) })
-        Route.VoiceServices -> VoiceServicesScreen(store, onBack = back, onOpenCustom = { nav.push(Route.VoiceCatalog) })
-        Route.VoiceCatalog -> VoiceCatalogScreen(com.shlok.ezer.voice.model.VoiceModelEnvironment.get(context), onBack = back)
-        Route.ImageModel -> ImageModelScreen(store, onBack = back, onAsk = { ask ->
+        AppRoute.VoiceCall -> VoiceCallScreen(voiceCall, onGone = { nav.leave(AppRoute.VoiceCall) })
+        AppRoute.CallMode -> CallModeScreen(onBack = back, onOpenStt = { nav.push(AppRoute.SpeechModel) }, onOpenThink = { nav.push(AppRoute.CallThink) }, onOpenTts = { nav.push(AppRoute.VoiceModel) }, onOpenRealtime = { nav.push(AppRoute.RealtimeVoice) })
+        AppRoute.CallThink -> com.shlok.ezer.calls.ui.CallThinkScreen(store, onBack = back, onOpenModels = { nav.push(AppRoute.Models) })
+        AppRoute.RealtimeVoice -> RealtimeVoiceScreen(store, onBack = back, onOpenCalls = { nav.push(AppRoute.Calls()) }, onOpenServices = { nav.push(AppRoute.VoiceServices) })
+        AppRoute.VoiceServices -> VoiceServicesScreen(store, onBack = back, onOpenCustom = { nav.push(AppRoute.VoiceCatalog) })
+        AppRoute.VoiceCatalog -> VoiceCatalogScreen(com.shlok.ezer.voice.model.VoiceModelEnvironment.get(context), onBack = back)
+        AppRoute.ImageModel -> ImageModelScreen(store, onBack = back, onAsk = { ask ->
             com.shlok.ezer.settings.ui.models.VendorDirectoryRequest.pending.value = ask
-            nav.push(Route.Models)
+            nav.push(AppRoute.Models)
         })
-        Route.VideoModel -> VideoModelScreen(store, onBack = back, onAsk = { ask ->
+        AppRoute.VideoModel -> VideoModelScreen(store, onBack = back, onAsk = { ask ->
             com.shlok.ezer.settings.ui.models.VendorDirectoryRequest.pending.value = ask
-            nav.push(Route.Models)
+            nav.push(AppRoute.Models)
         })
-        Route.Persona -> if (personasOn) PersonaScreen(app.personas, onBack = back) else LaunchedEffect(Unit) { nav.back() }
-        Route.Usage -> UsageScreen(app.usage, store, onBack = back)
-        Route.SpeechModel -> SpeechModelScreen(store, onBack = back, onOpenVoicePacks = { nav.push(Route.VoicePacks) }, onAsk = { ask ->
+        AppRoute.Persona -> if (personasOn) PersonaScreen(app.personas, onBack = back) else LaunchedEffect(Unit) { nav.back() }
+        AppRoute.Usage -> UsageScreen(app.usage, store, onBack = back)
+        AppRoute.SpeechModel -> SpeechModelScreen(store, onBack = back, onOpenVoicePacks = { nav.push(AppRoute.VoicePacks) }, onAsk = { ask ->
             com.shlok.ezer.settings.ui.models.VendorDirectoryRequest.pending.value = ask
-            nav.push(Route.Models)
+            nav.push(AppRoute.Models)
         })
-        Route.VoicePacks -> com.shlok.ezer.voice.ui.VoicePacksScreen(onBack = back)
-        Route.MiniApps -> {
+        AppRoute.VoicePacks -> com.shlok.ezer.voice.ui.VoicePacksScreen(onBack = back)
+        AppRoute.MiniApps -> {
             val draft = androidx.compose.ui.res.stringResource(R.string.miniapp_new_draft)
             com.shlok.ezer.miniapp.ui.MiniAppsPage(onBack = back, onNew = {
                 if (app.chat.openSharedDraft(SharedDraft("", draft), inCurrentConversation = false)) nav.reset()
             })
         }
-        Route.About -> AboutScreen(
+        AppRoute.About -> AboutScreen(
             versionName = BuildConfig.VERSION_NAME, build = BuildConfig.GIT_HASH, beta = BuildConfig.BETA,
             update = updateState,
             issueUrl = remember {
@@ -532,18 +508,18 @@ internal fun EzerRoot(
             onAutoUpdate = app.automaticUpdates::setEnabled,
             mirrorEnabled = mirrorEnabled,
             mirrorCount = mirrors.size,
-            onOpenMirrors = { nav.push(Route.UpdateMirrors) },
+            onOpenMirrors = { nav.push(AppRoute.UpdateMirrors) },
             onOpenUrl = { openInBrowser(context, it) },
             onOpenRepo = { openGitHub(context, EzerLinks.REPO) },
-            onOpenLicense = { nav.push(Route.License) },
+            onOpenLicense = { nav.push(AppRoute.License) },
             onBack = back,
             diagnostics = {
                 com.shlok.ezer.renderDiagnostics(context, status)
             },
         )
-        Route.UpdateMirrors -> UpdateMirrorsScreen(app.updateMirrors, onBack = back)
-        Route.License -> LicensesScreen(onBack = back)
-        Route.Browser -> {
+        AppRoute.UpdateMirrors -> UpdateMirrorsScreen(app.updateMirrors, onBack = back)
+        AppRoute.License -> LicensesScreen(onBack = back)
+        AppRoute.Browser -> {
             val browser = remember { UserBrowser.of(context) }
             BrowserScreen(
                 browser, onBack = { browserReturn = false; back() },
@@ -551,7 +527,7 @@ internal fun EzerRoot(
                 returnOnClose = browserReturn,
             )
         }
-        Route.Files -> FileLibraryScreen(app.chat, filesConversation, filesFromDrawer, onBack = back, onAdded = { id ->
+        is AppRoute.Files -> FileLibraryScreen(app.chat, route.conversation, route.fromDrawer, onBack = back, onAdded = { id ->
             app.chat.openConversation(id)
             val opened = app.chat.ui.value.conversationId == id
             if (opened) nav.reset()
@@ -562,8 +538,8 @@ internal fun EzerRoot(
             if (opened) nav.reset()
             opened
         })
-        Route.Memory, Route.Skills -> {
-            val part = if (route == Route.Skills) MemoryPart.Skills else MemoryPart.Memory
+        AppRoute.Memory, AppRoute.Skills -> {
+            val part = if (route == AppRoute.Skills) MemoryPart.Skills else MemoryPart.Memory
             val vm by rememberMemoryViewModel(memoryRuntime)
             val closeMemory: () -> Unit = { memoryRuntime.requestOpen(null); nav.back() }
             vm?.let { m ->
@@ -571,7 +547,7 @@ internal fun EzerRoot(
                     m, part = part,
                     onBack = closeMemory,
                     importRequest = openMemory?.import.takeIf { part == MemoryPart.Skills },
-                    onTeach = { app.teach.prefill(""); nav.push(Route.Teach) },
+                    onTeach = { app.teach.prefill(""); nav.push(AppRoute.Teach) },
                 )
             } ?: run {
                 BackHandler(onBack = closeMemory)
@@ -583,54 +559,46 @@ internal fun EzerRoot(
                 SubPage(stringResource(title), closeMemory) {}
             }
         }
-        Route.Run -> {
-            val id = runId
-            val vm = remember(id) { id?.let { RunTimelineViewModel(
-                    app.runRecords, it, resolveMemory = app.chat::usedMemoryTexts,
-                    alive = { run -> app.taskState.runs.value.any { r -> r.runId.value == run } },
-                ) } }
-            val open = { page: Route -> reportRunId = id; playbackScreenshotId = null; nav.push(page) }
-            if (vm != null) RunTimelineScreen(vm, back, { open(Route.Report) }, { open(Route.Playback) }, { open(Route.Source) })
-            else LaunchedEffect(Unit) { nav.back() }
+        is AppRoute.Run -> {
+            val id = route.runId
+            val vm = remember(id) { RunTimelineViewModel(
+                app.runRecords, id, resolveMemory = app.chat::usedMemoryTexts,
+                alive = { run -> app.taskState.runs.value.any { r -> r.runId.value == run } },
+            ) }
+            RunTimelineScreen(vm, back, { nav.push(AppRoute.Report(id)) }, { nav.push(AppRoute.Playback(id)) }, { nav.push(AppRoute.Source(id)) })
         }
-        Route.Report, Route.Playback -> {
-            val id = reportRunId
-            val vm = remember(id) { id?.let { TaskReportViewModel(app.runRecords, it) } }
-            if (vm == null) LaunchedEffect(Unit) { nav.back() }
-            else if (route == Route.Report) TaskReportScreen(vm, back,
-                onReplay = { playbackScreenshotId = it; nav.push(Route.Playback) },
-                onTimeline = { runId = id; nav.bringToTop(Route.Run) })
-            else TaskPlaybackScreen(vm, playbackScreenshotId, back)
+        is AppRoute.Report -> {
+            val id = route.runId
+            TaskReportScreen(remember(id) { TaskReportViewModel(app.runRecords, id) }, back,
+                onReplay = { nav.push(AppRoute.Playback(id, it)) }, onTimeline = { nav.bringToTop(AppRoute.Run(id)) })
         }
-        Route.Source -> {
-            val vm = remember(reportRunId) { SourceViewModel(app.runRecords, reportRunId, null) { AppLabels.label(context, it) } }
-            SourceScreen(vm, back)
-        }
-        Route.Plans -> PlansScreen(context, onBack = back, onOpenConversation = {
+        is AppRoute.Playback ->
+            TaskPlaybackScreen(remember(route.runId) { TaskReportViewModel(app.runRecords, route.runId) }, route.screenshotId, back)
+        is AppRoute.Source ->
+            SourceScreen(remember(route.runId) { SourceViewModel(app.runRecords, route.runId, null) { AppLabels.label(context, it) } }, back)
+        AppRoute.Plans -> PlansScreen(context, onBack = back, onOpenConversation = {
             app.chat.openConversation(it)
             nav.reset()
         }, onOpenScreenOff = {
-            settingsOpen = SettingsPage.PhoneOps
-            settingsFocus = com.shlok.ezer.settings.ui.SettingsFocusKey.LOCK_SCREEN_TASKS
-            nav.push(Route.Settings)
+            nav.push(AppRoute.Settings(SettingsPage.PhoneOps, com.shlok.ezer.settings.ui.SettingsFocusKey.LOCK_SCREEN_TASKS))
         })
-        Route.Teach -> TeachScreen(
+        AppRoute.Teach -> TeachScreen(
             app.teach,
             onBack = { nav.back() },
         )
-        Route.Calls -> CallSettingsScreen(app.calls, onBack = back, initialHistoryCallId = focusedCallHistoryId,
+        is AppRoute.Calls -> CallSettingsScreen(app.calls, onBack = back, initialHistoryCallId = route.historyCallId,
             openStandbyChecklist = requestedCallStandby, onStandbyChecklistOpened = onCallStandbyOpened,
-            onOpenVoiceCatalog = { nav.push(Route.VoiceServices) },
-            onOpenPermission = { settingsOpen = SettingsPage.Permissions; settingsFocus = it; nav.push(Route.Settings) })
+            onOpenVoiceCatalog = { nav.push(AppRoute.VoiceServices) },
+            onOpenPermission = { nav.push(AppRoute.Settings(SettingsPage.Permissions, it)) })
     }
     }
     }
         }
         val permanent = LocalAdaptiveLayout.current.hasNavigation
         var updateSheet by remember { mutableStateOf(false) }
-        if (nav.current == Route.Chat || (permanent && sidebarPage)) {
-            fun openFromSidebar(route: Route) {
-                if (permanent && nav.current != Route.Chat) nav.reset()
+        if (nav.current == AppRoute.Chat || (permanent && sidebarPage)) {
+            fun openFromSidebar(route: AppRoute) {
+                if (permanent && nav.current != AppRoute.Chat) nav.reset()
                 nav.pushFromDrawer(route)
             }
             ChatWithDrawer(
@@ -641,25 +609,25 @@ internal fun EzerRoot(
                 conversationChanges = ConversationStore.shared(context).changes,
                 conversationTitle = { ConversationStore.shared(context).title(it) },
                 search = ConversationStore.shared(context).search,
-                onSettings = { openFromSidebar(Route.Settings) },
-                onAbout = { openFromSidebar(Route.About) },
+                onSettings = { openFromSidebar(AppRoute.Settings()) },
+                onAbout = { openFromSidebar(AppRoute.About) },
                 onUpdate = updateState.update?.let { { updateSheet = true } },
                 reopen = nav.reopenDrawer,
                 onReopened = nav::drawerReopened,
                 onRegularChat = nav::reset,
                 resetKey = nav.resetSerial,
-                onPlans = { openFromSidebar(Route.Plans) },
-                onMiniApps = { openFromSidebar(Route.MiniApps) },
-                onFiles = { filesFromDrawer = true; filesConversation = app.chat.ui.value.conversationId; openFromSidebar(Route.Files) },
-                onSavedTasks = { settingsOpen = SettingsPage.Recommendations; openFromSidebar(Route.Settings) },
-                onBrowser = { openFromSidebar(Route.Browser) },
-                onTeach = { app.teach.prefill(""); openFromSidebar(Route.Teach) },
-                onCalls = { openFromSidebar(Route.Calls) },
-                onConnectAi = { settingsOpen = SettingsPage.ComputerAccess; openFromSidebar(Route.Settings) },
-                onChannels = { settingsOpen = SettingsPage.MessagingChannels; openFromSidebar(Route.Settings) },
-                frames = if (nav.current == Route.Chat) app.taskState.frames else null,
+                onPlans = { openFromSidebar(AppRoute.Plans) },
+                onMiniApps = { openFromSidebar(AppRoute.MiniApps) },
+                onFiles = { openFromSidebar(AppRoute.Files(app.chat.ui.value.conversationId, fromDrawer = true)) },
+                onSavedTasks = { openFromSidebar(AppRoute.Settings(SettingsPage.Recommendations)) },
+                onBrowser = { openFromSidebar(AppRoute.Browser) },
+                onTeach = { app.teach.prefill(""); openFromSidebar(AppRoute.Teach) },
+                onCalls = { openFromSidebar(AppRoute.Calls()) },
+                onConnectAi = { openFromSidebar(AppRoute.Settings(SettingsPage.ComputerAccess)) },
+                onChannels = { openFromSidebar(AppRoute.Settings(SettingsPage.MessagingChannels)) },
+                frames = if (nav.current == AppRoute.Chat) app.taskState.frames else null,
                 operationRun = app.taskState::run,
-                chatActive = nav.current == Route.Chat,
+                chatActive = nav.current == AppRoute.Chat,
                 content = { openDrawer ->
                     openDrawerAction[0] = openDrawer
                     movablePage(page)
@@ -677,11 +645,11 @@ internal fun EzerRoot(
     }
     }
 
-    VoiceCallHost(voiceCall, voiceCallSignal + localVoiceCall, showPage = { nav.bringToTop(Route.VoiceCall) }, hidePage = { nav.leave(Route.VoiceCall) }, onGoConfigure = { gate ->
-        nav.push(if (gate == com.shlok.ezer.voicecall.ui.VoiceCallGateStage.NeedListenSpeak) Route.CallMode else Route.Calls)
+    VoiceCallHost(voiceCall, voiceCallSignal + localVoiceCall, showPage = { nav.bringToTop(AppRoute.VoiceCall) }, hidePage = { nav.leave(AppRoute.VoiceCall) }, onGoConfigure = { gate ->
+        nav.push(if (gate == com.shlok.ezer.voicecall.ui.VoiceCallGateStage.NeedListenSpeak) AppRoute.CallMode else AppRoute.Calls())
     })
 
-    val restored by BackupRestoreGate.restored.collectAsState()
+    val restored by BackupRestoreGate.restored.collectAsStateWithLifecycle()
     restored?.let { manifest ->
         BackupRestoredDialog(manifest, onCloseApp = { com.shlok.ezer.EzerRestart.closeForRestore(context) })
     }

@@ -7,7 +7,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -71,15 +71,15 @@ internal fun ReadAloudPage(
 ) {
     val context = LocalContext.current
     val voiceVm = rememberVoiceCatalogViewModel(voiceModels)
-    val providers by store.providers.collectAsState()
-    val state by settings.state.collectAsState()
-    val catalog by voiceModels.catalog.state.collectAsState()
+    val providers by store.providers.collectAsStateWithLifecycle()
+    val state by settings.state.collectAsStateWithLifecycle()
+    val catalog by voiceModels.catalog.state.collectAsStateWithLifecycle()
     val selection = catalog.selections.tts
     val off = !state.enabled
     val selectedModel = selection?.let { ref -> catalog.models.firstOrNull { it.tts != null && it.serviceId == ref.serviceId && it.id == ref.modelId } }
 
     val player = remember { VoicePlayer(context) }
-    val playback by player.state.collectAsState()
+    val playback by player.state.collectAsStateWithLifecycle()
     var auditioningVoice by remember { mutableStateOf<String?>(null) }
     var auditionStarted by remember { mutableStateOf(false) }
     var auditionJob by remember { mutableStateOf<Job?>(null) }
@@ -233,7 +233,7 @@ private fun TtsRow(
     title: String, subtitle: String, selected: Boolean, first: Boolean, mono: Boolean,
     option: VoiceOption, viewModel: VoiceCatalogViewModel, onPick: () -> Unit, onTest: () -> Unit,
 ) {
-    val probes by viewModel.probes.collectAsState()
+    val probes by viewModel.probes.collectAsStateWithLifecycle()
     val fp = option.takeIf { it.offer == null }?.let { viewModel.probeFingerprint(it.ref) }
     val probe = fp?.let { probes[it] } ?: VoiceProbeUi.Idle
     RadioRow(
@@ -265,7 +265,7 @@ private fun VoiceRows(
     model: VoiceModel, voiceModels: VoiceModelEnvironment, settings: VoiceSettings,
     onChanged: () -> Unit, onAudition: (String, Locale?) -> Unit, auditioningVoice: String?, onVoicesClosed: () -> Unit,
 ) {
-    val state by settings.state.collectAsState()
+    val state by settings.state.collectAsStateWithLifecycle()
     if (model.tts?.protocol == TtsProtocol.AndroidSystem) {
         SystemTtsRows(
             voiceModels, settings, onChanged = onChanged,

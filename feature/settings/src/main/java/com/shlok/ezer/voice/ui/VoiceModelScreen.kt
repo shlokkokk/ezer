@@ -7,7 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -65,11 +65,11 @@ fun VoiceModelScreen(store: ProviderStore, onBack: () -> Unit, onAsk: (VendorDir
 @Composable
 internal fun VoiceModelContent(store: ProviderStore, settings: VoiceSettings, onBack: () -> Unit) {
     val context = LocalContext.current
-    val state by settings.state.collectAsState()
-    val providers by store.providers.collectAsState()
+    val state by settings.state.collectAsStateWithLifecycle()
+    val providers by store.providers.collectAsStateWithLifecycle()
     val choice = state.choice
     val player = remember { VoicePlayer(context) }
-    val playback by player.state.collectAsState()
+    val playback by player.state.collectAsStateWithLifecycle()
     var test by remember { mutableStateOf<String?>(null) }
     DisposableEffect(player, choice?.providerId, choice?.model) { onDispose { player.stop() } }
 

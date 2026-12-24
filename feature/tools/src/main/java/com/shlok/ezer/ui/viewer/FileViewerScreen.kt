@@ -10,7 +10,6 @@ import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.webkit.WebView
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -111,6 +110,7 @@ import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.PageBackground
 import com.shlok.ezer.ui.components.TopBar
+import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerColors
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
@@ -243,7 +243,7 @@ private fun copyText(context: Context, name: String, text: String, truncated: Bo
         truncated -> R.string.viewer_copied_part
         else -> R.string.viewer_copied
     }
-    Toast.makeText(context, context.getString(message), Toast.LENGTH_SHORT).show()
+    context.showNotice(context.getString(message))
 }
 
 @Composable
@@ -588,6 +588,6 @@ private fun saveToPhone(context: Context, uri: Uri, name: String) {
     val app = context.applicationContext
     kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main).launch {
         val ok = runCatching { com.shlok.ezer.cap.sandbox.ShareExporter(app).exportUri(uri, name) }.isSuccess
-        Toast.makeText(app, tr(if (ok) R.string.viewer_saved_to_phone else R.string.viewer_save_failed), Toast.LENGTH_SHORT).show()
+        app.showNotice(tr(if (ok) R.string.viewer_saved_to_phone else R.string.viewer_save_failed))
     }
 }

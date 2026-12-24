@@ -16,7 +16,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -97,7 +97,7 @@ private data class PairingSession(
 fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
-    val state by runtime.state.collectAsState()
+    val state by runtime.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val c = EzerTheme.colors
 
@@ -422,7 +422,7 @@ fun TelegramSettingsScreen(runtime: TelegramRuntime, onBack: () -> Unit) {
                 Text(stringResource(R.string.telegram_unbind), color = c.bad)
             }
 
-            val groupPolicy by runtime.groupPolicy.collectAsState()
+            val groupPolicy by runtime.groupPolicy.collectAsStateWithLifecycle()
             ChannelGroupMentionSection(
                 policy = groupPolicy,
                 onPolicyChange = { next ->

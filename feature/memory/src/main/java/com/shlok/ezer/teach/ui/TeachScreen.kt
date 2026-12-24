@@ -29,10 +29,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,7 +72,7 @@ internal data class TeachSummaryView(
 
 @Composable
 fun TeachScreen(runtime: TeachRuntime, onBack: () -> Unit) {
-    val ui by runtime.ui.collectAsState()
+    val ui by runtime.ui.collectAsStateWithLifecycle()
     val session = ui.session
     PlainListTheme {
     Column(Modifier.fillMaxSize().background(EzerTheme.colors.bg)) {
@@ -136,7 +137,7 @@ private fun Notice(notice: TeachNotice?) {
 @Composable
 internal fun TeachIntroPage(initial: String, onStart: (String) -> Unit) {
     val c = EzerTheme.colors
-    var goal by remember(initial) { mutableStateOf(initial) }
+    var goal by rememberSaveable(initial) { mutableStateOf(initial) }
     var detailed by remember { mutableStateOf(false) }
     var empty by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {

@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,7 +78,7 @@ fun JevSettingsScreen(settings: DecisionSettings, onBack: () -> Unit) {
     val key = keyInput.text
     var preset by remember(settings) { mutableStateOf(JevPreset.of(config)) }
     var savedKeys by remember(settings) { mutableStateOf(settings.explicitKeys()) }
-    val rejectedKeys by settings.rejectedKeys.collectAsState(emptySet())
+    val rejectedKeys by settings.rejectedKeys.collectAsStateWithLifecycle(emptySet())
     var busy by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<Int?>(null) }
     BackHandler(onBack = onBack)
