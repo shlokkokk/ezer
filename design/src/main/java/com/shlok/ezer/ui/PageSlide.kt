@@ -1,5 +1,6 @@
 package com.shlok.ezer.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.ContentTransform
@@ -91,6 +92,20 @@ fun <T> NavSlide(
                 if (states != null) states.holder.SaveableStateProvider(pageKey(page)) { content(page) }
                 else content(page)
             }
+        }
+    }
+}
+
+/**
+ * A page with pages of its own behind its rows. [open] is null for the page itself. Each keeps its scroll place, and back
+ * returns to [home].
+ */
+@Composable
+fun <T : Any> SubPages(open: T?, onClose: () -> Unit, page: @Composable (T) -> Unit, home: @Composable () -> Unit) {
+    NavSlide(open, depth = { if (it == null) 0 else 1 }, states = rememberPageStates(), pageKey = { it?.toString().orEmpty() }) { at ->
+        if (at == null) home() else {
+            BackHandler(enabled = open == at, onBack = onClose)
+            page(at)
         }
     }
 }

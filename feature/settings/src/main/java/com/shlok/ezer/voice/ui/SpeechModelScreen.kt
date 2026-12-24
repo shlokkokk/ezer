@@ -1,5 +1,6 @@
 package com.shlok.ezer.voice.ui
 
+import com.shlok.ezer.ui.SubPages
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
@@ -157,31 +158,31 @@ fun SpeechModelScreen(
         funAsrSaved = funAsrSaved(); funAsrLast = settings?.lastLive
         settings?.let { vm.pickSpeech(it.choice.value) }
     }
-    when {
-        funAsrOpen -> {
-            BackHandler { funAsrOpen = false }
-            FunAsrSetupPage(
-                FunAsrTab.of(ui.speech.takeIf { it is SpeechChoice.FunAsr || it is SpeechChoice.Bailian } ?: funAsrLast), funAsrSaved, liveProbe,
-                onTab = { if (!liveProbe.testing) liveProbe = LiveProbeUi() },
-                onSaveLocal = { url, language ->
-                    probeThen(FunAsrProtocol(language), url, emptyMap()) {
-                        checkNotNull(settings).saveFunAsr(url, language)
-                        funAsrDone(); funAsrOpen = false
-                    }
-                },
-                onSaveBailian = { input ->
-                    val usable = input.key.ifBlank { settings?.bailianKey(input.region).orEmpty() }
-                    if (usable.isBlank()) liveProbe = LiveProbeUi(error = S.voiceEngine.speechLiveAuth)
-                    else probeThen(BailianProtocol(input.model, input.language), input.region.endpoint(input.workspace), mapOf("Authorization" to "Bearer $usable")) {
-                        checkNotNull(settings).saveBailian(input.key, SpeechChoice.Bailian(input.model, input.region, input.workspace, input.language))
-                        funAsrDone(); funAsrOpen = false
-                    }
-                },
-                onClearBailian = { region -> settings?.clearBailian(region); funAsrDone() },
-            ) { funAsrOpen = false }
+    SubPages("live".takeIf { funAsrOpen }, onClose = { funAsrOpen = false }, page = {
+        FunAsrSetupPage(
+            FunAsrTab.of(ui.speech.takeIf { it is SpeechChoice.FunAsr || it is SpeechChoice.Bailian } ?: funAsrLast), funAsrSaved, liveProbe,
+            onTab = { if (!liveProbe.testing) liveProbe = LiveProbeUi() },
+            onSaveLocal = { url, language ->
+                probeThen(FunAsrProtocol(language), url, emptyMap()) {
+                    checkNotNull(settings).saveFunAsr(url, language)
+                    funAsrDone(); funAsrOpen = false
+                }
+            },
+            onSaveBailian = { input ->
+                val usable = input.key.ifBlank { settings?.bailianKey(input.region).orEmpty() }
+                if (usable.isBlank()) liveProbe = LiveProbeUi(error = S.voiceEngine.speechLiveAuth)
+                else probeThen(BailianProtocol(input.model, input.language), input.region.endpoint(input.workspace), mapOf("Authorization" to "Bearer $usable")) {
+                    checkNotNull(settings).saveBailian(input.key, SpeechChoice.Bailian(input.model, input.region, input.workspace, input.language))
+                    funAsrDone(); funAsrOpen = false
+                }
+            },
+            onClearBailian = { region -> settings?.clearBailian(region); funAsrDone() },
+        ) { funAsrOpen = false }
+    }) {
+        when {
+            ui.sttCatalog != null -> SpeechInputPage(ui, actions, onBack, onOpenVoicePacks, onAsk)
+            else -> SpeechModelContent(ui, probe, actions, onBack, funAsrLast != null)
         }
-        ui.sttCatalog != null -> SpeechInputPage(ui, actions, onBack, onOpenVoicePacks, onAsk)
-        else -> SpeechModelContent(ui, probe, actions, onBack, funAsrLast != null)
     }
 }
 

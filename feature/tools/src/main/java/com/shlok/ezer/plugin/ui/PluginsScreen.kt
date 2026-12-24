@@ -1,5 +1,6 @@
 package com.shlok.ezer.plugin.ui
 
+import com.shlok.ezer.ui.SubPages
 import androidx.activity.compose.BackHandler
 import com.shlok.ezer.ui.components.EzerDialog
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -77,16 +78,12 @@ fun PluginsScreen(
         }
     }
 
-    val selected = selectedId?.let { id -> plugins.firstOrNull { it.id == id } }
-    if (selected != null) {
-        BackHandler { selectedId = null }
-        PluginDetail(
-            record = selected,
-            registry = registry,
-            onBack = { selectedId = null },
-            onRemoved = { selectedId = null },
-        )
-    } else {
+    SubPages(selectedId?.takeIf { id -> plugins.any { it.id == id } }, onClose = { selectedId = null }, page = { id ->
+        // Kept while the page slides away, also after the plugin was removed.
+        val record = remember(id) { mutableStateOf<PluginRecord?>(null) }
+        plugins.firstOrNull { it.id == id }?.let { record.value = it }
+        record.value?.let { PluginDetail(record = it, registry = registry, onBack = { selectedId = null }, onRemoved = { selectedId = null }) }
+    }) {
         PageScaffold(S.design.pluginsTitle, onBack) {
             GroupCard(note = S.tools.pluginsTrust) {
                 ListRow(
