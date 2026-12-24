@@ -436,29 +436,25 @@ video:
   text: "Video"
 video_play:
   text: "Play"
-editing_message:
-  text: "Editing message"
 edit_cancel:
   text: "Cancel editing"
-edit_save_title:
-  text: "Save edited message"
 edit_resend_warning_later:
-  text: "Resending will remove this reply and all later messages in the conversation."
+  text: "Ezer reads your new message and answers it. This answer and all later messages are removed."
   critical: true
 edit_resend_warning_reply:
-  text: "Resending will replace the current reply."
+  text: "Ezer reads your new message and answers it. The answer that is there now is replaced."
 edit_save_and_resend:
-  text: "Save & resend"
+  text: "Answer again"
 edit_save_only:
-  text: "Save only"
+  text: "Only fix the text"
 edited_badge:
   text: "Edited"
 edited_resend:
-  text: "Resend"
+  text: "Answer again"
 resend_edited_title:
-  text: "Resend edited message"
+  text: "Answer again?"
 hide_edits:
-  text: "Hide edits"
+  text: "Hide"
 drawer_update:
   text: "Update"
 plus_no_attach:
