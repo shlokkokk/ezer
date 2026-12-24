@@ -22,7 +22,7 @@ class ApprovalTableTest {
             val name = listOfNotNull(origin.name, attendance.name, "group".takeIf { group }, "ownerParent".takeIf { parent }).joinToString(" ")
             appendLine(name.padEnd(WIDTH) + ActionRisk.entries.joinToString(" ") { level ->
                 listOf(Risk(level), Risk(level, payment = true), Risk(level, ask = ask), Risk(level, payment = true, ask = ask)).joinToString("") {
-                    when (decide(it, run)) { Approval.Allow -> "+"; Approval.Ask -> "?"; Approval.Deny -> "x" }
+                    when (decide(it, run)) { Approval.Allow -> "+"; Approval.Ask -> "?"; Approval.Deny -> "x"; Approval.Preview -> "p" }
                 }
             })
         }
