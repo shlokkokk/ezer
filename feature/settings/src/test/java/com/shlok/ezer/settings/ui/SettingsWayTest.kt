@@ -39,7 +39,7 @@ class SettingsWayTest {
                 SettingsDestination.Proxy -> 0
                 // The page of its own is not in the routes, they end at the models page.
                 is SettingsDestination.ModelsAt -> 0
-                is SettingsDestination.ModelRoute -> if (entry.id in setOf("voice_auto_read", "voice_speed")) 0 else 1
+                is SettingsDestination.ModelRoute -> if (entry.id in setOf("voice_auto_read", "voice_speed", "task_limit")) 0 else 1
                 else -> 1
             }
             // A path can also name the group on the page.
