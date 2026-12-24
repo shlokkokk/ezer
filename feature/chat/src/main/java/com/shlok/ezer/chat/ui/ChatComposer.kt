@@ -1,5 +1,7 @@
 package com.shlok.ezer.chat.ui
 
+import androidx.compose.foundation.layout.widthIn
+import com.shlok.ezer.ui.components.FieldBar
 import com.shlok.ezer.contracts.AttachmentFailure
 import com.shlok.ezer.contracts.AttachmentFailureReason
 import com.shlok.ezer.core.agent.QuoteMessage
@@ -11,7 +13,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
@@ -40,7 +41,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -53,8 +53,6 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.contracts.AttachmentRules
-import com.shlok.ezer.ui.components.GlassBackdrop
-import com.shlok.ezer.ui.components.GlassBar
 import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerSize
@@ -118,7 +116,6 @@ internal fun Composer(
     onResetMainModel: () -> Unit = {},
     editRequest: Int = 0,
     
-    backdrop: GlassBackdrop? = null,
     reduceMotion: Boolean = false,
     
     onFieldFocusChanged: (Boolean) -> Unit = {},
@@ -143,10 +140,11 @@ internal fun Composer(
     deskHidden: List<com.shlok.ezer.core.frontdesk.DeskTaskView> = emptyList(),
     
     onTaskOpen: (String) -> Unit = {},
+    /** Lies on top of everything else, such as which backup model is at work. */
+    notice: @Composable () -> Unit = {},
 ) {
     val c = EzerTheme.colors
     var fieldFocused by remember { mutableStateOf(false) }
-    val fade = remember(c) { Brush.verticalGradient(0f to c.bg.copy(alpha = 0f), 0.25f to c.bg, 1f to c.bg) }
     val busy = mode == ComposerMode.Busy
     val context = LocalContext.current
     val showAttach = (onPlus != null || attachBlocked) && editing == null
@@ -183,17 +181,21 @@ internal fun Composer(
     val shownValue = if (fieldValue.text == text) fieldValue else TextFieldValue(text, TextRange(text.length))
     Box(
         modifier.fillMaxWidth()
-            .pageBackground(c.bg, fade)
+            .pageBackground(c.bg)
             .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
-            .padding(start = ComposerInset, end = ComposerInset, top = 10.dp, bottom = 6.dp),
+            .padding(top = 8.dp, bottom = 8.dp),
     ) {
-        Column(Modifier.fillMaxWidth()) {
-            DeskPill(deskHidden, reduceMotion, backdrop, onTaskOpen)
+        Column(
+            Modifier.align(Alignment.TopCenter).widthIn(max = EzerTheme.dims.contentMax + EzerTheme.dims.margin * 2)
+                .fillMaxWidth().padding(horizontal = EzerTheme.dims.margin),
+        ) {
+            notice()
+            DeskPill(deskHidden, reduceMotion, onTaskOpen)
             FollowUpTray(
                 queued, active = mode != ComposerMode.Idle,
                 onEdit = onEditQueued, onCancel = onCancelQueued, onStartNow = onStartQueued, onActions = onQueueActions,
             )
-            editing?.let { EditMessageBanner(it, onCancelEdit, Modifier.padding(bottom = 6.dp)) }
+            if (editing != null) EditMessageBanner(onCancelEdit, Modifier.padding(bottom = 6.dp))
             quote?.let { QuoteChip(it, onRemoveQuote, Modifier.padding(bottom = 6.dp)) }
             if (attachments.isNotEmpty()) PendingTray(attachments, onRemove, Modifier.padding(bottom = 2.dp))
             if (importing || rejected.isNotEmpty() || overLimit > 0) {
@@ -222,10 +224,10 @@ internal fun Composer(
             if (vh != null) {
                 val title = if (busy && !steerTarget.isNullOrBlank()) S.design.voiceSteerTo(task = steerTarget)
                 else S.design.voiceListening
-                VoiceFloat(vh, vState, title, backdrop, reduceMotion)
+                VoiceFloat(vh, vState, title, reduceMotion)
             }
             Box(Modifier.fillMaxWidth()) {
-            GlassBar(Modifier.fillMaxWidth().keepsKeyboard()) {
+            FieldBar(Modifier.fillMaxWidth().keepsKeyboard()) {
                 val canSend = if (editing != null) EditableMessageParts.canSave(editing.originalGoal, text)
                 else AttachTray.canSend(text, attachments, importing)
                 val chipShown = mainModel.available && mainModel.label != null && (mainModel.override != null || mainModel.fallback)
@@ -300,10 +302,10 @@ internal fun Composer(
                                 Modifier.size(EzerSize.IconButton)
                                     .clip(CircleShape)
                                     .background(if (canSend) c.ink else c.neutralSoft)
-                                    .clickable(enabled = canSend, onClickLabel = S.platform.chatSend) { onSend() },
+                                    .clickable(enabled = canSend, onClickLabel = if (editing != null) S.design.save else S.platform.chatSend) { onSend() }.testTag(if (editing != null) "composer-save-edit" else "composer-send"),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Icon(EzerIcons.Up, S.platform.chatSend, Modifier.size(20.dp), tint = if (canSend) c.bg else c.ink3)
+                                Icon(if (editing != null) EzerIcons.Check else EzerIcons.Up, if (editing != null) S.design.save else S.platform.chatSend, Modifier.size(20.dp), tint = if (canSend) c.bg else c.ink3)
                             }
                         }
                     }

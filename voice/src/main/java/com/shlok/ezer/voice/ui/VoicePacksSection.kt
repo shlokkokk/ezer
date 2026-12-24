@@ -1,5 +1,7 @@
 package com.shlok.ezer.voice.ui
 
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.Question
 import android.content.Context
 import android.text.format.Formatter
 import androidx.compose.foundation.background
@@ -40,9 +42,7 @@ import com.shlok.ezer.download.DownloadProgress
 import com.shlok.ezer.ui.components.Page
 import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.GroupCard
-import com.shlok.ezer.ui.components.ListRow
 import com.shlok.ezer.ui.components.EzerDialog
-import com.shlok.ezer.ui.components.EzerSwitch
 import com.shlok.ezer.ui.components.PillTone
 import com.shlok.ezer.ui.components.StatusPill
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -74,7 +74,6 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
     val cards by viewModel.cards.collectAsStateWithLifecycle()
     val prompt by viewModel.prompt.collectAsStateWithLifecycle()
     val notice by viewModel.notice.collectAsStateWithLifecycle()
-    val mirrorEnabled by viewModel.mirrorEnabled.collectAsStateWithLifecycle()
     var deleting by remember { mutableStateOf<VoicePackEntry?>(null) }
     LifecycleResumeEffect(viewModel) {
         viewModel.refresh()
@@ -92,18 +91,11 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
         GroupCard {
             cards.forEachIndexed { i, card ->
                 VoicePackRow(
-                    card, first = i == 0, mirrorEnabled = mirrorEnabled,
+                    card, first = i == 0,
                     onDownload = { viewModel.download(card.entry) },
                     onCancel = { viewModel.cancel(card.entry) },
                     onDelete = { deleting = card.entry },
                 )
-            }
-        }
-        GroupCard(Modifier.padding(top = 12.dp)) {
-            ListRow(
-                null, S.voiceEngine.packMirror, subtitle = S.voiceEngine.packMirrorNote, first = true,
-            ) {
-                EzerSwitch(mirrorEnabled, viewModel::setMirrorEnabled, Modifier.testTag("voice-pack-mirror-switch"))
             }
         }
     }
@@ -125,8 +117,8 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
     deleting?.let { entry ->
         EzerDialog(
             onDismissRequest = { deleting = null },
-            title = { Text(S.voiceEngine.packDeleteTitle) },
-            text = { Text(S.voiceEngine.packDeleteBody(pack = entry.displayName)) },
+            title = { Text(S.voiceEngine.packDeleteTitle(pack = entry.displayName)) },
+            text = { Text(S.voiceEngine.packDeleteBody) },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text(S.design.cancel) } },
             confirmButton = {
                 TextButton(
@@ -145,7 +137,6 @@ fun VoicePacksSection(viewModel: VoicePacksViewModel) {
 private fun VoicePackRow(
     card: VoicePackCard,
     first: Boolean,
-    mirrorEnabled: Boolean,
     onDownload: () -> Unit,
     onCancel: () -> Unit,
     onDelete: () -> Unit,
@@ -165,6 +156,7 @@ private fun VoicePackRow(
         VoicePackStatus.Corrupt -> languages
         VoicePackStatus.NotInstalled -> S.voiceEngine.packMeta(languages = languages, size = size(context, entry.totalBytes))
     }
+    val ask = rememberAsk()
     Column(
         Modifier.fillMaxWidth().testTag("voice-pack-$id")
             .then(if (first) Modifier else Modifier.topDivider(c.hair))
@@ -182,7 +174,8 @@ private fun VoicePackRow(
                 when {
                     downloading -> PackPill(
                         fraction?.let { S.voiceEngine.packCancelPercent(percent = (it * 100).toInt()) } ?: S.voiceEngine.packCancel,
-                        "voice-pack-cancel-$id", onCancel,
+                        "voice-pack-cancel-$id",
+                        { ask(Question(S.voiceEngine.packCancelTitle, S.voiceEngine.packCancelBody(pack = entry.displayName), S.voiceEngine.packCancelYes), onCancel) },
                     )
                     card.status == VoicePackStatus.Installed -> PackPill(S.voiceEngine.packDelete, "voice-pack-delete-$id", onDelete, c.bad)
                     card.status == VoicePackStatus.UpdateAvailable -> {
@@ -209,7 +202,7 @@ private fun VoicePackRow(
         }
         val problem = when {
             card.status == VoicePackStatus.Corrupt -> S.voiceEngine.packStatusCorrupt
-            failed -> (if (mirrorEnabled) S.voiceEngine.packDownloadFailed else S.voiceEngine.packDownloadFailedMirrorOff)
+            failed -> S.voiceEngine.packDownloadFailed
             else -> null
         }
         problem?.let {
@@ -252,7 +245,6 @@ private fun noticeText(n: VoicePackNotice): String {
         VoicePackNotice.Unsupported -> S.voiceEngine.packUnsupported
         VoicePackNotice.NotStarted -> S.voiceEngine.packNotStarted
         VoicePackNotice.DeleteFailed -> S.voiceEngine.packDeleteFailed
-        VoicePackNotice.MirrorSaveFailed -> S.design.aboutMirrorsSaveFailed
     }
 }
 

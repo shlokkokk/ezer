@@ -193,6 +193,11 @@ data class VoiceSelections(
     val sttFallbacks: List<VoiceModelRef> = emptyList(),
     
     val ttsFallbacks: List<VoiceModelRef> = emptyList(),
+
+    /** Live models an in-app call moves on to, in this order, when [realtime] fails. */
+    val realtimeFallbacks: List<VoiceModelRef> = emptyList(),
+    /** After the last live model an in-app call goes on step by step: listen, think, speak. */
+    val realtimeThenStandard: Boolean = false,
     /** AI phone calls' own Realtime model; null follows [realtime]. */
     val callRealtime: VoiceModelRef? = null,
     /** Voice for [callRealtime]; blank uses that model's own voice. Ignored while calls follow [realtime]. */

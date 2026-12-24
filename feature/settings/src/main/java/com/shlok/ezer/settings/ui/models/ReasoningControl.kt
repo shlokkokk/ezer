@@ -53,7 +53,7 @@ internal fun ReasoningRow(ui: ModelSetupUi, role: ModelRole, first: Boolean, onS
     val selected = ui.roles.reasoningEffort(role)
     var open by remember(role, cfg.providerId, cfg.model) { mutableStateOf(false) }
     ListRow(
-        EzerIcons.Route, S.settings.modelsAdvancedReasoning, ModelsCopy.roleName(role), first = first,
+        EzerIcons.Route, S.settings.modelsAdvancedReasoning, first = first,
         onClick = { open = true }, modifier = Modifier.testTag("reasoning-${role.name.lowercase()}"),
     ) {
         RowValue(reasoningLabel(selected))

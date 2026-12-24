@@ -205,9 +205,10 @@ private fun PackScreen(tag: String, state: TranslationState?, language: String?,
         }
     }
     if (deleting) EzerDialog(
+        danger = true,
         onDismissRequest = { deleting = false },
         title = { Text(S.settings.packDeleteTitle(language = languageName(tag))) },
-        text = { Text(S.settings.packDeleteBody) },
+        text = { Text(if (language == tag) S.settings.packDeleteBodyUsed else S.settings.packDeleteBody) },
         confirmButton = {
             TextButton({
                 deleting = false

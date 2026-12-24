@@ -1,5 +1,6 @@
 package com.shlok.ezer.miniapp.ui
 
+import com.shlok.ezer.ui.components.EzerMenu
 import androidx.compose.foundation.background
 import com.shlok.ezer.ui.components.EzerSheet
 import androidx.compose.foundation.rememberScrollState
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -102,7 +102,7 @@ private fun MoreMenu(items: List<MiniAppMenuItem>) {
     var open by remember { mutableStateOf(false) }
     Box {
         BarIconButton(EzerIcons.More, S.design.more, { open = true })
-        DropdownMenu(open, { open = false }) {
+        EzerMenu(open, { open = false }) {
             items.forEach { item ->
                 val tint = if (item.destructive) EzerTheme.colors.bad else EzerTheme.colors.ink
                 DropdownMenuItem(

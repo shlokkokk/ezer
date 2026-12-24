@@ -1,5 +1,6 @@
 package com.shlok.ezer.calls.ui
 
+import com.shlok.ezer.ui.components.rememberLeave
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -131,7 +132,7 @@ internal fun CallInstructionsScreen(store: CallInstructionStore, onBack: () -> U
     }
     deleting?.let { target ->
         EzerDialog(onDismissRequest = { deleting = null }, Modifier.testTag("call-instruction-delete-dialog"),
-            title = { Text(S.calls.callInstructionsDelete) },
+            title = { Text(S.calls.callInstructionsDeleteTitle) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (target.title.isNotBlank()) Text(target.title, style = EzerType.BodyStrong, color = c.ink)
@@ -210,7 +211,8 @@ private fun InstructionEditor(
     var expiry by remember(row) { mutableStateOf(row.expiresAtMs) }
     var preset by remember(row) { mutableStateOf(expiryPresetOf(row.expiresAtMs, System.currentTimeMillis())) }
     val tooLong = response.length > 800
-    EzerDialog(onDismissRequest = onDismiss, Modifier.imePadding().testTag("call-instruction-editor"),
+    val leave = rememberLeave(!saving && (title != row.title || situation != row.situation || response != row.response || expiry != row.expiresAtMs), onLeave = onDismiss)
+    EzerDialog(onDismissRequest = leave, Modifier.imePadding().testTag("call-instruction-editor"),
         properties = DialogProperties(decorFitsSystemWindows = false, dismissOnClickOutside = false),
         title = { Text(if (row.id.isBlank()) S.calls.callInstructionsAdd else S.calls.callInstructionsEdit) },
         text = {
@@ -258,7 +260,7 @@ private fun InstructionEditor(
             }
         },
         dismissButton = {
-            TextButton(onDismiss, Modifier.testTag("call-instruction-cancel"), enabled = !saving) {
+            TextButton(leave, Modifier.testTag("call-instruction-cancel"), enabled = !saving) {
                 Text(S.calls.callInstructionsCancel)
             }
         })

@@ -56,7 +56,7 @@ internal fun ModelContextRow(ui: ModelSetupUi, role: ModelRole, first: Boolean, 
     val saved = ui.providerOf(cfg)?.contextSettings?.get(cfg.model) ?: ModelContextSettings()
     var open by rememberSaveable(cfg.id) { mutableStateOf(false) }
     ListRow(
-        EzerIcons.Data, S.settings.modelContextTitle, ModelsCopy.roleName(role), first = first,
+        EzerIcons.Data, S.settings.modelContextTitle, first = first,
         onClick = { open = true }, modifier = Modifier.testTag("context-${role.name.lowercase()}"),
     ) { RowChevron() }
     if (!open) return

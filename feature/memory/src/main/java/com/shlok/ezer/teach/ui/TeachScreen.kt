@@ -1,5 +1,7 @@
 package com.shlok.ezer.teach.ui
 
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.Question
 import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -71,33 +73,37 @@ internal data class TeachSummaryView(
 )
 
 @Composable
-fun TeachScreen(runtime: TeachRuntime, onBack: () -> Unit) {
+fun TeachScreen(runtime: TeachRuntime, onBack: () -> Unit, onBackToChat: () -> Unit) {
     val ui by runtime.ui.collectAsStateWithLifecycle()
     val session = ui.session
+    val ask = rememberAsk()
+    val discard = { ask(Question(S.memory.teachDiscardTitle, S.memory.teachDiscardBody, S.memory.teachDiscard)) { runtime.discard() } }
     PageBackground { Column(Modifier.fillMaxSize()) {
         TopBar(S.design.teachTitle, EzerIcons.Back, onBack, S.design.back)
         Notice(ui.notice)
         val draft = ui.draft
         when (session?.phase) {
             null, TeachPhase.Idle, TeachPhase.Ready -> Intro(ui.hint.orEmpty(), runtime)
-            TeachPhase.Recording, TeachPhase.Paused -> Live(runtime, session.phase, session.steps.size)
-            TeachPhase.Interrupted -> Interrupted(runtime)
-            TeachPhase.Drafting -> Summarizing(failed = false, notice = ui.notice, onRetry = runtime::retry, onDiscard = runtime::discard)
+            TeachPhase.Recording, TeachPhase.Paused -> Live(runtime, session.phase, session.steps.size, discard)
+            TeachPhase.Interrupted -> Interrupted(runtime, discard)
+            TeachPhase.Drafting -> Summarizing(failed = false, notice = ui.notice, onRetry = runtime::retry, onDiscard = discard)
             TeachPhase.Reviewing -> if (draft != null) {
                 TeachSummaryPage(
                     view = summaryView(draft, ui),
                     onAccept = { runtime.accept() },
-                    onRedo = { teachAgain(runtime, session.goal) },
-                    onDiscard = runtime::discard,
+                    onRedo = {
+                        ask(Question(S.memory.teachRedoTitle, S.memory.teachRedoBody, S.memory.teachRedoYes)) { teachAgain(runtime, session.goal) }
+                    },
+                    onDiscard = discard,
                 )
             } else {
-                Summarizing(failed = true, notice = ui.notice, onRetry = runtime::retry, onDiscard = runtime::discard)
+                Summarizing(failed = true, notice = ui.notice, onRetry = runtime::retry, onDiscard = discard)
             }
             TeachPhase.Saved -> if (showDone(session, ui.hint)) TeachDonePage(
                 name = ui.acceptedName ?: metaValue(draft, "display") ?: session.goal,
                 description = metaValue(draft, "description").orEmpty(),
-                onBackToChat = onBack,
-                onTeachAgain = { teachAgain(runtime, session.goal) },
+                onBackToChat = onBackToChat,
+                onTeachAgain = { teachAgain(runtime, "") },
             ) else Intro(ui.hint.orEmpty(), runtime)
         }
     } }
@@ -229,7 +235,7 @@ internal fun InkButton(text: String, onClick: () -> Unit, modifier: Modifier = M
 }
 
 @Composable
-private fun Live(runtime: TeachRuntime, phase: TeachPhase, steps: Int) {
+private fun Live(runtime: TeachRuntime, phase: TeachPhase, steps: Int, onDiscard: () -> Unit) {
     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             if (phase == TeachPhase.Recording) S.memory.teachLearning else S.memory.teachPaused,
@@ -243,12 +249,12 @@ private fun Live(runtime: TeachRuntime, phase: TeachPhase, steps: Int) {
             if (runtime.resume() == null) (context as? Activity)?.moveTaskToBack(true)
         }, kind = ButtonKind.Primary, size = ButtonSize.Medium)
         EzerButton(S.memory.teachEnd, runtime::end, kind = ButtonKind.Primary, size = ButtonSize.Medium)
-        EzerButton(S.memory.teachDiscard, runtime::discard, kind = ButtonKind.Tonal, size = ButtonSize.Medium)
+        EzerButton(S.memory.teachDiscard, onDiscard, kind = ButtonKind.Tonal, size = ButtonSize.Medium)
     }
 }
 
 @Composable
-private fun Interrupted(runtime: TeachRuntime) {
+private fun Interrupted(runtime: TeachRuntime, onDiscard: () -> Unit) {
     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val context = LocalContext.current
         Text(S.memory.teachInterrupted, style = EzerType.Body, color = EzerTheme.colors.ink)
@@ -256,7 +262,7 @@ private fun Interrupted(runtime: TeachRuntime) {
             if (runtime.resume() == null) (context as? Activity)?.moveTaskToBack(true)
         }, kind = ButtonKind.Primary, size = ButtonSize.Medium)
         EzerButton(S.memory.teachEnd, runtime::end, size = ButtonSize.Medium)
-        EzerButton(S.memory.teachDiscard, runtime::discard, kind = ButtonKind.Tonal, size = ButtonSize.Medium)
+        EzerButton(S.memory.teachDiscard, onDiscard, kind = ButtonKind.Tonal, size = ButtonSize.Medium)
     }
 }
 
@@ -295,7 +301,6 @@ internal fun TeachSummaryPage(
     onDiscard: () -> Unit,
 ) {
     var foldedOpen by remember { mutableStateOf(false) }
-    var confirmDiscard by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState())
@@ -346,11 +351,9 @@ internal fun TeachSummaryPage(
                 )
                 Text(
                     S.memory.teachDiscard,
-                    Modifier.clickable {
-                        if (confirmDiscard) onDiscard() else confirmDiscard = true
-                    }.padding(8.dp).testTag("teach-discard"),
+                    Modifier.clickable(onClick = onDiscard).padding(8.dp).testTag("teach-discard"),
                     style = EzerType.Label,
-                    color = if (confirmDiscard) EzerTheme.colors.warn else EzerTheme.colors.ink3,
+                    color = EzerTheme.colors.ink3,
                 )
             }
         }

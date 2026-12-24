@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.theme.LocalPageMargin
 import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.agent.AttachedPage
 import androidx.compose.animation.core.animateFloatAsState
@@ -137,58 +138,9 @@ internal fun UserBubble(
     val paged = remember(text) { AttachedPage.parse(text) }
     val quoted = remember(text) { QuoteMessage.parse(paged.words) }
     val attached = remember(text) { AttachmentMessage.parse(quoted.words) }
-    var showEdits by remember(key, editHistory.size) { mutableStateOf(false) }
-    val maxHistoryHeight = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp * 0.28f
     BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 14.dp), contentAlignment = Alignment.CenterEnd) {
         val max = maxWidth * 0.8f
         Column(horizontalAlignment = Alignment.End) {
-            val hasHistory = editHistory.isNotEmpty()
-            if (edited || hasHistory) {
-                Text(
-                    if (showEdits && hasHistory) S.chat.hideEdits else S.chat.editedBadge,
-                    Modifier
-                        .padding(bottom = 3.dp, end = 4.dp)
-                        .then(
-                            if (hasHistory) {
-                                Modifier.clickable { showEdits = !showEdits }.testTag("user-edited-history-$turnIndex")
-                            } else Modifier,
-                        ),
-                    style = EzerType.Hint,
-                    color = if (hasHistory) EzerTheme.colors.accent else EzerTheme.colors.ink3,
-                )
-                if (showEdits && hasHistory) {
-                    val colors = EzerTheme.colors
-                    Column(
-                        Modifier
-                            .padding(bottom = 4.dp)
-                            .widthIn(max = max)
-                            .heightIn(max = maxHistoryHeight)
-                            .verticalScroll(rememberScrollState()),
-                        horizontalAlignment = Alignment.End,
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        editHistory.forEachIndexed { idx, rawPrev ->
-                            val age = editHistory.size - idx
-                            val alpha = (0.72f - (age - 1) * 0.08f).coerceAtLeast(0.42f)
-                            val words = EditableMessageParts.parse(rawPrev).words.ifBlank { rawPrev }
-                            Box(
-                                Modifier
-                                    .widthIn(max = max)
-                                    .background(colors.userBubble.copy(alpha = alpha), EzerShapes.UserBubble)
-                                    .clip(EzerShapes.UserBubble)
-                                    .clickable { copyMessage(context, words) },
-                            ) {
-                                Text(
-                                    words,
-                                    Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
-                                    style = BubbleText,
-                                    color = colors.ink.copy(alpha = alpha),
-                                )
-                            }
-                        }
-                    }
-                }
-            }
             paged.page?.let { SentPage(it, max) }
             quoted.quote?.let { SentQuote(it, max) }
             if (attached.hasAttachments) {
@@ -210,23 +162,7 @@ internal fun UserBubble(
                 }
             }
             note?.let { Text(it, Modifier.padding(top = 3.dp, end = 4.dp), style = EzerType.Hint, color = EzerTheme.colors.ink3) }
-            if (edited) {
-                val c = EzerTheme.colors
-                val onResend = LocalResendEditedTurn.current
-                if (onResend != null && turnIndex >= 0) {
-                    Row(
-                        Modifier
-                            .padding(top = 4.dp, end = 4.dp)
-                            .clickable { onResend(turnIndex) }
-                            .testTag("user-edited-resend-$turnIndex"),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Icon(EzerIcons.Refresh, null, Modifier.size(12.dp), tint = c.accent)
-                        Text(S.chat.editedResend, style = EzerType.Hint, color = c.accent)
-                    }
-                }
-            }
+            if (edited || editHistory.isNotEmpty()) EditedLine(key, editHistory, answerIsOld = edited, turnIndex, max)
         }
     }
 }
@@ -310,9 +246,10 @@ internal fun AnswerArea(key: String, answer: String, modifier: Modifier, content
 
 internal val ReplyGap = 8.dp
 
+/** Answers are text on the page, on the same edge as everything else. Only over a picture do they need a background. */
 @Composable
 internal fun Modifier.answerSurface(): Modifier =
-    background(EzerTheme.colors.answer, EzerShapes.AnswerBubble)
+    if (LocalPageMargin.current != null) this else background(EzerTheme.colors.answer, EzerShapes.AnswerBubble)
         .padding(horizontal = 13.dp, vertical = 10.dp)
 
 internal val TurnGap = 12.dp

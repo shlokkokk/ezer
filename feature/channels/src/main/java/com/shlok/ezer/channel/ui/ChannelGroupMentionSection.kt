@@ -1,5 +1,7 @@
 package com.shlok.ezer.channel.ui
 
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.Question
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.padding
@@ -38,6 +40,7 @@ internal fun ChannelGroupMentionSection(
 ) {
     val c = EzerTheme.colors
     var confirmPhoneTasks by remember { mutableStateOf(false) }
+    val ask = rememberAsk()
 
     GroupLabel(S.channels.channelGroupSectionTitle)
     GroupCard {
@@ -67,12 +70,9 @@ internal fun ChannelGroupMentionSection(
                 EzerSwitch(
                     checked = policy.allowAnyone,
                     onCheckedChange = { next ->
-                        onPolicyChange(
-                            policy.copy(
-                                allowAnyone = next,
-                                allowNonOwnerPhoneTasks = if (next) policy.allowNonOwnerPhoneTasks else false,
-                            ),
-                        )
+                        if (next) ask(Question(S.channels.channelGroupAnyoneAsk, S.channels.channelGroupAnyoneAskBody, S.channels.channelGroupAnyoneAskYes)) {
+                            onPolicyChange(policy.copy(allowAnyone = true))
+                        } else onPolicyChange(policy.copy(allowAnyone = false, allowNonOwnerPhoneTasks = false))
                     },
                     enabled = enabled,
                 )

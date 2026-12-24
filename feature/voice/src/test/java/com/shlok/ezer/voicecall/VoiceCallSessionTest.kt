@@ -39,7 +39,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class VoiceCallSessionTest {
 
-    private class FakeAudio : VoiceCallAudio {
+    internal class FakeAudio : VoiceCallAudio {
         override val micSilenced = MutableStateFlow(false)
         private val capture = Channel<ShortArray>(100)
         override val captureChunks: ReceiveChannel<ShortArray> get() = capture
@@ -84,7 +84,7 @@ class VoiceCallSessionTest {
         override fun stopPlayback() { playbackStops++ }
     }
 
-    private class FakeRealtime : CallRealtimeSession {
+    internal class FakeRealtime : CallRealtimeSession {
         private val incoming = Channel<LiveVoiceEvent>(Channel.UNLIMITED)
         override val events: Flow<LiveVoiceEvent> = flow { for (event in incoming) emit(event) }
         val sentPcm = mutableListOf<ByteArray>()
@@ -129,7 +129,7 @@ class VoiceCallSessionTest {
         override fun close() { closed = true }
     }
 
-    private class Harness(
+    internal class Harness(
         scope: CoroutineScope,
         greeting: String = GREETING,
         idleMs: Long? = 600_000L,
@@ -140,6 +140,7 @@ class VoiceCallSessionTest {
         nowMillis: () -> Long,
         echoWindow: RingBuffer<String> = RingBuffer(ECHO_WINDOW_CAPACITY_CHARS),
         requestGate: VoiceCallRequest = VoiceCallRequest(echoWindow),
+        line: VoiceCallLine? = null,
     ) {
         val audio = FakeAudio()
         val rt = FakeRealtime()
@@ -153,6 +154,7 @@ class VoiceCallSessionTest {
             foregroundResumed = foreground,
             connect = connect,
             greeting = greeting,
+            line = line,
             echoWindow = echoWindow,
             requestGate = requestGate,
             onDeskCall = onDeskCall,

@@ -126,7 +126,7 @@ class ProxiedApkDownloadTest {
         proxy.enqueue(MockResponse().setBody("good"))
         val target = File(dir, "fallback.apk")
         val d = ProxiedApkDownload(client(), this)
-        d.start(listOf("http://mirror.test/ezer.apk", "http://releases.example.test/ezer.apk"), target)
+        d.start(listOf("http://first.example.test/ezer.apk", "http://releases.example.test/ezer.apk"), target)
         advanceUntilIdle()
         assertEquals(DownloadPhase.Ready, d.state(target).phase)
         assertEquals("good", target.readText())
@@ -139,7 +139,7 @@ class ProxiedApkDownloadTest {
         proxy.enqueue(MockResponse().setBody("good"))
         val target = File(dir, "verified.apk")
         val d = ProxiedApkDownload(client(), this)
-        d.start(listOf("http://mirror.test/ezer.apk", "http://releases.example.test/ezer.apk"), target) { file ->
+        d.start(listOf("http://first.example.test/ezer.apk", "http://releases.example.test/ezer.apk"), target) { file ->
             if (file.readText() != "good") throw IOException("digest mismatch")
         }
         advanceUntilIdle()
@@ -153,7 +153,7 @@ class ProxiedApkDownloadTest {
             proxy.enqueue(MockResponse().setBody("good"))
             val target = File(dir, "identity-$reason.apk")
             val d = ProxiedApkDownload(client(), this)
-            d.start(listOf("http://mirror.test/ezer.apk", "http://releases.example.test/ezer.apk"), target) { file ->
+            d.start(listOf("http://first.example.test/ezer.apk", "http://releases.example.test/ezer.apk"), target) { file ->
                 ApkIntegrity.verify(file, size, null)
                 if (file.readText() == "bad!") throw ApkRejected(reason)
             }
@@ -169,7 +169,7 @@ class ProxiedApkDownloadTest {
         proxy.enqueue(MockResponse().setBody("good"))
         val target = File(dir, "cancelled.apk")
         val d = ProxiedApkDownload(client(), this)
-        d.start(listOf("http://mirror.test/ezer.apk", "http://releases.example.test/ezer.apk"), target) {
+        d.start(listOf("http://first.example.test/ezer.apk", "http://releases.example.test/ezer.apk"), target) {
             d.cancel()
             throw IOException("cancelled while verifying")
         }
@@ -185,7 +185,7 @@ class ProxiedApkDownloadTest {
         val task = launch {
             val context = currentCoroutineContext()
             try {
-                ProxiedApkDownload.fetch(client(), "http://mirror.test/ezer.apk", target, onCall = {
+                ProxiedApkDownload.fetch(client(), "http://first.example.test/ezer.apk", target, onCall = {
                     context.cancel()
                 }) { _, _ -> }
             } catch (_: CancellationException) {
@@ -204,7 +204,7 @@ class ProxiedApkDownloadTest {
         proxy.enqueue(MockResponse().setResponseCode(404))
         val target = File(dir, "failed.apk")
         val d = ProxiedApkDownload(client(), this)
-        d.start(listOf("http://mirror.test/ezer.apk", "http://releases.example.test/ezer.apk"), target)
+        d.start(listOf("http://first.example.test/ezer.apk", "http://releases.example.test/ezer.apk"), target)
         advanceUntilIdle()
         assertEquals(DownloadPhase.Failed, d.state(target).phase)
         assertFalse(target.exists())

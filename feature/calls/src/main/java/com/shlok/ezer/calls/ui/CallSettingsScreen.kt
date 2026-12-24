@@ -1,20 +1,22 @@
 package com.shlok.ezer.calls.ui
-import com.shlok.ezer.strings.APP_NAME
 import com.shlok.ezer.voice.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import com.shlok.ezer.calls.*
+import com.shlok.ezer.ui.components.*
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.Question
+import com.shlok.ezer.ui.components.rememberPageStates
+import com.shlok.ezer.strings.APP_NAME
 
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.BackHandler
-import com.shlok.ezer.ui.theme.LocalSkinBackdrop
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
@@ -28,19 +30,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.calls.*
-import com.shlok.ezer.ui.NavSlide
-import com.shlok.ezer.ui.components.*
+import com.shlok.ezer.ui.components.NavSlide
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
-import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.LocalEzerColors
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -140,6 +136,7 @@ private fun CallSettingsWorkspace(
     LaunchedEffect(runtime) { withContext(Dispatchers.IO) { runCatching { runtime.instructions.load() } } }
     val activeInstructions = instructionRows.count { it.enabled && (it.expiresAtMs == null || it.expiresAtMs > System.currentTimeMillis()) }
     val scope = rememberCoroutineScope()
+    val ask = rememberAsk()
     var busy by remember { mutableStateOf(false) }
     var controlBusy by remember { mutableStateOf(false) }
     var settingsBusy by remember { mutableStateOf(false) }
@@ -247,180 +244,185 @@ private fun CallSettingsWorkspace(
     val canConfigure = idle && pendingLockedDial == null && !busy && !controlBusy && !settingsBusy
     val voiceSummary = callVoiceSummary(runtime)
     val missing = callSetupMissing(config, state, device.readiness, runtime.activeVoiceProfile().credentialsConfigured)
-    if (audioOpen) {
-        BackHandler { audioOpen = false }
-        CallAudioScreen(
-            config, state.audioDetail?.display(), canConfigure,
-            onMode = { mode -> scope.launch { save { it.copy(audioMode = mode, audioCheckFailed = false) } } },
-            onBack = { audioOpen = false },
-        )
-        return
-    }
-    if (checklistOpen) {
-        BackHandler { checklistOpen = false }
-        CallChecklistPage(
-            missing, config, state, device, voiceSummary, canConfigure, canStartStandby,
-            onBack = { checklistOpen = false }, onVoice = onVoiceProfiles, onPrepare = prepare,
-            onHelper = onHelperSetup, onStartStandby = startStandby, onAudio = { audioOpen = true },
-        )
-        return
-    }
-    if (settingsOpen) {
-        BackHandler { settingsOpen = false }
-        Page(S.calls.settingsTitle, onBack = { settingsOpen = false }) {
-            feedback?.takeIf { idle }?.let { CallFeedback(it) }
-            CallPreferencesPage(
-                config, state, voiceNeedsChange = CallSetupStep.Voice in missing,
-                canConfigure = canConfigure, voiceSummary = voiceSummary,
-                stopBusy = controlBusy || settingsBusy,
-                onStop = { perform(priority = true) { runtime.stop() } },
-                onVoiceProfiles = onVoiceProfiles,
-                onDefaultSim = { id -> scope.launch { save { it.copy(defaultOutgoingSimId = id) } } },
-                onSummaryEnabled = { enabled -> scope.launch { save { it.copy(summaryEnabled = enabled) } } },
-                onRecordAudio = { enabled -> scope.launch { save { it.copy(recordAudio = enabled) } } },
+    val pages = callPages(settingsOpen, checklistOpen, audioOpen)
+    NavSlide(pages, depth = { it.size }, states = rememberPageStates(), pageKey = { it.lastOrNull()?.name.orEmpty() }) { shown ->
+    when (shown.lastOrNull()) {
+        CallPage.Audio -> {
+            BackHandler(audioOpen) { audioOpen = false }
+            CallAudioScreen(
+                config, state.audioDetail?.display(), canConfigure,
+                onMode = { mode -> scope.launch { save { it.copy(audioMode = mode, audioCheckFailed = false) } } },
+                onBack = { audioOpen = false },
             )
         }
-        return
-    }
-
-    PageBackground(Modifier.testTag("call-settings")) {
-        Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
-            if (standalone) TopBar(APP_NAME, EzerIcons.Gear, { settingsOpen = true },
-                S.calls.settingsTitle, right = {
-                    BarIconButton(EzerIcons.Info, S.design.aboutCheck, onAbout, badge = updateAvailable)
-                })
-            else TopBar(S.voiceEngine.callsTitle, EzerIcons.Back, onBack, S.design.back, right = {
-                BarIconButton(EzerIcons.Gear, S.calls.settingsTitle, { settingsOpen = true })
-            })
-            if (!idle) {
-                val callId = state.callId
-                CurrentCallCard(
-                    state = state, feedback = feedback,
-                    canAnswer = ready && !busy && !controlBusy && callId != null && state.canAnswer,
-                    canControl = !controlBusy && callId != null,
-                    modifier = Modifier.padding(horizontal = EzerTheme.rowInset),
-                    onAnswer = { callId?.let { perform { runtime.answer(it) } } },
-                    onHangup = { callId?.let { perform(priority = true) { runtime.hangup(it) } } },
-                    onTakeover = {
-                        if (callId != null) perform(priority = true) {
-                            withContext(Dispatchers.Main.immediate) {
-                                val current = runtime.state.value
-                                if (current.callId == callId && current.canTakeOver) runtime.takeover()
-                                else CallActionResult(false, failureText)
-                            }
-                        }
-                    },
-                    onCancelAuto = { callId?.let { perform(priority = true) { runtime.cancelAutoAnswer(it) } } },
-                    onSendDtmf = { expectedCallId, digits -> runtime.sendDtmf(expectedCallId, digits) },
-                    onTranscript = {
-                        tab = CallWorkspaceTab.Receive
-                        liveNavigation++
+        CallPage.Checklist -> {
+            BackHandler(checklistOpen) { checklistOpen = false }
+            CallChecklistPage(
+                missing, config, state, device, voiceSummary, canConfigure, canStartStandby,
+                onBack = { checklistOpen = false }, onVoice = onVoiceProfiles, onPrepare = prepare,
+                onHelper = onHelperSetup, onStartStandby = startStandby, onAudio = { audioOpen = true },
+            )
+        }
+        CallPage.Preferences -> {
+            BackHandler(settingsOpen) { settingsOpen = false }
+            Page(S.calls.settingsTitle, onBack = { settingsOpen = false }) {
+                feedback?.takeIf { idle }?.let { CallFeedback(it) }
+                CallPreferencesPage(
+                    config, state, voiceNeedsChange = CallSetupStep.Voice in missing,
+                    canConfigure = canConfigure, voiceSummary = voiceSummary,
+                    stopBusy = controlBusy || settingsBusy,
+                    onStop = { ask(Question(S.calls.disableTitle, S.calls.disableBody, S.calls.disableYes)) { perform(priority = true) { runtime.stop() } } },
+                    onVoiceProfiles = onVoiceProfiles,
+                    onDefaultSim = { id -> scope.launch { save { it.copy(defaultOutgoingSimId = id) } } },
+                    onSummaryEnabled = { enabled -> scope.launch { save { it.copy(summaryEnabled = enabled) } } },
+                    onRecordAudio = { on ->
+                        val set = { scope.launch { save { it.copy(recordAudio = on) } }; Unit }
+                        if (on) ask(Question(S.calls.recordingEnableTitle, S.calls.recordingEnableBody, S.calls.recordingEnableYes, danger = false), set) else set()
                     },
                 )
             }
-            if (pendingLockedDial != null) {
-                CallLockedDialPendingRow(state, enabled = !controlBusy) {
-                    perform(priority = true, lockedDial = true) { runtime.cancelLockedDial(pendingLockedDial) }
+        }
+        null ->
+        PageBackground(Modifier.testTag("call-settings")) {
+            Column(Modifier.fillMaxSize().navigationBarsPadding().imePadding()) {
+                if (standalone) TopBar(APP_NAME, EzerIcons.Gear, { settingsOpen = true },
+                    S.calls.settingsTitle, right = {
+                        BarIconButton(EzerIcons.Info, S.design.aboutCheck, onAbout, badge = updateAvailable)
+                    })
+                else TopBar(S.voiceEngine.callsTitle, EzerIcons.Back, onBack, S.design.back, right = {
+                    BarIconButton(EzerIcons.Gear, S.calls.settingsTitle, { settingsOpen = true })
+                })
+                if (!idle) {
+                    val callId = state.callId
+                    CurrentCallCard(
+                        state = state, feedback = feedback,
+                        canAnswer = ready && !busy && !controlBusy && callId != null && state.canAnswer,
+                        canControl = !controlBusy && callId != null,
+                        modifier = Modifier.padding(horizontal = EzerTheme.rowInset),
+                        onAnswer = { callId?.let { perform { runtime.answer(it) } } },
+                        onHangup = { callId?.let { perform(priority = true) { runtime.hangup(it) } } },
+                        onTakeover = {
+                            if (callId != null) perform(priority = true) {
+                                withContext(Dispatchers.Main.immediate) {
+                                    val current = runtime.state.value
+                                    if (current.callId == callId && current.canTakeOver) runtime.takeover()
+                                    else CallActionResult(false, failureText)
+                                }
+                            }
+                        },
+                        onCancelAuto = { callId?.let { perform(priority = true) { runtime.cancelAutoAnswer(it) } } },
+                        onSendDtmf = { expectedCallId, digits -> runtime.sendDtmf(expectedCallId, digits) },
+                        onTranscript = {
+                            tab = CallWorkspaceTab.Receive
+                            liveNavigation++
+                        },
+                    )
                 }
-            }
-            CallWorkspaceTabs(tab) { tab = it }
-            tabStates.SaveableStateProvider(tab.name) {
-                val scroll = rememberScrollState()
-                LaunchedEffect(tab, liveNavigation, taskNavigation) {
-                    when (tab) {
-                        CallWorkspaceTab.Receive -> if (liveNavigation != handledLiveNavigation) {
-                            scroll.scrollTo(0)
-                            handledLiveNavigation = liveNavigation
-                        }
-                        CallWorkspaceTab.Task -> if (taskNavigation != handledTaskNavigation) {
-                            scroll.scrollTo(0)
-                            handledTaskNavigation = taskNavigation
-                        }
-                        CallWorkspaceTab.History -> Unit
+                if (pendingLockedDial != null) {
+                    CallLockedDialPendingRow(state, enabled = !controlBusy) {
+                        perform(priority = true, lockedDial = true) { runtime.cancelLockedDial(pendingLockedDial) }
                     }
                 }
-                Column(
-                    Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll)
-                        .padding(horizontal = EzerTheme.rowInset).padding(top = 8.dp, bottom = 24.dp)
-                        .testTag("call-page-" + tab.name.lowercase()),
-                ) {
-                    val visibleFeedback = feedback?.takeIf {
-                        idle && !(lastActionWasLockedDial && it.ok && state.lockedDialDetail != null)
-                    }
-                    if (tab == CallWorkspaceTab.Task && idle && pendingLockedDial == null && visibleFeedback == null) {
-                        state.lockedDialDetail?.let { FooterNote(it.display()) }
-                    }
-                    if (tab != CallWorkspaceTab.Task) visibleFeedback?.let { CallFeedback(it) }
-                    when (tab) {
-                        CallWorkspaceTab.Receive -> CallReceivePage(
-                            config, state, ready, missing,
-                            controlsEnabled = !settingsBusy && !controlBusy && (!busy || config.autoAnswer),
-                            canStartStandby = canStartStandby,
-                            standbyNeedsSetup = ready && !device.readiness.standbyNotificationsAllowed,
-                            onSetup = ::openDeviceSettings,
-                            onToggle = { checked ->
-                                scope.launch {
-                                    if (save { it.copy(autoAnswer = checked) } && checked &&
-                                        device.readiness.standbyNotificationsAllowed) startStandby()
-                                }
-                            },
-                            onStartStandby = startStandby,
-                            onRules = { dialog = CallDialog.Rules },
-                            onBypass = { dialog = CallDialog.Bypass },
-                            onProfile = { dialog = CallDialog.Profile }.takeIf { canConfigure },
-                            onResume = { perform(priority = true) { runtime.resumeAutoAnswer() } },
-                            onInstructions = onInstructions,
-                            onPersona = onPersona,
-                            personaSummary = personaSummary(persona),
-                            instructionsCount = activeInstructions,
-                        )
-                        CallWorkspaceTab.Task -> {
-                            if (missing.isNotEmpty()) CallReadyCard(missing, config, false, ::openDeviceSettings)
-                            CallTaskScreen(
-                            taskDraft, config, state, ready,
-                            editable = pendingLockedDial == null && !busy && !controlBusy,
-                            canDial = idle && pendingLockedDial == null && !busy && !controlBusy,
-                            feedback = visibleFeedback, onSetup = ::openDeviceSettings,
-                            voiceSummary = voiceSummary,
-                            voiceBriefing = rememberCallVoiceBriefing(
-                                runtime, taskDraft,
-                                allowed = ready && idle && pendingLockedDial == null && !busy && !controlBusy,
-                                profile = runtime.activeVoiceProfile(),
-                            ) { submission ->
-                                perform { runtime.dial(submission.number, simId = submission.simId, task = submission.brief) }
-                            },
-                            onConfirm = { submission ->
-                                perform {
-                                    runtime.dial(submission.number, simId = submission.simId, task = submission.brief)
-                                }
-                            },
-                            onConfirmLocked = { submission ->
-                                perform(lockedDial = true) {
-                                    runtime.queueLockedDial(submission.number, simId = submission.simId, task = submission.brief)
-                                }
-                            },
-                            templates = runtime.templates, onTemplates = onTemplates,
-                            )
+                CallWorkspaceTabs(tab) { tab = it }
+                tabStates.SaveableStateProvider(tab.name) {
+                    val scroll = rememberScrollState()
+                    LaunchedEffect(tab, liveNavigation, taskNavigation) {
+                        when (tab) {
+                            CallWorkspaceTab.Receive -> if (liveNavigation != handledLiveNavigation) {
+                                scroll.scrollTo(0)
+                                handledLiveNavigation = liveNavigation
+                            }
+                            CallWorkspaceTab.Task -> if (taskNavigation != handledTaskNavigation) {
+                                scroll.scrollTo(0)
+                                handledTaskNavigation = taskNavigation
+                            }
+                            CallWorkspaceTab.History -> Unit
                         }
-                        CallWorkspaceTab.History -> {
-                            CallHistorySection(
-                                history, state.historyWriteFailed, onMark = runtime::setHistoryHandled, onDelete = runtime::deleteHistory,
-                                onRetrySummary = runtime::retrySummary,
-                                onSaveDraft = runtime::saveFollowUpDraft,
-                                focusRecordId = initialHistoryCallId,
-                                onClear = runtime::clearHistory,
-                                recordings = remember(runtime) {
-                                    CallRecordingAccess(runtime.recordings::exists, runtime.recordings::decryptTo, runtime.records::deleteRecording)
+                    }
+                    Column(
+                        Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll)
+                            .padding(horizontal = EzerTheme.rowInset).padding(top = 8.dp, bottom = 24.dp)
+                            .testTag("call-page-" + tab.name.lowercase()),
+                    ) {
+                        val visibleFeedback = feedback?.takeIf {
+                            idle && !(lastActionWasLockedDial && it.ok && state.lockedDialDetail != null)
+                        }
+                        if (tab == CallWorkspaceTab.Task && idle && pendingLockedDial == null && visibleFeedback == null) {
+                            state.lockedDialDetail?.let { FooterNote(it.display()) }
+                        }
+                        if (tab != CallWorkspaceTab.Task) visibleFeedback?.let { CallFeedback(it) }
+                        when (tab) {
+                            CallWorkspaceTab.Receive -> CallReceivePage(
+                                config, state, ready, missing,
+                                controlsEnabled = !settingsBusy && !controlBusy && (!busy || config.autoAnswer),
+                                canStartStandby = canStartStandby,
+                                standbyNeedsSetup = ready && !device.readiness.standbyNotificationsAllowed,
+                                onSetup = ::openDeviceSettings,
+                                onToggle = { checked ->
+                                    scope.launch {
+                                        if (save { it.copy(autoAnswer = checked) } && checked &&
+                                            device.readiness.standbyNotificationsAllowed) startStandby()
+                                    }
                                 },
-                                onReuseTask = if (pendingLockedDial != null || busy || controlBusy) null else { number, brief ->
-                                    if (taskDraft.hasContent) pendingReuse = number to brief else reuse(number, brief)
-                                },
+                                onStartStandby = startStandby,
+                                onRules = { dialog = CallDialog.Rules },
+                                onBypass = { dialog = CallDialog.Bypass },
+                                onProfile = { dialog = CallDialog.Profile }.takeIf { canConfigure },
+                                onResume = { perform(priority = true) { runtime.resumeAutoAnswer() } },
+                                onInstructions = onInstructions,
+                                onPersona = onPersona,
+                                personaSummary = personaSummary(persona),
+                                instructionsCount = activeInstructions,
                             )
+                            CallWorkspaceTab.Task -> {
+                                if (missing.isNotEmpty()) CallReadyCard(missing, config, false, ::openDeviceSettings)
+                                CallTaskScreen(
+                                taskDraft, config, state, ready,
+                                editable = pendingLockedDial == null && !busy && !controlBusy,
+                                canDial = idle && pendingLockedDial == null && !busy && !controlBusy,
+                                feedback = visibleFeedback, onSetup = ::openDeviceSettings,
+                                voiceSummary = voiceSummary,
+                                voiceBriefing = rememberCallVoiceBriefing(
+                                    runtime, taskDraft,
+                                    allowed = ready && idle && pendingLockedDial == null && !busy && !controlBusy,
+                                    profile = runtime.activeVoiceProfile(),
+                                ) { submission ->
+                                    perform { runtime.dial(submission.number, simId = submission.simId, task = submission.brief) }
+                                },
+                                onConfirm = { submission ->
+                                    perform {
+                                        runtime.dial(submission.number, simId = submission.simId, task = submission.brief)
+                                    }
+                                },
+                                onConfirmLocked = { submission ->
+                                    perform(lockedDial = true) {
+                                        runtime.queueLockedDial(submission.number, simId = submission.simId, task = submission.brief)
+                                    }
+                                },
+                                templates = runtime.templates, onTemplates = onTemplates,
+                                )
+                            }
+                            CallWorkspaceTab.History -> {
+                                CallHistorySection(
+                                    history, state.historyWriteFailed, onMark = runtime::setHistoryHandled, onDelete = runtime::deleteHistory,
+                                    onRetrySummary = runtime::retrySummary,
+                                    onSaveDraft = runtime::saveFollowUpDraft,
+                                    focusRecordId = initialHistoryCallId,
+                                    onClear = runtime::clearHistory,
+                                    recordings = remember(runtime) {
+                                        CallRecordingAccess(runtime.recordings::exists, runtime.recordings::decryptTo, runtime.records::deleteRecording)
+                                    },
+                                    onReuseTask = if (pendingLockedDial != null || busy || controlBusy) null else { number, brief ->
+                                        if (taskDraft.hasContent) pendingReuse = number to brief else reuse(number, brief)
+                                    },
+                                )
+                            }
                         }
                     }
                 }
             }
         }
+    }
     }
 
     pendingReuse?.let { (number, brief) ->
@@ -454,6 +456,7 @@ private fun CallSettingsWorkspace(
     }
 }
 
+/** Pages behind this one, in the order they can lie on each other. */
 private enum class CallDialog { Rules, Bypass, Profile }
 
 private enum class CallWorkspaceTab(val label: () -> String) {
@@ -852,42 +855,3 @@ private fun phaseLabel(phase: CallPhase): String = (when (phase) {
     CallPhase.UNKNOWN -> S.calls.systemActive
     CallPhase.IDLE -> S.calls.noCurrent
 })
-
-@Composable
-private fun greetingText(config: CallConfig): String =
-    if (CallPolicy.migrateDefaultGreeting(config.greeting) == CallPolicy.DEFAULT_GREETING) S.calls.defaultGreeting
-    else config.greeting
-
-@Composable
-private fun CallGreetingDialog(config: CallConfig, onDismiss: () -> Unit, onSave: suspend (String) -> Boolean) {
-    val localizedDefaultGreeting = S.calls.defaultGreeting
-    val initial = greetingText(config)
-    var greeting by rememberSaveable { mutableStateOf(initial) }
-    var busy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-    EzerDialog(
-        onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text(S.calls.greeting) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                EzerTextField(greeting, { greeting = it }, modifier = Modifier.fillMaxWidth().testTag("call-greeting-input"),
-                    maxLines = 3, enabled = !busy,
-                    supportingText = { Text(S.calls.greetingHint) })
-                if (error) Text(S.calls.actionFailed, color = MaterialTheme.colorScheme.error)
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = !busy, onClick = {
-                busy = true
-                scope.launch {
-                    try {
-                        val saved = if (greeting.trim() == localizedDefaultGreeting.trim()) CallPolicy.DEFAULT_GREETING else greeting
-                        if (onSave(saved)) onDismiss() else error = true
-                    } finally { busy = false }
-                }
-            }) { Text(S.calls.save) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text(S.calls.cancel) } },
-    )
-}

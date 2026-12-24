@@ -102,9 +102,9 @@ discord_test_sent:
 discord_test_failed:
   text: "Failed to send test message"
 discord_unbind:
-  text: "Unbind Discord bot"
+  text: "Disconnect"
 discord_unbind_confirm:
-  text: "Remove the stored Discord bot token and disconnect this channel?"
+  text: "Ezer will no longer get or answer messages there. The saved token is deleted, so you have to paste it again to reconnect."
   critical: true
 discord_capabilities_title:
   text: "Capabilities & Security"
@@ -271,9 +271,9 @@ slack_test_sent:
 slack_test_failed:
   text: "Failed to send test message"
 slack_unbind:
-  text: "Unbind Slack app"
+  text: "Disconnect"
 slack_unbind_confirm:
-  text: "Remove the stored Slack tokens and disconnect this channel?"
+  text: "Ezer will no longer get or answer messages there. The saved token is deleted, so you have to paste it again to reconnect."
   critical: true
 slack_capabilities_title:
   text: "Capabilities & Security"
@@ -430,9 +430,9 @@ telegram_test_message:
 telegram_test_ok:
   text: "Test message sent to Telegram"
 telegram_unbind:
-  text: "Unbind bot"
+  text: "Disconnect"
 telegram_unbind_confirm:
-  text: "Remove the saved bot token and unpair your Telegram account? You can re-pair anytime."
+  text: "Ezer will no longer get or answer messages there. The saved token is deleted, so you have to paste it again to reconnect."
   critical: true
 telegram_action_failed:
   text: "Could not update Telegram settings"
@@ -472,3 +472,16 @@ telegram_group_step3_title:
   text: "3. @mention the bot"
 telegram_group_step3_sub:
   text: "Write @your_bot and what you need."
+discord_unbind_title:
+  text: "Disconnect the Discord bot?"
+slack_unbind_title:
+  text: "Disconnect the Slack app?"
+telegram_unbind_title:
+  text: "Disconnect the Telegram bot?"
+channel_group_anyone_ask:
+  text: "Let anyone in the group talk to Ezer?"
+channel_group_anyone_ask_body:
+  text: "Every message uses your model and can cost money. Others cannot use your phone or see your personal details."
+  critical: true
+channel_group_anyone_ask_yes:
+  text: "Allow"

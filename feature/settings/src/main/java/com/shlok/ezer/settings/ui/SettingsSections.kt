@@ -74,15 +74,16 @@ internal fun AssistantSettings(
 internal fun VoiceCallsSettings(
     onBack: () -> Unit,
     onOpen: (SettingsRoute) -> Unit,
+    values: VoiceChoices = rememberVoiceChoices(),
     scrollState: ScrollState = rememberScrollState(),
 ) = PageScaffold(S.settings.sectionVoice, onBack, scrollState = scrollState) {
     fun model(route: SettingsModelRoute): () -> Unit = { onOpen(SettingsRoute.ModelRoute(route)) }
     GroupCard {
-        ListRow(EzerIcons.Mic, S.voiceEngine.hubStt, first = true, onClick = model(SettingsModelRoute.Speech)) { RowChevron() }
-        ListRow(EzerIcons.Sound, S.voiceEngine.hubTts, onClick = model(SettingsModelRoute.Voice)) { RowChevron() }
+        ListRow(EzerIcons.Mic, S.voiceEngine.hubStt, first = true, onClick = model(SettingsModelRoute.Speech)) { RowValue(values.input); RowChevron() }
+        ListRow(EzerIcons.Sound, S.voiceEngine.hubTts, onClick = model(SettingsModelRoute.Voice)) { RowValue(values.aloud); RowChevron() }
     }
     GroupCard {
-        ListRow(EzerIcons.Handset, S.voiceEngine.hubCallMode, first = true, onClick = model(SettingsModelRoute.CallMode)) { RowChevron() }
+        ListRow(EzerIcons.Handset, S.voiceEngine.hubCallMode, first = true, onClick = model(SettingsModelRoute.CallMode)) { RowValue(values.calls); RowChevron() }
         ListRow(EzerIcons.Phone, S.settings.phoneCalls, onClick = { onOpen(SettingsRoute.Calls) }) { RowChevron() }
     }
     GroupCard {

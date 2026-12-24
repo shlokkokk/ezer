@@ -1,5 +1,9 @@
 package com.shlok.ezer.memory.ui
 
+import com.shlok.ezer.ui.components.rememberLeave
+import com.shlok.ezer.ui.components.named
+import com.shlok.ezer.ui.components.Question
+import com.shlok.ezer.ui.components.SubPages
 import androidx.compose.ui.platform.LocalContext
 import com.shlok.ezer.ui.components.keepsKeyboard
 import com.shlok.ezer.ui.components.KeyboardDismissArea
@@ -121,14 +125,14 @@ fun SkillsScreen(
     onTeach: (() -> Unit)? = null,
 ) {
     var importing by rememberSaveable(importRequest) { mutableStateOf(importRequest != null) }
-    BackHandler { if (importing) importing = false else onBack() }
-    if (importing) {
-        SkillImportScreen(vm, onBack = { importing = false }, request = importRequest)
-        return
-    }
+    BackHandler(onBack = onBack)
     val ui by vm.ui.collectAsStateWithLifecycle()
-    SubPage(S.design.memorySkills, onBack) {
-        SkillsSection(vm, ui.skills, onImport = { importing = true }, onTeach = onTeach)
+    SubPages("import".takeIf { importing }, onClose = { importing = false }, page = {
+        SkillImportScreen(vm, onBack = { importing = false }, request = importRequest)
+    }) {
+        SubPage(S.design.memorySkills, onBack) {
+            SkillsSection(vm, ui.skills, onImport = { importing = true }, onTeach = onTeach)
+        }
     }
     MemoryMessage(vm, ui.message)
 }
@@ -169,7 +173,8 @@ internal fun MemoryEntries(
             listOf(
                 SheetAction(S.memory.editIt) { editing = r },
                 SheetAction(if (r.pinned) S.design.unpin else S.design.pin) { vm.setPinned(r.id, !r.pinned) },
-                SheetAction(S.platform.confirmDelete, destructive = true) { vm.delete(r.id) },
+                SheetAction(S.platform.confirmDelete, destructive = true,
+                    question = Question(S.memory.deleteTitle, S.memory.deleteBody(memory = r.content.named(120)), S.platform.confirmDelete)) { vm.delete(r.id) },
             ),
             onDismiss = { acting = null },
         )
@@ -209,10 +214,11 @@ private fun EditDialog(
     var kind by remember { mutableIntStateOf(0) }
     var text by remember { mutableStateOf(content) }
     var problem by remember { mutableStateOf<String?>(null) }
+    val leave = rememberLeave(text != content, onLeave = onDismiss)
     val length = MemoryStore.storedLength(text)
     val overLength = length > MemoryStore.MAX_CONTENT
     EzerDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = leave,
         title = { Text(title) },
         text = {
             KeyboardDismissArea { Column {
@@ -235,6 +241,6 @@ private fun EditDialog(
                 if (reason == null) onDismiss()
             }, Modifier.testTag("memory-save")) { Text(S.design.save) }
         },
-        dismissButton = { TextButton(onDismiss) { Text(S.design.cancel) } },
+        dismissButton = { TextButton(leave) { Text(S.design.cancel) } },
     )
 }

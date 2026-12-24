@@ -138,9 +138,10 @@ internal fun rememberTitleCollapse(list: LazyListState): TitleCollapse? {
 internal fun PageTitle(title: String, collapse: TitleCollapse?) {
     if (collapse == null) return
     val dims = EzerTheme.dims
+    val spot = remember(title) { PageFlight.Spot() }
     Text(
-        title,
-        Modifier.fillMaxWidth().onSizeChanged { collapse.height = it.height }.padding(top = 4.dp, bottom = 16.dp).semantics { heading() },
+        title, onTextLayout = { spot.text = it }, modifier =
+        Modifier.onSizeChanged { collapse.height = it.height }.padding(top = 4.dp, bottom = 16.dp).fliesToTitle(title, spot).semantics { heading() },
         style = EzerType.LargeTitle.copy(fontSize = dims.pageTitle), color = EzerTheme.colors.ink,
     )
 }
@@ -156,7 +157,7 @@ internal fun PageColumn(modifier: Modifier = Modifier, content: @Composable Colu
 
 /** Side padding that keeps list items as wide as a [PageColumn]. */
 @Composable
-internal fun pageSides(available: Dp): Dp {
+fun pageSides(available: Dp): Dp {
     val dims = EzerTheme.dims
     return maxOf(dims.margin, (available - dims.contentMax) / 2)
 }

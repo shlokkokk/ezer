@@ -13,8 +13,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.shlok.ezer.settings.McpServerConfig
 import com.shlok.ezer.settings.McpServerStore
-import com.shlok.ezer.ui.NavSlide
-import com.shlok.ezer.ui.rememberPageStates
+import com.shlok.ezer.ui.components.NavSlide
+import com.shlok.ezer.ui.components.rememberPageStates
 
 private data class McpDest(
     val route: McpRoute,

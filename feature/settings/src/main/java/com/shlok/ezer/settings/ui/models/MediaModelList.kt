@@ -1,5 +1,9 @@
 package com.shlok.ezer.settings.ui.models
 
+import com.shlok.ezer.strings.platform
+import com.shlok.ezer.ui.components.named
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.Question
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -54,12 +58,13 @@ internal fun MediaModelGroups(
     selectedGroup: String?,
     selectedModel: String?,
     onPick: (MediaGroup, String) -> Unit,
-    test: MediaTest,
-    onTest: () -> Unit,
-    copy: MediaTryCopy,
+    test: MediaTest = MediaTest.Idle,
+    onTest: (() -> Unit)? = null,
+    copy: MediaTryCopy? = null,
     
     idleNote: String? = null,
 ) {
+    val ask = rememberAsk()
     groups.forEach { g ->
         GroupLabel(g.name)
         GroupCard {
@@ -78,7 +83,7 @@ internal fun MediaModelGroups(
                         { Text(text, fontSize = 13.sp, lineHeight = 18.sp, color = if (bad) EzerTheme.colors.bad else EzerTheme.colors.ink3) }
                     },
                     modifier = Modifier.testTag("media-model-$m"),
-                ) { if (on) MediaTryPill(test, copy.idle, copy.running, onTest) }
+                ) { if (on && copy != null && onTest != null) MediaTryPill(test, copy.idle, copy.running, onTest) }
             }
             var name by rememberSaveable(g.id) { mutableStateOf("") }
             InputRow(ModelsCopy.MODEL_NAME, name, { name = it }, g.example, first = shown.isEmpty(),
@@ -90,7 +95,10 @@ internal fun MediaModelGroups(
                 )
             }
             g.onDelete?.let { delete ->
-                ListRow(EzerIcons.Trash, copy.deleteService, titleColor = EzerTheme.colors.bad, tone = TileTone.Bad, onClick = delete)
+                if (copy != null) ListRow(EzerIcons.Trash, copy.deleteService, titleColor = EzerTheme.colors.bad, tone = TileTone.Bad, onClick = {
+                    val body = if (g.id == selectedGroup) S.settings.mediaServiceDeleteBodyUsed else S.settings.mediaServiceDeleteBody
+                    ask(Question(S.settings.mediaServiceDeleteTitle(service = g.name.named()), body, S.platform.confirmDelete), delete)
+                })
             }
         }
     }

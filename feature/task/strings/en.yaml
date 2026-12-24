@@ -31,7 +31,8 @@ recommendations_unreadable:
 recommendations_reset:
   text: "Clear and start over"
 recommendations_reset_body:
-  text: "The unreadable file will be replaced with an empty list."
+  text: "The saved list cannot be read. It will be replaced with an empty one."
+  critical: true
 recommendations_footer:
   text: "Tap a task to start a new chat with it in the input; you send it when ready. To change, delete or reorder, tap Edit."
 chat_view_process:
@@ -264,7 +265,8 @@ plans_error_weekdays:
 plans_error_cooldown:
   text: "Enter a cooldown from 1 to 525,600 minutes"
 plans_delete_title:
-  text: "Delete this scheduled task?"
+  text: "Delete “{task}”?"
+  args: { task: text }
 plans_done:
   text: "Done"
 plans_checked:
@@ -688,3 +690,15 @@ trace_http_error:
   args: { code: text }
 trace_send_failed:
   text: "Could not send trace"
+device_access_clear_title:
+  text: "Remove your saved PIN or password?"
+device_access_clear_body:
+  text: "Ezer can no longer unlock this phone. Tasks that need it unlocked will wait for you."
+  critical: true
+device_access_clear_yes:
+  text: "Remove"
+plans_delete_body:
+  text: "It will not run again. The chat stays."
+  critical: true
+recommendations_reset_title:
+  text: "Clear all saved tasks?"

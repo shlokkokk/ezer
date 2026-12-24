@@ -1,5 +1,7 @@
 package com.shlok.ezer.ui
 
+import com.shlok.ezer.ui.components.NavSlide
+import com.shlok.ezer.ui.components.rememberPageStates
 import android.os.Build
 import com.shlok.ezer.platform.InAppLinks
 import androidx.activity.compose.BackHandler
@@ -40,7 +42,6 @@ import com.shlok.ezer.about.StarPromptState
 import com.shlok.ezer.about.ui.AboutScreen
 import com.shlok.ezer.about.ui.LicensesScreen
 import com.shlok.ezer.about.ui.StarPromptDialog
-import com.shlok.ezer.about.ui.UpdateMirrorsScreen
 import com.shlok.ezer.about.ui.UpdateReadyCapsule
 import com.shlok.ezer.about.ui.UpdateSheet
 import com.shlok.ezer.backup.BackupRestoreGate
@@ -59,7 +60,6 @@ import com.shlok.ezer.chat.ui.ChatWithDrawer
 import com.shlok.ezer.chat.ui.SourceScreen
 import com.shlok.ezer.chat.ui.SourceViewModel
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
-import com.shlok.ezer.ezerModelVoiceSlots
 import com.shlok.ezer.files.ui.FileLibraryScreen
 import com.shlok.ezer.memory.MemoryRuntime
 import com.shlok.ezer.memory.ui.MemoryDataScreen
@@ -85,6 +85,7 @@ import com.shlok.ezer.contracts.Onboarding
 import com.shlok.ezer.setup.ui.OnboardingState
 import com.shlok.ezer.contracts.OnboardingStep
 import com.shlok.ezer.setup.ui.WelcomeScreen
+import com.shlok.ezer.task.modelSwitches
 import com.shlok.ezer.task.screenConversations
 import com.shlok.ezer.task.ui.PlansScreen
 import com.shlok.ezer.task.ui.RunTimelineScreen
@@ -94,8 +95,6 @@ import com.shlok.ezer.task.ui.TaskReportScreen
 import com.shlok.ezer.task.ui.TaskReportViewModel
 import com.shlok.ezer.teach.ui.TeachScreen
 import com.shlok.ezer.ui.components.SubPage
-import com.shlok.ezer.ui.components.glassSource
-import com.shlok.ezer.ui.components.rememberGlassBackdrop
 import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.voice.ui.RealtimeVoiceScreen
@@ -213,8 +212,6 @@ internal fun EzerRoot(
     val updateState by app.updates.state.collectAsStateWithLifecycle()
     val autoUpdate by app.automaticUpdates.enabled.collectAsStateWithLifecycle()
     val readyUpdate by app.automaticUpdates.ready.collectAsStateWithLifecycle()
-    val mirrorEnabled by app.updateMirrors.enabled.collectAsStateWithLifecycle()
-    val mirrors by app.updateMirrors.mirrors.collectAsStateWithLifecycle()
     LaunchedEffect(requestedConversation) {
         if (requestedConversation != null) {
             app.chat.openRequestedOrTell(context, requestedConversation)
@@ -349,7 +346,7 @@ internal fun EzerRoot(
         val movablePage = remember { movableContentOf<@Composable () -> Unit> { body -> body() } }
         val page: @Composable () -> Unit = {
             val openDrawer: () -> Unit = { openDrawerAction[0]() }
-    NavSlide(nav.stack, depth = { it.size }, states = screenStates, pageKey = { it.last().name }) { stack ->
+    NavSlide(nav.stack, depth = { it.size }, states = screenStates, pageKey = ::savedPlace) { stack ->
     val route = stack.last()
     when (route) {
         is AppRoute.PhoneSetup -> PhoneSetupScreen(status, route.repair, onFix, onboarding = onboarding == OnboardingStep.Phone,
@@ -361,7 +358,7 @@ internal fun EzerRoot(
         AppRoute.ModelSetup -> {
             val inOnboarding = onboarding == OnboardingStep.Model
             ModelSetupScreen(
-                store, onboarding = inOnboarding, voice = ezerModelVoiceSlots,
+                store, onboarding = inOnboarding,
                 onBack = { if (inOnboarding) goOnboarding(OnboardingStep.Welcome) else nav.back() },
                 onDone = {
                     if (inOnboarding) {
@@ -382,8 +379,7 @@ internal fun EzerRoot(
             }
             Box(Modifier.fillMaxSize()) {
                     val readyRelease = readyUpdate?.takeIf { autoUpdate && it.apkUrl == updateState.update?.apkUrl }
-                    val updateBackdrop = if (readyRelease != null) rememberGlassBackdrop() else null
-                    Box(Modifier.fillMaxSize().glassSource(updateBackdrop)) {
+                    Box(Modifier.fillMaxSize()) {
                         ChatScreen(
                             vm = app.chat,
                             check = check,
@@ -391,6 +387,7 @@ internal fun EzerRoot(
                             webOpen = app.tasks.webScreenOpen,
                             pipInput = app.taskState.pipInput,
                             screens = remember(app) { app.taskState.screenConversations(app.appScope) },
+                            switches = remember(app) { app.taskState.modelSwitches(app.appScope) },
                             pipSoundOn = app.taskState.pipSoundOn,
                             reduceMotion = EzerTheme.reduceMotion,
                             onOpenDrawer = openDrawer,
@@ -435,7 +432,6 @@ internal fun EzerRoot(
                             },
                             onTimeout = { app.automaticUpdates.dismiss(release) },
                             onDisable = { app.automaticUpdates.setEnabled(false) },
-                            backdrop = updateBackdrop,
                             modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 54.dp),
                         )
                     }
@@ -470,7 +466,7 @@ internal fun EzerRoot(
                 slots = settingsSlots,
             )
         }
-        AppRoute.Models -> ModelsScreen(store, voice = ezerModelVoiceSlots, onBack = back, onOpenSpeech = { nav.push(AppRoute.SpeechModel) }, onOpenVoice = { nav.push(AppRoute.VoiceModel) }, onOpenImage = { nav.push(AppRoute.ImageModel) }, onOpenVideo = { nav.push(AppRoute.VideoModel) }, onOpenUsage = { nav.push(AppRoute.Usage) }, onOpenVoiceCatalog = { nav.push(AppRoute.VoiceServices) }, onOpenCallMode = { nav.push(AppRoute.CallMode) },
+        AppRoute.Models -> ModelsScreen(store, onBack = back, onOpenImage = { nav.push(AppRoute.ImageModel) }, onOpenVideo = { nav.push(AppRoute.VideoModel) }, onOpenUsage = { nav.push(AppRoute.Usage) }, onOpenVoiceCatalog = { nav.push(AppRoute.VoiceServices) },
             onOpenWebSearch = { nav.push(AppRoute.Settings(SettingsPage.WebSearch)) })
         AppRoute.VoiceModel -> VoiceModelScreen(store, onBack = back, onAsk = { ask ->
             com.shlok.ezer.settings.ui.models.VendorDirectoryRequest.pending.value = ask
@@ -515,9 +511,6 @@ internal fun EzerRoot(
             onCheck = app.updates::checkInBackground,
             autoUpdate = autoUpdate,
             onAutoUpdate = app.automaticUpdates::setEnabled,
-            mirrorEnabled = mirrorEnabled,
-            mirrorCount = mirrors.size,
-            onOpenMirrors = { nav.push(AppRoute.UpdateMirrors) },
             onOpenUrl = { openInBrowser(context, it) },
             onOpenRepo = { openGitHub(context, EzerLinks.REPO) },
             onOpenLicense = { nav.push(AppRoute.License) },
@@ -526,7 +519,6 @@ internal fun EzerRoot(
                 com.shlok.ezer.renderDiagnostics(context, status)
             },
         )
-        AppRoute.UpdateMirrors -> UpdateMirrorsScreen(app.updateMirrors, onBack = back)
         AppRoute.License -> LicensesScreen(onBack = back)
         AppRoute.Browser -> {
             val browser = remember { UserBrowser.of(context) }
@@ -594,6 +586,7 @@ internal fun EzerRoot(
         AppRoute.Teach -> TeachScreen(
             app.teach,
             onBack = { nav.back() },
+            onBackToChat = nav::reset,
         )
         is AppRoute.Calls -> CallSettingsScreen(app.calls, onBack = back, initialHistoryCallId = route.historyCallId,
             openStandbyChecklist = requestedCallStandby, onStandbyChecklistOpened = onCallStandbyOpened,

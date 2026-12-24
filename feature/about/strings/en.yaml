@@ -160,68 +160,6 @@ auto_update_confirm_detail:
   args: { version: text }
 auto_update_now:
   text: "Update now"
-mirror_download:
-  text: "Use mirrors for downloads"
-mirror_download_detail:
-  text: "When GitHub is slow, try mirrors first; still verified before install"
-mirror_sources:
-  text: "Download sources"
-mirrors_intro:
-  text: "Tried in order; official GitHub is always last"
-mirror_route_value:
-  text: "Mirrors · {count}"
-  args: { count: number }
-mirror_route_github:
-  text: "GitHub only"
-mirrors_last:
-  text: "Last"
-  note: "Position in the list of download sources"
-mirrors_empty:
-  text: "No mirrors"
-mirrors_empty_sub:
-  text: "Add a mirror below, or keep using GitHub official."
-mirrors_official:
-  text: "GitHub official"
-mirrors_add:
-  text: "Add mirror"
-mirrors_edit:
-  text: "Edit mirror"
-mirrors_name:
-  text: "Name (optional)"
-mirrors_prefix:
-  text: "Address"
-mirrors_invalid_prefix:
-  text: "Use an https:// address without a query or login."
-mirrors_invalid_name:
-  text: "Name is too long."
-mirrors_duplicate:
-  text: "This mirror is already in the list."
-mirrors_too_many:
-  text: "You can add up to {most} mirrors."
-  args: { most: number }
-mirrors_unreadable:
-  text: "The saved mirror list can’t be read. Restore the presets to continue."
-mirrors_delete_title:
-  text: "Delete this mirror?"
-mirrors_delete_body:
-  text: "It will no longer be used for update checks or downloads."
-mirrors_delete:
-  text: "Delete"
-mirrors_reset:
-  text: "Restore presets"
-mirrors_reset_title:
-  text: "Restore preset mirrors?"
-mirrors_reset_body:
-  text: "Custom mirrors will be removed and the preset list restored."
-mirrors_test:
-  text: "Test"
-  note: "Button: try this address"
-mirrors_testing:
-  text: "Testing…"
-mirrors_test_ok:
-  text: "Works for update checks."
-mirrors_test_fail:
-  text: "Update checks can’t use this mirror. Downloads may still work."
 licenses_gpl_source_offer:
   text: "PRoot (GPL-2.0-or-later) and talloc (LGPL-3.0-or-later) ship inside the Ezer package as separate programs; Ezer does not link to them. Their complete source, Ezer’s patches and build scripts are on Ezer’s release page for every version, in ezer-<version>-gpl-sources.tar.gz. The tools/sandbox/ folder of the source repository also has the source locations, checksums, patches and build scripts, so you can rebuild them yourself."
 licenses_runtime_note:
@@ -300,9 +238,6 @@ licenses_note_commonmark:
 licenses_note_jsoup:
   text: "Version {version}; turns HTML into readable text when reading web pages without a browser. {copyright}"
   args: { version: text, copyright: text }
-licenses_note_haze:
-  text: "Version {version}; draws the frosted-glass search field and new-chat button at the bottom of the sidebar. {link}"
-  args: { version: text, link: text }
 licenses_note_xterm:
   text: "Version {version} (and {addon}); the terminal emulator on the user terminal page. {link}"
   args: { version: text, addon: text, link: text }
@@ -334,3 +269,10 @@ update_wifi_hint:
 licenses_note_tailscale:
   text: "Client library (tsnet) for “Use Tailscale” remote access, built into libezerts.so. {copyright}"
   args: { copyright: text }
+update_cancel_title:
+  text: "Cancel this download?"
+update_cancel_body:
+  text: "The part that is already here will be deleted."
+  critical: true
+update_cancel_yes:
+  text: "Cancel download"

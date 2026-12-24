@@ -1,5 +1,9 @@
 package com.shlok.ezer.ui.components
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
@@ -27,9 +31,10 @@ fun Page(title: String, onBack: () -> Unit, content: @Composable () -> Unit) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).windowInsetsPadding(WindowInsets.ime)) {
             val collapse = rememberTitleCollapse(scrollState)
             TopBar(title, EzerIcons.Back, onBack, S.design.back, collapse = collapse)
-            PageColumn(Modifier.weight(1f).verticalScroll(scrollState)) {
+            val page = remember(scrollState) { PageScroll(scrollState) }
+            PageColumn(Modifier.weight(1f).onGloballyPositioned { page.viewport = it.boundsInWindow() }.verticalScroll(scrollState)) {
                 PageTitle(title, collapse)
-                content()
+                CompositionLocalProvider(LocalPageScroll provides page) { content() }
                 Spacer(Modifier.height(24.dp))
             }
         }

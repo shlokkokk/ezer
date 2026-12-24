@@ -12,8 +12,6 @@ import androidx.core.content.FileProvider
 import com.shlok.ezer.core.net.NetProxy
 import com.shlok.ezer.download.ApkRejected
 import com.shlok.ezer.download.DownloadPhase
-import com.shlok.ezer.download.MirrorSettings
-import com.shlok.ezer.download.UpdateMirrors
 import okhttp3.OkHttpClient
 import java.io.File
 import java.util.UUID
@@ -30,8 +28,6 @@ data class ApkDownloadState(
 class ApkUpdater(
     private val context: Context,
     private val net: NetProxy = NetProxy.shared,
-    
-    private val mirrorSettings: () -> MirrorSettings = { MirrorSettings.OFF },
 ) {
     private val manager = context.getSystemService(DownloadManager::class.java)
     private val prefs = context.getSharedPreferences("apk-update", Context.MODE_PRIVATE)
@@ -69,9 +65,6 @@ class ApkUpdater(
     fun download(release: ReleaseInfo, wifi: Network? = null) {
         val official = requireNotNull(release.apkUrl)
         ApkIntegrity.requireOfficialUrl(official)
-        val settings = mirrorSettings()
-        val sources = UpdateMirrors.candidates(official, settings)
-        sources.forEach { ApkIntegrity.requireTrustedDownloadUrl(it, official, settings.mirrors) }
         val proxy = net.proxyFor(Uri.parse(official).host.orEmpty())
         if (prefs.getString("url", null) == official && state(release).phase in
             listOf(DownloadPhase.Downloading, DownloadPhase.Ready)) return
@@ -80,21 +73,20 @@ class ApkUpdater(
         check(folder.mkdirs() || folder.isDirectory)
         folder.listFiles()?.forEach { it.delete() }
         val target = File(folder, "update-${UUID.randomUUID()}.apk")
-        if (wifi != null || proxy != null || sources.size > 1) {
+        if (wifi != null || proxy != null) {
             check(prefs.edit().putBoolean("viaApp", true).putString("url", official).putString("file", target.name).commit()) { "could not save download" }
-            proxied.start(sources, target, wifi) {
+            proxied.start(listOf(official), target, wifi) {
                 verifyApk(it, release)
             }
             return
         }
-        val url = official
-        val request = DownloadManager.Request(Uri.parse(url))
+        val request = DownloadManager.Request(Uri.parse(official))
             .setTitle("Ezer ${release.version}")
             .setMimeType("application/vnd.android.package-archive")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
             .setDestinationUri(Uri.fromFile(target))
         val id = manager.enqueue(request)
-        if (!prefs.edit().putLong("id", id).putString("url", url).putString("file", target.name).commit()) {
+        if (!prefs.edit().putLong("id", id).putString("url", official).putString("file", target.name).commit()) {
             manager.remove(id)
             error("could not save download")
         }

@@ -1,5 +1,8 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.components.pressScale
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -78,6 +81,8 @@ internal fun ConversationEntry(
     showProjectMark: Boolean = false,
     
     indent: Dp = 0.dp,
+    modifier: Modifier = Modifier,
+    swipe: ((DrawerConversation, SwipeAct) -> Boolean)? = null,
 ) {
     val c = EzerTheme.colors
     val deletable = item.id != null
@@ -85,9 +90,11 @@ internal fun ConversationEntry(
     val haptic = LocalHapticFeedback.current
     val bounds = remember { mutableStateOf(Rect.Zero) }
     val row: @Composable () -> Unit = {
+        val touch = remember { MutableInteractionSource() }
         Column(
-            Modifier.padding(start = DrawerRowOuter + indent, end = DrawerRowOuter).fillMaxWidth()
+            Modifier.drawerArrives().padding(start = DrawerRowOuter + indent, end = DrawerRowOuter).fillMaxWidth()
                 .onGloballyPositioned { bounds.value = Rect(it.positionInWindow(), it.size.toSize()) }
+                .pressScale(enabled = !selecting, interactionSource = touch)
                 .background(c.bg, NavShape)
                 .then(if (item.current) Modifier.background(c.fill, NavShape) else Modifier)
                 .clip(NavShape)
@@ -96,6 +103,7 @@ internal fun ConversationEntry(
                         selectable -> Modifier.toggleable(value = selected, role = Role.Checkbox, onValueChange = { onToggleSelect(item) })
                         selecting -> Modifier
                         deletable -> Modifier.combinedClickable(
+                            interactionSource = touch, indication = LocalIndication.current,
                             onClickLabel = null,
                             onLongClickLabel = S.chat.drawerActions,
                             onLongClick = { haptic.performHapticFeedback(HapticFeedbackType.LongPress); onActions(item, bounds.value) },
@@ -114,7 +122,7 @@ internal fun ConversationEntry(
             }
         }
     }
-    row()
+    SwipeRow(enabled = swipe != null && !selecting && item.id != null && !item.running, onAct = { swipe?.invoke(item, it) == true }, modifier) { row() }
 }
 
 @Composable

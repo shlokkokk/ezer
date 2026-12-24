@@ -165,10 +165,16 @@ internal suspend fun CallRuntime.runWork(w: Work) {
             connect = {
                 validateSessionTarget(w, helper)
                 w.mediaStage = MediaStage.VOICE_CONNECT
-                val connected = withTimeoutOrNull(5_000L) {
+                val main = PhoneVoice(profile.name.ifBlank { profile.model }) {
                     provider.connect(profile, credentials, systemPrompt, enablePhoneDtmf = true, languageTag = languageTag)
                         .also { w.session = it } // Adopt before the timeout/cancellation boundary.
-                } ?: throw CallProblem(CallMsg.VOICE_CONNECT_TIMEOUT())
+                }
+                val connected = connectFirst(
+                    listOf(main) + if (standard || !migrated) emptyList() else backupVoices(w, systemPrompt, languageTag),
+                    now = SystemClock::elapsedRealtime,
+                    onSwitch = { failed, next -> detail = CallText.raw(S.calls.callVoiceBackup(failed = failed, next = next)); publish() },
+                    drop = { runCatching { w.session?.close() }; w.session = null },
+                )
                 if (!connected.setMuted(true)) throw CallProblem(CallMsg.VOICE_NOT_READY())
                 validateSessionTarget(w, helper)
                 connected
@@ -339,6 +345,17 @@ internal suspend fun CallRuntime.runWork(w: Work) {
         }
     }
 }
+
+/** The live models that stand behind the voice of phone calls. Everything about one is looked up only when its turn comes. */
+private fun CallRuntime.backupVoices(w: Work, systemPrompt: String, languageTag: String?): List<PhoneVoice> =
+    realtimeController.backupsOf(realtimeController.callCurrent()).mapNotNull { ref ->
+        val profile = runCatching { realtimeController.profile(ref) }.getOrNull() ?: return@mapNotNull null
+        PhoneVoice(profile.name.ifBlank { profile.model }) {
+            realtimeController.provider(ref)
+                .connect(profile, realtimeController.credentials(ref), systemPrompt, enablePhoneDtmf = true, languageTag = languageTag)
+                .also { w.session = it }
+        }
+    }
 
 /** Only a pending AI attempt or active call can hold a timed partial wake lock. */
 internal fun CallRuntime.acquireCallWakeLock(w: Work, timeoutMs: Long = CallStandbyPolicy.activeWakeBudgetMs(w.config.maxCallSeconds)) {

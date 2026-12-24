@@ -45,8 +45,10 @@ class VoiceDeskBridge(
 
     
     suspend fun onFunctionCall(callId: String, name: String, args: JsonObject): JsonObject {
+        val asked = session()
         val result = execute(name, args)
-        session()?.sendToolResult(callId, result)
+        // A model that joined in the meantime never made this call and would reject the answer. It reads the task from the opening.
+        if (session() === asked) asked?.sendToolResult(callId, result)
         return result
     }
 

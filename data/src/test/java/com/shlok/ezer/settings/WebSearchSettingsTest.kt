@@ -17,6 +17,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -107,9 +108,15 @@ class WebSearchSettingsTest {
         settings().set(WebSearchConfig(true, WebSearchProvider.Jina))
     }
 
-    @Test(expected = IllegalArgumentException::class)
-    fun exaCannotBeSavedWithoutAKeyEvenWhenOff() {
-        settings().set(WebSearchConfig(false, WebSearchProvider.Exa, mapOf(WebSearchProvider.Exa to WebSearchEntry(apiKey = " "))))
+    /** Turning search off must always work, also after the key was cleared. Turning it on still needs one. */
+    @Test fun exaWithoutAKeyCanBeTurnedOffButNotOn() {
+        val prefs = MemoryPrefs()
+        val noKey = mapOf(WebSearchProvider.Exa to WebSearchEntry(apiKey = " "))
+        settings(prefs).set(WebSearchConfig(false, WebSearchProvider.Exa, noKey))
+        assertFalse(settings(prefs).get().enabled)
+        assertNull(settings(prefs).service())
+        assertThrows(IllegalArgumentException::class.java) { settings(prefs).set(WebSearchConfig(true, WebSearchProvider.Exa, noKey)) }
+        assertFalse(settings(prefs).get().enabled)
     }
 
     @Test fun deepSeekUsesOnlyItsKey() {

@@ -1,8 +1,5 @@
 package com.shlok.ezer.chat.ui
 
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.runtime.remember
-import dev.chrisbanes.haze.HazeState
 import com.shlok.ezer.ui.components.DirectionalIcon
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.geometry.Offset
@@ -86,7 +83,7 @@ internal fun ArchiveEmpty() {
 internal fun ArchiveEntry(count: Int, onClick: () -> Unit) {
     val c = EzerTheme.colors
     Row(
-        Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp)
+        Modifier.drawerArrives().fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp)
             .clip(NavShape).clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp)
             .testTag("drawer-archive"),
@@ -163,9 +160,9 @@ internal fun ArchiveUndoBar(undo: ArchiveUndo, onUndo: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Icon(EzerIcons.Archive, null, Modifier.size(14.dp), tint = c.ink3)
+        Icon(if (undo.deleted) EzerIcons.Trash else EzerIcons.Archive, null, Modifier.size(14.dp), tint = c.ink3)
         Text(
-            S.chat.drawerArchiveDone(title = undo.title), Modifier.weight(1f),
+            if (undo.deleted) S.chat.drawerDeletedOne(title = undo.title) else S.chat.drawerArchiveDone(title = undo.title), Modifier.weight(1f),
             style = EzerType.Hint, color = c.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         TextButton(onClick = onUndo, modifier = Modifier.testTag("drawer-archive-undo-action")) {
@@ -238,41 +235,25 @@ internal fun UpdateButton(onClick: () -> Unit) {
 }
 
 @Composable
-internal fun SettingsButton(haze: HazeState, dot: Boolean, onClick: () -> Unit) {
-    val c = EzerTheme.colors
-    val label = S.design.settingsTitle
-    val source = remember { MutableInteractionSource() }
-    Box(contentAlignment = Alignment.Center) {
-        Box(
-            Modifier.size(DrawerBottomHeight).glass(haze, CircleShape, source)
-                .clickable(source, indication = null, role = Role.Button, onClickLabel = label, onClick = onClick)
-                .testTag("drawer-settings"),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(EzerIcons.Gear, label, Modifier.size(20.dp), tint = c.ink)
-        }
-        if (dot) {
-            Box(
-                Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp).size(12.dp)
-                    .background(c.bg, CircleShape).padding(2.dp)
-                    .background(c.bad, CircleShape).testTag("drawer-settings-dot"),
-            )
-        }
-    }
-}
+internal fun SettingsButton(dot: Boolean, onClick: () -> Unit) =
+    DrawerButton(EzerIcons.Gear, S.design.settingsTitle, "drawer-settings", onClick, if (dot) "drawer-settings-dot" else null)
 
 @Composable
-internal fun NewChatButton(haze: HazeState, onClick: () -> Unit) {
+internal fun NewChatButton(onClick: () -> Unit) = DrawerButton(EzerIcons.New, S.design.chatNew, "drawer-new", onClick)
+
+/** [dotTag] shows a red dot: something behind this button needs attention. */
+@Composable
+private fun DrawerButton(icon: ImageVector, label: String, tag: String, onClick: () -> Unit, dotTag: String? = null) {
     val c = EzerTheme.colors
-    val label = S.design.chatNew
-    val source = remember { MutableInteractionSource() }
     Box(
-        Modifier.size(DrawerBottomHeight).glass(haze, CircleShape, source)
-            .clickable(source, indication = null, role = Role.Button, onClickLabel = label, onClick = onClick)
-            .testTag("drawer-new"),
+        Modifier.size(EzerSize.Touch).clip(CircleShape).clickable(role = Role.Button, onClickLabel = label, onClick = onClick).testTag(tag),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(EzerIcons.New, label, Modifier.size(20.dp), tint = c.ink)
+        Icon(icon, label, Modifier.size(24.dp), tint = c.ink)
+        if (dotTag != null) Box(
+            Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp).size(12.dp)
+                .background(c.bg, CircleShape).padding(2.dp).background(c.bad, CircleShape).testTag(dotTag),
+        )
     }
 }
 
@@ -280,9 +261,9 @@ internal val SectionActionInner = 6.dp
 internal val SectionActionEnd = DrawerEdge - SectionActionInner
 
 @Composable
-internal fun SectionLabel(text: String) {
+internal fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
-        text, Modifier.padding(start = DrawerEdge, end = DrawerEdge, top = DrawerSectionTop, bottom = 6.dp),
+        text, modifier.padding(start = DrawerEdge, end = DrawerEdge, top = DrawerSectionTop, bottom = 6.dp),
         style = SectionText, color = EzerTheme.colors.ink3,
     )
 }

@@ -1,13 +1,16 @@
 package com.shlok.ezer.chat.ui
 
 
+import com.shlok.ezer.ui.components.rememberAsk
+import com.shlok.ezer.ui.components.rememberLeave
+import androidx.compose.foundation.layout.BoxWithConstraints
+import com.shlok.ezer.ui.components.pageSides
 import com.shlok.ezer.i18n.TaskUiCopy
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.gestures.scrollBy
 import android.graphics.Bitmap
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -43,8 +46,6 @@ import com.shlok.ezer.settings.TaskTemplate
 import com.shlok.ezer.settings.RecommendedTaskStore
 import com.shlok.ezer.ui.components.PageBackground
 import com.shlok.ezer.ui.components.ScrollToBottomButton
-import com.shlok.ezer.ui.components.glassSource
-import com.shlok.ezer.ui.components.rememberGlassBackdrop
 import com.shlok.ezer.ui.components.scrollListToBottom
 import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.theme.EzerMotion
@@ -53,6 +54,7 @@ import com.shlok.ezer.voice.HoldToTalk
 import com.shlok.ezer.voice.VoiceSource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import com.shlok.ezer.core.model.ModelSwitch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -109,6 +111,7 @@ fun ChatScreen(
     openDeskRun: (taskId: String, phase: com.shlok.ezer.core.frontdesk.DeskTaskPhase) -> Unit = { _, _ -> },
     
     openCallSettings: () -> Unit = {},
+    switches: StateFlow<Map<String, List<ModelSwitch>>> = MutableStateFlow(emptyMap()),
     saveTaskDialog: @Composable (store: RecommendedTaskStore, prompt: String, onDismiss: () -> Unit) -> Unit = { _, _, _ -> },
     fillTaskDialog: @Composable (title: String, prompt: String, onDismiss: () -> Unit, onFill: (String) -> Unit) -> Unit = { _, _, _, _ -> },
 ) {
@@ -218,8 +221,10 @@ fun ChatScreen(
     }
 
     var confirmEditSave by remember(ui.conversationId) { mutableStateOf(false) }
+    val ask = rememberAsk()
+    val leaveEdit = rememberLeave(ui.editing != null && vm.hasPendingEditChanges()) { confirmEditSave = false; vm.cancelEditMessage() }
     var confirmResendTurn by remember(ui.conversationId) { mutableStateOf<Int?>(null) }
-    androidx.activity.compose.BackHandler(enabled = ui.editing != null && !confirmEditSave) { vm.cancelEditMessage() }
+    androidx.activity.compose.BackHandler(enabled = ui.editing != null && !confirmEditSave) { leaveEdit() }
     var cardFlash by remember { mutableStateOf<CardFlash?>(null) }
     LaunchedEffect(cardFlash) {
         val active = cardFlash ?: return@LaunchedEffect
@@ -339,7 +344,6 @@ fun ChatScreen(
     val resources = androidx.compose.ui.platform.LocalResources.current
 
     val c = EzerTheme.colors
-    val backdrop = rememberGlassBackdrop()
     
     var menu by remember { mutableStateOf<MessageTarget?>(null) }
     var queueActions by remember(ui.conversationId) { mutableStateOf<com.shlok.ezer.contracts.QueuedFollowUp?>(null) }
@@ -355,7 +359,7 @@ fun ChatScreen(
     }
     LaunchedEffect(menu) {
         if (menu != null) {
-            if (reduceMotion) lift.snapTo(1f) else lift.animateTo(1f, tween(MENU_IN_MS, easing = EzerMotion.Decelerate))
+            lift.animateTo(1f, EzerMotion.expressive(reduceMotion))
         }
     }
     LaunchedEffect(ui.pendingSharedDraft, ui.sharedDraft) {
@@ -372,7 +376,7 @@ fun ChatScreen(
     fun closeMenu(then: () -> Unit = {}) {
         then()
         scope.launch {
-            if (reduceMotion) lift.snapTo(0f) else lift.animateTo(0f, tween(MENU_OUT_MS, easing = EzerMotion.Decelerate))
+            lift.animateTo(0f, EzerMotion.quick(reduceMotion))
             menu = null
         }
     }
@@ -385,46 +389,49 @@ fun ChatScreen(
             LocalMessageMenu provides menuHost,
             LocalResendEditedTurn provides { idx -> if (vm.editableTurn("u$idx") != null) confirmResendTurn = idx },
         ) {
-            LazyColumn(
-                Modifier.fillMaxSize().testTag("chat-list").behindMenu(menuOpen) { lift.value }.voiceDim(voiceHolding, reduceMotion).glassSource(backdrop),
-                state = listState,
-                contentPadding = with(density) {
-                    PaddingValues(
-                        start = if (emptyConversation) 0.dp else 16.dp, end = if (emptyConversation) 0.dp else 16.dp,
-                                        top = topHeight.toDp() + 4.dp, bottom = composerHeight.toDp() + if (emptyConversation) 0.dp else 12.dp,
-                    )
-                },
-            ) {
-                if (emptyConversation) {
-                    item("empty") {
-                        EmptyState(ui.conversationId, Modifier.fillParentMaxHeight(), reduceMotion = reduceMotion, fieldFocused = composerFocused, onPick = pickTask)
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val sides = pageSides(maxWidth)
+                LazyColumn(
+                    Modifier.fillMaxSize().testTag("chat-list").behindMenu(menuOpen) { lift.value }.voiceDim(voiceHolding, reduceMotion),
+                    state = listState,
+                    contentPadding = with(density) {
+                        PaddingValues(
+                            start = if (emptyConversation) 0.dp else sides, end = if (emptyConversation) 0.dp else sides,
+                            top = topHeight.toDp() + 4.dp, bottom = composerHeight.toDp() + if (emptyConversation) 0.dp else 12.dp,
+                        )
+                    },
+                ) {
+                    if (emptyConversation) {
+                        item("empty") {
+                            EmptyState(ui.conversationId, Modifier.fillParentMaxHeight(), sides, reduceMotion = reduceMotion, fieldFocused = composerFocused, onPick = pickTask)
+                        }
                     }
-                }
-                ui.exchanges.forEachIndexed { i, ex ->
-                    callMarkRows(calls.before(i), highlightKey, reduceMotion)
-                    timeMarkAt(ui.exchanges, i, calls)?.let { at -> item(timeMarkKey(i)) { TimeMarkLine(at, timeMarkKey(i)) } }
-                    exchange(
-                        i, ex, ui.conversationId, ui.takeoverStage, vm, reduceMotion, openRun, kept,
-                        highlightKey = highlightKey,
-                        gapAbove = turnGapAbove(ui.exchanges, i),
-                        deskCards = desk.at(i),
-                        onTaskDetail = openDeskTask,
-                        taskTitle = if (ex.deskReply == null) directTitle(ui.exchanges, i, conversationTitle) else "",
-                        via = viaShown(ui.exchanges, i),
-                    )
-                    if (setupRow == i) item("ps$i") { PhoneSetupLine(openPhoneSetup) }
-                }
-                callMarkRows(calls.tail, highlightKey, reduceMotion)
-                deskNeedRows(ui.deskTasks.filter { it.taskId !in desk.carded }, highlightKey, reduceMotion, vm::answerDeskTask, vm::cancelDeskTask, vm)
-                if (setupRow == -1) item("phone-setup") { PhoneSetupLine(openPhoneSetup) }
-                ui.blocked?.let { problems ->
-                    item("blocked") {
-                        NeedCard(
-                            S.chat.cannotStart,
-                            S.chat.missing(parts = problems.joinToString(S.data.listSep) { problemTitle(it) }),
-                        ) {
-                            CardButton(S.design.okGotIt, onClick = vm::dismissBlocked)
-                            CardButton(S.device.chatGoSettings, primary = true, onClick = { vm.dismissBlocked(); openSettings() })
+                    ui.exchanges.forEachIndexed { i, ex ->
+                        callMarkRows(calls.before(i), highlightKey, reduceMotion)
+                        timeMarkAt(ui.exchanges, i, calls)?.let { at -> item(timeMarkKey(i)) { TimeMarkLine(at, timeMarkKey(i)) } }
+                        exchange(
+                            i, ex, ui.conversationId, ui.takeoverStage, vm, reduceMotion, openRun, kept,
+                            highlightKey = highlightKey,
+                            gapAbove = turnGapAbove(ui.exchanges, i),
+                            deskCards = desk.at(i),
+                            onTaskDetail = openDeskTask,
+                            taskTitle = if (ex.deskReply == null) directTitle(ui.exchanges, i, conversationTitle) else "",
+                            via = viaShown(ui.exchanges, i),
+                        )
+                        if (setupRow == i) item("ps$i") { PhoneSetupLine(openPhoneSetup) }
+                    }
+                    callMarkRows(calls.tail, highlightKey, reduceMotion)
+                    deskNeedRows(ui.deskTasks.filter { it.taskId !in desk.carded }, highlightKey, reduceMotion, vm::answerDeskTask, vm::cancelDeskTask, vm)
+                    if (setupRow == -1) item("phone-setup") { PhoneSetupLine(openPhoneSetup) }
+                    ui.blocked?.let { problems ->
+                        item("blocked") {
+                            NeedCard(
+                                S.chat.cannotStart,
+                                S.chat.missing(parts = problems.joinToString(S.data.listSep) { problemTitle(it) }),
+                            ) {
+                                CardButton(S.design.okGotIt, onClick = vm::dismissBlocked)
+                                CardButton(S.device.chatGoSettings, primary = true, onClick = { vm.dismissBlocked(); openSettings() })
+                            }
                         }
                     }
                 }
@@ -432,11 +439,11 @@ fun ChatScreen(
         }
 
         ChatTopBar(
-            backdrop = backdrop,
             menuOpen = menuOpen,
             liftProgress = { lift.value },
             showMenuButton = !adaptive.hasNavigation || screenDocked,
             othersRunning = others.isNotEmpty(),
+            title = conversationTitle?.takeIf { it.isNotBlank() && !emptyConversation },
             currentProject = currentProject,
             canExport = ui.conversationId != null && ui.exchanges.isNotEmpty(),
             onHeightChanged = { topHeight = it },
@@ -452,14 +459,13 @@ fun ChatScreen(
 
         Composer(
             Modifier.align(Alignment.BottomCenter).behindMenu(menuOpen) { lift.value }.onSizeChanged { composerHeight = it.height },
-            backdrop = backdrop,
             text = input,
             draftKey = ui.conversationId,
             onText = vm::input,
             mode = ui.composer,
             hasHistory = ui.exchanges.isNotEmpty(),
             onSend = { vm.submitComposer(check) { confirmEditSave = true } },
-            onStop = vm::stopAll,
+            onStop = { if (ui.deskTasks.any { it.inProgress }) ask(stopAllQuestion()) { vm.stopAll() } else vm.stopAll() },
             working = ui.deskTasks.any { it.inProgress } || ui.exchanges.any { it.deskReply != null && it.status == ExchangeStatus.Working },
             queued = ui.queued,
             onQueueActions = { queueActions = it },
@@ -485,7 +491,7 @@ fun ChatScreen(
             quote = ui.quote,
             onRemoveQuote = vm::clearQuote,
             editing = ui.editing,
-            onCancelEdit = { confirmEditSave = false; vm.cancelEditMessage() },
+            onCancelEdit = leaveEdit,
             mainModel = ui.mainModel,
             onMainModel = { showMainModel = true },
             onResetMainModel = { vm.chooseMainModel(null) },
@@ -499,6 +505,7 @@ fun ChatScreen(
             editRequest = editRequest,
             deskHidden = deskHidden,
             onTaskOpen = { if (!jumpToTask(it)) openDeskTask(it) },
+            notice = { ModelSwitchNotice(switches, ui) },
         )
 
         val composerBottomDp = with(density) { composerHeight.toDp() }
@@ -523,7 +530,6 @@ fun ChatScreen(
                 .behindMenu(menuOpen) { lift.value }
                 .voiceDim(voiceHolding, reduceMotion)
                 .padding(bottom = composerBottomDp + 8.dp),
-            backdrop = backdrop,
             reduceMotion = reduceMotion,
         )
 

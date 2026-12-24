@@ -12,7 +12,7 @@ Open "Models" in Settings (the app also walks you through this on first launch).
 
 To configure speech synthesis, open the model in the provider details and turn on “Speech only (TTS)”. Models marked speech only appear only under Read replies aloud and are no longer used for chat; if the model is in use as a main, vision, light or fallback model, Ezer first asks you to confirm which roles will be cleared. Under Settings › Voice and calls › Read replies aloud, select the model and tap "Listen" on its row to try it; its voice and speed are right below it. To use the model for chat again, open it in provider details and choose a role under “Use as”, or turn off “Speech only”; if read-aloud was using it, you’re told the read-aloud model was cleared.
 
-The roles on the page are the **main model** (does the work; must support tool calling) and the **vision model** (describes the UI and locates things in screenshots; off by default on a fresh install, or choose "use main model"). The **light model** (small jobs like judging outcomes, extracting memories and understanding intent; defaults to the main model) is optional too and sits under "Advanced settings" on the same page. For exactly what "Test and save" tries and where the capability tags on the model list come from, see [model configuration details](../.github/CONTRIBUTING.md#model-configuration-details) in the contributing guide.
+The models on the page are the **main model** (does the work; must support tool calling) and the **vision model** (describes the UI and locates things in screenshots; off by default on a fresh install, or choose "use main model"). The **light model** (small jobs like judging outcomes, extracting memories and understanding intent; defaults to the main model) is optional too. For exactly what "Test and save" tries and where the capability tags on the model list come from, see [model configuration details](../.github/CONTRIBUTING.md#model-configuration-details) in the contributing guide.
 
 Whether a model can see images: if the provider's model list says, Ezer goes by that; if it doesn't (many relays and self-hosted services don't), the preset's initial value applies, and a custom provider is assumed not to see. Tap a model on the provider's page and the sheet has a "Can see images" switch: what you set wins, even over the list. When the main model can see, screenshots go straight to it instead of costing a separate vision call. Picking the main model itself as the vision model (or choosing "use main model") also counts as saying the main model can see; switching away undoes it.
 
@@ -43,7 +43,7 @@ When using the official DeepSeek API, open a finished task's details and look un
 
 ## Jev decision model (optional)
 
-Configure it separately in **Settings › Models › Advanced settings › Decision model · Jev**. It is off by default and does not change your main, vision or light model selections.
+Configure it separately in **Settings › Models › Decision model · Jev**. It is off by default and does not change your main, vision or light model selections.
 
 | Provider | Complete request URL | Default model ID |
 |---|---|---|
@@ -61,14 +61,14 @@ Missing candidates, ambiguous parameters, low probabilities, errors and timeouts
 
 The recognition model used when you hold to talk; pick it under Settings › Voice and calls › Voice input. By default it uses the phone's built-in speech recognition, which shows words as you speak and costs nothing. If the phone has none, or it is not accurate enough, pick a provider's speech model: it transcribes after you finish speaking and uses your quota. The list only shows models whose names look like speech models; for anything else, type the model name in by hand under that provider. Picking runs a short test transcription of silence and only selects the model if it works; otherwise you see why right away. If the phone's recognizer never responds when you hold to talk, Ezer tells you and points you here; it never switches to a paid model by itself.
 
-The page looks like the image and video model pages: “None” at the top; a “This phone” group with system recognition and the voice packs you've downloaded, each saying whether text appears as you speak or after, whether it needs a network and which languages it hears, with a last “Voice packs” row for downloading and deleting; then the speech-to-text models of your added providers, one group per provider. The selected row has a “Say a sentence” button on its right; afterwards the button says whether it works, and what was heard or why it failed shows under the row. An “Add provider” row at the bottom opens the directory filtered to voice. Which model takes over on errors (the fallback chain) is under Settings › Models › Advanced settings › Backup models.
+The page looks like the image and video model pages: “None” at the top; a “This phone” group with system recognition and the voice packs you've downloaded, each saying whether text appears as you speak or after, whether it needs a network and which languages it hears, with a last “Voice packs” row for downloading and deleting; then the speech-to-text models of your added providers, one group per provider. The selected row has a “Say a sentence” button on its right; afterwards the button says whether it works, and what was heard or why it failed shows under the row. An “Add provider” row at the bottom opens the directory filtered to voice. Which model takes over on errors is on the same page, under “If this fails”.
 
 ### Offline voice packs
 
 If the phone has no usable built-in recognition and you don't want to use a provider's speech model, download an offline voice pack: recognition runs on the phone, hold to talk works without a network, your voice never leaves the phone and no quota is used.
 
 - **Where**: Settings › Voice and calls › Voice input › Voice packs. Each pack is one row with the languages it recognizes and its size (“Downloaded” once it is), and one button on the right: Download, Cancel (with progress) or Delete; with a new version it's Update and Delete, and with damaged files it's Download again. The one recommended for your app language comes first, marked “Recommended”. Only 64-bit ARM (arm64) phones are supported; other phones don't show the row. Only downloaded packs appear under “This phone” on the voice input page.
-- **Download**: tap “Download”. Sources are tried in order: your GitHub mirrors from About (when turned on), Ezer's release page, then the model's original repository (HuggingFace, at a fixed version); downloads go through Settings › App › Advanced › Network proxy. On mobile data or a hotspot you are asked first, with the size. You can cancel at any time and download again later. If a download fails the button becomes “Retry”; if GitHub won't connect, turn on “Download via mirrors” at the bottom of the page and try again.
+- **Download**: tap “Download”. Sources are tried in order: Ezer's release page, then the model's original repository (HuggingFace, at a fixed version); downloads go through Settings › App › Advanced › Network proxy. On mobile data or a hotspot you are asked first, with the size. You can cancel at any time and download again later. If a download fails the button becomes “Retry”.
 - **Every file must match the size and checksum built into the app** before the pack is installed.
 - **Space**: SenseVoice Small about 240 MB, Dolphin Base about 104 MB, Whisper Base about 161 MB, Whisper Small about 375 MB; keep about 50 MB extra free when downloading. Voice packs are not backed up: after a new phone or a restore, download again. Your selection is kept and marked “Needs download”, and works as soon as the pack is back.
 - **How it's used**: with speech to text on Auto, the phone's built-in recognition is still used whenever it works; only when it can't be used does Ezer use an installed pack, preferring the one recommended for the recognition language, otherwise any installed pack. You can also pick a pack directly under “This phone”, or under Backup models put it last in the voice input fallback chain so it takes over when cloud models can't be reached. Offline recognition shows the text after you finish speaking, not as you speak.
@@ -118,7 +118,7 @@ The token usage recorded on this device is under **Settings › Models › Token
 
 ## Reasoning effort
 
-Models on ChatGPT sign-in, xAI sign-in, and the Responses API can adjust **Reasoning effort** (the "Thinking effort" rows) per role under Settings › Models › Advanced settings; OpenAI-compatible, Anthropic Messages, and Gemini models can too when the provider's model list states the levels for that model. The default leaves the choice to the provider. "Use main model" inherits its effort; explicitly picking the same model lets each role use a different effort. Options come from the provider's model list when available (the Anthropic model list states each model's levels; models that only take a thinking budget get none). Without listed levels, only Responses models get generic manual options, subject to server support; OpenAI-compatible, Anthropic, and Gemini models are not guessed. Higher effort usually takes longer and uses more tokens.
+Models on ChatGPT sign-in, xAI sign-in, and the Responses API can adjust **Reasoning effort** (the "Thinking effort" rows) on the page of each model under Settings › Models; OpenAI-compatible, Anthropic Messages, and Gemini models can too when the provider's model list states the levels for that model. The default leaves the choice to the provider. "Use main model" inherits its effort; explicitly picking the same model lets each role use a different effort. Options come from the provider's model list when available (the Anthropic model list states each model's levels; models that only take a thinking budget get none). Without listed levels, only Responses models get generic manual options, subject to server support; OpenAI-compatible, Anthropic, and Gemini models are not guessed. Higher effort usually takes longer and uses more tokens.
 
 To change the effort for one conversation only, tap "+" › "Thinking effort" in that chat (shown only when the current main model has levels). It applies to the next task in this chat; "Default" follows the main model's effort in Settings. "Change model" in the same panel picks a main model just for this chat.
 
@@ -128,7 +128,7 @@ In **Settings → Models → Providers**, open your OpenAI (API key) or ChatGPT 
 
 ## Context window and compaction
 
-Open **Context and compaction** for a role under **Settings › Models › Advanced settings**. Leave the window blank to use the selected model’s window. Leave the trigger blank for automatic compaction, or enter an absolute token count. The trigger counts the whole request, including the system prompt, tools, and messages. A window of 1,000,000 tokens has an automatic trigger of 967,000. Enter 600,000 to compact earlier. Use digits only in the fields. The dialog shows the allowed range and effective values. After compaction, the request can grow by a margin before it triggers again.
+Open **Memory limit** on the page of a model under **Settings › Models**. Leave the window blank to use the selected model’s window. Leave the trigger blank for automatic compaction, or enter an absolute token count. The trigger counts the whole request, including the system prompt, tools, and messages. A window of 1,000,000 tokens has an automatic trigger of 967,000. Enter 600,000 to compact earlier. Use digits only in the fields. The dialog shows the allowed range and effective values. After compaction, the request can grow by a margin before it triggers again.
 
 The settings apply on the next task and are shared by roles using the same provider and model. Choose **Reset** and save to restore both defaults. If reselecting a model gives it a smaller window, the effective trigger stays within its new bounds. A window override sets the local budget. The provider still enforces its own context limit.
 
@@ -156,17 +156,20 @@ A provider can have several keys: separate them with commas, semicolons or new l
 
 ## Fallback models
 
-Under **Settings › Models › Advanced settings › Backup models** you can add fallback models for the main model and other roles, in order; they take over when the main model is unavailable.
+Open a model under **Settings › Models** and add backups under **If this fails**. They take over in that order when the model is unavailable. Drag a backup to change its place, tap it to choose another one. Image, video and decision models, voice input, read aloud, live calls and an own call model have the same list on their pages.
 
 - Rate limits, server 5xx errors, network errors, an invalid key, exhausted quota, a missing or unavailable model, no tool support or an expired sign-in move on to the next fallback. Content refusals, an over-long context and malformed requests do not; the error is reported as is.
 - Once a task has switched to a fallback, the rest of that task uses it; the next task starts from the main model again. That start does not always wait for the main model: if it is still cooling down from a rate limit with more than 5 seconds left and a fallback behind it has at most 5 seconds left, the fallback is asked first; if the fallbacks cannot answer, the main model is asked once its cooldown ends.
 - If the whole chain fails, the error says what went wrong with the main model and with each fallback.
+- A role set to "Same as main" uses the backups of the main model. For screen reading only those that can see images take part.
+- Pictures, videos, audio files, the decision model and live calls can have backups too. While one is at work the chat or the call says which model failed and which one is trying now; "Cancel" stops the job there.
+- A video is only handed to a backup before the first service has accepted it, so nothing is paid for twice.
 
 ## Model groups
 
 Put several models, from different providers if you like, into a group. Wherever you pick the main, vision or light model, groups are listed next to single models and can be picked directly.
 
-- **Where**: "Model groups" under Settings › Models › Advanced settings. A new group gets a name (for example "Main with fallback"), a strategy and members; members can be moved up or down to set priority, paused, given their own context setting, or removed.
+- **Where**: "Model groups" under Settings › Models. A new group gets a name (for example "Main with fallback"), a strategy and members; members can be moved up or down to set priority, paused, given their own context setting, or removed.
 - **Strategies**:
   - Switch in order (default): use the next model only when the previous one fails.
   - Rotate by conversation: each new conversation is assigned a member and then stays on it.

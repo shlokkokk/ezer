@@ -27,7 +27,8 @@ internal fun EzerApp.startupChores(): List<StartupChore> {
             runCatching { sharedDrafts.cleanup() }
             runCatching { com.shlok.ezer.chat.PersonalHistoryImport.run(filesDir, conversations, S.app.personalHistoryTitle) }
                 .onFailure { EzerLog.w("EzerImport", "Could not import personal assistant history", it) }
-            runCatching { updateMirrors.ensureLoaded() }
+            // Older versions kept a list of download mirrors here.
+            runCatching { java.io.File(filesDir, "update-mirrors.json").delete() }
             runCatching { com.shlok.ezer.task.AndroidDeviceFiles.cleanupStaging(SandboxDirs(this)) }
                 .onFailure { EzerLog.w("EzerImport", "Could not clean device import staging", it) }
             runCatching {

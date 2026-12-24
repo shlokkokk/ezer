@@ -30,13 +30,11 @@ class UpdateProbeTest {
     private val server = MockWebServer()
     private lateinit var api: String
     private lateinit var releases: String
-    private lateinit var mirror: String
 
     @Before fun start() {
         server.start()
         api = server.url("/api").toString()
         releases = server.url("/releases").toString()
-        mirror = server.url("/mirror/").toString()
     }
 
     @After fun stop() = server.shutdown()
@@ -65,7 +63,7 @@ class UpdateProbeTest {
                    "assets":[{"name":"Ezer-v0.3.0.apk","browser_download_url":"https://github.com/shlokkokk/Ezer/releases/download/v0.3.0/Ezer-v0.3.0.apk","size":123,"digest":"$digest"}]}""",
             )
         }
-        val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), "", api, releases, emptyList(), "Ezer/test")
+        val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), api, releases, emptyList(), "Ezer/test")
         assertNotNull(found)
         assertEquals("0.3.0", found!!.version)
         assertEquals("https://github.com/shlokkokk/Ezer/releases/download/v0.3.0/Ezer-v0.3.0.apk", found.apkUrl)
@@ -76,7 +74,7 @@ class UpdateProbeTest {
     @Test fun rejectsOversizedMetadataWithoutAContentLength() = runTest {
         val metadata = """{"tag_name":"v0.3.0","assets":[]}"""
         server.enqueue(MockResponse().setChunkedBody(metadata.padEnd(2 * 1024 * 1024 + 1), 8192))
-        val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), mirror, api, releases, emptyList(), "Ezer/test")
+        val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), api, releases, emptyList(), "Ezer/test")
         assertNull(found)
         assertEquals(1, server.requestCount)
     }
@@ -90,7 +88,7 @@ class UpdateProbeTest {
                 else -> MockResponse().setResponseCode(404)
             }
         }
-        assertNull(UpdateProbe.fetch(UpdateChecker.defaultClient(), mirror, api, releases, emptyList(), "Ezer/test"))
+        assertNull(UpdateProbe.fetch(UpdateChecker.defaultClient(), api, releases, emptyList(), "Ezer/test"))
         server.dispatcher = dispatcher { path ->
             when {
                 path.endsWith("/api") -> MockResponse().setResponseCode(403)
@@ -98,11 +96,11 @@ class UpdateProbeTest {
                 else -> MockResponse().setBody(assetsPage("Ezer-v0.3.0.apk" to null).padEnd(2 * 1024 * 1024 + 1))
             }
         }
-        assertNull(UpdateProbe.fetch(UpdateChecker.defaultClient(), mirror, api, releases, emptyList(), "Ezer/test"))
+        assertNull(UpdateProbe.fetch(UpdateChecker.defaultClient(), api, releases, emptyList(), "Ezer/test"))
     }
 
     
-    @Test fun mirrorApi403FallsBackToRedirectingReleasePage() = runTest {
+    @Test fun apiRateLimitFallsBackToRedirectingReleasePage() = runTest {
         server.dispatcher = dispatcher { path ->
             when {
                 path.endsWith("/api") -> MockResponse().setResponseCode(403)
@@ -117,7 +115,7 @@ class UpdateProbeTest {
                 else -> MockResponse().setResponseCode(404)
             }
         }
-        val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), mirror, api, releases, listOf("arm64-v8a"), "Ezer/test")
+        val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), api, releases, listOf("arm64-v8a"), "Ezer/test")
         assertNotNull(found)
         assertEquals("0.3.0", found!!.version)
         assertEquals(releases.trimEnd('/') + "/download/v0.3.0/Ezer-v0.3.0-arm64.apk", found.apkUrl)
@@ -126,7 +124,7 @@ class UpdateProbeTest {
     }
 
     
-    @Test fun mirrorServingLatestPageDirectlyIsRead() = runTest {
+    @Test fun latestPageWithoutRedirectIsRead() = runTest {
         server.dispatcher = dispatcher { path ->
             when {
                 path.endsWith("/api") -> MockResponse().setResponseCode(403)
@@ -137,7 +135,7 @@ class UpdateProbeTest {
                 else -> MockResponse().setResponseCode(404)
             }
         }
-        val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), mirror, api, releases, emptyList(), "Ezer/test")
+        val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), api, releases, emptyList(), "Ezer/test")
         assertEquals("0.4.0", found?.version)
         assertEquals("sha256:" + "c".repeat(64), found?.apkDigest)
     }
@@ -152,7 +150,7 @@ class UpdateProbeTest {
                 else -> MockResponse().setResponseCode(404)
             }
         }
-        val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), mirror, api, releases, emptyList(), "Ezer/test")
+        val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), api, releases, emptyList(), "Ezer/test")
         assertEquals("0.5.0", found?.version)
         assertEquals(releases.trimEnd('/') + "/download/v0.5.0/Ezer-v0.5.0.apk", found?.apkUrl)
         assertNull(found?.apkDigest)
@@ -168,7 +166,7 @@ class UpdateProbeTest {
                     else -> MockResponse().setBody(assets)
                 }
             }
-            val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), mirror, api, releases, listOf("x86_64"), "Ezer/test")
+            val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), api, releases, listOf("x86_64"), "Ezer/test")
             assertEquals("0.3.0", found?.version)
             assertEquals("$releases/tag/v0.3.0", found?.pageUrl)
             assertNull(found?.apkUrl)
@@ -182,7 +180,7 @@ class UpdateProbeTest {
             requests++
             MockResponse().setResponseCode(500)
         }
-        assertNull(UpdateProbe.fetch(UpdateChecker.defaultClient(), "", api, releases, emptyList(), "Ezer/test"))
+        assertNull(UpdateProbe.fetch(UpdateChecker.defaultClient(), api, releases, emptyList(), "Ezer/test"))
         assertEquals(1, requests)
     }
 
@@ -197,7 +195,7 @@ class UpdateProbeTest {
                 else -> MockResponse().setResponseCode(404)
             }
         }
-        val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), "", api, releases, emptyList(), "Ezer/test")
+        val found = UpdateProbe.fetch(UpdateChecker.defaultClient(), api, releases, emptyList(), "Ezer/test")
         assertEquals("0.6.0", found?.version)
         assertNull(found?.apkDigest)
     }
@@ -212,7 +210,7 @@ class UpdateProbeTest {
         server.enqueue(MockResponse().setBody("""{"tag_name":"v0.3.0","assets":[]}""")
             .setBodyDelay(3, TimeUnit.SECONDS))
         val job = launch(Dispatchers.IO) {
-            UpdateProbe.fetch(client, "", api, releases, emptyList(), "Ezer/test")
+            UpdateProbe.fetch(client, api, releases, emptyList(), "Ezer/test")
         }
         assertTrue(withContext(Dispatchers.IO) { headersReceived.await(2, TimeUnit.SECONDS) })
         delay(200)
@@ -220,24 +218,8 @@ class UpdateProbeTest {
         assertTrue(job.isCancelled)
     }
 
-    @Test fun mirrorTestLimitsTheWholeProbe() = runBlocking {
-        val latestStarted = CountDownLatch(1)
-        server.dispatcher = dispatcher { path ->
-            if (path.endsWith("/api")) {
-                MockResponse().setResponseCode(403).setHeadersDelay(150, TimeUnit.MILLISECONDS)
-            } else {
-                latestStarted.countDown()
-                MockResponse().setBody("<a href=\"/releases/tag/v0.3.0\">latest</a>")
-                    .setBodyDelay(2, TimeUnit.SECONDS)
-            }
-        }
-        val result = UpdateProbe.test(mirror, OkHttpClient(), api, releases, timeoutMs = 500)
-        assertTrue(latestStarted.await(1, TimeUnit.SECONDS))
-        assertNull(result)
-    }
-
-    @Test fun allSourcesFailingMeansNoResult() = runTest {
+    @Test fun everythingFailingMeansNoResult() = runTest {
         server.dispatcher = dispatcher { MockResponse().setResponseCode(500) }
-        assertNull(UpdateProbe.fetch(UpdateChecker.defaultClient(), mirror, api, releases, emptyList(), "Ezer/test"))
+        assertNull(UpdateProbe.fetch(UpdateChecker.defaultClient(), api, releases, emptyList(), "Ezer/test"))
     }
 }

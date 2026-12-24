@@ -170,7 +170,10 @@ data class RoleChoices(
         ModelRole.Light -> lightFallbacks
     }
 
-    
+    /** The backups that really stand behind [role]: a role that is the same as Main has those of Main. */
+    fun activeFallbacks(role: ModelRole): List<String> =
+        if (get(role) == RoleChoice.SameAsMain) mainFallbacks else fallbacks(role)
+
     fun withFallbacks(role: ModelRole, list: List<String>): RoleChoices = when (role) {
         ModelRole.Main -> copy(mainFallbacks = list)
         ModelRole.Vision -> copy(visionFallbacks = list)

@@ -75,8 +75,8 @@ import com.shlok.ezer.voice.model.VoiceModel
 import com.shlok.ezer.voice.model.VoiceVendor
 import com.shlok.ezer.voice.model.VoiceVendors
 import com.shlok.ezer.ui.components.Page
-import com.shlok.ezer.ui.NavSlide
-import com.shlok.ezer.ui.rememberPageStates
+import com.shlok.ezer.ui.components.NavSlide
+import com.shlok.ezer.ui.components.rememberPageStates
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.design
 import com.shlok.ezer.strings.voiceEngine
@@ -309,7 +309,7 @@ private fun VendorDetail(
         }
         GroupCard {
             ListRow(
-                EzerIcons.Trash, S.voiceEngine.serviceDeleteTitle,
+                EzerIcons.Trash, S.voiceEngine.serviceDeleteRow,
                 first = true, titleColor = c.bad, tone = TileTone.Bad,
                 onClick = { confirmDelete = true },
                 modifier = Modifier.testTag("vendor-delete-service"),
@@ -348,8 +348,8 @@ private fun VendorDetail(
     if (confirmDelete) {
         EzerDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text(S.voiceEngine.serviceDeleteTitle) },
-            text = { Text(S.voiceEngine.serviceDeleteMessage(service = service.name, count = models.size)) },
+            title = { Text(S.voiceEngine.serviceDeleteTitle(service = service.name)) },
+            text = { Text(S.voiceEngine.serviceDeleteMessage(count = models.size)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = false

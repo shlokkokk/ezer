@@ -375,11 +375,9 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
             is ExchangeStatus.Cancelled -> st.summary != null
             else -> false
         } || ex.deskReply?.isNotBlank() == true || ex.deskTasks.isNotEmpty()
-        val preview = parts.words.ifBlank { parts.quote?.text.orEmpty() }.trim()
         val editing = EditingMessage(
             turnIndex = turnIndex,
             originalGoal = ex.goal,
-            previewText = preview,
             hasLaterTurns = turnIndex < ui.exchanges.lastIndex,
             hasReply = hasReply,
             hasNonTextPayload = parts.hasNonTextPayload,

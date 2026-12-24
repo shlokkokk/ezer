@@ -57,6 +57,8 @@ data class ImageService(val id: String, val name: String, val baseUrl: String, v
 
 data class ImageSettingsState(
     val choice: ImageChoice? = null,
+    /** Tried in this order when [choice] fails. */
+    val backups: List<ImageChoice> = emptyList(),
     val services: List<ImageService> = emptyList(),
 ) {
     
@@ -72,20 +74,29 @@ class ImageModelSettings(private val prefs: SharedPreferences, private val ciphe
     private val _state = MutableStateFlow(read())
     val state: StateFlow<ImageSettingsState> = _state.asStateFlow()
 
-    fun setChoice(choice: ImageChoice?) = update { copy(choice = choice) }
+    /** The new choice is no longer its own backup. Without a choice there is nothing to back up. */
+    fun setChoice(choice: ImageChoice?) = update {
+        copy(choice = choice, backups = if (choice == null) emptyList() else backups.filterNot { it.sameModel(choice) })
+    }
+
+    fun setBackups(backups: List<ImageChoice>) = update {
+        copy(backups = backups.filter { it.model.isNotBlank() && choice?.sameModel(it) != true }.distinctBy { it.providerId to it.model.trim() }.take(MAX_BACKUPS))
+    }
+
+    private fun ImageChoice.sameModel(other: ImageChoice) = providerId == other.providerId && model.trim() == other.model.trim()
 
     fun service(id: String): ImageService? = _state.value.services.firstOrNull { it.id == id }
 
     fun removeService(id: String) {
         keys.set(id, null)
-        update { copy(services = services.filterNot { it.id == id }, choice = choice?.takeIf { it.providerId != id }) }
+        update { copy(services = services.filterNot { it.id == id }, choice = choice?.takeIf { it.providerId != id }, backups = backups.filterNot { it.providerId == id }) }
     }
 
     fun serviceKey(id: String): String? = keys.get(id)
 
     
-    fun capabilities(): ImageCapabilities? {
-        val choice = _state.value.choice ?: return null
+    fun capabilities(choice: ImageChoice? = _state.value.choice): ImageCapabilities? {
+        choice ?: return null
         choice.protocol.dialect?.let { return it.capabilities(choice.model) }
         return when (choice.protocol) {
             ImageProtocol.OpenAiImages -> ImageCapabilities(
@@ -116,6 +127,15 @@ class ImageModelSettings(private val prefs: SharedPreferences, private val ciphe
             put("model", choice.model)
             put("protocol", choice.protocol.wire)
         }
+        if (state.backups.isNotEmpty()) put("backups", buildJsonArray {
+            state.backups.forEach { b ->
+                add(buildJsonObject {
+                    put("providerId", b.providerId)
+                    put("model", b.model)
+                    put("protocol", b.protocol.wire)
+                })
+            }
+        })
         put("services", buildJsonArray {
             state.services.forEach { s ->
                 add(buildJsonObject {
@@ -130,11 +150,15 @@ class ImageModelSettings(private val prefs: SharedPreferences, private val ciphe
 
     private fun decode(obj: JsonObject): ImageSettingsState {
         fun str(o: JsonObject, key: String) = (o[key] as? JsonPrimitive)?.contentOrNull
-        val providerId = str(obj, "providerId")
-        val model = str(obj, "model")
-        val protocol = ImageProtocol.of(str(obj, "protocol"))
-        val choice = if (providerId.isNullOrBlank() || model == null || protocol == null) null
-        else ImageChoice(providerId, model, protocol)
+        fun choiceIn(o: JsonObject): ImageChoice? {
+            val providerId = str(o, "providerId")
+            val model = str(o, "model")
+            val protocol = ImageProtocol.of(str(o, "protocol"))
+            return if (providerId.isNullOrBlank() || model == null || protocol == null) null
+            else ImageChoice(providerId, model, protocol)
+        }
+        val choice = choiceIn(obj)
+        val backups = (obj["backups"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonObject)?.let(::choiceIn) }.take(MAX_BACKUPS)
         val services = (obj["services"] as? JsonArray).orEmpty().mapNotNull { e ->
             val o = e as? JsonObject ?: return@mapNotNull null
             val id = str(o, "id") ?: return@mapNotNull null
@@ -142,10 +166,11 @@ class ImageModelSettings(private val prefs: SharedPreferences, private val ciphe
             val p = ImageProtocol.of(str(o, "protocol")) ?: return@mapNotNull null
             ImageService(id, str(o, "name").orEmpty(), url, p)
         }
-        return ImageSettingsState(choice = choice, services = services)
+        return ImageSettingsState(choice = choice, backups = backups, services = services)
     }
 
     companion object {
+        const val MAX_BACKUPS = 3
         private const val KEY = "image_settings"
         
         const val KEYS_KEY = "image_service_keys"

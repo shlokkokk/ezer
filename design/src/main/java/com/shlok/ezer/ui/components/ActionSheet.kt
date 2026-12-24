@@ -54,7 +54,7 @@ fun EzerSheet(
         shape = EzerShapes.SheetTop,
         dragHandle = dragHandle,
         scrimColor = scrimColor,
-        content = { Contained { content() } },
+        content = { PopupLeaves(sheet = true); Contained { content() } },
     )
 }
 
@@ -70,6 +70,8 @@ class SheetAction(
     val destructive: Boolean = false,
     val trailing: SheetTrailing? = null,
     val searchable: Boolean = true,
+    /** Asked before [onClick] runs. Needed for everything that cannot be brought back. */
+    val question: Question? = null,
     val onClick: () -> Unit,
 )
 
@@ -86,6 +88,11 @@ internal fun filterSheetActions(actions: List<SheetAction>, query: String): List
 fun ActionSheet(title: String?, actions: List<SheetAction>, searchHint: String? = null, onDismiss: () -> Unit) {
     val c = EzerTheme.colors
     val searching = searchHint != null && actions.size >= SHEET_SEARCH_MIN
+    var asking by remember { mutableStateOf<SheetAction?>(null) }
+    asking?.let { action ->
+        ConfirmDialog(action.question!!, onConfirm = { action.onClick(); onDismiss() }, onDismiss = onDismiss)
+        return
+    }
     var query by rememberSaveable { mutableStateOf("") }
     val shown = remember(actions, query, searching) { if (searching) filterSheetActions(actions, query) else actions }
     EzerSheet(onDismissRequest = onDismiss) {
@@ -113,7 +120,7 @@ fun ActionSheet(title: String?, actions: List<SheetAction>, searchHint: String? 
                     ListRow(
                         a.icon, a.label, first = i == 0,
                         titleColor = if (a.destructive) c.bad else c.ink,
-                        onClick = { a.onClick(); onDismiss() },
+                        onClick = { if (a.question != null) asking = a else { a.onClick(); onDismiss() } },
                     ) {
                         a.trailing?.let { t ->
                             IconButton(onClick = t.onClick) {

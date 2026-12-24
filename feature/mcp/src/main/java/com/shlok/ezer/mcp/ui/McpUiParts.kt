@@ -1,5 +1,6 @@
 package com.shlok.ezer.mcp.ui
 
+import com.shlok.ezer.ui.components.named
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -145,7 +146,7 @@ internal fun McpDeleteDialog(
 ) {
     EzerDialog(
         onDismissRequest = onDismiss,
-        title = { Text(serverName) },
+        title = { Text(S.mcp.manageDeleteTitle(server = serverName.named())) },
         text = { Text(S.mcp.manageDeleteNote) },
         confirmButton = {
             TextButton(onClick = onConfirm) {

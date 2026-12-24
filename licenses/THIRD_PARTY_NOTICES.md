@@ -580,14 +580,6 @@ CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFT
 IN THE SOFTWARE.
 ```
 
-## Haze
-
-- Project: https://github.com/chrisbanes/haze
-- Artifact: `dev.chrisbanes.haze:haze:1.2.2`
-- License: Apache-2.0
-- Usage: Used as a library dependency, unmodified; the glass effect of the drawer's bottom search box and new chat (blurring the chat list scrolling behind)
-  (`feature/chat/src/main/java/com/shlok/ezer/chat/ui/DrawerGlass.kt`).
-
 ## Tesseract4Android
 
 - Project: https://github.com/adaptech-cz/Tesseract4Android
