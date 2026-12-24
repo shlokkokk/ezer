@@ -130,6 +130,7 @@ internal suspend fun TaskRun.connectPhone(a: RunAssembly, appAccess: com.shlok.e
         }
     val a11y = AccessibilityRepair.awaitService(ScreenAccessibility.instance, phoneServices.recovery.accessibilityRepair.phase, A11Y_WAIT_MS)
         ?: throw PhoneUnavailable(TaskStatusCopy.accessibilityUnavailable(phoneServices.recovery.accessibility.value.enabled))
+    startWatch?.onShell(shell)
     recovery.beginRun(shell, key)
     shellDeath = IBinder.DeathRecipient {
         shellDied = true

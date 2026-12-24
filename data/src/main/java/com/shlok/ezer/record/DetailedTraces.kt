@@ -28,7 +28,7 @@ class DetailedTraces(context: Context, private val build: AppInfo) {
     }
 
     private var generation = 0L
-    val enabled: Boolean get() = build.detailedTraces && prefs.getBoolean("enabled", build.adbLogs)
+    val enabled: Boolean get() = build.detailedTraces && prefs.getBoolean("enabled", build.adbLogs || build.debug)
 
     @Synchronized fun setEnabled(on: Boolean) {
         if (!build.detailedTraces || on == enabled) return

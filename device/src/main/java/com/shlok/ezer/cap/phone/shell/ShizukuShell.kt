@@ -73,6 +73,8 @@ abstract class ShizukuShell : IEzerShell.Stub {
     override fun readClipText(): String? = delegate.readClipText()
     override fun recordSystemAudio(seconds: Int, info: android.os.Bundle): android.os.ParcelFileDescriptor? = delegate.recordSystemAudio(seconds, info)
 
+    override fun watchColours(seconds: Int, width: Int, height: Int): android.os.ParcelFileDescriptor? = delegate.watchColours(seconds, width, height)
+
     override fun findTaskForPackage(packageName: String, userId: Int, displayId: Int): IntArray? =
         delegate.findTaskForPackage(packageName, userId, displayId)
 

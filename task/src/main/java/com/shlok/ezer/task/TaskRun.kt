@@ -511,6 +511,7 @@ class TaskRun(
         runState._phoneFrames.value = null
         runState._webOpen.value = false
         synchronized(runState.publishLock) { runState.ended = true }
+        startWatch?.finish()
         if (awake != null && service.hasQueuedRuns()) wakeHandoff = service.wakeLock.lease().also { it.acquire() }
         awake?.close()
         awake = null
@@ -572,6 +573,7 @@ class TaskRun(
                     ?.channelTaskAccess?.allowsPhoneTasks(peer) != true
         } ?: false
         phone = null
+        startWatch = com.shlok.ezer.cap.phone.watch.StartWatch.start(service, phoneServices.sharedShell, runState._appShown.flow)
         val a = RunAssembly(
             traces = com.shlok.ezer.record.DetailedTraces.of(service.application),
             side = CoroutineScope(
@@ -615,6 +617,7 @@ class TaskRun(
     }
 
     @Volatile internal var handoverRef: Takeover? = null
+    internal var startWatch: com.shlok.ezer.cap.phone.watch.StartWatch? = null
     @Volatile private var sideScope: CoroutineScope? = null
 
     

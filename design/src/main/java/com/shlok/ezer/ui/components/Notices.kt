@@ -1,5 +1,6 @@
 package com.shlok.ezer.ui.components
 
+import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.ui.theme.EzerMotion
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.animation.EnterExitState
@@ -91,6 +92,7 @@ private fun Context.toast(text: String, long: Boolean) =
  * toast, so the message always arrives. Main thread only, like a toast.
  */
 fun Context.showNotice(text: String, long: Boolean = false) {
+    EzerLog.d("EzerNotice") { "says: ${text.take(120)}" }
     val activity = (findActivity() as? ComponentActivity)?.takeIf { it.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) }
     val queue = activity?.let { ViewModelProvider(it)[NoticeQueue::class.java] }
     if (queue?.hosted == true) queue.show(text, long) else toast(text, long)

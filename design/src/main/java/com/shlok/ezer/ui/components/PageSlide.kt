@@ -1,5 +1,6 @@
 package com.shlok.ezer.ui.components
 
+import com.shlok.ezer.diag.EzerLog
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentScope
@@ -108,8 +109,11 @@ fun <T> NavSlide(
     val moving = remember { SeekableTransitionState(targetState) }
     var pulled by remember { mutableStateOf(false) }
     LaunchedEffect(targetState, reduce) {
+        val began = System.nanoTime()
+        val opens = moving.currentState != targetState
         if (reduce) moving.snapTo(targetState) else moving.animateTo(targetState)
         pulled = false
+        EzerLog.d(PAGE_TAG) { "page ${pageName(targetState)}" + if (opens) ", there after ${(System.nanoTime() - began) / 1_000_000} ms" else "" }
     }
     val scope = rememberCoroutineScope()
     val target by rememberUpdatedState(targetState)
@@ -215,3 +219,13 @@ private const val PULL_MS = 300
 /** How much of the way a page goes while it is still held. */
 private const val PULL_SHARE = 0.6f
 private const val FADE_AFTER_MS = 190
+
+private const val PAGE_TAG = "EzerPage"
+
+/** Only the kind of page. What it was opened with can hold something of the user. */
+private fun pageName(page: Any?): String = when (page) {
+    null -> "back at the first one"
+    is Enum<*> -> page.name
+    is Pair<*, *> -> pageName(page.first)
+    else -> page.javaClass.simpleName
+}

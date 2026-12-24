@@ -14,7 +14,7 @@ data class AppInfo(
     val debug: Boolean,
     /** Debug and perf builds can record detailed traces of a run. */
     val detailedTraces: Boolean,
-    /** The `logs` build writes extra logs, and records detailed traces by default where it can. */
+    /** The `logs` build writes extra logs. Like the debug build it records detailed traces by default where it can. */
     val adbLogs: Boolean,
 ) {
     interface Owner {

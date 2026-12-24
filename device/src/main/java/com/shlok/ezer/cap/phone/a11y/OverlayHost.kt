@@ -1,6 +1,7 @@
 package com.shlok.ezer.cap.phone.a11y
 
 import com.shlok.ezer.diag.EzerLog
+import com.shlok.ezer.ui.components.TapRecorder
 import com.shlok.ezer.i18n.AppLanguage
 import com.shlok.ezer.platform.TouchFeedback
 import android.annotation.SuppressLint
@@ -145,6 +146,7 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
         return try {
             wm().addView(frame, params)
             windows += window
+            EzerLog.d(TAG) { "a floating window ${window.hashCode()} opened, touchable $touchable, secure $secure" }
             window
         } catch (e: RuntimeException) {
             EzerLog.w(TAG, "overlay unavailable", e)
@@ -418,6 +420,7 @@ class OverlayWindow internal constructor(
     fun close() {
         if (!isOpen) return
         isOpen = false
+        EzerLog.d("EzerOverlay") { "the floating window ${hashCode()} closes, it was ${frame.width} x ${frame.height}" }
         frame.release()
         host.forget(this)
         runCatching { host.wm().removeViewImmediate(frame) }
@@ -455,6 +458,7 @@ internal class OverlayFrame(context: Context) : FrameLayout(context) {
     /** The last finger came down through a window of another app that lay on top. Android sets this, never for our own windows. */
     var covered = false
         private set
+    private val touches = TapRecorder.Touches { this }
     var drag: OverlayDrag? = null
     var handle: Rect? = null
     private var hold: OverlayHold? = null
@@ -514,6 +518,7 @@ internal class OverlayFrame(context: Context) : FrameLayout(context) {
             outside()
             return true
         }
+        touches.on(e)
         if (e.actionMasked == MotionEvent.ACTION_DOWN) {
             covered = e.flags and MotionEvent.FLAG_WINDOW_IS_OBSCURED != 0
             onTouch?.invoke(e)

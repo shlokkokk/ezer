@@ -488,6 +488,10 @@ class ShellService(
         null
     }
 
+    private val colourWatch = ShellColourWatch()
+
+    override fun watchColours(seconds: Int, width: Int, height: Int): ParcelFileDescriptor? = colourWatch.open(seconds, width, height)
+
     public override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
         if (code in FIRST_CALL_TRANSACTION..LAST_CALL_TRANSACTION &&
             Binder.getCallingUid() != allowedUid
