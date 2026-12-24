@@ -2,18 +2,23 @@ package com.shlok.ezer.settings.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasNoClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.shlok.ezer.contracts.AccessibilityState
@@ -136,6 +141,26 @@ class SettingsSectionsTest {
     @Test fun safetyLooks() { show { SafetySettings("1 to fix" to ValueTone.Warn, blockedApps = 2, onBack = {}, onOpenPage = {}) }; looks("safety-light") }
 
     @Test fun connectionsLooks() { show { ConnectionsSettings(summaries, onBack = {}, onOpenPage = {}) }; looks("connections-light") }
+
+    /** With text a little larger than usual, a value at the end broke the title of its row in two. */
+    @Config(qualifiers = "en-rUS-w384dp-h832dp-night-xxhdpi", fontScale = 1.15f)
+    @Test fun aTitleStaysOnOneLineWhenItHasRoom() {
+        var lines = 0
+        show(GalleryLook(dark = true)) {
+            Column {
+                Box(Modifier.weight(1f)) { ConnectionsSettings(summaries.copy(connectedChannels = 0), onBack = {}, onOpenPage = {}) }
+                Box(Modifier.weight(1.4f)) { AppSettings(summaries, "Follow system", onBack = {}, onOpenPage = {}, onOpenAbout = {}, tools = tools) }
+            }
+        }
+        for (title in listOf("Messaging channels", "Use from other AIs", "Language & appearance", "Backup & data", "Files and scripts")) {
+            compose.onNode(hasText(title) and hasNoClickAction(), useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { read ->
+                val found = mutableListOf<TextLayoutResult>().also { read(it) }
+                lines = found.single().lineCount
+            }
+            assertEquals(title, 1, lines)
+        }
+        looks("rows-larger-text")
+    }
 
     @Test fun safetyRowsOpenTheirPages() {
         show { SafetySettings("1 to fix" to ValueTone.Warn, blockedApps = 2, onBack = {}, onOpenPage = { opened += it.name }) }

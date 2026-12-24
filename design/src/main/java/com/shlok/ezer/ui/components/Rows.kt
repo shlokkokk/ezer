@@ -399,6 +399,7 @@ fun ListRow(
     val iconShown = if (brandTile != null) AlwaysShowIcon else rememberCardIcon(icon)
     val sub = listOfNotNull(subtitle?.takeIf { it.isNotEmpty() }, note?.takeIf { it.isNotEmpty() }).joinToString("\n").ifEmpty { null }
     val rowSwitch = remember { RowSwitch() }
+    val arrow = remember { RowArrow() }
     val row = currentCompositeKeyHashCode to title
     val flight = LocalPageFlight.current
     val touch = remember { MutableInteractionSource() }
@@ -409,6 +410,7 @@ fun ListRow(
             .then(if (onClick != null) Modifier.clickable(touch, LocalIndication.current) { flight?.tapped(title, row, spot); onClick() }.sinksWhenPressed(touch) else if (rowSwitch.present) rowSwitch.target() else Modifier)
             .heightIn(min = EzerTheme.dims.rowMin)
             .padding(horizontal = EzerTheme.rowInset),
+        arrow,
         icon = {
             if (icon != null) {
                 Row(Modifier.collapsedUnless(iconShown), verticalAlignment = Alignment.CenterVertically) {
@@ -418,7 +420,7 @@ fun ListRow(
             }
         },
         title = {
-            Column(Modifier.padding(vertical = 11.dp)) {
+            Box(Modifier.padding(top = RowPad)) {
                 if (titleTag == null) Text(title, Modifier.fliesFromRow(title, row, spot), onTextLayout = { spot.text = it }, style = EzerType.Body, color = titleColor.takeOrElse { c.ink },
                     maxLines = titleMaxLines, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 else Row(verticalAlignment = Alignment.CenterVertically) {
@@ -427,12 +429,16 @@ fun ListRow(
                     Text(titleTag, Modifier.padding(start = 8.dp).background(c.fill, RoundedCornerShape(5.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
                         style = EzerType.Caption, color = c.ink2, maxLines = 1)
                 }
+            }
+        },
+        below = {
+            Column(Modifier.padding(bottom = RowPad)) {
                 if (!sub.isNullOrEmpty()) Text(sub, Modifier.padding(top = 2.dp), style = EzerType.Caption, color = c.ink3)
                 if (!detail.isNullOrEmpty()) Text(detail, Modifier.padding(top = 2.dp), style = EzerType.Hint, color = detailColor.takeOrElse { c.ink3 })
             }
         },
         trailing = {
-            CompositionLocalProvider(LocalRowSwitch provides rowSwitch.takeIf { onClick == null }) {
+            CompositionLocalProvider(LocalRowSwitch provides rowSwitch.takeIf { onClick == null }, LocalRowArrow provides arrow) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = RowEnds,
@@ -441,79 +447,6 @@ fun ListRow(
             }
         },
     )
-}
-
-private val RowGap = 14.dp
-
-/** Below its title a value starts where the title does, and the arrow stays at the end. Next to the title there is nothing to spread. */
-private object RowEnds : Arrangement.Horizontal by Arrangement.SpaceBetween {
-    override val spacing = RowGap
-}
-
-private const val TrailingMaxFraction = 0.52f
-
-/** From this text size on, a long value goes below the title of its row. */
-internal const val LARGE_TEXT = 1.3f
-
-/** The title keeps space below itself, which the value under it uses in part. */
-private val STACK_LIFT = 8.dp
-
-@Composable
-private fun RowSlots(
-    modifier: Modifier,
-    icon: @Composable () -> Unit,
-    title: @Composable () -> Unit,
-    trailing: @Composable () -> Unit,
-) {
-    Layout(contents = listOf(icon, title, trailing), modifier = modifier) { (iconM, titleM, trailM), constraints ->
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val gapPx = RowGap.roundToPx()
-        val iconP = iconM.firstOrNull()?.measure(loose)
-        val iconW = iconP?.width ?: 0
-        val titleItem = titleM.first()
-        val trailItem = trailM.firstOrNull()
-        val trailP: Placeable?
-        val titleP: Placeable
-        if (constraints.hasBoundedWidth) {
-            val avail = (constraints.maxWidth - iconW).coerceAtLeast(0)
-            val trailNeed = trailItem?.maxIntrinsicWidth(Constraints.Infinity) ?: 0
-            val gapW = if (trailNeed > 0) gapPx else 0
-            val titleNeed = titleItem.maxIntrinsicWidth(Constraints.Infinity)
-            val cap = ((avail * TrailingMaxFraction).roundToInt() - gapW).coerceAtLeast(0)
-            val spare = (avail - gapW - titleNeed).coerceAtLeast(0)
-            // With large text a value next to the title would be cut off, so it goes below.
-            if (fontScale >= LARGE_TEXT && trailNeed > maxOf(cap, spare)) {
-                val below = loose.copy(minWidth = 0, maxWidth = avail)
-                val top = titleItem.measure(below.copy(minWidth = avail))
-                val bottom = trailItem!!.measure(below.copy(minWidth = avail))
-                val lift = STACK_LIFT.roundToPx()
-                val h = (top.height + bottom.height).coerceIn(constraints.minHeight, constraints.maxHeight)
-                return@Layout layout(constraints.maxWidth, h) {
-                    iconP?.placeRelative(0, (h - iconP.height) / 2)
-                    top.placeRelative(iconW, 0)
-                    bottom.placeRelative(iconW, top.height - lift)
-                }
-            }
-            trailP = trailItem?.measure(loose.copy(maxWidth = trailNeed.coerceAtMost(maxOf(cap, spare))))
-            val used = (trailP?.width ?: 0).let { if (it > 0) it + gapPx else 0 }
-            val titleW = (avail - used).coerceAtLeast(0)
-            titleP = titleItem.measure(loose.copy(minWidth = titleW, maxWidth = titleW))
-        } else {
-            trailP = trailItem?.measure(loose)
-            titleP = titleItem.measure(loose)
-        }
-        val trailW = trailP?.width ?: 0
-        val w = if (constraints.hasBoundedWidth) constraints.maxWidth
-        else iconW + titleP.width + if (trailW > 0) trailW + gapPx else 0
-        val h = maxOf(iconP?.height ?: 0, titleP.height, trailP?.height ?: 0)
-            .coerceIn(constraints.minHeight, constraints.maxHeight)
-        layout(w, h) {
-            fun place(p: Placeable?, x: Int) = p?.placeRelative(x, (h - p.height) / 2)
-            place(iconP, 0)
-            place(titleP, iconW)
-            place(trailP, w - trailW)
-        }
-    }
 }
 
 enum class ValueTone { Plain, Ok, Warn, Bad, Link }
@@ -538,6 +471,7 @@ fun RowScope.RowValue(text: String, tone: ValueTone = ValueTone.Plain, modifier:
 
 @Composable
 fun RowChevron() {
+    val arrow = LocalRowArrow.current
     DirectionalIcon(
         EzerIcons.Chevron, null,
         Modifier.layout { m, c ->
@@ -545,7 +479,8 @@ fun RowChevron() {
             val room = ChevronTuck.roundToPx()
             val p = m.measure(c.offset(horizontal = room))
             val tuck = room.coerceAtMost(p.width)
-            layout(p.width - tuck, p.height) { p.placeRelative(-tuck, 0) }
+            arrow?.width = p.width - tuck
+            layout(p.width - tuck, p.height) { p.placeRelative(-tuck, -(arrow?.up?.intValue ?: 0)) }
         }.size(EzerSize.SmallIcon),
         tint = EzerTheme.colors.ink3.copy(alpha = 0.6f),
     )

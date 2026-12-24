@@ -123,7 +123,7 @@ messaging_channels_connected_count:
   text: "{count} connected"
   args: { count: number }
 messaging_channels_none_connected:
-  text: "Not connected"
+  text: "Off"
 channel_needs_you:
   text: "{channel} is disconnected, set it up again"
   args: { channel: text }
