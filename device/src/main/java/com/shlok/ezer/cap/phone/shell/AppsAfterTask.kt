@@ -11,6 +11,9 @@ object AppsAfterTask {
         PlaybackUnknown("playback_unknown"),
         
         Default("default"),
+
+        /** It came along with the app that was opened, and was not used. */
+        CameAlong("came_along"),
         
         Own("ezer"),
         
@@ -37,10 +40,11 @@ object AppsAfterTask {
         AppAudioKey.parse(k)?.let { (pkg, user) -> AppAudioKey.of(pkg, user?.takeIf { it != myUser }) }
     }.toSet()
 
-    fun decide(tasks: List<Task>, keep: Set<String>, close: Set<String>): List<Fate> = tasks.map { t ->
+    fun decide(tasks: List<Task>, keep: Set<String>, close: Set<String>, cameAlong: Set<Int> = emptySet()): List<Fate> = tasks.map { t ->
         when {
             t.own -> Fate(t, false, Why.Own)
             !t.standard -> Fate(t, false, Why.NotApp)
+            t.id in cameAlong -> Fate(t, true, Why.CameAlong)
             t.keys.any { it in close } -> Fate(t, false, Why.Marked)
             t.keys.any { it in keep } -> Fate(t, true, Why.Marked)
             t.playing == true -> Fate(t, false, Why.Playing)
@@ -51,7 +55,7 @@ object AppsAfterTask {
 
     
     fun recheck(fate: Fate, playingNow: Boolean?): Fate =
-        if (fate.keep && fate.why != Why.Marked && playingNow == true) fate.copy(keep = false, why = Why.Playing) else fate
+        if (fate.keep && fate.why != Why.Marked && fate.why != Why.CameAlong && playingNow == true) fate.copy(keep = false, why = Why.Playing) else fate
 
     
     fun playingUids(dumpsys: String): Set<Int>? {

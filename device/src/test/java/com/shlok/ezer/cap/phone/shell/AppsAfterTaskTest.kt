@@ -3,6 +3,7 @@ package com.shlok.ezer.cap.phone.shell
 import com.shlok.ezer.cap.phone.shell.AppsAfterTask.Why
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AppsAfterTaskTest {
@@ -32,6 +33,13 @@ class AppsAfterTaskTest {
         val f = fates(task(1, "a.music", playing = true), task(2, "a.login"), keep = setOf("a.music"), close = setOf("a.login"))
         assertEquals(true to Why.Marked, f[1])
         assertEquals(false to Why.Marked, f[2])
+    }
+
+    @Test fun aPageThatOnlyCameAlongGoesBackWhateverTheAppIsMarkedAndAlsoWhenItPlays() {
+        val rows = listOf(task(1, "a.chat", playing = true), task(2, "a.chat", playing = true))
+        val f = AppsAfterTask.decide(rows, emptySet(), setOf("a.chat"), cameAlong = setOf(2))
+        assertEquals(listOf(false to Why.Marked, true to Why.CameAlong), f.map { it.keep to it.why })
+        assertTrue(AppsAfterTask.recheck(f[1], playingNow = true).keep)
     }
 
     @Test fun ownPagesAndNonAppPagesAlwaysClose() {

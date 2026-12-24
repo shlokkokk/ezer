@@ -62,14 +62,16 @@ internal fun ShellService.sortAndMove(displayId: Int, keep: Array<String>?, clos
     val notes = LinkedHashSet<String>()
     val moved = ArrayList<AppsAfterTask.Fate>()
     val hidden = HashSet<Int>()
+    val ids = HashSet<Int>()
     try {
         val playing = playingUids()
         if (playing == null) notes += AppsAfterTask.NOTE_PLAYBACK_UNKNOWN
         val rows = tasksOn(displayId)
         val idField = TASK_INFO.getField("taskId")
         val byId = rows.associateBy { idField.getInt(it) }
+        ids += byId.keys
         val fates = AppsAfterTask.decide(rows.map { afterTaskRow(it, playing) },
-            AppsAfterTask.normalize(keep, myUser), AppsAfterTask.normalize(close, myUser))
+            AppsAfterTask.normalize(keep, myUser), AppsAfterTask.normalize(close, myUser), untouched(rows).keys)
         var supported = true
         for (f in fates) {
             if (!f.keep) { closed += AppsAfterTask.closedEntry(f); continue }
@@ -95,16 +97,17 @@ internal fun ShellService.sortAndMove(displayId: Int, keep: Array<String>?, clos
         EzerLog.e(TAG, "finishDisplay: cannot inspect tasks, closing the rest with the display", t)
         notes += "error ${t.javaClass.simpleName}"
     }
-    return Sorting(moved, closed, notes, hidden)
+    return Sorting(moved, closed, notes, hidden, ids)
 }
 
 internal fun ShellService.closeOut(displayId: Int, sorting: Sorting, settled: SettleBehind.Plan.Done?): Bundle {
     val (moved, closed, notes) = Triple(sorting.moved, sorting.closed, sorting.notes)
+    fun ofUser(f: AppsAfterTask.Fate) = f.why == AppsAfterTask.Why.CameAlong && synchronized(brought) { brought[f.task.id] }?.ofUser == true
     if (settled == null) notes += AppsAfterTask.NOTE_SETTLE_UNKNOWN
     else try {
         val ids = moved.mapTo(LinkedHashSet()) { it.task.id }
         val final = SettleBehind.closeOut(ids, settled.fallback, seenOnMain(ids))
-        for (f in moved.filter { it.task.id in final.fallback }) {
+        for (f in moved.filter { it.task.id in final.fallback && !ofUser(it) }) {
             EzerLog.w(TAG, "task ${f.task.id} is still in front on the main screen, closing it with display $displayId")
             sendBackToClose(f.task.id, displayId)
             closed += AppsAfterTask.closedEntry(f.copy(keep = false, why = AppsAfterTask.Why.StillInFront))
@@ -119,6 +122,10 @@ internal fun ShellService.closeOut(displayId: Int, sorting: Sorting, settled: Se
     val hidden = moved.count { it.task.id in sorting.hidden }
     if (hidden > 0) notes += "$hidden ${AppsAfterTask.NOTE_LEFT_HIDDEN}"
     val keptAt = SystemClock.elapsedRealtime()
+    // The pages the user had open are theirs again, and not something that this task left behind.
+    // One that is still hidden stays noted, because the next start of the app shows it again.
+    moved.removeAll { ofUser(it) && it.task.id !in sorting.hidden }
+    synchronized(brought) { sorting.ids.forEach(brought::remove) }
     synchronized(kept) { moved.forEach { kept[it.task.id] = KeptTask(it.key, keptAt) } }
     releaseDisplay(displayId)
     return Bundle().apply {
@@ -129,7 +136,7 @@ internal fun ShellService.closeOut(displayId: Int, sorting: Sorting, settled: Se
 }
 
 internal fun ShellService.sendBackToClose(taskId: Int, displayId: Int) {
-    if (!moveRoot(taskId, displayId)) removeTask(taskId)
+    if (!moveUnseen(taskId, displayId)) removeTask(taskId)
 }
 
 internal fun ShellService.afterTaskRow(t: Any, playing: Map<Int, Set<String>>?): AppsAfterTask.Task {
@@ -169,19 +176,21 @@ internal fun ShellService.playingUids(): Map<Int, Set<String>>? {
     }
 }
 
-internal fun ShellService.keepBehind(row: Any): Behind {
+internal fun ShellService.keepBehind(row: Any): Behind = moveBehind(row, Display.DEFAULT_DISPLAY)
+
+internal fun ShellService.moveBehind(row: Any, displayId: Int): Behind {
     val id = TASK_INFO.getField("taskId").getInt(row)
     val token = runCatching { TASK_INFO.getField("token").get(row) }.getOrNull() ?: return Behind.UNSUPPORTED
     val kept = UnseenMove.behind(
         setHidden = { hidden -> transact { wct -> wctCall(wct, "setHidden", token, hidden) } },
-        move = { moveRoot(id, Display.DEFAULT_DISPLAY) },
+        move = { moveRoot(id, displayId) },
         toBack = { transact { wct -> wctCall(wct, "reorder", token, false) } },
     )
     return when (kept) {
         UnseenMove.Behind.Kept -> Behind.OK
         UnseenMove.Behind.NotMoved -> Behind.UNSUPPORTED
         UnseenMove.Behind.LeftHidden -> {
-            EzerLog.w(TAG, "task $id is still hidden on the main screen; resumeKept will unhide it")
+            EzerLog.w(TAG, "task $id is still hidden on display $displayId; its next move will unhide it")
             Behind.HIDDEN
         }
     }
@@ -236,7 +245,13 @@ internal fun ShellService.sendToBack(ids: Set<Int>) {
     }
 }
 
-internal fun ShellService.moveRoot(taskId: Int, displayId: Int): Boolean = moveTask(taskId, displayId)
+internal fun ShellService.moveRoot(taskId: Int, displayId: Int): Boolean = try {
+    taskManager.javaClass.getMethod("moveRootTaskToDisplay", Int::class.java, Int::class.java).invoke(taskManager, taskId, displayId)
+    true
+} catch (t: Throwable) {
+    EzerLog.w(TAG, "moveRootTaskToDisplay unavailable, falling back to am", t)
+    exec("am", "display", "move-stack", "$taskId", "$displayId") == 0
+}
 
 internal fun ShellService.removeTask(taskId: Int): Boolean = try {
     taskManager.javaClass.getMethod("removeTask", Int::class.java).invoke(taskManager, taskId) as Boolean
