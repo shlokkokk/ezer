@@ -56,7 +56,7 @@ class PageFlightTest {
     @Composable
     private fun Page(name: String) = SubPage(if (name == "Settings") name else otherTitle ?: name, onBack = { page = "Settings" }) {
         flight = LocalPageFlight.current
-        if (slow && name != "Settings") remember { Thread.sleep(700) }
+        if (slow && name != "Settings") remember { Thread.sleep(700); true }
         GroupCard {
             if (name == "Settings") names.forEachIndexed { i, n -> ListRow(icons[i], n, first = i == 0, onClick = { page = n }) { RowChevron() } }
             else repeat(6) { ListRow(icons[it], "Item ${it + 1}", first = it == 0, onClick = {}) { RowChevron() } }
