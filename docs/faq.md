@@ -61,7 +61,7 @@ Yes. AI tools on your computer can use either CLI + Skill or MCP; normally you p
 ## Language
 
 **Is the app in English?**
-Yes. Ezer is English-first. The UI also ships in several other languages, listed in Settings › Language & appearance › Language; by default it follows your system language (English when your system language isn't one of them). All UI text lives in Android string resources, so new languages can be added without code changes. You can talk to Ezer in any language your model understands.
+Yes. Ezer is English-first. The UI also ships in several other languages, listed in Settings › App › Language & appearance › Language; by default it follows your system language (English when your system language isn't one of them). All UI text lives in Android string resources, so new languages can be added without code changes. You can talk to Ezer in any language your model understands.
 
 ## Privacy
 

@@ -67,7 +67,7 @@ internal object SkillImportTool : AgentTool {
             put("imported", JsonArray(emptyList()))
             put("available", JsonArray(found.take(200).map { c -> buildJsonObject { put("name", c.name); put("description", c.meta.description.take(160)) } }))
             put("note", "There are ${found.size} skills here. Ask the user which ones they want, then call skill_import again with skills, " +
-                "or tell them they can pick from the full list in Settings › Skills › Import a skill.")
+                "or tell them they can pick from the full list in Settings › Assistant › Skills › Import a skill.")
         }
         val builtin = catalog.items.filter { it.kind != com.shlok.ezer.core.learn.knowledge.PERSONAL_KIND }.map { it.name }.toSet()
         val scriptTool = ctx.tools.nameOf(Verb.RunBundledScript)
@@ -89,7 +89,7 @@ internal object SkillImportTool : AgentTool {
         return ok {
             put("imported", JsonArray(imported))
             put("from", fetched.origin.label())
-            put("note", "Added to the user's skills on trial (Settings › Skills); the user can turn each one off or delete it there. Tell the user that.")
+            put("note", "Added to the user's skills on trial (Settings › Assistant › Skills); the user can turn each one off or delete it there. Tell the user that.")
         }
     }
 }

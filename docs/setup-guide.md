@@ -241,9 +241,9 @@ Good to know:
 
 ## Rooted phone: start it with root
 
-If your phone is rooted (Ezer can find `su`), you can start the same built-in helper with root, with no pairing and no computer. Ezer shows the Root entry under Settings › Advanced only when it detects `su`:
+If your phone is rooted (Ezer can find `su`), you can start the same built-in helper with root, with no pairing and no computer. Ezer shows the Root entry under Settings › App › Advanced only when it detects `su`:
 
-1. Go to Settings › Advanced › Root and tap the “Start the phone helper with root” row to explicitly allow Ezer to use root.
+1. Go to Settings › App › Advanced › Root and tap the “Start the phone helper with root” row to explicitly allow Ezer to use root.
 2. When the system asks for root permission, allow Ezer.
 3. Check that “Phone control” shows ready. Once authorized, root startup has no switch and is preferred automatically.
 
@@ -297,7 +297,7 @@ Good to know:
 | "Not connected to Wi-Fi" | Join any Wi-Fi network (internet access not required); Ezer resumes by itself. |
 | "Pairing expired" | Pair again. Turn on "Disable adb authorization timeout" in Developer options so it won't expire again. |
 | "Phone helper stopped" | The helper was started with the USB start command and doesn't come back by itself after a phone restart. Open Ezer once, then plug in and run the [start command](#another-way-start-it-from-a-computer-usb-cable) again (you can copy it in "Set up phone control"); when the phone asks "Allow USB debugging?", tick "Always allow" and tap "Allow". If the phone has a working "Wireless debugging", you can also pair once so it comes back by itself after restarts. |
-| "Root access was denied" or "Root didn't answer" | Go to Settings › Advanced › Root, tap the “Start the phone helper with root” row to request permission again, and allow Ezer in the system prompt. If root startup is unavailable, existing Wireless debugging pairing continues to work. |
+| "Root access was denied" or "Root didn't answer" | Go to Settings › App › Advanced › Root, tap the “Start the phone helper with root” row to request permission again, and allow Ezer in the system prompt. If root startup is unavailable, existing Wireless debugging pairing continues to work. |
 | "Root is no longer available" | Ezer can't find `su` anymore. Pair Wireless debugging or start from a computer instead; if already paired, Ezer falls back to Wireless debugging automatically. |
 | Ezer's accessibility switch is greyed out / "Restricted setting" | Recommended: skip that step; Ezer turns it on after pairing. To do it by hand: try turning it on once so the system blocks it, then go to Settings › Apps › Ezer, tap ⋮ at the top right › Allow restricted settings, and go back to Accessibility settings to turn Ezer on. |
 | Accessibility still off after pairing | Wait a few seconds; Ezer turns it on by itself. If it's still off, turn it on by hand as in the row above. |

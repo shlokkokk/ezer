@@ -49,16 +49,16 @@ aliases: ["order coffee", "buy a coffee"]
 
 ## Importing skills from elsewhere
 
-- When the user gives a link (a GitHub repo or folder, a SKILL.md, a zip, or `owner/repo`): use `skill_import` with source copied from the user's link. It saves the skill as-is (with scripts and reference files) under Settings › Skills › Pending; tell the user from the result to review it there before accepting, and do not rewrite it yourself. When a repo holds many skills the result lists them; ask the user which ones they want and call again with skills.
-- Users can also paste a link or pick a file or folder themselves under Settings › Skills › Import skill; tell them that works too.
+- When the user gives a link (a GitHub repo or folder, a SKILL.md, a zip, or `owner/repo`): use `skill_import` with source copied from the user's link. It saves the skill as-is (with scripts and reference files) under Settings › Assistant › Skills › Pending; tell the user from the result to review it there before accepting, and do not rewrite it yourself. When a repo holds many skills the result lists them; ask the user which ones they want and call again with skills.
+- Users can also paste a link or pick a file or folder themselves under Settings › Assistant › Skills › Import skill; tell them that works too.
 - Only when the user pastes notes or a workflow, or explicitly asks you to "rewrite it as an Ezer skill", rewrite it in the format above and save it with `skill_save`. Keep the approach itself and drop what does not apply here (other software's commands, tools that do not work on a phone); fill in a sentence or two for missing sections following the original intent. Do not carry over accounts, passwords or similar from the original.
 
 ## Saving and telling the user
 
 1. Save with `skill_save`: markdown is the whole document, and quote copies the user's words this time asking you to create or edit the skill.
-2. It is saved only if the result is ok. Tell the user from the result: what the skill is called, whether it is new or an edit of an existing one, that it can be seen under Settings › Skills, and that it will be tried next time this kind of task comes up.
+2. It is saved only if the result is ok. Tell the user from the result: what the skill is called, whether it is new or an edit of an existing one, that it can be seen under Settings › Assistant › Skills, and that it will be tried next time this kind of task comes up.
 3. If the result fails, fix it according to the reason and save once more; if it still fails, say truthfully that it was not saved and why; never say it was created.
-4. Renaming and deleting cannot be done here: ask the user to delete the old one under Settings › Skills; to rename, save a copy under the new name and then ask the user to delete the old one.
+4. Renaming and deleting cannot be done here: ask the user to delete the old one under Settings › Assistant › Skills; to rename, save a copy under the new name and then ask the user to delete the old one.
 
 ## What counts as done
 

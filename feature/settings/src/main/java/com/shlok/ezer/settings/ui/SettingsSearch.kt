@@ -2,7 +2,7 @@ package com.shlok.ezer.settings.ui
 
 import java.text.Normalizer
 
-enum class SettingsModelRoute { Usage, Speech, Voice, CallMode, VoiceServices, Image, Video }
+enum class SettingsModelRoute { Usage, Speech, Voice, CallMode, VoiceServices, Image, Video, VoicePacks, RealtimeVoice, CallThink }
 
 internal sealed interface SettingsDestination {
     data class Page(val page: SettingsPage, val item: String? = null) : SettingsDestination
@@ -11,6 +11,7 @@ internal sealed interface SettingsDestination {
     data object Plans : SettingsDestination
     data object Files : SettingsDestination
     data object MiniApps : SettingsDestination
+    data object Calls : SettingsDestination
     data object Personas : SettingsDestination
     data object Memory : SettingsDestination
     data object Skills : SettingsDestination

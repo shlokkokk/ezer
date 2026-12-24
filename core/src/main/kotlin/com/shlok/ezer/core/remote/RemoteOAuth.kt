@@ -308,7 +308,7 @@ class RemoteOAuth(
             abilities = listOf("Hand tasks to Ezer on your phone, answer its questions and get the results",
                 "Read your conversations and tasks in Ezer, also those it did not start",
                 "Payments and steps that need your confirmation still happen only on the phone"),
-            codeLabel = "Authorization code", codeHelp = "Find it in Ezer on your phone: Settings › Connect a computer › MCP › Remote.",
+            codeLabel = "Authorization code", codeHelp = "Find it in Ezer on your phone: Settings › Connections › Use from other AIs › Remote.",
             wrongCode = "That code is wrong. Check the digits currently shown on your phone.", locked = "Too many wrong codes. Wait a minute and try again.",
             allow = "Allow", deny = "Deny", lang = "en",
             titleWith = { n -> if (n == null) "Can’t authorize" else "Allow “$n” to use Ezer on your phone?" },

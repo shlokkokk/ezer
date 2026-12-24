@@ -68,8 +68,8 @@ import com.shlok.ezer.strings.settings
 
 /** On the first page of the settings. */
 @Composable
-internal fun LanguageAppearanceRow(language: String?, onClick: () -> Unit) =
-    ListRow(EzerIcons.Globe, S.settings.languageAppearance, subtitle = ENGLISH_HINT.takeIf { it !in S.settings.languageAppearance }, onClick = onClick) {
+internal fun LanguageAppearanceRow(language: String?, first: Boolean = false, onClick: () -> Unit) =
+    ListRow(EzerIcons.Globe, S.settings.languageAppearance, subtitle = ENGLISH_HINT.takeIf { it !in S.settings.languageAppearance }, first = first, onClick = onClick) {
         RowValue(languageName(language))
         RowChevron()
     }

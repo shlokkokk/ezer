@@ -452,7 +452,7 @@ sandbox_reset_failed:
   text: "Reset failed: {reason}"
   args: { reason: text }
 sandbox_incomplete:
-  text: "Environment files are incomplete; you can reset it in Settings → Advanced"
+  text: "Environment files are incomplete; you can reset it in Settings → App → Advanced"
 sandbox_not_finished:
   text: "Setup didn’t finish; you can retry"
 settings_phone_ops:

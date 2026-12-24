@@ -304,7 +304,8 @@ class AboutScreenTest {
                 SettingsContent(
                     status = SystemStatus(34, BuiltinShellStatus.Running, AccessibilityState.On, notificationsAllowed = true),
                     androidRelease = "14", mainModel = "DeepSeek", onBack = {}, onProblem = {}, onOpenModels = {},
-                    versionName = "0.1.0", updateVersion = "0.2.0",
+                    updateVersion = "0.2.0",
+                    summaries = com.shlok.ezer.settings.ui.SettingsRowSummaries(aboutTrailing = { com.shlok.ezer.about.ui.TrailingValue(AboutCopy.settingsValue("0.2.0", "0.1.0")) }),
                 )
             }
         }

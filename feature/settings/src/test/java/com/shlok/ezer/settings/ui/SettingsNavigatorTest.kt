@@ -24,7 +24,7 @@ class SettingsNavigatorTest {
     }
 
     @Test
-    fun messagingChannelsBackReturnsToHome() {
-        assertEquals(SettingsPage.Home, SettingsPage.MessagingChannels.backTo(entry = null, jump = null))
+    fun messagingChannelsBackReturnsToConnections() {
+        assertEquals(SettingsPage.Connections, SettingsPage.MessagingChannels.backTo(entry = null, jump = null))
     }
 }

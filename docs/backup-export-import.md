@@ -1,4 +1,4 @@
-# Backup & data (Settings > Backup & data)
+# Backup & data (Settings > App > Backup & data)
 
 Export everything to a plain ZIP file, or restore from one. The ZIP is not encrypted
 on purpose: it is a simple file the user hands to the new install.

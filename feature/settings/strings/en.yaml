@@ -1036,7 +1036,7 @@ pack_use:
 pack_manage:
   text: "Language file"
 model:
-  text: "Model"
+  text: "Models"
 advanced:
   text: "Advanced"
 sandbox:
@@ -1106,9 +1106,9 @@ net_proxy_browser_unsupported:
 net_proxy_browser_socks_auth:
   text: "The in-app browser can’t use a SOCKS proxy that needs a user name and password, so it connects directly."
 net_proxy_unreachable:
-  text: "Couldn’t reach the network proxy, or it didn’t pass the request on. Check that the proxy is running and that the address in Settings › Advanced › Network proxy is right."
+  text: "Couldn’t reach the network proxy, or it didn’t pass the request on. Check that the proxy is running and that the address in Settings › App › Advanced › Network proxy is right."
 net_proxy_auth_failed:
-  text: "The network proxy rejected the user name or password. Check them in Settings › Advanced › Network proxy."
+  text: "The network proxy rejected the user name or password. Check them in Settings › App › Advanced › Network proxy."
 sandbox_usage:
   text: "Space used"
 sandbox_usage_total_value:
@@ -1191,6 +1191,20 @@ skin_accent_follow_sub:
 mcp_servers_count:
   text: "{count} servers"
   args: { count: number }
+section_assistant:
+  text: "Assistant"
+section_voice:
+  text: "Voice and calls"
+section_connections:
+  text: "Connections"
+section_safety:
+  text: "Safety and privacy"
+section_app:
+  text: "App"
+phone_calls:
+  text: "AI phone calls"
+call_thinking:
+  text: "Call thinking"
 path_sidebar:
   text: "Sidebar"
 extensions:
@@ -1750,7 +1764,7 @@ web_search_google_unavailable_provider:
   text: "Google Search grounding is not available on {providerName}. It requires a Gemini main model."
   args: { providerName: text }
 web_search_google_unavailable_none:
-  text: "Google Search grounding requires a Gemini main model in Settings › Model."
+  text: "Google Search grounding requires a Gemini main model in Settings › Models."
 web_search_google_unavailable_value:
   text: "Unavailable"
 web_search_google_needs_gemini:

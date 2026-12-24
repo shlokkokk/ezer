@@ -20,7 +20,7 @@ history_more:
   text: "+{count} earlier"
   args: { count: number }
 triage_no_model:
-  text: "No model is set up. Choose one in Settings › Model first."
+  text: "No model is set up. Choose one in Settings › Models first."
 triage_counts:
   text: "Pending {waiting} · judged {judged} · failed {failed} · cooling down {cooling}"
   args: { waiting: number, judged: number, failed: number, cooling: number }

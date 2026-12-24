@@ -63,23 +63,12 @@ class SettingsScreenTest {
         compose.setContent {
             SettingsContent(
                 status = status, androidRelease = "14", mainModel = mainModel, onBack = {}, onProblem = onProblem,
-                onOpenModels = { opened += "models" }, onOpenPhoneOps = { opened += "phone" },
-                onOpenMessagingChannels = { opened += "messaging" }, onOpenProactive = { opened += "proactive" },
+                onOpenModels = { opened += "models" }, onOpenSection = { opened += it.name },
                 summaries = SettingsRowSummaries(
                     capsuleModeLabel = "During tasks",
-                    computerAccess = false,
-                    mcpServersCount = 0,
-                    memoryCount = 12,
-                    skillsCount = 3,
-                    aboutTrailing = { androidx.compose.material3.Text("0.1.0") },
+                    aboutTrailing = { androidx.compose.material3.Text("0.2.0 available") },
                 ),
-                onOpenCapsule = { opened += "capsule" },
-                onOpenLanguage = { opened += "language" },
-                onOpenComputerAccess = { opened += "computer" },
-                onOpenMcpServers = { opened += "mcp" },
-                onOpenMemory = { opened += "memory" }, onOpenSkills = { opened += "skills" },
-                onOpenAdvanced = { opened += "advanced" },
-                versionName = "0.1.0", onOpenAbout = { opened += "about" },
+                updateVersion = "0.2.0",
             )
         }
     }
@@ -97,9 +86,9 @@ class SettingsScreenTest {
     fun homeShowsGroupsStatusAndValues() {
         home()
         compose.onNodeWithTag("settings-status").assertDoesNotExist()
-        compose.onAllNodesWithText("Model").assertCountEquals(1)
+        compose.onAllNodesWithText("Models").assertCountEquals(1)
         for (gone in listOf("Capabilities", "Remote", "Preferences", "system", "Data and privacy", "Auto-archive chats", "Save action screenshots")) compose.onAllNodesWithText(gone).assertCountEquals(0)
-        for (v in listOf("DeepSeek", "Available", "0.1.0")) {
+        for (v in listOf("DeepSeek", "Available")) {
             scrollTo(v)
             compose.onNodeWithText(v).assertIsDisplayed()
         }
@@ -110,10 +99,7 @@ class SettingsScreenTest {
         compose.setContent {
             SettingsContent(
                 status = ready, androidRelease = "14", mainModel = "DeepSeek", onBack = {}, onProblem = {}, onOpenModels = {},
-                onOpenMessagingChannels = {}, onOpenProactive = {},
-                summaries = SettingsRowSummaries(capsuleModeLabel = "Always"), onOpenCapsule = {},
-                onOpenBackup = {}, onOpenPersonas = {}, onOpenAdvanced = {},
-                versionName = "0.1.0", onOpenAbout = {},
+                summaries = SettingsRowSummaries(capsuleModeLabel = "Always"),
             )
         }
         val staticCopy = listOf(
@@ -135,7 +121,7 @@ class SettingsScreenTest {
             "Extensions, network, runtime and maintenance",
         )
         for (text in staticCopy) compose.onAllNodesWithText(text).assertCountEquals(0)
-        for (value in listOf("DeepSeek", "Available", "0.1.0")) {
+        for (value in listOf("DeepSeek", "Available")) {
             scrollTo(value)
             compose.onNodeWithText(value).assertIsDisplayed()
         }
@@ -145,14 +131,57 @@ class SettingsScreenTest {
     fun homeRowsOpenTheirPages() {
         val opened = mutableListOf<String>()
         home(opened = opened)
-        for (t in listOf("Model", "Phone control", "Read notifications", "MCP servers", "Skills", "Messaging channels", "Connect a computer", "Floating capsule", "Language & appearance", "Memory", "Advanced", "About Ezer")) {
-            homeRow(t).performClick()
+        val sections = listOf("Assistant", "Models", "Voice and calls", "Phone control", "Floating capsule", "Connections", "Safety and privacy", "App")
+        for (t in sections) homeRow(t).performClick()
+        assertEquals(listOf("Assistant", "models", "VoiceCalls", "PhoneOps", "Capsule", "Connections", "Safety", "App"), opened)
+        for (t in listOf("Scheduled task", "Files", "Mini apps", "Memory", "Saved tasks", "App access", "Task runs", "Advanced")) compose.onAllNodesWithText(t).assertCountEquals(0)
+    }
+
+    @Test
+    fun sectionRowsOpenTheirPages() {
+        val opened = mutableListOf<String>()
+        var section by mutableStateOf(SettingsPage.Assistant)
+        val summaries = SettingsRowSummaries(computerAccess = false, mcpServersCount = 0, memoryCount = 12, skillsCount = 3)
+        compose.setContent {
+            when (section) {
+                SettingsPage.Assistant -> AssistantSettings(
+                    summaries, onBack = {}, onOpenPage = { opened += it.name },
+                    onOpenPersonas = { opened += "personas" }, onOpenMemory = { opened += "memory" }, onOpenSkills = { opened += "skills" },
+                )
+                SettingsPage.VoiceCalls -> VoiceCallsSettings(onBack = {}, onOpen = { opened += (it as? SettingsRoute.ModelRoute)?.route?.name ?: "$it" })
+                SettingsPage.Connections -> ConnectionsSettings(summaries, onBack = {}, onOpenPage = { opened += it.name })
+                SettingsPage.Safety -> SafetySettings(null, onBack = {}, onOpenPage = { opened += it.name })
+                else -> AppSettings(summaries, null, onBack = {}, onOpenPage = { opened += it.name }, onOpenAbout = { opened += "about" })
+            }
         }
-        assertEquals(listOf("models", "phone", "proactive", "mcp", "skills", "messaging", "computer", "capsule", "language", "memory", "advanced", "about"), opened)
-        compose.onAllNodesWithTag("settings-notifications").assertCountEquals(0)
-        compose.onNodeWithText("3 folders").assertExists()
-        compose.onNodeWithText("12 active").assertExists()
-        for (t in listOf("Scheduled task", "Files", "Mini apps", "Memory and skills", "Saved tasks", "App access", "Task runs")) compose.onAllNodesWithText(t).assertCountEquals(0)
+        val rows = mapOf(
+            SettingsPage.Assistant to listOf("Persona" to "personas", "Memory" to "memory", "Skills" to "skills", "Saved tasks" to "Recommendations", "Read notifications" to "Proactive"),
+            SettingsPage.VoiceCalls to listOf(
+                "Voice input" to "Speech", "Read replies aloud" to "Voice", "Call mode" to "CallMode", "AI phone calls" to "Calls",
+                "Voice services" to "VoiceServices", "Voice packs" to "VoicePacks",
+            ),
+            SettingsPage.Connections to listOf("Messaging channels" to "MessagingChannels", "Use from other AIs" to "ComputerAccess", "MCP servers" to "McpServers"),
+            SettingsPage.Safety to listOf("Permissions" to "Permissions", "App access" to "AppAccess", "Environment variables" to "EnvVars"),
+            SettingsPage.App to listOf("Language & appearance" to "Language", "Backup & data" to "Backup", "Advanced" to "Advanced", "About Ezer" to "about"),
+        )
+        for ((page, expected) in rows) {
+            section = page
+            compose.waitForIdle()
+            opened.clear()
+            for ((title, _) in expected) homeRow(title).performClick()
+            assertEquals(expected.map { it.second }, opened.toList())
+        }
+    }
+
+    @Test
+    fun missingPermissionsShowOnThePhoneRow() {
+        compose.setContent {
+            SettingsContent(
+                status = ready, androidRelease = "14", mainModel = "m", onBack = {}, onProblem = {}, onOpenModels = {},
+                permissions = "2 missing" to com.shlok.ezer.ui.components.ValueTone.Warn,
+            )
+        }
+        compose.awaitOne("2 missing").assertIsDisplayed()
     }
 
     

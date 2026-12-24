@@ -71,6 +71,8 @@ fun PhoneOpsScreen(
     folders: List<String>? = null,
     onOpenFolders: () -> Unit = {},
     
+    permissions: Pair<String, ValueTone>? = null,
+    onOpenPermissions: () -> Unit = {},
     onOpenSelfCheck: () -> Unit = {},
     
     blockedApps: Int? = null,
@@ -92,6 +94,13 @@ fun PhoneOpsScreen(
         if (modern) {
             Spacer(Modifier.height(12.dp))
             ConnectionRows(status, rootPresent, usbCommand, onCopyUsbCommand, onRepair, onGrantShizuku, onOpenShizukuGuide, onOpenRoot)
+        }
+        permissions?.let { (value, tone) ->
+            GroupCard(Modifier.padding(top = 12.dp)) {
+                ListRow(EzerIcons.Shield, S.settings.permissions, first = true, onClick = onOpenPermissions, modifier = Modifier.testTag("settings-permissions")) {
+                    RowValue(value, tone); RowChevron()
+                }
+            }
         }
         WorkRows(
             blockedApps.takeIf { modern }, onOpenAppAccess, folders, onOpenFolders,

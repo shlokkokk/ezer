@@ -7,12 +7,12 @@ class MessagingChannelsScreenTest {
 
     @Test
     fun navigationParentsPlaceChannelsUnderMessagingHub() {
-        assertEquals(SettingsPage.Home, SettingsPage.MessagingChannels.parent())
-        assertEquals(1, SettingsPage.MessagingChannels.depth())
+        assertEquals(SettingsPage.Connections, SettingsPage.MessagingChannels.parent())
+        assertEquals(2, SettingsPage.MessagingChannels.depth())
 
         for (page in listOf(SettingsPage.Telegram, SettingsPage.Discord, SettingsPage.Slack)) {
             assertEquals(SettingsPage.MessagingChannels, page.parent())
-            assertEquals(2, page.depth())
+            assertEquals(3, page.depth())
         }
     }
 

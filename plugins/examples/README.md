@@ -19,7 +19,7 @@ Use the official plugins in this repo as working references:
 
    Output lands in `plugins/dist/`.
 
-2. In the app, open Settings > Advanced > Plugins > Install plugin and pick the zip.
+2. In the app, open Settings > App > Advanced > Plugins > Install plugin and pick the zip.
 3. Once enabled, `skill_search` finds the plugin's skills in the next task, `skill_read` can read them, and their text is marked as a third-party plugin skill.
 
 ## Validation rules

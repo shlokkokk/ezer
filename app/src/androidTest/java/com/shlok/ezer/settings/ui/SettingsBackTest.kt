@@ -47,6 +47,7 @@ class SettingsBackTest {
     @Test
     fun pluginBackReturnsToAdvanced() {
         settings()
+        open("App")
         open("Advanced")
         open("Plugins")
         compose.onNodeWithText("Install plugin").assertIsDisplayed()
