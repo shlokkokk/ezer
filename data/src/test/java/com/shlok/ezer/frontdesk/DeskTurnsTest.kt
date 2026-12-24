@@ -20,6 +20,8 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
@@ -32,8 +34,8 @@ import org.junit.rules.TemporaryFolder
 class DeskTurnsTest {
     @get:Rule val tmp = TemporaryFolder()
 
-    private object NoPort : DeskTaskPort {
-        override fun dispatch(words: String, note: String, parentConversation: String, resultOf: String?) = DispatchOutcome.Failed("none")
+    private open class NoPort : DeskTaskPort {
+        override fun dispatch(words: String, note: String, parentConversation: String, resultOf: String?): DispatchOutcome = DispatchOutcome.Failed("none")
         override fun state(taskId: String): StateFlow<TaskState>? = null
         override fun queuePosition(taskId: String): Int? = null
         override fun steer(taskId: String, words: String) = false
@@ -50,8 +52,8 @@ class DeskTurnsTest {
         override fun seed(prior: List<Turn>) { seeded += prior }
     }
 
-    private fun TestScope.turns(store: ConversationStore) = DeskTurns(
-        store, { id, words -> DeskToolExecutor(NoPort, DeskLedger(), words, { 0L }, id) }, { _, _ -> },
+    private fun TestScope.turns(store: ConversationStore, port: DeskTaskPort = NoPort()) = DeskTurns(
+        store, { id, words -> DeskToolExecutor(port, DeskLedger(), words, { 0L }, id) }, { _, _ -> },
         backgroundScope, StandardTestDispatcher(testScheduler),
     )
 
@@ -119,6 +121,36 @@ class DeskTurnsTest {
         assertEquals("good,I will check.", turn("d2", "good,I will check.", ""))
         assertEquals("already started:o'clock“me”go to the profile,read nickname and stats.", store.turns("c").single { it.runId == "d1" }.outcome)
         assertEquals("already started:o'clock“me”go to the profile,read nickname and stats.", live[1])
+    }
+
+    private class BreaksOff(val starts: Boolean) : DeskBrain {
+        override suspend fun reply(userText: String, ctx: ReplyContext) {
+            ctx.say("I will open it.")
+            if (starts) ctx.callTool(com.shlok.ezer.core.frontdesk.DeskTools.DISPATCH, buildJsonObject {
+                put("words", JsonPrimitive("open it")); put("title", JsonPrimitive("Open it"))
+            })
+            throw com.shlok.ezer.core.model.ModelError.RateLimited(null)
+        }
+        override suspend fun lateResult(name: String, result: JsonObject, ctx: ReplyContext) {}
+        override suspend fun notice(text: String, ctx: ReplyContext) {}
+        override fun remember(assistantText: String) {}
+        override fun seed(prior: List<Turn>) {}
+    }
+
+    /** The user saw "couldn't reply" under work that was running. */
+    @Test fun aReplyThatBreaksOffFailsOnlyWhenNoWorkWasStarted() = runTest {
+        val store = ConversationStore(tmp.newFolder())
+        val port = object : NoPort() {
+            override fun dispatch(words: String, note: String, parentConversation: String, resultOf: String?) = DispatchOutcome.Started("t1")
+        }
+        val line = turns(store, port).line("c")
+        val sink = object : DeskTurnSink {}
+        val started = line.queue.withLock { line.reply(BreaksOff(starts = true), "open it", "d1", 1L, sink) }
+        assertEquals(1, started.tasks.size)
+        assertEquals(null, started.failure)
+        assertEquals(null, DeskTurn.failure(store.turns("c").single { it.runId == "d1" }))
+        val nothing = line.queue.withLock { line.reply(BreaksOff(starts = false), "open it", "d2", 2L, sink) }
+        assertTrue(nothing.failure!!.isNotBlank())
     }
 
     @Test fun deletingAConversationDropsLateRepliesAndStartsAFreshLineWhenTheIdIsReused() = runTest {

@@ -78,6 +78,8 @@ interface DeskBrain {
  * When the brain can start work ([DeskTools.DISPATCH] is among [tools]) and a reply to the user ends having called
  * no tool, [judge] checks whether that reply told the user work is under way; if so the brain is sent back once
  * ([NOT_STARTED_NOTE]) to start it or say plainly it has not.
+ * A reply that spoke and started its work is complete: asking the model again only costs a request, which can fail, and invites
+ * it to report work as done that has just begun.
  */
 class LlmBrain(
     private val model: ChatModel,
@@ -188,21 +190,24 @@ class LlmBrain(
             if (round > 0) ctx.nextRound()
             val reply = complete(ctx, step = round + 1)
             val calls = reply.filterIsInstance<Part.ToolCall>()
-            add(Message(Role.Assistant, reply.filterNot { it is Part.Thinking }.ifEmpty { listOf(Part.Text("")) }, Author.Ezer))
+            val written = Message(Role.Assistant, reply.filterNot { it is Part.Thinking }.ifEmpty { listOf(Part.Text("")) }, Author.Ezer)
+            val spoken = reply.filterIsInstance<Part.Text>().joinToString("") { it.text }
+            add(written)
             if (calls.isEmpty()) {
                 if (userText == null || calledTool || sentBack || round == maxToolRounds - 1) return
-                val said = reply.filterIsInstance<Part.Text>().joinToString("") { it.text }
-                if (!promisedWithoutStarting(userText, said)) return
+                if (!promisedWithoutStarting(userText, spoken)) return
                 sentBack = true
                 addUser(NOT_STARTED_NOTE, Author.Ezer)
                 return@repeat
             }
             calledTool = true
             val results = mutableListOf<Part>()
+            var allStarted = true
             try {
                 for (call in calls) {
                     val args = runCatching { Json.parseToJsonElement(call.argsJson).jsonObject }.getOrElse { JsonObject(emptyMap()) }
                     val result = ctx.callTool(call.name, args) ?: buildJsonObject { put("status", "no_result") }
+                    allStarted = allStarted && call.name == DeskTools.DISPATCH && DeskTools.started(result)
                     results += Part.ToolResult(call.id, result.toString(), isError = false)
                 }
             } finally {
@@ -215,7 +220,18 @@ class LlmBrain(
                     add(Message(Role.Tool, results, Author.Ezer))
                 }
             }
+            if (allStarted && spoken.isNotBlank()) {
+                // The words follow the result, so that the history does not end with one: some services refuse a user message after it.
+                sayAfterResults(written, spoken)
+                return
+            }
         }
+    }
+
+    private fun sayAfterResults(written: Message, spoken: String) = synchronized(lock) {
+        val at = history.indexOfLast { it === written }
+        if (at >= 0) history[at] = written.copy(parts = written.parts.filterNot { it is Part.Text })
+        add(Message(Role.Assistant, listOf(Part.Text(spoken)), Author.Ezer))
     }
 
     private suspend fun complete(ctx: ReplyContext, step: Int): List<Part> {
