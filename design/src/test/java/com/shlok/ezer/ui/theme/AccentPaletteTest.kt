@@ -3,6 +3,7 @@ package com.shlok.ezer.ui.theme
 import com.shlok.ezer.contracts.ThemeAccent
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import kotlin.math.pow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
@@ -56,6 +57,27 @@ class AccentPaletteTest {
                 val ratio = contrast(c.accent, c.bg)
                 assertTrue("$accent dark=$dark: ${"%.2f".format(ratio)}", ratio >= 3.0)
             }
+        }
+    }
+
+    /** 4.5 to 1 is what small text needs to be read without strain. */
+    @Test fun everyTextColourIsReadableOnEveryBackgroundItIsUsedOn() {
+        for (dark in listOf(false, true)) for (accent in ThemeAccent.entries) {
+            val c = palette(dark, accent)
+            val filled = c.fill.compositeOver(c.surface)
+            val pairs = mapOf(
+                "accent" to (c.accent to c.accentSoft), "ok" to (c.ok to c.okSoft), "warn" to (c.warn to c.warnSoft), "bad" to (c.bad to c.badSoft),
+                "ink2" to (c.ink2 to c.fill), "ink3" to (c.ink3 to c.fill),
+            )
+            for ((name, pair) in pairs) {
+                val (text, soft) = pair
+                for (back in listOf(c.bg, c.surface, soft.compositeOver(c.surface))) {
+                    assertTrue("$name of $accent dark=$dark: ${"%.2f".format(contrast(text, back))}", contrast(text, back) >= 4.5)
+                }
+            }
+            for (tone in listOf(c.accent, c.ok, c.bad)) assertTrue("$accent dark=$dark", contrast(tone, filled) >= 4.5)
+            assertTrue("on $accent dark=$dark", contrast(c.onAccent, c.accent) >= 4.5)
+            assertTrue("on ok and bad dark=$dark", contrast(c.onSolid, c.ok) >= 4.5 && contrast(c.onSolid, c.bad) >= 4.5)
         }
     }
 

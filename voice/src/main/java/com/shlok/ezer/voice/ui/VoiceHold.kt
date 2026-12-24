@@ -529,7 +529,7 @@ private fun CancelHint(armed: Boolean, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        val fg = if (armed) c.onAccent else c.ink2
+        val fg = if (armed) c.onSolid else c.ink2
         Icon(EzerIcons.Up, null, Modifier.size(15.dp), tint = fg)
         Text(if (armed) S.voiceEngine.releaseCancel else S.voiceEngine.slideSendCancel, style = HintText, color = fg)
     }

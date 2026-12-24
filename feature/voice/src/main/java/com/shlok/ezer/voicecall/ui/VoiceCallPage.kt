@@ -501,7 +501,7 @@ private fun FailedCard(text: String, onRetry: () -> Unit) {
             Modifier.clip(EzerShapes.Button).background(c.bad).clickable(onClick = onRetry)
                 .padding(horizontal = EzerTheme.rowInset, vertical = 8.dp).testTag("voicecall-retry"),
         ) {
-            Text(S.voice.voicecallRetry, style = EzerType.Label, color = Color.White)
+            Text(S.voice.voicecallRetry, style = EzerType.Label, color = c.onSolid)
         }
     }
 }
@@ -547,8 +547,8 @@ private fun CallDock(
                     .padding(horizontal = 20.dp).testTag("voicecall-hangup"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(EzerIcons.HangUp, S.voice.voicecallHangup, Modifier.size(22.dp), tint = Color.White)
-                Text(clock, Modifier.padding(start = 6.dp).testTag("voicecall-clock"), style = EzerType.BodyStrong, color = Color.White)
+                Icon(EzerIcons.HangUp, S.voice.voicecallHangup, Modifier.size(22.dp), tint = c.onSolid)
+                Text(clock, Modifier.padding(start = 6.dp).testTag("voicecall-clock"), style = EzerType.BodyStrong, color = c.onSolid)
             }
             Spacer(Modifier.weight(1f))
             Spacer(Modifier.size(48.dp + EzerSpace.S8))

@@ -72,6 +72,17 @@ object EzerTheme {
         @Composable @ReadOnlyComposable get() = LocalReduceMotion.current
 }
 
+private val LocalColorsOnBlack = staticCompositionLocalOf { DarkColors }
+
+private fun colorsOf(dark: Boolean, accent: ThemeAccent, imageHue: Float?): EzerColors {
+    val base = palette(dark, accent)
+    return if (imageHue == null) base else SkinAccent.tone(imageHue, dark).let { (color, on) -> base.withAccent(color, on) }
+}
+
+/** For a part that is black in both themes: the light theme's colours are too dark to read on it. */
+@Composable
+fun OnBlack(content: @Composable () -> Unit) = CompositionLocalProvider(LocalEzerColors provides LocalColorsOnBlack.current, content = content)
+
 fun ComponentActivity.systemBarsFor(dark: Boolean) {
     val transparent = android.graphics.Color.TRANSPARENT
     val lightScrim = android.graphics.Color.argb(0xe6, 0xFF, 0xFF, 0xFF)
@@ -107,10 +118,8 @@ fun EzerTheme(
     content: @Composable () -> Unit,
 ) {
     val imageHue = skin.accentHue
-    val colors = remember(dark, accent, imageHue) {
-        val base = palette(dark, accent)
-        if (imageHue == null) base else SkinAccent.tone(imageHue, dark).let { (color, on) -> base.withAccent(color, on) }
-    }
+    val colors = remember(dark, accent, imageHue) { colorsOf(dark, accent, imageHue) }
+    val onBlack = remember(accent, imageHue) { colorsOf(dark = true, accent, imageHue) }
     val materialColors = remember(colors) { scheme(colors) }
     val layoutDirection = if (androidx.compose.ui.platform.LocalConfiguration.current.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
         LayoutDirection.Rtl
@@ -120,6 +129,7 @@ fun EzerTheme(
     CompositionLocalProvider(
         LocalLayoutDirection provides layoutDirection,
         LocalEzerColors provides colors,
+        LocalColorsOnBlack provides onBlack,
         LocalReduceMotion provides reduceMotion,
         LocalSkinSpec provides skin,
         LocalHapticFeedback provides rememberHaptics(),
@@ -159,6 +169,6 @@ private fun scheme(c: EzerColors): ColorScheme {
         surfaceContainerLowest = c.surface, surfaceContainerLow = c.surface, surfaceContainer = c.surface,
         surfaceContainerHigh = c.surface, surfaceContainerHighest = c.surface, surfaceTint = c.surface,
         outline = c.ink3, outlineVariant = c.hair,
-        error = c.bad, onError = Color.White,
+        error = c.bad, onError = c.onSolid,
     )
 }

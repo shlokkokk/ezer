@@ -1,6 +1,7 @@
 package com.shlok.ezer.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -9,6 +10,7 @@ object SkinAccent {
     
     private const val MIN_SHARE = 0.05
     private const val BUCKETS = 36
+    private const val READABLE = 4.5
 
     
     fun hue(pixels: IntArray): Float? {
@@ -45,14 +47,14 @@ object SkinAccent {
     }
 
     
+    /** The accent for [hue], as strong as it can be while it is still readable as text, also on its own soft background. */
     fun tone(hue: Float, dark: Boolean): Pair<Color, Color> {
         val base = if (dark) DarkColors else LightColors
-        val floor = contrast(base.accent, base.onAccent)
-        var l = if (dark) 0.70f else 0.60f
-        while (l >= 0.15f) {
-            val c = Color.hsl(hue, 0.7f, l)
-            if (contrast(c, Color.White) >= floor && contrast(c, base.bg) >= 3.0) return c to Color.White
-            l -= 0.01f
+        val softAlpha = base.accentSoft.alpha
+        for (step in 0..60) {
+            val c = Color.hsl(hue, 0.7f, if (dark) 0.55f + step * 0.005f else 0.60f - step * 0.0075f)
+            val soft = c.copy(alpha = softAlpha).compositeOver(base.surface)
+            if (contrast(c, soft) >= READABLE && contrast(c, base.onAccent) >= READABLE) return c to base.onAccent
         }
         return base.accent to base.onAccent
     }

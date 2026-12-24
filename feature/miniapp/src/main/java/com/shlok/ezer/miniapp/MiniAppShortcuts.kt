@@ -20,7 +20,7 @@ import com.shlok.ezer.strings.miniapp
 object MiniAppShortcuts {
     private const val TAG = "MiniAppShortcuts"
     internal const val ICON_PX = 192
-    private const val ACCENT = 0xFF0A7CFF.toInt()
+    private const val ACCENT = 0xFF0067DE.toInt()
 
     
     fun shortcutId(appId: String): String = "miniapp:$appId"

@@ -86,6 +86,10 @@ class EzerColors(
     
     val userBubble: Color
         get() = accent.copy(alpha = if (isDark) 0.24f else 0.09f).compositeOver(if (isDark) bg else surface)
+
+    /** Text and icons on a full [ok] or [bad]. Those are light in the dark palette, so white would not be readable on them. */
+    val onSolid: Color
+        get() = if (isDark) bg else Color.White
 }
 
 val LightColors = EzerColors(
@@ -98,16 +102,16 @@ val LightColors = EzerColors(
     inkSoft = Color(0xFF4A4A50),
     hair = Color(0x12000000),
     edge = Color(0x17000000),
-    accent = Color(0xFF0A7CFF),
-    accentSoft = Color(0x1A0A7CFF),
+    accent = Color(0xFF0067DE),
+    accentSoft = Color(0x1A0067DE),
     onAccent = Color(0xFFFFFFFF),
-    ok = Color(0xFF1F9D55),
-    okSoft = Color(0x1F1F9D55),
-    warn = Color(0xFFB86E00),
+    ok = Color(0xFF187A42),
+    okSoft = Color(0x1F187A42),
+    warn = Color(0xFF9A5C00),
     warnSolid = Color(0xFFFF9F0A),
     warnSoft = Color(0x1FFF9F0A),
-    bad = Color(0xFFE5483D),
-    badSoft = Color(0x1AE5483D),
+    bad = Color(0xFFCE271C),
+    badSoft = Color(0x1ACE271C),
     neutralSoft = Color(0x0B000000),
     answer = Color(0x09000000),
     greySoft = Color(0x1F767680),
@@ -128,13 +132,13 @@ val DarkColors = EzerColors(
     fill = Color(0x0FFFFFFF),
     ink = Color(0xFFF2F2F4),
     ink2 = Color(0xFFA4A5AD),
-    ink3 = Color(0xFF8F9099),
+    ink3 = Color(0xFF94959D),
     inkSoft = Color(0xFFC6C6CD),
     hair = Color(0x14FFFFFF),
     edge = Color(0x17FFFFFF),
     accent = Color(0xFF3D97FF),
     accentSoft = Color(0x293D97FF),
-    onAccent = Color(0xFFFFFFFF),
+    onAccent = Color(0xFF0E0E10),
     ok = Color(0xFF3CCF7A),
     okSoft = Color(0x243CCF7A),
     warn = Color(0xFFFFB340),
@@ -163,13 +167,16 @@ fun palette(dark: Boolean, accent: ThemeAccent): EzerColors {
     return base.withAccent(color, on)
 }
 
-fun accentTone(accent: ThemeAccent, dark: Boolean): Pair<Color, Color> = when (accent) {
-    ThemeAccent.Blue -> (if (dark) DarkColors else LightColors).let { it.accent to it.onAccent }
-    ThemeAccent.Indigo -> Color(if (dark) 0xFF7D7AFF else 0xFF5856D6) to Color.White
-    ThemeAccent.Purple -> Color(if (dark) 0xFFBF5AF2 else 0xFF9B3FD9) to Color.White
-    ThemeAccent.Pink -> Color(if (dark) 0xFFFF4F80 else 0xFFE0306A) to Color.White
-    ThemeAccent.Teal -> Color(if (dark) 0xFF1E9E97 else 0xFF0A8F8A) to Color.White
-    ThemeAccent.Graphite -> if (dark) Color(0xFFE5E5EA) to Color(0xFF1C1C1E) else Color(0xFF3A3A3C) to Color.White
+fun accentTone(accent: ThemeAccent, dark: Boolean): Pair<Color, Color> {
+    val on = (if (dark) DarkColors else LightColors).onAccent
+    return when (accent) {
+        ThemeAccent.Blue -> (if (dark) DarkColors else LightColors).let { it.accent to it.onAccent }
+        ThemeAccent.Indigo -> Color(if (dark) 0xFF8B89FF else 0xFF5856D6) to on
+        ThemeAccent.Purple -> Color(if (dark) 0xFFC771F3 else 0xFF9A3BD8) to on
+        ThemeAccent.Pink -> Color(if (dark) 0xFFFF5A88 else 0xFFCE1F58) to on
+        ThemeAccent.Teal -> Color(if (dark) 0xFF1FA79F else 0xFF087874) to on
+        ThemeAccent.Graphite -> if (dark) Color(0xFFE5E5EA) to Color(0xFF1C1C1E) else Color(0xFF3A3A3C) to Color.White
+    }
 }
 
 val LocalEzerColors = staticCompositionLocalOf { LightColors }
