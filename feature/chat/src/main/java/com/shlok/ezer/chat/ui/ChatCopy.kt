@@ -111,7 +111,7 @@ object ChatCopy {
     fun placeholder(mode: ComposerMode, hasHistory: Boolean): String = when (mode) {
         ComposerMode.Busy -> S.design.chatPlaceholderBusy
         ComposerMode.Answer -> S.chat.placeholderAnswer
-        ComposerMode.Idle -> if (hasHistory) S.chat.placeholderMore else EMPTY_PROMPT
+        ComposerMode.Idle -> if (hasHistory) S.chat.placeholderMore else S.chat.placeholderFirst
     }
 
     

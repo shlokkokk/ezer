@@ -18,10 +18,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,12 +27,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,18 +38,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.layer.GraphicsLayer
-import androidx.compose.ui.graphics.layer.drawLayer
-import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -70,7 +57,6 @@ import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
 import com.shlok.ezer.ui.theme.LocalSkinBackdrop
-import com.shlok.ezer.ui.theme.SkinBackdrop
 import com.shlok.ezer.ui.theme.rememberSkinBackdrop
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.composed
@@ -119,7 +105,7 @@ fun Modifier.cardSurface(colors: EzerColors, shape: Shape = EzerShapes.Card): Mo
     background(colors.surface, shape).border(1.dp, colors.edge, shape)
 
 fun Modifier.floatShadow(colors: EzerColors, shape: Shape): Modifier =
-    shadow(14.dp, shape, clip = false, ambientColor = colors.floatShadow.copy(alpha = 0.3f), spotColor = colors.floatShadow.copy(alpha = 0.35f))
+    shadow(6.dp, shape, clip = false, ambientColor = colors.floatShadow.copy(alpha = 0.3f), spotColor = colors.floatShadow.copy(alpha = 0.35f))
 
 /** One separate thing on the page, with a thin outline. A list of settings is a [GroupCard]. */
 @Composable
@@ -255,96 +241,24 @@ fun NoticeBanner(
     }
 }
 
+/** Blurring what lies behind needs Android 12. Only the message menu does it, to bring one message to the front. */
 val GlassBlurSupported: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
-@Stable
-class GlassBackdrop internal constructor(internal val layer: GraphicsLayer) {
-    internal var origin by mutableStateOf(Offset.Zero)
-}
-
+/** The outlined box around a text field with buttons, such as the message box. It never lets the text behind it through. */
 @Composable
-fun rememberGlassBackdrop(): GlassBackdrop? {
-    if (!GlassBlurSupported) return null
-    val layer = rememberGraphicsLayer()
-    return remember(layer) { GlassBackdrop(layer) }
-}
-
-fun Modifier.glassSource(backdrop: GlassBackdrop?): Modifier =
-    if (backdrop == null) this
-    else onGloballyPositioned { backdrop.origin = it.positionInRoot() }
-        .drawWithContent {
-            backdrop.layer.record { this@drawWithContent.drawContent() }
-            drawLayer(backdrop.layer)
-        }
-
-/** Draws what is behind a glass surface that starts at [at] in the window. */
-fun DrawScope.drawGlassBackdrop(backdrop: GlassBackdrop, at: Offset) {
-    val delta = backdrop.origin - at
-    translate(delta.x, delta.y) { drawLayer(backdrop.layer) }
-}
-
-private val GlassBlur = BlurEffect(30f, 30f, TileMode.Clamp)
-
-@Composable
-fun GlassBar(
-    modifier: Modifier = Modifier,
-    backdrop: GlassBackdrop? = null,
-    shape: Shape = EzerShapes.Composer,
-    content: @Composable RowScope.() -> Unit,
-) {
+fun FieldBar(modifier: Modifier = Modifier, shape: Shape = EzerShapes.Composer, content: @Composable RowScope.() -> Unit) {
     val c = EzerTheme.colors
-    var origin by remember { mutableStateOf(Offset.Zero) }
-    Box(
-        modifier.floatShadow(c, shape).clip(shape)
-            .then(if (backdrop != null) Modifier.onGloballyPositioned { origin = it.positionInRoot() } else Modifier),
-    ) {
-        if (backdrop != null) {
-            Box(
-                Modifier.matchParentSize()
-                    .graphicsLayer { renderEffect = GlassBlur; clip = true }
-                    .drawBehind {
-                        val d = backdrop.origin - origin
-                        translate(d.x, d.y) { drawLayer(backdrop.layer) }
-                    },
-            )
-        }
-        Row(
-            Modifier.fillMaxWidth().background(if (backdrop != null) c.glass else c.surface)
-                .border(0.5.dp, c.glassEdge, shape)
-                .heightIn(min = EzerSize.Composer).padding(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            content = content,
-        )
-    }
+    Row(
+        modifier.clip(shape).background(c.surface).border(1.dp, c.edge, shape).heightIn(min = EzerSize.Composer).padding(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        content = content,
+    )
 }
 
+/** Something small that lies over the content. The light shadow is what tells it apart, so nothing on the page has one. */
 @Composable
-fun GlassSurface(
-    modifier: Modifier = Modifier,
-    backdrop: GlassBackdrop? = null,
-    shape: Shape = EzerShapes.Pill,
-    content: @Composable BoxScope.() -> Unit,
-) {
+fun FloatingSurface(modifier: Modifier = Modifier, shape: Shape = EzerShapes.Pill, content: @Composable BoxScope.() -> Unit) {
     val c = EzerTheme.colors
-    var origin by remember { mutableStateOf(Offset.Zero) }
-    Box(
-        modifier.floatShadow(c, shape).clip(shape)
-            .then(if (backdrop != null) Modifier.onGloballyPositioned { origin = it.positionInRoot() } else Modifier),
-    ) {
-        if (backdrop != null) {
-            Box(
-                Modifier.matchParentSize().graphicsLayer { renderEffect = GlassBlur; clip = true }
-                    .drawBehind {
-                        val d = backdrop.origin - origin
-                        translate(d.x, d.y) { drawLayer(backdrop.layer) }
-                    },
-            )
-        }
-        Box(
-            Modifier.background(if (backdrop != null) c.glass else c.surface)
-                .border(0.5.dp, c.glassEdge, shape),
-            content = content,
-        )
-    }
+    Box(modifier.floatShadow(c, shape).clip(shape).background(c.surface).border(1.dp, c.edge, shape), content = content)
 }

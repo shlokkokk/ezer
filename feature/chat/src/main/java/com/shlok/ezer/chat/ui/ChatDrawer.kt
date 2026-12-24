@@ -1,13 +1,11 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.theme.EzerSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Spacer
-import com.shlok.ezer.ui.components.SquircleShape
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.background
 import com.shlok.ezer.chat.DeleteBatch
 import com.shlok.ezer.chat.Project
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,7 +27,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
@@ -41,19 +38,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeSource
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shlok.ezer.chat.ConversationSearch
 import com.shlok.ezer.settings.Prerequisites
 import androidx.compose.ui.geometry.Rect
-import com.shlok.ezer.ui.components.EzerLogo
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
@@ -142,7 +134,6 @@ fun ChatDrawer(
     var searchFocused by remember { mutableStateOf(false) }
     val searchMode = canSearch && !selecting && !archivedView && (searchFocused || query.isNotBlank())
     val focusManager = LocalFocusManager.current
-    val haze = remember { HazeState() }
     val barShown = !selecting && !archivedView
     Column(
         modifier.fillMaxHeight().then(if (permanent) Modifier else Modifier.widthIn(max = DrawerWidth)).fillMaxWidth()
@@ -151,20 +142,17 @@ fun ChatDrawer(
             .testTag("drawer"),
     ) {
         Row(
-            Modifier.fillMaxWidth().height(68.dp).padding(start = DrawerEdge, end = DrawerRowOuter),
+            Modifier.fillMaxWidth().heightIn(min = EzerSize.TopBar).padding(start = DrawerEdge, end = DrawerRowOuter),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            EzerLogo(28.dp, shape = SquircleShape)
-            Spacer(Modifier.width(10.dp))
             Text("Ezer", style = EzerType.Title.copy(fontSize = 20.sp, fontWeight = WordmarkWeight), color = c.ink)
             Spacer(Modifier.weight(1f))
             if (selecting) HeaderAction(S.design.cancel, "drawer-select-cancel", c.ink2, onExitSelect)
             else {
                 onUpdate?.let { UpdateButton(it); Spacer(Modifier.width(10.dp)) }
-                NewChatButton(haze, onClick = onNew)
+                NewChatButton(onClick = onNew)
             }
         }
-        Spacer(Modifier.height(10.dp))
         val entries = listOf(
             DrawerEntry("connect", EzerIcons.Link, S.design.mcpTitle, "drawer-connect-ai", onConnectAi),
             DrawerEntry("channels", EzerIcons.Chats, S.design.messagingChannelsTitle, "drawer-channels", onChannels),
@@ -209,7 +197,7 @@ fun ChatDrawer(
                     }
                 }
                 LazyColumn(
-                    Modifier.fillMaxSize().hazeSource(haze), state = list,
+                    Modifier.fillMaxSize(), state = list,
                     contentPadding = PaddingValues(bottom = if (barShown) 84.dp else 12.dp),
                 ) {
                     if (searchActive) {
@@ -318,14 +306,8 @@ fun ChatDrawer(
             }
         }
         if (barShown) {
-            if (!searchMode) {
-                Box(
-                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(72.dp)
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, c.bg.copy(alpha = 0.75f)))),
-                )
-            }
             DrawerBottomBar(
-                haze, searching = searchMode, canSearch = canSearch,
+                searching = searchMode, canSearch = canSearch,
                 query = query, onQueryChange = onQueryChange,
                 onFocusChange = { searchFocused = it },
                 onCancel = {

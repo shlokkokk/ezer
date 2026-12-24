@@ -1,5 +1,6 @@
 package com.shlok.ezer.chat.ui
 
+import com.shlok.ezer.ui.theme.LocalPageMargin
 import com.shlok.ezer.core.agent.QuoteMessage
 import com.shlok.ezer.core.agent.AttachedPage
 import androidx.compose.animation.core.animateFloatAsState
@@ -310,9 +311,10 @@ internal fun AnswerArea(key: String, answer: String, modifier: Modifier, content
 
 internal val ReplyGap = 8.dp
 
+/** Answers are text on the page, on the same edge as everything else. Only over a picture do they need a background. */
 @Composable
 internal fun Modifier.answerSurface(): Modifier =
-    background(EzerTheme.colors.answer, EzerShapes.AnswerBubble)
+    if (LocalPageMargin.current != null) this else background(EzerTheme.colors.answer, EzerShapes.AnswerBubble)
         .padding(horizontal = 13.dp, vertical = 10.dp)
 
 internal val TurnGap = 12.dp

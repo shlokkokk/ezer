@@ -156,7 +156,7 @@ internal fun PageColumn(modifier: Modifier = Modifier, content: @Composable Colu
 
 /** Side padding that keeps list items as wide as a [PageColumn]. */
 @Composable
-internal fun pageSides(available: Dp): Dp {
+fun pageSides(available: Dp): Dp {
     val dims = EzerTheme.dims
     return maxOf(dims.margin, (available - dims.contentMax) / 2)
 }

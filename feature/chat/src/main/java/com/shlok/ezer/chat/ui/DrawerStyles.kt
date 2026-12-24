@@ -11,7 +11,6 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -33,22 +32,22 @@ internal class DrawerCardShape(private val progress: Float) : Shape {
 }
 internal val NavShape = EzerShapes.Chip
 
-internal val DrawerEdge = 24.dp
+internal val DrawerEdge = 20.dp
 internal val DrawerTextLine = 60.dp
 
-internal val DrawerIconColumn = 20.dp
+internal val DrawerIconColumn = 24.dp
 internal val DrawerIconGap = DrawerTextLine - DrawerEdge - DrawerIconColumn
-internal val DrawerRowOuter = 12.dp
+internal val DrawerRowOuter = 8.dp
 internal val DrawerRowInner = DrawerEdge - DrawerRowOuter
-internal val DrawerRowHeight = 36.dp
-internal val DrawerNavRowHeight = 32.dp
+internal val DrawerRowHeight = 48.dp
+internal val DrawerNavRowHeight = 48.dp
 internal val DrawerSectionTop = 24.dp
 internal val DrawerBottomHeight = 48.dp
 
 internal val ProjectRowIndent = DrawerTextLine - DrawerEdge
 internal val ProjectContentStart = DrawerTextLine
 internal val SectionText = EzerType.Hint.copy(fontWeight = FontWeight.Medium)
-internal val ConversationTitle = EzerType.Body.copy(fontSize = 15.sp, letterSpacing = 0.1.sp)
+internal val ConversationTitle = EzerType.Body
 internal val ConversationTitleCurrent = ConversationTitle.copy(fontWeight = FontWeight.Medium)
 internal val ConversationTime = EzerType.Hint
 internal val ConversationTag = EzerType.Micro.copy(fontWeight = FontWeight.Medium)
