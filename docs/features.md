@@ -237,6 +237,8 @@ Computer AI tools can use **CLI + Skill or MCP** to hand Ezer tasks, check progr
 - **CLI + Skill** suits computer agents that support Skills and can run commands. The Skill includes its own CLI script, so you do not need a separate global CLI installation or MCP configuration. For terminal or script use alone, install just the CLI. See the [computer CLI / Skill guide](computer-install.md) for installation, updates and removal.
 - **MCP** offers a quick USB connection (ADB forwarding with token authentication) direct Wi-Fi / private-network access, which must be enabled separately on the phone, and access from outside through Tailscale (no server needed) or a self-hosted gateway; see the [computer access guide](mcp.md). Confirmations such as payments still have to be handled on the phone.
 
+**Continue on computer:** started something on the phone and want to go on at your desk? Open the chat's menu, tap **Continue on computer** and say the sentence to the AI app on your computer that is connected to Ezer. Ezer stops, the AI gets the whole chat, and when it is done it hands the chat back with a note of what it did. Writing in the chat on the phone takes it back at any time, so the two never work against each other.
+
 ### Let an AI agent on your computer install Ezer
 
 Connect the phone to your computer with a USB cable, turn on USB debugging on the phone (don't change other switches in Developer options unless the agent asks you to: some can erase the phone), and send this sentence to an AI agent on the computer that can run commands:

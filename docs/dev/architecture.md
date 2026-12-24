@@ -125,7 +125,7 @@ Repository root:
 | `calls/` | AI call capability: `PhoneCallsCapability`, `phone_call_*` tools and the call port (§19) |
 | `proactive/` | Proactive notification learning: filtering, judging, summarizing, topics and contacts (§21) |
 | `trigger/` | Scheduled and condition triggers (§10) |
-| `remote/`, `mcp/` | `remote/`: the local service, gate, relay client, task service and HTTP interface for computer connections, plus protocol-independent phone tools (`PhoneTools`); `mcp/`: only the MCP JSON-RPC adaptation (`McpRpc`, `McpEndpoint`) and the three external tools (`McpDeskTools`, with messages handed to the chat's front desk through `remote/ExternalDesk`), depending on `remote/` and never the reverse |
+| `remote/`, `mcp/` | `remote/`: the local service, gate, relay client, task service and HTTP interface for computer connections, plus protocol-independent phone tools (`PhoneTools`); `mcp/`: only the MCP JSON-RPC adaptation (`McpRpc`, `McpEndpoint`) and the four external tools (`McpDeskTools`, with messages handed to the chat's front desk through `remote/ExternalDesk`), depending on `remote/` and never the reverse |
 | `search/`, `net/` | Web search providers; HTTP, proxies, local addresses and rate limiting |
 | `export/` | Chat export: Markdown and JSON backends, redaction and zip packaging with attachments (`ExportPackage`); warning copy and time formats in documents are in `ExportLabels`, shared by backends |
 | `prompt/` | Prompt loading and persona |

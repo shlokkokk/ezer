@@ -64,6 +64,7 @@ class ExternalDeskEntry(
     
     private val holds = ClientHolds(File(context.filesDir, "external-desk/holds.json"))
     private val writes = DeskWriteFailures()
+    private val takeover = Takeover(handovers, work, pending::replying)
 
     companion object {
         private const val TAG = "EzerExternalDesk"
@@ -223,21 +224,11 @@ class ExternalDeskEntry(
             handovers.forget(id)
             throw ExternalDesk.Refused(S.calls.externalConversationGone)
         }
-        // Held before Ezer is stopped, so nothing that waits in line can start in between.
-        val before = handovers.state.value.held[id]
-        handovers.take(id, caller.key, caller.label, System.currentTimeMillis())
-        val stopped = withTimeoutOrNull(waitMs.coerceAtLeast(MIN_STOP_MS)) {
-            work.stop(id)
-            while (pending.replying(id) || work.busy(id)) {
-                kotlinx.coroutines.delay(DESK_RECHECK_MS)
-                work.stop(id)
-            }
-        } != null
-        if (!stopped) {
-            if (before?.key != caller.key) handovers.giveBack(id, caller.key)
-            throw ExternalDesk.Refused(S.calls.externalStillStopping)
+        when (takeover.take(id, caller, waitMs.coerceAtLeast(MIN_STOP_MS))) {
+            Takeover.Result.StillBusy -> throw ExternalDesk.Refused(S.calls.externalStillStopping)
+            Takeover.Result.TakenBack -> throw ExternalDesk.Refused(S.calls.externalTakenBack)
+            Takeover.Result.Yours -> Unit
         }
-        if (!handovers.held(id)) throw ExternalDesk.Refused(S.calls.externalTakenBack)
         latest.remember(caller.key, id)
         val now = withContext(Dispatchers.IO) { snapshot(id) }
         val all = DeskFeed.since(now.rows, now.views, null)
@@ -404,12 +395,6 @@ class ExternalDeskEntry(
             return true
         }
     }
-}
-
-/** What Ezer is doing in one chat, in the chat itself and in the tasks it started. */
-interface ChatWork {
-    fun busy(conversation: String): Boolean
-    fun stop(conversation: String)
 }
 
 private class LatestConversations(private val file: File) {
