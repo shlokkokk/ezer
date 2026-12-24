@@ -86,6 +86,7 @@ receiver	com.shlok.ezer.calls.CallNotificationAction	exported=false
 receiver	com.shlok.ezer.calls.OwnerReplyReceiver	exported=false
 receiver	com.shlok.ezer.setup.BootRestoreReceiver	exported=true filters=[a=android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,android.intent.action.BOOT_COMPLETED,android.intent.action.MY_PACKAGE_REPLACED,android.intent.action.TIMEZONE_CHANGED,android.intent.action.TIME_SET]
 receiver	com.shlok.ezer.setup.PairingCodeReceiver	exported=false
+receiver	com.shlok.ezer.task.LatePeopleReceiver	exported=false
 receiver	com.shlok.ezer.task.TriggerAlarmReceiver	exported=false
 receiver	com.shlok.ezer.teach.TeachReceiver	exported=false
 service	com.google.android.datatransport.runtime.backends.TransportBackendDiscovery	exported=false meta=[backend:com.google.android.datatransport.cct.CctBackendFactory=cct]
