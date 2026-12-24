@@ -21,8 +21,9 @@ object WallpaperAccent {
     val available: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     /** Android changes the colour with the wallpaper, so it is read again with each page. */
-    fun read(context: Context) {
+    fun read(context: Context): Color? {
         if (available) use(runCatching { Color(context.getColor(android.R.color.system_accent1_500)) }.getOrNull())
+        return seed
     }
 
     @VisibleForTesting fun use(color: Color?) { if (seed != color) seed = color }
