@@ -100,11 +100,6 @@ class VoicePacksScreenTest {
             deleted += entry.id
             statuses[entry.id] = VoicePackStatus.NotInstalled
         }
-        override val mirrorEnabled = MutableStateFlow(false)
-        override fun setMirrorEnabled(on: Boolean): Boolean {
-            mirrorEnabled.value = on
-            return true
-        }
     }
 
     private fun showSection(ops: FakeOps) = compose.setContent {
@@ -157,21 +152,13 @@ class VoicePacksScreenTest {
     }
 
     
-    @Test fun failedDownloadPointsToTheMirrorSwitchUntilItIsOn() {
+    @Test fun failedDownloadOffersRetry() {
         val ops = FakeOps(listOf(pack))
         showSection(ops)
-        compose.onNodeWithText("Download via mirrors").assertExists()
         ops.flow.value = DownloadProgress(DownloadPhase.Failed, 0, 100)
         waitTag("voice-pack-failed-test-pack")
-        compose.onNodeWithTag("voice-pack-failed-test-pack").assertTextContains("Turn on the mirror below", substring = true)
+        compose.onNodeWithTag("voice-pack-failed-test-pack").assertTextContains("Download failed. Try again", substring = true)
         compose.onNodeWithTag("voice-pack-download-test-pack").assertTextEquals("Retry")
-
-        compose.onNodeWithTag("voice-pack-mirror-switch").performClick()
-        assertEquals(true, ops.mirrorEnabled.value)
-        compose.waitUntil(5_000) {
-            compose.onAllNodesWithText("Download failed. Try again", substring = true).fetchSemanticsNodes().isNotEmpty()
-        }
-        compose.onNodeWithTag("voice-pack-download-test-pack").assertExists()
     }
 
     @Test fun meteredNetworkAsksBeforeDownloading() {

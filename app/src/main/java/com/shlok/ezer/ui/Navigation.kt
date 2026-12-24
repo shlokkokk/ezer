@@ -90,9 +90,6 @@ sealed interface AppRoute {
     data object License : AppRoute { override val name get() = "License" }
 
     @Serializable
-    data object UpdateMirrors : AppRoute { override val name get() = "UpdateMirrors" }
-
-    @Serializable
     data object Teach : AppRoute { override val name get() = "Teach" }
 
     /** Opens on the record of [historyCallId], if there is one. */
@@ -252,7 +249,7 @@ internal object AppRouteCodec {
         AppRoute.Chat, AppRoute.Settings(), AppRoute.Memory, AppRoute.Skills, AppRoute.Plans, AppRoute.Browser,
         AppRoute.Files(), AppRoute.PhoneSetup(), AppRoute.Models, AppRoute.Usage, AppRoute.SpeechModel,
         AppRoute.VoiceModel, AppRoute.ImageModel, AppRoute.Welcome, AppRoute.ModelSetup, AppRoute.About,
-        AppRoute.License, AppRoute.UpdateMirrors, AppRoute.Teach, AppRoute.Calls(), AppRoute.Persona,
+        AppRoute.License, AppRoute.Teach, AppRoute.Calls(), AppRoute.Persona,
         AppRoute.VoiceCatalog, AppRoute.RealtimeVoice, AppRoute.VoiceServices, AppRoute.CallMode,
         AppRoute.CallThink, AppRoute.VoiceCall, AppRoute.VideoModel, AppRoute.VoicePacks, AppRoute.MiniApps,
     ).associateBy { it.name }

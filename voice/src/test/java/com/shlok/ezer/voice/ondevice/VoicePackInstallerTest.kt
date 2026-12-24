@@ -1,8 +1,6 @@
 package com.shlok.ezer.voice.ondevice
 
 import com.shlok.ezer.download.DownloadPhase
-import com.shlok.ezer.download.MirrorSettings
-import com.shlok.ezer.download.UpdateMirror
 import com.shlok.ezer.download.VerifiedDownload
 import com.shlok.ezer.voice.model.VoiceCatalogBackend
 import com.shlok.ezer.voice.model.VoiceCatalogStore
@@ -50,7 +48,6 @@ class VoicePackInstallerTest {
     private val catalogBackend = MemoryBackend()
     private val voiceCatalog = VoiceCatalogStore(catalogBackend)
     private var metered = false
-    private var mirrors = MirrorSettings.OFF
     private var abi = true
 
     private val modelData = "MODELDATA!".toByteArray() // 10
@@ -140,7 +137,6 @@ class VoicePackInstallerTest {
         catalog = catalog(e),
         store = store,
         download = VerifiedDownload(http, scope),
-        mirrors = { mirrors },
         metered = { metered },
         voiceCatalog = voiceCatalog,
         engines = engines,
@@ -165,28 +161,11 @@ class VoicePackInstallerTest {
         }
     }
 
-    @Test fun sourcesOrderMirrorsReleaseUpstream() = runTest {
+    @Test fun releaseComesBeforeThePublisher() = runTest {
         val e = entry()
-        mirrors = MirrorSettings(true, listOf(
-            UpdateMirror("1", "One", "https://m1.example.com/"),
-            UpdateMirror("2", "Two", "https://m2.example.com/"),
-        ))
         val i = installer(this)
-        val rel = release + "pk--model.onnx"
-        assertEquals(
-            listOf("https://m1.example.com/$rel", "https://m2.example.com/$rel", rel, e.upstream + "model.onnx"),
-            i.sources(e, e.files[0]),
-        )
+        assertEquals(listOf(release + "pk--model.onnx", e.upstream + "model.onnx"), i.sources(e, e.files[0]))
         assertEquals("https://raw.githubusercontent.com/o/r/$commitB/LICENSE", i.sources(e, e.files[2]).last())
-        mirrors = mirrors.copy(enabled = false)
-        assertEquals(listOf(rel, e.upstream + "model.onnx"), i.sources(e, e.files[0]))
-    }
-
-    @Test fun untrustedMirrorIsDropped() = runTest {
-        val e = entry()
-        mirrors = MirrorSettings(true, listOf(UpdateMirror("1", "Plain", "http://plain.example.com/")))
-        val rel = release + "pk--model.onnx"
-        assertEquals(listOf(rel, e.upstream + "model.onnx"), installer(this).sources(e, e.files[0]))
     }
 
     @Test fun preflightUnsupportedDeviceFirst() = runTest {

@@ -70,8 +70,6 @@ diagnostics_copy:
   text: "Copy diagnostics"
 diagnostics_copied:
   text: "Copied"
-about_mirrors_save_failed:
-  text: "Couldn’t save. Please try again."
 backup_title:
   text: "Backup & data"
 share:

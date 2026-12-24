@@ -21,8 +21,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import com.shlok.ezer.download.UpdateMirror
-import com.shlok.ezer.download.MirrorSettings
 
 class UpdateCheckerTest {
     @get:Rule val tmp = TemporaryFolder()
@@ -46,11 +44,10 @@ class UpdateCheckerTest {
     @After
     fun stop() = server.shutdown()
 
-    private fun checker(current: String = "0.1.0", mirrors: MirrorSettings = MirrorSettings.OFF, abis: List<String> = emptyList()) = UpdateChecker(
+    private fun checker(current: String = "0.1.0", abis: List<String> = emptyList()) = UpdateChecker(
         tmp.root.resolve("update.json"), current,
         releaseApi = server.url("/api").toString(),
         releasesUrl = server.url("/releases").toString(),
-        mirrorSettings = { mirrors },
         now = { clock },
         deviceAbis = abis,
     )
@@ -86,145 +83,17 @@ class UpdateCheckerTest {
 
     
     @Test
-    fun gitHubRateLimitIsAFailure() = runTest {
+    fun rateLimitOnApiAndPageIsAFailure() = runTest {
         github = MockResponse().setResponseCode(403).setBody("""{"message":"API rate limit exceeded"}""")
         val c = checker()
         c.check(manual = true)
-        assertEquals(listOf("/api"), hits)
+        assertEquals(listOf("/api", "/releases/latest"), hits)
         assertEquals(CheckStatus.Failed, c.state.value.status)
         assertNull(c.state.value.update)
     }
 
     
-    @Test
-    fun enabledMirrorIsQueriedInParallelAndCanWin() = runTest {
-        val mirror = UpdateMirror("m", "Mirror", server.url("/mirror/").toString())
-        server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse {
-                hits += request.path.orEmpty()
-                return if (request.path.orEmpty().contains("/mirror/")) release("v0.2.0")
-                else MockResponse().setResponseCode(500)
-            }
-        }
-        val c = checker(mirrors = MirrorSettings(enabled = true, mirrors = listOf(mirror)))
-        c.check(manual = true)
-        assertEquals(CheckStatus.Done, c.state.value.status)
-        assertEquals("0.2.0", c.state.value.update?.version)
-        assertTrue(hits.any { it.contains("/mirror/") })
-    }
-
-    @Test
-    fun slowerGitHubReleaseBeatsOlderMirror() = runTest {
-        val mirror = UpdateMirror("m", "Mirror", server.url("/mirror/").toString())
-        server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse =
-                if (request.path.orEmpty().contains("/mirror/")) release("v0.2.0")
-                else release("v0.3.0").setBodyDelay(300, java.util.concurrent.TimeUnit.MILLISECONDS)
-        }
-        val c = checker(mirrors = MirrorSettings(enabled = true, mirrors = listOf(mirror)))
-        c.check(manual = true)
-        assertEquals("0.3.0", c.state.value.update?.version)
-    }
-
     
-    @Test
-    fun officialNotesReplaceMirrorNotesForSameVersion() = runTest {
-        val mirror = UpdateMirror("m", "Mirror", server.url("/mirror/").toString())
-        server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse =
-                if (request.path.orEmpty().contains("/mirror/")) release("v0.2.0", "mirror notes")
-                else release("v0.2.0", "official notes").setBodyDelay(300, java.util.concurrent.TimeUnit.MILLISECONDS)
-        }
-        val c = checker(mirrors = MirrorSettings(enabled = true, mirrors = listOf(mirror)))
-        c.check(manual = true)
-        assertEquals("0.2.0", c.state.value.latest?.version)
-        assertEquals("official notes", c.state.value.latest?.notes)
-    }
-
-    @Test
-    fun fastResultIsShownAndPersistedBeforeSlowerNewerResult() = runTest {
-        val mirror = UpdateMirror("m", "Mirror", server.url("/mirror/").toString())
-        val releaseSlow = java.util.concurrent.CountDownLatch(1)
-        server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse =
-                if (request.path.orEmpty().contains("/mirror/")) release("v0.2.0")
-                else {
-                    check(releaseSlow.await(5, java.util.concurrent.TimeUnit.SECONDS))
-                    release("v0.3.0")
-                }
-        }
-        val c = checker(mirrors = MirrorSettings(enabled = true, mirrors = listOf(mirror)))
-        val checking = async(Dispatchers.Default) { c.check(manual = true) }
-        try {
-            withContext(Dispatchers.Default) { withTimeout(3_000) { while (c.state.value.manualRounds == 0) delay(10) } }
-            assertEquals(CheckStatus.Done, c.state.value.status)
-            assertEquals("0.2.0", c.state.value.update?.version)
-            withContext(Dispatchers.Default) {
-                withTimeout(3_000) { while (!tmp.root.resolve("update.json").exists()) delay(10) }
-            }
-            val reopened = checker()
-            reopened.load()
-            assertEquals("0.2.0", reopened.state.value.update?.version)
-        } finally {
-            releaseSlow.countDown()
-        }
-        checking.await()
-        assertEquals("0.3.0", c.state.value.update?.version)
-        assertEquals(1, c.state.value.manualRounds)
-        val reopened = checker()
-        reopened.load()
-        assertEquals("0.3.0", reopened.state.value.update?.version)
-    }
-
-    @Test
-    fun slowerOlderSourceCannotReplaceFastNewerRelease() = runTest {
-        val mirror = UpdateMirror("m", "Mirror", server.url("/mirror/").toString())
-        server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse =
-                if (request.path.orEmpty().contains("/mirror/"))
-                    release("v0.2.0").setBodyDelay(300, java.util.concurrent.TimeUnit.MILLISECONDS)
-                else release("v0.3.0")
-        }
-        val c = checker(mirrors = MirrorSettings(enabled = true, mirrors = listOf(mirror)))
-        c.check(manual = true)
-        assertEquals("0.3.0", c.state.value.latest?.version)
-        assertEquals(1, c.state.value.manualRounds)
-        val reopened = checker()
-        reopened.load()
-        assertEquals("0.3.0", reopened.state.value.latest?.version)
-    }
-
-    @Test
-    fun upToDateFastResultWaitsForOtherSources() = runTest {
-        val mirror = UpdateMirror("m", "Mirror", server.url("/mirror/").toString())
-        val slowStarted = java.util.concurrent.CountDownLatch(1)
-        val releaseSlow = java.util.concurrent.CountDownLatch(1)
-        server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse =
-                if (request.path.orEmpty().contains("/mirror/")) release("v0.1.0")
-                else {
-                    slowStarted.countDown()
-                    check(releaseSlow.await(5, java.util.concurrent.TimeUnit.SECONDS))
-                    release("v0.2.0")
-                }
-        }
-        val c = checker(mirrors = MirrorSettings(enabled = true, mirrors = listOf(mirror)))
-        val checking = async(Dispatchers.Default) { c.check(manual = true) }
-        try {
-            withContext(Dispatchers.Default) {
-                check(slowStarted.await(3, java.util.concurrent.TimeUnit.SECONDS))
-                withTimeout(3_000) { while (c.state.value.latest == null) delay(10) }
-            }
-            assertEquals(CheckStatus.Checking, c.state.value.status)
-            assertEquals(0, c.state.value.manualRounds)
-        } finally {
-            releaseSlow.countDown()
-        }
-        checking.await()
-        assertEquals("0.2.0", c.state.value.update?.version)
-        assertEquals(1, c.state.value.manualRounds)
-    }
-
     @Test
     fun sameVersionPreservesNotesAndOnlyReusesIntegrityForSameApk() = runTest {
         fun metadata(url: String, notes: String, integrity: String) = MockResponse().setBody(
@@ -266,8 +135,7 @@ class UpdateCheckerTest {
     }
 
     @Test
-    fun fallbackUniversalAndOfficialArchitectureMergeInBothOrders() = runTest {
-        val mirror = UpdateMirror("m", "Mirror", server.url("/mirror/").toString())
+    fun releasePageGuessAndApiAnswerMergeInBothOrders() = runTest {
         var officialAvailable = false
         var fallbackAvailable = true
         val architectureUrl = "https://example.com/Ezer-v0.2.0-arm64.apk"
@@ -275,20 +143,18 @@ class UpdateCheckerTest {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 val path = request.path.orEmpty()
                 return when {
-                    path.contains("/mirror/") && path.endsWith("/api") -> MockResponse().setResponseCode(403)
-                    path.contains("/mirror/") && path.endsWith("/releases/latest") && fallbackAvailable ->
-                        MockResponse().setResponseCode(302).setHeader("Location", "/releases/tag/v0.2.0")
-                    path.contains("/mirror/") && path.endsWith("/releases/expanded_assets/v0.2.0") ->
-                        MockResponse().setBody("")
                     path == "/api" && officialAvailable -> MockResponse().setBody(
                         """{"tag_name":"v0.2.0","body":"notes","assets":[{"name":"Ezer-v0.2.0-arm64.apk","browser_download_url":"$architectureUrl","size":123,"digest":"sha256:abc"}]}"""
                     )
+                    path == "/api" -> MockResponse().setResponseCode(403)
+                    path.endsWith("/releases/latest") && fallbackAvailable ->
+                        MockResponse().setResponseCode(302).setHeader("Location", "/releases/tag/v0.2.0")
+                    path.endsWith("/releases/expanded_assets/v0.2.0") -> MockResponse().setBody("")
                     else -> MockResponse().setResponseCode(500)
                 }
             }
         }
-        val settings = MirrorSettings(enabled = true, mirrors = listOf(mirror))
-        val c = checker(mirrors = settings, abis = listOf("arm64-v8a"))
+        val c = checker(abis = listOf("arm64-v8a"))
         c.check(manual = true)
         assertTrue(c.state.value.latest!!.apkUrl!!.endsWith("/Ezer-v0.2.0.apk"))
 
@@ -312,7 +178,6 @@ class UpdateCheckerTest {
 
     @Test
     fun publishedIncompatibleAssetsReplaceTheCachedGuessedUrl() = runTest {
-        val mirror = UpdateMirror("m", "Mirror", server.url("/mirror/").toString())
         var assetsAvailable = false
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
@@ -328,12 +193,11 @@ class UpdateCheckerTest {
                 }
             }
         }
-        val settings = MirrorSettings(enabled = true, mirrors = listOf(mirror))
-        checker(mirrors = settings).apply {
+        checker().apply {
             check(manual = true)
             assertNotNull(state.value.update?.apkUrl)
         }
-        val restarted = checker(mirrors = settings)
+        val restarted = checker()
         assetsAvailable = true
         restarted.check(manual = true)
         assertNotNull(restarted.state.value.update)
@@ -384,123 +248,6 @@ class UpdateCheckerTest {
     }
 
     @Test
-    fun officialCorrectsHigherMirrorInEitherArrivalOrder() = runTest {
-        val mirror = UpdateMirror("m", "Mirror", server.url("/mirror/").toString())
-        val settings = MirrorSettings(enabled = true, mirrors = listOf(mirror))
-        for (slowOfficial in listOf(true, false)) {
-            server.dispatcher = object : Dispatcher() {
-                override fun dispatch(request: RecordedRequest): MockResponse {
-                    val isMirror = request.path.orEmpty().contains("/mirror/")
-                    val response = release(if (isMirror) "v9.0.0" else "v0.2.0")
-                    return if (isMirror != slowOfficial) response.setBodyDelay(250, java.util.concurrent.TimeUnit.MILLISECONDS) else response
-                }
-            }
-            val c = checker(mirrors = settings)
-            c.check(manual = true)
-            assertEquals("0.2.0", c.state.value.latest?.version)
-            val reopened = checker()
-            reopened.load()
-            assertEquals("0.2.0", reopened.state.value.latest?.version)
-        }
-    }
-
-    @Test
-    fun officialDigestWinsAndSurvivesMirrorAndRestart() = runTest {
-        val mirror = UpdateMirror("m", "Mirror", server.url("/mirror/").toString())
-        val settings = MirrorSettings(enabled = true, mirrors = listOf(mirror))
-        fun metadata(digest: String) = MockResponse().setBody(
-            """{"tag_name":"v0.2.0","assets":[{"name":"Ezer.apk","browser_download_url":"https://example.com/Ezer.apk","size":123,"digest":"sha256:$digest"}]}"""
-        )
-        var officialAvailable = true
-        var slowOfficial = true
-        server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse {
-                val isMirror = request.path.orEmpty().contains("/mirror/")
-                if (!isMirror && !officialAvailable) return MockResponse().setResponseCode(500)
-                val response = metadata(if (isMirror) "mirror" else "official")
-                return if (isMirror != slowOfficial) response.setBodyDelay(250, java.util.concurrent.TimeUnit.MILLISECONDS) else response
-            }
-        }
-        for (slow in listOf(true, false)) {
-            slowOfficial = slow
-            val c = checker(mirrors = settings)
-            c.check(manual = true)
-            assertEquals("sha256:official", c.state.value.latest?.apkDigest)
-        }
-        officialAvailable = false
-        val restarted = checker(mirrors = settings)
-        restarted.check(manual = true)
-        assertEquals("sha256:official", restarted.state.value.latest?.apkDigest)
-        val reopened = checker()
-        reopened.load()
-        assertEquals("sha256:official", reopened.state.value.latest?.apkDigest)
-    }
-
-    @Test
-    fun officialCorrectsPersistedMirrorAfterRestart() = runTest {
-        val mirror = UpdateMirror("m", "Mirror", server.url("/mirror/").toString())
-        var officialAvailable = false
-        server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse = when {
-                request.path.orEmpty().contains("/mirror/") -> release("v9.0.0")
-                officialAvailable -> release("v0.1.0")
-                else -> MockResponse().setResponseCode(500)
-            }
-        }
-        val settings = MirrorSettings(enabled = true, mirrors = listOf(mirror))
-        checker(mirrors = settings).check(manual = true)
-        val restarted = checker(mirrors = settings)
-        restarted.load()
-        assertEquals("9.0.0", restarted.state.value.update?.version)
-        officialAvailable = true
-        restarted.check(manual = true)
-        assertEquals("0.1.0", restarted.state.value.latest?.version)
-        assertNull(restarted.state.value.update)
-        val reopened = checker()
-        reopened.load()
-        assertEquals("0.1.0", reopened.state.value.latest?.version)
-    }
-
-    @Test
-    fun failedOfficialAndOlderMirrorKeepPersistedUpdate() = runTest {
-        github = release("v0.3.0")
-        checker().check(manual = true)
-        val mirror = UpdateMirror("m", "Mirror", server.url("/mirror/").toString())
-        server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse =
-                if (request.path.orEmpty().contains("/mirror/")) release("v0.2.0")
-                else MockResponse().setResponseCode(500)
-        }
-        val c = checker(mirrors = MirrorSettings(enabled = true, mirrors = listOf(mirror)))
-        c.check(manual = true)
-        assertEquals("0.3.0", c.state.value.update?.version)
-        val reopened = checker()
-        reopened.load()
-        assertEquals("0.3.0", reopened.state.value.update?.version)
-    }
-
-    @Test
-    fun officialWithoutDigestDoesNotInheritMirrorDigest() = runTest {
-        val mirror = UpdateMirror("m", "Mirror", server.url("/mirror/").toString())
-        server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse {
-                val isMirror = request.path.orEmpty().contains("/mirror/")
-                val digest = if (isMirror) ",\"digest\":\"sha256:mirror\"" else ""
-                val response = MockResponse().setBody(
-                    """{"tag_name":"v0.2.0","assets":[{"name":"Ezer.apk","browser_download_url":"https://example.com/Ezer.apk"$digest}]}"""
-                )
-                return if (!isMirror) response.setBodyDelay(250, java.util.concurrent.TimeUnit.MILLISECONDS) else response
-            }
-        }
-        val c = checker(mirrors = MirrorSettings(enabled = true, mirrors = listOf(mirror)))
-        c.check(manual = true)
-        assertNull(c.state.value.latest?.apkDigest)
-        val reopened = checker()
-        reopened.load()
-        assertNull(reopened.state.value.latest?.apkDigest)
-    }
-
-    @Test
     fun legacyRecordHasUnknownAuthorityUntilOfficialRefresh() = runTest {
         val url = "https://example.com/Ezer.apk"
         github = MockResponse().setBody(
@@ -520,43 +267,50 @@ class UpdateCheckerTest {
         assertNull(migrated.state.value.latest?.apkDigest)
         migrated.check(manual = true)
         assertNull(migrated.state.value.latest?.apkDigest)
-
-        val mirror = UpdateMirror("m", "Mirror", server.url("/mirror/").toString())
-        server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse =
-                if (request.path.orEmpty().contains("/mirror/")) MockResponse().setBody(
-                    """{"tag_name":"v0.2.0","assets":[{"name":"Ezer.apk","browser_download_url":"$url","digest":"sha256:mirror"}]}"""
-                ) else MockResponse().setResponseCode(500)
-        }
-        val restarted = checker(mirrors = MirrorSettings(enabled = true, mirrors = listOf(mirror)))
-        restarted.check(manual = true)
-        assertNull(restarted.state.value.latest?.apkDigest)
     }
 
     @Test
-    fun sameVersionPrefersGitHubMetadata() = runTest {
-        val mirror = UpdateMirror("m", "Mirror", server.url("/mirror/").toString())
-        server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse =
-                if (request.path.orEmpty().contains("/mirror/"))
-                    MockResponse().setBody("""{"tag_name":"v0.2.0","name":"Mirror","assets":[]}""")
-                else release("v0.2.0").setBodyDelay(200, java.util.concurrent.TimeUnit.MILLISECONDS)
-        }
-        val c = checker(mirrors = MirrorSettings(enabled = true, mirrors = listOf(mirror)))
+    fun aRecordFromADownloadMirrorIsForgotten() = runTest {
+        github = release("v9.0.0")
+        checker().check(manual = true)
+        val file = tmp.root.resolve("update.json")
+        file.writeText(file.readText().replace("\"latestOfficial\":true", "\"latestOfficial\":false"))
+        val restarted = checker()
+        restarted.load()
+        assertNull(restarted.state.value.update)
+        assertFalse("still remembers when it last looked", file.readText().isEmpty())
+        github = release("v0.2.0")
+        restarted.check(manual = true)
+        assertEquals("0.2.0", restarted.state.value.update?.version)
+    }
+
+    @Test
+    fun aFailedCheckKeepsTheUpdateFoundBefore() = runTest {
+        github = release("v0.3.0")
+        checker().check(manual = true)
+        github = MockResponse().setResponseCode(500)
+        val c = checker()
         c.check(manual = true)
-        assertEquals("Ezer v0.2.0", c.state.value.latest?.name)
+        assertEquals(CheckStatus.Failed, c.state.value.status)
+        assertEquals("0.3.0", c.state.value.update?.version)
+    }
+
+    @Test
+    fun rateLimitedApiFallsBackToTheReleasePage() = runTest {
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse = when (request.path) {
+                "/api" -> MockResponse().setResponseCode(429)
+                "/releases/latest" -> MockResponse().setResponseCode(302).setHeader("Location", "/releases/tag/v0.2.0")
+                else -> MockResponse().setResponseCode(404)
+            }
+        }
+        val c = checker()
+        c.check(manual = true)
+        assertEquals(CheckStatus.Done, c.state.value.status)
+        assertEquals("0.2.0", c.state.value.update?.version)
     }
 
     
-    @Test
-    fun disabledMirrorsAreNotContacted() = runTest {
-        github = release("v0.2.0")
-        val mirror = UpdateMirror("m", "Mirror", server.url("/mirror/").toString())
-        val c = checker(mirrors = MirrorSettings(enabled = false, mirrors = listOf(mirror)))
-        c.check(manual = true)
-        assertEquals(listOf("/api"), hits)
-    }
-
     @Test
     fun manualFailureIsReported() = runTest {
         val c = checker()

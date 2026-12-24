@@ -2,7 +2,6 @@ package com.shlok.ezer.about
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.OkHttpClient
@@ -11,7 +10,6 @@ import okhttp3.Response
 import java.io.IOException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
-import com.shlok.ezer.platform.EzerLinks
 
 internal object UpdateProbe {
     private const val MAX_METADATA_BYTES = 2L * 1024 * 1024
@@ -23,11 +21,11 @@ internal object UpdateProbe {
     private val APK = Regex("""releases/download/[^"'\s<>]+?/([^"'/\s<>]+\.apk)""", RegexOption.IGNORE_CASE)
 
     private val DIGEST = Regex("""sha256:[0-9a-fA-F]{64}""")
+    private val BUSY = setOf(403, 429)
     private val ROW = Regex("<li\\b", RegexOption.IGNORE_CASE)
 
     suspend fun fetch(
         client: OkHttpClient,
-        source: String,
         apiUrl: String,
         releasesUrl: String,
         deviceAbis: List<String>,
@@ -35,7 +33,7 @@ internal object UpdateProbe {
     ): ReleaseInfo? {
         var apiFailure: Throwable? = null
         val api = try {
-            get(client, source + apiUrl, userAgent, json = true)
+            get(client, apiUrl, userAgent, json = true)
         } catch (e: CancellationException) {
             throw e
         } catch (_: MetadataTooLarge) {
@@ -53,18 +51,19 @@ internal object UpdateProbe {
                 null
             }?.let { return it }
         }
-        if (source.isEmpty() && apiFailure is HttpFailure) return null
+        // GitHub limits how often its API answers; the release page has no such limit.
+        if (apiFailure is HttpFailure && apiFailure.code !in BUSY) return null
 
         val base = releasesUrl.trimEnd('/')
         val tag = try {
-            latestTag(client, source + base + "/latest", userAgent)
+            latestTag(client, base + "/latest", userAgent)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
             null
         } ?: return null
         val assetsPage = try {
-            get(client, source + base + "/expanded_assets/$tag", userAgent, json = false)
+            get(client, base + "/expanded_assets/$tag", userAgent, json = false)
         } catch (e: CancellationException) {
             throw e
         } catch (_: MetadataTooLarge) {
@@ -76,26 +75,6 @@ internal object UpdateProbe {
         return Releases.fromPage(tag, assets, deviceAbis, base)
     }
 
-    private val testClient by lazy { UpdateChecker.defaultClient() }
-
-    
-    suspend fun test(
-        prefix: String,
-        client: OkHttpClient = testClient,
-        apiUrl: String = EzerLinks.LATEST_RELEASE_API,
-        releasesUrl: String = EzerLinks.RELEASES,
-        timeoutMs: Long = 12_000L,
-    ): ReleaseInfo? = withTimeoutOrNull(timeoutMs) {
-        try {
-            fetch(client, prefix, apiUrl, releasesUrl, emptyList(), "Ezer")
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            null
-        }
-    }
-
-    
     private suspend fun latestTag(client: OkHttpClient, url: String, userAgent: String): String? {
         val noRedirect = client.newBuilder().followRedirects(false).build()
         val request = Request.Builder().url(url).header("User-Agent", userAgent).build()
