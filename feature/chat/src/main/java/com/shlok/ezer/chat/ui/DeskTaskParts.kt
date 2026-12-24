@@ -40,7 +40,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shlok.ezer.core.frontdesk.DeskStep
 import com.shlok.ezer.core.frontdesk.DeskTaskPhase
 import com.shlok.ezer.core.frontdesk.DeskTaskView
@@ -110,7 +109,7 @@ internal fun rememberNow(ticking: Boolean): Long {
     return now
 }
 
-internal val TrayText = EzerType.Caption.copy(fontSize = 13.sp, lineHeight = 18.sp)
+internal val TrayText = EzerType.Caption
 
 @Composable
 internal fun currentStep(view: DeskTaskView): String =
@@ -139,7 +138,7 @@ internal fun DeskStepRow(step: DeskStep, startedAt: Long?, kind: StepKind, last:
         }
         Text(step.text, Modifier.weight(1f), style = TrayText, color = ink)
         startedAt?.let {
-            Text(ChatCopy.clock((step.atMs - it).coerceAtLeast(0L)), style = ClockText.copy(fontSize = 11.5.sp, lineHeight = 18.sp), color = c.ink3)
+            Text(ChatCopy.clock((step.atMs - it).coerceAtLeast(0L)), style = ClockText.copy(fontSize = EzerType.Micro.fontSize, lineHeight = EzerType.Caption.lineHeight), color = c.ink3)
         }
     }
 }

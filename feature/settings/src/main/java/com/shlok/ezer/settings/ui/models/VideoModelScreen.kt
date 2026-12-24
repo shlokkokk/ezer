@@ -23,7 +23,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shlok.ezer.core.model.OpenAiVideos
 import com.shlok.ezer.core.model.VideoBackend
 import com.shlok.ezer.core.model.VideoBackends
@@ -184,7 +183,7 @@ private fun VideoVendorKeyPage(vendor: Vendor, settings: VideoSettings, onDone: 
         GroupCard(Modifier.padding(top = 8.dp)) {
             androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().padding(horizontal = EzerTheme.rowInset, vertical = 12.dp)) {
                 Text(S.settings.modelsUrl, style = EzerType.Body, color = c.ink)
-                Text(url, Modifier.padding(top = 4.dp), fontSize = 13.5.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, color = c.ink2)
+                Text(url, Modifier.padding(top = 4.dp), style = EzerType.Caption, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, color = c.ink2)
             }
             InputRow("API Key", key, onChange = { key = it }, placeholder = "sk-…", secret = true, first = false, modifier = Modifier.testTag("video-vendor-key"))
         }

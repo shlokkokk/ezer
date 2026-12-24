@@ -35,7 +35,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.shlok.ezer.chat.ChatReduce
 import com.shlok.ezer.chat.Exchange
 import com.shlok.ezer.chat.ExchangeStatus
@@ -117,7 +116,7 @@ internal fun TaskCard(
             StatusDot(phase, reduceMotion)
             Column(Modifier.weight(1f)) {
                 Text(
-                    title, style = EzerType.BodyStrong.copy(fontSize = 15.sp, lineHeight = 20.sp),
+                    title, style = EzerType.Value.copy(fontWeight = FontWeight.SemiBold),
                     color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 Text(

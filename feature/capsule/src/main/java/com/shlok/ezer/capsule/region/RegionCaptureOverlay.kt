@@ -69,7 +69,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -462,8 +461,8 @@ private fun CropEditor(
                 .clickable(role = Role.Button) { onFlow(drawn.flow.discardEdit()) }
                 .semantics { contentDescription = RegionCopy.cancel }
                 .padding(12.dp),
+            style = EzerType.Body,
             color = Color.White,
-            fontSize = 16.sp,
         )
         Column(Modifier.align(Alignment.BottomCenter).padding(start = 8.dp, end = 8.dp, bottom = insetBottom + 12.dp)) {
             if (flow.tool == RegionTool.Mosaic) {
@@ -588,7 +587,7 @@ private fun RoundTool(
         ) {
             Icon(icon, null, Modifier.size(EzerSize.Icon), tint = if (filled) Color(0xFF111111) else Color.White)
         }
-        Text(label, color = Color.White, fontSize = 12.sp, maxLines = 1)
+        Text(label, style = EzerType.Hint, color = Color.White, maxLines = 1)
     }
 }
 
@@ -628,7 +627,7 @@ private fun InPlaceLabel(
                 .testTag("region-text-field")
                 .focusRequester(focus)
                 .semantics { contentDescription = RegionCopy.textHint },
-            textStyle = TextStyle(color = Color.Transparent, fontSize = 16.sp),
+            textStyle = EzerType.Body.copy(color = Color.Transparent),
             cursorBrush = SolidColor(Color.Transparent),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { onDone() }),

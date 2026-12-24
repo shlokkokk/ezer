@@ -401,7 +401,7 @@ private fun StepRow(n: String?, title: String, first: Boolean = false, value: (@
         if (!first) Box(Modifier.fillMaxWidth().padding(start = if (n != null) 48.dp else 16.dp).height(0.5.dp).background(c.hair))
         Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).padding(horizontal = EzerTheme.rowInset, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
             if (n != null) Box(Modifier.padding(end = 12.dp).size(20.dp).border(1.dp, c.ink3.copy(alpha = 0.5f), CircleShape), contentAlignment = Alignment.Center) {
-                Text(n, style = EzerType.Hint.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold), color = c.ink2)
+                Text(n, style = EzerType.Micro.copy(fontWeight = FontWeight.SemiBold), color = c.ink2)
             }
             Column(Modifier.weight(1f).padding(end = 12.dp)) {
                 Text(title, style = EzerType.Body, color = c.ink)
@@ -554,7 +554,7 @@ internal fun ColumnScope.ConnectAdd(ui: ConnectAiUi, a: ConnectActions) {
             }
             StepRow(null, S.mcp.connectStepCode, value = {
                 Text(ui.code.chunked(3).joinToString(" "), Modifier.testTag("relay-web-code"),
-                    style = EzerType.Title.copy(fontSize = 20.sp, letterSpacing = 3.sp), color = c.ink)
+                    style = EzerType.Heading.copy(letterSpacing = 3.sp), color = c.ink)
             }) { Pill(S.mcp.relayWebNewCode, a.newCode, "relay-web-code-action") }
         } else NeedRemote(a)
     }

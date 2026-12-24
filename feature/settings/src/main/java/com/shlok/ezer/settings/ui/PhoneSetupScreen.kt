@@ -57,7 +57,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -601,7 +600,7 @@ private fun Hero(art: @Composable () -> Unit, title: String, lead: String?, modi
     }
 }
 
-private val HeroTitle = EzerType.LargeTitle.copy(fontSize = 23.sp, lineHeight = 30.sp)
+private val HeroTitle = EzerType.Heading
 private val ArtShape = RoundedCornerShape(32.dp)
 
 @Composable
