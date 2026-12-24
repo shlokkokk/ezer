@@ -21,7 +21,7 @@ spec.loader.exec_module(publish)
 
 REPO = HERE.parent.parent
 PACKS = HERE / "packs.json"
-CATALOG = REPO / "app" / "src" / "main" / "assets" / "voice-models" / "catalog.json"
+CATALOG = REPO / "voice" / "src" / "main" / "assets" / "voice-models" / "catalog.json"
 APP_LANGUAGES = {"ar", "fa", "en", "ja", "ko", "es", "pt", "ru", "id", "tr", "vi", "ug", "ug-Latn"}
 
 
