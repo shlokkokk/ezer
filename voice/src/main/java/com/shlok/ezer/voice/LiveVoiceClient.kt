@@ -234,14 +234,13 @@ class LiveVoiceSession internal constructor(
     /** Call after phone audio is ready; no greeting is sent by connect(). */
     @Synchronized override fun sendGreeting(text: String): Boolean {
         if (phase != Phase.ACTIVE || text.isBlank() || text.length > 1024) return false
-        return send(OpenAiCallProtocol.greeting(text))
+        return replies.ask(OpenAiCallProtocol.greeting(text))
     }
 
-    
     @Synchronized override fun sendNotice(text: String, ended: (spoken: Boolean) -> Unit): Boolean {
         if (phase != Phase.ACTIVE || text.isBlank() || text.length > LiveVoiceProtocol.MAX_TOOL_RESULT_CHARS) return false
         val id = "ezer_notice_${UUID.randomUUID()}"
-        val sent = send(OpenAiCallProtocol.greeting(text, id))
+        val sent = replies.ask(OpenAiCallProtocol.greeting(text, id), id)
         if (sent) trackNotice(id, ended)
         return sent
     }
@@ -250,7 +249,7 @@ class LiveVoiceSession internal constructor(
     @Synchronized override fun sendCue(text: String, ended: (spoken: Boolean) -> Unit): Boolean {
         if (phase != Phase.ACTIVE || text.isBlank() || text.length > LiveVoiceProtocol.MAX_TOOL_RESULT_CHARS) return false
         val id = "ezer_notice_${UUID.randomUUID()}"
-        if (!send(OpenAiCallProtocol.systemNote(text)) || !send(OpenAiCallProtocol.respond(id))) return false
+        if (!send(OpenAiCallProtocol.systemNote(text)) || !replies.ask(OpenAiCallProtocol.respond(id), id)) return false
         trackNotice(id, ended)
         return true
     }
@@ -269,6 +268,7 @@ class LiveVoiceSession internal constructor(
         var lastProgressNanos = System.nanoTime()
     }
     private val notices = ArrayDeque<PendingNotice>()
+    private val replies = ReplyRequests(::send)
 
     private fun trackNotice(id: String, ended: (Boolean) -> Unit) {
         val pending = PendingNotice(id, ended)
@@ -375,10 +375,10 @@ class LiveVoiceSession internal constructor(
                 ready.complete(Unit)
             }
             // A truncate racing a cancelled reply names an item the server already dropped; harmless.
-            LiveVoiceProtocol.ERROR -> if ((frame["error"] as? JsonObject)?.string("code") == "invalid_item_id") {
-                return
-            } else {
-                abort(LiveVoiceException(OpenAiCallProtocol.errorKind(frame["error"] as? JsonObject), LiveVoiceProtocol.errorCode(frame)))
+            LiveVoiceProtocol.ERROR -> {
+                val error = frame["error"] as? JsonObject
+                if (error?.string("code") == "invalid_item_id" || replies.refused(error)) return
+                abort(LiveVoiceException(OpenAiCallProtocol.errorKind(error), LiveVoiceProtocol.errorCode(frame)))
             }
         }
         if (phase != Phase.ACTIVE) return
@@ -389,7 +389,7 @@ class LiveVoiceSession internal constructor(
                 bindNotice((response?.get("metadata") as? JsonObject)?.string("ezer_notice_id"), response?.string("id"))
                 acceptResponseIdentity(response?.string("id"))
             }
-            "response.done" -> handleOpenAiResponse(frame)
+            "response.done" -> { handleOpenAiResponse(frame); if (phase == Phase.ACTIVE) replies.replyEnded { id -> notices.any { it.id == id } } }
             LiveVoiceProtocol.INPUT_AUDIO_COMMITTED -> {
                 // LocalAI sends speech_started without item_id; the committed item names that same turn.
                 val itemId = frame.string("item_id")?.takeIf { it.isNotBlank() }
@@ -613,7 +613,7 @@ class LiveVoiceSession internal constructor(
         if (calls.any { it.result == null }) return true
         val results = batch.ids.map { it to toolCalls.getValue(it).result!! }
         val sent = results.all { (id, result) -> send(OpenAiCallProtocol.toolResult(id, result)) } &&
-            (isRetiredResponse(calls.first().responseId) || send("""{"type":"response.create"}"""))
+            (isRetiredResponse(calls.first().responseId) || replies.ask("""{"type":"response.create"}"""))
         if (sent) calls.forEach { it.sent = true; it.result = null }
         return sent
     }
