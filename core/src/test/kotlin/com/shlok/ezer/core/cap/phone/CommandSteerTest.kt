@@ -9,6 +9,8 @@ import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.SystemCommandResult
+import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
+import com.shlok.ezer.core.screen.uistate.UiElement
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -92,6 +94,55 @@ class CommandSteerTest {
         val hint = r.hint()!!
         assertTrue(hint, Feedback["system_command.use_share"] in hint && "phone_share_text" in hint)
         assertTrue(screen.ran.isEmpty())
+    }
+
+    private class Shown(vararg val on: UiElement) : ScreenPort by FakeScreen() {
+        val ran = mutableListOf<String>()
+        override suspend fun peek() = ScreenSnapshot("p", "com.x", on.toList(), 1080, 2400)
+        override suspend fun systemCommand(command: String): SystemCommandResult { ran += command; return SystemCommandResult(0, "out") }
+    }
+
+    private fun button(name: String) = UiElement("@e1", "button", name, 540, 1990, listOf(0, 800, 999, 860), null, true, false, false)
+    private fun field() = UiElement("@e2", "edit", "", 540, 1990, listOf(0, 900, 999, 960), null, true, true, false)
+
+    @Test fun aTouchOnAScreenWithSomethingToAgreeToIsRefusedAtOnce() = runTest {
+        for (command in listOf("input -d 7 tap 540 1990", "/system/bin/input -d 7 tap 540 1990", "'input' -d 7 tap 540 1990", "sh -c \"input -d 7 tap 540 1990\"",
+            "input -d 7 text hi; input -d 7 tap 540 1990", "input -d 7 keyevent 66")) {
+            val screen = Shown(button("Pay now"))
+            val r = toolDispatcher(screen).run(command)
+            assertEquals(command, "use_phone_tool", r.error())
+            assertTrue(command, screen.ran.isEmpty())
+        }
+        val chat = Shown(field())
+        assertEquals("use_phone_tool", toolDispatcher(chat).run("input -d 7 keyevent 66").error())
+        assertTrue(toolDispatcher(chat).run("input -d 7 tap 1 1").ok())
+    }
+
+    @Test fun aTouchOnTheOwnersScreenIsRefused() = runTest {
+        for (command in listOf("input tap 1 1", "input -d 0 tap 1 1", "input touchscreen swipe 1 1 2 2", "input keyevent 66")) {
+            val screen = Counting()
+            assertEquals(command, "use_phone_tool", toolDispatcher(screen).run(command).error())
+            assertTrue(command, screen.ran.isEmpty())
+        }
+    }
+
+    @Test fun callsAreNeverPlacedFromTheShell() = runTest {
+        for (command in listOf("am start -a android.intent.action.CALL -d tel:+15550100", "/system/bin/am start -a \"android.intent.action.CALL\" -d tel:+15550100",
+            "cmd activity start-activity -a android.intent.action.CALL_PRIVILEGED -d tel:+15550100")) {
+            val screen = Counting()
+            val r = toolDispatcher(screen).run(command)
+            assertEquals(command, "use_phone_tool", r.error())
+            assertTrue(command, Feedback["system_command.use_call"] in r.hint()!!)
+            assertTrue(screen.ran.isEmpty())
+        }
+        assertEquals(CommandSteer.Purpose.Launch, CommandSteer.purpose("am start -a android.intent.action.CALL_BUTTON"))
+    }
+
+    @Test fun removingAnAppIsAskedAboutLikeWithItsOwnTool() {
+        fun ask(command: String) = PhoneCommand.approvalRisk(buildJsonObject { put("command", command) })?.ask
+        for (command in listOf("pm uninstall com.example.app", "/system/bin/pm clear com.example.app", "cmd package uninstall -k com.example.app", "sleep 1; pm clear com.example.app"))
+            assertEquals(command, command, ask(command)?.target)
+        for (command in listOf("pm list packages", "pm path com.example.app", "dumpsys package com.example.app")) assertNull(command, ask(command))
     }
 
     @Test fun refusalStateIsPerRun() = runTest {
