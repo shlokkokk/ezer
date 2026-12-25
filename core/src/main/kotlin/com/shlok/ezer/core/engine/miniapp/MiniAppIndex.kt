@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.engine.miniapp
 
+import com.shlok.ezer.core.miniapp.AppOrigin
 import com.shlok.ezer.core.miniapp.IndexApp
 import com.shlok.ezer.core.model.TokenEstimate
 import com.shlok.ezer.core.model.takeWhole
@@ -18,9 +19,11 @@ object MiniAppIndex {
         taskText: String,
         nowMs: Long,
         budgetTokens: Int = BUDGET_TOKENS,
+        bound: String? = null,
+        wrap: (String) -> String = { it },
     ): String {
         if (apps.isEmpty()) return ""
-        val ranked = rank(apps, taskText, nowMs)
+        val ranked = rank(apps, taskText, nowMs, bound)
         val own = ranked.filter { !it.foreign }
         val foreign = ranked.filter { it.foreign }
 
@@ -48,9 +51,7 @@ object MiniAppIndex {
                 foreignLines += line
             }
             if (foreignLines.isNotEmpty()) {
-                lines += "<untrusted source=\"imported mini apps\">"
-                lines += foreignLines
-                lines += "</untrusted>"
+                lines += wrap(foreignLines.joinToString("\n"))
             }
         }
         return lines.joinToString("\n")
@@ -58,12 +59,12 @@ object MiniAppIndex {
 
     fun desk(
         apps: List<IndexApp>,
-        taskText: String = "",
-        nowMs: Long = System.currentTimeMillis(),
+        taskText: String,
+        nowMs: Long,
         budgetTokens: Int = DESK_BUDGET_TOKENS,
-    ): String {
-        if (apps.isEmpty()) return ""
-        val ranked = rank(apps, taskText, nowMs)
+    ): String? {
+        if (apps.isEmpty()) return null
+        val ranked = rank(apps, taskText, nowMs, bound = null)
         val lines = mutableListOf<String>()
         for (a in ranked) {
             val desc = a.forEzer.trim().let { if (it.length > FOR_EZER_CHARS) it.takeWhole(FOR_EZER_CHARS) + "…" else it }
@@ -72,15 +73,16 @@ object MiniAppIndex {
             if (lines.isNotEmpty() && TokenEstimate.of(candidate) > budgetTokens) break
             lines += line
         }
-        return lines.joinToString("\n")
+        return lines.joinToString("\n").ifEmpty { null }
     }
 
-    private fun rank(apps: List<IndexApp>, taskText: String, nowMs: Long): List<IndexApp> {
+    private fun rank(apps: List<IndexApp>, taskText: String, nowMs: Long, bound: String?): List<IndexApp> {
         val plain = PageValues.plain(taskText)
         return apps.sortedWith(
             compareBy<IndexApp>(
                 { a ->
                     when {
+                        bound != null && a.id == bound -> -1
                         a.name.isNotBlank() && plain.contains(a.name.trim(), ignoreCase = true) -> 0
                         nowMs - a.usedMs <= RECENT_MS -> 1
                         else -> 2
@@ -96,9 +98,9 @@ object MiniAppIndex {
 /** Cached provider of IndexApp entries backed by MiniAppStore. */
 class DeskApps(
     private val store: MiniAppStore,
-    private val zone: ZoneId = ZoneId.systemDefault(),
 ) {
     private val cache = ConcurrentHashMap<String, Pair<Long, IndexApp>>()
+    private val zone: ZoneId = ZoneId.systemDefault()
 
     fun list(): List<IndexApp> {
         val entries = store.list()
@@ -120,7 +122,7 @@ class DeskApps(
                     tables = counts,
                     usedMs = entry.usedMs,
                     updatedMs = entry.updatedMs,
-                    foreign = entry.origin != com.shlok.ezer.core.miniapp.AppOrigin.Own,
+                    foreign = entry.origin != AppOrigin.Own,
                 )
                 cache[entry.id] = stamp to idx
                 idx

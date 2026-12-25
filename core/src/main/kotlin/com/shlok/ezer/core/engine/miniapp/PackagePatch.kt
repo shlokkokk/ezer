@@ -8,7 +8,6 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.jsonPrimitive
 import java.nio.ByteBuffer
 import java.nio.charset.CodingErrorAction
 
@@ -16,8 +15,8 @@ import java.nio.charset.CodingErrorAction
 object PackagePatch {
     private val TABLE_COL_PATH = Regex("^/tables/([^/]+)/columns/([^/]+)$")
 
-    fun manifest(base: MiniAppManifest, ops: JsonArray): Pair<MiniAppManifest, List<Rename>> {
-        var root: JsonElement = MiniAppJson.encodeToJsonElement(MiniAppManifest.serializer(), base)
+    fun manifest(base: JsonObject, ops: JsonArray): Result<Pair<JsonObject, List<Rename>>> = runCatching {
+        var root: JsonElement = base
         val rawRenames = mutableListOf<Rename>()
 
         for ((index, opEl) in ops.withIndex()) {
@@ -70,12 +69,25 @@ object PackagePatch {
             }
         }
 
-        val updated = MiniAppJson.decodeFromJsonElement(MiniAppManifest.serializer(), root)
-        val collapsed = collapseRenames(rawRenames, base, updated)
-        return updated to collapsed
+        val resultObj = root as? JsonObject ?: throw IllegalArgumentException("patched manifest must be an object")
+        val oldManifest = runCatching { MiniAppJson.decodeFromJsonElement(MiniAppManifest.serializer(), base) }.getOrNull()
+        val newManifest = runCatching { MiniAppJson.decodeFromJsonElement(MiniAppManifest.serializer(), resultObj) }.getOrNull()
+        val collapsed = if (oldManifest != null && newManifest != null) {
+            collapseRenames(rawRenames, oldManifest, newManifest)
+        } else {
+            rawRenames.filter { it.from != it.to }
+        }
+        resultObj to collapsed
     }
 
-    fun files(base: Map<String, ByteArray>, changes: List<FileChange>): Map<String, ByteArray> {
+    internal fun patchManifest(base: MiniAppManifest, ops: JsonArray): Pair<MiniAppManifest, List<Rename>> {
+        val baseObj = MiniAppJson.encodeToJsonElement(MiniAppManifest.serializer(), base) as JsonObject
+        val (patchedObj, renames) = manifest(baseObj, ops).getOrThrow()
+        val updated = MiniAppJson.decodeFromJsonElement(MiniAppManifest.serializer(), patchedObj)
+        return updated to renames
+    }
+
+    fun files(base: Map<String, ByteArray>, changes: List<FileChange>): Result<Map<String, ByteArray>> = runCatching {
         val out = LinkedHashMap<String, ByteArray>(base)
         for (change in changes) {
             val issue = MiniAppStore.pathIssue(change.path)
@@ -107,7 +119,7 @@ object PackagePatch {
                 }
             }
         }
-        return out
+        out
     }
 
     private fun collapseRenames(

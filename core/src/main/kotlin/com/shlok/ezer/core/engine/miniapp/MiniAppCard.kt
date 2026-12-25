@@ -21,9 +21,9 @@ object MiniAppCard {
         entry: MiniAppEntry,
         m: MiniAppManifest,
         counts: Map<String, Int>,
-        files: Set<String>,
-        outline: List<String>,
-        zone: ZoneId,
+        files: Map<String, Long>,
+        outlines: Map<String, List<String>> = emptyMap(),
+        zone: ZoneId = ZoneId.systemDefault(),
     ): String {
         val sb = StringBuilder()
         sb.appendLine("${entry.name} (id: ${entry.id}, v${entry.version})")
@@ -78,10 +78,11 @@ object MiniAppCard {
         }
 
         if (files.isNotEmpty()) {
-            sb.appendLine("Files: ${files.sorted().joinToString(", ")}")
+            sb.appendLine("Files: ${files.keys.sorted().joinToString(", ")}")
         }
-        if (outline.isNotEmpty()) {
-            sb.appendLine("UI outline: ${outline.joinToString(", ")}")
+        val flatOutline = outlines.values.flatten().distinct()
+        if (flatOutline.isNotEmpty()) {
+            sb.appendLine("UI outline: ${flatOutline.joinToString(", ")}")
         }
         return sb.toString().trimEnd()
     }

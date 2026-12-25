@@ -16,20 +16,22 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeFormatterBuilder
+import java.time.format.SignStyle
 import java.time.temporal.ChronoField
 
 private val TEMPLATE_VAR = Regex("\\{\\{\\s*([a-zA-Z0-9_]+)\\s*\\}\\}")
 
-fun templateParams(template: String): Set<String> =
-    TEMPLATE_VAR.findAll(template).map { it.groupValues[1] }.toSet()
+fun templateParams(template: String): List<String> =
+    TEMPLATE_VAR.findAll(template).map { it.groupValues[1] }.distinct().toList()
 
 fun fillTemplate(template: String, values: Map<String, String>): String =
     TEMPLATE_VAR.replace(template) { m -> values[m.groupValues[1]] ?: m.value }
 
-fun parseManifest(text: String): MiniAppManifest =
-    MiniAppJson.decodeFromString(MiniAppManifest.serializer(), text)
+fun parseManifest(text: String): Result<MiniAppManifest> =
+    runCatching { MiniAppJson.decodeFromString(MiniAppManifest.serializer(), text) }
 
 /** Converts values between JSON, SQLite storage, and stored rows. */
 object Values {
@@ -37,7 +39,7 @@ object Values {
         .append(DateTimeFormatter.ISO_LOCAL_DATE)
         .optionalStart().appendLiteral('T').optionalEnd()
         .optionalStart().appendLiteral(' ').optionalEnd()
-        .appendValue(ChronoField.HOUR_OF_DAY, 1, 2, java.time.format.SignStyle.NOT_NEGATIVE)
+        .appendValue(ChronoField.HOUR_OF_DAY, 1, 2, SignStyle.NOT_NEGATIVE)
         .appendLiteral(':')
         .appendValue(ChronoField.MINUTE_OF_HOUR, 2)
         .optionalStart().appendLiteral(':').appendValue(ChronoField.SECOND_OF_MINUTE, 2)
@@ -49,7 +51,10 @@ object Values {
     private val LONG_MIN = BigDecimal.valueOf(Long.MIN_VALUE)
     private val LONG_MAX = BigDecimal.valueOf(Long.MAX_VALUE)
 
-    fun toDb(name: String, col: ColumnDecl, v: JsonElement, nowMs: Long, zone: ZoneId): Any? {
+    fun toDb(name: String, col: ColumnDecl, v: JsonElement, nowMs: Long, zone: ZoneId): Result<Any?> =
+        runCatching { toDbRaw(name, col, v, nowMs, zone) }
+
+    internal fun toDbRaw(name: String, col: ColumnDecl, v: JsonElement, nowMs: Long, zone: ZoneId): Any? {
         if (v is JsonNull) return null
         return when (col.type) {
             ColType.text -> primitiveText(name, v)
@@ -90,7 +95,10 @@ object Values {
         }
     }
 
-    fun fromStored(name: String, col: ColumnDecl, v: Any?): Any? {
+    fun fromStored(name: String, col: ColumnDecl, v: Any?): Result<Any?> =
+        runCatching { fromStoredRaw(name, col, v) }
+
+    internal fun fromStoredRaw(name: String, col: ColumnDecl, v: Any?): Any? {
         if (v == null) return null
         return when (col.type) {
             ColType.text -> (v as? String) ?: throw IllegalArgumentException("$name: expected text")
@@ -141,9 +149,9 @@ object Values {
         }
     }
 
-    fun defaultOf(col: ColumnDecl, nowMs: Long, zone: ZoneId): Any? {
+    fun defaultOf(col: ColumnDecl, nowMs: Long = 0L, zone: ZoneId = ZoneOffset.UTC): Any? {
         val d = col.default ?: return null
-        return toDb("default", col, d, nowMs, zone)
+        return toDb("default", col, d, nowMs, zone).getOrThrow()
     }
 
     fun defaultDependsOnNow(col: ColumnDecl, zone: ZoneId): Boolean {
@@ -157,16 +165,13 @@ object Values {
         }
     }
 
-    /** If [v] represents a date-only value (YYYY-MM-DD or "today"), returns (startOfDayMs, startOfNextDayMs). */
-    fun dayOnly(v: JsonElement, nowMs: Long, zone: ZoneId): Pair<Long, Long>? {
+    /** Returns the LocalDate if [v] represents a date-only value (YYYY-MM-DD or "today"). */
+    fun dayOnly(v: JsonElement, nowMs: Long, zone: ZoneId): LocalDate? {
         val s = (v as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim() ?: return null
-        val date = when {
+        return when {
             s.equals("today", ignoreCase = true) -> Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
-            else -> runCatching { LocalDate.parse(s) }.getOrNull() ?: return null
+            else -> runCatching { LocalDate.parse(s) }.getOrNull()
         }
-        val start = date.atStartOfDay(zone).toInstant().toEpochMilli()
-        val end = date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
-        return start to end
     }
 
     private fun primitiveText(name: String, v: JsonElement): String = when (v) {

@@ -1,11 +1,21 @@
 package com.shlok.ezer.core.engine.miniapp
 
 import com.shlok.ezer.core.miniapp.ActionResult
+import com.shlok.ezer.core.miniapp.MiniAppPort
+import com.shlok.ezer.core.miniapp.SaveOutcome
+import com.shlok.ezer.core.miniapp.SqlRows
 import com.shlok.ezer.core.prompt.Feedback
-import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.fail
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
-/** Maps mini app rejection codes to feedback tool errors, including the four previously unmapped codes. */
+const val QUERY_MAX_ROWS = 50
+const val QUERY_MAX_TOKENS = 2_000
+
+/** Maps mini app results and rejection codes to tool JSON objects. */
 object MiniAppResults {
     val REJECTIONS: Map<String, String> = mapOf(
         "no_action" to "miniapp.no_action",
@@ -37,22 +47,13 @@ object MiniAppResults {
         "script_undeclared_write" to "miniapp.script_undeclared_write",
     )
 
-    private val EXTRA_MESSAGES: Map<String, String> = mapOf(
+    // Kept locally instead of editing prompts/feedback/tools.md.
+    val EXTRA_MESSAGES: Map<String, String> = mapOf(
         "miniapp.not_declared" to "Not run: {detail}. Declare the required capability under uses in app.json.",
         "miniapp.needs_gesture" to "Not run: {detail}. Call this action directly from a user tap.",
         "miniapp.busy" to "Not run: {detail}. Wait for the running call to finish and try again.",
         "miniapp.ai_timeout" to "Stopped: {detail}.",
     )
-
-    internal fun rejected(r: ActionResult.Rejected): ToolExecution {
-        val key = REJECTIONS[r.code]
-        val message = when {
-            key != null && Feedback.has(key) -> Feedback.format(key, "detail" to r.message)
-            key != null && key in EXTRA_MESSAGES -> EXTRA_MESSAGES.getValue(key).replace("{detail}", r.message)
-            else -> Feedback.format("miniapp.rejected", "detail" to r.message)
-        }
-        return fail("miniapp_${r.code}", message)
-    }
 
     fun messageFor(r: ActionResult.Rejected): String {
         val key = REJECTIONS[r.code]
@@ -61,5 +62,86 @@ object MiniAppResults {
             key != null && key in EXTRA_MESSAGES -> EXTRA_MESSAGES.getValue(key).replace("{detail}", r.message)
             else -> Feedback.format("miniapp.rejected", "detail" to r.message)
         }
+    }
+
+    fun outcome(
+        id: String,
+        r: ActionResult,
+        name: () -> String,
+        mark: (String) -> String = { it },
+    ): JsonObject = when (r) {
+        is ActionResult.Wrote -> buildJsonObject {
+            put("ok", true)
+            put("id", id)
+            put("name", name())
+            put("batch", r.batch)
+            put("op", r.op)
+            put("rows", JsonArray(r.rows.map(::JsonPrimitive)))
+            r.note?.let { put("note", mark(it)) }
+        }
+        is ActionResult.Rows -> rows(r, null, mark)
+        is ActionResult.Rejected -> rejected(id, r)
+        is ActionResult.Deferred -> fail("miniapp_deferred", "action \"${r.action}\" is deferred").content
+    }
+
+    fun rows(
+        r: ActionResult.Rows,
+        note: String? = null,
+        mark: (String) -> String = { it },
+    ): JsonObject {
+        val rawRows = r.rows.map { row ->
+            row.map { el ->
+                when (el) {
+                    is JsonPrimitive -> if (el.isString) el.content else el.content
+                    else -> el.toString()
+                }
+            }
+        }
+        val rendered = ReadOnlySql.render(SqlRows(r.columns, rawRows, r.total), QUERY_MAX_ROWS, QUERY_MAX_TOKENS)
+        return buildJsonObject {
+            put("ok", true)
+            put("table", mark(rendered.text))
+            put("shown", rendered.shown)
+            put("total", rendered.total)
+            put("truncated", rendered.truncated)
+            note?.let { put("note", mark(it)) }
+        }
+    }
+
+    fun rejected(id: String, r: ActionResult.Rejected): JsonObject =
+        buildJsonObject {
+            fail("miniapp_${r.code}", messageFor(r)).content.forEach { (k, v) -> put(k, v) }
+            put("id", id)
+        }
+
+    fun noApp(id: String): JsonObject =
+        fail("miniapp_no_app", Feedback.format("miniapp.no_app", "id" to id)).content
+
+    fun save(outcome: SaveOutcome, port: MiniAppPort, createdHint: Boolean = false): JsonObject = when (outcome) {
+        is SaveOutcome.Saved -> buildJsonObject {
+            put("ok", true)
+            put("id", outcome.entry.id)
+            put("name", outcome.entry.name)
+            put("version", outcome.entry.version)
+            put("created", outcome.created || createdHint)
+            if (outcome.steps.isNotEmpty()) {
+                put("steps", JsonArray(outcome.steps.map(::JsonPrimitive)))
+            }
+            port.card(outcome.entry.id)?.let { put("card", it) }
+        }
+        is SaveOutcome.Invalid -> fail("miniapp_invalid", outcome.issues.joinToString("; ")).content
+        is SaveOutcome.NeedsConfirm -> buildJsonObject {
+            put("ok", false)
+            put("error", "miniapp_needs_confirm")
+            put("message", outcome.destructive.joinToString("; ") { "${it.what} (${it.rowsWithValue} rows)" })
+            put("destructive", JsonArray(outcome.destructive.map { d ->
+                buildJsonObject {
+                    put("what", d.what)
+                    put("rowsWithValue", d.rowsWithValue)
+                }
+            }))
+        }
+        is SaveOutcome.Conflict -> fail("miniapp_conflict", "version conflict: current version is ${outcome.current}").content
+        is SaveOutcome.ProbeFailed -> fail("miniapp_probe_failed", outcome.errors.joinToString("; ")).content
     }
 }

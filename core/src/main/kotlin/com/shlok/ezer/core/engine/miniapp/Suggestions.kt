@@ -1,6 +1,7 @@
 package com.shlok.ezer.core.engine.miniapp
 
 import com.shlok.ezer.core.miniapp.MiniAppEntry
+import com.shlok.ezer.core.miniapp.MiniAppManifest
 import com.shlok.ezer.core.miniapp.Suggestion
 import com.shlok.ezer.core.model.ModelJson
 import com.shlok.ezer.core.model.takeWhole
@@ -14,17 +15,20 @@ object Suggestions {
     const val TEXT_MAX = 40
     const val GOAL_MAX = 120
 
-    fun shouldDraft(entry: MiniAppEntry, signal: String, nowMs: Long): Boolean {
-        if (entry.suggestions.size >= MAX) return false
-        val lastAt = entry.drafted[signal] ?: return true
-        return nowMs - lastAt >= WINDOW_MS
+    fun shouldDraft(entry: MiniAppEntry, signals: Set<String>, nowMs: Long): Set<String> {
+        if (entry.suggestions.size >= MAX) return emptySet()
+        return signals.filter { signal ->
+            val lastAt = entry.drafted[signal] ?: return@filter true
+            nowMs - lastAt >= WINDOW_MS
+        }.toSet()
     }
 
-    fun prompt(signals: List<String>, card: String, userWords: String): String =
+    fun prompt(manifest: MiniAppManifest?, card: String, signals: Set<String>, userWords: String): String =
         Prompts.fill(
             Prompts.role("miniapp_suggest"),
             mapOf(
-                "signals" to signals.joinToString(", "),
+                "name" to manifest?.name.orEmpty(),
+                "signals" to signals.sorted().joinToString(", "),
                 "card" to card,
                 "words" to userWords,
                 "text_max" to TEXT_MAX,
@@ -32,13 +36,13 @@ object Suggestions {
             ),
         )
 
-    fun parse(reply: String, id: String, signal: String, atMs: Long): Suggestion? {
+    fun parse(reply: String, signal: String, nowMs: Long, id: String): Suggestion? {
         val obj = ModelJson.firstObject(reply) ?: return null
         val text = (obj["text"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()
             ?.takeIf { it.isNotEmpty() }?.takeWhole(TEXT_MAX) ?: return null
         val goal = (obj["goal"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()
             ?.takeIf { it.isNotEmpty() }?.takeWhole(GOAL_MAX) ?: return null
-        return Suggestion(id = id, text = text, goal = goal, signal = signal, atMs = atMs)
+        return Suggestion(id = id, text = text, goal = goal, signal = signal, atMs = nowMs)
     }
 
     fun add(entry: MiniAppEntry, suggestion: Suggestion): MiniAppEntry {

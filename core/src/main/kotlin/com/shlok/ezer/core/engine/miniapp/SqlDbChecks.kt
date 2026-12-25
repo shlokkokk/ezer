@@ -83,7 +83,15 @@ object SqlDbChecks {
         }
     }
 
-    fun run(opener: SqlOpener, dir: File) {
-        names.forEach { check(it, opener, dir) }
+    fun run(opener: SqlOpener, dir: File): List<String> {
+        val failed = mutableListOf<String>()
+        for (name in names) {
+            try {
+                check(name, opener, dir)
+            } catch (e: Failed) {
+                failed += "$name: ${e.message}"
+            }
+        }
+        return failed
     }
 }

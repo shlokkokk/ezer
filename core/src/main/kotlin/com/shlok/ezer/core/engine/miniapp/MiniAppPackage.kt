@@ -18,7 +18,7 @@ import java.util.zip.ZipOutputStream
 
 /** Exports and reads validated .ezerapp zip packages. */
 object MiniAppPackage {
-    const val MAX_BYTES = 5 * 1024 * 1024
+    const val MAX_BYTES = 5L * 1024 * 1024
     const val MAX_FILES = 200
     const val FORMAT = 1
     private const val FIXED_TIME_MS = 946_684_800_000L // 2000-01-01T00:00:00Z
@@ -46,7 +46,7 @@ object MiniAppPackage {
         return bytes
     }
 
-    fun read(bytes: ByteArray): PackageContent {
+    fun read(bytes: ByteArray): Result<PackageContent> = runCatching {
         if (bytes.isEmpty()) throw PackageException("package is empty", PackageProblem.Empty)
         if (bytes.size > MAX_BYTES) throw PackageException("package exceeds 5 MB", PackageProblem.TooLarge)
 
@@ -109,9 +109,9 @@ object MiniAppPackage {
             throw PackageException("data.db present but meta.withData is false", PackageProblem.Invalid)
         }
 
-        val manifest = runCatching { parseManifest(appBytes.toString(Charsets.UTF_8)) }
+        val manifest = parseManifest(appBytes.toString(Charsets.UTF_8))
             .getOrElse { throw PackageException("invalid app.json: ${it.message}", PackageProblem.Invalid) }
-        return PackageContent(manifest, entries, meta, dataBytes)
+        PackageContent(manifest, entries, meta, dataBytes)
     }
 
     fun stripBindings(m: MiniAppManifest): MiniAppManifest = m.copy(
