@@ -80,7 +80,8 @@ class ChannelsWebSocketTest {
             withTimeout(5_000L) {
                 gw.runSession(server.wsUrl, "tok") {}
             }
-            assertTrue(sawSecondHeartbeatAttemptOrClose.isCompleted)
+            // The server notices the end on its own thread, a moment after the client is done.
+            withTimeout(5_000L) { sawSecondHeartbeatAttemptOrClose.await() }
         }
     }
 
