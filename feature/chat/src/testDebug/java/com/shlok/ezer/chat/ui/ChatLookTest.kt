@@ -7,6 +7,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
@@ -178,50 +179,89 @@ class ChatLookTest {
 
     private fun prefs() = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>().getSharedPreferences("drawer_nav", android.content.Context.MODE_PRIVATE)
 
-    @Test
-    fun everyFeatureIsInSightAndTheTilesTellWhatIsGoingOn() {
-        val facts: suspend () -> Map<String, String> = { mapOf("plans" to "Next: Tomorrow 3:00", "calls" to "Answering for you") }
-        looks("chat-drawer-board", before = { compose.waitForIdle() }) {
-            androidx.compose.runtime.CompositionLocalProvider(LocalBoardFacts provides facts) { Drawer() }
-        }
-        for (key in listOf("calls", "plans", "miniapps", "files", "browser", "saved-tasks", "teach", "connect-ai", "channels", "new-project")) {
-            compose.onNodeWithTag("drawer-$key").assertIsDisplayed()
-        }
-        compose.onNodeWithText("Next: Tomorrow 3:00", useUnmergedTree = true).assertIsDisplayed()
+    private fun board(facts: BoardFacts = Busy, page: @Composable () -> Unit = { Drawer() }): @Composable () -> Unit = {
+        androidx.compose.runtime.CompositionLocalProvider(LocalBoardFacts provides { facts }) { page() }
     }
 
+    private fun showApps() = compose.onNodeWithTag("drawer-side-apps").performClick().let { compose.waitForIdle() }
+
+    @Test fun oneLineTellsWhatIsComing() {
+        looks("chat-drawer-now", before = { compose.waitForIdle() }, page = board())
+        compose.onNodeWithTag("drawer-now").assertHeightIsAtLeast(48.dp)
+        for (key in listOf("calls", "plans", "miniapps", "files")) compose.onNodeWithTag("drawer-$key").assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp)
+        compose.onNodeWithTag("drawer-teach").assertDoesNotExist()
+    }
+
+    @Test fun nothingIsSaidWhileNothingGoesOn() {
+        compose.setContent { GalleryFrame(GalleryLook()) { board(BoardFacts())() } }
+        compose.onNodeWithTag("drawer-now").assertDoesNotExist()
+    }
+
+    @Test fun appsLight() {
+        looks("chat-drawer-apps", before = ::showApps, page = board())
+        for (key in listOf("calls", "plans", "miniapps", "files", "browser", "saved-tasks", "teach", "connect-ai", "channels", "new-project")) {
+            compose.onNodeWithTag("drawer-$key").performScrollTo().assertIsDisplayed()
+        }
+        compose.onNodeWithTag("drawer-side-chats").performClick()
+        compose.onNodeWithText("Dinner with Mia on Friday").assertIsDisplayed()
+    }
+
+    @Test fun appsDark() = looks("chat-drawer-apps-dark", GalleryLook(dark = true), ::showApps, board())
+
+    @Test fun appsLargeText() = looks("chat-drawer-apps-large-text", GalleryLook(largeText = true), ::showApps, board())
+
+    @Test fun appsRightToLeft() = looks("chat-drawer-apps-rtl", GalleryLook(rightToLeft = true), ::showApps, board())
+
+    @Test @Config(qualifiers = "w800dp-h360dp-land")
+    fun appsOnItsSide() = looks("chat-drawer-apps-landscape", before = ::showApps, page = board())
+
     @Test
-    fun aTileIsHeldAndCarriedToItsPlace() {
+    fun aTileCarriedToTheTopStandsAboveTheChats() {
         compose.setContent { GalleryFrame(GalleryLook()) { Drawer() } }
-        compose.onNodeWithTag("board-hint").assertIsDisplayed()
+        compose.onNodeWithTag("drawer-teach").assertDoesNotExist()
+        showApps()
         val teach = compose.onNodeWithTag("drawer-teach").getBoundsInRoot()
         val calls = compose.onNodeWithTag("drawer-calls").getBoundsInRoot()
         compose.onNodeWithTag("drawer-teach").performTouchInput {
             down(center)
             advanceEventTime(700)
-            repeat(10) { moveBy(Offset((calls.left - teach.left).toPx() / 10, (calls.top - teach.top).toPx() / 10)) }
+            repeat(10) { moveBy(Offset((calls.left + calls.right - teach.left - teach.right).toPx() / 20, (calls.top + calls.bottom - teach.top - teach.bottom).toPx() / 20)) }
             up()
         }
         compose.waitForIdle()
         assertEquals("teach", prefs().getString("order", "")!!.substringBefore(','))
         compose.onNodeWithTag("board-hint").assertDoesNotExist()
-        compose.onNodeWithTag("board-done").assertDoesNotExist()
+        compose.onNodeWithTag("drawer-side-chats").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("drawer-teach").assertIsDisplayed()
+        compose.onNodeWithTag("drawer-files").assertDoesNotExist()
     }
 
     @Test
-    fun holdingWithoutMovingChangesTheSizes() {
-        compose.setContent { GalleryFrame(GalleryLook()) { Box(Modifier.testTag("page").fillMaxSize().background(EzerTheme.colors.bg)) { Drawer() } } }
-        val small = compose.onNodeWithTag("drawer-teach").getBoundsInRoot()
-        compose.onNodeWithTag("drawer-teach").performTouchInput { longClick() }
-        compose.onNodeWithTag("board-done").assertIsDisplayed()
-        compose.onNodeWithTag("drawer-teach").performTouchInput { click() }
+    fun holdingAFavouriteLeadsToWhereTheyAreArranged() {
+        compose.setContent { GalleryFrame(GalleryLook()) { Drawer() } }
+        compose.onNodeWithTag("drawer-files").performTouchInput { longClick() }
         compose.waitForIdle()
-        val large = compose.onNodeWithTag("drawer-teach").getBoundsInRoot()
-        assertEquals(true, large.right - large.left > (small.right - small.left) * 1.5f)
-        assertEquals(setOf("calls", "plans", "teach"), prefs().getString("wide", "")!!.split(',').toSet())
-        compose.onNodeWithTag("page").captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "chat-drawer-board-sizes.png"))
-        compose.onNodeWithTag("board-done").performClick()
-        compose.onNodeWithTag("board-done").assertDoesNotExist()
+        compose.onNodeWithTag("drawer-board").assertIsDisplayed()
+        assertEquals("holding alone moves nothing", null, prefs().getString("order", null))
+    }
+
+    @Test
+    fun aPageOpenedFromTheAppsLeadsBackToThem() {
+        val shown = androidx.compose.runtime.mutableStateOf(true)
+        compose.setContent { GalleryFrame(GalleryLook()) { if (shown.value) Drawer() } }
+        showApps()
+        compose.onNodeWithTag("drawer-browser").performClick()
+        shown.value = false
+        compose.waitForIdle()
+        shown.value = true
+        compose.waitForIdle()
+        compose.onNodeWithTag("drawer-board").assertIsDisplayed()
+        shown.value = false
+        compose.waitForIdle()
+        shown.value = true
+        compose.waitForIdle()
+        compose.onNodeWithTag("drawer-board").assertDoesNotExist()
     }
 
     @Composable
@@ -280,5 +320,11 @@ class ChatLookTest {
         assertEquals(emptyList<String>(), taps)
         pull(10f, 260f)
         assertEquals(listOf("Archive 2"), taps)
+    }
+
+    private companion object {
+        val Busy = BoardFacts(
+            mapOf("plans" to "Next: Tomorrow 3:00", "calls" to "Answering for you", "channels" to "Telegram, Slack"), BoardNow("plans", "Tomorrow 3:00: Wish Pari a happy birthday"),
+        )
     }
 }

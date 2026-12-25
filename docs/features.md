@@ -138,7 +138,7 @@ Open the call record to review, edit, save and copy the draft. It stays encrypte
 ## Search everything
 
 - Where a message names a page of the settings, such as "Settings › Models", tap it to go there. Back brings you back to the message.
-- The features at the top of the sidebar are tiles you arrange yourself. Hold one and drag it where you want it. Hold one and let go to change sizes: a wide tile also shows what is going on, such as when the next scheduled task runs or when the last call was.
+- The sidebar has two sides. Chats shows your conversations with four favourite features above them, and one line when something is coming up, such as a scheduled task. Apps shows every feature. Hold one and drag it where you want it: the first four are the ones above your chats.
 - The search box in the sidebar finds more than chats: files, memories, skills, schedules, mini apps and settings too. Part of a word is enough, and accents do not matter ("munchen" finds "München").
 - A file opens in the chat it belongs to, and a setting opens on its page with the row marked.
 - What was said in your chats is prepared on the phone in the background, so the answer comes at once. Deleted chats are gone from the search right away. Codes, passwords and keys are never stored for it.

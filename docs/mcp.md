@@ -4,7 +4,7 @@
 
 With "Computer access" on, Ezer is an MCP server: an AI on your computer or on the web (an MCP client) can talk to Ezer the way you do, passing on your own words. Ezer does the work on the phone its own way (operating apps, using the built-in browser, working with files), and the AI sees the progress and the results and tells you as they are. Ezer on the phone decides how.
 
-All of this lives on the "Use from other AIs" page on the phone: the top row of the sidebar, also in Settings.
+All of this lives on the "Use from other AIs" page on the phone: "Other AIs" on the Apps side of the sidebar, also in Settings.
 
 There are two ways to connect. Each has its own switch and token, and both can be on at once:
 

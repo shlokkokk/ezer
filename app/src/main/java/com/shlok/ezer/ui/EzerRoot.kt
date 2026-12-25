@@ -621,7 +621,7 @@ internal fun EzerRoot(
             val elsewhere: suspend () -> List<com.shlok.ezer.chat.ui.Elsewhere> = remember(app, nav) {
                 { com.shlok.ezer.elsewhereOf(context, { openPage(it) }) { id, at -> nav.reset(); app.chat.openConversationAt(id, at) } }
             }
-            val facts: suspend () -> Map<String, String> = remember(app) { { com.shlok.ezer.boardFactsOf(context, app.callsOrNull) } }
+            val facts: suspend () -> com.shlok.ezer.chat.ui.BoardFacts = remember(app) { { com.shlok.ezer.boardFactsOf(context, app.callsOrNull) } }
             CompositionLocalProvider(com.shlok.ezer.chat.ui.LocalElsewhere provides elsewhere, com.shlok.ezer.chat.ui.LocalBoardFacts provides facts) { ChatWithDrawer(
                 vm = app.chat,
                 check = check,

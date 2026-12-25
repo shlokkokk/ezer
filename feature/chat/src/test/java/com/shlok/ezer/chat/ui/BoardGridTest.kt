@@ -7,11 +7,19 @@ import org.junit.Test
 
 class BoardGridTest {
     private val keys = DefaultBoard - "project"
+    private val size = BoardSize(160f, 100f, 60f, 40f)
 
     @Test fun anOrderSavedByTheEarlierBarIsKept() {
         val before = listOf("connect", "calls", NAV_DIVIDER, "saved", "channels", "plans", "files", "browser", "mini", "teach")
-        assertEquals(before - NAV_DIVIDER, boardOrder(before, keys))
+        assertEquals(before - NAV_DIVIDER, boardOrder(before, keys, arranged = false))
         assertEquals(before - NAV_DIVIDER, boardOrder(boardSaved(boardOrder(before, keys)), keys))
+    }
+
+    @Test fun callsThatTheEarlierBarHidComeAboveTheChatsUntilSomeoneMovesThem() {
+        val before = listOf("connect", "channels", "browser", "saved", "plans", NAV_DIVIDER, "files", "mini", "calls", "teach")
+        assertEquals(listOf("calls", "connect", "channels", "browser"), boardOrder(before, keys, arranged = false).take(FAVOURITES))
+        assertEquals("a choice made on the tiles counts", before - NAV_DIVIDER, boardOrder(before, keys, arranged = true))
+        assertTrue("calls" in boardOrder(null, keys).take(FAVOURITES))
     }
 
     @Test fun everyFeatureStaysWhateverIsMoved() {
@@ -28,60 +36,61 @@ class BoardGridTest {
         assertEquals("project", boardOrder(boardSaved(keys), DefaultBoard).last())
     }
 
-    /** Every size of every tile that can be chosen, with and without the tile for projects. */
     @Test fun thereIsNeverAHoleOrAnOverlap() {
-        for (all in listOf(keys, DefaultBoard)) for (columns in listOf(2, 4)) for (mask in 0 until (1 shl all.size)) {
-            val wide = all.filterIndexed { i, _ -> mask and (1 shl i) != 0 }.toSet()
-            val cells = boardCells(all, wide, columns)
-            assertEquals(all, cells.map { it.key })
-            for ((row, tiles) in cells.groupBy { it.row }) {
-                assertEquals("row $row of $wide in $columns", (0 until columns).toList(), tiles.flatMap { it.column until it.column + it.span })
+        for (columns in 1..3) for (count in 0..12) {
+            val slots = boardSlots(count, columns)
+            assertEquals(count, slots.size)
+            for ((place, tiles) in slots.groupBy { it.group to it.row }) {
+                assertEquals("$place of $count in $columns", (0 until columns).toList(), tiles.flatMap { it.column until it.column + it.span })
             }
-            assertTrue(cells.all { it.key !in wide || it.span >= 2 })
+            assertEquals(minOf(count, FAVOURITES), slots.count { it.group == 0 })
+            val tops = slots.map { size.top(it, slots) }
+            assertEquals(tops.sorted(), tops)
         }
-        assertEquals(emptyList<BoardCell>(), boardCells(emptyList(), emptySet(), 4))
-    }
-
-    @Test fun atFirstThreeFullRowsShowEverything() {
-        assertEquals(2, boardCells(keys, DefaultWide, 4).last().row)
-        assertEquals(2, boardCells(DefaultBoard, DefaultWide, 4).last().row)
     }
 
     @Test fun aFingerFindsTheTileUnderIt() {
-        val cells = boardCells(keys, DefaultWide, 4)
-        assertEquals("calls", boardHit(159f, 1f, 80f, 70f, cells))
-        assertEquals("plans", boardHit(161f, 1f, 80f, 70f, cells))
-        assertEquals("mini", boardHit(1f, 71f, 80f, 70f, cells))
-        assertNull(boardHit(321f, 10f, 80f, 70f, cells))
-        assertNull(boardHit(10f, 211f, 80f, 70f, cells))
-        assertNull(boardHit(-1f, 10f, 80f, 70f, cells))
-        assertNull(boardHit(10f, 10f, 0f, 0f, cells))
+        val slots = boardSlots(9, 2)
+        assertEquals(0, size.at(159f, 41f, slots))
+        assertEquals(1, size.at(161f, 41f, slots))
+        assertEquals(2, size.at(1f, 141f, slots))
+        assertNull("the name of the first group", size.at(10f, 39f, slots))
+        assertNull("the name of the second group", size.at(10f, 250f, slots))
+        assertEquals(4, size.at(10f, 281f, slots))
+        assertEquals("a row is as wide as the board", 8, size.at(300f, 530f, slots))
+        assertEquals(580f, size.height(slots))
+        assertNull(size.at(10f, 581f, slots))
+        assertNull(size.at(-1f, 50f, slots))
+        assertNull(size.at(321f, 50f, slots))
+        assertNull(size.at(10f, 10f, emptyList()))
+        assertEquals(0f, size.height(emptyList()))
     }
 
+    /** Places depend only on their number, so the tile that was moved lies under the finger and nothing moves again. */
     @Test fun aFingerThatIsStillMovesNothingTwice() {
-        for (key in keys) for (x in 10..310 step 20) for (y in listOf(35f, 105f, 175f)) {
-            var order = boardOrder(null, keys)
-            val drag = BoardDrag(key)
-            drag.at(x.toFloat(), y, 80f, 70f, order, DefaultWide, 4)?.let { order = it }
-            repeat(3) { assertNull("$key at $x, $y", drag.at(x.toFloat(), y, 80f, 70f, order, DefaultWide, 4)) }
+        for (count in listOf(9, 10)) for (columns in 1..2) {
+            val slots = boardSlots(count, columns)
+            for (from in 0 until count) for (x in 10..310 step 20) for (y in 10..1100 step 25) {
+                val to = size.at(x.toFloat(), y.toFloat(), slots) ?: continue
+                val moved = moveNav(DefaultBoard.take(count), DefaultBoard[from], to)
+                assertEquals(DefaultBoard[from], moved[to])
+            }
         }
     }
 
-    @Test fun aTileCanBeCarriedAwayAndBack() {
-        val order = boardOrder(null, keys)
-        val drag = BoardDrag("mini")
-        assertNull("not off its own place yet", drag.at(20f, 100f, 80f, 70f, order, DefaultWide, 4))
-        val away = checkNotNull(drag.at(20f, 10f, 80f, 70f, order, DefaultWide, 4))
-        assertEquals("mini", away.first())
-        var now: List<String> = away
-        for (x in listOf(100f, 180f, 260f)) drag.at(x, 10f, 80f, 70f, now, DefaultWide, 4)?.let { now = it }
-        assertTrue(now.indexOf("mini") > 0)
-        assertEquals(keys.toSet(), now.toSet())
+    @Test fun tilesStandAloneWhereTwoWouldBeTooNarrow() {
+        assertEquals(2, boardColumns(296f, 1f))
+        assertEquals(2, boardColumns(336f, 1.3f))
+        assertEquals(1, boardColumns(336f, 2f))
+        assertEquals(1, boardColumns(200f, 1f))
+        assertEquals("small text gets no smaller tiles", 1, boardColumns(200f, 0.85f))
     }
 
-    @Test fun smallTilesStayWideEnoughForAFinger() {
-        for (width in listOf(200f, 256f, 296f, 336f, 400f)) for (scale in listOf(0.85f, 1f, 1.3f, 2f)) {
-            assertTrue("$width at $scale", width / boardColumns(width, scale) >= 68f)
-        }
+    @Test fun thePageMovesOnlyNearItsEnds() {
+        assertEquals(0f, edgeScroll(300f, 600f, 70f, 9f))
+        assertEquals(-9f, edgeScroll(-20f, 600f, 70f, 9f))
+        assertEquals(9f, edgeScroll(600f, 600f, 70f, 9f))
+        assertTrue(edgeScroll(565f, 600f, 70f, 9f) in 4f..5f)
+        assertEquals("too low to have a middle", 0f, edgeScroll(5f, 100f, 70f, 9f))
     }
 }

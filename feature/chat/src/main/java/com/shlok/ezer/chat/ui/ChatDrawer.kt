@@ -29,6 +29,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
+import com.shlok.ezer.ui.theme.EzerMotion
 import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
@@ -145,6 +155,9 @@ internal fun ChatDrawer(
     val searchMode = canSearch && !selecting && !archivedView && (searchFocused || query.isNotBlank())
     val focusManager = LocalFocusManager.current
     val barShown = !selecting && !archivedView
+    var side by remember { mutableStateOf(DrawerReturn.side(open)) }
+    LaunchedEffect(open) { if (!open) side = DrawerSide.Chats }
+    BackHandler(open && !permanent && side == DrawerSide.Apps && barShown && !searchMode) { side = DrawerSide.Chats }
     Column(
         modifier.fillMaxHeight().then(if (permanent) Modifier else Modifier.widthIn(max = DrawerWidth)).fillMaxWidth()
             .background(containerColor)
@@ -155,8 +168,12 @@ internal fun ChatDrawer(
             Modifier.fillMaxWidth().heightIn(min = EzerSize.TopBar).padding(start = DrawerEdge, end = DrawerRowOuter),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(Strings.assistant, style = EzerType.Title.copy(fontSize = 20.sp, fontWeight = WordmarkWeight), color = c.ink)
-            Spacer(Modifier.weight(1f))
+            // The names carry their own room for the finger, so their words still begin where the rows below do.
+            if (barShown) Box(Modifier.weight(1f)) { DrawerSides(side, { side = it }, Modifier.offset(x = (-8).dp)) }
+            else {
+                Text(Strings.assistant, style = EzerType.Title.copy(fontSize = 20.sp, fontWeight = WordmarkWeight), color = c.ink)
+                Spacer(Modifier.weight(1f))
+            }
             if (selecting) HeaderAction(S.design.cancel, "drawer-select-cancel", c.ink2, onExitSelect)
             else {
                 onUpdate?.let { UpdateButton(it); Spacer(Modifier.width(10.dp)) }
@@ -174,13 +191,20 @@ internal fun ChatDrawer(
             DrawerEntry("calls", EzerIcons.Handset, S.chat.drawerCalls, S.chat.dockCalls, S.chat.tileCalls, "drawer-calls", onCalls),
             DrawerEntry("teach", EzerIcons.Hand, S.design.teachTitle, S.chat.dockTeach, S.chat.tileTeach, "drawer-teach", onTeach),
             DrawerEntry("project", EzerIcons.FolderPlus, S.chat.drawerNewProject, S.chat.dockProject, S.chat.tileProject, "drawer-new-project", onNewProject),
-        ).filter { it.key != "project" || !showProjectsSection }
+        ).filter { it.key != "project" || !showProjectsSection }.map {
+            // The page for a new project opens over the menu, which stays.
+            if (it.key == "project") it else it.copy(onClick = { DrawerReturn.leaving(side); it.onClick() })
+        }
+        val board = rememberBoardOrder(entries.map { it.key })
+        val facts = rememberBoardFacts(open)
+        val byKey = entries.associateBy { it.key }
         if (searchActive && !selecting) SearchArchiveFilterRow(searchFilter, onSearchFilterChange)
+        val towards = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
         var barHeight by remember { mutableStateOf(64.dp) }
         val normalList = rememberLazyListState()
         val folds = rememberDrawerFolds()
         val days = remember(sections.recent) { chatDays(sections.recent, System.currentTimeMillis()) }
-        val normalFirst = if (barShown) BOARD_KEY else drawerNormalFirstKey(sections, showProjectsSection, days.firstOrNull()?.first, hasArchiveEntry = !selecting && archived.isNotEmpty())
+        val normalFirst = if (barShown) FAVOURITES_KEY else drawerNormalFirstKey(sections, showProjectsSection, days.firstOrNull()?.first, hasArchiveEntry = !selecting && archived.isNotEmpty())
         var lastNormalFirst by remember { mutableStateOf<String?>(null) }
         val mode = when {
             searchActive -> DrawerListMode.Search
@@ -190,8 +214,18 @@ internal fun ChatDrawer(
         val terms = remember(query) { ConversationSearch.termsOf(query) }
         val archiveGrouping = remember(archived) { archiveGroups(archived, System.currentTimeMillis()) }
         Box(Modifier.fillMaxWidth().weight(1f).imePadding()) {
-        if (open) {
-            key(mode) {
+        val sides = EzerMotion.standard<IntOffset>(EzerTheme.reduceMotion)
+        if (open) AnimatedContent(
+            // Searching finds chats and features alike, so it shows on the side of the chats.
+            if (mode == DrawerListMode.Normal && barShown) side else DrawerSide.Chats,
+            transitionSpec = {
+                val way = if (targetState == DrawerSide.Apps) 1 else -1
+                slideInHorizontally(sides) { it * way * towards } togetherWith slideOutHorizontally(sides) { -it * way * towards }
+            },
+            label = "drawer-sides",
+        ) { shown ->
+            if (shown == DrawerSide.Apps) DrawerBoard(entries, board, facts.lines, barHeight)
+            else key(mode) {
                 val list = when (mode) {
                     DrawerListMode.Normal -> normalList
                     DrawerListMode.Search, DrawerListMode.Archive -> rememberLazyListState()
@@ -246,7 +280,12 @@ internal fun ChatDrawer(
                             }
                         }
                     } else {
-                        if (barShown) item(BOARD_KEY) { DrawerBoard(entries, Modifier.padding(top = 4.dp)) }
+                        if (barShown) item(FAVOURITES_KEY) {
+                            Column {
+                                DrawerFavourites(board.order.take(FAVOURITES).mapNotNull(byKey::get), onArrange = { side = DrawerSide.Apps })
+                                facts.now?.let { now -> byKey[now.key]?.let { DrawerNow(now, it, Modifier.drawerArrives()) } }
+                            }
+                        }
                         if (permanent && !selecting) onShowScreen?.let { item("screen") {
                             Column(Modifier.padding(horizontal = 12.dp)) { NavEntry(EzerIcons.Screens, S.chat.screensPreview, onClick = it) }
                         } }
@@ -334,7 +373,7 @@ internal fun ChatDrawer(
                     focusManager.clearFocus()
                 },
                 settingsDot = !readiness(check).second,
-                onSettings = onSettings,
+                onSettings = { DrawerReturn.leaving(side); onSettings() },
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
@@ -349,6 +388,6 @@ internal fun ChatDrawer(
     }
 }
 
-private const val BOARD_KEY = "board"
+private const val FAVOURITES_KEY = "favourites"
 
 private enum class DrawerListMode { Normal, Search, Archive }

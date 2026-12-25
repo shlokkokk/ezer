@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.onClick
 import com.shlok.ezer.strings.chat
 
-/** [short] fits under an icon, [label] is the full name. [about] is what a wide tile says while there is nothing new. */
+/** [short] fits under an icon, [label] is the full name. [about] is what its tile says while there is nothing new. */
 internal data class DrawerEntry(
     val key: String, val icon: ImageVector, val label: String, val short: String, val about: String, val tag: String, val onClick: () -> Unit,
 )
@@ -36,15 +36,11 @@ internal fun unpinNav(order: List<String>, key: String): List<String> = moveNav(
 internal object DrawerNavPrefs {
     private const val PREFS = "drawer_nav"
     private const val ORDER = "order"
-    private const val WIDE = "wide"
     private const val KNOWN = "board_known"
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     fun order(context: Context): List<String>? = prefs(context).getString(ORDER, null)?.split(',')
     fun setOrder(context: Context, order: List<String>) = prefs(context).edit().putString(ORDER, order.joinToString(",")).apply()
-    /** Null until a size was changed, and empty when every tile was made small. */
-    fun wide(context: Context): Set<String>? = prefs(context).getString(WIDE, null)?.split(',')?.filter(String::isNotEmpty)?.toSet()
-    fun setWide(context: Context, keys: Set<String>) = prefs(context).edit().putString(WIDE, keys.joinToString(",")).apply()
-    /** Somebody held a tile before, so nobody has to be told. */
+    /** Somebody arranged the tiles before, so nobody has to be told. */
     fun boardKnown(context: Context): Boolean = prefs(context).getBoolean(KNOWN, false)
     fun setBoardKnown(context: Context) = prefs(context).edit().putBoolean(KNOWN, true).apply()
 }
