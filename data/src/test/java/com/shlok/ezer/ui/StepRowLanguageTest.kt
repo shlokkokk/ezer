@@ -17,14 +17,14 @@ class StepRowLanguageTest {
 
     @Test
     fun testShouldHideChineseReason() {
-        assertTrue(StepRow.shouldHideRawReason("\u70b9\u51fb\u641c\u7d22\u6309\u94ae\u67e5\u627e\u8054\u7cfb\u4eba Ved"))
-        assertTrue(StepRow.shouldHideRawReason("\u5728\u641c\u7d22\u6846\u8f93\u5165“ved”"))
+        assertTrue(StepRow.shouldHideRawReason("\u70b9\u51fb\u641c\u7d22\u6309\u94ae\u67e5\u627e\u8054\u7cfb\u4eba Leo"))
+        assertTrue(StepRow.shouldHideRawReason("\u5728\u641c\u7d22\u6846\u8f93\u5165“leo”"))
     }
 
     @Test
     fun testShouldKeepEnglishReason() {
-        assertFalse(StepRow.shouldHideRawReason("Tap search button to find Ved"))
-        assertFalse(StepRow.shouldHideRawReason("Type \"ved\" in search box"))
+        assertFalse(StepRow.shouldHideRawReason("Tap search button to find Leo"))
+        assertFalse(StepRow.shouldHideRawReason("Type \"leo\" in search box"))
         assertFalse(StepRow.shouldHideRawReason(""))
     }
 

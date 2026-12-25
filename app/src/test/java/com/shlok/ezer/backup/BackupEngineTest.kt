@@ -178,7 +178,7 @@ class BackupEngineTest {
         val srcPrefs = tmp.newFolder("task-memory-src-prefs")
         val items = listOf(
             TaskMemory(
-                id = "t1", goal = "buy medicine for Mom", conclusion = "ordered",
+                id = "t1", goal = "buy medicine for Max", conclusion = "ordered",
                 apps = listOf("com.taobao"), sites = listOf("example.com"), createdAt = 1L,
                 steps = listOf(TaskMemoryStep(2L, "open the pharmacy", "pharmacy home")),
             ),

@@ -13,8 +13,8 @@ class TaskMemoryIndexTest {
 
     @Test fun keywordMatchesGoalConclusionAndStepLabels() {
         val items = listOf(
-            task("a", goal = "Buy medicine for Mom"),
-            task("b", conclusion = "Bought medicine for Mom"),
+            task("a", goal = "Buy medicine for Max"),
+            task("b", conclusion = "Bought medicine for Max"),
             task("c", labels = listOf("Find the medicine shelf")),
             task("d", goal = "Book a hotel"),
         )

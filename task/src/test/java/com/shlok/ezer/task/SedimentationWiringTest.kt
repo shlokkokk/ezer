@@ -56,7 +56,7 @@ class SedimentationWiringTest {
         RunLearning(MemorySwitches(learnSkills = learn), null, skills, GuideCatalog.withPersonal(catalog, skills), null, SkillDrafter(model), { "draft-1" }, routes = routes)
 
     private fun after(ev: List<RunEvent>, end: TaskState = TaskState.Succeeded("ok"), outcome: RunOutcome = RunOutcome.Done) = RunAftermath(
-        "c1", "run-1", "message Mom", end, emptyList(), emptyList(), emptyList(), tools, knownTools(), events = { ev }, outcome = outcome,
+        "c1", "run-1", "message Max", end, emptyList(), emptyList(), emptyList(), tools, knownTools(), events = { ev }, outcome = outcome,
     )
 
     @Test fun draftOnlyWhenEnabledAndEligible() {

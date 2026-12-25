@@ -70,7 +70,7 @@ class CallPlannerTest {
         p.turn("you said")
         p.said("mm, like this, want to book a table Friday night.")
         pick = "ack"; assertEquals(PlannedTurn.Quiet, p.turn("mm"))
-        pick = "noise"; assertEquals(PlannedTurn.Quiet, p.turn("Mom, turn the TV down a bit"))
+        pick = "noise"; assertEquals(PlannedTurn.Quiet, p.turn("Max, turn the TV down a bit"))
         pick = "ask"; assertEquals(PlannedTurn.Live("Hmm, let me think for a second."), p.turn("what car are you coming in"))
         pick = "other"; assertEquals(PlannedTurn.Live("Okay, got it."), p.turn("we are renovating today"))
         pick = "repeat"; assertEquals(PlannedTurn.Say("mm, like this, want to book a table Friday night."), p.turn("ah? say it again"))

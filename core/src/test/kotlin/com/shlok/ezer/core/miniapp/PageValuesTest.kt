@@ -104,13 +104,13 @@ class PageValuesTest {
 
     
     @Test fun replaceMatchesThePlainWordsAndKeepsTheMarks() {
-        val asked = "phone " + PageValues.mark("138 0013") + " 8000, find " + PageValues.mark("Mom")
+        val asked = "phone " + PageValues.mark("138 0013") + " 8000, find " + PageValues.mark("Max")
         val placed = PageValues.replace(asked, Regex("\\d[\\d ]+\\d"), ours = true) { "<param>" }
-        assertEquals("phone <param>, find " + PageValues.mark("Mom"), placed)
+        assertEquals("phone <param>, find " + PageValues.mark("Max"), placed)
         val joined = PageValues.replace(asked, Regex("\\d[\\d ]+\\d")) { it.value.filter(Char::isDigit) }
-        assertEquals("phone " + PageValues.mark("13800138000") + ", find " + PageValues.mark("Mom"), joined)
-        assertEquals("phone 13800138000, find Mom", PageValues.plain(joined))
-        assertEquals("phone " + PageValues.mark("138 0013") + " 8000, find " + PageValues.mark("Dad"), PageValues.replace(asked, Regex("Mom")) { "Dad" })
+        assertEquals("phone " + PageValues.mark("13800138000") + ", find " + PageValues.mark("Max"), joined)
+        assertEquals("phone 13800138000, find Max", PageValues.plain(joined))
+        assertEquals("phone " + PageValues.mark("138 0013") + " 8000, find " + PageValues.mark("Leo"), PageValues.replace(asked, Regex("Max")) { "Leo" })
         assertEquals(asked, PageValues.replace(asked, Regex("does not exist")) { "x" })
         assertEquals("a-b", PageValues.replace("a b", Regex(" ")) { "-" })
         assertEquals("Find {1} and " + PageValues.mark("Eggs"),

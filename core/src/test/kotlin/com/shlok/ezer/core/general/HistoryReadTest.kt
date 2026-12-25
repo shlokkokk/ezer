@@ -170,7 +170,7 @@ class HistoryReadTest {
 
     @Test fun noticeTurnTextStaysOutOfRunRecordsAndExports() {
         val secret = "PRIVATE_NOTIFICATION_FROM_MOTHER_AT_HOSPITAL"
-        val prior = turns + Turn("", "1. WhatsApp Mom: $secret", "succeeded", runId = NoticeTurn.RUN_PREFIX + "n1")
+        val prior = turns + Turn("", "1. WhatsApp Max: $secret", "succeeded", runId = NoticeTurn.RUN_PREFIX + "n1")
         val dispatcher = tools(FakeRecords(emptyMap()), prior)
         for (args in listOf("{}", """{"turn":1}""")) {
             val result = runBlocking { dispatcher.execute(Part.ToolCall("h", HISTORY_READ, args), ActionPass()) }
@@ -183,7 +183,7 @@ class HistoryReadTest {
             val event = emitted.filterIsInstance<RunEvent.ToolResult>().single()
             val encoded = RunEvent.encode(event)
             assertFalse(args, secret in encoded)
-            assertFalse(args, "Mom" in encoded)
+            assertFalse(args, "Max" in encoded)
             val exported = com.shlok.ezer.core.remote.RunRecordExport.redact(kotlinx.serialization.json.Json.parseToJsonElement(encoded)).toString()
             assertFalse(args, secret in exported)
             val recorded = kotlinx.serialization.json.Json.parseToJsonElement(event.resultJson) as JsonObject

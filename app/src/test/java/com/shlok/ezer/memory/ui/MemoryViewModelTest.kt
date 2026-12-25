@@ -102,11 +102,11 @@ class MemoryViewModelTest {
         assertEquals("user lives in Zhangjiang", store.items.value.first { it.id == id }.content)
         assertEquals(null, vm.ui.value.message)
         assertEquals(null, vm.save(null, MemoryKind.fact, "my home Wi-Fi the password is P@ssw0rd!", emptyList()))
-        assertEquals(null, vm.save(null, MemoryKind.fact, "user's mother is called Mom", listOf("Mom")))
+        assertEquals(null, vm.save(null, MemoryKind.fact, "user's friend is called Max", listOf("Max")))
         assertEquals(null, vm.save(id, MemoryKind.fact, "user lives in Zhangjiang Hi-Tech", listOf("house")))
         runCurrent()
         assertEquals(6, vm.ui.value.rows.size)
-        assertEquals("Written by you", vm.ui.value.rows.first { it.content == "user's mother is called Mom" }.source)
+        assertEquals("Written by you", vm.ui.value.rows.first { it.content == "user's friend is called Max" }.source)
         assertEquals("user lives in Zhangjiang Hi-Tech", vm.ui.value.rows.first { it.id == id }.content)
         assertEquals(null, vm.ui.value.message)
     }

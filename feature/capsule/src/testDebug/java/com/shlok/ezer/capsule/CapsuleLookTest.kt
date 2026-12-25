@@ -108,7 +108,7 @@ class CapsuleLookTest {
     fun aQuestionBeforeSendingCanAlsoStopTheTask() {
         val stopped = mutableListOf<String>()
         val actions = object : CardActions by NoActions { override fun stop(runKey: String) { stopped += runKey } }
-        val asks = CardView.Detail(chat.run!!, CardContent.Confirm("Needs your OK: send", "In Chat · To: Pari · Content: On my way", 1, taskWide = true))
+        val asks = CardView.Detail(chat.run!!, CardContent.Confirm("Needs your OK: send", "In Chat · To: Nora · Content: On my way", 1, taskWide = true))
         compose.setContent { GalleryFrame(GalleryLook()) { CapsuleCard(asks, null, false, actions, { null }, Modifier.testTag("card")) } }
         compose.onNodeWithText(ConfirmationCopy.NOTE).assertDoesNotExist()
         compose.onNodeWithTag("capsule-confirm-stop").performClick()

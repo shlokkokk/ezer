@@ -41,10 +41,10 @@ class ConfirmationCopyTest {
 
     @Test fun aListShowsEveryMessageWhole() {
         val long = "j".repeat(400)
-        val r = req(target = "").copy(people = listOf(PersonText("Pari", "Hi\nthere"), PersonText("Sam", long)))
-        assertEquals("In Chat · 2 messages: Pari, Sam", ConfirmationCopy.body(r, "Chat"))
-        assertEquals("In Chat\nPari: Hi there\nSam: $long", ConfirmationCopy.detail(r, "Chat"))
-        assertEquals("Pari: Hi there\nSam: $long", ConfirmationCopy.detail(r.copy(app = "ezer:phonedata"), "Chat"))
+        val r = req(target = "").copy(people = listOf(PersonText("Nora", "Hi\nthere"), PersonText("Sam", long)))
+        assertEquals("In Chat · 2 messages: Nora, Sam", ConfirmationCopy.body(r, "Chat"))
+        assertEquals("In Chat\nNora: Hi there\nSam: $long", ConfirmationCopy.detail(r, "Chat"))
+        assertEquals("Nora: Hi there\nSam: $long", ConfirmationCopy.detail(r.copy(app = "ezer:phonedata"), "Chat"))
     }
 
     @Test fun fieldsCannotFakeStructure() {

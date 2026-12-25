@@ -95,8 +95,8 @@ class MemoryContextTest {
     }
 
     @Test fun lastUserTurnJoinsQuery() {
-        val target = mem("The user's mom is saved as Mama in WhatsApp", keywords = listOf("Mom", "WhatsApp"))
-        val block = MemoryContext.build(distractors(10) + target, goal = "Send it over", lastUserTurn = "Send the photo to my mom")
+        val target = mem("The user's friend is saved as Buddy in WhatsApp", keywords = listOf("Max", "WhatsApp"))
+        val block = MemoryContext.build(distractors(10) + target, goal = "Send it over", lastUserTurn = "Send the photo to Max")
         assertEquals(listOf(target.id), block.usedIds)
     }
 

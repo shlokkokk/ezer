@@ -26,8 +26,8 @@ class TrustOfferTest {
 
     @Test fun bothAnswersAreThereAndNamed() {
         val said = mutableListOf<String>()
-        compose.setContent { GalleryFrame(GalleryLook()) { TrustOffer("Pari", "Chat", 3, { said += "stop" }, { said += "keep" }) } }
-        compose.onNodeWithText("You said yes to Pari in Chat 3 times. Stop asking?").assertExists()
+        compose.setContent { GalleryFrame(GalleryLook()) { TrustOffer("Nora", "Chat", 3, { said += "stop" }, { said += "keep" }) } }
+        compose.onNodeWithText("You said yes to Nora in Chat 3 times. Stop asking?").assertExists()
         compose.onRoot().captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "trust-offer.png"))
         compose.assertForEveryone()
         compose.onNodeWithTag("trust-stop").performClick()

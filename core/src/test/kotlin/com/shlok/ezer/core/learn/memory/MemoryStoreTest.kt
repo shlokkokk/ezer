@@ -30,7 +30,7 @@ class MemoryStoreTest {
     @Test fun everyKindIsActiveAndOldPendingLoadsActive() {
         val p = FakePersistence()
         val s = store(p)
-        assertEquals(MemoryStatus.active, s.add(MemoryKind.fact, "The user's mom is saved as Mama", listOf("Mom"), said).getOrThrow().item.status)
+        assertEquals(MemoryStatus.active, s.add(MemoryKind.fact, "The user's friend is saved as Buddy", listOf("Max"), said).getOrThrow().item.status)
         assertEquals(MemoryStatus.active, s.add(MemoryKind.preference, "Takeout without cilantro", listOf("takeout"), said).getOrThrow().item.status)
         assertEquals(MemoryStatus.active, s.add(MemoryKind.procedure, "compare prices before ordering takeout", listOf("takeout"), said).getOrThrow().item.status)
         p.stored = p.stored.map { if (it.kind == MemoryKind.procedure) it.copy(status = MemoryStatus.pending) else it }

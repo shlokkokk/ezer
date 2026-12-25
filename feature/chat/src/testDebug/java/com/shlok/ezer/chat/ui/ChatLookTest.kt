@@ -324,7 +324,7 @@ class ChatLookTest {
 
     private companion object {
         val Busy = BoardFacts(
-            mapOf("plans" to "Next: Tomorrow 3:00", "calls" to "Answering for you", "channels" to "Telegram, Slack"), BoardNow("plans", "Tomorrow 3:00: Wish Pari a happy birthday"),
+            mapOf("plans" to "Next: Tomorrow 3:00", "calls" to "Answering for you", "channels" to "Telegram, Slack"), BoardNow("plans", "Tomorrow 3:00: Wish Nora a happy birthday"),
         )
     }
 }
