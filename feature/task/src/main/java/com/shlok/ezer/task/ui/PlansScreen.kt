@@ -24,6 +24,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.shlok.ezer.core.trigger.PlanValidation
+import com.shlok.ezer.core.trigger.clockProblem
 import com.shlok.ezer.core.trigger.CONDITION_COOLDOWN
 import com.shlok.ezer.core.trigger.CONDITION_NOT_MET
 import com.shlok.ezer.core.trigger.CONDITION_PLAN_DISABLED
@@ -248,15 +250,17 @@ private fun PlanRow(plan: TriggerDefinition, title: String, last: TriggerWindow?
     val to = (plan.people.map { it.name } + plan.openPeople).takeIf { it.isNotEmpty() }?.let { S.task.plansToNames(names = it.joinToString(S.data.listSep)) }
     val shownSubtitle = listOfNotNull(miniApp?.let { S.task.miniappPlanBelongs(app = it) }, to, subtitle).joinToString(" · ")
     val c = EzerTheme.colors
+    val problem = planProblem(plan)
     val choose = plan.enabled && plan.openPeople.isNotEmpty()
     val detailColor = when {
-        choose -> c.warn
+        problem != null || choose -> c.warn
         last?.state == TriggerWindowState.Delivered -> c.ok
         last?.state == TriggerWindowState.Failed -> c.bad
         !plan.enabled && last?.state == TriggerWindowState.Unknown -> c.warn
         else -> c.ink3
     }
     val detail = when {
+        problem != null -> problem
         choose -> S.task.plansToChoose
         last != null -> lastResult(plan, last, is24Hour)
         !plan.enabled -> status
@@ -268,6 +272,11 @@ private fun PlanRow(plan: TriggerDefinition, title: String, last: TriggerWindow?
         detailColor = detailColor,
         onClick = onClick,
     ) { EzerSwitch(plan.enabled, onToggle, enabled = canToggle) }
+}
+
+/** What has to be corrected in the editor before the plan can run by the clock again. */
+internal fun planProblem(plan: TriggerDefinition): String? = plan.clockProblem()?.let {
+    if (it == PlanValidation.InvalidZone) S.task.plansErrorZone else S.task.plansErrorClock
 }
 
 internal enum class PlanSection { Running, Stopped, Completed }
@@ -379,7 +388,7 @@ internal class PlanRunsInFlight(private val pendingMaxMs: Long = PENDING_POLL_MA
                 TriggerWindowState.Unknown -> nowMs - pendingSince.getOrPut(w.key) { nowMs } < pendingMaxMs
                 else -> true
             }
-        } || snapshot.triggers.any { it.enabled && it.nextAtMs <= nowMs && it.executionAtOrAfter(nowMs) <= nowMs }
+        } || snapshot.triggers.any { it.enabled && it.clockProblem() == null && it.nextAtMs <= nowMs && it.executionAtOrAfter(nowMs) <= nowMs }
     }
 }
 

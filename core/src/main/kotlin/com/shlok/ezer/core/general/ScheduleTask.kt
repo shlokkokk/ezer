@@ -28,6 +28,7 @@ import com.shlok.ezer.core.trigger.PlanRepeat
 import com.shlok.ezer.core.trigger.PlanValidation
 import com.shlok.ezer.core.trigger.PlanValidationException
 import com.shlok.ezer.core.trigger.TriggerDefinition
+import com.shlok.ezer.core.trigger.clockProblem
 import com.shlok.ezer.core.trigger.customExecutionWindow
 import com.shlok.ezer.core.trigger.editedTrigger
 import com.shlok.ezer.core.trigger.nextCalendarAt
@@ -165,7 +166,9 @@ internal object ScheduleTask : AgentTool {
                     put("enabled", plan.enabled)
                     stillOffNote(null, plan.enabled)?.let { put("note", it) }
                 }
-                if (!changed) put("reason", if (op == "resume" && admin.list(thread).any { it.id == id }) "already_ran" else "plan_not_found")
+                if (!changed) put("reason", admin.list(thread).firstOrNull { it.id == id }.let { plan ->
+                    if (op != "resume" || plan == null) "plan_not_found" else if (plan.clockProblem() != null) "invalid_plan" else "already_ran"
+                })
             })
         }
         val goal = a.str("goal", max = 4000) ?: return ToolExecution(okObj { put("scheduled", false); put("reason", "missing_goal") })

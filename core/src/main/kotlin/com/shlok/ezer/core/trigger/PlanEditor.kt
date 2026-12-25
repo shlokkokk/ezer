@@ -98,6 +98,7 @@ fun newPlanDraft(nowMs: Long, zone: ZoneId = ZoneId.systemDefault()): PlanDraft 
         firstAt = EDIT_TIME.format(first),
         zone = zone.id,
         weekdays = setOf(first.dayOfWeek.value),
+        copiedFirstAt = first.secondOfRepeatedHour(),
     )
 }
 
@@ -120,7 +121,8 @@ fun TriggerDefinition.toPlanDraft(): PlanDraft {
             intervalMs != null -> PlanRepeat.Interval
             else -> PlanRepeat.Once
         },
-        firstAt = formatPlanEditorTime(nextAtMs, zone),
+        // A zone this phone does not know stays in the draft, so that the editor can say so and another one can be chosen.
+        firstAt = formatPlanEditorTime(nextAtMs, if (clockProblem() == PlanValidation.InvalidZone) ZoneId.systemDefault().id else zone),
         intervalMinutes = intervalMs?.let { (it / 60_000).toString() } ?: "60",
         clock = calendarClocks().takeIf { it.isNotEmpty() }?.joinToString(", ") ?: "09:00",
         zone = zone,
@@ -149,7 +151,7 @@ fun TriggerDefinition.toCopyPlanDraft(nowMs: Long): PlanDraft {
             val schedule = copy(executionWindowZone = null, executionWindows = emptyList())
             draft.withCopiedFirstAt(upcoming(schedule, nowMs + 1, 1).single())
         }
-        else -> draft.copy(firstAt = newPlanDraft(nowMs, ZoneId.of(draft.zone)).firstAt)
+        else -> newPlanDraft(nowMs, ZoneId.of(draft.zone)).let { draft.copy(firstAt = it.firstAt, copiedFirstAt = it.copiedFirstAt) }
     }
 }
 
@@ -158,13 +160,12 @@ private fun roundedCopyFirstAt(atMs: Long, zone: String): ZonedDateTime {
     return if (time.second == 0 && time.nano == 0) time else time.withSecond(0).withNano(0).plusMinutes(1)
 }
 
+/** The editor text cannot say which of the two is meant and is read as the first. */
+private fun ZonedDateTime.secondOfRepeatedHour(): ZonedDateTime? = takeIf { it.offset != it.toLocalDateTime().atZone(it.zone).offset }
+
 private fun PlanDraft.withCopiedFirstAt(atMs: Long): PlanDraft {
     val firstAt = roundedCopyFirstAt(atMs, zone)
-    val local = firstAt.toLocalDateTime()
-    return copy(
-        firstAt = formatPlanEditorTime(local),
-        copiedFirstAt = firstAt.takeIf { it.offset != local.atZone(it.zone).offset },
-    )
+    return copy(firstAt = formatPlanEditorTime(firstAt.toLocalDateTime()), copiedFirstAt = firstAt.secondOfRepeatedHour())
 }
 
 fun editedTrigger(
@@ -223,8 +224,9 @@ fun editedTrigger(
                 if (minutes == null || minutes !in 1..525_600) invalid(PlanValidation.InvalidInterval)
                 intervalMs = minutes * 60_000
             }
+            // With another interval a past first time still sets the rhythm.
             val unchangedTime = original != null && original.calendarTime == null &&
-                original.nextAtMs == nextAt && original.intervalMs == intervalMs &&
+                original.nextAtMs == nextAt && (original.intervalMs == null) == (intervalMs == null) &&
                 (!draft.enabled || original.enabled)
             if (nextAt <= nowMs && !unchangedTime) invalid(PlanValidation.TimeNotFuture)
         }
