@@ -1,0 +1,64 @@
+name: Measure build time
+
+# Only on this branch: compares machines and compiler settings. Never merged.
+on:
+  push:
+    branches: [ci/measure-build-time]
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    name: core ${{ matrix.os }} forks ${{ matrix.forks }} try ${{ matrix.try }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+        forks: [2, 4]
+        try: [1]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "17" }
+      - name: Machine
+        run: (nproc || sysctl -n hw.ncpu); (free -g || sysctl -n hw.memsize)
+      - name: Forks
+        run: perl -pi -e 's/maxParallelForks = 2/maxParallelForks = ${{ matrix.forks }}/' core/build.gradle.kts
+      - name: Start and plugins
+        run: ./gradlew help
+      - name: Compile
+        run: ./gradlew :core:testClasses
+      - name: Test
+        run: ./gradlew :core:test
+
+  app:
+    name: app ${{ matrix.os }} ${{ matrix.name }} try ${{ matrix.try }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        name: [now, in-process, no-incremental]
+        try: [1, 2]
+        include:
+          - { name: now, args: "" }
+          - { name: in-process, args: "-Pkotlin.compiler.execution.strategy=in-process -Dorg.gradle.jvmargs=-Xmx9g" }
+          - { name: no-incremental, args: "-Pkotlin.incremental=false" }
+          - { os: macos-latest, name: mac, try: 1, args: "-Pkotlin.daemon.jvmargs=-Xmx3g -Dorg.gradle.jvmargs=-Xmx2g" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "17" }
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;35.0.0"
+      - name: Start and plugins
+        run: ./gradlew help ${{ matrix.args }}
+      - name: Compile the whole app
+        run: ./gradlew :app:compileDebugKotlin ${{ matrix.args }}
+      - name: Lint two modules
+        run: ./gradlew :task:lintDebug :feature:chat:lintDebug -PlintTests=false ${{ matrix.args }}
