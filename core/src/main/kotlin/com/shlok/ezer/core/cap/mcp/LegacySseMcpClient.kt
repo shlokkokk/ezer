@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.cap.mcp
 
+import com.shlok.ezer.core.net.sendingOnce
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -43,7 +44,7 @@ class LegacySseMcpEndpoint private constructor(
     private val tools: List<McpToolDescriptor>,
     private val resources: List<McpResourceDescriptor>,
     private val prompts: List<McpPromptDescriptor>,
-    private val post: suspend (String) -> Response,
+    private val post: suspend (String, Boolean) -> Response,
     val serverName: String?,
     override val instructions: String?,
 ) : McpRpcEndpoint {
@@ -65,7 +66,7 @@ class LegacySseMcpEndpoint private constructor(
                 put("method", method)
                 putJsonObject("params") { params.forEach { (k, v) -> put(k, v) } }
             }
-            post(body.toString()).use { response ->
+            post(body.toString(), method == "tools/call").use { response ->
                 if (response.code !in 200..299) throw McpClientException("MCP server returned HTTP ${response.code} for $method")
             }
             val message = withTimeoutOrNull(timeoutSec * 1000L) { deferred.await() }
@@ -126,13 +127,15 @@ class LegacySseMcpEndpoint private constructor(
                 val postUrl = withTimeoutOrNull(minOf(timeoutSec * 1000L, 15_000L)) { endpointUrl.await() }
                     ?: throw McpClientException("legacy MCP SSE did not provide an endpoint")
                 val ids = AtomicLong(0)
-                suspend fun postRaw(text: String): Response {
+                val postClient = client.newBuilder().callTimeout(timeoutSec.toLong(), TimeUnit.SECONDS)
+                    .readTimeout(timeoutSec.toLong(), TimeUnit.SECONDS).build()
+                val toolClient = postClient.sendingOnce()
+                suspend fun postRaw(text: String, once: Boolean): Response {
                     val builder = Request.Builder().url(postUrl)
                         .header("Content-Type", "application/json")
                         .header("Accept", "application/json, text/event-stream")
                     source().forEach { (k, v) -> if (!k.equals("Content-Type", true) && !k.equals("Accept", true)) builder.header(k, v) }
-                    return client.newBuilder().callTimeout(timeoutSec.toLong(), TimeUnit.SECONDS)
-                        .readTimeout(timeoutSec.toLong(), TimeUnit.SECONDS).build()
+                    return (if (once) toolClient else postClient)
                         .newCall(builder.post(text.toRequestBody(JSON_MEDIA)).build()).await(timeoutSec)
                 }
                 suspend fun request(method: String, params: JsonObject): JsonObject {
@@ -147,7 +150,7 @@ class LegacySseMcpEndpoint private constructor(
                             put("method", method)
                             putJsonObject("params") { params.forEach { (k, v) -> put(k, v) } }
                         }.toString()
-                        postRaw(text).use { r ->
+                        postRaw(text, once = false).use { r ->
                             if (r.code !in 200..299) throw McpClientException("MCP server returned HTTP ${r.code} for $method")
                         }
                         val message = withTimeoutOrNull(timeoutSec * 1000L) { deferred.await() }
@@ -165,7 +168,7 @@ class LegacySseMcpEndpoint private constructor(
                         put("method", method)
                         putJsonObject("params") {}
                     }.toString()
-                    postRaw(text).close()
+                    postRaw(text, once = false).close()
                 }
 
                 val handshake = mcpHandshake(
@@ -229,7 +232,10 @@ class LegacySseMcpEndpoint private constructor(
             }
             try {
                 while (true) {
+                    val end = source.indexOf('\n'.code.toByte(), 0, MCP_MAX_ANSWER_BYTES + 1)
+                    if (end == -1L && source.buffer.size > MCP_MAX_ANSWER_BYTES) throw tooLarge()
                     val line = source.readUtf8Line() ?: break
+                    if (data.length + line.length > MCP_MAX_ANSWER_BYTES) throw tooLarge()
                     when {
                         line.isEmpty() -> dispatch()
                         line.startsWith(":") -> Unit
@@ -252,7 +258,8 @@ class LegacySseMcpEndpoint private constructor(
             }
         }
 
-        
+        private fun tooLarge() = IOException("The answer is larger than ${MCP_MAX_ANSWER_BYTES / (1024 * 1024)} MiB")
+
         private fun resolveEndpoint(base: HttpUrl, payload: String): HttpUrl? {
             val url = base.resolve(payload.trim()) ?: return null
             if (url.scheme != "http" && url.scheme != "https") return null

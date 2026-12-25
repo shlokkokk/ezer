@@ -1,9 +1,10 @@
 package com.shlok.ezer.core.cap.telegram
 
+import com.shlok.ezer.core.net.awaitBody
+import com.shlok.ezer.core.net.sendingOnce
 import com.shlok.ezer.core.run.ChannelMarkup
 import com.shlok.ezer.core.run.ChannelText
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -11,16 +12,12 @@ import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import okhttp3.Call
-import okhttp3.Callback
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
-import okhttp3.Response
 import java.io.IOException
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 private const val DEFAULT_BASE_URL = "https://api.telegram.org"
 
@@ -193,6 +190,7 @@ class TelegramApi(
     private val baseUrl: String = DEFAULT_BASE_URL,
 ) {
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+    private val sending = http.sendingOnce()
 
     suspend fun getMe(botToken: String): TelegramBotInfo {
         val body = executeGet(botToken, "getMe")
@@ -283,7 +281,7 @@ class TelegramApi(
             .url("${baseUrl.trimEnd('/')}/bot$botToken/sendPhoto")
             .post(multipart.build())
             .build()
-        val body = executeCall(request)
+        val body = executeCall(request, sending)
         val env = json.decodeFromString(TelegramEnvelope.serializer(TelegramMessage.serializer()), body)
         if (!env.ok) {
             throw TelegramApiException(env.errorCode ?: -1, env.description ?: "Telegram sendPhoto failed")
@@ -324,7 +322,7 @@ class TelegramApi(
             .url("${baseUrl.trimEnd('/')}/bot$botToken/$method")
             .post(jsonBody.toRequestBody(JSON_MEDIA))
             .build()
-        return executeCall(request)
+        return executeCall(request, sending)
     }
 
     private suspend fun executePostJsonCancellable(botToken: String, method: String, jsonBody: String): String {
@@ -336,11 +334,11 @@ class TelegramApi(
     }
 
     
-    private suspend fun executeCall(request: Request): String {
+    private suspend fun executeCall(request: Request, client: OkHttpClient = http): String {
         var attempt = 0
         while (true) {
             try {
-                return executeOnce(http.newCall(request))
+                return executeOnce(client.newCall(request))
             } catch (e: TelegramApiException) {
                 if (e.code != 429 || attempt > 0) throw e
                 attempt++
@@ -349,77 +347,41 @@ class TelegramApi(
         }
     }
 
-    private suspend fun executeOnce(call: Call): String = suspendCancellableCoroutine { cont ->
-        cont.invokeOnCancellation { call.cancel() }
-        call.enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) {
-                if (cont.isActive) cont.resumeWithException(e)
+    private suspend fun executeOnce(call: Call): String = call.awaitBody { res ->
+        val raw = res.body?.string().orEmpty()
+        if (!res.isSuccessful) {
+            val parsed = runCatching {
+                json.decodeFromString(
+                    TelegramEnvelope.serializer(kotlinx.serialization.json.JsonElement.serializer()),
+                    raw,
+                )
+            }.getOrNull()
+            throw if (parsed?.errorCode != null && !parsed.description.isNullOrBlank()) {
+                TelegramApiException(parsed.errorCode, parsed.description, parsed.parameters?.retryAfter)
+            } else {
+                TelegramHttpException(res.code)
             }
-
-            override fun onResponse(call: Call, response: Response) {
-                response.use { res ->
-                    val raw = res.body?.string().orEmpty()
-                    if (!res.isSuccessful) {
-                        val parsed = runCatching {
-                            json.decodeFromString(
-                                TelegramEnvelope.serializer(kotlinx.serialization.json.JsonElement.serializer()),
-                                raw,
-                            )
-                        }.getOrNull()
-                        val err = if (parsed?.errorCode != null && !parsed.description.isNullOrBlank()) {
-                            TelegramApiException(parsed.errorCode, parsed.description, parsed.parameters?.retryAfter)
-                        } else {
-                            TelegramHttpException(res.code)
-                        }
-                        if (cont.isActive) cont.resumeWithException(err)
-                        return
-                    }
-                    if (cont.isActive) cont.resume(raw)
-                }
-            }
-        })
+        }
+        raw
     }
 
-    private suspend fun executeBytesCall(call: Call, maxBytes: Long): ByteArray = suspendCancellableCoroutine { cont ->
-        cont.invokeOnCancellation { call.cancel() }
-        call.enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) {
-                if (cont.isActive) cont.resumeWithException(e)
+    private suspend fun executeBytesCall(call: Call, maxBytes: Long): ByteArray = call.awaitBody { res ->
+        if (!res.isSuccessful) throw TelegramHttpException(res.code)
+        val len = res.body?.contentLength() ?: -1L
+        if (len > maxBytes) throw IOException("Telegram file exceeds max size ($len bytes)")
+        val out = java.io.ByteArrayOutputStream()
+        res.body?.byteStream()?.let { stream ->
+            val buf = ByteArray(8192)
+            var total = 0L
+            while (true) {
+                val read = stream.read(buf)
+                if (read < 0) break
+                total += read
+                if (total > maxBytes) throw IOException("Telegram file exceeds max size")
+                out.write(buf, 0, read)
             }
-
-            override fun onResponse(call: Call, response: Response) {
-                response.use { res ->
-                    if (!res.isSuccessful) {
-                        if (cont.isActive) cont.resumeWithException(TelegramHttpException(res.code))
-                        return
-                    }
-                    val len = res.body?.contentLength() ?: -1L
-                    if (len > maxBytes) {
-                        if (cont.isActive) cont.resumeWithException(IOException("Telegram file exceeds max size ($len bytes)"))
-                        return
-                    }
-                    val stream = res.body?.byteStream()
-                    if (stream == null) {
-                        if (cont.isActive) cont.resume(ByteArray(0))
-                        return
-                    }
-                    val out = java.io.ByteArrayOutputStream()
-                    val buf = ByteArray(8192)
-                    var total = 0L
-                    while (true) {
-                        val read = stream.read(buf)
-                        if (read < 0) break
-                        total += read
-                        if (total > maxBytes) {
-                            if (cont.isActive) cont.resumeWithException(IOException("Telegram file exceeds max size"))
-                            return
-                        }
-                        out.write(buf, 0, read)
-                    }
-                    if (cont.isActive) cont.resume(out.toByteArray())
-                }
-            }
-        })
+        }
+        out.toByteArray()
     }
 
     companion object {

@@ -8,6 +8,7 @@ import com.shlok.ezer.core.model.ImageAspect
 import com.shlok.ezer.core.model.ImageError
 import com.shlok.ezer.core.model.ImageRequest
 import com.shlok.ezer.core.model.ModelError
+import com.shlok.ezer.core.net.neverSent
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.tool.AgentTool
@@ -62,6 +63,7 @@ internal object ImageGenerate : AgentTool {
         val count = a.int("count", 1, 4) ?: 1
         if (count > port.capabilities.maxCount) throw ArgError("count", "this model makes at most ${port.capabilities.maxCount} images per call")
         if (aspect !in port.capabilities.aspects) throw ArgError("aspect", "this model does not support ${aspect.wire}")
+        val name = a.str("name", min = 0, max = 120)?.takeIf { it.isNotBlank() }
         if (!cap.reserve(count)) {
             return fail("task_image_limit_reached",
                 "This task has used ${cap.used()} of its ${cap.maxPerTask} images. Ask the user before making more, or finish with what you have.")
@@ -69,18 +71,14 @@ internal object ImageGenerate : AgentTool {
         val response = try {
             port.generate(ImageRequest(prompt, aspect, count))
         } catch (e: CancellationException) {
-            cap.refund(count)
             throw e
         } catch (e: Throwable) {
-            cap.refund(count)
+            if (notMade(e)) cap.refund(count)
             return failure(e)
         }
-        if (response.images.isEmpty()) {
-            cap.refund(count)
-            return fail("image_bad_response", "The image service returned no image.")
-        }
+        if (response.images.isEmpty()) return fail("image_bad_response", "The image service returned no image.")
         val stored = try {
-            response.images.map { port.store(it, a.str("name", max = 120), prompt) }
+            response.images.map { port.store(it, name, prompt) }
         } catch (e: Throwable) {
             return failure(e)
         }
@@ -132,6 +130,7 @@ internal object ImageEdit : AgentTool {
         } catch (e: Throwable) {
             return failure(e)
         }
+        val name = a.str("name", min = 0, max = 120)?.takeIf { it.isNotBlank() }
         if (!cap.reserve(count)) {
             return fail("task_image_limit_reached",
                 "This task has used ${cap.used()} of its ${cap.maxPerTask} images. Ask the user before making more, or finish with what you have.")
@@ -139,18 +138,14 @@ internal object ImageEdit : AgentTool {
         val response = try {
             port.generate(ImageRequest(prompt, aspect, count, references))
         } catch (e: CancellationException) {
-            cap.refund(count)
             throw e
         } catch (e: Throwable) {
-            cap.refund(count)
+            if (notMade(e)) cap.refund(count)
             return failure(e)
         }
-        if (response.images.isEmpty()) {
-            cap.refund(count)
-            return fail("image_bad_response", "The image service returned no image.")
-        }
+        if (response.images.isEmpty()) return fail("image_bad_response", "The image service returned no image.")
         val stored = try {
-            response.images.map { port.store(it, a.str("name", max = 120), prompt) }
+            response.images.map { port.store(it, name, prompt) }
         } catch (e: Throwable) {
             return failure(e)
         }
@@ -240,10 +235,24 @@ private fun result(
     }
 }, images = if (ctx.config.visionEnabled) bytes else emptyList())
 
+/**
+ * Whether the service surely made no image, so that the task gets its allowance back. A lost answer or a server error
+ * leaves that open, and the image may be billed. With backup models this has to hold for each model that was asked.
+ */
+private fun notMade(e: Throwable): Boolean = when (e) {
+    is ImageError.Unsupported, is ModelError.Auth, is ModelError.IllegalHeader, is ModelError.QuotaExceeded,
+    is ModelError.RateLimited, is ModelError.ContentRefused, is ModelError.ContextTooLong, is ModelError.ModelNotFound,
+    is ModelError.ModelNotAvailable, is ModelError.ReasoningEffortRejected, is ModelError.Proxy -> true
+    is ModelError.Server -> e.status in 400..499 || e.status == 503 || e.status == 529
+    is ModelError.Network -> neverSent(e)
+    else -> false
+} && e.suppressed.all { it !is ModelError && it !is ImageError || notMade(it) }
+
 private fun failure(e: Throwable): ToolExecution = when (e) {
     is BackupStopped -> fail("image_stopped_by_user", "The image model ${e.failed} failed and the user stopped the backup model. Do not try again unless the user asks.", recoverable = false)
     is ImageError.Unsupported -> fail("image_unsupported", e.message ?: "This image model does not support that request.")
     is ImageError.BadImage -> fail("image_bad_response", e.message ?: "The image service returned something that is not an image.")
+    is ImageError.NotFetched -> fail("image_bad_response", "The image was made, but it could not be downloaded. It is probably billed; ask the user before making it again.")
     is ImageError.TooLarge -> fail("image_too_large", "The image is larger than 20 MB; make a smaller one or choose another model.")
     is ModelError.Auth -> fail("image_auth_failed", "The image service rejected the API key or does not allow this model. Check Settings › Models › Image model.", recoverable = false)
     is ModelError.QuotaExceeded -> fail("image_quota_exceeded", "The image service's quota is used up. Tell the user; do not retry.", recoverable = false)
@@ -251,7 +260,9 @@ private fun failure(e: Throwable): ToolExecution = when (e) {
     is ModelError.ContentRefused -> fail("image_content_filtered", "The image service refused this content. Rephrase the request or ask the user; do not try to bypass the filter.")
     is ModelError.ModelNotFound -> fail("image_model_missing", "The image service does not have this model. Check the model name in Settings › Models › Image model.", recoverable = false)
     is ModelError.ModelNotAvailable -> fail("image_model_unavailable", "This account cannot use this image model. Check Settings › Models › Image model or the provider's console.", recoverable = false)
-    is ModelError.Network, is ModelError.Proxy -> fail("image_network_failed", "Could not reach the image service. Check the network or proxy, then try again.")
+    is ModelError.Network, is ModelError.Proxy ->
+        if (e is ModelError.Proxy || neverSent(e)) fail("image_network_failed", "Could not reach the image service. Check the network or proxy, then try again.")
+        else fail("image_unconfirmed", "The answer was lost after the request was sent, so the image may have been made and billed. Do not try again unless the user asks.", recoverable = false)
     is ModelError.Server -> fail("image_server_error", "The image service had a server error. Try again later.")
     is ModelError.BadResponse -> fail("image_bad_response", "The image service returned something unreadable (${e.message ?: "bad response"}).")
     else -> fail("image_failed", e.message?.take(300) ?: "Image generation failed.")

@@ -59,6 +59,9 @@ sealed class ImageError(message: String) : Exception(message) {
 
     
     class TooLarge(val bytes: Long) : ImageError("image is too large")
+
+    /** The service made the image and sent an address, but loading it from there failed because of [reason]. */
+    class NotFetched(val reason: ModelError) : ImageError("the image was made but could not be downloaded: ${reason.message}")
 }
 
 internal class ImageBytes(val mime: String, val width: Int, val height: Int)
@@ -159,7 +162,7 @@ internal suspend fun downloadImageUrl(http: okhttp3.OkHttpClient, url: String, r
     return try {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             http.newCall(req).execute().use { resp ->
-                if (!resp.isSuccessful) throw ModelError.Server(resp.code)
+                if (!resp.isSuccessful) throw ImageError.NotFetched(ModelError.Server(resp.code))
                 val body = resp.body ?: throw ImageError.BadImage("empty image response")
                 val declared = body.contentLength()
                 if (declared > MAX_IMAGE_BYTES) throw ImageError.TooLarge(declared)
@@ -180,6 +183,6 @@ internal suspend fun downloadImageUrl(http: okhttp3.OkHttpClient, url: String, r
             }
         }
     } catch (e: java.io.IOException) {
-        throw HttpSupport.networkError(http, req, e)
+        throw ImageError.NotFetched(HttpSupport.networkError(http, req, e))
     }
 }
