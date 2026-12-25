@@ -157,8 +157,6 @@ region_capture_rotated:
   text: "The screen rotated, so this region capture was cancelled"
 look_group:
   text: "Look"
-assistant_group:
-  text: "Call {assistant} without the capsule"
 edge_reveal:
   text: "Show capsule"
 tile_setup:

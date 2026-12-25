@@ -86,8 +86,14 @@ internal fun VoiceCallsSettings(
     onOpen: (SettingsRoute) -> Unit,
     values: VoiceChoices = rememberVoiceChoices(),
     scrollState: ScrollState = rememberScrollState(),
+    handsFree: (@Composable () -> Unit)? = null,
 ) = PageScaffold(S.settings.sectionVoice, onBack, scrollState = scrollState) {
     fun model(route: SettingsModelRoute): () -> Unit = { onOpen(SettingsRoute.ModelRoute(route)) }
+    if (handsFree != null) {
+        GroupLabel(S.settings.handsFree)
+        handsFree()
+        GroupLabel(S.settings.voiceTalking)
+    }
     GroupCard {
         ListRow(EzerIcons.Mic, S.voiceEngine.hubStt, first = true, onClick = model(SettingsModelRoute.Speech)) { RowValue(values.input); RowChevron() }
         ListRow(EzerIcons.Sound, S.voiceEngine.hubTts, onClick = model(SettingsModelRoute.Voice)) { RowValue(values.aloud); RowChevron() }

@@ -277,7 +277,7 @@ fun SettingsScreen(
             scrollState = pageScrolls.of(SettingsPage.Assistant),
         )
         SettingsPage.VoiceCalls -> VoiceCallsSettings(
-            onBack = back, onOpen = effectiveNavigator::open, scrollState = pageScrolls.of(SettingsPage.VoiceCalls),
+            onBack = back, onOpen = effectiveNavigator::open, scrollState = pageScrolls.of(SettingsPage.VoiceCalls), handsFree = slots.handsFree,
         )
         SettingsPage.Connections -> ConnectionsSettings(
             summaries, onBack = back, onOpenPage = { open(it) }, scrollState = pageScrolls.of(SettingsPage.Connections),

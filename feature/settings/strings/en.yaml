@@ -1312,7 +1312,11 @@ section_assistant_sub:
 section_voice:
   text: "Voice and calls"
 section_voice_sub:
-  text: "Talking, reading aloud, phone calls"
+  text: "Wake-up phrase, reading aloud, phone calls"
+hands_free:
+  text: "Start {assistant} hands-free"
+voice_talking:
+  text: "Talking and calls"
 section_connections:
   text: "Connections"
 section_connections_sub:
