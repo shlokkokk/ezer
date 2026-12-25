@@ -61,4 +61,35 @@ class PayButtonsTest {
         assertNull(swipe(300, 690, "Alex Chen Yesterday"))
         assertNull(swipe(300, 350, "Swipe to pay"))
     }
+
+    @Test fun wordsThatThrowSomethingAwayAreKnown() {
+        for (b in listOf("Erase", "Erase all content and settings", "Uninstall", "Uninstall app", "Factory reset", "Move to trash", "Move to Bin", "Empty trash", "Clear chat", "Clear history",
+            "Clear data", "Clear storage", "Discard draft")) assertEquals(b, IrrevAction.delete, tap(button(b)))
+        for (b in listOf("Submit review", "Confirm booking")) assertEquals(b, IrrevAction.submit, tap(button(b)))
+        for (b in listOf("Trash", "Eraser", "Clear", "Clear filter", "Clear selection", "Reset filters", "Storage", "Chat", "History", "Discard changes", "Review", "Booking", "Uninstalled apps"))
+            assertNull(b, tap(button(b)))
+    }
+
+    @Test fun onlyARealSearchFieldMayTakeEnter() {
+        fun enter(hint: String) = IrreversibleDetector.classify("phone_press_key", Json.parseToJsonElement("""{"key":"66"}""").jsonObject,
+            ScreenSnapshot("s1", "com.x", listOf(UiElement("@f", "edit", hint, 0, 0, listOf(0, 500, 999, 560), null, true, true, false, focused = true, hint = true)), 1080, 2400))?.action
+        for (h in listOf("Search", "Search or type URL", "Find restaurants, dishes or cuisines near you", "Find in page", "Type to search")) assertNull(h, enter(h))
+        for (h in listOf("Find something to say", "Tell us your findings", "Your research question", "Message", "Search for words to say")) assertEquals(h, IrrevAction.send, enter(h))
+    }
+
+    @Test fun aHarmlessNameOutsideDoesNotHideThePayButtonInside() {
+        fun area(name: String, vararg inside: String) = tap(button(name), more = inside.mapIndexed { i, s -> text(s, 800).copy(bounds = listOf(310 + i, 805, 900, 850)) })
+        assertEquals(IrrevAction.pay, area("Order summary", "Pay now"))
+        assertEquals(IrrevAction.order, area("Your basket", "2 items", "Place order"))
+        for (inside in listOf("Post", "Reply", "Delete", "Payment history", "How to pay for your order in the shop", "Paid")) assertNull(inside, area("Alex Chen", inside))
+    }
+
+    @Test fun aPayButtonThatCallsItselfATextFieldIsStillAButton() {
+        fun field(name: String, hint: Boolean = false, more: List<UiElement> = sheet) = tap(button(name).copy(editable = true, hint = hint), more = more)
+        assertEquals(IrrevAction.pay, field("Pay now"))
+        assertEquals(IrrevAction.order, field("Place order"))
+        assertNull("A hint", field("Pay now", hint = true))
+        assertNull("No payment page", field("Pay now", more = listOf(text("Notes", 200))))
+        for (typed in listOf("500", "1234 5678 9012 3456", "Pay for the lunch of last week", "sam@example.com")) assertNull(typed, field(typed))
+    }
 }
