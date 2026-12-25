@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.model
 
+import com.shlok.ezer.core.net.jsonObjectOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -76,8 +77,8 @@ class OpenAiCompatModel(
         }
         val (status, retryAfter, text) = response
         if (status !in 200..299) throw mapError(status, retryAfter, text)
-        if (!looksLikeEvents(text)) return parse(text)
-        val stream = OpenAiStream({}, ::parseUsage, ::thinking)
+        if (!looksLikeEvents(text)) return parse(text, tools)
+        val stream = OpenAiStream({}, ::parseUsage, ::thinking, tools.names())
         response.replay(eventsOf(text), stream::accept)
         return stream.finish()
     }
@@ -85,14 +86,14 @@ class OpenAiCompatModel(
     override suspend fun completeStreaming(
         system: String, messages: List<Message>, tools: List<ToolSpec>, onText: (String) -> Unit,
     ): ModelReply {
-        var stream = OpenAiStream(onText, ::parseUsage, ::thinking)
+        var stream = OpenAiStream(onText, ::parseUsage, ::thinking, tools.names())
         val single = SingleToolCall.active()
         val response = requestWithKeyRotation(::resolveKey, keyLedger, ::mapError) { key ->
             withoutRejectedFields(tools, single) { omit ->
-                stream = OpenAiStream(onText, ::parseUsage, ::thinking)
+                stream = OpenAiStream(onText, ::parseUsage, ::thinking, tools.names())
                 var raw = HttpSupport.stream(http, request(system, messages, tools, stream = true, omit = omit, single = single, key = key), stream::accept)
                 if (raw.status == 400 && raw.body.contains("stream_options")) {
-                    stream = OpenAiStream(onText, ::parseUsage, ::thinking)
+                    stream = OpenAiStream(onText, ::parseUsage, ::thinking, tools.names())
                     raw = HttpSupport.stream(http, request(system, messages, tools, stream = true, includeUsage = false, omit = omit, single = single, key = key), stream::accept)
                 }
                 raw
@@ -107,7 +108,7 @@ class OpenAiCompatModel(
             }
             throw mapError(status, retryAfter, text)
         }
-        if (text.isNotEmpty()) return parse(text).also { reply ->
+        if (text.isNotEmpty()) return parse(text, tools).also { reply ->
             reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }.takeIf(String::isNotEmpty)?.let(onText)
         }
         return stream.finish()
@@ -126,12 +127,21 @@ class OpenAiCompatModel(
         }
         while (true) {
             val omit = rejectedFields.toSet()
-            val response = send(omit)
+            val response = refusedInBody(send(omit))
             if (response.status != 400) return response
             val named = sent.firstOrNull { it !in omit && response.body.contains(it) } ?: return response
             rejectedFields += named
         }
     }
+
+    /** Some gateways answer 200 and put the refusal into the body. It counts like the HTTP status it names. */
+    private fun refusedInBody(response: RawResponse): RawResponse {
+        if (response.status !in 200..299 || "\"error\"" !in response.body) return response
+        val root = json.jsonObjectOrNull(response.body)?.takeIf { (it["choices"] as? JsonArray).isNullOrEmpty() } ?: return response
+        return ModelHttp.statusSaid(root)?.let { response.copy(status = it) } ?: response
+    }
+
+    private fun List<ToolSpec>.names(): Set<String> = mapTo(HashSet()) { it.name }
 
     private suspend fun request(
         system: String, messages: List<Message>, tools: List<ToolSpec>, stream: Boolean, includeUsage: Boolean = true,
@@ -294,7 +304,7 @@ class OpenAiCompatModel(
         return out
     }
 
-    private fun parse(text: String): ModelReply {
+    private fun parse(text: String, tools: List<ToolSpec>): ModelReply {
         try {
             val root = json.parseToJsonElement(text).jsonObject
             val choice = root["choices"]?.jsonArray?.firstOrNull()?.jsonObject
@@ -334,7 +344,7 @@ class OpenAiCompatModel(
                 "length" -> StopReason.MaxTokens
                 else -> if (parts.any { it is Part.ToolCall }) StopReason.ToolUse else StopReason.Other
             }
-            return LeakedToolMarkup.repair(ModelReply(parts, stop, parseUsage(root["usage"])))
+            return LeakedToolMarkup.repair(ModelReply(parts, stop, parseUsage(root["usage"])), tools.names())
         } catch (e: ModelError) {
             throw e
         } catch (e: Exception) {
@@ -361,6 +371,7 @@ private class OpenAiStream(
     private val onText: (String) -> Unit,
     private val usageOf: (JsonElement?) -> Usage?,
     private val thinkingOf: (String, ReasoningVia) -> Part.Thinking,
+    private val offered: Set<String>,
 ) {
     private data class Call(val index: Int, val id: StringBuilder = StringBuilder(), val name: StringBuilder = StringBuilder(),
         val args: StringBuilder = StringBuilder())
@@ -433,7 +444,7 @@ private class OpenAiStream(
     private fun appendVisible(t: String) {
         if (t.isEmpty()) return
         visible.append(t)
-        onText(LeakedToolMarkup.stripMarkup(visible.toString()))
+        onText(LeakedToolMarkup.stripMarkup(visible.toString(), offered))
     }
 
     fun finish(): ModelReply {
@@ -454,7 +465,7 @@ private class OpenAiStream(
             "length" -> StopReason.MaxTokens
             else -> if (calls.isNotEmpty()) StopReason.ToolUse else StopReason.Other
         }
-        return LeakedToolMarkup.repair(ModelReply(parts, stop, usage))
+        return LeakedToolMarkup.repair(ModelReply(parts, stop, usage), offered)
     }
 }
 

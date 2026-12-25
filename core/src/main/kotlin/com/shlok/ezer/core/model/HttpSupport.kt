@@ -4,7 +4,11 @@ import com.shlok.ezer.core.net.NetProxy
 import com.shlok.ezer.core.net.ProxyFailure
 import com.shlok.ezer.core.run.trace.TraceCall
 import com.shlok.ezer.core.model.usage.ModelHttpAttempts
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.Call
 import okhttp3.Callback
@@ -162,6 +166,24 @@ internal object HttpSupport {
                     }
                 }
             })
+        }
+    }
+
+    /** Reads an answer with [read] off the caller's thread. Cancelling closes the connection at once, also while the body loads. */
+    suspend fun <T> load(http: OkHttpClient, req: Request, read: suspend (Response) -> T): T = coroutineScope {
+        val call = http.newCall(req)
+        val reader = async(Dispatchers.IO) {
+            try {
+                call.execute().use { read(it) }
+            } catch (e: IOException) {
+                ensureActive()
+                throw e
+            }
+        }
+        try {
+            reader.await()
+        } finally {
+            if (!reader.isCompleted) call.cancel()
         }
     }
 

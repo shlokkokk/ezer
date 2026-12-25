@@ -569,7 +569,7 @@ class AgentLoop(
                 return null
             }
             emptyNudged = false
-            val leaked = LeakedToolCall.find(text, allToolNames)
+            val leaked = LeakedToolCall.find(text, allToolNames) ?: LeakedToolCall.unknown(text)
             if (leaked != null) {
                 if (leakNudged) return StopRules.toolCallAsText()
                 leakNudged = true

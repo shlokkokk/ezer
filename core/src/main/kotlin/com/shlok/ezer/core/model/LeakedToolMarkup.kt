@@ -50,26 +50,16 @@ object LeakedToolMarkup {
     private val PARTIAL_TAIL = Regex("^/?" + B + "{1,2}\\s*(?:D(?:S(?:M(?:L.*)?)?)?)?$", RegexOption.DOT_MATCHES_ALL)
 
     
-    fun stripMarkup(text: String): String = scan(text).text
+    fun stripMarkup(text: String, offered: Set<String>? = null): String = scan(text, offered).text
 
-    
-    fun scan(text: String): Scan {
+    /**
+     * Takes calls written as text out of [text]. Only names in [offered] count (null: any name), and nothing inside Markdown
+     * code: a page or an explanation that quotes a call must stay text. When no tool is offered, a call is dropped, not made.
+     */
+    fun scan(text: String, offered: Set<String>? = null): Scan {
         if (text.isEmpty()) return Scan(text, emptyList())
-        var rest = text
         val calls = mutableListOf<Invocation>()
-
-        if (rest.contains("DSML", ignoreCase = true)) {
-            for (m in INVOKE.findAll(rest)) {
-                val name = m.groupValues[1].trim()
-                if (name.isEmpty()) continue
-                calls += Invocation(name, paramsJson(m.groupValues[2]))
-            }
-            if (calls.isNotEmpty()) rest = rest.replace(INVOKE, " ")
-            rest = TAG.replace(rest, " ")
-        }
-
-        rest = extractJsonBlocks(rest, TOOL_CALL_BLOCK, calls)
-        rest = extractJsonBlocks(rest, PIPE_TOOL_CALL_BLOCK, calls)
+        var rest = if ("DSML" in text || "tool_call" in text) takeCalls(text, offered, calls) else text
 
         val lt = rest.lastIndexOf('<')
         if (lt >= 0) {
@@ -84,14 +74,14 @@ object LeakedToolMarkup {
     }
 
     
-    fun repair(reply: ModelReply): ModelReply {
+    fun repair(reply: ModelReply, offered: Set<String>? = null): ModelReply {
         if (reply.parts.none { it is Part.Text || it is Part.Thinking }) return reply
         val out = mutableListOf<Part>()
         val calls = mutableListOf<Part.ToolCall>()
         var changed = false
         for (p in reply.parts) {
             if (p is Part.Thinking) {
-                val cleaned = stripMarkup(p.text)
+                val cleaned = stripMarkup(p.text, offered)
                 if (cleaned != p.text) changed = true
                 if (cleaned.isNotEmpty()) out += Part.Thinking(cleaned)
                 continue
@@ -100,7 +90,7 @@ object LeakedToolMarkup {
                 out += p
                 continue
             }
-            val scan = scan(p.text)
+            val scan = scan(p.text, offered)
             if (scan.text != p.text || scan.calls.isNotEmpty()) changed = true
             if (scan.text.isNotEmpty()) out += Part.Text(scan.text)
             scan.calls.forEach { c -> calls += Part.ToolCall(callId(c, calls.size), c.name, c.argsJson) }
@@ -108,6 +98,57 @@ object LeakedToolMarkup {
         if (!changed) return reply
         out += calls
         return ModelReply(out, if (calls.isEmpty()) reply.stopReason else StopReason.ToolUse, reply.usage)
+    }
+
+    private class Piece(val text: String, val verbatim: Boolean)
+
+    private fun takeCalls(text: String, offered: Set<String>?, calls: MutableList<Invocation>): String {
+        val pieces = mutableListOf<Piece>()
+        val code = MarkdownCode(text)
+        var refused = false
+        var at = 0
+        var call = nextCall(text, 0)
+        while (true) {
+            val span = code.next(at)
+            val next = call
+            if (span != null && (next == null || span.first < next.range.first)) {
+                // A stray backtick before a call pairs with one inside its arguments. That does not make the call a quote.
+                val stray = next != null && next.range.first <= span.last && span.last < next.range.last &&
+                    !code.fenced(span) && invocationsOf(next).isNotEmpty()
+                if (!stray) {
+                    pieces += Piece(text.substring(at, span.first), false)
+                    pieces += Piece(text.substring(span), true)
+                    at = span.last + 1
+                    if (next != null && next.range.first < at) call = nextCall(text, at)
+                    continue
+                }
+            }
+            if (next == null) break
+            pieces += Piece(text.substring(at, next.range.first), false)
+            val found = invocationsOf(next)
+            if (found.isEmpty()) {
+                pieces += Piece(next.value, false)
+            } else if (code.indented(next.range.first) || (!offered.isNullOrEmpty() && found.any { it.name !in offered })) {
+                refused = true
+                pieces += Piece(next.value, true)
+            } else {
+                if (offered == null || offered.isNotEmpty()) calls += found
+                pieces += Piece(" ", true)
+            }
+            at = next.range.last + 1
+            call = nextCall(text, at)
+        }
+        pieces += Piece(text.substring(at), false)
+        return pieces.joinToString("") { if (it.verbatim || refused) it.text else TAG.replace(it.text, " ") }
+    }
+
+    private fun nextCall(text: String, from: Int): MatchResult? =
+        listOf(INVOKE, TOOL_CALL_BLOCK, PIPE_TOOL_CALL_BLOCK).mapNotNull { it.find(text, from) }.minByOrNull { it.range.first }
+
+    private fun invocationsOf(call: MatchResult): List<Invocation> {
+        if (call.groups.size == 2) return invocationsOf(call.groupValues[1])
+        val name = call.groupValues[1].trim()
+        return if (name.isEmpty()) emptyList() else listOf(Invocation(name, paramsJson(call.groupValues[2])))
     }
 
     
@@ -133,13 +174,6 @@ object LeakedToolMarkup {
     
     private fun callId(c: Invocation, index: Int): String =
         "leaked_" + Integer.toHexString((c.name + "\u0000" + c.argsJson).hashCode()) + "_" + index
-
-    private fun extractJsonBlocks(text: String, block: Regex, calls: MutableList<Invocation>): String {
-        return block.replace(text) { m ->
-            val found = invocationsOf(m.groupValues[1])
-            if (found.isEmpty()) m.value else " ".also { calls += found }
-        }
-    }
 
     private fun invocationsOf(body: String): List<Invocation> {
         val element = try {
