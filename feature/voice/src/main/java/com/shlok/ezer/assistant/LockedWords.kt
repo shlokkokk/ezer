@@ -3,6 +3,8 @@ package com.shlok.ezer.assistant
 import android.app.KeyguardManager
 import android.content.Context
 import android.os.SystemClock
+import com.shlok.ezer.core.action.ApprovalMode
+import com.shlok.ezer.settings.ApprovalPrefs
 import com.shlok.ezer.settings.DeviceAccessSettings
 import com.shlok.ezer.settings.WakePrefs
 
@@ -22,7 +24,14 @@ object LockedWords {
     /** A swipe opens a phone without a screen lock, so there is nothing to protect there. */
     fun locked(context: Context): Boolean = runCatching { context.getSystemService(KeyguardManager::class.java).isDeviceLocked }.getOrDefault(true)
 
-    fun maySend(context: Context): Boolean = !locked(context) || WakePrefs.get(context).mayUnlock(unlockKey(context))
+    fun maySend(context: Context): Boolean =
+        !locked(context) || WakePrefs.get(context).mayUnlock(unlockKey(context)) && mayUnlockIn(ApprovalPrefs.get(context).mode())
+
+    /**
+     * Unlocking for a voice is only allowed while Ezer still asks before calls, uninstalling and clearing data. In [ApprovalMode.Autonomous]
+     * anybody near the phone could have Ezer send and delete in the owner's name, so the words wait for the owner instead.
+     */
+    internal fun mayUnlockIn(mode: ApprovalMode): Boolean = mode != ApprovalMode.Autonomous
 
     /** Names the saved screen lock, or null when Ezer could not use it. Another PIN is another name, so the owner is asked again. */
     fun unlockKey(context: Context): String? = DeviceAccessSettings.ofOrNull(context)?.config?.value
