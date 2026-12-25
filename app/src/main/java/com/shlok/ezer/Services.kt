@@ -9,6 +9,7 @@ import com.shlok.ezer.calls.AndroidPhoneCallPort
 import com.shlok.ezer.calls.CallRuntime
 import com.shlok.ezer.calls.OwnerQuestions
 import com.shlok.ezer.cap.phone.PhoneServices
+import com.shlok.ezer.cap.appactions.AndroidAppActions
 import com.shlok.ezer.cap.phonedata.AndroidPhoneData
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.sandbox.SandboxState
@@ -117,6 +118,8 @@ internal object ServiceModule {
     @Provides @Singleton fun webDevtools(phone: PhoneServices): WebDevtools = WebDevtools(phone.hub::openDevtoolsSocket)
     @Provides @Singleton fun phoneData(app: Application, phone: PhoneServices): AndroidPhoneData =
         AndroidPhoneData(app, { phone.shellManager.commandRunner }, { phone.hub.shell.value })
+    @Provides @Singleton fun appActions(app: Application, phone: PhoneServices): AndroidAppActions =
+        AndroidAppActions(app) { phone.shellManager.commandRunner }
     @Provides @Singleton fun deviceAccessPort(app: Application, settings: DeviceAccessSettings, phone: Lazy<PhoneServices>): AndroidDeviceAccess =
         AndroidDeviceAccess(app, settings) { phone.get().hub.shell.value }
     @Provides @Singleton fun foreground(): AppForeground = AppForeground()
@@ -229,6 +232,7 @@ interface AppServices {
     fun phone(): PhoneServices
     fun webDevtools(): WebDevtools
     fun phoneData(): AndroidPhoneData
+    fun appActions(): AndroidAppActions
     fun deviceAccessPort(): AndroidDeviceAccess
     fun foreground(): AppForeground
     fun capsule(): CapsuleController

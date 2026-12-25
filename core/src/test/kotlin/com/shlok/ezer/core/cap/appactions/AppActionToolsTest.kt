@@ -28,9 +28,9 @@ class AppActionToolsTest {
     private val phone = Phone()
     private val d = toolDispatcher(FakeScreen(), appActions = phone)
 
-    private suspend fun ToolDispatcher.find(args: String = "{}") = execute(Part.ToolCall("f", "app_actions_find", args)).content
+    private suspend fun ToolDispatcher.find(args: String = "{}") = execute(Part.ToolCall("f", "phone_actions_find", args)).content
     private suspend fun ToolDispatcher.run(id: String, app: String = "com.example.notes", parameters: String = "{}") =
-        execute(Part.ToolCall("r", "app_action_run", """{"app":"$app","action":"$id","parameters":$parameters}""")).content
+        execute(Part.ToolCall("r", "phone_action_run", """{"app":"$app","action":"$id","parameters":$parameters}""")).content
     private fun JsonObject.text(key: String) = this[key]?.jsonPrimitive?.content.orEmpty()
 
     private val create = "com.example.notes.Notes#Notes_createNote"
@@ -108,7 +108,7 @@ class AppActionToolsTest {
     }
 
     @Test fun notThereOnAPhoneWithoutActions() {
-        fun offered(p: AppActionsPort?) = toolDispatcher(FakeScreen(), appActions = p).offeredNow().any { it.name == "app_actions_find" }
+        fun offered(p: AppActionsPort?) = toolDispatcher(FakeScreen(), appActions = p).offeredNow().any { it.name == "phone_actions_find" }
         assertFalse(offered(null))
         assertFalse(offered(Phone(known = AppActionIndex.EMPTY)))
         assertTrue("Not asked yet", offered(phone))

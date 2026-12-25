@@ -23,6 +23,12 @@ job_stop                                                              goes ahead
 miniapp_run                                                           goes ahead
 miniapp_save                                                          goes ahead
 miniapp_undo                                                          goes ahead
+phone_action_run {"app":"a.b","action":"x#findAlarms"}                goes ahead
+phone_action_run {"app":"a.b","action":"x#showAlarm"}                 goes ahead
+phone_action_run {"app":"a.b","action":"x#createAlarm"}               asks
+phone_action_run {"app":"a.b","action":"x#deleteAlarms"}              asks
+phone_action_run {"app":"a.b","action":"x#runMacro"}                  asks
+phone_action_run {"app":"a.b","action":"x#sendMessage"}               goes ahead
 phone_add_calendar_event                                              goes ahead
 phone_app_after_task                                                  goes ahead
 phone_back                                                            goes ahead

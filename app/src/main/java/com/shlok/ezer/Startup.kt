@@ -12,6 +12,7 @@ import com.shlok.ezer.cap.phone.setup.recoveryAccessFactory
 import com.shlok.ezer.cap.phone.shell.HelperDownloadPolicy
 import com.shlok.ezer.cap.phone.shell.HelperDownloadPolicyAccess
 import com.shlok.ezer.cap.phone.shell.helperDownloadPolicyFactory
+import com.shlok.ezer.cap.appactions.AndroidAppActions
 import com.shlok.ezer.cap.phonedata.PhoneDataAutoGrant
 import com.shlok.ezer.cap.sandbox.RuntimePreparer
 import com.shlok.ezer.cap.sandbox.SandboxDirs
@@ -136,7 +137,7 @@ internal fun EzerApp.startupSteps(): List<StartupStep> = listOf(
     StartupStep("shell manager") { phone.shellManager.start() },
     StartupStep("phone recovery") { phone.recovery.start() },
     StartupStep("phone data grants") {
-        appScope.launch(Dispatchers.IO) { PhoneDataAutoGrant.watch(phone.shellControl.status) { phoneData.grantAll(); phoneData.appActions?.index() } }
+        appScope.launch(Dispatchers.IO) { PhoneDataAutoGrant.watch(phone.shellControl.status) { phoneData.grantAll(); AndroidAppActions.of(this@startupSteps)?.index() } }
     },
     StartupStep("restore wish") {
         RestoreWishSync(

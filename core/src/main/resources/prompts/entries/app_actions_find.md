@@ -1,1 +1,0 @@
-Look up which installed apps can do things directly, without opening their screen (alarms, reminders, notes, bookmarks and more, depending on the phone); also brings in app_action_run to run such an action.

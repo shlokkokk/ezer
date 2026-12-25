@@ -17,7 +17,7 @@ internal object CommandSteer {
     
     private val SHARE = Regex("""(?:android\.intent\.action\.SEND|-a\s+["']?SEND)(?![A-Za-z_])""")
     
-    /** Run from the shell, an action would skip the checks of app_action_run. */
+    /** Run from the shell, an action would skip the checks of phone_action_run. */
     private val APP_ACTION = Regex("""\bapp_function\s+(?:execute-app-function|set-enabled)\b""")
 
     private const val STREAM = "android.intent.extra.STREAM"

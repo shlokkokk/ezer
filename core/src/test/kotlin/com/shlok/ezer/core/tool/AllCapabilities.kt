@@ -40,6 +40,11 @@ internal fun allCapabilitiesDispatcher() = toolDispatcher(FakeScreen(), web = Fa
             override suspend fun read(kind: String, args: JsonObject): JsonObject = error("read call reached phone data")
             override suspend fun write(kind: String, args: JsonObject): JsonObject = error("read call reached phone data")
             override suspend fun sendSms(to: String, text: String, sim: String?): JsonObject = error("read call reached phone data")
+        }, appActions = object : com.shlok.ezer.core.cap.appactions.AppActionsPort {
+            override val known = null
+            override suspend fun index() = error("read call reached app actions")
+            override suspend fun run(action: com.shlok.ezer.core.cap.appactions.AppAction, parameters: JsonObject) = error("read call reached app actions")
+            override fun forget() = Unit
         }, mediaImporter = com.shlok.ezer.core.cap.phonedata.MediaImporter { _, _ -> error("read call reached media import") }, channelOwner = object : com.shlok.ezer.core.cap.channel.ChannelOwnerPort {
             override fun channels() = emptyList<String>()
             override suspend fun send(text: String, channel: String?) = com.shlok.ezer.core.cap.channel.ChannelOwnerResult(com.shlok.ezer.core.cap.channel.ChannelOwnerResult.Status.Unavailable)

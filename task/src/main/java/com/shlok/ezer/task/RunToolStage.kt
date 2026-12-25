@@ -142,7 +142,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
     val tools = toolDispatcher(accessedPhone, model.capabilities.vision, catalog, recordFrames = true,
         vision = visionService,
         phoneData = phoneData.takeIf { !conditionCheck },
-        appActions = phoneData.appActions.takeIf { !conditionCheck },
+        appActions = com.shlok.ezer.cap.appactions.AndroidAppActions.of(service.application).takeIf { !conditionCheck },
         mediaImporter = mediaImports?.takeIf { !conditionCheck }?.let { imports ->
             com.shlok.ezer.core.cap.phonedata.MediaImporter { id, workspace ->
                 val (uri, name) = phoneData.mediaSource(id)

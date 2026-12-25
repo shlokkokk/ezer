@@ -7,13 +7,13 @@ terms: ["AppFunctions", "app_function", "app functions", "without the UI", "run 
 ---
 ## Entry point
 
-On Android 16 (SDK 36) and later, some apps offer actions that can be run directly (AppFunctions): the system runs them in the background without opening the app and returns the result. When `app_actions_find` is among your tools, this phone may have some. When it is not, operate the UI as usual.
+On Android 16 (SDK 36) and later, some apps offer actions that can be run directly (AppFunctions): the system runs them in the background without opening the app and returns the result. When `phone_actions_find` is among your tools, this phone may have some. When it is not, operate the UI as usual.
 
 ## Steps
 
-1. **Look**: `app_actions_find` with the app's package name or a part of it. Without anything it lists the apps that offer actions. An app that is not listed offers none.
+1. **Look**: `phone_actions_find` with the app's package name or a part of it. Without anything it lists the apps that offer actions. An app that is not listed offers none.
 2. **Pick**: only an action whose name or description clearly does this step. Make no changes the user did not ask for.
-3. **Run**: `app_action_run` with app and action exactly as listed and the parameters as an object.
+3. **Run**: `phone_action_run` with app and action exactly as listed and the parameters as an object.
 4. **Check**: confirm a change with a get or find action of the same app, or on its screen.
 
 ## Common pitfalls

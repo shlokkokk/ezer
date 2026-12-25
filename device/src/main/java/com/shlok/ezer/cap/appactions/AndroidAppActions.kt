@@ -1,12 +1,18 @@
-package com.shlok.ezer.cap.phonedata
+package com.shlok.ezer.cap.appactions
 
+import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Process
 import android.os.SystemClock
 import com.shlok.ezer.core.cap.appactions.AppAction
 import com.shlok.ezer.core.cap.appactions.AppActionAnswer
 import com.shlok.ezer.core.cap.appactions.AppActionIndex
 import com.shlok.ezer.core.cap.appactions.AppActionsPort
+import com.shlok.ezer.core.device.shell.PermissionCommands
 import com.shlok.ezer.core.device.shell.PermissionCommands.quote
+import com.shlok.ezer.core.device.shell.ShellCommandRunner
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -21,13 +27,16 @@ import java.util.zip.GZIPInputStream
  * [run] runs a shell command and gives its exit code and output, or null without a connection. [changed] says whether an app was
  * installed, updated or removed since the last time it was asked.
  */
-internal class AndroidAppActions(
+class AndroidAppActions internal constructor(
     private val run: suspend (String) -> Pair<Int?, String>?,
     private val user: Int,
     private val own: String,
     private val changed: () -> Boolean,
     private val clock: () -> Long = SystemClock::elapsedRealtime,
 ) : AppActionsPort {
+    constructor(context: Context, runner: () -> ShellCommandRunner?) : this({ command -> exec(runner, command) }, Process.myUid() / 100_000,
+        context.packageName, changes(context.packageManager))
+
     private class Kept(val index: AppActionIndex, val at: Long)
 
     private val asking = Mutex()
@@ -64,24 +73,43 @@ internal class AndroidAppActions(
         AppActionAnswer.of(answer.first, answer.second)
     }
 
-    internal companion object {
-        const val PIECE = 48_000
-        const val PIECES_MAX = 40
-        const val KEEP_MS = 30 * 60_000L
-        const val TIMEOUT_S = 30
+    interface Owner {
+        val appActions: AndroidAppActions
+    }
 
-        fun listCommand(user: Int, piece: Int) =
+    companion object {
+        internal const val PIECE = 48_000
+        internal const val PIECES_MAX = 40
+        internal const val KEEP_MS = 30 * 60_000L
+        internal const val TIMEOUT_S = 30
+
+        /** Null where Android has no app actions. */
+        fun of(context: Context): AndroidAppActions? =
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) null else (context.applicationContext as? Owner)?.appActions
+
+        private suspend fun exec(runner: () -> ShellCommandRunner?, command: String): Pair<Int?, String>? {
+            val output = try {
+                (runner() ?: return null).exec(PermissionCommands.checked(command))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                return null
+            }
+            return PermissionCommands.exitCode(output) to output.lines().filterNot { it.trim().startsWith(PermissionCommands.EXIT_MARK) }.joinToString("\n").trim()
+        }
+
+        internal fun listCommand(user: Int, piece: Int) =
             "{ cmd app_function list-app-functions --user $user 2>&1; } | gzip | base64 -w 0 | tail -c +${piece * PIECE + 1} | head -c $PIECE"
 
-        fun runCommand(user: Int, action: AppAction, parameters: JsonObject) =
+        internal fun runCommand(user: Int, action: AppAction, parameters: JsonObject) =
             "cmd app_function execute-app-function --user $user --package ${quote(action.app)} --function ${quote(action.id)} " +
                 "--parameters ${quote(parameters.toString())} --timeout-duration $TIMEOUT_S"
 
-        fun unpack(text: String): String? = runCatching {
+        internal fun unpack(text: String): String? = runCatching {
             GZIPInputStream(ByteArrayInputStream(Base64.getMimeDecoder().decode(text))).use { it.readBytes().decodeToString() }
         }.getOrNull()
 
-        fun changes(pm: PackageManager): () -> Boolean {
+        internal fun changes(pm: PackageManager): () -> Boolean {
             var seen = 0
             return {
                 val now = runCatching { pm.getChangedPackages(seen) }.getOrNull()

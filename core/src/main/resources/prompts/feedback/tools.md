@@ -334,7 +334,7 @@ Starting activities through the shell skips the launch checks (whether it reache
 Share intents through the shell skip the launch checks. Use phone_share_text with the app's package: it opens that app's share screen with the text on Ezer's screen; pick the recipient and confirm sending there.
 
 ## system_command.use_app_action
-Actions of apps are not run through the shell. Use app_actions_find and app_action_run when they are offered, and the app's screen otherwise.
+Actions of apps are not run through the shell. Use phone_actions_find and phone_action_run when they are offered, and the app's screen otherwise.
 
 ## system_command.refused
 Not run: after the first such hint, shell commands that tap, type, press keys or launch are refused in this task, and text shares and app actions always are. {{use}} Do not rewrite the command another way.
@@ -857,7 +857,7 @@ Pass app, and query if needed, to get the full action ids and parameters.
 Where parameters are not described, the error after a try names the missing one; pass it as an object when unsure.
 
 ## app_actions.unknown
-This app does not offer this action, or no longer does. Copy app and action from a fresh app_actions_find.
+This app does not offer this action, or no longer does. Copy app and action from a fresh phone_actions_find.
 
 ## app_actions.use_screen
 Not run: actions that reach a person or cost money, and actions whose name does not say clearly what they do, are done with the message or call tool or on the app's screen, where they are checked.

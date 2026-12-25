@@ -28,9 +28,9 @@ sealed interface AppActionAnswer {
         /** [exit] is null when the connection broke before the phone answered. */
         fun of(exit: Int?, output: String): AppActionAnswer {
             val text = output.trim()
-            val failed = FAILED in text.lineSequence().firstOrNull { it.isNotBlank() }.orEmpty()
+            val failed = text.startsWith(FAILED)
             if (exit == 0 && !failed) return Done(text)
-            if (text.startsWith(NO_SERVICE)) return NotDone(text, null)
+            if (NO_SERVICE in text.lineSequence().first()) return NotDone(text, null)
             val code = CODE.find(text)?.groupValues?.get(1)?.toIntOrNull()?.takeIf { failed }
             return if (code != null && (code in REFUSED || code in APP_REFUSED || code == ENTERPRISE)) NotDone(text, code) else Unsure(text)
         }

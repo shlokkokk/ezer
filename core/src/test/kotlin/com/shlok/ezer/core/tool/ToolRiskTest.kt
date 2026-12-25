@@ -71,7 +71,7 @@ class ToolRiskTest {
                 "audio_generate", "audio_save", "audio_transcribe", "speak",
                 "image_generate", "image_edit", "image_save",
                 "video_frames", "video_info", "video_save", "video_generate", "channel_send_owner",
-                "phone_data_read", "phone_data_write", "sms_send", "app_actions_find", "app_action_run", "copy_media_to_workspace",
+                "phone_data_read", "phone_data_write", "sms_send", "phone_actions_find", "phone_action_run", "copy_media_to_workspace",
                 "miniapp_open", "miniapp_query", "miniapp_run", "miniapp_undo", "miniapp_save")
         assertEquals(refused, allTools().filter { !it.readOnly }.map { it.name }.toSet())
         val d = allCapabilitiesDispatcher()

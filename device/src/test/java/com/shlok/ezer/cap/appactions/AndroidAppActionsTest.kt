@@ -1,4 +1,4 @@
-package com.shlok.ezer.cap.phonedata
+package com.shlok.ezer.cap.appactions
 
 import com.shlok.ezer.core.cap.appactions.AppAction
 import com.shlok.ezer.core.cap.appactions.AppActionAnswer

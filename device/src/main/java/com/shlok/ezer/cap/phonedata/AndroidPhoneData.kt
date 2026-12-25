@@ -1,8 +1,6 @@
 package com.shlok.ezer.cap.phonedata
 
 import android.content.Context
-import android.os.Build
-import com.shlok.ezer.core.cap.appactions.AppActionsPort
 import com.shlok.ezer.core.cap.phonedata.PhoneDataPort
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -23,10 +21,6 @@ class AndroidPhoneData(
     private val device = DeviceData(app, shell)
     private val notices = NotificationData(app, shell)
     private val audio = SystemAudioData(app, shell)
-
-    /** Null where Android has no app actions. */
-    val appActions: AppActionsPort? = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) null
-        else AndroidAppActions(shell::run, shell.user, app.packageName, AndroidAppActions.changes(app.packageManager))
 
     private fun accessFor(kind: String): Access = when {
         kind.startsWith("sms") -> Access.Sms

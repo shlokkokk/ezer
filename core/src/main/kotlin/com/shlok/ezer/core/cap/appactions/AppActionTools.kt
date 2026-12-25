@@ -79,7 +79,7 @@ internal object AppActionsFind : AppActionTool {
     override val label = "Look for app actions"
     override val risk = Risk.Read
     override val entry = Entry.Opens
-    override val def = ToolDef("app_actions_find", Prompts.tool("app_actions_find"), mapOf(
+    override val def = ToolDef("phone_actions_find", Prompts.tool("phone_actions_find"), mapOf(
         "app" to str("Package name or a part of it. Leave out to see which apps offer actions."),
         "query" to str("Words to match in the action's name or description."),
     ), emptyList())
@@ -134,9 +134,9 @@ internal object AppActionRun : AppActionTool {
     override val risk = Risk.Write
     override val logged = true
     override val wideTarget = true
-    override val def = ToolDef("app_action_run", Prompts.tool("app_action_run"), mapOf(
-        "app" to str("Package name from app_actions_find."),
-        "action" to str("The full action id from app_actions_find."),
+    override val def = ToolDef("phone_action_run", Prompts.tool("phone_action_run"), mapOf(
+        "app" to str("Package name from phone_actions_find."),
+        "action" to str("The full action id from phone_actions_find."),
         "parameters" to buildJsonObject {
             put("type", "object"); put("description", "The action's parameters by name. Leave out when it has none."); put("additionalProperties", true)
         },
@@ -145,13 +145,13 @@ internal object AppActionRun : AppActionTool {
     private fun kind(args: JsonObject) = AppActionKind.of(args.argStr("action").orEmpty())
 
     override fun approvalRisk(args: JsonObject): ApprovalRisk = when (kind(args)) {
-        AppActionKind.Reads -> ApprovalRisk(ActionRisk.Read)
+        // An action that reaches a person never runs, see [execute]. A question first would be answered for nothing.
+        AppActionKind.Reads, AppActionKind.Person -> ApprovalRisk(ActionRisk.Read)
         AppActionKind.Shows, AppActionKind.Changes -> ApprovalRisk(ActionRisk.Change)
-        AppActionKind.Final, AppActionKind.Person -> ApprovalRisk(ActionRisk.Irreversible)
+        AppActionKind.Final -> ApprovalRisk(ActionRisk.Irreversible)
     }
 
     override fun askFirst(args: JsonObject): ConfirmationRequest? = when (kind(args)) {
-        // An action that reaches a person is refused without a question.
         AppActionKind.Reads, AppActionKind.Shows, AppActionKind.Person -> null
         AppActionKind.Changes -> ask(IrrevAction.other, args)
         AppActionKind.Final -> ask(IrrevAction.delete.takeIf { AppActionKind.nameOf(args.argStr("action").orEmpty()).startsWith("delete") } ?: IrrevAction.other, args)

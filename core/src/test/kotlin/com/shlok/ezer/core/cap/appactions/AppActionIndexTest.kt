@@ -83,7 +83,7 @@ class AppActionIndexTest {
             AppActionKind.Changes to listOf("a#createAlarm", "updateTask", "setDeviceStateItem", "startStopwatch", "createAndShowMessageDraft", "adjustNumericDeviceStateItemByPercentage"),
             AppActionKind.Final to listOf("a#deleteAlarms", "runMacro", "draftMessage", "castMyScreen", "getAndDeleteNotes", "findOrCreateNote", "checkIn", "do", "", "42", "listenToMe", "erkunden"),
             AppActionKind.Person to listOf("a.SendMessageAppFunction#sendMessage", "replyMessage", "forwardMessage", "a#PhoneFunctions_makeCall", "CallAppFunctions_acceptCall",
-                "rejectCall", "shareViaQuickShare", "createAndSendMessage", "payBill", "placeOrder", "callBack"),
+                "rejectCall", "shareViaQuickShare", "createAndSendMessage", "saveOrShareNote", "payBill", "placeOrder", "callBack"),
         )
         for ((kind, ids) in expected) for (id in ids) assertEquals(id, kind, AppActionKind.of(id))
     }
@@ -91,8 +91,8 @@ class AppActionIndexTest {
     @Test fun whatTheAnswerSaysAboutWhatHappened() {
         fun of(exit: Int?, s: String) = AppActionAnswer.of(exit, s)
         assertEquals(AppActionAnswer.Done("{}"), of(0, "{}\n"))
-        assertEquals(AppActionAnswer.Done("""{"text":"Error executing app function was the title"}"""), of(0, "{\"text\":\"Error executing app function was the title\"}").let {
-            if (it is AppActionAnswer.Done) it else AppActionAnswer.Done("read as an error") })
+        val quoted = """{"text":"Error executing app function was the title (code 1001)"}"""
+        assertEquals("Only the phone's own line counts", AppActionAnswer.Done(quoted), of(0, quoted))
         val missing = "Error executing app function: android.app.appfunctions.AppFunctionException: Parameter [findAlarmsParams] cannot be null (code 1001). See logcat for more details."
         for (exit in listOf(0, 1)) assertEquals(AppActionAnswer.NotDone(missing, 1001), of(exit, missing))
         assertTrue((of(1, "Error executing app function: x (code 1003)") as AppActionAnswer.NotDone).gone)
@@ -100,6 +100,6 @@ class AppActionIndexTest {
             assertTrue(s, of(1, s) is AppActionAnswer.Unsure)
         }
         assertTrue("The connection broke", of(null, "") is AppActionAnswer.Unsure)
-        assertTrue(of(20, "cmd: Can't find service: app_function") is AppActionAnswer.Unsure || of(20, "Can't find service: app_function") is AppActionAnswer.NotDone)
+        assertTrue(of(20, "cmd: Can't find service: app_function") is AppActionAnswer.NotDone)
     }
 }

@@ -41,12 +41,13 @@ enum class AppActionKind {
             val words = WORDS.findAll(nameOf(id)).map { it.value.lowercase() }.toList()
             val first = words.firstOrNull() ?: return Final
             val rest = words.drop(1)
-            val two = "and" in rest || "or" in rest
+            // "createAndSendMessage" does two things. What comes right after "and" is the second one.
+            val second = rest.zipWithNext().filter { (a, _) -> a == "and" || a == "or" }.map { it.second }
             return when {
                 first in REACHES || first == "call" || first in CALLS && rest.any { it in ON_ITS_WAY } -> Person
-                two && rest.any { it in REACHES } -> Person
-                first in DELETES || two && rest.any { it in DELETES } -> Final
-                two && first in READS + SHOWS -> Final
+                second.any { it in REACHES } -> Person
+                first in DELETES || second.any { it in DELETES } -> Final
+                second.isNotEmpty() && first in READS + SHOWS -> Final
                 first in READS -> Reads
                 first in SHOWS -> Shows
                 first in CHANGES -> Changes

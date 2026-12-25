@@ -13,6 +13,7 @@ interface AppOwners :
     com.shlok.ezer.calls.OwnerQuestions.Owner,
     com.shlok.ezer.cap.phone.PhoneServices.Owner,
     com.shlok.ezer.cap.phonedata.AndroidPhoneData.Owner,
+    com.shlok.ezer.cap.appactions.AndroidAppActions.Owner,
     com.shlok.ezer.cap.sandbox.SandboxOwner,
     com.shlok.ezer.cap.web.WebOwner,
     com.shlok.ezer.channel.RemoteChannels.Owner,
@@ -127,6 +128,7 @@ interface AppOwners :
     override val phone get() = services.phone()
     override val webDevtools get() = services.webDevtools()
     override val phoneData get() = services.phoneData()
+    override val appActions get() = services.appActions()
     override val deviceAccess get() = services.deviceAccessPort()
     val foreground get() = services.foreground()
     override val appVisible get() = foreground.visible

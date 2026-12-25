@@ -24,7 +24,7 @@ The model reads and writes Android's own data without opening an app: SMS, call 
 
 ## Direct app actions
 
-Android 16 and later let apps offer actions that run without opening the app (AppFunctions). `core/cap/appactions` turns them into two tools: `app_actions_find` (read only) and `app_action_run`.
+Android 16 and later let apps offer actions that run without opening the app (AppFunctions). `core/cap/appactions/` turns them into two tools: `phone_actions_find` (read only) and `phone_action_run`.
 
 - **No list of apps or phones in the code.** `AndroidAppActions` asks the phone it runs on with `cmd app_function list-app-functions`, through the same shell connection as the rest of this page, because Android lets no ordinary app call these actions. The list can be longer than one answer may be (64 KB), so it comes gzipped and in pieces.
 - **Kept until something changes.** The list is read when the helper connects and again after an app was installed, updated or removed, after an action turned out to be gone, and after 30 minutes. On a phone below Android 16, or one that has answered that it has none, the tools are not offered at all.
