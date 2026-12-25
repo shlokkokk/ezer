@@ -48,13 +48,13 @@ internal object ListApps : PhoneTool {
             put("apps", JsonArray(apps.flatMap { (p, l) ->
                 listOf(buildJsonObject {
                     put("package", p); put("label", l)
-                    if (p in access.blocked) put("blocked", true)
+                    if (access.isBlocked(p)) put("blocked", true)
                     if (p in access.shareAllowed) put("screenShareAllowed", true)
                 }) +
                     copies[p].orEmpty().map { c ->
                         buildJsonObject {
                             put("package", p); put("label", c.label(l)); put("user", c.userId)
-                            if (p in access.blocked) put("blocked", true)
+                            if (access.isBlocked(p)) put("blocked", true)
                             if (p in access.shareAllowed) put("screenShareAllowed", true)
                         }
                     }

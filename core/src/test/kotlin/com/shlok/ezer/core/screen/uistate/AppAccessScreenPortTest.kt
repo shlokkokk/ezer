@@ -47,9 +47,15 @@ class AppAccessScreenPortTest {
         assertEquals(2, probes)
     }
 
-    @Test fun unreadableSettingsDoNotStopThePhone() = runTest {
-        val screen = AppAccessScreenPort(FakeScreen(), AppAccessPolicy { AppAccessState(available = false) },
-            packages = { error("an empty list needs no window check") })
+    @Test fun unreadableSettingsStopEveryAppAndSayWhy() = runTest {
+        var state = AppAccessState(available = false)
+        val screen = AppAccessScreenPort(FakeScreen(), { state }, packages = { listOf("notes") })
+        denied("app_access_unreadable") { screen.checkAppAccess() }
+        denied("app_access_unreadable") { screen.openApp("notes") }
+        denied("app_access_unreadable") { screen.snapshot() }
+        val said = state.denial("notes")!!.message!!
+        assertTrue(said, "cannot be read" in said && "reset" in said)
+        state = AppAccessState(revision = 1)
         screen.checkAppAccess()
     }
 

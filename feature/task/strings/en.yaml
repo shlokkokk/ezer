@@ -545,6 +545,8 @@ err_app_blocked:
   text: "App is disabled"
 err_app_unverified:
   text: "Couldn’t identify the app"
+err_app_unreadable:
+  text: "Blocked apps list can’t be read"
 err_app_protected:
   text: "Protected app can’t be automated"
 verify_none:

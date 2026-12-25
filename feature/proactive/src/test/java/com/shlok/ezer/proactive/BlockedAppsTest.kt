@@ -195,15 +195,15 @@ class BlockedAppsTest {
 
     @get:org.junit.Rule val tmp = org.junit.rules.TemporaryFolder()
 
-    @Test fun unreadableAppAccessKeepsReadingNotifications() {
+    @Test fun unreadableAppAccessReadsNoNotifications() {
         val broken = java.io.File(tmp.root, "broken.json").apply { writeText("{broken") }
         val state = com.shlok.ezer.settings.AppAccessStore(broken).current()
         assertFalse(state.available)
         assertTrue(state.blocked.isEmpty())
         val unknown = AppGate.of(state)
         val r = NoticeRecord("k", "com.chat", 1L, "title", "text")
-        assertTrue(BlockedApps.readable("com.chat", setOf("com.chat"), unknown))
-        assertTrue(BlockedApps.admits(r, setOf("com.chat"), unknown))
+        assertFalse(BlockedApps.readable("com.chat", setOf("com.chat"), unknown))
+        assertFalse(BlockedApps.admits(r, setOf("com.chat"), unknown))
         val fresh = com.shlok.ezer.settings.AppAccessStore(java.io.File(tmp.root, "none.json")).current()
         val known = AppGate.of(fresh)
         assertTrue(BlockedApps.readable("com.chat", setOf("com.chat"), known))
