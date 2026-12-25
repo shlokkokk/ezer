@@ -2,6 +2,7 @@ package com.shlok.ezer.core.model.chatgpt
 
 import com.shlok.ezer.core.model.BearerToken
 import com.shlok.ezer.core.model.oauth.LoopbackCallback
+import com.shlok.ezer.core.model.oauth.finishRefresh
 import com.shlok.ezer.core.model.ModelError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
@@ -50,7 +51,9 @@ class ChatGptTokens(
     private val lock = Mutex()
     override val refreshable: Boolean get() = true
 
-    override suspend fun get(fresh: Boolean): String = lock.withLock {
+    override suspend fun get(fresh: Boolean): String = finishRefresh { locked(fresh) }
+
+    private suspend fun locked(fresh: Boolean): String = lock.withLock {
         val s = load()?.takeIf { it.signedIn } ?: throw ModelError.SignInExpired()
         if (!fresh && s.accessToken.isNotEmpty() && now() < s.expiresAtMs - refreshAheadMs) return@withLock s.accessToken
         if (s.refreshToken.isEmpty()) {

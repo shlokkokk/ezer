@@ -160,27 +160,25 @@ internal suspend fun downloadImageUrl(http: okhttp3.OkHttpClient, url: String, r
     if (parsed.scheme != "http" && parsed.scheme != "https") throw ImageError.BadImage("image url is not http(s)")
     val req = okhttp3.Request.Builder().url(parsed).get().build()
     return try {
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            http.newCall(req).execute().use { resp ->
-                if (!resp.isSuccessful) throw ImageError.NotFetched(ModelError.Server(resp.code))
-                val body = resp.body ?: throw ImageError.BadImage("empty image response")
-                val declared = body.contentLength()
-                if (declared > MAX_IMAGE_BYTES) throw ImageError.TooLarge(declared)
-                val out = java.io.ByteArrayOutputStream()
-                body.byteStream().use { input ->
-                    val buf = ByteArray(64 * 1024)
-                    var total = 0L
-                    while (true) {
-                        kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        total += n
-                        if (total > MAX_IMAGE_BYTES) throw ImageError.TooLarge(total)
-                        out.write(buf, 0, n)
-                    }
+        HttpSupport.load(http, req) { resp ->
+            if (!resp.isSuccessful) throw ImageError.NotFetched(ModelError.Server(resp.code))
+            val body = resp.body ?: throw ImageError.BadImage("empty image response")
+            val declared = body.contentLength()
+            if (declared > MAX_IMAGE_BYTES) throw ImageError.TooLarge(declared)
+            val out = java.io.ByteArrayOutputStream()
+            body.byteStream().use { input ->
+                val buf = ByteArray(64 * 1024)
+                var total = 0L
+                while (true) {
+                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                    val n = input.read(buf)
+                    if (n < 0) break
+                    total += n
+                    if (total > MAX_IMAGE_BYTES) throw ImageError.TooLarge(total)
+                    out.write(buf, 0, n)
                 }
-                decodeImage(out.toByteArray(), revisedPrompt)
             }
+            decodeImage(out.toByteArray(), revisedPrompt)
         }
     } catch (e: java.io.IOException) {
         throw ImageError.NotFetched(HttpSupport.networkError(http, req, e))
