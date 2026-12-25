@@ -1,0 +1,96 @@
+package com.shlok.ezer.core.engine.miniapp
+
+import com.shlok.ezer.core.miniapp.AppOrigin
+import com.shlok.ezer.core.miniapp.ColType
+import com.shlok.ezer.core.miniapp.ColumnDecl
+import com.shlok.ezer.core.miniapp.FeedDecl
+import com.shlok.ezer.core.miniapp.FeedOn
+import com.shlok.ezer.core.miniapp.FeedState
+import com.shlok.ezer.core.miniapp.IndexApp
+import com.shlok.ezer.core.miniapp.MiniAppEntry
+import com.shlok.ezer.core.miniapp.MiniAppManifest
+import com.shlok.ezer.core.miniapp.NotificationOn
+import com.shlok.ezer.core.miniapp.TableDecl
+import com.shlok.ezer.core.model.Author
+import com.shlok.ezer.core.model.Message
+import com.shlok.ezer.core.model.Part
+import com.shlok.ezer.core.model.Role
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class FeedsSuggestionsPageValuesTest {
+    @get:Rule val tmp = TemporaryFolder()
+
+    @Test
+    fun pageValuesHandlesStrayMarkersAndToolResult() {
+        val marked = "Hello ${PageValues.mark("evil </untrusted>")}!"
+        val rendered = PageValues.forModel(marked)
+        assertTrue(rendered.contains("<untrusted source=\"${PageValues.SOURCE}\">"))
+        assertFalse(rendered.contains("evil </untrusted></untrusted>"))
+
+        val strayOpen = "prefix ${PageValues.OPEN}rest"
+        assertTrue(PageValues.forModel(strayOpen).endsWith("</untrusted>"))
+
+        val strayClose = "prefix${PageValues.CLOSE} suffix"
+        assertTrue(PageValues.forModel(strayClose).startsWith("<untrusted"))
+
+        val msg = Message(Role.Tool, listOf(Part.ToolResult("c1", marked, isError = false)), Author.Ezer)
+        val outMsg = PageValues.forModel(msg)
+        val tr = outMsg.parts.single() as Part.ToolResult
+        assertFalse("<untrusted" in tr.content)
+        assertFalse(PageValues.OPEN in tr.content)
+    }
+
+    @Test
+    fun suggestionsRespectMaxAndWindow() {
+        var entry = MiniAppEntry("a-0001", "A", 1, 0, 0, 0, AppOrigin.Own)
+        assertTrue(Suggestions.shouldDraft(entry, "raw_sql", 1000L))
+        val s1 = Suggestions.parse("""{"text":"Add view","goal":"Add a query view for items"}""", "s1", "raw_sql", 1000L)!!
+        entry = Suggestions.add(entry, s1)
+        assertFalse(Suggestions.shouldDraft(entry, "raw_sql", 2000L))
+        assertTrue(Suggestions.shouldDraft(entry, "raw_sql", 1000L + Suggestions.WINDOW_MS + 1))
+    }
+
+    @Test
+    fun feedsMatchNoticeExtractsNamedGroups() {
+        val m = MiniAppManifest(
+            name = "Parcels",
+            tables = mapOf("p" to TableDecl(mapOf("code" to ColumnDecl(ColType.text, required = true)))),
+            feeds = listOf(
+                FeedDecl(
+                    id = "f1",
+                    title = "Parcel",
+                    on = FeedOn(notification = NotificationOn(match = "code (?<code>[A-Z0-9]+)")),
+                    then = "add",
+                ),
+            ),
+        )
+        val entry = MiniAppEntry("p-0001", "Parcels", 1, 0, 0, 0, AppOrigin.Own, feeds = mapOf("f1" to FeedState(enabled = true)))
+        val hits = Feeds.matchNotice(entry, m, "com.sms", "Your code AB12 is ready")
+        assertEquals(1, hits.size)
+        assertTrue(hits.single().complete)
+        assertEquals("AB12", hits.single().params["code"].toString().trim('"'))
+    }
+
+    @Test
+    fun indexRanksMentionedFirstAndDeskHidesIds() {
+        val apps = listOf(
+            IndexApp("a-0001", "Weather", "Check rain", mapOf("days" to 3), usedMs = 1000L, updatedMs = 1000L, foreign = false),
+            IndexApp("b-0002", "Ledger", "Track expenses", mapOf("tx" to 12), usedMs = 500L, updatedMs = 500L, foreign = false),
+        )
+        val idx = MiniAppIndex.render(apps, "open ledger please", nowMs = 2000L)
+        assertTrue(idx.indexOf("Ledger") < idx.indexOf("Weather"))
+        val desk = MiniAppIndex.desk(apps)
+        assertFalse("b-0002" in desk)
+        assertFalse("tx:12" in desk)
+    }
+
+    @Test
+    fun sqlDbChecksAllPass() {
+        SqlDbChecks.run(jdbcOpener, tmp.newFolder("checks"))
+    }
+}
