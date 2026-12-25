@@ -18,6 +18,8 @@ class ActionRecorder(
     private val sink: RunSink,
     private val clock: () -> Long = System::currentTimeMillis,
     private val saveScreen: ((Int, ByteArray) -> Unit)? = null,
+    /** Puts the stand-ins back in place of codes and passwords. A card shows the real ones, the record never does. */
+    private val hide: (String) -> String = { it },
 ) {
     private var shots = 0
 
@@ -36,11 +38,12 @@ class ActionRecorder(
         }
     }
 
+    private fun clean(s: String) = RunEvent.clip(Redactor.text(hide(s)))
+
     fun confirmation(hit: Irreversible, decision: String) =
-        event(RunEvent.Confirmation(clock(), hit.action.name, RunEvent.clip(Redactor.text(hit.matched)), null, null, decision))
+        event(RunEvent.Confirmation(clock(), hit.action.name, clean(hit.matched), null, null, decision))
 
     fun previewed(tool: String, would: ConfirmationRequest) {
-        fun clean(s: String) = RunEvent.clip(Redactor.text(s))
         event(RunEvent.Confirmation(clock(), would.action.name, clean(would.target).ifEmpty { null },
             clean(would.content), would.amount?.let(::clean), PREVIEWED, tool))
     }
@@ -57,7 +60,7 @@ class ActionRecorder(
 
     fun approval(origin: Origin, tool: String, hit: Irreversible, risk: Risk, decision: String) {
         if (decision == "allowed" && risk.level.outward) outwardActs++
-        event(RunEvent.Approval(clock(), origin.step, origin.policy.source, tool, hit.action.name, RunEvent.clip(Redactor.text(hit.matched)),
+        event(RunEvent.Approval(clock(), origin.step, origin.policy.source, tool, hit.action.name, clean(hit.matched),
             risk.level.name, risk.payment, decision))
     }
 

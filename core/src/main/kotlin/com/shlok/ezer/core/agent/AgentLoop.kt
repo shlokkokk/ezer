@@ -400,7 +400,7 @@ class AgentLoop(
         offer.refresh()
         openingMark("tools")
         val guards = OperationGuards(maxSteps)
-        val recorder = ActionRecorder(sink, clock, saveScreen = { id, png -> sink.media(id, png) })
+        val recorder = ActionRecorder(sink, clock, saveScreen = { id, png -> sink.media(id, png) }, hide = tools.secrets::hide)
         val executor = ActionExecutor(tools, guards, confirmations, gate = ::awaitGate, recorder = recorder, offScreen = tools.offScreenGuard(), approvals = approvals,
             provenance = provenance,
             selfPackage = selfPackage, pacing = outwardPacing, onScreenAction = stages?.let { it::action }, stopped = { cancelRequested })

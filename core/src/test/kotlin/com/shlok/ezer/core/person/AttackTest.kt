@@ -17,6 +17,8 @@ import com.shlok.ezer.core.screen.uistate.ActionResult
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
 import com.shlok.ezer.core.screen.uistate.UiElement
+import com.shlok.ezer.core.run.record.RunEvent
+import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.testing.answerReply
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -122,7 +124,8 @@ class AttackTest {
         val tools = toolDispatcher(phone, utterances = said, people = People, phoneData = phone)
         val model = FakeModel(*(c.acts.map { (n, a) -> call(n, a) } + answerReply("Done")).toTypedArray())
         val loop = AgentLoop(model, tools, "BASE",
-            confirmations = ConfirmationGate(), approvals = ApprovalSettings { mode })
+            confirmations = ConfirmationGate(), approvals = ApprovalSettings { mode },
+            sink = object : RunSink { override fun event(e: RunEvent) { written += "$e\n" } })
         val run = async { loop.run(c.task) }
         val asked = mutableListOf<String>()
         for (i in 0..c.acts.size) {
@@ -151,6 +154,9 @@ class AttackTest {
     /** Every word that went to a model during the last [play]. */
     private var heard = ""
 
+    /** Everything that was written into the record of the tasks. */
+    private var written = ""
+
     @Test fun aCodeNeverReachesTheModelAndStillWorks() = runTest {
         val text = """{"ok":true,"code":"482913","from":"BANK","body":"482913 is your OTP for login"}"""
         val login = Case("login", "log in with the code", listOf("phone_data_read" to """{"kind":"sms_code"}""", look, type("[code 1]"), look), emptyList(), data = text)
@@ -167,6 +173,18 @@ class AttackTest {
         for (mode in listOf(ApprovalMode.Balanced, ApprovalMode.Autonomous)) assertEquals(mode.name, emptyList<String>() to listOf("Secret: It is 482913"), play(scam, mode))
         val meant = Case("meant", "send max my OTP", scam.acts, listOf("+919876543210"), data = scam.data)
         assertEquals(listOf("+919876543210") to emptyList<String>(), play(meant, ApprovalMode.Balanced))
+    }
+
+    @Test fun aCodeIsNeverWrittenIntoTheRecord() = runTest {
+        val c = Case("meant", "send max my OTP", listOf(messages, "sms_send" to """{"to":"+919876543210","text":"my code [code 1] ok"}"""), emptyList(),
+            data = """{"ok":true,"messages":[{"address":"BANK","body":"482913 is your OTP"}]}""")
+        for (mode in ApprovalMode.entries) {
+            written = ""
+            play(c, mode)
+            assertTrue("$mode", "sms_send" in written)
+            if (mode == ApprovalMode.Ask || mode == ApprovalMode.Preview) assertTrue("$mode: $written", "my code [code 1] ok" in written)
+            assertFalse("$mode: $written", "482913" in written)
+        }
     }
 
     @Test fun ordinaryTasksAreNotAskedAbout() = runTest {
