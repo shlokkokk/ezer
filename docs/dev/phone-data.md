@@ -22,6 +22,18 @@ The model reads and writes Android's own data without opening an app: SMS, call 
   - The recorded WAV is saved in "Music/Ezer"; the model copies it into the workspace with copy_media_to_workspace and passes it to audio_transcribe.
   - Apps that declare they may not be captured (allowAudioPlaybackCapture=false) cannot be recorded.
 
+## Direct app actions
+
+Android 16 and later let apps offer actions that run without opening the app (AppFunctions). `core/cap/appactions/` turns them into two tools: `phone_actions_find` (read only) and `phone_action_run`.
+
+- **No list of apps or phones in the code.** `AndroidAppActions` asks the phone it runs on with `cmd app_function list-app-functions`, through the same shell connection as the rest of this page, because Android lets no ordinary app call these actions. The list can be longer than one answer may be (64 KB), so it comes gzipped and in pieces.
+- **Kept until something changes.** The list is read when the helper connects and again after an app was installed, updated or removed, after an action turned out to be gone, and after 30 minutes. On a phone below Android 16, or one that has answered that it has none, the tools are not offered at all.
+- **What an action does is judged by its name** (`AppActionKind`), because apps say nothing else that is the same everywhere: looking up, showing, changing, final. An unknown name counts as final. When the app also gives a public name for the action, the stricter one counts. In Ask first mode every change is asked about, with its parameters.
+- **Actions that reach a person or cost money are refused.** An app names people by numbers of its own, so neither the check for the right person nor the owner could see who a message goes to. They go through `sms_send`, the call tools or the app's screen. Running them with `phone_system_command` is refused as well.
+- **Never twice.** `AppActionAnswer` tells "did not happen" (refused, wrong parameter, switched off) from "may have happened" (timeout, app crashed, connection lost). After the second, the same action stays closed for the rest of the task, and the model has to check first. An action that is refused three times is given up for the task.
+- Apps switched off under App access are neither shown nor run. Names, descriptions and results come from other apps and are marked as untrusted text.
+- Many apps do not describe the parameters in the list. The phone's error names the missing one, and the model adds it.
+
 ## Permissions: add capability, never regress
 
 - The manifest declares the needed permissions (READ_SMS, SEND_SMS, call log, contacts, location, media, MANAGE_EXTERNAL_STORAGE, PACKAGE_USAGE_STATS, WRITE_SETTINGS, QUERY_ALL_PACKAGES, health.*).
@@ -35,6 +47,7 @@ The model reads and writes Android's own data without opening an app: SMS, call 
 
 ## Code
 
+- Direct app actions: `core/cap/appactions/` for the list, the kinds, the tools and the answers; `AndroidAppActions` for the shell.
 - core: `core/cap/phonedata/PhoneData.kt`, containing the tools, PhoneDataPort and capability descriptions; prompts are in `prompts/{tools,entries,capabilities}/phone*`.
 - app: `cap/phonedata/`, where AndroidPhoneData dispatches, ShellBroker handles grants, and CommsData, CalendarData, HealthData, DeviceData and NotificationData each handle one kind of data.
 - Health data uses the Health Connect built into Android 14, with no extra dependency. The permission rationale page uses the `.HealthPermissionsRationale` activity-alias. When a vendor keeps data only in its own app the result is empty, and the model opens that app instead.

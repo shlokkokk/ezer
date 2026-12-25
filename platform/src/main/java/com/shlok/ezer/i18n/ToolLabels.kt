@@ -86,6 +86,8 @@ class ToolLabels(tools: () -> ToolIndex = ::knownTools, legacy: () -> LegacyName
             Verb.PhoneDataRead to S.platform::toolPhoneDataRead,
             Verb.PhoneDataWrite to S.platform::toolPhoneDataWrite,
             Verb.SmsSend to S.platform::toolSmsSend,
+            Verb.AppActionsFind to S.platform::toolAppActionsFind,
+            Verb.AppActionRun to S.platform::toolAppActionRun,
             Verb.ImageGenerate to S.platform::toolImageGenerate,
             Verb.ImageEdit to S.platform::toolImageEdit,
             Verb.ImageSave to S.platform::toolImageSave,

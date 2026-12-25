@@ -39,6 +39,14 @@ Without opening an app, Ezer reads and writes SMS (verification codes included),
 - Once the built-in helper is connected, Ezer has it grant these permissions in one go; you don't need to tap anything. Sending SMS and deleting are done directly; uninstalling and clearing data ask you first.
 - A permission that can't be granted doesn't break anything: Ezer opens the matching app and works there as before. See [phone data](dev/phone-data.md).
 
+## Direct app actions
+
+Some apps can do things without being opened, such as adding a reminder or finding a note. On Android 16 and later Ezer asks your phone which of your apps offer this and then uses it instead of tapping through the app.
+
+- Which apps offer it depends on your phone and is not fixed in Ezer: when you install, update or remove an app, Ezer looks again. If an app offers nothing, or the phone is older, or the built-in helper is not connected, Ezer opens the app and taps as usual.
+- In Ask first mode Ezer shows you every change before it is made. Messages, calls, sharing and payments never go this way, so you always see who they go to.
+- If an action breaks off halfway, Ezer first checks whether it already happened and does not do it a second time.
+
 ## Built-in browser
 
 - Opens any website in the background and operates the page with real clicks and keyboard input. Pages open in desktop mode by default.

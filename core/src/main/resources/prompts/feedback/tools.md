@@ -333,8 +333,11 @@ Starting activities through the shell skips the launch checks (whether it reache
 ## system_command.use_share
 Share intents through the shell skip the launch checks. Use phone_share_text with the app's package: it opens that app's share screen with the text on Ezer's screen; pick the recipient and confirm sending there.
 
+## system_command.use_app_action
+Actions of apps are not run through the shell. Use phone_actions_find and phone_action_run when they are offered, and the app's screen otherwise.
+
 ## system_command.refused
-Not run: after the first such hint, shell commands that tap, type, press keys or launch are refused in this task, and text shares always are. {{use}} Do not rewrite the command another way.
+Not run: after the first such hint, shell commands that tap, type, press keys or launch are refused in this task, and text shares and app actions always are. {{use}} Do not rewrite the command another way.
 
 ## system_command.failed_again
 Shell commands have now failed more than once in a row. Stop trying variations: use the dedicated phone tool for the step, or call hand_to_user if none can do it.
@@ -840,3 +843,30 @@ When you have the value, call miniapp_run on app {{id}} action {{then}} with its
 
 ## miniapp.item
 - {{text}}
+
+## app_actions.unavailable
+The phone did not answer which apps offer direct actions. Do not try again in this task: use the app's screen.
+
+## app_actions.none
+No installed app offers this as a direct action. Use the app's screen as usual.
+
+## app_actions.narrow
+Pass app, and query if needed, to get the full action ids and parameters.
+
+## app_actions.undescribed
+Where parameters are not described, the error after a try names the missing one; pass it as an object when unsure.
+
+## app_actions.unknown
+This app does not offer this action, or no longer does. Copy app and action from a fresh phone_actions_find.
+
+## app_actions.use_screen
+Not run: actions that reach a person or cost money, and actions whose name does not say clearly what they do, are done with the message or call tool or on the app's screen, where they are checked.
+
+## app_actions.given_up
+Not run: this action was refused several times in this task. Use the app's screen.
+
+## app_actions.not_done
+Nothing happened. If the message names a missing or wrong parameter, correct it and try again; otherwise use the app's screen.
+
+## app_actions.unsure
+This may already have happened. Check with a read action or on the app's screen first. Only when it clearly did not happen, do it on the screen.

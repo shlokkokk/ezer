@@ -50,7 +50,7 @@ data class Receipt(val lines: List<Line>, val opened: List<Place>) {
                 is RunEvent.Observed -> if (e.kind == ObsKind.Read.wire && e.place?.kind in SEEN) { place = e.place; opened += e.place!! }
                 is RunEvent.Confirmation -> {
                     if (e.decision == null || e.decision in APPROVED) target = e.target?.takeIf(String::isNotBlank)?.let { lines.size to it }
-                    if (e.decision == PREVIEWED) lines += Line(if (tools.verb(e.tool) in STAYS) Kind.Changed else kindOf(e.action, e.amount != null), Result.Previewed,
+                    if (e.decision == PREVIEWED) lines += Line(if (tools.verb(e.tool).let { it in STAYS || it == Verb.AppActionRun && e.action == IrrevAction.other.name }) Kind.Changed else kindOf(e.action, e.amount != null), Result.Previewed,
                         e.atMs, e.tool, e.content, e.target, place)
                     if (e.decision in SAID_NO) lines += Line(kindOf(e.action, false), Result.Refused, e.atMs, null, e.content, e.target, place)
                 }
@@ -66,7 +66,7 @@ data class Receipt(val lines: List<Line>, val opened: List<Place>) {
                     if (at >= 0) {
                         val (_, line) = waiting.removeAt(at)
                         lines += line.copy(result = result, to = target?.takeIf { it.first == lines.size }?.second)
-                    } else if (result != Result.Failed) own(tools.verb(e.tool), e)?.let { lines += it.copy(result = Result.Done) }
+                    } else if (result != Result.Failed) own(tools.verb(e.tool), e)?.let { lines += it }
                 }
                 is RunEvent.Takeover -> if ((e.inputCount ?: 0) > 0) lines += Line(Kind.ByUser, Result.Done, e.atMs, place = place)
                 else -> Unit
@@ -100,6 +100,11 @@ data class Receipt(val lines: List<Line>, val opened: List<Place>) {
                     text("changed") == "true" -> Line(Kind.Changed, Result.Done, e.atMs, e.tool)
                     else -> null
                 }
+                Verb.AppActionRun -> when {
+                    text("changed") == "true" -> Line(Kind.Changed, Result.Done, e.atMs, e.tool, text("action"))
+                    text("error") == MAY_HAVE_HAPPENED -> Line(Kind.Changed, Result.Unsure, e.atMs, e.tool)
+                    else -> null
+                }
                 in CHANGES -> Line(Kind.Changed, Result.Done, e.atMs, e.tool, text("path") ?: text("name"))
                 else -> null
             }
@@ -112,12 +117,15 @@ data class Receipt(val lines: List<Line>, val opened: List<Place>) {
 
         internal fun worked(e: RunEvent.ToolResult): Boolean = resultOf(e) != Result.Failed
 
+        /** The error of an app action that broke off: it was not refused, and nobody saw it work. */
+        private const val MAY_HAVE_HAPPENED = "may_have_happened"
+
         private val NOT_OK = Regex(""""ok"\s*:\s*false""")
 
         private fun resultOf(e: RunEvent.ToolResult): Result {
             // A long result is cut, and then it can no longer be parsed.
             val failed = parse(e.resultJson)?.let { it["ok"] == JsonPrimitive(false) } ?: NOT_OK.containsMatchIn(e.resultJson)
-            return if (failed) Result.Failed else if (e.changed == false) Result.Unsure else Result.Done
+            return if (failed && MAY_HAVE_HAPPENED in e.resultJson.take(200)) Result.Unsure else if (failed) Result.Failed else if (e.changed == false) Result.Unsure else Result.Done
         }
 
         private fun parse(s: String): JsonObject? = runCatching { Json.parseToJsonElement(s) as? JsonObject }.getOrNull()

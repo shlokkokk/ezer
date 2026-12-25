@@ -177,6 +177,8 @@ fun toolDispatcher(
     phoneData: com.shlok.ezer.core.cap.phonedata.PhoneDataPort? = null,
     
     mediaImporter: com.shlok.ezer.core.cap.phonedata.MediaImporter? = null,
+    /** Null on a phone without app actions. */
+    appActions: com.shlok.ezer.core.cap.appactions.AppActionsPort? = null,
     
     taskMemory: com.shlok.ezer.core.learn.memory.TaskMemoryStore? = null,
     
@@ -272,6 +274,11 @@ fun toolDispatcher(
             override fun open(spec: RunSpec) = com.shlok.ezer.core.cap.phonedata.PhoneDataCapability(port, mediaImporter,
                 if (mediaImporter != null) listOf(CopyMediaToWorkspace) else emptyList())
         }
+    }, appActions?.takeIf { it.known?.isEmpty() != true }?.let { port ->
+        object : CapabilityProvider {
+            override val id = com.shlok.ezer.core.cap.appactions.APP_ACTIONS
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.cap.appactions.AppActionsCapability(port, screen.appAccess)
+        }
     }, phoneFiles?.let { port ->
         object : CapabilityProvider {
             override val id = DEVICE_FILES
@@ -325,7 +332,7 @@ fun legacyNames(): LegacyNames =
 fun recordedTools(): ToolIndex = legacyNames().let { legacy -> ToolIndex(allTools()) { legacy.resolve(it) } }
 
 internal fun allTools(): List<AgentTool> =
-    GeneralGroup.tools + PhoneCapability.tools() + WebGroup.tools + SandboxGroup.tools + com.shlok.ezer.core.cap.audio.AudioGroup.tools + com.shlok.ezer.core.cap.transcribe.TranscribeGroup.tools + com.shlok.ezer.core.cap.image.ImageGroup.tools + com.shlok.ezer.core.cap.video.VideoGroup.tools + com.shlok.ezer.core.miniapp.MiniAppGroup.tools + RootGroup.tools + com.shlok.ezer.core.calls.callAgentTools + com.shlok.ezer.core.cap.phonedata.PhoneDataGroup.tools + CopyMediaToWorkspace + DeviceFilesGroup.tools + com.shlok.ezer.core.cap.channel.channelOwnerAgentTools
+    GeneralGroup.tools + PhoneCapability.tools() + WebGroup.tools + SandboxGroup.tools + com.shlok.ezer.core.cap.audio.AudioGroup.tools + com.shlok.ezer.core.cap.transcribe.TranscribeGroup.tools + com.shlok.ezer.core.cap.image.ImageGroup.tools + com.shlok.ezer.core.cap.video.VideoGroup.tools + com.shlok.ezer.core.miniapp.MiniAppGroup.tools + RootGroup.tools + com.shlok.ezer.core.calls.callAgentTools + com.shlok.ezer.core.cap.phonedata.PhoneDataGroup.tools + com.shlok.ezer.core.cap.appactions.AppActionsGroup.tools + CopyMediaToWorkspace + DeviceFilesGroup.tools + com.shlok.ezer.core.cap.channel.channelOwnerAgentTools
 
 fun knownTools(): ToolIndex = ToolIndex(allTools())
 

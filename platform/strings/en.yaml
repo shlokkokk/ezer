@@ -417,6 +417,10 @@ tool_phone_data_write:
   text: "Change phone data"
 tool_sms_send:
   text: "Send text message"
+tool_app_actions_find:
+  text: "Look for app actions"
+tool_app_action_run:
+  text: "Run an app action"
 tool_take_user_app:
   text: "Take over the app on your screen"
 tool_present_to_user:
