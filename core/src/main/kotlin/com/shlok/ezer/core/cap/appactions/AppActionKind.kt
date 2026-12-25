@@ -33,6 +33,9 @@ enum class AppActionKind {
             "checkout", "transfer", "donate", "subscribe", "book")
         private val CALLS = setOf("make", "place", "start", "accept", "answer", "reject", "decline", "end", "join")
         private val ON_ITS_WAY = setOf("call", "calls", "payment", "order", "purchase")
+        /** Things that reach somebody once they exist: "createPost" or "addPayment" sounds like a change and is a send. A draft stays a draft. */
+        private val GOES_OUT = setOf("message", "messages", "email", "emails", "mail", "sms", "post", "posts", "tweet", "comment", "status", "story",
+            "payment", "payments", "order", "transfer", "invitation", "invite", "booking", "reservation", "donation", "purchase", "subscription", "call")
         private val WORDS = Regex("[A-Z]+(?![a-z])|[A-Z]?[a-z]+")
 
         fun nameOf(id: String): String = id.substringAfterLast('#').substringAfterLast('.').substringAfterLast('_').ifEmpty { id }
@@ -50,7 +53,7 @@ enum class AppActionKind {
                 second.isNotEmpty() && first in READS + SHOWS -> Final
                 first in READS -> Reads
                 first in SHOWS -> Shows
-                first in CHANGES -> Changes
+                first in CHANGES -> if (rest.any { it in GOES_OUT } && "draft" !in rest) Person else Changes
                 else -> Final
             }
         }

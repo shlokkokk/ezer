@@ -80,10 +80,11 @@ class AppActionIndexTest {
         val expected = mapOf(
             AppActionKind.Reads to listOf("a.b#X_findAlarms", "getPersons", "listMacros", "a#PhoneFunctions_findCallRecords", "isSystemUpToDate", "getPLinkUrl", "getPaymentMethods"),
             AppActionKind.Shows to listOf("a#showCallRecord", "openHelpService", "launchFitDataScreen", "navigateTo"),
-            AppActionKind.Changes to listOf("a#createAlarm", "updateTask", "setDeviceStateItem", "startStopwatch", "createAndShowMessageDraft", "adjustNumericDeviceStateItemByPercentage"),
+            AppActionKind.Changes to listOf("a#createAlarm", "updateTask", "setDeviceStateItem", "startStopwatch", "createAndShowMessageDraft", "adjustNumericDeviceStateItemByPercentage", "createMessageDraft"),
             AppActionKind.Final to listOf("a#deleteAlarms", "runMacro", "draftMessage", "castMyScreen", "getAndDeleteNotes", "findOrCreateNote", "checkIn", "do", "", "42", "listenToMe", "erkunden"),
             AppActionKind.Person to listOf("a.SendMessageAppFunction#sendMessage", "replyMessage", "forwardMessage", "a#PhoneFunctions_makeCall", "CallAppFunctions_acceptCall",
-                "rejectCall", "shareViaQuickShare", "createAndSendMessage", "saveOrShareNote", "payBill", "placeOrder", "callBack"),
+                "rejectCall", "shareViaQuickShare", "createAndSendMessage", "saveOrShareNote", "payBill", "placeOrder", "callBack",
+                "createPost", "addPayment", "createOrder", "updateStatus", "createMessage", "startCall", "setUpTransfer"),
         )
         for ((kind, ids) in expected) for (id in ids) assertEquals(id, kind, AppActionKind.of(id))
     }
