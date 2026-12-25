@@ -68,6 +68,13 @@ internal class PhoneCapability(
     }
 
     
+    override fun onTaskEnd(ctx: ToolContext) {
+        // It outlives the step that started it, and must not tap anything once the task is over.
+        splashWatch?.cancel()
+        splashWatch = null
+    }
+
+    
     override fun onUserAnswered(ctx: ToolContext) = dwell.userAnswered()
 
     
