@@ -151,7 +151,7 @@ internal fun ConversationStore.writeImpl(conversationId: String, all: List<Pair<
     AtomicFiles.write(
         file(conversationId),
         ConversationCodec.encode(all),
-        durable = false,
+        durable = true,
         move = AtomicFiles.Move.Rename,
         fallback = AtomicFiles.Fallback.WriteDirect,
     )

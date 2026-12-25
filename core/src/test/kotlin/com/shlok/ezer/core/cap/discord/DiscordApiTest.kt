@@ -206,4 +206,23 @@ class DiscordApiTest {
             server.shutdown()
         }
     }
+
+    @Test fun messagesDoNotPingEveryoneOrRolesButStillNotifyPeople() = runTest {
+        val server = MockWebServer()
+        server.start()
+        try {
+            repeat(2) { server.enqueue(MockResponse().setBody("""{"id":"msg1"}""")) }
+            val api = DiscordApi(OkHttpClient(), baseUrl = server.url("/api/v10").toString().trimEnd('/'))
+            api.sendMessage(sampleToken, "chan1", "@everyone <@&5> <@7>", replyToMessageId = "prev")
+            api.sendPhoto(sampleToken, "chan1", byteArrayOf(1), "a.png", "@here", replyToMessageId = "prev")
+            val mentions = """"allowed_mentions":{"parse":["users"],"replied_user":true}"""
+            repeat(2) {
+                val body = server.takeRequest().body.readUtf8()
+                assertTrue(body, mentions in body)
+                assertTrue(body, """"message_id":"prev"""" in body)
+            }
+        } finally {
+            server.shutdown()
+        }
+    }
 }

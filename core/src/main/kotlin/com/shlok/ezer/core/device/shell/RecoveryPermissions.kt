@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.io.IOException
 
 fun interface ShellCommandRunner {
     suspend fun exec(command: String): String
@@ -80,17 +81,30 @@ object PermissionCommands {
     fun checked(command: String): String = "$command 2>&1; echo $EXIT_MARK\$?"
 
     fun exitCode(output: String): Int? =
-        output.lineSequence().map { it.trim() }.lastOrNull { it.startsWith(EXIT_MARK) }?.removePrefix(EXIT_MARK)?.toIntOrNull()
+        output.substringAfterLast(EXIT_MARK, "").trim().toIntOrNull()
+
+    /** What a [checked] command wrote. Its last line does not always end before the mark. */
+    fun written(output: String): String = output.substringBeforeLast(EXIT_MARK)
 
     
     fun reason(output: String): String =
-        output.lineSequence().map { it.trim() }
-            .filter { it.isNotEmpty() && !it.startsWith(EXIT_MARK) && !it.startsWith("at ") && !it.startsWith("... ") }
+        written(output).lineSequence().map { it.trim() }
+            .filter { it.isNotEmpty() && !it.startsWith("at ") && !it.startsWith("... ") }
             .joinToString(" ")
             .ifEmpty { "exit ${exitCode(output)}" }
 }
 
 object AccessibilityList {
+    /**
+     * The list in the output of `checked(READ_ACCESSIBILITY)`, or null if it could not be read. The whole list is written back later,
+     * so taking "no answer" for "no services" would switch off a screen reader the user depends on.
+     */
+    fun read(output: String): String? {
+        if (PermissionCommands.exitCode(output) != 0) return null
+        val list = PermissionCommands.written(output).trim()
+        return list.takeIf { entries(it).none { entry -> entry.any(Char::isWhitespace) } }
+    }
+
     fun entries(raw: String?): List<String> {
         val v = raw?.trim().orEmpty()
         if (v == "null") return emptyList()
@@ -181,14 +195,17 @@ class RecoveryPermissions(
         val shell = runner() ?: return@withLock PermissionResult.NoRunner
         val me = PermissionCommands.accessibilityService(packageName)
         try {
-            val current = shell.exec(PermissionCommands.READ_ACCESSIBILITY)
+            val current = services(shell)
             if (!AccessibilityList.contains(current, me)) return@withLock runAll(shell, PermissionCommands.writeAccessibility(AccessibilityList.with(current, me)))
             val removed = runAll(shell, PermissionCommands.writeAccessibility(AccessibilityList.without(current, me)))
             if (removed != PermissionResult.Done) return@withLock removed
             withContext(NonCancellable) {
                 delay(gapMs)
-                val now = shell.exec(PermissionCommands.READ_ACCESSIBILITY)
-                val back = runAll(shell, PermissionCommands.writeAccessibility(AccessibilityList.with(now, me)))
+                val back = try {
+                    runAll(shell, PermissionCommands.writeAccessibility(AccessibilityList.with(services(shell), me)))
+                } catch (e: Exception) {
+                    PermissionResult.Failed(e.message ?: e.javaClass.simpleName)
+                }
                 if (back != PermissionResult.Done) runCatching { runAll(shell, PermissionCommands.writeAccessibility(AccessibilityList.with(current, me))) }
                 back
             }
@@ -224,10 +241,15 @@ class RecoveryPermissions(
         RecoveryCapability.BatteryWhitelist ->
             listOf(if (on) PermissionCommands.whitelistAdd(packageName) else PermissionCommands.whitelistRemove(packageName))
         RecoveryCapability.Accessibility -> {
-            val current = shell.exec(PermissionCommands.READ_ACCESSIBILITY)
+            val current = services(shell)
             val me = PermissionCommands.accessibilityService(packageName)
             PermissionCommands.writeAccessibility(if (on) AccessibilityList.with(current, me) else AccessibilityList.without(current, me))
         }
+    }
+
+    private suspend fun services(shell: ShellCommandRunner): String {
+        val out = shell.exec(PermissionCommands.checked(PermissionCommands.READ_ACCESSIBILITY))
+        return AccessibilityList.read(out) ?: throw IOException("${PermissionCommands.READ_ACCESSIBILITY}: ${PermissionCommands.reason(out)}")
     }
 
     private suspend fun runAll(shell: ShellCommandRunner, commands: List<String>): PermissionResult {

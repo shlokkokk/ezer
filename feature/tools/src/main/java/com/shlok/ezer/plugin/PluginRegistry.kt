@@ -147,7 +147,7 @@ class PluginRegistry(
 
     private fun writeRegistry(records: List<PluginRecord>) {
         root.mkdirs()
-        val ok = AtomicFiles.write(file, json.encodeToString(RegistryFile(plugins = records)), durable = false, move = AtomicFiles.Move.Rename, fallback = AtomicFiles.Fallback.DeleteAndRetry)
+        val ok = AtomicFiles.write(file, json.encodeToString(RegistryFile(plugins = records)), durable = true, move = AtomicFiles.Move.Rename, fallback = AtomicFiles.Fallback.DeleteAndRetry)
         check(ok) { "cannot write $REGISTRY" }
     }
 

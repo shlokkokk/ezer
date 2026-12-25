@@ -40,7 +40,8 @@ fun nextExecutionWindowAt(windows: List<ExecutionWindow>, zone: String, atMs: Lo
     val zoneId = ZoneId.of(zone)
     val firstDate = Instant.ofEpochMilli(atMs).atZone(zoneId).toLocalDate().minusDays(1)
     var best: Long? = null
-    repeat(11) { offset ->
+    // Two weeks: a window on one weekday can fall into the hour that a clock change leaves out.
+    repeat(17) { offset ->
         val openingDate = firstDate.plusDays(offset.toLong())
         for (window in windows) {
             if (window.days.isNotEmpty() && openingDate.dayOfWeek.value !in window.days) continue

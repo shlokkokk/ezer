@@ -67,6 +67,8 @@ class WorkspaceFileGate(private val sys: FdSys) {
                     val buf = ByteBuffer.wrap(bytes)
                     while (buf.hasRemaining()) it.channel().write(buf)
                     sys.chmod(it, mode)
+                    // Before the rename: otherwise a power cut can leave an empty file under the real name.
+                    it.channel().force(true)
                 }
                 sys.rename(dir, tmp, segs.last())
             } catch (e: Exception) {

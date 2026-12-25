@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.cap.slack
 
+import com.shlok.ezer.core.net.sendingOnce
 import com.shlok.ezer.core.run.ChannelMarkup
 import com.shlok.ezer.core.run.ChannelText
 import kotlinx.coroutines.CancellationException
@@ -120,6 +121,7 @@ class SlackApi(
     private val jsonMedia = "application/json; charset=utf-8".toMediaType()
     private val formMedia = "application/x-www-form-urlencoded; charset=utf-8".toMediaType()
     private val octetMedia = "application/octet-stream".toMediaType()
+    private val sending = http.sendingOnce()
 
     suspend fun authTest(rawBotToken: String): SlackBotIdentity = withContext(Dispatchers.IO) {
         val token = sanitizeToken(rawBotToken)
@@ -232,7 +234,7 @@ class SlackApi(
             .url(uploadUrl)
             .post(bytes.toRequestBody(octetMedia))
             .build()
-        http.newCall(req2).execute().use { r ->
+        sending.newCall(req2).execute().use { r ->
             if (!r.isSuccessful) throw IOException("Slack binary upload failed (${r.code})")
         }
 
@@ -303,7 +305,7 @@ class SlackApi(
     private suspend fun executeSlackCall(req: Request): String {
         for (attempt in 0..1) {
             try {
-                http.newCall(req).execute().use { res ->
+                (if (req.method == "GET") http else sending).newCall(req).execute().use { res ->
                     if (res.code == 429 && attempt == 0) {
                         val waitSec = res.header("Retry-After")?.toLongOrNull()?.coerceIn(1L, 15L) ?: 2L
                         delay(waitSec * 1000L)

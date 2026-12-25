@@ -219,6 +219,10 @@ class AdbConnection private constructor(
                 return handshake(plain, target, tls, timeoutMs, offerKey, authWaitMs)
             } catch (e: Throwable) {
                 runCatching { plain.close() }
+                // A foreign program on the port answers with anything or nothing. Callers go on to the next port only for this type.
+                if (e is IOException && e !is AdbConnectionException) {
+                    throw AdbConnectionException(AdbConnectionException.Reason.PROTOCOL, "no adb on $host:$port", e)
+                }
                 throw e
             }
         }

@@ -1,5 +1,7 @@
 package com.shlok.ezer.export
 
+import com.shlok.ezer.core.agent.AttachedPage
+import com.shlok.ezer.core.agent.AttachmentLines
 import com.shlok.ezer.core.export.AssetKind
 import com.shlok.ezer.core.export.AssetRequest
 import com.shlok.ezer.core.export.ExportAsset
@@ -77,6 +79,15 @@ class ExportRuntimeTest {
             assertEquals("payload", files.entries.single { it.key.endsWith("assets/a.txt") }.value)
             assertTrue(files.values.any { "three" in it })
             assertTrue("Nothing stays behind", File(root, "exports/staging").listFiles().orEmpty().isEmpty())
+        }
+    }
+
+    @Test fun aChatWithoutATitleIsNotNamedAfterWhatWasAttached() {
+        val page = AttachedPage.compose(AttachedPage.Page("https://example.com/cb?token=abc123", "Page", null), "Compare these")
+        val first = AttachmentLines.compose(page, listOf("/workspace/inbox/plan.pdf" to "1 KB"))
+        for (format in listOf("markdown", "json", "html")) all(format, chat("a", first) { FakeSource("one") }) { files, _, _ ->
+            assertTrue("${files.keys}", files.keys.all { it.substringBefore('/').endsWith(" Compare these") })
+            assertTrue(files.values.joinToString(), files.values.none { "abc123" in it || "/workspace" in it })
         }
     }
 

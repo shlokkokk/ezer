@@ -164,4 +164,13 @@ class VideoGenerationTest {
         assertTrue(r.s("message").contains("InvalidParameter: ratio"))
     }
 
+    @Test fun aBadFirstFrameDoesNotUseUpTheAllowance() = runTest {
+        val gen = FakeGeneration()
+        val d = dispatcher(gen)
+        listOf("", "/tmp/a.png").forEach { path ->
+            val bad = d.execute(Part.ToolCall("c", "video_generate", """{"prompt":"x","first_frame_path":"$path"}"""), ActionPass()).content
+            assertEquals("invalid_arguments", bad.s("error"))
+        }
+        assertEquals("true", d.execute(Part.ToolCall("c", "video_generate", """{"prompt":"x"}"""), ActionPass()).content.s("ok"))
+    }
 }

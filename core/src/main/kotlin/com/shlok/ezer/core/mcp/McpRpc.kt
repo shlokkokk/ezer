@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.mcp
 
+import com.shlok.ezer.core.remote.ConnectionWatch
 import com.shlok.ezer.core.remote.ExternalDesk
 import com.shlok.ezer.core.remote.RemoteAccess
 import com.shlok.ezer.core.remote.HttpResponse
@@ -26,6 +27,8 @@ import java.util.Base64
 class McpRpc(
     private val tools: McpTools,
     private val serverVersion: String,
+    private val open: OpenCalls = OpenCalls(),
+    private val watch: ConnectionWatch? = null,
     
     private val onRequest: (remote: java.net.InetAddress, clientName: String?) -> Unit = { _, _ -> },
 ) {
@@ -46,6 +49,7 @@ class McpRpc(
         val id = msg["id"]
         if (method == null) return if ("result" in msg || "error" in msg) HttpResponse.empty(202) else error(400, null, INVALID_REQUEST, "Missing method")
         if (id == null) {
+            if (method == "notifications/cancelled") (msg["params"] as? JsonObject)?.get("requestId")?.let { open.cancel(req, it) }
             onRequest(req.remote, null)
             return HttpResponse.empty(202)
         }
@@ -88,7 +92,7 @@ class McpRpc(
             }
             "ping" -> JsonObject(emptyMap())
             "tools/list" -> buildJsonObject { put("tools", tools.definitions()) }
-            "tools/call" -> when (val r = callTool(params, client)) {
+            "tools/call" -> when (val r = callTool(req, id, params, client)) {
                 is Call.Done -> r.result
                 is Call.Bad -> return error(400, id, INVALID_PARAMS, r.message)
             }
@@ -128,7 +132,7 @@ class McpRpc(
             "tools/list" -> { onRequest(req.remote, null); buildJsonObject { put("tools", tools.definitions()) } }
             "tools/call" -> {
                 onRequest(req.remote, null)
-                when (val r = callTool(params, null)) {
+                when (val r = callTool(req, id, params, null)) {
                     is Call.Done -> r.result
                     is Call.Bad -> return error(200, id, INVALID_PARAMS, r.message)
                 }
@@ -144,7 +148,7 @@ class McpRpc(
     }
 
     
-    private fun callTool(params: JsonObject, client: String?): Call {
+    private fun callTool(req: HttpRequest, id: JsonElement, params: JsonObject, client: String?): Call {
         val name = (params["name"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return Call.Bad("params.name must be a string")
         if (!tools.has(name)) return Call.Bad("Unknown tool: $name")
         val args = when (val a = params["arguments"]) {
@@ -153,11 +157,12 @@ class McpRpc(
             else -> return Call.Bad("params.arguments must be an object")
         }
         val out = try {
-            runBlocking { tools.call(name, args, client) }
+            open.during(req, id, watch) { runBlocking { tools.call(name, args, client) } }
         } catch (e: RemoteToolError) {
             return Call.Done(toolResult(McpToolOutput(null, e.message ?: "error"), isError = true))
-        } catch (e: Exception) {
-            return Call.Done(toolResult(McpToolOutput(null, "Ezer could not do that: ${e.message ?: e::class.simpleName}"), isError = true))
+        } catch (_: Exception) {
+            // Its message can hold paths and other things of the phone.
+            return Call.Done(toolResult(McpToolOutput(null, "Ezer could not do that because of an unexpected error on the phone."), isError = true))
         }
         return Call.Done(toolResult(out, isError = false))
     }
@@ -175,7 +180,7 @@ class McpRpc(
     private fun serverInfo() = buildJsonObject { put("name", "ezer"); put("title", "Ezer"); put("version", serverVersion) }
 
     private fun clientName(info: JsonElement?): String? =
-        ((info as? JsonObject)?.get("name") as? JsonPrimitive)?.contentOrNull?.take(64)
+        ((info as? JsonObject)?.get("name") as? JsonPrimitive)?.contentOrNull?.take(64)?.let(McpDeskTools::oneLine)
 
     private fun unsupported(id: JsonElement?, requested: String) = HttpResponse.json(400, buildJsonObject {
         put("jsonrpc", "2.0")
@@ -248,22 +253,55 @@ interface McpTools {
 
 class McpToolOutput(val structured: JsonObject?, val text: String = structured.toString(), val image: Pair<String, String>? = null)
 
+/** Calls that wait for the desk, so that `notifications/cancelled` finds them. It arrives as a request of its own. */
+class OpenCalls {
+    private data class Key(val who: String, val id: String)
+    private val waiting = HashMap<Key, List<ConnectionWatch>>()
+
+    fun <T> during(req: HttpRequest, id: JsonElement, watch: ConnectionWatch?, call: () -> T): T {
+        if (watch == null) return call()
+        val key = key(req, id)
+        synchronized(waiting) { waiting[key] = waiting[key].orEmpty() + watch }
+        try { return call() } finally {
+            synchronized(waiting) { (waiting[key].orEmpty() - watch).let { if (it.isEmpty()) waiting.remove(key) else waiting[key] = it } }
+        }
+    }
+
+    /** Two windows of one client can use the same id. Then nobody knows which one is meant, and both go on. */
+    fun cancel(req: HttpRequest, id: JsonElement) = synchronized(waiting) { waiting[key(req, id)] }?.singleOrNull()?.markGone()
+
+    // The JSON text of the id, so that 7 and "7" stay two calls.
+    private fun key(req: HttpRequest, id: JsonElement) = Key("${McpEndpoint.identity(req)}|${req.connection}", id.toString())
+}
+
 object McpEndpoint : ProtocolEndpoint {
     override val path = McpRpc.PATH
 
-    private val names = java.util.concurrent.ConcurrentHashMap<String, String>()
+    private class Named(val identity: String, val name: String)
+
+    /** By connection. The one not used for longest goes first. */
+    private val names = object : LinkedHashMap<String, Named>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Named>) = size > 256
+    }
+    private val open = OpenCalls()
+
+    internal fun identity(req: HttpRequest): String = req.accessGrant ?: req.accessClient?.id ?: req.accessOwner.orEmpty()
+
+    /** An AI was removed: [identity] is the id of its own token, or the owner that all AIs with the shared token have. */
+    fun forget(identity: String) { synchronized(names) { names.values.removeAll { it.identity == identity } } }
 
     override fun rejected(status: Int, message: String, headers: Map<String, String>) = McpRpc.transportError(status, message, headers)
 
     override fun handle(
         req: HttpRequest, service: RemoteTaskService, phone: PhoneTools, desk: ExternalDesk?, serverVersion: String, onClient: (String?) -> Unit,
     ): HttpResponse {
-        val tools: McpTools = desk?.let { McpDeskTools(it, req.accessClient, req.watch) { names[req.connection] } } ?: NoTools
-        return McpRpc(tools, serverVersion) { _, name ->
-            if (name != null) {
-                names[req.connection] = name
-                if (names.size > 256) names.keys.firstOrNull()?.let(names::remove)
-            }
+        val watch = req.watch ?: ConnectionWatch {}
+        val tools: McpTools = desk?.let { 
+            // Only the relay cannot tell when a caller hangs up.
+            McpDeskTools(it, req.accessClient, watch, relayed = req.watch == null) { synchronized(names) { names[req.connection]?.name } }
+        } ?: NoTools
+        return McpRpc(tools, serverVersion, open, watch) { _, name ->
+            if (name != null) synchronized(names) { names[req.connection] = Named(identity(req), name) }
             onClient(name)
         }.handle(req)
     }

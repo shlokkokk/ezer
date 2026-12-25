@@ -70,6 +70,8 @@ suspend fun <M, T> withBackups(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            // Whoever pays needs to know about every attempt, not only about the last one.
+            if (before != null && before !== e && e !is BackupStopped) e.addSuppressed(before)
             if (e is BackupStopped || i == models.lastIndex || !mayMoveOn(e)) throw e
             failed = model
             error = e
@@ -91,7 +93,7 @@ class ImageModelWithBackups(
 
     override suspend fun generate(request: ImageRequest): ImageResponse {
         val able = models.take(1) + models.drop(1).filter { it.capabilities.canMake(request) }
-        return withBackups(able, { it.name }, switches, { it is ImageError.BadImage || it is ModelError.BadResponse || FailoverPolicy.canFailover(it) }) { model ->
+        return withBackups(able, { it.name }, switches, { it is ImageError.BadImage || it is ModelError.BadResponse || FailoverPolicy.canFailover((it as? ImageError.NotFetched)?.reason ?: it) }) { model ->
             val response = model.generate(request.copy(count = request.count.coerceAtMost(model.capabilities.maxCount)))
             if (response.images.isEmpty()) throw ModelError.BadResponse("the image service returned no image")
             last = model

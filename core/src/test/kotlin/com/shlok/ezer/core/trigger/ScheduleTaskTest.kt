@@ -290,6 +290,17 @@ class ScheduleTaskTest {
     }
 
     // The plan exists but could not be resumed (a one-off that already ran): say it already ran, not that it was not found
+    @Test fun aPlanWithAnUnknownZoneIsStillListedAndSaysWhatIsWrong() = runBlocking {
+        val admin = EditingAdmin(TriggerDefinition("plan", "conversation", "old", 1_000, enabled = false, calendarTime = "09:00", calendarZone = "Mars/Base"))
+        suspend fun call(json: String) = toolDispatcher(FakeScreen(), conversationId = "conversation", scheduleAdmin = admin)
+            .execute(Part.ToolCall("r", "schedule_task", json), ActionPass()).content.toString()
+        assertTrue("Mars/Base" in call("""{"op":"list"}"""))
+        assertTrue("invalid_plan" in call("""{"op":"resume","triggerId":"plan"}"""))
+        assertTrue("InvalidZone" in call("""{"op":"edit","triggerId":"plan","goal":"new"}"""))
+        assertTrue("\"changed\":true" in call("""{"op":"edit","triggerId":"plan","repeatZone":"UTC"}"""))
+        assertEquals("UTC", admin.plan.calendarZone)
+    }
+
     @Test fun resumingAPlanThatAlreadyRanSaysSoInsteadOfNotFound() = runBlocking {
         val plan = TriggerDefinition("plan-1", "conversation", "Track a parcel", 1000)
         val admin = object : ScheduleAdmin {

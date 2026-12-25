@@ -1,6 +1,7 @@
 package com.shlok.ezer.core.cap.mcp
 
 import com.shlok.ezer.core.model.oauth.Pkce
+import com.shlok.ezer.core.net.stringUpTo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -19,6 +20,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
+
+private const val MAX_BODY_BYTES = 1024L * 1024
 
 class McpOAuthException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
@@ -275,7 +278,7 @@ class McpOAuth(
     )
 
     private suspend fun executeRaw(request: Request): OAuthHttp = withContext(Dispatchers.IO) {
-        client.newCall(request).execute().use { OAuthHttp(it.code, it.body?.string().orEmpty(), it.headers) }
+        client.newCall(request).execute().use { OAuthHttp(it.code, it.body?.stringUpTo(MAX_BODY_BYTES).orEmpty(), it.headers) }
     }
 
     private data class OAuthHttp(val code: Int, val body: String, val headers: okhttp3.Headers)

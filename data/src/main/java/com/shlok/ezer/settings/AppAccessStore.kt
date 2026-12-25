@@ -48,7 +48,7 @@ class AppAccessStore(private val file: File) : AppAccessPolicy, com.shlok.ezer.c
             put("blocked", JsonArray(next.blocked.sorted().map(::JsonPrimitive)))
             put("shareAllowed", JsonArray(next.shareAllowed.sorted().map(::JsonPrimitive)))
         }
-        AtomicFiles.write(file, json.toString(), durable = false)
+        AtomicFiles.write(file, json.toString(), durable = true)
         mutable.value = next
     }
 

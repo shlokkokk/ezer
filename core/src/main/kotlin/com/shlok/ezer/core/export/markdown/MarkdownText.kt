@@ -70,7 +70,9 @@ internal object MarkdownText {
     fun codeSpan(text: String): String {
         val longest = Regex("`+").findAll(text).maxOfOrNull { it.value.length } ?: 0
         val fence = "`".repeat(maxOf(1, longest + 1))
-        return "$fence$text$fence"
+        // A backtick at the edge would become part of the fence. One space at each side is not shown.
+        val pad = if (text.startsWith('`') || text.endsWith('`')) " " else ""
+        return "$fence$pad$text$pad$fence"
     }
 
     
@@ -88,75 +90,5 @@ internal object MarkdownText {
     fun codeFence(text: String): String {
         val longest = Regex("`+").findAll(text).maxOfOrNull { it.value.length } ?: 0
         return "`".repeat(maxOf(3, longest + 1))
-    }
-
-    
-    fun safeHtml(text: String): String {
-        val out = StringBuilder(text.length)
-        var fenceChar: Char? = null
-        var fenceLength = 0
-        for (line in text.lineSequence()) {
-            val trimmed = line.dropWhile { it == ' ' }
-            val indent = line.length - trimmed.length
-            val current = fenceChar
-            if (current == null) {
-                val open = openingFence(trimmed, indent)
-                if (open != null) {
-                    fenceChar = open.first
-                    fenceLength = open.second
-                    out.append(line).append('\n')
-                } else {
-                    out.append(escapeInlineHtml(line)).append('\n')
-                }
-            } else if (closesFence(trimmed, indent, current, fenceLength)) {
-                fenceChar = null
-                fenceLength = 0
-                out.append(line).append('\n')
-            } else {
-                out.append(line).append('\n')
-            }
-        }
-        return out.toString().trimEnd('\n')
-    }
-
-    private fun openingFence(trimmed: String, indent: Int): Pair<Char, Int>? {
-        if (indent > 3 || trimmed.isEmpty()) return null
-        val ch = trimmed[0]
-        if (ch != '`' && ch != '~') return null
-        var length = 0
-        while (length < trimmed.length && trimmed[length] == ch) length++
-        if (length < 3) return null
-        if (ch == '`' && '`' in trimmed.substring(length)) return null
-        return ch to length
-    }
-
-    private fun closesFence(trimmed: String, indent: Int, ch: Char, length: Int): Boolean {
-        if (indent > 3) return false
-        var n = 0
-        while (n < trimmed.length && trimmed[n] == ch) n++
-        return n >= length && trimmed.substring(n).isBlank()
-    }
-
-    
-    private fun escapeInlineHtml(line: String): String {
-        val out = StringBuilder(line.length)
-        var i = 0
-        while (i < line.length) {
-            if (line[i] == '`') {
-                var run = 1
-                while (i + run < line.length && line[i + run] == '`') run++
-                val marker = "`".repeat(run)
-                val close = line.indexOf(marker, i + run)
-                if (close >= 0) {
-                    out.append(line, i, close + run)
-                    i = close + run
-                    continue
-                }
-            }
-            val ch = line[i]
-            if (ch == '<') out.append("&lt;") else out.append(ch)
-            i++
-        }
-        return out.toString()
     }
 }
