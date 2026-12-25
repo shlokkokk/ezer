@@ -196,6 +196,7 @@ class UnlockTest {
         unlock({ typingFails = true; opensAfterMs = 0 }) { r -> assertEquals(listOf("unlocked", true, false), listOf(r.status, r.performedUnlock, attemptBlocked)) }
         unlock({ interactive = false; locked = false; pageOpen = false; opensOnDismiss = true; notSent = setOf("lockscreen:true") }) { r -> assertEquals(listOf("unlocked", true), listOf(r.status, r.performedUnlock)) }
         unlock({ secure = false; locked = false; opensOnDismiss = true }) { r -> assertEquals(listOf("unlocked", true), listOf(r.status, r.performedUnlock)) }
+        unlock({ opensAfterMs = 60_000 }) { r -> assertEquals("it may still open", listOf("unlock_failed", true), listOf(r.status, r.performedUnlock)) }
         unlock({ keyguard = false; locked = false }) { r -> assertEquals("it was open before", listOf("unlocked", false), listOf(r.status, r.performedUnlock)) }
     }
 

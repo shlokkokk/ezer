@@ -191,7 +191,8 @@ class PhoneAccessEngine(
                 // Some phones take a PIN without Enter and report a failure. It was still our typing that opened them.
                 return end(UNLOCKED, ours = true)
             }
-            if (typed) return end(UNLOCK_FAILED)
+            // It may still open after the wait, and then it was us. Who locks again sees when it stayed locked.
+            if (typed) return end(UNLOCK_FAILED, ours = true)
             if (!careful(false) { port.keysRefused() }) return end(INPUT_FAILED)
             careful(Unit) { store.releaseAttempt(local) }
             return end(KEYS_REFUSED)
