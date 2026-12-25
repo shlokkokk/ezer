@@ -1,4 +1,4 @@
-package com.shlok.ezer.core.cap.sandbox
+package com.shlok.ezer.core.sandbox
 
 import com.shlok.ezer.core.workspace.DEVICE_DOWNLOAD_ROOT
 import com.shlok.ezer.core.workspace.SandboxError

@@ -3,7 +3,7 @@ package com.shlok.ezer.core.learn.knowledge
 import com.shlok.ezer.core.tool.execute
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.tool.FakeScreen
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json

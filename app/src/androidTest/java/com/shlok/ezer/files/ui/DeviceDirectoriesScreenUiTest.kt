@@ -15,7 +15,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.EnglishUi
 import com.shlok.ezer.cap.phone.PhoneServices
-import com.shlok.ezer.core.cap.sandbox.FolderFiles
+import com.shlok.ezer.core.sandbox.FolderFiles
 import com.shlok.ezer.settings.DeviceDirectoryStore
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

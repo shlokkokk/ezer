@@ -7,7 +7,7 @@ import com.shlok.ezer.core.screen.uistate.PlacePace
 import kotlin.random.Random
 import com.shlok.ezer.i18n.TaskStatusCopy
 import com.shlok.ezer.cap.sandbox.GrantedFolderFiles
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.cap.phone.setup.RootShell
 import com.shlok.ezer.cap.root.RootCommands

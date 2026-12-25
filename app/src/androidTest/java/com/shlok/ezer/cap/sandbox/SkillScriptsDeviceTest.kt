@@ -5,7 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.learn.knowledge.ScriptManifest
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray

@@ -1,4 +1,4 @@
-package com.shlok.ezer.core.cap.sandbox
+package com.shlok.ezer.core.sandbox
 
 import java.io.Closeable
 import java.io.File

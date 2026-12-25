@@ -25,7 +25,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.shlok.ezer.capsule.CapsuleMode
 import com.shlok.ezer.core.agent.SpeedFlags
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.core.device.shell.ShizukuPlatformState
 import com.shlok.ezer.contracts.AccessibilityState

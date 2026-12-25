@@ -5,7 +5,7 @@ import com.shlok.ezer.core.agent.SystemPrompt
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.cap.web.FakeWebPort
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.ToolSpec

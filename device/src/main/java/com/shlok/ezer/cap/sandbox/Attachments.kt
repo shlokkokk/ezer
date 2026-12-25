@@ -9,7 +9,7 @@ import android.webkit.MimeTypeMap
 import com.shlok.ezer.core.workspace.GatedFile
 import com.shlok.ezer.core.workspace.SandboxPaths
 import com.shlok.ezer.core.workspace.WorkspaceFileGate
-import com.shlok.ezer.core.cap.sandbox.SANDBOX_WORKSPACE_MAX_BYTES
+import com.shlok.ezer.core.sandbox.SANDBOX_WORKSPACE_MAX_BYTES
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext

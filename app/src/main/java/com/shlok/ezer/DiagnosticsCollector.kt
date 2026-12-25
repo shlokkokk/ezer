@@ -18,7 +18,7 @@ import com.shlok.ezer.cap.phone.setup.PairingChannel
 import com.shlok.ezer.cap.phone.shell.ShellService
 import com.shlok.ezer.cap.phone.shell.adb.AndroidAdb
 import com.shlok.ezer.cap.sandbox.SandboxState
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.device.shell.KeyInjection
 import com.shlok.ezer.core.device.shell.PermissionCommands

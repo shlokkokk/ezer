@@ -1,6 +1,6 @@
 package com.shlok.ezer.cap.sandbox
 
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.workspace.SandboxTree
 import com.shlok.ezer.strings.EnglishStrings
 import kotlinx.coroutines.runBlocking

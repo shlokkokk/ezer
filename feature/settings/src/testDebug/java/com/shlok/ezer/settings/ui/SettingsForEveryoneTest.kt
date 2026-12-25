@@ -56,7 +56,7 @@ class SettingsForEveryoneTest(private val name: String) {
             connectedChannels = 1, computerAccess = false, mcpServersCount = 2, memoryCount = 12, skillsCount = 3, capsuleModeLabel = "During tasks",
             aboutTrailing = { RowValue("0.2.0 available", ValueTone.Plain) },
         )
-        private val tools = AppToolRows(proxy = "", sandbox = com.shlok.ezer.core.cap.sandbox.SandboxStatus.Ready(network = false), pluginsCount = 2, developer = true)
+        private val tools = AppToolRows(proxy = "", sandbox = com.shlok.ezer.core.sandbox.SandboxStatus.Ready(network = false), pluginsCount = 2, developer = true)
 
         private val PAGES: Map<String, @Composable () -> Unit> = mapOf(
             "home" to {

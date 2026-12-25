@@ -3,7 +3,7 @@ package com.shlok.ezer.core.agent
 import com.shlok.ezer.core.model.TokenEstimate
 import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.OpenAiCompatModel
-import com.shlok.ezer.core.cap.sandbox.CommandResult
+import com.shlok.ezer.core.sandbox.CommandResult
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.testing.Screen

@@ -245,7 +245,7 @@ class AgentLoopRecordTest {
 
     @Test fun recordedObservationsRebuildTheSameLedger() {
         val sb = com.shlok.ezer.core.cap.sandbox.FakeSandbox().apply {
-            next = { r -> com.shlok.ezer.core.cap.sandbox.CommandResult(0, false, false, 10, "42 lines in total ${r.argv}", 0, false) }
+            next = { r -> com.shlok.ezer.core.sandbox.CommandResult(0, false, false, 10, "42 lines in total ${r.argv}", 0, false) }
         }
         val m = FakeModel(
             reply(call("phone_observe")),

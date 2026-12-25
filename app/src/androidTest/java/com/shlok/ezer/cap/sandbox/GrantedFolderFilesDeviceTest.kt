@@ -13,9 +13,9 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.EnglishUi
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.workspace.DeviceFileSearchQuery
-import com.shlok.ezer.core.cap.sandbox.FolderFiles
+import com.shlok.ezer.core.sandbox.FolderFiles
 import com.shlok.ezer.task.AndroidDeviceFiles
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.run.*

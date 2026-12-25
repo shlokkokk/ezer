@@ -2,7 +2,7 @@ package com.shlok.ezer.core.agent
 
 import com.shlok.ezer.core.model.TokenEstimate
 import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.cap.sandbox.CommandResult
+import com.shlok.ezer.core.sandbox.CommandResult
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
 import com.shlok.ezer.core.model.AnthropicModel
 import com.shlok.ezer.core.model.BearerToken

@@ -13,7 +13,7 @@ import com.shlok.ezer.core.workspace.DeviceFileEntry
 import com.shlok.ezer.core.workspace.DeviceFileSearchQuery
 import com.shlok.ezer.core.workspace.DeviceFileSearchResult
 import com.shlok.ezer.core.workspace.DeviceFilePage
-import com.shlok.ezer.core.cap.sandbox.FolderFiles
+import com.shlok.ezer.core.sandbox.FolderFiles
 import com.shlok.ezer.core.workspace.SandboxError
 import java.io.IOException
 import java.io.InputStream

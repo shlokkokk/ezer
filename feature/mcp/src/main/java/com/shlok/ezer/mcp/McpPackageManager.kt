@@ -2,7 +2,7 @@ package com.shlok.ezer.mcp
 
 import com.shlok.ezer.contracts.McpPackageProvisioner
 import com.shlok.ezer.core.cap.mcp.McpPackageSpec
-import com.shlok.ezer.core.cap.sandbox.SandboxPort
+import com.shlok.ezer.core.sandbox.SandboxPort
 import com.shlok.ezer.core.workspace.SandboxError
 import com.shlok.ezer.core.workspace.SandboxPaths
 

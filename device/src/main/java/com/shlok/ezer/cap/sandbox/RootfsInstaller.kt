@@ -4,7 +4,7 @@ import com.shlok.ezer.diag.EzerLog
 import android.content.Context
 import android.os.Build
 import com.shlok.ezer.core.cap.sandbox.RootfsExtractor
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.workspace.AtomicFiles
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers

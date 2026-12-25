@@ -35,9 +35,9 @@ import com.shlok.ezer.cap.sandbox.SandboxState
 import com.shlok.ezer.cap.web.WebHost
 import com.shlok.ezer.cap.web.WebScreen
 import com.shlok.ezer.cap.web.WebTabPool
-import com.shlok.ezer.core.cap.sandbox.CommandResult
+import com.shlok.ezer.core.sandbox.CommandResult
 import com.shlok.ezer.device.MainScreen
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.selfcheck.Advice
 import com.shlok.ezer.core.selfcheck.CheckOutcome
 import com.shlok.ezer.core.selfcheck.CheckStatus
