@@ -24,8 +24,15 @@ class RecoveryPermissionsTest {
         private val PUT_LIST = "settings put secure enabled_accessibility_services "
         private val DELETE_LIST = "settings delete secure enabled_accessibility_services"
         val ran = mutableListOf<String>()
+        private var reads = 0
+
+        /** What the given read of the list answers instead of the list. */
+        var badRead: ((Int) -> String?)? = null
         override suspend fun exec(command: String): String {
-            if (command == PermissionCommands.READ_ACCESSIBILITY) return (a11y ?: "null") + "\n"
+            if (command.startsWith(PermissionCommands.READ_ACCESSIBILITY)) {
+                reads++
+                return badRead?.invoke(reads) ?: ((a11y ?: "null") + "\n" + if ("echo" in command) PermissionCommands.EXIT_MARK + "0\n" else "")
+            }
             val bare = command.substringBefore(" 2>&1;")
             ran += bare
             val code = if (failOn != null && bare.contains(failOn) || ran.size == failAt) 255 else 0
@@ -373,5 +380,48 @@ class RecoveryPermissionsTest {
             shell.ran,
         )
         assertEquals("$other:$ezer", shell.a11y)
+    }
+
+    private val unreadable = listOf(
+        "", "null\n", "cmd: Failure calling service settings: Broken pipe (32)\n${PermissionCommands.EXIT_MARK}32\n",
+        "cmd: Failure calling service settings: Broken pipe (32)\n${PermissionCommands.EXIT_MARK}0\n",
+        "Exception occurred\n${PermissionCommands.EXIT_MARK}255\n",
+    )
+
+    @Test
+    fun aListThatCannotBeReadIsNeverWritten() = runTest {
+        for (answer in unreadable) {
+            val shell = FakeShell(a11y = "$other:$ezer").apply { badRead = { answer } }
+            val p = RecoveryPermissions({ shell }, Store(), pkg)
+            assertTrue(answer, p.set(a11y, true) is PermissionResult.Failed)
+            assertTrue(answer, p.set(a11y, false) is PermissionResult.Failed)
+            assertTrue(answer, p.restartAccessibility(0) is PermissionResult.Failed)
+            assertEquals(answer, emptyList<String>(), shell.ran)
+            assertEquals(answer, "$other:$ezer", shell.a11y)
+        }
+    }
+
+    @Test
+    fun aRestartPutsTheListBackWhenTheSecondReadFails() = runTest {
+        for (answer in unreadable + null) {
+            val shell = FakeShell(a11y = "$other:$ezer").apply { badRead = { n -> if (n == 2) answer ?: error("connection closed") else null } }
+            assertTrue(RecoveryPermissions({ shell }, Store(), pkg).restartAccessibility(0) is PermissionResult.Failed)
+            assertEquals("$answer", "$other:$ezer", shell.a11y)
+        }
+    }
+
+    @Test
+    fun anEmptyListIsStillAList() = runTest {
+        for (empty in listOf(null, "")) {
+            val shell = FakeShell(a11y = empty)
+            assertEquals(PermissionResult.Done, RecoveryPermissions({ shell }, Store(), pkg).set(a11y, true))
+            assertEquals(ezer, shell.a11y)
+        }
+    }
+
+    @Test
+    fun theExitCodeIsFoundBehindALineWithoutAnEnd() {
+        assertEquals(0, PermissionCommands.exitCode("abc${PermissionCommands.EXIT_MARK}0\n"))
+        assertEquals("abc", PermissionCommands.reason("abc${PermissionCommands.EXIT_MARK}1\n"))
     }
 }

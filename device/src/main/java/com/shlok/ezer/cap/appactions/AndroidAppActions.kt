@@ -95,7 +95,7 @@ class AndroidAppActions internal constructor(
             } catch (_: Exception) {
                 return null
             }
-            return PermissionCommands.exitCode(output) to output.lines().filterNot { it.trim().startsWith(PermissionCommands.EXIT_MARK) }.joinToString("\n").trim()
+            return PermissionCommands.exitCode(output) to PermissionCommands.written(output).trim()
         }
 
         internal fun listCommand(user: Int, piece: Int) =

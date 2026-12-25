@@ -295,6 +295,35 @@ class AdbConnectionTest {
         assertEquals(AdbConnectionException.Reason.CONNECT_FAILED, e.reason)
     }
 
+    /** A program that has nothing to do with adb: it reads the first bytes and then does [answer]. */
+    private fun foreignProgram(answer: (Socket) -> Unit) = ServerSocket(0, 4, InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1))).also { server ->
+        thread(isDaemon = true) {
+            runCatching { while (true) { val s = server.accept(); s.getInputStream().read(ByteArray(24)); answer(s) } }
+        }
+    }
+
+    @Test
+    fun aForeignProgramOnTheSavedPortDoesNotKeepFromTheRightOne() = kotlinx.coroutines.runBlocking {
+        val answers = mapOf<String, (Socket) -> Unit>(
+            "http" to { it.getOutputStream().write("HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n".toByteArray()) },
+            "cut off" to { it.getOutputStream().write(ByteArray(7)); it.close() },
+            "reset" to { it.setSoLinger(true, 0); it.close() },
+            "silent" to {},
+        )
+        for ((name, answer) in answers) foreignProgram(answer).use { foreign ->
+            val e = assertThrows(name, AdbConnectionException::class.java) { AdbConnection.open("127.0.0.1", foreign.localPort, tls, 1000) }
+            assertEquals(name, AdbConnectionException.Reason.PROTOCOL, e.reason)
+            FakeAdbd(listOf(TestTls.client)).use { d ->
+                var saved = foreign.localPort
+                val cache = object : PortCache { override fun load() = saved; override fun save(port: Int) { saved = port } }
+                AdbConnectPort({ d.port }, { _, _ -> emptyList() }, cache).connect { host, port -> AdbConnection.open(host, port, tls, 1000) }.use {
+                    assertEquals(name, "hi\n", it.exec("echo hi").readText())
+                }
+                assertEquals(name, d.port, saved)
+            }
+        }
+    }
+
     @Test
     fun connectionLossEndsStreams() {
         FakeAdbd(listOf(TestTls.client)).use { d ->
