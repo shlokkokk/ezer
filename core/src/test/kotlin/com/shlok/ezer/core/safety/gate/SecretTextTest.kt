@@ -55,6 +55,13 @@ class SecretTextTest {
             assertEquals(t, t, SecretText().hide(t))
     }
 
+    @Test fun theRealCodeIsHiddenNextToAnotherNumber() {
+        for (t in listOf("Your OTP for order 12345 is 482913", "promo code SAVE2025 today, OTP 482913", "Ref 99887766. Your code is 482913")) {
+            val hidden = SecretText().hide(t)
+            assertFalse(hidden, "482913" in hidden)
+        }
+    }
+
     @Test fun aShortCodeInASentenceIsStillGoingOut() {
         val s = SecretText().apply { code("4829") }
         assertTrue(s.holds("my code is 4829") && s.holds("4829!"))

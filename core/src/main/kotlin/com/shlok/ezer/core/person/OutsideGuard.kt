@@ -81,8 +81,18 @@ internal class OutsideGuard(private val given: Given, private val port: PeoplePo
 
     /** "Send me the code you just got" is how accounts are stolen, and it may come from a friend whose account already was. */
     private suspend fun secret(to: String, text: String, mayAsk: Boolean): Outside? {
-        if (!given.secret(text) || given.words().any { w -> RightPerson.words(w).any { it in SECRET_WORDS } }) return null
+        if (!given.secret(text) || given.words().any(::passesOn)) return null
         return settle(to, text, mayAsk, key = to + "\n" + text) { port.secret(text) }
+    }
+
+    /** The user spoke of giving a code away: "send max my OTP", "read the code and text it to max". Not "scan the QR code, then reply to Sam". */
+    private fun passesOn(said: String): Boolean {
+        val w = RightPerson.words(said)
+        return w.indices.any { i ->
+            w[i] in SECRET_WORDS && w.getOrNull(i - 1) !in OTHER_CODES &&
+                ((maxOf(0, i - WORDS_BETWEEN) until i).any { w[it] in GIVING } ||
+                    (i + 1..minOf(w.lastIndex - 1, i + WORDS_BETWEEN)).any { w[it] in GIVING && w[it + 1] in setOf("it", "that", "them") })
+        }
     }
 
     private suspend fun settle(to: String, text: String, mayAsk: Boolean, key: String = to, words: () -> Triple<String, String, String> = { port.outside(to, text) }): Outside? {
@@ -142,6 +152,9 @@ internal class OutsideGuard(private val given: Given, private val port: PeoplePo
         val CUES = setOf("to", "tell", "ask", "text", "message", "call", "contact", "for")
         val PASSING_ON = "link links url website site page article video news recipe product map location share forward find search".split(" ").toSet()
         val SECRET_WORDS = setOf("code", "codes", "otp", "password", "passwords", "passcode", "pin", "key", "login")
+        val OTHER_CODES = setOf("qr", "bar", "promo", "coupon", "discount", "zip", "postal", "area", "country", "dress", "source", "error", "referral", "invite")
+        val GIVING = "send share give tell text forward message reply answer mail email pass write read show type enter paste put post dictate whatsapp bhej bhejo".split(" ").toSet()
+        const val WORDS_BETWEEN = 7
         val THIS_ONE = Regex("\\b(?:send|give|show)\\b.{0,20}\\b(?:this|that|it)\\b", RegexOption.IGNORE_CASE)
     }
 }

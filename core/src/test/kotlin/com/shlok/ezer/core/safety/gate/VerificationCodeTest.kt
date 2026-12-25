@@ -28,6 +28,13 @@ class VerificationCodeTest {
         assertEquals("482913", VerificationCode.find("Code 482913. Questions? 1800 123 4567"))
     }
 
+    @Test fun anotherNumberInTheMessageIsNotTheCode() {
+        for (t in listOf("Your code. Ref 99887766. 482913", "promo code SAVE2025 today, OTP 482913", "Your OTP for order 12345 is 482913", "OTP for card ending 1234 is 482913",
+            "Use promo code 20255 or not. Your login code: 482913", "482913 is your OTP. Ref: 99887766", "Transaction ID 12345678, OTP 482913"))
+            assertEquals(t, "482913", VerificationCode.find(t))
+        assertEquals("A number that stands alone is still taken", "12345", VerificationCode.find("Code for order 12345"))
+    }
+
     @Test fun thePriceInABankMessageIsNotTheCode() {
         assertEquals("482913", VerificationCode.find("OTP for Rs. 1500 at Amazon is 482913. Do not share it."))
         assertEquals("482913", VerificationCode.find("OTP for INR 12500.00 is 482913"))
