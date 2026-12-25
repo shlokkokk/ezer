@@ -2,6 +2,7 @@ package com.shlok.ezer.core.net
 
 import okhttp3.Credentials
 import okhttp3.HttpUrl
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -46,6 +47,18 @@ class NetProxy(private val source: () -> String) {
     
     fun proxyFor(host: String): ProxyAddress? = current()?.takeUnless { LocalHosts.bypassesProxy(host) }
 
+    /**
+     * Java reads no host from names like `my_host.example.com`, and OkHttp then connects directly without asking [selector].
+     * Refused before the name is looked up, and for a redirect before anything is sent.
+     */
+    private fun refuseUnproxied(chain: Interceptor.Chain): Response {
+        val url = chain.request().url
+        if (url.toUri().host == null && proxyFor(url.host) != null && !LocalHosts.reachesLocal(url.host)) {
+            throw IOException("The host name ${url.host} cannot be used with the network proxy.")
+        }
+        return chain.proceed(chain.request())
+    }
+
     val selector: ProxySelector = Selector()
 
     val authenticator: OkAuthenticator = OkAuthenticator { route, response -> authenticate(route, response) }
@@ -60,7 +73,9 @@ class NetProxy(private val source: () -> String) {
 
     
     fun client(builder: OkHttpClient.Builder = OkHttpClient.Builder()): OkHttpClient =
-        builder.proxySelector(selector).proxyAuthenticator(authenticator).build().also { pools += WeakReference(it.connectionPool) }
+        builder.proxySelector(selector).proxyAuthenticator(authenticator)
+            .addInterceptor(::refuseUnproxied).addNetworkInterceptor(::refuseUnproxied).addNetworkInterceptor(KeyRedirects)
+            .build().also { pools += WeakReference(it.connectionPool) }
 
     
     fun changed() {

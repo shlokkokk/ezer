@@ -50,7 +50,7 @@ internal object JsonHttp {
                     }
                     text.toString()
                 }.orEmpty()
-                val root = try { Json.parseToJsonElement(body) as? JsonObject } catch (e: IllegalArgumentException) { null }
+                val root = try { Json.parseToJsonElement(body) as? JsonObject } catch (e: IllegalArgumentException) { null } catch (e: StackOverflowError) { null }
                     ?: return@awaitBody failure(Failure("invalid_response", "The $service service did not return a JSON object."))
                 parse(root)
             }

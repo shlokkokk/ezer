@@ -11,6 +11,7 @@ import okhttp3.Response
 internal object SearchHttp {
     
     private const val MAX_SNIPPET_CHARS = 600
+    private const val TIMEOUT_SEC = 60
 
     fun json(body: JsonObject): RequestBody = JsonHttp.json(body)
 
@@ -25,7 +26,7 @@ internal object SearchHttp {
         special: (Response) -> WebSearchResult? = { null },
         parse: (JsonObject) -> WebSearchResult,
     ): WebSearchResult = JsonHttp.call(
-        client, request, "search", special = special,
+        client, request, "search", timeoutSec = TIMEOUT_SEC, special = special,
         failure = { WebSearchResult.Failure(it.code, it.message, it.retryAfterSeconds) },
         parse = parse,
     )

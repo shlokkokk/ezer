@@ -1,14 +1,23 @@
 package com.shlok.ezer.core.search
 
+import com.shlok.ezer.core.net.LocalHosts
 import com.shlok.ezer.core.net.NetProxy
 import com.shlok.ezer.core.net.awaitBody
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import org.jsoup.Jsoup
 import java.io.IOException
+import java.net.Proxy
 
-class DirectFetch(private val client: OkHttpClient = NetProxy.shared.client()) : WebFetch {
+class DirectFetch(
+    private val client: OkHttpClient = NetProxy.shared.client(),
+    private val timeoutSec: Int = TIMEOUT_SEC,
+) : WebFetch {
     override suspend fun fetch(url: String): WebFetchResult {
         val target = WebFetch.parseUrl(url)
             ?: return WebFetchResult.Failure("invalid_url", "Enter an HTTP or HTTPS address.")
@@ -17,9 +26,41 @@ class DirectFetch(private val client: OkHttpClient = NetProxy.shared.client()) :
             .header("Accept", "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5")
             .get().build()
         return try {
-            client.newCall(request).awaitBody(TIMEOUT_SEC) { read(target.toString(), it) }
+            val call = client.newBuilder().addNetworkInterceptor(LocalRedirectGuard()).build().newCall(request)
+            // The call's own limit ends the network part only, some pages take minutes to parse.
+            withContext(Dispatchers.IO) {
+                withTimeoutOrNull(timeoutSec * 1000L) { call.awaitBody(timeoutSec) { read(target.toString(), it) } }
+            } ?: WebFetchResult.Failure("unreachable", "The page took too long to load and read.")
+        } catch (e: LocalRedirect) {
+            WebFetchResult.Failure("local_redirect", "The page redirects to an address on the local network. Such redirects are not followed.")
         } catch (e: IOException) {
             WebFetchResult.Failure("unreachable", "The page could not be reached (${e.javaClass.simpleName}).")
+        } catch (e: StackOverflowError) {
+            WebFetchResult.Failure("no_text", "The page is nested too deeply to be read.")
+        }
+    }
+
+    private class LocalRedirect : IOException("redirect to a local address")
+
+    /** A public page must not send the reader to the local network. If the first address is local itself, its redirects are followed. */
+    private class LocalRedirectGuard : Interceptor {
+        @Volatile private var fromLocal: Boolean? = null
+
+        override fun intercept(chain: Interceptor.Chain): Response {
+            val request = chain.request()
+            // The name may be public and its address local. Behind a proxy the address is the proxy's.
+            val route = chain.connection()?.route()?.takeIf { it.proxy.type() == Proxy.Type.DIRECT }
+            val local = LocalHosts.reachesLocal(request.url.host) || route?.socketAddress?.address?.let(LocalHosts::isLocalAddress) == true
+            val allowed = fromLocal ?: local.also { fromLocal = it }
+            if (local && !allowed) throw LocalRedirect()
+            val response = chain.proceed(request)
+            // Checked here as well, so that a plainly local target is not even connected to.
+            val next = if (response.isRedirect) response.header("Location")?.let(request.url::resolve) else null
+            if (!allowed && next != null && LocalHosts.reachesLocal(next.host)) {
+                response.close()
+                throw LocalRedirect()
+            }
+            return response
         }
     }
 

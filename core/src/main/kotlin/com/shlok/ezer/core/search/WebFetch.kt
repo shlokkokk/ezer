@@ -33,7 +33,7 @@ interface WebFetch {
 class FallbackFetch(private val service: WebFetch, private val direct: WebFetch) : WebFetch {
     override suspend fun fetch(url: String): WebFetchResult {
         val host = WebFetch.parseUrl(url)?.host
-        if (host != null && !LocalHosts.bypassesProxy(host)) {
+        if (host != null && !LocalHosts.reachesLocal(host)) {
             val first = service.fetch(url)
             if (first is WebFetchResult.Success) return first
         }
