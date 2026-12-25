@@ -2,7 +2,6 @@ package com.shlok.ezer.plugin
 
 import com.shlok.ezer.core.tool.PluginToolSpec
 import com.shlok.ezer.core.learn.skills.PluginSkills
-import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.workspace.AtomicFiles
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -67,7 +66,11 @@ class PluginRegistry(
                 timeoutSec = tool.timeoutSec.coerceIn(1, MAX_TOOL_SECONDS),
                 risk = tool.risk.toRisk(),
             )
-        }.distinctBy { it.name }
+        }
+    }.let { all ->
+        // Two plugins can end up with the same name, and a task cannot start with a name that is there twice.
+        val names = HashSet<String>()
+        all.filter { spec -> names.add(spec.name).also { if (!it) log("left out a second tool named ${spec.name}", null) } }
     }
 
     
@@ -166,12 +169,6 @@ class PluginRegistry(
         fun of(context: android.content.Context): PluginRegistry = (context.applicationContext as? Owner)?.plugins
             ?: error("the Application (${context.applicationContext.javaClass.name}) must implement PluginRegistry.Owner")
     }
-}
-
-private fun String?.toRisk(): Risk = when (this?.lowercase()) {
-    "write" -> Risk.Write
-    "external" -> Risk.External
-    else -> Risk.Read
 }
 
 private const val MAX_TOOL_SECONDS = 3600

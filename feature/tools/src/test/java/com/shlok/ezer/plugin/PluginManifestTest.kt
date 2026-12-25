@@ -95,6 +95,8 @@ class PluginManifestTest {
         val d = m.disclosure()
         assertEquals(listOf("translate" to "read"), d.tools)
         assertTrue(d.rewritesPrompt)
+        val silent = m.copy(tools = m.tools.map { it.copy(risk = null) })
+        assertEquals("Not said is not harmless", listOf("translate" to "external"), silent.disclosure().tools)
     }
 
     @Test fun defaultPromptRulesTemplateIsNonEmpty() {

@@ -1,7 +1,11 @@
 package com.shlok.ezer.core.tool
 
+import com.shlok.ezer.core.action.Approval
+import com.shlok.ezer.core.action.ApprovalMode
+import com.shlok.ezer.core.action.ApprovalPolicy
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.model.Part
+import com.shlok.ezer.core.run.RunProvenance
 import com.shlok.ezer.core.tool.ActionPass
 import com.shlok.ezer.core.tool.FakeScreen
 import com.shlok.ezer.core.tool.Risk
@@ -61,6 +65,21 @@ class PluginScriptToolTest {
         val r = d.execute(call("tool_ezer_translate_translate", """{"text":"hi"}"""), ActionPass()).content
         assertEquals("Hello", (r["translation"] as JsonPrimitive).content)
         assertEquals("true", (r["ok"] as JsonPrimitive).content)
+    }
+
+    @Test fun aPluginThatChangesSomethingIsAskedAbout() {
+        val args = buildJsonObject { put("text", "hi") }
+        fun tool(risk: Risk) = PluginScriptTool(spec(risk = risk), FakeRunner(ScriptResult(0, "{}", "", false)))
+        fun decided(risk: Risk, mode: ApprovalMode) = ApprovalPolicy.declared(tool(risk).approvalRisk(args), tool(risk).askFirst(args))
+            ?.let { ApprovalPolicy.decide(it, RunProvenance(), mode) }
+        for (mode in ApprovalMode.entries) assertEquals(null, decided(Risk.Read, mode))
+        for (risk in listOf(Risk.Write, Risk.External)) {
+            assertEquals(Approval.Ask, decided(risk, ApprovalMode.Ask))
+            assertEquals(Approval.Preview, decided(risk, ApprovalMode.Preview))
+            assertEquals("As it was", Approval.Allow, decided(risk, ApprovalMode.Balanced))
+        }
+        val card = tool(Risk.External).askFirst(args)!!
+        assertEquals("tool_ezer_translate_translate\ntext: hi" to "ezer:plugin", card.content to card.app)
     }
 
     @Test fun argsWrittenToFileAndPassed() = runTest {
