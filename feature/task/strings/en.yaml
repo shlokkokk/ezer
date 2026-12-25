@@ -545,6 +545,8 @@ err_app_blocked:
   text: "App is disabled"
 err_app_unverified:
   text: "Couldn’t identify the app"
+err_app_unreadable:
+  text: "Blocked apps list can’t be read"
 err_app_protected:
   text: "Protected app can’t be automated"
 verify_none:
@@ -720,6 +722,16 @@ plans_to_allow:
   text: "Show my contacts"
 plans_to_allow_sub:
   text: "A number works without this"
+plans_to_also_title:
+  text: "Also write to {name} without asking?"
+  args: { name: text }
+plans_to_also_body:
+  text: "This plan may send without asking, but you said yes before {name} was on it. If you don’t allow it, {assistant} asks before every message of this plan."
+  args: { name: text }
+plans_to_also_yes:
+  text: "Allow"
+plans_to_also_no:
+  text: "Ask me first"
 plans_to_nobody:
   text: "Nobody with this name in your contacts. Type the number instead."
 plans_to_always:

@@ -6,21 +6,22 @@ import com.shlok.ezer.core.proactive.NoticeFilter
 import com.shlok.ezer.core.proactive.NoticeInbox
 import com.shlok.ezer.core.proactive.NoticeRecord
 
-data class AppGate(val blocked: Set<String>) {
+/** [known] is false while the saved list cannot be read. No notification is taken in then, and nothing kept is thrown away. */
+data class AppGate(val blocked: Set<String>, val known: Boolean = true) {
     companion object {
         
-        fun of(state: AppAccessState) = AppGate(state.blocked)
+        fun of(state: AppAccessState) = AppGate(state.blocked, state.available)
     }
 }
 
 internal object BlockedApps {
     
     fun readable(pkg: String, allowed: Set<String>, gate: AppGate): Boolean =
-        NoticeFilter.decidePackage(pkg, allowed, gate.blocked) == NoticeDecision.Keep
+        gate.known && NoticeFilter.decidePackage(pkg, allowed, gate.blocked) == NoticeDecision.Keep
 
     
     fun admits(r: NoticeRecord, allowed: Set<String>, gate: AppGate): Boolean =
-        NoticeFilter.decide(r, allowed, gate.blocked) == NoticeDecision.Keep
+        gate.known && NoticeFilter.decide(r, allowed, gate.blocked) == NoticeDecision.Keep
 
     
     fun learnEligible(pkg: String, allowed: Set<String>, blocked: Set<String>): Boolean =

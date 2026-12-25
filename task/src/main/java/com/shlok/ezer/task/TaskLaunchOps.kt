@@ -241,6 +241,7 @@ private suspend fun TaskService.resultOf(run: TaskRun, store: ConversationOps): 
 } catch (e: com.shlok.ezer.core.device.access.AppAccessDenied) {
     val reason = when (e.code) {
         "app_blocked" -> S.taskEngine.appBlocked(app = e.packageName ?: S.taskEngine.appThisApp)
+        "app_access_unreadable" -> S.taskEngine.appUnreadable
         "app_access_protected" -> S.taskEngine.appProtected
         else -> S.taskEngine.appUnverified
     }

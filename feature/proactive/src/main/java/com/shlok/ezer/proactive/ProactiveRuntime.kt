@@ -115,7 +115,7 @@ class ProactiveRuntime(
         consent = ::consentNow,
         budgetLimit = { ProactiveBudget.DEFAULT_DAILY_LIMIT },
         language = ::triageLanguage,
-        eligible = { pkg -> BlockedApps.learnEligible(pkg, allowed.current(), access().blocked) },
+        eligible = { pkg -> access().let { it.known && BlockedApps.learnEligible(pkg, allowed.current(), it.blocked) } },
         slot = requests,
         sensitive = { false },
         store = TopicPoolFile(app.filesDir, PlainData.codec(TopicPoolFile.KEY_ALIAS)),

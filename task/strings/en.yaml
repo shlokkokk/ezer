@@ -200,6 +200,8 @@ app_this_app:
   text: "This app"
 app_protected:
   text: "This screen needs you to handle it yourself; {assistant} can’t automate it."
+app_unreadable:
+  text: "The list of apps you blocked can’t be read, so {assistant} opens no app for now. Reset it in Settings › Safety and privacy › App access."
 app_unverified:
   text: "Couldn’t confirm which app is in front, so nothing more was done. Try again, or open the target app first."
 condition_interrupted:

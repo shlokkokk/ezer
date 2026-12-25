@@ -223,7 +223,7 @@ class ResponsesModel(
             ?: ModelHttp.reasoningEffortRejected(status, body)
             ?: ModelAccessErrors.of(status, body, model) ?: when {
             status == 401 -> ModelError.Auth()
-            status == 403 -> if (chatGptPlan) ModelError.ChatGptNotEligible(err?.message.orEmpty().take(200)) else ModelError.Auth()
+            status == 403 -> if (chatGptPlan) ModelError.ChatGptNotEligible(err?.message.orEmpty().take(200)) else ModelHttp.forbidden(body, model)
             status == 429 -> if (chatGptPlan) ModelError.ChatGptLimitReached() else ModelError.RateLimited(HttpSupport.retryAfterMs(retryAfter))
             status == 402 -> ModelError.QuotaExceeded()
             ModelHttp.contextTooLong(status, body) -> ModelError.ContextTooLong()
@@ -272,14 +272,19 @@ private class ResponsesStream(
     private fun failure(e: JsonObject?): ModelError {
         val code = e?.str("code")
         val message = e?.str("message").orEmpty()
-        return errorOf(code, message, e?.str("param")) ?: ModelError.BadResponse(listOfNotNull(code, message.take(200)).joinToString(" "))
+        errorOf(code, message, e?.str("param"))?.let { return it }
+        return when (val known = ModelHttp.streamError(JsonObject(mapOf("error" to (e ?: JsonObject(emptyMap())))))!!) {
+            is ModelError.RateLimited -> errorOf("rate_limit_exceeded", message, null) ?: known
+            is ModelError.BadResponse -> ModelError.BadResponse(listOfNotNull(code, message.take(200)).joinToString(" "), inStream = known.inStream)
+            else -> known
+        }
     }
 
     
     fun fromBody(text: String): ModelReply {
         val root = json.jsonObjectOrNull(text)
             ?: throw ModelError.BadResponse("Response is not valid JSON")
-        (root["error"] as? JsonObject)?.let { throw failure(it) }
+        (root["error"] as? JsonObject)?.let { e -> throw failure(e).let { if (it is ModelError.BadResponse) ModelError.BadResponse(it.detail) else it } }
         final = root
         incomplete = root.str("status") == "incomplete"
         return finish(streamed = false)
@@ -326,8 +331,8 @@ private class ResponsesStream(
             addAll(withReasoning)
         }
         val stop = when {
-            calls.isNotEmpty() -> StopReason.ToolUse
             incomplete && reason == "max_output_tokens" -> StopReason.MaxTokens
+            calls.isNotEmpty() -> StopReason.ToolUse
             incomplete -> StopReason.Other
             else -> StopReason.EndTurn
         }

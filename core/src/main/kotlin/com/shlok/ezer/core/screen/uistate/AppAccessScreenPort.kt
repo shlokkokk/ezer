@@ -22,7 +22,7 @@ class AppAccessScreenPort(
     override suspend fun checkAppAccess() {
         val state = appAccess.current()
         val guarded = protectedUi()
-        if (state.blocked.isEmpty() && !guarded) return
+        if (!state.limits && !guarded) return
         if (stillVerified(state, guarded)) return
         val token = windowToken?.invoke()
         verify(state, packages(), guarded, token)
@@ -57,7 +57,7 @@ class AppAccessScreenPort(
     private suspend fun observed(read: suspend () -> ScreenSnapshot): ScreenSnapshot {
         val state = appAccess.current()
         val guarded = protectedUi()
-        if (state.blocked.isEmpty() && !guarded) return read()
+        if (!state.limits && !guarded) return read()
         val token = windowToken?.invoke()
         val snap = read()
         verify(appAccess.current(), snap.accessPackages() ?: packages(), guarded, token)
