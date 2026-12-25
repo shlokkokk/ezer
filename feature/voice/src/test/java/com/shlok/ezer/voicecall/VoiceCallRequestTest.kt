@@ -59,7 +59,7 @@ class VoiceCallRequestTest {
     fun mismatchedUtteranceRejectsAndKeepsTranscript() {
         val gate = VoiceCallRequest(RingBuffer(10))
         gate.onUserTranscript("open whatsapp")
-        assertEquals(VoiceCallDecision.Reject, gate.offer("c1", "call my mother"))
+        assertEquals(VoiceCallDecision.Reject, gate.offer("c1", "call my friend"))
         assertEquals(VoiceCallDecision.Accept("open whatsapp"), gate.offer("c2", "open whatsapp"))
     }
 
@@ -67,7 +67,7 @@ class VoiceCallRequestTest {
     fun seenCallIdRejectsEvenWithMatchingTranscript() {
         val gate = VoiceCallRequest(RingBuffer(10))
         gate.onUserTranscript("open whatsapp")
-        assertEquals(VoiceCallDecision.Reject, gate.offer("c1", "call my mother"))
+        assertEquals(VoiceCallDecision.Reject, gate.offer("c1", "call my friend"))
         assertEquals(VoiceCallDecision.Reject, gate.offer("c1", "open whatsapp"))
         assertEquals(VoiceCallDecision.Accept("open whatsapp"), gate.offer("c2", "open whatsapp"))
     }
@@ -77,9 +77,9 @@ class VoiceCallRequestTest {
         val gate = VoiceCallRequest(RingBuffer(10))
         gate.onUserTranscript("open whatsapp")
         assertEquals(VoiceCallDecision.Accept("open whatsapp"), gate.offer("c1", "open whatsapp"))
-        gate.onUserTranscript("call my mother")
-        assertEquals(VoiceCallDecision.Reject, gate.offer("c1", "call my mother"))
-        assertEquals(VoiceCallDecision.Accept("call my mother"), gate.offer("c2", "call my mother"))
+        gate.onUserTranscript("call my friend")
+        assertEquals(VoiceCallDecision.Reject, gate.offer("c1", "call my friend"))
+        assertEquals(VoiceCallDecision.Accept("call my friend"), gate.offer("c2", "call my friend"))
     }
 
     @Test

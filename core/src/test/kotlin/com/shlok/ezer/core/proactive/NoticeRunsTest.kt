@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NoticeRunsTest {
-    private val private = "Mom says she has a hospital checkup on Friday"
+    private val private = "Max says she has a hospital checkup on Friday"
 
     private fun act(step: Int, kind: String, label: String, target: String? = null) =
         RunEvent.Activity(step * 100L, step, kind, label, target = target)

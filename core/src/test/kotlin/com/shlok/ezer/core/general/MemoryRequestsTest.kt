@@ -267,7 +267,7 @@ class MemoryRequestsTest {
             Sample("Not al: cuma günleri uzaktan çalışıyorum", true, "note it: I work remotely on Friday"),
             Sample("Fıstığa alerjim var, unutma", true, "I am allergic to peanuts, do not forget"),
             Sample("Bunu kaydet", true, "save this"),
-            Sample("Hatırlamanı istiyorum: annemin adı Ayşe", true, "I want you to remember: my mom is called Ayşe"),
+            Sample("Hatırlamanı istiyorum: arkadaşımın adı Ayşe", true, "I want you to remember: my friend is called Ayşe"),
             Sample("Bunları not et", true, "note these down"),
             Sample("Bu bilgiyi aklında bulundur", true, "keep this information in mind"),
             Sample("Hatirla, Istanbul'da oturuyorum", true, "remember, I live in Istanbul (ı typed as i)"),
@@ -539,7 +539,7 @@ class MemoryRequestsTest {
 
     @Test fun englishWordsAreNotReadAsAnotherLanguage() {
         val english = listOf(
-            "I quite like this one", "I'm tired today", "show me the entire list", "my mom retired last year", "the satire show",
+            "I quite like this one", "I'm tired today", "show me the entire list", "my friend retired last year", "the satire show",
             "the attire is formal", "a tiresome job", "put it on silent", "the silver car", "silly question", "silicon valley",
             "exclusive offer", "the editor is open", "the editorial page", "the project was funded", "it was altered",
             "fusion cuisine", "a guarded answer", "register for the event", "I registered yesterday", "salvage the file",

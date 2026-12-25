@@ -55,7 +55,7 @@ class SensitiveFilterTest {
     @Test fun phoneAndAddressAllowed() {
         assertNull(SensitiveFilter.hit("my phone number 13800138000"))
         assertNull(SensitiveFilter.hit("ship to 100 Midtown Road, Brooklyn"))
-        assertNull(SensitiveFilter.hit("The user's mom is saved as \"Mama\" in WhatsApp, birthday 1960-05-01"))
+        assertNull(SensitiveFilter.hit("The user's friend is saved as \"Buddy\" in WhatsApp, birthday 1960-05-01"))
         assertNull(SensitiveFilter.hit("The user pinned the 2024 plan in notes"))
     }
 

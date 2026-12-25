@@ -28,7 +28,7 @@ class TaskMemoryToolsTest {
         TaskMemoryStore(FakePersistence(tasks.toList()), clock = { 0L }, ids = { "x" })
 
     private val sample = TaskMemory(
-        id = "t1", goal = "Buy medicine for Mom", conclusion = "Order placed",
+        id = "t1", goal = "Buy medicine for Max", conclusion = "Order placed",
         apps = listOf("com.example.store"), sites = listOf("example.com"), createdAt = 1_761_200_000_000L,
         steps = listOf(TaskMemoryStep(1_000L, "Open the pharmacy app", "Pharmacy home"), TaskMemoryStep(2_000L, "Tap checkout", "Confirm order")),
     )
@@ -50,7 +50,7 @@ class TaskMemoryToolsTest {
         assertEquals(true, result.getValue("ok").jsonPrimitive.content.toBoolean())
         val hit = result.getValue("tasks").jsonArray.single().jsonObject
         assertEquals("t1", hit.text("id"))
-        assertEquals("Buy medicine for Mom", hit.text("goal"))
+        assertEquals("Buy medicine for Max", hit.text("goal"))
         assertEquals("Order placed", hit.text("conclusion"))
         assertEquals("com.example.store", hit.getValue("apps").jsonArray.single().jsonPrimitive.content)
         assertEquals("example.com", hit.getValue("sites").jsonArray.single().jsonPrimitive.content)

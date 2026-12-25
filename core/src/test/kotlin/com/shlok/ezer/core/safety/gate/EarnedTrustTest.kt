@@ -16,7 +16,7 @@ class EarnedTrustTest {
     private val file by lazy { folder.root.resolve("approval/trust.json") }
     private val trust by lazy { EarnedTrust(file) { now } }
 
-    private fun message(to: String = "Pari", app: String = "com.chat", action: IrrevAction = IrrevAction.send, amount: String? = null) =
+    private fun message(to: String = "Nora", app: String = "com.chat", action: IrrevAction = IrrevAction.send, amount: String? = null) =
         ConfirmationRequest(action, to, "Hello", amount, app)
 
     private fun yes(times: Int, req: ConfirmationRequest = message()) = repeat(times) { TaskTrust(trust, "chat").answered(req, true) }
@@ -40,7 +40,7 @@ class EarnedTrustTest {
 
     @Test fun itIsForOnePersonInOneApp() {
         yes(3); trust.accept(trust.offer("chat")!!)
-        for (other in listOf(message("Pari Shah"), message("Pari -"), message("pari"), message(app = "com.other"), message(action = IrrevAction.delete),
+        for (other in listOf(message("Nora Smith"), message("Nora -"), message("nora"), message(app = "com.other"), message(action = IrrevAction.delete),
             message(action = IrrevAction.submit), message(amount = "5"), message(to = " "))) assertFalse("$other", trust.covers(other))
     }
 

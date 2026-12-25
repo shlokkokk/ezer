@@ -24,7 +24,7 @@ class TaskMemoryFileTest {
     private fun memDir() = File(tmp.root, "task_memory")
 
     private val items = listOf(
-        TaskMemory("a", "buy medicine for Mom", "ordered", listOf("com.taobao"), listOf("example.com"), 1L, listOf(TaskMemoryStep(2L, "open", "pharmacy home"))),
+        TaskMemory("a", "buy medicine for Max", "ordered", listOf("com.taobao"), listOf("example.com"), 1L, listOf(TaskMemoryStep(2L, "open", "pharmacy home"))),
         TaskMemory("b", "book a hotel", "did not work", emptyList(), emptyList(), 3L, emptyList()),
     )
 

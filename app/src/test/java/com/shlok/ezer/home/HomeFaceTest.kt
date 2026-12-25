@@ -11,7 +11,7 @@ import org.junit.Test
 
 class HomeFaceTest {
     private val chats = listOf(
-        ConversationSummary("old", "Old trip", 1), ConversationSummary("a", "Text Pari", 5), ConversationSummary("b", "Doctor", 4),
+        ConversationSummary("old", "Old trip", 1), ConversationSummary("a", "Text Nora", 5), ConversationSummary("b", "Doctor", 4),
         ConversationSummary("gone", "Archived", 9, archivedAt = 9), ConversationSummary("c", "", 8), ConversationSummary("d", "Rent", 3),
     )
     private val working = TaskState.Running(1, "")
@@ -24,8 +24,8 @@ class HomeFaceTest {
         val face = face(false, "a" to working)
         assertNull(face.task!!.title)
         assertTrue(face.chats.isEmpty())
-        assertFalse("No title anywhere", listOf("Pari", "Doctor", "trip").any { it in face.toString() })
-        assertEquals("Text Pari", face(true, "a" to working).task!!.title)
+        assertFalse("No title anywhere", listOf("Nora", "Doctor", "trip").any { it in face.toString() })
+        assertEquals("Text Nora", face(true, "a" to working).task!!.title)
     }
 
     @Test fun theLastChatsWithoutArchivedAndUnnamed() =

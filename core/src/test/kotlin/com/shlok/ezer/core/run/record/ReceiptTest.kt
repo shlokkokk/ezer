@@ -27,9 +27,9 @@ class ReceiptTest {
     private fun name(verb: Verb) = tools.nameOf(verb)!!
 
     @Test fun aSentMessageSaysWhereAndToWhom() {
-        val r = of(seen(chat), RunEvent.Confirmation(++clock, "send", "Pari", "hello", null, "approved"), allowed(1), result(1))
+        val r = of(seen(chat), RunEvent.Confirmation(++clock, "send", "Nora", "hello", null, "approved"), allowed(1), result(1))
         val line = r.lines.single()
-        assertEquals(listOf(Kind.Sent, Result.Done, "Pari", chat), listOf(line.kind, line.result, line.to, line.place))
+        assertEquals(listOf(Kind.Sent, Result.Done, "Nora", chat), listOf(line.kind, line.result, line.to, line.place))
         assertNull("nobody can take back a message", line.undo)
         assertEquals(listOf(chat), r.opened)
     }
@@ -42,8 +42,8 @@ class ReceiptTest {
     }
 
     @Test fun theNameOfAnEarlierMessageIsNotUsedForTheNext() {
-        val r = of(RunEvent.Confirmation(++clock, "send", "Pari", null, null, "approved"), allowed(1), result(1), allowed(2), result(2))
-        assertEquals(listOf("Pari", null), r.lines.map { it.to })
+        val r = of(RunEvent.Confirmation(++clock, "send", "Nora", null, null, "approved"), allowed(1), result(1), allowed(2), result(2))
+        assertEquals(listOf("Nora", null), r.lines.map { it.to })
     }
 
     @Test fun aNoIsShown() {

@@ -142,7 +142,7 @@ class ModelPlacesBackupTest {
         decision.saveBackups(listOf(DecisionConfig(true, "https://decide-2.example/v1", "judge-2", DecisionProtocol.SystemOne) to "decision-key-2"))
         search.set(WebSearchConfig(true, WebSearchProvider.You, mapOf(WebSearchProvider.You to WebSearchEntry(apiKey = "search-key"))))
         voiceKeys.save("mine", VoiceCredentials(apiKey = "voice-key"))
-        people.remember("pari", "com.whatsapp", Chosen(Person("Pari -", listOf("+91 91234 56789"), "2"), listOf(Person("Pari"))))
+        people.remember("nora", "com.whatsapp", Chosen(Person("Nora -", listOf("+91 91234 56789"), "2"), listOf(Person("Nora"))))
         voice.replaceAfterMigration(voiceChoices())
     }
 

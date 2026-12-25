@@ -53,7 +53,7 @@ class AppCandidatesTest {
 
     @Test fun longerNameWins() = runTest {
         assertEquals(listOf("com.tencent.weread"), pkgs("Open Kindle and look at the bookshelf"))
-        assertEquals(listOf("com.whatsapp"), pkgs("Send Mom a WhatsApp message"))
+        assertEquals(listOf("com.whatsapp"), pkgs("Send Max a WhatsApp message"))
     }
 
     

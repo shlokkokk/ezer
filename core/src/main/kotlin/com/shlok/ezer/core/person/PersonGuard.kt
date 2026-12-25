@@ -84,7 +84,7 @@ internal class PersonGuard(private val port: PeoplePort, private val words: () -
             is PersonCheck.Wrong -> return PersonVerdict.Elsewhere(first.said, first.meant)
             is PersonCheck.Unclear -> {
                 val before = port.remembered(first.said, app)?.takeIf { c -> first.people.all { p -> c.among.any { it.sameAs(p) } } }
-                // Only an open chat that is the remembered one goes through. Any other may be on purpose: "the other Pari".
+                // Only an open chat that is the remembered one goes through. Any other may be on purpose: "the other Nora".
                 if (before != null && RightPerson.isAt(before.person, here) && proved(before.person, here, known)) return PersonVerdict.Go()
                 val key = first.said to app
                 if (port.leavesOpen(OpenPerson(first.said, app, text, first.people, first.similar))) return PersonVerdict.Unknown(first.said, first.people, null, asksLater = true)

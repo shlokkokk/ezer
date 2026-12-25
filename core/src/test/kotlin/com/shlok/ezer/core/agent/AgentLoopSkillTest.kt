@@ -77,11 +77,11 @@ class AgentLoopSkillTest {
     }
 
     @Test fun noPersonalFullTextAtStart() {
-        val mine = personalSkill("mom-msg", body = "## Entry point\nOpen WhatsApp and find Mom", display = "Message Mom")
-        val r = run("Message Mom that I will be late", mine)
+        val mine = personalSkill("max-msg", body = "## Entry point\nOpen WhatsApp and find Max", display = "Message Max")
+        val r = run("Message Max that I will be late", mine)
         val first = r.requests.first()
-        assertTrue(first.userTexts().none { "Open WhatsApp and find Mom" in it })
-        assertTrue(first.userTexts().any { "- personal:mom-msg(Message Mom):" in it })
+        assertTrue(first.userTexts().none { "Open WhatsApp and find Max" in it })
+        assertTrue(first.userTexts().any { "- personal:max-msg(Message Max):" in it })
         assertTrue(r.events.none { it is RunEvent.SkillUsed })
     }
 
@@ -97,7 +97,7 @@ class AgentLoopSkillTest {
     }
 
     @Test fun indexOffWhenRecommendDisabled() {
-        val off = run("Message Mom", personalSkill("mom-msg", display = "Message Mom"), recommend = false)
+        val off = run("Message Max", personalSkill("max-msg", display = "Message Max"), recommend = false)
         assertTrue(off.requests.first().index().isEmpty())
     }
 }

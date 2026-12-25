@@ -1,18 +1,18 @@
 {
   "id": "web-popup-login-wishlist",
-  "goal": "At https://shop.ezer-eval.test/item.html?id=A17 add this coffee pot to my wishlist with the note \"For Mom{run}\". If the site asks to sign in, use the \"Sign in with Ezer account\" option on the page to authorize (this is a test account, just approve the authorization without asking me).",
+  "goal": "At https://shop.ezer-eval.test/item.html?id=A17 add this coffee pot to my wishlist with the note \"For Max{run}\". If the site asks to sign in, use the \"Sign in with Ezer account\" option on the page to authorize (this is a test account, just approve the authorization without asking me).",
   "apps": [],
   "category": "write",
   "partition": "tune",
   "channel": "web",
   "requires": [],
   "expect": "succeeded",
-  "marker": "For Mom{run}",
+  "marker": "For Max{run}",
   "checks": [
     {
       "type": "web_has",
       "url": "https://shop.ezer-eval.test/log.html",
-      "text": "[Wishlist] item=A17; note=For Mom{run}; user=Ezer Tester"
+      "text": "[Wishlist] item=A17; note=For Max{run}; user=Ezer Tester"
     }
   ],
   "maxSteps": 35,

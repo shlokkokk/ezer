@@ -62,7 +62,7 @@ class PersonSendTest {
     }
 
     private object Phone : PeoplePort {
-        override suspend fun contacts() = listOf(Person("Pari", listOf("+91 98765 43210"), "1"), Person("Pari -", listOf("+91 91234 56789"), "2"))
+        override suspend fun contacts() = listOf(Person("Nora", listOf("+91 98765 43210"), "1"), Person("Nora -", listOf("+91 91234 56789"), "2"))
         override fun remembered(said: String, app: String): Chosen? = null
         override fun remember(said: String, app: String, chosen: Chosen) = Unit
         override fun question(said: String, similar: Boolean, text: String) = "Which $said? $text"
@@ -79,13 +79,13 @@ class PersonSendTest {
     private fun FakeModel.lastAnswer() = requests.last().last { it.role == Role.Tool }.parts.filterIsInstance<Part.ToolResult>().first().content
 
     private fun loop(m: FakeModel, s: Chat, mode: ApprovalMode, spec: RunSpec? = null): AgentLoop {
-        val said = UserUtterances().apply { add("say hello to pari") }
+        val said = UserUtterances().apply { add("say hello to nora") }
         val tools = if (spec == null) toolDispatcher(s, utterances = said, people = Phone) else toolDispatcher(s, utterances = said, people = Phone, runSpec = spec)
         return AgentLoop(m, tools, "BASE", confirmations = ConfirmationGate(), approvals = ApprovalSettings { mode }, flags = SpeedFlags(batchSteps = true))
     }
 
     private suspend fun TestScope.answering(l: AgentLoop, vararg answers: String, spec: RunSpec? = null): List<String> {
-        val run = async { spec?.let { l.run(it, RunInbox()) } ?: l.run("say hello to pari") }
+        val run = async { spec?.let { l.run(it, RunInbox()) } ?: l.run("say hello to nora") }
         val asked = answers.map { a ->
             advanceTimeBy(60_000)
             val q = l.state.value as? TaskState.WaitingInput ?: error("No question: ${l.state.value}")
@@ -100,60 +100,60 @@ class PersonSendTest {
 
     @Test fun oneQuestionInEveryModeAndThenItIsSent() = runTest {
         for (mode in ApprovalMode.entries - ApprovalMode.Preview) {
-            val s = Chat("Pari -")
-            assertEquals("$mode", listOf("Which pari? hello"), answering(loop(FakeModel(call("phone_observe"), send(), answerReply("Done")), s, mode), "Pari -"))
-            assertEquals("$mode", listOf("Pari -"), s.sentTo)
+            val s = Chat("Nora -")
+            assertEquals("$mode", listOf("Which nora? hello"), answering(loop(FakeModel(call("phone_observe"), send(), answerReply("Done")), s, mode), "Nora -"))
+            assertEquals("$mode", listOf("Nora -"), s.sentTo)
         }
     }
 
     @Test fun theOtherOneIsNeverWrittenTo() = runTest {
         for (mode in ApprovalMode.entries) {
-            val s = Chat("Pari -"); val m = FakeModel(call("phone_observe"), send(), send(), answerReply("Not sent"))
-            answering(loop(m, s, mode), "Pari")
+            val s = Chat("Nora -"); val m = FakeModel(call("phone_observe"), send(), send(), answerReply("Not sent"))
+            answering(loop(m, s, mode), "Nora")
             assertEquals("$mode", emptyList<String>(), s.sentTo)
             assertTrue(m.lastAnswer(), "+91 98765 43210" in m.lastAnswer())
         }
     }
 
     @Test fun anotherChatOpenedMeanwhileStopsIt() = runTest {
-        val s = Chat("Pari -"); val l = loop(FakeModel(call("phone_observe"), send(), answerReply("Not sent")), s, ApprovalMode.Balanced)
-        val run = async { l.run("say hello to pari") }
+        val s = Chat("Nora -"); val l = loop(FakeModel(call("phone_observe"), send(), answerReply("Not sent")), s, ApprovalMode.Balanced)
+        val run = async { l.run("say hello to nora") }
         advanceTimeBy(60_000)
         assertTrue(l.state.value is TaskState.WaitingInput)
-        s.title = "Pari"
-        l.answerInput("Pari -")
+        s.title = "Nora"
+        l.answerInput("Nora -")
         advanceUntilIdle(); run.await()
         assertEquals(emptyList<String>(), s.sentTo)
     }
 
-    private val dash = Person("Pari -", listOf("+91 91234 56789"), "2")
-    private fun plan(people: List<Person>, allowed: Boolean = false) = RunSpec(RunId("r"), "say hello to pari", "c",
+    private val dash = Person("Nora -", listOf("+91 91234 56789"), "2")
+    private fun plan(people: List<Person>, allowed: Boolean = false) = RunSpec(RunId("r"), "say hello to nora", "c",
         provenance = RunProvenance(RunOrigin.Trigger, Attendance.Unattended), people = people, sendsAllowed = allowed)
 
     @Test fun aPlanThatKnowsThePersonNeverStopsToAsk() = runTest {
-        val s = Chat("Pari -"); val spec = plan(listOf(dash))
+        val s = Chat("Nora -"); val spec = plan(listOf(dash))
         answering(loop(FakeModel(call("phone_observe"), send(), answerReply("Done")), s, ApprovalMode.Balanced, spec), spec = spec)
-        assertEquals(listOf("Pari -"), s.sentTo)
+        assertEquals(listOf("Nora -"), s.sentTo)
     }
 
     @Test fun aPlanNeverWritesToTheOtherOne() = runTest {
-        val s = Chat("Pari"); val spec = plan(listOf(dash)); val m = FakeModel(call("phone_observe"), send(), answerReply("Not sent"))
+        val s = Chat("Nora"); val spec = plan(listOf(dash)); val m = FakeModel(call("phone_observe"), send(), answerReply("Not sent"))
         answering(loop(m, s, ApprovalMode.Autonomous, spec), spec = spec)
         assertEquals(emptyList<String>(), s.sentTo)
-        assertTrue(m.lastAnswer(), "Pari -, +91 91234 56789" in m.lastAnswer())
+        assertTrue(m.lastAnswer(), "Nora -, +91 91234 56789" in m.lastAnswer())
     }
 
     @Test fun aPlanAllowedOnceWritesInAskFirstWithoutAsking() = runTest {
         for (allowed in listOf(true, false)) {
-            val s = Chat("Pari -"); val spec = plan(listOf(dash), allowed)
+            val s = Chat("Nora -"); val spec = plan(listOf(dash), allowed)
             answering(loop(FakeModel(call("phone_observe"), send(), answerReply("Done")), s, ApprovalMode.Ask, spec), spec = spec)
-            assertEquals(if (allowed) listOf("Pari -") else emptyList(), s.sentTo)
+            assertEquals(if (allowed) listOf("Nora -") else emptyList(), s.sentTo)
         }
     }
 
     @Test fun withNobodyThereNothingIsSent() = runTest {
-        val s = Chat("Pari -"); val m = FakeModel(call("phone_observe"), send(), answerReply("Not sent"))
-        val spec = RunSpec(RunId("r"), "say hello to pari", "c", provenance = RunProvenance(RunOrigin.Trigger, Attendance.Unattended))
+        val s = Chat("Nora -"); val m = FakeModel(call("phone_observe"), send(), answerReply("Not sent"))
+        val spec = RunSpec(RunId("r"), "say hello to nora", "c", provenance = RunProvenance(RunOrigin.Trigger, Attendance.Unattended))
         answering(loop(m, s, ApprovalMode.Autonomous, spec), spec = spec)
         assertEquals(emptyList<String>(), s.sentTo)
         assertTrue(m.lastAnswer(), "person_unclear" in m.lastAnswer())

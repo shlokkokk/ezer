@@ -37,12 +37,12 @@ import java.io.File
 class PlanPeopleTest {
     @get:Rule val compose = createComposeRule()
 
-    private val pari = Person("Pari", listOf("+91 98765 43210", "022 1234567"), "1")
-    private val dash = Person("Pari -", listOf("+91 91234 56789"), "2")
-    private var draft by mutableStateOf(PlanDraft("text pari good night", firstAt = "2026-12-24 23:00", zone = "UTC"))
+    private val nora = Person("Nora", listOf("+91 98765 43210", "022 1234567"), "1")
+    private val dash = Person("Nora -", listOf("+91 91234 56789"), "2")
+    private var draft by mutableStateOf(PlanDraft("text nora good night", firstAt = "2026-12-24 23:00", zone = "UTC"))
     private var allowed = 0
 
-    private fun show(asksFirst: Boolean = false, contacts: List<Person> = listOf(pari, dash), mayRead: Boolean = true) = compose.setContent {
+    private fun show(asksFirst: Boolean = false, contacts: List<Person> = listOf(nora, dash), mayRead: Boolean = true) = compose.setContent {
         GalleryFrame(GalleryLook()) {
             Column(Modifier.testTag("page").width(360.dp).background(EzerTheme.colors.bg).padding(horizontal = EzerTheme.rowInset)) {
                 PlanPeople(draft, asksFirst, contacts, { draft = it }, onAllow = { allowed++; Unit }.takeIf { !mayRead })
@@ -54,7 +54,7 @@ class PlanPeopleTest {
 
     @Test fun theClosestContactsAppearAndOneIsPicked() {
         show()
-        compose.onNodeWithTag("plan-to-input").performTextInput("pari")
+        compose.onNodeWithTag("plan-to-input").performTextInput("nora")
         compose.onAllNodesWithTag("plan-to-found-2").assertCountEquals(1)
         looks("plan-to-search")
         compose.onNodeWithTag("plan-to-found-2").performClick()
@@ -65,13 +65,13 @@ class PlanPeopleTest {
     }
 
     @Test fun anOpenNameIsSettledWithOneTap() {
-        draft = draft.copy(openPeople = listOf("pari", "ved"))
+        draft = draft.copy(openPeople = listOf("nora", "leo"))
         show()
         looks("plan-to-open")
         compose.onNodeWithTag("plan-to-open-0").performClick()
         compose.onNodeWithTag("plan-to-found-0").performClick()
-        assertEquals(listOf("ved"), draft.openPeople)
-        assertEquals(listOf(pari.copy(numbers = pari.numbers.take(1))), draft.people)
+        assertEquals(listOf("leo"), draft.openPeople)
+        assertEquals(listOf(nora.copy(numbers = nora.numbers.take(1))), draft.people)
     }
 
     @Test fun aNumberWorksWithoutContacts() {

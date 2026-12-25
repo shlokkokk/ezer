@@ -45,9 +45,9 @@ class RemoteTaskLogTest {
         }
         run("open settings", InetAddress.getByName("192.168.1.20"), "owner-a")
         run("check mail", InetAddress.getLoopbackAddress(), RemoteOwnership.USB)
-        run("call mom", InetAddress.getByAddress(byteArrayOf(0, 0, 0, 0)), "owner-a", source = "relay|203.0.113.5")
+        run("call max", InetAddress.getByAddress(byteArrayOf(0, 0, 0, 0)), "owner-a", source = "relay|203.0.113.5")
         val entries = log.list()
-        assertEquals(listOf("call mom", "check mail", "open settings"), entries.map { it.summary })
+        assertEquals(listOf("call max", "check mail", "open settings"), entries.map { it.summary })
         assertEquals(listOf(RemoteTransport.Relay, RemoteTransport.Usb, RemoteTransport.Network), entries.map { it.transport })
         assertEquals(listOf("203.0.113.5", "", "192.168.1.20"), entries.map { it.source })
     }

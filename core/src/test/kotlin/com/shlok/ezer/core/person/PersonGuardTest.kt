@@ -8,9 +8,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class PersonGuardTest {
-    private val pari = Person("Pari", listOf("+91 98765 43210"), "1")
-    private val dash = Person("Pari -", listOf("+91 91234 56789"), "2")
-    private val twin = Person("Pari", listOf("+91 90000 00000"), "3")
+    private val nora = Person("Nora", listOf("+91 98765 43210"), "1")
+    private val dash = Person("Nora -", listOf("+91 91234 56789"), "2")
+    private val twin = Person("Nora", listOf("+91 90000 00000"), "3")
 
     private class Phone(var people: List<Person>) : PeoplePort {
         val saved = HashMap<Pair<String, String>, Chosen>()
@@ -40,55 +40,55 @@ class PersonGuardTest {
     private fun list(vararg names: String) = ScreenSnapshot("l", "com.chat", listOf(line("Chats")) + names.mapIndexed { i, n -> line(n, 200 + i * 60) }, 1080, 2400)
 
     @Test fun oneQuestionAndTheAnswerHoldsForTheTask() = runTest {
-        val phone = Phone(listOf(pari, dash)); val g = guard(phone, "say hello to pari") { it.first { o -> o.startsWith("Pari -") } }
-        assertEquals(PersonVerdict.Elsewhere("pari", dash), g.check(chat("Pari"), "hello", true))
-        assertEquals(listOf("Pari · +91 98765 43210", "Pari - · +91 91234 56789", "None of these"), questions.single().second)
-        assertEquals(PersonVerdict.Go(), g.check(chat("Pari -"), "hello", true))
-        assertEquals("Not asked again", PersonVerdict.Elsewhere("pari", dash), g.check(chat("Pari"), "hello", true))
+        val phone = Phone(listOf(nora, dash)); val g = guard(phone, "say hello to nora") { it.first { o -> o.startsWith("Nora -") } }
+        assertEquals(PersonVerdict.Elsewhere("nora", dash), g.check(chat("Nora"), "hello", true))
+        assertEquals(listOf("Nora · +91 98765 43210", "Nora - · +91 91234 56789", "None of these"), questions.single().second)
+        assertEquals(PersonVerdict.Go(), g.check(chat("Nora -"), "hello", true))
+        assertEquals("Not asked again", PersonVerdict.Elsewhere("nora", dash), g.check(chat("Nora"), "hello", true))
         assertEquals(1, questions.size)
     }
 
     @Test fun aPlanAtNightLeavesTheQuestionOpenAndAsksNobody() = runTest {
-        val phone = Phone(listOf(pari, dash)).apply { later = mutableListOf() }
-        assertEquals(PersonVerdict.Unknown("pari", listOf(pari, dash), null, asksLater = true), guard(phone, "say hello to pari").check(chat("Pari"), "hello", false))
-        assertEquals(listOf(OpenPerson("pari", "com.chat", "hello", listOf(pari, dash))), phone.later)
+        val phone = Phone(listOf(nora, dash)).apply { later = mutableListOf() }
+        assertEquals(PersonVerdict.Unknown("nora", listOf(nora, dash), null, asksLater = true), guard(phone, "say hello to nora").check(chat("Nora"), "hello", false))
+        assertEquals(listOf(OpenPerson("nora", "com.chat", "hello", listOf(nora, dash))), phone.later)
         assertEquals(0, questions.size)
     }
 
     @Test fun theOpenChatChosenIsAlsoTheYes() = runTest {
-        val g = guard(Phone(listOf(pari, dash)), "say hello to pari") { it.first() }
-        assertEquals(PersonVerdict.Go(chose = true), g.check(chat("Pari -"), "hello", true))
+        val g = guard(Phone(listOf(nora, dash)), "say hello to nora") { it.first() }
+        assertEquals(PersonVerdict.Go(chose = true), g.check(chat("Nora -"), "hello", true))
     }
 
     @Test fun theNextTaskRemembersUntilSomebodyNewFits() = runTest {
-        val phone = Phone(listOf(pari, dash))
-        guard(phone, "text pari hi") { it.first() }.check(chat("Pari -"), "hi", true)
-        assertEquals(PersonVerdict.Go(), guard(phone, "text pari hi").check(chat("Pari -"), "hi", true))
+        val phone = Phone(listOf(nora, dash))
+        guard(phone, "text nora hi") { it.first() }.check(chat("Nora -"), "hi", true)
+        assertEquals(PersonVerdict.Go(), guard(phone, "text nora hi").check(chat("Nora -"), "hi", true))
         assertEquals(1, questions.size)
-        guard(phone, "text the other pari hi").check(chat("Pari"), "hi", true)
+        guard(phone, "text the other nora hi").check(chat("Nora"), "hi", true)
         assertEquals("Another chat may be on purpose, so it is asked", 2, questions.size)
-        phone.people += Person("Pari Shah", contact = "9")
-        guard(phone, "text pari hi").check(chat("Pari -"), "hi", true)
+        phone.people += Person("Nora Smith", contact = "9")
+        guard(phone, "text nora hi").check(chat("Nora -"), "hi", true)
         assertEquals("Somebody new", 3, questions.size)
     }
 
     @Test fun peopleOnlyTheAppKnowsCount() = runTest {
-        val g = guard(Phone(emptyList()), "message ved good night")
-        g.saw(listOf(list("Ved", "Ved Thakkar", "Sam")))
-        assertEquals(PersonVerdict.Unknown("ved", listOf(Person("Ved"), Person("Ved Thakkar")), null), g.check(chat("Ved"), "good night", true))
-        assertEquals("Somebody else's app", PersonVerdict.Go(), g.check(chat("Ved").copy(packageName = "com.other"), "good night", true))
+        val g = guard(Phone(emptyList()), "message leo good night")
+        g.saw(listOf(list("Leo", "Leo Miller", "Sam")))
+        assertEquals(PersonVerdict.Unknown("leo", listOf(Person("Leo"), Person("Leo Miller")), null), g.check(chat("Leo"), "good night", true))
+        assertEquals("Somebody else's app", PersonVerdict.Go(), g.check(chat("Leo").copy(packageName = "com.other"), "good night", true))
     }
 
     @Test fun theAnswerItselfBecomesTheUsersWords() = runTest {
-        for (pick in listOf(pari, dash, twin)) {
-            val phone = Phone(listOf(pari, dash, twin)); val words = mutableListOf("text pari hello")
+        for (pick in listOf(nora, dash, twin)) {
+            val phone = Phone(listOf(nora, dash, twin)); val words = mutableListOf("text nora hello")
             val g = PersonGuard(phone, { words }, { emptyList() }) {
                 object : AskPort {
                     override suspend fun awaitAnswer(prompt: String, options: List<String>?) = phone.option(pick).also { words += it; questions += prompt to options!! }
                 }
             }
             questions.clear()
-            g.check(chat("Pari"), "hello", true)
+            g.check(chat("Nora"), "hello", true)
             g.opened("https://wa.me/" + pick.numbers.single().filter(Char::isDigit))
             assertEquals(pick.toString(), PersonVerdict.Go(), g.check(chat(pick.name), "hello", true))
             assertEquals(pick.toString(), 1, questions.size)
@@ -96,78 +96,78 @@ class PersonGuardTest {
     }
 
     @Test fun twoContactsWithOneNameAreToldApartByTheNumber() = runTest {
-        val g = guard(Phone(listOf(pari, twin)), "text pari hi") { it.first { o -> "90000" in o } }
-        assertEquals("The title proves nothing", PersonVerdict.Elsewhere("pari", twin), g.check(chat("Pari"), "hi", true))
+        val g = guard(Phone(listOf(nora, twin)), "text nora hi") { it.first { o -> "90000" in o } }
+        assertEquals("The title proves nothing", PersonVerdict.Elsewhere("nora", twin), g.check(chat("Nora"), "hi", true))
         g.opened("https://wa.me/919000000000?text=hi%209876543210")
-        assertEquals(PersonVerdict.Go(), g.check(chat("Pari"), "hi", true))
+        assertEquals(PersonVerdict.Go(), g.check(chat("Nora"), "hi", true))
         g.saw(listOf(list("+91 98765 43210")))
-        assertEquals("The other one was opened since", PersonVerdict.Elsewhere("pari", twin), g.check(chat("Pari"), "hi", true))
+        assertEquals("The other one was opened since", PersonVerdict.Elsewhere("nora", twin), g.check(chat("Nora"), "hi", true))
     }
 
     private fun planned(phone: Phone, task: String, vararg people: Person) = PersonGuard(phone, { listOf(task) }, { emptyList() }, people.toList()) { null }
 
     @Test fun aPlanDecidesOnlyAboutItsPeople() = runTest {
-        val phone = Phone(listOf(pari, dash, Person("Mom", listOf("+91 95555 55555"), "7")))
-        val g = planned(phone, "text pari hi, tell mom too, and post it in Family", dash)
-        assertEquals(PersonVerdict.Go(planned = true), g.check(chat("Pari -"), "hi", false))
-        assertEquals(PersonVerdict.Elsewhere("pari", dash), g.check(chat("Pari"), "hi", false))
-        assertEquals("Named in the task and only one", PersonVerdict.Go(), g.check(chat("Mom"), "hi", false))
+        val phone = Phone(listOf(nora, dash, Person("Max", listOf("+91 95555 55555"), "7")))
+        val g = planned(phone, "text nora hi, tell max too, and post it in Family", dash)
+        assertEquals(PersonVerdict.Go(planned = true), g.check(chat("Nora -"), "hi", false))
+        assertEquals(PersonVerdict.Elsewhere("nora", dash), g.check(chat("Nora"), "hi", false))
+        assertEquals("Named in the task and only one", PersonVerdict.Go(), g.check(chat("Max"), "hi", false))
         assertEquals("A group the task names", PersonVerdict.Go(), g.check(chat("Family"), "hi", false))
-        assertEquals("A contact nobody spoke of", PersonVerdict.Elsewhere("Mom", dash), planned(phone, "say hi", dash).check(chat("Mom"), "hi", false))
+        assertEquals("A contact nobody spoke of", PersonVerdict.Elsewhere("Max", dash), planned(phone, "say hi", dash).check(chat("Max"), "hi", false))
     }
 
     @Test fun aPlanWithOnlyANumberGoesOnlyToThatNumber() = runTest {
         val to = Person("+91 97777 77777", listOf("+91 97777 77777"))
-        val g = planned(Phone(listOf(Person("Ved", listOf("+91 96666 66666"), "4"))), "text ved good night", to)
-        assertEquals(PersonVerdict.Elsewhere("ved", to), g.check(chat("Ved"), "hi", false))
+        val g = planned(Phone(listOf(Person("Leo", listOf("+91 96666 66666"), "4"))), "text leo good night", to)
+        assertEquals(PersonVerdict.Elsewhere("leo", to), g.check(chat("Leo"), "hi", false))
         assertEquals(PersonVerdict.Go(planned = true), g.check(chat("+91 97777 77777"), "hi", false))
     }
 
     @Test fun whoAPlanMeansIsSettledWhenItIsMade() = runTest {
-        val phone = Phone(listOf(pari, dash, Person("Mom", listOf("+91 95555 55555"), "7")))
-        assertEquals("Mom", guard(phone, "").settle("mom")?.name)
+        val phone = Phone(listOf(nora, dash, Person("Max", listOf("+91 95555 55555"), "7")))
+        assertEquals("Max", guard(phone, "").settle("max")?.name)
         assertEquals("No question for one that fits", 0, questions.size)
-        assertEquals(dash, guard(phone, "") { it[1] }.settle("pari"))
-        assertEquals(null, guard(phone, "") { "None of these" }.settle("pari"))
-        assertEquals("Nobody there", null, guard(phone, "").settle("pari"))
-        assertEquals("Almost", "Mom", guard(phone, "") { it[0] }.settle("mum")?.name)
-        assertEquals("Not in the contacts", null, guard(phone, "").settle("ved"))
-        assertEquals("Mom", guard(phone, "").settle("95555 55555")?.name)
+        assertEquals(dash, guard(phone, "") { it[1] }.settle("nora"))
+        assertEquals(null, guard(phone, "") { "None of these" }.settle("nora"))
+        assertEquals("Nobody there", null, guard(phone, "").settle("nora"))
+        assertEquals("Almost", "Max", guard(phone, "") { it[0] }.settle("mex")?.name)
+        assertEquals("Not in the contacts", null, guard(phone, "").settle("leo"))
+        assertEquals("Max", guard(phone, "").settle("95555 55555")?.name)
         assertEquals(Person("+91 97777 77777", listOf("+91 97777 77777")), guard(phone, "").settle("+91 97777 77777"))
     }
 
     @Test fun nothingIsAskedWhereNobodyCanAnswer() = runTest {
-        val g = guard(Phone(listOf(pari, dash)), "text pari hi")
-        assertEquals(PersonVerdict.Unknown("pari", listOf(pari, dash), null), g.check(chat("Pari"), "hi", false))
+        val g = guard(Phone(listOf(nora, dash)), "text nora hi")
+        assertEquals(PersonVerdict.Unknown("nora", listOf(nora, dash), null), g.check(chat("Nora"), "hi", false))
         assertEquals(0, questions.size)
     }
 
     @Test fun anAnswerInOwnWords() = runTest {
-        val people = Phone(listOf(pari, dash))
-        for ((said, chat) in listOf("2" to "Pari -", "pari -" to "Pari -", "9123456789" to "Pari -", "Pari" to "Pari")) {
+        val people = Phone(listOf(nora, dash))
+        for ((said, chat) in listOf("2" to "Nora -", "nora -" to "Nora -", "9123456789" to "Nora -", "Nora" to "Nora")) {
             people.saved.clear()
-            val g = guard(people, "text pari hi") { said }
-            g.check(chat("Pari"), "hi", true)
+            val g = guard(people, "text nora hi") { said }
+            g.check(chat("Nora"), "hi", true)
             assertEquals(said, PersonVerdict.Go(), g.check(chat(chat), "hi", true))
         }
         people.saved.clear()
-        assertEquals(PersonVerdict.Unknown("pari", listOf(pari, dash), "my cousin"), guard(people, "text pari hi") { "my cousin" }.check(chat("Pari"), "hi", true))
+        assertEquals(PersonVerdict.Unknown("nora", listOf(nora, dash), "my cousin"), guard(people, "text nora hi") { "my cousin" }.check(chat("Nora"), "hi", true))
     }
 
     @Test fun aNumberSaysWhoItIs() = runTest {
-        val phone = Phone(listOf(pari, dash))
+        val phone = Phone(listOf(nora, dash))
         assertEquals("Two fit", 0, questions.size)
-        guard(phone, "sms pari hi").check("+919876543210", "ezer:sms", "hi", true)
+        guard(phone, "sms nora hi").check("+919876543210", "ezer:sms", "hi", true)
         assertEquals(1, questions.size)
         assertEquals(PersonVerdict.Go(), guard(phone, "sms 98765 43210 hi").check("+919876543210", "ezer:sms", "hi", true))
-        assertEquals(PersonVerdict.Elsewhere("9876543210", pari), guard(phone, "sms 9876543210 hi").check("+919123456789", "ezer:sms", "hi", true))
+        assertEquals(PersonVerdict.Elsewhere("9876543210", nora), guard(phone, "sms 9876543210 hi").check("+919123456789", "ezer:sms", "hi", true))
     }
 
     @Test fun whoHimIsWasSaidBefore() = runTest {
-        val g = guard(Phone(listOf(pari, dash)), "tell her I am late", earlier = listOf("text pari hi"))
-        g.check(chat("Pari"), "I am late", true)
+        val g = guard(Phone(listOf(nora, dash)), "tell her I am late", earlier = listOf("text nora hi"))
+        g.check(chat("Nora"), "I am late", true)
         assertEquals(1, questions.size)
         assertEquals("A number from before is not who it is now", PersonVerdict.Go(),
-            guard(Phone(listOf(pari)), "answer the last message", earlier = listOf("text 91234 56789 hi")).check(chat("Pari"), "ok", true))
+            guard(Phone(listOf(nora)), "answer the last message", earlier = listOf("text 91234 56789 hi")).check(chat("Nora"), "ok", true))
     }
 }
