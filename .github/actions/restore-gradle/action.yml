@@ -15,13 +15,18 @@ runs:
         mkdir -p ~/.gradle
         echo "kotlin.incremental=false" >> ~/.gradle/gradle.properties
         echo "GRADLE_READY_KEY=gradle-ready.${{ hashFiles('**/*.gradle.kts', 'build-logic/src/**', 'gradle/**', 'gradle.properties') }}" >> "$GITHUB_ENV"
+    # A job with a new name has nothing saved yet. The downloads of another job hold nearly all it needs, so it does not depend on
+    # every download site answering at that moment.
     - uses: actions/cache/restore@v6
       with:
         path: |
           ~/.gradle/wrapper
           ~/.gradle/caches/modules-2
         key: gradle-downloads.${{ inputs.job }}.${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
-        restore-keys: gradle-downloads.${{ inputs.job }}.
+        restore-keys: |
+          gradle-downloads.${{ inputs.job }}.
+          gradle-downloads.app-
+          gradle-downloads.
     # Compiled build scripts and prepared plugins, the same for every job. Saved by the core tests, see save-ready.
     # Pull requests only, here and below: a run on main builds everything itself, so a wrong entry cannot live on.
     - id: ready
