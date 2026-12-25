@@ -199,7 +199,9 @@ class ConfirmationGate(private val trust: TaskTrust? = null) {
     
     private fun amountShown(amount: String?, s: ScreenSnapshot, button: String): Boolean {
         val declared = amount?.let { currencyFree(it) }?.let { NUMBER.find(it)?.value }?.toBigDecimalOrNull() ?: return false
-        fun same(x: BigDecimal) = x.compareTo(declared) == 0
+        val currency = MoneyText.currency(amount)
+        // A yes for ₹500 is none for $500. An amount without a currency was not about one.
+        fun same(x: Amount) = x.value.compareTo(declared) == 0 && (currency == null || x.currency == null || currency == x.currency)
         val shown = s.elements.filter { !it.editable && !it.hint }
         val scrollables = s.elements.filter { it.scrollable }
         fun outside(e: UiElement) = scrollables.none { inside(e, it) }
@@ -213,12 +215,12 @@ class ConfirmationGate(private val trust: TaskTrust? = null) {
             val near = totals.minByOrNull { (e, _) -> if (b == null) -top(e) else abs(centerY(e) - centerY(b)) }!!
             return same(near.second!!)
         }
-        val largest = shown.filter(::outside).flatMap { amounts(it.name) }.maxOrNull() ?: return false
+        val largest = shown.filter(::outside).flatMap { amounts(it.name) }.maxByOrNull { it.value } ?: return false
         return same(largest)
     }
 
     
-    private fun totalOf(label: UiElement, shown: List<UiElement>): BigDecimal? {
+    private fun totalOf(label: UiElement, shown: List<UiElement>): Amount? {
         fun after(text: String) = TOTAL_LABEL.findAll(text).map { text.substring(it.range.last + 1) }
             .firstNotNullOfOrNull { amounts(it).firstOrNull() }
         return after(label.name) ?: after(IrreversibleDetector.rowText(label, shown))
@@ -227,12 +229,14 @@ class ConfirmationGate(private val trust: TaskTrust? = null) {
     private fun currencyFree(t: String) = MoneyText.withoutGrouping(t)
 
     
-    private fun amounts(name: String): List<BigDecimal> {
+    private class Amount(val value: BigDecimal, val currency: String?)
+
+    private fun amounts(name: String): List<Amount> {
         val t = currencyFree(name)
         return CURRENCY.findAll(t).filter { m ->
             val before = t.substring(maxOf(0, m.range.first - DISCOUNT_WINDOW), m.range.first)
             !DISCOUNTS.containsMatchIn(before) && !DISCOUNT_AFTER.containsMatchIn(t.substring(m.range.last + 1)) && !before.trimEnd().endsWith("-")
-        }.mapNotNull { m -> m.groupValues[1].ifEmpty { m.groupValues[2] }.toBigDecimalOrNull() }.toList()
+        }.mapNotNull { m -> m.groupValues[1].ifEmpty { m.groupValues[2] }.toBigDecimalOrNull()?.let { Amount(it, MoneyText.currency(m.value)) } }.toList()
     }
 
     private fun top(e: UiElement) = if (e.bounds.size == 4) e.bounds[1] else 0

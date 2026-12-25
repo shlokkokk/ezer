@@ -18,7 +18,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 import kotlin.math.abs
 import kotlin.math.max
@@ -114,6 +113,14 @@ object IrreversibleDetector {
     private val AMOUNT = Regex(MoneyText.BEFORE + "\\s*\\d|\\d+(\\.\\d+)?\\s*(?i:usd|eur|gbp|inr|dollars?|rupees?)\\b")
     
     val TOTAL_LABEL = Regex("(?<![\\p{L}\\p{N}-])(?<!sub )(?:total|amount due|balance due|amount payable|you pay)(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
+    private val PAY_FORMS = setOf("pay", "paynow", "paytoday")
+    private val MONEY_VERB = Regex("^\\W*(?:send|add|top[ -]?up|withdraw|deposit|recharge|load|buy|subscribe|donate|give|contribute|tip)(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
+    private val TO_CART = Regex("(?<!\\p{L})(?:cart|bag|basket|wishlist|list|favou?rites)(?!\\p{L})", RegexOption.IGNORE_CASE)
+    private val BUY_FORMS = setOf("buy", "buyit", "1-tapbuy", "1tapbuy", "one-tapbuy", "1-clickbuy", "buywith1-click", "startfreetrial", "startmyfreetrial", "startyourfreetrial",
+        "completebooking", "finishbooking", "completepurchase")
+    private val GO_ON = setOf("continue", "next", "accept", "agree", "acceptandcontinue", "agreeandcontinue", "authorize", "authorise", "approve")
+    private val PLAN_FORMS = setOf("subscribe", "subscribenow", "startsubscription", "join", "joinnow", "upgrade", "upgradenow", "renew", "renewnow")
+    private val PAY_FIELD = Regex("(?<![a-z])(?:card|cvv|cvc|expiry|expiration|upi|security code)(?![a-z])", RegexOption.IGNORE_CASE)
     private val TRANSFER = Regex("^\\s*transfer(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
     
     val PAY_SHEET_WORDS = listOf("paymentmethod", "paywith", "googlepay", "applepay", "paypal", "creditcard", "debitcard", "cardnumber", "cvv", "upi")
@@ -165,8 +172,11 @@ object IrreversibleDetector {
     
     private const val SWIPE_DELETE_MIN = 400
 
-    /** How far a finger may move and still tap, of 999. */
-    private const val TAP_SLOP = 20
+    /** A short swipe can already push a "Swipe to pay" button to its end. */
+    private const val SLIDE_MIN = 100
+
+    /** How far above a button its question stands, of 999. */
+    private const val QUESTION_NEAR = 300
     
     private const val ROW_MIN_WIDTH = 600
     
@@ -192,8 +202,8 @@ object IrreversibleDetector {
         GateTarget.Tap, GateTarget.FileControl -> true
         GateTarget.Enter -> bool(args, "pressEnter") || atPoint(args)
         GateTarget.Key -> key(args) in ACTIVATING_KEYS
-        GateTarget.Swipe -> horizontal(args) != null
-        GateTarget.Gesture -> fingerPaths(args).isNotEmpty()
+        GateTarget.Swipe -> horizontal(args, SLIDE_MIN) != null
+        GateTarget.Gesture -> FingerPath.all(args).isNotEmpty()
         GateTarget.Interact -> when (args.str("action")) {
             "key" -> combo(args) != null
             "drag", "select" -> true
@@ -212,7 +222,7 @@ object IrreversibleDetector {
                 ?: if (bool(args, "pressEnter")) enterHit(args, snapshot, fresh ?: snapshot, KEY_ENTER) else null
             GateTarget.Key -> enterHit(args, snapshot, fresh ?: snapshot, key(args)!!)
             GateTarget.Swipe -> swipeHit(args, fresh ?: snapshot)
-            GateTarget.Gesture -> fingerPaths(args).firstNotNullOfOrNull { gestureHit(it, fresh ?: snapshot) }
+            GateTarget.Gesture -> FingerPath.all(args).firstNotNullOfOrNull { gestureHit(it, fresh ?: snapshot) }
             GateTarget.Interact -> when (args.str("action")) {
                 "key" -> comboHit(args, snapshot, fresh ?: snapshot)
                 "select" -> selectHit(args, snapshot, fresh)
@@ -318,13 +328,14 @@ object IrreversibleDetector {
     
     fun unresolved(target: GateTarget?, args: JsonObject, snapshot: ScreenSnapshot?, fresh: ScreenSnapshot? = null): Boolean =
         target == GateTarget.Tap && tapTargets(args, snapshot, fresh).isEmpty() ||
-            target == GateTarget.Gesture && fingerPaths(args).any { stays(it) && tapTargets(pointArgs(it.first()), snapshot, fresh).isEmpty() }
+            target == GateTarget.Gesture && FingerPath.all(args).any { FingerPath.stays(it) && tapTargets(FingerPath.args(it.first()), snapshot, fresh).isEmpty() }
 
     
     fun matchName(name: String, screen: ScreenSnapshot? = null, hit: UiElement? = null): IrrevAction? {
-        val raw = name.trim()
+        val raw = LabelText.plain(name).trim()
         if (raw.isEmpty()) return null
         val n = raw.filterNot(Char::isWhitespace).lowercase()
+        money(raw, n, screen)?.let { return it }
         if (n in SUBMIT_WORDS) return IrrevAction.submit
         if (contacts(raw)) return IrrevAction.submit
         if (n in RED_PACKET) return IrrevAction.pay
@@ -346,6 +357,26 @@ object IrreversibleDetector {
     }
 
     
+    /** Buttons that spend money by what stands on them, or by the amount or payment sheet around them. */
+    private fun money(raw: String, n: String, screen: ScreenSnapshot?): IrrevAction? {
+        val letters = n.trimEnd { !it.isLetterOrDigit() }
+        if (letters in PAY_FORMS) return IrrevAction.pay
+        if (MONEY_VERB.containsMatchIn(raw) && AMOUNT.containsMatchIn(raw) && ORDER_CONTEXT.none { it in n } && !TO_CART.containsMatchIn(raw)) return IrrevAction.pay
+        val shown = screen?.elements?.filter { !it.editable && !it.hint } ?: return null
+        val amount = shown.any { AMOUNT.containsMatchIn(it.name) }
+        if (amount && letters in BUY_FORMS) return IrrevAction.order
+        val sheet by lazy { paySheetWithAmount(shown) }
+        return when {
+            letters in GO_ON && sheet -> IrrevAction.pay
+            letters in PLAN_FORMS && sheet -> IrrevAction.pay
+            words(raw).let { it.size > STRONG_MAX_WORDS && it.first() == "pay" } && sheet -> IrrevAction.pay
+            else -> null
+        }
+    }
+
+    private fun paySheetWithAmount(shown: List<UiElement>): Boolean =
+        shown.any { e -> TOTAL_LABEL.containsMatchIn(e.name) || AMOUNT.containsMatchIn(rowText(e, shown)) } && paySheet(shown)
+
     private fun contacts(raw: String): Boolean {
         val n = raw.filter(Char::isLetterOrDigit).lowercase()
         if (n in APPLY_WORDS || CONTACT_WORDS.any { w -> CONTACT_PREFIXES.any { n == it + w } }) return true
@@ -369,8 +400,10 @@ object IrreversibleDetector {
 
     
     private fun strong(label: String, maxWords: Int = STRONG_MAX_WORDS): IrrevAction? {
-        val text = withoutFinancialJobTerms(label).replace(PAYMENT_ADS, " ; ").replace(EXCLUDED, " ; ")
+        val text = withoutFinancialJobTerms(LabelText.plain(label)).replace(PAYMENT_ADS, " ; ").replace(EXCLUDED, " ; ")
         val sentences = text.split(SENTENCE_BREAK).map(::words).filter { it.size in 1..maxWords }
+        // "Pay $5, no refund" pays.
+        if (sentences.any { it.first() == "pay" && acts(it.take(2), listOf("pay"), IrrevAction.pay) }) return IrrevAction.pay
         return STRONG_WORDS.firstOrNull { (phrase, action) -> sentences.any { acts(it, phrase, action) } }?.second
     }
 
@@ -398,8 +431,10 @@ object IrreversibleDetector {
     
     private fun contextAction(screen: ScreenSnapshot, hit: UiElement?): IrrevAction? {
         val found = screen.elements.mapNotNull { strong(it.name) }
+        val visible = screen.elements.filter { !it.editable && !it.hint }
+        val pays = IrrevAction.pay in found || paySheetWithAmount(visible)
+        if (pays) return visible.firstNotNullOfOrNull { asked(it, hit) } ?: IrrevAction.pay
         if (IrrevAction.submit in found) return IrrevAction.submit
-        if (IrrevAction.pay in found) return IrrevAction.pay
         found.firstOrNull { it != IrrevAction.order }?.let { return it }
         val shown = screen.elements.filter { !it.editable && !it.hint }
         val scrollables = screen.elements.filter { it.scrollable }
@@ -412,6 +447,13 @@ object IrreversibleDetector {
     }
 
     
+    /** "Cancel order?" right above the button is what it answers, also on a page where something is paid. A line anywhere else is not. */
+    private fun asked(e: UiElement, hit: UiElement?): IrrevAction? {
+        if (e.clickable || !e.name.trim().endsWith("?")) return null
+        if (hit != null && hit.bounds.size == 4 && e.bounds.size == 4 && hit.bounds[1] - e.bounds[3] !in -height(e)..QUESTION_NEAR) return null
+        return strong(e.name)?.takeIf { it == IrrevAction.submit || it == IrrevAction.delete }
+    }
+
     private fun paySheet(shown: List<UiElement>): Boolean {
         if (shown.any { e -> ORDER_CONTEXT.any { it in e.name.filterNot(Char::isWhitespace).lowercase() } }) return false
         val bottomButton = shown.any { b ->
@@ -527,6 +569,7 @@ object IrreversibleDetector {
         if (focused != null) {
             if (focused.editable) {
                 if (key == KEY_SPACE || isSearch(focused, s ?: snapshot)) return null
+                if (isPayField(focused) && (s ?: snapshot)?.let(::hasPayableAmount) == true) return Irreversible(IrrevAction.pay, "$keyName:${label(focused)}")
                 return Irreversible(IrrevAction.send, "$keyName:${label(focused)}")
             }
             return (s ?: snapshot)?.let { elementHit(focused, it) }
@@ -537,6 +580,9 @@ object IrreversibleDetector {
     }
 
     
+    private fun isPayField(e: UiElement): Boolean =
+        PAY_FIELD.containsMatchIn(listOfNotNull(e.name.takeIf { e.hint }, e.placeholder, e.resourceId?.let { resourceWords(it).joinToString(" ") }, e.name.takeIf { !it.any(Char::isDigit) }).joinToString(" "))
+
     private fun isSearch(e: UiElement, s: ScreenSnapshot?): Boolean {
         if (s != null && ElementContext.row(e, s).any { b -> b.clickable && !b.editable && sendLike(b.name) }) return false
         if (e.searchField || "search" in e.role.lowercase()) return true
@@ -563,9 +609,9 @@ object IrreversibleDetector {
     }
 
     private fun swipeHit(args: JsonObject, s: ScreenSnapshot?): Irreversible? {
-        val (sx, sy) = horizontal(args) ?: return null
         s ?: return null
-        slideHit(s, sy)?.let { return it }
+        horizontal(args, SLIDE_MIN)?.let { (_, y) -> slideHit(s, y) }?.let { return it }
+        val (sx, sy) = horizontal(args, SWIPE_DELETE_MIN) ?: return null
         if (s.elements.any { it.scrollable && contains(it, sx, sy) && height(it) < CAROUSEL_MAX_HEIGHT }) return null
         val row = s.elements.filter { contains(it, sx, sy) && it.clickable && !it.scrollable && width(it) >= ROW_MIN_WIDTH }
             .minByOrNull(::area) ?: return null
@@ -573,47 +619,33 @@ object IrreversibleDetector {
     }
 
     
-    private fun fingerPaths(args: JsonObject): List<List<Pair<Int, Int>>> = (args["paths"] as? JsonArray).orEmpty().mapNotNull { path ->
-        (path as? JsonArray)?.mapNotNull { point ->
-            fun at(i: Int) = ((point as? JsonArray)?.getOrNull(i) as? JsonPrimitive)?.intOrNull
-            at(0)?.let { x -> at(1)?.let { y -> x to y } }
-        }?.takeIf { it.isNotEmpty() }
-    }
-
-    /** The finger hardly moves, so it is a tap. */
-    private fun stays(path: List<Pair<Int, Int>>) = path.all { near(it, path.first()) }
-
-    private fun near(a: Pair<Int, Int>, b: Pair<Int, Int>) = abs(a.first - b.first) <= TAP_SLOP && abs(a.second - b.second) <= TAP_SLOP
-
-    private fun pointArgs(p: Pair<Int, Int>) = buildJsonObject { put("x", p.first); put("y", p.second) }
-
     /** A finger path presses what it does not leave, drops what it held first, and slides like a swipe. */
     private fun gestureHit(path: List<Pair<Int, Int>>, s: ScreenSnapshot?): Irreversible? {
         s ?: return null
         val first = path.first()
         val last = path.last()
-        fun tap(p: Pair<Int, Int>) = tapHit(pointArgs(p), null, s)
-        if (stays(path)) return tap(first)
+        fun tap(p: Pair<Int, Int>) = tapHit(FingerPath.args(p), null, s)
+        if (FingerPath.stays(path)) return tap(first)
         val pressed = at(s, first.first, first.second)?.takeIf { it.clickable && height(it) <= ROW_MAX_HEIGHT && contains(it, last.first, last.second) }
         if (pressed != null) tap(first)?.let { return it }
-        if (path.size > 2 && near(path[1], first)) tap(last)?.let { return it.copy(matched = "drag:${it.matched}") }
+        if (path.size > 2 && FingerPath.near(path[1], first)) tap(last)?.let { return it.copy(matched = "drag:${it.matched}") }
         val far = path.maxBy { abs(it.first - first.first) }
         return swipeHit(buildJsonObject {
             put("startX", first.first); put("startY", first.second); put("endX", far.first); put("endY", far.second)
         }, s)
     }
 
-    private fun horizontal(args: JsonObject): Pair<Int, Int>? {
+    private fun horizontal(args: JsonObject, min: Int): Pair<Int, Int>? {
         if (args.containsKey("startX")) {
             val x1 = num(args, "startX") ?: return null; val y1 = num(args, "startY") ?: return null
             val x2 = num(args, "endX") ?: return null; val y2 = num(args, "endY") ?: return null
             val dx = abs(x2 - x1)
-            return if (dx >= SWIPE_DELETE_MIN && dx > abs(y2 - y1)) x1 to y1 else null
+            return if (dx >= min && dx > abs(y2 - y1)) x1 to y1 else null
         }
         val dir = args.str("direction") ?: return null
         if (dir != "left" && dir != "right") return null
-        val dist = min(650, (num(args, "amount") ?: 3) * 100)
-        if (dist < SWIPE_DELETE_MIN) return null
+        val dist = minOf(650, (num(args, "amount") ?: 3) * 100)
+        if (dist < min) return null
         val cx = num(args, "x") ?: 500; val cy = num(args, "y") ?: 500
         val dx = if (dir == "left") dist else -dist
         return max(50, min(949, (cx - dx / 2.0).roundToInt())) to cy
