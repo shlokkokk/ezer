@@ -1716,10 +1716,15 @@ compare_note:
 compare_which:
   text: "Test these"
 compare_at_work:
-  text: "Exercise {step} of {of} done"
-  args: { step: number, of: number }
+  text: "Exercise {step} of {of}: {topic}"
+  args: { step: number, of: number, topic: text }
 compare_waiting:
-  text: "Waiting"
+  text: "Waits for its turn"
+compare_progress:
+  text: "{done} of {of} models done"
+  args: { done: number, of: number }
+compare_together:
+  text: "Models of different accounts are tested at the same time. Those of the same account take turns, because accounts limit how fast you can ask. You can leave this page, the test goes on."
 compare_error:
   text: "Couldn’t be tested: {reason}"
   args: { reason: text }

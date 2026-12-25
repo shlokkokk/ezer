@@ -45,6 +45,9 @@ object ModelBench {
 
     val size: Int get() = EXERCISES.size
 
+    /** What the model works on after [done] exercises. */
+    fun topicAfter(done: Int): BenchTopic = EXERCISES[done.coerceIn(0, EXERCISES.lastIndex)].topic
+
     /** About how many tokens one model needs. Models that think longer need more. */
     fun estimate(): Long = EXERCISES.sumOf { e ->
         val once = TokenEstimate.of(SYSTEM) + TokenEstimate.of(e.task) + e.tools.sumOf { TokenEstimate.of(it.description + it.parametersJsonSchema) }
