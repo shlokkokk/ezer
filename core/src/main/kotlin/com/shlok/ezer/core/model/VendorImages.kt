@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.model
 
+import com.shlok.ezer.core.net.sendingOnce
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -53,6 +54,7 @@ class VendorImageModel(
     private val root = baseUrl.trim().trimEnd('/')
     private val origin = root.toHttpUrlOrNull()?.newBuilder()?.encodedPath("/")?.build()?.toString()?.trimEnd('/') ?: root
     private val json = Json { ignoreUnknownKeys = true }
+    private val sending = http.sendingOnce()
 
     override suspend fun generate(request: ImageRequest): ImageResponse {
         if (request.prompt.isBlank()) throw ImageError.Unsupported("prompt is empty")
@@ -65,7 +67,7 @@ class VendorImageModel(
             val req = Request.Builder().url(url).withHeaders(headers)
                 .apply { if (!key.isNullOrEmpty()) headerOrReject("Authorization", "Bearer $key") }
                 .post(body.toString().toRequestBody(JSON_TYPE)).build()
-            val r = HttpSupport.execute(http, req)
+            val r = HttpSupport.execute(sending, req)
             if (r.status !in 200..299) throw ModelHttp.openAiError(r.status, r.retryAfter, r.body, model)
             val root = runCatching { json.parseToJsonElement(r.body).jsonObject }.getOrElse { throw ModelError.BadResponse("bad image response") }
             val images = images(root)

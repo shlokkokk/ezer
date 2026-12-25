@@ -1,5 +1,18 @@
 package com.shlok.ezer.core.cap.image
 
+import java.net.UnknownHostException
+import java.net.SocketTimeoutException
+import java.net.ConnectException
+import java.io.IOException
+import kotlinx.coroutines.runBlocking
+import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.OkHttpClient
+import com.shlok.ezer.core.model.OpenAiImagesModel
+import com.shlok.ezer.core.model.ImageModelWithBackups
+import com.shlok.ezer.core.model.ImageModel
+import com.shlok.ezer.core.model.ImageError
+import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.model.GeneratedImage
 import com.shlok.ezer.core.model.ImageAspect
@@ -27,7 +40,7 @@ class ImageToolsTest {
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
     )
 
-    private class FakePort : ImagePort {
+    private class FakePort(private val failFirst: Throwable? = null) : ImagePort {
         override val modelName = "test-image"
         override val capabilities = ImageCapabilities(
             supportsEdit = true, maxReferences = 2, maxCount = 2,
@@ -39,6 +52,7 @@ class ImageToolsTest {
 
         override suspend fun generate(request: ImageRequest): ImageResponse {
             requests += request
+            if (failFirst != null && requests.size == 1) throw failFirst
             return ImageResponse(List(request.count) { GeneratedImage(ByteArray(4), "image/png", 1, 1, "revised") })
         }
 
@@ -127,5 +141,70 @@ class ImageToolsTest {
         val d = dispatcher(FakePort())
         val r = d.execute(call("image_generate", """{"prompt":"a","aspect":"16:9"}"""), ActionPass()).content
         assertEquals("invalid_arguments", r.s("error"))
+    }
+
+    @Test fun theNameIsCheckedBeforeTheServiceIsPaid() = runTest {
+        for (tool in listOf("image_generate" to "", "image_edit" to """"paths":["/workspace/inbox/a.png"],""")) {
+            val port = FakePort()
+            val d = dispatcher(port, limit = 1)
+            val long = d.execute(call(tool.first, """{${tool.second}"prompt":"a","name":"${"n".repeat(121)}"}"""), ActionPass()).content
+            assertEquals("invalid_arguments", long.s("error"))
+            assertEquals(0, port.requests.size)
+            assertEquals("true", d.execute(call(tool.first, """{${tool.second}"prompt":"a","name":" "}"""), ActionPass()).content.s("ok"))
+        }
+    }
+
+    /** What a second request may do after the first one ended with [error], with an allowance of one. */
+    private suspend fun afterFailure(error: Throwable): Pair<JsonObject, String> {
+        val d = dispatcher(FakePort(error), limit = 1)
+        val first = d.execute(call("image_generate", """{"prompt":"a"}"""), ActionPass()).content
+        val second = d.execute(call("image_generate", """{"prompt":"b"}"""), ActionPass()).content
+        return first to (second["error"]?.jsonPrimitive?.content ?: "ok")
+    }
+
+    @Test fun anImageThatMayBePaidKeepsItsAllowance() = runTest {
+        val lost = listOf(
+            ModelError.Network(SocketTimeoutException("timeout")), ModelError.Network(IOException("unexpected end of stream")),
+            ModelError.Server(500), ModelError.Server(504), ModelError.BadResponse("no json"), ImageError.BadImage("no image"),
+        )
+        lost.forEach { assertEquals(it.toString(), "task_image_limit_reached", afterFailure(it).second) }
+        val answer = afterFailure(lost.first()).first
+        assertEquals("image_unconfirmed", answer.s("error"))
+        assertEquals("false", answer.s("recoverable"))
+    }
+
+    @Test fun anImageThatWasSurelyNotMadeGivesTheAllowanceBack() = runTest {
+        listOf(
+            ModelError.Network(ConnectException("refused")), ModelError.Network(UnknownHostException("host")),
+            ModelError.Network(SocketTimeoutException("Connect timed out")), ModelError.Auth(), ModelError.QuotaExceeded(),
+            ModelError.RateLimited(null), ModelError.ContentRefused(), ModelError.ModelNotFound("m"), ModelError.Server(400), ModelError.Server(503),
+            ImageError.Unsupported("no"),
+        ).forEach { assertEquals(it.toString(), "ok", afterFailure(it).second) }
+        assertEquals("image_network_failed", afterFailure(ModelError.Network(ConnectException("refused"))).first.s("error"))
+    }
+
+    @Test fun aRefusingBackupDoesNotHideThatTheFirstModelMayHaveBeenPaid() = runTest {
+        fun model(error: Throwable) = object : ImageModel {
+            override val name = "m"
+            override val capabilities = ImageCapabilities(supportsEdit = false)
+            override suspend fun generate(request: ImageRequest): ImageResponse = throw error
+        }
+        suspend fun errorOf(first: Throwable): Throwable = runCatching {
+            ImageModelWithBackups(listOf(model(first), model(ModelError.Auth()))).generate(ImageRequest("a"))
+        }.exceptionOrNull()!!
+        assertEquals("task_image_limit_reached", afterFailure(errorOf(ModelError.Network(SocketTimeoutException("timeout")))).second)
+        assertEquals("ok", afterFailure(errorOf(ModelError.QuotaExceeded())).second)
+    }
+
+    @Test fun anImageThatCannotBeDownloadedKeepsItsAllowance() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setBody("""{"data":[{"url":"${server.url("/a.png")}"}]}"""))
+            server.enqueue(MockResponse().setResponseCode(403))
+            val model = OpenAiImagesModel(server.url("/").toString().trimEnd('/'), "k", "m", ImageCapabilities(false), OkHttpClient())
+            val error = runCatching { model.generate(ImageRequest("a")) }.exceptionOrNull()!!
+            val (first, second) = afterFailure(error)
+            assertEquals("image_bad_response", first.s("error"))
+            assertEquals("task_image_limit_reached", second)
+        }
     }
 }
