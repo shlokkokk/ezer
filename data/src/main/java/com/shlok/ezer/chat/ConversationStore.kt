@@ -465,7 +465,7 @@ class ConversationStore(
         if (!ProjectStore.isValidId(projectId)) return false
         dir.mkdirs()
         val ok = runCatching {
-            AtomicFiles.write(f, projectId, durable = false, move = AtomicFiles.Move.AtomicThenRename, fallback = AtomicFiles.Fallback.WriteDirect)
+            AtomicFiles.write(f, projectId, durable = true, move = AtomicFiles.Move.AtomicThenRename, fallback = AtomicFiles.Fallback.WriteDirect)
         }.isSuccess
         touch(conversationId) { it.copy(projectId = projectId(conversationId)) }
         if (ok) _changes.tryEmit(conversationId)

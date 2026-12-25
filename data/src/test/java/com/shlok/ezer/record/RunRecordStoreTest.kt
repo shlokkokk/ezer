@@ -264,6 +264,24 @@ class RunRecordStoreTest {
         assertEquals(1, s.list().size)
     }
 
+    @Test fun aLinkInARunNeverTakesTheFilesBehindItAlong() {
+        val outside = tmp.newFolder("outside").also { it.resolve("keep.txt").writeText("x") }
+        fun link(runId: String, name: String) =
+            java.nio.file.Files.createSymbolicLink(tmp.root.resolve("files/runs/$runId/$name").also { it.parentFile!!.mkdirs() }.toPath(), outside.toPath())
+        val s = store(keep = 1)
+        val old = s.open("old").also { it.close() }.runId
+        link(old, "attached")
+        clock += 1_000
+        val recent = s.open("new").also { it.close() }.runId
+        link(recent, "screens/linked")
+
+        s.clearScreens()
+
+        assertEquals(listOf(recent), s.list().map { it.id })
+        assertFalse(tmp.root.resolve("files/runs/$recent/screens").exists())
+        assertTrue(outside.resolve("keep.txt").isFile)
+    }
+
     @Test fun clearScreensAlsoDropsExternalMirror() {
         val ext = tmp.newFolder("ext")
         val s = store(external = ext)

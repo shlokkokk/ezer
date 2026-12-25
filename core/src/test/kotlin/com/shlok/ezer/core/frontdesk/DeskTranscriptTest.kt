@@ -130,6 +130,30 @@ class DeskTranscriptTest {
         assertTrue(DeskFeed.since(changed, emptyList(), cursor).text.startsWith("User: Check the prices again"))
     }
 
+    private fun next(delta: DeskFeed.Delta, rows: List<DeskTranscript.Row>, views: List<DeskTaskView> = emptyList()) =
+        DeskFeed.since(rows, views, DeskFeed.Cursor.decode(delta.cursor.encode()))
+
+    @Test fun aLongConversationComesInPartsAlsoWhenItGrowsMeanwhile() {
+        val rows = (1..2).map { DeskTranscript.Row(asked.copy(runId = "run-$it", outcome = "line\n".repeat(60_000))) }
+        val first = DeskFeed.since(rows, listOf(running(2)), null)
+        assertTrue(first.more && first.urgent)
+        val grown = rows + DeskTranscript.Row(report)
+        val second = next(first, grown, listOf(running(4)))
+        assertFalse(second.more)
+        assertTrue(second.urgent)
+        assertEquals(DeskFeed.since(rows, emptyList(), null).text, first.text)
+        assertEquals(grown.joinToString("\n", transform = DeskTranscript::row) + "\n" + DeskBoard.render(listOf(running(4))), first.text + second.text)
+        assertEquals("", next(second, grown, listOf(running(4))).text)
+    }
+
+    @Test fun aPartIsNotContinuedAfterItsTextChanged() {
+        val rows = listOf(DeskTranscript.Row(asked.copy(outcome = "x".repeat(600_000))))
+        val first = DeskFeed.since(rows, emptyList(), null)
+        val edited = listOf(DeskTranscript.Row(typed)) + rows
+        assertTrue(next(first, edited).text.startsWith("User: Check the prices again"))
+        assertEquals(DeskTranscript.row(DeskTranscript.Row(typed)), next(first, listOf(DeskTranscript.Row(typed))).text)
+    }
+
     @Test fun aShortenedConversationStartsOver() {
         val rows = listOf(DeskTranscript.Row(asked), DeskTranscript.Row(report))
         val cursor = DeskFeed.cursor(rows, emptyList())

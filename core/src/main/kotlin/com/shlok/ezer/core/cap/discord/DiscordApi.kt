@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.cap.discord
 
+import com.shlok.ezer.core.net.sendingOnce
 import com.shlok.ezer.core.run.ChannelMarkup
 import com.shlok.ezer.core.run.ChannelText
 import kotlinx.coroutines.CancellationException
@@ -11,6 +12,8 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import okhttp3.MediaType.Companion.toMediaType
@@ -110,6 +113,13 @@ class DiscordApi(
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
     private val jsonMedia = "application/json; charset=utf-8".toMediaType()
+    private val sending = http.sendingOnce()
+
+    /** People and the author of the answered message are notified; `@everyone`, `@here` and roles in a text are not. */
+    private val allowedMentions = buildJsonObject {
+        put("parse", buildJsonArray { add("users") })
+        put("replied_user", true)
+    }
 
     suspend fun verifyBot(rawToken: String): DiscordBotIdentity = withContext(Dispatchers.IO) {
         val token = sanitizeToken(rawToken)
@@ -216,6 +226,7 @@ class DiscordApi(
         chunks.forEachIndexed { idx, chunk ->
             val payload = buildJsonObject {
                 put("content", chunk)
+                put("allowed_mentions", allowedMentions)
                 if (!replyToMessageId.isNullOrBlank()) {
                     put("message_reference", buildJsonObject {
                         put("message_id", replyToMessageId)
@@ -271,6 +282,7 @@ class DiscordApi(
         }.toMediaType()
         val payloadJson = buildJsonObject {
             if (caption.isNotBlank()) put("content", caption.take(MAX_MESSAGE_CHARS))
+            put("allowed_mentions", allowedMentions)
             if (!replyToMessageId.isNullOrBlank()) {
                 put("message_reference", buildJsonObject {
                     put("message_id", replyToMessageId)
@@ -337,7 +349,7 @@ class DiscordApi(
 
     private fun executeJson(req: Request): String {
         try {
-            http.newCall(req).execute().use { res ->
+            (if (req.method == "GET") http else sending).newCall(req).execute().use { res ->
                 val raw = res.body?.string().orEmpty()
                 if (res.code == 401 || res.code == 403) {
                     if (res.code == 401) throw DiscordAuthException("Discord bot token rejected (401)")

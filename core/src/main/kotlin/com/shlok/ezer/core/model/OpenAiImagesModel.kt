@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.model
 
+import com.shlok.ezer.core.net.sendingOnce
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -38,6 +39,7 @@ class OpenAiImagesModel(
     override val name: String get() = model
     private val root = baseUrl.trimEnd('/')
     private val json = Json { ignoreUnknownKeys = true }
+    private val sending = http.sendingOnce()
 
     private fun resolveKey(): String? = keySupplier?.invoke()?.takeIf { it.isNotBlank() } ?: apiKey
 
@@ -45,7 +47,7 @@ class OpenAiImagesModel(
         checkRequest(request)
         return withKeyRotationOnFailure(::resolveKey, keyLedger) { key ->
             val req = if (request.references.isEmpty()) generationRequest(request, key) else editRequest(request, key)
-            val response = HttpSupport.execute(http, req)
+            val response = HttpSupport.execute(sending, req)
             if (response.status !in 200..299) {
                 throw ModelHttp.openAiError(response.status, response.retryAfter, response.body, model)
             }

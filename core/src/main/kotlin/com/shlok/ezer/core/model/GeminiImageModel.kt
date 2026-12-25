@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.model
 
+import com.shlok.ezer.core.net.sendingOnce
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -32,6 +33,7 @@ class GeminiImageModel(
     override val name: String get() = model
     private val endpoint = baseUrl.trim().trimEnd('/').removeSuffix("/v1beta") + "/v1beta/models/$model:generateContent"
     private val json = Json { ignoreUnknownKeys = true }
+    private val sending = http.sendingOnce()
 
     private fun resolveKey(): String = keySupplier?.invoke()?.takeIf { it.isNotBlank() } ?: apiKey
 
@@ -43,7 +45,7 @@ class GeminiImageModel(
                 .headerOrReject("x-goog-api-key", key.orEmpty())
                 .postInference(InferenceProtocol.Gemini, payloadOf(request))
                 .build()
-            val response = HttpSupport.execute(http, req)
+            val response = HttpSupport.execute(sending, req)
             if (response.status !in 200..299) {
                 throw ModelHttp.geminiError(response.status, response.retryAfter, response.body, model)
             }

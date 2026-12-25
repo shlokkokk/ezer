@@ -72,7 +72,7 @@ internal object ConversationMetadata {
             })
         }
         return runCatching {
-            AtomicFiles.write(f, json.toString(), durable = false, move = AtomicFiles.Move.Rename, fallback = AtomicFiles.Fallback.WriteDirect)
+            AtomicFiles.write(f, json.toString(), durable = true, move = AtomicFiles.Move.Rename, fallback = AtomicFiles.Fallback.WriteDirect)
         }.isSuccess
     }
 
@@ -111,7 +111,7 @@ internal object ConversationMetadata {
                 settings.approval?.let { put("approval", it.name) }
                 settings.beforePreview?.let { put("beforePreview", it.name) }
             }
-            AtomicFiles.write(f, json.toString(), durable = false)
+            AtomicFiles.write(f, json.toString(), durable = true)
             true
         }
     }.getOrDefault(false)
@@ -131,7 +131,7 @@ internal object ConversationMetadata {
             put("parent", origin.parentId); put("turn", origin.parentTurn); put("after", origin.afterTurn); put("at", origin.at)
         }
         runCatching {
-            AtomicFiles.write(f, json.toString(), durable = false,
+            AtomicFiles.write(f, json.toString(), durable = true,
                 move = AtomicFiles.Move.Rename, fallback = AtomicFiles.Fallback.WriteDirect)
         }
     }
@@ -142,7 +142,7 @@ internal object ConversationMetadata {
     }.getOrDefault(emptyList())
 
     fun writeCalls(f: File, calls: List<ConversationCall>): Boolean = runCatching {
-        AtomicFiles.write(f, callsJson.encodeToString(ListSerializer(ConversationCall.serializer()), calls), durable = false)
+        AtomicFiles.write(f, callsJson.encodeToString(ListSerializer(ConversationCall.serializer()), calls), durable = true)
     }.isSuccess
 
     private fun objects(o: JsonObject, k: String) = (o[k] as? JsonArray)?.mapNotNull { it as? JsonObject } ?: emptyList()

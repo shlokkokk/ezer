@@ -39,8 +39,9 @@ class FakeDesk : ExternalDesk {
         ExternalDesk.Line("c2", "Morning alarm", null, 2L, null),
     )
 
-    override fun file(conversation: String, id: String, offset: Long) =
-        if (id == "img") ExternalDesk.FileChunk("image.png", "image/png", 3, null, 0, byteArrayOf(1, 2, 3), null)
+    override fun file(conversation: String, id: String, offset: Long, maxPicture: Int) =
+        if (id == "big") ExternalDesk.FileChunk("photo.png", "image/jpeg", 9_000_000, null, 0, ByteArray(maxPicture), null, smaller = true)
+        else if (id == "img") ExternalDesk.FileChunk("image.png", "image/png", 3, null, 0, byteArrayOf(1, 2, 3), null)
         else ExternalDesk.FileChunk("compare.md", "text/markdown", 10, null, offset, "hello".toByteArray(), 5)
 
     override val uploads = object : RemoteUploads {

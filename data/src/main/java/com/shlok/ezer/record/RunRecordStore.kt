@@ -179,12 +179,12 @@ class RunRecordStore internal constructor(
     
     fun clearScreens() {
         clearSizes(root)
-        runDirs().forEach { File(it, "screens").deleteRecursively() }
+        runDirs().forEach { DirQuota.delete(File(it, "screens")) }
         clearSizes(root)
         externalDir()?.let { external ->
             val ext = File(external, "runs")
             clearSizes(ext)
-            dirsIn(ext).forEach { File(it, "screens").deleteRecursively() }
+            dirsIn(ext).forEach { DirQuota.delete(File(it, "screens")) }
             clearSizes(ext)
         }
     }
@@ -205,7 +205,7 @@ class RunRecordStore internal constructor(
         val cutoff = clock() - keepDays * DAY_MS
         val recent = dirs.takeLast(keep).toSet()
         val (kept, expired) = dirs.partition { it.name in running || it in recent || startedAt(it) >= cutoff }
-        expired.forEach { it.deleteRecursively() }
+        expired.forEach(DirQuota::delete)
         val keptNames = kept.mapTo(HashSet()) { it.name }
         val measured = synchronized(state.sizes) {
             state.sizes.keys.retainAll(keptNames)

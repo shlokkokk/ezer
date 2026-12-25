@@ -1,6 +1,8 @@
 package com.shlok.ezer.core.cap.mcp
 
 import com.shlok.ezer.core.net.awaitBody
+import com.shlok.ezer.core.net.sendingOnce
+import com.shlok.ezer.core.net.stringUpTo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.json.Json
@@ -50,6 +52,7 @@ class HttpMcpEndpoint private constructor(
     private val json = Json { ignoreUnknownKeys = true }
     private val client = http.newBuilder().readTimeout(timeoutSec.toLong(), TimeUnit.SECONDS)
         .followRedirects(false).followSslRedirects(false).build()
+    private val toolClient = client.sendingOnce()
     private val link = McpLinkState()
 
     override val alive: Boolean get() = link.alive
@@ -83,7 +86,7 @@ class HttpMcpEndpoint private constructor(
             put("method", method)
             put("params", params)
         }
-        val response = post(body.toString())
+        val response = post(body.toString(), if (method == "tools/call") toolClient else client)
         if (response.code == 404 && sessionId != null) {
             link.markLost(IOException("MCP session expired"))
             throw McpSessionLostException("MCP session expired (HTTP 404) for $method")
@@ -99,7 +102,7 @@ class HttpMcpEndpoint private constructor(
         return message["result"] as? JsonObject ?: throw McpClientException("MCP server returned no result for $method")
     }
 
-    private suspend fun post(body: String): RawResponse {
+    private suspend fun post(body: String, via: OkHttpClient): RawResponse {
         val builder = Request.Builder().url(url)
             .header("Content-Type", "application/json")
             .header("Accept", "application/json, text/event-stream")
@@ -108,8 +111,8 @@ class HttpMcpEndpoint private constructor(
         val current = headers().also { lastHeaders = it }
         current.forEach { (k, v) -> if (!k.equals("Content-Type", true) && !k.equals("Accept", true)) builder.header(k, v) }
         val request = builder.post(body.toRequestBody(JSON_MEDIA)).build()
-        return client.newCall(request).awaitBody(timeoutSec) { response ->
-            RawResponse(response.code, response.header("Mcp-Session-Id"), response.body?.string().orEmpty())
+        return via.newCall(request).awaitBody(timeoutSec) { response ->
+            RawResponse(response.code, response.header("Mcp-Session-Id"), response.body?.stringUpTo(MCP_MAX_ANSWER_BYTES).orEmpty())
         }
     }
 
@@ -260,7 +263,7 @@ class HttpMcpEndpoint private constructor(
                 .readTimeout(timeoutSec.toLong(), TimeUnit.SECONDS)
                 .followRedirects(false).followSslRedirects(false).build()
             return client.newCall(request).awaitBody(timeoutSec) { response ->
-                RawResponse(response.code, response.header("Mcp-Session-Id"), response.body?.string().orEmpty())
+                RawResponse(response.code, response.header("Mcp-Session-Id"), response.body?.stringUpTo(MCP_MAX_ANSWER_BYTES).orEmpty())
             }
         }
 

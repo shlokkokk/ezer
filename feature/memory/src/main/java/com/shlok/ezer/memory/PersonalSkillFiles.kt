@@ -295,7 +295,7 @@ class PersonalSkillFiles(dir: File) : PersonalSkills {
             val doomed = archiveDir.listFiles().orEmpty().filter { it.isDirectory && it.name !in keep }
             val live = rows.filter { it.revision in keep }
             if (doomed.isEmpty() && live.size == total) return
-            if (!AtomicFiles.write(journal, live.joinToString("\n", postfix = if (live.isEmpty()) "" else "\n") { it.raw }, durable = false)) return
+            if (!AtomicFiles.write(journal, live.joinToString("\n", postfix = if (live.isEmpty()) "" else "\n") { it.raw }, durable = true)) return
             doomed.forEach { runCatching { it.deleteRecursively() } }
         }
     }
@@ -348,7 +348,7 @@ class PersonalSkillFiles(dir: File) : PersonalSkills {
     }
 
     private fun atomicWrite(f: File, text: String) {
-        AtomicFiles.write(f, text, durable = false)
+        AtomicFiles.write(f, text, durable = true)
     }
 
     private companion object {

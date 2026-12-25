@@ -30,6 +30,7 @@ class McpDeskTools(
     private val desk: ExternalDesk,
     private val oauth: RemoteOAuth.ClientRef? = null,
     private val watch: ConnectionWatch? = null,
+    private val relayed: Boolean = false,
     private val legacyName: () -> String? = { null },
 ) : McpTools {
     
@@ -121,9 +122,9 @@ class McpDeskTools(
 
     
     private fun caller(client: String?): ExternalDesk.Caller {
-        val named = (client ?: legacyName())?.trim()?.takeIf { it.isNotEmpty() }
+        val named = (client ?: legacyName())?.let(::oneLine)?.takeIf { it.isNotEmpty() }
         return when {
-            oauth != null -> ExternalDesk.Caller("oauth:${oauth.id}", oauth.name)
+            oauth != null -> ExternalDesk.Caller("oauth:${oauth.id}", oneLine(oauth.name))
             named != null -> ExternalDesk.Caller("mcp:$named", named)
             else -> ExternalDesk.Caller("mcp", "AI")
         }
@@ -171,16 +172,18 @@ class McpDeskTools(
     private fun file(args: JsonObject): McpToolOutput {
         string(args, "conversation")?.let { conversation ->
             val id = string(args, "file_id") ?: throw RemoteToolError("file_id is required to fetch a file")
-            val chunk = desk.file(conversation, id, (long(args, "offset") ?: 0L).also { if (it < 0) throw RemoteToolError("offset must be at least 0") })
+            val chunk = desk.file(conversation, id, (long(args, "offset") ?: 0L).also { if (it < 0) throw RemoteToolError("offset must be at least 0") },
+                if (relayed) RELAYED_PICTURE else PICTURE)
             val data = Base64.getEncoder().encodeToString(chunk.data)
             val structured = buildJsonObject {
                 put("name", chunk.name); put("mime", chunk.mime); put("size", chunk.size)
                 chunk.sha256?.let { put("sha256", it) }
                 put("offset", chunk.offset)
                 if (chunk.nextOffset != null) put("next_offset", chunk.nextOffset) else put("next_offset", JsonNull)
+                if (chunk.smaller) put("note", SMALLER)
                 if (!chunk.mime.startsWith("image/")) put("data", data)
             }
-            return if (chunk.mime.startsWith("image/")) McpToolOutput(structured, "${chunk.name} (${chunk.size} bytes)", chunk.mime to data)
+            return if (chunk.mime.startsWith("image/")) McpToolOutput(structured, "${chunk.name} (${chunk.size} bytes)${if (chunk.smaller) "\n$SMALLER" else ""}", chunk.mime to data)
             else McpToolOutput(structured)
         }
         val uploads = desk.uploads ?: throw RemoteToolError("This phone cannot take files")
@@ -209,7 +212,7 @@ class McpDeskTools(
             val work = async { block(hold) }
             val gone = async { w.awaitGone() }
             select {
-                work.onAwait { gone.cancel(); it }
+                work.onAwait { gone.cancel(); desk.waited(caller, (System.nanoTime() - started) / 1_000_000); it }
                 gone.onAwait {
                     work.cancel()
                     desk.gaveUp(caller, (System.nanoTime() - started) / 1_000_000)
@@ -250,6 +253,17 @@ class McpDeskTools(
         const val READ = "ezer_read"
         const val FILE = "ezer_file"
         const val TAKE = "ezer_take_over"
+
+        /** In base64 this still fits into the 1 MiB that the relay takes. */
+        private const val RELAYED_PICTURE = 750 * 1024
+        private const val PICTURE = 10 * 1024 * 1024
+        private const val SMALLER = "This is a smaller copy, because the picture is large."
+
+        /** Names stand in chats as "User (via name): ...", so none may start a line of its own there. */
+        fun oneLine(name: String): String = name.trim().replace(LINE_BREAKERS, " ").trim()
+
+        /** Control characters, line separators, and the marks that turn the writing direction around. */
+        private val LINE_BREAKERS = Regex("[\\p{Cc}\\u2028\\u2029\\u202A-\\u202E\\u2066-\\u2069]+")
 
         
         const val INSTRUCTIONS = "Ezer is the user's assistant on their Android phone. It can use the phone's apps and the user's " +

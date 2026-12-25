@@ -182,21 +182,20 @@ internal class ExportProcessor(
                     onProgress(index)
                     val staging = File(cacheDir, "exports/staging/${UUID.randomUUID()}")
                     try {
-                        val staged = try {
+                        val title = try {
                             staging.mkdirs()
                             if (staging.usableSpace < ROOM_LEFT) throw NoRoom()
                             val source = chat.open()
-                            stage(source.first, source.second, chat.title, ExportSelection(chat.id), ExportContent(includeTimestamps = true), formatId, staging, true) {}
-                            true
+                            stage(source.first, source.second, chat.title, ExportSelection(chat.id), ExportContent(includeTimestamps = true), formatId, staging, true) {}.document.meta.title
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: NoRoom) {
                             throw e
                         } catch (e: Exception) {
                             if (staging.usableSpace < ROOM_LEFT) throw NoRoom()
-                            false
+                            null
                         }
-                        if (staged) ExportPackage.addTo(zip, staging, folderName(chat, used)) else skipped++
+                        if (title != null) ExportPackage.addTo(zip, staging, folderName(chat, title, used)) else skipped++
                     } finally {
                         staging.deleteRecursively()
                     }
@@ -209,9 +208,9 @@ internal class ExportProcessor(
         }
 
     /** The day in front, so the folders are in order. Two names that differ only in case would be one folder on some computers. */
-    private fun folderName(chat: ChatToExport, used: MutableSet<String>): String {
+    private fun folderName(chat: ChatToExport, title: String, used: MutableSet<String>): String {
         val name = Instant.ofEpochMilli(chat.updatedAt).atZone(ZoneId.systemDefault()).toLocalDate().toString() + " " +
-            ExportNames.folder(com.shlok.ezer.core.export.ExportRedactor.apply(chat.title, com.shlok.ezer.core.export.RedactionLevel.Secrets), "chat")
+            ExportNames.folder(title, "chat")
         var n = 1
         while (true) {
             val candidate = if (n == 1) name else "$name ($n)"

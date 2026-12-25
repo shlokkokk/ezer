@@ -68,6 +68,8 @@ class GoogleGroundingSearch private constructor(
             json.parseToJsonElement(text) as? JsonObject
         } catch (_: Exception) {
             null
+        } catch (_: StackOverflowError) {
+            null
         } ?: return WebSearchResult.Failure("invalid_response", "The Google Search grounding service did not return a JSON object.")
 
         return parseResponse(root, cleanQuery, limit)
@@ -139,7 +141,7 @@ class GoogleGroundingSearch private constructor(
 
     private suspend fun runCall(request: Request, model: String): ExecuteResult {
         val outcome = try {
-            client.newCall(request).awaitBody { response ->
+            client.newCall(request).awaitBody(TIMEOUT_SEC) { response ->
                 val body = readBounded(response) ?: return@awaitBody HttpOutcome.TooLarge
                 HttpOutcome.Body(response.code, response.header("Retry-After"), body)
             }
@@ -336,6 +338,9 @@ class GoogleGroundingSearch private constructor(
 
     companion object {
         private const val MAX_RESPONSE_CHARS = 1_000_000
+
+        /** For one request in total. The model searches and writes before it answers, so this is longer than for the other services. */
+        private const val TIMEOUT_SEC = 120
         private const val DEFAULT_USER_AGENT = "Ezer (+https://github.com/shlokkokk/Ezer)"
         private const val SYSTEM_PROMPT =
             "Return a concise, factual summary grounded in Google Search results for the user's query. " +

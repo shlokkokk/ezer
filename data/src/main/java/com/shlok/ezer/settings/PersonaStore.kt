@@ -188,7 +188,7 @@ class PersonaStore(private val dir: File) {
     @Synchronized private fun save(list: List<Persona>, active: String? = _activeId.value, name: String = this.name) {
         dir.mkdirs()
         val text = json.encodeToString(PersonaFile(personas = list, active = active, name = name))
-        AtomicFiles.write(file, text, durable = false, move = AtomicFiles.Move.Rename, fallback = AtomicFiles.Fallback.WriteDirect)
+        AtomicFiles.write(file, text, durable = true, move = AtomicFiles.Move.Rename, fallback = AtomicFiles.Fallback.WriteDirect)
         _personas.value = list
         _activeId.value = active
         this.name = name

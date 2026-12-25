@@ -67,7 +67,6 @@ import com.shlok.ezer.core.export.ExportIds
 import com.shlok.ezer.core.export.ExportNames
 import com.shlok.ezer.core.export.ExportPhase
 import com.shlok.ezer.core.export.ExportProgress
-import com.shlok.ezer.core.export.ExportRedactor
 import com.shlok.ezer.core.export.ExportSelection
 import com.shlok.ezer.core.export.RedactionLevel
 import com.shlok.ezer.core.screen.user.UserScreenMessage
@@ -749,8 +748,7 @@ private fun progressText(progress: ExportProgress?): String = when (progress?.ph
 
 private fun suggestedName(title: String, bundle: Boolean, format: String, fallback: String, pii: Boolean): String {
     val level = if (pii) RedactionLevel.SecretsAndPii else RedactionLevel.Secrets
-    val safeTitle = ExportRedactor.apply(title, level)
-    val base = ExportNames.safeFileName(safeTitle.ifBlank { fallback }, fallback)
+    val base = ExportNames.redacted(title.ifBlank { fallback }, level, fallback)
     val stamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date())
     val ext = if (bundle) "zip" else when (format) {
         "json" -> "json"

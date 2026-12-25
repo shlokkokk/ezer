@@ -15,6 +15,13 @@ interface ChatWork {
 internal class Takeover(private val handovers: Handovers, private val work: ChatWork, private val replying: (String) -> Boolean) {
     enum class Result { Yours, StillBusy, TakenBack }
 
+    companion object {
+        /** No AI gives up sooner by itself. A shorter wait was learned from a user who pressed stop. */
+        private const val MIN_STOP_MS = 3_000L
+
+        fun waitMs(holdMs: Long): Long = holdMs.coerceAtLeast(MIN_STOP_MS)
+    }
+
     suspend fun take(id: String, caller: ExternalDesk.Caller, waitMs: Long, now: Long = System.currentTimeMillis()): Result {
         val before = handovers.state.value.held[id]
         // Held before Ezer is stopped, so nothing that waits in line can start in between.

@@ -1,5 +1,9 @@
 package com.shlok.ezer.core.cap.telegram
 
+import com.shlok.ezer.core.run.sendOutcomeOf
+import com.shlok.ezer.core.run.SendOutcome
+import okhttp3.mockwebserver.SocketPolicy
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
@@ -125,5 +129,20 @@ class TelegramApiTest {
         assertEquals(3_000L, telegramRetryDelayMs(3))
         assertEquals(1_000L, telegramRetryDelayMs(0))
         assertEquals(15_000L, telegramRetryDelayMs(999))
+    }
+
+    @Test(timeout = 20_000)
+    fun `an answer that breaks off in the middle ends the call with an unknown outcome`() = runBlocking {
+        fun broken() = MockResponse().setBody("x".repeat(100_000)).setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY)
+        val token = "123456:ABCdefGHIjklMNOpqrsTUVwxyz"
+
+        server.enqueue(broken())
+        val send = withTimeoutOrNull(5_000) { runCatching { api.sendMessage(token, 99L, "hi") } }
+        assertEquals(SendOutcome.Uncertain, sendOutcomeOf(send!!.exceptionOrNull()!!))
+
+        server.enqueue(MockResponse().setBody("""{"ok":true,"result":{"file_id":"f","file_path":"photos/a.jpg"}}"""))
+        server.enqueue(broken())
+        val download = withTimeoutOrNull(5_000) { runCatching { api.downloadFile(token, "f") } }
+        assertTrue(download!!.exceptionOrNull() is java.io.IOException)
     }
 }
