@@ -48,13 +48,16 @@ import com.shlok.ezer.settings.PhoneContacts
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.task
 import com.shlok.ezer.ui.components.BarIconButton
+import com.shlok.ezer.ui.components.ConfirmDialog
 import com.shlok.ezer.ui.components.EzerSwitch
 import com.shlok.ezer.ui.components.EzerTextField
 import com.shlok.ezer.ui.components.FooterNote
 import com.shlok.ezer.ui.components.GroupCard
 import com.shlok.ezer.ui.components.GroupLabel
 import com.shlok.ezer.ui.components.ListRow
+import com.shlok.ezer.ui.components.Question
 import com.shlok.ezer.ui.components.keepsKeyboard
+import com.shlok.ezer.ui.components.named
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerSize
 import com.shlok.ezer.ui.theme.EzerTheme
@@ -85,9 +88,21 @@ internal fun PlanPeople(draft: PlanDraft, asksFirst: Boolean, contacts: List<Per
     var typed by rememberSaveable { mutableStateOf("") }
     /** The open name that is being settled. */
     var settling by rememberSaveable { mutableStateOf<String?>(null) }
+    /** The name of somebody new, while the question about them is open. */
+    var askAbout by rememberSaveable { mutableStateOf<String?>(null) }
     fun pick(p: Person) {
-        onChange(draft.copy(people = (draft.people + p).distinct(), openPeople = draft.openPeople - setOfNotNull(settling)))
+        // The yes was given for the people before. Whoever is new needs one of their own, right here and not while the plan runs.
+        val askAgain = draft.sendsAllowed && p !in draft.people
+        onChange(draft.copy(people = (draft.people + p).distinct(), openPeople = draft.openPeople - setOfNotNull(settling),
+            sendsAllowed = draft.sendsAllowed && !askAgain))
         typed = ""; settling = null
+        if (askAgain && asksFirst) askAbout = p.name.named()
+    }
+    askAbout?.let { name ->
+        ConfirmDialog(
+            Question(S.task.plansToAlsoTitle(name = name), S.task.plansToAlsoBody(name = name), S.task.plansToAlsoYes, tag = "plan-to-also-yes", danger = false),
+            onConfirm = { askAbout = null; onChange(draft.copy(sendsAllowed = true)) }, onDismiss = { askAbout = null }, stay = S.task.plansToAlsoNo,
+        )
     }
     GroupLabel(S.task.plansTo)
     GroupCard {
