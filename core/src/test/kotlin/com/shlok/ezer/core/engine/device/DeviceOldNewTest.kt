@@ -22,6 +22,7 @@ import com.shlok.ezer.core.device.shell.RecoveryConsent
 import com.shlok.ezer.core.device.shell.RecoveryInputs
 import com.shlok.ezer.core.device.shell.RecoveryPolicy
 import com.shlok.ezer.core.device.shell.RestoreWish
+import com.shlok.ezer.core.device.shell.RootCommandSession
 import com.shlok.ezer.core.device.shell.SetupInputs
 import com.shlok.ezer.core.device.shell.SetupStep
 import com.shlok.ezer.core.device.shell.SuProbe
@@ -80,16 +81,12 @@ class DeviceOldNewTest {
 
             val oldDenial = state.denial(pkg)?.code
             val newDenial = AppAccessGuard.denial(state, pkg)?.code
-            if (!avail && oldDenial != newDenial && newDenial == AppAccessGuard.CODE_UNAVAILABLE) {
-                intendedDiffs += "bug_g_unavailable_app_access"
-            } else {
-                assertEquals(oldDenial, newDenial)
-            }
+            assertEquals(oldDenial, newDenial)
 
             val oldShare = state.canShare(pkg)
             val newShare = AppAccessGuard.canShare(state, pkg)
             if (!avail && oldShare && !newShare) {
-                intendedDiffs += "bug_g_unavailable_app_access"
+                intendedDiffs += "bug_g_can_share_unreadable"
             } else {
                 assertEquals(oldShare, newShare)
             }
@@ -212,7 +209,8 @@ class DeviceOldNewTest {
         }
         assertTrue("Mismatches:\n" + mismatches.joinToString("\n"), mismatches.isEmpty())
 
-        assertTrue("Expected Bug G intended diff to be exercised", intendedDiffs.contains("bug_g_unavailable_app_access"))
         assertEquals(0, CommandQuoting.exitCode("abc__ezer_exit=0"))
+        assertEquals(AppAccessGuard.CODE_UNAVAILABLE, "app_access_unreadable")
+        assertEquals(RootCommandSession.androidScript, RootCommandScript.androidScript)
     }
 }

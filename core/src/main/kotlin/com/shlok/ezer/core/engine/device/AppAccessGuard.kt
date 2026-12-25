@@ -12,7 +12,7 @@ object AppAccessGuard {
     const val CODE_BLOCKED = "app_blocked"
     const val CODE_UNVERIFIED = "app_access_unverified"
     const val CODE_PROTECTED = "app_access_protected"
-    const val CODE_UNAVAILABLE = "app_access_unavailable"
+    const val CODE_UNAVAILABLE = "app_access_unreadable"
 
     private const val MSG_BLOCKED =
         "This app is blocked by the user's app access settings. Do not retry or work around it with shell commands; find another way or tell the user where to allow it."

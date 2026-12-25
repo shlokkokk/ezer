@@ -90,6 +90,7 @@ class AdbClientConnection private constructor(
     val banner: String,
     private val maxPayload: Int,
     private val verifyChecksum: Boolean,
+    private val defaultCommandTimeoutMs: Long = 45_000L,
 ) : Closeable {
 
     private val closed = AtomicBoolean(false)
@@ -122,7 +123,7 @@ class AdbClientConnection private constructor(
         }
     }, "ezer-adb-reader").apply { isDaemon = true; start() }
 
-    fun exec(command: String): Stream = open("shell,v2,TERM=xterm-256color,raw:$command")
+    fun exec(command: String): Stream = open("exec:$command")
 
     fun open(destination: String): Stream {
         if (closed.get()) throw IOException("ADB connection closed")
@@ -146,7 +147,7 @@ class AdbClientConnection private constructor(
         if (!closed.compareAndSet(false, true)) return
         streams.values.forEach { it.onRemoteClose() }
         streams.clear()
-        runCatching { socket.close() }
+        try { socket.close() } catch (_: Exception) {}
     }
 
     inner class Stream(val localId: Int) : Closeable {
@@ -185,8 +186,13 @@ class AdbClientConnection private constructor(
             }
         }
 
-        fun read(): ByteArray? {
-            val next = chunks.take()
+        fun read(timeoutMs: Long = defaultCommandTimeoutMs): ByteArray? {
+            val next = if (timeoutMs > 0) {
+                chunks.poll(timeoutMs, TimeUnit.MILLISECONDS)
+                    ?: throw IOException("ADB command answer timed out after ${timeoutMs}ms")
+            } else {
+                chunks.take()
+            }
             if (next === eofSentinel) {
                 chunks.offer(eofSentinel)
                 return null
@@ -194,16 +200,24 @@ class AdbClientConnection private constructor(
             return next
         }
 
-        fun readAll(): ByteArray {
+        fun readAll(timeoutMs: Long = defaultCommandTimeoutMs): ByteArray {
             val baos = ByteArrayOutputStream()
+            val deadline = if (timeoutMs > 0) System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs) else 0L
             while (true) {
-                val c = read() ?: break
+                val remainingMs = if (timeoutMs > 0) {
+                    val left = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime())
+                    if (left <= 0L) throw IOException("ADB command answer timed out after ${timeoutMs}ms")
+                    left
+                } else {
+                    0L
+                }
+                val c = read(remainingMs) ?: break
                 baos.write(c)
             }
             return baos.toByteArray()
         }
 
-        fun readText(): String = String(readAll(), StandardCharsets.UTF_8)
+        fun readText(timeoutMs: Long = defaultCommandTimeoutMs): String = String(readAll(timeoutMs), StandardCharsets.UTF_8)
 
         fun write(data: ByteArray) {
             var offset = 0
@@ -244,7 +258,7 @@ class AdbClientConnection private constructor(
         override fun close() {
             if (streamClosed.compareAndSet(false, true)) {
                 chunks.offer(eofSentinel)
-                if (remoteId != 0) runCatching { sendPacket(AdbWire.CMD_CLSE, localId, remoteId) }
+                if (remoteId != 0) try { sendPacket(AdbWire.CMD_CLSE, localId, remoteId) } catch (_: Exception) {}
                 streams.remove(localId)
             }
         }
@@ -258,7 +272,7 @@ class AdbClientConnection private constructor(
             timeoutMs: Int = 10_000,
             offerKey: Boolean = false,
             authWaitMs: Int = 60_000,
-            readTimeoutMs: Int = 15_000,
+            commandTimeoutMs: Long = 45_000L,
         ): AdbClientConnection {
             if (!AdbHostCheck.isOwnAddress(host)) {
                 throw AdbConnectionException(AdbConnectionException.Reason.NOT_LOCAL, "Refusing non-local ADB host: $host")
@@ -318,16 +332,17 @@ class AdbClientConnection private constructor(
                     throw AdbConnectionException(AdbConnectionException.Reason.UNAUTHORIZED, "Unexpected ADB command: 0x${pkt.command.toString(16)}")
                 }
 
-                sock.soTimeout = readTimeoutMs
+                // Remove socket timeout after connecting so a quiet healthy connection stays open.
+                sock.soTimeout = 0
                 val peerVersion = pkt.arg0
                 val maxPayload = if (pkt.arg1 in 1..AdbWire.MAX_PAYLOAD) pkt.arg1 else AdbWire.FALLBACK_PAYLOAD
                 val banner = String(pkt.payload, StandardCharsets.UTF_8)
-                return AdbClientConnection(sock, inp, out, banner, maxPayload, verifyChecksum = peerVersion < AdbWire.VERSION)
+                return AdbClientConnection(sock, inp, out, banner, maxPayload, verifyChecksum = peerVersion < AdbWire.VERSION, defaultCommandTimeoutMs = commandTimeoutMs)
             } catch (e: AdbConnectionException) {
-                runCatching { sock.close() }
+                try { sock.close() } catch (_: Exception) {}
                 throw e
             } catch (t: Throwable) {
-                runCatching { sock.close() }
+                try { sock.close() } catch (_: Exception) {}
                 throw AdbConnectionException(AdbConnectionException.Reason.CONNECT_FAILED, "ADB connect failed", t)
             }
         }
