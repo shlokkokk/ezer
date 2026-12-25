@@ -14,6 +14,10 @@ runs:
       run: |
         mkdir -p ~/.gradle
         echo "kotlin.incremental=false" >> ~/.gradle/gradle.properties
+        # Lint runs inside Gradle and looks at four modules at once. With the usual 3 GB it needs about a fifth longer.
+        case "${{ inputs.job }}" in
+          app-lint*) echo "org.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8" >> ~/.gradle/gradle.properties ;;
+        esac
         echo "GRADLE_READY_KEY=gradle-ready.${{ hashFiles('**/*.gradle.kts', 'build-logic/src/**', 'gradle/**', 'gradle.properties') }}" >> "$GITHUB_ENV"
     # A job with a new name has nothing saved yet. The downloads of another job hold nearly all it needs, so it does not depend on
     # every download site answering at that moment.
