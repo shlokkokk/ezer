@@ -83,7 +83,7 @@ class ToolRiskTest {
 
     @Test fun externalToolsDeclareHowTheirTargetIsJudged() {
         for (t in allTools()) assertEquals(t.name, t.risk == Risk.External, t.gateTarget != null || t.approvalRisk != null)
-        assertEquals(both("tap", "type_text", "press_key", "swipe", "scroll") + setOf("web_interact", "web_upload", "schedule_task",
+        assertEquals(both("tap", "type_text", "press_key", "swipe", "scroll") + setOf("web_interact", "web_upload", "schedule_task", "phone_gesture",
             "ezer_open_in_browser", "ezer_search_in_browser", "ezer_login_site"),
             allTools().filter { it.risk == Risk.External }.map { it.name }.toSet())
     }
@@ -92,7 +92,8 @@ class ToolRiskTest {
     @Test fun gateTargetsMatchOldNameBranches() {
         val perVerb = mapOf("tap" to GateTarget.Tap, "type_text" to GateTarget.Enter, "press_key" to GateTarget.Key, "swipe" to GateTarget.Swipe, "scroll" to GateTarget.Swipe)
         val old = perVerb.flatMap { (v, g) -> listOf("phone_$v" to g, "web_$v" to g) }.toMap() +
-            mapOf("web_upload" to GateTarget.FileControl, "web_interact" to GateTarget.Interact)
+            mapOf("web_upload" to GateTarget.FileControl, "web_interact" to GateTarget.Interact,
+                "phone_gesture" to GateTarget.Gesture)
         for (t in allTools().map { it.name } + "do_steps" + "unknown") assertEquals(t, old[t], gateTargetOf(t))
     }
 

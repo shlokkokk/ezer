@@ -1,6 +1,7 @@
 package com.shlok.ezer.core.cap.phone
 
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
+import com.shlok.ezer.core.safety.gate.GateTarget
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.tool.argStr
 import com.shlok.ezer.core.safety.gate.RootCommandClass
@@ -274,7 +275,8 @@ internal object PhoneDialog : PhoneTool {
 
 internal object PhoneGesture : PhoneTool {
     override val verb = Verb.PhoneGesture
-    override val risk = Risk.Write
+    override val risk = Risk.External
+    override val gateTarget = GateTarget.Gesture
     override val label = "Multi-touch gesture"
     override val showsScreenAfter = true
     override val reportsEffect = true
