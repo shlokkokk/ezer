@@ -48,6 +48,20 @@ class RootCommandClassTest {
     )
 
     @Test
+    fun whatSystemServicesAreAskedToDoIsNoReading() = changes(
+        "dumpsys batterystats --reset", "dumpsys procstats --clear", "dumpsys notification --reset-stats", "dumpsys usagestats flush",
+        "dumpsys jobscheduler run com.example.app 1", "dumpsys media.camera --unban com.example.app", "dumpsys deviceidle whitelist +com.example.app",
+        "dumpsys procstats --start-testing", "date 010112002026", "date -u 010112002026",
+    )
+
+    @Test
+    fun whatSystemServicesShowIsReading() = readOnly(
+        "dumpsys activity activities", "dumpsys activity top", "dumpsys -t 5 window windows", "dumpsys window displays | grep mCurrentFocus", "dumpsys notification --noredact",
+        "dumpsys package com.example.app", "dumpsys batterystats --checkin com.example.app", "dumpsys meminfo -a com.example.app", "dumpsys activity recents", "dumpsys -l", "dumpsys media.camera",
+        "date +%s", "date -u +%H:%M", "date -d '2026-01-01' +%A",
+    )
+
+    @Test
     fun writesAndDeletesNeedTheUsersOk() = changes(
         "rm -rf /sdcard/Download/old",
         "mv /sdcard/a /sdcard/b",
