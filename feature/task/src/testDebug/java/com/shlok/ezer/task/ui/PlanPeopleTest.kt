@@ -94,6 +94,36 @@ class PlanPeopleTest {
         compose.onAllNodesWithTag("plan-to-always").assertCountEquals(0)
     }
 
+    @Test fun somebodyNewIsAskedAboutRightAwayWhenThePlanSendsWithoutAsking() {
+        draft = draft.copy(people = listOf(dash), sendsAllowed = true)
+        show(asksFirst = true)
+        compose.onNodeWithTag("plan-to-input").performTextInput("98765")
+        compose.onNodeWithTag("plan-to-found-0").performClick()
+        assertEquals("No yes yet, so nothing is allowed", false, draft.sendsAllowed)
+        assertEquals(2, draft.people.size)
+        compose.onNodeWithTag("confirm-no").performClick()
+        assertEquals(false, draft.sendsAllowed)
+        compose.onAllNodesWithTag("confirm-dialog").assertCountEquals(0)
+    }
+
+    @Test fun aYesForSomebodyNewKeepsThePlanSending() {
+        draft = draft.copy(people = listOf(dash), sendsAllowed = true)
+        show(asksFirst = true)
+        compose.onNodeWithTag("plan-to-input").performTextInput("+91 97777 77777")
+        compose.onNodeWithTag("plan-to-found-0").performClick()
+        compose.onNodeWithTag("plan-to-also-yes").performClick()
+        assertEquals(true, draft.sendsAllowed)
+        assertEquals(2, draft.people.size)
+    }
+
+    @Test fun nothingIsAskedInTheUsualMode() {
+        draft = draft.copy(people = listOf(dash))
+        show()
+        compose.onNodeWithTag("plan-to-input").performTextInput("+91 97777 77777")
+        compose.onNodeWithTag("plan-to-found-0").performClick()
+        compose.onAllNodesWithTag("confirm-dialog").assertCountEquals(0)
+    }
+
     @Test fun nobodyFoundSaysWhatToDo() {
         show()
         compose.onNodeWithTag("plan-to-input").performTextInput("zoe")

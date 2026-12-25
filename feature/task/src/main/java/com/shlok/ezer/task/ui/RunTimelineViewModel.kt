@@ -370,6 +370,7 @@ class RunTimelineViewModel(
             "double_click_unsupported" to S.task.errDoubleClick,
             "app_blocked" to S.task.errAppBlocked,
             "app_access_unverified" to S.task.errAppUnverified,
+            "app_access_unreadable" to S.task.errAppUnreadable,
             "app_access_protected" to S.task.errAppProtected,
         )
 

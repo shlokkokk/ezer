@@ -68,7 +68,7 @@ people_forget_yes:
 appaccess_intro:
   text: "Choose which apps {assistant} can open and operate."
 appaccess_unavailable:
-  text: "App access settings can’t be read, so every app is allowed for now. Reset to set them up again."
+  text: "The list of apps you blocked can’t be read. To keep those apps safe, {assistant} opens no app and reads no notifications until you reset it."
 appaccess_reset:
   text: "Reset app access"
 appaccess_search:
@@ -2065,7 +2065,7 @@ sign_out_yes:
 appaccess_reset_title:
   text: "Reset app access?"
 appaccess_reset_body:
-  text: "Every app you blocked will be allowed again, and saved screen sharing permissions will be removed."
+  text: "Every app you blocked will be allowed again, and saved screen sharing permissions will be removed. Then block the ones you want again."
   critical: true
 pack_delete_body_used:
   text: "This translation will be removed from this phone and Ezer switches to English. Translating again costs model use."
