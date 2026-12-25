@@ -126,7 +126,7 @@ approval_title:
 approval_preview:
   text: "Preview"
 approval_preview_about:
-  text: "Goes through the task but sends, buys and changes nothing. Then shows what it would do. Example: shows “On my way” to Mum, unsent."
+  text: "Goes through the task but sends, buys and changes nothing. Then shows what it would do. Example: shows “On my way” to a friend, unsent."
 approval_ask:
   text: "Ask first"
 approval_ask_about:
@@ -138,7 +138,7 @@ approval_balanced_about:
 approval_autonomous:
   text: "On its own"
 approval_autonomous_about:
-  text: "Also calls and uninstalls without asking, in tasks you start here. Example: “Call Mum” rings right away."
+  text: "Also calls and uninstalls without asking, in tasks you start here. Example: “Call a friend” rings right away."
 approval_autonomous_question:
   text: "Let {assistant} work on its own?"
 approval_autonomous_body:
