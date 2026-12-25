@@ -29,7 +29,7 @@ internal class GeminiRequest(private val capabilities: Capabilities, private val
         }
         put("contents", contents(talk))
         val config = buildJsonObject {
-            (maxOutputTokens ?: ReplyRoom.known(capabilities))?.let { put("maxOutputTokens", it) }
+            (maxOutputTokens ?: OutputLimit.known(capabilities))?.let { put("maxOutputTokens", it) }
             when (effort) {
                 null -> Unit
                 "none" -> putJsonObject("thinkingConfig") { put("thinkingBudget", 0) }

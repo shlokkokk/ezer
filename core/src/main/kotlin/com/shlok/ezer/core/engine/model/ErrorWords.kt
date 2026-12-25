@@ -9,6 +9,7 @@ internal object ErrorWords {
     val MODEL_CLOSED = any(
         "model.{0,80}not (?:been )?(?:activated|enabled|opened)", "modelnotopen", "not authorized to (?:access|use) (?:this|the) model", "(?:not have|no) (?:access|permission).{0,20} model",
         """model\b.{0,80}\b(?:deprecated|decommissioned|retired|discontinued|no longer (?:available|supported))""", "model_deprecated", "not a chat model", "model.{0,80}not supported (?:in|on|by|with) (?:the|this) .{0,30}endpoint",
+        "(?<!\\bkey) is not supported for this endpoint",
     )
     val COUNTRY = any("unsupported_country", "country, region", "(?:country|region|location) (?:is )?not (?:supported|available|allowed)", "not (?:available|supported) in your (?:country|region|location)")
     val MODEL_UNKNOWN = any(
@@ -21,7 +22,7 @@ internal object ErrorWords {
     val ZERO_QUOTA = Regex("""limit: 0(?![\d.])""")
     val BAD_KEY = any("api_key_invalid", "api key not valid")
     val TOO_LONG = any(
-        "context_length_exceeded", "exceed_context_size", "maximum context length", "max(?:imum)? (?:prompt|input) length", "prompt (?:is too long|exceeds max length)", "(?:input|request|conversation) is too long",
+        "context_length_exceeded", "exceed_context_size", "maximum context length", "max(?:imum)? (?:prompt|input) length", "longer than the maximum model length", "loaded with (?:a )?context length of only", "prompt (?:is too long|exceeds max length)", "(?:input|request|conversation) is too long",
         "exceeds? (?:the |this )?(?:model's |available |maximum )*context", "context (?:window|size|length) (?:is )?exceed", "than the (?:model's )?context", "input token count.{0,40}exceed",
         "\\btokens? (?:of [a-z ]{0,40})?exceeds? (?:the |max )", "too many (?:input |total )?tokens", "exceeded model token limit", "reduce the length of the (?:messages|prompt|input)", "range of input length should be",
         "tokens`? \\+ `?max_new_tokens", "\u8d85\u957f", "\u8d85\u8fc7.{0,10}\u957f\u5ea6",

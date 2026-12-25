@@ -216,13 +216,15 @@ class ModelOldNewTest {
         // One for all: a shorter wait ended a longer one before.
         val wait = listOf(null, 0L, 1_000L, 9_000L).any1()
         repeat(25) {
+            val free = List(12) { old.getActiveKey("p") }.toSet()
             val key = listOf("a", "b", "c", "d", "nobody").any1()
             val status = listOf(401, 402, 403, 429).any1()
             when (random.nextInt(8)) {
                 0 -> texts.any1().let { done += "register $it"; old.register("p", it); new.register("p", it) }
                 // A late "busy" made a wrong key good again before.
                 1, 2 -> if (status != 429 || key !in old.rejected.value["p"].orEmpty()) { done += "rejected $key $status $wait"; old.markRejected("p", key, status, wait); new.markRejected("p", key, status, wait) }
-                3 -> { done += "success $key"; old.recordSuccess("p", key); new.recordSuccess("p", key) }
+                // One that comes while the key rests is of a request from before, and ended the rest too early.
+                3 -> if (key in free || key in old.rejected.value["p"].orEmpty()) { done += "success $key"; old.recordSuccess("p", key); new.recordSuccess("p", key) }
                 4 -> now += random.nextLong(6_000)
                 5 -> if (chance(20)) { old.reset("p"); new.reset("p") }
                 6 -> if (chance(20)) { old.reactivate("p"); new.reactivate("p") }

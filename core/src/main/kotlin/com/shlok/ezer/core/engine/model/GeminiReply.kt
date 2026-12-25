@@ -61,7 +61,7 @@ internal class GeminiReply(private val ids: CallIds, private val preview: Previe
 
     private fun parts(root: JsonObject): List<JsonObject> {
         if (!root.obj("promptFeedback")?.str("blockReason").isNullOrEmpty()) throw ModelError.ContentRefused()
-        root.obj("usageMetadata")?.let(::counts)?.let { usage = it }
+        root.obj("usageMetadata")?.let(::geminiUsage)?.let { usage = it }
         val candidate = root.objects("candidates").firstOrNull() ?: return emptyList()
         candidate.str("finishReason")?.takeIf { it.isNotEmpty() }?.let { finish = it }
         if (finish in REFUSED) throw ModelError.ContentRefused()
@@ -73,18 +73,20 @@ internal class GeminiReply(private val ids: CallIds, private val preview: Previe
     private fun call(part: JsonObject, call: JsonObject, inStream: Boolean): Part.ToolCall =
         ids.call(call.str("id"), call.str("name"), argumentsOf(call["args"]), inStream, part.str("thoughtSignature"), withoutId = "gemini")
 
-    private fun counts(from: JsonObject): Usage? {
-        val thinking = from.count("thoughtsTokenCount")
-        return usageOf(from.count("promptTokenCount"), (from.count("candidatesTokenCount") ?: 0) + (thinking ?: 0), from.count("cachedContentTokenCount"), thinking)
-    }
-
     private fun reply(parts: List<Part>): ModelReply = ModelReply(parts, when (finish) {
         "MAX_TOKENS" -> StopReason.MaxTokens
-        "STOP" -> if (calls.isEmpty()) StopReason.EndTurn else StopReason.ToolUse
+        // Some gateways leave the reason out of a whole answer.
+        "STOP", null -> if (calls.isEmpty()) StopReason.EndTurn else StopReason.ToolUse
         else -> StopReason.Other
     }, usage)
 
-    private companion object {
+    companion object {
         val REFUSED = setOf("SAFETY", "RECITATION", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "IMAGE_SAFETY")
     }
+}
+
+/** Google counts thoughts beside the answer, everybody else counts them in it. */
+internal fun geminiUsage(from: JsonObject): Usage? {
+    val thinking = from.count("thoughtsTokenCount")
+    return usageOf(from.count("promptTokenCount"), (from.count("candidatesTokenCount") ?: 0) + (thinking ?: 0), from.count("cachedContentTokenCount"), thinking)
 }

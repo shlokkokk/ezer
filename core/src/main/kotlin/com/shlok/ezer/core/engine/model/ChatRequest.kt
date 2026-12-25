@@ -46,7 +46,7 @@ internal class ChatRequest(
 
     fun body(talk: Talk, stream: Boolean): JsonObject = buildJsonObject {
         put("model", model)
-        if (withMaxTokens) ReplyRoom.known(capabilities)?.let { put("max_tokens", it) }
+        if (withMaxTokens) OutputLimit.known(capabilities)?.let { put("max_tokens", it) }
         effort?.let { put("reasoning_effort", it) }
         put("messages", messages(talk))
         if (talk.tools.isNotEmpty()) {

@@ -72,7 +72,10 @@ class KeyPool(private val clock: () -> Long = System::currentTimeMillis, private
     fun markRejected(providerId: String, key: String, status: Int, retryAfterMs: Long? = null) =
         if (status in 401..403) markExhausted(providerId, key) else markRateLimited(providerId, key, retryAfterMs)
 
-    fun recordSuccess(providerId: String, key: String) = change(providerId, key) { status = KeyStatus.Active }
+    fun recordSuccess(providerId: String, key: String) = change(providerId, key) {
+        // A resting key is not handed out, so this request began before the service said that the key is busy.
+        if (status != KeyStatus.RateLimited || clock() >= freeAt) status = KeyStatus.Active
+    }
 
     fun statusOf(providerId: String, key: String): KeyStatus? =
         synchronized(lock) { services[providerId]?.entries?.firstOrNull { it.key == key }?.status }

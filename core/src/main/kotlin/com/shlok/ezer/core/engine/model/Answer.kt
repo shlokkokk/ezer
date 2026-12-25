@@ -10,6 +10,7 @@ import okhttp3.Response
 import okio.Buffer
 import okio.ByteString.Companion.encodeUtf8
 import java.io.IOException
+import java.util.concurrent.TimeUnit
 
 /** Builds the reply of one service, either from a whole answer or from the events of a stream. */
 internal abstract class ReplyReader {
@@ -79,7 +80,12 @@ internal class Answer(
             val root = Json.jsonObjectOrNull(data) ?: throw ModelError.BadResponse("An event of the stream is not valid JSON", inStream = true)
             check(reader.errorIn(root), true)
             any = true
-            reader.event(root).also { begun() }
+            val waiting = reader.complete
+            reader.event(root).also {
+                begun()
+                // Numbers or an end mark may follow. Some services say nothing more and keep the line open.
+                if (!waiting && reader.complete) source.timeout().deadline(MAX_GOODBYE_MS, TimeUnit.MILLISECONDS)
+            }
         }
     }
 
@@ -115,6 +121,7 @@ internal class Answer(
         var blank = true
         while (source.read(all, CHUNK) >= 0) {
             watch?.moved()
+            if (all.size > MAX_WHOLE) throw ModelError.BadResponse("The reply is too large")
             if (blank && (0 until all.size).any { all[it].toInt() and 0xFF > ' '.code }) blank = false
             if (!blank) continue
             all.clear()
@@ -128,6 +135,8 @@ internal class Answer(
         const val MAX_ERROR = 64 * 1024L
         const val MAX_BLANK = 4096L
         const val CHUNK = 8192L
+        const val MAX_WHOLE = 64L shl 20
+        const val MAX_GOODBYE_MS = 2_000L
         val BYTE_ORDER_MARK = setOf(0xEF, 0xBB, 0xBF)
         val EVENT_STARTS = listOf("data:", "event:", "id:", "retry:", ":").map { it.encodeUtf8() }
     }

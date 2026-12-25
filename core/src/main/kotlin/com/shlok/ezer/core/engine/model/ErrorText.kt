@@ -13,7 +13,7 @@ import kotlinx.serialization.json.JsonPrimitive
 /** What a service wrote about an error. [words] is everything in small letters, [message] is what a user may read. */
 internal class ErrorText private constructor(val words: String, val message: String, val code: String, val type: String, val param: String) {
     /** [message] short enough for the screen. */
-    val detail: String get() = if (message.length <= MAX_DETAIL) message else message.substring(0, wholeCut(message, MAX_DETAIL)) + "…"
+    val detail: String get() = if (message.length <= MAX_DETAIL) message else message.takeWhole(MAX_DETAIL) + "…"
 
     fun has(name: String): Boolean = name == code || name == type
 
@@ -58,11 +58,4 @@ internal class ErrorText private constructor(val words: String, val message: Str
         private const val MAX_DEPTH = 12
         private val MESSAGES = listOf("message", "msg", "error", "detail")
     }
-}
-
-/** Where to cut for at most [max] characters without splitting a surrogate pair. */
-internal fun wholeCut(text: String, max: Int): Int = when {
-    text.length <= max -> text.length
-    text[max - 1].isHighSurrogate() && text[max].isLowSurrogate() -> max - 1
-    else -> max
 }

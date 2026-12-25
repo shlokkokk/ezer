@@ -46,7 +46,10 @@ class ModelSwitches(private val onChange: (List<ModelSwitch>) -> Unit = {}) {
  */
 suspend fun <M, T> withBackups(
     models: List<M>, name: (M) -> String, switches: ModelSwitches?, mayMoveOn: (Throwable) -> Boolean = FailoverPolicy::canFailover, run: suspend (M) -> T,
-): T {
+): T = askingBackups(models, name, switches, { error, _ -> mayMoveOn(error) }, run)
+
+/** The same when [mayMoveOn] has to ask somebody. It gets the error and the model that would be next. */
+internal suspend fun <M, T> askingBackups(models: List<M>, name: (M) -> String, switches: ModelSwitches?, mayMoveOn: suspend (Throwable, M) -> Boolean, run: suspend (M) -> T): T {
     require(models.isNotEmpty()) { "No model to ask" }
     var before: Exception? = null
     for ((index, model) in models.withIndex()) {
@@ -60,7 +63,7 @@ suspend fun <M, T> withBackups(
             throw e
         } catch (e: Exception) {
             if (error != null && error !== e) e.addSuppressed(error)
-            if (index == models.lastIndex || !mayMoveOn(e)) throw e
+            if (index == models.lastIndex || !mayMoveOn(e, models[index + 1])) throw e
             before = e
         }
     }

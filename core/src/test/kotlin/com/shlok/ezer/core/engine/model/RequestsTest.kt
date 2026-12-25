@@ -226,11 +226,11 @@ class RequestsTest {
     }
 
     @Test fun `room for the reply is the smallest known limit`() {
-        assertEquals(8_000, ReplyRoom.known(testCaps))
-        assertEquals(5_000, ReplyRoom.known(testCaps.copy(contextTokens = 20_000)))
-        assertEquals(64_000, ReplyRoom.known(testCaps.copy(contextTokens = 0, maxOutputTokens = 200_000)))
-        assertNull(ReplyRoom.known(testCaps.copy(maxOutputTokens = null)))
-        assertEquals(32_000, ReplyRoom.of(testCaps.copy(contextTokens = 0, maxOutputTokens = null)))
-        assertEquals(25_000, ReplyRoom.of(testCaps.copy(maxOutputTokens = null)))
+        assertEquals(8_000, OutputLimit.known(testCaps))
+        assertEquals(5_000, OutputLimit.known(testCaps.copy(contextTokens = 20_000)))
+        assertEquals(64_000, OutputLimit.known(testCaps.copy(contextTokens = 0, maxOutputTokens = 200_000)))
+        assertNull(OutputLimit.known(testCaps.copy(maxOutputTokens = null)))
+        assertEquals(32_000, OutputLimit.of(testCaps.copy(contextTokens = 0, maxOutputTokens = null)))
+        assertEquals(25_000, OutputLimit.of(testCaps.copy(maxOutputTokens = null)))
     }
 }

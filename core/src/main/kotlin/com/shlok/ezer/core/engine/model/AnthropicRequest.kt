@@ -42,7 +42,7 @@ internal class AnthropicRequest(
 
     fun body(talk: Talk, stream: Boolean): JsonObject = buildJsonObject {
         put("model", model)
-        put("max_tokens", maxTokens ?: ReplyRoom.of(capabilities))
+        put("max_tokens", maxTokens ?: OutputLimit.of(capabilities))
         if (stream) put("stream", true)
         talk.systemText().takeIf { it.isNotEmpty() }?.let { put("system", JsonArray(listOf(withCacheMark(text(it))))) }
         if (talk.tools.isNotEmpty()) {

@@ -174,4 +174,52 @@ class StreamsTest {
         answers(json("""{"content":[],"stop_reason":"model_context_window_exceeded"}"""))
         assertEquals(StopReason.MaxTokens, ask(stream = false).stopReason)
     }
+
+    @Test fun `a finish without an end mark is waited on only shortly when the line stays open`() = everyService {
+        val all = service.said("done")
+        val upToFinish = if (service == Service.Gemini) listOf(all[0], """{"candidates":[{"finishReason":"STOP"}]}""") else all.take(service.half("done").size + 1)
+        answers(events(upToFinish).setHeader("Content-Length", 1_000_000))
+        val start = System.nanoTime()
+        assertEquals("done", ask().text)
+        assertTrue(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start) < 4_000)
+    }
+
+    /** Gives [size] bytes without holding them. */
+    private fun endless(size: Long, letter: Char) = object : okio.Source {
+        private val chunk = ByteArray(8192) { letter.code.toByte() }
+        private var left = size
+        override fun read(sink: Buffer, byteCount: Long): Long {
+            if (left <= 0) return -1
+            sink.write(chunk)
+            left -= chunk.size
+            return chunk.size.toLong()
+        }
+        override fun timeout() = okio.Timeout.NONE
+        override fun close() = Unit
+    }
+
+    @Test fun `one line and one event of a stream have a largest size`() {
+        fun size(source: okio.BufferedSource): Any? = runCatching {
+            var seen = 0
+            StreamEvents(source, Silence(0) { 0 }, {}, { ModelError.Network(it) }).forEach { seen = it.length; false }
+            seen
+        }.getOrElse { it }
+        assertTrue(size(endless(1L shl 40, 'x').buffer()) is ModelError.BadResponse)
+        assertEquals(1_000_000, size(Buffer().writeUtf8("data:${"x".repeat(1_000_000)}")))
+        val line = "data:${"x".repeat(1_000_000)}\n"
+        val lines = Buffer().apply { repeat(20) { writeUtf8(line) } }
+        assertTrue(size(lines) is ModelError.BadResponse)
+    }
+
+    @Test fun `a whole answer has a largest size`() = with(Service.Chat) {
+        val body = Buffer().writeUtf8("{\"a\":\"").also { b -> val chunk = ByteArray(1 shl 20) { 'x'.code.toByte() }; repeat(65) { b.write(chunk) } }
+        answers(MockResponse().setHeader("Content-Type", "application/json").setBody(body))
+        assertEquals("The reply is too large", (fails(stream = false) as ModelError.BadResponse).message.orEmpty().substringAfterLast(": "))
+    }
+
+    @Test fun `a whole Gemini answer without a finish reason has ended`() = with(Service.Gemini) {
+        answers(json("""{"candidates":[{"content":{"parts":[{"text":"x"}]}}]}"""), json("""{"candidates":[{"content":{"parts":[{"functionCall":{"name":"tap","args":{}}}]}}]}"""))
+        assertEquals(StopReason.EndTurn, ask(stream = false).stopReason)
+        assertEquals(StopReason.ToolUse, ask(stream = false).stopReason)
+    }
 }

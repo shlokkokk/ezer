@@ -1,7 +1,6 @@
 package com.shlok.ezer.core.engine.model
 
 import com.shlok.ezer.core.engine.net.jsonObjectOrNull
-import com.shlok.ezer.core.model.Capabilities
 import com.shlok.ezer.core.model.Message
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
@@ -62,17 +61,6 @@ internal fun JsonElement.isSound(): Boolean = when (this) {
 }
 
 private val NUMBER = Regex("""-?\d+(\.\d+)?([eE][+-]?\d+)?""")
-
-/** How much a reply may hold. */
-internal object ReplyRoom {
-    private const val DEFAULT = 32_000
-    private const val CAP = 64_000
-
-    fun known(caps: Capabilities): Int? = caps.maxOutputTokens?.takeIf { it > 0 }?.let { fit(minOf(it, CAP), caps.contextTokens) }
-    fun of(caps: Capabilities): Int = known(caps) ?: fit(DEFAULT, caps.contextTokens)
-
-    private fun fit(tokens: Int, window: Int): Int = if (window <= 0) tokens else minOf(tokens, window / 4)
-}
 
 /** Results are matched by the id of their call, so an id may stand only once in a conversation. */
 internal class CallIds(messages: List<Message>, private val outside: Outside) {

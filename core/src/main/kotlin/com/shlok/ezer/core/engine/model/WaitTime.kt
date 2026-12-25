@@ -34,5 +34,5 @@ internal object WaitTime {
     private const val ONE = """(\d{1,9}(?:\.\d{1,9})?)\s*(milliseconds?|ms|minutes?|mins?|m|hours?|hrs?|h|seconds?|secs?|s)?(?![a-z])"""
     private val SECONDS = Regex("""\d{1,9}(\.\d{1,9})?""")
     private val TIME = Regex(ONE, RegexOption.IGNORE_CASE)
-    private val PHRASE = Regex("""\b(?:try again in|retry after|retry in|wait(?: for)?)\s+((?:$ONE\s*)+)""", RegexOption.IGNORE_CASE)
+    private val PHRASE = Regex("""\b(?:try again in|retry after|retry in|wait(?: for)?)\s+((?:$ONE\s*){1,4})""", RegexOption.IGNORE_CASE)
 }

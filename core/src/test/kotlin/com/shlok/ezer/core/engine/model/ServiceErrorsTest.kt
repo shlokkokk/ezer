@@ -181,4 +181,68 @@ class ServiceErrorsTest {
         for (e in listOf(ModelError.RateLimited(null), ModelError.Network(), ModelError.StreamCut(), ModelError.Server(500), ModelError.Server(529), ModelError.BadResponse("x", inStream = true))) assertTrue(ModelErrors.transient(e))
         for (e in listOf(ModelError.Auth(), ModelError.Server(429), ModelError.Server(400), ModelError.BadResponse("x"), ModelError.ContextTooLong(), ModelError.ContentRefused(), IllegalStateException())) assertFalse(ModelErrors.transient(e))
     }
+
+    /** Status, body and wanted error of real answers. */
+    @Test fun `error answers of real services`() {
+        val long = listOf(
+            """{"error":{"code":400,"message":"request (25123 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":25123,"n_ctx":16384}}""",
+            """{"error":{"code":400,"message":"input (25123 tokens) is larger than the max context size (16384 tokens). skipping","type":"exceed_context_size_error","n_prompt_tokens":25123,"n_ctx":16384}}""",
+            """{"object":"error","message":"The input (25123 tokens) is longer than the model's context length (16384 tokens).","type":"BadRequestError","param":null,"code":400}""",
+            """{"error":{"message":"Your input exceeds the context window of this model. Please adjust your input and try again."}}""",
+            """{"error":{"message":"The decoder prompt (length 25123) is longer than the maximum model length of 16384. Make sure that `max_model_len` is no smaller than the number of text tokens plus multimodal tokens. For image inputs, the number of image tokens depends on the number of images, and possibly their aspect ratios as well.","type":"BadRequestError","param":null,"code":400}}""",
+            """{"error":"Trying to keep the first 15857 tokens when context the overflows. However, the model is loaded with context length of only 4096 tokens, which is not enough. Try to load the model with a larger context length, or provide a shorter input. Error Data: n/a, Additional Data: n/a"}""",
+            """{"error":"The number of tokens to keep from the initial prompt is greater than the context length. Try to load the model with a larger context length, or provide a shorter input. Error Data: n/a, Additional Data: n/a"}""",
+            """{"error":{"type":"invalid_request_error","message":"prompt is too long: 250000 tokens"}}""",
+            """{"type":"error","error":{"type":"invalid_request_error","message":"input length and max_tokens exceed context limit: 199926 + 21333 > 200000"}}""",
+            "context_length_exceeded", "exceeds the maximum context", "This model's maximum context length is 8192 tokens",
+            """{"error":{"code":400,"status":"INVALID_ARGUMENT","message":"The input token count (1200000) exceeds the maximum number of tokens allowed (1048576)."}}""",
+        )
+        val wanted = long.map { Triple(400, it, "ContextTooLong") } + listOf(
+            Triple(400, """{"error":{"message":"Invalid value for 'context': expected a string"}}""", "Server400"),
+            Triple(400, """{"error":{"message":"Invalid type for 'messages[1].content': expected a string","input":"how big is your context window?"}}""", "Server400"),
+            Triple(400, """{"error":{"message":"Invalid 'tools[3].function.name': string too long. Expected a string with maximum length 64, but got a string with length 67 instead."}}""", "Server400"),
+            Triple(400, """{"error":{"message":"m does not support tools"}}""", "ToolsUnsupported"),
+            Triple(400, """{"error":{"message":"Your credit balance is too low"}}""", "QuotaExceeded"),
+            Triple(403, """{"error":{"code":"insufficient_quota"}}""", "QuotaExceeded"),
+            Triple(403, """{"error":{"message":"not authorized to access this model"}}""", "ModelNotAvailable"),
+            Triple(403, """{"error":{"type":"permission_error","message":"Your organization does not have access to the model"}}""", "ModelNotAvailable"),
+            Triple(403, """{"error":{"message":"Your API key is not supported for this endpoint"}}""", "Auth"),
+            Triple(429, """{"error":{"message":"Rate limit reached, limit: 60"}}""", "RateLimited"),
+            Triple(400, """{"error":{"code":400,"status":"INVALID_ARGUMENT","message":"Request contains an invalid argument."}}""", "Server400"),
+            Triple(400, """{"error":{"code":400,"status":"INVALID_ARGUMENT","message":"API key not valid. Please pass a valid API key."}}""", "Auth"),
+            Triple(400, """{"error":{"code":400,"status":"INVALID_ARGUMENT","message":"Model not found"}}""", "ModelNotFound"),
+            Triple(401, """{"error":{"code":401,"status":"UNAUTHENTICATED"}}""", "Auth"),
+            Triple(403, """{"error":{"code":403,"status":"PERMISSION_DENIED"}}""", "Auth"),
+            Triple(403, """{"error":{"code":403,"status":"PERMISSION_DENIED","message":"You are not authorized to access this model"}}""", "ModelNotAvailable"),
+            Triple(429, """{"error":{"code":429,"status":"RESOURCE_EXHAUSTED"}}""", "RateLimited"),
+            Triple(404, """{"error":{"code":404,"status":"NOT_FOUND","message":"nothing here"}}""", "ModelNotFound"),
+            Triple(404, """{"error":{"code":404,"status":"NOT_FOUND","message":"This model is no longer available."}}""", "ModelNotAvailable"),
+        )
+        val wrong = wanted.mapNotNull { (status, body, name) ->
+            val seen = ServiceErrors("m").of(status, null, ErrorText.of(body)).let { if (it is ModelError.Server) "Server${it.status}" else it::class.simpleName!! }
+            if (seen == name) null else "$seen instead of $name for $status $body"
+        }
+        assertEquals(wrong.joinToString("\n"), 0, wrong.size)
+    }
+
+    @Test fun `errors of real services in the middle of a stream`() = with(Service.Chat) {
+        val wanted = mapOf(
+            """{"message":"The input (25123 tokens) is longer than the model's context length (16384 tokens)."}""" to "ContextTooLong",
+            """{"message":"The input (25123 tokens) is longer than the model's context length (16384 tokens).","code":400}""" to "ContextTooLong",
+            """{"message":"bad input"}""" to "BadResponse", """{"message":"bad input","code":400}""" to "BadResponse",
+            """{"message":"Error in input stream","type":"BadRequestError","code":400}""" to "BadResponse", """{"message":"Error in input stream"}""" to "BadResponse",
+            """{"type":"rate_limit_error"}""" to "RateLimited", """{"code":"rate_limit_exceeded"}""" to "RateLimited",
+            """{"message":"registry.ollama.ai/library/gemma:2b does not support tools"}""" to "ToolsUnsupported",
+            """{"message":"Function calling is not supported for this model"}""" to "ToolsUnsupported",
+            """{"code":"model_not_found"}""" to "ModelNotFound", """{"message":"gpt-4o is not supported for this endpoint"}""" to "ModelNotAvailable",
+        )
+        for ((error, name) in wanted) {
+            answers(events(service.failure(error)))
+            assertEquals(error, name, fails()::class.simpleName)
+        }
+        for (odd in listOf("""{"choices":[]}""", """{"foo":1}""")) {
+            answers(events(odd, "[DONE]"))
+            assertTrue(odd, ModelErrors.transient(fails()))
+        }
+    }
 }

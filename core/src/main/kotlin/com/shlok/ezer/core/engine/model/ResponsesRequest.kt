@@ -53,7 +53,7 @@ internal class ResponsesRequest(
         // Nothing of the conversation stays on the server.
         put("store", false)
         put("stream", true)
-        if (!chatGptPlan) ReplyRoom.known(capabilities)?.let { put("max_output_tokens", it) }
+        if (!chatGptPlan) OutputLimit.known(capabilities)?.let { put("max_output_tokens", it) }
         effort?.let { putJsonObject("reasoning") { put("effort", it) } }
         tier?.let { put("service_tier", it.requestValue) }
         if (withInclude) put("include", JsonArray(listOf(JsonPrimitive("reasoning.encrypted_content"))))

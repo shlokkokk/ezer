@@ -40,6 +40,7 @@ internal class StreamEvents(private val source: BufferedSource, private val sile
                 if (hasData) data.append('\n')
                 hasData = true
                 data.append(line.drop(5).removePrefix(" "))
+                if (data.length > MAX_EVENT) tooLarge()
             }
             silence.check()
         }
@@ -64,12 +65,16 @@ internal class StreamEvents(private val source: BufferedSource, private val sile
             val end = source.buffer.indexOfElement(ENDS, from)
             if (end >= 0) return end
             from = source.buffer.size
+            if (from > MAX_EVENT) tooLarge()
             if (!source.request(from + 1)) return -1
             moved()
         }
     }
 
+    private fun tooLarge(): Nothing = throw ModelError.BadResponse("An event of the stream is too large")
+
     private companion object {
+        const val MAX_EVENT = 16L shl 20
         const val LF = '\n'.code.toByte()
         const val CR = '\r'.code.toByte()
         val ENDS = "\r\n".encodeUtf8()

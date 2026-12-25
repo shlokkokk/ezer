@@ -138,4 +138,13 @@ class KeysTest {
         assertEquals(KeyText.Notice.IllegalCharacters, KeyText.accept("a\nb").notice)
         assertEquals(KeyText.Notice.None, KeyText.accept("ab").notice)
     }
+
+    @Test fun `the late success of an older request does not end the rest of a busy key`() {
+        pool.markRateLimited("p", "key-aaaaaa", 30_000)
+        pool.recordSuccess("p", "key-aaaaaa")
+        assertEquals("RAA", statuses)
+        now = 30_000
+        pool.recordSuccess("p", "key-aaaaaa")
+        assertEquals("AAA", statuses)
+    }
 }

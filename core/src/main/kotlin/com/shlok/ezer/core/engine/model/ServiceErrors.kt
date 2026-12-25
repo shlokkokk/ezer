@@ -42,8 +42,7 @@ internal open class ServiceErrors(protected val model: String) {
         if (error == null || ErrorText.isEmpty(error)) return null
         val text = ErrorText.of(error, error, secrets)
         val status = listOf(text.code, text.type, (error as? JsonObject)?.str("status").orEmpty()).firstNotNullOfOrNull(ErrorWords::statusOf)
-        if (status != null) return of(status, WaitTime.of(null, text.words, 0), text)
-        val guess = of(400, null, text)
+        val guess = of(status ?: 400, WaitTime.of(null, text.words, 0), text)
         return if (guess is ModelError.Server && guess.status == 400) ModelError.BadResponse(text.detail, inStream = inStream) else guess
     }
 }

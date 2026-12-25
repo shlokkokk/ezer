@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.engine.model
 
+import com.shlok.ezer.core.engine.net.KeyRedirects
 import com.shlok.ezer.core.engine.net.NetProxy
 import com.shlok.ezer.core.engine.net.awaitBody
 import com.shlok.ezer.core.engine.net.newCallSentOnce
@@ -38,13 +39,16 @@ internal class Keys(private val fixed: String?, private val more: (() -> String?
 
 /** Sends the requests of one adapter and reads the answers. Knows nothing of what is in them. */
 internal class ModelLine(
-    private val http: OkHttpClient,
+    client: OkHttpClient,
     private val protocol: ModelProtocol,
     private val headers: Map<String, String>,
     private val errors: ServiceErrors,
     private val outside: Outside,
     private val login: Request.Builder.(key: String) -> Unit,
 ) {
+    /** A key and the headers of the user stay with the host they are for. */
+    private val http = KeyRedirects.addTo(client)
+
     suspend fun conversation() = Conversation(currentCoroutineContext()[RequestWatch])
 
     /** One call of the model. It may need several requests. */
