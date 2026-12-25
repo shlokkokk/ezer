@@ -61,7 +61,7 @@ internal object LearnText {
         "(?<![a-z])codes?(?![a-z])(?:[ \t]*(?:[:=]|(?:is|was)(?![a-z])[ \t]*:?)[ \t]*(?:$CODE)" +
             "|[ \t]{1,2}(?:(?:[a-z]{1,3}-)?\\p{Nd}{5,}|\\p{Nd}{3}[ -]\\p{Nd}{3,4}))",
     )
-    private val CODE_IS_YOUR = Regex("(?<!\\p{Nd})\\p{Nd}{4,} is (?:your|the) (?:[a-z-]+ ){0,3}?code(?![a-z])")
+    private val CODE_IS_YOUR = Regex("(?<!\\p{Nd})(?:\\p{Nd}{4,}|\\p{Nd}{3,4}[ -]\\p{Nd}{3,4}) is (?:your|the) (?:[a-z-]+ ){0,3}?code(?![a-z])")
     private val NOT_AUTH = setOf(
         "zip", "postal", "post", "area", "country", "dial", "error", "status", "exit", "return", "response", "http",
         "promo", "promotion", "coupon", "discount", "voucher", "invite", "invitation", "referral",

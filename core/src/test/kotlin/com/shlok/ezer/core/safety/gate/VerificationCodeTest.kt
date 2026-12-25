@@ -22,6 +22,12 @@ class VerificationCodeTest {
         assertEquals("246810", VerificationCode.find("[Chase] Sign-in verification code 246810 for the account ending 1234, valid in 2025."))
     }
 
+    @Test fun aCodeInTwoGroupsIsReadWithoutTheGap() {
+        assertEquals("482913", VerificationCode.find("Your verification code is 482-913."))
+        assertEquals("482913", VerificationCode.find("482 913 is your login code"))
+        assertEquals("482913", VerificationCode.find("Code 482913. Questions? 1800 123 4567"))
+    }
+
     @Test fun thePriceInABankMessageIsNotTheCode() {
         assertEquals("482913", VerificationCode.find("OTP for Rs. 1500 at Amazon is 482913. Do not share it."))
         assertEquals("482913", VerificationCode.find("OTP for INR 12500.00 is 482913"))
