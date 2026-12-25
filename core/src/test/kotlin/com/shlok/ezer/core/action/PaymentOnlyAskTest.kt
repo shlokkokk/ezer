@@ -78,6 +78,7 @@ private class Chat(var app: String = "com.chat", var web: WebInfo? = null, var p
     override suspend fun typeText(ref: String?, snapshotId: String?, text: String): ActionResult { typed += text; return ActionResult.Ok(changed = true) }
     override suspend fun clearText(ref: String?, snapshotId: String?) = ActionResult.Ok()
     override suspend fun scroll(ref: String?, snapshotId: String?, down: Boolean) = ActionResult.Ok()
+    override suspend fun gesture(paths: List<List<Pair<Int, Int>>>, durationMs: Long): ActionResult { taps += "gesture"; return ActionResult.Ok(changed = true) }
     override suspend fun swipe(x1: Int, y1: Int, x2: Int, y2: Int, durationMs: Long) = ActionResult.Ok()
     override suspend fun back() = ActionResult.Ok()
     override suspend fun pressKey(keyCode: Int) = ActionResult.Ok()
@@ -199,6 +200,24 @@ class PaymentOnlyAskTest {
         val r = m.result(2)
         assertEquals("confirmation_required", r.s("error"))
         assertTrue(r.s("message"), "hand_to_user" in r.s("message"))
+    }
+
+    @Test fun aFingerPathOnAPayButtonIsJudgedLikeATap() = runTest {
+        for (mode in listOf(ApprovalMode.Preview, ApprovalMode.Ask, ApprovalMode.Balanced, ApprovalMode.Autonomous)) {
+            val s = Chat(page = checkoutPage)
+            val m = FakeModel(OBSERVE, tools(call("phone_gesture", """{"paths":[[[200,950],[201,950]]],"durationMs":60}""")), GIVE_UP)
+            loop(m, s, Settable(mode), timeout = 1_000).run("t")
+            assertTrue("$mode", s.taps.isEmpty())
+        }
+    }
+
+    @Test fun aPinchOnAPageWithAPayButtonGoesThrough() = runTest {
+        for (mode in listOf(ApprovalMode.Ask, ApprovalMode.Balanced)) {
+            val s = Chat(page = checkoutPage)
+            val m = FakeModel(OBSERVE, tools(call("phone_gesture", """{"paths":[[[400,500],[200,500]],[[600,500],[800,500]]]}""")), FINISH)
+            loop(m, s, Settable(mode)).run("t")
+            assertEquals("$mode", listOf("gesture"), s.taps)
+        }
     }
 
     @Test fun anApprovedOrderRunsOnceOnlyAndTheCardHasOneChoice() = runTest {

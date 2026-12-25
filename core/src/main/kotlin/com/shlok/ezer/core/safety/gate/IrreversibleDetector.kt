@@ -18,6 +18,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 import kotlin.math.abs
 import kotlin.math.max
@@ -163,6 +164,9 @@ object IrreversibleDetector {
 
     
     private const val SWIPE_DELETE_MIN = 400
+
+    /** How far a finger may move and still tap, of 999. */
+    private const val TAP_SLOP = 20
     
     private const val ROW_MIN_WIDTH = 600
     
@@ -189,6 +193,7 @@ object IrreversibleDetector {
         GateTarget.Enter -> bool(args, "pressEnter") || atPoint(args)
         GateTarget.Key -> key(args) in ACTIVATING_KEYS
         GateTarget.Swipe -> horizontal(args) != null
+        GateTarget.Gesture -> fingerPaths(args).isNotEmpty()
         GateTarget.Interact -> when (args.str("action")) {
             "key" -> combo(args) != null
             "drag", "select" -> true
@@ -207,6 +212,7 @@ object IrreversibleDetector {
                 ?: if (bool(args, "pressEnter")) enterHit(args, snapshot, fresh ?: snapshot, KEY_ENTER) else null
             GateTarget.Key -> enterHit(args, snapshot, fresh ?: snapshot, key(args)!!)
             GateTarget.Swipe -> swipeHit(args, fresh ?: snapshot)
+            GateTarget.Gesture -> fingerPaths(args).firstNotNullOfOrNull { gestureHit(it, fresh ?: snapshot) }
             GateTarget.Interact -> when (args.str("action")) {
                 "key" -> comboHit(args, snapshot, fresh ?: snapshot)
                 "select" -> selectHit(args, snapshot, fresh)
@@ -307,7 +313,8 @@ object IrreversibleDetector {
 
     
     fun unresolved(target: GateTarget?, args: JsonObject, snapshot: ScreenSnapshot?, fresh: ScreenSnapshot? = null): Boolean =
-        target == GateTarget.Tap && tapTargets(args, snapshot, fresh).isEmpty()
+        target == GateTarget.Tap && tapTargets(args, snapshot, fresh).isEmpty() ||
+            target == GateTarget.Gesture && fingerPaths(args).any { stays(it) && tapTargets(pointArgs(it.first()), snapshot, fresh).isEmpty() }
 
     
     fun matchName(name: String, screen: ScreenSnapshot? = null, hit: UiElement? = null): IrrevAction? {
@@ -562,6 +569,36 @@ object IrreversibleDetector {
     }
 
     
+    private fun fingerPaths(args: JsonObject): List<List<Pair<Int, Int>>> = (args["paths"] as? JsonArray).orEmpty().mapNotNull { path ->
+        (path as? JsonArray)?.mapNotNull { point ->
+            fun at(i: Int) = ((point as? JsonArray)?.getOrNull(i) as? JsonPrimitive)?.intOrNull
+            at(0)?.let { x -> at(1)?.let { y -> x to y } }
+        }?.takeIf { it.isNotEmpty() }
+    }
+
+    /** The finger hardly moves, so it is a tap. */
+    private fun stays(path: List<Pair<Int, Int>>) = path.all { near(it, path.first()) }
+
+    private fun near(a: Pair<Int, Int>, b: Pair<Int, Int>) = abs(a.first - b.first) <= TAP_SLOP && abs(a.second - b.second) <= TAP_SLOP
+
+    private fun pointArgs(p: Pair<Int, Int>) = buildJsonObject { put("x", p.first); put("y", p.second) }
+
+    /** A finger path presses what it does not leave, drops what it held first, and slides like a swipe. */
+    private fun gestureHit(path: List<Pair<Int, Int>>, s: ScreenSnapshot?): Irreversible? {
+        s ?: return null
+        val first = path.first()
+        val last = path.last()
+        fun tap(p: Pair<Int, Int>) = tapHit(pointArgs(p), null, s)
+        if (stays(path)) return tap(first)
+        val pressed = at(s, first.first, first.second)?.takeIf { it.clickable && height(it) <= ROW_MAX_HEIGHT && contains(it, last.first, last.second) }
+        if (pressed != null) tap(first)?.let { return it }
+        if (path.size > 2 && near(path[1], first)) tap(last)?.let { return it.copy(matched = "drag:${it.matched}") }
+        val far = path.maxBy { abs(it.first - first.first) }
+        return swipeHit(buildJsonObject {
+            put("startX", first.first); put("startY", first.second); put("endX", far.first); put("endY", far.second)
+        }, s)
+    }
+
     private fun horizontal(args: JsonObject): Pair<Int, Int>? {
         if (args.containsKey("startX")) {
             val x1 = num(args, "startX") ?: return null; val y1 = num(args, "startY") ?: return null
