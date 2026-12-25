@@ -57,7 +57,7 @@ class SecretText {
     }
 
     private fun codeIn(line: String): String? {
-        OTP.find(line)?.let { m -> return m.groupValues.drop(1).first(String::isNotEmpty).filter(Char::isDigit) }
+        OTP.find(line)?.let { m -> return VerificationCode.find(line) ?: m.groupValues.drop(1).first(String::isNotEmpty).filter(Char::isDigit) }
         if (!LearnText.authCode(POSTAL.replace(line, " "))) return null
         return VerificationCode.find(line) ?: SOME_CODE.find(line)?.value?.let { if (SPLIT.matches(it)) it.filter(Char::isDigit) else it }
     }
