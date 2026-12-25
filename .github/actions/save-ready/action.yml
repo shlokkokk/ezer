@@ -1,0 +1,16 @@
+name: Save ready Gradle
+description: Keeps the compiled build scripts and prepared plugins for restore-gradle, once for every state of the build files.
+# Runs after the core tests only: that build prepares every module but unpacks no Android libraries, which would take gigabytes.
+runs:
+  using: composite
+  steps:
+    - if: env.GRADLE_READY_SAVED != 'true'
+      shell: bash
+      run: ./gradlew --stop
+    - if: env.GRADLE_READY_SAVED != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: |
+          ~/.gradle/caches/jars-*
+          ~/.gradle/caches/*.*.*
+        key: ${{ env.GRADLE_READY_KEY }}

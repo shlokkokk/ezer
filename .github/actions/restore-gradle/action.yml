@@ -1,5 +1,5 @@
 name: Restore Gradle work
-description: Brings back what earlier runs on main downloaded and built, for one job of ci.yml.
+description: Brings back what earlier runs downloaded and built, for one job of ci.yml.
 # setup-gradle's own cache starts empty after every change to a build file and has one entry for all jobs, so it is off.
 inputs:
   job:
@@ -9,17 +9,56 @@ inputs:
 runs:
   using: composite
   steps:
+    # A CI machine starts from a fresh checkout, so the records for incremental compilation are written and never read.
+    - shell: bash
+      run: |
+        mkdir -p ~/.gradle
+        echo "kotlin.incremental=false" >> ~/.gradle/gradle.properties
+        # Lint runs inside Gradle and looks at four modules at once. With the usual 3 GB it needs about a fifth longer.
+        case "${{ inputs.job }}" in
+          app-lint*) echo "org.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8" >> ~/.gradle/gradle.properties ;;
+        esac
+        echo "GRADLE_READY_KEY=gradle-ready.${{ hashFiles('**/*.gradle.kts', 'build-logic/src/**', 'gradle/**', 'gradle.properties') }}" >> "$GITHUB_ENV"
+    # A job with a new name has nothing saved yet. The downloads of another job hold nearly all it needs, so it does not depend on
+    # every download site answering at that moment.
     - uses: actions/cache/restore@v6
       with:
         path: |
           ~/.gradle/wrapper
           ~/.gradle/caches/modules-2
         key: gradle-downloads.${{ inputs.job }}.${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
-        restore-keys: gradle-downloads.${{ inputs.job }}.
-    # Pull requests only: a run on main builds everything itself, so a wrong entry cannot live on.
+        restore-keys: |
+          gradle-downloads.${{ inputs.job }}.
+          gradle-downloads.app-
+          gradle-downloads.
+    # Compiled build scripts and prepared plugins, the same for every job. Saved by the core tests, see save-ready.
+    # Pull requests only, here and below: a run on main builds everything itself, so a wrong entry cannot live on.
+    - id: ready
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          ~/.gradle/caches/jars-*
+          ~/.gradle/caches/*.*.*
+        key: ${{ env.GRADLE_READY_KEY }}
+        restore-keys: gradle-ready.
+        lookup-only: ${{ github.event_name != 'pull_request' }}
+    - shell: bash
+      run: echo "GRADLE_READY_SAVED=${{ steps.ready.outputs.cache-hit }}" >> "$GITHUB_ENV"
     - if: github.event_name == 'pull_request'
       uses: actions/cache/restore@v6
       with:
         path: ~/.gradle/caches/build-cache-1
         key: gradle-outputs.${{ inputs.job }}.${{ github.sha }}
         restore-keys: gradle-outputs.${{ inputs.job }}.
+    # What this pull request built in its earlier runs comes on top. Other pull requests and main cannot read it.
+    - if: github.event_name == 'pull_request'
+      shell: bash
+      run: |
+        mkdir -p ~/.gradle/caches/build-cache-1
+        (cd ~/.gradle/caches/build-cache-1 && find . -type f) > "$RUNNER_TEMP/outputs-from-main"
+    - if: github.event_name == 'pull_request'
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/.gradle/caches/build-cache-1
+        key: pr-outputs.${{ inputs.job }}.${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: pr-outputs.${{ inputs.job }}.

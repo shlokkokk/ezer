@@ -1,0 +1,21 @@
+name: Save the work of a pull request
+description: Keeps what this run built and main did not have, for the next push to the same pull request.
+# Also after a failed check: Gradle stores finished steps only, and the push that repairs the failure needs them most.
+inputs:
+  job:
+    description: The same name as given to restore-gradle.
+    required: true
+runs:
+  using: composite
+  steps:
+    - id: new
+      shell: bash
+      run: |
+        cd ~/.gradle/caches/build-cache-1
+        while IFS= read -r file; do rm -f -- "$file"; done < "$RUNNER_TEMP/outputs-from-main"
+        echo "files=$(find . -type f ! -name '*.lock' ! -name 'gc.properties' | wc -l)" >> "$GITHUB_OUTPUT"
+    - if: steps.new.outputs.files != '0'
+      uses: actions/cache/save@v6
+      with:
+        path: ~/.gradle/caches/build-cache-1
+        key: pr-outputs.${{ inputs.job }}.${{ github.run_id }}-${{ github.run_attempt }}
