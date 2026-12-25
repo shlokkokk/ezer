@@ -214,7 +214,8 @@ class ConfirmDecision(
         /** Calls whose result stays on this phone after the task. Files in the workspace are not among them: the task prepares things there. */
         val STAYS = setOf(
             Verb.SetAlarm, Verb.SetTimer, Verb.AddCalendarEvent, Verb.BulkAddCalendarEvents, Verb.PhoneDataWrite, Verb.SettingsSet,
-            Verb.SkillSave, Verb.SkillImport, Verb.MiniAppSave, Verb.MemorySave, Verb.ScheduleTask,
+            Verb.SkillSave, Verb.SkillImport, Verb.MiniAppSave, Verb.MemorySave, Verb.MemoryEdit, Verb.ProfileEdit, Verb.ScheduleTask,
+            Verb.ImageSave, Verb.AudioSave, Verb.VideoSave,
         )
 
         fun mayBeIrreversible(tools: ToolDispatcher, tool: String, args: JsonObject): Boolean {

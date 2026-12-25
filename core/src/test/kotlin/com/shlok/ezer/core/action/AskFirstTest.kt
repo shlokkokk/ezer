@@ -381,6 +381,17 @@ class PreviewRunTest {
         assertTrue(receipt.lines.isEmpty())
     }
 
+    /** What a preview does for real. A new tool shows up here, and somebody has to decide whether it leaves something behind. */
+    @Test fun everyToolThatKeepsSomethingIsOnlyNoted() {
+        val real = allTools().filter { it.verb !in ConfirmDecision.STAYS && it.approvalRisk(JsonObject(emptyMap())) == null && it.askFirst(JsonObject(emptyMap())) == null }
+        val text = "Tools a preview does not stop by their kind. Some are stopped by the screen or by what they are given.\n" +
+            real.map { it.name }.sorted().joinToString("") { "$it\n" }
+        val file = File("src/test/resources/approval/preview.txt")
+        if (System.getProperty("ezer.updateSnapshots") == "true") file.writeText(text)
+        assertEquals(file.readText(), text)
+        for (name in listOf("profile_edit", "memory_edit", "memory_save", "image_save", "audio_save", "video_save")) assertFalse(name, "\n$name\n" in text)
+    }
+
     @Test fun aDeletionIsNotDone() = runTest {
         val s = Page(question)
         run(loop(FakeModel(LOOK, tap("@e3"), DONE), s))
