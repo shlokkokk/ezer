@@ -46,6 +46,7 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -116,7 +117,7 @@ fun GroupLabel(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun FooterNote(text: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
     Text(
-        text, modifier.fillMaxWidth().padding(start = pageStart(), end = pageStart(), top = 4.dp, bottom = 12.dp),
+        tapPaths(text), modifier.fillMaxWidth().padding(start = pageStart(), end = pageStart(), top = 4.dp, bottom = 12.dp),
         style = EzerType.Hint, color = color.takeOrElse { EzerTheme.colors.ink3 },
     )
 }
@@ -245,7 +246,7 @@ fun FoldRow(
             Column(Modifier.weight(1f).padding(vertical = 11.dp)) {
                 Text(title, style = EzerType.Body, color = if (enabled) c.ink else c.ink3)
                 if (!subtitle.isNullOrEmpty()) {
-                    Text(subtitle, Modifier.padding(top = 2.dp), style = EzerType.Caption, color = c.ink3)
+                    Text(tapPaths(subtitle), Modifier.padding(top = 2.dp), style = EzerType.Caption, color = c.ink3)
                 }
             }
             Row(
@@ -421,7 +422,7 @@ fun ListRow(
         },
         title = {
             Box(Modifier.padding(top = RowPad)) {
-                if (titleTag == null) Text(title, Modifier.fliesFromRow(title, row, spot), onTextLayout = { spot.text = it }, style = EzerType.Body, color = titleColor.takeOrElse { c.ink },
+                if (titleTag == null) Text(if (onClick == null) tapPaths(title) else AnnotatedString(title), Modifier.fliesFromRow(title, row, spot), onTextLayout = { spot.text = it }, style = EzerType.Body, color = titleColor.takeOrElse { c.ink },
                     maxLines = titleMaxLines, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 else Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(title, Modifier.weight(1f, fill = false), style = EzerType.Body, color = titleColor.takeOrElse { c.ink },
@@ -433,8 +434,8 @@ fun ListRow(
         },
         below = {
             Column(Modifier.padding(bottom = RowPad)) {
-                if (!sub.isNullOrEmpty()) Text(sub, Modifier.padding(top = 2.dp), style = EzerType.Caption, color = c.ink3)
-                if (!detail.isNullOrEmpty()) Text(detail, Modifier.padding(top = 2.dp), style = EzerType.Hint, color = detailColor.takeOrElse { c.ink3 })
+                if (!sub.isNullOrEmpty()) Text(tapPaths(sub), Modifier.padding(top = 2.dp), style = EzerType.Caption, color = c.ink3)
+                if (!detail.isNullOrEmpty()) Text(tapPaths(detail), Modifier.padding(top = 2.dp), style = EzerType.Hint, color = detailColor.takeOrElse { c.ink3 })
             }
         },
         trailing = {
@@ -518,7 +519,7 @@ fun RadioRow(
         RadioMark(selected, enabled)
         Column(Modifier.weight(1f).padding(vertical = 9.dp)) {
             Text(title, style = titleStyle, color = if (enabled) c.ink else c.ink3)
-            if (!sub.isNullOrEmpty()) Text(sub, Modifier.padding(top = 2.dp), style = EzerType.Caption, color = c.ink3)
+            if (!sub.isNullOrEmpty()) Text(tapPaths(sub), Modifier.padding(top = 2.dp), style = EzerType.Caption, color = c.ink3)
             if (below != null) Box(Modifier.padding(top = 4.dp)) { below() }
         }
         trailing()

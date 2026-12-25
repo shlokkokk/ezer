@@ -41,6 +41,7 @@ import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.chat
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.EzerSheet
+import com.shlok.ezer.ui.components.tapPaths
 import com.shlok.ezer.ui.theme.EzerMotion
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerSize
@@ -121,6 +122,6 @@ internal fun ToComputerContent() {
             copyMessage(context, S.chat.toComputerWords)
             copied = true
         }, Modifier.fillMaxWidth().testTag("to-computer-copy"))
-        Text(S.chat.toComputerNote, style = EzerType.Caption, color = c.ink3)
+        Text(tapPaths(S.chat.toComputerNote), style = EzerType.Caption, color = c.ink3)
     }
 }

@@ -66,7 +66,7 @@ fun EzerDialog(
                     LocalFlatGroup provides false,
                     LocalContentColor provides c.ink2,
                     LocalTextStyle provides EzerType.Body,
-                ) { content() }
+                ) { PathsLeave(onDismissRequest) { content() } }
             }
         },
         confirmButton = {
@@ -124,7 +124,7 @@ fun EzerNoticeDialog(
     EzerDialog(
         onDismissRequest = onDismiss,
         title = title?.let { { Text(it) } },
-        text = { MarkdownText(message, EzerType.Body.copy(color = EzerTheme.colors.ink2)) },
+        text = { MarkdownText(message, EzerType.Body.copy(color = EzerTheme.colors.ink2), tapPaths = true) },
         confirmButton = { TextButton(onDismiss) { Text(confirmText) } },
     )
 }

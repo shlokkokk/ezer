@@ -56,6 +56,7 @@ class SidebarDestinationsDeviceTest {
     @Test fun sidebarPagesStayBesideNavigationAndBackRestoresChatDraft() {
         compose.runOnUiThread { (context.applicationContext as EzerApp).chat.newConversation() }
         compose.onNodeWithTag("composer-field").performTextReplacement("Keep this foldable draft")
+        compose.onNodeWithTag("drawer-side-apps").performClick()
         open(S.design.drawerBrowser)
         compose.onNodeWithTag("browser-search").assertIsDisplayed()
         compose.runOnUiThread { compose.activity.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
@@ -68,6 +69,7 @@ class SidebarDestinationsDeviceTest {
         instrumentation.sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
         compose.onNodeWithTag("composer-field").assertTextEquals("Keep this foldable draft")
         compose.onNodeWithTag("permanent-navigation").assertIsDisplayed()
+        compose.onNodeWithTag("drawer-side-apps").performClick()
         open(S.design.drawerBrowser)
         open(S.design.chatNew)
         compose.onNodeWithTag("composer-field").assertIsDisplayed()

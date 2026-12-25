@@ -306,7 +306,7 @@ internal fun canTogglePlan(plan: TriggerDefinition, windows: List<TriggerWindow>
     if (!plan.enabled && plan.intervalMs == null && plan.calendarTime == null && plan.nextAtMs <= nowMs) false
     else plan.canToggle(windows)
 
-internal fun formatPlanTime(ms: Long, use24Hour: Boolean): String {
+fun formatPlanTime(ms: Long, use24Hour: Boolean): String {
     val zdt = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault())
     val date = PlanTimeFormat.formatFriendlyDate(zdt.toLocalDate(), java.time.LocalDate.now(zdt.zone), S.task.plansToday, S.task.plansTomorrow, uiLocale())
     return "$date ${ClockFormat.formatTime(zdt.toLocalTime(), use24Hour, uiLocale())}"

@@ -108,6 +108,9 @@ data class CallAudioReport(
         "provider_input_commits=${providerInputCommits ?: "unknown"}"
 }
 
+/** When the last call began. Reads the file only, so nobody has to start [CallRuntime] to know. */
+fun lastCallAt(context: Context): Long? = CallHistory.saved(context).maxOfOrNull { it.startedAtMs }
+
 internal class CallHistory(private val storage: Storage, internal val recordings: CallRecordings? = null) {
     constructor(context: Context) : this(EncryptedStorage(context), CallRecordings(context))
 
@@ -269,6 +272,7 @@ internal class CallHistory(private val storage: Storage, internal val recordings
     }
 
     companion object {
+        fun saved(context: Context): List<CallRecord> = EncryptedStorage(context).read()
         const val MAX_DRAFT_LENGTH = 600
         const val MAX_CALLS = 50
         // Preserve substantially longer calls; history now uses a bounded plain file (see PlainData).

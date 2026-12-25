@@ -90,6 +90,7 @@ import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.rememberGlassBlur
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.components.floatShadow
+import com.shlok.ezer.ui.components.tapPaths
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
@@ -709,7 +710,7 @@ fun VoiceSheetHost(
     ) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 18.dp).testTag("voice-sheet")) {
             Text(title, style = EzerType.Title, color = c.ink)
-            Text(body, Modifier.padding(top = 8.dp), style = SheetBody, color = c.ink2)
+            Text(tapPaths(body), Modifier.padding(top = 8.dp), style = SheetBody, color = c.ink2)
             Row(Modifier.fillMaxWidth().padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 EzerButton(S.design.okGotIt, { vh.sheet = null }, Modifier.weight(1f), kind = ButtonKind.Tonal, size = ButtonSize.Medium)
                 EzerButton(action, { vh.sheet = null; go() }, Modifier.weight(1f), size = ButtonSize.Medium)

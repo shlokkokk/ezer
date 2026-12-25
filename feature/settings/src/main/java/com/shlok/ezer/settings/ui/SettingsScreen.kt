@@ -157,13 +157,16 @@ fun SettingsScreen(
         }
     }
 
+    var opened by remember { mutableStateOf(false) }
     LaunchedEffect(openPage) {
         if (openPage != null) {
             focusHost.clear()
             openFocus?.let(focusHost::request)
-            trail = SettingsTrail.from(openPage)
+            // Asked for while the settings are open: back returns to the page it was asked on.
+            trail = if (opened) trail.open(openPage) else SettingsTrail.from(openPage)
             onPageOpened()
         }
+        opened = true
     }
 
     fun fix(f: Fix) = when (f) {
@@ -240,7 +243,7 @@ fun SettingsScreen(
         if (found == SettingsDestination.Proxy) editingProxy = true
     }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(SettingsFinder.asked) {
         val asked = SettingsFinder.take() ?: return@LaunchedEffect
         SettingsSearchIndex.available(searchAvailable, slots.search).find { it.id == asked }?.let(openSearchResult)
     }

@@ -107,8 +107,6 @@ drawer_phone_not_ready:
   text: "Phone control isn’t ready"
 all_ready:
   text: "All set"
-drawer_all_features:
-  text: "All features"
 drawer_dock_open:
   text: "Expanded"
 drawer_dock_closed:
@@ -117,8 +115,53 @@ drawer_dock_move_earlier:
   text: "Move earlier"
 drawer_dock_move_later:
   text: "Move later"
-drawer_dock_to_first_row:
-  text: "Keep in the first row"
+board_hint:
+  text: "Hold one and drag it to where you want it."
+board_favourites:
+  text: "Above your chats"
+board_others:
+  text: "More"
+board_arrange:
+  text: "Arrange"
+board_to_favourites:
+  text: "Put above your chats"
+drawer_side_chats:
+  text: "Chats"
+drawer_side_apps:
+  text: "Apps"
+tile_connect:
+  text: "Use {assistant} from them"
+tile_channels:
+  text: "Write from other apps"
+tile_saved:
+  text: "One tap to start"
+tile_plans:
+  text: "At the time you set"
+tile_files:
+  text: "From all your chats"
+tile_browser:
+  text: "Stays signed in"
+tile_mini:
+  text: "Small, made for you"
+tile_calls:
+  text: "{assistant} talks for you"
+tile_teach:
+  text: "Show it once"
+tile_project:
+  text: "Chats that share files"
+tile_plans_next:
+  text: "Next: {time}"
+  args: { time: text }
+now_plan:
+  text: "{time}: {name}"
+  args: { time: text, name: text }
+now_calls:
+  text: "Answering your calls"
+tile_calls_on:
+  text: "Answering for you"
+tile_calls_last:
+  text: "Last one: {time}"
+  args: { time: text }
 dock_connect:
   text: "Other AIs"
 dock_channels:

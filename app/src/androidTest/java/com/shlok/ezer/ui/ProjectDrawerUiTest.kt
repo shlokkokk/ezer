@@ -12,9 +12,9 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -121,10 +121,8 @@ class ProjectDrawerUiTest {
         show(vm, drawerOpen = true)
 
         compose.onNodeWithTag("drawer-projects-new").assertDoesNotExist()
-        if (compose.onAllNodesWithTag("drawer-new-project").fetchSemanticsNodes().isEmpty()) {
-            compose.onNodeWithTag("drawer-all-features").performClick()
-        }
-        compose.onNodeWithTag("drawer-new-project").performClick()
+        compose.onNodeWithTag("drawer-side-apps").performClick()
+        compose.onNodeWithTag("drawer-new-project").performScrollTo().performClick()
         compose.onNodeWithText("Chats in a project share files", substring = true).assertIsDisplayed()
         compose.onNodeWithTag("project-name-field").performTextReplacement("Ezer R&D")
         compose.onNodeWithTag("confirm-create-project").performClick()
