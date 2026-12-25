@@ -81,7 +81,6 @@ fun CapsuleScreen(
     cardScale: CapsuleCardScale = CapsuleCardScale.DEFAULT,
     onCardScale: (CapsuleCardScale) -> Unit = {},
     onOpenEntries: () -> Unit = {},
-    assistantRole: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
     val flags = remember { CapsulePrefs.get(context) }
@@ -156,8 +155,6 @@ fun CapsuleScreen(
                 }
             }
         }
-        GroupLabel(S.capsule.assistantGroup)
-        assistantRole()
         if (mode != CapsuleMode.Off) FooterNote(CapsuleSettingsCopy.BACKGROUND)
     }
 }

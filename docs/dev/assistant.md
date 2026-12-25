@@ -35,7 +35,7 @@ Once chosen as the assistant, the system's "Default voice recognition" becomes E
 
 ## Settings
 
-At the bottom of the floating capsule settings page is a "Set as default digital assistant" group. It shows whether Ezer currently is the assistant (`RoleManager.isRoleHeld(ROLE_ASSISTANT)`, rechecked when returning to the page). Tapping it opens the system "Assist and voice input" page, or "Default apps" if that does not exist, or the settings home otherwise. Regular apps cannot request this role themselves; when the built-in helper (shell) is connected and the role is not yet set, an extra row "Set up with the built-in helper" runs `cmd role add-role-holder android.app.role.ASSISTANT <package>`, with the same effect as the user choosing it in system settings.
+At the top of Settings › Voice and calls is a "Set as default digital assistant" group. It shows whether Ezer currently is the assistant (`RoleManager.isRoleHeld(ROLE_ASSISTANT)`, rechecked when returning to the page). Tapping it opens the system "Assist and voice input" page, or "Default apps" if that does not exist, or the settings home otherwise. Regular apps cannot request this role themselves; when the built-in helper (shell) is connected and the role is not yet set, an extra row "Set up with the built-in helper" runs `cmd role add-role-holder android.app.role.ASSISTANT <package>`, with the same effect as the user choosing it in system settings.
 
 ## The wake-up phrase
 

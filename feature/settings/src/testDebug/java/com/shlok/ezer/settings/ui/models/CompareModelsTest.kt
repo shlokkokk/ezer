@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
@@ -26,10 +27,12 @@ import com.shlok.ezer.ui.gallery.GalleryFrame
 import com.shlok.ezer.ui.gallery.GalleryLook
 import com.shlok.ezer.ui.gallery.checkForEveryone
 import com.shlok.ezer.ui.theme.EzerTheme
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
@@ -73,7 +76,7 @@ class CompareModelsTest {
     @Test fun everyoneCanReadIt() = compose.checkForEveryone(
         mapOf(
             "results" to { CompareModelsContent(models, ModelScores.State(scores), {}, {}, {}) },
-            "running" to { CompareModelsContent(models, ModelScores.State(scores, running = "a", step = 3, waiting = listOf("b")), {}, {}, {}) },
+            "running" to { CompareModelsContent(models, ModelScores.State(scores, running = mapOf("a" to 3), waiting = listOf("b"), round = listOf("a", "b", "c")), {}, {}, {}) },
             "none" to { CompareModelsContent(emptyList(), ModelScores.State(), {}, {}, {}) },
         ),
         *models.flatMap { listOf(it.name, it.provider) }.toTypedArray(),
@@ -85,8 +88,8 @@ class CompareModelsTest {
     }
 
     private val prefs get() = RuntimeEnvironment.getApplication().getSharedPreferences("scores-test", Context.MODE_PRIVATE)
-    private fun scores(model: (String) -> ChatModel?) = ModelScores(prefs, CoroutineScope(Dispatchers.Default), model)
-    private suspend fun ModelScores.ended() = withTimeout(20_000) { state.first { it.running == null && it.waiting.isEmpty() } }
+    private fun scores(account: (String) -> String = { "" }, model: (String) -> ChatModel?) = ModelScores(prefs, CoroutineScope(Dispatchers.Default), account, model)
+    private suspend fun ModelScores.ended() = withTimeout(20_000) { state.first { !it.busy } }
 
     @Test fun oneThatCannotBeReachedKeepsItsScoreAndTheNextIsStillTested() = runBlocking {
         val talks = Fake { ModelReply(listOf(Part.Text("hello")), StopReason.EndTurn, null) }
@@ -103,11 +106,46 @@ class CompareModelsTest {
         assertEquals(8, end.scores.getValue("b").of)
     }
 
+    @Test fun accountsWorkSideBySideAndModelsOfOneAccountTakeTurns() = runBlocking {
+        prefs.edit().clear().commit()
+        val go = CompletableDeferred<Unit>()
+        val s = scores(account = { it.take(1) }) { Fake { go.await(); ModelReply(listOf(Part.Text("hello")), StopReason.EndTurn, null) } }
+        s.start(listOf("a1", "a2", "b1", "c1", "b2"))
+        val busy = withTimeout(20_000) { s.state.first { it.running.size == 3 } }
+        assertEquals(setOf("a1", "b1", "c1"), busy.running.keys)
+        assertEquals(listOf("a2", "b2"), busy.waiting)
+        assertEquals(0, busy.through)
+        val parts = mutableListOf<Float>()
+        val watch = launch(Dispatchers.Default) { s.state.collect { if (it.busy) synchronized(parts) { parts += it.part } } }
+        go.complete(Unit)
+        assertEquals(setOf("a1", "a2", "b1", "b2", "c1"), s.ended().scores.keys)
+        watch.cancel()
+        assertEquals("it never goes back", synchronized(parts) { parts.sorted() }, synchronized(parts) { parts.toList() })
+        assertEquals("both that end at the same moment are saved", s.state.value.scores, scores { null }.state.value.scores)
+    }
+
+    @Test fun whileItRunsThePageSaysHowFarItIs() {
+        val stopped = mutableListOf<Unit>()
+        compose.setContent {
+            GalleryFrame(GalleryLook()) {
+                Box(Modifier.testTag("page").size(360.dp, 800.dp).background(EzerTheme.colors.bg)) {
+                    CompareModelsContent(models, ModelScores.State(scores - "b", running = mapOf("b" to 1), waiting = listOf("c"), round = listOf("a", "b", "c")), {}, { stopped += Unit }, {})
+                }
+            }
+        }
+        compose.onNodeWithText("1 of 3 models done").assertExists()
+        compose.onNodeWithText("Exercise 2 of 8: pressing the right thing").assertExists()
+        compose.onNodeWithTag("compare-start").assertDoesNotExist()
+        compose.onNodeWithTag("page").captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "compare-models-running.png"))
+        compose.onNodeWithTag("compare-stop").performClick()
+        assertEquals(1, stopped.size)
+    }
+
     @Test fun stoppingLeavesNoHalfScore() = runBlocking {
         prefs.edit().clear().commit()
         val s = scores { Fake { awaitCancellation() } }
         s.start(listOf("a", "b"))
-        withTimeout(20_000) { s.state.first { it.running == "a" } }
+        withTimeout(20_000) { s.state.first { "a" in it.running } }
         s.stop()
         assertNull(s.ended().scores["a"])
     }
