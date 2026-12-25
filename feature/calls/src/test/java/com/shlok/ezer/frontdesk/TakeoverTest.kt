@@ -47,6 +47,12 @@ class TakeoverTest {
         assertFalse(h.held("c"))
     }
 
+    @Test fun theWaitStaysBelowWhatTheClientWasFoundToTake() {
+        assertEquals(3_750L, Takeover.waitMs(3_750))
+        assertEquals(20_000L, Takeover.waitMs(20_000))
+        assertEquals("A user who pressed stop does not make it impossible", 3_000L, Takeover.waitMs(300))
+    }
+
     @Test fun theUserWhoWritesOnThePhoneMeanwhileWins() = runBlocking {
         val h = handovers()
         var writing = true
