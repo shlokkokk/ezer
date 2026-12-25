@@ -17,6 +17,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.Process
 import android.util.Log
+import com.shlok.ezer.core.device.shell.AccessibilityList
 import com.shlok.ezer.core.device.shell.HelperHandoff
 import com.shlok.ezer.core.device.shell.HelperRestorePolicy
 import com.shlok.ezer.core.device.shell.PermissionCommands
@@ -231,7 +232,11 @@ object HelperProcess {
         
         private fun restoreAccessibility() {
             val me = PermissionCommands.accessibilityService(packageName)
-            val current = service.runCommand(PermissionCommands.READ_ACCESSIBILITY).getString("output")
+            val current = AccessibilityList.read(service.runCommand(PermissionCommands.checked(PermissionCommands.READ_ACCESSIBILITY)).getString("output").orEmpty())
+            if (current == null) {
+                EzerLog.w(TAG, "restore accessibility: the list could not be read, nothing written")
+                return
+            }
             for (cmd in RestoreCommands.accessibility(current, me)) {
                 val r = service.runCommand(cmd)
                 if (r.getInt("exitCode", -1) != 0) {
