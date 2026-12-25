@@ -117,7 +117,7 @@ class FakeAdbd(
                     val dest = m.data.toString(Charsets.UTF_8)
                     check(dest.endsWith("\u0000"))
                     val cmd = dest.removeSuffix("\u0000").removePrefix("exec:")
-                    if (!dest.startsWith("exec:") || cmd !in setOf("cat", "big") && !cmd.startsWith("echo ")) {
+                    if (!dest.startsWith("exec:") || cmd !in setOf("cat", "big", "endless") && !cmd.startsWith("echo ")) {
                         send(AdbMessage(AdbMessage.CLSE, 0, m.arg0)); continue
                     }
                     val st = Stream(nextId++, m.arg0, cmd)
@@ -125,11 +125,16 @@ class FakeAdbd(
                     send(AdbMessage(AdbMessage.OKAY, st.local, st.remote))
                     when {
                         cmd.startsWith("echo ") -> { st.pending += (cmd.removePrefix("echo ") + "\n").toByteArray(); st.closeWhenDrained = true }
+                        cmd == "endless" -> st.pending += "still busy\n".toByteArray()
                         cmd == "big" -> { repeat(3) { i -> st.pending += ByteArray(maxData) { (i + 1).toByte() } }; st.closeWhenDrained = true }
                     }
                     pump(st)
                 }
-                AdbMessage.OKAY -> streams[m.arg1]?.let { it.awaitingAck = false; pump(it) }
+                AdbMessage.OKAY -> streams[m.arg1]?.let {
+                    it.awaitingAck = false
+                    if (it.service == "endless") { Thread.sleep(5); it.pending += "more\n".toByteArray() }
+                    pump(it)
+                }
                 AdbMessage.WRTE -> streams[m.arg1]?.let { st ->
                     send(AdbMessage(AdbMessage.OKAY, st.local, st.remote))
                     if (st.service == "cat") { st.pending += m.data; pump(st) }
@@ -320,6 +325,20 @@ class AdbConnectionTest {
                     assertEquals(name, "hi\n", it.exec("echo hi").readText())
                 }
                 assertEquals(name, d.port, saved)
+            }
+        }
+    }
+
+    @Test(timeout = 20_000)
+    fun aCommandThatNeverEndsIsGivenUp() {
+        FakeAdbd(listOf(TestTls.client)).use { d ->
+            AdbConnection.open("127.0.0.1", d.port, tls).use { c ->
+                // One is silent, one writes without end.
+                listOf("cat", "endless").forEach { command ->
+                    val e = assertThrows(IOException::class.java) { c.exec(command).readText(limitMs = 300) }
+                    assertEquals("the command did not end in time", e.message)
+                }
+                assertEquals("still usable\n", c.exec("echo still usable").readText())
             }
         }
     }
