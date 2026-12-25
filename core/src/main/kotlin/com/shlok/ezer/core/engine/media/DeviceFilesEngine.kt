@@ -1,9 +1,12 @@
 package com.shlok.ezer.core.engine.media
 
+import com.shlok.ezer.core.cap.devicefiles.DEVICE_FILES
+import com.shlok.ezer.core.cap.devicefiles.DeviceFilesPort
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.capability.CapabilityKey
 import com.shlok.ezer.core.capability.CapabilityStatus
 import com.shlok.ezer.core.capability.PromptEnv
+import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.ArgError
 import com.shlok.ezer.core.tool.Args
@@ -17,52 +20,40 @@ import com.shlok.ezer.core.tool.int
 import com.shlok.ezer.core.tool.ok
 import com.shlok.ezer.core.tool.str
 import com.shlok.ezer.core.tool.strArray
-import com.shlok.ezer.core.workspace.DeviceFileImport
-import com.shlok.ezer.core.workspace.DeviceFilePage
+import com.shlok.ezer.core.workspace.DEVICE_DOWNLOAD_ROOT
 import com.shlok.ezer.core.workspace.DeviceFileSearchQuery
-import com.shlok.ezer.core.workspace.DeviceFileSearchResult
+import com.shlok.ezer.core.workspace.SandboxError
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 import java.io.IOException
 
-const val DEVICE_FILES = "device_files"
-
-interface DeviceFilesPort {
-    val available: Boolean get() = true
-    suspend fun list(path: String?, cursor: String?, limit: Int): DeviceFilePage
-    suspend fun importFile(path: String, workspace: String): DeviceFileImport
-    suspend fun search(query: DeviceFileSearchQuery): DeviceFileSearchResult
-    suspend fun updateDirectoryDescription(path: String, description: String): String {
-        throw DeviceFilePortException("unsupported", "Directory descriptions are not supported.")
-    }
-}
-
-class DeviceFilePortException(val code: String, message: String) : Exception(message)
-
 internal class DeviceFilesState(
     val port: DeviceFilesPort,
-    val workspace: String,
+    val workspace: () -> String,
 )
 
 internal class DeviceFilesCapability(
     private val port: DeviceFilesPort,
-    private val workspace: String,
+    private val workspace: () -> String,
 ) : Capability {
+    constructor(port: DeviceFilesPort, workspace: String) : this(port, { workspace })
+
     override val id: String = DEVICE_FILES
     override val dynamicAvailability: Boolean = true
 
-    override fun status(): CapabilityStatus =
-        if (port.available) CapabilityStatus.Available
-        else CapabilityStatus.Unavailable("device_access_denied")
+    // Repair point 17: status is always Available and tools() is always the full list; only available(ctx) hides them.
+    override fun status(): CapabilityStatus = CapabilityStatus.Available
 
-    override fun tools(): List<AgentTool> =
-        if (port.available) DeviceFilesGroup.tools else emptyList()
+    override fun tools(): List<AgentTool> = DeviceFilesGroup.tools
 
-    override fun sections(env: PromptEnv): List<String> = emptyList()
+    override fun sections(env: PromptEnv): List<String> =
+        MediaShared.capabilitySections(id, tools().mapTo(mutableSetOf()) { it.name }, env)
 
     override fun onTaskStart(ctx: ToolContext) {
         ctx[KEY] = DeviceFilesState(port, workspace)
@@ -75,59 +66,72 @@ internal class DeviceFilesCapability(
 
 private val listDeviceFilesDef = ToolDef(
     name = "list_device_files",
-    description = "List granted device folders or files inside a granted folder.",
-    props = mapOf(
-        "path" to str("Optional granted folder path (omit to list roots)."),
-        "cursor" to str("Optional pagination cursor."),
-        "limit" to int("Page size (1-100, default 100).", min = 1, max = 100),
+    description = Prompts.tool("list_device_files"),
+    props = linkedMapOf(
+        "path" to str("Directory identifier from a previous listing; omit to list accessible roots."),
+        "cursor" to str("Cursor returned by the preceding listing."),
+        "limit" to int("Maximum entries, 1-100 (default 100).", min = 1, max = 100),
     ),
 )
 
 private val searchDeviceFilesDef = ToolDef(
     name = "search_device_files",
-    description = "Search files inside granted device folders.",
-    props = mapOf(
-        "path" to str("Single granted folder path to search."),
-        "paths" to strArray("Up to 64 granted folder paths to search.", max = 64),
-        "name" to str("Substring match on filename (max 255 chars)."),
-        "extension" to str("Optional file extension filter."),
-        "modified_after" to str("Epoch ms as string."),
-        "modified_before" to str("Epoch ms as string."),
-        "max_depth" to int("Search depth (0-10, default 3).", min = 0, max = 10),
-        "max_entries" to int("Max entries to visit (1-5000, default 1000).", min = 1, max = 5000),
-        "timeout_ms" to int("Timeout in ms (1-5000, default 2000).", min = 1, max = 5000),
+    description = Prompts.tool("search_device_files"),
+    props = linkedMapOf(
+        "path" to str("One listed directory. Omit both path and paths to search all local folders."),
+        "paths" to strArray("Multiple listed directories, instead of path.", max = 64),
+        "name" to str("Case-insensitive filename substring."),
+        "extension" to str("File extension, with or without a leading dot."),
+        "modified_after" to str("Inclusive Unix timestamp in milliseconds."),
+        "modified_before" to str("Inclusive Unix timestamp in milliseconds."),
+        "max_depth" to int("Maximum directory depth, 0-10 (default 3).", min = 0, max = 10),
+        "max_entries" to int("Maximum visited entries, 1-5000 (default 1000).", min = 1, max = 5000),
+        "timeout_ms" to int("Time budget in milliseconds, 1-5000 (default 2000).", min = 1, max = 5000),
     ),
 )
 
 private val copyDeviceFileDef = ToolDef(
     name = "copy_device_file",
-    description = "Copy a regular file from a granted device folder into /workspace/.",
-    props = mapOf("path" to str("Granted device file path.")),
+    description = Prompts.tool("copy_device_file"),
+    props = linkedMapOf(
+        "path" to str("File path returned by a device folder listing or search."),
+    ),
     required = listOf("path"),
 )
 
 private val updateDirDescDef = ToolDef(
     name = "update_device_directory_description",
-    description = "Update or clear the description of a granted device folder.",
-    props = mapOf(
-        "path" to str("Granted device folder path."),
-        "description" to str("New description (0-500 chars; empty string clears it)."),
+    description = Prompts.tool("update_device_directory_description"),
+    props = linkedMapOf(
+        "path" to str("Existing directory identifier."),
+        "description" to str("Short directory description."),
     ),
     required = listOf("path", "description"),
 )
 
-private fun parseEpochMsString(args: Args, field: String): Long? {
-    val el = args.o[field] ?: return null
-    if (el is JsonNull) return null
-    val p = el as? JsonPrimitive ?: throw ArgError(field, "must be a string of milliseconds")
-    if (!p.isString) throw ArgError(field, "must be a string of milliseconds")
-    val trimmed = p.content.trim()
-    if (trimmed.isEmpty()) throw ArgError(field, "must not be blank")
-    return trimmed.toLongOrNull() ?: throw ArgError(field, "must be a valid integer timestamp string")
+private fun isNonDownloadGrantedFolder(path: String?): Boolean {
+    val p = path?.trim()?.trimEnd('/').orEmpty()
+    if (p.isEmpty() || !p.startsWith("/folders/")) return false
+    return p != DEVICE_DOWNLOAD_ROOT && !p.startsWith("$DEVICE_DOWNLOAD_ROOT/")
 }
 
+private fun parseTimestampMs(args: Args, field: String): Long? {
+    val el = args.o[field] ?: return null
+    if (el is JsonNull) return null
+    val p = el as? JsonPrimitive ?: throw SandboxInvalid("must be a string of milliseconds")
+    if (!p.isString) throw SandboxInvalid("must be a string of milliseconds")
+    val trimmed = p.content.trim()
+    if (trimmed.isEmpty() || trimmed.length > 19 || !trimmed.all { it in '0'..'9' }) {
+        throw SandboxInvalid("$field must be a non-negative integer timestamp string (up to 19 digits)")
+    }
+    return trimmed.toLongOrNull() ?: throw SandboxInvalid("$field is out of range")
+}
+
+private class SandboxInvalid(message: String) : Exception(message)
+
 private fun mapDeviceFileError(e: Exception): ToolExecution = when (e) {
-    is DeviceFilePortException -> fail(e.code, e.message ?: "Device file error.", true)
+    is SandboxError -> fail(e.code, e.message ?: e.code, e.recoverable)
+    is SandboxInvalid -> fail("invalid", e.message ?: "invalid arguments", true)
     is SecurityException -> fail("device_access_denied", e.message ?: "Permission denied for device folder.", false)
     is IOException -> fail("device_file_io", e.message ?: "Device file I/O failed.", true)
     else -> fail("device_file_io", e.message ?: "Device file operation failed.", true)
@@ -139,6 +143,10 @@ internal object ListDeviceFilesTool : AgentTool {
     override val capability = DEVICE_FILES
     override val offScreen = true
     override val risk = Risk.Read
+    override val label: String = "Browse device files"
+
+    override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? =
+        (o["path"] as? JsonPrimitive)?.contentOrNull
 
     override fun available(ctx: ToolContext): Boolean =
         ctx[DeviceFilesCapability.KEY]?.port?.available == true
@@ -146,37 +154,41 @@ internal object ListDeviceFilesTool : AgentTool {
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val state = ctx[DeviceFilesCapability.KEY] ?: return fail("device_access_denied", "Device files unavailable.", false)
         if (!state.port.available) return fail("device_access_denied", "Device file access is unavailable.", false)
-        val path = a.str("path", min = 1, max = 500)
+        val path = a.str("path", min = 1, max = 4096)
         val cursor = a.str("cursor", min = 1, max = 500)
         val limit = a.int("limit", 1, 100) ?: 100
         return try {
             val page = state.port.list(path, cursor, limit)
-            ok {
-                put(
-                    "entries",
-                    buildJsonArray {
-                        for (e in page.entries) {
-                            add(
-                                buildJsonObject {
-                                    // Never expose internal `e.identity` to the model.
-                                    put("name", e.name)
-                                    put("path", e.path)
-                                    put("isDirectory", e.isDirectory)
-                                    if (e.size != null) put("size", e.size)
-                                    put("writable", e.writable)
-                                    if (e.displayLocation != null) put("displayLocation", e.displayLocation)
-                                    if (e.description != null) {
-                                        put("description", e.description)
-                                        put("recursive", e.recursive)
-                                    }
-                                },
-                            )
-                        }
-                    },
-                )
-                put("truncated", page.truncated)
-                if (page.nextCursor != null) put("nextCursor", page.nextCursor)
-            }
+            val openReadFile = isNonDownloadGrantedFolder(path) || page.entries.any { isNonDownloadGrantedFolder(it.path) }
+            ToolExecution(
+                content = ok {
+                    put(
+                        "entries",
+                        buildJsonArray {
+                            for (e in page.entries) {
+                                add(
+                                    buildJsonObject {
+                                        put("name", e.name)
+                                        put("path", e.path)
+                                        put("isDirectory", e.isDirectory)
+                                        if (e.size != null) put("size", e.size)
+                                        put("writable", e.writable)
+                                        if (e.displayLocation != null) put("displayLocation", e.displayLocation)
+                                        if (e.description != null) {
+                                            put("description", e.description)
+                                            put("readable", true)
+                                            put("recursive", e.recursive)
+                                        }
+                                    },
+                                )
+                            }
+                        },
+                    )
+                    put("truncated", page.truncated)
+                    if (page.nextCursor != null) put("nextCursor", page.nextCursor)
+                }.content,
+                followUpTools = if (openReadFile) listOf(Verb.ReadFile) else emptyList(),
+            )
         } catch (c: CancellationException) {
             throw c
         } catch (e: Exception) {
@@ -191,6 +203,10 @@ internal object SearchDeviceFilesTool : AgentTool {
     override val capability = DEVICE_FILES
     override val offScreen = true
     override val risk = Risk.Read
+    override val label: String = "Search device files"
+
+    override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? =
+        (o["path"] as? JsonPrimitive)?.contentOrNull
 
     override fun available(ctx: ToolContext): Boolean =
         ctx[DeviceFilesCapability.KEY]?.port?.available == true
@@ -198,23 +214,23 @@ internal object SearchDeviceFilesTool : AgentTool {
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val state = ctx[DeviceFilesCapability.KEY] ?: return fail("device_access_denied", "Device files unavailable.", false)
         if (!state.port.available) return fail("device_access_denied", "Device file access is unavailable.", false)
-        val path = a.str("path", min = 1, max = 500)
-        val paths = MediaShared.optionalStringList(a.o, "paths", maxItems = 64, itemMax = 500).orEmpty()
-        if (path != null && paths.isNotEmpty()) {
-            return fail("invalid", "Provide either 'path' or 'paths', not both.", true)
-        }
-        val name = a.str("name", min = 1, max = 255)
-        val extension = a.str("extension", min = 1, max = 32)
-        val after = parseEpochMsString(a, "modified_after")
-        val before = parseEpochMsString(a, "modified_before")
-        if (after != null && before != null && after > before) {
-            return fail("invalid", "modified_after must be less than or equal to modified_before.", true)
-        }
-        val maxDepth = a.int("max_depth", 0, 10) ?: 3
-        val maxEntries = a.int("max_entries", 1, 5000) ?: 1000
-        val timeoutMs = a.int("timeout_ms", 1, 5000) ?: 2000
-
         return try {
+            val path = a.str("path", min = 1, max = 4096)
+            val paths = MediaShared.optionalStringList(a.o, "paths", maxItems = 64, itemMax = 4096).orEmpty()
+            if (path != null && paths.isNotEmpty()) {
+                return fail("invalid", "Provide either 'path' or 'paths', not both.", true)
+            }
+            val name = a.str("name", min = 1, max = 255)
+            val extension = a.str("extension", min = 1, max = 255)
+            val after = parseTimestampMs(a, "modified_after")
+            val before = parseTimestampMs(a, "modified_before")
+            if (after != null && before != null && after > before) {
+                return fail("invalid", "modified_after must be less than or equal to modified_before.", true)
+            }
+            val maxDepth = a.int("max_depth", 0, 10) ?: 3
+            val maxEntries = a.int("max_entries", 1, 5000) ?: 1000
+            val timeoutMs = a.int("timeout_ms", 1, 5000) ?: 2000
+
             val res = state.port.search(
                 DeviceFileSearchQuery(
                     path = path,
@@ -228,33 +244,38 @@ internal object SearchDeviceFilesTool : AgentTool {
                     paths = paths,
                 ),
             )
-            // Report ok=true if at least one folder succeeded or results were found (spec K.9 fix).
             val anySucceeded = res.searched.isNotEmpty() || res.entries.isNotEmpty() || res.failed.isEmpty()
-            ok {
-                put("ok", anySucceeded)
-                put("visited", res.visited)
-                put("truncated", res.truncated)
-                put("searched", buildJsonArray { res.searched.forEach { add(JsonPrimitive(it)) } })
-                put("skipped", buildJsonObject { res.skipped.forEach { (k, v) -> put(k, v) } })
-                put("failed", buildJsonObject { res.failed.forEach { (k, v) -> put(k, v) } })
-                if (res.reason != null) put("reason", res.reason)
-                put(
-                    "entries",
-                    buildJsonArray {
-                        for (e in res.entries) {
-                            add(
-                                buildJsonObject {
-                                    // Never expose internal `e.identity`.
-                                    put("name", e.name)
-                                    put("path", e.path)
-                                    put("isDirectory", e.isDirectory)
-                                    put("writable", e.writable)
-                                },
-                            )
-                        }
-                    },
-                )
-            }
+            val openReadFile = isNonDownloadGrantedFolder(path) ||
+                paths.any(::isNonDownloadGrantedFolder) ||
+                res.searched.any(::isNonDownloadGrantedFolder) ||
+                res.entries.any { isNonDownloadGrantedFolder(it.path) }
+            ToolExecution(
+                content = ok {
+                    put("ok", anySucceeded)
+                    put("visited", res.visited)
+                    put("truncated", res.truncated)
+                    put("searched", buildJsonArray { res.searched.forEach { add(JsonPrimitive(it)) } })
+                    put("skipped", buildJsonObject { res.skipped.forEach { (k, v) -> put(k, v) } })
+                    put("failed", buildJsonObject { res.failed.forEach { (k, v) -> put(k, v) } })
+                    if (res.reason != null) put("reason", res.reason)
+                    put(
+                        "entries",
+                        buildJsonArray {
+                            for (e in res.entries) {
+                                add(
+                                    buildJsonObject {
+                                        put("name", e.name)
+                                        put("path", e.path)
+                                        put("isDirectory", e.isDirectory)
+                                        put("writable", e.writable)
+                                    },
+                                )
+                            }
+                        },
+                    )
+                }.content,
+                followUpTools = if (openReadFile) listOf(Verb.ReadFile) else emptyList(),
+            )
         } catch (c: CancellationException) {
             throw c
         } catch (e: Exception) {
@@ -269,6 +290,12 @@ internal object CopyDeviceFileTool : AgentTool {
     override val capability = DEVICE_FILES
     override val offScreen = true
     override val risk = Risk.Write
+    override val logged: Boolean = true
+    override val wideTarget: Boolean = true
+    override val label: String = "Copy device file"
+
+    override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? =
+        (o["path"] as? JsonPrimitive)?.contentOrNull
 
     override fun available(ctx: ToolContext): Boolean =
         ctx[DeviceFilesCapability.KEY]?.port?.available == true
@@ -276,13 +303,17 @@ internal object CopyDeviceFileTool : AgentTool {
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val state = ctx[DeviceFilesCapability.KEY] ?: return fail("device_access_denied", "Device files unavailable.", false)
         if (!state.port.available) return fail("device_access_denied", "Device file access is unavailable.", false)
-        val path = a.str("path", min = 1, max = 500)!!
+        val path = a.str("path", min = 1, max = 4096)!!
         return try {
-            val imported = state.port.importFile(path, state.workspace)
-            ok {
-                put("path", imported.path)
-                put("bytesCopied", imported.size)
-            }
+            // Repair point 15: query workspace dynamically at copy time.
+            val imported = state.port.importFile(path, state.workspace())
+            ToolExecution(
+                content = ok {
+                    put("path", imported.path)
+                    put("bytesCopied", imported.size)
+                }.content,
+                followUpTools = listOf(Verb.ReadFile),
+            )
         } catch (c: CancellationException) {
             throw c
         } catch (e: Exception) {
@@ -297,6 +328,10 @@ internal object UpdateDeviceDirectoryDescriptionTool : AgentTool {
     override val capability = DEVICE_FILES
     override val offScreen = true
     override val risk = Risk.Write
+    override val logged: Boolean = false
+
+    override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? =
+        (o["path"] as? JsonPrimitive)?.contentOrNull
 
     override fun available(ctx: ToolContext): Boolean =
         ctx[DeviceFilesCapability.KEY]?.port?.available == true
@@ -304,7 +339,7 @@ internal object UpdateDeviceDirectoryDescriptionTool : AgentTool {
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val state = ctx[DeviceFilesCapability.KEY] ?: return fail("device_access_denied", "Device files unavailable.", false)
         if (!state.port.available) return fail("device_access_denied", "Device file access is unavailable.", false)
-        val path = a.str("path", min = 1, max = 500)!!
+        val path = a.str("path", min = 1, max = 4096)!!
         val el = a.o["description"] as? JsonPrimitive ?: throw ArgError("description", "required")
         if (!el.isString) throw ArgError("description", "must be a string")
         val desc = el.content

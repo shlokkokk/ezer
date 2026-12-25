@@ -1,12 +1,22 @@
 package com.shlok.ezer.core.engine.media
 
+import com.shlok.ezer.core.cap.transcribe.TRANSCRIBE
+import com.shlok.ezer.core.cap.transcribe.TranscribeError
+import com.shlok.ezer.core.cap.transcribe.TranscribePort
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.capability.CapabilityKey
 import com.shlok.ezer.core.capability.CapabilityStatus
 import com.shlok.ezer.core.capability.PromptEnv
+import com.shlok.ezer.core.model.BackupStopped
 import com.shlok.ezer.core.model.ModelError
+import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.screen.observation.ObsKind
+import com.shlok.ezer.core.screen.observation.Observation
+import com.shlok.ezer.core.screen.observation.Place
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.tool.Concurrency
+import com.shlok.ezer.core.tool.Entry
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.tool.ToolDef
@@ -16,27 +26,17 @@ import com.shlok.ezer.core.tool.fail
 import com.shlok.ezer.core.tool.ok
 import com.shlok.ezer.core.tool.str
 import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 
-const val TRANSCRIBE = "transcribe"
-
-class Transcript(val text: String, val language: String? = null)
-
-sealed class TranscribeError(message: String) : Exception(message) {
-    class Unsupported(message: String) : TranscribeError(message)
-    class TooLarge(val bytes: Long) : TranscribeError("audio is too large")
-    class BadAudio(message: String) : TranscribeError(message)
-}
-
-interface TranscribePort {
-    suspend fun transcribe(path: String, language: String?): Transcript
-}
-
 internal class TranscribeState(
-    val fixedPort: TranscribePort?,
-    val portProvider: (() -> TranscribePort?)?,
+    private val fixedPort: TranscribePort?,
+    private val portProvider: (() -> TranscribePort?)?,
 ) {
-    fun currentPort(): TranscribePort? = portProvider?.invoke() ?: fixedPort
+    // Repair point 16: if portProvider is present, it alone decides (no fallback to fixedPort).
+    fun currentPort(): TranscribePort? = if (portProvider != null) portProvider.invoke() else fixedPort
 }
 
 internal class TranscribeCapability(
@@ -44,18 +44,19 @@ internal class TranscribeCapability(
     private val portProvider: (() -> TranscribePort?)? = null,
 ) : Capability {
     override val id: String = TRANSCRIBE
+    override val folds: Boolean = true
     override val dynamicAvailability: Boolean = portProvider != null
 
-    private fun currentPort(): TranscribePort? = portProvider?.invoke() ?: fixedPort
+    private fun currentPort(): TranscribePort? = if (portProvider != null) portProvider.invoke() else fixedPort
 
     override fun status(): CapabilityStatus =
         if (currentPort() != null) CapabilityStatus.Available
         else CapabilityStatus.Unavailable("transcribe_unavailable")
 
-    override fun tools(): List<AgentTool> =
-        if (currentPort() != null) TranscribeGroup.tools else emptyList()
+    override fun tools(): List<AgentTool> = TranscribeGroup.tools
 
-    override fun sections(env: PromptEnv): List<String> = emptyList()
+    override fun sections(env: PromptEnv): List<String> =
+        MediaShared.capabilitySections(id, tools().mapTo(mutableSetOf()) { it.name }, env)
 
     override fun onTaskStart(ctx: ToolContext) {
         ctx[KEY] = TranscribeState(fixedPort, portProvider)
@@ -68,10 +69,10 @@ internal class TranscribeCapability(
 
 private val transcribeDef = ToolDef(
     name = "audio_transcribe",
-    description = "Transcribe an audio file under /workspace/ into text using the configured speech model.",
-    props = mapOf(
-        "path" to str("Audio file path under /workspace/ (max 500 chars)."),
-        "language" to str("Optional language code hint (max 20 chars)."),
+    description = Prompts.tool("audio_transcribe"),
+    props = linkedMapOf(
+        "path" to str("Workspace audio path, e.g. /workspace/inbox/voice.m4a or /workspace/out/audio/line.wav."),
+        "language" to str("Optional language hint, e.g. zh or en."),
     ),
     required = listOf("path"),
 )
@@ -82,24 +83,47 @@ internal object AudioTranscribeTool : AgentTool {
     override val capability = TRANSCRIBE
     override val offScreen = true
     override val risk = Risk.Read
+    override val entry: Entry = Entry.Opens
+    override val concurrency: Concurrency = Concurrency.ParallelSafe
+    override val label: String = "Transcribe audio"
+
+    override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? =
+        (o["path"] as? JsonPrimitive)?.contentOrNull
 
     override fun available(ctx: ToolContext): Boolean =
         ctx[TranscribeCapability.KEY]?.currentPort() != null
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val port = ctx[TranscribeCapability.KEY]?.currentPort()
-            ?: return fail("transcribe_unavailable", "Speech transcription model is unavailable.", false)
+            ?: return fail("transcribe_unavailable", "No speech transcription model is configured. Ask the user to pick one in Settings > Models.", false)
         val path = MediaShared.requireWorkspacePath(a.str("path", min = 1, max = 500)!!, "path")
         val language = a.str("language", min = 1, max = 20)
         return try {
             val result = port.transcribe(path, language)
-            ok {
-                put("path", path)
-                put("text", result.text)
-                if (!result.language.isNullOrBlank()) put("language", result.language)
+            val obs = if (result.text.isNotBlank()) {
+                listOf(
+                    Observation(
+                        kind = ObsKind.Output,
+                        text = result.text,
+                        source = "audio_transcribe $path",
+                        place = Place.file("audio_transcribe $path"),
+                    ),
+                )
+            } else {
+                emptyList()
             }
+            ToolExecution(
+                content = ok {
+                    put("path", path)
+                    put("text", result.text)
+                    if (!result.language.isNullOrBlank()) put("language", result.language)
+                }.content,
+                observations = obs,
+            )
         } catch (c: CancellationException) {
             throw c
+        } catch (e: BackupStopped) {
+            fail("transcribe_stopped_by_user", e.message ?: "the user stopped the backup model", false)
         } catch (e: TranscribeError.Unsupported) {
             fail("transcribe_unsupported", e.message ?: "Audio format is unsupported.", false)
         } catch (e: TranscribeError.TooLarge) {
