@@ -154,4 +154,15 @@ class PlanSectionTest {
         assertNull(latestPlanWindow(listOf(otherInFlight), other.id))
         assertEquals(PlanRowStatus.Paused, planRowStatus(other, null))
     }
+
+    @Test fun aPlanWhoseZoneOrClockCannotBeReadSaysWhatToCorrectAndCannotBeSwitchedOn() {
+        val fine = oneShot(enabled = false).copy(calendarTime = "09:00", calendarZone = "UTC")
+        assertNull(planProblem(fine))
+        assertTrue(canTogglePlan(fine, emptyList(), 2_000))
+        assertEquals("Enter a valid time zone ID", planProblem(fine.copy(calendarZone = "Mars/Base")))
+        val clock = fine.copy(calendarTime = "25:99")
+        assertEquals("Enter valid HH:mm times, separated by commas", planProblem(clock))
+        assertFalse(canTogglePlan(clock, emptyList(), 2_000))
+        assertFalse(PlanRunsInFlight().check(TriggerSnapshot(listOf(clock.copy(enabled = true)), emptyList()), 2_000))
+    }
 }
