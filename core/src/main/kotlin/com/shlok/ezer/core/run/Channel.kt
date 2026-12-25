@@ -82,6 +82,8 @@ fun sendOutcomeOf(e: Throwable): SendOutcome = when (e) {
     is kotlinx.coroutines.CancellationException -> throw e
     is ChannelRejection -> SendOutcome.Failed
     is java.io.IOException -> SendOutcome.Uncertain
+    // The service answered, but nobody can read what. The message may be there.
+    is kotlinx.serialization.SerializationException -> SendOutcome.Uncertain
     else -> SendOutcome.Failed
 }
 
