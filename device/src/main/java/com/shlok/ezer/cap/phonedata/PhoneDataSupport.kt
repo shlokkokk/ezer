@@ -84,7 +84,7 @@ internal class ShellBroker(
         } catch (_: Exception) {
             return null
         }
-        return PermissionCommands.exitCode(out) to out.lines().filterNot { it.trim().startsWith(PermissionCommands.EXIT_MARK) }.joinToString("\n").trim()
+        return PermissionCommands.exitCode(out) to PermissionCommands.written(out).trim()
     }
 
     suspend fun ok(command: String): Boolean = run(command)?.first == 0

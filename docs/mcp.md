@@ -25,6 +25,8 @@ You need adb on the computer, the phone listed in `adb devices`, and Ezer opened
 
    ```json
    {
+       "api_version": 1,
+       "api_url": "http://127.0.0.1:8765/api/v1",
        "transport": "streamable-http",
        "url": "http://127.0.0.1:8765/mcp",
        "headers": {
@@ -157,12 +159,13 @@ Once connected, a computer or web AI has four tools. They talk to Ezer the way y
 | --- | --- | --- |
 | `ezer_send` | `text` (required, your words), `conversation`, `new`, `attachments` (optional) | Passes one message to Ezer and returns once Ezer has replied to it (usually seconds; when that takes a while, earlier with `replying: true`), with what is new in the conversation and a `cursor`. Answering Ezer's question, adding a requirement or telling it to stop are all just another message. Without `conversation` it continues this AI's latest conversation; when you ask for a new one it passes `new: true`. `attachments` are upload ids from `ezer_file`; a message with files goes straight to work, as in Ezer. |
 | `ezer_read` | `conversation`, `cursor` (optional) | What is new after `cursor`: Ezer's replies, every step of work in progress, questions waiting on you, results and files. Returns at once when Ezer speaks, needs you, or finishes; plain progress comes along with the next return, every step of it. Without `conversation` it lists recent conversations, including ones you started on the phone. |
-| `ezer_file` | send: `name` and `size` first, then `upload_id`, `offset`, `data` (base64, at most 128 KiB a call); drop with `upload_id` and `discard: true`; fetch: `conversation`, `file_id`, `offset` | Sends files from the computer to Ezer (up to 9 at a time, 200 MiB in all), or fetches a file from a conversation. Images come back as images the AI can look at and show you; other files are read in base64 chunks. |
+| `ezer_file` | send: `name` and `size` first, then `upload_id`, `offset`, `data` (base64, at most 128 KiB a call); drop with `upload_id` and `discard: true`; fetch: `conversation`, `file_id`, `offset` | Sends files from the computer to Ezer (up to 9 at a time, 200 MiB in all), or fetches a file from a conversation. Images come back as images the AI can look at and show you; a large one comes as a smaller copy (over 750 KB through a self-hosted gateway, over 10 MB otherwise). Other files are read in base64 chunks. |
 | `ezer_take_over` | `conversation` (optional), `done` (optional) | You want to go on at the computer: Ezer stops in that chat, and the AI gets the whole conversation to go on with its own tools. Without `conversation` it is the chat you chose on the phone. With `done` it hands the chat back and says what happened. |
 
 The text it returns is the conversation as it stands, one item per line: who said what (messages through another AI are marked "via …"), what Ezer said, work it started, files (each with a `file_id`), and under "In progress" the work under way: its state, every step so far, and what it is waiting on (the question and its options, word for word). Long results are in a document Ezer hands over; the reply gives the conclusion and key points.
 
-- **How long to wait**: the phone decides; the AI sets nothing. A call is held at most 20 s; AI apps give up on a call after different times, so the phone remembers when each one actually gave up and from then on holds only three quarters of that. If Ezer hasn't finished replying in time, `ezer_send` returns `replying: true`; follow with `ezer_read`, nothing lost or repeated. Even if the AI's side cuts a call off, Ezer keeps working and the next read picks up from the cursor.
+- **How long to wait**: the phone decides; the AI sets nothing. A call is held at most 20 s; AI apps give up on a call after different times, so the phone remembers when each one actually gave up and from then on holds only three quarters of that. When an AI waits longer without a problem, the time grows again. If Ezer hasn't finished replying in time, `ezer_send` returns `replying: true`; follow with `ezer_read`, nothing lost or repeated. Even if the AI's side cuts a call off, Ezer keeps working and the next read picks up from the cursor.
+- **Long conversations** come in parts: `note` says that there is more, and `ezer_read` with the `cursor` brings the next part.
 - **Which conversation**: with `conversation` it continues that one; without, the AI's latest one, however long ago. If that one was deleted on the phone, a new one starts and `note` says so.
 - **Carry on on the phone**: a conversation started by another AI is an ordinary conversation; open it on the phone and keep talking. It is the same conversation and the same work, and the AI sees what you said there on its next `ezer_read`.
 - **Continue on computer**: open the chat's menu on the phone, tap **Continue on computer**, and tell the AI on your computer to go on. Only one works on it at a time: Ezer stops first, and the computer gets the chat only when nothing runs in it any more. Meanwhile the chat says who has it. **Take back** or just writing in it on the phone brings it back, and the AI is told to stop at its next call. Messages you queued in the chat wait until it is back.
@@ -170,7 +173,7 @@ The text it returns is the conversation as it stands, one item per line: who sai
 - **Notifications**: while the AI follows with `ezer_read`, it tells you when work finishes and the phone doesn't notify again; when it isn't following, the phone notifies as usual. Anything you must confirm or take over on the phone always notifies.
 - **When something is wrong**: you get one sentence to pass on as is, such as "Ezer has no model set up yet. Please open Ezer on the phone and set one in Settings."
 
-On connecting, Ezer tells the AI what it can do on the phone (the same list Ezer itself works from) and asks it to show Ezer's words to you as they are, especially questions, options and any step you must take on the phone.
+On connecting, Ezer tells the AI in a few sentences what it is and what kinds of things it can do on the phone (no list of its tools or rules) and asks it to show Ezer's words to you as they are, especially questions, options and any step you must take on the phone.
 
 Waking and unlocking the phone, phone calls and mini apps are also just things you ask Ezer for: "unlock the phone", "call the restaurant and ask about opening hours", "log a $12 lunch in my expenses app". Waking and unlocking follow the single "Wake and unlock" switch under Settings › Phone control (on by default), shared with Ezer's own tasks, schedules and chat apps.
 

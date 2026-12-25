@@ -3,6 +3,7 @@ package com.shlok.ezer.core.workspace
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.file.Files
+import java.nio.file.LinkOption
 import java.nio.file.StandardCopyOption
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -37,14 +38,14 @@ object AtomicFiles {
         move: Move = Move.Atomic,
         fallback: Fallback = Fallback.None,
         temp: File = tempFor(target),
-    ): Boolean {
+    ): Boolean = locked(target) {
         if (durable) FileOutputStream(temp).use { out -> out.write(bytes); out.fd.sync() }
         else temp.writeBytes(bytes)
-        if (replace(temp, target, move)) return true
-        return when (fallback) {
-            Fallback.None -> false
-            Fallback.WriteDirect -> { target.writeBytes(bytes); temp.delete(); true }
-            Fallback.DeleteAndRetry -> { target.delete(); temp.renameTo(target) }
+        val moved = replace(temp, target, move)
+        when (fallback) {
+            Fallback.None -> moved
+            Fallback.WriteDirect -> moved || run { target.writeBytes(bytes); temp.delete(); true }
+            Fallback.DeleteAndRetry -> (moved || replaceAside(temp, target)).also { if (it) asideFor(target).delete() }
         }
     }
 
@@ -57,6 +58,37 @@ object AtomicFiles {
         fallback: Fallback = Fallback.None,
         temp: File = tempFor(target),
     ): Boolean = write(target, text.toByteArray(Charsets.UTF_8), durable, move, fallback, temp)
+
+    private class Lock { var users = 0 }
+
+    private val locks = HashMap<String, Lock>()
+
+    internal fun lockCount(): Int = synchronized(locks) { locks.size }
+
+    /** One writer per target, because they share the temp name. The block only touches files and takes no other lock; an entry lives only while in use. */
+    private inline fun <T> locked(target: File, block: () -> T): T {
+        val absolute = target.absoluteFile
+        // Only the folder is resolved: a link at the target is replaced itself.
+        val key = File(absolute.parentFile?.canonicalFile, absolute.name).path
+        val lock = synchronized(locks) { locks.getOrPut(key, ::Lock).also { it.users++ } }
+        try {
+            return synchronized(lock) { block() }
+        } finally {
+            synchronized(locks) { if (--lock.users == 0) locks.remove(key) }
+        }
+    }
+
+    private fun asideFor(target: File): File = File(target.parentFile, target.name + ".old.tmp")
+
+    /** Moves the target aside instead of deleting it, so it can come back when the new file cannot take its place. */
+    private fun replaceAside(temp: File, target: File): Boolean {
+        val full = Files.isDirectory(target.toPath(), LinkOption.NOFOLLOW_LINKS) && target.list()?.isEmpty() != true
+        val aside = asideFor(target)
+        if (full || !target.renameTo(aside)) return false
+        if (temp.renameTo(target)) return true
+        aside.renameTo(target)
+        return false
+    }
 
     private fun replace(temp: File, target: File, move: Move): Boolean = when (move) {
         Move.Rename -> temp.renameTo(target)

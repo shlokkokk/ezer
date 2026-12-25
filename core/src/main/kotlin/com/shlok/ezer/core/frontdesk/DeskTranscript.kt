@@ -60,12 +60,17 @@ object DeskFeed {
         val tasks: Map<String, Seen> = emptyMap(),
         val prefix: String? = null,
         val recent: List<String> = emptyList(),
+        val part: Part? = null,
     ) {
         data class Seen(val steps: Int, val state: String)
+
+        /** The first [length] letters after this cursor are delivered. [hash] tells whether they are still the same. */
+        data class Part(val length: Int, val hash: String)
 
         
         fun encode(): String {
             val body = buildString {
+                part?.let { append(it.length).append('.').append(it.hash).append('|') }
                 append(turns)
                 if (prefix != null) {
                     append(',').append(prefix)
@@ -79,7 +84,9 @@ object DeskFeed {
         companion object {
             
             fun decode(text: String?): Cursor? = runCatching {
-                val body = String(Base64.getUrlDecoder().decode(text!!.trim()), Charsets.UTF_8)
+                val all = String(Base64.getUrlDecoder().decode(text!!.trim()), Charsets.UTF_8)
+                val part = PART.find(all)
+                val body = all.substring(part?.value?.length ?: 0)
                 val parts = body.split(';')
                 val tasks = parts.drop(1).associate { p ->
                     val (id, rest) = p.split('=', limit = 2)
@@ -90,13 +97,19 @@ object DeskFeed {
                 val count = history.first().toInt().also { require(it >= 0) }
                 val recent = history.drop(2)
                 require(recent.size <= minOf(count, WINDOW))
-                Cursor(count, tasks, history.getOrNull(1), recent)
+                Cursor(count, tasks, history.getOrNull(1), recent, part?.destructured?.let { (length, hash) -> Part(length.toInt(), hash) })
             }.getOrNull()
+
+            private val PART = Regex("^(\\d+)\\.([A-Za-z0-9_-]+)\\|")
         }
     }
 
     
-    data class Delta(val text: String, val urgent: Boolean, val cursor: Cursor)
+    /** With [more] the text is only a part, and [cursor] leads to the next one. */
+    data class Delta(val text: String, val urgent: Boolean, val cursor: Cursor, val more: Boolean = false)
+
+    /** Bytes of JSON. The text goes out twice in one answer, and the relay takes 1 MiB. */
+    private const val PART_BYTES = 480_000
 
     private const val WINDOW = 32
     private fun versions(rows: List<DeskTranscript.Row>): List<String> {
@@ -151,7 +164,36 @@ object DeskFeed {
                 DeskBoard.render(listOf(v))?.let { lines += it }
             }
         }
-        return Delta(lines.joinToString("\n"), urgent, now)
+        val whole = lines.joinToString("\n")
+        val start = since?.part?.takeIf { it.length <= whole.length && hashOf(whole, it.length) == it.hash }?.length ?: 0
+        val end = partEnd(whole, start)
+        if (end == whole.length) return Delta(whole.substring(start), urgent || start > 0, now)
+        val next = (since ?: Cursor(0)).copy(part = Cursor.Part(end, hashOf(whole, end)))
+        return Delta(whole.substring(start, end), true, next, more = true)
+    }
+
+    private fun hashOf(text: String, length: Int): String = Base64.getUrlEncoder().withoutPadding()
+        .encodeToString(MessageDigest.getInstance("SHA-256").digest(text.substring(0, length).toByteArray()).copyOf(12))
+
+    /** Ends a part at a line break if there is one in its second half, and never inside a character. */
+    private fun partEnd(text: String, start: Int): Int {
+        var left = PART_BYTES
+        var end = start
+        while (end < text.length) {
+            val c = text[end]
+            left -= when {
+                c == '"' || c == '\\' || c in "\n\r\t\b\u000C" -> 2
+                c < ' ' -> 6
+                c.code < 0x80 -> 1
+                c.code < 0x800 || c.isSurrogate() -> 2
+                else -> 3
+            }
+            if (left < 0) break
+            end++
+        }
+        if (end == text.length) return end
+        val line = text.lastIndexOf('\n', end - 1) + 1
+        return if (line > start + (end - start) / 2) line else if (text[end - 1].isHighSurrogate()) end - 1 else end
     }
 
     

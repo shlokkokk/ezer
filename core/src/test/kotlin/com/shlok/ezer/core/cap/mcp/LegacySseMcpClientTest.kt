@@ -32,6 +32,9 @@ class LegacySseMcpClientTest {
     private class SseServer(
         private val strictIds: Boolean = false,
         private val pingBeforeCallResult: Boolean = false,
+        /** Keeps POST connections open, and drops them once a tool call was read in full. */
+        private val dropCalls: Boolean = false,
+        private val endlessResult: Boolean = false,
     ) : Closeable {
         private val server = ServerSocket(0, 8, InetAddress.getByName("127.0.0.1"))
         private val pool = Executors.newCachedThreadPool()
@@ -39,6 +42,7 @@ class LegacySseMcpClientTest {
         @Volatile private var sseSocket: Socket? = null
         private val json = Json { ignoreUnknownKeys = true }
         private val seen = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+        val calls = java.util.concurrent.atomic.AtomicInteger()
         val port: Int get() = server.localPort
 
         init {
@@ -72,7 +76,12 @@ class LegacySseMcpClientTest {
         private fun handlePost(socket: Socket) {
             socket.use {
                 val reader = it.getInputStream().bufferedReader(Charsets.ISO_8859_1)
-                val requestLine = reader.readLine() ?: return
+                do handleRequest(it, reader) while (dropCalls && !it.isClosed)
+            }
+        }
+
+        private fun handleRequest(it: Socket, reader: java.io.BufferedReader) {
+                val requestLine = reader.readLine() ?: return it.close()
                 if (!requestLine.startsWith("POST ")) return
                 val headers = readHeaders(reader)
                 val length = headers["content-length"]?.toIntOrNull() ?: 0
@@ -83,8 +92,13 @@ class LegacySseMcpClientTest {
                     if (n < 0) break
                     read += n
                 }
+                if ("\"tools/call\"" in String(chars)) {
+                    calls.incrementAndGet()
+                    if (dropCalls) return it.close()
+                }
                 val out = it.getOutputStream()
-                out.write("HTTP/1.1 202 Accepted\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
+                val connection = if (dropCalls) "keep-alive" else "close"
+                out.write("HTTP/1.1 202 Accepted\r\nContent-Length: 0\r\nConnection: $connection\r\n\r\n".toByteArray())
                 out.flush()
                 val message = runCatching { json.parseToJsonElement(String(chars, 0, read)) as JsonObject }.getOrNull() ?: return
                 val id = (message["id"] as? JsonPrimitive)?.contentOrNull ?: return
@@ -120,13 +134,18 @@ class LegacySseMcpClientTest {
                 }
                 synchronized(this) {
                     sseOut?.let { stream ->
+                        if (endlessResult && method == "tools/call") {
+                            stream.write("data: ".toByteArray())
+                            val piece = ByteArray(1024 * 1024) { 'a'.code.toByte() }
+                            repeat(17) { stream.write(piece) }
+                            return stream.flush()
+                        }
                         if (pingBeforeCallResult && method == "tools/call") {
                             send(stream, "message", "{\"jsonrpc\":\"2.0\",\"id\":$id,\"method\":\"ping\"}")
                         }
                         send(stream, "message", response.toString())
                     }
                 }
-            }
         }
 
         private fun readHeaders(reader: java.io.BufferedReader): Map<String, String> {
@@ -283,6 +302,26 @@ class LegacySseMcpClientTest {
             release.countDown()
             runCatching { server.close() }
             pool.shutdownNow()
+        }
+    }
+
+    @Test(timeout = 20_000) fun aDroppedToolCallRunsOnceAndSaysThatItMayHaveRun() = runBlocking {
+        SseServer(dropCalls = true).use { server ->
+            LegacySseMcpEndpoint.connect("legacy", server.url("/mcp"), OkHttpClient(), timeoutSec = 5).getOrThrow().use { endpoint ->
+                val result = endpoint.call("search", buildJsonObject {})
+                assertEquals(1, server.calls.get())
+                assertTrue(result.text, result.isError && "may have run" in result.text)
+            }
+        }
+    }
+
+    @Test(timeout = 20_000) fun anEndlessLineIsRefusedWithAClearError() = runBlocking {
+        SseServer(endlessResult = true).use { server ->
+            LegacySseMcpEndpoint.connect("legacy", server.url("/mcp"), OkHttpClient(), timeoutSec = 10).getOrThrow().use { endpoint ->
+                val result = endpoint.call("search", buildJsonObject {})
+                assertTrue(result.text, result.isError && "larger than 16 MiB" in result.text)
+                assertFalse(endpoint.alive)
+            }
         }
     }
 }

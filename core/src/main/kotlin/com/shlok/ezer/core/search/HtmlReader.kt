@@ -30,43 +30,51 @@ internal object HtmlReader {
         return Read(title, blocks.joinToString("\n\n"), links)
     }
 
-    
-    private fun render(node: Node, out: StringBuilder, blocks: MutableList<String>, cell: Boolean = false) {
-        when (node) {
-            is TextNode -> out.append(node.text())
-            is Element -> {
-                val tag = node.normalName()
-                when {
-                    tag == "br" -> out.append('\n')
-                    tag.length == 2 && tag[0] == 'h' && tag[1] in '1'..'6' -> {
-                        out.append("\n\n").append("#".repeat(tag[1] - '0')).append(' ')
-                        node.childNodes().forEach { render(it, out, blocks, cell) }
-                        out.append("\n\n")
-                    }
-                    tag == "li" -> {
-                        out.append("\n- ")
-                        node.childNodes().forEach { render(it, out, blocks, cell) }
-                    }
-                    tag == "pre" -> {
-                        val pre = node.wholeText()
-                        if (pre.isNotBlank()) {
-                            if (cell) out.append(pre)
-                            else {
-                                flushProse(out, blocks)
-                                blocks += pre
+    /** What is still to be written: a node, or the text that closes one. */
+    private class Step(val node: Node?, val cell: Boolean = false, val close: String = "")
+
+    /** Keeps its own stack: a page can be nested deeper than a call stack allows. */
+    private fun render(root: Node, out: StringBuilder, blocks: MutableList<String>) {
+        val todo = ArrayDeque(listOf(Step(root)))
+        while (todo.isNotEmpty()) {
+            val step = todo.removeLast()
+            val cell = step.cell
+            fun inside(node: Node, cell: Boolean, close: String = "") {
+                if (close.isNotEmpty()) todo.addLast(Step(null, close = close))
+                node.childNodes().asReversed().forEach { todo.addLast(Step(it, cell)) }
+            }
+            when (val node = step.node) {
+                null -> out.append(step.close)
+                is TextNode -> out.append(node.text())
+                is Element -> {
+                    val tag = node.normalName()
+                    when {
+                        tag == "br" -> out.append('\n')
+                        tag.length == 2 && tag[0] == 'h' && tag[1] in '1'..'6' -> {
+                            out.append("\n\n").append("#".repeat(tag[1] - '0')).append(' ')
+                            inside(node, cell, "\n\n")
+                        }
+                        tag == "li" -> {
+                            out.append("\n- ")
+                            inside(node, cell)
+                        }
+                        tag == "pre" -> {
+                            val pre = node.wholeText()
+                            if (pre.isNotBlank()) {
+                                if (cell) out.append(pre)
+                                else {
+                                    flushProse(out, blocks)
+                                    blocks += pre
+                                }
                             }
                         }
+                        tag == "td" || tag == "th" -> inside(node, cell = true, " | ")
+                        tag in BLOCKS -> {
+                            out.append('\n')
+                            inside(node, cell, "\n")
+                        }
+                        else -> inside(node, cell)
                     }
-                    tag == "td" || tag == "th" -> {
-                        node.childNodes().forEach { render(it, out, blocks, cell = true) }
-                        out.append(" | ")
-                    }
-                    tag in BLOCKS -> {
-                        out.append('\n')
-                        node.childNodes().forEach { render(it, out, blocks, cell) }
-                        out.append('\n')
-                    }
-                    else -> node.childNodes().forEach { render(it, out, blocks, cell) }
                 }
             }
         }

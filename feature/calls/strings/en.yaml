@@ -1477,6 +1477,10 @@ external_save_failed:
   text: "Ezer could not save the reply. Check phone storage and task status before retrying."
 external_file_gone:
   text: "That file is no longer on the phone."
+external_picture_too_large:
+  text: "This picture is too large to send. Please open it on the phone."
+external_more:
+  text: "This is only a part, because the conversation is long. Call ezer_read with this conversation and cursor to get the next part, until this note is gone."
 external_no_files:
   text: "This phone cannot take files."
 ready_title:

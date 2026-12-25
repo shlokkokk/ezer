@@ -194,10 +194,10 @@ internal object VideoGenerate : AgentTool {
         val durations = caps.durationsFor(resolution)
         val duration = a.int("durationSec", 1, 60) ?: durations.minBy { kotlin.math.abs(it - cap.defaultDuration) }
         if (duration !in durations) throw ArgError("durationSec", "at $resolution choose seconds from ${durations.joinToString()}")
+        val first = a.str("first_frame_path", max = 500)?.let { workspacePath(it) }
         if (!cap.reserve()) {
             return fail("task_video_limit_reached", "This task already used its video allowance (${cap.used()}/${cap.maxPerTask}).")
         }
-        val first = a.str("first_frame_path", max = 500)?.let { workspacePath(it) }
         var submitted = false
         val generated = try {
             port.generate(VideoGenerationRequest(prompt, duration, aspect, resolution, first)) { stage ->

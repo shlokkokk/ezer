@@ -108,4 +108,13 @@ class AudioToolsTest {
         assertEquals("/workspace/out/audio/line.wav", port.savedPath)
         assertEquals("line.wav", port.savedName)
     }
+
+    @Test fun theNameIsCheckedBeforeTheServiceIsPaid() = runTest {
+        val port = FakePort()
+        val d = dispatcher(port)
+        val long = d.execute(call("audio_generate", """{"text":"hello","name":"${"n".repeat(121)}"}"""), ActionPass()).content
+        assertEquals("invalid_arguments", long.s("error"))
+        assertEquals(0, port.requests.size)
+        assertEquals("true", d.execute(call("audio_generate", """{"text":"hello","name":""}"""), ActionPass()).content.s("ok"))
+    }
 }
