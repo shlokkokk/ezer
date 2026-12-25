@@ -123,7 +123,7 @@ fun EmptyNote(text: String, modifier: Modifier = Modifier, icon: ImageVector? = 
     val c = EzerTheme.colors
     Column(modifier.noteBox(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         if (icon != null) NoteIcon(icon, TileTone.Neutral)
-        Text(text, style = EzerType.Body, color = c.ink3, textAlign = TextAlign.Center)
+        Text(tapPaths(text), style = EzerType.Body, color = c.ink3, textAlign = TextAlign.Center)
     }
 }
 
@@ -151,7 +151,7 @@ fun LoadingNote(text: String = S.design.loading, modifier: Modifier = Modifier) 
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         CircularProgressIndicator(Modifier.size(22.dp), color = c.accent, trackColor = c.hair, strokeWidth = 2.dp)
-        Text(text, style = EzerType.Body, color = c.ink3, textAlign = TextAlign.Center)
+        Text(tapPaths(text), style = EzerType.Body, color = c.ink3, textAlign = TextAlign.Center)
     }
 }
 
@@ -169,7 +169,7 @@ fun ErrorNote(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         NoteIcon(EzerIcons.Exclaim, TileTone.Bad)
-        Text(text, style = EzerType.Body, color = c.ink2, textAlign = TextAlign.Center)
+        Text(tapPaths(text), style = EzerType.Body, color = c.ink2, textAlign = TextAlign.Center)
         if (onRetry != null) EzerButton(retryLabel, onRetry, size = ButtonSize.Small, kind = ButtonKind.Tonal)
     }
 }

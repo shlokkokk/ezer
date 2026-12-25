@@ -8,7 +8,7 @@ This is separate from learning from completed tasks. `RunLearning` / `LearnGate`
 
 The feature is named "Teach Ezer".
 
-- "Teach Ezer" in the row of three tiles at the top of the sidebar (Browser, Teach Ezer, AI calls).
+- "Teach" on the Apps side of the sidebar.
 - In the panel opened by "+" in the chat composer.
 - On the idle card of the expanded floating capsule. The entry is tucked behind the arrow above the input, collapsed by default; "Teach Ezer" appears only after tapping the arrow, and tapping again collapses it. The "Learning" overlay during capture is not here, and pausing and ending are never collapsed.
 - In the capsule's arc launcher: replace one of the four fixed slots with "Teach Ezer" under Settings › Floating capsule › Entries after tapping the capsule.

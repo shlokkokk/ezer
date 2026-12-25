@@ -243,7 +243,7 @@ fun PageIntro(
     modifier: Modifier = Modifier,
 ) {
     Text(
-        text,
+        tapPaths(text),
         modifier.fillMaxWidth().padding(bottom = 16.dp),
         style = EzerType.Body,
         color = EzerTheme.colors.ink2,

@@ -415,6 +415,7 @@ class LiveRunTest {
         note("model=${cfg.model} url=$url goal=$goal")
 
         compose.onNodeWithContentDescription(S.chat.menu).performClick()
+        compose.onNodeWithTag("drawer-side-apps").performClick()
         compose.awaitOne(S.design.drawerBrowser).performClick()
         compose.waitForIdle()
         val browser = UserBrowser.of(context)

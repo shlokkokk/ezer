@@ -38,6 +38,9 @@ interface EzerRootHost :
     val desks: DeskRegistry
     val usage: UsageLedger
 
+    /** Null until something needed calls. Asking starts nothing. */
+    val callsOrNull: CallRuntime?
+
     companion object {
         fun of(context: Context): EzerRootHost = context.applicationContext as? EzerRootHost
             ?: error("the Application (${context.applicationContext.javaClass.name}) must implement EzerRootHost")

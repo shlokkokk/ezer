@@ -27,6 +27,7 @@ import com.shlok.ezer.strings.chat
 import com.shlok.ezer.ui.components.ButtonKind
 import com.shlok.ezer.ui.components.ButtonSize
 import com.shlok.ezer.ui.components.EzerButton
+import com.shlok.ezer.ui.components.tapPaths
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
@@ -63,7 +64,7 @@ internal fun TrustOffer(to: String, app: String, times: Int, onStop: () -> Unit,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(S.chat.trustTitle(name = to, app = app, count = times), style = EzerType.BodyStrong, color = c.ink)
-        Text(S.chat.trustBody(name = to), style = EzerType.Caption, color = c.ink2)
+        Text(tapPaths(S.chat.trustBody(name = to)), style = EzerType.Caption, color = c.ink2)
         FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             EzerButton(S.chat.trustStop, onStop, Modifier.testTag("trust-stop"), kind = ButtonKind.Primary, size = ButtonSize.Small)
             EzerButton(S.chat.trustKeep, onKeep, Modifier.testTag("trust-keep"), kind = ButtonKind.Secondary, size = ButtonSize.Small)

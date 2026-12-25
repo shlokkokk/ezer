@@ -48,6 +48,7 @@ import com.shlok.ezer.ui.components.EzerCard
 import com.shlok.ezer.ui.components.cardSurface
 import com.shlok.ezer.ui.components.showNotice
 import com.shlok.ezer.ui.components.rememberSafeTap
+import com.shlok.ezer.ui.components.tapPaths
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerShapes
 import com.shlok.ezer.ui.theme.EzerSize
@@ -153,7 +154,7 @@ internal fun TurnReply(
                         Text(line, style = EzerType.Caption, fontWeight = FontWeight.SemiBold, color = EzerTheme.colors.ink2)
                     }
                 }
-                MarkdownText(text, AnswerText.copy(color = EzerTheme.colors.ink))
+                MarkdownText(text, AnswerText.copy(color = EzerTheme.colors.ink), tapPaths = status is ExchangeStatus.Failed)
                 OutputRefs(text, conversationId) { item ->
                     val id = conversationId ?: return@OutputRefs
                     scope.launch { if (!AttachFiles.openSent(context, id, item.path)) context.showNotice(AttachCopy.GONE) }
@@ -264,7 +265,7 @@ internal fun NeedCard(
                 Box(Modifier.size(8.dp).background(c.warnSolid, CircleShape))
                 Text(title, style = NeedTitle, color = c.ink)
             }
-            Text(body, Modifier.padding(top = 6.dp), style = CardBody, color = c.ink2)
+            Text(tapPaths(body), Modifier.padding(top = 6.dp), style = CardBody, color = c.ink2)
             if (options != null) {
                 Column(Modifier.padding(top = 14.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) { options() }
             }

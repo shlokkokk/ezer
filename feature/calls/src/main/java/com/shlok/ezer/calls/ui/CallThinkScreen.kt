@@ -58,6 +58,7 @@ import com.shlok.ezer.ui.components.RowChevron
 import com.shlok.ezer.ui.components.SearchField
 import com.shlok.ezer.ui.components.StatusPill
 import com.shlok.ezer.ui.components.TileTone
+import com.shlok.ezer.ui.components.tapPaths
 import com.shlok.ezer.ui.theme.EzerIcons
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
@@ -365,8 +366,7 @@ private fun ThinkModelPickerDialog(
                 )
                 if (grouped.isEmpty()) {
                     Text(
-                        if (providers.isEmpty()) S.calls.callThinkNoProviders
-                            else S.calls.callThinkNoMatchingModels,
+                        tapPaths(if (providers.isEmpty()) S.calls.callThinkNoProviders else S.calls.callThinkNoMatchingModels),
                         style = EzerType.Body,
                         color = EzerTheme.colors.ink3,
                         modifier = Modifier.padding(vertical = 12.dp),

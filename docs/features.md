@@ -12,7 +12,7 @@ Tell Ezer what you want in one sentence, and it gets it done on your phone. This
 
 ## Mini apps
 
-- Tell Ezer "build me a mini app for tracking expenses" and it makes a small tool you can keep using, with its own data and its own page. Open, create or import them in Sidebar › More › Mini apps.
+- Tell Ezer "build me a mini app for tracking expenses" and it makes a small tool you can keep using, with its own data and its own page. Open, create or import them in Sidebar › Mini apps.
 - Looking, tapping and filling in a mini app never calls a model. Ezer can also record into it and look things up from the chat (for example "lunch 35" goes into the expense tracker), and what it records can be undone.
 - Add data sources (scheduled, web condition, notification) to record things automatically. Every change makes a new version you can go back to; the change log shows who changed what.
 - Add one to the home screen or pin it to the floating capsule. Export it as a file to share, without data by default; others can import it and use it. Actions written as scripts need the Linux sandbox and only work on arm64 phones.
@@ -137,6 +137,8 @@ Open the call record to review, edit, save and copy the draft. It stays encrypte
 
 ## Search everything
 
+- Where a message names a page of the settings, such as "Settings › Models", tap it to go there. Back brings you back to the message.
+- The sidebar has two sides. Chats shows your conversations with four favourite features above them, and one line when something is coming up, such as a scheduled task. Apps shows every feature. Hold one and drag it where you want it: the first four are the ones above your chats.
 - The search box in the sidebar finds more than chats: files, memories, skills, schedules, mini apps and settings too. Part of a word is enough, and accents do not matter ("munchen" finds "München").
 - A file opens in the chat it belongs to, and a setting opens on its page with the row marked.
 - What was said in your chats is prepared on the phone in the background, so the answer comes at once. Deleted chats are gone from the search right away. Codes, passwords and keys are never stored for it.

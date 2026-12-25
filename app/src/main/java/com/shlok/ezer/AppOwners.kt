@@ -156,6 +156,7 @@ interface AppOwners :
     override val voice get() = services.voice()
     override val voicePlayer get() = services.voicePlayer()
     override val calls get() = services.calls()
+    override val callsOrNull get() = services.callsOnDemand().orNull()
     val callPort get() = services.callPort()
     override val ownerQuestions get() = services.ownerQuestions()
     override val telegram get() = services.telegram()

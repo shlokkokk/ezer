@@ -67,6 +67,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.shlok.ezer.ui.components.tapPaths
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -81,6 +82,7 @@ import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.design
 
 private val LocalReportStyle = staticCompositionLocalOf { false }
+private val LocalOwnWords = staticCompositionLocalOf { false }
 
 class FindHighlight(
     val query: String,
@@ -113,12 +115,16 @@ data class MarkdownLook(
 val LocalMarkdownLook = staticCompositionLocalOf { MarkdownLook() }
 
 @Composable
-fun MarkdownText(markdown: String, style: TextStyle, modifier: Modifier = Modifier, streaming: Boolean = false, reportStyle: Boolean = false) {
+fun MarkdownText(
+    markdown: String, style: TextStyle, modifier: Modifier = Modifier, streaming: Boolean = false, reportStyle: Boolean = false,
+    /** Written by the app, so the ways to its settings can be tapped. */
+    tapPaths: Boolean = false,
+) {
     val look = LocalMarkdownLook.current
     val colors = EzerTheme.colors
     val body = if (look.bodyInk.isSpecified && style.color == colors.ink) style.copy(color = look.bodyInk) else style
     MarkdownDocument(markdown, streaming, reportStyle) { blocks ->
-        MarkdownBlocks(blocks, body, modifier, gap = if (reportStyle) 16 else look.gap)
+        CompositionLocalProvider(LocalOwnWords provides tapPaths) { MarkdownBlocks(blocks, body, modifier, gap = if (reportStyle) 16 else look.gap) }
     }
 }
 
@@ -247,7 +253,8 @@ private fun Block(b: MdBlock, style: TextStyle, depth: Int) {
     val look = LocalMarkdownLook.current
     when (b) {
         is MdBlock.Para -> {
-            val text = remember(b.text, find) { b.text.withFind(find) }
+            val plain = remember(b.text, find) { b.text.withFind(find) }
+            val text = if (LocalOwnWords.current) tapPaths(plain) else plain
             if (style.justified) JustifiedText(text, style, Modifier.fillMaxWidth()) else Text(text, style = style)
         }
         is MdBlock.Heading -> Text(
