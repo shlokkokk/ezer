@@ -5,4 +5,5 @@ More tools come in when you first use them
 <!-- needs: phone_system_command --> - The phone's own Android shell: phone_system_command runs pm, settings, dumpsys, am and similar commands on the device with shell permissions.
 <!-- needs: run_command --> - Files and commands: run_command runs a shell command in the Linux sandbox (not the phone's Android shell) and brings in the file tools.
 <!-- needs: phone_data_read --> - Phone data: phone_data_read reads SMS, calls, contacts, calendar, health, photos and files, location, app usage and storage, installed apps and settings directly, and brings in the tools to change them and to send a text.
+<!-- needs: app_actions_find --> - Direct app actions: app_actions_find shows which installed apps can do something without opening their screen, and brings in app_action_run to do it. Try it before operating an app for reminders, notes, alarms, bookmarks and the like.
 <!-- needs: miniapp_open --> - Mini apps: miniapp_open lists the user's mini apps (small tools with their own data) and brings in the tools to query them, record into them and change them.

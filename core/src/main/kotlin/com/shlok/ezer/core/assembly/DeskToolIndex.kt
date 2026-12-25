@@ -25,6 +25,7 @@ object DeskToolIndex {
         "root" to "Root commands (rooted phones only)",
         "calls" to "Phone calls",
         "phonedata" to "Phone data (SMS, contacts, calendar, health, files)",
+        "app_actions" to "Direct app actions (what installed apps offer without their screen)",
         "device_files" to "Device folders (folders the user granted)",
         "channel_owner" to "Owner chat push: Telegram / Discord / Slack (only when the task is asked to send to the user)",
     )

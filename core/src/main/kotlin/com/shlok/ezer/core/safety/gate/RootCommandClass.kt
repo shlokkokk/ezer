@@ -31,6 +31,8 @@ object RootCommandClass {
     )
 
     
+    private val APP_FUNCTION_READ = setOf("list-app-functions", "is-enabled", "help")
+
     private val PRAGMA_READ = setOf(
         "table_info", "table_xinfo", "table_list", "index_list", "index_info", "index_xinfo", "foreign_key_list", "database_list",
         "user_version", "schema_version", "application_id", "page_count", "page_size", "integrity_check", "quick_check",
@@ -72,7 +74,8 @@ object RootCommandClass {
             "mount" -> args.isEmpty()
             "env" -> args.isEmpty()
             "pm" -> args.firstOrNull() in PM_READ
-            "cmd" -> args.firstOrNull() == "package" && args.getOrNull(1) in PM_READ
+            "cmd" -> args.firstOrNull() == "package" && args.getOrNull(1) in PM_READ ||
+                args.firstOrNull() == "app_function" && args.getOrNull(1) in APP_FUNCTION_READ
             "settings" -> args.dropWhile { it.startsWith("--") || it.all(Char::isDigit) }.firstOrNull().let { it == "get" || it == "list" }
             "sqlite3" -> sqliteReadOnly(args)
             else -> false

@@ -317,6 +317,8 @@ class AskFirstTest {
             "phone_data_write" to com.shlok.ezer.core.cap.phonedata.PhoneDataKinds.write
                 .map { """{"kind":"$it"}""" },
             "sms_send" to listOf("""{"to":"10086","text":"hi"}"""),
+            "app_action_run" to listOf("findAlarms", "showAlarm", "createAlarm", "deleteAlarms", "runMacro", "sendMessage")
+                .map { """{"app":"a.b","action":"x#$it"}""" },
         )
     }
 

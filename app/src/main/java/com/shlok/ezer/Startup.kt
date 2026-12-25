@@ -136,7 +136,7 @@ internal fun EzerApp.startupSteps(): List<StartupStep> = listOf(
     StartupStep("shell manager") { phone.shellManager.start() },
     StartupStep("phone recovery") { phone.recovery.start() },
     StartupStep("phone data grants") {
-        appScope.launch(Dispatchers.IO) { PhoneDataAutoGrant.watch(phone.shellControl.status) { phoneData.grantAll() } }
+        appScope.launch(Dispatchers.IO) { PhoneDataAutoGrant.watch(phone.shellControl.status) { phoneData.grantAll(); phoneData.appActions?.index() } }
     },
     StartupStep("restore wish") {
         RestoreWishSync(
