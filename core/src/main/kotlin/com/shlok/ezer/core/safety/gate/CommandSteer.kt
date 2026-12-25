@@ -1,4 +1,4 @@
-package com.shlok.ezer.core.cap.phone
+package com.shlok.ezer.core.safety.gate
 
 internal object CommandSteer {
     enum class Purpose(val feedbackKey: String) {

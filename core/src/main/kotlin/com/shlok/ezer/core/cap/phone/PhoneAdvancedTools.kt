@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.cap.phone
 
+import com.shlok.ezer.core.safety.gate.CommandSteer
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.tool.argStr
