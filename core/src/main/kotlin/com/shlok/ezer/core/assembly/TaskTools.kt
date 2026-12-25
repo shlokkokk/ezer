@@ -133,7 +133,7 @@ fun toolDispatcher(
     
     runRecords: RunRecords? = null,
     
-    audio: com.shlok.ezer.core.cap.audio.AudioPort? = null,
+    audio: com.shlok.ezer.core.media.AudioPort? = null,
     
     audioSaveEnabled: Boolean = false,
     
@@ -141,9 +141,9 @@ fun toolDispatcher(
     
     audioSpeakTool: Boolean = false,
     
-    video: com.shlok.ezer.core.cap.video.VideoPort? = null,
+    video: com.shlok.ezer.core.media.VideoPort? = null,
     
-    videoGeneration: com.shlok.ezer.core.cap.video.VideoGenerationPort? = null,
+    videoGeneration: com.shlok.ezer.core.media.VideoGenerationPort? = null,
     
     videoMaxPerTask: Int = 1,
     
@@ -151,11 +151,11 @@ fun toolDispatcher(
     videoAspect: String = "16:9",
     videoResolution: String = "720p",
     
-    transcribe: com.shlok.ezer.core.cap.transcribe.TranscribePort? = null,
+    transcribe: com.shlok.ezer.core.media.TranscribePort? = null,
     
-    transcribeProvider: (() -> com.shlok.ezer.core.cap.transcribe.TranscribePort?)? = null,
+    transcribeProvider: (() -> com.shlok.ezer.core.media.TranscribePort?)? = null,
     
-    image: com.shlok.ezer.core.cap.image.ImagePort? = null,
+    image: com.shlok.ezer.core.media.ImagePort? = null,
     
     imageSaveEnabled: Boolean = false,
     
@@ -184,7 +184,7 @@ fun toolDispatcher(
     
     notices: com.shlok.ezer.core.proactive.NoticeSource? = null,
     
-    deviceFiles: com.shlok.ezer.core.cap.devicefiles.DeviceFilesPort? = null,
+    deviceFiles: com.shlok.ezer.core.workspace.DeviceFilesPort? = null,
     
     channelOwner: com.shlok.ezer.core.cap.channel.ChannelOwnerPort? = null,
     

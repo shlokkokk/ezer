@@ -4,9 +4,9 @@ import com.shlok.ezer.core.agent.AgentLoop
 import com.shlok.ezer.core.agent.FakeModel
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.cap.image.ImagePort
-import com.shlok.ezer.core.cap.image.SavedImage
-import com.shlok.ezer.core.cap.image.StoredImage
+import com.shlok.ezer.core.media.ImagePort
+import com.shlok.ezer.core.media.SavedImage
+import com.shlok.ezer.core.media.StoredImage
 import com.shlok.ezer.core.cap.phonedata.PhoneDataPort
 import com.shlok.ezer.core.cap.phonedata.PhoneDataWrite
 import com.shlok.ezer.core.model.GeneratedImage

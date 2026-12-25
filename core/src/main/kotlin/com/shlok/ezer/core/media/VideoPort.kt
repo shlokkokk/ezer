@@ -1,4 +1,4 @@
-package com.shlok.ezer.core.cap.video
+package com.shlok.ezer.core.media
 
 class VideoInfo(
     val path: String,

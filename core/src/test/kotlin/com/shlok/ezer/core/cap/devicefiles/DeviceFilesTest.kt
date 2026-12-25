@@ -1,10 +1,5 @@
 package com.shlok.ezer.core.cap.devicefiles
 
-import com.shlok.ezer.core.workspace.DeviceFileEntry
-import com.shlok.ezer.core.workspace.DeviceFilePage
-import com.shlok.ezer.core.workspace.DeviceFileImport
-import com.shlok.ezer.core.workspace.DeviceFileSearchQuery
-import com.shlok.ezer.core.workspace.DeviceFileSearchResult
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
 import com.shlok.ezer.core.cap.sandbox.SandboxStatus
@@ -12,6 +7,12 @@ import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.run.*
 import com.shlok.ezer.core.tool.ActionPass
 import com.shlok.ezer.core.tool.FakeScreen
+import com.shlok.ezer.core.workspace.DeviceFileEntry
+import com.shlok.ezer.core.workspace.DeviceFileImport
+import com.shlok.ezer.core.workspace.DeviceFilePage
+import com.shlok.ezer.core.workspace.DeviceFileSearchQuery
+import com.shlok.ezer.core.workspace.DeviceFileSearchResult
+import com.shlok.ezer.core.workspace.DeviceFilesPort
 import com.shlok.ezer.core.workspace.SandboxError
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.jsonArray

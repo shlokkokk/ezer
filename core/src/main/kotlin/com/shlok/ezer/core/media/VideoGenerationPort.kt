@@ -1,4 +1,4 @@
-package com.shlok.ezer.core.cap.video
+package com.shlok.ezer.core.media
 
 import com.shlok.ezer.core.model.VideoCapabilities
 import com.shlok.ezer.core.model.VideoJobStage

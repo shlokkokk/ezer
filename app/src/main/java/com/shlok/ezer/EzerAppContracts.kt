@@ -112,7 +112,7 @@ internal class AppTaskVoiceAccess : com.shlok.ezer.contracts.TaskVoiceAccess {
         context: android.content.Context,
         conversationId: String,
         readAudio: suspend (String) -> ByteArray,
-    ): com.shlok.ezer.core.cap.transcribe.TranscribePort? {
+    ): com.shlok.ezer.core.media.TranscribePort? {
         val voiceModels = com.shlok.ezer.voice.model.VoiceModelEnvironment.get(context)
         val choice = com.shlok.ezer.voice.SpeechSettings.of(context).choice.value as? com.shlok.ezer.voice.SpeechChoice.Provider
             ?: return null
@@ -125,7 +125,7 @@ internal class AppTaskVoiceAccess : com.shlok.ezer.contracts.TaskVoiceAccess {
         conversationId: String,
         readAudio: suspend (String) -> ByteArray,
         switches: com.shlok.ezer.core.model.ModelSwitches?,
-    ): com.shlok.ezer.core.cap.transcribe.TranscribePort {
+    ): com.shlok.ezer.core.media.TranscribePort {
         val voiceModels = com.shlok.ezer.voice.model.VoiceModelEnvironment.get(context)
         return com.shlok.ezer.voice.AndroidTranscribePort(context, conversationId, null, voiceModels.stt, switches, readAudio)
     }

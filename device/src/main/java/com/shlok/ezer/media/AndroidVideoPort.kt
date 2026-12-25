@@ -7,11 +7,11 @@ import android.webkit.MimeTypeMap
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.contracts.WorkspaceLookup
-import com.shlok.ezer.core.cap.video.SavedVideo
-import com.shlok.ezer.core.cap.video.VideoError
-import com.shlok.ezer.core.cap.video.VideoFrame
-import com.shlok.ezer.core.cap.video.VideoInfo
-import com.shlok.ezer.core.cap.video.VideoPort
+import com.shlok.ezer.core.media.SavedVideo
+import com.shlok.ezer.core.media.VideoError
+import com.shlok.ezer.core.media.VideoFrame
+import com.shlok.ezer.core.media.VideoInfo
+import com.shlok.ezer.core.media.VideoPort
 import com.shlok.ezer.core.workspace.SandboxPaths
 import com.shlok.ezer.core.workspace.GatedFile
 import kotlinx.coroutines.CancellationException

@@ -6,7 +6,7 @@ import com.shlok.ezer.cap.audio.AudioExporter
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.contracts.AttachmentRules
-import com.shlok.ezer.core.cap.audio.AudioPort
+import com.shlok.ezer.core.media.AudioPort
 import com.shlok.ezer.core.model.SavedAudio
 import com.shlok.ezer.core.model.StoredAudio
 import com.shlok.ezer.core.model.TtsCapabilities

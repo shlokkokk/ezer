@@ -1,4 +1,4 @@
-package com.shlok.ezer.core.cap.audio
+package com.shlok.ezer.core.media
 
 import com.shlok.ezer.core.model.SavedAudio
 import com.shlok.ezer.core.model.StoredAudio

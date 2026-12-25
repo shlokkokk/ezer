@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.cap.image
 
 import com.shlok.ezer.core.action.ActionRisk
-import com.shlok.ezer.core.action.Risk as ApprovalRisk
-import com.shlok.ezer.core.safety.gate.ConfirmationRequest
+import com.shlok.ezer.core.media.ImagePort
+import com.shlok.ezer.core.media.StoredImage
 import com.shlok.ezer.core.model.BackupStopped
 import com.shlok.ezer.core.model.ImageAspect
 import com.shlok.ezer.core.model.ImageError
@@ -10,6 +10,7 @@ import com.shlok.ezer.core.model.ImageRequest
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.net.neverSent
 import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.ArgError
@@ -31,6 +32,7 @@ import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
+import com.shlok.ezer.core.action.Risk as ApprovalRisk
 
 private const val GALLERY_CONFIRM_APP = "ezer:gallery"
 

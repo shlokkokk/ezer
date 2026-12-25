@@ -1,9 +1,11 @@
 package com.shlok.ezer.core.cap.transcribe
 
 import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.media.TranscribePort
+import com.shlok.ezer.core.media.Transcript
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.tool.ActionPass
 import com.shlok.ezer.core.screen.vision.LocScreen
+import com.shlok.ezer.core.tool.ActionPass
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
