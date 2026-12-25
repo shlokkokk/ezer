@@ -16,7 +16,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
 import java.util.concurrent.TimeUnit
+import javax.net.ServerSocketFactory
+import javax.net.SocketFactory
 import kotlin.random.Random
 import com.shlok.ezer.core.search.DeepSeekSearch as OldDeepSeek
 import com.shlok.ezer.core.search.DirectFetch as OldDirect
@@ -32,11 +37,26 @@ import com.shlok.ezer.core.search.YouSearch as OldYou
 /** The same answers and pages through the part in use and this one. Only the differences that are wanted may show. */
 class SearchOldNewTest {
     private lateinit var server: MockWebServer
-    private val http = OkHttpClient()
+    /** Small packets go out at once on both sides. Otherwise each of the thousands of requests waits 40 ms for the other side. */
+    private val http = OkHttpClient.Builder().socketFactory(object : SocketFactory() {
+        override fun createSocket(): Socket = Socket().apply { tcpNoDelay = true }
+        override fun createSocket(host: String, port: Int) = error("not used")
+        override fun createSocket(host: InetAddress, port: Int) = error("not used")
+        override fun createSocket(host: String, port: Int, localHost: InetAddress, localPort: Int) = error("not used")
+        override fun createSocket(host: InetAddress, port: Int, localHost: InetAddress, localPort: Int) = error("not used")
+    }).build()
+    private val serverSockets = object : ServerSocketFactory() {
+        override fun createServerSocket(): ServerSocket = object : ServerSocket() {
+            override fun accept(): Socket = super.accept().apply { tcpNoDelay = true }
+        }
+        override fun createServerSocket(port: Int) = error("not used")
+        override fun createServerSocket(port: Int, backlog: Int) = error("not used")
+        override fun createServerSocket(port: Int, backlog: Int, address: InetAddress) = error("not used")
+    }
     private val random = Random(20261225)
     private fun <T> List<T>.any1(): T = this[random.nextInt(size)]
 
-    @Before fun setUp() { server = MockWebServer().also { it.start() } }
+    @Before fun setUp() { server = MockWebServer().also { it.serverSocketFactory = serverSockets; it.start() } }
     @After fun tearDown() { server.shutdown() }
 
     private class Pair2(val list: String, val old: WebSearch, val new: WebSearch)
