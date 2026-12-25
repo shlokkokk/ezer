@@ -44,10 +44,11 @@ class WakeContentTest {
 
     private val chosen = mutableListOf<WakeWhen>()
     private val phrases = mutableListOf<String?>()
+    private var assistant = 0
 
     private fun show(choice: WakeWhen, state: WakeState, phrase: String = "Hey Ezer", own: Boolean = false) = compose.setContent {
         GalleryFrame(GalleryLook()) {
-            Box(Modifier.fillMaxWidth().background(EzerTheme.colors.bg)) { WakeContent(choice, phrase, own, state, { chosen += it }, { phrases += it }) }
+            Box(Modifier.fillMaxWidth().background(EzerTheme.colors.bg)) { WakeContent(choice, phrase, own, state, { chosen += it }, { phrases += it }, onAssistant = { assistant++ }) }
         }
     }
 
@@ -106,6 +107,8 @@ class WakeContentTest {
     @Test fun withoutTheAssistantRoleItSaysWhatIsMissing() {
         show(WakeWhen.Always, WakeState.NotAssistant, own = true)
         compose.onNodeWithText(WakeCopy.state(WakeState.NotAssistant)).assertExists()
+        compose.onNodeWithTag("wake-assistant").performScrollTo().performClick()
+        assertEquals("the way to fix it is right there", 1, assistant)
         compose.onNodeWithTag("wake-test").assertDoesNotExist()
         compose.onNodeWithTag("wake-reset").performScrollTo().performClick()
         assertEquals(listOf<String?>(null), phrases)

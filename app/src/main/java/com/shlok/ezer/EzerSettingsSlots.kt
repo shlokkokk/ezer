@@ -106,7 +106,6 @@ internal fun rememberEzerSettingsSlots(
                     ) onFix(Fix.OpenAccessibility)
                 },
                 onBack = onSlotBack,
-                assistantRole = { AssistantRoleRow(); com.shlok.ezer.wake.WakeRow() },
                 idleOpacity = idleOpacity,
                 onIdleOpacity = { prefs.setCapsuleIdleOpacity(it); idleOpacity = it },
                 cardScale = cardScale,
@@ -114,6 +113,7 @@ internal fun rememberEzerSettingsSlots(
                 onOpenEntries = onOpenEntries,
             )
         },
+        handsFree = { AssistantRoleRow(); com.shlok.ezer.wake.WakeRow() },
         capsuleEntries = { onSlotBack ->
             CapsuleEntriesScreen(onBack = onSlotBack)
         },

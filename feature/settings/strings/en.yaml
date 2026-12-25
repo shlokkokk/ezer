@@ -1312,7 +1312,11 @@ section_assistant_sub:
 section_voice:
   text: "Voice and calls"
 section_voice_sub:
-  text: "Talking, reading aloud, phone calls"
+  text: "Wake-up phrase, reading aloud, phone calls"
+hands_free:
+  text: "Start {assistant} hands-free"
+voice_talking:
+  text: "Talking and calls"
 section_connections:
   text: "Connections"
 section_connections_sub:
@@ -1716,10 +1720,15 @@ compare_note:
 compare_which:
   text: "Test these"
 compare_at_work:
-  text: "Exercise {step} of {of} done"
-  args: { step: number, of: number }
+  text: "Exercise {step} of {of}: {topic}"
+  args: { step: number, of: number, topic: text }
 compare_waiting:
-  text: "Waiting"
+  text: "Waits for its turn"
+compare_progress:
+  text: "{done} of {of} models done"
+  args: { done: number, of: number }
+compare_together:
+  text: "Models of different accounts are tested at the same time. Those of the same account take turns, because accounts limit how fast you can ask. You can leave this page, the test goes on."
 compare_error:
   text: "Couldn’t be tested: {reason}"
   args: { reason: text }

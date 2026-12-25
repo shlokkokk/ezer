@@ -71,6 +71,8 @@ data class SettingsSlots(
     val screenOff: (@Composable (onOpenPermission: (String) -> Unit) -> Unit)? = null,
     val recommendations: (@Composable (onBack: () -> Unit, onUse: (String) -> Unit) -> Unit)? = null,
     val capsule: (@Composable (onBack: () -> Unit, onOpenEntries: () -> Unit) -> Unit)? = null,
+    /** Ways to start talking without opening the app: the assistant button and the wake-up phrase. */
+    val handsFree: (@Composable () -> Unit)? = null,
     val capsuleEntries: (@Composable (onBack: () -> Unit) -> Unit)? = null,
     val proactive: (@Composable (onBack: () -> Unit, onOpenPermission: (String) -> Unit) -> Unit)? = null,
     val proactiveDiag: (@Composable (onBack: () -> Unit) -> Unit)? = null,

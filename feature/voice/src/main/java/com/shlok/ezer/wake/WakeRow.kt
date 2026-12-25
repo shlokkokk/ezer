@@ -37,6 +37,8 @@ import com.shlok.ezer.core.voice.WakeState
 import com.shlok.ezer.core.voice.WakeWhen
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.settings.WakePrefs
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.voice
 import com.shlok.ezer.ui.components.EzerSheet
@@ -78,8 +80,11 @@ fun WakeRow() {
             RowChevron()
         }
     }
+    // Back from the system settings, where the assistant is chosen.
+    var held by remember { mutableStateOf(AssistantRole.held(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { held = AssistantRole.held(context) }
     if (open) EzerSheet(onDismissRequest = { open = false }) {
-        val problem = if (AssistantRole.held(context)) null else WakeState.NotAssistant
+        val problem = if (held) null else WakeState.NotAssistant
         WakeContent(
             choice = now.choice, phrase = now.phrase, own = prefs.ownPhrase() != null, state = problem ?: state,
             onChoice = { choice ->
@@ -87,6 +92,7 @@ fun WakeRow() {
                 else { wanted = choice; askMic.launch(Manifest.permission.RECORD_AUDIO) }
             },
             onPhrase = prefs::setPhrase,
+            onAssistant = { runCatching { context.startActivity(AssistantRole.settingsIntent(context)) } },
             learn = {
                 val heard = listenOnce(WakeEar(context.applicationContext))
                 heard?.let { WakePhrase.taught(prefs.phrase(), it) }?.also(prefs::teach) != null
@@ -106,7 +112,7 @@ fun WakeRow() {
 }
 
 @Composable
-internal fun WakeContent(choice: WakeWhen, phrase: String, own: Boolean, state: WakeState, onChoice: (WakeWhen) -> Unit, onPhrase: (String?) -> Unit, learn: suspend () -> Boolean = { false }, locked: @Composable () -> Unit = {}) {
+internal fun WakeContent(choice: WakeWhen, phrase: String, own: Boolean, state: WakeState, onChoice: (WakeWhen) -> Unit, onPhrase: (String?) -> Unit, learn: suspend () -> Boolean = { false }, onAssistant: () -> Unit = {}, locked: @Composable () -> Unit = {}) {
     val c = EzerTheme.colors
     var text by rememberSaveable { mutableStateOf(phrase) }
     val quality = WakePhrase.quality(text)
@@ -132,7 +138,10 @@ internal fun WakeContent(choice: WakeWhen, phrase: String, own: Boolean, state: 
         WakeWhen.entries.forEachIndexed { i, w ->
             RadioRow(WakeCopy.choice(w), selected = w == choice, onClick = { onChoice(w) }, first = i == 0, modifier = Modifier.testTag("wake-${w.name.lowercase()}"))
         }
-        if (state == WakeState.NotAssistant) FooterNote(S.voice.wakeNotAssistant)
+        if (state == WakeState.NotAssistant) ListRow(
+            EzerIcons.Mic, S.voice.assistantRoleTitle, detail = S.voice.wakeNotAssistant, detailColor = c.warn, onClick = onAssistant,
+            modifier = Modifier.testTag("wake-assistant"),
+        ) { RowChevron() }
         else if (on) {
             WakeLearn(phrase, learn)
             WakeTest(phrase)
@@ -140,6 +149,7 @@ internal fun WakeContent(choice: WakeWhen, phrase: String, own: Boolean, state: 
             // While the app is open the phone is not locked.
             if (choice != WakeWhen.AppOpen) locked()
         }
+        if (choice == WakeWhen.Off || choice == WakeWhen.AppOpen) FooterNote(S.voice.wakeLockedWhere)
         FooterNote(S.voice.wakePrivacy)
     }
 }

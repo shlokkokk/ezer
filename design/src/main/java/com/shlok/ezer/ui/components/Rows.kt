@@ -3,6 +3,7 @@ package com.shlok.ezer.ui.components
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -575,22 +576,32 @@ fun InputRow(
     val c = EzerTheme.colors
     Row(
         Modifier.fillMaxWidth().topHairline(first, TextStartPlain, c.hair).keepsKeyboard()
-            .heightIn(min = EzerTheme.dims.rowMin).padding(horizontal = EzerTheme.rowInset, vertical = 12.dp),
+            .heightIn(min = EzerTheme.dims.rowMin).padding(horizontal = EzerTheme.rowInset, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, Modifier.width(labelWidth), style = EzerType.Body, color = c.ink)
-        Box(Modifier.weight(1f)) {
-            if (value.isEmpty()) Text(placeholder, style = EzerType.Body, color = c.ink3, maxLines = 1)
+        Text(label, Modifier.width(labelWidth).padding(end = 8.dp), style = EzerType.Body, color = c.ink)
+        // The box is what says that one can write here. All of it opens the keyboard, not only the line of text.
+        val touch = remember { MutableInteractionSource() }
+        val writing by touch.collectIsFocusedAsState()
+        val edge by animateColorAsState(if (writing) c.accent else c.edge, EzerMotion.switch(EzerTheme.reduceMotion), label = "input-edge")
+        Row(
+            Modifier.weight(1f).heightIn(min = 44.dp).background(c.fill, EzerShapes.Button).border(1.dp, edge, EzerShapes.Button),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             BasicTextField(
-                value, onChange, modifier.fillMaxWidth().nameWhenEmpty(value, label), singleLine = true,
+                value, onChange, modifier.weight(1f).nameWhenEmpty(value, label), singleLine = true, interactionSource = touch,
                 textStyle = EzerType.Body.copy(color = c.ink, textDirection = androidx.compose.ui.text.style.TextDirection.Content),
                 cursorBrush = SolidColor(c.accent),
                 keyboardOptions = KeyboardOptions(keyboardType = keyboard, autoCorrectEnabled = false),
                 visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
+                decorationBox = { inner ->
+                    Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(horizontal = 12.dp, vertical = 8.dp), contentAlignment = Alignment.CenterStart) {
+                        if (value.isEmpty()) Text(placeholder, style = EzerType.Body, color = c.ink3, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        inner()
+                    }
+                },
             )
-        }
-        if (onClear != null && value.isNotEmpty()) {
-            FieldClearButton(clearDescription, onClear, clearModifier.padding(start = 4.dp))
+            if (onClear != null && value.isNotEmpty()) FieldClearButton(clearDescription, onClear, clearModifier.padding(end = 7.dp))
         }
         if (trailing != null) Box(Modifier.padding(start = 8.dp)) { trailing() }
     }

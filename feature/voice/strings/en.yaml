@@ -64,7 +64,7 @@ wake_listening:
 wake_no_mic:
   text: "The microphone is not allowed or not free"
 wake_not_assistant:
-  text: "Android lets only the default digital assistant listen like this. Choose Ezer under “Default digital assistant” first."
+  text: "Android lets only the default digital assistant listen like this. Tap to choose Ezer, then come back."
 wake_no_phrase:
   text: "This phone or phrase does not work with the wake-up phrase"
 wake_locked:
@@ -97,6 +97,8 @@ wake_learn_done:
   text: "Learned your voice"
 wake_locked_title:
   text: "When the phone is locked"
+wake_locked_where:
+  text: "What happens on a locked phone can be chosen here once it listens while charging or always."
 wake_locked_rest:
   text: "Don’t listen"
 wake_locked_wait:
