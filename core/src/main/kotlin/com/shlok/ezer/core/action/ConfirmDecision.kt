@@ -62,7 +62,7 @@ class ConfirmDecision(
     var outwardSite: String? = null
         private set
 
-    /** No card was shown, because the owner trusts Ezer with this person. What a card would have made visible is then checked. */
+    /** No card was shown, because the owner trusts Ezer with this person or said yes for the whole task. What a card would have made visible is then checked. */
     private var byTrust = false
 
     
@@ -91,7 +91,7 @@ class ConfirmDecision(
             approve(tool, checked, origin, null, declared, null, null, null) { words ?: AskWords.ofTool(tools.label(tool) ?: tool, tool, checked) }?.let { return it }
             // A card has shown where it goes. Without one, the user has to have named it.
             val to = tools.recipient(tool, checked)
-            if (!declared.level.outward || declared.quiet || asksFirst || cards(declared)) return Decision.Clear
+            if (!declared.level.outward || declared.quiet || !byTrust && (asksFirst || cards(declared))) return Decision.Clear
             return outside(Irreversible(IrrevAction.send, to?.number ?: tool)) { it.tool(to?.number, checked, to?.text.orEmpty(), policy.usesGrant) } ?: Decision.Clear
         }
         if (confirmations == null && !policy.judgeWithoutGate && !asksFirst) return Decision.Clear
@@ -187,7 +187,7 @@ class ConfirmDecision(
         val taskWide = if (byMode) AskWords.standsForTask(ask!!, screen) else risk.taskWide
         val required = Decision.Required(asked, ask, taskWide, byMode)
         val gate = confirmations?.takeIf { policy.usesGrant } ?: return required.also { audit("required") }
-        if (taskWide && ask?.let(gate::allowsForTask) == true) return null.also { audit("allowed") }
+        if (taskWide && ask?.let(gate::allowsForTask) == true) return null.also { byTrust = byMode; audit("allowed") }
         if (byMode && taskWide && gate.trusts(ask!!)) return null.also { byTrust = true; audit("allowed") }
         if (byMode && AskWords.oneField(screen) && gate.takeListed(ask!!, screen)) return null.also { audit("allowed") }
         // The model may have asked on its own before. That approval is checked against the screen, as in the other modes.

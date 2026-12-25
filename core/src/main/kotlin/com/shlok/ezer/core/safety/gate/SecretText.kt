@@ -33,14 +33,19 @@ class SecretText {
     /** Values that were found before are hidden everywhere. A short one could be a year or an amount, so it has to stand alone. */
     private fun known(text: String): String = synchronized(this) { names.toList() }.fold(text) { t, (value, name) ->
         when {
-            value !in t -> t
             t.trim() == value -> t.replace(value, name)
             value.length <= SHORT -> t
             else -> alone(value).replace(t) { name }
         }
     }
 
-    private fun alone(value: String) = Regex("(?<![\\p{L}\\p{N}])" + Regex.escape(value) + "(?![\\p{L}\\p{N}])")
+    private val patterns = HashMap<String, Regex>()
+
+    /** [value] as a word of its own. A code counts with a space or a dash in it too, as in "482-913". */
+    @Synchronized private fun alone(value: String): Regex = patterns.getOrPut(value) {
+        val inner = if (value.length > SHORT && value.all(Char::isDigit)) value.toList().joinToString("[ \u00A0-]?") else Regex.escape(value)
+        Regex("(?<![\\p{L}\\p{N}])$inner(?![\\p{L}\\p{N}])")
+    }
 
     private fun line(text: String): String {
         var out = PASSWORD.replace(text) { m -> m.groupValues[1] + name("password", m.groupValues[2]) }
@@ -52,9 +57,9 @@ class SecretText {
     }
 
     private fun codeIn(line: String): String? {
-        OTP.find(line)?.let { m -> return m.groupValues.drop(1).first(String::isNotEmpty) }
+        OTP.find(line)?.let { m -> return m.groupValues.drop(1).first(String::isNotEmpty).filter(Char::isDigit) }
         if (!LearnText.authCode(POSTAL.replace(line, " "))) return null
-        return VerificationCode.find(line) ?: SOME_CODE.find(line)?.value
+        return VerificationCode.find(line) ?: SOME_CODE.find(line)?.value?.let { if (SPLIT.matches(it)) it.filter(Char::isDigit) else it }
     }
 
     /** Puts the real values back. */
@@ -64,7 +69,8 @@ class SecretText {
         return STAND_IN.replace(text) { values[it.value] ?: it.value }
     }
 
-    fun holds(text: String): Boolean = fill(text) != text || known(text) != text
+    /** Whether a code, password or key of this task is in [text]. Also a short one, which [hide] leaves alone inside a sentence. */
+    fun holds(text: String): Boolean = fill(text) != text || synchronized(this) { names.keys.toList() }.any { alone(it).containsMatchIn(text) }
 
     fun hide(e: JsonElement): JsonElement = when (e) {
         is JsonObject -> JsonObject(e.mapValues { hide(it.value) })
@@ -76,10 +82,18 @@ class SecretText {
     fun fill(e: JsonElement): JsonElement = when (e) {
         is JsonObject -> JsonObject(e.mapValues { fill(it.value) })
         is JsonArray -> JsonArray(e.map(::fill))
-        is JsonPrimitive -> if (e.isString && !ADDRESS.containsMatchIn(e.content)) fill(e.content).let { if (it == e.content) e else JsonPrimitive(it) } else e
+        is JsonPrimitive -> if (e.isString && !inAddress(e.content)) fill(e.content).let { if (it == e.content) e else JsonPrimitive(it) } else e
     }
 
+    /** A stand-in is part of an address, such as "example.com#[code 1]" or "[code 1].example.com". */
+    private fun inAddress(text: String): Boolean = ADDRESS.containsMatchIn(text) ||
+        STAND_IN.replace(text, STAND_IN_MARK).split(WHITESPACE).any { STAND_IN_MARK in it && HOST.containsMatchIn(it.replace(STAND_IN_MARK, " ")) }
+
     private companion object {
+        const val STAND_IN_MARK = "\uE000"
+        val WHITESPACE = Regex("\\s+")
+        val HOST = Regex("[\\p{L}\\p{N}-]+\\.\\p{L}{2,}|(?<!\\d)\\d{1,3}(?:\\.\\d{1,3}){3}(?!\\d)")
+        val SPLIT = Regex("\\p{Nd}{3,4}[ -]\\p{Nd}{3,4}")
         const val SHORTEST = 4
         const val SHORT = 4
         const val MOST_IN_LINE = 4
@@ -87,9 +101,9 @@ class SecretText {
         val ADDRESS = Regex("://|^\\s*www\\.|^\\s*[\\w-]+(?:\\.[\\w-]+)+[/?]", RegexOption.IGNORE_CASE)
         val HINT = Regex("\\p{Nd}")
         val KEYS = Redactor.KEYS
-        private const val DIGITS = "(?<![\\d.,])(?<!(?:Rs\\.?|INR|USD|EUR|GBP|[$€£₹]) ?)([0-9]{4,8})(?![\\d]|[.,]\\d)"
+        private const val DIGITS = "(?<![\\d.,])(?<!(?:Rs\\.?|INR|USD|EUR|GBP|[$€£₹]) ?)((?<![0-9][ -])[0-9]{3,4}[ -][0-9]{3,4}(?![ -]?[0-9])|[0-9]{4,8})(?![\\d]|[.,]\\d)"
         val OTP = Regex("(?<![a-z])OTP(?![a-z])[^\\n\\[]{0,40}?$DIGITS|$DIGITS[^0-9\\n\\[]{0,24}?(?<![a-z])OTP(?![a-z])", RegexOption.IGNORE_CASE)
-        val SOME_CODE = Regex("(?<![\\p{L}\\p{N}\\[])(?:[A-Za-z]{1,3}-)?\\p{Nd}{4,8}(?!\\p{N})")
+        val SOME_CODE = Regex("(?<![\\p{L}\\p{N}\\[])(?:(?<!\\p{Nd}[ -])\\p{Nd}{3,4}[ -]\\p{Nd}{3,4}(?![ -]?\\p{Nd})|(?:[A-Za-z]{1,3}-)?\\p{Nd}{4,8}(?!\\p{N}))")
 
         /** "PIN 560001" is an Indian postal code. */
         private val POSTAL = Regex("(?<![a-z])pin(?:\\s*code)?\\s*[:=-]?\\s*[1-9][0-9]{5}(?!\\d)", RegexOption.IGNORE_CASE)
