@@ -90,7 +90,7 @@ private val FINISH get() = com.shlok.ezer.core.testing.answerReply("Sent it")
 private val TYPE get() = tools(call("phone_type_text", """{"text":"See you tomorrow","ref":"@e2","snapshotId":"s1"}"""))
 private fun tapSend(snapshot: String = "s1") = tools(call("phone_tap", """{"ref":"@e3","snapshotId":"$snapshot"}"""))
 private fun ask(action: String = "order", target: String = " Alex Chen ", content: String = "See you tomorrow") =
-    tools(call("request_confirmation", """{"action":"$action","target":"$target","content":"$content","amount":"¥25","app":"com.chat"}"""))
+    tools(call("request_confirmation", """{"action":"$action","target":"$target","content":"$content","amount":"$25","app":"com.chat"}"""))
 private fun failure(msg: String) = tools(call("end_not_done", """{"message":"$msg"}"""))
 
 private fun FakeModel.result(i: Int): JsonObject =
@@ -151,7 +151,7 @@ class AgentLoopGateTest {
         val l = loop(m, s, sink)
         val run = async { l.run("Send Alex Chen 'see you tomorrow'") }
         advanceUntilIdle()
-        assertEquals(TaskState.WaitingConfirmation(ConfirmationRequest(IrrevAction.order, "Alex Chen", "See you tomorrow", "¥25", "com.chat")), l.state.value)
+        assertEquals(TaskState.WaitingConfirmation(ConfirmationRequest(IrrevAction.order, "Alex Chen", "See you tomorrow", "$25", "com.chat")), l.state.value)
         l.answerConfirmation(true)
         com.shlok.ezer.core.testing.assertAnswered(DONE, run.await())
         assertEquals("true", m.result(3).s("approved"))

@@ -99,7 +99,7 @@ private val FINISH get() = com.shlok.ezer.core.testing.answerReply("Done")
 private fun tap(ref: String) = tools(call("phone_tap", """{"ref":"$ref","snapshotId":"s1"}"""))
 private fun type(ref: String, text: String) = tools(call("phone_type_text", """{"text":"$text","ref":"$ref","snapshotId":"s1"}"""))
 private val ASK_ORDER get() =
-    tools(call("request_confirmation", """{"action":"order","target":"Headphone store","content":"A pair of headphones","amount":"¥25","app":"com.chat"}"""))
+    tools(call("request_confirmation", """{"action":"order","target":"Headphone store","content":"A pair of headphones","amount":"$25","app":"com.chat"}"""))
 private val GIVE_UP get() = tools(call("end_not_done", """{"message":"Not done"}"""))
 
 private fun FakeModel.result(i: Int): JsonObject =

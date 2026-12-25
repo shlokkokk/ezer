@@ -12,5 +12,16 @@ internal object MoneyText {
     /** Commas inside a number, in thousands (1,234,567) and in lakhs and crores (12,34,567). */
     private val GROUPING = Regex("(?<=\\d),(?=(?:\\d{2,3},)*\\d{3}(?!\\d))")
 
+    private val CURRENCIES = listOf(
+        "INR" to Regex("₹|(?<!\\p{L})(?i:rs|inr|rupees?)(?!\\p{L})|(?<=\\p{Ll})(?:Rs|INR)(?!\\p{L})"),
+        "USD" to Regex("\\$|(?<!\\p{L})(?i:usd|dollars?)(?!\\p{L})|(?<=\\p{Ll})USD(?!\\p{L})"),
+        "EUR" to Regex("€|(?<!\\p{L})(?i:eur|euros?)(?!\\p{L})|(?<=\\p{Ll})EUR(?!\\p{L})"),
+        "GBP" to Regex("£|(?<!\\p{L})(?i:gbp|pounds?)(?!\\p{L})|(?<=\\p{Ll})GBP(?!\\p{L})"),
+        "JPY" to Regex("¥"),
+    )
+
+    /** The currency named in [text], null when it names none. */
+    fun currency(text: String): String? = CURRENCIES.firstOrNull { it.second.containsMatchIn(text) }?.first
+
     fun withoutGrouping(text: String): String = text.replace(GROUPING, "")
 }
