@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.safety.gate
 
+import com.shlok.ezer.core.action.ConfirmChoice
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -54,6 +55,17 @@ class EarnedTrustTest {
         assertNull(trust.offer("chat"))
         yes(1); trust.accept(trust.offer("chat")!!)
         TaskTrust(trust, "chat").answered(message(), false)
+        assertFalse(trust.covers(message()))
+    }
+
+    @Test fun aCardThatNobodyAnsweredSaysNothingAboutThePerson() {
+        yes(3); trust.accept(trust.offer("chat")!!)
+        fun gate() = ConfirmationGate(TaskTrust(trust, "chat")).apply { declare(message(), message().app, taskWide = true, alone = true) }
+        val away = gate()
+        away.decide(ConfirmChoice.Deny, 1, answered = false)
+        assertTrue(trust.covers(message()))
+        assertEquals("Still refused in this task", DeclareResult.Declined, away.declare(message(), message().app, taskWide = true, alone = true))
+        gate().decide(ConfirmChoice.Deny, 1)
         assertFalse(trust.covers(message()))
     }
 

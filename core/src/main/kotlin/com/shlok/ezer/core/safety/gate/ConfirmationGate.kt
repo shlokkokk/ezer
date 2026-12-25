@@ -72,10 +72,11 @@ class ConfirmationGate(private val trust: TaskTrust? = null) {
     }
 
     
-    @Synchronized fun decide(choice: ConfirmChoice, step: Int) {
+    /** Not [answered]: nobody was there to say no. The step stays refused, but it says nothing about the person it was for. */
+    @Synchronized fun decide(choice: ConfirmChoice, step: Int, answered: Boolean = true) {
         val req = pending ?: return
         pending = null
-        if (pendingAlone && (pendingTaskWide || !choice.approved)) trust?.answered(req, choice.approved)
+        if (answered && pendingAlone && (pendingTaskWide || !choice.approved)) trust?.answered(req, choice.approved)
         if (!choice.approved) {
             if (pendingAlone) declinedAlone += req else declined += req.action to req.app
             return
