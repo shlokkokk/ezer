@@ -108,8 +108,8 @@ class ServiceErrorsTest {
     }
 
     @Test fun `an error after the first text is an error and no half reply`() = everyService {
-        answers(events(service.said("half")[0], service.said("half")[1], service.failure("""{"code":429}""")))
-        if (service != Service.Responses) assertTrue(fails() is ModelError.RateLimited)
+        answers(events(service.half("half") + service.failure("""{"code":429}""")))
+        assertTrue(fails() is ModelError.RateLimited)
     }
 
     @Test fun `a failed reply of Responses without a reason is an error in the stream`() = with(Service.Responses) {

@@ -58,7 +58,7 @@ class KeysTest {
     @Test fun `7_40 a key changes before the first event and never after it`() = everyService({ pool.reset(); options }) {
         answers(events(service.failure("""{"code":429}""")), events(service.said("ok")))
         assertEquals("ok", ask().text)
-        answers(events(service.said("half").take(if (service == Service.Responses) 1 else 2) + service.failure("""{"code":429}""")))
+        answers(events(service.half("half") + service.failure("""{"code":429}""")))
         val before = server.requestCount
         assertTrue(fails() is ModelError.RateLimited)
         assertEquals(before + 1, server.requestCount)
@@ -98,7 +98,7 @@ class KeysTest {
 
     @Test fun `7_43 a wrapped error is found eight deep`() {
         fun wrapped(times: Int) = (1..times).fold<Int, Throwable>(ModelError.QuotaExceeded()) { e, _ -> RuntimeException(e) }
-        assertEquals(402, keyRejectionOf(wrapped(7))?.status)
+        assertEquals(429, keyRejectionOf(wrapped(7))?.status)
         assertNull(keyRejectionOf(wrapped(8)))
     }
 

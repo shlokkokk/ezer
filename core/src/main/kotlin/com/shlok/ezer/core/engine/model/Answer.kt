@@ -95,6 +95,7 @@ internal class Answer(
         val stream = "event-stream" in type
         for (at in 0 until MAX_BLANK) {
             if (!source.request(at + 1)) return Form.Empty
+            watch?.moved()
             silence.check()
             val c = source.buffer[at].toInt() and 0xFF
             return when {

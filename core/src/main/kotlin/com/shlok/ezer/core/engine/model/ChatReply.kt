@@ -11,16 +11,16 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 
 /** Reads an OpenAI-style chat reply, whole or in pieces. */
-internal class ChatReply(private val endpoint: String, offered: Set<String>, private val ids: CallIds, private val preview: Preview) : ReplyReader() {
+internal class ChatReply(private val endpoint: String, private val offered: Set<String>, private val ids: CallIds, private val preview: Preview) : ReplyReader() {
     private class Pieces(val index: String?) {
         var id = ""
         var name = ""
         val arguments = StringBuilder()
     }
 
-    private val text = WrittenCalls(offered, preview::add)
+    private val text = WrittenCalls(offered.ifEmpty { null }, preview::add)
     private val thoughts = StringBuilder()
-    private val thoughtText = WrittenCalls(offered) { thoughts.append(it) }
+    private val thoughtText = WrittenCalls(offered.ifEmpty { null }) { thoughts.append(it) }
     private var thoughtSource: String? = null
     private val calls = ArrayList<Pieces>()
     private var finish: String? = null
@@ -53,6 +53,7 @@ internal class ChatReply(private val endpoint: String, offered: Set<String>, pri
     private fun read(root: JsonObject, choice: JsonObject?, message: JsonObject?) {
         (root.obj("usage") ?: choice?.obj("usage"))?.let(::counts)?.let { usage = it }
         if (message != null) {
+            if (choice?.str("finish_reason") == "content_filter" || !message.str("refusal").isNullOrEmpty()) throw ModelError.ContentRefused()
             thinking(message)
             val content = message["content"] as? JsonArray
             (content?.let { textOf(message.objects("content"), "text") } ?: message.str("content") ?: message.str("stringContent"))?.takeIf { it.isNotEmpty() }?.let {
@@ -60,7 +61,6 @@ internal class ChatReply(private val endpoint: String, offered: Set<String>, pri
                 text.add(it)
             }
             for (piece in message.objects("tool_calls") + message.objects("toolCalls")) call(piece)
-            if (!message.str("refusal").isNullOrEmpty()) throw ModelError.ContentRefused()
         }
         (choice?.str("finish_reason") ?: choice?.str("finishReason"))?.takeIf { it.isNotEmpty() }?.let { finish = it }
         if (finish == "content_filter") throw ModelError.ContentRefused()
@@ -108,9 +108,10 @@ internal class ChatReply(private val endpoint: String, offered: Set<String>, pri
         thoughtText.end()
         val cut = finish == "length"
         val real = calls.filterNot { cut && (it.id.isEmpty() || it.name.isEmpty()) }.map { ids.call(it.id, it.name, it.arguments.toString(), inStream) }
+        // Without tools a written call helps nobody, neither as a call nor as text.
         // Some services do both: the field and the text. One wish must not be run twice.
         val known = real.map { it.name to it.arguments() }
-        val written = text.calls.filterNot { it.name to soundObject(it.argsJson) in known }.map { Part.ToolCall(ids.new("leaked"), it.name, it.argsJson) }
+        val written = text.calls.filterNot { offered.isEmpty() || it.name to soundObject(it.argsJson) in known }.map { Part.ToolCall(ids.new("leaked"), it.name, it.argsJson) }
         lostCalls = real.isEmpty() && written.isEmpty() && finish in TOOL_FINISHES
         val shown = preview.end().let { if (text.calls.isEmpty()) it else it.trim() }
         val thought = thoughts.toString().let { if (thoughtText.calls.isEmpty()) it else it.trim() }

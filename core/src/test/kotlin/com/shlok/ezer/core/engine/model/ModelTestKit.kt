@@ -76,9 +76,14 @@ internal enum class Service(val base: String) {
     abstract fun said(text: String): List<String>
     abstract fun whole(text: String): String
 
+    /** The events of [said] before the one that names the end. */
+    fun half(text: String) = said(text).takeWhile { event -> ENDS.none { it in event } }
+
     /** An event that reports [error]. */
     abstract fun failure(error: String): String
 }
+
+private val ENDS = listOf("finish_reason", "stop_reason", "finishReason", "response.completed")
 
 internal fun quoted(text: String) = JsonPrimitive(text).toString()
 internal fun events(all: List<String>) = events(*all.toTypedArray())

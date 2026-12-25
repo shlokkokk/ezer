@@ -49,7 +49,7 @@ class StreamsTest {
 
     @Test fun `7_5 a finish without an end mark is complete, 7_6 no finish is a cut`() = everyService {
         val all = service.said("hello")
-        val finish = all.indexOfFirst { "finish_reason" in it || "stop_reason" in it || "finishReason" in it || "completed" in it }
+        val finish = service.half("hello").size
         for (count in all.indices) {
             answers(events(all.take(count)))
             if (count > finish) assertEquals("hello", ask().text) else assertTrue(fails() is ModelError.StreamCut)
@@ -67,7 +67,7 @@ class StreamsTest {
     }
 
     @Test fun `7_7 the end mark ends the reply although the line stays open`() = everyService {
-        answers(events(service.said("done")).setHeader("Transfer-Encoding", "chunked").apply { headers = headers.newBuilder().removeAll("Content-Length").build(); socketPolicy = SocketPolicy.KEEP_OPEN })
+        answers(events(service.said("done")).setHeader("Content-Length", 1_000_000))
         val start = System.nanoTime()
         assertEquals("done", ask().text)
         assertTrue(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start) < 3_000)

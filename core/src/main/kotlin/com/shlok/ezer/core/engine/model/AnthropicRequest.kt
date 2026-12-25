@@ -36,7 +36,7 @@ internal class AnthropicRequest(
     // What this service has refused before.
     @Volatile var withSingleCallField = true
     @Volatile var withThoughts = true
-    private val thinkingOff = effort == "none" && thinkingTypes != null && "disabled" in thinkingTypes
+    private val thinkingOff = effort == "none" && offers("disabled")
 
     private fun offers(type: String) = thinkingTypes == null || type in thinkingTypes
 

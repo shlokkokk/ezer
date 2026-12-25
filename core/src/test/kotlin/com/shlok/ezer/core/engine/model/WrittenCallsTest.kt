@@ -3,6 +3,7 @@ package com.shlok.ezer.core.engine.model
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.random.Random
@@ -23,11 +24,11 @@ class WrittenCallsTest {
 
     @Test fun `every way to write a call is found`() {
         val one = listOf("tap" to """{"a":"x"}""")
-        assertEquals("a  b" to one, scan("a $call b"))
+        assertEquals("a   b" to one, scan("a $call b"))
         assertEquals("" to one, scan("""<|tool_call|>{"name":"tap","arguments":"{\"a\":\"x\"}"}</|tool_call|>"""))
-        assertEquals("" to one, scan("""<||tool_call||> [{"name":"tap","arguments":{"a":"x"}}]<||/tool_call||>"""))
+        assertEquals("" to one, scan("""<||tool_call||> [{"name":"tap","arguments":{"a":"x"}}]</||tool_call||>"""))
         for (d in listOf("|DSML|", "||DSML||", "${bar}DSML$bar")) {
-            assertEquals(d, "x \n" to listOf("tap" to """{"a":" 1 ","n":3}"""),
+            assertEquals(d, "x  \n" to listOf("tap" to """{"a":" 1 ","n":3}"""),
                 scan("x <${d}function_calls>\n<${d}invoke name=\"tap\">\n<${d}parameter name=\"a\" string=\"true\"> 1 </${d}parameter><${d}parameter name=\"n\" string=\"false\">3</${d}parameter>\n</${d}invoke></${d}function_calls>\n".replace("function_calls>\n<", "function_calls><")))
         }
     }
@@ -56,6 +57,7 @@ class WrittenCallsTest {
         untouched("so ``a ` $call`` it is")
         untouched("text\n\n    $call")
         untouched("text\n\t$call")
+        untouched("text\n\n    see $call")
         untouched("```\nnever closed $call")
     }
 
@@ -63,6 +65,10 @@ class WrittenCallsTest {
         assertEquals(1, scan("```\ncode\n```\n$call").second.size)
         assertEquals(1, scan("some `code` $call").second.size)
         assertEquals(1, scan("a lone ` here\n\n$call").second.size)
+        assertEquals(1, scan("a lone ` here $call").second.size)
+        assertEquals(1, scan("a `` lone ` $call\n\n``").second.size)
+        assertEquals(0, scan("a lone ` here\n$call `").second.size)
+        assertEquals(0, scan("open `` a < b and ` c $call `").second.size)
         assertEquals(2, scan("$call\n$call").second.size)
     }
 
@@ -82,7 +88,7 @@ class WrittenCallsTest {
     @Test fun `7_18 no half mark is ever shown`() {
         val seen = ArrayList<String>()
         WrittenCalls(offered) { seen += it }.apply { "hello $call".forEach { add(it.toString()) } }
-        assertTrue(seen.joinToString("") == "hello ")
+        assertTrue(seen.joinToString("") == "hello  ")
     }
 
     @Test fun `nasty texts take linear time`() {
@@ -91,6 +97,12 @@ class WrittenCallsTest {
             scan(List(20_000) { part })
         scan("<|DSML|invoke name=\"tap\">" + "<|DSML|parameter name=\"a\">".repeat(30_000) + "</|DSML|invoke>")
         assertTrue((System.nanoTime() - start) / 1_000_000 < 5_000)
+    }
+
+    @Test fun `many marks behind one backtick take linear time`() {
+        val start = System.nanoTime()
+        for (end in listOf("", "`")) scan(List(60_000) { if (it == 0) "`" else "<a " } + end)
+        assertTrue((System.nanoTime() - start) / 1_000_000 < 3_000)
     }
 
     @Test fun `in a reply the calls come after the real ones and never twice`() = with(Service.Chat) {
@@ -112,9 +124,30 @@ class WrittenCallsTest {
         assertEquals("reasoning_content", ThoughtPlace.read(thought.opaque!!)!!.via)
     }
 
-    @Test fun `without tools nothing is a call`() = with(Service.Chat) {
-        answers(events(service.said(call)))
-        assertEquals(call, ask(tools = emptyList()).text)
+    @Test fun `without tools a written call is dropped and never run`() = with(Service.Chat) {
+        answers(events(service.said("so $call")), events(service.said("so `$call`")))
+        val reply = ask(tools = emptyList())
+        assertEquals(listOf(Part.Text("so")), reply.parts)
+        assertEquals(StopReason.EndTurn, reply.stopReason)
+        assertEquals("so `$call`", ask(tools = emptyList()).text)
+    }
+
+    @Test fun `a call of an unknown tool stays in the text and is named, a quoted one is not`() {
+        val made = "<tool_call>{\"name\": \"phone_dance\"}</tool_call>"
+        with(Service.Chat) {
+            answers(events(service.said("Let me try.\n$made")))
+            assertEquals("Let me try.\n$made", ask().text)
+        }
+        assertEquals(listOf("phone_dance"), WrittenText.callsIn("Let me try.\n$made"))
+        assertEquals(emptyList<String>(), WrittenText.callsIn("The page says `$made`."))
+        assertEquals(emptyList<String>(), WrittenText.callsIn("Some models write <tool_call> before a call."))
+    }
+
+    @Test fun `code is cut out of an answer`() {
+        assertFalse('x' in WrittenText.withoutCode("a `x` b"))
+        assertFalse("tap" in WrittenText.withoutCode("says:\n```\n$call\n```\nand `$call`\n\n    see $call"))
+        assertTrue("tap" in WrittenText.withoutCode("```\ncode\n```\n$call"))
+        assertTrue("tap" in WrittenText.withoutCode("lone ` here\n\n$call"))
     }
 
     @Test fun `only this adapter reads calls from the text`() = everyService {

@@ -11,10 +11,11 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * Some cheap services write a tool call into the text instead of using the field for it. This takes such calls out of a growing text.
- * Only tools in [offered] count, and nothing inside code: a page that the model quotes must not act. All the rest goes to [visible].
+ * Only tools in [offered] count, null means any name, and nothing inside code: a page that the model quotes must not act. All the rest goes
+ * to [visible].
  * Every letter is looked at once, except for the few of a mark that is not complete yet.
  */
-internal class WrittenCalls(private val offered: Set<String>, private val visible: (String) -> Unit) {
+internal class WrittenCalls(private val offered: Set<String>?, private val visible: (String) -> Unit) {
     class Call(val name: String, val argsJson: String)
 
     val calls = ArrayList<Call>()
@@ -79,6 +80,8 @@ internal class WrittenCalls(private val offered: Set<String>, private val visibl
         } else {
             calls += found
             afterCall = true
+            // The words around a call stay apart.
+            if (at > 0) out.append(' ')
             hide(close.range.last + 1)
         }
         return true
@@ -104,6 +107,8 @@ internal class WrittenCalls(private val offered: Set<String>, private val visibl
         at = to
     }
 
+    private fun fits(name: String) = name.isNotEmpty() && (offered == null || name in offered)
+
     private fun jsonCalls(body: String): List<Call>? {
         val root = parse(body)?.takeIf { it.isSound() } ?: return null
         return (root as? JsonArray ?: listOf(root)).map { jsonCall(it) ?: return null }.ifEmpty { null }
@@ -111,7 +116,7 @@ internal class WrittenCalls(private val offered: Set<String>, private val visibl
 
     private fun jsonCall(from: JsonElement): Call? {
         val call = from as? JsonObject ?: return null
-        val name = call.str("name")?.takeIf { it in offered } ?: return null
+        val name = call.str("name")?.takeIf(::fits) ?: return null
         val arguments = when (val given = call["arguments"]) {
             null, JsonNull -> "{}"
             is JsonObject -> given.toString()
@@ -123,7 +128,7 @@ internal class WrittenCalls(private val offered: Set<String>, private val visibl
 
     /** A value is text unless the mark says something else. */
     private fun parameters(name: String, body: String): Call? {
-        if (name !in offered) return null
+        if (!fits(name)) return null
         val values = LinkedHashMap<String, JsonElement>()
         var from = 0
         while (true) {
@@ -150,7 +155,7 @@ internal class WrittenCalls(private val offered: Set<String>, private val visibl
         const val BAR = "[|\uFF5C]"
         const val DSML = "$BAR{1,2}DSML$BAR{1,2}"
         val OPEN = Regex("<(?:$BAR{0,2}(tool_call)$BAR{0,2}>|${DSML}invoke\\s+name=\"([^\"<>]{1,80})\"\\s*>|(/)?$DSML(?:function_calls|tool_calls)>)")
-        val CALL_END = Regex("<(?:/$BAR{0,2}|$BAR{1,2}/)tool_call$BAR{0,2}>")
+        val CALL_END = Regex("</$BAR{0,2}tool_call$BAR{0,2}>")
         val INVOKE_END = Regex("</${DSML}invoke>")
         val PARAMETER = Regex("<${DSML}parameter\\s+name=\"([^\"]*)\"(?:\\s+string=\"([^\"]*)\")?\\s*>")
         val PARAMETER_END = Regex("</${DSML}parameter>")

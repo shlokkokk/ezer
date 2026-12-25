@@ -44,7 +44,7 @@ internal class GeminiReply(private val ids: CallIds, private val preview: Previe
 
     override fun whole(root: JsonObject): ModelReply {
         val parts = parts(root)
-        if (root["candidates"] !is JsonArray) throw ModelError.BadResponse("missing candidates")
+        if ((root["candidates"] as? JsonArray).isNullOrEmpty()) throw ModelError.BadResponse("missing candidates")
         val all = parts.mapNotNull { part ->
             val call = part.obj("functionCall")
             val text = part.str("text").orEmpty()
@@ -79,8 +79,8 @@ internal class GeminiReply(private val ids: CallIds, private val preview: Previe
     }
 
     private fun reply(parts: List<Part>): ModelReply = ModelReply(parts, when (finish) {
-        "STOP" -> if (calls.isEmpty()) StopReason.EndTurn else StopReason.ToolUse
         "MAX_TOKENS" -> StopReason.MaxTokens
+        "STOP" -> if (calls.isEmpty()) StopReason.EndTurn else StopReason.ToolUse
         else -> StopReason.Other
     }, usage)
 

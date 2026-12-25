@@ -40,7 +40,7 @@ internal class ResponsesRequest(
 
     fun body(talk: Talk): JsonObject = buildJsonObject {
         put("model", model)
-        put("instructions", talk.system)
+        if (talk.system.isNotEmpty()) put("instructions", talk.system)
         put("input", JsonArray(talk.messages.flatMap { items(talk, it) }))
         if (talk.tools.isNotEmpty()) {
             putJsonArray("tools") {

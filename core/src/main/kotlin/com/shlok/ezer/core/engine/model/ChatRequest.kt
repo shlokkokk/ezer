@@ -83,7 +83,7 @@ internal class ChatRequest(
                 for (result in message.results()) to += buildJsonObject { put("role", "tool"); put("tool_call_id", result.callId); put("content", result.content) }
                 val content = talk.content(message)
                 if (content.any { it is Part.Image }) to += buildJsonObject { put("role", "user"); put("content", JsonArray(content.map(::block))) }
-                else if (message.parts.any { it is Part.Text || it is Part.Image }) to += plain("user", content.joinToString("\n") { (it as Part.Text).text })
+                else if (message.parts.any { it is Part.Text || it is Part.Image }) to += plain("user", message.parts.filter { it is Part.Text || it is Part.Image }.joinToString("\n") { (it as? Part.Text)?.text ?: Talk.NO_IMAGE })
             }
         }
     }
@@ -101,7 +101,7 @@ internal class ChatRequest(
         val calls = message.calls()
         val text = message.plainText()
         // Services that think in turns need their thoughts back while a tool is in use, and refuse them elsewhere.
-        val thoughts = if (talk.tools.isEmpty()) emptyMap() else message.thinking().filter { it.text.isNotEmpty() }.groupBy(::fieldFor).mapValues { (_, all) -> all.joinToString("\n") { it.text } }
+        val thoughts = if (talk.tools.isEmpty()) emptyMap() else message.thinking().filter { it.text.isNotEmpty() || it.opaque != null }.groupBy(::fieldFor).mapValues { (_, all) -> all.joinToString("\n") { it.text } }
         put("role", "assistant")
         val chunks = thoughts[ThoughtPlace.CHUNKS]
         val content: JsonElement = when {

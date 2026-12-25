@@ -70,7 +70,7 @@ class KeyPool(private val clock: () -> Long = System::currentTimeMillis, private
     fun markExhausted(providerId: String, key: String) = change(providerId, key) { status = KeyStatus.Exhausted }
 
     fun markRejected(providerId: String, key: String, status: Int, retryAfterMs: Long? = null) =
-        if (status == 401 || status == 403) markExhausted(providerId, key) else markRateLimited(providerId, key, retryAfterMs)
+        if (status in 401..403) markExhausted(providerId, key) else markRateLimited(providerId, key, retryAfterMs)
 
     fun recordSuccess(providerId: String, key: String) = change(providerId, key) { status = KeyStatus.Active }
 

@@ -9,11 +9,11 @@ fun keyRejectionOf(error: Throwable): KeyRejection? =
     generateSequence(error) { it.cause }.take(MAX_CAUSES).firstNotNullOfOrNull { e ->
         when (e) {
             is ModelError.Auth -> KeyRejection(401, null)
-            is ModelError.QuotaExceeded -> KeyRejection(402, null)
+            is ModelError.QuotaExceeded -> KeyRejection(429, null)
             is ModelError.RateLimited -> KeyRejection(429, e.retryAfterMs)
             is ModelError.Server -> if (e.status == 429) KeyRejection(429, null) else null
-            // The key is fine, only this model is not for it.
-            is ModelError.ModelNotAvailable -> if (e.status == 403 || e.status == 429) KeyRejection(e.status, null, record = false) else null
+            // After a 403 the key is fine, only this model is not for it. A 429 rests it.
+            is ModelError.ModelNotAvailable -> if (e.status == 403 || e.status == 429) KeyRejection(e.status, null, record = e.status == 429) else null
             else -> null
         }
     }

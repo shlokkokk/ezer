@@ -31,6 +31,7 @@ internal class AnthropicReply(private val endpoint: String, private val ids: Cal
     override fun whole(root: JsonObject): ModelReply {
         if (root["content"] !is JsonArray) throw ModelError.BadResponse("missing content")
         stop = root.str("stop_reason") ?: ""
+        if (stop == REFUSED) throw ModelError.ContentRefused()
         counts(root)
         root.objects("content").forEachIndexed { index, block -> begin(index.toString(), block) }
         preview.end()
@@ -48,7 +49,10 @@ internal class AnthropicReply(private val endpoint: String, private val ids: Cal
                 root.obj("delta")?.str("stop_reason")?.let { stop = it }
                 if (stop == REFUSED) throw ModelError.ContentRefused()
             }
-            "message_stop" -> return true
+            "message_stop" -> {
+                stop = stop ?: ""
+                return true
+            }
         }
         return false
     }
@@ -96,7 +100,6 @@ internal class AnthropicReply(private val endpoint: String, private val ids: Cal
 
     private fun reply(parts: List<Part>): ModelReply {
         val reason = when (stop) {
-            REFUSED -> throw ModelError.ContentRefused()
             "end_turn", "stop_sequence" -> StopReason.EndTurn
             "tool_use" -> StopReason.ToolUse
             // Both cut the reply off, maybe in the middle of a tool call.
