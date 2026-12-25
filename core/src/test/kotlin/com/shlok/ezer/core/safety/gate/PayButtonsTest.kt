@@ -76,4 +76,20 @@ class PayButtonsTest {
         for (h in listOf("Search", "Search or type URL", "Find restaurants, dishes or cuisines near you", "Find in page", "Type to search")) assertNull(h, enter(h))
         for (h in listOf("Find something to say", "Tell us your findings", "Your research question", "Message", "Search for words to say")) assertEquals(h, IrrevAction.send, enter(h))
     }
+
+    @Test fun aHarmlessNameOutsideDoesNotHideThePayButtonInside() {
+        fun area(name: String, vararg inside: String) = tap(button(name), more = inside.mapIndexed { i, s -> text(s, 800).copy(bounds = listOf(310 + i, 805, 900, 850)) })
+        assertEquals(IrrevAction.pay, area("Order summary", "Pay now"))
+        assertEquals(IrrevAction.order, area("Your basket", "2 items", "Place order"))
+        for (inside in listOf("Post", "Reply", "Delete", "Payment history", "How to pay for your order in the shop", "Paid")) assertNull(inside, area("Alex Chen", inside))
+    }
+
+    @Test fun aPayButtonThatCallsItselfATextFieldIsStillAButton() {
+        fun field(name: String, hint: Boolean = false, more: List<UiElement> = sheet) = tap(button(name).copy(editable = true, hint = hint), more = more)
+        assertEquals(IrrevAction.pay, field("Pay now"))
+        assertEquals(IrrevAction.order, field("Place order"))
+        assertNull("A hint", field("Pay now", hint = true))
+        assertNull("No payment page", field("Pay now", more = listOf(text("Notes", 200))))
+        for (typed in listOf("500", "1234 5678 9012 3456", "Pay for the lunch of last week", "sam@example.com")) assertNull(typed, field(typed))
+    }
 }

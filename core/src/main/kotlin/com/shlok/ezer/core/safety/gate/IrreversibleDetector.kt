@@ -78,6 +78,9 @@ object IrreversibleDetector {
     /** How many more words may follow a [PREFIX_WORDS] phrase: "Publish this post" is an action, a full sentence is not. */
     private const val PREFIX_EXTRA_WORDS = 2
 
+    /** Longest name, in words, of a button within a larger area. */
+    private const val SHORT_LABEL = 3
+
     
     val PUNCT_WORDS: Map<IrrevAction, List<String>> = linkedMapOf(IrrevAction.send to listOf("comment", "reply"))
 
@@ -502,16 +505,24 @@ object IrreversibleDetector {
 
     private fun elementHit(e: UiElement, s: ScreenSnapshot): Irreversible? {
         for (x in withChildren(e, s)) {
-            if (editsField(x, s)) continue
+            if (editsField(x, s) && !posesAsField(x, s)) continue
             matchName(x.name, s, x)?.let { return Irreversible(it, x.name.trim()) }
             x.resourceId?.let { r -> matchResource(r)?.let { return Irreversible(it, r) } }
         }
-        return null
+        return if (e.name.isBlank()) null else parts(e, s).firstNotNullOfOrNull { x -> spends(x, s)?.let { Irreversible(it, x.name.trim()) } }
     }
+
+    /** What a short label says about money. Longer text in the same place only describes something. */
+    private fun spends(e: UiElement, s: ScreenSnapshot): IrrevAction? =
+        if (words(e.name).size > SHORT_LABEL) null else matchName(e.name, s, e)?.takeIf { it == IrrevAction.pay || it == IrrevAction.order }
+
+    /** A page can call its "Pay now" button a text field. */
+    private fun posesAsField(e: UiElement, s: ScreenSnapshot): Boolean =
+        e.editable && !e.hint && spends(e, s) != null && paySheetWithAmount(s.elements.filter { it !== e && !it.editable && !it.hint })
 
     private fun tapHit(args: JsonObject, snapshot: ScreenSnapshot?, fresh: ScreenSnapshot?): Irreversible? {
         val targets = tapTargets(args, snapshot, fresh)
-        if (targets.isNotEmpty() && targets.all { (e, s) -> editsField(e, s) }) return null
+        if (targets.isNotEmpty() && targets.all { (e, s) -> editsField(e, s) && !posesAsField(e, s) }) return null
         for ((e, s) in targets) elementHit(e, s)?.let { return it }
         if (args.str("ref") == null && targets.all { (e, s) -> withChildren(e, s).all { it.name.isBlank() } }) {
             val s = fresh ?: snapshot
@@ -553,8 +564,12 @@ object IrreversibleDetector {
     
     private fun withChildren(e: UiElement, s: ScreenSnapshot): List<UiElement> {
         if (e.name.isNotBlank() || !e.clickable) return listOf(e)
-        return listOf(e) + s.elements.filter { it !== e && !it.clickable && it.name.isNotBlank() && inside(it, e) }
+        return listOf(e) + parts(e, s)
     }
+
+    /** The texts within a button or a clickable area. */
+    private fun parts(e: UiElement, s: ScreenSnapshot): List<UiElement> =
+        if (!e.clickable) emptyList() else s.elements.filter { it !== e && !it.clickable && !it.editable && it.name.isNotBlank() && inside(it, e) }
 
     
     private fun enterHit(args: JsonObject, snapshot: ScreenSnapshot?, s: ScreenSnapshot?, key: Int): Irreversible? {
