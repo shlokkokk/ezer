@@ -139,7 +139,20 @@ class AdbConnection private constructor(
             while (true) out.write(read() ?: return out.toByteArray())
         }
 
-        fun readText(): String = readAll().toString(Charsets.UTF_8)
+        /** Everything the command writes. Throws when it has not ended after [limitMs], so that nobody waits for it for ever. */
+        fun readText(limitMs: Long = COMMAND_LIMIT_MS): String {
+            val end = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(limitMs)
+            val out = ByteArrayOutputStream()
+            while (true) {
+                val b = incoming.poll(end - System.nanoTime(), TimeUnit.NANOSECONDS)
+                if (b === EOF) return out.toByteArray().toString(Charsets.UTF_8).also { incoming.put(EOF) }
+                if (b == null || System.nanoTime() > end) {
+                    close()
+                    throw IOException("the command did not end in time")
+                }
+                out.write(b)
+            }
+        }
 
         fun write(data: ByteArray) {
             var pos = 0
@@ -191,6 +204,9 @@ class AdbConnection private constructor(
 
     companion object {
         private val EOF = ByteArray(0)
+
+        /** Longer than the helper gives a command, and than the 30 seconds an app action may take. */
+        private const val COMMAND_LIMIT_MS = 45_000L
         private val HOST_BANNER = "host::\u0000".toByteArray(Charsets.US_ASCII)
 
         
