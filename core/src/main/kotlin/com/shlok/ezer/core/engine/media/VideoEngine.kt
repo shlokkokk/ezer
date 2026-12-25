@@ -1,16 +1,26 @@
 package com.shlok.ezer.core.engine.media
 
+import com.shlok.ezer.core.action.ActionRisk
+import com.shlok.ezer.core.action.Risk as ApprovalRisk
+import com.shlok.ezer.core.cap.video.VIDEO
+import com.shlok.ezer.core.cap.video.VideoError
+import com.shlok.ezer.core.cap.video.VideoGenerationPort
+import com.shlok.ezer.core.cap.video.VideoGenerationRequest
+import com.shlok.ezer.core.cap.video.VideoPort
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.capability.CapabilityKey
 import com.shlok.ezer.core.capability.CapabilityStatus
 import com.shlok.ezer.core.capability.PromptEnv
+import com.shlok.ezer.core.model.BackupStopped
 import com.shlok.ezer.core.model.ModelError
-import com.shlok.ezer.core.model.VideoCapabilities
 import com.shlok.ezer.core.model.VideoJobStage
 import com.shlok.ezer.core.model.VideoModelError
+import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.ArgError
 import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.tool.Concurrency
+import com.shlok.ezer.core.tool.Entry
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.tool.ToolDef
@@ -21,62 +31,15 @@ import com.shlok.ezer.core.tool.int
 import com.shlok.ezer.core.tool.ok
 import com.shlok.ezer.core.tool.str
 import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.abs
-
-const val VIDEO = "video"
-
-class VideoInfo(
-    val path: String,
-    val durationMs: Long?,
-    val width: Int,
-    val height: Int,
-    val mime: String,
-    val bytes: Long,
-    val hasAudio: Boolean,
-)
-
-class VideoFrame(val atMs: Long, val jpeg: ByteArray)
-
-class SavedVideo(val savedAs: String, val uri: String, val bytes: Long)
-
-interface VideoPort {
-    suspend fun info(path: String): VideoInfo
-    suspend fun frames(path: String, count: Int): List<VideoFrame>
-    suspend fun saveToMovies(path: String, name: String?): SavedVideo
-}
-
-sealed class VideoError(message: String) : Exception(message) {
-    class Unsupported(message: String) : VideoError(message)
-    class TooLarge(val bytes: Long) : VideoError("video is too large")
-    class BadVideo(message: String) : VideoError(message)
-}
-
-class VideoTake(
-    val path: String,
-    val durationMs: Long?,
-    val width: Int,
-    val height: Int,
-    val poster: ByteArray? = null,
-)
-
-class VideoGenerationRequest(
-    val prompt: String,
-    val durationSec: Int,
-    val aspect: String,
-    val resolution: String,
-    val firstFramePath: String? = null,
-)
-
-interface VideoGenerationPort {
-    val modelName: String
-    val capabilities: VideoCapabilities
-    suspend fun generate(
-        request: VideoGenerationRequest,
-        onStage: suspend (VideoJobStage) -> Unit = {},
-    ): VideoTake
-}
 
 internal class VideoState(
     val port: VideoPort,
@@ -96,13 +59,15 @@ internal class VideoCapability(
     private val defaultResolution: String = "720p",
 ) : Capability {
     override val id: String = VIDEO
+    override val folds: Boolean = true
     private val allowance = MediaShared.TaskAllowance(maxPerTask.coerceAtLeast(0))
 
     override fun status(): CapabilityStatus = CapabilityStatus.Available
 
     override fun tools(): List<AgentTool> = VideoGroup.tools
 
-    override fun sections(env: PromptEnv): List<String> = emptyList()
+    override fun sections(env: PromptEnv): List<String> =
+        MediaShared.capabilitySections(id, tools().mapTo(mutableSetOf()) { it.name }, env)
 
     override fun onTaskStart(ctx: ToolContext) {
         ctx[KEY] = VideoState(port, generation, allowance, defaultDuration, defaultAspect, defaultResolution)
@@ -115,41 +80,43 @@ internal class VideoCapability(
 
 private val videoFramesDef = ToolDef(
     name = "video_frames",
-    description = "Extract evenly spaced frames from a video in /workspace/.",
-    props = mapOf(
-        "path" to str("Video path under /workspace/."),
-        "count" to int("Number of frames to extract (1-12, default 6).", min = 1, max = 12),
+    description = Prompts.tool("video_frames"),
+    props = linkedMapOf(
+        "path" to str("Workspace video path, e.g. /workspace/inbox/clip.mp4."),
+        "count" to int("How many frames to sample evenly, 1-12 (default 6).", min = 1, max = 12),
     ),
     required = listOf("path"),
 )
 
 private val videoInfoDef = ToolDef(
     name = "video_info",
-    description = "Inspect metadata (duration, dimensions, mime, size, audio) for a video in /workspace/.",
-    props = mapOf("path" to str("Video path under /workspace/.")),
+    description = Prompts.tool("video_info"),
+    props = linkedMapOf(
+        "path" to str("Workspace video path, e.g. /workspace/inbox/clip.mp4."),
+    ),
     required = listOf("path"),
 )
 
 private val videoSaveDef = ToolDef(
     name = "video_save",
-    description = "Save a video from /workspace/ to the phone's Movies folder.",
-    props = mapOf(
-        "path" to str("Video path under /workspace/."),
-        "name" to str("Optional output filename (up to 120 chars)."),
+    description = Prompts.tool("video_save"),
+    props = linkedMapOf(
+        "path" to str("Workspace video path, e.g. /workspace/out/video/clip.mp4."),
+        "name" to str("Optional file name to save as, without a path."),
     ),
     required = listOf("path"),
 )
 
 private val videoGenerateDef = ToolDef(
     name = "video_generate",
-    description = "Generate a video with the configured paid video model and save it to /workspace/.",
-    props = mapOf(
-        "prompt" to str("Video generation prompt (up to 4000 chars)."),
-        "durationSec" to int("Duration in seconds (1-60).", min = 1, max = 60),
-        "aspect" to str("Aspect ratio such as 16:9, 9:16, 1:1."),
-        "resolution" to str("Resolution such as 480p, 720p, 1080p."),
-        "first_frame_path" to str("Optional first-frame image path under /workspace/."),
-        "name" to str("Optional output filename (up to 120 chars)."),
+    description = Prompts.tool("video_generate"),
+    props = linkedMapOf(
+        "prompt" to str("What the video should show, 1-4000 characters."),
+        "durationSec" to int("Duration in seconds; the model's capability range applies.", min = 1, max = 60),
+        "aspect" to str("Aspect ratio, e.g. 16:9 or 9:16.", enum = listOf("16:9", "9:16", "1:1", "4:3", "3:4", "21:9")),
+        "resolution" to str("Resolution, e.g. 480p, 720p or 1080p.", enum = listOf("480p", "720p", "768p", "1080p", "4k")),
+        "first_frame_path" to str("Optional workspace image path to use as the first frame."),
+        "name" to str("Optional file name to suggest, without a path."),
     ),
     required = listOf("prompt"),
 )
@@ -160,29 +127,39 @@ internal object VideoFramesTool : AgentTool {
     override val capability = VIDEO
     override val offScreen = true
     override val risk = Risk.Read
+    override val entry: Entry = Entry.Opens
+    override val concurrency: Concurrency = Concurrency.ParallelSafe
+    override val label: String = "Look at video"
+
+    override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? =
+        (o["path"] as? JsonPrimitive)?.contentOrNull
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
-        val state = ctx[VideoCapability.KEY] ?: return fail("video_unavailable", "Video port is unavailable.", false)
+        val state = ctx[VideoCapability.KEY] ?: return fail("video_unavailable", "Video tools are unavailable.", false)
         val path = MediaShared.requireWorkspacePath(a.str("path", min = 1, max = 500)!!, "path")
         val count = a.int("count", 1, 12) ?: 6
         return try {
+            val info = state.port.info(path)
             val frames = state.port.frames(path, count)
-            if (frames.isEmpty()) return fail("video_bad_media", "No frames could be extracted from the video.")
-            val poster = if (ctx.config.visionEnabled) frames.first().jpeg else null
+            if (frames.isEmpty()) return fail("video_bad_media", "no frames could be read from the video")
+            val vision = ctx.config.visionEnabled
             ToolExecution(
                 content = ok {
-                    put("path", path)
-                    put("count", frames.size)
-                    put("visionEnabled", ctx.config.visionEnabled)
-                    if (!ctx.config.visionEnabled) {
-                        put("note", "Frames extracted, but the active model cannot view images.")
+                    put("path", info.path)
+                    if (info.durationMs != null) put("durationMs", info.durationMs)
+                    put("width", info.width)
+                    put("height", info.height)
+                    put("hasAudio", info.hasAudio)
+                    put("vision", vision)
+                    if (!vision) {
+                        put("note", "Frames were extracted, but the active model cannot view images.")
                     }
                     put(
                         "frames",
-                        kotlinx.serialization.json.buildJsonArray {
+                        buildJsonArray {
                             for (f in frames) {
                                 add(
-                                    kotlinx.serialization.json.buildJsonObject {
+                                    buildJsonObject {
                                         put("atMs", f.atMs)
                                         put("bytes", f.jpeg.size)
                                     },
@@ -191,18 +168,18 @@ internal object VideoFramesTool : AgentTool {
                         },
                     )
                 }.content,
-                image = poster,
+                images = if (vision) frames.map { it.jpeg } else emptyList(),
             )
         } catch (c: CancellationException) {
             throw c
         } catch (e: VideoError.Unsupported) {
-            fail("video_unsupported", e.message ?: "Video format unsupported.")
+            fail("video_unsupported", e.message ?: "video format is not supported", false)
         } catch (e: VideoError.TooLarge) {
-            fail("video_too_large", e.message ?: "Video is too large.")
+            fail("video_too_large", e.message ?: "video is too large", false)
         } catch (e: VideoError.BadVideo) {
-            fail("video_bad_media", e.message ?: "Invalid video file.")
+            fail("video_bad_media", e.message ?: "could not read video")
         } catch (e: Exception) {
-            fail("video_failed", e.message ?: "Could not extract video frames.")
+            fail("video_failed", e.message ?: "could not read video frames")
         }
     }
 }
@@ -213,9 +190,14 @@ internal object VideoInfoTool : AgentTool {
     override val capability = VIDEO
     override val offScreen = true
     override val risk = Risk.Read
+    override val concurrency: Concurrency = Concurrency.ParallelSafe
+    override val label: String = "Video info"
+
+    override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? =
+        (o["path"] as? JsonPrimitive)?.contentOrNull
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
-        val state = ctx[VideoCapability.KEY] ?: return fail("video_unavailable", "Video port is unavailable.", false)
+        val state = ctx[VideoCapability.KEY] ?: return fail("video_unavailable", "Video tools are unavailable.", false)
         val path = MediaShared.requireWorkspacePath(a.str("path", min = 1, max = 500)!!, "path")
         return try {
             val info = state.port.info(path)
@@ -231,13 +213,13 @@ internal object VideoInfoTool : AgentTool {
         } catch (c: CancellationException) {
             throw c
         } catch (e: VideoError.Unsupported) {
-            fail("video_unsupported", e.message ?: "Video format unsupported.")
+            fail("video_unsupported", e.message ?: "video format is not supported", false)
         } catch (e: VideoError.TooLarge) {
-            fail("video_too_large", e.message ?: "Video is too large.")
+            fail("video_too_large", e.message ?: "video is too large", false)
         } catch (e: VideoError.BadVideo) {
-            fail("video_bad_media", e.message ?: "Invalid video file.")
+            fail("video_bad_media", e.message ?: "could not read video")
         } catch (e: Exception) {
-            fail("video_failed", e.message ?: "Could not inspect video.")
+            fail("video_failed", e.message ?: "could not read video info")
         }
     }
 }
@@ -248,14 +230,21 @@ internal object VideoSaveTool : AgentTool {
     override val capability = VIDEO
     override val offScreen = true
     override val risk = Risk.Write
+    override val approvalRisk: ApprovalRisk = ApprovalRisk(ActionRisk.Change)
+    override val logged: Boolean = true
+    override val label: String = "Save video"
+
+    override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? =
+        (o["path"] as? JsonPrimitive)?.contentOrNull
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
-        val state = ctx[VideoCapability.KEY] ?: return fail("video_unavailable", "Video port is unavailable.", false)
+        val state = ctx[VideoCapability.KEY] ?: return fail("video_unavailable", "Video tools are unavailable.", false)
         val path = MediaShared.requireWorkspacePath(a.str("path", min = 1, max = 500)!!, "path")
         val name = MediaShared.optionalName(a.o, "name")
         return try {
             val saved = state.port.saveToMovies(path, name)
             ok {
+                put("path", path)
                 put("savedAs", saved.savedAs)
                 put("uri", saved.uri)
                 put("bytes", saved.bytes)
@@ -263,13 +252,13 @@ internal object VideoSaveTool : AgentTool {
         } catch (c: CancellationException) {
             throw c
         } catch (e: VideoError.Unsupported) {
-            fail("video_unsupported", e.message ?: "Video format unsupported.")
+            fail("video_unsupported", e.message ?: "video format is not supported", false)
         } catch (e: VideoError.TooLarge) {
-            fail("video_too_large", e.message ?: "Video is too large.")
+            fail("video_too_large", e.message ?: "video is too large", false)
         } catch (e: VideoError.BadVideo) {
-            fail("video_bad_media", e.message ?: "Invalid video file.")
+            fail("video_bad_media", e.message ?: "could not read video")
         } catch (e: Exception) {
-            fail("video_failed", e.message ?: "Could not save video.")
+            fail("video_failed", e.message ?: "could not save video")
         }
     }
 }
@@ -279,22 +268,26 @@ internal object VideoGenerateTool : AgentTool {
     override val verb = Verb.VideoGenerate
     override val capability = VIDEO
     override val offScreen = true
-    override val risk = Risk.External
+    override val risk = Risk.Write
+    override val logged: Boolean = true
+    override val wideTarget: Boolean = true
+    override val entry: Entry = Entry.Opens
+    override val label: String = "Generate video"
 
     override fun available(ctx: ToolContext): Boolean = ctx[VideoCapability.KEY]?.generation != null
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
-        val state = ctx[VideoCapability.KEY] ?: return fail("video_unavailable", "Video port is unavailable.", false)
-        val gen = state.generation ?: return fail("video_unavailable", "No video generation model is configured.", false)
+        val state = ctx[VideoCapability.KEY] ?: return fail("video_unavailable", "Video tools are unavailable.", false)
+        val gen = state.generation ?: return fail("video_unavailable", "No video generation model is configured. Ask the user to pick one in Settings > Models.", false)
         val caps = gen.capabilities
 
-        // Validate EVERY input BEFORE touching the allowance (fixes F3 & F4).
+        // Keep pre-pay validation checks before reserving allowance.
         val prompt = a.str("prompt", min = 1, max = 4000)!!
         MediaShared.optionalName(a.o, "name")
         val rawFirstFrame = a.o["first_frame_path"]?.let { el ->
-            if (el is kotlinx.serialization.json.JsonNull) null
+            if (el is JsonNull) null
             else {
-                val p = el as? kotlinx.serialization.json.JsonPrimitive
+                val p = el as? JsonPrimitive
                 if (p == null || !p.isString) throw ArgError("first_frame_path", "must be a string")
                 MediaShared.requireWorkspacePath(p.content, "first_frame_path")
             }
@@ -361,35 +354,38 @@ internal object VideoGenerateTool : AgentTool {
                     put("taskUsed", usedAfter)
                     put("taskLimit", state.allowance.limit)
                 }.content,
-                image = if (ctx.config.visionEnabled) take.poster else null,
+                images = if (ctx.config.visionEnabled && take.poster != null) listOf(take.poster) else emptyList(),
             )
         } catch (c: CancellationException) {
             if (!submitted.get()) state.allowance.refund(1)
             throw c
+        } catch (e: BackupStopped) {
+            if (!submitted.get()) state.allowance.refund(1)
+            fail("video_stopped_by_user", e.message ?: "the user stopped the backup model", false)
         } catch (e: VideoModelError.Unconfirmed) {
-            // Do NOT refund: the paid job may exist on the server.
+            // Never refund Unconfirmed, even before Submitted.
             fail("video_submit_unconfirmed", "Could not confirm whether the video job was created. Do not retry automatically; it may have been billed.", false)
-        } catch (e: VideoModelError.Timeout) {
-            fail("video_timeout", "Video generation timed out after submission. Do not retry; the job may have been billed.", true)
         } catch (e: VideoModelError.Failed) {
             state.allowance.refund(1)
-            fail("video_generation_failed", e.message ?: "Video generation failed on the service.", true)
+            fail("video_generation_failed", e.message ?: "Video generation failed.", true)
+        } catch (e: VideoModelError.Timeout) {
+            if (!submitted.get()) state.allowance.refund(1)
+            fail("video_timeout", "Video generation timed out. Do not retry; the job may have been billed.", true)
         } catch (e: VideoModelError.Unsupported) {
-            state.allowance.refund(1)
+            if (!submitted.get()) state.allowance.refund(1)
             fail("video_unsupported", e.message ?: "Video request is unsupported.", false)
         } catch (e: VideoModelError.BadResponse) {
+            if (!submitted.get()) state.allowance.refund(1)
             fail("video_bad_response", e.message ?: "Unreadable video response. Do not retry; it may have been billed.", true)
         } catch (e: ModelError) {
-            if (MediaShared.isSurelyNotBilled(e)) state.allowance.refund(1)
-            val (code, recoverable) = MediaShared.mapModelError("video", e)
-            val note = if (e is ModelError.Server && e.status in 400..499) {
+            if (!submitted.get()) state.allowance.refund(1)
+            if (e is ModelError.Server && e.status in 400..499) {
                 return fail("video_request_rejected", e.message ?: "Video request rejected.", true)
-            } else {
-                e.message ?: "Video generation failed."
             }
-            fail(code, note, recoverable)
+            val (code, recoverable) = MediaShared.mapModelError("video", e)
+            fail(code, e.message ?: "Video generation failed.", recoverable)
         } catch (e: Exception) {
-            // Unknown failure after reservation: do NOT refund blindly if already submitted.
+            // Repair point 10: before Submitted refund every error except Unconfirmed; after Submitted only Failed.
             if (!submitted.get()) state.allowance.refund(1)
             fail("video_failed", e.message ?: "Video generation failed.", true)
         }

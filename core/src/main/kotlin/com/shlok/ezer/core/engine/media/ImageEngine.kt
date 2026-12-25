@@ -1,22 +1,27 @@
 package com.shlok.ezer.core.engine.media
 
+import com.shlok.ezer.core.action.ActionRisk
+import com.shlok.ezer.core.action.Risk as ApprovalRisk
+import com.shlok.ezer.core.cap.image.IMAGE
+import com.shlok.ezer.core.cap.image.ImagePort
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.capability.CapabilityKey
 import com.shlok.ezer.core.capability.CapabilityStatus
 import com.shlok.ezer.core.capability.PromptEnv
-import com.shlok.ezer.core.model.GeneratedImage
+import com.shlok.ezer.core.model.BackupStopped
 import com.shlok.ezer.core.model.ImageAspect
 import com.shlok.ezer.core.model.ImageCapabilities
 import com.shlok.ezer.core.model.ImageError
 import com.shlok.ezer.core.model.ImageReference
 import com.shlok.ezer.core.model.ImageRequest
-import com.shlok.ezer.core.model.ImageResponse
 import com.shlok.ezer.core.model.ModelError
+import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.ArgError
 import com.shlok.ezer.core.tool.Args
+import com.shlok.ezer.core.tool.Entry
 import com.shlok.ezer.core.tool.Risk
 import com.shlok.ezer.core.tool.ToolContext
 import com.shlok.ezer.core.tool.ToolDef
@@ -33,23 +38,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
-
-const val IMAGE = "image"
-
-class StoredImage(val path: String, val bytes: Int, val width: Int, val height: Int)
-
-class SavedImage(val savedAs: String, val uri: String, val bytes: Long)
-
-interface ImagePort {
-    val modelName: String
-    val capabilities: ImageCapabilities
-    suspend fun generate(request: ImageRequest): ImageResponse
-    suspend fun readReference(path: String): ImageReference
-    suspend fun store(image: GeneratedImage, nameHint: String?, prompt: String): StoredImage
-    suspend fun saveToGallery(path: String, name: String?): SavedImage
-}
 
 internal class ImageState(
     val port: ImagePort,
@@ -65,6 +54,7 @@ internal class ImageCapability(
     private val maxPerTask: Int = 8,
 ) : Capability {
     override val id: String = IMAGE
+    override val folds: Boolean = true
     private val allowance = MediaShared.TaskAllowance(maxPerTask.coerceAtLeast(0))
 
     override fun status(): CapabilityStatus = CapabilityStatus.Available
@@ -75,7 +65,8 @@ internal class ImageCapability(
         if (saveEnabled) add(ImageSaveTool(askBeforeSave))
     }
 
-    override fun sections(env: PromptEnv): List<String> = emptyList()
+    override fun sections(env: PromptEnv): List<String> =
+        MediaShared.capabilitySections(id, tools().mapTo(mutableSetOf()) { it.name }, env)
 
     override fun onTaskStart(ctx: ToolContext) {
         ctx[KEY] = ImageState(port, saveEnabled, askBeforeSave, allowance)
@@ -87,7 +78,10 @@ internal class ImageCapability(
 }
 
 private fun parseAspect(raw: String?, caps: ImageCapabilities): ImageAspect {
-    if (raw == null) return if (ImageAspect.Square in caps.aspects) ImageAspect.Square else caps.aspects.firstOrNull() ?: ImageAspect.Square
+    if (raw == null) {
+        return if (ImageAspect.Square in caps.aspects) ImageAspect.Square
+        else caps.aspects.firstOrNull() ?: ImageAspect.Square
+    }
     val found = ImageAspect.entries.firstOrNull { it.wire == raw }
         ?: throw ArgError("aspect", "unsupported aspect '$raw'")
     if (found !in caps.aspects) {
@@ -111,34 +105,44 @@ private suspend fun runPaidImageCall(
     val response = try {
         state.port.generate(ImageRequest(prompt = prompt, aspect = aspect, count = count, references = references))
     } catch (c: CancellationException) {
-        // Uncertain whether the paid service generated the image; keep allowance used (fixes F6).
         throw c
+    } catch (e: BackupStopped) {
+        if (MediaShared.isSurelyNotBilled(e)) state.allowance.refund(count)
+        return fail("image_stopped_by_user", e.message ?: "the user stopped the backup model", false)
     } catch (e: ImageError.Unsupported) {
         state.allowance.refund(count)
         return fail("image_unsupported", e.message ?: "Image request unsupported.", false)
     } catch (e: ImageError.BadImage) {
-        state.allowance.refund(count)
-        return fail("image_bad_response", e.message ?: "Service returned invalid image.", true)
+        // Repair point 9: unreadable picture stays counted.
+        return fail("image_bad_response", e.message ?: "Service returned unreadable image.", true)
     } catch (e: ImageError.TooLarge) {
         return fail("image_too_large", e.message ?: "Generated image is too large.", true)
     } catch (e: ImageError.NotFetched) {
-        // Service already generated the image, so DO NOT refund allowance.
-        return fail("image_network_failed", e.message ?: "Image was made but could not be downloaded.", true)
+        // Repair point 8: made but not downloaded -> image_bad_response, probably billed.
+        return fail("image_bad_response", "The image was made and is probably billed, but could not be downloaded: ${e.reason.message}", true)
+    } catch (e: ModelError.Proxy) {
+        // Proxy failure means request never reached the service -> refund & image_network_failed.
+        state.allowance.refund(count)
+        return fail("image_network_failed", e.message ?: "Cannot reach the network proxy.", true)
+    } catch (e: ModelError.Network) {
+        // Repair point 8: answer lost after sending -> image_unconfirmed, not recoverable, keep allowance used.
+        return fail("image_unconfirmed", "The connection failed after sending the image request; it may have been billed. Do not retry automatically.", false)
+    } catch (e: ModelError.StreamCut) {
+        return fail("image_unconfirmed", "The connection closed before the image reply finished; it may have been billed. Do not retry automatically.", false)
     } catch (e: ModelError) {
         if (MediaShared.isSurelyNotBilled(e)) state.allowance.refund(count)
         val (code, recoverable) = MediaShared.mapModelError("image", e)
         return fail(code, e.message ?: "Image generation failed.", recoverable)
     } catch (e: Exception) {
-        // Unknown error after calling the paid service: do NOT refund (fixes F6).
-        return fail("image_failed", e.message ?: "Image generation failed; it may have been billed.", true)
+        return fail("image_unconfirmed", "Image request failed after sending; it may have been billed. Do not retry automatically.", false)
     }
 
     if (response.images.isEmpty()) {
-        state.allowance.refund(count)
+        // Repair point 9: empty list stays used.
         return fail("image_bad_response", "The image service returned no images.", true)
     }
 
-    val stored = mutableListOf<StoredImage>()
+    val stored = mutableListOf<com.shlok.ezer.core.cap.image.StoredImage>()
     var storeFailure: String? = null
     for ((idx, img) in response.images.withIndex()) {
         try {
@@ -183,41 +187,42 @@ private suspend fun runPaidImageCall(
                 },
             )
         }.content,
-        image = if (ctx.config.visionEnabled) response.images.first().bytes else null,
+        // Repair point 4: give ALL made pictures to a model that can see.
+        images = if (ctx.config.visionEnabled) response.images.map { it.bytes } else emptyList(),
     )
 }
 
 private val imageGenerateDef = ToolDef(
     name = "image_generate",
-    description = "Generate one or more images with the configured paid image model and save them under /workspace/.",
-    props = mapOf(
-        "prompt" to str("Prompt describing the image (up to 4000 chars)."),
-        "aspect" to str("Aspect ratio (default 1:1)."),
-        "count" to int("Number of images (1-4, default 1).", min = 1, max = 4),
-        "name" to str("Optional output filename hint (up to 120 chars)."),
+    description = Prompts.tool("image_generate"),
+    props = linkedMapOf(
+        "prompt" to str("What the image should show, 1-4000 characters."),
+        "aspect" to str("Aspect ratio the model should produce: 1:1 | 2:3 | 3:2 | 9:16 | 16:9.", enum = listOf("1:1", "2:3", "3:2", "9:16", "16:9")),
+        "count" to int("How many images to make, 1-4 (default 1).", min = 1, max = 4),
+        "name" to str("Optional file name to suggest, without a path."),
     ),
     required = listOf("prompt"),
 )
 
 private val imageEditDef = ToolDef(
     name = "image_edit",
-    description = "Edit an image (with optional reference images) from /workspace/ using the paid image model.",
-    props = mapOf(
-        "paths" to strArray("1-4 image paths under /workspace/. First path is the image to edit.", max = 4),
-        "prompt" to str("Edit instructions (up to 4000 chars)."),
-        "aspect" to str("Aspect ratio (default 1:1)."),
-        "count" to int("Number of edited images (1-4, default 1).", min = 1, max = 4),
-        "name" to str("Optional output filename hint (up to 120 chars)."),
+    description = Prompts.tool("image_edit"),
+    props = linkedMapOf(
+        "paths" to strArray("1-4 workspace image paths to edit, e.g. /workspace/inbox/photo.jpg.", max = 4),
+        "prompt" to str("How the image should change, 1-4000 characters."),
+        "aspect" to str("Aspect ratio the model should produce: 1:1 | 2:3 | 3:2 | 9:16 | 16:9.", enum = listOf("1:1", "2:3", "3:2", "9:16", "16:9")),
+        "count" to int("How many images to make, 1-4 (default 1).", min = 1, max = 4),
+        "name" to str("Optional file name to suggest, without a path."),
     ),
     required = listOf("paths", "prompt"),
 )
 
 private val imageSaveDef = ToolDef(
     name = "image_save",
-    description = "Save an image from /workspace/ to the phone's gallery.",
-    props = mapOf(
-        "path" to str("Image path under /workspace/."),
-        "name" to str("Optional gallery filename (up to 120 chars)."),
+    description = Prompts.tool("image_save"),
+    props = linkedMapOf(
+        "path" to str("Workspace image path, e.g. /workspace/out/images/cat.png."),
+        "name" to str("Optional file name to save as, without a path (default: the image's own name)."),
     ),
     required = listOf("path"),
 )
@@ -227,12 +232,15 @@ internal object ImageGenerateTool : AgentTool {
     override val verb = Verb.ImageGenerate
     override val capability = IMAGE
     override val offScreen = true
-    override val risk = Risk.External
+    override val risk = Risk.Write
+    override val logged: Boolean = true
+    override val wideTarget: Boolean = true
+    override val entry: Entry = Entry.Opens
+    override val label: String = "Generate image"
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
-        val state = ctx[ImageCapability.KEY] ?: return fail("image_unavailable", "Image port is unavailable.", false)
+        val state = ctx[ImageCapability.KEY] ?: return fail("image_unavailable", "Image tools are unavailable.", false)
         val caps = state.port.capabilities
-        // Validate ALL inputs before taking allowance or paying (fixes F3).
         val prompt = a.str("prompt", min = 1, max = 4000)!!
         val nameHint = MediaShared.optionalName(a.o, "name")
         val count = a.int("count", 1, 4) ?: 1
@@ -249,13 +257,15 @@ internal object ImageEditTool : AgentTool {
     override val verb = Verb.ImageEdit
     override val capability = IMAGE
     override val offScreen = true
-    override val risk = Risk.External
+    override val risk = Risk.Write
+    override val logged: Boolean = true
+    override val wideTarget: Boolean = true
+    override val label: String = "Edit image"
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
-        val state = ctx[ImageCapability.KEY] ?: return fail("image_unavailable", "Image port is unavailable.", false)
+        val state = ctx[ImageCapability.KEY] ?: return fail("image_unavailable", "Image tools are unavailable.", false)
         val caps = state.port.capabilities
         if (!caps.supportsEdit) return fail("image_unsupported", "${state.port.modelName} does not support image editing.", false)
-        // Validate ALL inputs before reading references or taking allowance (fixes F3).
         val prompt = a.str("prompt", min = 1, max = 4000)!!
         val nameHint = MediaShared.optionalName(a.o, "name")
         val count = a.int("count", 1, 4) ?: 1
@@ -264,12 +274,11 @@ internal object ImageEditTool : AgentTool {
         }
         val aspect = parseAspect(a.str("aspect", min = 1, max = 16), caps)
         val rawPaths = a.strList("paths", min = 1, max = 4, itemMax = 500)!!
-        if (rawPaths.size > caps.maxReferences && caps.maxReferences > 0) {
+        if (caps.maxReferences > 0 && rawPaths.size > caps.maxReferences) {
             throw ArgError("paths", "must have at most ${caps.maxReferences} images for ${state.port.modelName}")
         }
         val paths = rawPaths.map { MediaShared.requireWorkspacePath(it, "paths") }
 
-        // Read references BEFORE taking allowance so bad files never waste quota.
         val refs = try {
             paths.map { state.port.readReference(it) }
         } catch (c: CancellationException) {
@@ -292,29 +301,39 @@ internal class ImageSaveTool(private val askBeforeSave: Boolean = true) : AgentT
     override val capability = IMAGE
     override val offScreen = true
     override val risk = Risk.Write
+    override val logged: Boolean = true
+    override val label: String = "Save image"
 
-    override fun askFirst(args: JsonObject): ConfirmationRequest? {
-        if (!askBeforeSave) return null
+    override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? =
+        (o["path"] as? JsonPrimitive)?.contentOrNull
+
+    // Repair point 5: question lives inside approvalRisk, NOT askFirst.
+    override fun approvalRisk(args: JsonObject): ApprovalRisk {
+        if (!askBeforeSave) return ApprovalRisk(ActionRisk.Change)
         val rawName = (args["name"] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
         val rawPath = (args["path"] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
         val label = (rawName ?: rawPath.substringAfterLast('/')).take(120)
-        return ConfirmationRequest(
-            action = IrrevAction.submit,
-            target = "gallery",
-            content = label,
-            amount = null,
-            app = "ezer:gallery",
+        return ApprovalRisk(
+            level = ActionRisk.Change,
+            ask = ConfirmationRequest(
+                action = IrrevAction.other,
+                target = "",
+                content = "Save image to gallery: $label",
+                amount = null,
+                app = "ezer:gallery",
+            ),
         )
     }
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
-        val state = ctx[ImageCapability.KEY] ?: return fail("image_unavailable", "Image port is unavailable.", false)
+        val state = ctx[ImageCapability.KEY] ?: return fail("image_unavailable", "Image tools are unavailable.", false)
         if (!state.saveEnabled) return fail("image_unsupported", "Saving images to the gallery is disabled.", false)
         val path = MediaShared.requireWorkspacePath(a.str("path", min = 1, max = 500)!!, "path")
         val name = MediaShared.optionalName(a.o, "name")
         return try {
             val saved = state.port.saveToGallery(path, name)
             ok {
+                put("path", path)
                 put("savedAs", saved.savedAs)
                 put("uri", saved.uri)
                 put("bytes", saved.bytes)

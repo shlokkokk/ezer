@@ -1,6 +1,9 @@
 package com.shlok.ezer.core.engine.media
 
+import com.shlok.ezer.core.capability.PromptEnv
+import com.shlok.ezer.core.model.BackupStopped
 import com.shlok.ezer.core.model.ModelError
+import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.tool.ArgError
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
@@ -8,18 +11,20 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * Shared validation, workspace path safety, and thread-safe per-task allowance
- * helpers for all media engine capabilities (video, image, audio, transcribe, devicefiles).
+ * Shared validation, workspace path safety, prompt gating, error mapping,
+ * and thread-safe per-task allowance helpers for engine/media.
  */
 internal object MediaShared {
 
     const val WORKSPACE_PREFIX = "/workspace/"
     const val MAX_NAME_LEN = 120
 
-    /**
-     * Validates that [raw] is a strict path inside `/workspace/` with no empty, `.`, or `..` segments.
-     * Throws [ArgError] with `[field]: reason` before any paid call or allowance reservation.
-     */
+    fun capabilitySections(id: String, toolNames: Set<String>, env: PromptEnv): List<String> {
+        if (!env.isOpen(id)) return emptyList()
+        if (toolNames.none { it in env.offered }) return emptyList()
+        return listOf(env.gate(Prompts.capability(id)))
+    }
+
     fun requireWorkspacePath(raw: String, field: String): String {
         val p = raw.trim()
         if (p.isEmpty()) throw ArgError(field, "must not be blank")
@@ -31,8 +36,7 @@ internal object MediaShared {
         }
         val tail = p.removePrefix(WORKSPACE_PREFIX)
         if (tail.isEmpty()) throw ArgError(field, "must point to a file under /workspace/")
-        val segments = tail.split('/')
-        for (seg in segments) {
+        for (seg in tail.split('/')) {
             if (seg.isEmpty() || seg == "." || seg == "..") {
                 throw ArgError(field, "must not contain empty, '.' or '..' segments")
             }
@@ -40,10 +44,7 @@ internal object MediaShared {
         return p
     }
 
-    /**
-     * Normalizes an optional output file name BEFORE any paid call (fixes F3).
-     * Explicit blank text is treated as absent (`null`). Names longer than [maxLen] fail immediately.
-     */
+    /** Validates optional filename BEFORE any paid call (blank -> null; > maxLen -> ArgError). */
     fun optionalName(rawArgs: JsonObject, field: String = "name", maxLen: Int = MAX_NAME_LEN): String? {
         val el = rawArgs[field] ?: return null
         if (el is JsonNull) return null
@@ -55,8 +56,7 @@ internal object MediaShared {
         return trimmed
     }
 
-    /** Reads an optional string list without treating null as an error. */
-    fun optionalStringList(rawArgs: JsonObject, field: String, maxItems: Int, itemMax: Int = 500): List<String>? {
+    fun optionalStringList(rawArgs: JsonObject, field: String, maxItems: Int, itemMax: Int = 4096): List<String>? {
         val el = rawArgs[field] ?: return null
         if (el is JsonNull) return null
         val arr = el as? JsonArray ?: throw ArgError(field, "must be an array of strings")
@@ -71,30 +71,38 @@ internal object MediaShared {
     }
 
     /**
-     * Returns true ONLY for errors that prove no paid generation was performed (fixes F6).
-     * Network errors, timeouts, 5xx, unconfirmed submits, and unreadable responses return false.
+     * Returns true ONLY if EVERY model asked surely made nothing (repair point 9).
+     * Checks [ModelError.ChainFailed] entries and `suppressed` exceptions.
+     * Proxy errors, HTTP 503, and HTTP 529 count as not made.
      */
-    fun isSurelyNotBilled(e: Throwable): Boolean = when (e) {
-        is ModelError.Auth,
-        is ModelError.QuotaExceeded,
-        is ModelError.ChatGptLimitReached,
-        is ModelError.RateLimited,
-        is ModelError.ContentRefused,
-        is ModelError.ModelNotFound,
-        is ModelError.ModelNotAvailable,
-        is ModelError.IllegalHeader,
-        is ModelError.ToolsUnsupported,
-        is ModelError.ServiceTierRejected,
-        is ModelError.ReasoningEffortRejected,
-        is ModelError.AccountPlanNotAllowed,
-        is ModelError.ChatGptNotEligible,
-        is ModelError.SignInExpired,
-        is ModelError.ProactiveBudgetExceeded,
-        is ModelError.TaskLimitReached,
-        -> true
-        is ModelError.Server -> e.status in 400..499
-        is ModelError.ChainFailed -> isSurelyNotBilled(e.primary)
-        else -> false
+    fun isSurelyNotBilled(e: Throwable): Boolean {
+        if (e.suppressed.any { !isSurelyNotBilled(it) }) return false
+        return when (e) {
+            is BackupStopped -> isSurelyNotBilled(e.reason)
+            is ModelError.ChainFailed -> e.entries.all { isSurelyNotBilled(it.second) } && isSurelyNotBilled(e.primary)
+            is ModelError.Auth,
+            is ModelError.QuotaExceeded,
+            is ModelError.ChatGptLimitReached,
+            is ModelError.RateLimited,
+            is ModelError.ContentRefused,
+            is ModelError.ModelNotFound,
+            is ModelError.ModelNotAvailable,
+            is ModelError.IllegalHeader,
+            is ModelError.ToolsUnsupported,
+            is ModelError.ServiceTierRejected,
+            is ModelError.ReasoningEffortRejected,
+            is ModelError.AccountPlanNotAllowed,
+            is ModelError.ChatGptNotEligible,
+            is ModelError.SignInExpired,
+            is ModelError.ProactiveBudgetExceeded,
+            is ModelError.TaskLimitReached,
+            is ModelError.Proxy,
+            is ModelError.GroupUnavailable,
+            is ModelError.GroupExhausted,
+            -> true
+            is ModelError.Server -> e.status in 400..499 || e.status == 503 || e.status == 529
+            else -> false
+        }
     }
 
     /** Thread-safe per-task allowance counter for paid calls (images, videos). */
@@ -104,7 +112,6 @@ internal object MediaShared {
 
         val used: Int get() = synchronized(lock) { usedCount }
 
-        /** Atomically reserves [amount] units if within [limit]; returns new used count or null if refused. */
         fun reserve(amount: Int): Int? = synchronized(lock) {
             if (amount <= 0) return usedCount
             if (usedCount + amount > limit) return null
@@ -112,13 +119,11 @@ internal object MediaShared {
             usedCount
         }
 
-        /** Refunds [amount] units (never below zero). Call ONLY when surely not billed. */
         fun refund(amount: Int): Unit = synchronized(lock) {
             if (amount > 0) usedCount = (usedCount - amount).coerceAtLeast(0)
         }
     }
 
-    /** Maps a [ModelError] into `(code, recoverable)` using the given prefix (`image`, `video`, `audio`, `transcribe`). */
     fun mapModelError(prefix: String, e: ModelError): Pair<String, Boolean> = when (e) {
         is ModelError.Auth, is ModelError.SignInExpired -> "${prefix}_auth_failed" to false
         is ModelError.QuotaExceeded, is ModelError.ChatGptLimitReached -> "${prefix}_quota_exceeded" to false
