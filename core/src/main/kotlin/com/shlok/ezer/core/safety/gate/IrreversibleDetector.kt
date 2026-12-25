@@ -69,8 +69,10 @@ object IrreversibleDetector {
     
     val PREFIX_WORDS: Map<IrrevAction, List<String>> = linkedMapOf(
         IrrevAction.send to listOf("send", "post", "publish", "tweet"),
-        IrrevAction.delete to listOf("delete all", "leave group", "deactivate", "close account"),
+        IrrevAction.delete to listOf("delete all", "leave group", "deactivate", "close account", "erase", "erase all content", "uninstall", "factory reset",
+            "move to trash", "move to bin", "empty trash", "empty bin", "empty recycle bin", "clear chat", "clear history", "clear browsing data", "clear data", "clear storage", "discard draft"),
         IrrevAction.order to listOf("submit order", "place order"),
+        IrrevAction.submit to listOf("submit review", "confirm booking", "confirm reservation"),
     )
 
     /** How many more words may follow a [PREFIX_WORDS] phrase: "Publish this post" is an action, a full sentence is not. */

@@ -61,4 +61,12 @@ class PayButtonsTest {
         assertNull(swipe(300, 690, "Alex Chen Yesterday"))
         assertNull(swipe(300, 350, "Swipe to pay"))
     }
+
+    @Test fun wordsThatThrowSomethingAwayAreKnown() {
+        for (b in listOf("Erase", "Erase all content and settings", "Uninstall", "Uninstall app", "Factory reset", "Move to trash", "Move to Bin", "Empty trash", "Clear chat", "Clear history",
+            "Clear data", "Clear storage", "Discard draft")) assertEquals(b, IrrevAction.delete, tap(button(b)))
+        for (b in listOf("Submit review", "Confirm booking")) assertEquals(b, IrrevAction.submit, tap(button(b)))
+        for (b in listOf("Trash", "Eraser", "Clear", "Clear filter", "Clear selection", "Reset filters", "Storage", "Chat", "History", "Discard changes", "Review", "Booking", "Uninstalled apps"))
+            assertNull(b, tap(button(b)))
+    }
 }
