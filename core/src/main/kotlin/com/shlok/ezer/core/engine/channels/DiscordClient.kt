@@ -290,7 +290,7 @@ class DiscordApi(
         private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
         private val TOKEN_PART = Regex("^[A-Za-z0-9_-]+$")
         private val ALLOWED_MENTIONS_SAFE: JsonObject = buildJsonObject {
-            put("parse", buildJsonArray {})
+            put("parse", buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive("users")) })
             put("replied_user", true)
         }
 

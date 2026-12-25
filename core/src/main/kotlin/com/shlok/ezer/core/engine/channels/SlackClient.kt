@@ -270,7 +270,7 @@ class SlackApi(
     private fun parseHistoryMessage(mObj: JsonObject, channelId: String): SlackMessage? {
         val subtype = mObj["subtype"]?.jsonPrimitive?.contentOrNull
         if (subtype != null && subtype != "file_share") return null
-        if (mObj["bot_id"] != null) return null
+        if (!mObj["bot_id"]?.jsonPrimitive?.contentOrNull.isNullOrBlank()) return null
         val userId = mObj["user"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: return null
         val ts = mObj["ts"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: return null
         val eventId = mObj["client_msg_id"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: "$channelId:$ts"

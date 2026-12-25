@@ -72,9 +72,7 @@ class ChannelsOldNewTest {
             val newJson = Json.parseToJsonElement(newReq.body).jsonObject
             assertEquals(oldJson["content"], newJson["content"])
             assertEquals(oldJson["message_reference"], newJson["message_reference"])
-            // Wanted/spec difference: spec F5 requires empty parse list ([]) while old fix/channels-and-paid-calls sends ["users"].
-            assertEquals("""{"parse":["users"],"replied_user":true}""", oldJson["allowed_mentions"].toString())
-            assertEquals("""{"parse":[],"replied_user":true}""", newJson["allowed_mentions"].toString())
+            assertEquals(oldJson["allowed_mentions"], newJson["allowed_mentions"])
         }
 
         // 2. Slack

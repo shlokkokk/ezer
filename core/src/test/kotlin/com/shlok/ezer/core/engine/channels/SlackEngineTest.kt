@@ -104,4 +104,50 @@ class SlackEngineTest {
         assertTrue(manifest.contains("message.im"))
         assertTrue(manifest.contains("socket_mode_enabled"))
     }
+
+    @Test
+    fun historyAfterPaginatesAndKeepsBotIdNull() = runBlocking {
+        FakeChannelServer { req, _, _ ->
+            if (!req.path.contains("cursor=")) {
+                FakeChannelServer.FakeAction.Respond(
+                    200,
+                    """{"ok":true,"messages":[{"user":"U1","ts":"2.0","text":"second","bot_id":null},{"user":"U2","ts":"2.5","text":"bot","bot_id":"B1"}],"has_more":true,"response_metadata":{"next_cursor":"p2"}}""",
+                )
+            } else {
+                FakeChannelServer.FakeAction.Respond(
+                    200,
+                    """{"ok":true,"messages":[{"user":"U1","ts":"1.5","text":"first"}],"has_more":false,"response_metadata":{"next_cursor":""}}""",
+                )
+            }
+        }.use { server ->
+            val api = SlackApi(client, server.baseUrl)
+            val msgs = api.historyAfter("xoxb-${"a".repeat(20)}", "D1", oldestTs = "1.0", limit = 2)
+            assertEquals(listOf("1.5", "2.0"), msgs.map { it.ts })
+            assertEquals(listOf("first", "second"), msgs.map { it.text })
+            assertEquals(2, server.requests.size)
+        }
+    }
+
+    @Test
+    fun uploadImageRunsThreeStepsWithoutBotTokenOnUploadUrl() = runBlocking {
+        FakeChannelServer { req, _, _ ->
+            when {
+                req.path.endsWith("/files.getUploadURLExternal") -> FakeChannelServer.FakeAction.Respond(
+                    200,
+                    """{"ok":true,"upload_url":"http://127.0.0.1:${req.headers["host"]!!.substringAfter(':')}/upload","file_id":"F123"}""",
+                )
+                req.path.endsWith("/upload") -> FakeChannelServer.FakeAction.Respond(200, "OK")
+                req.path.endsWith("/files.completeUploadExternal") -> FakeChannelServer.FakeAction.Respond(200, """{"ok":true}""")
+                else -> FakeChannelServer.FakeAction.Respond(404, "{}")
+            }
+        }.use { server ->
+            val api = SlackApi(client, server.baseUrl)
+            api.uploadImage("xoxb-${"a".repeat(20)}", "D1", byteArrayOf(5, 6, 7), "img.png", caption = "cap", threadTs = "1.0")
+            assertEquals(3, server.requests.size)
+            assertTrue(server.requests[0].headers["authorization"]!!.startsWith("Bearer xoxb-"))
+            assertEquals(null, server.requests[1].headers["authorization"])
+            assertTrue(server.requests[2].headers["authorization"]!!.startsWith("Bearer xoxb-"))
+            assertTrue(server.requests[2].body.contains("F123"))
+        }
+    }
 }

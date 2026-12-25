@@ -1,5 +1,7 @@
 package com.shlok.ezer.core.engine.channels
 
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
@@ -127,6 +129,39 @@ class TelegramEngineTest {
             val err = runCatching { api.downloadFile("123456:${"a".repeat(24)}", "f1", maxBytes = 100) }.exceptionOrNull()
             assertTrue(err is IOException)
             assertEquals(1, server.requests.size)
+        }
+    }
+
+    @Test
+    fun getUpdatesCancellableStopsPromptlyOnCancel() = runBlocking {
+        FakeChannelServer { _, _, _ ->
+            FakeChannelServer.FakeAction.Respond(200, """{"ok":true,"result":[]}""", delayMs = 4_000L)
+        }.use { server ->
+            val api = TelegramApi(client, server.baseUrl)
+            val startMs = System.currentTimeMillis()
+            val job = launch {
+                api.getUpdatesCancellable("123456:${"a".repeat(24)}", 0, timeoutSeconds = 30)
+            }
+            delay(150L)
+            job.cancel()
+            job.join()
+            val elapsedMs = System.currentTimeMillis() - startMs
+            assertTrue("Cancel must abort long poll promptly (took ${elapsedMs}ms)", elapsedMs < 2_000L)
+            assertTrue(job.isCancelled)
+        }
+    }
+
+    @Test
+    fun sendPhotoUploadsMultipart() = runBlocking {
+        FakeChannelServer { _, _, _ ->
+            FakeChannelServer.FakeAction.Respond(200, """{"ok":true,"result":{"message_id":7,"chat":{"id":1}}}""")
+        }.use { server ->
+            val api = TelegramApi(client, server.baseUrl)
+            api.sendPhoto("123456:${"a".repeat(24)}", 1L, byteArrayOf(1, 2, 3), "cat.png", caption = "**hi**")
+            val req = server.requests.single()
+            assertTrue(req.headers["content-type"].orEmpty().startsWith("multipart/form-data"))
+            assertTrue(req.body.contains("cat.png"))
+            assertTrue(req.body.contains("hi"))
         }
     }
 }

@@ -55,7 +55,9 @@ class DiscordEngineTest {
             assertEquals(1, server.requests.size)
             val body = Json.parseToJsonElement(server.requests[0].body).jsonObject
             val am = body["allowed_mentions"]!!.jsonObject
-            assertEquals(0, am["parse"]!!.jsonArray.size)
+            val parse = am["parse"]!!.jsonArray
+            assertEquals(1, parse.size)
+            assertEquals("users", parse[0].jsonPrimitive.content)
             assertEquals("true", am["replied_user"]!!.jsonPrimitive.content)
             val ref = body["message_reference"]!!.jsonObject
             assertEquals("r1", ref["message_id"]!!.jsonPrimitive.content)
@@ -150,6 +152,45 @@ class DiscordEngineTest {
                 api.downloadAttachment("${server.baseUrl}/big.png", maxBytes = 512)
             }.exceptionOrNull()
             assertTrue(tooBig is IOException)
+        }
+    }
+
+    @Test
+    fun messagesAfterPaginatesAndSortsOldestFirst() = runBlocking {
+        FakeChannelServer { req, _, _ ->
+            when {
+                req.path.contains("after=0") -> FakeChannelServer.FakeAction.Respond(
+                    200,
+                    """[{"id":"100","channel_id":"c1","author":{"id":"u1","username":"a"},"content":"m2"},{"id":"99","channel_id":"c1","author":{"id":"u1","username":"a"},"content":"m1"}]""",
+                )
+                req.path.contains("after=100") -> FakeChannelServer.FakeAction.Respond(
+                    200,
+                    """[{"id":"101","channel_id":"c1","author":{"id":"u1","username":"a"},"content":"m3"}]""",
+                )
+                else -> FakeChannelServer.FakeAction.Respond(200, "[]")
+            }
+        }.use { server ->
+            val api = DiscordApi(client, server.baseUrl)
+            val msgs = api.messagesAfter("tok", "c1", afterId = "0", limit = 2)
+            assertEquals(listOf("99", "100", "101"), msgs.map { it.id })
+            assertEquals(2, server.requests.size)
+        }
+    }
+
+    @Test
+    fun sendPhotoUploadsMultipartWithSafeMentions() = runBlocking {
+        FakeChannelServer { _, _, _ ->
+            FakeChannelServer.FakeAction.Respond(200, """{"id":"p1"}""")
+        }.use { server ->
+            val api = DiscordApi(client, server.baseUrl)
+            val raw = api.sendPhoto("tok", "c1", byteArrayOf(1, 2, 3, 4), "pic.png", caption = "hello @everyone", replyToMessageId = "r9")
+            assertTrue(raw.contains("p1"))
+            val req = server.requests.single()
+            assertTrue(req.headers["content-type"].orEmpty().startsWith("multipart/form-data"))
+            assertTrue(req.body.contains("payload_json"))
+            assertTrue(req.body.contains("files[0]"))
+            assertTrue(req.body.contains(""""parse":["users"]"""))
+            assertTrue(req.body.contains("pic.png"))
         }
     }
 }

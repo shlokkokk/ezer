@@ -140,7 +140,7 @@ class SlackSocket(
         }
         val subtype = eventObj["subtype"]?.jsonPrimitive?.contentOrNull
         if (subtype != null && subtype != "file_share") return null
-        if (eventObj["bot_id"] != null) return null
+        if (!eventObj["bot_id"]?.jsonPrimitive?.contentOrNull.isNullOrBlank()) return null
         val userId = eventObj["user"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: return null
         val channelId = eventObj["channel"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: return null
         val ts = eventObj["ts"]?.jsonPrimitive?.contentOrNull.orEmpty()
