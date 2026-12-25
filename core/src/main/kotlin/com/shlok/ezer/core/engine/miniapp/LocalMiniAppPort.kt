@@ -31,7 +31,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /** Pure-JVM implementation of MiniAppPort backed by MiniAppStore, MiniAppSaver, and MiniAppHost. */
 class LocalMiniAppPort(
-    private val store: MiniAppStore,
+    val store: MiniAppStore,
     private val saver: MiniAppSaver,
     private val host: MiniAppHost,
     private val zone: ZoneId,
@@ -109,7 +109,7 @@ class LocalMiniAppPort(
             return ActionResult.Rejected("not_query", "\"$action\" is a ${decl.kind} action, not query or aggregate")
         }
         return runCatching {
-            val res = ActionEngine(store.readDb(id), m, { System.currentTimeMillis() }, zone)
+            val res = ActionEngine(store.readDb(id), m, store.clock, zone)
                 .run(action!!, params, source = "query", timeoutMs = SQL_TIMEOUT_MS)
             if (res is ActionResult.Rows && res.rows.size > maxRows) {
                 ActionResult.Rows(res.columns, res.rows.take(maxRows), res.total)
@@ -314,7 +314,10 @@ class LocalMiniAppPort(
             val parsed = runCatching { MiniAppJson.parseToJsonElement(lastLine) as? JsonObject }.getOrNull()
                 ?: return ActionResult.Rejected("script_bad_output", BAD_SCRIPT_OUTPUT)
 
-            val writesArr = parsed["writes"] as? JsonArray ?: JsonArray(emptyList())
+            val writesEl = parsed["writes"]
+                ?: return ActionResult.Rejected("script_bad_output", BAD_SCRIPT_OUTPUT)
+            val writesArr = writesEl as? JsonArray
+                ?: return ActionResult.Rejected("script_bad_output", BAD_SCRIPT_OUTPUT)
             val writes = mutableListOf<Pair<String, JsonObject>>()
             for (el in writesArr) {
                 val obj = el as? JsonObject ?: return ActionResult.Rejected("script_bad_output", BAD_SCRIPT_OUTPUT)
@@ -356,7 +359,7 @@ class LocalMiniAppPort(
     }
 
     private fun touchUsed(entry: MiniAppEntry) {
-        val now = System.currentTimeMillis()
+        val now = store.clock()
         if (now - entry.usedMs >= TOUCH_INTERVAL_MS) {
             store.update(entry.id) { it.copy(usedMs = now) }
         }

@@ -3,7 +3,6 @@ package com.shlok.ezer.core.engine.miniapp
 import com.shlok.ezer.core.miniapp.ActionResult
 import com.shlok.ezer.core.miniapp.MiniAppPort
 import com.shlok.ezer.core.miniapp.SaveOutcome
-import com.shlok.ezer.core.miniapp.SqlRows
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.tool.fail
 import kotlinx.serialization.json.JsonArray
@@ -89,15 +88,7 @@ object MiniAppResults {
         note: String? = null,
         mark: (String) -> String = { it },
     ): JsonObject {
-        val rawRows = r.rows.map { row ->
-            row.map { el ->
-                when (el) {
-                    is JsonPrimitive -> if (el.isString) el.content else el.content
-                    else -> el.toString()
-                }
-            }
-        }
-        val rendered = ReadOnlySql.render(SqlRows(r.columns, rawRows, r.total), QUERY_MAX_ROWS, QUERY_MAX_TOKENS)
+        val rendered = ReadOnlySql.render(r, QUERY_MAX_ROWS, QUERY_MAX_TOKENS)
         return buildJsonObject {
             put("ok", true)
             put("table", mark(rendered.text))

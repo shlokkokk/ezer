@@ -239,4 +239,71 @@ class MiniAppToolsTest {
         val names = MiniAppGroup.tools.map { it.name }.toSet()
         assertEquals(setOf("miniapp_open", "miniapp_query", "miniapp_run", "miniapp_undo", "miniapp_save"), names)
     }
+
+    @Test
+    fun saveRejectsStringDeleteAndInvalidExpect() = runBlocking {
+        val store = MiniAppStore(tmp.newFolder("strict_files"), jdbcOpener, { 1_800_000_000_000L })
+        val saver = MiniAppSaver(store, okProbe, zone)
+        val port = LocalMiniAppPort(store, saver, fakeHost, zone)
+        val cap = MiniAppCapability(port, spec())
+        val ctx = testContext(cap)
+
+        val badDelete = MiniAppSave.execute(
+            Args(
+                MiniAppSave.def,
+                buildJsonObject {
+                    put("note", "bad delete")
+                    put(
+                        "files",
+                        kotlinx.serialization.json.buildJsonArray {
+                            add(
+                                buildJsonObject {
+                                    put("path", "ui/index.html")
+                                    put("delete", "true")
+                                },
+                            )
+                        },
+                    )
+                },
+            ),
+            ctx,
+        )
+        assertFalse(isOk(badDelete))
+        assertEquals("miniapp_invalid", (badDelete.content["error"] as JsonPrimitive).content)
+
+        val badExpect = MiniAppSave.execute(
+            Args(
+                MiniAppSave.def,
+                buildJsonObject {
+                    put("note", "bad expect")
+                    put(
+                        "files",
+                        kotlinx.serialization.json.buildJsonArray {
+                            add(
+                                buildJsonObject {
+                                    put("path", "ui/index.html")
+                                    put(
+                                        "edits",
+                                        kotlinx.serialization.json.buildJsonArray {
+                                            add(
+                                                buildJsonObject {
+                                                    put("find", "a")
+                                                    put("replace", "b")
+                                                    put("expect", "not-an-int")
+                                                },
+                                            )
+                                        },
+                                    )
+                                },
+                            )
+                        },
+                    )
+                },
+            ),
+            ctx,
+        )
+        assertFalse(isOk(badExpect))
+        assertEquals("miniapp_invalid", (badExpect.content["error"] as JsonPrimitive).content)
+        store.closeAll()
+    }
 }

@@ -19,7 +19,7 @@ class MiniAppSaver(
     private val store: MiniAppStore,
     private val probe: UiProbe,
     private val zone: ZoneId,
-    private val onVersionChanged: suspend (String) -> Unit = {},
+    private val onVersionChanged: (String) -> Unit = {},
 ) {
     private val mutex = Mutex()
 
@@ -141,12 +141,16 @@ class MiniAppSaver(
         return res
     }
 
-    private suspend fun notifyVersionChanged(id: String) {
+    private fun notifyVersionChanged(id: String) {
         try {
             onVersionChanged(id)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Throwable) {
         }
+    }
+
+    companion object {
+        const val APP_JSON = "app.json"
     }
 }

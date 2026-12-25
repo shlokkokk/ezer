@@ -40,14 +40,16 @@ object SchemaSql {
         "CREATE TABLE IF NOT EXISTS $META_TABLE (key TEXT PRIMARY KEY, value TEXT)",
     )
 
-    fun init(db: SqlDb, m: MiniAppManifest) {
-        db.tx {
+    fun init(db: SqlDb, m: MiniAppManifest): Int {
+        return db.tx {
             internalTables().forEach { db.exec(it) }
             m.tables.forEach { (name, decl) -> db.exec(createTable(name, decl)) }
             db.exec(
                 "INSERT OR IGNORE INTO $META_TABLE (key, value) VALUES (?, ?)",
                 listOf("schema_version", m.schema.toString()),
             )
+            db.query("SELECT value FROM $META_TABLE WHERE key = ?", listOf("schema_version"))
+                .rows.firstOrNull()?.firstOrNull()?.toString()?.toIntOrNull() ?: m.schema
         }
     }
 }

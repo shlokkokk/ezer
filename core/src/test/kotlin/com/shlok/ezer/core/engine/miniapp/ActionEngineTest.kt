@@ -225,4 +225,67 @@ class ActionEngineTest {
             assertEquals(0, engine.recent().size)
         }
     }
+
+    @Test
+    fun runAggregateRejectsInvalidOrderByDirection() {
+        val dbFile = tmp.newFile("agg_order.db")
+        val m = manifest().copy(
+            actions = manifest().actions + mapOf(
+                "bad_agg" to ActionDecl(
+                    title = "BadAgg",
+                    kind = ActionKind.aggregate,
+                    table = "tx",
+                    count = true,
+                    orderBy = "count sidewayz",
+                ),
+            ),
+        )
+        jdbcOpener.open(dbFile, false).use { db ->
+            SchemaSql.init(db, m)
+            val engine = ActionEngine(db, m, { nowMs }, zone)
+            val res = engine.run("bad_agg") as ActionResult.Rejected
+            assertEquals("bad_manifest", res.code)
+        }
+    }
+
+    @Test
+    fun execUpdateTreatsEquivalentNumbersAsUnchanged() {
+        val dbFile = tmp.newFile("num_eq.db")
+        val m = manifest().copy(
+            tables = mapOf(
+                "t" to TableDecl(
+                    mapOf(
+                        "n" to ColumnDecl(ColType.number),
+                        "m" to ColumnDecl(ColType.money),
+                    ),
+                ),
+            ),
+            actions = mapOf(
+                "add" to ActionDecl(title = "Add", kind = ActionKind.insert, table = "t"),
+                "edit" to ActionDecl(title = "Edit", kind = ActionKind.update, table = "t"),
+            ),
+        )
+        jdbcOpener.open(dbFile, false).use { db ->
+            SchemaSql.init(db, m)
+            val engine = ActionEngine(db, m, { nowMs }, zone)
+            val ins = engine.run(
+                "add",
+                buildJsonObject {
+                    put("n", JsonPrimitive(0))
+                    put("m", JsonPrimitive(0))
+                },
+            ) as ActionResult.Wrote
+            val id = ins.rows.single()
+            engine.run(
+                "edit",
+                buildJsonObject {
+                    put("_id", JsonPrimitive(id))
+                    put("n", JsonPrimitive(0.0))
+                    put("m", JsonPrimitive("0.00"))
+                },
+            ) as ActionResult.Wrote
+            val oldJson = db.query("SELECT old FROM _ezer_log WHERE op = 'update' LIMIT 1").rows.single().single().toString()
+            assertEquals("{}", oldJson)
+        }
+    }
 }

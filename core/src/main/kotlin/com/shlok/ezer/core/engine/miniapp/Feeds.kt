@@ -9,6 +9,7 @@ import com.shlok.ezer.core.miniapp.NoticeHit
 import com.shlok.ezer.core.model.ModelJson
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.screen.observation.Untrusted
 import com.shlok.ezer.core.trigger.TriggerDefinition
 import com.shlok.ezer.core.trigger.TriggerSource
 import kotlinx.serialization.json.JsonElement
@@ -141,7 +142,7 @@ object Feeds {
             val vals = if (col.values.isNotEmpty()) " (${col.values.joinToString("|")})" else ""
             "- $name$req: ${col.type}$vals"
         }.orEmpty()
-        val wrapped = "<untrusted source=\"notification\">\n$noticeText\n</untrusted>"
+        val wrapped = Untrusted.wrap(noticeText, "notification")
         return Prompts.fill(
             Prompts.role("miniapp_extract"),
             mapOf("fields" to fieldsDesc, "notice" to wrapped),

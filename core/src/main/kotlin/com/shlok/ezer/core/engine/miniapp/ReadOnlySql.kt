@@ -1,9 +1,12 @@
 package com.shlok.ezer.core.engine.miniapp
 
+import com.shlok.ezer.core.miniapp.ActionResult
 import com.shlok.ezer.core.miniapp.RenderedRows
 import com.shlok.ezer.core.miniapp.SqlRows
 import com.shlok.ezer.core.model.TokenEstimate
 import com.shlok.ezer.core.model.takeWhole
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
 
 /** Read-only SQL gate and compact table renderer for mini app queries. */
 object ReadOnlySql {
@@ -85,7 +88,20 @@ object ReadOnlySql {
         return out.toString()
     }
 
-    fun render(rows: SqlRows, maxRows: Int = 50, maxTokens: Int = 2_000): RenderedRows {
+    fun render(rows: ActionResult.Rows, maxRows: Int = 50, maxTokens: Int = 2_000): RenderedRows {
+        val rawRows = rows.rows.map { r ->
+            r.map { el ->
+                when (el) {
+                    is JsonNull -> null
+                    is JsonPrimitive -> el.content
+                    else -> el.toString()
+                }
+            }
+        }
+        return render(SqlRows(rows.columns, rawRows, rows.total), maxRows, maxTokens)
+    }
+
+    internal fun render(rows: SqlRows, maxRows: Int = 50, maxTokens: Int = 2_000): RenderedRows {
         if (rows.columns.isEmpty()) return RenderedRows("(no columns)", 0, rows.total, false)
         val header = rows.columns.joinToString(" | ")
         val sep = rows.columns.joinToString(" | ") { "---" }

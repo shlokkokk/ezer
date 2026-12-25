@@ -322,7 +322,7 @@ class ActionEngine(
                 return ActionResult.Rejected("bad_params", it.message ?: "$k: invalid value")
             }
             updates[k] = converted
-            if (current[k] != converted) {
+            if (!sameDbValue(current[k], converted)) {
                 oldDiff[k] = current[k]
                 newDiff[k] = converted
             }
@@ -421,8 +421,11 @@ class ActionEngine(
         val orderSql = if (decl.orderBy != null) {
             val ob = decl.orderBy.orEmpty()
             val parts = ob.trim().split(Regex("\\s+"))
-            val dir = parts.getOrNull(1)?.uppercase()?.takeIf { it == "ASC" || it == "DESC" } ?: "ASC"
             if (parts.size !in 1..2) return ActionResult.Rejected("bad_manifest", "bad orderBy \"$ob\"")
+            val dir = parts.getOrNull(1)?.uppercase() ?: "ASC"
+            if (dir != "ASC" && dir != "DESC") {
+                return ActionResult.Rejected("bad_manifest", "bad orderBy \"$ob\"")
+            }
             " ORDER BY ${SchemaSql.quote(parts[0])} $dir"
         } else {
             ""
@@ -515,6 +518,17 @@ class ActionEngine(
         "_created", "_updated" -> ColumnDecl(ColType.time)
         "_source" -> ColumnDecl(ColType.text)
         else -> table.columns.getValue(name)
+    }
+
+    private fun sameDbValue(a: Any?, b: Any?): Boolean {
+        if (a === b) return true
+        if (a == null || b == null) return false
+        if (a is Number && b is Number) {
+            val ba = runCatching { BigDecimal(a.toString()) }.getOrNull()
+            val bb = runCatching { BigDecimal(b.toString()) }.getOrNull()
+            if (ba != null && bb != null) return ba.compareTo(bb) == 0
+        }
+        return a == b
     }
 
     private fun parseRowId(params: JsonObject): Long? {

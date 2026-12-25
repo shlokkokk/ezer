@@ -233,4 +233,90 @@ class StoreAndSaverTest {
         assertFalse("stale app.db-shm must be deleted", shmFile.exists())
         store.closeAll()
     }
+
+    @Test
+    fun restoreGateTimesOutInsteadOfSpinning() {
+        val store = MiniAppStore(tmp.newFolder("gate"), jdbcOpener, { nowMs })
+        val ui = mapOf("ui/index.html" to "<p>ok</p>".toByteArray())
+        val created = store.create(MiniAppManifest(name = "Gate"), ui, com.shlok.ezer.core.miniapp.AppOrigin.Own, "v1")
+        val prevTimeout = MiniAppStore.restoreWaitMs
+        try {
+            MiniAppStore.restoreWaitMs = 50L
+            store.beginRestore()
+            val threw = runCatching { store.db(created.id) }.exceptionOrNull()
+            assertTrue("expected IllegalStateException on timeout, got $threw", threw is IllegalStateException)
+            assertTrue(threw?.message?.contains("Timed out") == true)
+        } finally {
+            store.endRestore()
+            MiniAppStore.restoreWaitMs = prevTimeout
+            store.closeAll()
+        }
+    }
+
+    @Test
+    fun runScriptRejectsMissingOrMalformedWrites() = runBlocking {
+        var scriptOut = "{}"
+        val host = object : MiniAppHost {
+            override fun scriptsAvailable(): Boolean = true
+            override suspend fun askEzer(appId: String, goal: String): String = ""
+            override suspend fun ai(appId: String, prompt: String): String = ""
+            override suspend fun script(appId: String, file: File, input: String): String = scriptOut
+        }
+        val store = MiniAppStore(tmp.newFolder("script_bad"), jdbcOpener, { nowMs })
+        val saver = MiniAppSaver(store, okProbe, zone)
+        val port = LocalMiniAppPort(store, saver, host, zone)
+        val m = MiniAppManifest(
+            name = "Scripted",
+            uses = setOf("script"),
+            tables = mapOf("t" to TableDecl(mapOf("x" to ColumnDecl(ColType.text)))),
+            actions = mapOf(
+                "run_sh" to ActionDecl(title = "Run", kind = ActionKind.script, file = "scripts/a.sh", writes = listOf("add")),
+                "add" to ActionDecl(title = "Add", kind = ActionKind.insert, table = "t"),
+            ),
+        )
+        val saved = saver.save(
+            SaveRequest(
+                id = null,
+                baseVersion = null,
+                manifest = MiniAppJson.encodeToJsonElement(MiniAppManifest.serializer(), m) as JsonObject,
+                manifestPatch = null,
+                files = listOf(
+                    FileChange("ui/index.html", content = "<p>ok</p>"),
+                    FileChange("scripts/a.sh", content = "echo ok"),
+                ),
+                note = "init",
+                confirmDestructive = false,
+                conversationId = null,
+            ),
+        ) as SaveOutcome.Saved
+
+        val missing = port.run(saved.entry.id, "run_sh", JsonObject(emptyMap()), "ui", allowAsk = false)
+        assertEquals("script_bad_output", (missing as ActionResult.Rejected).code)
+
+        scriptOut = "{\"writes\":\"bad\"}"
+        val wrongType = port.run(saved.entry.id, "run_sh", JsonObject(emptyMap()), "ui", allowAsk = false)
+        assertEquals("script_bad_output", (wrongType as ActionResult.Rejected).code)
+        store.closeAll()
+    }
+
+    @Test
+    fun portUsesStoreClockForTouchUsed() {
+        var fakeNow = 1_000_000L
+        val store = MiniAppStore(tmp.newFolder("clock"), jdbcOpener, { fakeNow })
+        val saver = MiniAppSaver(store, okProbe, zone)
+        val port = LocalMiniAppPort(store, saver, fakeHost, zone)
+        val ui = mapOf("ui/index.html" to "<p>ok</p>".toByteArray())
+        val m = MiniAppManifest(
+            name = "Timed",
+            tables = mapOf("t" to TableDecl(mapOf("x" to ColumnDecl(ColType.text)))),
+            actions = mapOf("q" to ActionDecl(title = "Q", kind = ActionKind.query, table = "t")),
+        )
+        val created = store.create(m, ui, com.shlok.ezer.core.miniapp.AppOrigin.Own, "v1")
+        assertEquals(1_000_000L, created.usedMs)
+
+        fakeNow = 1_120_000L
+        port.query(created.id, "q", null, JsonObject(emptyMap()), forModel = true)
+        assertEquals(1_120_000L, store.entry(created.id)!!.usedMs)
+        store.closeAll()
+    }
 }

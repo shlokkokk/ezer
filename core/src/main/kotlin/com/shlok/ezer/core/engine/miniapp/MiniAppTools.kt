@@ -70,7 +70,15 @@ private fun parseFileChanges(arr: JsonArray): Result<List<FileChange>> = runCatc
         val path = (obj["path"] as? JsonPrimitive)?.takeIf { it.isString }?.content
             ?: throw IllegalArgumentException("files[$i].path is required")
         val content = (obj["content"] as? JsonPrimitive)?.takeIf { it.isString }?.content
-        val delete = (obj["delete"] as? JsonPrimitive)?.content == "true"
+        val delete = when (val d = obj["delete"]) {
+            null -> false
+            is JsonPrimitive -> if (!d.isString && (d.content == "true" || d.content == "false")) {
+                d.content == "true"
+            } else {
+                throw IllegalArgumentException("files[$i].delete must be a boolean")
+            }
+            else -> throw IllegalArgumentException("files[$i].delete must be a boolean")
+        }
         val editsArr = obj["edits"] as? JsonArray
         val edits = editsArr?.mapIndexed { j, editEl ->
             val eo = editEl as? JsonObject ?: throw IllegalArgumentException("files[$i].edits[$j] must be an object")
@@ -78,7 +86,16 @@ private fun parseFileChanges(arr: JsonArray): Result<List<FileChange>> = runCatc
                 ?: throw IllegalArgumentException("files[$i].edits[$j].find is required")
             val replace = (eo["replace"] as? JsonPrimitive)?.takeIf { it.isString }?.content
                 ?: throw IllegalArgumentException("files[$i].edits[$j].replace is required")
-            val expect = (eo["expect"] as? JsonPrimitive)?.content?.toIntOrNull() ?: 1
+            val expect = when (val ex = eo["expect"]) {
+                null -> 1
+                is JsonPrimitive -> if (!ex.isString) {
+                    ex.content.toIntOrNull()
+                        ?: throw IllegalArgumentException("files[$i].edits[$j].expect must be an integer")
+                } else {
+                    throw IllegalArgumentException("files[$i].edits[$j].expect must be an integer")
+                }
+                else -> throw IllegalArgumentException("files[$i].edits[$j].expect must be an integer")
+            }
             FileEdit(find, replace, expect)
         }.orEmpty()
         FileChange(path = path, content = content, edits = edits, delete = delete)

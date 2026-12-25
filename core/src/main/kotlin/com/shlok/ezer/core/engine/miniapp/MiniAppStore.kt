@@ -434,7 +434,9 @@ class MiniAppStore(
 
     private fun awaitRestore() {
         val gate = restoreGate ?: return
-        gate.await(RESTORE_WAIT_MS, TimeUnit.MILLISECONDS)
+        if (!gate.await(restoreWaitMs, TimeUnit.MILLISECONDS)) {
+            throw IllegalStateException("Timed out waiting for restore")
+        }
     }
 
     private fun closeHandles(id: String) {
@@ -577,8 +579,8 @@ class MiniAppStore(
     }
 
     private fun moveAtomic(from: File, to: File) {
-        if (to.exists()) to.deleteRecursively()
         to.parentFile?.mkdirs()
+        if (from.isDirectory && to.exists()) to.deleteRecursively()
         try {
             Files.move(from.toPath(), to.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
         } catch (_: AtomicMoveNotSupportedException) {
@@ -618,6 +620,7 @@ class MiniAppStore(
         const val KEEP_VERSIONS = 20
         const val KEEP_SNAPSHOTS = 3
         const val RESTORE_WAIT_MS = 30_000L
+        @Volatile internal var restoreWaitMs: Long = RESTORE_WAIT_MS
         val ID = Regex("^[a-z0-9]+(-[a-z0-9]+)*-[0-9a-f]{4}$")
 
         fun pathIssue(path: String): String? {

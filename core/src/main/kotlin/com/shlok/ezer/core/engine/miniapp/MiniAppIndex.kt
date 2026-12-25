@@ -99,7 +99,7 @@ object MiniAppIndex {
 class DeskApps(
     private val store: MiniAppStore,
 ) {
-    private val cache = ConcurrentHashMap<String, Pair<Long, IndexApp>>()
+    private val cache = ConcurrentHashMap<String, Pair<Pair<Long, Long>, IndexApp>>()
     private val zone: ZoneId = ZoneId.systemDefault()
 
     fun list(): List<IndexApp> {
@@ -108,7 +108,7 @@ class DeskApps(
         cache.keys.removeIf { it !in liveIds }
         return entries.map { entry ->
             val dv = store.dataVersion(entry.id)
-            val stamp = entry.updatedMs xor (dv shl 16)
+            val stamp = entry.updatedMs to dv
             val cached = cache[entry.id]
             if (cached != null && cached.first == stamp) {
                 cached.second.copy(usedMs = entry.usedMs)
