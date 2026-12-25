@@ -285,8 +285,8 @@ class McpRuntime(
     fun removeTokenClient(id: String) {
         val c = tokenClients.clients.value.firstOrNull { it.id == id } ?: return
         when (c.kind) {
-            com.shlok.ezer.core.remote.TokenKind.Shared -> { settings.regenerate(); tokenClients.clearShared() }
-            com.shlok.ezer.core.remote.TokenKind.Own -> tokenClients.remove(id)
+            com.shlok.ezer.core.remote.TokenKind.Shared -> { settings.regenerate(); tokenClients.clearShared(); McpEndpoint.forget(com.shlok.ezer.core.remote.RemoteOwnership.NETWORK) }
+            com.shlok.ezer.core.remote.TokenKind.Own -> { tokenClients.remove(id); McpEndpoint.forget(id) }
             com.shlok.ezer.core.remote.TokenKind.Usb -> Unit
         }
     }

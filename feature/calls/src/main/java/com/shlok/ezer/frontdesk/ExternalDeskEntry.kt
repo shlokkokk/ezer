@@ -75,10 +75,7 @@ class ExternalDeskEntry(
         
         const val DESK_RECHECK_MS = 100L
 
-        /** A step that has begun is finished first. */
-        private const val MIN_STOP_MS = 8_000L
-
-        fun chunk(input: java.io.InputStream, offset: Long): ByteArray {
+        fun chunk(input: java.io.InputStream, offset: Long, max: Int = CHUNK): ByteArray {
             var skip = offset
             while (skip > 0) {
                 val n = input.skip(skip)
@@ -86,8 +83,8 @@ class ExternalDeskEntry(
             }
             val out = java.io.ByteArrayOutputStream()
             val buf = ByteArray(16 * 1024)
-            while (out.size() < CHUNK) {
-                val n = input.read(buf, 0, minOf(buf.size, CHUNK - out.size()))
+            while (out.size() < max) {
+                val n = input.read(buf, 0, minOf(buf.size, max - out.size()))
                 if (n < 0) break
                 out.write(buf, 0, n)
             }
@@ -119,6 +116,16 @@ class ExternalDeskEntry(
     override fun gaveUp(caller: ExternalDesk.Caller, afterMs: Long) {
         holds.gaveUp(caller.key, afterMs)
     }
+
+    override fun waited(caller: ExternalDesk.Caller, ms: Long) {
+        holds.waited(caller.key, ms)
+    }
+
+    /** A chat that is too long for one answer comes in parts, and the note says so to clients that read only the text or only the fields. */
+    private fun reply(id: String, delta: DeskFeed.Delta, replying: Boolean = false, note: String? = null) = ExternalDesk.Reply(
+        id, delta.text, delta.cursor.encode(), replying,
+        listOfNotNull(note, if (delta.more) S.calls.externalMore else null).joinToString("\n\n").ifEmpty { null },
+    )
 
     override suspend fun send(
         caller: ExternalDesk.Caller, text: String, conversation: String?, new: Boolean, attachments: List<String>, waitMs: Long,
@@ -168,7 +175,7 @@ class ExternalDeskEntry(
         }
         val after = withContext(Dispatchers.IO) { snapshot(id) }
         val delta = DeskFeed.since(after.rows, after.views, before.cursor)
-        return ExternalDesk.Reply(id, delta.text, delta.cursor.encode(), replying = !done, note = note)
+        return reply(id, delta, replying = !done, note = note)
     }
 
     override suspend fun read(caller: ExternalDesk.Caller, conversation: String, cursor: String?, waitMs: Long): ExternalDesk.Reply {
@@ -179,7 +186,7 @@ class ExternalDeskEntry(
         lostNote(caller, conversation)?.let { note ->
             val now = withContext(Dispatchers.IO) { snapshot(conversation) }
             val delta = DeskFeed.since(now.rows, now.views, DeskFeed.Cursor.decode(cursor))
-            return ExternalDesk.Reply(conversation, delta.text, delta.cursor.encode(), replying = pending.replying(conversation), note = note)
+            return reply(conversation, delta, replying = pending.replying(conversation), note = note)
         }
         val since = DeskFeed.Cursor.decode(cursor)
         val deadline = System.currentTimeMillis() + waitMs
@@ -201,7 +208,7 @@ class ExternalDeskEntry(
                 val delta = DeskFeed.since(now.rows, now.views, since)
                 val left = deadline - System.currentTimeMillis()
                 if (delta.urgent || left <= 0) {
-                    return ExternalDesk.Reply(conversation, delta.text, delta.cursor.encode(), replying = pending.replying(conversation))
+                    return reply(conversation, delta, replying = pending.replying(conversation))
                 }
                 val changes = conversations.changes.filter { it == conversation }.map { }
                 val failureChanges = writes.changes(caller.key, conversation)
@@ -224,7 +231,7 @@ class ExternalDeskEntry(
             handovers.forget(id)
             throw ExternalDesk.Refused(S.calls.externalConversationGone)
         }
-        when (takeover.take(id, caller, waitMs.coerceAtLeast(MIN_STOP_MS))) {
+        when (takeover.take(id, caller, Takeover.waitMs(waitMs))) {
             Takeover.Result.StillBusy -> throw ExternalDesk.Refused(S.calls.externalStillStopping)
             Takeover.Result.TakenBack -> throw ExternalDesk.Refused(S.calls.externalTakenBack)
             Takeover.Result.Yours -> Unit
@@ -232,7 +239,7 @@ class ExternalDeskEntry(
         latest.remember(caller.key, id)
         val now = withContext(Dispatchers.IO) { snapshot(id) }
         val all = DeskFeed.since(now.rows, now.views, null)
-        return ExternalDesk.Reply(id, all.text, all.cursor.encode(), note = S.calls.externalYours)
+        return reply(id, all, note = S.calls.externalYours)
     }
 
     override suspend fun giveBack(caller: ExternalDesk.Caller, conversation: String, done: String, waitMs: Long): ExternalDesk.Reply =
@@ -250,9 +257,9 @@ class ExternalDeskEntry(
             )
         }
 
-    override fun file(conversation: String, id: String, offset: Long): ExternalDesk.FileChunk {
+    override fun file(conversation: String, id: String, offset: Long, maxPicture: Int): ExternalDesk.FileChunk {
         val item = items(conversation, records(conversation)).firstOrNull { it.item.id == id } ?: throw ExternalDesk.Refused(S.calls.externalFileGone)
-        return item.read(offset)
+        return item.read(offset, maxPicture)
     }
 
     
@@ -328,35 +335,36 @@ class ExternalDeskEntry(
     private inner class Located(
         val turn: Int, val item: DeskTranscript.Item, val uri: String? = null, val path: String? = null, val workspaces: List<String> = emptyList(),
     ) {
-        fun read(offset: Long): ExternalDesk.FileChunk {
+        fun read(offset: Long, maxPicture: Int): ExternalDesk.FileChunk {
             val mime = mimeOf(item.name)
-            val whole = mime.startsWith("image/")
+            val picture = mime.startsWith("image/")
             uri?.let { u ->
+                fun open() = context.contentResolver.openInputStream(Uri.parse(u)) ?: throw java.io.FileNotFoundException(u)
+                if (picture) return readable { DeskPictures.read(item.name, mime, item.size, maxPicture, ::open) } ?: throw ExternalDesk.Refused(S.calls.externalFileGone)
                 val size = item.size ?: 0
-                val bytes = runCatching {
-                    context.contentResolver.openInputStream(Uri.parse(u))?.use { input ->
-                        if (whole) input.readBytes() else chunk(input, offset)
-                    }
-                }.getOrNull() ?: throw ExternalDesk.Refused(S.calls.externalFileGone)
-                val from = if (whole) 0 else offset
-                val next = (from + bytes.size).takeIf { !whole && it < size }
-                return ExternalDesk.FileChunk(item.name, mime, size, null, from, bytes, next)
+                val bytes = runCatching { open().use { chunk(it, offset) } }.getOrNull() ?: throw ExternalDesk.Refused(S.calls.externalFileGone)
+                return ExternalDesk.FileChunk(item.name, mime, size, null, offset, bytes, (offset + bytes.size).takeIf { it < size })
             }
             val dirs = SandboxDirs(context)
             val rel = path!!.removePrefix("/workspace/")
             workspaces.forEach { ws ->
-                val read = runCatching {
-                    dirs.gate.openRead(dirs.workspace(workspaceKeyOf(context, ws)), rel).use { f ->
-                        val from = if (whole) 0 else offset
-                        val len = if (whole) f.size else minOf(CHUNK.toLong(), (f.size - from).coerceAtLeast(0))
-                        val bytes = f.read(from, len.toInt())
-                        ExternalDesk.FileChunk(item.name, mime, f.size, null, from, bytes, (from + bytes.size).takeIf { !whole && it < f.size })
+                fun open() = dirs.gate.openRead(dirs.workspace(workspaceKeyOf(context, ws)), rel)
+                val read = readable {
+                    if (picture) DeskPictures.read(item.name, mime, open().use { it.size }, maxPicture) {
+                        val f = open()
+                        object : java.io.FilterInputStream(f.input()) { override fun close() = f.close() }
+                    } else open().use { f ->
+                        val bytes = f.read(offset, minOf(CHUNK.toLong(), (f.size - offset).coerceAtLeast(0)).toInt())
+                        ExternalDesk.FileChunk(item.name, mime, f.size, null, offset, bytes, (offset + bytes.size).takeIf { it < f.size })
                     }
-                }.getOrNull()
+                }
                 if (read != null) return read
             }
             throw ExternalDesk.Refused(S.calls.externalFileGone)
         }
+
+        private fun readable(read: () -> ExternalDesk.FileChunk): ExternalDesk.FileChunk? =
+            runCatching(read).onFailure { if (it is ExternalDesk.Refused) throw it }.getOrNull()
     }
 
     
