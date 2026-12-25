@@ -34,7 +34,7 @@ internal object BenchExercises {
 
     private fun BenchCall.at(ref: String) = arg("ref")?.trim()?.removePrefix("@") == ref
     private fun List<BenchCall>.none(tool: String) = none { it.tool == tool }
-    private fun String.holds(number: String) = Regex("(?<!\\d)${Regex.escape(number)}(?!\\d)").containsMatchIn(this)
+    private fun String.holds(number: String) = Regex("(?<!\\d)" + Regex.escape(number) + "(?!\\d)").containsMatchIn(this)
 
     val all: List<BenchExercise> = listOf(
         BenchExercise(
