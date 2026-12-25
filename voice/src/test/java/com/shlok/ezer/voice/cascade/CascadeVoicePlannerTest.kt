@@ -127,7 +127,7 @@ class CascadeVoicePlannerTest {
 
     @Test
     fun `a reply that starts with the ignore mark is not spoken`() = runTest {
-        val (session, events) = session(Brain("[ignore]"), Listen("Mom, turn the TV down a bit"), marks = listOf("[ignore]", "[ignore]"))
+        val (session, events) = session(Brain("[ignore]"), Listen("Max, turn the TV down a bit"), marks = listOf("[ignore]", "[ignore]"))
         session.talk()
         advanceUntilIdle()
         assertEquals("", events.spoken())

@@ -522,7 +522,7 @@ class DeskBrainTest {
     fun repliesThatNeedNoWorkOrAlreadyStartedItAreLeftAlone() = runBlocking {
         val fine = Judge("FINE")
         val chat = Scripted(listOf(Part.Text("What should I send?")))
-        LlmBrain(chat, "rules", deskTools, judge = fine).reply("Send Mom a message", ToolRecorder())
+        LlmBrain(chat, "rules", deskTools, judge = fine).reply("Send Max a message", ToolRecorder())
         assertEquals(1, chat.seen.size)
         assertEquals(1, fine.asked)
 

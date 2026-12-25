@@ -183,8 +183,8 @@ class SettingsSectionsTest {
     }
 
     private val picked = listOf(
-        ChosenPeople.Choice("pari", "com.chat", ChosenPeople.Someone("Pari -", listOf("+91 91234 56789"), "2")),
-        ChosenPeople.Choice("ved", "ezer:phone", ChosenPeople.Someone("Ved Thakkar")),
+        ChosenPeople.Choice("nora", "com.chat", ChosenPeople.Someone("Nora -", listOf("+91 91234 56789"), "2")),
+        ChosenPeople.Choice("leo", "ezer:phone", ChosenPeople.Someone("Leo Miller")),
     )
 
     @Test fun peopleLooks() { show { PeoplePage(picked, onBack = {}, onForget = {}) { if (it == "com.chat") "WhatsApp" else null } }; looks("people-light") }
@@ -197,7 +197,7 @@ class SettingsSectionsTest {
         assertEquals(emptyList<String>(), forgotten)
         compose.onNodeWithTag("people-forget-1").performClick()
         compose.onNodeWithTag("confirm-yes").performClick()
-        assertEquals(listOf("ved"), forgotten)
+        assertEquals(listOf("leo"), forgotten)
     }
 
     @Test fun appRowsOpenTheirPages() {

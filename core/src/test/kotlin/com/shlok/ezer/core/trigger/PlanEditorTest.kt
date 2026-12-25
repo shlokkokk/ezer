@@ -439,7 +439,7 @@ class PlanEditorTest {
         assertNull(editedTrigger(base.copy(preauthorizedCallNumber = "  "), null, "id", "t", now).preauthorizedCallNumber)
         assertNull(editedTrigger(base.copy(reminder = true, preauthorizedCallNumber = "+12025550123"), null, "id", "t", now).preauthorizedCallNumber)
         assertInvalid(base.copy(preauthorizedCallNumber = "*#06#"), PlanValidation.InvalidCallNumber)
-        assertInvalid(base.copy(preauthorizedCallNumber = "call mom"), PlanValidation.InvalidCallNumber)
+        assertInvalid(base.copy(preauthorizedCallNumber = "call max"), PlanValidation.InvalidCallNumber)
     }
 
     private fun assertInvalid(input: PlanDraft, expected: PlanValidation) {

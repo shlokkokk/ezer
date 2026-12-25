@@ -475,7 +475,7 @@ idea_maps:
 idea_camera:
   text: "Open the camera and take a photo"
 idea_sms:
-  text: "Text Mom: I'm home"
+  text: "Text a friend: I'm home"
 idea_news:
   text: "Search today's tech news"
 idea_dark:

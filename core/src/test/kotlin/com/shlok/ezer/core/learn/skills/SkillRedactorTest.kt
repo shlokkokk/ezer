@@ -11,14 +11,14 @@ import com.shlok.ezer.core.tool.Verb
 class SkillRedactorTest {
     @Test fun literalsFromQuotesDigitsAmountsAndCriteria() {
         val lits = SkillRedactor.literals(
-            "Send \"Mom\" \"Coming home for dinner tomorrow\", also transfer 5 dollars, order no. 2024",
+            "Send \"Max\" \"Coming home for dinner tomorrow\", also transfer 5 dollars, order no. 2024",
             listOf("The chat shows “Coming home for dinner tomorrow”", "Saved as «Family group»"),
         )
-        assertEquals(setOf("Mom", "Coming home for dinner tomorrow", "5 dollars", "2024", "Family group"), lits)
+        assertEquals(setOf("Max", "Coming home for dinner tomorrow", "5 dollars", "2024", "Family group"), lits)
         assertTrue(SkillRedactor.literals("Open WhatsApp and take a look", emptyList()).isEmpty())
         assertFalse("5" in SkillRedactor.literals("Buy 5", emptyList()))
-        assertEquals(setOf("Mom"), SkillRedactor.literals("Send one each to \"M\" and \"Mom\"", emptyList()))
-        assertEquals("Send <param>", SkillRedactor.redact("Send Mom", setOf("Mom", "Ma")))
+        assertEquals(setOf("Max"), SkillRedactor.literals("Send one each to \"M\" and \"Max\"", emptyList()))
+        assertEquals("Send <param>", SkillRedactor.redact("Send Max", setOf("Max", "Ma")))
         assertEquals("Make <param> tea", SkillRedactor.redact("Make Ma tea", setOf("Ma")))
     }
 
@@ -31,8 +31,8 @@ class SkillRedactorTest {
     }
 
     @Test fun redactLongestFirstAndWholeDigitRuns() {
-        val md = "Open Amtrak, send Mom Coming home for dinner tomorrow, item 12"
-        val out = SkillRedactor.redact(md, setOf("12", "Mom", "Coming home", "Coming home for dinner tomorrow"))
+        val md = "Open Amtrak, send Max Coming home for dinner tomorrow, item 12"
+        val out = SkillRedactor.redact(md, setOf("12", "Max", "Coming home", "Coming home for dinner tomorrow"))
         assertEquals("Open Amtrak, send <param> <param>, item <param>", out)
     }
 }

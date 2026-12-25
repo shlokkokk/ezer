@@ -13,9 +13,9 @@ import java.io.File
 class OpenPeopleStoreTest {
     @get:Rule val folder = TemporaryFolder()
     private var now = 1_000_000_000L
-    private val ved = Person("Ved", listOf("+91 91111 11111"), "1")
+    private val leo = Person("Leo", listOf("+91 91111 11111"), "1")
     private fun store() = OpenPeopleStore(File(folder.root, "sub/open.json")) { now }
-    private fun open(text: String = "hi", said: String = "ved") = OpenPerson(said, "com.whatsapp", text, listOf(ved), triggerId = "t", at = now)
+    private fun open(text: String = "hi", said: String = "leo") = OpenPerson(said, "com.whatsapp", text, listOf(leo), triggerId = "t", at = now)
 
     @Test fun theQuestionSurvivesARestartAndIsAskedOnce() {
         assertTrue(store().add(open()))
@@ -30,8 +30,8 @@ class OpenPeopleStoreTest {
     @Test fun aSecondTapSendsNothingTwice() {
         store().add(open())
         val id = open().id
-        assertEquals(ved, store().choose(id) { it.copy(chosen = ved) }?.chosen)
-        assertEquals(ved, store().take(id)?.chosen)
+        assertEquals(leo, store().choose(id) { it.copy(chosen = leo) }?.chosen)
+        assertEquals(leo, store().take(id)?.chosen)
         assertEquals(null, store().take(id))
         assertEquals(null, store().choose(id) { it })
     }

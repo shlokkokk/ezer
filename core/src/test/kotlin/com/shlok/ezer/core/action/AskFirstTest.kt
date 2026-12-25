@@ -131,35 +131,35 @@ class AskFirstTest {
     }
 
     @Test fun aMessageIsShownAsItStandsOnTheScreenAndSentAfterAYes() = runTest {
-        val s = Page(chatWith("Pari -")); val m = FakeModel(LOOK, tap("@e3"), DONE)
+        val s = Page(chatWith("Nora -")); val m = FakeModel(LOOK, tap("@e3"), DONE)
         val card = answering(loop(m, s), ConfirmChoice.Once).single()
-        assertEquals(listOf(IrrevAction.send, "Pari -", "See you tomorrow", "com.chat"), card.request.run { listOf(action, target, content, app) })
+        assertEquals(listOf(IrrevAction.send, "Nora -", "See you tomorrow", "com.chat"), card.request.run { listOf(action, target, content, app) })
         assertTrue(card.taskWide)
         assertEquals(listOf("@e3"), s.taps)
         assertEquals("true", m.answerTo(2).s("ok"))
     }
 
     @Test fun aNoSendsNothingAndStandsOnlyForThatMessage() = runTest {
-        val s = Page(chatWith("Pari")); val m = FakeModel(LOOK, tap("@e3"), tap("@e3"), tap("@e3"), DONE)
+        val s = Page(chatWith("Nora")); val m = FakeModel(LOOK, tap("@e3"), tap("@e3"), tap("@e3"), DONE)
         val run = async { val l = loop(m, s); answering(l, ConfirmChoice.Deny) }
         run.await()
         assertTrue(s.taps.isEmpty())
         assertEquals("confirmation_declined", m.answerTo(3).s("error"))
-        val other = Page(chatWith("Pari")); val n = FakeModel(LOOK, tap("@e3"), LOOK, call("phone_tap", """{"ref":"@e3","snapshotId":"s2"}"""), DONE)
+        val other = Page(chatWith("Nora")); val n = FakeModel(LOOK, tap("@e3"), LOOK, call("phone_tap", """{"ref":"@e3","snapshotId":"s2"}"""), DONE)
         val cards = answering(loop(n, other), ConfirmChoice.Deny, ConfirmChoice.Once) { if (it == 0) other.page = chatWith("Sam") }
-        assertEquals(listOf("Pari", "Sam"), cards.map { it.request.target })
+        assertEquals(listOf("Nora", "Sam"), cards.map { it.request.target })
         assertEquals(listOf("@e3"), other.taps)
     }
 
     @Test fun aTrustedPersonIsWrittenToWithoutAQuestionAndNobodyElse() = runTest {
         val trust = EarnedTrust(folder.root.resolve("trust.json"))
         repeat(EarnedTrust.ENOUGH) {
-            val s = Page(chatWith("Pari")); val m = FakeModel(LOOK, tap("@e3"), DONE)
+            val s = Page(chatWith("Nora")); val m = FakeModel(LOOK, tap("@e3"), DONE)
             answering(loop(m, s, trust = TaskTrust(trust, "chat")), ConfirmChoice.Task)
         }
         trust.accept(trust.offer("chat")!!)
 
-        val s = Page(chatWith("Pari")); val m = FakeModel(LOOK, tap("@e3"), DONE)
+        val s = Page(chatWith("Nora")); val m = FakeModel(LOOK, tap("@e3"), DONE)
         answering(loop(m, s, trust = TaskTrust(trust, "chat")))
         assertEquals(listOf("@e3"), s.taps)
 
@@ -172,15 +172,15 @@ class AskFirstTest {
 
     @Test fun aPreviewSendsNothingToATrustedPersonEither() = runTest {
         val trust = EarnedTrust(folder.root.resolve("trust.json"))
-        trust.accept(EarnedTrust.Entry("com.chat", "Pari"))
-        assertTrue(trust.covers(ConfirmationRequest(IrrevAction.send, "Pari", "x", null, "com.chat")))
-        val s = Page(chatWith("Pari"))
+        trust.accept(EarnedTrust.Entry("com.chat", "Nora"))
+        assertTrue(trust.covers(ConfirmationRequest(IrrevAction.send, "Nora", "x", null, "com.chat")))
+        val s = Page(chatWith("Nora"))
         answering(loop(FakeModel(LOOK, tap("@e3"), DONE), s, ApprovalMode.Preview, TaskTrust(trust, "chat")))
         assertTrue(s.taps.isEmpty())
     }
 
     @Test fun oneYesForTheTaskCoversTheSamePersonOnly() = runTest {
-        val s = Page(chatWith("Pari"))
+        val s = Page(chatWith("Nora"))
         val m = FakeModel(LOOK, tap("@e3"), tap("@e3"), DONE)
         answering(loop(m, s), ConfirmChoice.Task)
         assertEquals(listOf("@e3", "@e3"), s.taps)
@@ -193,8 +193,8 @@ class AskFirstTest {
     }
 
     @Test fun aScreenThatChangedWhileAskingIsNotTouched() = runTest {
-        val s = Page(chatWith("Pari")); val m = FakeModel(LOOK, tap("@e3"), DONE)
-        answering(loop(m, s), ConfirmChoice.Once) { s.page = chatWith("Pari", text = "Something else") }
+        val s = Page(chatWith("Nora")); val m = FakeModel(LOOK, tap("@e3"), DONE)
+        answering(loop(m, s), ConfirmChoice.Once) { s.page = chatWith("Nora", text = "Something else") }
         assertTrue(s.taps.isEmpty())
         assertEquals("confirmation_mismatch", m.answerTo(2).s("error"))
         assertFalse(m.answerTo(2).s("message"), "money" in m.answerTo(2).s("message"))
@@ -209,14 +209,14 @@ class AskFirstTest {
     }
 
     @Test fun harmlessTapsNeverAsk() = runTest {
-        val s = Page(chatWith("Pari"))
+        val s = Page(chatWith("Nora"))
         answering(loop(FakeModel(LOOK, tap("@e4"), DONE), s))
         assertEquals(listOf("@e4"), s.taps)
     }
 
     @Test fun theOtherModesSendWithoutACard() = runTest {
         for (mode in listOf(ApprovalMode.Balanced, ApprovalMode.Autonomous)) {
-            val s = Page(chatWith("Pari"))
+            val s = Page(chatWith("Nora"))
             answering(loop(FakeModel(LOOK, tap("@e3"), DONE), s, mode))
             assertEquals(listOf("@e3"), s.taps)
         }
@@ -224,7 +224,7 @@ class AskFirstTest {
 
     /** Several steps in one go have no card of their own. The step stops there and is done alone, with its card. */
     @Test fun aSendInsideSeveralStepsStopsAndIsAskedAboutAlone() = runTest {
-        val s = Page(chatWith("Pari"))
+        val s = Page(chatWith("Nora"))
         val m = FakeModel(LOOK, call("do_steps", """{"steps":[{"tool":"phone_tap","args":{"ref":"@e4","snapshotId":"s1"}},{"tool":"phone_tap","args":{"ref":"@e3","snapshotId":"s1"}}]}"""),
             LOOK, call("phone_tap", """{"ref":"@e3","snapshotId":"s2"}"""), DONE)
         answering(loop(m, s), ConfirmChoice.Once)
@@ -234,22 +234,22 @@ class AskFirstTest {
         assertEquals(1, s.taps.count { it == "@e3" })
     }
 
-    private val list = call("ask_for_list", """{"app":"com.chat","messages":[{"to":"Pari","text":"See you tomorrow"},{"to":"Sam","text":"See you tomorrow"}]}""")
+    private val list = call("ask_for_list", """{"app":"com.chat","messages":[{"to":"Nora","text":"See you tomorrow"},{"to":"Sam","text":"See you tomorrow"}]}""")
     private fun send(n: Int) = call("phone_tap", """{"ref":"@e3","snapshotId":"s$n"}""")
 
     @Test fun oneYesForAListSendsEachMessageOnce() = runTest {
-        val s = Page(chatWith("Pari"))
+        val s = Page(chatWith("Nora"))
         val m = FakeModel(LOOK, list, send(1), LOOK, send(2), DONE)
         val run = async { val l = loop(m, s); l to answering(l, ConfirmChoice.Once, ConfirmChoice.Deny) }
         val (_, cards) = run.await()
-        assertEquals(listOf("Pari", "Sam"), cards[0].request.people.map { it.to })
+        assertEquals(listOf("Nora", "Sam"), cards[0].request.people.map { it.to })
         assertFalse(cards[0].taskWide)
-        assertEquals("The second send to the same person asks again", "Pari", cards[1].request.target)
+        assertEquals("The second send to the same person asks again", "Nora", cards[1].request.target)
         assertEquals(listOf("@e3"), s.taps)
     }
 
     @Test fun aListCoversOnlyExactlyItsNamesAndTexts() = runTest {
-        for (page in listOf(chatWith("Pari -"), chatWith("Pari Shah"), chatWith("Pari", "See you today"), chatWith("Ved"), chatWith("Pari") + item("@e9", "edit", "photo note", listOf(0, 500, 999, 600), true))) {
+        for (page in listOf(chatWith("Nora -"), chatWith("Nora Smith"), chatWith("Nora", "See you today"), chatWith("Leo"), chatWith("Nora") + item("@e9", "edit", "photo note", listOf(0, 500, 999, 600), true))) {
             val s = Page(page)
             val cards = answering(loop(FakeModel(LOOK, list, send(1), DONE), s), ConfirmChoice.Once, ConfirmChoice.Deny)
             assertTrue(cards[1].request.people.isEmpty())
@@ -258,7 +258,7 @@ class AskFirstTest {
     }
 
     @Test fun aNoToAListAllowsNothing() = runTest {
-        val s = Page(chatWith("Pari")); val m = FakeModel(LOOK, list, send(1), DONE)
+        val s = Page(chatWith("Nora")); val m = FakeModel(LOOK, list, send(1), DONE)
         answering(loop(m, s), ConfirmChoice.Deny, ConfirmChoice.Deny)
         assertTrue(s.taps.isEmpty())
         assertEquals("confirmation_declined", m.answerTo(2).s("error"))
@@ -267,7 +267,7 @@ class AskFirstTest {
     @Test fun onlyAskFirstHasTheListAndItsRules() = runTest {
         for (mode in ApprovalMode.entries) {
             val m = FakeModel(DONE)
-            loop(m, Page(chatWith("Pari")), mode).run("t")
+            loop(m, Page(chatWith("Nora")), mode).run("t")
             assertEquals("$mode", mode == ApprovalMode.Ask, "ask_for_list" in m.offeredTools[0])
         }
         val owner = RunProvenance()
@@ -281,7 +281,7 @@ class AskFirstTest {
     }
 
     @Test fun nobodyThereMeansNotSent() = runTest {
-        val s = Page(chatWith("Pari")); val m = FakeModel(LOOK, tap("@e3"), DONE)
+        val s = Page(chatWith("Nora")); val m = FakeModel(LOOK, tap("@e3"), DONE)
         loop(m, s).run(RunSpec(RunId("r"), "t", "th", provenance = RunProvenance(RunOrigin.Trigger, Attendance.Unattended)), RunInbox())
         assertTrue(s.taps.isEmpty())
         assertEquals("approval_unavailable", m.answerTo(2).s("error"))
@@ -324,7 +324,7 @@ class AskFirstTest {
 
     /** The model answers after the user pressed Stop, while the task is still being tidied up. */
     @Test fun aReplyThatComesAfterStopDoesNothing() = runTest {
-        val s = Page(chatWith("Pari -"))
+        val s = Page(chatWith("Nora -"))
         lateinit var l: AgentLoop
         val script = FakeModel(LOOK, tap("@e3"), DONE)
         val late = object : ChatModel by script {
@@ -357,25 +357,25 @@ class PreviewRunTest {
     private val receipt get() = Receipt.of(events, knownTools())
 
     @Test fun aMessageIsNotedAndNotSent() = runTest {
-        val s = Page(chatWith("Pari")); val m = FakeModel(LOOK, tap("@e3"), DONE)
+        val s = Page(chatWith("Nora")); val m = FakeModel(LOOK, tap("@e3"), DONE)
         val l = loop(m, s)
         run(l)
         assertTrue(s.taps.isEmpty())
         assertEquals("preview_only", m.answerTo(2).s("error"))
         val line = receipt.lines.single()
-        assertEquals(listOf(Receipt.Kind.Sent, Receipt.Result.Previewed, "Pari", "See you tomorrow"), listOf(line.kind, line.result, line.to, line.what))
+        assertEquals(listOf(Receipt.Kind.Sent, Receipt.Result.Previewed, "Nora", "See you tomorrow"), listOf(line.kind, line.result, line.to, line.what))
         assertTrue(l.previewOnly)
         assertTrue(events.any { it is RunEvent.State && it.name == RunEvent.State.PREVIEW })
     }
 
     @Test fun nothingInsideSeveralStepsGoesOutEither() = runTest {
-        val s = Page(chatWith("Pari"))
+        val s = Page(chatWith("Nora"))
         run(loop(FakeModel(LOOK, call("do_steps", """{"steps":[{"tool":"phone_tap","args":{"ref":"@e4","snapshotId":"s1"}},{"tool":"phone_tap","args":{"ref":"@e3","snapshotId":"s1"}}]}"""), DONE), s))
         assertFalse("@e3" in s.taps)
     }
 
     @Test fun theWayThereIsDoneForReal() = runTest {
-        val s = Page(chatWith("Pari"))
+        val s = Page(chatWith("Nora"))
         run(loop(FakeModel(LOOK, tap("@e4"), DONE), s))
         assertEquals(listOf("@e4"), s.taps)
         assertTrue(receipt.lines.isEmpty())
@@ -391,7 +391,7 @@ class PreviewRunTest {
     /** Switched on in the middle: nothing more goes out, but the task had been a real one. */
     @Test fun aTaskThatBecomesAPreviewIsNotCalledOne() = runTest {
         var now = ApprovalMode.Balanced
-        val s = Page(chatWith("Pari"))
+        val s = Page(chatWith("Nora"))
         val l = loop(FakeModel(LOOK, tap("@e3"), DONE), s, approvals = TaskApproval { now })
         now = ApprovalMode.Preview
         run(l)

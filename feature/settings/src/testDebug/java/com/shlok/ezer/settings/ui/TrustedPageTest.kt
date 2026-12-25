@@ -30,11 +30,11 @@ class TrustedPageTest {
 
     private val today = LocalDate.of(2026, 5, 4)
     private val until = today.plusDays(90).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-    private val pari = EarnedTrust.Entry("com.chat", "Pari", until = until)
+    private val nora = EarnedTrust.Entry("com.chat", "Nora", until = until)
 
     @Test fun everybodyIsListedAndEndsOnlyAfterAYes() {
         val gone = mutableListOf<String>()
-        compose.setContent { GalleryFrame(GalleryLook()) { TrustedPage(listOf(pari, pari.copy(to = "Sam Work")), {}, { gone += it.to }, today) { "Chat" } } }
+        compose.setContent { GalleryFrame(GalleryLook()) { TrustedPage(listOf(nora, nora.copy(to = "Sam Work")), {}, { gone += it.to }, today) { "Chat" } } }
         compose.onRoot().captureRoboImage(File(System.getProperty("ezer.uiSnapshotDir"), "trusted.png"))
         compose.assertForEveryone()
         compose.onNodeWithTag("trusted-forget-1").performClick()

@@ -116,7 +116,7 @@ class ConversationTitlerTest {
         val s = store()
         val id = s.newConversation()
         val m = Titler("Open WhatsApp")
-        ConversationTitler.ensure(s, id, "open whatsapp say hello to Ved", models = { listOf(m) }, language = "en")
+        ConversationTitler.ensure(s, id, "open whatsapp say hello to Leo", models = { listOf(m) }, language = "en")
         val capturedSystemPrompt = m.system!!
         assertTrue(capturedSystemPrompt.contains("Communication & Reasoning Language"))
         assertTrue(capturedSystemPrompt.contains("final replies in English"))
@@ -126,7 +126,7 @@ class ConversationTitlerTest {
     @Test fun nullAndSystemMirrorUserPromptWithoutFabricatedTag() = runBlocking {
         for (language in listOf(null, "", "system")) {
             val m = Titler("Open WhatsApp")
-            ConversationTitler.generate(listOf(m), "open whatsapp say hello to Ved", language = language)
+            ConversationTitler.generate(listOf(m), "open whatsapp say hello to Leo", language = language)
             val capturedSystemPrompt = m.system!!
             assertTrue(capturedSystemPrompt.contains("Always mirror the language of the user's prompt"))
             assertFalse(capturedSystemPrompt.contains("final replies in English."))

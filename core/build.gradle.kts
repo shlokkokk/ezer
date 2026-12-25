@@ -146,7 +146,8 @@ tasks.test {
     dependsOn(repoTest)
     classpath = sourceSets.main.get().output + classpath
     mustRunAfter(updateReadme)
-    maxParallelForks = 2
+    // A CI machine only runs this; on a computer in use, half of it stays free.
+    maxParallelForks = if (providers.environmentVariable("GITHUB_ACTIONS").isPresent) 4 else 2
     systemProperty("ezer.snapshotDir", file("src/test/resources/loop-snapshots").absolutePath)
     systemProperty("ezer.promptSurfaceDir", file("src/test/resources/prompt-surface").absolutePath)
     val updateSnapshots = project.hasProperty("updateSnapshots")

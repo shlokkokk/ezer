@@ -7,9 +7,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 PY="${PYTHON:-python3}"
 
+core-build-logic() { ./gradlew -p build-logic test --stacktrace; }
+core-tests() { ./gradlew :core:test --stacktrace; }
 core() {
-  ./gradlew -p build-logic test --stacktrace
-  ./gradlew :core:test --stacktrace
+  core-build-logic
+  core-tests
 }
 
 cli() {
@@ -27,10 +29,23 @@ cli() {
   "$PY" -m unittest discover -s tools/release -p 'test_*.py' -v
 }
 
+# CI spreads the Android modules over several machines. "rest" is every module that no list names, so a new module is never missed.
+BASE=(platform contracts design data device voice task)
+SCREENS=(app feature:chat feature:settings feature:calls feature:task feature:voice feature:tools feature:setup)
+modules() { local task=$1 m; shift; for m in "$@"; do echo ":$m:$task"; done; }
+without() { local m; for m in $(modules "$@"); do echo "-x $m"; done; }
+
+tailscale() { (cd companions/tailscale && go vet ./... && go test ./...); }
+unit-tests() { ./gradlew "$@" --stacktrace; }
+app-tests-screens() { unit-tests $(modules testDebugUnitTest "${SCREENS[@]}"); }
+app-tests-rest() {
+  tailscale
+  unit-tests testDebugUnitTest $(without testDebugUnitTest "${SCREENS[@]}")
+}
 app-tests() {
-  (cd companions/tailscale && go vet ./... && go test ./...)
+  tailscale
   # No module names: every Android module runs its own tests.
-  ./gradlew testDebugUnitTest --stacktrace
+  unit-tests testDebugUnitTest
 }
 
 app-package() {
@@ -38,18 +53,12 @@ app-package() {
   ./gradlew :app:assembleDebug compileDebugAndroidTestKotlin --stacktrace
 }
 
-# Lint in two parts that CI runs side by side. The upper part is every module except these, so a new module is never missed.
-LINT_LOWER=(platform contracts design data device voice task)
-
 # Existing issues are frozen in each module's lint-baseline.xml; only new error-level issues fail.
 # LINT_TESTS=false leaves out test sources. Pull requests do that, main and local runs lint everything.
 lint() { ./gradlew "$@" -PlintTests="${LINT_TESTS:-true}" --stacktrace; }
-app-lint-lower() { lint "${LINT_LOWER[@]/%/:lintDebug}"; }
-app-lint-upper() {
-  local without=() m
-  for m in "${LINT_LOWER[@]}"; do without+=(-x ":$m:lintDebug"); done
-  lint lintDebug "${without[@]}"
-}
+app-lint-base() { lint $(modules lintDebug "${BASE[@]}"); }
+app-lint-screens() { lint $(modules lintDebug "${SCREENS[@]}"); }
+app-lint-rest() { lint lintDebug $(without lintDebug "${BASE[@]}" "${SCREENS[@]}"); }
 app-lint() { lint lintDebug; }
 
 app() {
@@ -66,9 +75,10 @@ relay() {
 
 steps=("$@")
 [ ${#steps[@]} -eq 0 ] && steps=(core cli app relay)
+parts="core core-build-logic core-tests cli app app-tests app-tests-screens app-tests-rest app-package app-lint app-lint-base app-lint-screens app-lint-rest relay"
 for s in "${steps[@]}"; do
-  case "$s" in
-    core|cli|app|app-tests|app-package|app-lint|app-lint-lower|app-lint-upper|relay) echo "== $s"; "$s" ;;
-    *) echo "Unknown check section: $s (choose core, cli, app, app-tests, app-package, app-lint, app-lint-lower, app-lint-upper, relay)" >&2; exit 2 ;;
+  case " $parts " in
+    *" $s "*) echo "== $s"; "$s" ;;
+    *) echo "Unknown check section: $s (choose from: $parts)" >&2; exit 2 ;;
   esac
 done

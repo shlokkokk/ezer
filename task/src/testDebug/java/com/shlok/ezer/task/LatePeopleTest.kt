@@ -18,19 +18,19 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-/** A plan at three at night, two people called Ved, and an answer in the morning. */
+/** A plan at three at night, two people called Leo, and an answer in the morning. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class LatePeopleTest {
     private val app = ApplicationProvider.getApplicationContext<Application>()
     private val notifications = app.getSystemService(NotificationManager::class.java)
-    private val ved = Person("Ved", listOf("+91 91111 11111"), "1")
-    private val thakkar = Person("Ved Thakkar", listOf("+91 92222 22222"), "2")
-    private val third = Person("Ved", listOf("+91 93333 33333"), "3")
+    private val leo = Person("Leo", listOf("+91 91111 11111"), "1")
+    private val miller = Person("Leo Miller", listOf("+91 92222 22222"), "2")
+    private val third = Person("Leo", listOf("+91 93333 33333"), "3")
     private val fourth = Person("Vedant", listOf("+91 94444 44444"), "4")
     private val peer = ChannelPeer("telegram", "me", "chat")
     private val late = LatePeople(app)
-    private fun open(vararg people: Person) = OpenPerson("ved", "com.whatsapp", "good night", people.toList(), threadId = "home", at = System.currentTimeMillis())
+    private fun open(vararg people: Person) = OpenPerson("leo", "com.whatsapp", "good night", people.toList(), threadId = "home", at = System.currentTimeMillis())
 
     private fun shown(): Notification? = notifications.activeNotifications.singleOrNull()?.notification
     private fun buttons() = shown()?.actions.orEmpty().map { "${it.title}" }
@@ -38,51 +38,51 @@ class LatePeopleTest {
     private fun started(): String? = shadowOf(app).nextStartedService?.getStringExtra(TaskService.EXTRA_GOAL)
 
     @Test fun pickedInTheMorningThenSentOnlyAfterAYes() {
-        late.add(open(ved, thakkar), null)
-        assertEquals("Message to ved not sent", shown()!!.extras.getString(Notification.EXTRA_TITLE))
-        assertEquals(listOf("Ved", "Ved Thakkar"), buttons())
+        late.add(open(leo, miller), null)
+        assertEquals("Message to leo not sent", shown()!!.extras.getString(Notification.EXTRA_TITLE))
+        assertEquals(listOf("Leo", "Leo Miller"), buttons())
         val pick = shown()!!.actions[1].actionIntent
-        tap("Ved Thakkar")
+        tap("Leo Miller")
         assertNull("Hours may have passed, so nothing goes out yet", started())
-        assertEquals("Send it to Ved Thakkar now?", shown()!!.extras.getString(Notification.EXTRA_TITLE))
-        assertEquals("Not asked next time", thakkar, ChosenPeople.get(app).find("ved", "com.whatsapp")?.person)
+        assertEquals("Send it to Leo Miller now?", shown()!!.extras.getString(Notification.EXTRA_TITLE))
+        assertEquals("Not asked next time", miller, ChosenPeople.get(app).find("leo", "com.whatsapp")?.person)
         LatePeopleReceiver().onReceive(app, shadowOf(pick).savedIntent)
         assertNull("The old button does not answer the new question", started())
         val send = shown()!!.actions.first().actionIntent
         tap("Send now")
-        assertEquals("Send this message to Ved Thakkar, +91 92222 22222 in com.whatsapp: good night", started())
+        assertEquals("Send this message to Leo Miller, +91 92222 22222 in com.whatsapp: good night", started())
         assertNull(shown())
         LatePeopleReceiver().onReceive(app, shadowOf(send).savedIntent)
         assertNull("A second tap sends nothing twice", started())
     }
 
     @Test fun noMeansNothingIsSent() {
-        late.add(open(ved, thakkar), null)
-        tap("Ved"); tap("No")
+        late.add(open(leo, miller), null)
+        tap("Leo"); tap("No")
         assertNull(started()); assertNull(shown())
     }
 
     @Test fun manyPeopleCanBeTypedAndTheSameNameShowsTheNumber() {
-        late.add(open(ved, thakkar, third, fourth), null)
-        assertEquals(listOf("Ved …1111", "Ved Thakkar", "Somebody else"), buttons())
-        late.answered(open(ved).id, "9")
+        late.add(open(leo, miller, third, fourth), null)
+        assertEquals(listOf("Leo …1111", "Leo Miller", "Somebody else"), buttons())
+        late.answered(open(leo).id, "9")
         assertEquals("Fits nobody, so the question stays", 3, buttons().size)
-        late.answered(open(ved).id, "3")
-        assertEquals("Send it to Ved now?", shown()!!.extras.getString(Notification.EXTRA_TITLE))
+        late.answered(open(leo).id, "3")
+        assertEquals("Send it to Leo now?", shown()!!.extras.getString(Notification.EXTRA_TITLE))
         assertEquals(third, OpenPeopleStore.of(app).all().single().open.chosen)
     }
 
     @Test fun onlyTheUnlockedPhoneCanAnswerAndTheLockScreenNamesNobody() {
-        late.add(open(ved, thakkar), null)
+        late.add(open(leo, miller), null)
         assertTrue(shown()!!.actions.all { it.isAuthenticationRequired })
-        assertTrue("Ved" !in shown()!!.publicVersion.extras.getString(Notification.EXTRA_TITLE).orEmpty())
+        assertTrue("Leo" !in shown()!!.publicVersion.extras.getString(Notification.EXTRA_TITLE).orEmpty())
     }
 
     @Test fun answeredInTheChatApp() {
-        late.add(open(ved, thakkar), peer)
+        late.add(open(leo, miller), peer)
         assertNull("Something else is a new task", late.answeredInChat(peer, "m0", "what is the weather"))
         val ask = late.answeredInChat(peer, "m1", "2")!!
-        assertTrue(ask, ask.startsWith("Send it to Ved Thakkar now?"))
+        assertTrue(ask, ask.startsWith("Send it to Leo Miller now?"))
         assertEquals("The same message again is not the yes", ask, late.answeredInChat(peer, "m1", "2"))
         assertNull(started())
         assertEquals("OK, doing it now.", late.answeredInChat(peer, "m2", "1"))
@@ -92,15 +92,15 @@ class LatePeopleTest {
     }
 
     @Test fun aOneInTheChatStillAnswersTheQuestionThatStandsThere() {
-        late.add(open(ved, thakkar), peer)
-        tap("Ved Thakkar")
+        late.add(open(leo, miller), peer)
+        tap("Leo Miller")
         val ask = late.answeredInChat(peer, "m1", "1")!!
-        assertTrue(ask, ask.startsWith("Send it to Ved now?"))
+        assertTrue(ask, ask.startsWith("Send it to Leo now?"))
         assertNull(started())
     }
 
     @Test fun swipedAwayDoesNotComeBackAfterARestart() {
-        late.add(open(ved, thakkar), null)
+        late.add(open(leo, miller), null)
         LatePeopleReceiver().onReceive(app, shadowOf(shown()!!.deleteIntent).savedIntent)
         notifications.cancelAll()
         late.showAll()
@@ -109,8 +109,8 @@ class LatePeopleTest {
     }
 
     @Test fun aCallAndATextMessageAreNamedAsSuch() {
-        assertEquals("Call Ved, +91 91111 11111", late.goal(open(ved).copy(app = "phone_calls", text = ""), ved))
-        assertEquals("Send this text message (SMS) to Ved, +91 91111 11111: hi", late.goal(open(ved).copy(app = "ezer:phone_data", text = "hi"), ved))
-        assertTrue("already sent" !in late.goal(open(ved).copy(text = "", goal = "send the photo to ved"), ved))
+        assertEquals("Call Leo, +91 91111 11111", late.goal(open(leo).copy(app = "phone_calls", text = ""), leo))
+        assertEquals("Send this text message (SMS) to Leo, +91 91111 11111: hi", late.goal(open(leo).copy(app = "ezer:phone_data", text = "hi"), leo))
+        assertTrue("already sent" !in late.goal(open(leo).copy(text = "", goal = "send the photo to leo"), leo))
     }
 }

@@ -55,7 +55,7 @@ class ReceiptCardTest {
     }
 
     private val all = Receipt(listOf(
-        Line(Kind.Sent, Result.Done, 1, what = "Send", to = "Pari", place = site),
+        Line(Kind.Sent, Result.Done, 1, what = "Send", to = "Nora", place = site),
         Line(Kind.Submitted, Result.Unsure, 2, what = "Apply", place = site),
         Line(Kind.Deleted, Result.Refused, 3, what = "Old photo", place = site),
         Line(Kind.Ordered, Result.Failed, 4, place = site),

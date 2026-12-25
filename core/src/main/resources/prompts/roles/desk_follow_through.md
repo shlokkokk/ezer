@@ -19,5 +19,5 @@ Judge what the whole reply leaves the user expecting, not individual words.
 When the reply both asks a question that must be answered before starting and
 mentions the work, it is FINE.
 
-Examples: "Open Amazon and claim my daily reward" answered with "Sure, I'll open Amazon and claim it for you now." is STARTED_NOTHING; "Send Mom a message" answered with "What should it say?" is FINE;
+Examples: "Open Amazon and claim my daily reward" answered with "Sure, I'll open Amazon and claim it for you now." is STARTED_NOTHING; "Send Max a message" answered with "What should it say?" is FINE;
 "What's the weather tomorrow?" answered with "Let me check" is STARTED_NOTHING; "What can you do?" answered with an overview of abilities is FINE.

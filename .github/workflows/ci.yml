@@ -56,16 +56,20 @@ jobs:
             echo "relay=false" >> "$GITHUB_OUTPUT"
           fi
 
-  core:
-    name: core (JVM)
+  core-parts:
+    name: core ${{ matrix.part }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [tests, build-logic]
     steps:
       - uses: actions/checkout@v7
       - id: passed
         uses: ./.github/actions/passed-before
         with:
-          job: core
+          job: core-${{ matrix.part }}
       - uses: actions/setup-java@v6
         if: steps.passed.outputs.hit != 'true'
         with:
@@ -79,26 +83,44 @@ jobs:
       - uses: ./.github/actions/restore-gradle
         if: steps.passed.outputs.hit != 'true'
         with:
-          job: core
+          job: core-${{ matrix.part }}
       - name: Unit tests
         if: steps.passed.outputs.hit != 'true'
-        run: tools/check.sh core
+        run: tools/check.sh core-${{ matrix.part }}
       - uses: ./.github/actions/save-gradle
         if: github.ref == 'refs/heads/main' && steps.passed.outputs.hit != 'true'
         with:
-          job: core
+          job: core-${{ matrix.part }}
+      - uses: ./.github/actions/save-ready
+        if: matrix.part == 'tests' && steps.passed.outputs.hit != 'true'
+      - uses: ./.github/actions/save-pr-outputs
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.passed.outputs.hit != 'true' }}
+        with:
+          job: core-${{ matrix.part }}
       - if: steps.passed.outputs.hit != 'true'
         uses: ./.github/actions/mark-passed
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: core-test-results
+          name: core-${{ matrix.part }}-results
           path: |
             core/build/test-results/test
             core/build/reports/tests/test
+            build-logic/build/test-results/test
+            build-logic/build/reports/tests/test
           retention-days: 7
           if-no-files-found: ignore
+
+  # This name is required by the rules of the main branch. A part that fails, is cancelled or never ran makes it fail.
+  core:
+    name: core (JVM)
+    needs: core-parts
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.core-parts.result }}" = success
 
   cli:
     name: cli (Python)
@@ -141,6 +163,10 @@ jobs:
         if: github.ref == 'refs/heads/main' && needs.changes.outputs.cli == 'true' && steps.passed.outputs.hit != 'true'
         with:
           job: cli
+      - uses: ./.github/actions/save-pr-outputs
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.cli == 'true' && steps.passed.outputs.hit != 'true' }}
+        with:
+          job: cli
       - if: needs.changes.outputs.cli == 'true' && steps.passed.outputs.hit != 'true'
         uses: ./.github/actions/mark-passed
       - name: Upload test reports
@@ -154,7 +180,7 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # The Android work in four parts on four machines. The jobs app and app-lint below are the results a pull request needs.
+  # The Android work in parts, each on its own machine. The jobs app and app-lint below are the results a pull request needs.
   app-parts:
     name: android ${{ matrix.part }}
     needs: changes
@@ -163,7 +189,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [tests, package, lint-lower, lint-upper]
+        part: [tests-screens, tests-rest, package, lint-base, lint-screens, lint-rest]
     steps:
       - name: Skip when no Android or core files changed
         if: needs.changes.outputs.android != 'true'
@@ -208,6 +234,10 @@ jobs:
         run: tools/check.sh app-${{ matrix.part }}
       - uses: ./.github/actions/save-gradle
         if: github.ref == 'refs/heads/main' && needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
+        with:
+          job: app-${{ matrix.part }}
+      - uses: ./.github/actions/save-pr-outputs
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true' }}
         with:
           job: app-${{ matrix.part }}
       - if: needs.changes.outputs.android == 'true' && steps.passed.outputs.hit != 'true'
@@ -285,6 +315,10 @@ jobs:
         run: tools/check.sh relay
       - uses: ./.github/actions/save-gradle
         if: github.ref == 'refs/heads/main' && needs.changes.outputs.relay == 'true' && steps.passed.outputs.hit != 'true'
+        with:
+          job: relay
+      - uses: ./.github/actions/save-pr-outputs
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.relay == 'true' && steps.passed.outputs.hit != 'true' }}
         with:
           job: relay
       - if: needs.changes.outputs.relay == 'true' && steps.passed.outputs.hit != 'true'
