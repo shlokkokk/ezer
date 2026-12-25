@@ -62,6 +62,18 @@ class TelegramApiTest {
         assertEquals(2, server.requestCount)
     }
 
+    @Test
+    fun `an answer nobody can read leaves it open whether the message arrived`() = runBlocking {
+        server.enqueue(MockResponse().setBody("<html>please wait</html>"))
+        server.enqueue(MockResponse().setBody(""))
+        server.enqueue(MockResponse().setBody("""{"ok":false,"error_code":400,"description":"chat not found"}"""))
+        val outcomes = List(3) {
+            val e = runCatching { api.sendMessage("123456:ABCdefGHIjklMNOpqrsTUVwxyz", 99L, "hello") }.exceptionOrNull()!!
+            com.shlok.ezer.core.run.sendOutcomeOf(e).name
+        }
+        assertEquals(listOf("Uncertain", "Uncertain", "Failed"), outcomes)
+    }
+
     
     @Test
     fun `revoked token is recognized from both error shapes`() = runBlocking {
