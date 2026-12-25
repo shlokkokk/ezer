@@ -6,7 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.shlok.ezer.EzerApp
 import com.shlok.ezer.cap.sandbox.AndroidSandbox
 import com.shlok.ezer.cap.sandbox.SandboxState
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -23,7 +23,7 @@ import org.junit.runner.RunWith
 class TerminalDeviceTest {
     private val app: EzerApp get() = ApplicationProvider.getApplicationContext()
     private val output = StringBuilder()
-    private var shell: com.shlok.ezer.core.cap.sandbox.SandboxShell? = null
+    private var shell: com.shlok.ezer.core.sandbox.SandboxShell? = null
 
     @Before
     fun setUp() {
@@ -79,7 +79,7 @@ class TerminalDeviceTest {
     }
 }
 
-    private fun send(s: com.shlok.ezer.core.cap.sandbox.SandboxShell, text: String) {
+    private fun send(s: com.shlok.ezer.core.sandbox.SandboxShell, text: String) {
         s.input.write(text.toByteArray())
         s.input.flush()
     }

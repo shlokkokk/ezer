@@ -7,9 +7,9 @@ import com.shlok.ezer.core.cap.mcp.McpPreset
 import com.shlok.ezer.core.cap.mcp.McpPresetField
 import com.shlok.ezer.core.cap.mcp.McpStdioLauncher
 import com.shlok.ezer.core.cap.mcp.McpStdioProcess
-import com.shlok.ezer.core.cap.sandbox.CommandResult
-import com.shlok.ezer.core.cap.sandbox.SandboxPort
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.CommandResult
+import com.shlok.ezer.core.sandbox.SandboxPort
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.learn.knowledge.ScriptEntry
 import com.shlok.ezer.core.workspace.NioFdSys
 import com.shlok.ezer.core.workspace.SandboxTree

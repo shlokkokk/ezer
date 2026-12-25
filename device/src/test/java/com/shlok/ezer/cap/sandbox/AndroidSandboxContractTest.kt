@@ -2,8 +2,8 @@ package com.shlok.ezer.cap.sandbox
 
 import com.shlok.ezer.core.workspace.SandboxTree
 import com.shlok.ezer.core.cap.sandbox.SandboxPathContract
-import com.shlok.ezer.core.cap.sandbox.SandboxPort
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxPort
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Test

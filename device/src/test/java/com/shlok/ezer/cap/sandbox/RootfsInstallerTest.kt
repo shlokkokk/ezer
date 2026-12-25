@@ -4,7 +4,7 @@ import org.junit.Rule
 import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.workspace.SandboxTree
 import com.shlok.ezer.core.cap.sandbox.RootfsExtractor
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals

@@ -10,7 +10,7 @@ import com.shlok.ezer.chat.ui.AttachFiles
 import com.shlok.ezer.chat.ui.ChatCopy
 import com.shlok.ezer.chat.ui.ChatViewModel
 import com.shlok.ezer.chat.ui.TaskActions
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.AppLearningActions
 import com.shlok.ezer.platform.AppLabels
 import kotlinx.coroutines.CoroutineScope

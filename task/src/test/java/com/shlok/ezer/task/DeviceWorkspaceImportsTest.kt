@@ -5,7 +5,7 @@ import com.shlok.ezer.cap.sandbox.JVM_GATE
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.contracts.AttachmentRules
-import com.shlok.ezer.core.cap.sandbox.SANDBOX_WORKSPACE_MAX_BYTES
+import com.shlok.ezer.core.sandbox.SANDBOX_WORKSPACE_MAX_BYTES
 import com.shlok.ezer.core.workspace.SandboxError
 import com.shlok.ezer.core.workspace.SandboxTree
 import kotlinx.coroutines.CancellationException

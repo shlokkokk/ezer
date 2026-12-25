@@ -4,7 +4,7 @@ import org.junit.Rule
 import com.shlok.ezer.strings.EnglishStrings
 import com.shlok.ezer.core.workspace.SandboxTree
 import com.shlok.ezer.core.cap.sandbox.SANDBOX_PACKAGES
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray

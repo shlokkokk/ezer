@@ -1,6 +1,6 @@
 package com.shlok.ezer.cap.sandbox
 
-import com.shlok.ezer.core.cap.sandbox.SANDBOX_WORKSPACE_MAX_BYTES
+import com.shlok.ezer.core.sandbox.SANDBOX_WORKSPACE_MAX_BYTES
 import com.shlok.ezer.core.workspace.FdSys
 import com.shlok.ezer.core.workspace.NioFdSys
 import com.shlok.ezer.core.workspace.OpenFd

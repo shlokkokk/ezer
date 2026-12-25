@@ -7,7 +7,7 @@ import com.shlok.ezer.cap.phone.shell.validDeviceFileName
 import com.shlok.ezer.cap.sandbox.AndroidSandbox
 import com.shlok.ezer.cap.sandbox.AttachmentLimits
 import com.shlok.ezer.cap.sandbox.GrantedFolderFiles
-import com.shlok.ezer.core.cap.sandbox.FolderFiles
+import com.shlok.ezer.core.sandbox.FolderFiles
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.settings.DeviceDirectoryStore

@@ -13,7 +13,7 @@ import com.shlok.ezer.core.cap.sandbox.SandboxCapability
 import com.shlok.ezer.core.cap.sandbox.SANDBOX
 import com.shlok.ezer.core.cap.sandbox.SANDBOX_BUDGET_MS
 import com.shlok.ezer.core.cap.sandbox.SandboxGroup
-import com.shlok.ezer.core.cap.sandbox.SandboxPort
+import com.shlok.ezer.core.sandbox.SandboxPort
 import com.shlok.ezer.core.cap.devicefiles.DEVICE_FILES
 import com.shlok.ezer.core.cap.devicefiles.DeviceFilesCapability
 import com.shlok.ezer.core.cap.devicefiles.DeviceFilesGroup
@@ -205,7 +205,7 @@ fun toolDispatcher(
             !runSpec.readOnly && (runSpec.capabilities == null || DEVICE_FILES in runSpec.capabilities)
     }
     val screenshotStore = sandbox?.takeIf {
-        it.status() !is com.shlok.ezer.core.cap.sandbox.SandboxStatus.Unsupported &&
+        it.status() !is com.shlok.ezer.core.sandbox.SandboxStatus.Unsupported &&
             !runSpec.readOnly && runSpec.provenance.origin != com.shlok.ezer.core.run.RunOrigin.Child &&
             (runSpec.capabilities == null || "sandbox" in runSpec.capabilities)
     }?.let { com.shlok.ezer.core.cap.sandbox.WorkspaceScreenshots(it, workspace) }

@@ -131,7 +131,7 @@ class SettingsSectionsTest {
         tapAll("Messaging channels" to "MessagingChannels", "Use from other AIs" to "ComputerAccess", "MCP servers" to "McpServers")
     }
 
-    private val tools = AppToolRows(proxy = "", sandbox = com.shlok.ezer.core.cap.sandbox.SandboxStatus.Ready(network = false), pluginsCount = 2, developer = true)
+    private val tools = AppToolRows(proxy = "", sandbox = com.shlok.ezer.core.sandbox.SandboxStatus.Ready(network = false), pluginsCount = 2, developer = true)
 
     @Test fun developerOptionsStayHiddenInARelease() {
         show { AppSettings(summaries, "English", onBack = {}, onOpenPage = {}, onOpenAbout = {}, tools = tools.copy(developer = false)) }

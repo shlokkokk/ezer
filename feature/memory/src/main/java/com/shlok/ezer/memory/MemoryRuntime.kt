@@ -7,7 +7,7 @@ import com.shlok.ezer.cap.sandbox.SandboxState
 import com.shlok.ezer.cap.sandbox.SkillsSync
 import com.shlok.ezer.chat.ConversationStore
 import com.shlok.ezer.contracts.TaskRunNotes
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.learn.memory.MemoryItem
 import com.shlok.ezer.core.learn.memory.MemoryStore
 import com.shlok.ezer.core.learn.memory.ProfileStore

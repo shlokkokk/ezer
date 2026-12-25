@@ -2,7 +2,7 @@ package com.shlok.ezer.settings
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.shlok.ezer.core.cap.sandbox.FolderFiles
+import com.shlok.ezer.core.sandbox.FolderFiles
 import com.shlok.ezer.core.workspace.SandboxError
 import java.util.WeakHashMap
 import kotlinx.coroutines.channels.awaitClose

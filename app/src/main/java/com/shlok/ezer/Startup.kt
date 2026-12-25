@@ -24,7 +24,7 @@ import com.shlok.ezer.cap.web.WebProxy
 import com.shlok.ezer.capsule.CapsuleMode
 import com.shlok.ezer.capsule.CapsulePrefs
 import com.shlok.ezer.core.agent.FailureTexts
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.net.NetProxy
 import com.shlok.ezer.core.screen.vision.ModelImage
 import com.shlok.ezer.device.DeviceProfiles

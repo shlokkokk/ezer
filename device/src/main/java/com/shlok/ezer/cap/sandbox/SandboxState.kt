@@ -3,7 +3,7 @@ package com.shlok.ezer.cap.sandbox
 import com.shlok.ezer.core.workspace.AtomicFiles
 import android.content.Context
 import android.os.Build
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

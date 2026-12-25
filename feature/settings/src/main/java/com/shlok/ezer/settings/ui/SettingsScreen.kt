@@ -32,7 +32,7 @@ import androidx.compose.ui.platform.testTag
 import com.shlok.ezer.cap.phone.a11y.ScreenAccessibility
 import com.shlok.ezer.cap.sandbox.SandboxState
 import com.shlok.ezer.cap.web.WebProxy
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.device.shell.BuiltinShellStatus
 import com.shlok.ezer.i18n.AppLanguage
@@ -323,7 +323,7 @@ fun SettingsScreen(
                 folderRoots = withContext(Dispatchers.IO) {
                     buildList {
                         addAll(com.shlok.ezer.cap.sandbox.GrantedFolderFiles(context, deviceDirectories).roots().keys)
-                        if (deviceDirectories.download().enabled) add(com.shlok.ezer.core.cap.sandbox.FolderFiles.DOWNLOAD)
+                        if (deviceDirectories.download().enabled) add(com.shlok.ezer.core.sandbox.FolderFiles.DOWNLOAD)
                     }
                 }
             }

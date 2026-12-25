@@ -1,5 +1,7 @@
 package com.shlok.ezer.core.cap.sandbox
 
+import com.shlok.ezer.core.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxPort
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.capability.CapabilityKey
 import com.shlok.ezer.core.capability.CapabilityStatus

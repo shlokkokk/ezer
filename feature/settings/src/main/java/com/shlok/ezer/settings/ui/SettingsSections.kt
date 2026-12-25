@@ -12,7 +12,7 @@ import com.shlok.ezer.strings.platform
 import com.shlok.ezer.ui.components.ApprovalRows
 import com.shlok.ezer.ui.components.focusHighlightTarget
 import com.shlok.ezer.ui.theme.EzerType
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.cap.phone.setup.PhoneSetupCopy
 import com.shlok.ezer.ui.components.GroupLabel
 import androidx.compose.ui.Modifier

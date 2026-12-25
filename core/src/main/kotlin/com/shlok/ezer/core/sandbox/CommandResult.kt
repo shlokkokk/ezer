@@ -1,4 +1,4 @@
-package com.shlok.ezer.core.cap.sandbox
+package com.shlok.ezer.core.sandbox
 
 data class CommandResult(
     val exitCode: Int, val timedOut: Boolean, val killedBySystem: Boolean, val durationMs: Long,

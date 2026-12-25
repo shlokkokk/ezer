@@ -2,9 +2,9 @@ package com.shlok.ezer.core.tool
 
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.cap.sandbox.CommandResult
+import com.shlok.ezer.core.sandbox.CommandResult
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.learn.knowledge.ScriptEntry
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch

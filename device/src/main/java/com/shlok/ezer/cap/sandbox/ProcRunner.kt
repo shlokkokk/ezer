@@ -2,7 +2,7 @@ package com.shlok.ezer.cap.sandbox
 
 import com.shlok.ezer.cap.OutputCollector
 import com.shlok.ezer.contracts.EnvNames
-import com.shlok.ezer.core.cap.sandbox.SANDBOX_WORKSPACE_MAX_BYTES
+import com.shlok.ezer.core.sandbox.SANDBOX_WORKSPACE_MAX_BYTES
 import com.shlok.ezer.core.net.LocalHosts
 import com.shlok.ezer.core.workspace.SandboxPaths
 import java.io.File

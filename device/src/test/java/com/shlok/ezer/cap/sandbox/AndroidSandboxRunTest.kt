@@ -2,7 +2,7 @@ package com.shlok.ezer.cap.sandbox
 
 import com.shlok.ezer.core.workspace.SandboxTree
 import com.shlok.ezer.core.workspace.SandboxError
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -98,7 +98,7 @@ class AndroidSandboxRunTest {
 
     
     @Test fun workspaceMaxComesFromTheConfiguredTier() {
-        assertEquals(com.shlok.ezer.core.cap.sandbox.SANDBOX_WORKSPACE_MAX_BYTES, sb.workspaceMaxBytes())
+        assertEquals(com.shlok.ezer.core.sandbox.SANDBOX_WORKSPACE_MAX_BYTES, sb.workspaceMaxBytes())
         var mb = 4L shl 30
         val tiered = AndroidSandbox(
             SandboxDirs(File(tmp, "tier/files/sandbox"), File(tmp, "tier/cache"), File(tmp, "tier/lib"), JVM_GATE, SandboxTree()),

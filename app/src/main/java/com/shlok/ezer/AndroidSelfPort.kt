@@ -23,7 +23,7 @@ import com.shlok.ezer.browser.FavoriteSite
 import com.shlok.ezer.browser.UserBrowser
 import com.shlok.ezer.cap.phone.PhoneServices
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.cap.sandbox.SandboxStatus
+import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.self.SelfBrowserState
 import com.shlok.ezer.core.self.SelfFavorite
 import com.shlok.ezer.core.self.SelfPort
