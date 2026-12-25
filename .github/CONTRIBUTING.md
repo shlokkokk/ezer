@@ -40,7 +40,7 @@ The debug build is not precompiled and its UI is several times slower; use the p
 
 ### CI
 
-Pull requests and pushes to `main` run on GitHub Actions ([`ci.yml`](workflows/ci.yml)); no secrets are required. The `core`, `cli`, `app` and `relay` jobs each run the matching part of [`tools/check.sh`](../tools/check.sh), so `tools/check.sh` reproduces CI locally. Repository rules that can be checked mechanically (where new pages and packages go, manifest component names, vendor lists, provider presets, third-party notices) live in `RepoRulesTest`; its failure messages say what to change.
+Pull requests and pushes to `main` run on GitHub Actions ([`ci.yml`](workflows/ci.yml)); no secrets are required. The `core`, `cli`, `app` and `relay` jobs run the matching parts of [`tools/check.sh`](../tools/check.sh), some split over several machines, so `tools/check.sh` reproduces CI locally. A pull request keeps the build steps it finished, so its next push only builds what changed; tests run every time. Repository rules that can be checked mechanically (where new pages and packages go, manifest component names, vendor lists, provider presets, third-party notices) live in `RepoRulesTest`; its failure messages say what to change.
 
 - `maintainer edits allowed` ([`pr-maintainer-edits.yml`](workflows/pr-maintainer-edits.yml)): PRs from a fork fail until "Allow edits by maintainers" is checked; ticking it doesn't start a new run, so push a commit or ask a maintainer to re-run it. Organization-owned forks, where GitHub doesn't offer the option, only get a warning.
 
