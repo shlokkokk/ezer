@@ -89,7 +89,7 @@ class ProjectStore(
     private fun save(list: List<Project>) {
         dir.mkdirs()
         val text = json.encodeToString(ProjectFile(projects = list))
-        AtomicFiles.write(file, text, durable = false, move = AtomicFiles.Move.AtomicThenRename, fallback = AtomicFiles.Fallback.WriteDirect)
+        AtomicFiles.write(file, text, durable = true, move = AtomicFiles.Move.AtomicThenRename, fallback = AtomicFiles.Fallback.WriteDirect)
         _projects.value = list
     }
 
