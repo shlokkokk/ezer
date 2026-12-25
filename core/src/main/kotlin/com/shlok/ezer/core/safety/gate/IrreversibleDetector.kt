@@ -160,7 +160,9 @@ object IrreversibleDetector {
     )
 
     
-    private val SEARCH_FIELD = listOf("search", "find")
+    private val SEARCH_FIELD = Regex("(?<!\\p{L})search(?!\\p{L})|^\\W*find(?!\\p{L})")
+    /** "Find something to say" is a message field. */
+    private val WRITING_FIELD = Regex("(?<!\\p{L})(?:to say|to write|to tell|message|reply|comment|words)(?!\\p{L})")
     private val SEARCH_BUTTONS = setOf("search", "go", "find")
 
     private const val KEY_ENTER = 66
@@ -582,7 +584,7 @@ object IrreversibleDetector {
         if (s != null && ElementContext.row(e, s).any { b -> b.clickable && !b.editable && sendLike(b.name) }) return false
         if (e.searchField || "search" in e.role.lowercase()) return true
         val hint = listOfNotNull(e.name.takeIf { e.hint }, e.placeholder).joinToString(" ").lowercase()
-        if (SEARCH_FIELD.any { it in hint } || e.resourceId?.let { "search" in resourceWords(it) } == true) return true
+        if ((SEARCH_FIELD.containsMatchIn(hint) && !WRITING_FIELD.containsMatchIn(hint)) || e.resourceId?.let { "search" in resourceWords(it) } == true) return true
         if (s == null || e.bounds.size != 4) return false
         return s.elements.any { b ->
             b !== e && b.clickable && !b.editable && b.bounds.size == 4 &&
