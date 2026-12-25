@@ -97,6 +97,18 @@ class SplashAdTest {
         assertTrue(s.clicks.isEmpty() && s.taps.isEmpty())
     }
 
+    @Test fun nothingLooksForAnAdOnceTheTaskIsOver() = runTest {
+        for (ended in listOf(false, true)) {
+            val s = SplashScreen(mutableListOf(frame(content = 40))); val tools = toolDispatcher(s)
+            tools.execute(Part.ToolCall("l", "phone_launch_app", """{"package":"com.shop"}"""))
+            val before = s.asked.size
+            if (ended) tools.taskEnded()
+            testScheduler.advanceTimeBy(500)
+            assertEquals(ended, s.asked.size == before)
+            if (!ended) tools.taskEnded()
+        }
+    }
+
     @Test fun launchUsesOcrWhenTheTreeIsBlind() = runTest {
         val s = SplashScreen(mutableListOf(frame(content = 1)), ocr = listOf(VisibleTextLine("Skip", corner)))
         assertEquals(1, launch(s).content["splashAdSkipped"]!!.jsonPrimitive.content.toInt())

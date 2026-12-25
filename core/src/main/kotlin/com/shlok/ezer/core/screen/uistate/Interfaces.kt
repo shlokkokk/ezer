@@ -23,6 +23,7 @@ import com.shlok.ezer.core.screen.visual.Shots
 import com.shlok.ezer.core.screen.vision.LocateResult
 import com.shlok.ezer.core.screen.vision.Locator
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
@@ -41,6 +42,9 @@ const val DESCRIBED_ELEMENT = "element"
 const val DESCRIBED_ROLE = "role"
 
 private val DESCRIBED_CONFLICTS = listOf("ref", "snapshotId", "x", "y")
+
+/** A screen that does not answer must not hold the task. The last known one is judged then. */
+private const val LOOK_MS = 20_000L
 
 private const val DIALOG_OPEN_CODE = "dialog_open"
 
@@ -279,7 +283,7 @@ internal class Interfaces(
         val verb = tool?.verb
         val checked = gateView.gateArgs(session, verb, args)
         return ActionTarget(checked, gateView.snapshotFor(session, checked), gateView.visionSourced(session, verb, args),
-            gateView.confirmedSeen(session, verb, args), snapshotAgeMs(args.argStr("snapshotId")), ::peek)
+            gateView.confirmedSeen(session, verb, args), snapshotAgeMs(args.argStr("snapshotId"))) { withTimeoutOrNull(LOOK_MS) { peek() } }
     }
 
     

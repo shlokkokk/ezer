@@ -203,14 +203,14 @@ internal class UserExchange(
             DeclareResult.Pending -> Unit
         }
         if (o.payment && (provenance.origin != RunOrigin.Ui || provenance.attendance == Attendance.Unattended)) {
-            g.decide(ConfirmChoice.Deny, step)
+            g.decide(ConfirmChoice.Deny, step, answered = false)
             emit(event("declined_remote"))
             return error("confirmation_declined", CONFIRMATION_DECLINED, recoverable = false)
         }
         val reachable = provenance.ownerTask &&
             if (provenance.origin == RunOrigin.Ui) provenance.attendance != Attendance.Unattended else interaction.remote
         if (!reachable) {
-            g.decide(ConfirmChoice.Deny, step)
+            g.decide(ConfirmChoice.Deny, step, answered = false)
             emit(event("unreachable"))
             return ToolExecution(Refusals.unavailable())
         }
@@ -226,7 +226,7 @@ internal class UserExchange(
             else if (timeout == null) pending.await() else withTimeoutOrNull(timeout) { pending.await() }
         } finally { confirmationReply = null; resolve(ask) }
         val choice = answer ?: ConfirmChoice.Deny
-        g.decide(choice, step)
+        g.decide(choice, step, answered = answer != null)
         setState(running)
         emit(event(when {
             answer == null -> "timed_out"
