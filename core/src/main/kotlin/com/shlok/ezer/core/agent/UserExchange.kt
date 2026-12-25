@@ -238,7 +238,7 @@ internal class UserExchange(
         else error("confirmation_declined", CONFIRMATION_DECLINED, recoverable = false)
     }
 
-    private fun detail(s: String) = RunEvent.clip(Redactor.text(s))
+    private fun detail(s: String) = RunEvent.clip(Redactor.text(tools.secrets.hide(s)))
 
     companion object {
         val INPUT_TIMEOUT_MESSAGE: String get() = Feedback["no_answer_message"]
