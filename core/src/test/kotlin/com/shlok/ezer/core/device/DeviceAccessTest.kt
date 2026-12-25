@@ -292,6 +292,23 @@ class DeviceAccessTest {
         assertTrue(access(typed, Store()).unlock().performedUnlock)
     }
 
+    @Test fun aPhoneThatMayStillOpenAfterThePinWasTypedCountsAsOpenedByUs() = runTest {
+        fun typed(after: DeviceState?) = object : DeviceAccessPort {
+            private var s: DeviceState? = DeviceState(true, true, true, true, true, true)
+            override suspend fun state() = s ?: error("no answer")
+            override suspend fun wake() = true
+            override suspend fun dismiss() = true
+            override suspend fun probeCredential(kind: CredentialKind) = CredentialProbe(true, kind)
+            override suspend fun enter(credential: DeviceCredential): Boolean { s = after; return true }
+        }
+        val slow = access(typed(DeviceState(true, true, true, true, true, true)), Store()).unlock()
+        assertEquals("unlock_failed", slow.status)
+        assertTrue(slow.performedUnlock)
+        val silent = access(typed(null), Store()).unlock()
+        assertEquals("device_unavailable", silent.status)
+        assertTrue(silent.performedUnlock)
+    }
+
     @Test fun manualUnlockDuringOurFlowIsNotOurUnlock() = runTest {
         val manual = Port().apply {
             readyTarget = false

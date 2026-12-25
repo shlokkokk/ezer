@@ -198,9 +198,10 @@ class DeviceAccess(private val port: DeviceAccessPort, private val store: Device
                 if (port.keysRefused()) { store.releaseAttempt(local); return@withLock result(KEYS_REFUSED, after) }
                 return@withLock result("input_failed", after)
             }
-            now = await { s -> s.ready } ?: return@withLock result("device_unavailable")
+            // From here the phone may still open late. Whoever locks it again finds out by itself when it stayed locked.
+            now = await { s -> s.ready } ?: return@withLock result("device_unavailable", performedUnlock = true)
             if (now.ready) { store.completeAttempt(it); result("unlocked", now, performedUnlock = true) }
-            else result("unlock_failed", now)
+            else result("unlock_failed", now, performedUnlock = true)
         }
     }
 
