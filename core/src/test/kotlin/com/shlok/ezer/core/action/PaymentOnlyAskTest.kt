@@ -69,9 +69,11 @@ private class Chat(var app: String = "com.chat", var web: WebInfo? = null, var p
     val typed = mutableListOf<String>()
     var opened = mutableListOf<String>()
     private var reads = 0
+    val next get() = reads + 1
     private fun read(id: String) = ScreenSnapshot(id, app, page, 1080, 2400, web = web)
     override suspend fun snapshot(): ScreenSnapshot = read("s${++reads}")
-    override suspend fun peek(): ScreenSnapshot = read("p$reads")
+    var stuck = false
+    override suspend fun peek(): ScreenSnapshot { if (stuck) kotlinx.coroutines.awaitCancellation(); return read("p$reads") }
     override suspend fun screenshotPng(): ByteArray? = null
     override suspend fun tapRef(ref: String, snapshotId: String): ActionResult { taps += ref; return ActionResult.Ok(changed = true) }
     override suspend fun tapXY(x: Int, y: Int): ActionResult { taps += "$x,$y"; return ActionResult.Ok(changed = true) }
@@ -261,6 +263,17 @@ class PaymentOnlyAskTest {
         loop(m, s, sink = sink, timeout = 60_000).run("t")
         assertEquals("confirmation_declined", m.result(2).s("error"))
         assertEquals(listOf(null, "timed_out"), sink.all.filterIsInstance<RunEvent.Confirmation>().map { it.decision })
+    }
+
+    @Test fun aScreenThatDoesNotAnswerHoldsNothingAndAllowsNothing() = runTest {
+        val shop = Chat(page = checkoutPage).apply { stuck = true }
+        for (ref in listOf("@e3", "@e4")) {
+            val m = FakeModel(OBSERVE, tools(call("phone_tap", """{"ref":"$ref","snapshotId":"s${shop.next}"}""")), GIVE_UP)
+            loop(m, shop).run("t")
+            assertTrue(shop.taps.toString(), shop.taps.isEmpty())
+            assertEquals("confirmation_required", m.result(2).s("error"))
+        }
+        assertTrue("The task ended by itself", testScheduler.currentTime < 10 * 60_000)
     }
 
     @Test fun ezerNeverOperatesItself() = runTest {
