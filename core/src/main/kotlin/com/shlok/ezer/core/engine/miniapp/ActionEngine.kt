@@ -42,16 +42,20 @@ class ActionEngine(
             ActionKind.query -> runQuery(decl, params, timeoutMs)
             ActionKind.aggregate -> runAggregate(decl, params, timeoutMs)
             ActionKind.insert, ActionKind.update, ActionKind.delete -> {
-                val res = db.tx {
-                    val batch = log.nextBatch()
-                    val seq = SeqCounter()
-                    val outcome = execWrite(batch, seq, action, decl, params, source)
-                    if (outcome is ActionResult.Rejected) throw RollbackTx(outcome)
-                    log.prune(batch)
-                    outcome
+                try {
+                    val res = db.tx {
+                        val batch = log.nextBatch()
+                        val seq = SeqCounter()
+                        val outcome = execWrite(batch, seq, action, decl, params, source)
+                        if (outcome is ActionResult.Rejected) throw RollbackTx(outcome)
+                        log.prune(batch)
+                        outcome
+                    }
+                    if (res is ActionResult.Wrote) onWrite()
+                    res
+                } catch (e: RollbackTx) {
+                    e.result
                 }
-                if (res is ActionResult.Wrote) onWrite()
-                res
             }
         }
     }
@@ -63,6 +67,7 @@ class ActionEngine(
                 val batch = log.nextBatch()
                 val seq = SeqCounter()
                 val allRows = mutableListOf<Long>()
+                val ops = mutableSetOf<String>()
                 for ((idx, pair) in writes.withIndex()) {
                     val (action, params) = pair
                     val decl = manifest.actions[action]
@@ -74,10 +79,13 @@ class ActionEngine(
                     if (step is ActionResult.Rejected) {
                         throw RollbackTx(ActionResult.Rejected(step.code, "#${idx + 1} $action: ${step.message}"))
                     }
-                    if (step is ActionResult.Wrote) allRows += step.rows
+                    if (step is ActionResult.Wrote) {
+                        allRows += step.rows
+                        ops += step.op
+                    }
                 }
                 log.prune(batch)
-                ActionResult.Wrote(batch, "batch", allRows)
+                ActionResult.Wrote(batch, ops.singleOrNull() ?: "batch", allRows)
             }
             onWrite()
             res
@@ -86,31 +94,14 @@ class ActionEngine(
         }
     }
 
-    fun insertBatch(table: String, rows: List<JsonObject>, source: String): ActionResult {
-        val tDecl = manifest.tables[table]
-            ?: return ActionResult.Rejected("bad_manifest", "no table \"$table\"")
-        if (rows.isEmpty()) return ActionResult.Rejected("bad_params", "no writes")
-        val fakeDecl = ActionDecl(title = "import", kind = ActionKind.insert, table = table)
-        return try {
-            val res = db.tx {
-                val batch = log.nextBatch()
-                val seq = SeqCounter()
-                val ids = mutableListOf<Long>()
-                for ((idx, row) in rows.withIndex()) {
-                    val step = execInsert(batch, seq, "insert", table, tDecl, fakeDecl, row, source)
-                    if (step is ActionResult.Rejected) {
-                        throw RollbackTx(ActionResult.Rejected(step.code, "#${idx + 1} $table: ${step.message}"))
-                    }
-                    if (step is ActionResult.Wrote) ids += step.rows
-                }
-                log.prune(batch)
-                ActionResult.Wrote(batch, "insert", ids)
-            }
-            onWrite()
-            res
-        } catch (e: RollbackTx) {
-            e.result
-        }
+    fun insertBatch(action: String, batch: Long): Long? {
+        val decl = manifest.actions[action] ?: return null
+        val tName = decl.table ?: return null
+        val rows = db.query(
+            "SELECT row FROM ${SchemaSql.LOG_TABLE} WHERE batch = ? AND tbl = ? AND op = 'insert' ORDER BY seq ASC LIMIT 1",
+            listOf(batch, tName),
+        ).rows
+        return rows.firstOrNull()?.firstOrNull()?.let { (it as? Number)?.toLong() ?: it.toString().toLongOrNull() }
     }
 
     fun undo(batch: Long, source: String = "ui"): ActionResult = try {
@@ -190,7 +181,7 @@ class ActionEngine(
                             if (k in physCols && k != "_id") colsToInsert[k] = log.jsonToRaw(v)
                         }
                         colsToInsert.putIfAbsent("_created", nowMs)
-                        colsToInsert["_updated"] = nowMs
+                        colsToInsert.putIfAbsent("_updated", nowMs)
                         val colSql = colsToInsert.keys.joinToString(", ") { SchemaSql.quote(it) }
                         val phSql = colsToInsert.keys.joinToString(", ") { "?" }
                         db.exec("INSERT INTO ${SchemaSql.quote(table)} ($colSql) VALUES ($phSql)", colsToInsert.values.toList())
@@ -265,7 +256,7 @@ class ActionEngine(
         for ((colName, col) in table.columns) {
             val rawEl = params[colName]
             if (rawEl != null && rawEl !is JsonNull) {
-                val converted = runCatching { Values.toDb(colName, col, rawEl, nowMs, zone) }.getOrElse {
+                val converted = Values.toDb(colName, col, rawEl, nowMs, zone).getOrElse {
                     return ActionResult.Rejected("bad_params", it.message ?: "$colName: invalid value")
                 }
                 values[colName] = converted
@@ -327,7 +318,7 @@ class ActionEngine(
 
         for (k in fields) {
             val col = table.columns.getValue(k)
-            val converted = runCatching { Values.toDb(k, col, params.getValue(k), nowMs, zone) }.getOrElse {
+            val converted = Values.toDb(k, col, params.getValue(k), nowMs, zone).getOrElse {
                 return ActionResult.Rejected("bad_params", it.message ?: "$k: invalid value")
             }
             updates[k] = converted
@@ -484,17 +475,19 @@ class ActionEngine(
             val rawVal = params[param] ?: continue
             if (rawVal is JsonNull) continue
             val col = columnDeclOrInternal(table, colName)
-            val dayRange = if (col.type == ColType.time) Values.dayOnly(rawVal, nowMs, zone) else null
-            val dbVal: Any? = if (dayRange != null) {
+            val dayDate = if (col.type == ColType.time) Values.dayOnly(rawVal, nowMs, zone) else null
+            val dbVal: Any? = if (dayDate != null) {
+                val start = dayDate.atStartOfDay(zone).toInstant().toEpochMilli()
+                val end = dayDate.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
                 when (op) {
-                    "<" -> dayRange.first
-                    "<=" -> dayRange.second - 1L
-                    ">" -> dayRange.second - 1L
-                    ">=" -> dayRange.first
-                    else -> dayRange.first
+                    "<" -> start
+                    "<=" -> end - 1L
+                    ">" -> end - 1L
+                    ">=" -> start
+                    else -> start
                 }
             } else {
-                runCatching { Values.toDb(param, col, rawVal, nowMs, zone) }.getOrElse {
+                Values.toDb(param, col, rawVal, nowMs, zone).getOrElse {
                     return FilterResult.Err(ActionResult.Rejected("bad_params", it.message ?: "$param: invalid value"))
                 }
             }
@@ -552,6 +545,9 @@ class ActionEngine(
     private class RollbackTx(val result: ActionResult.Rejected) : RuntimeException()
 
     companion object {
+        const val DEFAULT_LIMIT = 200
+        const val LOG_KEEP_MS = ChangeLog.KEEP_LOG_MS
+        const val LOG_KEEP_ENTRIES = ChangeLog.KEEP_LOG_ROWS
         const val KEEP_LOG_MS = ChangeLog.KEEP_LOG_MS
         const val KEEP_LOG_ROWS = ChangeLog.KEEP_LOG_ROWS
     }

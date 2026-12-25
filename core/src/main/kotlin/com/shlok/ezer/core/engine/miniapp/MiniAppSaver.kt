@@ -23,7 +23,15 @@ class MiniAppSaver(
 ) {
     private val mutex = Mutex()
 
-    suspend fun save(req: SaveRequest): SaveOutcome = mutex.withLock {
+    suspend fun save(req: SaveRequest): SaveOutcome {
+        val result = mutex.withLock { saveLocked(req) }
+        if (result is SaveOutcome.Saved) {
+            notifyVersionChanged(result.entry.id)
+        }
+        return result
+    }
+
+    private suspend fun saveLocked(req: SaveRequest): SaveOutcome {
         val id = req.id
         if (id == null) {
             val manifestObj = req.manifest ?: return SaveOutcome.Invalid(listOf("manifest is required when creating a mini app"))
@@ -32,19 +40,15 @@ class MiniAppSaver(
             }.getOrElse {
                 return SaveOutcome.Invalid(listOf(it.message ?: "invalid manifest"))
             }
-            val files = req.files?.let { changes ->
-                runCatching { PackagePatch.files(emptyMap(), changes) }.getOrElse {
-                    return SaveOutcome.Invalid(listOf(it.message ?: "invalid files"))
-                }
-            } ?: emptyMap()
+            val files = PackagePatch.files(emptyMap(), req.files).getOrElse {
+                return SaveOutcome.Invalid(listOf(it.message ?: "invalid files"))
+            }
             val issues = ManifestCheck.issues(manifest, files.keys)
             if (issues.isNotEmpty()) return SaveOutcome.Invalid(issues)
             val probeErrors = probe.probe(manifest, files)
             if (probeErrors.isNotEmpty()) return SaveOutcome.ProbeFailed(probeErrors)
 
-            val newId = store.newId(manifest.name)
-            val entry = store.create(newId, manifest, files, req.origin, req.note, req.conversationId)
-            notifyVersionChanged(entry.id)
+            val entry = store.create(manifest, files, req.origin, req.note, req.conversationId)
             return SaveOutcome.Saved(entry, created = true, steps = emptyList())
         }
 
@@ -53,29 +57,29 @@ class MiniAppSaver(
         if (baseVersion != current.version) return SaveOutcome.Conflict(current.version)
 
         val oldManifest = store.manifest(id, baseVersion) ?: return SaveOutcome.Invalid(listOf("cannot read current manifest"))
-        val oldFiles = store.files(id, baseVersion)
+        val oldFiles = store.readAllFiles(id, baseVersion)
 
+        val manifestReq = req.manifest
+        val patchReq = req.manifestPatch
         val (newManifest, renames) = when {
-            req.manifest != null && req.manifestPatch != null ->
+            manifestReq != null && patchReq != null ->
                 return SaveOutcome.Invalid(listOf("give either manifest or manifestPatch, not both"))
-            req.manifest != null -> runCatching {
-                MiniAppJson.decodeFromJsonElement(MiniAppManifest.serializer(), req.manifest!!) to emptyList<Rename>()
+            manifestReq != null -> runCatching {
+                MiniAppJson.decodeFromJsonElement(MiniAppManifest.serializer(), manifestReq) to emptyList<Rename>()
             }.getOrElse {
                 return SaveOutcome.Invalid(listOf(it.message ?: "invalid manifest"))
             }
-            req.manifestPatch != null -> runCatching {
-                PackagePatch.manifest(oldManifest, req.manifestPatch!!)
+            patchReq != null -> runCatching {
+                PackagePatch.patchManifest(oldManifest, patchReq)
             }.getOrElse {
                 return SaveOutcome.Invalid(listOf(it.message ?: "invalid manifestPatch"))
             }
             else -> oldManifest to emptyList()
         }
 
-        val newFiles = req.files?.let { changes ->
-            runCatching { PackagePatch.files(oldFiles, changes) }.getOrElse {
-                return SaveOutcome.Invalid(listOf(it.message ?: "invalid file changes"))
-            }
-        } ?: oldFiles
+        val newFiles = PackagePatch.files(oldFiles, req.files).getOrElse {
+            return SaveOutcome.Invalid(listOf(it.message ?: "invalid file changes"))
+        }
 
         val issues = ManifestCheck.issues(newManifest, newFiles.keys)
         if (issues.isNotEmpty()) return SaveOutcome.Invalid(issues)
@@ -93,16 +97,13 @@ class MiniAppSaver(
 
         val saved = store.commit(
             id = id,
-            baseVersion = baseVersion,
             manifest = newManifest,
             files = newFiles,
             plan = plan,
-            zone = zone,
             note = req.note,
-            conversationId = req.conversationId,
+            zone = zone,
         )
-        notifyVersionChanged(saved.id)
-        SaveOutcome.Saved(saved, created = false, steps = plan.steps.map(::describeStep))
+        return SaveOutcome.Saved(saved, created = false, steps = plan.steps.map(::describeStep))
     }
 
     private fun describeStep(step: SchemaStep): String = when (step) {
@@ -117,25 +118,28 @@ class MiniAppSaver(
         files: Map<String, ByteArray>,
         origin: AppOrigin,
         note: String,
-    ): SaveOutcome = mutex.withLock {
-        val issues = ManifestCheck.issues(m, files.keys)
-        if (issues.isNotEmpty()) return SaveOutcome.Invalid(issues)
-        val probeErrors = probe.probe(m, files)
-        if (probeErrors.isNotEmpty()) return SaveOutcome.ProbeFailed(probeErrors)
-        val newId = store.newId(m.name)
-        val entry = store.create(newId, m, files, origin, note, conversationId = null)
-        notifyVersionChanged(entry.id)
-        SaveOutcome.Saved(entry, created = true, steps = emptyList())
+    ): SaveOutcome {
+        val result = mutex.withLock {
+            val issues = ManifestCheck.issues(m, files.keys)
+            if (issues.isNotEmpty()) return@withLock SaveOutcome.Invalid(issues)
+            val probeErrors = probe.probe(m, files)
+            if (probeErrors.isNotEmpty()) return@withLock SaveOutcome.ProbeFailed(probeErrors)
+            val entry = store.create(m, files, origin, note, conversationId = null)
+            SaveOutcome.Saved(entry, created = true, steps = emptyList())
+        }
+        if (result is SaveOutcome.Saved) {
+            notifyVersionChanged(result.entry.id)
+        }
+        return result
     }
 
-    suspend fun rollback(id: String, version: Int, useSnapshot: Boolean): com.shlok.ezer.core.miniapp.RollbackResult =
-        mutex.withLock {
-            val res = store.rollback(id, version, useSnapshot)
-            if (res == com.shlok.ezer.core.miniapp.RollbackResult.Done) {
-                notifyVersionChanged(id)
-            }
-            res
+    suspend fun rollback(id: String, version: Int, useSnapshot: Boolean): com.shlok.ezer.core.miniapp.RollbackResult {
+        val res = mutex.withLock { store.rollback(id, version, useSnapshot) }
+        if (res == com.shlok.ezer.core.miniapp.RollbackResult.Done) {
+            notifyVersionChanged(id)
         }
+        return res
+    }
 
     private suspend fun notifyVersionChanged(id: String) {
         try {

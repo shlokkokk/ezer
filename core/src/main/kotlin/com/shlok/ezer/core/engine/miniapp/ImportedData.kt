@@ -44,16 +44,16 @@ object ImportedData {
                             row[1].toString() to row[2].toString().uppercase()
                         }
 
-                    for (internal in SchemaSql.INTERNAL_COLUMNS) {
-                        if (internal !in physCols) {
-                            return DataCheck.Unusable(DataProblem.ColumnMismatch, "$tableName missing $internal")
+                    for (internalCol in SchemaSql.INTERNAL_COLUMNS) {
+                        if (internalCol !in physCols) {
+                            return DataCheck.Unusable(DataProblem.ColumnMismatch, "$tableName missing $internalCol")
                         }
                     }
                     for ((colName, colDecl) in tableDecl.columns) {
                         val physType = physCols[colName]
                             ?: return DataCheck.Unusable(DataProblem.ColumnMismatch, "$tableName missing column $colName")
                         val wantType = SchemaSql.sqlType(colDecl.type)
-                        if (physType.isNotEmpty() && physType != wantType) {
+                        if (physType != wantType) {
                             return DataCheck.Unusable(DataProblem.ColumnMismatch, "$tableName.$colName has type $physType, expected $wantType")
                         }
                     }
@@ -65,8 +65,11 @@ object ImportedData {
                     var validRows = 0
 
                     for (row in rows) {
-                        val idVal = (row[0] as? Number)?.toLong()
-                            ?: return DataCheck.Unusable(DataProblem.WrongValue, "$tableName._id must be integer")
+                        val idVal = when (val rawId = row[0]) {
+                            is Long -> rawId
+                            is Int -> rawId.toLong()
+                            else -> return DataCheck.Unusable(DataProblem.WrongValue, "$tableName._id must be integer")
+                        }
                         if (idVal !in 1..MAX_ID) {
                             return DataCheck.Unusable(DataProblem.WrongValue, "$tableName._id out of safe range: $idVal")
                         }
@@ -77,8 +80,8 @@ object ImportedData {
                         var nulled = 0
                         tableDecl.columns.entries.forEachIndexed { i, (colName, colDecl) ->
                             val raw = row[i + 4]
-                            val ok = runCatching { Values.fromStored(colName, colDecl, raw) }
-                            if (ok.isFailure) {
+                            val res = Values.fromStored(colName, colDecl, raw)
+                            if (res.isFailure) {
                                 if (colDecl.required) skip = true else nulled++
                             }
                         }
@@ -98,60 +101,46 @@ object ImportedData {
         }
     }
 
-    fun copy(source: File, target: File, m: MiniAppManifest, opener: SqlOpener): DataCheck.Usable {
+    fun copy(source: File, target: SqlDb, m: MiniAppManifest, opener: SqlOpener): Int {
         val checked = check(source, m, opener)
         if (checked is DataCheck.Unusable) {
             throw ImportedDataException(checked.problem, checked.detail)
         }
-        target.parentFile?.mkdirs()
-        opener.open(target, false).use { dst ->
-            SchemaSql.init(dst, m)
-            opener.open(source, true).use { src ->
-                dst.tx {
-                    var totalNulled = 0
-                    var totalSkipped = 0
-                    val counts = LinkedHashMap<String, Int>()
-                    for ((tableName, tableDecl) in m.tables) {
-                        val existing = dst.query("SELECT count(*) FROM ${SchemaSql.quote(tableName)}")
-                            .rows.firstOrNull()?.firstOrNull()?.let { (it as? Number)?.toInt() ?: it.toString().toIntOrNull() } ?: 0
-                        if (existing != 0) {
-                            throw ImportedDataException(DataProblem.CopyFailed, "target table \"$tableName\" is not empty")
-                        }
-                        val allCols = listOf("_id", "_created", "_updated", "_source") + tableDecl.columns.keys
-                        val selectSql = "SELECT ${allCols.joinToString(", ") { SchemaSql.quote(it) }} FROM ${SchemaSql.quote(tableName)}"
-                        val insertSql = "INSERT INTO ${SchemaSql.quote(tableName)} (${allCols.joinToString(", ") { SchemaSql.quote(it) }}) VALUES (${allCols.joinToString(", ") { "?" }})"
-                        val rows = src.query(selectSql, timeoutMs = CHECK_TIMEOUT_MS).rows
-                        var copied = 0
-                        for (row in rows) {
-                            val values = mutableListOf<Any?>(row[0], row[1], row[2], "import")
-                            var skip = false
-                            var nulled = 0
-                            tableDecl.columns.entries.forEachIndexed { i, (colName, colDecl) ->
-                                val raw = row[i + 4]
-                                val cleaned = runCatching { Values.fromStored(colName, colDecl, raw) }
-                                if (cleaned.isSuccess) {
-                                    values += cleaned.getOrNull()
-                                } else if (colDecl.required) {
-                                    skip = true
-                                } else {
-                                    values += null
-                                    nulled++
-                                }
-                            }
-                            if (skip) {
-                                totalSkipped++
-                            } else {
-                                dst.exec(insertSql, values)
-                                totalNulled += nulled
-                                copied++
-                            }
-                        }
-                        counts[tableName] = copied
+        return opener.open(source, true).use { src ->
+            target.tx {
+                var totalCopied = 0
+                for ((tableName, tableDecl) in m.tables) {
+                    val existing = target.query("SELECT count(*) FROM ${SchemaSql.quote(tableName)}")
+                        .rows.firstOrNull()?.firstOrNull()?.let { (it as? Number)?.toInt() ?: it.toString().toIntOrNull() } ?: 0
+                    if (existing != 0) {
+                        throw ImportedDataException(DataProblem.CopyFailed, "target table \"$tableName\" is not empty")
                     }
-                    DataCheck.Usable(counts, totalNulled, totalSkipped)
+                    val allCols = listOf("_id", "_created", "_updated", "_source") + tableDecl.columns.keys
+                    val selectSql = "SELECT ${allCols.joinToString(", ") { SchemaSql.quote(it) }} FROM ${SchemaSql.quote(tableName)}"
+                    val insertSql = "INSERT INTO ${SchemaSql.quote(tableName)} (${allCols.joinToString(", ") { SchemaSql.quote(it) }}) VALUES (${allCols.joinToString(", ") { "?" }})"
+                    val rows = src.query(selectSql, timeoutMs = CHECK_TIMEOUT_MS).rows
+                    for (row in rows) {
+                        val values = mutableListOf<Any?>(row[0], row[1], row[2], "import")
+                        var skip = false
+                        tableDecl.columns.entries.forEachIndexed { i, (colName, colDecl) ->
+                            val raw = row[i + 4]
+                            val cleaned = Values.fromStored(colName, colDecl, raw)
+                            if (cleaned.isSuccess) {
+                                values += cleaned.getOrNull()
+                            } else if (colDecl.required) {
+                                skip = true
+                            } else {
+                                values += null
+                            }
+                        }
+                        if (!skip) {
+                            target.exec(insertSql, values)
+                            totalCopied++
+                        }
+                    }
                 }
+                totalCopied
             }
         }
-        return checked as DataCheck.Usable
     }
 }

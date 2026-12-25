@@ -57,10 +57,10 @@ class LocalMiniAppPort(
         val entry = store.entry(id) ?: return null
         val m = store.manifest(id) ?: return null
         val counts = runCatching { store.engine(id, zone).counts() }.getOrDefault(emptyMap())
-        val files = store.files(id)
-        val html = files[m.ui]?.toString(Charsets.UTF_8).orEmpty()
-        val outline = MiniAppCard.outline(html)
-        return MiniAppCard.render(entry, m, counts, files.keys, outline, zone)
+        val sizes = store.files(id)
+        val html = store.read(id, m.ui)?.toString(Charsets.UTF_8).orEmpty()
+        val outlines = if (html.isNotEmpty()) mapOf(m.ui to MiniAppCard.outline(html)) else emptyMap()
+        return MiniAppCard.render(entry, m, counts, sizes, outlines, zone)
     }
 
     override fun file(id: String, path: String): String? = store.read(id, path)?.toString(Charsets.UTF_8)
@@ -170,7 +170,7 @@ class LocalMiniAppPort(
 
     override suspend fun save(req: SaveRequest): SaveOutcome = saver.save(req)
 
-    override fun boundTo(conversationId: String): String? = store.boundTo(conversationId)?.id
+    override fun boundTo(conversationId: String): String? = store.boundTo(conversationId)
 
     override fun signals(id: String, signals: Set<String>) {
         if (signals.isNotEmpty()) onSignals(id, signals)
@@ -178,7 +178,7 @@ class LocalMiniAppPort(
 
     fun runNoticeFeed(id: String, version: Int, state: FeedState, hit: NoticeHit): ActionResult? =
         store.runIfNoticeFeedCurrent(id, version, hit.feed.id, state) { m ->
-            ActionEngine(store.db(id), m, { System.currentTimeMillis() }, zone)
+            ActionEngine(store.db(id), m, store.clock, zone) { store.bumpDataVersion(id) }
                 .run(hit.feed.then, hit.params, source = "notice:${hit.feed.id}")
         }
 
@@ -206,7 +206,6 @@ class LocalMiniAppPort(
         }
         val goal = fillTemplate(goalTemplate, marked)
         val reply = hostCall("ask_failed") { host.askEzer(id, goal) }
-            ?: return ActionResult.Rejected("ask_failed", "askEzer failed")
         return reply.fold(
             onSuccess = { text -> ActionResult.Rows(listOf("reply"), listOf(listOf(JsonPrimitive(text))), 1) },
             onFailure = { ActionResult.Rejected("ask_failed", firstLine(it.message)) },

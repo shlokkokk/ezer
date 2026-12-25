@@ -27,14 +27,13 @@ import kotlin.random.Random
 class MiniAppStore(
     val root: File,
     private val opener: SqlOpener,
-    private val clock: () -> Long,
+    val clock: () -> Long,
     private val random: Random = Random.Default,
 ) {
     private val lock = Any()
     private val dbs = HashMap<String, SqlDb>()
     private val readDbs = HashMap<String, SqlDb>()
     private val dataVersions = ConcurrentHashMap<String, Long>()
-    private val listeners = mutableListOf<() -> Unit>()
     @Volatile private var restoreGate: CountDownLatch? = null
 
     private val indexJson = Json { ignoreUnknownKeys = true; encodeDefaults = false }
@@ -46,36 +45,32 @@ class MiniAppStore(
     @Serializable
     private data class NoteDoc(val atMs: Long, val note: String)
 
-    fun onChange(listener: () -> Unit) {
-        synchronized(lock) { listeners += listener }
-    }
+    var onChange: (String) -> Unit = {}
 
-    private fun notifyChanged() {
-        val copy = synchronized(lock) { listeners.toList() }
-        copy.forEach { runCatching { it() } }
+    private fun notifyChanged(id: String) {
+        val cb = synchronized(lock) { onChange }
+        runCatching { cb(id) }
     }
 
     fun list(): List<MiniAppEntry> = synchronized(lock) { loadIndex() }
 
     fun entry(id: String): MiniAppEntry? = synchronized(lock) { loadIndex().firstOrNull { it.id == id } }
 
-    fun update(id: String, transform: (MiniAppEntry) -> MiniAppEntry): MiniAppEntry? {
-        val updated = synchronized(lock) {
+    fun update(id: String, transform: (MiniAppEntry) -> MiniAppEntry) {
+        val changed = synchronized(lock) {
             val apps = loadIndex().toMutableList()
             val idx = apps.indexOfFirst { it.id == id }
-            if (idx < 0) return null
-            val next = transform(apps[idx])
-            apps[idx] = next
+            if (idx < 0) return
+            apps[idx] = transform(apps[idx])
             saveIndex(apps)
-            next
+            true
         }
-        notifyChanged()
-        return updated
+        if (changed) notifyChanged(id)
     }
 
-    /** Returns the last app bound to [conversationId] in index.json. */
-    fun boundTo(conversationId: String): MiniAppEntry? = synchronized(lock) {
-        loadIndex().lastOrNull { it.conversationId == conversationId }
+    /** Returns the id of the last app bound to [conversationId] in index.json. */
+    fun boundTo(conversationId: String): String? = synchronized(lock) {
+        loadIndex().lastOrNull { it.conversationId == conversationId }?.id
     }
 
     fun newId(name: String): String {
@@ -93,10 +88,24 @@ class MiniAppStore(
         val v = version ?: currentVersion(id) ?: return null
         val file = File(versionDir(id, v), "app.json")
         if (!file.isFile) return null
-        runCatching { parseManifest(file.readText(Charsets.UTF_8)) }.getOrNull()
+        parseManifest(file.readText(Charsets.UTF_8)).getOrNull()
     }
 
-    fun files(id: String, version: Int? = null): Map<String, ByteArray> = synchronized(lock) {
+    fun files(id: String, version: Int? = null): Map<String, Long> = synchronized(lock) {
+        val v = version ?: currentVersion(id) ?: return emptyMap()
+        val dir = versionDir(id, v)
+        if (!dir.isDirectory) return emptyMap()
+        val out = LinkedHashMap<String, Long>()
+        dir.walkTopDown().filter { it.isFile }.forEach { f ->
+            val rel = f.relativeTo(dir).path.replace('\\', '/')
+            if (rel != "note.json") {
+                out[rel] = f.length()
+            }
+        }
+        out
+    }
+
+    internal fun readAllFiles(id: String, version: Int? = null): Map<String, ByteArray> = synchronized(lock) {
         val v = version ?: currentVersion(id) ?: return emptyMap()
         val dir = versionDir(id, v)
         if (!dir.isDirectory) return emptyMap()
@@ -117,8 +126,8 @@ class MiniAppStore(
         if (f.isFile) f.readBytes() else null
     }
 
-    fun uiDir(id: String, version: Int? = null): File? = synchronized(lock) {
-        val v = version ?: currentVersion(id) ?: return null
+    fun uiDir(id: String): File? = synchronized(lock) {
+        val v = currentVersion(id) ?: return null
         File(versionDir(id, v), "ui").takeIf { it.isDirectory }
     }
 
@@ -138,13 +147,13 @@ class MiniAppStore(
     }
 
     fun create(
-        id: String,
         manifest: MiniAppManifest,
         files: Map<String, ByteArray>,
         origin: AppOrigin,
         note: String,
         conversationId: String? = null,
     ): MiniAppEntry {
+        val id = newId(manifest.name)
         val entry = synchronized(lock) {
             root.mkdirs()
             val apps = loadIndex().toMutableList()
@@ -174,28 +183,26 @@ class MiniAppStore(
             dataVersions[id] = 1L
             e
         }
-        notifyChanged()
+        notifyChanged(entry.id)
         return entry
     }
 
     fun commit(
         id: String,
-        baseVersion: Int,
         manifest: MiniAppManifest,
         files: Map<String, ByteArray>,
         plan: SchemaPlan,
-        zone: ZoneId,
         note: String,
-        conversationId: String? = null,
+        zone: ZoneId = ZoneId.systemDefault(),
     ): MiniAppEntry {
         val entry = synchronized(lock) {
             val apps = loadIndex().toMutableList()
             val idx = apps.indexOfFirst { it.id == id }
             check(idx >= 0) { "no mini app \"$id\"" }
             val current = apps[idx]
-            check(current.version == baseVersion) { "version conflict: current=${current.version}, base=$baseVersion" }
+            val baseVersion = current.version
 
-            val nextVersion = current.version + 1
+            val nextVersion = baseVersion + 1
             val now = clock()
             val uniqueName = uniqueName(manifest.name, apps, excludeId = id)
             val savedManifest = if (uniqueName == manifest.name) manifest else manifest.copy(name = uniqueName)
@@ -246,10 +253,8 @@ class MiniAppStore(
                     name = uniqueName,
                     version = nextVersion,
                     updatedMs = now,
-                    conversationId = conversationId ?: current.conversationId,
                 )
-                apps.removeAt(idx)
-                apps += updated
+                apps[idx] = updated
                 saveIndex(apps)
                 pruneVersions(id, nextVersion)
                 bumpDataVersion(id)
@@ -270,7 +275,7 @@ class MiniAppStore(
                 throw e
             }
         }
-        notifyChanged()
+        notifyChanged(entry.id)
         return entry
     }
 
@@ -319,26 +324,32 @@ class MiniAppStore(
             bumpDataVersion(id)
             RollbackResult.Done
         }
-        if (result == RollbackResult.Done) notifyChanged()
+        if (result == RollbackResult.Done) notifyChanged(id)
         return result
     }
 
     fun db(id: String): SqlDb {
-        awaitRestore()
-        return synchronized(lock) {
-            dbs.getOrPut(id) {
-                val f = dbFile(id)
-                f.parentFile?.mkdirs()
-                opener.open(f, false)
+        while (true) {
+            awaitRestore()
+            synchronized(lock) {
+                if (restoreGate != null) return@synchronized
+                return dbs.getOrPut(id) {
+                    val f = dbFile(id)
+                    f.parentFile?.mkdirs()
+                    opener.open(f, false)
+                }
             }
         }
     }
 
     fun readDb(id: String): SqlDb {
-        awaitRestore()
-        return synchronized(lock) {
-            readDbs.getOrPut(id) {
-                opener.open(dbFile(id), true)
+        while (true) {
+            awaitRestore()
+            synchronized(lock) {
+                if (restoreGate != null) return@synchronized
+                return readDbs.getOrPut(id) {
+                    opener.open(dbFile(id), true)
+                }
             }
         }
     }
@@ -352,13 +363,15 @@ class MiniAppStore(
 
     fun dataVersion(id: String): Long = dataVersions[id] ?: 0L
 
-    fun importData(id: String, sourceDb: File, manifest: MiniAppManifest) {
-        synchronized(lock) {
-            closeHandles(id)
-            ImportedData.copy(sourceDb, dbFile(id), manifest, opener)
+    fun importData(id: String, sourceDb: File): Int {
+        val count = synchronized(lock) {
+            val m = manifest(id) ?: error("no mini app \"$id\"")
+            val n = ImportedData.copy(sourceDb, db(id), m, opener)
             bumpDataVersion(id)
+            n
         }
-        notifyChanged()
+        notifyChanged(id)
+        return count
     }
 
     /** Executes [block] under store lock only if the notice feed state and version still match. */
@@ -369,24 +382,27 @@ class MiniAppStore(
         expectedState: FeedState,
         block: (MiniAppManifest) -> T,
     ): T? {
-        awaitRestore()
-        return synchronized(lock) {
-            val e = loadIndex().firstOrNull { it.id == id } ?: return null
-            if (e.version != version) return null
-            val st = e.feeds[feedId] ?: return null
-            if (!st.enabled || st != expectedState) return null
-            val m = manifest(id, version) ?: return null
-            val feed = m.feeds.firstOrNull { it.id == feedId } ?: return null
-            if (feed.on.notification == null) return null
-            block(m)
+        while (true) {
+            awaitRestore()
+            synchronized(lock) {
+                if (restoreGate != null) return@synchronized
+                val e = loadIndex().firstOrNull { it.id == id } ?: return null
+                if (e.version != version) return null
+                val st = e.feeds[feedId] ?: return null
+                if (!st.enabled || st != expectedState) return null
+                val m = manifest(id, version) ?: return null
+                val feed = m.feeds.firstOrNull { it.id == feedId } ?: return null
+                if (feed.on.notification == null) return null
+                return block(m)
+            }
         }
     }
 
-    fun closeAll() {
+    fun closeAll(wait: Boolean = false) {
         synchronized(lock) {
-            dbs.values.forEach { runCatching { it.close() } }
+            dbs.values.forEach { db -> runCatching { db.close() } }
             dbs.clear()
-            readDbs.values.forEach { runCatching { it.close() } }
+            readDbs.values.forEach { db -> runCatching { db.close() } }
             readDbs.clear()
         }
     }
@@ -394,7 +410,7 @@ class MiniAppStore(
     fun beginRestore() {
         synchronized(lock) {
             if (restoreGate == null) restoreGate = CountDownLatch(1)
-            closeAll()
+            closeAll(wait = true)
         }
     }
 
@@ -413,7 +429,7 @@ class MiniAppStore(
             saveIndex(apps)
             dataVersions.remove(id)
         }
-        notifyChanged()
+        notifyChanged(id)
     }
 
     private fun awaitRestore() {
@@ -426,7 +442,7 @@ class MiniAppStore(
         readDbs.remove(id)?.let { runCatching { it.close() } }
     }
 
-    private fun bumpDataVersion(id: String) {
+    internal fun bumpDataVersion(id: String) {
         dataVersions.compute(id) { _, v -> (v ?: 0L) + 1L }
     }
 
@@ -505,6 +521,19 @@ class MiniAppStore(
                     val tables = db.query("SELECT name FROM sqlite_master WHERE type='table'")
                         .rows.mapNotNull { it.firstOrNull()?.toString() }.toSet()
                     if (!target.tables.keys.all { it in tables }) return@use null
+                    for ((tName, tDecl) in target.tables) {
+                        val physCols = db.query("PRAGMA table_info(${SchemaSql.quote(tName)})")
+                            .rows.associate { row ->
+                                row[1].toString() to row[2].toString().uppercase()
+                            }
+                        for (internalCol in SchemaSql.INTERNAL_COLUMNS) {
+                            if (internalCol !in physCols) return@use null
+                        }
+                        for ((colName, colDecl) in tDecl.columns) {
+                            val physType = physCols[colName] ?: return@use null
+                            if (physType != SchemaSql.sqlType(colDecl.type)) return@use null
+                        }
+                    }
                     val at = db.query("SELECT value FROM ${SchemaSql.META_TABLE} WHERE key = ?", listOf("snapshot_at"))
                         .rows.firstOrNull()?.firstOrNull()?.toString()?.toLongOrNull() ?: f.lastModified()
                     f to at
@@ -560,14 +589,28 @@ class MiniAppStore(
     private fun atomicWriteText(target: File, text: String) {
         target.parentFile?.mkdirs()
         val tmp = File(target.parentFile, ".${target.name}.tmp")
-        tmp.writeText(text, Charsets.UTF_8)
+        val bytes = text.toByteArray(Charsets.UTF_8)
+        java.io.FileOutputStream(tmp).use { out ->
+            out.write(bytes)
+            out.flush()
+            out.fd.sync()
+        }
         moveAtomic(tmp, target)
     }
 
     private fun copyFile(from: File, to: File) {
         to.parentFile?.mkdirs()
         val tmp = File(to.parentFile, ".${to.name}.restore")
-        from.copyTo(tmp, overwrite = true)
+        from.inputStream().use { input ->
+            java.io.FileOutputStream(tmp).use { out ->
+                input.copyTo(out)
+                out.flush()
+                out.fd.sync()
+            }
+        }
+        File(to.parentFile, "${to.name}-wal").delete()
+        File(to.parentFile, "${to.name}-shm").delete()
+        File(to.parentFile, "${to.name}-journal").delete()
         moveAtomic(tmp, to)
     }
 
