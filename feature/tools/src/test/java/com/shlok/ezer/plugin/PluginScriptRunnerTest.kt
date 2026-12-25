@@ -72,14 +72,29 @@ class PluginScriptRunnerTest {
         val dir = File(files, "plugins/com.ezer.purge-lite")
         dir.mkdirs()
         File(dir, "manifest.json").writeText(
-            """{"schema":1,"id":"com.ezer.purge-lite","name":"x","version":"1.0.0","kind":"capability","permissions":["run-scripts"],"tools":[{"name":"scan","description":"d","script":"scripts/scan.sh"},{"name":"patch","description":"d","script":"scripts/patch.sh","risk":"write"}],"skills":[]}"""
+            """{"schema":1,"id":"com.ezer.purge-lite","name":"x","version":"1.0.0","kind":"capability","permissions":["run-scripts"],"tools":[{"name":"scan","description":"d","script":"scripts/scan.sh"},{"name":"patch","description":"d","script":"scripts/patch.sh","risk":"write"},{"name":"look","description":"d","script":"scripts/look.sh","risk":"read"},{"name":"odd","description":"d","script":"scripts/odd.sh","risk":"harmless"}],"skills":[]}"""
         )
         val registry = PluginRegistry(files, CoroutineScope(Dispatchers.Unconfined), appVersion = "0.1.45")
         val specs = registry.toolSpecs()
-        assertEquals(listOf("plugin_com_ezer_purge-lite_scan", "plugin_com_ezer_purge-lite_patch"), specs.map { it.name })
-        assertEquals(Risk.Read, specs[0].risk)
-        assertEquals(Risk.Write, specs[1].risk)
+        assertEquals(listOf("scan", "patch", "look", "odd").map { "plugin_com_ezer_purge-lite_$it" }, specs.map { it.name })
+        assertEquals("Without a risk, or with an unknown one, it is asked about", listOf(Risk.External, Risk.Write, Risk.Read, Risk.External), specs.map { it.risk })
         assertEquals("scripts/scan.sh", specs[0].scriptPath)
+    }
+
+    /** Two names that become the same would stop every task from starting. */
+    @Test fun twoPluginsWithTheSameToolNameLeaveOne() {
+        val files = tmp.newFolder("files")
+        for ((id, tool) in listOf("acme.mail" to "box_send", "acme.mail_box" to "send")) {
+            val dir = File(files, "plugins/$id").apply { mkdirs() }
+            File(dir, "manifest.json").writeText(
+                """{"schema":1,"id":"$id","name":"$id","version":"1.0.0","kind":"capability","permissions":["run-scripts"],"tools":[{"name":"$tool","description":"d","script":"scripts/a.sh"}],"skills":[]}"""
+            )
+        }
+        val notes = mutableListOf<String>()
+        val registry = PluginRegistry(files, CoroutineScope(Dispatchers.Unconfined), appVersion = "0.1.45", log = { note, _ -> notes += note })
+        assertEquals("both are on", 2, registry.enabledPlugins().size)
+        assertEquals(listOf("plugin_acme_mail_box_send"), registry.toolSpecs().map { it.name })
+        assertTrue("$notes", notes.any { "plugin_acme_mail_box_send" in it })
     }
 
     @Test fun readCappedLimitsOutput() {

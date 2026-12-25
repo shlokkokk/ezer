@@ -1,5 +1,9 @@
 package com.shlok.ezer.core.tool
 
+import com.shlok.ezer.core.action.ActionRisk
+import com.shlok.ezer.core.action.AskWords
+import com.shlok.ezer.core.safety.gate.ConfirmationRequest
+import com.shlok.ezer.core.action.Risk as ApprovalRisk
 import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.capability.CapabilityStatus
 import com.shlok.ezer.core.capability.PromptEnv
@@ -50,6 +54,15 @@ internal class PluginScriptTool(
     override val verb = Verb.PluginScript
     override val risk: Risk get() = spec.risk
     override val offScreen: Boolean get() = true
+    override val approvalRisk: ApprovalRisk? get() = when (spec.risk) {
+        Risk.Read -> null
+        Risk.Write -> ApprovalRisk(ActionRisk.Change)
+        else -> ApprovalRisk(ActionRisk.External)
+    }
+
+    /** Nobody can see on the screen what a script does, so the card shows its name and everything it is given. */
+    override fun askFirst(args: JsonObject): ConfirmationRequest? =
+        if (spec.risk == Risk.Read) null else AskWords.ofTool(spec.name, "plugin", args)
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         argsDir.mkdirs()
