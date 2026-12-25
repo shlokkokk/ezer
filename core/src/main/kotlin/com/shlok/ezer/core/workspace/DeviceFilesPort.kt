@@ -1,9 +1,5 @@
-package com.shlok.ezer.core.cap.devicefiles
+package com.shlok.ezer.core.workspace
 
-import com.shlok.ezer.core.workspace.DeviceFilePage
-import com.shlok.ezer.core.workspace.DeviceFileImport
-import com.shlok.ezer.core.workspace.DeviceFileSearchQuery
-import com.shlok.ezer.core.workspace.DeviceFileSearchResult
 
 /**
  * Platform access to user-visible device files. Null path lists accessible roots.
@@ -20,5 +16,5 @@ interface DeviceFilesPort {
     suspend fun importFile(path: String, workspace: String): DeviceFileImport
     suspend fun search(query: DeviceFileSearchQuery): DeviceFileSearchResult
     suspend fun updateDirectoryDescription(path: String, description: String): String =
-        throw com.shlok.ezer.core.workspace.SandboxError("unsupported", "Folder descriptions are unavailable.", true)
+        throw SandboxError("unsupported", "Folder descriptions are unavailable.", true)
 }

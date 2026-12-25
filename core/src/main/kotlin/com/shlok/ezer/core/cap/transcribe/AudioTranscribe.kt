@@ -1,11 +1,12 @@
 package com.shlok.ezer.core.cap.transcribe
 
+import com.shlok.ezer.core.media.TranscribeError
 import com.shlok.ezer.core.model.BackupStopped
 import com.shlok.ezer.core.model.ModelError
+import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.screen.observation.ObsKind
 import com.shlok.ezer.core.screen.observation.Observation
 import com.shlok.ezer.core.screen.observation.Place
-import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.ArgError
 import com.shlok.ezer.core.tool.Args

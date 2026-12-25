@@ -1,4 +1,4 @@
-package com.shlok.ezer.core.cap.image
+package com.shlok.ezer.core.media
 
 import com.shlok.ezer.core.model.GeneratedImage
 import com.shlok.ezer.core.model.ImageCapabilities

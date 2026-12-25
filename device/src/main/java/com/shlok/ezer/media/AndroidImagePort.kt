@@ -7,9 +7,9 @@ import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.contracts.WorkspaceLookup
-import com.shlok.ezer.core.cap.image.ImagePort
-import com.shlok.ezer.core.cap.image.SavedImage
-import com.shlok.ezer.core.cap.image.StoredImage
+import com.shlok.ezer.core.media.ImagePort
+import com.shlok.ezer.core.media.SavedImage
+import com.shlok.ezer.core.media.StoredImage
 import com.shlok.ezer.core.agent.GeneratedPhoto
 import com.shlok.ezer.core.model.GeneratedImage
 import com.shlok.ezer.core.model.ImageCapabilities

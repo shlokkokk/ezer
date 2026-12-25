@@ -7,7 +7,7 @@ import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.GeneratedAudio
 import com.shlok.ezer.core.agent.GeneratedPhoto
-import com.shlok.ezer.core.cap.image.SavedImage
+import com.shlok.ezer.core.media.SavedImage
 import com.shlok.ezer.core.agent.GeneratedVideo
 import com.shlok.ezer.core.miniapp.MiniAppMark
 import com.shlok.ezer.core.model.SavedAudio

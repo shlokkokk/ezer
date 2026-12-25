@@ -23,7 +23,7 @@ internal class TaskRunMediaPorts(private val run: TaskRun) {
         voice.legacyTranscribePort(run.service, run.conversationId, run::readWorkspaceAudio)
     }
 
-    val transcribePort: com.shlok.ezer.core.cap.transcribe.TranscribePort?
+    val transcribePort: com.shlok.ezer.core.media.TranscribePort?
         get() {
             if (!OriginCapabilities.of(run.provenance).media) return null
             return taskTranscribePort(

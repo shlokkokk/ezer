@@ -484,7 +484,7 @@ class TaskRun(
     fun addVideo(v: com.shlok.ezer.core.agent.GeneratedVideo) = runState.addVideo(v)
     fun addMiniApp(m: com.shlok.ezer.core.miniapp.MiniAppMark) = runState.addMiniApp(m)
 
-    fun addSaved(s: com.shlok.ezer.core.cap.image.SavedImage) = runState.addSaved(s)
+    fun addSaved(s: com.shlok.ezer.core.media.SavedImage) = runState.addSaved(s)
 
     fun clearTakeoverStage() = runState.clearTakeoverStage()
 

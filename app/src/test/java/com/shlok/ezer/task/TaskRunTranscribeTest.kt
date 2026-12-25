@@ -6,8 +6,8 @@ import com.shlok.ezer.core.action.ActionRecorder
 import com.shlok.ezer.core.action.Origin
 import com.shlok.ezer.core.action.execution
 import com.shlok.ezer.core.assembly.toolDispatcher
-import com.shlok.ezer.core.cap.transcribe.TranscribePort
-import com.shlok.ezer.core.cap.transcribe.Transcript
+import com.shlok.ezer.core.media.TranscribePort
+import com.shlok.ezer.core.media.Transcript
 import com.shlok.ezer.core.safety.guard.OperationGuards
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.run.record.RunSink

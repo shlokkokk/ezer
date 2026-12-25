@@ -1,4 +1,4 @@
-package com.shlok.ezer.core.cap.transcribe
+package com.shlok.ezer.core.media
 
 interface TranscribePort {
     

@@ -7,10 +7,10 @@ import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.contracts.WorkspaceLookup
-import com.shlok.ezer.core.cap.video.VideoTake
-import com.shlok.ezer.core.cap.video.VideoError
-import com.shlok.ezer.core.cap.video.VideoGenerationPort
-import com.shlok.ezer.core.cap.video.VideoGenerationRequest
+import com.shlok.ezer.core.media.VideoTake
+import com.shlok.ezer.core.media.VideoError
+import com.shlok.ezer.core.media.VideoGenerationPort
+import com.shlok.ezer.core.media.VideoGenerationRequest
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.model.VideoCapabilities
 import com.shlok.ezer.core.model.VideoJobStage

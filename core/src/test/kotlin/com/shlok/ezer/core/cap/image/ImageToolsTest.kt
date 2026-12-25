@@ -1,39 +1,42 @@
 package com.shlok.ezer.core.cap.image
 
-import java.net.UnknownHostException
-import java.net.SocketTimeoutException
-import java.net.ConnectException
-import java.io.IOException
-import kotlinx.coroutines.runBlocking
-import okhttp3.mockwebserver.MockWebServer
-import okhttp3.mockwebserver.MockResponse
-import okhttp3.OkHttpClient
-import com.shlok.ezer.core.model.OpenAiImagesModel
-import com.shlok.ezer.core.model.ImageModelWithBackups
-import com.shlok.ezer.core.model.ImageModel
-import com.shlok.ezer.core.model.ImageError
-import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.assembly.toolDispatcher
+import com.shlok.ezer.core.media.ImagePort
+import com.shlok.ezer.core.media.SavedImage
+import com.shlok.ezer.core.media.StoredImage
 import com.shlok.ezer.core.model.GeneratedImage
 import com.shlok.ezer.core.model.ImageAspect
 import com.shlok.ezer.core.model.ImageCapabilities
+import com.shlok.ezer.core.model.ImageError
+import com.shlok.ezer.core.model.ImageModel
+import com.shlok.ezer.core.model.ImageModelWithBackups
 import com.shlok.ezer.core.model.ImageReference
 import com.shlok.ezer.core.model.ImageRequest
 import com.shlok.ezer.core.model.ImageResponse
+import com.shlok.ezer.core.model.ModelError
+import com.shlok.ezer.core.model.OpenAiImagesModel
 import com.shlok.ezer.core.model.Part
-import com.shlok.ezer.core.tool.ActionPass
 import com.shlok.ezer.core.screen.vision.LocScreen
+import com.shlok.ezer.core.tool.ActionPass
+import java.io.IOException
+import java.net.ConnectException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import java.util.Base64
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.Base64
 
 class ImageToolsTest {
     private val png = Base64.getDecoder().decode(

@@ -21,7 +21,7 @@ import com.shlok.ezer.core.workspace.DeviceFileImport
 import com.shlok.ezer.core.workspace.DeviceFilePage
 import com.shlok.ezer.core.workspace.DeviceFileSearchQuery
 import com.shlok.ezer.core.workspace.DeviceFileSearchResult
-import com.shlok.ezer.core.cap.devicefiles.DeviceFilesPort
+import com.shlok.ezer.core.workspace.DeviceFilesPort
 import com.shlok.ezer.task.DeviceImportRecord
 import com.shlok.ezer.ui.components.EzerButton
 import com.shlok.ezer.ui.theme.EzerTheme

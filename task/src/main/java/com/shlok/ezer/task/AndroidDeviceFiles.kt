@@ -14,7 +14,7 @@ import com.shlok.ezer.settings.DeviceDirectoryStore
 import com.shlok.ezer.core.workspace.DeviceFileEntry
 import com.shlok.ezer.core.workspace.DeviceFileImport
 import com.shlok.ezer.core.workspace.DeviceFilePage
-import com.shlok.ezer.core.cap.devicefiles.DeviceFilesPort
+import com.shlok.ezer.core.workspace.DeviceFilesPort
 import com.shlok.ezer.core.workspace.DeviceFileSearchQuery
 import com.shlok.ezer.core.workspace.DeviceFileSearchResult
 import com.shlok.ezer.core.workspace.SandboxError

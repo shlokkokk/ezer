@@ -2,9 +2,9 @@ package com.shlok.ezer.voice
 
 import android.content.Context
 import android.webkit.MimeTypeMap
-import com.shlok.ezer.core.cap.transcribe.TranscribeError
-import com.shlok.ezer.core.cap.transcribe.TranscribePort
-import com.shlok.ezer.core.cap.transcribe.Transcript
+import com.shlok.ezer.core.media.TranscribeError
+import com.shlok.ezer.core.media.TranscribePort
+import com.shlok.ezer.core.media.Transcript
 import com.shlok.ezer.core.model.ClientHeaders
 import com.shlok.ezer.core.model.ModelSession
 import com.shlok.ezer.core.model.ModelSwitches

@@ -1,7 +1,10 @@
 package com.shlok.ezer.core.cap.video
 
 import com.shlok.ezer.core.action.ActionRisk
-import com.shlok.ezer.core.action.Risk as ApprovalRisk
+import com.shlok.ezer.core.media.VideoError
+import com.shlok.ezer.core.media.VideoGenerationRequest
+import com.shlok.ezer.core.model.VideoJobStage
+import com.shlok.ezer.core.model.VideoModelError
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.ArgError
@@ -17,8 +20,6 @@ import com.shlok.ezer.core.tool.fail
 import com.shlok.ezer.core.tool.int
 import com.shlok.ezer.core.tool.okObj
 import com.shlok.ezer.core.tool.str
-import com.shlok.ezer.core.model.VideoJobStage
-import com.shlok.ezer.core.model.VideoModelError
 import com.shlok.ezer.core.workspace.SandboxPaths
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonObject
@@ -26,6 +27,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
+import com.shlok.ezer.core.action.Risk as ApprovalRisk
 
 internal object VideoFrames : AgentTool {
     override val capability: String get() = VIDEO
