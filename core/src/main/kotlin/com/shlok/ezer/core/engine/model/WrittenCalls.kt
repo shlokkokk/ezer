@@ -154,10 +154,10 @@ internal class WrittenCalls(private val offered: Set<String>?, private val visib
         const val MAX_MARK = 160
         const val BAR = "[|\uFF5C]"
         const val DSML = "$BAR{1,2}DSML$BAR{1,2}"
-        val OPEN = Regex("<(?:$BAR{0,2}(tool_call)$BAR{0,2}>|${DSML}invoke\\s+name=\"([^\"<>]{1,80})\"\\s*>|(/)?$DSML(?:function_calls|tool_calls)>)")
+        val OPEN = Regex("<(?:$BAR{0,2}(tool_call)$BAR{0,2}>|$DSML(?:invoke)\\s+name=\"([^\"<>]{1,80})\"\\s*>|(/)?$DSML(?:function_calls|tool_calls)>)")
         val CALL_END = Regex("</$BAR{0,2}tool_call$BAR{0,2}>")
-        val INVOKE_END = Regex("</${DSML}invoke>")
-        val PARAMETER = Regex("<${DSML}parameter\\s+name=\"([^\"]*)\"(?:\\s+string=\"([^\"]*)\")?\\s*>")
-        val PARAMETER_END = Regex("</${DSML}parameter>")
+        val INVOKE_END = Regex("</$DSML(?:invoke)>")
+        val PARAMETER = Regex("<$DSML(?:parameter)\\s+name=\"([^\"]*)\"(?:\\s+string=\"([^\"]*)\")?\\s*>")
+        val PARAMETER_END = Regex("</$DSML(?:parameter)>")
     }
 }

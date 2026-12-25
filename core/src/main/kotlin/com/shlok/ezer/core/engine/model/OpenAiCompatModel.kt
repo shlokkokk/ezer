@@ -10,7 +10,7 @@ import com.shlok.ezer.core.model.ToolSpec
 import kotlinx.coroutines.currentCoroutineContext
 import okhttp3.OkHttpClient
 
-/** The chat API that most services copied from OpenAI, each in its own way. */
+/** The chat API of OpenAI, which most other services speak too, each in its own way. */
 class OpenAiCompatModel(
     baseUrl: String, private val apiKey: String?, model: String, override val capabilities: Capabilities, http: OkHttpClient,
     reasoningField: String? = null, headers: Map<String, String> = emptyMap(), reasoningEffort: String? = null,
