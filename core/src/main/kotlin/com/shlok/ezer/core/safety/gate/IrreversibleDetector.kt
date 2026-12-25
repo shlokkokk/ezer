@@ -303,6 +303,10 @@ object IrreversibleDetector {
     }
 
     
+    fun hasIrreversible(s: ScreenSnapshot, keys: Boolean): Boolean =
+        paymentPage(s) != null || s.elements.any { elementHit(it, s) != null } || keys && s.elements.any { it.editable && !isSearch(it, s) }
+
+    
     fun hasPayableAmount(s: ScreenSnapshot): Boolean {
         val shown = s.elements.filter { !it.editable && !it.hint }
         val amount = shown.any { AMOUNT.containsMatchIn(rowText(it, shown)) }

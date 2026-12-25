@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.cap.root
 
+import com.shlok.ezer.core.safety.gate.CommandSteer
 import com.shlok.ezer.core.safety.gate.RootCommandClass
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
@@ -53,8 +54,15 @@ internal object RootRunCommand : AgentTool {
     override fun available(ctx: ToolContext) = ctx.rootPort != null
 
     
+    /** What the phone tools do with a check: a touch or a key as root would press a button nobody was asked about. */
+    private fun steered(command: String): CommandSteer.Purpose? = CommandSteer.purpose(command)?.takeIf { CommandSteer.always(it) || CommandSteer.touchesScreen(command) }
+
     override fun approvalRisk(args: JsonObject): ApprovalRisk {
         val command = (args["command"] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
+        if (steered(command) != null) return ApprovalRisk(ActionRisk.Read)
+        if (CommandSteer.resetsApp(command)) {
+            return ApprovalRisk(ActionRisk.Irreversible, ask = ConfirmationRequest(IrrevAction.delete, command, "$label: $command", null, ROOT_CONFIRM_APP))
+        }
         return if (command.isNotEmpty() && RootCommandClass.classify(command) == RootCommandClass.Kind.ReadOnly) ApprovalRisk(ActionRisk.Read)
         else ApprovalRisk(ActionRisk.Irreversible)
     }
@@ -64,6 +72,7 @@ internal object RootRunCommand : AgentTool {
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val command = a.str("command", max = COMMAND_MAX)!!
+        steered(command)?.let { return fail("use_phone_tool", Feedback.format("system_command.refused", "use" to Feedback[it.feedbackKey])) }
         val timeoutSec = a.int("timeoutSec", 1, MAX_TIMEOUT_SEC) ?: DEFAULT_TIMEOUT_SEC
         return when (val r = ctx.rootPort!!.run(command, timeoutSec * 1000L)) {
             is RootRun.Done -> done(r, command)

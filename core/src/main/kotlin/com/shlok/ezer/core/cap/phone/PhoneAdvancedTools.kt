@@ -1,5 +1,8 @@
 package com.shlok.ezer.core.cap.phone
 
+import com.shlok.ezer.core.safety.gate.CommandSteer
+import com.shlok.ezer.core.action.ActionRisk
+import com.shlok.ezer.core.action.Risk as ApprovalRisk
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.GateTarget
 import com.shlok.ezer.core.safety.gate.IrrevAction
@@ -323,14 +326,17 @@ internal object PhoneCommand : PhoneTool {
     ), listOf("command"))
 
     override fun askFirst(args: JsonObject): ConfirmationRequest? = args.argStr("command")?.trim()
-        ?.takeIf { it.isNotEmpty() && RootCommandClass.classify(it) == RootCommandClass.Kind.Changes }
+        ?.takeIf { it.isNotEmpty() && RootCommandClass.classify(it) == RootCommandClass.Kind.Changes && !CommandSteer.always(CommandSteer.purpose(it)) }
         ?.let { ConfirmationRequest(IrrevAction.other, "", it, null, "ezer:phone_command") }
+
+    override fun approvalRisk(args: JsonObject): ApprovalRisk? = args.argStr("command")?.trim()?.takeIf(CommandSteer::resetsApp)
+        ?.let { ApprovalRisk(ActionRisk.Irreversible, ask = ConfirmationRequest(IrrevAction.delete, it, "$label: $it", null, "ezer:phone_command")) }
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val command = a.str("command", max = 4_000)!!
         val phone = ctx.phone
         val purpose = CommandSteer.purpose(command)
-        if (CommandSteer.refuses(purpose, phone.commandSteered)) return ToolExecution(buildJsonObject {
+        if (CommandSteer.refuses(purpose, phone.commandSteered) || CommandSteer.touchesUnseen(command, ctx.screen.peek())) return ToolExecution(buildJsonObject {
             put("ok", false); put("error", "use_phone_tool")
             put("hint", Feedback.format("system_command.refused", "use" to Feedback[purpose!!.feedbackKey]))
         })

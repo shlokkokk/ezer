@@ -96,6 +96,30 @@ class RootCommandToolTest {
     }
 
     @Test
+    fun touchesAndCallsAreLeftToThePhoneTools() = runTest {
+        for (command in listOf("input tap 500 900", "/system/bin/input keyevent 66", "am start -a android.intent.action.CALL -d tel:+15550100")) {
+            val port = FakeRoot()
+            val m = FakeModel(root(command), FINISH)
+            loop(m, port).run("t")
+            assertTrue(command, port.ran.isEmpty())
+            assertEquals(command, "use_phone_tool", m.result(1).s("error"))
+        }
+    }
+
+    @Test
+    fun removingAnAppAsksUnlessTheOwnerWantsNoQuestions() = runTest {
+        for (command in listOf("pm uninstall com.example.app", "cmd package clear com.example.app")) {
+            val port = FakeRoot()
+            val m = FakeModel(root(command), FINISH)
+            loop(m, port).run(RunSpec(RunId("r"), "t", "th", provenance = RunProvenance(RunOrigin.Ui, Attendance.Unattended)), RunInbox())
+            assertTrue(command, port.ran.isEmpty())
+            val free = FakeRoot()
+            loop(FakeModel(root(command), FINISH), free, autonomous = true).run("t")
+            assertEquals(command, listOf(command), free.ran)
+        }
+    }
+
+    @Test
     fun autonomousModeDoesNotAsk() = runTest {
         val port = FakeRoot()
         val m = FakeModel(root("rm /sdcard/x"), FINISH)
