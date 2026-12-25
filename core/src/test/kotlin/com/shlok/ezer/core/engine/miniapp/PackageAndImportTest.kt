@@ -48,7 +48,7 @@ class PackageAndImportTest {
             data = null,
         )
         val zip = MiniAppPackage.export(content)
-        val read = MiniAppPackage.read(zip)
+        val read = MiniAppPackage.read(zip).getOrThrow()
         assertEquals("Tracker", read.manifest.name)
         assertEquals("<h1>ok</h1>", read.files.getValue("ui/index.html").toString(Charsets.UTF_8))
         assertEquals(null, read.data)
@@ -62,7 +62,7 @@ class PackageAndImportTest {
                 "meta.json" to """{"format":2,"ezerVersion":"2.0","lib":1,"note":"n","withData":false}""".toByteArray(),
             ),
         )
-        val err1 = runCatching { MiniAppPackage.read(badMetaZip) }.exceptionOrNull() as PackageException
+        val err1 = MiniAppPackage.read(badMetaZip).exceptionOrNull() as PackageException
         assertEquals(PackageProblem.NewerFormat, err1.problem)
 
         val mismatchZip = buildZip(
@@ -71,7 +71,7 @@ class PackageAndImportTest {
                 "meta.json" to """{"format":1,"ezerVersion":"1.0","lib":1,"note":"n","withData":true}""".toByteArray(),
             ),
         )
-        val err2 = runCatching { MiniAppPackage.read(mismatchZip) }.exceptionOrNull() as PackageException
+        val err2 = MiniAppPackage.read(mismatchZip).exceptionOrNull() as PackageException
         assertEquals(PackageProblem.Invalid, err2.problem)
     }
 
@@ -98,8 +98,11 @@ class PackageAndImportTest {
         }
         val check = ImportedData.check(exportedFile, m, jdbcOpener) as DataCheck.Usable
         assertEquals(1, check.total)
-        val copied = ImportedData.copy(exportedFile, dstFile, m, jdbcOpener)
-        assertEquals(1, copied.total)
+        val copied = jdbcOpener.open(dstFile, false).use { dst ->
+            SchemaSql.init(dst, m)
+            ImportedData.copy(exportedFile, dst, m, jdbcOpener)
+        }
+        assertEquals(1, copied)
     }
 
     private fun buildZip(entries: Map<String, ByteArray>): ByteArray {

@@ -24,26 +24,24 @@ class ValuesAndManifestTest {
     @Test
     fun moneyRoundingAndOverflow() {
         val col = ColumnDecl(ColType.money)
-        assertEquals(1L, Values.toDb("amt", col, JsonPrimitive("0.005"), nowMs, zone))
-        assertEquals(1250L, Values.toDb("amt", col, JsonPrimitive(12.5), nowMs, zone))
+        assertEquals(1L, Values.toDb("amt", col, JsonPrimitive("0.005"), nowMs, zone).getOrThrow())
+        assertEquals(1250L, Values.toDb("amt", col, JsonPrimitive(12.5), nowMs, zone).getOrThrow())
         assertEquals(12.5, (Values.fromDb(col, 1250L) as JsonPrimitive).content.toDouble(), 0.0001)
 
-        val tooBig = runCatching {
-            Values.toDb("amt", col, JsonPrimitive("12345678901234567890.00"), nowMs, zone)
-        }
+        val tooBig = Values.toDb("amt", col, JsonPrimitive("12345678901234567890.00"), nowMs, zone)
         assertTrue(tooBig.isFailure)
     }
 
     @Test
     fun boolTimeDateFileRoundTrip() {
-        assertEquals(1L, Values.toDb("b", ColumnDecl(ColType.bool), JsonPrimitive("true"), nowMs, zone))
-        assertEquals(0L, Values.toDb("b", ColumnDecl(ColType.bool), JsonPrimitive("0"), nowMs, zone))
-        assertEquals(nowMs, Values.toDb("t", ColumnDecl(ColType.time), JsonPrimitive("now"), nowMs, zone))
+        assertEquals(1L, Values.toDb("b", ColumnDecl(ColType.bool), JsonPrimitive("true"), nowMs, zone).getOrThrow())
+        assertEquals(0L, Values.toDb("b", ColumnDecl(ColType.bool), JsonPrimitive("0"), nowMs, zone).getOrThrow())
+        assertEquals(nowMs, Values.toDb("t", ColumnDecl(ColType.time), JsonPrimitive("now"), nowMs, zone).getOrThrow())
         assertTrue(Values.defaultDependsOnNow(ColumnDecl(ColType.time, default = JsonPrimitive("now")), zone))
         assertTrue(Values.defaultDependsOnNow(ColumnDecl(ColType.date, default = JsonPrimitive("today")), zone))
         assertFalse(Values.defaultDependsOnNow(ColumnDecl(ColType.text, default = JsonPrimitive("now")), zone))
-        assertEquals("a/b.png", Values.toDb("f", ColumnDecl(ColType.file), JsonPrimitive("a/b.png"), nowMs, zone))
-        assertTrue(runCatching { Values.toDb("f", ColumnDecl(ColType.file), JsonPrimitive("../evil"), nowMs, zone) }.isFailure)
+        assertEquals("a/b.png", Values.toDb("f", ColumnDecl(ColType.file), JsonPrimitive("a/b.png"), nowMs, zone).getOrThrow())
+        assertTrue(Values.toDb("f", ColumnDecl(ColType.file), JsonPrimitive("../evil"), nowMs, zone).isFailure)
     }
 
     @Test

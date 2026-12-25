@@ -42,7 +42,7 @@ class SchemaDiffAndPatchTest {
                 },
             ),
         )
-        val (updated, renames) = PackagePatch.manifest(base, ops)
+        val (updated, renames) = PackagePatch.patchManifest(base, ops)
         assertTrue("c" in updated.tables.getValue("notes").columns)
         assertEquals(listOf(Rename("notes", "a", "c")), renames)
     }
@@ -50,11 +50,9 @@ class SchemaDiffAndPatchTest {
     @Test
     fun filePatchChecksExpectCount() {
         val base = mapOf("ui/index.html" to "<h1>hi</h1><h1>hi</h1>".toByteArray(Charsets.UTF_8))
-        val bad = runCatching {
-            PackagePatch.files(base, listOf(FileChange("ui/index.html", edits = listOf(FileEdit("hi", "yo", expect = 1)))))
-        }
+        val bad = PackagePatch.files(base, listOf(FileChange("ui/index.html", edits = listOf(FileEdit("hi", "yo", expect = 1)))))
         assertTrue(bad.isFailure)
-        val ok = PackagePatch.files(base, listOf(FileChange("ui/index.html", edits = listOf(FileEdit("hi", "yo", expect = 2)))))
+        val ok = PackagePatch.files(base, listOf(FileChange("ui/index.html", edits = listOf(FileEdit("hi", "yo", expect = 2))))).getOrThrow()
         assertEquals("<h1>yo</h1><h1>yo</h1>", ok.getValue("ui/index.html").toString(Charsets.UTF_8))
     }
 

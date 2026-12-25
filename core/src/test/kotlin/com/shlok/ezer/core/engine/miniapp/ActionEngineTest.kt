@@ -137,4 +137,92 @@ class ActionEngineTest {
             assertEquals("nothing_to_undo", res.code)
         }
     }
+
+    @Test
+    fun runReturnsRejectedForEveryRefusalCodeWithoutThrowing() {
+        val dbFile = tmp.newFile("refusals.db")
+        val m = manifest().copy(
+            actions = manifest().actions + mapOf(
+                "no_table" to ActionDecl(title = "NoTable", kind = ActionKind.insert, table = null),
+                "missing_table" to ActionDecl(title = "Missing", kind = ActionKind.update, table = "nope"),
+                "bad_default" to ActionDecl(title = "BadDefault", kind = ActionKind.insert, table = "tx"),
+            ),
+        )
+        var writes = 0
+        jdbcOpener.open(dbFile, false).use { db ->
+            SchemaSql.init(db, m)
+            val engine = ActionEngine(db, m, { nowMs }, zone) { writes++ }
+
+            // no_action
+            assertEquals("no_action", (engine.run("unknown") as ActionResult.Rejected).code)
+            // bad_manifest (no table)
+            assertEquals("bad_manifest", (engine.run("no_table") as ActionResult.Rejected).code)
+            // bad_manifest (missing table)
+            assertEquals(
+                "bad_manifest",
+                (engine.run("missing_table", buildJsonObject {
+                    put("_id", JsonPrimitive(1))
+                    put("title", JsonPrimitive("a"))
+                }) as ActionResult.Rejected).code,
+            )
+            // insert bad_params (missing required column)
+            assertEquals(
+                "bad_params",
+                (engine.run("add", buildJsonObject { put("title", JsonPrimitive("no amt")) }) as ActionResult.Rejected).code,
+            )
+            // insert bad_params (unknown param)
+            assertEquals(
+                "bad_params",
+                (engine.run("add", buildJsonObject {
+                    put("title", JsonPrimitive("ok"))
+                    put("amount", JsonPrimitive(1))
+                    put("extra", JsonPrimitive("nope"))
+                }) as ActionResult.Rejected).code,
+            )
+            // insert bad_params (invalid value)
+            assertEquals(
+                "bad_params",
+                (engine.run("add", buildJsonObject {
+                    put("title", JsonPrimitive("ok"))
+                    put("amount", JsonPrimitive("not-a-number"))
+                }) as ActionResult.Rejected).code,
+            )
+            // update bad_params (missing _id)
+            assertEquals(
+                "bad_params",
+                (engine.run("edit", buildJsonObject { put("title", JsonPrimitive("x")) }) as ActionResult.Rejected).code,
+            )
+            // update bad_params (nothing to update)
+            assertEquals(
+                "bad_params",
+                (engine.run("edit", buildJsonObject { put("_id", JsonPrimitive(1)) }) as ActionResult.Rejected).code,
+            )
+            // update no_row
+            assertEquals(
+                "no_row",
+                (engine.run("edit", buildJsonObject {
+                    put("_id", JsonPrimitive(999))
+                    put("title", JsonPrimitive("x"))
+                }) as ActionResult.Rejected).code,
+            )
+            // delete bad_params (missing _id)
+            assertEquals("bad_params", (engine.run("del", buildJsonObject {}) as ActionResult.Rejected).code)
+            // delete bad_params (unknown param)
+            assertEquals(
+                "bad_params",
+                (engine.run("del", buildJsonObject {
+                    put("_id", JsonPrimitive(1))
+                    put("title", JsonPrimitive("x"))
+                }) as ActionResult.Rejected).code,
+            )
+            // delete no_row
+            assertEquals(
+                "no_row",
+                (engine.run("del", buildJsonObject { put("_id", JsonPrimitive(999)) }) as ActionResult.Rejected).code,
+            )
+            assertEquals(0, writes)
+            assertEquals(0, engine.counts()["tx"])
+            assertEquals(0, engine.recent().size)
+        }
+    }
 }

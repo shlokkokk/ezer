@@ -48,11 +48,11 @@ class FeedsSuggestionsPageValuesTest {
     @Test
     fun suggestionsRespectMaxAndWindow() {
         var entry = MiniAppEntry("a-0001", "A", 1, 0, 0, 0, AppOrigin.Own)
-        assertTrue(Suggestions.shouldDraft(entry, "raw_sql", 1000L))
-        val s1 = Suggestions.parse("""{"text":"Add view","goal":"Add a query view for items"}""", "s1", "raw_sql", 1000L)!!
+        assertEquals(setOf("raw_sql"), Suggestions.shouldDraft(entry, setOf("raw_sql"), 1000L))
+        val s1 = Suggestions.parse("""{"text":"Add view","goal":"Add a query view for items"}""", "raw_sql", 1000L, "s1")!!
         entry = Suggestions.add(entry, s1)
-        assertFalse(Suggestions.shouldDraft(entry, "raw_sql", 2000L))
-        assertTrue(Suggestions.shouldDraft(entry, "raw_sql", 1000L + Suggestions.WINDOW_MS + 1))
+        assertEquals(emptySet<String>(), Suggestions.shouldDraft(entry, setOf("raw_sql"), 2000L))
+        assertEquals(setOf("raw_sql"), Suggestions.shouldDraft(entry, setOf("raw_sql"), 1000L + Suggestions.WINDOW_MS + 1))
     }
 
     @Test
@@ -69,8 +69,7 @@ class FeedsSuggestionsPageValuesTest {
                 ),
             ),
         )
-        val entry = MiniAppEntry("p-0001", "Parcels", 1, 0, 0, 0, AppOrigin.Own, feeds = mapOf("f1" to FeedState(enabled = true)))
-        val hits = Feeds.matchNotice(entry, m, "com.sms", "Your code AB12 is ready")
+        val hits = Feeds.matchNotice(listOf(m.feeds.single() to FeedState(enabled = true)), "com.sms", "Your code AB12 is ready", m)
         assertEquals(1, hits.size)
         assertTrue(hits.single().complete)
         assertEquals("AB12", hits.single().params["code"].toString().trim('"'))
@@ -84,13 +83,13 @@ class FeedsSuggestionsPageValuesTest {
         )
         val idx = MiniAppIndex.render(apps, "open ledger please", nowMs = 2000L)
         assertTrue(idx.indexOf("Ledger") < idx.indexOf("Weather"))
-        val desk = MiniAppIndex.desk(apps)
+        val desk = MiniAppIndex.desk(apps, "", 2000L)!!
         assertFalse("b-0002" in desk)
         assertFalse("tx:12" in desk)
     }
 
     @Test
     fun sqlDbChecksAllPass() {
-        SqlDbChecks.run(jdbcOpener, tmp.newFolder("checks"))
+        assertEquals(emptyList<String>(), SqlDbChecks.run(jdbcOpener, tmp.newFolder("checks")))
     }
 }
