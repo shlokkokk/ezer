@@ -19,6 +19,7 @@ class ExportDocumentBuilder(
 ) {
     private companion object {
         const val MAX_TOOL_TEXT = 2_000
+        const val MAX_TITLE_FROM_TEXT = 80
     }
 
     private val assets = LinkedHashMap<String, ExportAsset>()
@@ -92,6 +93,8 @@ class ExportDocumentBuilder(
                 run?.steps.orEmpty().map { s ->
                     s.copy(
                         note = s.note?.let { redact(it, content) },
+                        tool = s.tool?.let { redact(it, content) },
+                        model = s.model?.takeIf { content.includeModel }?.let { redact(it, content) },
                         argsJson = clip(s.argsJson, content),
                         result = clip(s.result, content),
                     )
@@ -105,13 +108,16 @@ class ExportDocumentBuilder(
                 markdown = redact(answerMarkdown(turn), content),
                 outcome = outcomeOf(turn, content),
                 atMs = atMs,
-                model = run?.model?.takeIf { content.includeModel },
+                model = run?.model?.takeIf { content.includeModel }?.let { redact(it, content) },
                 toolSteps = steps,
                 files = files,
             )
         }
 
-        val finalTitle = redact(title.trim().ifEmpty { turns.firstOrNull()?.userText?.take(80) ?: "Ezer" }, content)
+        // A chat without a title is known by its first message, and that can hold the lines about a page, a screenshot or files.
+        val finalTitle = redact(parseMessage(title).words, content)
+            .ifEmpty { redact(parseMessage(turns.firstOrNull()?.userText.orEmpty()).words, content).takeWhole(MAX_TITLE_FROM_TEXT) }
+            .ifEmpty { "Ezer" }
         return ExportDocument(
             meta = ExportMeta(
                 conversationId = conversationId,
@@ -129,7 +135,9 @@ class ExportDocumentBuilder(
     private fun selected(id: ExportBlockId, selection: ExportSelection) = selection.allSelected || id in selection.blocks
 
     private fun outcomeOf(turn: ExportTurnRecord, content: ExportContent): AnswerOutcome = when (turn.status) {
-        "succeeded", DeskTurn.STATUS, DeskTurn.REPORT_STATUS -> AnswerOutcome.Succeeded
+        "succeeded", DeskTurn.REPORT_STATUS -> AnswerOutcome.Succeeded
+        // There the note says why it failed, see [DeskTurn.failure].
+        DeskTurn.STATUS -> turn.note?.let { AnswerOutcome.Failed(redact(it, content)) } ?: AnswerOutcome.Succeeded
         "unverified" -> AnswerOutcome.Unverified(
             turn.note?.let { redact(it, content) },
             turn.unconfirmed.map { redact(it, content) },
@@ -153,8 +161,9 @@ class ExportDocumentBuilder(
             return null
         }
         val rawName = resolved.fileName.ifEmpty { preferredName }
-        val name = ExportNames.unique(ExportNames.safeFileName(redact(rawName, content)), usedNames)
-        val asset = resolved.copy(id = key, kind = if (kind == AssetKind.File) resolved.kind else kind, fileName = name)
+        val name = ExportNames.unique(ExportNames.redacted(rawName, content.redaction), usedNames)
+        // The key holds a path or an address, so the file only gets a number.
+        val asset = resolved.copy(id = "asset-${assets.size + 1}", kind = if (kind == AssetKind.File) resolved.kind else kind, fileName = name)
         assets[key] = asset
         return asset
     }
