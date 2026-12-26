@@ -49,7 +49,11 @@ data class DeskTaskView(
 fun deskPhaseOf(state: TaskState): DeskTaskPhase = when (state) {
     is TaskState.Idle -> DeskTaskPhase.Queued
     is TaskState.Running -> DeskTaskPhase.Running
-    is TaskState.Held -> if (state.reason.queued || state.reason.waitingSeat) DeskTaskPhase.Queued else DeskTaskPhase.NeedsYou
+    is TaskState.Held -> when {
+        state.reason.queued -> DeskTaskPhase.Queued
+        state.reason.waitingSeat -> DeskTaskPhase.Running
+        else -> DeskTaskPhase.NeedsYou
+    }
     is TaskState.WaitingInput, is TaskState.WaitingConfirmation, is TaskState.WaitingTakeover -> DeskTaskPhase.NeedsYou
     is TaskState.Succeeded -> DeskTaskPhase.Done
     is TaskState.Failed -> DeskTaskPhase.Failed
@@ -213,10 +217,14 @@ class FrontDesk(
             }
             else -> null
         }
+        var stepAdded = false
         _active.update { current ->
+            stepAdded = false
             val idx = current.indexOfFirst { it.taskId == taskId }
             val existing = if (idx >= 0) current[idx] else null
-            val steps = buildSteps(taskId, existing?.steps.orEmpty(), line, state is TaskState.Running, now)
+            val previousSteps = existing?.steps.orEmpty()
+            val steps = buildSteps(previousSteps, line, state is TaskState.Running, now)
+            stepAdded = steps !== previousSteps
             val updated = DeskTaskView(
                 taskId = taskId,
                 title = title,
@@ -236,14 +244,16 @@ class FrontDesk(
                 current + updated
             }
         }
+        if (stepAdded) {
+            synchronized(stepTotals) {
+                stepTotals[taskId] = (stepTotals[taskId] ?: 0) + 1
+            }
+        }
     }
 
-    private fun buildSteps(taskId: String, existing: List<DeskStep>, line: String?, running: Boolean, now: Long): List<DeskStep> {
+    private fun buildSteps(existing: List<DeskStep>, line: String?, running: Boolean, now: Long): List<DeskStep> {
         if (!running || line.isNullOrBlank()) return existing
         if (existing.lastOrNull()?.text == line) return existing
-        synchronized(stepTotals) {
-            stepTotals[taskId] = (stepTotals[taskId] ?: 0) + 1
-        }
         val appended = existing + DeskStep(line, now)
         return if (appended.size <= MAX_STEPS) appended else appended.takeLast(MAX_STEPS)
     }
@@ -263,7 +273,8 @@ class FrontDesk(
                 try {
                     next.deliver(report)
                 } catch (ce2: CancellationException) {
-                    throw ce2
+                    if (!scope.isActive) throw ce2
+                    false
                 } catch (_: Exception) {
                     false
                 }

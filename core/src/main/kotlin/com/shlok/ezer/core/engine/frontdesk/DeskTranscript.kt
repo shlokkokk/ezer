@@ -109,13 +109,12 @@ object DeskFeed {
                         for (entry in taskPart.split(',')) {
                             val eq = entry.indexOf('=')
                             val colon = entry.indexOf(':', eq + 1)
-                            if (eq > 0 && colon > eq) {
-                                val id = entry.substring(0, eq)
-                                val steps = entry.substring(eq + 1, colon).toInt()
-                                if (steps < 0) return null
-                                val state = entry.substring(colon + 1)
-                                tasks[id] = Seen(steps, state)
-                            }
+                            if (eq <= 0 || colon <= eq) return null
+                            val id = entry.substring(0, eq)
+                            val steps = entry.substring(eq + 1, colon).toInt()
+                            if (steps < 0) return null
+                            val state = entry.substring(colon + 1)
+                            tasks[id] = Seen(steps, state)
                         }
                     }
                     if (part != null && part.length < 0) return null

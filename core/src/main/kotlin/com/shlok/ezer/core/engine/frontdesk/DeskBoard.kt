@@ -18,7 +18,7 @@ object DeskBoard {
                 !v.line.isNullOrBlank() -> " - ${v.line}"
                 else -> ""
             }
-            "- [${v.taskId}] ${v.title}: $phase$pos$detail"
+            "- task_id ${v.taskId} · ${v.title} · $phase$pos$detail"
         }
     }
 }

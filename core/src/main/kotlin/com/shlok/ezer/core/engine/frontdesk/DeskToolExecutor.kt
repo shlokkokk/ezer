@@ -214,7 +214,6 @@ class DeskToolExecutor(
         val fragment = args.scalar("words") ?: return rejectedWords()
         // cancel_task strictly checks words from the current utterance only.
         val verified = words.saidNow(fragment)?.takeIf { it.isNotBlank() } ?: return rejectedWords()
-        if (verified.isBlank()) return rejectedWords()
         val accepted = try {
             tasks.cancel(taskId)
         } catch (ce: CancellationException) {

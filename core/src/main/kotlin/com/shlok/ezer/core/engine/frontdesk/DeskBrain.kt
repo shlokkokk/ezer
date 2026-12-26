@@ -302,14 +302,7 @@ class LlmBrain(
             val who = if (role == Role.User) "User" else "Ezer"
             "- $who: $text"
         }
-        val joined = if (lines.size <= FOLDED_HEAD_TURNS + 2) {
-            lines
-        } else {
-            val head = lines.take(FOLDED_HEAD_TURNS)
-            val tail = lines.takeLast(lines.size - FOLDED_HEAD_TURNS)
-            head + tail
-        }
-        var kept = joined
+        var kept = lines
         var omitted = 0
         while (kept.size > FOLDED_HEAD_TURNS + 1 && TokenEstimate.of(FOLDED_HEADER + "\n" + kept.joinToString("\n")) > budget) {
             val dropIndex = FOLDED_HEAD_TURNS

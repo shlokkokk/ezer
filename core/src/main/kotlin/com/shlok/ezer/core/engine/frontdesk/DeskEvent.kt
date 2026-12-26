@@ -25,7 +25,7 @@ object DeskEvents {
     fun classify(taskId: String, previous: TaskState?, next: TaskState): DeskEvent? = when (next) {
         is TaskState.Idle -> null
         is TaskState.Running -> when {
-            previous == null || previous is TaskState.Idle || previous is TaskState.Held -> DeskEvent.Started(taskId)
+            previous == null || previous is TaskState.Idle || (previous is TaskState.Held && previous.reason.queued) -> DeskEvent.Started(taskId)
             previous is TaskState.Running -> {
                 val line = deskLine(next.narration)
                 val prevLine = deskLine(previous.narration)

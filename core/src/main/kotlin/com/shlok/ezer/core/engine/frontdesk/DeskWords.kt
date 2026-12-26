@@ -46,7 +46,7 @@ interface DeskWords {
          * or at least [MIN_SHARED] of fragment bigrams match sentence bigrams (multiset count
          * so repeated bigrams in the fragment cannot be satisfied by a single occurrence).
          */
-        fun matches(fragment: String, sentence: String): Boolean {
+        fun matches(sentence: String, fragment: String): Boolean {
             val frag = normalize(fragment)
             val sent = normalize(sentence)
             if (frag.isEmpty() || sent.isEmpty()) return false

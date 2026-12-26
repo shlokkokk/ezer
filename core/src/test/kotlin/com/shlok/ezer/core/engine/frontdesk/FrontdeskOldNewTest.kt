@@ -4,6 +4,8 @@ import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.GateReason
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.agent.Turn
+import com.shlok.ezer.core.safety.gate.ConfirmationRequest
+import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.frontdesk.DeskBoard as OldDeskBoard
 import com.shlok.ezer.core.frontdesk.DeskEvent as OldDeskEvent
 import com.shlok.ezer.core.frontdesk.DeskEvents as OldDeskEvents
@@ -53,26 +55,35 @@ class FrontdeskOldNewTest {
         }
 
         // 2. DeskWords.normalize & matches (500 calls)
-        var matchDiffs = 0
+        val unexpectedMatchDiffs = ArrayList<String>()
         repeat(500) {
             val frag = List(rng.nextInt(1, 4)) { tokens[rng.nextInt(tokens.size)] }.joinToString(" ")
             val sent = List(rng.nextInt(1, 7)) { tokens[rng.nextInt(tokens.size)] }.joinToString(" ")
-            assertEquals("normalize mismatch on '$frag'", OldDeskWords.normalize(frag), DeskWords.normalize(frag))
-            // Intentional divergence (Suspected #1): new uses bigram multiset counts.
-            if (OldDeskWords.matches(frag, sent) != DeskWords.matches(frag, sent)) {
-                matchDiffs++
+            val normFrag = DeskWords.normalize(frag)
+            assertEquals("normalize mismatch on '$frag'", OldDeskWords.normalize(frag), normFrag)
+            val oldMatch = OldDeskWords.matches(sent, frag)
+            val newMatch = DeskWords.matches(sent, frag)
+            if (oldMatch != newMatch) {
+                val bigrams = if (normFrag.length >= 2) (0 until normFrag.length - 1).map { normFrag.substring(it, it + 2) } else emptyList()
+                val hasRepeatedBigram = bigrams.toSet().size != bigrams.size
+                if (!hasRepeatedBigram) {
+                    unexpectedMatchDiffs += "frag='$frag' sent='$sent': old=$oldMatch new=$newMatch"
+                }
             }
             checks += 2
         }
-        assertTrue("Unexpectedly high DeskWords.matches divergence: $matchDiffs / 500", matchDiffs < 250)
+        assertTrue("Unexpected DeskWords.matches divergences without repeated bigrams: $unexpectedMatchDiffs", unexpectedMatchDiffs.isEmpty())
 
-        // 3. deskPhaseOf & ReportPolicy.saysEnding (400 calls)
+        // 3. deskPhaseOf, ReportPolicy.saysEnding, and DeskEvents.classify payload parity (400 calls)
+        val confirmReq = ConfirmationRequest(IrrevAction.send, "Alice", "Hello", null, "com.example.chat")
         val states = listOf(
             TaskState.Idle,
             TaskState.Running(1, "step", narration = "Working"),
             TaskState.Held(GateReason.queued("wait")),
+            TaskState.Held(GateReason.waitingSeat("waiting for seat", "other")),
             TaskState.Held(GateReason("prereq", "login", needsYou = true)),
             TaskState.WaitingInput("Pick one", listOf("A", "B")),
+            TaskState.WaitingConfirmation(confirmReq),
             TaskState.WaitingTakeover("pay", "Please pay"),
             TaskState.Succeeded("All done"),
             TaskState.Failed("Boom", FailKind.GaveUp),
@@ -88,8 +99,8 @@ class FrontdeskOldNewTest {
             val prev = if (rng.nextBoolean()) states[rng.nextInt(states.size)] else null
             val oldEv = OldDeskEvents.classify("t1", prev, s)
             val newEv = DeskEvents.classify("t1", prev, s)
-            if (oldEv?.javaClass?.simpleName != newEv?.javaClass?.simpleName) {
-                classifyMismatches += "${prev?.javaClass?.simpleName} -> ${s.javaClass.simpleName}: old=${oldEv?.javaClass?.simpleName}, new=${newEv?.javaClass?.simpleName}"
+            if (oldEventPayload(oldEv) != newEventPayload(newEv)) {
+                classifyMismatches += "${prev?.javaClass?.simpleName} -> ${s.javaClass.simpleName}: old=${oldEventPayload(oldEv)}, new=${newEventPayload(newEv)}"
             }
             checks += 2
         }
@@ -136,7 +147,7 @@ class FrontdeskOldNewTest {
             val oldBoard = OldDeskBoard.render(oldViews)
             val newBoard = DeskBoard.render(newViews)
             assertNotNull(oldBoard)
-            assertNotNull(newBoard)
+            assertEquals("DeskBoard.render mismatch for task t$i", oldBoard, newBoard)
             checks += 2
         }
 
@@ -172,5 +183,29 @@ class FrontdeskOldNewTest {
         }
 
         assertTrue("Expected at least 2000 checks, got $checks", checks >= 2000)
+    }
+
+    private fun oldEventPayload(ev: OldDeskEvent?): String = when (ev) {
+        null -> "null"
+        is OldDeskEvent.Started -> "Started(${ev.taskId})"
+        is OldDeskEvent.Queued -> "Queued(${ev.taskId},${ev.position})"
+        is OldDeskEvent.Progress -> "Progress(${ev.taskId},${ev.line})"
+        is OldDeskEvent.NeedsAnswer -> "NeedsAnswer(${ev.taskId},${ev.prompt},${ev.options})"
+        is OldDeskEvent.NeedsAction -> "NeedsAction(${ev.taskId},${ev.kind.name})"
+        is OldDeskEvent.Succeeded -> "Succeeded(${ev.taskId},${ev.answer})"
+        is OldDeskEvent.Failed -> "Failed(${ev.taskId},${ev.reason},${ev.progress})"
+        is OldDeskEvent.Cancelled -> "Cancelled(${ev.taskId},${ev.note})"
+    }
+
+    private fun newEventPayload(ev: DeskEvent?): String = when (ev) {
+        null -> "null"
+        is DeskEvent.Started -> "Started(${ev.taskId})"
+        is DeskEvent.Queued -> "Queued(${ev.taskId},${ev.position})"
+        is DeskEvent.Progress -> "Progress(${ev.taskId},${ev.line})"
+        is DeskEvent.NeedsAnswer -> "NeedsAnswer(${ev.taskId},${ev.prompt},${ev.options})"
+        is DeskEvent.NeedsAction -> "NeedsAction(${ev.taskId},${ev.kind.name})"
+        is DeskEvent.Succeeded -> "Succeeded(${ev.taskId},${ev.answer})"
+        is DeskEvent.Failed -> "Failed(${ev.taskId},${ev.reason},${ev.progress})"
+        is DeskEvent.Cancelled -> "Cancelled(${ev.taskId},${ev.note})"
     }
 }
