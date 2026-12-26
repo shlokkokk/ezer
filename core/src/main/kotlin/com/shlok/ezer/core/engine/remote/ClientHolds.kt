@@ -1,0 +1,81 @@
+package com.shlok.ezer.core.engine.remote
+
+import com.shlok.ezer.core.workspace.AtomicFiles
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+import java.io.File
+
+class ClientHolds(private val file: File? = null) {
+    private data class Limit(val gaveUpMs: Long, var needed: Int = 1, var waits: Int = 0)
+
+    private val json = Json { ignoreUnknownKeys = true }
+    private val gaveUpAfter = object : LinkedHashMap<String, Long>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?): Boolean =
+            size > MAX_ENTRIES
+    }
+    private val limits = HashMap<String, Limit>()
+
+    init {
+        if (file != null && file.isFile) {
+            try {
+                val loaded = json.decodeFromString<Map<String, Long>>(file.readText())
+                for ((k, v) in loaded) {
+                    if (v > 0L) gaveUpAfter[k] = v
+                }
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    @Synchronized
+    fun holdMs(key: String): Long {
+        val after = gaveUpAfter[key] ?: return START_MS
+        return minOf(START_MS, after * 3L / 4L).coerceAtLeast(1_000L)
+    }
+
+    @Synchronized
+    fun gaveUp(key: String, afterMs: Long) {
+        if (afterMs <= 0L) return
+        val prev = limits[key]
+        val needed = if (prev != null && afterMs * 4L >= prev.gaveUpMs * 3L && afterMs * 4L <= prev.gaveUpMs * 5L) {
+            minOf(prev.needed * 8, MAX_NEEDED)
+        } else {
+            1
+        }
+        limits[key] = Limit(afterMs, needed = needed, waits = 0)
+        gaveUpAfter[key] = afterMs
+        persist()
+    }
+
+    @Synchronized
+    fun waited(key: String, ms: Long) {
+        val learned = gaveUpAfter[key] ?: return
+        val target = holdMs(key)
+        if (ms * 10L < target * 9L) return
+        val lim = limits.getOrPut(key) { Limit(learned) }
+        lim.waits++
+        if (lim.waits < lim.needed) return
+        val next = learned + maxOf(learned / 2L, 1_000L)
+        if (next * 3L / 4L >= START_MS) {
+            gaveUpAfter.remove(key)
+            limits.remove(key)
+        } else {
+            gaveUpAfter[key] = next
+            limits.remove(key)
+        }
+        persist()
+    }
+
+    private fun persist() {
+        val f = file ?: return
+        f.parentFile?.mkdirs()
+        AtomicFiles.write(f, json.encodeToString(gaveUpAfter.toMap()).toByteArray(Charsets.UTF_8), durable = false)
+    }
+
+    companion object {
+        const val START_MS = 20_000L
+        private const val MAX_NEEDED = 64
+        private const val MAX_ENTRIES = 256
+    }
+}
