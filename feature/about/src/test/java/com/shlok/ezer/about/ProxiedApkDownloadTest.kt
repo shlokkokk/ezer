@@ -1,6 +1,6 @@
 package com.shlok.ezer.about
 
-import com.shlok.ezer.core.net.NetProxy
+import com.shlok.ezer.core.engine.net.NetProxy
 import com.shlok.ezer.download.ApkRejected
 import com.shlok.ezer.download.DownloadPhase
 import kotlinx.coroutines.CancellationException

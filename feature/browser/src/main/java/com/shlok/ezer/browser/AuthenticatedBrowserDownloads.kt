@@ -11,7 +11,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.provider.MediaStore.MediaColumns
 import com.shlok.ezer.cap.web.WebTab
-import com.shlok.ezer.core.net.NetProxy
+import com.shlok.ezer.core.engine.net.NetProxy
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

@@ -19,7 +19,7 @@ import com.shlok.ezer.core.cap.mcp.McpClientException
 import com.shlok.ezer.core.cap.mcp.McpConnection
 import com.shlok.ezer.core.cap.mcp.McpTrust
 import com.shlok.ezer.core.engine.net.LocalHosts
-import com.shlok.ezer.core.net.NetProxy
+import com.shlok.ezer.core.engine.net.NetProxy
 import com.shlok.ezer.core.model.oauth.LoopbackCallback
 import com.shlok.ezer.core.model.oauth.finishRefresh
 import com.shlok.ezer.core.run.ResourceScope

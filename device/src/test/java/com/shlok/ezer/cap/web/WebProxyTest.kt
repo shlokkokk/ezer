@@ -1,7 +1,7 @@
 package com.shlok.ezer.cap.web
 
-import com.shlok.ezer.core.net.NetProxy
-import com.shlok.ezer.core.net.ProxyAddress
+import com.shlok.ezer.core.engine.net.NetProxy
+import com.shlok.ezer.core.engine.net.ProxyAddress
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

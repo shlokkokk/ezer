@@ -8,7 +8,7 @@ import com.shlok.ezer.core.cap.telegram.TelegramApiException
 import com.shlok.ezer.core.cap.telegram.TelegramBotInfo
 import com.shlok.ezer.core.cap.telegram.isRevokedToken
 import com.shlok.ezer.core.run.ChannelPairing
-import com.shlok.ezer.core.net.NetProxy
+import com.shlok.ezer.core.engine.net.NetProxy
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.contracts.AttachmentRules
 import com.shlok.ezer.task.TaskService

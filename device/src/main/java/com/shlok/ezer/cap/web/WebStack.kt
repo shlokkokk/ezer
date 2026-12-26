@@ -15,7 +15,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import com.shlok.ezer.core.workspace.WorkspaceFileGate
-import com.shlok.ezer.core.net.NetProxy
+import com.shlok.ezer.core.engine.net.NetProxy
 import java.io.File
 import com.shlok.ezer.core.workspace.SandboxTree
 

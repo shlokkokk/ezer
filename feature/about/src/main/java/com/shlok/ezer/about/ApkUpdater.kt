@@ -9,7 +9,7 @@ import android.net.Network
 import android.net.Uri
 import android.os.Environment
 import androidx.core.content.FileProvider
-import com.shlok.ezer.core.net.NetProxy
+import com.shlok.ezer.core.engine.net.NetProxy
 import com.shlok.ezer.download.ApkRejected
 import com.shlok.ezer.download.DownloadPhase
 import okhttp3.OkHttpClient

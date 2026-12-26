@@ -9,7 +9,7 @@ import com.shlok.ezer.core.cap.discord.DiscordBotIdentity
 import com.shlok.ezer.core.cap.discord.DiscordGateway
 import com.shlok.ezer.core.cap.discord.DiscordMessage
 import com.shlok.ezer.core.run.ChannelPairing
-import com.shlok.ezer.core.net.NetProxy
+import com.shlok.ezer.core.engine.net.NetProxy
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.contracts.AttachmentRules
 import kotlinx.coroutines.CancellationException

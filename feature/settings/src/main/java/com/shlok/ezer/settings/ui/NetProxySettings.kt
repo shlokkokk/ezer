@@ -17,7 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.shlok.ezer.cap.web.WebProxy
-import com.shlok.ezer.core.net.ProxyAddress
+import com.shlok.ezer.core.engine.net.ProxyAddress
 import com.shlok.ezer.settings.NetProxyStore
 import com.shlok.ezer.ui.theme.EzerTheme
 import com.shlok.ezer.ui.theme.EzerType
