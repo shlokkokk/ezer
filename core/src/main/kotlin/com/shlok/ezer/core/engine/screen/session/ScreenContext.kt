@@ -14,6 +14,7 @@ import com.shlok.ezer.core.screen.uistate.SurfaceFocus
 import com.shlok.ezer.core.tool.FAILURE_MESSAGES
 import com.shlok.ezer.core.tool.HINT_NOT_SETTLED
 import com.shlok.ezer.core.tool.ToolContext
+import com.shlok.ezer.core.tool.ToolDispatcher
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.fail
 import com.shlok.ezer.core.tool.refExpired
@@ -27,6 +28,7 @@ import kotlinx.serialization.json.put
 internal val INTERFACES = CapabilityKey<Interfaces>("interfaces")
 
 internal val ToolContext.interfaces: Interfaces get() = this[INTERFACES] ?: error("interfaces not attached")
+internal val ToolDispatcher.interfaces: Interfaces get() = ctx.interfaces
 internal val ToolContext.sessions: Map<String, ScreenSession> get() = this[INTERFACES]?.sessions.orEmpty()
 internal val ToolContext.focus: SurfaceFocus get() = interfaces.focus
 internal val ToolContext.session: ScreenSession get() = interfaces.session

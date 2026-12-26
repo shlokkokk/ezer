@@ -261,7 +261,7 @@ internal class Interfaces(surfaces: List<Surface>, stableRefs: Boolean, private 
         private val APP_TARGET_VERBS = setOf(Verb.LaunchApp, Verb.OpenLink, Verb.ShareText, Verb.SetAlarm, Verb.SetTimer, Verb.ShowAlarms, Verb.AddCalendarEvent)
 
         /** Gives the tools of [ctx] their screens. */
-        fun attach(ctx: ToolContext, surfaces: List<Surface>, stableRefs: Boolean, sight: VisionService?): Interfaces =
+        fun attach(ctx: ToolContext, surfaces: List<Surface>, stableRefs: Boolean, sight: VisionService? = null): Interfaces =
             Interfaces(surfaces, stableRefs, ctx.config, ctx.shots, { ctx.evidence.recentReads.lastOrNull() }, sight).also { ctx[INTERFACES] = it }
     }
 }

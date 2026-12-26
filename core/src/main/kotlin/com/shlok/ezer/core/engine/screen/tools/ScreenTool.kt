@@ -1,6 +1,7 @@
 package com.shlok.ezer.core.engine.screen.tools
 
 import com.shlok.ezer.core.engine.screen.PressKeys
+import com.shlok.ezer.core.engine.screen.session.INTERFACES
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.screen.uistate.ScreenFamily
 import com.shlok.ezer.core.tool.AgentTool
@@ -26,7 +27,7 @@ internal abstract class ScreenTool(
 
     /** A picture is only for a model that sees it, never for a script. */
     final override val sandboxCallable: Boolean get() = family.sandboxCallable && verb !in PICTURES
-    final override fun available(ctx: ToolContext): Boolean = usable(ctx)
+    final override fun available(ctx: ToolContext): Boolean = ctx[INTERFACES]?.sessions?.containsKey(family.id) == true && usable(ctx)
     protected open fun usable(ctx: ToolContext): Boolean = true
     override fun toString() = name
 

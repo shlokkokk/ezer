@@ -41,9 +41,9 @@ suspend fun typeAndVerify(field: TextField, text: String, attempts: Int = 2, set
 private fun plain(text: String) = text.filterNot(Char::isWhitespace)
 
 /** Whether [shown] may be the label of the field followed by the text, so that one cannot tell where the text begins. */
-fun ambiguousFieldReadback(shown: String, placeholder: String?, typing: String): Boolean {
+fun ambiguousFieldReadback(shown: String, placeholder: String?, typing: String?): Boolean {
     val label = placeholder?.trim().orEmpty()
     val all = shown.trim()
-    if (label.isEmpty() || typing.isEmpty() || all.length <= label.length + typing.length || !all.startsWith(label) || !all.endsWith(typing)) return false
+    if (label.isEmpty() || typing.isNullOrEmpty() || all.length <= label.length + typing.length || !all.startsWith(label) || !all.endsWith(typing)) return false
     return all.substring(label.length, all.length - typing.length).isBlank()
 }
