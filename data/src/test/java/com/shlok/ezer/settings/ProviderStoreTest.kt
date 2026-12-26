@@ -25,7 +25,7 @@ import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.model.TtsCapabilities
 import com.shlok.ezer.core.model.Usage
-import com.shlok.ezer.core.search.GoogleGroundingSearch
+import com.shlok.ezer.core.engine.search.GoogleGroundingSearch
 import com.shlok.ezer.core.search.WebSearchResult
 import com.shlok.ezer.core.model.usage.ProactiveBudget
 import com.shlok.ezer.core.model.usage.UsageKey

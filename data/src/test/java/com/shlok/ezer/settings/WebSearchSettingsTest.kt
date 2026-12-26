@@ -1,16 +1,16 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.search.DeepSeekSearch
-import com.shlok.ezer.core.search.DirectFetch
-import com.shlok.ezer.core.search.FallbackFetch
-import com.shlok.ezer.core.search.OllamaSearch
-import com.shlok.ezer.core.search.ExaSearch
-import com.shlok.ezer.core.search.JinaSearch
-import com.shlok.ezer.core.search.SearxngSearch
+import com.shlok.ezer.core.engine.search.DeepSeekSearch
+import com.shlok.ezer.core.engine.search.DirectFetch
+import com.shlok.ezer.core.engine.search.FallbackFetch
+import com.shlok.ezer.core.engine.search.OllamaSearch
+import com.shlok.ezer.core.engine.search.ExaSearch
+import com.shlok.ezer.core.engine.search.JinaSearch
+import com.shlok.ezer.core.engine.search.SearxngSearch
+import com.shlok.ezer.core.engine.search.YouSearch
 import com.shlok.ezer.core.search.WebSearch
 import com.shlok.ezer.core.search.WebSearchProvider
 import com.shlok.ezer.core.search.WebSearchResult
-import com.shlok.ezer.core.search.YouSearch
 import com.shlok.ezer.platform.MemoryPrefs
 import java.util.Base64
 import org.junit.Assert.assertEquals

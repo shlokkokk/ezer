@@ -29,7 +29,7 @@ import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.model.ModelSession
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
-import com.shlok.ezer.core.search.GoogleGroundingSearch
+import com.shlok.ezer.core.engine.search.GoogleGroundingSearch
 import com.shlok.ezer.core.search.WebSearch
 import com.shlok.ezer.core.model.usage.ProactiveBudget
 import com.shlok.ezer.core.proactive.ProactiveCall
