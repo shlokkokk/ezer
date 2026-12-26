@@ -108,7 +108,7 @@ class Outbox(
         } catch (e: CancellationException) {
             // Leave record in Attempting so recovery marks it Uncertain instead of double-sending.
             throw e
-        } catch (_: Throwable) {
+        } catch (_: Exception) {
             DeliveryState.Uncertain
         }
 

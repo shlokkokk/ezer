@@ -25,7 +25,7 @@ data class TriageConsent(
     val providerId: String,
     val model: String,
 ) {
-    fun covers(target: TriageTarget?): Boolean = target != null
+    fun covers(target: TriageTarget?): Boolean = isFor(target)
 
     fun isFor(target: TriageTarget?): Boolean =
         target != null && target.providerId == providerId && target.model == model

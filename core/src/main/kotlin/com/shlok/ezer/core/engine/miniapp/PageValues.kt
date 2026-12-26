@@ -237,8 +237,10 @@ object PageValues {
         is JsonObject -> JsonObject(el.mapValues { (_, v) -> renderJson(v) })
     }
 
+    private val UNTRUSTED_CLOSE = Regex("</\\s*untrusted\\s*>", RegexOption.IGNORE_CASE)
+
     private fun wrapUntrusted(text: String): String {
-        val escaped = text.replace("</untrusted>", "<\\/untrusted>")
+        val escaped = UNTRUSTED_CLOSE.replace(text, "<\\/untrusted>")
         return "<untrusted source=\"$SOURCE\">\n$escaped\n</untrusted>"
     }
 

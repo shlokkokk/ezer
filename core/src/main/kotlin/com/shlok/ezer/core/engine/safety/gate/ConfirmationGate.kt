@@ -180,15 +180,19 @@ class ConfirmationGate(private val trust: TaskTrust? = null) {
         // Amount + currency check (S10).
         val needsAmount = grant.action == IrrevAction.order || grant.action == IrrevAction.other ||
             ((grant.action == IrrevAction.submit || grant.action == IrrevAction.delete) && IrreversibleDetector.hasPayableAmount(screen))
-        if (needsAmount && !grant.amount.isNullOrBlank()) {
-            val expected = parseAmount(grant.amount) ?: return Permit.Mismatch("amount_unreadable")
-            val screenAmount = findScreenAmount(screen) ?: return Permit.Mismatch("amount_missing")
-            if (expected.value.compareTo(screenAmount.value) != 0) {
-                return Permit.Mismatch("amount_mismatch")
-            }
-            // S10: when both sides name a currency, they must match.
-            if (expected.currency != null && screenAmount.currency != null && expected.currency != screenAmount.currency) {
-                return Permit.Mismatch("currency_mismatch")
+        if (needsAmount) {
+            if (grant.amount.isNullOrBlank()) {
+                if (IrreversibleDetector.hasPayableAmount(screen)) return Permit.Mismatch("amount_missing")
+            } else {
+                val expected = parseAmount(grant.amount) ?: return Permit.Mismatch("amount_unreadable")
+                val screenAmount = findScreenAmount(screen) ?: return Permit.Mismatch("amount_missing")
+                if (expected.value.compareTo(screenAmount.value) != 0) {
+                    return Permit.Mismatch("amount_mismatch")
+                }
+                // S10: when both sides name a currency, they must match.
+                if (expected.currency != null && screenAmount.currency != null && expected.currency != screenAmount.currency) {
+                    return Permit.Mismatch("currency_mismatch")
+                }
             }
         }
         return Permit.Allowed

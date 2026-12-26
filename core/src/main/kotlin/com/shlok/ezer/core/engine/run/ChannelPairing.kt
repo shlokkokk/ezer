@@ -1,6 +1,8 @@
 package com.shlok.ezer.core.engine.run
 
+import java.security.MessageDigest
 import java.security.SecureRandom
+import java.util.Locale
 import kotlin.random.Random
 
 object ChannelPairing {
@@ -46,9 +48,9 @@ object ChannelPairing {
     }
 
     fun matches(input: String, expectedCode: String): Boolean {
-        val parsed = parse(input) ?: return false
-        val expected = cleanCode(expectedCode) ?: return false
-        return parsed.equals(expected, ignoreCase = true)
+        val parsed = parse(input)?.lowercase(Locale.ROOT)?.toByteArray(Charsets.UTF_8) ?: return false
+        val expected = cleanCode(expectedCode)?.lowercase(Locale.ROOT)?.toByteArray(Charsets.UTF_8) ?: return false
+        return MessageDigest.isEqual(parsed, expected)
     }
 
     fun startPayload(text: String): String? {

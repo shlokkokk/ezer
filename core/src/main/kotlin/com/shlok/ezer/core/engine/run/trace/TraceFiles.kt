@@ -77,16 +77,19 @@ class TraceArchive internal constructor(
     }
 
     internal fun writeBody(id: String, parts: List<BodyPart>): Int {
+        require(BLOCK_ID.matches(id) || REQUEST_ID.matches(id)) { "Invalid request id: $id" }
         val json = Json.encodeToString(parts).toByteArray(Charsets.UTF_8)
         disk.write(dir, File(bodyDir, "$id.json"), json, label = "requests/$id.json")
         return json.size
     }
 
     internal fun writeReply(id: String, bytes: ByteArray) {
+        require(BLOCK_ID.matches(id) || REQUEST_ID.matches(id)) { "Invalid request id: $id" }
         disk.write(dir, File(bodyDir, "$id.reply.json"), bytes, label = "requests/$id.reply.json")
     }
 
     fun bodyPage(id: String, offset: Int = 0, limit: Int = 32_768): Page = disk.read(dir) {
+        if (!BLOCK_ID.matches(id) && !REQUEST_ID.matches(id)) return@read Page("", hasMore = false)
         val manifest = File(bodyDir, "$id.json")
         if (!manifest.isFile) return@read Page("", hasMore = false)
         val parts = runCatching { Json.decodeFromString<List<BodyPart>>(manifest.readText(Charsets.UTF_8)) }.getOrDefault(emptyList())
@@ -149,5 +152,6 @@ class TraceArchive internal constructor(
 
     companion object {
         internal val BLOCK_ID: Regex = Regex("""^[0-9a-f]{64}$""")
+        internal val REQUEST_ID: Regex = Regex("""^[A-Za-z0-9_-]{1,128}$""")
     }
 }

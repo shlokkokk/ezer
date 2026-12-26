@@ -30,7 +30,9 @@ class SkillFetch(private val http: OkHttpClient) {
         val trimmed = source.trim()
         val gh = github(trimmed)
         if (gh != null) {
+            require(SAFE_GH_SEGMENT.matches(gh.owner) && SAFE_GH_SEGMENT.matches(gh.repo)) { "invalid repository" }
             val ref = gh.ref ?: defaultBranch(gh.owner, gh.repo)
+            require(SAFE_GH_REF.matches(ref) && !ref.contains("..")) { "invalid ref" }
             val commit = commitSha(gh.owner, gh.repo, ref)
             val zipUrl = "https://codeload.github.com/${gh.owner}/${gh.repo}/zip/$ref"
             val bytes = download(zipUrl)
@@ -49,7 +51,7 @@ class SkillFetch(private val http: OkHttpClient) {
                 ),
             )
         }
-        if (trimmed.startsWith("https://") || trimmed.startsWith("http://")) {
+        if (trimmed.startsWith("https://")) {
             val bytes = download(trimmed)
             return fromBytes(
                 name = trimmed.substringAfterLast('/').substringBefore('?').ifEmpty { ImportCandidate.SKILL_FILE },
@@ -141,6 +143,10 @@ class SkillFetch(private val http: OkHttpClient) {
     }
 
     private fun download(url: String): ByteArray {
+        val parsed = java.net.URI.create(url)
+        val host = parsed.host?.lowercase() ?: throw IllegalArgumentException("missing host")
+        if (parsed.scheme != "https") throw IllegalArgumentException("https required")
+        if (isDisallowedHost(host)) throw IllegalArgumentException("disallowed host")
         val req = Request.Builder()
             .url(url)
             .header("User-Agent", "Ezer")
@@ -163,8 +169,22 @@ class SkillFetch(private val http: OkHttpClient) {
 
         private val json = Json { ignoreUnknownKeys = true }
         private val SHA = Regex("[0-9a-f]{40}")
+        private val SAFE_GH_SEGMENT = Regex("^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$")
+        private val SAFE_GH_REF = Regex("^[A-Za-z0-9][A-Za-z0-9_./-]{0,199}$")
         private val OWNER_REPO = Regex("([A-Za-z0-9][A-Za-z0-9-]{0,38})/([A-Za-z0-9_.-]{1,100}?)(?:\\.git)?(?:@(\\S+))?")
         private val SKIP = setOf("node_modules", ".git", "__pycache__", ".venv", "venv")
+
+        private fun isDisallowedHost(host: String): Boolean {
+            if (host == "localhost" || host.endsWith(".localhost") || host.endsWith(".local")) return true
+            val addrs = try {
+                java.net.InetAddress.getAllByName(host)
+            } catch (_: Exception) {
+                return false
+            }
+            return addrs.any { addr ->
+                addr.isLoopbackAddress || addr.isLinkLocalAddress || addr.isSiteLocalAddress || addr.isAnyLocalAddress
+            }
+        }
 
         fun github(source: String): GitHubRef? {
             val s = source.trim()

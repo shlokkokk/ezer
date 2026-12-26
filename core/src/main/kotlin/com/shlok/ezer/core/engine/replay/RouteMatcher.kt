@@ -183,13 +183,15 @@ class RouteMatcher(
                 if (first < 0) return null
                 if (goal.indexOf(slot, first + 1) >= 0) return null
             }
-            var filled = PageValues.plain(route.template)
-            slots.forEachIndexed { i, value ->
-                filled = filled.replace("{${i + 1}}", value)
+            val filled = SLOT_PLACEHOLDER.replace(PageValues.plain(route.template)) { match ->
+                val idx = match.groupValues[1].toIntOrNull()?.minus(1) ?: return@replace match.value
+                slots.getOrNull(idx) ?: match.value
             }
             if (filled.filterNot(Char::isWhitespace) != goal.filterNot(Char::isWhitespace)) return null
             return RouteChoice(route, slots)
         }
+
+        private val SLOT_PLACEHOLDER = Regex("""\{(\d+)\}""")
 
         internal fun bigrams(s: String): Set<String> =
             s.lowercase()

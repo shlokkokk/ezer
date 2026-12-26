@@ -154,10 +154,14 @@ class MiniAppStore(
         note: String,
         conversationId: String? = null,
     ): MiniAppEntry {
-        val id = newId(manifest.name)
         val entry = synchronized(lock) {
             root.mkdirs()
             val apps = loadIndex().toMutableList()
+            val existingIds = apps.map { it.id }.toSet()
+            var id = newId(manifest.name)
+            while (id in existingIds || appDir(id).exists()) {
+                id = newId(manifest.name)
+            }
             val uniqueName = uniqueName(manifest.name, apps, excludeId = null)
             val savedManifest = if (uniqueName == manifest.name) manifest else manifest.copy(name = uniqueName)
             val now = clock()

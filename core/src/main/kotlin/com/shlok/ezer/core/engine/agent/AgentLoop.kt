@@ -555,13 +555,21 @@ class AgentLoop(
                 unreadChange = true
                 if (ok) changeWentThrough = true
             }
-            if (verb == Verb.Observe || verb == Verb.ListElements || verb == Verb.ReadPage) {
-                unreadChange = false
-            }
             val resultText = if (flags.tablesAtBirth && ok) {
                 ScreenElementTable.text(exec.content.toString())
             } else {
                 exec.content.toString()
+            }
+            if (ok && verb != null && verb !in DISCUSSION_LOOKUP_VERBS && verb != Verb.Observe && verb != Verb.ListElements && verb != Verb.ReadPage) {
+                outward = true
+            }
+            if (verb == Verb.Observe || verb == Verb.ListElements || verb == Verb.ReadPage) {
+                unreadChange = false
+                guards.frame(id = "$step:${first.name}", hash = resultText.hashCode().toLong())
+            } else {
+                guards.noteAction()
+                val effectKind = if (exec.changed == false) "no_effect" else "changed"
+                guards.effect(effectKind)
             }
             history += Message(Role.Tool, listOf(Part.ToolResult(first.id, resultText, isError = !ok)), Author.Ezer)
             events.event(

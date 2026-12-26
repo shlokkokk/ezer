@@ -5,6 +5,7 @@ import com.shlok.ezer.core.engine.screen.TreeQuality
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.screen.uistate.AppAccessDenied
 import com.shlok.ezer.core.screen.uistate.ScreenFamily
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.screen.uistate.ScreenSnapshot
@@ -131,7 +132,7 @@ class Locator(private val screen: ScreenPort, private val vision: VisionService,
         else -> ScreenUnavailable("screenshot_unavailable", words.noPicture)
     }
 
-    private suspend fun peek(): ScreenSnapshot? = try { screen.peek() } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
+    private suspend fun peek(): ScreenSnapshot? = try { screen.peek() } catch (e: CancellationException) { throw e } catch (e: AppAccessDenied) { throw e } catch (_: Exception) { null }
 
     /** The one element with this label. Of several that lie in each other, the outermost. */
     private fun labelled(all: List<UiElement>, text: String): UiElement? {

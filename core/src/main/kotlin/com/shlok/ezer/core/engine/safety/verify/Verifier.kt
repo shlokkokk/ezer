@@ -195,8 +195,8 @@ class Verifier(
             Asked.Done(final)
         } catch (ce: CancellationException) {
             throw ce
-        } catch (t: Throwable) {
-            Asked.Failed(t.message ?: t::class.simpleName.orEmpty())
+        } catch (e: Exception) {
+            Asked.Failed(e.message ?: e::class.simpleName.orEmpty())
         }
     }
 

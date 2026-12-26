@@ -55,10 +55,11 @@ class RemoteEndpoints(
         val scopedRecords = records?.scope(owner)
         val service = RemoteTaskService(scopedTasks, records = scopedRecords, sharedExportCache = exportCache).withExportOwner(owner)
 
-        // Bug 4: keep old behavior (null out device and calls only; callers documented in report).
         val effDevice = if (deviceAccess) device else null
         val effCalls = if (deviceAccess) calls else null
-        val phone = PhoneTools(effDevice, effCalls, miniapps?.invoke(), miniappInstall)
+        val effMiniapps = if (deviceAccess) miniapps?.invoke() else null
+        val effInstall = if (deviceAccess) miniappInstall else null
+        val phone = PhoneTools(effDevice, effCalls, effMiniapps, effInstall)
 
         val now = clock()
         var reportedName: String? = null

@@ -107,7 +107,7 @@ class ModelCaller(
                 }
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Throwable) {
+            } catch (_: Exception) {
                 // Fall back to main model on light failure
             }
         }

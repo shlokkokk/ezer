@@ -1,5 +1,6 @@
 package com.shlok.ezer.core.engine.remote
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -235,6 +236,8 @@ class RelayClient(
             val job = workers.launch(start = CoroutineStart.LAZY) {
                 val resp = try {
                     runInterruptible { handle(req) }
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (_: Exception) {
                     HttpResponse.json(500, """{"error":"request_failed"}""")
                 } finally {

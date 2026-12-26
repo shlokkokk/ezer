@@ -31,8 +31,11 @@ class UserExchange(
     private var provenance: RunProvenance = RunProvenance()
     private var interaction: Interaction? = null
 
+    @Volatile
     private var pendingInput: CompletableDeferred<String?>? = null
+    @Volatile
     private var pendingConfirm: CompletableDeferred<ConfirmChoice>? = null
+    @Volatile
     private var pendingTakeover: CompletableDeferred<HandBack>? = null
 
     fun begin(threadId: String, provenance: RunProvenance, interaction: Interaction?) {
