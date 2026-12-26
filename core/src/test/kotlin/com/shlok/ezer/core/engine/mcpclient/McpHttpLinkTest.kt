@@ -231,7 +231,7 @@ internal class McpHttpLinkTest {
             server.before = { if (it.asks == step) WebServer.silent() else null }
             var result: Any? = null
             val job = launch(Dispatchers.IO) { result = HttpMcpEndpoint.connect("shop", server.url, http, timeoutSec = 60) }
-            eventually(step) { server.got.any { it.asks == step } }
+            eventually("$step (result=$result, got=${server.got.map { it.asks }})") { server.got.any { it.asks == step } }
             job.cancelAndJoin()
             assertNull(step, result)
             if (step == "tools/list") eventually("goodbye") { server.got.any { it.method == "DELETE" } }

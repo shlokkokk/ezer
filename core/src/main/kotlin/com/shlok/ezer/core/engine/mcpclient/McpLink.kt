@@ -157,7 +157,10 @@ sealed class McpLink(final override val serverId: String, private val timeoutSec
         e is McpAnswerLostException -> e
         !trip.giveUp() -> McpAnswerLostException("MCP server request failed: ${words(e)}, $method got no answer", e)
         !alive -> gone(method)
-        else -> McpClientException("MCP server request failed: ${words(e)}, $method was not sent", e)
+        else -> {
+            System.err.println("[MCP-EXC] $method ${e.javaClass.name}: ${e.message} cause=${e.cause} stack=${e.stackTrace.take(5).joinToString(" | ")}")
+            McpClientException("MCP server request failed: ${words(e)}, $method was not sent", e)
+        }
     }
 
     /** Tells the server that nobody waits for [id] any more. The protocol forbids it for the first message. */
