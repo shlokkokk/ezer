@@ -40,7 +40,7 @@ internal class SandboxCapability(
     override fun tools(): List<AgentTool> = SandboxTools.all
 
     /** A task that names a file of the workspace needs the tools from its first step. */
-    override fun preload(task: String): Boolean = "/workspace/" in task
+    override fun preload(task: String): Boolean = session.supported && "/workspace/" in task
 
     override fun sections(env: PromptEnv): List<String> {
         if (!env.isOpen(id) || SandboxTools.all.none { it.name in env.offered }) return emptyList()
