@@ -1,6 +1,7 @@
 package com.shlok.ezer.core.general
 
 import com.shlok.ezer.core.person.Person
+import com.shlok.ezer.core.person.PersonGuard
 import com.shlok.ezer.core.prompt.Feedback
 import com.shlok.ezer.core.tool.ToolContext
 import kotlinx.serialization.json.JsonArray
@@ -22,14 +23,14 @@ internal data class PlanPeople(val people: List<Person>, val open: List<String>,
 
     companion object {
         /** Null when the call says nothing about people. */
-        suspend fun settle(said: List<String>?, ctx: ToolContext): PlanPeople? {
-            val guard = ctx.persons ?: return null
-            if (said == null) return null
+        suspend fun settle(said: List<String>?, ctx: ToolContext): PlanPeople? = settle(said, ctx.persons, ctx.ask?.asksFirst == true)
+
+        suspend fun settle(said: List<String>?, guard: PersonGuard?, asksFirst: Boolean): PlanPeople? {
+            if (said == null || guard == null) return null
             val names = said.map(String::trim).filter(String::isNotEmpty).distinctBy(String::lowercase)
             val found = names.associateWith { guard.settle(it) }
             val people = found.values.filterNotNull().distinct()
-            val ask = ctx.ask
-            val allowed = people.isNotEmpty() && ask?.asksFirst == true && guard.mayAlwaysSend(people)
+            val allowed = people.isNotEmpty() && asksFirst && guard.mayAlwaysSend(people)
             return PlanPeople(people, found.filterValues { it == null }.keys.toList(), allowed)
         }
     }
