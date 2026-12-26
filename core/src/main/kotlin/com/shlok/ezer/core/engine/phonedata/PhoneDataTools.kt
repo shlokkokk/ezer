@@ -62,7 +62,7 @@ internal sealed class PhoneDataTool(
 internal object PhoneDataRead : PhoneDataTool(
     "phone_data_read", Verb.PhoneDataRead, Risk.Read, "Read phone data",
     linkedMapOf(
-        "kind" to str("What to read.", READS), "query" to str("Text to match (sender, number, name, title, body, file name...)."),
+        "kind" to str("What to read.", PhoneDataKinds.read), "query" to str("Text to match (sender, number, name, title, body, file name...)."),
         "id" to str("Item id from an earlier result (message, thread, contact, event, file...)."),
         "from" to str("Start of the time range: ISO date/time (2026-11-01 or 2026-11-01T08:00) or epoch milliseconds."),
         "to" to str("End of the time range, same forms as from. A date without a time includes that whole day."), "limit" to int("Maximum items, 1-500 (default 50).", 1, 500),
@@ -73,15 +73,15 @@ internal object PhoneDataRead : PhoneDataTool(
     listOf("kind"),
 ) {
     override val entry get() = Entry.Opens
-    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution = a.kind(READS).let { kind -> ask(ctx) { it.read(kind, a.o) } }
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution = a.kind(PhoneDataKinds.read).let { kind -> ask(ctx) { it.read(kind, a.o) } }
 }
 
 internal object PhoneDataWrite : PhoneDataTool(
     "phone_data_write", Verb.PhoneDataWrite, Risk.Write, "Change phone data",
     linkedMapOf(
-        "kind" to str("What to change.", WRITES), "id" to str("Item id to change or delete (message, thread, call, contact, event)."),
+        "kind" to str("What to change.", PhoneDataKinds.write), "id" to str("Item id to change or delete (message, thread, call, contact, event)."),
         "op" to str("For app: force_stop, disable, enable, uninstall, clear_data, grant, revoke. For toggle/screen: on, off, lock, brightness, or the value to set."),
-        "type" to str("system_setting only: setting namespace (default system).", NAMESPACES),
+        "type" to str("system_setting only: setting namespace (default system).", PhoneDataKinds.namespaces),
         "target" to str("Package name (app), toggle name (wifi, bluetooth, mobile_data, airplane, location, nfc, dnd, auto_rotate), setting key, or permission for grant/revoke."),
         "value" to str("New value: setting value, clipboard text, brightness 0-255, sms body..."),
         "fields" to buildJsonObject {
@@ -98,14 +98,14 @@ internal object PhoneDataWrite : PhoneDataTool(
     override fun approvalRisk(args: JsonObject): ApprovalRisk {
         val app = said(args)
         return when {
-            args.word("kind") in DELETES -> ApprovalRisk(ActionRisk.Irreversible)
+            args.word("kind") in PhoneDataKinds.irreversible -> ApprovalRisk(ActionRisk.Irreversible)
             resets(args) -> ApprovalRisk(ActionRisk.Irreversible, ask = ConfirmationRequest(IrrevAction.delete, app, "$label:$app", null, SOURCE))
             else -> ApprovalRisk(ActionRisk.Change)
         }
     }
 
     override fun askFirst(args: JsonObject): ConfirmationRequest? {
-        val action = when (args.word("kind")) { in DELETES -> IrrevAction.delete; "app", "system_setting" -> IrrevAction.other; else -> return null }
+        val action = when (args.word("kind")) { in PhoneDataKinds.irreversible -> IrrevAction.delete; "app", "system_setting" -> IrrevAction.other; else -> return null }
         return ConfirmationRequest(action, "", AskWords.lines(label, args), null, SOURCE)
     }
 
@@ -113,7 +113,7 @@ internal object PhoneDataWrite : PhoneDataTool(
     private fun resets(args: JsonObject) = args.word("kind") == "app" && args.word("op") in setOf("uninstall", "clear_data")
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
-        val kind = a.kind(WRITES)
+        val kind = a.kind(PhoneDataKinds.write)
         // Left alone these would be dropped without a word, and the wrong thing written.
         a.o["fields"]?.let { if (it !is JsonObject && it !is JsonNull) throw ArgError("fields", "must be an object") }
         return ask(ctx) { it.write(kind, a.o) }
@@ -150,13 +150,16 @@ internal object SmsSend : PhoneDataTool(
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String = o.word("to")
 }
 
-private val READS = listOf(
-    "sms", "sms_code", "sms_thread", "call_log", "contacts", "contact", "calendar", "health", "media", "clipboard", "device_status", "location", "app_usage", "app_storage", "apps",
-    "system_setting", "notifications", "system_audio",
-)
-private val WRITES = listOf(
-    "sms_insert", "sms_mark_read", "sms_delete", "call_log_delete", "contact_save", "contact_delete", "calendar_save", "calendar_delete", "health_write", "clipboard", "system_setting",
-    "toggle", "app", "screen",
-)
-private val DELETES = setOf("sms_delete", "call_log_delete", "contact_delete", "calendar_delete")
-private val NAMESPACES = listOf("system", "secure", "global")
+/** What the phone data tools can be asked for. */
+internal object PhoneDataKinds {
+    val read = listOf(
+        "sms", "sms_code", "sms_thread", "call_log", "contacts", "contact", "calendar", "health", "media", "clipboard", "device_status", "location", "app_usage", "app_storage", "apps",
+        "system_setting", "notifications", "system_audio",
+    )
+    val write = listOf(
+        "sms_insert", "sms_mark_read", "sms_delete", "call_log_delete", "contact_save", "contact_delete", "calendar_save", "calendar_delete", "health_write", "clipboard", "system_setting",
+        "toggle", "app", "screen",
+    )
+    val irreversible = setOf("sms_delete", "call_log_delete", "contact_delete", "calendar_delete")
+    val namespaces = listOf("system", "secure", "global")
+}
