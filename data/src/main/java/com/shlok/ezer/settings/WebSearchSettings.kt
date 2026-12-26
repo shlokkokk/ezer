@@ -14,6 +14,7 @@ import com.shlok.ezer.core.engine.search.YouSearch
 import com.shlok.ezer.core.search.WebFetch
 import com.shlok.ezer.core.search.WebSearch
 import com.shlok.ezer.core.search.WebSearchProvider
+import okhttp3.OkHttpClient
 import java.util.Base64
 
 data class WebSearchEntry(val endpoint: String = "", val apiKey: String = "")
@@ -42,6 +43,7 @@ class WebSearchSettings(
     private val cipher: KeyCipher = KeystoreKeyCipher("ezer-web-search-key"),
     private val groundingStatus: () -> GroundingStatus = { GroundingStatus() },
     private val googleSearch: () -> WebSearch? = { null },
+    private val http: OkHttpClient = ProviderStore.modelHttp,
 ) {
     fun get(): WebSearchConfig {
         val grounding = groundingStatus()
@@ -93,21 +95,21 @@ class WebSearchSettings(
         val entry = config.current
         return when (config.provider) {
             WebSearchProvider.Google -> if (config.grounding.available) googleSearch() else null
-            WebSearchProvider.You -> YouSearch(entry.apiKey)
-            WebSearchProvider.Jina -> JinaSearch(entry.apiKey)
-            WebSearchProvider.Exa -> ExaSearch(entry.apiKey)
-            WebSearchProvider.DeepSeek -> DeepSeekSearch(entry.apiKey)
-            WebSearchProvider.SearXNG -> SearxngSearch(checkNotNull(WebSearch.parseEndpoint(entry.endpoint)))
-            WebSearchProvider.Ollama -> OllamaSearch(entry.apiKey)
+            WebSearchProvider.You -> YouSearch(entry.apiKey, http)
+            WebSearchProvider.Jina -> JinaSearch(entry.apiKey, http)
+            WebSearchProvider.Exa -> ExaSearch(entry.apiKey, http)
+            WebSearchProvider.DeepSeek -> DeepSeekSearch(entry.apiKey, http)
+            WebSearchProvider.SearXNG -> SearxngSearch(checkNotNull(WebSearch.parseEndpoint(entry.endpoint)), http)
+            WebSearchProvider.Ollama -> OllamaSearch(entry.apiKey, http)
         }
     }
 
     
     fun fetch(): WebFetch {
         val config = get()
-        val direct = DirectFetch()
+        val direct = DirectFetch(http)
         if (!config.enabled || config.problem != null || config.provider != WebSearchProvider.Ollama) return direct
-        return FallbackFetch(OllamaFetch(config.current.apiKey), direct)
+        return FallbackFetch(OllamaFetch(config.current.apiKey, http), direct)
     }
 
     
