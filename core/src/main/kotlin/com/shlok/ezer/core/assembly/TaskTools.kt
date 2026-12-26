@@ -239,22 +239,22 @@ fun toolDispatcher(
     ) + listOfNotNull(video?.let { port ->
         object : CapabilityProvider {
             override val id = com.shlok.ezer.core.cap.video.VIDEO
-            override fun open(spec: RunSpec) = com.shlok.ezer.core.cap.video.VideoCapability(port, videoGeneration, videoMaxPerTask, videoDurationSec, videoAspect, videoResolution)
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.media.VideoCapability(port, videoGeneration, videoMaxPerTask, videoDurationSec, videoAspect, videoResolution)
         }
     }) + listOfNotNull(if (transcribe != null || transcribeProvider != null) {
         object : CapabilityProvider {
             override val id = com.shlok.ezer.core.cap.transcribe.TRANSCRIBE
-            override fun open(spec: RunSpec) = com.shlok.ezer.core.cap.transcribe.TranscribeCapability(transcribe, transcribeProvider)
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.media.TranscribeCapability(transcribe, transcribeProvider)
         }
     } else null) + listOfNotNull(audio?.let { port ->
         object : CapabilityProvider {
             override val id = com.shlok.ezer.core.cap.audio.AUDIO
-            override fun open(spec: RunSpec) = com.shlok.ezer.core.cap.audio.AudioCapability(port, audioSaveEnabled, audioAskBeforeSave, audioSpeakTool)
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.media.AudioCapability(port, audioSaveEnabled, audioAskBeforeSave, audioSpeakTool)
         }
     }) + listOfNotNull(image?.let { port ->
         object : CapabilityProvider {
             override val id = com.shlok.ezer.core.cap.image.IMAGE
-            override fun open(spec: RunSpec) = com.shlok.ezer.core.cap.image.ImageCapability(
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.media.ImageCapability(
                 port, imageSaveEnabled, imageAskBeforeSave, imageMaxPerTask,
             )
         }
@@ -282,7 +282,7 @@ fun toolDispatcher(
     }, phoneFiles?.let { port ->
         object : CapabilityProvider {
             override val id = DEVICE_FILES
-            override fun open(spec: RunSpec) = DeviceFilesCapability(port, workspace)
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.media.DeviceFilesCapability(port, workspace)
         }
     }, miniapps?.let { port ->
         object : CapabilityProvider {
@@ -332,7 +332,7 @@ fun legacyNames(): LegacyNames =
 fun recordedTools(): ToolIndex = legacyNames().let { legacy -> ToolIndex(allTools()) { legacy.resolve(it) } }
 
 internal fun allTools(): List<AgentTool> =
-    GeneralGroup.tools + PhoneCapability.tools() + WebGroup.tools + SandboxGroup.tools + com.shlok.ezer.core.cap.audio.AudioGroup.tools + com.shlok.ezer.core.cap.transcribe.TranscribeGroup.tools + com.shlok.ezer.core.cap.image.ImageGroup.tools + com.shlok.ezer.core.cap.video.VideoGroup.tools + com.shlok.ezer.core.miniapp.MiniAppGroup.tools + RootGroup.tools + com.shlok.ezer.core.calls.callAgentTools + com.shlok.ezer.core.cap.phonedata.PhoneDataGroup.tools + com.shlok.ezer.core.cap.appactions.AppActionsGroup.tools + CopyMediaToWorkspace + DeviceFilesGroup.tools + com.shlok.ezer.core.cap.channel.channelOwnerAgentTools
+    GeneralGroup.tools + PhoneCapability.tools() + WebGroup.tools + SandboxGroup.tools + com.shlok.ezer.core.engine.media.AudioGroup.tools + com.shlok.ezer.core.engine.media.TranscribeGroup.tools + com.shlok.ezer.core.engine.media.ImageGroup.tools + com.shlok.ezer.core.engine.media.VideoGroup.tools + com.shlok.ezer.core.miniapp.MiniAppGroup.tools + RootGroup.tools + com.shlok.ezer.core.calls.callAgentTools + com.shlok.ezer.core.cap.phonedata.PhoneDataGroup.tools + com.shlok.ezer.core.cap.appactions.AppActionsGroup.tools + CopyMediaToWorkspace + com.shlok.ezer.core.engine.media.DeviceFilesGroup.tools + com.shlok.ezer.core.cap.channel.channelOwnerAgentTools
 
 fun knownTools(): ToolIndex = ToolIndex(allTools())
 
