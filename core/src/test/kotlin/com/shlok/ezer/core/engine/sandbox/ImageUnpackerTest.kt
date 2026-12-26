@@ -148,7 +148,7 @@ class ImageUnpackerTest {
                 when (random.nextInt(8)) {
                     0, 1, 2 -> t.file(name(), "t".repeat(random.nextInt(0, 900)), random.nextInt(0, 512))
                     3 -> t.folder(name() + "/", random.nextInt(0, 512))
-                    4 -> t.link(name(), listOf("a", "../b", "/etc", "..").random(random))
+                    4 -> t.link(name(), listOf("a", "../b", "/nowhere/at/all", "..").random(random))
                     5 -> t.hard(name(), name())
                     6 -> t.entry(name(), "3467".random(random))
                     else -> t.pax("path" to name()).file("z")

@@ -35,13 +35,9 @@ internal class TextWriter(private val sandbox: SandboxPort, private val workspac
         val (bytes, mode) = current(place, needed = true)!!
         check(place, bytes, expectedSha256)
         val text = decode(bytes) ?: return notText(place.path, bytes.size.toLong(), bytes.copyOf(minOf(bytes.size, TextReader.SNIFF)))
-        val found = places(text, old)
-        if (found.size != count) return mismatch(place.path, found.size, count)
-        val changed = buildString(text.length + (new.length - old.length).coerceAtLeast(0) * count) {
-            var at = 0
-            for (start in found) { append(text, at, start).append(new); at = start + old.length }
-            append(text, at, text.length)
-        }.toByteArray()
+        val swap = TextSwap(place.path, text, old, count)
+        if (!swap.fits) return swap.mismatch()
+        val changed = swap.swapped(new).toByteArray()
         makeRoom((changed.size - bytes.size).coerceAtLeast(0).toLong())
         gate.replace(place.root, place.rel, changed, mode)
         return ok {
@@ -100,15 +96,6 @@ internal class TextWriter(private val sandbox: SandboxPort, private val workspac
         }
     }
 
-    private fun mismatch(path: String, found: Int, count: Int): ToolExecution {
-        val why = if (found == 0) "old was not found in $path (it must match exactly, including whitespace and line breaks)."
-        else "old matches $found times in $path, but count is $count. Include more surrounding text to pick one place, or set count to $found to replace them all."
-        return ToolExecution(JsonObject(fail("match_count_mismatch", "$why Nothing was written.").content + ("matches" to JsonPrimitive(found))))
-    }
-
-    /** From left to right, and none inside another. */
-    private fun places(text: String, wanted: String): List<Int> = generateSequence(text.indexOf(wanted)) { text.indexOf(wanted, it + wanted.length) }.takeWhile { it >= 0 }.toList()
-
     private fun modeOf(file: File): Int = try {
         Files.getPosixFilePermissions(file.toPath(), NOFOLLOW_LINKS).sumOf { 256 shr it.ordinal }
     } catch (_: IOException) {
@@ -118,5 +105,27 @@ internal class TextWriter(private val sandbox: SandboxPort, private val workspac
     companion object {
         const val PRIVATE = 384 // 0600
         const val KEEP_FREE = 50L shl 20
+    }
+}
+
+/** All places of [old] in [text], from left to right and none inside another. There have to be [count] of them. */
+internal class TextSwap(private val path: String, private val text: String, private val old: String, private val count: Int) {
+    private val places = generateSequence(text.indexOf(old)) { text.indexOf(old, it + old.length) }.takeWhile { it >= 0 }.toList()
+
+    val fits = places.size == count
+
+    fun swapped(new: String): String = buildString(text.length + (new.length - old.length).coerceAtLeast(0) * count) {
+        var at = 0
+        for (start in places) {
+            append(text, at, start).append(new)
+            at = start + old.length
+        }
+        append(text, at, text.length)
+    }
+
+    fun mismatch(): ToolExecution {
+        val why = if (places.isEmpty()) "old was not found in $path (it must match exactly, including whitespace and line breaks)."
+        else "old matches ${places.size} times in $path, but count is $count. Include more surrounding text to pick one place, or set count to ${places.size} to replace them all."
+        return ToolExecution(JsonObject(fail("match_count_mismatch", "$why Nothing was written.").content + ("matches" to JsonPrimitive(places.size))))
     }
 }

@@ -21,16 +21,13 @@ internal class TextReader(private val gate: WorkspaceFileGate) {
         val size = file.size
         val start = file.read(0, SNIFF)
         if (FileTypes.picture(start) != null) return@opened notText(place.path, size, start)
-        var from = minOf(offset, size)
+        val at = minOf(offset, size)
         // Enough in front and behind to find whole characters, also when the limit is smaller than one.
-        val raw = file.read(from, minOf(size - from, maxOf(limit, ONE_CHARACTER).toLong()).toInt())
-        var skip = 0
-        if (from > 0) while (skip < minOf(raw.size, 3) && raw[skip].isTail()) skip++
-        from += skip
+        val raw = file.read(at, minOf(size - at, maxOf(limit, ONE_CHARACTER).toLong()).toInt())
+        val skip = if (at > 0) tails(raw) else 0
+        val from = at + skip
         val room = raw.copyOfRange(skip, raw.size)
-        var end = wholeCharacters(room, minOf(limit, room.size))
-        if (end == 0 && room.isNotEmpty()) end = firstCharacter(room)
-        if (from + end >= size || end > room.size) end = room.size
+        val end = wholeEnd(room, limit - skip, toTheEnd = from + room.size >= size)
         val text = decode(room, end) ?: return@opened notText(place.path, size, start)
         val next = from + end
         ok {
@@ -81,17 +78,27 @@ internal class TextReader(private val gate: WorkspaceFileGate) {
         if (file.size <= MAX_WHOLE) put("sha256", sha256(file.read(0, file.size.toInt())))
     }
 
-    private fun firstCharacter(bytes: ByteArray): Int = (1..minOf(ONE_CHARACTER, bytes.size)).firstOrNull { wholeCharacters(bytes, it) == it } ?: bytes.size
-
-    private fun Byte.isTail() = toInt() and 0xC0 == 0x80
-
     companion object {
         const val MAX_WHOLE = 16L shl 20
         const val MAX_LINES_BYTES = 262_144
         const val SNIFF = 16
-        private const val ONE_CHARACTER = 4
+        const val ONE_CHARACTER = 4
         private const val NEW_LINE = '\n'.code.toByte()
     }
+}
+
+/** How many bytes at the start belong to a character that began before. */
+internal fun tails(bytes: ByteArray): Int {
+    var skip = 0
+    while (skip < minOf(bytes.size, 3) && bytes[skip].toInt() and 0xC0 == 0x80) skip++
+    return skip
+}
+
+/** Where to end after about [limit] bytes so that no character is cut. At least one goes along, otherwise reading would never get on. */
+internal fun wholeEnd(bytes: ByteArray, limit: Int, toTheEnd: Boolean): Int {
+    if (toTheEnd && limit >= bytes.size) return bytes.size
+    val end = wholeCharacters(bytes, minOf(limit, bytes.size).coerceAtLeast(0))
+    return if (end > 0 || bytes.isEmpty()) end else (1..minOf(TextReader.ONE_CHARACTER, bytes.size)).firstOrNull { wholeCharacters(bytes, it) == it } ?: bytes.size
 }
 
 internal fun sha256(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }

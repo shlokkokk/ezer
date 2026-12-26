@@ -19,11 +19,13 @@ internal class FilePlaces(private val sandbox: SandboxPort, private val workspac
         return FilePlace(clean, root, rel)
     }
 
-    private fun outside() = SandboxError(
-        "path_outside_workspace",
-        "Paths must stay inside /workspace (or /opt/ezer/skills for reading); links that lead outside are refused.",
-        recoverable = true,
-    )
+    companion object {
+        fun outside() = SandboxError(
+            "path_outside_workspace",
+            "Paths must stay inside /workspace (or /opt/ezer/skills for reading); links that lead outside are refused.",
+            recoverable = true,
+        )
+    }
 }
 
 /** Refusals of the gate in words that name the file, so that the model knows which of its paths was meant. */

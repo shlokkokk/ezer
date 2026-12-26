@@ -66,7 +66,7 @@ class FileToolsOldNewTest {
         val texts = mapOf("a.txt" to "one\ntwo\nthree\n", "crlf.txt" to "a\r\nb\r\nc", "empty" to "", "u.txt" to "ä€😀x\nä", "sub/deep/x.kt" to "val two = 2\ntwo two\n", "sub/b.txt" to "Two\n\n\n", "h" to "no end", "a-b" to "one")
         for ((n, t) in texts) File(ws, n).writeText(t)
         File(ws, "bin").writeBytes(byteArrayOf(1, 0, 2)); File(ws, "latin").writeBytes(byteArrayOf(0x63, 0xE9.toByte(), 0x0A)); File(ws, "p.png").writeBytes(byteArrayOf(-119, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0))
-        Files.createSymbolicLink(File(ws, "ln").toPath(), File("a.txt").toPath()); Files.createSymbolicLink(File(ws, "gone").toPath(), File("/etc").toPath()); Files.createSymbolicLink(File(ws, "sub/up").toPath(), File("..").toPath())
+        Files.createSymbolicLink(File(ws, "ln").toPath(), File("a.txt").toPath()); Files.createSymbolicLink(File(ws, "gone").toPath(), Files.createTempDirectory("outside").also { Files.writeString(it.resolve("hosts"), "x") }); Files.createSymbolicLink(File(ws, "sub/up").toPath(), File("..").toPath())
     }
 
     private fun call(r: Random): Pair<String, JsonObject> {
