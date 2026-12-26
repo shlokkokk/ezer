@@ -239,22 +239,22 @@ fun toolDispatcher(
     ) + listOfNotNull(video?.let { port ->
         object : CapabilityProvider {
             override val id = com.shlok.ezer.core.cap.video.VIDEO
-            override fun open(spec: RunSpec) = com.shlok.ezer.core.cap.video.VideoCapability(port, videoGeneration, videoMaxPerTask, videoDurationSec, videoAspect, videoResolution)
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.media.VideoCapability(port, videoGeneration, videoMaxPerTask, videoDurationSec, videoAspect, videoResolution)
         }
     }) + listOfNotNull(if (transcribe != null || transcribeProvider != null) {
         object : CapabilityProvider {
             override val id = com.shlok.ezer.core.cap.transcribe.TRANSCRIBE
-            override fun open(spec: RunSpec) = com.shlok.ezer.core.cap.transcribe.TranscribeCapability(transcribe, transcribeProvider)
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.media.TranscribeCapability(transcribe, transcribeProvider)
         }
     } else null) + listOfNotNull(audio?.let { port ->
         object : CapabilityProvider {
             override val id = com.shlok.ezer.core.cap.audio.AUDIO
-            override fun open(spec: RunSpec) = com.shlok.ezer.core.cap.audio.AudioCapability(port, audioSaveEnabled, audioAskBeforeSave, audioSpeakTool)
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.media.AudioCapability(port, audioSaveEnabled, audioAskBeforeSave, audioSpeakTool)
         }
     }) + listOfNotNull(image?.let { port ->
         object : CapabilityProvider {
             override val id = com.shlok.ezer.core.cap.image.IMAGE
-            override fun open(spec: RunSpec) = com.shlok.ezer.core.cap.image.ImageCapability(
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.media.ImageCapability(
                 port, imageSaveEnabled, imageAskBeforeSave, imageMaxPerTask,
             )
         }
@@ -266,7 +266,7 @@ fun toolDispatcher(
     }, phoneCalls?.let { port ->
         object : CapabilityProvider {
             override val id = "calls"
-            override fun open(spec: RunSpec) = com.shlok.ezer.core.calls.PhoneCallsCapability(port, spec.threadId, spec.preauthorizedCallNumber)
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.calls.PhoneCallsEngineCapability(port, spec.threadId, spec.preauthorizedCallNumber)
         }
     }, phoneData?.let { port ->
         object : CapabilityProvider {
@@ -282,12 +282,12 @@ fun toolDispatcher(
     }, phoneFiles?.let { port ->
         object : CapabilityProvider {
             override val id = DEVICE_FILES
-            override fun open(spec: RunSpec) = DeviceFilesCapability(port, workspace)
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.media.DeviceFilesCapability(port, workspace)
         }
     }, miniapps?.let { port ->
         object : CapabilityProvider {
             override val id = com.shlok.ezer.core.miniapp.MINIAPP
-            override fun open(spec: RunSpec) = com.shlok.ezer.core.miniapp.MiniAppCapability(port, spec) { name -> name in spec.goal }
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.miniapp.MiniAppCapability(port, spec) { name -> name in spec.goal }
         }
     }, pluginScriptRunner?.takeIf { pluginTools.isNotEmpty() }?.let { runner ->
         object : CapabilityProvider {
