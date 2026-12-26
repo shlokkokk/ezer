@@ -26,7 +26,7 @@ object TreeAdequacy {
     fun ofTree(s: ScreenSnapshot): TreeCheck {
         val named = s.elements.filter { it.name.isNotBlank() }
         val controls = s.elements.filter { it.clickable || it.editable }
-        val nameless = controls.count { it.name.isBlank() }
+        val nameless = controls.count { it.name.isBlank() && it.placeholder.isNullOrBlank() }
         return when {
             s.protected -> TreeCheck(TreeQuality.Protected)
             s.unreadableApp != null && s.elements.none { it.meaningful } -> TreeCheck(TreeQuality.Unusable, "unreadable_window")
