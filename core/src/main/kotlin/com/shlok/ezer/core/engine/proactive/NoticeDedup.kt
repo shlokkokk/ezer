@@ -130,7 +130,7 @@ class NoticeDedup(private val capacity: Int = DEFAULT_CAPACITY) {
         const val ID_HEX = 16
         const val CLOCK_SKEW_MS = 2L * 60_000L
         private const val SIGS_PER_KEY_CAP = 32
-        private val HEX_RE = Regex("^[0-9a-f]{$ID_HEX}$")
+        private val HEX_RE = Regex("^[0-9a-f]{16}$")
 
         fun idOf(key: String): String {
             val digest = MessageDigest.getInstance("SHA-256").digest(key.toByteArray(Charsets.UTF_8))
