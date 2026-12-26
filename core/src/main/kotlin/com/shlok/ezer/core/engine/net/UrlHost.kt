@@ -20,6 +20,9 @@ object UrlHost {
         return if (':' in host) "[$host]" else host.ifEmpty { null }
     }
 
+    /** An http(s) address as a browser reads it. */
+    internal fun address(url: String): HttpUrl? = url.trim().toHttpUrlOrNull()
+
     fun sameSite(a: String, b: String): Boolean {
         val first = of(a) ?: return false
         val second = of(b) ?: return false
