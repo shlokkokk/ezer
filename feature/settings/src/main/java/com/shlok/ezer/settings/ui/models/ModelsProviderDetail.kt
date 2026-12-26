@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.shlok.ezer.core.model.ApiKeyText
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.model.OpenAiServiceTier
-import com.shlok.ezer.core.net.LocalHosts
+import com.shlok.ezer.core.engine.net.LocalHosts
 import com.shlok.ezer.settings.BaseUrlUpdate
 import com.shlok.ezer.settings.Provider
 import com.shlok.ezer.settings.ProviderConfig

@@ -1,6 +1,6 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.net.LocalHosts
+import com.shlok.ezer.core.engine.net.LocalHosts
 import com.shlok.ezer.core.model.usage.AllowanceSource
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 

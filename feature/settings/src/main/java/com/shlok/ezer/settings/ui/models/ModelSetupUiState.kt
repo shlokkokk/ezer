@@ -4,7 +4,7 @@ import com.shlok.ezer.core.model.chatgpt.signInWithChatGpt
 import com.shlok.ezer.core.model.ApiKeyText
 import com.shlok.ezer.core.model.ModelGroup
 import com.shlok.ezer.core.model.ModelRole
-import com.shlok.ezer.core.net.LocalHosts
+import com.shlok.ezer.core.engine.net.LocalHosts
 import com.shlok.ezer.settings.ModelOption
 import com.shlok.ezer.settings.ModelOptions
 import com.shlok.ezer.settings.Provider

@@ -7,7 +7,7 @@ import android.os.Looper
 import androidx.webkit.ProxyConfig
 import androidx.webkit.ProxyController
 import androidx.webkit.WebViewFeature
-import com.shlok.ezer.core.net.LocalHosts
+import com.shlok.ezer.core.engine.net.LocalHosts
 import com.shlok.ezer.core.net.NetProxy
 import com.shlok.ezer.core.net.ProxyAddress
 
