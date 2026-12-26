@@ -1,8 +1,7 @@
 package com.shlok.ezer.mcp
 
 import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.core.mcp.McpEndpoint
-import com.shlok.ezer.core.mcp.McpRpc
+import com.shlok.ezer.core.engine.mcp.McpServer
 import android.content.Context
 import android.content.Intent
 import android.util.Log
@@ -65,6 +64,7 @@ class McpRuntime(
     val tokenClients = com.shlok.ezer.core.remote.TokenClients(
         load = { File(context.filesDir, TOKEN_CLIENTS_FILE).takeIf { it.isFile }?.readText() },
         save = { text -> com.shlok.ezer.core.workspace.AtomicFiles.write(File(context.filesDir, TOKEN_CLIENTS_FILE), text.toByteArray(), durable = false) })
+    private val mcpServer = McpServer(onProblem = { EzerLog.w(TAG, "MCP error", it) })
     private val endpoints = RemoteEndpoints(tasks, com.shlok.ezer.platform.AppInfo.of(context).versionName, device = device.access, history = history, records = records, calls = calls, companion = companion,
         log = taskLog, tokenClients = tokenClients,
         miniapps = {
@@ -74,15 +74,15 @@ class McpRuntime(
         miniappInstall = { content ->
             MiniAppsAccess.of(context).install(content, com.shlok.ezer.core.miniapp.AppOrigin.Imported)
         },
-        protocol = McpEndpoint,
+        protocol = mcpServer,
         desk = ExternalDeskOwner.of(context, tasks.fileAccess?.uploads))
     
     val oauth = com.shlok.ezer.core.remote.RemoteOAuth(
         issuer = { publicBase() },
-        resourcePath = McpEndpoint.path,
+        resourcePath = mcpServer.path,
         load = { runCatching { oauthStore?.load() }.onFailure { EzerLog.w("McpRuntime", "oauth store unreadable", it) }.getOrNull() },
         save = { text -> oauthStore?.save(text) })
-    private val relayAccess = RemoteAccess(token = { if (relaySettings.config.value.enabled) settings.token() else null }, oauth = oauth, protocol = McpEndpoint,
+    private val relayAccess = RemoteAccess(token = { if (relaySettings.config.value.enabled) settings.token() else null }, oauth = oauth, protocol = mcpServer,
         grants = { t -> if (relaySettings.config.value.enabled) tokenClients.grantFor(t) else null })
     private val relay = RelayClient(CoroutineScope(SupervisorJob() + Dispatchers.IO), { req ->
         oauth.handle(req) ?: relayAccess.handle(req) { endpoints.handle(it) }
@@ -90,7 +90,7 @@ class McpRuntime(
     private val relayNetwork = RelayNetwork(context, relay::networkChanged)
     val relayState get() = relay.state
 
-    private val tailscaleAccess = RemoteAccess(token = { if (tailscaleOn) settings.token() else null }, oauth = oauth, protocol = McpEndpoint,
+    private val tailscaleAccess = RemoteAccess(token = { if (tailscaleOn) settings.token() else null }, oauth = oauth, protocol = mcpServer,
         grants = { t -> if (tailscaleOn) tokenClients.grantFor(t) else null })
     
     val tailscale: TailscaleNode? = File(context.applicationInfo.nativeLibraryDir, TailscaleNode.BINARY).takeIf { it.isFile }?.let { bin ->
@@ -227,7 +227,7 @@ class McpRuntime(
         val network = want == McpModes.Listen.PrivateNetworks
         val h = RemoteHost(tasks, { if (settings.enabled.value) settings.token() else null }, settings.port, allowAllInterfaces = network,
             serverVersion = com.shlok.ezer.platform.AppInfo.of(context).versionName, onError = { EzerLog.w(TAG, "computer access server error", it) },
-            loopbackToken = usb::token, device = device.access, protocol = McpEndpoint, endpoints = endpoints, grants = tokenClients::grantFor)
+            loopbackToken = usb::token, device = device.access, protocol = mcpServer, endpoints = endpoints, grants = tokenClients::grantFor)
         return try {
             h.start()
             host = h
@@ -285,8 +285,8 @@ class McpRuntime(
     fun removeTokenClient(id: String) {
         val c = tokenClients.clients.value.firstOrNull { it.id == id } ?: return
         when (c.kind) {
-            com.shlok.ezer.core.remote.TokenKind.Shared -> { settings.regenerate(); tokenClients.clearShared(); McpEndpoint.forget(com.shlok.ezer.core.remote.RemoteOwnership.NETWORK) }
-            com.shlok.ezer.core.remote.TokenKind.Own -> { tokenClients.remove(id); McpEndpoint.forget(id) }
+            com.shlok.ezer.core.remote.TokenKind.Shared -> { settings.regenerate(); tokenClients.clearShared(); mcpServer.forget(com.shlok.ezer.core.remote.RemoteOwnership.NETWORK) }
+            com.shlok.ezer.core.remote.TokenKind.Own -> { tokenClients.remove(id); mcpServer.forget(id) }
             com.shlok.ezer.core.remote.TokenKind.Usb -> Unit
         }
     }
@@ -316,7 +316,7 @@ class McpRuntime(
                 .distinct()
         }.getOrDefault(emptyList())
 
-        fun url(address: String, port: Int) = "http://$address:$port${McpRpc.PATH}"
+        fun url(address: String, port: Int) = "http://$address:$port${McpServer.PATH}"
 
         
         fun clientConfig(url: String, token: String): String = """
