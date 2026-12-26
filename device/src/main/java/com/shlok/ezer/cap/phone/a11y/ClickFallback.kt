@@ -1,6 +1,6 @@
 package com.shlok.ezer.cap.phone.a11y
 
-import com.shlok.ezer.core.safety.gate.IrreversibleDetector
+import com.shlok.ezer.core.engine.safety.gate.IrreversibleDetector
 import kotlin.math.hypot
 
 internal object ClickFallback {
