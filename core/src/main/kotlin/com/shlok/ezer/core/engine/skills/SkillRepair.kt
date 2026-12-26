@@ -13,6 +13,7 @@ object SkillRepair {
     const val UNCHANGED = "UNCHANGED"
 
     private val ADDRESS = Regex("(?i)(?<![\\w.])(?:[a-z0-9_-]+\\.)+[a-z][a-z0-9_]+")
+    private val IPV4 = Regex("(?<![\\w.])(?:[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+)(?![\\w.])")
     private val json = Json { ignoreUnknownKeys = true }
 
     private data class Parts(
@@ -65,14 +66,28 @@ object SkillRepair {
 
     fun stranger(old: String, new: String, visited: Set<String>): String? {
         val known = LinkedHashSet<String>()
-        for (m in ADDRESS.findAll(old)) known.add(m.value.lowercase())
+        for (a in addresses(old)) known.add(a.lowercase())
         for (v in visited) known.add(v.lowercase())
-        for (m in ADDRESS.findAll(new)) {
-            val a = m.value.lowercase()
+        for (raw in addresses(new)) {
+            val a = raw.lowercase()
             val ok = known.any { it == a || it.endsWith(".$a") || it.endsWith("/$a") }
-            if (!ok) return m.value
+            if (!ok) return raw
         }
         return null
+    }
+
+    private fun addresses(text: String): Sequence<String> = sequence {
+        for (m in ADDRESS.findAll(text)) yield(m.value)
+        for (m in IPV4.findAll(text)) {
+            if (isIpv4(m.value)) yield(m.value)
+        }
+    }
+
+    private fun isIpv4(s: String): Boolean {
+        val parts = s.split('.')
+        return parts.size == 4 && parts.all { p ->
+            p.length in 1..3 && p.all { it in '0'..'9' } && p.toInt() in 0..255
+        }
     }
 
     private fun isStop(section: String): Boolean =

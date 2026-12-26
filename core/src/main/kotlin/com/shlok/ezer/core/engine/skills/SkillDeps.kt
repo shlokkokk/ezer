@@ -218,7 +218,7 @@ object SkillDeps {
     fun installScript(needs: List<String>): String {
         val apks = needs.filter { it.startsWith("apk:") }
             .map { it.removePrefix("apk:") }
-            .filter { SAFE_PKG.matches(it) }
+            .filter { !it.startsWith("-") && SAFE_PKG.matches(it) }
             .distinct()
         val pys = needs.filter { it.startsWith("py:") }
             .map { it.removePrefix("py:") }
@@ -226,18 +226,19 @@ object SkillDeps {
                 val hasMod = '=' in spec && SAFE_PY_MOD.matches(spec.substringAfterLast('='))
                 val pip = if (hasMod) spec.substringBeforeLast('=') else spec
                 val mod = if (hasMod) spec.substringAfterLast('=') else ""
-                SAFE_PKG.matches(pip) && (mod.isEmpty() || SAFE_PY_MOD.matches(mod))
+                !pip.startsWith("-") && SAFE_PKG.matches(pip) && (mod.isEmpty() || SAFE_PY_MOD.matches(mod))
             }
             .distinct()
         val npms = needs.filter { it.startsWith("npm:") }
             .map { it.removePrefix("npm:") }
-            .filter { SAFE_PKG.matches(it) }
+            .filter { !it.startsWith("-") && SAFE_PKG.matches(it) }
             .distinct()
 
         fun q(s: String): String = "'" + s.replace("'", "'\\''") + "'"
 
         return buildString {
             appendLine("#!/bin/sh")
+            appendLine("set -f")
             appendLine("fail='' want='' pyrest=''")
             appendLine("export PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_BREAK_SYSTEM_PACKAGES=1")
             if (apks.isNotEmpty() || pys.isNotEmpty()) {

@@ -201,12 +201,19 @@ class SkillFetch(private val http: OkHttpClient) {
             return GitHubRef(m.groupValues[1], m.groupValues[2], m.groupValues[3].ifEmpty { null }, "")
         }
 
-        fun unpack(bytes: ByteArray): Map<String, ByteArray>? {
+        fun unpack(bytes: ByteArray): Map<String, ByteArray>? =
+            unpackBounded(bytes, MAX_ENTRIES, MAX_UNPACKED)
+
+        internal fun unpackBounded(
+            bytes: ByteArray,
+            maxEntries: Int = MAX_ENTRIES,
+            maxUnpacked: Long = MAX_UNPACKED,
+        ): Map<String, ByteArray>? {
             if (bytes.size >= 2 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()) {
-                return unpackZip(bytes)
+                return unpackZip(bytes, maxEntries, maxUnpacked)
             }
             if (bytes.size >= 2 && bytes[0] == 0x1f.toByte() && bytes[1] == 0x8b.toByte()) {
-                return unpackTarGz(bytes)
+                return unpackTarGz(bytes, maxEntries, maxUnpacked)
             }
             return null
         }
@@ -225,7 +232,7 @@ class SkillFetch(private val http: OkHttpClient) {
             return out
         }
 
-        private fun unpackZip(bytes: ByteArray): Map<String, ByteArray> {
+        private fun unpackZip(bytes: ByteArray, maxEntries: Int, maxUnpacked: Long): Map<String, ByteArray> {
             val out = LinkedHashMap<String, ByteArray>()
             var total = 0L
             var entries = 0
@@ -233,20 +240,20 @@ class SkillFetch(private val http: OkHttpClient) {
                 while (true) {
                     val entry = zis.nextEntry ?: break
                     entries++
-                    if (entries > MAX_ENTRIES) throw IOException("too many files")
+                    if (entries > maxEntries) throw IOException("too many files")
                     if (entry.isDirectory) continue
                     val name = entry.name
                     if (!shouldKeep(name)) continue
-                    val data = readBounded(zis, MAX_UNPACKED - total, "archive too large")
+                    val data = readBounded(zis, maxUnpacked - total, "archive too large")
                     total += data.size
-                    if (total > MAX_UNPACKED) throw IOException("archive too large")
+                    if (total > maxUnpacked) throw IOException("archive too large")
                     out[name] = data
                 }
             }
             return out
         }
 
-        private fun unpackTarGz(bytes: ByteArray): Map<String, ByteArray> {
+        private fun unpackTarGz(bytes: ByteArray, maxEntries: Int, maxUnpacked: Long): Map<String, ByteArray> {
             val out = LinkedHashMap<String, ByteArray>()
             var total = 0L
             var entries = 0
@@ -255,13 +262,13 @@ class SkillFetch(private val http: OkHttpClient) {
                     while (true) {
                         val entry = tis.nextEntry ?: break
                         entries++
-                        if (entries > MAX_ENTRIES) throw IOException("too many files")
+                        if (entries > maxEntries) throw IOException("too many files")
                         if (!entry.isFile || entry.isSymbolicLink || entry.isLink) continue
                         val name = entry.name
                         if (!shouldKeep(name)) continue
-                        val data = readBounded(tis, MAX_UNPACKED - total, "archive too large")
+                        val data = readBounded(tis, maxUnpacked - total, "archive too large")
                         total += data.size
-                        if (total > MAX_UNPACKED) throw IOException("archive too large")
+                        if (total > maxUnpacked) throw IOException("archive too large")
                         out[name] = data
                     }
                 }
@@ -276,7 +283,7 @@ class SkillFetch(private val http: OkHttpClient) {
             return true
         }
 
-        private fun readBounded(input: java.io.InputStream, maxBytes: Long, message: String): ByteArray {
+        internal fun readBounded(input: java.io.InputStream, maxBytes: Long, message: String): ByteArray {
             val out = ByteArrayOutputStream()
             val buf = ByteArray(8192)
             var total = 0L
