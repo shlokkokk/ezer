@@ -186,7 +186,8 @@ object SkillDeps {
 
         val allText = combinedText.toString()
         for ((cmd, dep) in COMMANDS) {
-            val regex = Regex("(?<![A-Za-z0-9_-])${Regex.escape(cmd)}(?![A-Za-z0-9_-])")
+            val escaped = Regex.escape(cmd)
+            val regex = Regex("(?<![A-Za-z0-9_-])$escaped(?![A-Za-z0-9_-])")
             if (regex.containsMatchIn(allText)) out.add(dep)
         }
 
