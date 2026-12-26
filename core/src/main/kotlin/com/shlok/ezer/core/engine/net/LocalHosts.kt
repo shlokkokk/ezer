@@ -49,6 +49,14 @@ object LocalHosts {
     /** For an address a name server gave. */
     internal fun isPublic(address: InetAddress): Boolean = isPublic(IpText.unmapped(address.address))
 
+    /**
+     * What VPN apps on phones answer for every name, instead of the real address. The IPv4 ones count as public anyway. These look like a
+     * local network and lead to the internet.
+     */
+    internal fun isStandIn(address: InetAddress): Boolean = isStandIn(IpText.unmapped(address.address))
+    internal fun isStandIn(host: String): Boolean = IpText.parse(normal(host))?.let(::isStandIn) == true
+    private fun isStandIn(ip: ByteArray): Boolean = ip.size == 16 && STAND_INS.any { ip.startsWith(it) }
+
     /** A valid plain http address of a host that is not local. */
     fun unencryptedRemote(url: String): Boolean {
         val address = url.trim().toHttpUrlOrNull() ?: return false
@@ -95,6 +103,7 @@ object LocalHosts {
 
     private const val ZERO: Byte = 0
     private val NAT64 = byteArrayOf(0, 0x64, 0xFF.toByte(), 0x9B.toByte(), 0, 0, 0, 0, 0, 0, 0, 0)
+    private val STAND_INS = listOf(byteArrayOf(0xFC.toByte(), 0), byteArrayOf(0xFD.toByte(), 0xFE.toByte(), 0xDC.toByte(), 0xBA.toByte(), 0x98.toByte(), 0x76, 0, 0))
     private val LOCAL_NAMES = listOf(".localhost", ".local")
     private val LAN_NAMES = listOf(".lan", ".home.arpa", ".internal", ".localdomain")
     private val LOOPBACK_V6 = setOf("::1", "0:0:0:0:0:0:0:1")
