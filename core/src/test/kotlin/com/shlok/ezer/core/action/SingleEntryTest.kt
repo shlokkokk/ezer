@@ -7,7 +7,8 @@ import java.io.File
 
 class SingleEntryTest {
     private val sources = RepoSources()
-    private val action = File(sources.root, "core/src/main/kotlin/com/shlok/ezer/core/action").canonicalPath + File.separator
+    /** The entry that runs today and the one that is to follow it. Nothing else may decide. */
+    private val entries = listOf("action", "engine/action").map { File(sources.root, "core/src/main/kotlin/com/shlok/ezer/core/$it").canonicalPath + File.separator }
     private val roots = sources.allMainSourceDirs()
 
     
@@ -20,7 +21,7 @@ class SingleEntryTest {
         }.toList()
     }
 
-    private fun outsideAction(f: File) = !f.canonicalPath.startsWith(action)
+    private fun outsideAction(f: File) = entries.none(f.canonicalPath::startsWith)
 
     private fun offenders(pattern: Regex) = codeLines()
         .filter { (f, _, line) -> outsideAction(f) && pattern.containsMatchIn(line) }
@@ -44,7 +45,7 @@ class SingleEntryTest {
     }
 
     @Test fun actionAndGuardDoNotDependOnTheLoop() {
-        val bad = listOf("action", "safety/guard").flatMap { pkg ->
+        val bad = listOf("action", "engine/action", "safety/guard").flatMap { pkg ->
             File("src/main/kotlin/com/shlok/ezer/core/$pkg").walkTopDown().filter { it.isFile && it.extension == "kt" }.flatMap { f ->
                 f.readLines().filter { it.startsWith("import com.shlok.ezer.core.agent.") }.map { "${f.path}: $it" }
             }.toList()
