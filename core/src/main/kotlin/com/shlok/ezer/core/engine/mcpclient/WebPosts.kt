@@ -18,7 +18,7 @@ import java.util.concurrent.TimeUnit
 
 /** The POST requests of both network links: never sent twice, never redirected, and all of them can be stopped at once. */
 internal class WebPosts(http: OkHttpClient, timeoutSec: Int) {
-    private val client = http.newBuilder().followRedirects(false).followSslRedirects(false).retryOnConnectionFailure(false)
+    private val client = http.newBuilder().followRedirects(false).followSslRedirects(false)
         .connectTimeout(timeoutSec.toLong(), TimeUnit.SECONDS)
         .readTimeout(timeoutSec.toLong(), TimeUnit.SECONDS)
         .writeTimeout(timeoutSec.toLong(), TimeUnit.SECONDS)

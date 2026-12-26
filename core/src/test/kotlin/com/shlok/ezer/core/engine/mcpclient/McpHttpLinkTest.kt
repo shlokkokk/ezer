@@ -40,7 +40,7 @@ internal class McpHttpLinkTest {
                 server.got.clear()
                 server.answer = { response }
                 val result = link.call("order", NO_ARGS)
-                assertEquals("$name (result=${result.text}, got=${server.got.map { it.asks }})", 1, server.calls.size)
+                assertEquals(name, 1, server.calls.size)
                 assertTrue(name, result.isError && result.mayHaveRun)
                 assertTrue(name + result.text, "may have run" in result.text)
             }
@@ -231,7 +231,7 @@ internal class McpHttpLinkTest {
             server.before = { if (it.asks == step) WebServer.silent() else null }
             var result: Any? = null
             val job = launch(Dispatchers.IO) { result = HttpMcpEndpoint.connect("shop", server.url, http, timeoutSec = 60) }
-            eventually("$step (result=$result, got=${server.got.map { it.asks }})") { server.got.any { it.asks == step } }
+            eventually(step) { server.got.any { it.asks == step } }
             job.cancelAndJoin()
             assertNull(step, result)
             if (step == "tools/list") eventually("goodbye") { server.got.any { it.method == "DELETE" } }
