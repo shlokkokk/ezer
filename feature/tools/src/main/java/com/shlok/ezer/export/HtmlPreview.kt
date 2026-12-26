@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.webkit.WebViewAssetLoader
-import com.shlok.ezer.core.export.ExportNames
+import com.shlok.ezer.core.engine.export.ExportNames
 import java.io.File
 
 internal const val HTML_PREVIEW_ORIGIN = "https://appassets.androidplatform.net"
