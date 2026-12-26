@@ -25,7 +25,7 @@ import com.shlok.ezer.core.tool.str
 import com.shlok.ezer.core.trigger.normalizedCallNumber
 import kotlinx.serialization.json.JsonObject
 
-class PhoneCallsEngineCapability(
+internal class PhoneCallsEngineCapability(
     val port: PhoneCallPort,
     val ownerConversationId: String? = null,
     val preauthorizedCallNumber: String? = null,
@@ -116,9 +116,9 @@ private class EngineCallTool(
     }
 
     override val def: ToolDef = ToolDef(
-        name = "phone_call_$action",
-        description = Prompts.tool("phone_call_$action"),
-        params = when (action) {
+        "phone_call_$action",
+        Prompts.tool("phone_call_$action"),
+        when (action) {
             "dial" -> mapOf(
                 "number" to str("Explicitly requested telephone number. No emergency, USSD or MMI codes."),
                 "simId" to str("SIM id returned by phone_call_state; choose explicitly when there is no unambiguous default."),
@@ -129,7 +129,7 @@ private class EngineCallTool(
             )
             else -> emptyMap()
         },
-        required = when (action) {
+        when (action) {
             "dial" -> listOf("number")
             "answer", "hangup" -> listOf(CallTaskCodec.CALL_ID_FIELD)
             else -> emptyList()
