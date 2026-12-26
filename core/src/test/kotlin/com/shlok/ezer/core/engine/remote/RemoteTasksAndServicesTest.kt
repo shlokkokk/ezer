@@ -2,6 +2,8 @@ package com.shlok.ezer.core.engine.remote
 
 import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.TaskState
+import com.shlok.ezer.core.safety.gate.ConfirmationRequest
+import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.miniapp.ActionResult
 import com.shlok.ezer.core.miniapp.IndexApp
 import com.shlok.ezer.core.miniapp.InstallResult
@@ -339,5 +341,122 @@ class RemoteTasksAndServicesTest {
         assertEquals(200, r1.status)
         assertEquals(200, r2.status)
         assertEquals(1, loads.get())
+    }
+
+    @Test
+    fun answerAndSteerRefuseWaitingTakeoverAndWaitingConfirmation() {
+        val tasks = MemoryTasks()
+        val takeoverId = "task-takeover"
+        val confirmId = "task-confirm"
+        val conv = RemoteTaskService.newConversation()
+        tasks.map[takeoverId] = RemoteTask(
+            takeoverId, conv, "pay bill", 1_000L,
+            TaskState.WaitingTakeover(reason = "payment", message = "finish on phone"),
+        )
+        tasks.map[confirmId] = RemoteTask(
+            confirmId, conv, "send money", 1_000L,
+            TaskState.WaitingConfirmation(
+                ConfirmationRequest(IrrevAction.pay, "Merchant", "Pay $10", "$10", "Bank"),
+            ),
+        )
+        val svc = RemoteTaskService(tasks)
+        val api = RemoteTaskApi(svc, "1.0")
+        val lo = InetAddress.getByName("127.0.0.1")
+
+        for (id in listOf(takeoverId, confirmId)) {
+            assertTrue(runCatching { svc.answer(id, "yes") }.exceptionOrNull() is RemoteTaskError.NeedsPhone)
+            assertTrue(runCatching { svc.steer(id, "go ahead") }.exceptionOrNull() is RemoteTaskError.NeedsPhone)
+
+            val ansResp = api.handle(HttpRequest(
+                "POST", "/api/v1/tasks/$id/answer",
+                mapOf("Content-Type" to "application/json"),
+                """{"answer":"yes"}""".toByteArray(), lo,
+            ))
+            assertEquals(409, ansResp.status)
+
+            val steerResp = api.handle(HttpRequest(
+                "POST", "/api/v1/tasks/$id/steer",
+                mapOf("Content-Type" to "application/json"),
+                """{"message":"go ahead"}""".toByteArray(), lo,
+            ))
+            assertEquals(409, steerResp.status)
+        }
+    }
+
+    @Test
+    fun pendingUploadsConsumeRejectsWrongOwnerExpiredAndDuplicateIds() {
+        val dir = tmp.newFolder("uploads-consume")
+        var now = 1_000L
+        val uploads = PendingUploads(dir, now = { now })
+        val ownerA = uploads.scope("owner-a")
+        val ownerB = uploads.scope("owner-b")
+
+        val id = ownerA.create("a.txt", 3L)
+        assertEquals(3L, ownerA.append(id, 0L, "abc".toByteArray()))
+
+        // Duplicate IDs in same list -> INVALID_ARGUMENT
+        val dupErr = runCatching { ownerA.consume(listOf(id, id)) { it } }.exceptionOrNull() as? RemoteTaskError
+        assertEquals(RemoteTaskError.Code.INVALID_ARGUMENT, dupErr?.code)
+
+        // Wrong owner -> NOT_FOUND
+        val wrongOwnerErr = runCatching { ownerB.consume(listOf(id)) { it } }.exceptionOrNull() as? RemoteTaskError
+        assertEquals(RemoteTaskError.Code.NOT_FOUND, wrongOwnerErr?.code)
+
+        // Expired upload -> NOT_FOUND
+        now += PendingUploads.EXPIRY_MS + 1L
+        val expiredErr = runCatching { ownerA.consume(listOf(id)) { it } }.exceptionOrNull() as? RemoteTaskError
+        assertEquals(RemoteTaskError.Code.NOT_FOUND, expiredErr?.code)
+    }
+
+    @Test
+    fun runRecordExportRedactsPageDataKeysAndDoesNotCachePartial() {
+        val secret = "sk-1234567890abcdefghijklmnop"
+        val raw = buildJsonObject {
+            put("argsJson", """{"token":"$secret","ok":"yes"}""")
+            put("resultJson", """{"password":"my-super-secret-password"}""")
+            put("detailJson", """{"url":"https://example.com/?api_key=$secret"}""")
+        }
+        val redacted = RunRecordExport.redact(raw).jsonObject
+        for (key in listOf("argsJson", "resultJson", "detailJson")) {
+            val v = redacted[key]!!.jsonPrimitive.content
+            assertFalse("$key leaked secret", v.contains(secret))
+            assertFalse("$key leaked password", v.contains("my-super-secret-password"))
+        }
+
+        // Partial run (endedAtMs == null, no TaskEnded) must not be cached.
+        val loads = AtomicInteger(0)
+        val src = object : RunExportSource {
+            override fun load(id: String): RunExportLookup {
+                loads.incrementAndGet()
+                return RunExportLookup.Found(RunExportRecord(
+                    taskId = id,
+                    conversationId = "c1",
+                    runId = "20261225-010203-abc123",
+                    summary = RunSummary(id = "20261225-010203-abc123", startedAtMs = 1L, endedAtMs = null, goal = "running"),
+                    events = emptyList(),
+                ))
+            }
+        }
+        val svc = RemoteTaskService(MemoryTasks(), records = src)
+        val c1 = svc.exportChunk("p1", jsonl = true, offset = 0L)
+        val c2 = svc.exportChunk("p1", jsonl = true, offset = 0L)
+        assertEquals(2, loads.get())
+        assertTrue(c1.chunk.bytes.toString(Charsets.UTF_8).contains(""""partial":true"""))
+        assertEquals(c1.sha256, c2.sha256)
+    }
+
+    @Test
+    fun handoversTakeDisplacesExistingHolderIntoReturned() {
+        val h = Handovers(File(tmp.root, "handover-displace.json"))
+        h.take("conv-1", "holder-a", "Client A", nowMs = 10L)
+        assertTrue(h.held("conv-1"))
+        assertEquals("holder-a", h.state.value.held["conv-1"]?.key)
+
+        // Displacing with a different holder moves holder-a into returned.
+        h.take("conv-1", "holder-b", "Client B", nowMs = 20L)
+        assertEquals("holder-b", h.state.value.held["conv-1"]?.key)
+        assertTrue(h.lost("conv-1", "holder-a"))
+        assertFalse(h.lost("conv-1", "holder-a"))
+        assertFalse(h.lost("conv-1", "holder-b"))
     }
 }

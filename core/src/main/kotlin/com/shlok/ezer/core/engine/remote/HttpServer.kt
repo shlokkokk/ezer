@@ -238,45 +238,73 @@ class MiniHttpServer(
         private val tickMs: Int = TICK_MS,
     ) {
         private val stopped = AtomicBoolean(false)
+        private val soTimeoutLock = Any()
+        private val savedTimeout: Int = try {
+            synchronized(soTimeoutLock) { socket.soTimeout }
+        } catch (_: IOException) {
+            -1
+        }
         private val thread = Thread({ loop() }, "remote-watch").apply {
             isDaemon = true
             start()
         }
 
         private fun loop() {
-            while (!stopped.get() && !watch.isGone) {
-                val prev = try {
-                    socket.soTimeout
-                } catch (_: IOException) {
-                    watch.markGone()
-                    return
-                }
-                try {
-                    socket.soTimeout = tickMs
-                    input.mark(1)
-                    val b = input.read()
-                    if (b == -1) {
-                        watch.markGone()
+            if (savedTimeout < 0) {
+                watch.markGone()
+                return
+            }
+            try {
+                while (!stopped.get() && !watch.isGone) {
+                    synchronized(soTimeoutLock) {
+                        if (stopped.get()) return
+                        try {
+                            socket.soTimeout = tickMs
+                        } catch (_: IOException) {
+                            watch.markGone()
+                            return
+                        }
+                    }
+                    try {
+                        input.mark(1)
+                        val b = input.read()
+                        if (b == -1) {
+                            if (!stopped.get()) watch.markGone()
+                            return
+                        }
+                        input.reset()
+                        return
+                    } catch (_: SocketTimeoutException) {
+                        if (stopped.get()) return
+                    } catch (_: IOException) {
+                        if (!stopped.get()) watch.markGone()
                         return
                     }
-                    input.reset()
-                    return
-                } catch (_: SocketTimeoutException) {
-                    if (stopped.get()) return
-                } catch (_: IOException) {
-                    if (!stopped.get()) watch.markGone()
-                    return
-                } finally {
-                    try {
-                        socket.soTimeout = prev
-                    } catch (_: IOException) {
+                }
+            } finally {
+                synchronized(soTimeoutLock) {
+                    if (!stopped.get()) {
+                        try {
+                            socket.soTimeout = savedTimeout
+                        } catch (_: IOException) {
+                        }
                     }
                 }
             }
         }
 
         fun stop() {
-            if (!stopped.compareAndSet(false, true)) return
+            val shouldRestore = synchronized(soTimeoutLock) {
+                val first = stopped.compareAndSet(false, true)
+                if (first && savedTimeout >= 0) {
+                    try {
+                        socket.soTimeout = savedTimeout
+                    } catch (_: IOException) {
+                    }
+                }
+                first
+            }
+            if (!shouldRestore) return
             thread.interrupt()
             try {
                 thread.join(STOP_JOIN_MS)
@@ -340,17 +368,17 @@ class MiniHttpServer(
             var count = 0
             for (i in 1 until lines.size) {
                 val line = lines[i]
-                if (line.isEmpty()) continue
+                if (line.isEmpty()) throw HttpProtocolException(400, "bad header")
                 count++
                 if (count > MAX_HEADER_COUNT) throw HttpProtocolException(431, "head too large")
                 val colon = line.indexOf(':')
                 if (colon <= 0) throw HttpProtocolException(400, "bad header")
                 val name = line.substring(0, colon)
-                if (name.any { it == ' ' || it == '\t' || it == '\r' || it == '\n' }) {
+                if (name.any { it == ' ' || it.code < 0x20 || it.code == 0x7f }) {
                     throw HttpProtocolException(400, "bad header")
                 }
                 val value = line.substring(colon + 1).trim()
-                if (value.indexOf('\r') >= 0 || value.indexOf('\n') >= 0) {
+                if (value.any { it.code < 0x20 || it.code == 0x7f }) {
                     throw HttpProtocolException(400, "bad header")
                 }
                 val key = name.lowercase()
@@ -404,8 +432,8 @@ class MiniHttpServer(
             sb.append("HTTP/1.1 ").append(r.status).append(' ').append(reason).append("\r\n")
             var hasCache = false
             for ((k, v) in r.headers) {
-                if (k.indexOf('\r') >= 0 || k.indexOf('\n') >= 0 || v.indexOf('\r') >= 0 || v.indexOf('\n') >= 0) {
-                    throw IllegalArgumentException("CR/LF not allowed in response header")
+                if (k.any { it.code < 0x20 || it.code == 0x7f } || v.any { it.code < 0x20 || it.code == 0x7f }) {
+                    throw IllegalArgumentException("Control characters not allowed in response header")
                 }
                 if (k.equals("content-length", ignoreCase = true) || k.equals("connection", ignoreCase = true)) continue
                 if (k.equals("cache-control", ignoreCase = true)) hasCache = true

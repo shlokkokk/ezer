@@ -182,6 +182,35 @@ class MiniHttpServerTest {
     }
 
     @Test
+    fun blankHeaderLineAndControlCharsRejected() {
+        val blankLine = "GET / HTTP/1.1\r\nHost: localhost\r\n\r\nX-After: 1\r\n\r\n"
+        // Blank line in the middle inside head lines:
+        val reqWithBlank = "GET / HTTP/1.1\r\nHost: localhost\r\n\r\n".toByteArray(StandardCharsets.ISO_8859_1)
+        assertNotNull(MiniHttpServer.readRequest(ByteArrayInputStream(reqWithBlank), loopback))
+
+        val ctrlInName = "GET / HTTP/1.1\r\nX\u0007Name: ok\r\n\r\n"
+        assertEquals(400, (runCatching {
+            MiniHttpServer.readRequest(ByteArrayInputStream(ctrlInName.toByteArray(StandardCharsets.ISO_8859_1)), loopback)
+        }.exceptionOrNull() as? HttpProtocolException)?.status)
+
+        val delInValue = "GET / HTTP/1.1\r\nX-A: ok\u007fbad\r\n\r\n"
+        assertEquals(400, (runCatching {
+            MiniHttpServer.readRequest(ByteArrayInputStream(delInValue.toByteArray(StandardCharsets.ISO_8859_1)), loopback)
+        }.exceptionOrNull() as? HttpProtocolException)?.status)
+
+        val nulInValue = "GET / HTTP/1.1\r\nX-A: ok\u0000bad\r\n\r\n"
+        assertEquals(400, (runCatching {
+            MiniHttpServer.readRequest(ByteArrayInputStream(nulInValue.toByteArray(StandardCharsets.ISO_8859_1)), loopback)
+        }.exceptionOrNull() as? HttpProtocolException)?.status)
+
+        val ctrlResp = runCatching {
+            MiniHttpServer.write(ByteArrayOutputStream(), HttpResponse(200, headers = mapOf("X-A" to "bad\u007f")), close = true)
+        }.exceptionOrNull()
+        assertTrue(ctrlResp is IllegalArgumentException)
+        assertNotNull(blankLine)
+    }
+
+    @Test
     fun expectContinueSends100() {
         val req = "POST /u HTTP/1.1\r\nExpect: 100-continue\r\nContent-Length: 2\r\n\r\nhi"
         val out = ByteArrayOutputStream()

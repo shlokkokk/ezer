@@ -55,7 +55,7 @@ class RemoteTaskLog(
 
     private fun persist() {
         file.parentFile?.mkdirs()
-        AtomicFiles.write(file, json.encodeToString(entries).toByteArray(Charsets.UTF_8), durable = false)
+        AtomicFiles.write(file, json.encodeToString(entries).toByteArray(Charsets.UTF_8), durable = true)
     }
 
     companion object {

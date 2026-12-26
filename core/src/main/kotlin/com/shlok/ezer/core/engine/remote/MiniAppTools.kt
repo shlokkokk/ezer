@@ -72,7 +72,16 @@ class MiniAppTools(
         }
         AUTHORING -> {
             val guide = resource("skills/miniapp-authoring/SKILL.md") ?: ""
-            buildJsonObject { put("guide", guide) }
+            val names = (EXAMPLE_FILES + EXAMPLE_RE.findAll(guide).map { it.value }).toSortedSet()
+            val examples = buildJsonObject {
+                for (ex in names) {
+                    resource("skills/miniapp-authoring/$ex")?.let { put(ex, it) }
+                }
+            }
+            buildJsonObject {
+                put("guide", guide)
+                if (examples.isNotEmpty()) put("examples", examples)
+            }
         }
         OPEN -> {
             val id = requireStr(args, "id", MAX_ID)
@@ -242,6 +251,12 @@ class MiniAppTools(
         private const val MAX_NOTE = 500
         private const val MAX_ITEMS = 200
         private const val MAX_PACKAGE_B64 = 8 * 1024 * 1024
+        private val EXAMPLE_FILES = listOf(
+            "examples/ledger.json",
+            "examples/parcel-codes.json",
+            "examples/price-watch.json",
+        )
+        private val EXAMPLE_RE = Regex("examples/[A-Za-z0-9_-]+\\.json")
 
         private fun schema(props: Set<String>, required: List<String> = emptyList()): JsonObject = buildJsonObject {
             put("type", "object")

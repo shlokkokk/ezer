@@ -114,7 +114,7 @@ class Handovers(private val file: File) {
     private fun update(next: State) {
         flow.value = next
         file.parentFile?.mkdirs()
-        AtomicFiles.write(file, JSON.encodeToString(next).toByteArray(Charsets.UTF_8), durable = false)
+        AtomicFiles.write(file, JSON.encodeToString(next).toByteArray(Charsets.UTF_8), durable = true)
     }
 
     companion object {

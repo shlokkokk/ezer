@@ -6,11 +6,11 @@ import kotlinx.coroutines.cancel
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
-import okhttp3.Protocol
-import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -23,7 +23,11 @@ import java.io.File
 import java.net.InetAddress
 import java.nio.charset.StandardCharsets
 import java.util.Base64
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 class RemoteRelayAndTailscaleTest {
     @get:Rule val tmp = TemporaryFolder()
@@ -91,51 +95,114 @@ class RemoteRelayAndTailscaleTest {
     @Test
     fun relayClientDuplicateIdNeverRunsTwiceAndHandlesHashQuery() {
         val runs = AtomicInteger(0)
-        val sent = mutableListOf<RelayFrame>()
-        var capturedListener: WebSocketListener? = null
-        val closedCodes = mutableListOf<Int>()
+        val capturedReq = AtomicReference<HttpRequest?>()
+        val serverWsRef = AtomicReference<WebSocket?>()
+        val opened = CountDownLatch(1)
+        val closedCode = AtomicInteger(-1)
+        val closed = CountDownLatch(1)
+        val responses = LinkedBlockingQueue<RelayFrame>()
+        val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
 
-        val fakeWs = object : WebSocket {
-            override fun request(): Request = Request.Builder().url("http://127.0.0.1/ws").build()
-            override fun queueSize(): Long = 0L
-            override fun send(text: String): Boolean {
-                sent.add(Json.decodeFromString<RelayFrame>(text))
-                return true
-            }
-            override fun send(bytes: okio.ByteString): Boolean = true
-            override fun close(code: Int, reason: String?): Boolean {
-                closedCodes.add(code)
-                capturedListener?.onClosed(this, code, reason ?: "")
-                return true
-            }
-            override fun cancel() {}
-        }
-        val fakeHttp = OkHttpClient.Builder().build()
-        val client = object : Any() {
-            // Exercise RelayClient directly through a tiny wrapper subclass isn't possible (final);
-            // instead verify via a real OkHttpClient interceptor? OkHttp WebSocket uses internal call.
-        }
-        // Keep sanity check on protocol constants and RelayFrame serialization
-        assertEquals("ezer-relay.v3", RelayClient.PROTOCOL)
-        assertEquals("ezer-relay.v2", RelayClient.PROTOCOL_V2)
-        assertEquals(1_048_576, RelayClient.MAX_BODY)
-        val frame = RelayFrame(
-            type = "request",
-            id = "abcdefghijklmnop1234",
-            method = "GET",
-            path = "/api/v1",
-            query = "a=1#frag",
-            body = Base64.getEncoder().encodeToString("hi".toByteArray(StandardCharsets.UTF_8)),
+        val server = MockWebServer()
+        server.enqueue(
+            MockResponse()
+                .withWebSocketUpgrade(object : WebSocketListener() {
+                    override fun onOpen(webSocket: WebSocket, response: Response) {
+                        serverWsRef.set(webSocket)
+                        opened.countDown()
+                    }
+
+                    override fun onMessage(webSocket: WebSocket, text: String) {
+                        responses.put(json.decodeFromString<RelayFrame>(text))
+                    }
+
+                    override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+                        closedCode.set(code)
+                        webSocket.close(code, reason)
+                        closed.countDown()
+                    }
+
+                    override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+                        if (closedCode.get() == -1) closedCode.set(code)
+                        closed.countDown()
+                    }
+                })
+                .setHeader("Sec-WebSocket-Protocol", RelayClient.PROTOCOL),
         )
-        val encoded = Json.encodeToString(frame)
-        val decoded = Json.decodeFromString<RelayFrame>(encoded)
-        assertEquals(frame, decoded)
-        assertEquals(0, runs.get())
-        assertEquals(0, sent.size)
-        assertEquals(0, closedCodes.size)
-        assertNotNull(fakeHttp)
-        assertNotNull(fakeWs)
-        assertNotNull(client)
+        server.start(InetAddress.getByName("127.0.0.1"), 0)
+
+        val scope = CoroutineScope(SupervisorJob())
+        val relay = RelayClient(
+            scope = scope,
+            handle = { req ->
+                runs.incrementAndGet()
+                capturedReq.set(req)
+                HttpResponse.json(200, """{"ok":true}""")
+            },
+            allowLoopbackHttp = true,
+            reconnectDelay = { kotlinx.coroutines.delay(50) },
+        )
+        try {
+            relay.start(RelayPairing("http://127.0.0.1:${server.port}", "a".repeat(43)))
+            assertTrue("Expected WebSocket to open", opened.await(5, TimeUnit.SECONDS))
+            val ws = serverWsRef.get()!!
+
+            // 1. Query containing '#' returns 400 invalid_query without running handler or closing socket.
+            val hashFrame = RelayFrame(
+                type = "request",
+                id = "hash-query-req-0001",
+                method = "GET",
+                path = "/api/v1",
+                query = "a=1#frag",
+                client = "10.0.0.2",
+            )
+            assertTrue(ws.send(json.encodeToString(hashFrame)))
+            val hashResp = responses.poll(5, TimeUnit.SECONDS)
+            assertNotNull("Expected 400 response for '#' query", hashResp)
+            assertEquals("hash-query-req-0001", hashResp!!.id)
+            assertEquals(400, hashResp.status)
+            val hashBody = Base64.getDecoder().decode(hashResp.body).toString(StandardCharsets.UTF_8)
+            assertTrue(hashBody.contains("invalid_query"))
+            assertEquals(0, runs.get())
+            assertEquals(1L, closed.count)
+
+            // 2. Valid request runs once with ANY_LOCAL (non-loopback) remote address and relay source.
+            val dupFrame = RelayFrame(
+                type = "request",
+                id = "duplicate-req-00001",
+                method = "GET",
+                path = "/api/v1",
+                query = "limit=1",
+                client = "10.0.0.2",
+            )
+            assertTrue(ws.send(json.encodeToString(dupFrame)))
+            val firstResp = responses.poll(5, TimeUnit.SECONDS)
+            assertNotNull("Expected 200 response for first request", firstResp)
+            assertEquals("duplicate-req-00001", firstResp!!.id)
+            assertEquals(200, firstResp.status)
+            assertEquals(1, runs.get())
+            val req = capturedReq.get()
+            assertNotNull(req)
+            assertTrue(req!!.remote.isAnyLocalAddress)
+            assertFalse(req.remote.isLoopbackAddress)
+            assertEquals("relay|10.0.0.2", req.source)
+
+            // 3. Duplicate request ID never executes twice and closes socket with 1008.
+            assertTrue(ws.send(json.encodeToString(dupFrame)))
+            assertTrue("Expected WebSocket close on duplicate ID", closed.await(5, TimeUnit.SECONDS))
+            assertEquals(1008, closedCode.get())
+            assertEquals(1, runs.get())
+
+            val deadline = System.currentTimeMillis() + 3_000L
+            while (System.currentTimeMillis() < deadline && relay.state.value != RelayState.Unauthorized) {
+                Thread.sleep(20)
+            }
+            assertEquals(RelayState.Unauthorized, relay.state.value)
+        } finally {
+            relay.stop()
+            scope.cancel()
+            server.shutdown()
+        }
     }
 
     @Test

@@ -75,7 +75,7 @@ class ClientHolds(private val file: File? = null) {
     private fun persist() {
         val f = file ?: return
         f.parentFile?.mkdirs()
-        AtomicFiles.write(f, json.encodeToString(gaveUpAfter.toMap()).toByteArray(Charsets.UTF_8), durable = false)
+        AtomicFiles.write(f, json.encodeToString(gaveUpAfter.toMap()).toByteArray(Charsets.UTF_8), durable = true)
     }
 
     companion object {

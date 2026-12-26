@@ -1,6 +1,8 @@
 package com.shlok.ezer.core.engine.remote
 
 import kotlinx.coroutines.delay
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.util.UUID
@@ -169,8 +171,9 @@ class RemoteTaskService(
             val text = if (jsonl) payload.jsonl else payload.json.toString()
             val bytes = text.toByteArray(StandardCharsets.UTF_8)
             val sha = sha256Hex(bytes)
+            val isPartial = (payload.json["partial"] as? JsonPrimitive)?.booleanOrNull == true
             ExportCacheEntry(bytes, sha, now).also { fresh ->
-                sharedExportCache.put(key, fresh)
+                if (!isPartial) sharedExportCache.put(key, fresh)
             }
         }
         val size = entry.bytes.size.toLong()
