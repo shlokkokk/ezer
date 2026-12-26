@@ -119,6 +119,9 @@ class MiniAppSaver(
         origin: AppOrigin,
         note: String,
     ): SaveOutcome {
+        if (origin == AppOrigin.Own) {
+            return SaveOutcome.Invalid(listOf("cannot import a mini app with Own origin"))
+        }
         val result = mutex.withLock {
             val issues = ManifestCheck.issues(m, files.keys)
             if (issues.isNotEmpty()) return@withLock SaveOutcome.Invalid(issues)

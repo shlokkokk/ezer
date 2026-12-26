@@ -422,11 +422,15 @@ class ActionEngine(
             val ob = decl.orderBy.orEmpty()
             val parts = ob.trim().split(Regex("\\s+"))
             if (parts.size !in 1..2) return ActionResult.Rejected("bad_manifest", "bad orderBy \"$ob\"")
+            val col = parts[0]
+            if (col !in outCols && col !in table.columns && col !in SchemaSql.INTERNAL_COLUMNS) {
+                return ActionResult.Rejected("bad_manifest", "bad orderBy \"$ob\"")
+            }
             val dir = parts.getOrNull(1)?.uppercase() ?: "ASC"
             if (dir != "ASC" && dir != "DESC") {
                 return ActionResult.Rejected("bad_manifest", "bad orderBy \"$ob\"")
             }
-            " ORDER BY ${SchemaSql.quote(parts[0])} $dir"
+            " ORDER BY ${SchemaSql.quote(col)} $dir"
         } else {
             ""
         }

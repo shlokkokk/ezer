@@ -1,6 +1,7 @@
 package com.shlok.ezer.core.engine.miniapp
 
 import com.shlok.ezer.core.miniapp.AppOrigin
+import com.shlok.ezer.core.miniapp.ColType
 import com.shlok.ezer.core.miniapp.FeedState
 import com.shlok.ezer.core.miniapp.MiniAppEntry
 import com.shlok.ezer.core.miniapp.MiniAppJson
@@ -494,10 +495,24 @@ class MiniAppStore(
             require(pathIssue(path) == null) { "$path: ${pathIssue(path)}" }
             val out = File(dir, path)
             out.parentFile?.mkdirs()
-            out.writeBytes(bytes)
+            writeDurableBytes(out, bytes)
         }
-        File(dir, "app.json").writeText(MiniAppJson.encodeToString(MiniAppManifest.serializer(), manifest), Charsets.UTF_8)
-        File(dir, "note.json").writeText(indexJson.encodeToString(NoteDoc.serializer(), note), Charsets.UTF_8)
+        writeDurableBytes(
+            File(dir, "app.json"),
+            MiniAppJson.encodeToString(MiniAppManifest.serializer(), manifest).toByteArray(Charsets.UTF_8),
+        )
+        writeDurableBytes(
+            File(dir, "note.json"),
+            indexJson.encodeToString(NoteDoc.serializer(), note).toByteArray(Charsets.UTF_8),
+        )
+    }
+
+    private fun writeDurableBytes(target: File, bytes: ByteArray) {
+        java.io.FileOutputStream(target).use { out ->
+            out.write(bytes)
+            out.flush()
+            out.fd.sync()
+        }
     }
 
     private fun isSubset(target: MiniAppManifest, current: MiniAppManifest): Boolean {
@@ -505,7 +520,9 @@ class MiniAppStore(
             val cTable = current.tables[tName] ?: return false
             for ((cName, cDecl) in tTable.columns) {
                 val curCol = cTable.columns[cName] ?: return false
-                if (SchemaSql.sqlType(curCol.type) != SchemaSql.sqlType(cDecl.type)) return false
+                if (curCol.type != cDecl.type) return false
+                if (curCol.required != cDecl.required) return false
+                if (cDecl.type == ColType.enum && !cDecl.values.containsAll(curCol.values)) return false
             }
         }
         return true
