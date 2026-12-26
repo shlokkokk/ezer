@@ -62,8 +62,10 @@ internal class WebServer(
     init {
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
-                val g = Got(request.method!!, request.path!!, request.headers.toMap().mapKeys { it.key.lowercase() }, request.body.readUtf8())
+                val raw = request.body.readUtf8()
+                val g = Got(request.method!!, request.path!!, request.headers.toMap().mapKeys { it.key.lowercase() }, raw)
                 got += g
+                System.err.println("[MCP-DBG] ${g.method} ${g.path} asks=${g.asks} id=${g.id} bodyLen=${raw.length}")
                 return before(g) ?: when (g.asks) {
                     null -> MockResponse()
                     "initialize" -> ok(g, hello).apply { session?.let { setHeader("Mcp-Session-Id", it) } }

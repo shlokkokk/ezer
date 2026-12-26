@@ -40,7 +40,7 @@ internal class McpHttpLinkTest {
                 server.got.clear()
                 server.answer = { response }
                 val result = link.call("order", NO_ARGS)
-                assertEquals(name, 1, server.calls.size)
+                assertEquals("$name (result=${result.text}, got=${server.got.map { it.asks }})", 1, server.calls.size)
                 assertTrue(name, result.isError && result.mayHaveRun)
                 assertTrue(name + result.text, "may have run" in result.text)
             }
