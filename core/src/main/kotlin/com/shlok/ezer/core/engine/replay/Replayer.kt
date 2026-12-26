@@ -342,7 +342,7 @@ class Replayer(
             else -> {
                 val app = seen.packageName ?: "unknown app"
                 val names = seen.elements.map { it.name.trim() }.filter { it.isNotEmpty() }.distinct().take(8)
-                "$app: ${names.joinToString(", ")}"
+                Redactor.text("$app: ${names.joinToString(", ")}")
             }
         }
         return ReplayOutcome.Diverged(

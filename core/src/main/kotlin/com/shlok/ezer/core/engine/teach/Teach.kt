@@ -11,6 +11,7 @@ import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.prompt.Prompts
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -385,8 +386,8 @@ object TeachDraft {
     }.trimEnd()
 
     fun assemble(session: TeachSession, route: TeachRoute, name: String): String {
-        val display = session.goal.trim().take(DISPLAY_MAX).ifEmpty { name }
-        val desc = session.goal.trim().take(DESC_MAX).ifEmpty { "Demonstrated task" }
+        val display = takeWhole(session.goal.trim(), DISPLAY_MAX).ifEmpty { name }
+        val desc = takeWhole(session.goal.trim(), DESC_MAX).ifEmpty { "Demonstrated task" }
         val apps = route.apps.map { it.packageName }.distinct().take(MAX_APPS)
         val body = buildString {
             appendLine("---")
@@ -502,11 +503,15 @@ object TeachDraft {
         return Result(skill = skill, byModel = byModel)
     }
 
+    private const val MODEL_TIMEOUT_MS = 60_000L
+
     private suspend fun ask(model: ChatModel, session: TeachSession, route: TeachRoute): String? {
         return try {
             val system = Prompts.role("teach_skill")
             val user = Message(Role.User, listOf(Part.Text(request(session, route))), com.shlok.ezer.core.model.Author.Ezer)
-            val reply = model.complete(system, listOf(user), emptyList())
+            val reply = withTimeoutOrNull(MODEL_TIMEOUT_MS) {
+                model.complete(system, listOf(user), emptyList())
+            } ?: return null
             reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }.trim().ifEmpty { null }
         } catch (e: CancellationException) {
             throw e
@@ -548,8 +553,18 @@ object TeachPublish {
 
 private fun cleanNote(raw: String?): Note {
     val trimmed = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return Note.Ok(null)
-    val clipped = trimmed.take(NOTE_MAX)
+    val clipped = takeWhole(trimmed, NOTE_MAX)
     return if (SensitiveFilter.hit(trimmed) != null) Note.Secret else Note.Ok(clipped)
+}
+
+private fun takeWhole(text: String, maxChars: Int): String {
+    if (text.length <= maxChars) return text
+    if (maxChars <= 0) return ""
+    var end = maxChars
+    if (Character.isHighSurrogate(text[end - 1]) && Character.isLowSurrogate(text[end])) {
+        end -= 1
+    }
+    return text.substring(0, end)
 }
 
 private fun specificClass(raw: String?): String? {
@@ -560,5 +575,16 @@ private fun specificClass(raw: String?): String? {
 private fun plain(raw: String?): String? =
     raw?.trim()?.replace('\n', ' ')?.takeIf { it.isNotEmpty() }
 
-private fun yaml(raw: String): String =
-    raw.replace("\r", " ").replace("\n", " ").trim()
+private fun yaml(raw: String): String {
+    val clean = raw.replace("\r", " ").replace("\n", " ")
+    val needsQuotes = clean.isEmpty() ||
+        clean.first().isWhitespace() ||
+        clean.last().isWhitespace() ||
+        clean.any { it == ':' || it == '#' || it == '[' || it == ']' || it == '"' }
+    return if (needsQuotes) {
+        val escaped = clean.replace("\\", "\\\\").replace("\"", "\\\"")
+        "\"$escaped\""
+    } else {
+        clean
+    }
+}

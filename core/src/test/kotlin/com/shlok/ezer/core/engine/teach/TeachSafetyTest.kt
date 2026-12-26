@@ -3,6 +3,14 @@ package com.shlok.ezer.core.engine.teach
 import com.shlok.ezer.core.learn.skills.PersonalSkill
 import com.shlok.ezer.core.learn.skills.PersonalSkills
 import com.shlok.ezer.core.learn.skills.SkillStatus
+import com.shlok.ezer.core.model.Capabilities
+import com.shlok.ezer.core.model.ChatModel
+import com.shlok.ezer.core.model.Message
+import com.shlok.ezer.core.model.ModelReply
+import com.shlok.ezer.core.model.Part
+import com.shlok.ezer.core.model.StopReason
+import com.shlok.ezer.core.model.ToolSpec
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -247,5 +255,135 @@ class TeachSafetyTest {
         assertEquals(TeachPhase.Drafting, TeachRecovery.afterLoad(revNoDraft).phase)
         val revWithDraft = revNoDraft.copy(draftId = "draft-1")
         assertEquals(TeachPhase.Reviewing, TeachRecovery.afterLoad(revWithDraft).phase)
+    }
+
+    @Test
+    fun teachGoalAcceptedRejectsSecretsBlankAndOversized() {
+        assertTrue(teachGoalAccepted("Check order status"))
+        assertFalse(teachGoalAccepted(""))
+        assertFalse(teachGoalAccepted("   "))
+        assertFalse(teachGoalAccepted("a".repeat(201)))
+        assertFalse(teachGoalAccepted("my password is Abc1234"))
+        assertFalse(teachGoalAccepted("pin 4829"))
+        assertFalse(teachGoalAccepted("sk-1234567890abcdefghijklmnop"))
+    }
+
+    @Test
+    fun reduceRedactsSecretsInNonPasswordFields() {
+        val base = TeachSession(validHexId, "Check account", TeachPhase.Recording)
+        val baseObs = TeachObservation(
+            atMs = 1_000L,
+            kind = TeachEventKind.Click,
+            packageName = "com.example.app",
+            className = "android.widget.Button",
+            title = "Home",
+            text = "Continue",
+            description = null,
+            viewId = "id/continue",
+            password = false,
+            displayId = TEACH_MAIN_DISPLAY,
+        )
+
+        val secretText = TeachTrace.reduce(base, baseObs.copy(text = "password is Abc1234"), "com.shlok.ezer").steps.single()
+        assertTrue(secretText.sensitiveOmitted)
+        assertNull(secretText.nodeName)
+        assertFalse(teachLine(secretText).contains("Abc1234"))
+
+        val secretDesc = TeachTrace.reduce(
+            base,
+            baseObs.copy(kind = TeachEventKind.Text, text = "typed", description = "pin 4829"),
+            "com.shlok.ezer",
+        ).steps.single()
+        assertTrue(secretDesc.sensitiveOmitted)
+        assertNull(secretDesc.nodeName)
+        assertFalse(teachLine(secretDesc).contains("4829"))
+
+        val secretViewId = TeachTrace.reduce(base, baseObs.copy(viewId = "password is Abc1234"), "com.shlok.ezer").steps.single()
+        assertTrue(secretViewId.sensitiveOmitted)
+        assertNull(secretViewId.viewId)
+
+        val secretTitle = TeachTrace.reduce(base, baseObs.copy(title = "pin 4829"), "com.shlok.ezer").steps.single()
+        assertTrue(secretTitle.sensitiveOmitted)
+        assertNull(secretTitle.window)
+        assertFalse(teachLine(secretTitle).contains("4829"))
+    }
+
+    @Test
+    fun draftWithMockedChatModelRejectsSecretFalseTrialInvalidToolAndPropagatesCancel() = runBlocking {
+        val caps = Capabilities(toolCalls = false, vision = false, contextTokens = 4096, reasoning = false)
+        fun fakeModel(action: () -> String): ChatModel = object : ChatModel {
+            override val capabilities: Capabilities = caps
+            override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply {
+                return ModelReply(listOf(Part.Text(action())), StopReason.EndTurn, null)
+            }
+        }
+
+        val session = TeachSession(validHexId, "Check: balance", TeachPhase.Drafting)
+        val route = TeachRoute(emptyList(), emptyList(), emptyList())
+
+        val validFront = """
+            ---
+            name: demo-x
+            display: Demo
+            description: Demo desc
+            ---
+            ## Entry point
+            Start here.
+            ## Steps
+            1. Open app.
+            ## Common pitfalls
+            None.
+            ## What counts as done (evidence)
+            Done.
+            ## When to stop and hand over to the user
+            Stop if unsure.
+        """.trimIndent()
+
+        // 1. Secret in model reply -> fallback
+        val secretRes = TeachDraft.draft(
+            session, route, fakeModel { "$validFront\npassword is Abc1234" },
+            toolNames = emptySet(), scriptTool = null, existingNames = emptySet(), taken = { false }, now = 1L,
+        )
+        assertFalse(secretRes.byModel)
+        assertFalse(secretRes.skill.markdown.contains("Abc1234"))
+        assertTrue(secretRes.skill.markdown.contains("display: \"Check: balance\""))
+
+        // 2. False trial claim in model reply -> fallback
+        val trialRes = TeachDraft.draft(
+            session, route, fakeModel { "$validFront\nThe trial run succeeded." },
+            toolNames = emptySet(), scriptTool = null, existingNames = emptySet(), taken = { false }, now = 1L,
+        )
+        assertFalse(trialRes.byModel)
+        assertTrue(trialRes.skill.markdown.contains(TeachSkill.NOT_TRIAL_RUN))
+
+        // 3. Invalid tool mention in model reply -> fallback
+        val toolRes = TeachDraft.draft(
+            session, route, fakeModel { "$validFront\nUse `unknown_tool` to finish." },
+            toolNames = setOf("phone_tap"), scriptTool = null, existingNames = emptySet(), taken = { false }, now = 1L,
+        )
+        assertFalse(toolRes.byModel)
+
+        // 4. CancellationException -> propagated
+        var cancelled = false
+        try {
+            TeachDraft.draft(
+                session, route, fakeModel { throw CancellationException("cancelled") },
+                toolNames = emptySet(), scriptTool = null, existingNames = emptySet(), taken = { false }, now = 1L,
+            )
+        } catch (_: CancellationException) {
+            cancelled = true
+        }
+        assertTrue(cancelled)
+    }
+
+    @Test
+    fun assembleQuotesYamlScalarsAndPreservesSurrogatePairs() {
+        val emojiGoal = "A".repeat(23) + "\uD83D\uDE00" + " tail"
+        val session = TeachSession(validHexId, emojiGoal, TeachPhase.Drafting)
+        val md = TeachDraft.assemble(session, TeachRoute(emptyList(), emptyList(), emptyList()), "demo-01234567")
+        val displayLine = md.lines().first { it.startsWith("display:") }
+        // Must not end with an unpaired high surrogate.
+        val lastChar = displayLine.last()
+        assertFalse(Character.isHighSurrogate(lastChar))
     }
 }
