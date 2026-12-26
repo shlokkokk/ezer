@@ -137,4 +137,39 @@ class RemoteRelayAndTailscaleTest {
         assertNotNull(fakeWs)
         assertNotNull(client)
     }
+
+    @Test
+    fun relayClientInvokesInjectedReconnectDelay() = kotlinx.coroutines.runBlocking {
+        val delays = mutableListOf<Long>()
+        val scope = CoroutineScope(SupervisorJob())
+        val shortHttp = OkHttpClient.Builder()
+            .connectTimeout(500, java.util.concurrent.TimeUnit.MILLISECONDS)
+            .readTimeout(500, java.util.concurrent.TimeUnit.MILLISECONDS)
+            .build()
+        val relay = RelayClient(
+            scope = scope,
+            handle = { HttpResponse.empty(200) },
+            http = shortHttp,
+            allowLoopbackHttp = true,
+            reconnectDelay = { ms ->
+                synchronized(delays) { delays.add(ms) }
+                kotlinx.coroutines.delay(50)
+            },
+        )
+        try {
+            // Unreachable loopback port triggers reconnect backoff using injected reconnectDelay.
+            val ss = java.net.ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))
+            val deadPort = ss.localPort
+            ss.close()
+            relay.start(RelayPairing("http://127.0.0.1:$deadPort", "a".repeat(43)))
+            val deadline = System.currentTimeMillis() + 6_000L
+            while (System.currentTimeMillis() < deadline && synchronized(delays) { delays.isEmpty() }) {
+                kotlinx.coroutines.delay(25)
+            }
+            assertTrue("Expected reconnectDelay to be invoked", synchronized(delays) { delays.isNotEmpty() })
+        } finally {
+            relay.stop()
+            scope.cancel()
+        }
+    }
 }

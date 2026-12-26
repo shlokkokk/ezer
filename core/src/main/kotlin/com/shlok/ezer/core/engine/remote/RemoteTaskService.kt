@@ -31,13 +31,32 @@ class RemoteTaskService(
     private val pollMs: Long = 250L,
     private val records: RunExportSource? = null,
     private val monotonicMs: () -> Long = { System.nanoTime() / 1_000_000L },
+    private val sharedExportCache: ExportCache = ExportCache(),
 ) {
-    private data class ExportCacheKey(val id: String, val jsonl: Boolean)
-    private data class ExportCacheEntry(val bytes: ByteArray, val sha256: String, val atMs: Long)
+    internal data class ExportCacheKey(val owner: String, val id: String, val jsonl: Boolean)
+    internal data class ExportCacheEntry(val bytes: ByteArray, val sha256: String, val atMs: Long)
 
-    private val exportCache = object : LinkedHashMap<ExportCacheKey, ExportCacheEntry>(8, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<ExportCacheKey, ExportCacheEntry>?): Boolean =
-            size > EXPORT_CACHE_MAX
+    class ExportCache {
+        private val map = object : LinkedHashMap<ExportCacheKey, ExportCacheEntry>(8, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<ExportCacheKey, ExportCacheEntry>?): Boolean =
+                size > EXPORT_CACHE_MAX
+        }
+
+        internal fun get(key: ExportCacheKey, nowMs: Long): ExportCacheEntry? = synchronized(map) {
+            val e = map[key]
+            if (e != null && nowMs - e.atMs <= EXPORT_CACHE_TTL_MS) e else null
+        }
+
+        internal fun put(key: ExportCacheKey, entry: ExportCacheEntry) = synchronized(map) {
+            map[key] = entry
+        }
+    }
+
+    private var exportOwner: String = RemoteOwnership.UNSCOPED
+
+    internal fun withExportOwner(owner: String): RemoteTaskService {
+        exportOwner = owner
+        return this
     }
 
     val fileAccess: RemoteTaskFiles? get() = tasks.fileAccess
@@ -142,21 +161,16 @@ class RemoteTaskService(
         if (offset < 0L) {
             throw RemoteTaskError.General(RemoteTaskError.Code.INVALID_ARGUMENT, "Invalid export offset")
         }
-        val key = ExportCacheKey(id, jsonl)
+        val key = ExportCacheKey(exportOwner, id, jsonl)
         val now = monotonicMs()
-        val cached = synchronized(exportCache) {
-            val e = exportCache[key]
-            if (e != null && now - e.atMs <= EXPORT_CACHE_TTL_MS) e else null
-        }
+        val cached = sharedExportCache.get(key, now)
         val entry = cached ?: run {
             val payload = export(id)
             val text = if (jsonl) payload.jsonl else payload.json.toString()
             val bytes = text.toByteArray(StandardCharsets.UTF_8)
             val sha = sha256Hex(bytes)
             ExportCacheEntry(bytes, sha, now).also { fresh ->
-                synchronized(exportCache) {
-                    exportCache[key] = fresh
-                }
+                sharedExportCache.put(key, fresh)
             }
         }
         val size = entry.bytes.size.toLong()

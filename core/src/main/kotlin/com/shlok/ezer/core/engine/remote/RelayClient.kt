@@ -2,7 +2,9 @@ package com.shlok.ezer.core.engine.remote
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
@@ -76,8 +78,12 @@ class RelayClient(
         identity = nextId
         val wsUrl = try {
             val base = RelayGateway.parse(pairing.gateway, allowLoopbackHttp)
-            val scheme = if (base.scheme == "https") "wss" else "ws"
-            base.newBuilder().scheme(scheme).addPathSegments("ws").build().toString()
+            val httpUrl = base.newBuilder().addPathSegments("ws").build().toString()
+            if (base.scheme == "https") {
+                "wss" + httpUrl.removePrefix("https")
+            } else {
+                "ws" + httpUrl.removePrefix("http")
+            }
         } catch (_: Exception) {
             mutable.value = RelayState.Offline
             return
@@ -112,10 +118,12 @@ class RelayClient(
                 mutable.value = RelayState.Offline
                 val backoff = minOf(60_000L, 1_000L shl minOf(attempts, 6)) + random.nextInt(0, 500)
                 attempts++
-                val wokeByNet = withTimeoutOrNull(backoff) {
-                    networkChanges.receive()
-                    true
-                } ?: false
+                val delayJob = launch { reconnectDelay(backoff) }
+                val wokeByNet = select<Boolean> {
+                    delayJob.onJoin { false }
+                    networkChanges.onReceive { true }
+                }
+                delayJob.cancel()
                 if (wokeByNet) attempts = 0
             }
         }
@@ -224,7 +232,7 @@ class RelayClient(
                 query = frame.query,
                 source = "relay|${frame.client}",
             )
-            val job = workers.launch {
+            val job = workers.launch(start = CoroutineStart.LAZY) {
                 val resp = try {
                     runInterruptible { handle(req) }
                 } catch (_: Exception) {
@@ -235,6 +243,7 @@ class RelayClient(
                 reply(webSocket, frame.id, resp)
             }
             synchronized(jobs) { jobs[frame.id] = job }
+            job.start()
         }
 
         private fun reply(webSocket: WebSocket, id: String, resp: HttpResponse) {

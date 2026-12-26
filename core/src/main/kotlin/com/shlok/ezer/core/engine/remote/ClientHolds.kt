@@ -10,11 +10,16 @@ class ClientHolds(private val file: File? = null) {
     private data class Limit(val gaveUpMs: Long, var needed: Int = 1, var waits: Int = 0)
 
     private val json = Json { ignoreUnknownKeys = true }
-    private val gaveUpAfter = object : LinkedHashMap<String, Long>(16, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?): Boolean =
-            size > MAX_ENTRIES
-    }
     private val limits = HashMap<String, Limit>()
+    private val gaveUpAfter = object : LinkedHashMap<String, Long>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?): Boolean {
+            if (size > MAX_ENTRIES) {
+                eldest?.key?.let { limits.remove(it) }
+                return true
+            }
+            return false
+        }
+    }
 
     init {
         if (file != null && file.isFile) {

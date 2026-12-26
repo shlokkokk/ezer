@@ -270,4 +270,103 @@ class MiniHttpServerTest {
         assertNull(MiniHttpServer.readRequest(ByteArrayInputStream(ByteArray(0)), loopback))
         assertFalse(RemoteAccess.same("a", "b"))
     }
+
+    @Test
+    fun largeFifteenKiBHeaderParsesCleanly() {
+        val bigValue = "a".repeat(15 * 1024)
+        val raw = "GET /big HTTP/1.1\r\nHost: localhost\r\nX-Big: $bigValue\r\n\r\n"
+            .toByteArray(StandardCharsets.ISO_8859_1)
+        val req = MiniHttpServer.readRequest(ByteArrayInputStream(raw), loopback)
+        assertNotNull(req)
+        assertEquals(bigValue, req!!.header("X-Big"))
+    }
+
+    @Test
+    fun chunkedSignedHexAndTrailerOverflowRejected() {
+        val plusHex = "POST / HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n+5\r\nhello\r\n0\r\n\r\n"
+        val ex1 = runCatching {
+            MiniHttpServer.readRequest(ByteArrayInputStream(plusHex.toByteArray()), loopback)
+        }.exceptionOrNull() as? HttpProtocolException
+        assertEquals(400, ex1?.status)
+
+        val trailers = buildString {
+            append("POST / HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n")
+            repeat(120) { append("X-T$it: value\r\n") }
+            append("\r\n")
+        }
+        val ex2 = runCatching {
+            MiniHttpServer.readRequest(ByteArrayInputStream(trailers.toByteArray()), loopback)
+        }.exceptionOrNull() as? HttpProtocolException
+        assertEquals(431, ex2?.status)
+    }
+
+    @Test
+    fun defaultMaxPerAddressCapsSingleIpBelow16() {
+        val entered = CountDownLatch(4)
+        val release = CountDownLatch(1)
+        val server = MiniHttpServer(
+            bind = InetSocketAddress(loopback, 0),
+            handler = {
+                entered.countDown()
+                release.await(3, TimeUnit.SECONDS)
+                HttpResponse.json(200, "{}")
+            },
+            maxConnections = 16,
+            readTimeoutMs = 2_000,
+        )
+        server.start()
+        val pool = Executors.newFixedThreadPool(4)
+        try {
+            val holders = (1..4).map {
+                pool.submit {
+                    Socket("127.0.0.1", server.port).use { s ->
+                        s.soTimeout = 3_000
+                        s.getOutputStream().write("GET /h HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n".toByteArray())
+                        s.getOutputStream().flush()
+                        runCatching { s.getInputStream().readBytes() }
+                    }
+                }
+            }
+            assertTrue(entered.await(2, TimeUnit.SECONDS))
+            Socket("127.0.0.1", server.port).use { extra ->
+                extra.soTimeout = 2_000
+                extra.getOutputStream().write("GET /5 HTTP/1.1\r\nHost: localhost\r\n\r\n".toByteArray())
+                extra.getOutputStream().flush()
+                val resp = extra.getInputStream().readBytes().toString(StandardCharsets.ISO_8859_1)
+                assertTrue(resp.startsWith("HTTP/1.1 503 Service Unavailable"))
+            }
+            release.countDown()
+            holders.forEach { it.get(3, TimeUnit.SECONDS) }
+        } finally {
+            release.countDown()
+            pool.shutdownNow()
+            server.stop()
+        }
+    }
+
+    @Test
+    fun crlfResponseHeaderIsReportedToOnError() {
+        val errors = mutableListOf<Throwable>()
+        val server = MiniHttpServer(
+            bind = InetSocketAddress(loopback, 0),
+            handler = { HttpResponse(200, headers = mapOf("X-Evil" to "a\r\nb")) },
+            onError = { synchronized(errors) { errors.add(it) } },
+            readTimeoutMs = 1_000,
+        )
+        server.start()
+        try {
+            Socket("127.0.0.1", server.port).use { s ->
+                s.soTimeout = 2_000
+                s.getOutputStream().write("GET /x HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n".toByteArray())
+                s.getOutputStream().flush()
+                s.getInputStream().readBytes()
+            }
+            Thread.sleep(50)
+            synchronized(errors) {
+                assertTrue(errors.any { it is IllegalArgumentException })
+            }
+        } finally {
+            server.stop()
+        }
+    }
 }

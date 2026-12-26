@@ -39,6 +39,7 @@ class RemoteEndpoints(
     private val tokenClients: TokenClients? = null,
 ) {
     private val recent = LinkedHashMap<String, Long>()
+    private val exportCache = RemoteTaskService.ExportCache()
     private val names = object : LinkedHashMap<String, String>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?): Boolean =
             size > MAX_NAMES
@@ -52,7 +53,7 @@ class RemoteEndpoints(
         val (transport, src) = RemoteTaskLog.origin(req)
         val scopedTasks = if (log != null) LoggedRemoteTasks(scopedBase, log, transport, src) else scopedBase
         val scopedRecords = records?.scope(owner)
-        val service = RemoteTaskService(scopedTasks, records = scopedRecords)
+        val service = RemoteTaskService(scopedTasks, records = scopedRecords, sharedExportCache = exportCache).withExportOwner(owner)
 
         // Bug 4: keep old behavior (null out device and calls only; callers documented in report).
         val effDevice = if (deviceAccess) device else null

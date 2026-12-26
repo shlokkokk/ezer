@@ -99,7 +99,11 @@ class MiniAppTools(
             throw RemoteToolError("base_version must be >= 1")
         }
         val confirm = (args["confirm_destructive"] as? JsonPrimitive)?.booleanOrNull ?: false
-        val manifest = args["manifest"]?.jsonObject
+        val manifest = if ("manifest" in args) {
+            args["manifest"] as? JsonObject ?: throw RemoteToolError("manifest must be a JSON object")
+        } else {
+            null
+        }
         val patch = args["manifest_patch"] as? JsonArray
         val files = parseFiles(args["files"] as? JsonArray)
         val req = SaveRequest(
@@ -139,7 +143,7 @@ class MiniAppTools(
     private fun parseFiles(arr: JsonArray?): List<FileChange> {
         if (arr == null) return emptyList()
         return arr.take(MAX_ITEMS).map { el ->
-            val obj = el.jsonObject
+            val obj = el as? JsonObject ?: throw RemoteToolError("file entry must be a JSON object")
             val path = requireStr(obj, "path", MAX_PATH)
             val delete = (obj["delete"] as? JsonPrimitive)?.booleanOrNull ?: false
             if (delete) {

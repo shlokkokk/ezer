@@ -252,6 +252,11 @@ class RemoteTasksAndServicesTest {
         assertEquals(6_000L, ch.holdMs("k-299"))
         ch.waited("k-299", 6_000L)
         assertTrue(ch.holdMs("k-299") > 6_000L)
+
+        // Evicted key (k-0) must have lost its old Limit entry too (fresh needed = 1).
+        ch.gaveUp("k-0", 8_000L)
+        ch.waited("k-0", 6_000L)
+        assertTrue(ch.holdMs("k-0") > 6_000L)
     }
 
     @Test
@@ -294,5 +299,45 @@ class RemoteTasksAndServicesTest {
             tools.call(MiniAppTools.IMPORT, buildJsonObject { put("package", "!!!not-base64$$$") })
         }.exceptionOrNull()
         assertTrue(ex is RemoteToolError)
+
+        val exManifest = runCatching {
+            tools.call(MiniAppTools.SAVE, buildJsonObject {
+                put("note", "save")
+                put("manifest", "not-an-object")
+            })
+        }.exceptionOrNull()
+        assertTrue(exManifest is RemoteToolError)
+
+        val exFile = runCatching {
+            tools.call(MiniAppTools.SAVE, buildJsonObject {
+                put("note", "save")
+                put("files", kotlinx.serialization.json.buildJsonArray { add(JsonPrimitive("bad")) })
+            })
+        }.exceptionOrNull()
+        assertTrue(exFile is RemoteToolError)
+    }
+
+    @Test
+    fun endpointsShareExportCacheAcrossChunkRequests() {
+        val loads = AtomicInteger(0)
+        val src = object : RunExportSource {
+            override fun load(id: String): RunExportLookup {
+                loads.incrementAndGet()
+                return RunExportLookup.Found(RunExportRecord(
+                    taskId = id,
+                    conversationId = "c1",
+                    runId = "20261225-010203-abc123",
+                    summary = RunSummary(id = "20261225-010203-abc123", startedAtMs = 1L, endedAtMs = 2L, goal = "ok"),
+                    events = emptyList(),
+                ))
+            }
+        }
+        val endpoints = RemoteEndpoints(MemoryTasks(), "1.0", records = src)
+        val lo = InetAddress.getByName("127.0.0.1")
+        val r1 = endpoints.handle(HttpRequest("GET", "/api/v1/tasks/t1/export", emptyMap(), ByteArray(0), lo, query = "events=jsonl&offset=0", accessOwner = "net"))
+        val r2 = endpoints.handle(HttpRequest("GET", "/api/v1/tasks/t1/export", emptyMap(), ByteArray(0), lo, query = "events=jsonl&offset=0", accessOwner = "net"))
+        assertEquals(200, r1.status)
+        assertEquals(200, r2.status)
+        assertEquals(1, loads.get())
     }
 }

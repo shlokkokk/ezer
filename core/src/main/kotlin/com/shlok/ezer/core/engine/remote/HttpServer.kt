@@ -70,7 +70,7 @@ class MiniHttpServer(
     private val onError: (Throwable) -> Unit = {},
     private val newSocket: () -> ServerSocket = ::ServerSocket,
     private val idleTimeoutMs: Int = minOf(readTimeoutMs, IDLE_KEEPALIVE_MS),
-    private val maxPerAddress: Int = maxConnections,
+    private val maxPerAddress: Int = if (maxConnections >= 8) 4 else maxConnections,
 ) {
     private var serverSocket: ServerSocket? = null
     private var acceptThread: Thread? = null
@@ -214,6 +214,9 @@ class MiniHttpServer(
             }
             try {
                 write(output, resp, close = closeAfter, headOnly = headOnly)
+            } catch (e: IllegalArgumentException) {
+                onError(e)
+                return
             } catch (_: IOException) {
                 return
             }
@@ -427,6 +430,9 @@ class MiniHttpServer(
         private fun readHead(input: InputStream): ByteArray? {
             val buf = ByteArrayOutputStream()
             var skippedLead = false
+            var b0 = -1
+            var b1 = -1
+            var b2 = -1
             while (true) {
                 val b = input.read()
                 if (b == -1) {
@@ -437,13 +443,13 @@ class MiniHttpServer(
                 skippedLead = true
                 if (buf.size() >= MAX_HEAD) throw HttpProtocolException(431, "head too large")
                 buf.write(b)
-                val arr = buf.toByteArray()
-                val n = arr.size
-                if (n >= 4 && arr[n - 4] == '\r'.code.toByte() && arr[n - 3] == '\n'.code.toByte() &&
-                    arr[n - 2] == '\r'.code.toByte() && arr[n - 1] == '\n'.code.toByte()
-                ) {
-                    return arr.copyOfRange(0, n - 4)
+                if (b0 == '\r'.code && b1 == '\n'.code && b2 == '\r'.code && b == '\n'.code) {
+                    val arr = buf.toByteArray()
+                    return arr.copyOfRange(0, arr.size - 4)
                 }
+                b0 = b1
+                b1 = b2
+                b2 = b
             }
         }
 
@@ -463,15 +469,25 @@ class MiniHttpServer(
             while (true) {
                 val line = readLine(input, 1024) ?: throw HttpProtocolException(400, "truncated chunk")
                 val sizeStr = line.substringBefore(';').trim()
+                if (sizeStr.isEmpty() || !sizeStr.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }) {
+                    throw HttpProtocolException(400, "bad chunk")
+                }
                 val size = sizeStr.toLongOrNull(16) ?: throw HttpProtocolException(400, "bad chunk")
                 if (size < 0) throw HttpProtocolException(400, "bad chunk")
                 if (size > MAX_BODY || out.size().toLong() + size > MAX_BODY) {
                     throw HttpProtocolException(413, "body too large")
                 }
                 if (size == 0L) {
+                    var trailerLines = 0
+                    var trailerBytes = 0
                     while (true) {
                         val trailer = readLine(input, 1024) ?: throw HttpProtocolException(400, "truncated chunk")
                         if (trailer.isEmpty()) break
+                        trailerLines++
+                        trailerBytes += trailer.length + 2
+                        if (trailerLines > MAX_HEADER_COUNT || trailerBytes > MAX_HEAD) {
+                            throw HttpProtocolException(431, "head too large")
+                        }
                     }
                     return out.toByteArray()
                 }
