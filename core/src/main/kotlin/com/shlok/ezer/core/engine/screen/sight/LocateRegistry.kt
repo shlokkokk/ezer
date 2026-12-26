@@ -23,6 +23,9 @@ class LocateRegistry(private val capacity: Int = 20) {
 
     fun get(ref: String, snapshotId: String): Pair<Point, Long>? = entries[ref]?.takeIf { it.snapshotId == snapshotId }?.let { it.point to it.look }
 
+    /** Whether [snapshotId] is the look something was found in. */
+    fun knows(snapshotId: String): Boolean = entries.values.any { it.snapshotId == snapshotId }
+
     fun has(ref: String): Boolean = ref in entries
 
     fun clear() = entries.clear()

@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.screen
 
 enum class ScreenState(val wire: String) {
-    NORMAL("normal"), LOADING("loading"), BLANK("blank"), CAPTURE_UNAVAILABLE("capture_unavailable"), NEEDS_HUMAN("needs_human"),
+    NORMAL("normal"), PROTECTED("protected"), LOADING("loading"), BLANK("blank"), CAPTURE_UNAVAILABLE("capture_unavailable"), NEEDS_HUMAN("needs_human"),
 }
 
 /** What was seen of the screen. [blackFrames]: whether each of the pictures taken was black. [anyWindow]: there is a window, even if it cannot be read. */
