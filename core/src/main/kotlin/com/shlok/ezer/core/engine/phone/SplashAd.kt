@@ -40,6 +40,6 @@ object SplashAd {
     private val BETWEEN = Regex("[^\\p{L}\\p{N}]+")
     private const val COUNT = "([0-9]{1,2}(s|sec)?)"
     private val SKIP = Regex("$COUNT?skip(ads?)?$COUNT?")
-    private val CLOSE = Regex("$COUNT?closeads?$COUNT?|${COUNT}close")
+    private val CLOSE = Regex("$COUNT?closeads?$COUNT?|(?:$COUNT)close")
     private val NAME = Regex("skip|(splash|ad)_?close|close_?ad")
 }
