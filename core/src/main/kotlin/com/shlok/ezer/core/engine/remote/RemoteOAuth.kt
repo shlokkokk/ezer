@@ -217,7 +217,12 @@ class RemoteOAuth(
         val now = clock()
         val rawName = (obj["client_name"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()
         val host = hostOf(redirects[0])
-        val name = if (!rawName.isNullOrEmpty()) rawName.take(MAX_NAME_LEN) else host
+        val name = if (!rawName.isNullOrEmpty()) {
+            if (rawName.length <= MAX_NAME_LEN) rawName else {
+                val end = if (Character.isHighSurrogate(rawName[MAX_NAME_LEN - 1])) MAX_NAME_LEN - 1 else MAX_NAME_LEN
+                rawName.substring(0, end)
+            }
+        } else host
         pruneUnapproved(now)
         val id = randomToken()
         val client = Client(id = id, name = name, redirects = redirects, createdAt = now)

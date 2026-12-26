@@ -112,21 +112,27 @@ class AppKnowledgeDrafter(private val model: ChatModel) {
             is TaskState.Failed -> end.reason
             else -> ""
         }
-        val request = INPUT
-            .replace("{{app}}", app.display)
-            .replace("{{outcome}}", runKind.wire)
-            .replace("{{goal}}", run.goal)
-            .replace("{{said}}", said)
-            .replace("{{built_in}}", builtIn?.trim().orEmpty())
-            .replace("{{current}}", current?.markdown?.trim().orEmpty())
-            .replace("{{actions}}", ActionDigest.render(lines))
+        val replacements = mapOf(
+            "app" to app.display,
+            "outcome" to runKind.wire,
+            "goal" to run.goal,
+            "said" to said,
+            "built_in" to builtIn?.trim().orEmpty(),
+            "current" to current?.markdown?.trim().orEmpty(),
+            "actions" to ActionDigest.render(lines),
+        )
+        val request = Regex("""\{\{(app|outcome|goal|said|built_in|current|actions)\}\}""").replace(INPUT) { m ->
+            replacements[m.groupValues[1]].orEmpty()
+        }
 
         val replyText = try {
-            val reply = model.complete(
-                PROMPT,
-                listOf(Message(Role.User, listOf(Part.Text(request)), Author.User)),
-                emptyList(),
-            )
+            val reply = kotlinx.coroutines.withTimeoutOrNull(60_000L) {
+                model.complete(
+                    PROMPT,
+                    listOf(Message(Role.User, listOf(Part.Text(request)), Author.User)),
+                    emptyList(),
+                )
+            } ?: return null
             val text = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
             SkillDrafter.stripFence(text).trim()
         } catch (e: CancellationException) {

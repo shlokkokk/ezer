@@ -64,11 +64,13 @@ class MemoryExtractor(private val model: ChatModel) {
             }
         }
         val ops = try {
-            val reply = model.complete(
-                PROMPT,
-                listOf(Message(Role.User, listOf(Part.Text(promptInput)), Author.User)),
-                emptyList(),
-            )
+            val reply = kotlinx.coroutines.withTimeoutOrNull(60_000L) {
+                model.complete(
+                    PROMPT,
+                    listOf(Message(Role.User, listOf(Part.Text(promptInput)), Author.User)),
+                    emptyList(),
+                )
+            } ?: return emptyList()
             val text = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
             parse(text)
         } catch (e: CancellationException) {

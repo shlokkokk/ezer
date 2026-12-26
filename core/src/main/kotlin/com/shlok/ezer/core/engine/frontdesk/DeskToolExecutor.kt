@@ -52,7 +52,11 @@ class DeskToolExecutor(
                 }
             }
         }
-        val cleanTitle = ModelName.accept(title, ModelName.Title) ?: key.take(40).ifEmpty { "Task" }
+        val fallbackTitle = if (key.length <= 40) key else {
+            val end = if (Character.isHighSurrogate(key[39])) 39 else 40
+            key.substring(0, end)
+        }
+        val cleanTitle = ModelName.accept(title, ModelName.Title) ?: fallbackTitle.ifEmpty { "Task" }
         val outcome = try {
             tasks.dispatchWithFiles(cleanTitle, prepare)
         } catch (ce: CancellationException) {

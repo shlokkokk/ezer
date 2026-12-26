@@ -290,7 +290,12 @@ class LlmBrain(
     private fun foldMessageLocked(msg: Message) {
         val text = msg.parts.filterIsInstance<Part.Text>().joinToString(" ") { it.text }.trim()
         if (text.isEmpty()) return
-        val clipped = if (text.length <= FOLDED_LINE_MAX_CHARS) text else text.take(FOLDED_LINE_MAX_CHARS) + "..."
+        val clipped = if (text.length <= FOLDED_LINE_MAX_CHARS) {
+            text
+        } else {
+            val end = if (Character.isHighSurrogate(text[FOLDED_LINE_MAX_CHARS - 1])) FOLDED_LINE_MAX_CHARS - 1 else FOLDED_LINE_MAX_CHARS
+            text.substring(0, end) + "..."
+        }
         folded += msg.role to clipped
     }
 

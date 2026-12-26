@@ -39,6 +39,7 @@ class ProfileStore(
         val active = all.filter { it.status == ProfileStatus.active }
         val clean = text.trim()
         if (!valid(clean)) return ProfileChange.Rejected("invalid_sentence", active)
+        if (SensitiveFilter.hit(clean) != null) return ProfileChange.Rejected("sensitive", active)
         if (active.any { it.text == clean }) return ProfileChange.Rejected("duplicate", active)
         if (active.size >= capacity) return ProfileChange.Rejected("profile_full", active)
         val entry = ProfileEntry(
@@ -61,6 +62,7 @@ class ProfileStore(
         if (rep.isEmpty()) return ProfileChange.Rejected("invalid_sentence", active)
         val updatedText = target.text.replace(segment, rep).trim()
         if (!valid(updatedText)) return ProfileChange.Rejected("invalid_sentence", active)
+        if (SensitiveFilter.hit(updatedText) != null) return ProfileChange.Rejected("sensitive", active)
         // Skip creating a new version when the resulting text is unchanged.
         if (updatedText == target.text) return ProfileChange.Applied(target)
         val now = clock()
