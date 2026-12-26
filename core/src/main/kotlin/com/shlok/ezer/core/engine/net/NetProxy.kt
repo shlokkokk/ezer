@@ -146,6 +146,9 @@ class NetProxy(private val source: () -> String) {
             return classify(e)
         }
 
+        @Volatile var sharedSource: () -> String = { "" }
+        val shared: NetProxy = NetProxy { sharedSource() }
+
         private val CONNECT_TARGET = Regex("""^Failed to connect to \S*:(\d+)$""")
 
         fun classify(e: IOException): ProxyFailure? {
