@@ -36,9 +36,9 @@ import com.shlok.ezer.core.selfcheck.CheckOutcome
 import com.shlok.ezer.core.selfcheck.CheckResult
 import com.shlok.ezer.core.selfcheck.CheckStatus
 import com.shlok.ezer.core.selfcheck.SelfCheck
-import com.shlok.ezer.core.selfcheck.SelfCheckReport
-import com.shlok.ezer.core.selfcheck.SelfCheckRunner
-import com.shlok.ezer.core.selfcheck.SelfCheckState
+import com.shlok.ezer.core.engine.selfcheck.SelfCheckEngineReport
+import com.shlok.ezer.core.engine.selfcheck.SelfCheckEngineRunner
+import com.shlok.ezer.core.engine.selfcheck.SelfCheckEngineState
 import com.shlok.ezer.selfcheck.AndroidSelfCheck
 import com.shlok.ezer.settings.SystemStatus
 import com.shlok.ezer.ui.components.ButtonKind
@@ -154,19 +154,19 @@ fun SelfCheckScreen(status: SystemStatus, onBack: () -> Unit) {
     val current = rememberUpdatedState(status)
     val taskBusy by taskState.busy.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    var runner by remember { mutableStateOf<SelfCheckRunner?>(null) }
+    var runner by remember { mutableStateOf<SelfCheckEngineRunner?>(null) }
     var job by remember { mutableStateOf<Job?>(null) }
     var screenOffJob by remember { mutableStateOf<Job?>(null) }
     var screenOffRunning by remember { mutableStateOf(false) }
     val screenOffResults = remember { MutableStateFlow(emptyList<Pair<String, CheckOutcome>>()) }
     val screenOffReport by screenOffResults.collectAsStateWithLifecycle()
-    val idle = remember { MutableStateFlow(SelfCheckState()) }
+    val idle = remember { MutableStateFlow(SelfCheckEngineState()) }
     val state by (runner?.state ?: idle).collectAsStateWithLifecycle()
     SelfCheckContent(
         state = state,
         taskBusy = taskBusy,
         onStart = {
-            val r = SelfCheckRunner(AndroidSelfCheck(context) { current.value })
+            val r = SelfCheckEngineRunner(AndroidSelfCheck(context) { current.value })
             runner = r
             job = scope.launch(Dispatchers.Default) { r.run() }
         },
@@ -174,12 +174,12 @@ fun SelfCheckScreen(status: SystemStatus, onBack: () -> Unit) {
         onCopy = { copyReport(context, render(state), S.tools.selfcheckCopied) },
         onGithub = {
             copyReport(context, render(state), S.tools.selfcheckGithubCopied)
-            openInBrowser(context, SelfCheckReport.issueUrl(EzerLinks.NEW_ISSUE, state.facts))
+            openInBrowser(context, SelfCheckEngineReport.issueUrl(EzerLinks.NEW_ISSUE, state.facts))
         },
         onBack = onBack,
         canStart = !screenOffRunning,
         screenOffContent = {
-            if (state.phase != SelfCheckState.Phase.Running) {
+            if (state.phase != SelfCheckEngineState.Phase.Running) {
                 EzerButton(
                     if (screenOffRunning) S.tools.selfcheckCancel else S.tools.selfcheckScreenOffStart,
                     onClick = {
@@ -222,16 +222,16 @@ fun SelfCheckScreen(status: SystemStatus, onBack: () -> Unit) {
     )
 }
 
-private fun render(s: SelfCheckState) = SelfCheckReport.render(s, LogRedaction::sanitize)
+private fun render(s: SelfCheckEngineState) = SelfCheckEngineReport.render(s, LogRedaction::sanitize)
 
 private fun copyReport(context: Context, text: String, toast: String) {
-    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(SelfCheckReport.HEADER, text))
+    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(SelfCheckEngineReport.HEADER, text))
     context.showNotice(toast, long = true)
 }
 
 @Composable
 fun SelfCheckContent(
-    state: SelfCheckState,
+    state: SelfCheckEngineState,
     taskBusy: Boolean,
     onStart: () -> Unit,
     onCancel: () -> Unit,
@@ -241,7 +241,7 @@ fun SelfCheckContent(
     canStart: Boolean = true,
     screenOffContent: (@Composable () -> Unit)? = null,
 ) {
-    val running = state.phase == SelfCheckState.Phase.Running
+    val running = state.phase == SelfCheckEngineState.Phase.Running
     PageScaffold(S.design.selfcheckTitle, onBack) {
         PageIntro(S.tools.selfcheckIntro)
         if (running) {

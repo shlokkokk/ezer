@@ -14,7 +14,7 @@ import com.shlok.ezer.core.selfcheck.CheckResult
 import com.shlok.ezer.core.selfcheck.CheckStatus
 import com.shlok.ezer.core.selfcheck.DeviceFacts
 import com.shlok.ezer.core.selfcheck.SelfCheck
-import com.shlok.ezer.core.selfcheck.SelfCheckState
+import com.shlok.ezer.core.engine.selfcheck.SelfCheckEngineState
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -31,7 +31,7 @@ class SelfCheckScreenTest {
     private val calls = mutableListOf<String>()
     private val facts = DeviceFacts("Acme", "Phone 7", "14", 34, listOf("arm64-v8a"), 8L shl 30, 1080, 2400, true, "0.1.21", "abc1234")
 
-    private fun show(state: SelfCheckState, busy: Boolean = false) {
+    private fun show(state: SelfCheckEngineState, busy: Boolean = false) {
         compose.setContent {
             SelfCheckContent(
                 state, busy, onStart = { calls += "start" }, onCancel = { calls += "cancel" },
@@ -42,7 +42,7 @@ class SelfCheckScreenTest {
 
     @Test
     fun idleShowsStartAndEveryCheck() {
-        show(SelfCheckState())
+        show(SelfCheckEngineState())
         compose.onNodeWithTag("selfcheck-start").performClick()
         assertEquals(listOf("start"), calls)
         compose.onNodeWithText(SelfCheckCopy.name(SelfCheck.APP_COPIES)).performScrollTo().assertIsDisplayed()
@@ -50,13 +50,13 @@ class SelfCheckScreenTest {
 
     @Test
     fun startIsBlockedWhileATaskRuns() {
-        show(SelfCheckState(), busy = true)
+        show(SelfCheckEngineState(), busy = true)
         compose.onNodeWithTag("selfcheck-start").assertIsNotEnabled()
     }
 
     @Test
     fun runningShowsCancel() {
-        show(SelfCheckState(SelfCheckState.Phase.Running))
+        show(SelfCheckEngineState(SelfCheckEngineState.Phase.Running))
         compose.onNodeWithTag("selfcheck-cancel").performClick()
         assertEquals(listOf("cancel"), calls)
     }
@@ -65,7 +65,7 @@ class SelfCheckScreenTest {
     fun endedShowsReportAndBothButtons() {
         val results = SelfCheck.entries.map { CheckResult(it, CheckStatus.Pass, "ok") }.toMutableList()
         results[SelfCheck.STAYS_ALIVE.ordinal] = CheckResult(SelfCheck.STAYS_ALIVE, CheckStatus.Fail, "frames stopped after 6 s", Advice.FramesStopped)
-        show(SelfCheckState(SelfCheckState.Phase.Done, results, facts, 40_000))
+        show(SelfCheckEngineState(SelfCheckEngineState.Phase.Done, results, facts, 40_000))
         compose.onNodeWithText(SelfCheckCopy.advice(Advice.FramesStopped)).performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("selfcheck-report").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("selfcheck-copy").performScrollTo().performClick()
