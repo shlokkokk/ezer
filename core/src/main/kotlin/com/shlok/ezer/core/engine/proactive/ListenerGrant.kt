@@ -1,10 +1,11 @@
 package com.shlok.ezer.core.engine.proactive
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.withTimeout
 
 sealed interface GrantResult {
     data object Granted : GrantResult
@@ -42,9 +43,11 @@ object ListenerGrant {
         onGranted: () -> Unit,
     ): GrantResult {
         val output = try {
-            withTimeoutOrNull(EXEC_TIMEOUT_MS) {
+            withTimeout(EXEC_TIMEOUT_MS) {
                 exec(command)
-            } ?: return GrantResult.TimedOut
+            } ?: return GrantResult.HelperUnavailable
+        } catch (_: TimeoutCancellationException) {
+            return GrantResult.TimedOut
         } catch (e: CancellationException) {
             currentCoroutineContext().ensureActive()
             return GrantResult.HelperUnavailable
@@ -77,6 +80,6 @@ object ListenerGrant {
 
     fun shorten(output: String): String {
         val trimmed = output.trim()
-        return if (trimmed.length <= OUTPUT_LOG_LIMIT) trimmed else trimmed.substring(0, OUTPUT_LOG_LIMIT)
+        return NoticeFilter.cap(trimmed, OUTPUT_LOG_LIMIT)
     }
 }

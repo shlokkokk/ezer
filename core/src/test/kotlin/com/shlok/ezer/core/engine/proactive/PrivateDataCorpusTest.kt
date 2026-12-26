@@ -292,7 +292,7 @@ class PrivateDataCorpusTest {
 
     @Test
     fun zeroSecretsReachStoresOrPrompts() {
-        val inbox = NoticeInbox()
+        val inbox = NoticeInbox(clock = { 10_000L })
         val journal = NoticeJournal(clock = { 10_000L })
         val buffer = LearnBuffer()
 
@@ -303,6 +303,10 @@ class PrivateDataCorpusTest {
             assertEquals("Raw secret passed: ${r.key} (${r.text})", NoticeDecision.AuthenticationSecret, dRaw)
             assertEquals("Sanitized secret passed: ${r.key} (${r.text})", NoticeDecision.AuthenticationSecret, dSan)
 
+            if (dSan == NoticeDecision.Keep) {
+                inbox.add(sanitized)
+                journal.add(sanitized)
+            }
             // Also verify LearnBuffer directly rejects every secret.
             assertFalse("LearnBuffer accepted secret: ${r.key}", buffer.capture(sanitized))
         }
@@ -310,6 +314,14 @@ class PrivateDataCorpusTest {
         assertEquals(0, inbox.snapshot().records.size)
         assertEquals(0, journal.size)
         assertEquals(0, buffer.pendingCount)
+
+        // Ensure the store wiring itself actually records kept items.
+        val benign = NoticeFilter.sanitize(harmlessCorpus.first())
+        assertEquals(NoticeDecision.Keep, NoticeFilter.decide(benign, wl, blocked))
+        inbox.add(benign)
+        assertTrue(journal.add(benign) >= 1)
+        assertEquals(1, inbox.snapshot().records.size)
+        assertEquals(1, journal.size)
     }
 
     @Test
@@ -346,13 +358,33 @@ class PrivateDataCorpusTest {
 
     @Test
     fun promptsNeverContainRawSecretTextWhenFiltered() {
-        val allowed = secretCorpus.map(NoticeFilter::sanitize).filter {
+        val allowedSecrets = secretCorpus.map(NoticeFilter::sanitize).filter {
             NoticeFilter.decide(it, wl, blocked) == NoticeDecision.Keep
         }
-        assertTrue("Secrets bypassed filter: ${allowed.map { it.key to it.text }}", allowed.isEmpty())
-        val triageInput = NoticeTriage.buildInput(allowed.map { TriageItem(it) }, "English")
+        assertTrue("Secrets bypassed filter: ${allowedSecrets.map { it.key to it.text }}", allowedSecrets.isEmpty())
+
+        val harmlessKept = harmlessCorpus.drop(1).take(3).map(NoticeFilter::sanitize).filter {
+            NoticeFilter.decide(it, wl, blocked) == NoticeDecision.Keep
+        }
+        assertTrue(harmlessKept.isNotEmpty())
+
+        val combined = allowedSecrets + harmlessKept
+        val triageInput = NoticeTriage.buildInput(combined.map { TriageItem(it) }, "English")
+        assertTrue(triageInput.isNotBlank())
+        assertTrue(triageInput.contains("Meeting at 14:30"))
         assertFalse(triageInput.contains("482910"))
-        val notesInput = NoticeNotes.buildInput(pkg, emptyList(), "English", ZoneOffset.UTC)
+        assertFalse(triageInput.contains("918273"))
+
+        val journal = NoticeJournal(clock = { 10_000L })
+        for (r in combined) {
+            journal.add(r)
+        }
+        val notesEntries = journal.between(0L, 20_000L).filter { it.packageName == pkg }
+        assertTrue(notesEntries.isNotEmpty())
+        val notesInput = NoticeNotes.buildInput(pkg, notesEntries, "English", ZoneOffset.UTC)
+        assertTrue(notesInput.isNotBlank())
+        assertTrue(notesInput.contains("Meeting at 14:30"))
         assertFalse(notesInput.contains("482910"))
+        assertFalse(notesInput.contains("918273"))
     }
 }

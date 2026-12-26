@@ -50,15 +50,21 @@ object ObservedContext {
         val budgetChars = maxTokens * CHARS_PER_TOKEN
         val topicAndPeopleLines = buildList {
             if (topics.isNotEmpty()) {
-                val joined = topics.take(topicsMax).joinToString(", ") { neutralize(it.label) }.take(JOINED_CHARS)
+                val joined = NoticeFilter.cap(
+                    topics.take(topicsMax).joinToString(", ") { neutralize(it.label) },
+                    JOINED_CHARS,
+                )
                 add("Topics: $joined")
             }
             if (people.isNotEmpty()) {
-                val joined = people.joinToString(", ") { p ->
-                    val role = if (p.relation != ContactRelation.Unknown) " (${p.relation.wire})" else ""
-                    val kind = if (p.group) " [group]" else ""
-                    neutralize(p.name) + role + kind
-                }.take(JOINED_CHARS)
+                val joined = NoticeFilter.cap(
+                    people.joinToString(", ") { p ->
+                        val role = if (p.relation != ContactRelation.Unknown) " (${p.relation.wire})" else ""
+                        val kind = if (p.group) " [group]" else ""
+                        neutralize(p.name) + role + kind
+                    },
+                    JOINED_CHARS,
+                )
                 add("People: $joined")
             }
         }

@@ -115,19 +115,21 @@ class NoticeInbox(
 
     @Synchronized
     fun snapshot(): Snapshot {
-        rollover()
+        if (rollover()) publish()
         return buildSnapshot()
     }
 
     private fun currentDay(): Long = Instant.ofEpochMilli(clock()).atZone(zone()).toLocalDate().toEpochDay()
 
-    private fun rollover() {
+    private fun rollover(): Boolean {
         val today = currentDay()
         if (today != day) {
             day = today
             received = 0
             kept = 0
+            return true
         }
+        return false
     }
 
     private fun buildSnapshot(): Snapshot = Snapshot(
