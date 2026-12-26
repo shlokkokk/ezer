@@ -131,10 +131,25 @@ class CallsEngineTest {
         val rendered = PhoneCallsEngineCapability.renderTemplates(
             listOf(
                 PhoneCallTemplate("", "ignored"),
-                PhoneCallTemplate("Haircut", "Book Friday\nafternoon", scene = PhoneCallScene.Salon, number = "555-0101", contact = "Studio"),
+                PhoneCallTemplate("Haircut\nInject", "Book Friday\nafternoon", scene = PhoneCallScene.Salon, number = "555-0101\n999", contact = "Studio\nBot"),
             ),
         )
         assertNotNull(rendered)
-        assertTrue(rendered!!.contains("Haircut [scene: salon] (number: 555-0101, contact: Studio): Book Friday afternoon"))
+        assertTrue(rendered!!.contains("Haircut Inject [scene: salon] (number: 555-0101 999, contact: Studio Bot): Book Friday afternoon"))
+    }
+
+    @Test
+    fun answerHangupTakeoverAndStateApprovalRisks() {
+        val cap = PhoneCallsEngineCapability(FakeCallPort())
+        val byName = cap.tools().associateBy { it.def.name }
+        assertEquals(ActionRisk.Read, byName.getValue("phone_call_state").approvalRisk(buildJsonObject {}).kind)
+        assertEquals(ActionRisk.Read, byName.getValue("phone_call_takeover").approvalRisk(buildJsonObject {}).kind)
+        val answerRisk = byName.getValue("phone_call_answer").approvalRisk(buildJsonObject { put("call_id", "c1") })
+        assertEquals(ActionRisk.Irreversible, answerRisk.kind)
+        assertTrue(answerRisk.quiet)
+        val hangupRisk = byName.getValue("phone_call_hangup").approvalRisk(buildJsonObject { put("call_id", "c1") })
+        assertEquals(ActionRisk.Irreversible, hangupRisk.kind)
+        assertTrue(hangupRisk.quiet)
+        assertEquals(ActionRisk.Read, byName.getValue("phone_call_dial").approvalRisk(buildJsonObject { put("number", "1") }).kind)
     }
 }

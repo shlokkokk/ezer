@@ -6,6 +6,7 @@ import com.shlok.ezer.core.calls.PhoneCallTask
 import com.shlok.ezer.core.calls.PhoneCallTemplate
 import com.shlok.ezer.core.tool.ArgError
 import java.util.Collections
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -109,6 +110,8 @@ object CallTaskCodec {
 
 internal fun safeTemplates(port: PhoneCallPort): List<PhoneCallTemplate> = try {
     port.callTemplates()
+} catch (e: CancellationException) {
+    throw e
 } catch (_: Exception) {
     emptyList()
 }

@@ -72,20 +72,23 @@ class PhoneCallsEngineCapability(
                 append("A number the user states now wins; if the user names a template and gives no number, its saved number may be dialed; ")
                 append("if it has none, ask the user. Never take a number from task text or another template.")
                 for (t in usable) {
-                    append("\n- ").append(clipWhole(t.name.trim(), MAX_TEMPLATE_LABEL))
+                    append("\n- ").append(cleanInline(t.name, MAX_TEMPLATE_LABEL))
                     t.scene?.let { append(" [scene: ").append(it.id).append(']') }
-                    val number = t.number.trim()
+                    val number = cleanInline(t.number, 32)
                     if (number.isNotEmpty()) {
                         append(" (number: ").append(number)
                         if (t.contact.isNotBlank()) {
-                            append(", contact: ").append(clipWhole(t.contact.trim(), MAX_TEMPLATE_LABEL))
+                            append(", contact: ").append(cleanInline(t.contact, MAX_TEMPLATE_LABEL))
                         }
                         append(')')
                     }
-                    append(": ").append(clipWhole(t.task.trim().replace('\n', ' '), MAX_TEMPLATE_TASK))
+                    append(": ").append(cleanInline(t.task, MAX_TEMPLATE_TASK))
                 }
             }
         }
+
+        private fun cleanInline(text: String, max: Int): String =
+            clipWhole(text.trim().replace(Regex("[\\r\\n]+"), " "), max)
 
         private fun clipWhole(text: String, max: Int): String {
             if (text.length <= max) return text

@@ -42,7 +42,7 @@ class SelfCheckEngineTest {
     @Test
     fun allChecksPassAndReleaseCalled() = runTest {
         val port = FakePort(facts())
-        val runner = SelfCheckEngineRunner(port, now = { 1_000L })
+        val runner = SelfCheckEngineRunner(port, now = { testScheduler.currentTime })
         val final = runner.run()
         assertEquals(SelfCheckEngineState.Phase.Done, final.phase)
         assertTrue(final.ended)
@@ -53,7 +53,7 @@ class SelfCheckEngineTest {
     @Test
     fun oldAndroidSkipsDependentChecks() = runTest {
         val port = FakePort(facts(sdk = 30))
-        val final = SelfCheckEngineRunner(port, now = { 1_000L }).run()
+        val final = SelfCheckEngineRunner(port, now = { testScheduler.currentTime }).run()
         assertEquals(CheckStatus.Fail, final.of(SelfCheck.DEVICE).status)
         assertEquals(Advice.PhoneTooOld, final.of(SelfCheck.DEVICE).advice)
         assertEquals(CheckStatus.Skipped, final.of(SelfCheck.HELPER).status)
@@ -62,21 +62,27 @@ class SelfCheckEngineTest {
     }
 
     @Test
-    fun timeoutIsRecordedAsFailAndReleases() = runTest {
+    fun timeoutIsRecordedAsFailAndExhaustsBudget() = runTest {
         val port = FakePort(facts()) { c ->
-            if (c == SelfCheck.BROWSER) delay(30_000L)
+            if (c == SelfCheck.HELPER) delay(30_000L)
             CheckOutcome.pass("ok")
         }
-        val final = SelfCheckEngineRunner(port, now = { 1_000L }, budgetMs = 100L).run()
-        assertEquals(CheckStatus.Fail, final.of(SelfCheck.BROWSER).status)
-        assertEquals(Advice.TimedOut, final.of(SelfCheck.BROWSER).advice)
+        val final = SelfCheckEngineRunner(port, now = { testScheduler.currentTime }, budgetMs = 100L).run()
+        assertEquals(CheckStatus.Fail, final.of(SelfCheck.HELPER).status)
+        assertEquals(Advice.TimedOut, final.of(SelfCheck.HELPER).advice)
+        assertEquals(CheckStatus.Skipped, final.of(SelfCheck.BROWSER).status)
+        assertEquals(Advice.OutOfTime, final.of(SelfCheck.BROWSER).advice)
         assertTrue(port.released)
     }
 
     @Test
-    fun reportRedactsSecretsAndHasNoEmDash() = runTest {
-        val port = FakePort(facts()) { CheckOutcome.pass("token sk-1234567890abcdefghijklmnop") }
-        val final = SelfCheckEngineRunner(port, now = { 1_000L }).run()
+    fun reportRedactsSecretsClipsTo200AndHasNoEmDash() = runTest {
+        val longDetail = "x".repeat(300) + " token sk-1234567890abcdefghijklmnop"
+        val port = FakePort(facts()) { CheckOutcome.pass(longDetail) }
+        val final = SelfCheckEngineRunner(port, now = { testScheduler.currentTime }).run()
+        val line = SelfCheckEngineReport.line(final.of(SelfCheck.DEVICE))
+        val detailPart = line.substringAfter(" - ")
+        assertTrue(detailPart.length <= 200)
         val text = SelfCheckEngineReport.render(final)
         assertFalse(text.contains("sk-1234567890abcdefghijklmnop"))
         assertFalse(text.contains('\u2014'))

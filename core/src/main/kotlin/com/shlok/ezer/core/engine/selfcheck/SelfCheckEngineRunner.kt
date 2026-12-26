@@ -13,6 +13,7 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -94,31 +95,31 @@ class SelfCheckEngineRunner(
             CheckOutcome.fail("error: ${e.javaClass.simpleName}", Advice.Error)
         }
         updateResult(CheckResult(check, outcome.status, outcome.detail, outcome.advice, durationMs = (now() - stepStart).coerceAtLeast(0L)))
-        _state.value = _state.value.copy(elapsedMs = (now() - start).coerceAtLeast(0L))
+        _state.update { it.copy(elapsedMs = (now() - start).coerceAtLeast(0L)) }
     }
 
     private suspend fun checkDevice(): CheckOutcome {
         val facts = port.facts()
-        _state.value = _state.value.copy(facts = facts)
+        _state.update { it.copy(facts = facts) }
         return judgeDevice(facts)
     }
 
     private fun updateResult(result: CheckResult) {
-        val current = _state.value
-        _state.value = current.copy(
-            results = current.results.map { if (it.check == result.check) result else it },
-        )
+        _state.update { current ->
+            current.copy(results = current.results.map { if (it.check == result.check) result else it })
+        }
     }
 
     private fun finish(phase: SelfCheckEngineState.Phase, start: Long) {
-        val current = _state.value
-        _state.value = current.copy(
-            phase = phase,
-            elapsedMs = (now() - start).coerceAtLeast(0L),
-            results = current.results.map { existing ->
-                if (existing.status.final) existing else CheckResult(existing.check, CheckStatus.Skipped, "cancelled", Advice.Cancelled)
-            },
-        )
+        _state.update { current ->
+            current.copy(
+                phase = phase,
+                elapsedMs = (now() - start).coerceAtLeast(0L),
+                results = current.results.map { existing ->
+                    if (existing.status.final) existing else CheckResult(existing.check, CheckStatus.Skipped, "cancelled", Advice.Cancelled)
+                },
+            )
+        }
     }
 
     companion object {

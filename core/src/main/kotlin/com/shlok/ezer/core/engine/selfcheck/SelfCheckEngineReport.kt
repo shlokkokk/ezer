@@ -75,7 +75,8 @@ object SelfCheckEngineReport {
     private fun oneLine(text: String): String {
         val flat = SPACES.replace(text, " ").trim()
         if (flat.length <= MAX_DETAIL) return flat
-        val end = if (Character.isHighSurrogate(flat[MAX_DETAIL - 2])) MAX_DETAIL - 2 else MAX_DETAIL - 1
+        val cut = MAX_DETAIL - 3
+        val end = if (Character.isHighSurrogate(flat[cut - 1])) cut - 1 else cut
         return flat.substring(0, end) + "..."
     }
 
