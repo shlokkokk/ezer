@@ -153,8 +153,8 @@ internal class PretendPhone(private val seed: Int, private val calm: Boolean = f
     }
 }
 
-/** A task that can do nothing but use [phone]. */
-internal fun taskWith(phone: Capability): ToolDispatcher = RunAssembler(listOf(object : CapabilityProvider {
-    override val id = phone.id
-    override fun open(spec: RunSpec) = phone
-})).assemble(RunSpec(RunId("r"), "goal", "t"), ToolConfig(false, null, false, null, false, false, null, null, null, null, null), false, emptyMap(), emptyMap(), emptyMap(), emptyMap())
+/** A task that can do nothing but use these. */
+internal fun taskWith(vararg all: Capability): ToolDispatcher = RunAssembler(all.map { one -> object : CapabilityProvider {
+    override val id = one.id
+    override fun open(spec: RunSpec) = one
+} }).assemble(RunSpec(RunId("r"), "goal", "t"), ToolConfig(false, null, false, null, false, false, null, null, null, null, null), false, emptyMap(), emptyMap(), emptyMap(), emptyMap())
