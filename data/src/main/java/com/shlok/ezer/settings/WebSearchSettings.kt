@@ -43,7 +43,7 @@ class WebSearchSettings(
     private val cipher: KeyCipher = KeystoreKeyCipher("ezer-web-search-key"),
     private val groundingStatus: () -> GroundingStatus = { GroundingStatus() },
     private val googleSearch: () -> WebSearch? = { null },
-    private val http: OkHttpClient = ProviderStore.modelHttp,
+    private val http: () -> OkHttpClient = { ProviderStore.modelHttp },
 ) {
     fun get(): WebSearchConfig {
         val grounding = groundingStatus()
@@ -93,23 +93,25 @@ class WebSearchSettings(
         val config = get()
         if (!config.enabled || config.problem != null) return null
         val entry = config.current
+        val client = http()
         return when (config.provider) {
             WebSearchProvider.Google -> if (config.grounding.available) googleSearch() else null
-            WebSearchProvider.You -> YouSearch(entry.apiKey, http)
-            WebSearchProvider.Jina -> JinaSearch(entry.apiKey, http)
-            WebSearchProvider.Exa -> ExaSearch(entry.apiKey, http)
-            WebSearchProvider.DeepSeek -> DeepSeekSearch(entry.apiKey, http)
-            WebSearchProvider.SearXNG -> SearxngSearch(checkNotNull(WebSearch.parseEndpoint(entry.endpoint)), http)
-            WebSearchProvider.Ollama -> OllamaSearch(entry.apiKey, http)
+            WebSearchProvider.You -> YouSearch(entry.apiKey, client)
+            WebSearchProvider.Jina -> JinaSearch(entry.apiKey, client)
+            WebSearchProvider.Exa -> ExaSearch(entry.apiKey, client)
+            WebSearchProvider.DeepSeek -> DeepSeekSearch(entry.apiKey, client)
+            WebSearchProvider.SearXNG -> SearxngSearch(checkNotNull(WebSearch.parseEndpoint(entry.endpoint)), client)
+            WebSearchProvider.Ollama -> OllamaSearch(entry.apiKey, client)
         }
     }
 
     
     fun fetch(): WebFetch {
         val config = get()
-        val direct = DirectFetch(http)
+        val client = http()
+        val direct = DirectFetch(client)
         if (!config.enabled || config.problem != null || config.provider != WebSearchProvider.Ollama) return direct
-        return FallbackFetch(OllamaFetch(config.current.apiKey, http), direct)
+        return FallbackFetch(OllamaFetch(config.current.apiKey, client), direct)
     }
 
     
