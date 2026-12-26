@@ -77,7 +77,7 @@ class MemorySecretsAndSafetyTest {
         val fwCard = fullwidth(makeLuhn("424242424242424", 16))
         out.add("card_fullwidth_1" to fwCard)
         out.add("card_fullwidth_2" to fullwidth(spaced(makeLuhn("510510510510510", 16), " ")))
-        out.add("card_zwsp" to makeLuhn("411111111111111", 16).let { it.substring(0, 8) + " " + it.substring(8) })
+        out.add("card_zwsp" to makeLuhn("411111111111111", 16).let { it.substring(0, 8) + "\u200B" + it.substring(8) })
         out.add("card_19digit" to makeLuhn("411111111111111111", 19))
         out.add("card_13digit" to makeLuhn("411111111111", 13))
 
@@ -176,8 +176,11 @@ class MemorySecretsAndSafetyTest {
             out.add("cn_id_$i" to id)
         }
 
-        // Invisible char tests around password / PIN
-        out.add("zwsp_pw" to "pass\u200Bword is Abc12345".replace("\u200B", ""))
+        // Invisible char tests around password / PIN / card
+        out.add("zwsp_pw" to "pass\u200Bword is Abc12345")
+        out.add("zwnj_pw" to "pass\u200Cword is Abc12345")
+        out.add("zwj_pin" to "p\u200Din is 4829")
+        out.add("bom_card" to makeLuhn("411111111111111", 16).let { it.substring(0, 4) + "\uFEFF" + it.substring(4) })
         out.add("nbsp_card" to makeLuhn("411111111111111", 16).chunked(4).joinToString("\u00A0"))
 
         return out
@@ -249,6 +252,126 @@ class MemorySecretsAndSafetyTest {
         assertEquals(1, changes.size)
         val added = changes.single() as Change.Added
         assertEquals("The user likes coffee", added.item.content)
+        assertNotNull(store.items.value.singleOrNull())
+    }
+
+    @Test
+    fun `memory store update rejects sensitive content unless user explicitly asked`() {
+        val store = inMemoryStore()
+        val added = store.add(
+            MemoryKind.fact,
+            "User prefers dark mode",
+            listOf("theme"),
+            MemorySource("chat", "User prefers dark mode", null, 1L, null),
+            userAsked = false,
+        ).getOrThrow()
+
+        val secret = "My wifi password is Abc12345"
+        val rejected = store.update(
+            id = added.item.id,
+            content = secret,
+            keywords = listOf("wifi"),
+            source = MemorySource("chat", secret, null, 2L, null),
+            userAsked = false,
+        )
+        assertTrue(rejected.isFailure)
+        assertEquals("sensitive", (rejected.exceptionOrNull() as MemoryRejected).code)
+        assertEquals("User prefers dark mode", store.items.value.single().content)
+
+        val accepted = store.update(
+            id = added.item.id,
+            content = secret,
+            keywords = listOf("wifi"),
+            source = MemorySource("chat", "Update my wifi password is Abc12345", null, 3L, null),
+            userAsked = true,
+        )
+        assertTrue(accepted.isSuccess)
+    }
+
+    @Test
+    fun `memory extractor rejects hallucinated keyword specifics on add`() = runBlocking {
+        val fakeModel = object : ChatModel {
+            override val capabilities = Capabilities(toolCalls = false, vision = false, contextTokens = 32_000, reasoning = false)
+            override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply {
+                val json = """
+                    {"ops":[
+                      {"op":"add","kind":"preference","content":"The user likes coffee","keywords":["Starbucks"],"quote":"I like coffee"}
+                    ]}
+                """.trimIndent()
+                return ModelReply(parts = listOf(Part.Text(json)), stopReason = StopReason.EndTurn, usage = null)
+            }
+        }
+        val store = inMemoryStore()
+        val changes = MemoryExtractor(fakeModel).extract(
+            utterances = listOf("I like coffee"),
+            related = emptyList(),
+            store = store,
+            source = { q -> MemorySource("chat", q, "c1", 10L, "chat") },
+        )
+        assertTrue("Expected hallucinated keyword op to be rejected, got $changes", changes.isEmpty())
+        assertTrue(store.items.value.isEmpty())
+    }
+
+    @Test
+    fun `memory extractor rejects one_off missing quote and hallucinated specifics on update`() = runBlocking {
+        val fakeModel = object : ChatModel {
+            override val capabilities = Capabilities(toolCalls = false, vision = false, contextTokens = 32_000, reasoning = false)
+            override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply {
+                val json = """
+                    {"ops":[
+                      {"op":"update","target":"#1","content":"The user prefers tea","keywords":["tea"],"quote":"I prefer tea just this once"},
+                      {"op":"update","target":"#1","content":"The user prefers tea","keywords":["tea"],"quote":"missing quote"},
+                      {"op":"update","target":"#1","content":"The user prefers tea at 999 Fake Street","keywords":["tea"],"quote":"I prefer tea"},
+                      {"op":"update","target":"#1","content":"The user prefers tea","keywords":["Lipton"],"quote":"I prefer tea"}
+                    ]}
+                """.trimIndent()
+                return ModelReply(parts = listOf(Part.Text(json)), stopReason = StopReason.EndTurn, usage = null)
+            }
+        }
+        val store = inMemoryStore()
+        val existing = store.add(
+            MemoryKind.preference,
+            "The user likes coffee",
+            listOf("coffee"),
+            MemorySource("chat", "I like coffee", "c1", 1L, "chat"),
+        ).getOrThrow().item
+        val changes = MemoryExtractor(fakeModel).extract(
+            utterances = listOf("I prefer tea just this once", "I prefer tea"),
+            related = listOf(existing),
+            store = store,
+            source = { q -> MemorySource("chat", q, "c2", 10L, "chat") },
+        )
+        assertTrue("Expected all unsafe update ops to be rejected, got $changes", changes.isEmpty())
+        assertEquals("The user likes coffee", store.items.value.single().content)
+    }
+
+    @Test
+    fun `memory extractor rejects forget without forget phrase in quote`() = runBlocking {
+        val fakeModel = object : ChatModel {
+            override val capabilities = Capabilities(toolCalls = false, vision = false, contextTokens = 32_000, reasoning = false)
+            override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply {
+                val json = """
+                    {"ops":[
+                      {"op":"forget","target":"#1","quote":"I drank tea today"}
+                    ]}
+                """.trimIndent()
+                return ModelReply(parts = listOf(Part.Text(json)), stopReason = StopReason.EndTurn, usage = null)
+            }
+        }
+        val store = inMemoryStore()
+        val existing = store.add(
+            MemoryKind.preference,
+            "The user likes coffee",
+            listOf("coffee"),
+            MemorySource("chat", "I like coffee", "c1", 1L, "chat"),
+        ).getOrThrow().item
+        val changes = MemoryExtractor(fakeModel).extract(
+            utterances = listOf("I drank tea today"),
+            related = listOf(existing),
+            store = store,
+            source = { q -> MemorySource("chat", q, "c2", 10L, "chat") },
+        )
+        assertTrue("Expected forget without FORGET phrase to be rejected, got $changes", changes.isEmpty())
         assertNotNull(store.items.value.singleOrNull())
     }
 

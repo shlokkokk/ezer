@@ -223,4 +223,81 @@ class MemoryUnitTest {
         val dupForget = store.forget("m1")
         assertEquals("duplicate_id", (dupForget.exceptionOrNull() as MemoryRejected).code)
     }
+
+    @Test
+    fun `profile store enforces capacity 19 20 21, ambiguity, and invalid sentence rules`() {
+        var data = emptyList<ProfileEntry>()
+        val backend = object : ProfileBackend {
+            override fun read(): List<ProfileEntry> = data
+            override fun write(entries: List<ProfileEntry>) {
+                data = entries
+            }
+        }
+        var seq = 0
+        val store = ProfileStore(backend, clock = { 10L }, ids = { "p-${++seq}" }, capacity = 20)
+
+        for (i in 1..19) {
+            val res = store.add("Preference number $i.")
+            assertTrue("Expected add #$i to succeed", res is ProfileChange.Applied)
+        }
+        assertTrue(store.add("Preference number 20.") is ProfileChange.Applied)
+        val over = store.add("Preference number 21.")
+        assertTrue(over is ProfileChange.Rejected)
+        assertEquals("profile_full", (over as ProfileChange.Rejected).code)
+
+        // Invalid sentences
+        assertEquals("invalid_sentence", (store.add("") as ProfileChange.Rejected).code)
+        assertEquals("invalid_sentence", (store.add("a".repeat(161)) as ProfileChange.Rejected).code)
+        assertEquals("invalid_sentence", (store.add("line one\nline two") as ProfileChange.Rejected).code)
+        assertEquals("invalid_sentence", (store.add("First. Second.") as ProfileChange.Rejected).code)
+
+        // Ambiguity and duplicate substring on replace/delete
+        var data2 = emptyList<ProfileEntry>()
+        val backend2 = object : ProfileBackend {
+            override fun read(): List<ProfileEntry> = data2
+            override fun write(entries: List<ProfileEntry>) {
+                data2 = entries
+            }
+        }
+        var seq2 = 0
+        val s2 = ProfileStore(backend2, clock = { 10L }, ids = { "q-${++seq2}" })
+        s2.add("Likes tea and green tea.")
+        assertEquals("match_not_unique", (s2.replace("tea", "coffee") as ProfileChange.Rejected).code)
+        assertEquals("match_not_unique", (s2.replace("", "coffee") as ProfileChange.Rejected).code)
+        assertEquals("match_not_unique", (s2.delete("") as ProfileChange.Rejected).code)
+        assertEquals("invalid_sentence", (s2.replace("Likes", "") as ProfileChange.Rejected).code)
+        s2.add("Drinks espresso every morning.")
+        assertEquals("match_not_unique", (s2.replace("e", "x") as ProfileChange.Rejected).code)
+    }
+
+    @Test
+    fun `task memory store reloadIfNeeded recovers after initial load failure`() {
+        val seed = TaskMemory(
+            id = "tm-seed",
+            goal = "Open Notes",
+            conclusion = "Done: Opened",
+            apps = listOf("com.example.notes"),
+            sites = emptyList(),
+            createdAt = 100L,
+            steps = listOf(TaskMemoryStep(100L, "Open Notes", "Opened app")),
+        )
+        var failLoad = true
+        val persistence = object : TaskMemoryPersistence {
+            override fun load(): List<TaskMemory> {
+                if (failLoad) throw RuntimeException("temporary read error")
+                return listOf(seed)
+            }
+            override fun save(items: List<TaskMemory>) = Unit
+        }
+        var seq = 0
+        val store = TaskMemoryStore(persistence, clock = { 100L }, ids = { "t-${++seq}" })
+        assertFalse(store.available)
+        assertFalse(store.reloadIfNeeded())
+        assertFalse(store.add(seed.copy(id = "tm-new")))
+
+        failLoad = false
+        assertTrue(store.reloadIfNeeded())
+        assertTrue(store.available)
+        assertEquals(listOf(seed), store.items.value)
+    }
 }

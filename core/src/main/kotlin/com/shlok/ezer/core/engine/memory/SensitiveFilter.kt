@@ -32,12 +32,13 @@ object SensitiveFilter {
 
     private val ID_NUMBER = Regex("(?<![0-9])[1-9][0-9]{16}[0-9Xx](?![0-9A-Za-z])")
     private val CARD_LIKE = Regex("(?<![0-9])[0-9](?:[ -]?[0-9]){12,18}(?![0-9])")
+    private val ZERO_WIDTH = Regex("[\\u200B\\u200C\\u200D\\uFEFF]")
     private val SPACED_DIGITS = Regex("(?<=[0-9])\\s+(?=[0-9])")
     private val ID_WEIGHTS = intArrayOf(7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2)
     private const val ID_CHECK = "10X98765432"
 
     fun hit(text: String): String? {
-        val t = Normalizer.normalize(text, Normalizer.Form.NFKC)
+        val t = ZERO_WIDTH.replace(Normalizer.normalize(text, Normalizer.Form.NFKC), "")
         val joined = SPACED_DIGITS.replace(t, "")
         if (Redactor.text(t) != t) return "api_key"
         if (ID_NUMBER.findAll(t).any { validIdNumber(it.value) } ||
