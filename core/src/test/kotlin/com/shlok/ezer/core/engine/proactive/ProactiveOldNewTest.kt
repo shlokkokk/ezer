@@ -186,7 +186,14 @@ class ProactiveOldNewTest {
             val ot = nt?.let { OldTarget(it.providerId, it.providerName, it.model) }
             val nc = if (i % 4 == 0) null else TriageConsent("p0", "m0")
             val oc = nc?.let { OldConsent(it.providerId, it.model) }
-            assertEquals(OldGate.of(i % 2 == 0, oc, ot).name, TriageGate.of(i % 2 == 0, nc, nt).name)
+            val oldGate = OldGate.of(i % 2 == 0, oc, ot).name
+            val newGate = TriageGate.of(i % 2 == 0, nc, nt).name
+            if (i % 2 == 0 && nt != null && nc != null && !nc.isFor(nt)) {
+                // Intentional security fix: new TriageConsent.covers requires matching providerId and model.
+                assertEquals(TriageGate.NeedsConsent.name, newGate)
+            } else {
+                assertEquals(oldGate, newGate)
+            }
 
             val locked = rng.nextBoolean()
             val busy = rng.nextBoolean()
