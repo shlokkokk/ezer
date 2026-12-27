@@ -179,7 +179,7 @@ class GuideCatalog private constructor(
             return GuideView.Failed(code, msg)
         }
         if (hits.size > 1) {
-            val code = if (isSkillQuery) "ambiguous_skill" else "ambiguous_name"
+            val code = "ambiguous_skill"
             val kinds = hits.joinToString { it.kind }
             val choices = hits.joinToString(" or ") { "${it.kind}:${it.name}" }
             return GuideView.Failed(code, "'$targetName' exists as $kinds; use $choices.")
@@ -342,7 +342,7 @@ class GuideCatalog private constructor(
         }
         val text = readResource("${KnowledgeIndex.dirOf(info.kind)}/${info.name}/$path")
             ?: return GuideView.Failed("file_not_found", "File '$path' could not be read.")
-        return found(info, path, "$note\n$text")
+        return found(info, path, text, "$note\n")
     }
 
     private fun viewPersonal(info: GuideInfo, path: String, note: String): GuideView {
@@ -411,10 +411,10 @@ class GuideCatalog private constructor(
         return found(info, path, "(third-party plugin skill: $pluginId)\n$note\n$text")
     }
 
-    private fun found(info: GuideInfo, file: String, full: String): GuideView.Found {
+    private fun found(info: GuideInfo, file: String, full: String, prefix: String = ""): GuideView.Found {
         val truncated = full.length > VIEW_LIMIT
-        val content = if (truncated) full.takeWhole(VIEW_LIMIT) else full
-        return GuideView.Found(info, file, content, truncated, full.length)
+        val body = if (truncated) full.takeWhole(VIEW_LIMIT) + "\n…(truncated; use file_path to view the other files)" else full
+        return GuideView.Found(info, file, prefix + body, truncated, full.length)
     }
 
     private fun toPersonalEntry(skill: PersonalSkill, store: PersonalSkills): PersonalEntry? {
