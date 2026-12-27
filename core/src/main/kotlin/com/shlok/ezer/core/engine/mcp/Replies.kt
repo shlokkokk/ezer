@@ -58,10 +58,10 @@ internal class Replies(private val serverVersion: String, private val maxBytes: 
         }
 
         private fun send(status: Int, id: JsonPrimitive?, headers: Map<String, String> = emptyMap(), content: JsonObjectBuilder.() -> Unit) =
-            HttpResponse(status, headers + ("Content-Type" to "application/json"), buildJsonObject {
+            HttpResponse(status, buildJsonObject {
                 put("jsonrpc", "2.0")
                 id?.let { put("id", it) }
                 content()
-            }.toString().toByteArray(Charsets.UTF_8))
+            }.toString().toByteArray(Charsets.UTF_8), headers + ("Content-Type" to "application/json"))
     }
 }
