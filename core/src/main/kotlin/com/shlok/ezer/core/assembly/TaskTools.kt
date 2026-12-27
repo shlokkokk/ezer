@@ -6,8 +6,6 @@ import com.shlok.ezer.core.cap.phone.AppPacing
 import com.shlok.ezer.core.cap.phone.AppTempo
 import com.shlok.ezer.core.cap.phone.PHONE
 import com.shlok.ezer.core.cap.phone.PhoneCapability
-import com.shlok.ezer.core.cap.root.RootCapability
-import com.shlok.ezer.core.cap.root.RootGroup
 import com.shlok.ezer.core.cap.root.RootPort
 import com.shlok.ezer.core.cap.sandbox.SandboxCapability
 import com.shlok.ezer.core.cap.sandbox.SANDBOX
@@ -232,9 +230,21 @@ fun toolDispatcher(
                 budgetMs = sandboxBudgetMs)
         },
         object : CapabilityProvider {
-            override val id = com.shlok.ezer.core.cap.channel.ChannelOwnerCapability.CHANNEL_OWNER
+            override val id = com.shlok.ezer.core.engine.channels.ChannelOwnerCapability.CHANNEL_OWNER
             override fun open(spec: RunSpec) =
-                channelOwner?.let { com.shlok.ezer.core.cap.channel.ChannelOwnerCapability(it) }
+                channelOwner?.let { port ->
+                    com.shlok.ezer.core.engine.channels.ChannelOwnerCapability(
+                        object : com.shlok.ezer.core.engine.channels.ChannelOwnerPort {
+                            override fun channels() = port.channels()
+                            override suspend fun send(text: String, channel: String?) = port.send(text, channel).let { r ->
+                                com.shlok.ezer.core.engine.channels.ChannelOwnerResult(
+                                    com.shlok.ezer.core.engine.channels.ChannelOwnerResult.Status.valueOf(r.status.name),
+                                    r.message,
+                                )
+                            }
+                        },
+                    )
+                }
         },
     ) + listOfNotNull(video?.let { port ->
         object : CapabilityProvider {
@@ -260,8 +270,19 @@ fun toolDispatcher(
         }
     }) + listOfNotNull(root?.let { port ->
         object : CapabilityProvider {
-            override val id = RootCapability.KEY.name
-            override fun open(spec: RunSpec) = RootCapability(port)
+            override val id = com.shlok.ezer.core.engine.root.ROOT
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.root.RootCapability(
+                object : com.shlok.ezer.core.engine.root.RootPort {
+                    override suspend fun run(command: String, timeoutMs: Long) = when (val r = port.run(command, timeoutMs)) {
+                        is com.shlok.ezer.core.cap.root.RootRun.Done -> com.shlok.ezer.core.engine.root.RootRun.Done(
+                            r.exitCode, r.timedOut, r.stdout, r.stderr, r.droppedBytes, r.durationMs,
+                        )
+                        com.shlok.ezer.core.cap.root.RootRun.Denied -> com.shlok.ezer.core.engine.root.RootRun.Denied
+                        com.shlok.ezer.core.cap.root.RootRun.NoAnswer -> com.shlok.ezer.core.engine.root.RootRun.NoAnswer
+                        com.shlok.ezer.core.cap.root.RootRun.Unavailable -> com.shlok.ezer.core.engine.root.RootRun.Unavailable
+                    }
+                },
+            )
         }
     }, phoneCalls?.let { port ->
         object : CapabilityProvider {
@@ -270,9 +291,20 @@ fun toolDispatcher(
         }
     }, phoneData?.let { port ->
         object : CapabilityProvider {
-            override val id = com.shlok.ezer.core.cap.phonedata.PHONE_DATA
-            override fun open(spec: RunSpec) = com.shlok.ezer.core.cap.phonedata.PhoneDataCapability(port, mediaImporter,
-                if (mediaImporter != null) listOf(CopyMediaToWorkspace) else emptyList())
+            override val id = com.shlok.ezer.core.engine.phonedata.PHONE_DATA
+            override fun open(spec: RunSpec): com.shlok.ezer.core.engine.phonedata.PhoneDataCapability {
+                val adaptedPort = object : com.shlok.ezer.core.engine.phonedata.PhoneDataPort {
+                    override suspend fun read(kind: String, args: kotlinx.serialization.json.JsonObject) = port.read(kind, args)
+                    override suspend fun write(kind: String, args: kotlinx.serialization.json.JsonObject) = port.write(kind, args)
+                    override suspend fun sendSms(to: String, text: String, sim: String?) = port.sendSms(to, text, sim)
+                }
+                val adaptedMedia = mediaImporter?.let { importer ->
+                    com.shlok.ezer.core.engine.phonedata.MediaImporter { id, ws -> importer.import(id, ws) }
+                }
+                return com.shlok.ezer.core.engine.phonedata.PhoneDataCapability(
+                    adaptedPort, adaptedMedia, if (adaptedMedia != null) listOf(CopyMediaToWorkspace) else emptyList(),
+                )
+            }
         }
     }, appActions?.takeIf { it.known?.isEmpty() != true }?.let { port ->
         object : CapabilityProvider {
@@ -286,8 +318,8 @@ fun toolDispatcher(
         }
     }, miniapps?.let { port ->
         object : CapabilityProvider {
-            override val id = com.shlok.ezer.core.miniapp.MINIAPP
-            override fun open(spec: RunSpec) = com.shlok.ezer.core.miniapp.MiniAppCapability(port, spec) { name -> name in spec.goal }
+            override val id = com.shlok.ezer.core.engine.miniapp.MINIAPP
+            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.miniapp.MiniAppCapability(port, spec) { name -> name in spec.goal }
         }
     }, pluginScriptRunner?.takeIf { pluginTools.isNotEmpty() }?.let { runner ->
         object : CapabilityProvider {
@@ -332,7 +364,7 @@ fun legacyNames(): LegacyNames =
 fun recordedTools(): ToolIndex = legacyNames().let { legacy -> ToolIndex(allTools()) { legacy.resolve(it) } }
 
 internal fun allTools(): List<AgentTool> =
-    GeneralGroup.tools + PhoneCapability.tools() + WebGroup.tools + SandboxGroup.tools + com.shlok.ezer.core.engine.media.AudioGroup.tools + com.shlok.ezer.core.engine.media.TranscribeGroup.tools + com.shlok.ezer.core.engine.media.ImageGroup.tools + com.shlok.ezer.core.engine.media.VideoGroup.tools + com.shlok.ezer.core.miniapp.MiniAppGroup.tools + RootGroup.tools + com.shlok.ezer.core.calls.callAgentTools + com.shlok.ezer.core.cap.phonedata.PhoneDataGroup.tools + com.shlok.ezer.core.cap.appactions.AppActionsGroup.tools + CopyMediaToWorkspace + com.shlok.ezer.core.engine.media.DeviceFilesGroup.tools + com.shlok.ezer.core.cap.channel.channelOwnerAgentTools
+    GeneralGroup.tools + PhoneCapability.tools() + WebGroup.tools + SandboxGroup.tools + com.shlok.ezer.core.engine.media.AudioGroup.tools + com.shlok.ezer.core.engine.media.TranscribeGroup.tools + com.shlok.ezer.core.engine.media.ImageGroup.tools + com.shlok.ezer.core.engine.media.VideoGroup.tools + com.shlok.ezer.core.engine.miniapp.MiniAppGroup.tools + com.shlok.ezer.core.engine.root.RootGroup.tools + com.shlok.ezer.core.calls.callAgentTools + com.shlok.ezer.core.engine.phonedata.PhoneDataGroup.tools + com.shlok.ezer.core.cap.appactions.AppActionsGroup.tools + CopyMediaToWorkspace + com.shlok.ezer.core.engine.media.DeviceFilesGroup.tools + com.shlok.ezer.core.engine.channels.channelOwnerAgentTools
 
 fun knownTools(): ToolIndex = ToolIndex(allTools())
 

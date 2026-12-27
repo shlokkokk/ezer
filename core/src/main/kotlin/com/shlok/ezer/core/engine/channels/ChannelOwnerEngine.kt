@@ -41,7 +41,7 @@ internal class ChannelOwnerCapability(
 
     override fun sections(env: PromptEnv): List<String> {
         val active = port ?: return emptyList()
-        if (SEND_OWNER !in env.offered) return emptyList()
+        if (!env.isOpen(id) || SEND_OWNER !in env.offered) return emptyList()
         val bound = active.channels()
         val detail = if (bound.isEmpty()) {
             "No messaging channels are currently bound to the owner."
@@ -83,7 +83,10 @@ internal object ChannelSendOwnerTool : AgentTool {
     override val verb: Verb = Verb.ChannelSendOwner
     override val capability: String = ChannelOwnerCapability.CHANNEL_OWNER
     override val offScreen: Boolean = true
-    override val risk: Risk = Risk.External
+    override val risk: Risk = Risk.Write
+    override val logged: Boolean = true
+
+    override fun available(ctx: ToolContext): Boolean = ctx[ChannelOwnerCapability.KEY] != null
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val port = ctx[ChannelOwnerCapability.KEY]

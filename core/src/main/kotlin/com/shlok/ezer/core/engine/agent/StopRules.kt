@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.engine.agent
 
 import com.shlok.ezer.core.model.ModelError
-import com.shlok.ezer.core.safety.guard.GuardCode
-import com.shlok.ezer.core.safety.guard.GuardVerdict
+import com.shlok.ezer.core.engine.safety.guard.GuardCode
+import com.shlok.ezer.core.engine.safety.guard.GuardVerdict
 import com.shlok.ezer.core.tool.Outcome
 
 enum class Closeout {

@@ -9,15 +9,15 @@ import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.model.Usage
-import com.shlok.ezer.core.run.ManualControl
-import com.shlok.ezer.core.run.RunId
-import com.shlok.ezer.core.run.RunInbox
-import com.shlok.ezer.core.run.RunSpec
-import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.run.record.RunSink
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
-import com.shlok.ezer.core.safety.gate.ConfirmationRequest
-import com.shlok.ezer.core.safety.gate.IrrevAction
+import com.shlok.ezer.core.engine.run.ManualControl
+import com.shlok.ezer.core.engine.run.RunId
+import com.shlok.ezer.core.engine.run.RunInbox
+import com.shlok.ezer.core.engine.run.RunSpec
+import com.shlok.ezer.core.engine.run.record.RunEvent
+import com.shlok.ezer.core.engine.run.record.RunSink
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationRequest
+import com.shlok.ezer.core.engine.safety.gate.IrrevAction
 import com.shlok.ezer.core.tool.ToolExecution
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -284,7 +284,7 @@ class AgentLoopBehaviorTest {
             id = RunId("r-overflow"),
             goal = "x".repeat(2_000),
             threadId = "t1",
-            provenance = com.shlok.ezer.core.run.RunProvenance(origin = com.shlok.ezer.core.run.RunOrigin.Mcp),
+            provenance = com.shlok.ezer.core.engine.run.RunProvenance(origin = com.shlok.ezer.core.engine.run.RunOrigin.Mcp),
         )
         val state = loop.run(spec, inbox)
         assertTrue(state is TaskState.Succeeded || state is TaskState.Failed)

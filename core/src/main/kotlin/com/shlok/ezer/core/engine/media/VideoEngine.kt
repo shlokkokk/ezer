@@ -216,12 +216,13 @@ internal object VideoSaveTool : AgentTool {
     override val capability = VIDEO
     override val offScreen = true
     override val risk = Risk.Write
-    override val approvalRisk: ApprovalRisk = ApprovalRisk(ActionRisk.Change)
     override val logged: Boolean = true
     override val label: String = "Save video"
 
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext): String? =
         (o["path"] as? JsonPrimitive)?.contentOrNull
+
+    override fun approvalRisk(args: JsonObject): ApprovalRisk = ApprovalRisk(ActionRisk.Change)
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val state = ctx[VideoCapability.KEY] ?: return fail("video_unavailable", "Video tools are unavailable.", false)

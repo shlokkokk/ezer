@@ -8,7 +8,10 @@ import com.shlok.ezer.core.tool.Verb
 import kotlinx.serialization.Serializable
 
 @JvmInline
-value class RunId(val value: String)
+value class RunId(val value: String) {
+    init { require(value.isNotBlank()) }
+    override fun toString(): String = value
+}
 
 data class RunSpec(
     val id: RunId,
@@ -16,7 +19,7 @@ data class RunSpec(
     val threadId: String,
     val priorTurns: List<Turn> = emptyList(),
     val provenance: RunProvenance = RunProvenance(),
-    val capabilities: Set<String> = emptySet(),
+    val capabilities: Set<String>? = null,
     val readOnly: Boolean = false,
     val parent: RunId? = null,
     val stepBudget: Int? = null,

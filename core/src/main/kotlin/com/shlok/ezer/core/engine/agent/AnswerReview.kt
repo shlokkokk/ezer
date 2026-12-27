@@ -1,12 +1,12 @@
 package com.shlok.ezer.core.engine.agent
 
-import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.safety.verify.Criteria
-import com.shlok.ezer.core.safety.verify.Evidence
-import com.shlok.ezer.core.safety.verify.EvidenceLedger
-import com.shlok.ezer.core.safety.verify.Grounding
-import com.shlok.ezer.core.safety.verify.Verdict
-import com.shlok.ezer.core.safety.verify.Verifier
+import com.shlok.ezer.core.engine.run.record.RunEvent
+import com.shlok.ezer.core.engine.safety.verify.Criteria
+import com.shlok.ezer.core.engine.safety.verify.Evidence
+import com.shlok.ezer.core.engine.safety.verify.EvidenceLedger
+import com.shlok.ezer.core.engine.safety.verify.Grounding
+import com.shlok.ezer.core.engine.safety.verify.Verdict
+import com.shlok.ezer.core.engine.safety.verify.Verifier
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 

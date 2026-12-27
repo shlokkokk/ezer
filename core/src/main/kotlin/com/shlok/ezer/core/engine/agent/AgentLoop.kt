@@ -8,21 +8,20 @@ import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.model.StopReason
 import com.shlok.ezer.core.model.ToolSpec
-import com.shlok.ezer.core.run.Delivery
-import com.shlok.ezer.core.run.Interaction
-import com.shlok.ezer.core.run.ManualControl
-import com.shlok.ezer.core.run.RunEventBus
-import com.shlok.ezer.core.run.RunHandle
-import com.shlok.ezer.core.run.RunInbox
-import com.shlok.ezer.core.run.RunProvenance
-import com.shlok.ezer.core.run.RunSpec
-import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.run.record.RunSink
-import com.shlok.ezer.core.safety.gate.ConfirmationGate
-import com.shlok.ezer.core.safety.guard.GuardVerdict
-import com.shlok.ezer.core.safety.guard.OperationGuards
-import com.shlok.ezer.core.safety.verify.EvidenceLedger
-import com.shlok.ezer.core.safety.verify.Verifier
+import com.shlok.ezer.core.engine.run.Delivery
+import com.shlok.ezer.core.engine.run.Interaction
+import com.shlok.ezer.core.engine.run.ManualControl
+import com.shlok.ezer.core.engine.run.RunEventBus
+import com.shlok.ezer.core.engine.run.RunInbox
+import com.shlok.ezer.core.engine.run.RunProvenance
+import com.shlok.ezer.core.engine.run.RunSpec
+import com.shlok.ezer.core.engine.run.record.RunEvent
+import com.shlok.ezer.core.engine.run.record.RunSink
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationGate
+import com.shlok.ezer.core.engine.safety.guard.GuardVerdict
+import com.shlok.ezer.core.engine.safety.guard.OperationGuards
+import com.shlok.ezer.core.engine.safety.verify.EvidenceLedger
+import com.shlok.ezer.core.engine.safety.verify.Verifier
 import com.shlok.ezer.core.tool.HandBack
 import com.shlok.ezer.core.tool.Outcome
 import com.shlok.ezer.core.tool.ToolExecution
@@ -121,7 +120,7 @@ class AgentLoop(
 
     suspend fun run(task: String, priorTurns: List<String> = emptyList()): TaskState {
         val spec = RunSpec(
-            id = com.shlok.ezer.core.run.RunId("run-${clock()}"),
+            id = com.shlok.ezer.core.engine.run.RunId("run-${clock()}"),
             goal = task,
             threadId = "default",
         )

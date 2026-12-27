@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.agent
 
 import com.shlok.ezer.core.action.ConfirmChoice
-import com.shlok.ezer.core.safety.gate.ConfirmationRequest
+import com.shlok.ezer.core.engine.safety.gate.ConfirmationRequest
 
 enum class FailKind {
     GaveUp,

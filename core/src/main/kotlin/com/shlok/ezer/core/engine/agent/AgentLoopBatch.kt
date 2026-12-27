@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.agent
 
-import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.safety.guard.GuardVerdict
+import com.shlok.ezer.core.engine.run.record.RunEvent
+import com.shlok.ezer.core.engine.safety.guard.GuardVerdict
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put

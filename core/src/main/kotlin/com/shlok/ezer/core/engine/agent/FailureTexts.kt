@@ -2,7 +2,7 @@ package com.shlok.ezer.core.engine.agent
 
 import com.shlok.ezer.core.model.ModelError
 import com.shlok.ezer.core.net.ProxyFailure
-import com.shlok.ezer.core.safety.guard.GuardCode
+import com.shlok.ezer.core.engine.safety.guard.GuardCode
 
 sealed interface FailureCode {
     data class StepLimit(val maxSteps: Int) : FailureCode

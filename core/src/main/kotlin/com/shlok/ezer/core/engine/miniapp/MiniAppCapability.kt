@@ -6,6 +6,7 @@ import com.shlok.ezer.core.capability.CapabilityStatus
 import com.shlok.ezer.core.capability.PromptEnv
 import com.shlok.ezer.core.miniapp.IndexApp
 import com.shlok.ezer.core.miniapp.MiniAppPort
+import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.run.RunOrigin
 import com.shlok.ezer.core.run.RunSpec
 import com.shlok.ezer.core.tool.AgentTool
@@ -32,7 +33,8 @@ internal class MiniAppCapability(
 
     override fun tools(): List<AgentTool> = MiniAppGroup.tools
 
-    override fun sections(env: PromptEnv): List<String> = emptyList()
+    override fun sections(env: PromptEnv): List<String> =
+        if (env.isOpen(id) && tools().any { it.name in env.offered }) listOf(env.gate(Prompts.capability(MINIAPP))) else emptyList()
 
     override fun preload(task: String): Boolean {
         if (spec.miniappScope != null) return true
@@ -80,9 +82,10 @@ internal class MiniAppCapability(
     }
 
     val writer: String
-        get() = spec.provenance.origin.name.lowercase()
+        get() = spec.miniappFeed?.takeIf { spec.miniappScope != null }?.let { "feed:$it" } ?: "ezer:${spec.id.value}"
 
-    override fun userWords(text: String): String = PageValues.ownWords(text)
+    override fun userWords(text: String): String =
+        if (spec.miniappScope != null) Feeds.ownGoal(text) else text
 
     override fun onUserAnswered(ctx: ToolContext) {
         synchronized(this) {
@@ -101,7 +104,10 @@ internal class MiniAppCapability(
     fun nameOf(id: String): String = known[id]?.first ?: id
 
     @Synchronized
-    fun foreign(id: String): Boolean = known[id]?.second ?: false
+    fun foreign(id: String): Boolean = known[id]?.second ?: run {
+        remember(port.list())
+        known[id]?.second ?: true
+    }
 
     @Synchronized
     fun named(id: String, name: String, foreign: Boolean) {

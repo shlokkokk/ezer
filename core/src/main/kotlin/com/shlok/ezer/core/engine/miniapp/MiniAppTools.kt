@@ -4,12 +4,16 @@ import com.shlok.ezer.core.miniapp.ActionResult
 import com.shlok.ezer.core.miniapp.AppOrigin
 import com.shlok.ezer.core.miniapp.FileChange
 import com.shlok.ezer.core.miniapp.FileEdit
+import com.shlok.ezer.core.miniapp.IndexApp
 import com.shlok.ezer.core.miniapp.SaveOutcome
 import com.shlok.ezer.core.miniapp.SaveRequest
 import com.shlok.ezer.core.model.TokenEstimate
 import com.shlok.ezer.core.model.takeWhole
 import com.shlok.ezer.core.prompt.Feedback
+import com.shlok.ezer.core.prompt.Prompts
+import com.shlok.ezer.core.screen.observation.Untrusted
 import com.shlok.ezer.core.tool.AgentTool
+import com.shlok.ezer.core.tool.ArgError
 import com.shlok.ezer.core.tool.Args
 import com.shlok.ezer.core.tool.Concurrency
 import com.shlok.ezer.core.tool.Entry
@@ -28,10 +32,10 @@ import com.shlok.ezer.core.tool.str
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 private const val MAX_FILE_TOKENS = 8_000
+private const val FOR_EZER_CHARS = 60
 private const val CHARS_PER_TOKEN_EST = 4
 private const val MAX_ID = 80
 private const val MAX_PATH = 200
@@ -40,10 +44,25 @@ private const val MAX_SQL = 4_000
 private const val MAX_NOTE = 500
 private const val MAX_ITEMS = 200
 
+private fun untrusted(id: String): (String) -> String = { Untrusted.wrap(it, "miniapp:$id") }
+
+private fun foreignWrap(cap: MiniAppCapability, id: String, text: String): String =
+    if (cap.foreign(id)) Untrusted.wrap(text, "miniapp:$id") else text
+
+private fun formatAppLine(app: IndexApp): String {
+    val forEzer = app.forEzer.takeIf { it.isNotBlank() }?.let {
+        if (it.length > FOR_EZER_CHARS) it.takeWhole(FOR_EZER_CHARS) + "…" else it
+    }
+    val tables = app.tables.entries.joinToString(", ") { (t, n) -> "$t $n" }.takeIf { it.isNotEmpty() }
+    if (!app.foreign) return listOfNotNull(app.id, app.name, forEzer, tables).joinToString(" · ")
+    return listOfNotNull(app.id, tables, "imported").joinToString(" · ") + "\n" +
+        Untrusted.wrap(listOfNotNull(app.name, forEzer).joinToString(" · "), "miniapp:${app.id}")
+}
+
 private fun MiniAppCapability.checkScope(id: String): ToolExecution? {
     val scope = spec.miniappScope ?: return null
     if (id != scope) {
-        return fail("miniapp_out_of_scope", "this task is limited to mini app \"$scope\", not \"$id\"")
+        return fail("miniapp_out_of_scope", Feedback.format("miniapp.out_of_scope", "scope" to scope, "id" to id))
     }
     return null
 }
@@ -51,17 +70,20 @@ private fun MiniAppCapability.checkScope(id: String): ToolExecution? {
 private fun noAppResult(id: String): ToolExecution =
     ToolExecution(MiniAppResults.noApp(id))
 
-private fun rowsResult(r: ActionResult.Rows): ToolExecution =
-    ToolExecution(MiniAppResults.rows(r, null) { it })
+private fun rowsResult(id: String, r: ActionResult.Rows): ToolExecution =
+    ToolExecution(MiniAppResults.rows(r, null, untrusted(id)))
 
 private fun rejectedResult(id: String, r: ActionResult.Rejected): ToolExecution =
     ToolExecution(MiniAppResults.rejected(id, r))
 
 private fun outcomeResult(cap: MiniAppCapability, id: String, r: ActionResult): ToolExecution =
     when (r) {
-        is ActionResult.Rows -> rowsResult(r)
+        is ActionResult.Rows -> rowsResult(id, r)
         is ActionResult.Rejected -> rejectedResult(id, r)
-        else -> ToolExecution(MiniAppResults.outcome(id, r, { cap.nameOf(id) }) { it })
+        else -> ToolExecution(
+            MiniAppResults.outcome(id, r, { cap.nameOf(id) }, untrusted(id)),
+            committed = r is ActionResult.Wrote,
+        )
     }
 
 private fun parseFileChanges(arr: JsonArray): Result<List<FileChange>> = runCatching {
@@ -124,10 +146,10 @@ internal object MiniAppOpen : AgentTool {
 
     override val def: ToolDef = ToolDef(
         name = "miniapp_open",
-        description = "List mini apps, inspect one app's summary card, or read one file from it.",
+        description = Prompts.tool("miniapp_open"),
         props = mapOf(
-            "id" to str("Mini app ID. Omit to list all mini apps."),
-            "file" to str("Relative file path inside the mini app to read."),
+            "id" to str("Mini app id, e.g. ledger-3f9a (from miniapp_open without id). Leave out to list all mini apps."),
+            "file" to str("Path of one file in the app to read in full, e.g. ui/index.html or app.json. Needs id."),
         ),
     )
 
@@ -138,36 +160,34 @@ internal object MiniAppOpen : AgentTool {
         val id = args.str("id", min = 1, max = MAX_ID)
         val file = args.str("file", min = 1, max = MAX_PATH)
         if (id == null) {
-            val apps = cap.port.list()
-            cap.remember(apps)
-            val lines = apps.joinToString("\n") { a ->
-                val tag = if (a.foreign) " [imported]" else ""
-                "- ${a.name} (${a.id})$tag" + if (a.forEzer.isNotBlank()) " · ${a.forEzer}" else ""
-            }
+            if (file != null) throw ArgError("file", "needs id")
+            val apps = cap.port.list().also(cap::remember).filter { cap.spec.miniappScope == null || it.id == cap.spec.miniappScope }
             return ok {
                 put("count", apps.size)
-                put("apps", lines)
+                put("apps", apps.joinToString("\n", transform = ::formatAppLine))
+                if (apps.isEmpty()) put("note", Feedback["miniapp.none"])
             }
         }
         cap.checkScope(id)?.let { return it }
-        val imported = cap.port.list().firstOrNull { it.id == id }?.foreign ?: return noAppResult(id)
         if (file == null) {
             val card = cap.port.card(id) ?: return noAppResult(id)
             return ok {
                 put("id", id)
-                put("imported", imported)
-                put("card", card)
+                put("card", foreignWrap(cap, id, card))
             }
         }
-        val text = cap.port.file(id, file)
-            ?: return fail("miniapp_no_file", Feedback.format("miniapp.no_file", "id" to id, "path" to file))
+        val text = cap.port.file(id, file) ?: return if (cap.port.card(id) == null) {
+            noAppResult(id)
+        } else {
+            fail("miniapp_no_file", Feedback.format("miniapp.no_file", "id" to id, "path" to file))
+        }
         val (clipped, truncated) = clipToTokens(text, MAX_FILE_TOKENS)
         return ok {
             put("id", id)
-            put("imported", imported)
             put("path", file)
-            put("content", clipped)
-            if (truncated) put("truncated", true)
+            put("content", foreignWrap(cap, id, clipped))
+            put("truncated", truncated)
+            if (truncated) put("note", Feedback.format("miniapp.file_truncated", "shown" to clipped.length, "total" to text.length))
         }
     }
 
@@ -185,12 +205,12 @@ internal object MiniAppQuery : AgentTool {
 
     override val def: ToolDef = ToolDef(
         name = "miniapp_query",
-        description = "Run a declared query/aggregate action or a read-only SQL query against a mini app.",
+        description = Prompts.tool("miniapp_query"),
         props = mapOf(
-            "id" to str("Mini app ID."),
-            "action" to str("Declared query or aggregate action name."),
-            "sql" to str("Single read-only SELECT or WITH ... SELECT statement."),
-            "params" to obj("Action parameters or {\"args\": [...]} for SQL placeholders."),
+            "id" to str("Mini app id, e.g. ledger-3f9a (from miniapp_open without id)."),
+            "action" to str("A declared query or aggregate action. Give action or sql, not both."),
+            "sql" to str("One read-only SELECT (or WITH … SELECT) on this app's tables. Give action or sql, not both."),
+            "params" to obj("With action: the action's filter parameters. With sql: {\"args\": [values for each ?]}."),
         ),
         required = listOf("id"),
     )
@@ -200,13 +220,14 @@ internal object MiniAppQuery : AgentTool {
     override suspend fun execute(args: Args, ctx: ToolContext): ToolExecution {
         val cap = ctx[MiniAppCapability.KEY] ?: return fail("miniapp_unavailable", "mini apps are not available")
         val id = args.str("id", min = 1, max = MAX_ID)!!
-        cap.checkScope(id)?.let { return it }
         val action = args.str("action", min = 1, max = MAX_ACTION)
         val sql = args.str("sql", min = 1, max = MAX_SQL)
+        if ((action == null) == (sql == null)) throw ArgError("action", "give either action or sql")
         val params = (args.o["params"] as? JsonObject) ?: JsonObject(emptyMap())
+        cap.checkScope(id)?.let { return it }
         if (sql != null) cap.note(id, "raw_sql")
         return when (val r = cap.port.query(id, action, sql, params, forModel = true)) {
-            is ActionResult.Rows -> rowsResult(r)
+            is ActionResult.Rows -> rowsResult(id, r)
             is ActionResult.Rejected -> rejectedResult(id, r)
             else -> fail("miniapp_query_failed", "unexpected query result")
         }
@@ -226,11 +247,11 @@ internal object MiniAppRun : AgentTool {
 
     override val def: ToolDef = ToolDef(
         name = "miniapp_run",
-        description = "Execute a declared action on a mini app.",
+        description = Prompts.tool("miniapp_run"),
         props = mapOf(
-            "id" to str("Mini app ID."),
-            "action" to str("Action name declared in app.json."),
-            "params" to obj("Parameters for the action."),
+            "id" to str("Mini app id, e.g. ledger-3f9a (from miniapp_open without id)."),
+            "action" to str("Name of a declared action, as listed in the app's card."),
+            "params" to obj("The action's parameters by name, e.g. {\"amount\": 30, \"note\": \"lunch\"}. Money in the main currency unit (12.5)."),
         ),
         required = listOf("id", "action"),
     )
@@ -267,10 +288,10 @@ internal object MiniAppUndo : AgentTool {
 
     override val def: ToolDef = ToolDef(
         name = "miniapp_undo",
-        description = "Undo a previously written batch in a mini app.",
+        description = Prompts.tool("miniapp_undo"),
         props = mapOf(
-            "id" to str("Mini app ID."),
-            "batch" to int("Batch number to undo.", min = 1, max = Int.MAX_VALUE),
+            "id" to str("Mini app id, e.g. ledger-3f9a (from miniapp_open without id)."),
+            "batch" to int("Undo number (batch) returned by the write to undo.", min = 1, max = Int.MAX_VALUE),
         ),
         required = listOf("id", "batch"),
     )
@@ -303,15 +324,15 @@ internal object MiniAppSave : AgentTool {
 
     override val def: ToolDef = ToolDef(
         name = "miniapp_save",
-        description = "Create a new mini app or save a new version of an existing mini app.",
+        description = Prompts.tool("miniapp_save"),
         props = mapOf(
-            "id" to str("Mini app ID to edit. Omit to create a new mini app."),
-            "baseVersion" to int("Current version when editing.", min = 1, max = Int.MAX_VALUE),
-            "manifest" to obj("Full app.json manifest."),
-            "manifestPatch" to objArray("RFC 6902 patch operations for app.json.", max = MAX_ITEMS),
-            "files" to objArray("File changes to apply.", max = MAX_ITEMS),
-            "note" to str("Short version note describing the change."),
-            "confirmDestructive" to bool("Confirm destructive schema changes after asking the user."),
+            "id" to str("Id of the mini app to change. Leave out to create a new one."),
+            "baseVersion" to int("The version you opened (from the card); required when changing an app.", min = 1, max = Int.MAX_VALUE),
+            "manifest" to obj("The whole app.json manifest. Required when creating; when changing, give this or manifestPatch."),
+            "manifestPatch" to objArray("JSON Patch ops (add, replace, remove, move) on the opened app.json.", max = MAX_ITEMS),
+            "files" to objArray("File changes: {path, content} for a new or rewritten file, {path, edits: [{find, replace, expect}]} for find-and-replace, {path, delete: true}.", max = MAX_ITEMS),
+            "note" to str("One line saying what changed, shown in the version list."),
+            "confirmDestructive" to bool("true only after the user agreed (via ask_user) to the data loss the previous save reported."),
         ),
         required = listOf("note"),
     )
@@ -341,35 +362,17 @@ internal object MiniAppSave : AgentTool {
             files = fileChanges,
             note = args.str("note", min = 1, max = MAX_NOTE)!!,
             confirmDestructive = confirmAllowed,
-            conversationId = ctx.config.conversationId,
+            conversationId = cap.spec.threadId,
         )
         val outcome = cap.port.save(req)
-        when (outcome) {
-            is SaveOutcome.NeedsConfirm -> {
-                cap.lossRefused()
-                if (askedConfirm && !confirmAllowed) {
-                    val base = MiniAppResults.save(outcome, cap.port)
-                    val baseMsg = base["message"]?.let { (it as? JsonPrimitive)?.content }.orEmpty()
-                    val msg = if (Feedback.has("miniapp.needs_confirm_unasked")) {
-                        Feedback.format("miniapp.needs_confirm_unasked", "items" to baseMsg)
-                    } else {
-                        baseMsg
-                    }
-                    return ToolExecution(
-                        buildJsonObject {
-                            base.forEach { (k, v) -> put(k, v) }
-                            put("message", msg)
-                        },
-                    )
-                }
-                return ToolExecution(MiniAppResults.save(outcome, cap.port))
-            }
-            is SaveOutcome.Saved -> {
-                cap.lossSaved()
+        val result = ToolExecution(MiniAppResults.save(outcome, cap.port, claimed = askedConfirm))
+        return when (outcome) {
+            is SaveOutcome.NeedsConfirm -> result.also { cap.lossRefused() }
+            is SaveOutcome.Saved -> result.committing().also {
+                if (confirmAllowed) cap.lossSaved()
                 cap.named(outcome.entry.id, outcome.entry.name, outcome.entry.origin != AppOrigin.Own)
-                return ToolExecution(MiniAppResults.save(outcome, cap.port))
             }
-            else -> return ToolExecution(MiniAppResults.save(outcome, cap.port))
+            else -> result
         }
     }
 

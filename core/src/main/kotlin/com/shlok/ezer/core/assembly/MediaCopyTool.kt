@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.assembly
 
-import com.shlok.ezer.core.cap.phonedata.PHONE_DATA
-import com.shlok.ezer.core.cap.phonedata.PhoneDataCapability
+import com.shlok.ezer.core.engine.phonedata.PHONE_DATA
+import com.shlok.ezer.core.engine.phonedata.PhoneDataCapability
 import com.shlok.ezer.core.cap.sandbox.sandboxAvailable
 import com.shlok.ezer.core.cap.sandbox.sandboxRunner
 import com.shlok.ezer.core.prompt.Prompts

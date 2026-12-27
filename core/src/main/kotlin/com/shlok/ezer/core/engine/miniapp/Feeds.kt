@@ -83,7 +83,13 @@ object Feeds {
         }
     }
 
-    fun ownGoal(text: String): String = text.trim()
+    private const val MARK = "\u0000"
+
+    fun ownGoal(text: String): String {
+        val ending = Feedback.format("miniapp.feed_goal", "goal" to MARK, "id" to MARK, "then" to MARK)
+            .split(MARK).getOrNull(1)?.takeIf { it.isNotBlank() } ?: return text
+        return if (ending in text) text.substringBeforeLast(ending) else text
+    }
 
     fun runTitle(appId: String, manifest: MiniAppManifest?, text: String): String {
         val name = manifest?.name ?: appId
