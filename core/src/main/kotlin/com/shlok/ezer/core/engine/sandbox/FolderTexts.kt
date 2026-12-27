@@ -12,7 +12,9 @@ import kotlinx.serialization.json.put
 internal class FolderTexts(private val session: SandboxSession) {
 
     fun read(path: String, offset: Long, limit: Int): ToolExecution {
-        val bytes = files(path).read(path)
+        val files = files(path)
+        requireNotDownload(path)
+        val bytes = files.read(path)
         if (decode(bytes) == null) return notText(path, bytes.size.toLong(), bytes.copyOf(minOf(bytes.size, TextReader.SNIFF)))
         val at = minOf(offset, bytes.size.toLong()).toInt()
         val from = at + if (at > 0) tails(bytes.copyOfRange(at, minOf(at + 3, bytes.size))) else 0
@@ -27,11 +29,15 @@ internal class FolderTexts(private val session: SandboxSession) {
     fun write(path: String, content: ByteArray, append: Boolean, expectedSha256: String?): ToolExecution {
         small(content)
         val files = files(path)
+        requireNotDownload(path)
+        val now = files.write(path, content, expectedSha256?.trim()?.lowercase(), append)
+        return ok { put("path", path); put("bytesWritten", content.size); put("size", now.size); put("sha256", FolderFiles.hash(now)) }
+    }
+
+    private fun requireNotDownload(path: String) {
         if (path == FolderFiles.DOWNLOAD || path.startsWith("${FolderFiles.DOWNLOAD}/")) {
             throw SandboxError("import_required", "Download is read-only. Use copy_device_file and work on the workspace copy.", recoverable = true)
         }
-        val now = files.write(path, content, expectedSha256?.trim()?.lowercase(), append)
-        return ok { put("path", path); put("bytesWritten", content.size); put("size", now.size); put("sha256", FolderFiles.hash(now)) }
     }
 
     fun edit(path: String, old: String, new: String, count: Int, expectedSha256: String?): ToolExecution {

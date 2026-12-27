@@ -38,7 +38,7 @@ internal sealed class SandboxTool(final override val def: ToolDef, final overrid
     override val concurrency get() = if (risk == Risk.Read) Concurrency.ParallelSafe else Concurrency.Serial
 
     override fun available(ctx: ToolContext) = ctx.sandbox != null
-    override fun offered(ctx: ToolContext) = available(ctx) && ctx.sandbox!!.session.supported
+    override fun offered(ctx: ToolContext) = available(ctx) && ctx.sandbox!!.session!!.supported
 
     protected abstract suspend fun work(a: Args, box: SandboxCapability, ctx: ToolContext): ToolExecution
 
@@ -79,7 +79,8 @@ internal object RunCommandTool : SandboxTool(runCommandDef, Verb.RunCommand, "Wo
         val command = a.str("command", max = 20_000)!!
         val cwd = a.str("cwd", max = 1000)
         val timeoutSec = a.int("timeoutSec", 1, 600) ?: 60
-        return if (a.bool("background", false)) box.commands.background(command, cwd) else box.commands.command(command, cwd, timeoutSec, box.commands.phone(ctx))
+        val commands = box.commands!!
+        return if (a.bool("background", false)) commands.background(command, cwd) else commands.command(command, cwd, timeoutSec, commands.phone(ctx))
     }
 
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext) = o.text("command")
@@ -100,7 +101,8 @@ internal object RunScriptTool : SandboxTool(runBundledScriptDef, Verb.RunBundled
     override suspend fun work(a: Args, box: SandboxCapability, ctx: ToolContext): ToolExecution {
         val source = a.str("source", max = 300)!!
         val script = a.str("script", max = 500)!!
-        return box.commands.script(source, script, arguments(a.o["args"]), a.int("timeoutSec", 1, 600) ?: 60, box.commands.phone(ctx))
+        val commands = box.commands!!
+        return commands.script(source, script, arguments(a.o["args"]), a.int("timeoutSec", 1, 600) ?: 60, commands.phone(ctx))
     }
 
     private fun arguments(given: kotlinx.serialization.json.JsonElement?): List<String> {
@@ -126,11 +128,14 @@ internal object ReadFileTool : SandboxTool(readFileDef, Verb.ReadFile, "Read fil
         val limit = a.int("limit", 1, 262_144) ?: 65_536
         val startLine = a.int("startLine", 1, Int.MAX_VALUE)
         val lineCount = a.int("lineCount", 1, 5000)
-        return box.session.onFiles { workspace ->
-            if (FolderFiles.owns(path)) return@onFiles box.folders.read(path, offset, limit)
-            val place = FilePlaces(box.session.port, workspace).find(path)
-            val picture = if (box.session.seesPictures) box.pictures.open(place, seen = true) else null
-            val reader = TextReader(box.session.port.files)
+        val session = box.session!!
+        val folders = box.folders!!
+        val pictures = box.pictures!!
+        return session.onFiles { workspace ->
+            if (FolderFiles.owns(path)) return@onFiles folders.read(path, offset, limit)
+            val place = FilePlaces(session.port, workspace).find(path)
+            val picture = if (session.seesPictures) pictures.open(place, seen = true) else null
+            val reader = TextReader(session.port.files)
             picture ?: if (startLine != null || lineCount != null) reader.lines(place, startLine ?: 1, lineCount ?: 200) else reader.bytes(place, offset, limit)
         }
     }
@@ -149,9 +154,11 @@ internal object WriteFileTool : SandboxTool(writeFileDef, Verb.WriteFile, "Write
         if (content.toByteArray().size > MAX_BYTES && !FolderFiles.owns(path)) throw ArgError("content", "must be at most 1 MB")
         val append = a.bool("append", false)
         val expected = a.str("expectedSha256", max = 128)
-        return box.session.onFiles { workspace ->
-            if (FolderFiles.owns(path)) box.folders.write(path, content.toByteArray(), append, expected)
-            else TextWriter(box.session.port, workspace).write(FilePlaces(box.session.port, workspace).find(path, forWrite = true), content, append, expected).hinted(box.session.sizeHint(workspace))
+        val session = box.session!!
+        val folders = box.folders!!
+        return session.onFiles { workspace ->
+            if (FolderFiles.owns(path)) folders.write(path, content.toByteArray(), append, expected)
+            else TextWriter(session.port, workspace).write(FilePlaces(session.port, workspace).find(path, forWrite = true), content, append, expected).hinted(session.sizeHint(workspace))
         }
     }
 
@@ -172,9 +179,11 @@ internal object EditFileTool : SandboxTool(editFileDef, Verb.EditFile, "Edit fil
         val new = a.raw("new")
         val count = a.int("count", 1, 10_000) ?: 1
         val expected = a.str("expectedSha256", max = 128)
-        return box.session.onFiles { workspace ->
-            if (FolderFiles.owns(path)) box.folders.edit(path, old, new, count, expected)
-            else TextWriter(box.session.port, workspace).edit(FilePlaces(box.session.port, workspace).find(path, forWrite = true), old, new, count, expected).hinted(box.session.sizeHint(workspace))
+        val session = box.session!!
+        val folders = box.folders!!
+        return session.onFiles { workspace ->
+            if (FolderFiles.owns(path)) folders.edit(path, old, new, count, expected)
+            else TextWriter(session.port, workspace).edit(FilePlaces(session.port, workspace).find(path, forWrite = true), old, new, count, expected).hinted(session.sizeHint(workspace))
         }
     }
 
@@ -189,7 +198,8 @@ internal object ListFilesTool : SandboxTool(listFilesDef, Verb.ListFiles, "List 
         val glob = a.str("glob", max = 300)
         val recursive = a.bool("recursive", false)
         val most = a.int("maxEntries", 1, 1000) ?: 200
-        return box.session.onFiles { workspace -> FileFinder(box.session.port.files).list(FilePlaces(box.session.port, workspace).find(path), glob, recursive, most) }
+        val session = box.session!!
+        return session.onFiles { workspace -> FileFinder(session.port.files).list(FilePlaces(session.port, workspace).find(path), glob, recursive, most) }
     }
 }
 
@@ -198,7 +208,8 @@ internal object SearchFilesTool : SandboxTool(searchFilesDef, Verb.SearchFiles, 
         val pattern = a.str("pattern", max = 1000)!!
         val path = a.str("path", max = 4096) ?: "/workspace"
         val glob = a.str("glob", max = 300)
-        return box.session.onFiles { workspace -> FileFinder(box.session.port.files).search(FilePlaces(box.session.port, workspace).find(path), pattern, glob) }
+        val session = box.session!!
+        return session.onFiles { workspace -> FileFinder(session.port.files).search(FilePlaces(session.port, workspace).find(path), pattern, glob) }
     }
 
     override fun observations(o: JsonObject, r: ToolExecution, log: EvidenceLog): List<Observation> {
@@ -217,7 +228,9 @@ internal object ShareFileTool : SandboxTool(shareFileDef, Verb.ShareFile, "Hand 
         val download = a.bool("download", false)
         val folder = a.str("folderPath", max = 4096)
         val expected = a.str("expectedSha256", max = 128)
-        return box.session.onFiles { workspace -> box.sharing.share(workspace, path, name, download, folder, expected) }
+        val session = box.session!!
+        val sharing = box.sharing!!
+        return session.onFiles { workspace -> sharing.share(workspace, path, name, download, folder, expected) }
     }
 
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext) = o.text("path")
@@ -228,14 +241,15 @@ internal object ShareFileTool : SandboxTool(shareFileDef, Verb.ShareFile, "Hand 
 }
 
 internal object ViewImageTool : SandboxTool(viewImageDef, Verb.ViewImage, "View image", Risk.Read) {
-    /** A model that sees gets the picture from read_file. */
-    override fun available(ctx: ToolContext) = super.available(ctx) && !ctx.sandbox!!.session.seesPictures && ctx.config.vision != null
+    override fun offered(ctx: ToolContext) = super.offered(ctx) && ctx.config.vision != null
 
     override suspend fun work(a: Args, box: SandboxCapability, ctx: ToolContext): ToolExecution {
         val path = a.path()
         val question = a.str("question", max = 300)
         val vision = ctx.config.vision ?: return fail("vision_unavailable", "No vision model is configured; read the image another way.")
-        val found = box.session.onFiles { workspace -> box.pictures.openOrRefuse(FilePlaces(box.session.port, workspace).find(path)) }
+        val session = box.session!!
+        val pictures = box.pictures!!
+        val found = session.onFiles { workspace -> pictures.openOrRefuse(FilePlaces(session.port, workspace).find(path)) }
         if (!found.content.isDone()) return found
         return PictureFiles.describe(found, vision, question)
     }
@@ -244,14 +258,14 @@ internal object ViewImageTool : SandboxTool(viewImageDef, Verb.ViewImage, "View 
 // Background commands
 
 internal object JobStatusTool : SandboxTool(jobStatusDef, Verb.JobStatus, "Check background command", Risk.Read) {
-    override suspend fun work(a: Args, box: SandboxCapability, ctx: ToolContext) = box.jobs.status(a.str("jobId", max = 100)?.trim())
+    override suspend fun work(a: Args, box: SandboxCapability, ctx: ToolContext) = box.jobs!!.status(a.str("jobId", max = 100)?.trim())
 }
 
 internal object JobOutputTool : SandboxTool(jobOutputDef, Verb.JobOutput, "Read background output", Risk.Read) {
     override suspend fun work(a: Args, box: SandboxCapability, ctx: ToolContext): ToolExecution {
         val id = a.str("jobId", max = 100)!!.trim()
-        box.session.jobs.view(id)
-        return box.jobs.output(id, a.position("offset"), a.int("limit", 1, 65_536) ?: 16_384, a.int("waitSec", 0, 30) ?: 0)
+        box.session!!.jobs.view(id)
+        return box.jobs!!.output(id, a.position("offset"), a.int("limit", 1, 65_536) ?: 16_384, a.int("waitSec", 0, 30) ?: 0)
     }
 
     override fun observations(o: JsonObject, r: ToolExecution, log: EvidenceLog) =
@@ -259,6 +273,6 @@ internal object JobOutputTool : SandboxTool(jobOutputDef, Verb.JobOutput, "Read 
 }
 
 internal object JobStopTool : SandboxTool(jobStopDef, Verb.JobStop, "Stop background command", Risk.Write) {
-    override suspend fun work(a: Args, box: SandboxCapability, ctx: ToolContext) = box.jobs.stop(a.str("jobId", max = 100)!!.trim())
+    override suspend fun work(a: Args, box: SandboxCapability, ctx: ToolContext) = box.jobs!!.stop(a.str("jobId", max = 100)!!.trim())
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext) = o.text("jobId")
 }

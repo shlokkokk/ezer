@@ -1,9 +1,7 @@
 package com.shlok.ezer.core.engine.sandbox
 
 import com.shlok.ezer.core.model.ModelError
-import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.prompt.Prompts
-import com.shlok.ezer.core.screen.vision.ModelImage
 import com.shlok.ezer.core.screen.vision.VisionService
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.fail
@@ -36,10 +34,9 @@ internal class PictureFiles(private val gate: WorkspaceFileGate) {
         private val SEEN = setOf("image/png", "image/jpeg", "image/webp")
         private const val ALL = "Describe this image and transcribe any text in it."
 
-        /** Asks [vision] about the picture in [found]. A broken one is not sent: the model would make something up, and it would cost money. */
+        /** Asks [vision] about the picture in [found]. */
         suspend fun describe(found: ToolExecution, vision: VisionService, question: String?): ToolExecution {
             val picture = found.images.firstOrNull() ?: return found
-            if (ModelImage.part(picture, vision.ops) !is Part.Image) return fail("vision_failed", "The image is damaged or of an unsupported kind and could not be read.")
             val seen = try {
                 vision.ask(Prompts.role("view_image"), question ?: ALL, listOf(picture))
             } catch (e: ModelError) {

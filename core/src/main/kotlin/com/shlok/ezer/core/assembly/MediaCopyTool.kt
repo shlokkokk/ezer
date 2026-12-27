@@ -2,8 +2,7 @@ package com.shlok.ezer.core.assembly
 
 import com.shlok.ezer.core.engine.phonedata.PHONE_DATA
 import com.shlok.ezer.core.engine.phonedata.PhoneDataCapability
-import com.shlok.ezer.core.cap.sandbox.sandboxAvailable
-import com.shlok.ezer.core.cap.sandbox.sandboxRunner
+import com.shlok.ezer.core.engine.sandbox.SandboxCapability
 import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.tool.*
 import kotlinx.coroutines.CancellationException
@@ -21,13 +20,13 @@ internal object CopyMediaToWorkspace : AgentTool {
         "ids" to strArray("id (or uri) of each file from phone_data_read kind=media, at most 50.", 50),
     ), listOf("ids"))
 
-    override fun available(ctx: ToolContext) = ctx[PhoneDataCapability.KEY]?.media != null && ctx.sandboxRunner != null
-    override fun offered(ctx: ToolContext) = available(ctx) && ctx.sandboxAvailable()
+    override fun available(ctx: ToolContext) = ctx[PhoneDataCapability.KEY]?.media != null && ctx[SandboxCapability.KEY] != null
+    override fun offered(ctx: ToolContext) = available(ctx) && ctx[SandboxCapability.KEY]!!.session!!.supported
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val ids = a.strList("ids", 1, 50, 500)!!
         val media = ctx[PhoneDataCapability.KEY]!!.media!!
-        return ctx.sandboxRunner!!.run { ws, _ ->
+        return ctx[SandboxCapability.KEY]!!.session!!.run { ws ->
             var copied = 0
             val files = ids.map { id ->
                 buildJsonObject {

@@ -16,20 +16,21 @@ import com.shlok.ezer.core.tool.ToolContext
 
 /** Everything a task can do in the Linux sandbox. One for each task. */
 internal class SandboxCapability(
-    private val port: SandboxPort, private val workspaceOf: () -> String, seesPictures: Boolean = false, news: SandboxNews = SandboxNews(), folderAccess: Boolean = false,
+    private val port: SandboxPort?, private val workspaceOf: () -> String, seesPictures: Boolean = false, news: SandboxNews = SandboxNews(), folderAccess: Boolean = false,
     private val budgetMs: Long = CommandLimits.BUDGET_MS, waitMs: Long = 120_000,
 ) : Capability {
-    val session = SandboxSession(port, workspaceOf, seesPictures, news, folderAccess, waitMs)
-    val commands = CommandRunner(session)
-    val jobs = JobTools(session)
-    val folders = FolderTexts(session)
-    val sharing = FileSharing(session, folders)
-    val pictures = PictureFiles(port.files)
+    val session: SandboxSession? = port?.let { SandboxSession(it, workspaceOf, seesPictures, news, folderAccess, waitMs) }
+    val commands: CommandRunner? = session?.let(::CommandRunner)
+    val jobs: JobTools? = session?.let(::JobTools)
+    val folders: FolderTexts? = session?.let(::FolderTexts)
+    val sharing: FileSharing? = if (session != null && folders != null) FileSharing(session, folders) else null
+    val pictures: PictureFiles? = port?.let { PictureFiles(it.files) }
 
     override val id: String get() = ID
     override val folds: Boolean get() = true
 
-    override fun status(): CapabilityStatus = when (val status = port.status()) {
+    override fun status(): CapabilityStatus = when (val status = port?.status()) {
+        null -> CapabilityStatus.Unavailable("no sandbox")
         is SandboxStatus.Ready -> CapabilityStatus.Available
         is SandboxStatus.NotInstalled -> CapabilityStatus.Degraded("not installed")
         is SandboxStatus.Installing -> CapabilityStatus.Degraded(status.step)
@@ -40,26 +41,27 @@ internal class SandboxCapability(
     override fun tools(): List<AgentTool> = SandboxTools.all
 
     /** A task that names a file of the workspace needs the tools from its first step. */
-    override fun preload(task: String): Boolean = session.supported && "/workspace/" in task
+    override fun preload(task: String): Boolean = session?.supported == true && "/workspace/" in task
 
     override fun sections(env: PromptEnv): List<String> {
         if (!env.isOpen(id) || SandboxTools.all.none { it.name in env.offered }) return emptyList()
-        val text = Prompts.fill(env.gate(Prompts.capability(id)), mapOf("network" to if (port.networkAllowed()) NETWORK_ON else NETWORK_OFF))
-        val more = listOfNotNull(SHARED.takeIf { workspaceOf().startsWith(PROJECT) }, PREPARING.takeIf { port.status() !is SandboxStatus.Ready })
+        val activePort = port?.takeIf { session?.supported == true }
+        val text = Prompts.fill(env.gate(Prompts.capability(id)), mapOf("network" to if (activePort?.networkAllowed() == true) NETWORK_ON else NETWORK_OFF))
+        val more = listOfNotNull(SHARED.takeIf { workspaceOf().startsWith(PROJECT) }, PREPARING.takeIf { activePort != null && activePort.status() !is SandboxStatus.Ready })
         return listOf(text + more.joinToString("") { "\n- $it" })
     }
 
     override val scripts: BundledScripts = object : BundledScripts {
-        override fun offered() = session.supported
-        override suspend fun ready() = session.ready() is SandboxStatus.Ready
-        override fun scripts(skillDir: String) = port.scriptManifest(skillDir).map { entry ->
-            val (runnable, why) = ScriptManifest.effectiveRunnable(entry, port.networkAllowed())
+        override fun offered() = session?.supported == true
+        override suspend fun ready() = session?.ready() is SandboxStatus.Ready
+        override fun scripts(skillDir: String) = port?.scriptManifest(skillDir).orEmpty().map { entry ->
+            val (runnable, why) = ScriptManifest.effectiveRunnable(entry, port?.networkAllowed() == true)
             ScriptState(entry.file, runnable, why)
         }
     }
 
-    override fun onTaskStart(ctx: ToolContext) { ctx[KEY] = this }
-    override fun onTaskEnd(ctx: ToolContext) = session.jobs.stopAll()
+    override fun onTaskStart(ctx: ToolContext) { if (session != null) ctx[KEY] = this }
+    override fun onTaskEnd(ctx: ToolContext) { session?.jobs?.stopAll() }
     override fun guard(): OffScreenGuard = CommandLimits(budgetMs)
 
     companion object {

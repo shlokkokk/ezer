@@ -1,11 +1,8 @@
 package com.shlok.ezer.core.engine.sandbox
 
-import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.cap.sandbox.FakeSandbox
-import com.shlok.ezer.core.model.Part
+import com.shlok.ezer.core.cap.sandbox.SandboxCapability as OldCapability
 import com.shlok.ezer.core.tool.ArgError
-import com.shlok.ezer.core.tool.FakeScreen
-import com.shlok.ezer.core.tool.execute
 import com.shlok.ezer.core.workspace.SandboxError
 import java.io.File
 import java.nio.file.Files
@@ -104,11 +101,11 @@ class FileToolsOldNewTest {
             val r = Random(seed)
             val a = FakeSandbox(); val b = FakeSandbox()
             fill(a.workspaceDir("c")); fill(b.workspaceDir("c"))
-            val old = toolDispatcher(FakeScreen(), false, sandbox = a, workspace = { "c" }); val new = New(b)
+            val old = TestTask(OldCapability(a, { "c" })); val new = New(b)
             repeat(40) {
                 val (tool, args) = call(r)
                 fun ready(o: JsonObject) = plain(o).jsonObject.let { sorted(it, if (tool == "search_files") "matches" else "entries") }
-                val was = ready(old.execute(Part.ToolCall("1", tool, args.toString())).content); val now = ready(new.run(tool, args))
+                val was = ready(old.run(tool, args).content); val now = ready(new.run(tool, args))
                 if (was != now) intended(tool, args, was, now)?.let { seen.merge(it, 1, Int::plus) } ?: wrong.add("$tool $args\n  old $was\n  new $now")
             }
             fun files(ws: File) = ws.walkTopDown().onEnter { !Files.isSymbolicLink(it.toPath()) }.filter { it.isFile && !Files.isSymbolicLink(it.toPath()) }.associate { it.relativeTo(ws).path to it.readBytes().toList() }
