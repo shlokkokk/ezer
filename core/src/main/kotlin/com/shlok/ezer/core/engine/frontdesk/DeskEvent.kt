@@ -50,8 +50,8 @@ object DeskEvents {
             if (previous is TaskState.WaitingTakeover && previous.reason == next.reason && previous.message == next.message) null
             else DeskEvent.NeedsAction(taskId, ActionKind.Takeover)
         }
-        is TaskState.Succeeded -> if (previous == next) null else DeskEvent.Succeeded(taskId, next.answer)
-        is TaskState.Failed -> if (previous == next) null else DeskEvent.Failed(taskId, next.reason)
-        is TaskState.Cancelled -> if (previous == next) null else DeskEvent.Cancelled(taskId)
+        is TaskState.Succeeded -> if (previous is TaskState.Terminal) null else DeskEvent.Succeeded(taskId, next.answer)
+        is TaskState.Failed -> if (previous is TaskState.Terminal) null else DeskEvent.Failed(taskId, next.reason)
+        is TaskState.Cancelled -> if (previous is TaskState.Terminal) null else DeskEvent.Cancelled(taskId)
     }
 }
