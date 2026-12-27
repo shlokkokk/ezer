@@ -1,7 +1,7 @@
 package com.shlok.ezer.settings
 
 import com.shlok.ezer.core.remote.RemoteOwnership
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

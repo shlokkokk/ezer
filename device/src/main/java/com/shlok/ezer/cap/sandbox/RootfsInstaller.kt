@@ -5,7 +5,7 @@ import android.content.Context
 import android.os.Build
 import com.shlok.ezer.core.cap.sandbox.RootfsExtractor
 import com.shlok.ezer.core.sandbox.SandboxStatus
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

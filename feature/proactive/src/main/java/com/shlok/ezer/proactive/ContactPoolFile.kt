@@ -1,7 +1,8 @@
 package com.shlok.ezer.proactive
 
 import com.shlok.ezer.core.proactive.ContactPoolData
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.DamagedFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import com.shlok.ezer.settings.KeyCipher
 import java.io.File
 import java.io.IOException
@@ -48,7 +49,7 @@ class ContactPoolFile(dir: File, private val cipher: KeyCipher, private val cloc
     }
 
     private fun moveAside() {
-        AtomicFiles.quarantine(file, AtomicFiles.Quarantine.MoveBroken, now = clock())
+        DamagedFiles.quarantine(file, DamagedFiles.Quarantine.MoveBroken, now = clock())
     }
 
     companion object {

@@ -9,7 +9,7 @@ import com.shlok.ezer.core.learn.skills.SkillOrigin
 import com.shlok.ezer.core.learn.skills.SkillTree
 import com.shlok.ezer.core.learn.skills.SkillStatus
 import com.shlok.ezer.core.learn.skills.SkillRevision
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray

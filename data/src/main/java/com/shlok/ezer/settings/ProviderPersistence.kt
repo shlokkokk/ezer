@@ -12,7 +12,8 @@ import com.shlok.ezer.core.model.ModelProtocol
 import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.model.OpenAiServiceTier
 import com.shlok.ezer.core.model.PromptCaching
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.DamagedFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -88,7 +89,7 @@ private fun ProviderStore.configRoot(damaged: () -> Unit): JsonObject? {
     return runCatching { read(configFile) }.getOrElse { e ->
         damaged()
         com.shlok.ezer.diag.EzerLog.e("EzerProviders", "providers.json cannot be read", e)
-        runCatching { AtomicFiles.quarantine(configFile, AtomicFiles.Quarantine.CopyCorrupt) }
+        runCatching { DamagedFiles.quarantine(configFile, DamagedFiles.Quarantine.CopyCorrupt) }
         if (goodConfigFile.isFile) runCatching { read(goodConfigFile) }.getOrNull() else null
     }
 }

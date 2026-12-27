@@ -7,7 +7,10 @@ import com.shlok.ezer.core.cap.phone.AppTempo
 import com.shlok.ezer.core.cap.phone.PHONE
 import com.shlok.ezer.core.cap.phone.PhoneCapability
 import com.shlok.ezer.core.cap.root.RootPort
+import com.shlok.ezer.core.cap.sandbox.SandboxCapability
+import com.shlok.ezer.core.cap.sandbox.SANDBOX
 import com.shlok.ezer.core.cap.sandbox.SANDBOX_BUDGET_MS
+import com.shlok.ezer.core.cap.sandbox.SandboxGroup
 import com.shlok.ezer.core.sandbox.SandboxPort
 import com.shlok.ezer.core.cap.devicefiles.DEVICE_FILES
 import com.shlok.ezer.core.cap.devicefiles.DeviceFilesCapability
@@ -203,7 +206,7 @@ fun toolDispatcher(
         it.status() !is com.shlok.ezer.core.sandbox.SandboxStatus.Unsupported &&
             !runSpec.readOnly && runSpec.provenance.origin != com.shlok.ezer.core.run.RunOrigin.Child &&
             (runSpec.capabilities == null || "sandbox" in runSpec.capabilities)
-    }?.let { com.shlok.ezer.core.engine.sandbox.ScreenshotFiles(it, workspace) }
+    }?.let { com.shlok.ezer.core.cap.sandbox.WorkspaceScreenshots(it, workspace) }
     val secrets = SecretText()
     val config = ToolConfig(visionEnabled, skills, recordFrames, vision, inlineScreen, adaptiveVision, memory, profile, utterances, conversationId,
         imageOps, scheduleTrigger, scheduleAdmin, runSpec, childHost, userScreens, personalSkills, selfConfig, runRecords, webSearch, self, selfOperate,
@@ -218,6 +221,13 @@ fun toolDispatcher(
         object : CapabilityProvider {
             override val id = WEB
             override fun open(spec: RunSpec) = WebCapability(web, workspacePath, webPacing(), webPlacePace, webIdleScroll())
+        },
+        object : CapabilityProvider {
+            override val id = SANDBOX
+            override fun open(spec: RunSpec) = SandboxCapability(sandbox, workspace, visionEnabled,
+                onSandboxCommand, onSandboxProgress, onSandboxPreparing, onSandboxScript,
+                folderAccess = phoneFiles != null,
+                budgetMs = sandboxBudgetMs)
         },
         object : CapabilityProvider {
             override val id = com.shlok.ezer.core.engine.channels.ChannelOwnerCapability.CHANNEL_OWNER
@@ -236,19 +246,7 @@ fun toolDispatcher(
                     )
                 }
         },
-    ) + listOfNotNull(sandbox?.let { port ->
-        object : CapabilityProvider {
-            override val id = com.shlok.ezer.core.engine.sandbox.SandboxCapability.ID
-            override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.sandbox.SandboxCapability(
-                port,
-                workspace,
-                visionEnabled,
-                com.shlok.ezer.core.engine.sandbox.SandboxNews(onSandboxCommand, onSandboxProgress, onSandboxPreparing, onSandboxScript),
-                folderAccess = phoneFiles != null,
-                budgetMs = sandboxBudgetMs,
-            )
-        }
-    }) + listOfNotNull(video?.let { port ->
+    ) + listOfNotNull(video?.let { port ->
         object : CapabilityProvider {
             override val id = com.shlok.ezer.core.cap.video.VIDEO
             override fun open(spec: RunSpec) = com.shlok.ezer.core.engine.media.VideoCapability(port, videoGeneration, videoMaxPerTask, videoDurationSec, videoAspect, videoResolution)
@@ -366,7 +364,7 @@ fun legacyNames(): LegacyNames =
 fun recordedTools(): ToolIndex = legacyNames().let { legacy -> ToolIndex(allTools()) { legacy.resolve(it) } }
 
 internal fun allTools(): List<AgentTool> =
-    GeneralGroup.tools + PhoneCapability.tools() + WebGroup.tools + com.shlok.ezer.core.engine.sandbox.SandboxTools.all + com.shlok.ezer.core.engine.media.AudioGroup.tools + com.shlok.ezer.core.engine.media.TranscribeGroup.tools + com.shlok.ezer.core.engine.media.ImageGroup.tools + com.shlok.ezer.core.engine.media.VideoGroup.tools + com.shlok.ezer.core.engine.miniapp.MiniAppGroup.tools + com.shlok.ezer.core.engine.root.RootGroup.tools + com.shlok.ezer.core.calls.callAgentTools + com.shlok.ezer.core.engine.phonedata.PhoneDataGroup.tools + com.shlok.ezer.core.cap.appactions.AppActionsGroup.tools + CopyMediaToWorkspace + com.shlok.ezer.core.engine.media.DeviceFilesGroup.tools + com.shlok.ezer.core.engine.channels.channelOwnerAgentTools
+    GeneralGroup.tools + PhoneCapability.tools() + WebGroup.tools + SandboxGroup.tools + com.shlok.ezer.core.engine.media.AudioGroup.tools + com.shlok.ezer.core.engine.media.TranscribeGroup.tools + com.shlok.ezer.core.engine.media.ImageGroup.tools + com.shlok.ezer.core.engine.media.VideoGroup.tools + com.shlok.ezer.core.engine.miniapp.MiniAppGroup.tools + com.shlok.ezer.core.engine.root.RootGroup.tools + com.shlok.ezer.core.calls.callAgentTools + com.shlok.ezer.core.engine.phonedata.PhoneDataGroup.tools + com.shlok.ezer.core.cap.appactions.AppActionsGroup.tools + CopyMediaToWorkspace + com.shlok.ezer.core.engine.media.DeviceFilesGroup.tools + com.shlok.ezer.core.engine.channels.channelOwnerAgentTools
 
 fun knownTools(): ToolIndex = ToolIndex(allTools())
 

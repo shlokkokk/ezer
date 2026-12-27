@@ -13,7 +13,7 @@ import com.shlok.ezer.core.run.record.RunRecords
 import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.run.record.RunSummary
 import com.shlok.ezer.core.run.trace.TraceStore
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import com.shlok.ezer.core.engine.workspace.FolderQuota
 import java.io.ByteArrayOutputStream
 import java.io.Closeable

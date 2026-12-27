@@ -1,7 +1,7 @@
 package com.shlok.ezer.settings
 
 import android.content.Context
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import java.io.File
 import java.security.KeyStore
 import java.util.Base64

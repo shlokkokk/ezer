@@ -1,7 +1,7 @@
 package com.shlok.ezer.channel
 
 import com.shlok.ezer.core.run.ChannelPeer
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

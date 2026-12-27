@@ -8,7 +8,7 @@ import android.webkit.URLUtil
 import com.shlok.ezer.cap.web.DataUrl
 import com.shlok.ezer.cap.web.WebDownloads
 import com.shlok.ezer.cap.web.WebTab
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File

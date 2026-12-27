@@ -5,7 +5,7 @@ import com.shlok.ezer.settings.PlainData
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.chat.ProjectEnvStore
 import com.shlok.ezer.contracts.MiniAppsAccess
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import com.shlok.ezer.settings.KeyCipher
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString

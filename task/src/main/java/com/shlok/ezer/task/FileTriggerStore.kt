@@ -12,7 +12,8 @@ import com.shlok.ezer.core.trigger.TriggerWindow
 import com.shlok.ezer.core.trigger.TriggerWindowState
 import com.shlok.ezer.core.engine.trigger.normalizedCalendarTimes
 import com.shlok.ezer.core.engine.trigger.isValidExecutionWindow
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.DamagedFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import java.io.File
 import java.security.MessageDigest
 import kotlinx.serialization.Serializable
@@ -227,7 +228,7 @@ class FileTriggerStore(
     private fun keepCopy(damaged: File) {
         val bytes = damaged.readBytes()
         val copies = damaged.parentFile?.listFiles { f -> f.name.startsWith(damaged.name + ".corrupt-") }.orEmpty()
-        if (copies.none { it.readBytes().contentEquals(bytes) }) AtomicFiles.quarantine(damaged, AtomicFiles.Quarantine.CopyCorrupt)
+        if (copies.none { it.readBytes().contentEquals(bytes) }) DamagedFiles.quarantine(damaged, DamagedFiles.Quarantine.CopyCorrupt)
     }
 
     private fun readConditionSnapshot(): ConditionPlanSnapshot {

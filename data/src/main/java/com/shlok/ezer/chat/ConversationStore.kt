@@ -8,7 +8,7 @@ import com.shlok.ezer.core.run.record.RunMetricsStore
 import com.shlok.ezer.core.model.usage.ConversationMeter
 import com.shlok.ezer.core.model.usage.ConversationUsage
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.settings.PersonaStore
 import com.shlok.ezer.core.agent.GeneratedAudio

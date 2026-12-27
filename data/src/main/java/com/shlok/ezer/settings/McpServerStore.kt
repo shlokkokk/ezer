@@ -23,7 +23,8 @@ import com.shlok.ezer.core.engine.net.NetProxy
 import com.shlok.ezer.core.model.oauth.LoopbackCallback
 import com.shlok.ezer.core.model.oauth.finishRefresh
 import com.shlok.ezer.core.run.ResourceScope
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.DamagedFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.core.workspace.SandboxError
 import com.shlok.ezer.contracts.McpPackageProvisioner
@@ -593,7 +594,7 @@ class McpServerStore(
             .onSuccess { if (!goodFile.isFile) runCatching { atomicWrite(goodFile) { file.readText() } } }
             .getOrElse { e ->
                 EzerLog.e("EzerMcp", "${file.name} cannot be read", e)
-                runCatching { AtomicFiles.quarantine(file, AtomicFiles.Quarantine.CopyCorrupt) }
+                runCatching { DamagedFiles.quarantine(file, DamagedFiles.Quarantine.CopyCorrupt) }
                 runCatching { read(goodFile) }.getOrDefault(emptyList()).also { if (it.isNotEmpty()) runCatching { saveConfigs(it) } }
             }
     }

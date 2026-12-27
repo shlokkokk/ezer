@@ -2,7 +2,8 @@ package com.shlok.ezer.memory
 
 import com.shlok.ezer.core.learn.memory.ProfileBackend
 import com.shlok.ezer.core.learn.memory.ProfileEntry
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.DamagedFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.settings.KeyCipher
 import kotlinx.serialization.SerializationException
@@ -21,7 +22,7 @@ class FileProfileBackend(private val file: File, private val cipher: KeyCipher) 
             Json.decodeFromString(codec, text)
         } catch (e: SerializationException) {
             EzerLog.e("EzerMemory", "${file.name} cannot be read", e)
-            AtomicFiles.quarantine(file, AtomicFiles.Quarantine.RenameCorrupt)
+            DamagedFiles.quarantine(file, DamagedFiles.Quarantine.RenameCorrupt)
             emptyList()
         }
     }

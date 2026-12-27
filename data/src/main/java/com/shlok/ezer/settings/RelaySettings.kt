@@ -2,7 +2,7 @@ package com.shlok.ezer.settings
 
 import com.shlok.ezer.core.remote.RelayGateway
 import com.shlok.ezer.core.remote.RelayPairing
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.Json

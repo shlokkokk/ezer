@@ -1,7 +1,8 @@
 package com.shlok.ezer.task
 
 import com.shlok.ezer.diag.EzerLog
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.DamagedFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import com.shlok.ezer.core.run.ChannelPeer
 import com.shlok.ezer.core.run.Delivery
 import com.shlok.ezer.core.run.DeliveryRecord
@@ -53,7 +54,7 @@ class FileOutboxStore(
             }
         }.onFailure {
             EzerLog.e("EzerOutbox", "outbox could not be read; preserving damaged file", it)
-            AtomicFiles.quarantine(file, AtomicFiles.Quarantine.CopyCorrupt)
+            DamagedFiles.quarantine(file, DamagedFiles.Quarantine.CopyCorrupt)
             records.clear()
         }
     }

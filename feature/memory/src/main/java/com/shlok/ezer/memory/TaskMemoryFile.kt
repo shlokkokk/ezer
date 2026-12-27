@@ -3,7 +3,8 @@ package com.shlok.ezer.memory
 import android.security.keystore.UserNotAuthenticatedException
 import com.shlok.ezer.core.learn.memory.TaskMemory
 import com.shlok.ezer.core.learn.memory.TaskMemoryPersistence
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.DamagedFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import com.shlok.ezer.settings.KeyCipher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -52,7 +53,7 @@ class TaskMemoryFile(
     }
 
     private fun moveAside() {
-        AtomicFiles.quarantine(file, AtomicFiles.Quarantine.MoveBroken, now = clock())
+        DamagedFiles.quarantine(file, DamagedFiles.Quarantine.MoveBroken, now = clock())
     }
 
     private companion object {

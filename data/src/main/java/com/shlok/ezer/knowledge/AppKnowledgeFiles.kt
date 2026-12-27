@@ -6,7 +6,7 @@ import com.shlok.ezer.core.learn.knowledge.AppKnowledgeStage
 import com.shlok.ezer.core.learn.knowledge.AppKnowledgeTrial
 import com.shlok.ezer.core.learn.knowledge.LearnedNote
 import com.shlok.ezer.core.learn.knowledge.FrontMatter
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.util.UUID

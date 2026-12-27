@@ -1,6 +1,6 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import java.io.File
 
 class RelayOAuthStore(private val dir: File, private val cipher: KeyCipher) {

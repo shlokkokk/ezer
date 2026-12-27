@@ -2,7 +2,7 @@ package com.shlok.ezer.plugin
 
 import com.shlok.ezer.core.tool.PluginToolSpec
 import com.shlok.ezer.core.learn.skills.PluginSkills
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

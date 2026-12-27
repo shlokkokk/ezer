@@ -13,7 +13,7 @@ import com.shlok.ezer.core.assembly.knownTools
 import com.shlok.ezer.core.assembly.legacyNames
 import com.shlok.ezer.core.tool.ToolIndex
 import com.shlok.ezer.core.tool.LegacyNames
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import java.io.File
 
 class FileRouteStore(

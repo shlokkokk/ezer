@@ -5,7 +5,8 @@ import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.agent.NoticeTurn
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.model.usage.ConversationUsage
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.DamagedFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import java.io.File
 
 internal fun ConversationStore.usageSnapshotImpl(id: String): ConversationUsage {
@@ -108,7 +109,7 @@ internal fun ConversationStore.appendImpl(
     val f = file(conversationId)
     val prior = if (f.isFile) read(f) else emptyList()
     if (prior == null) {
-        AtomicFiles.quarantine(f, AtomicFiles.Quarantine.RenameCorrupt, dedupe = false)
+        DamagedFiles.quarantine(f, DamagedFiles.Quarantine.RenameCorrupt, dedupe = false)
     }
     val pendingEdit = pendingEditMetadata.remove(conversationId)
     val withEdit = if (pendingEdit != null && pendingEdit.first == turn.userText && pendingEdit.second.isNotEmpty()) {

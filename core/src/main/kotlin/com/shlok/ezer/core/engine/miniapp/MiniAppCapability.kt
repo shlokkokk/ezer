@@ -100,7 +100,10 @@ internal class MiniAppCapability(
     }
 
     @Synchronized
-    fun nameOf(id: String): String = known[id]?.first ?: id
+    fun nameOf(id: String): String = known[id]?.first ?: run {
+        remember(port.list())
+        known[id]?.first ?: id
+    }
 
     @Synchronized
     fun foreign(id: String): Boolean = known[id]?.second ?: run {

@@ -4,7 +4,7 @@ import com.shlok.ezer.core.learn.teach.TeachCodec
 import com.shlok.ezer.core.learn.teach.TeachSession
 import com.shlok.ezer.core.learn.teach.TeachSkill
 import com.shlok.ezer.core.learn.teach.TeachTrace
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import java.io.File
 
 class TeachFiles(dir: File) {

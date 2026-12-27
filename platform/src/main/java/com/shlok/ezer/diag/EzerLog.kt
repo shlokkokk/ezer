@@ -1,7 +1,7 @@
 package com.shlok.ezer.diag
 
 import android.util.Log
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date

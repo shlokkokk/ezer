@@ -14,7 +14,7 @@ import com.shlok.ezer.core.remote.RemoteEndpoints
 import com.shlok.ezer.core.remote.RemoteTaskLog
 import com.shlok.ezer.core.remote.RelayClient
 import com.shlok.ezer.core.remote.RelayGateway
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import com.shlok.ezer.settings.RelaySettings
 import com.shlok.ezer.settings.TailscaleSettings
 import com.shlok.ezer.core.remote.TailscaleNode

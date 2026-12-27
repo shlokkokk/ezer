@@ -4,7 +4,7 @@ import android.content.Context
 import com.shlok.ezer.core.device.CredentialKind
 import com.shlok.ezer.core.device.DeviceAccessStore
 import com.shlok.ezer.core.device.DeviceCredential
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.Json

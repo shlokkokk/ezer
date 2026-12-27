@@ -1,7 +1,7 @@
 package com.shlok.ezer.chat
 
 import com.shlok.ezer.core.action.ApprovalMode
-import com.shlok.ezer.core.workspace.AtomicFiles
+import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import com.shlok.ezer.settings.ModelChoice
 import com.shlok.ezer.settings.PersonaStore
 import kotlinx.serialization.builtins.ListSerializer
