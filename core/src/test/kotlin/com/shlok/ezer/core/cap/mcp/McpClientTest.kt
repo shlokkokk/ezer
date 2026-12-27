@@ -1,4 +1,6 @@
-package com.shlok.ezer.core.cap.mcp
+package com.shlok.ezer.core.engine.mcpclient
+
+import com.shlok.ezer.core.cap.mcp.assembleMcpTool
 
 import com.shlok.ezer.core.action.ActionRisk
 import com.shlok.ezer.core.action.ConfirmDecision
@@ -248,8 +250,17 @@ class McpClientTest {
     }
 
     @Test fun oneToolAssemblyFailureBecomesDiagnosableToolError() = runBlocking {
-        val endpoint = FakeEndpoint()
-        val descriptor = endpoint.offered.single()
+        val endpoint = object : com.shlok.ezer.core.cap.mcp.McpEndpoint {
+            override val serverId = "demo"
+            override fun tools() = emptyList<com.shlok.ezer.core.cap.mcp.McpToolDescriptor>()
+            override suspend fun call(name: String, arguments: JsonObject) = com.shlok.ezer.core.cap.mcp.McpResult("unused")
+        }
+        val descriptor = com.shlok.ezer.core.cap.mcp.McpToolDescriptor(
+            "search",
+            "Search",
+            buildJsonObject { put("type", "object") },
+            com.shlok.ezer.core.cap.mcp.McpAnnotations(readOnlyHint = true),
+        )
         val assembled = assembleMcpTool("mcp:demo", endpoint, descriptor, "mcp_demo__search") {
             throw IllegalStateException("schema adapter exploded")
         }
