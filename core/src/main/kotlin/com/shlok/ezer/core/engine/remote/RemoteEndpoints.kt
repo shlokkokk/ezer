@@ -103,7 +103,7 @@ class RemoteEndpoints(
         }
         if (tokenClients != null && req.accessClient == null && req.accessOwner != null && (req.accessGrant != null || !knownName.isNullOrEmpty())) {
             tokenClients.seen(
-                rawName = knownName,
+                rawName = knownName.orEmpty(),
                 via = transport,
                 grant = req.accessGrant,
                 usb = req.accessOwner == RemoteOwnership.USB,
