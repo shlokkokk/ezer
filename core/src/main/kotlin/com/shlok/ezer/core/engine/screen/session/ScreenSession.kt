@@ -426,7 +426,7 @@ internal class ScreenSession(val surface: Surface, stableRefs: Boolean, private 
         }
     }
 
-    private suspend fun grid(): FrameGrid? = attempt { screen.frameGrid() }?.let { FrameGrid(it.cols, it.rows, it.luma) }
+    private suspend fun grid(): FrameGrid? = if (textOnlyDepth > 0) null else attempt { screen.frameGrid() }?.let { FrameGrid(it.cols, it.rows, it.luma) }
 
     private suspend fun settle(ms: Long) = StepTimer.settle { attempt { screen.waitStable(ms) } }
 

@@ -54,9 +54,14 @@ data class RequestComposition(
                                 message.role == Role.Tool -> toolsAndMedia += size
                                 message.role == Role.User && message.author == Author.Ezer -> {
                                     when {
-                                        part.text.startsWith(LlmBrain.BACKGROUND_PREFIX) -> {
-                                            val memoryAt = listOf(DeskBackground.MEMORY_HEADING, DeskBackground.miniAppsHeading())
-                                                .map(part.text::indexOf).filter { it >= 0 }.minOrNull() ?: -1
+                                        part.text.startsWith(LlmBrain.BACKGROUND_PREFIX) ||
+                                            part.text.startsWith(com.shlok.ezer.core.frontdesk.LlmBrain.BACKGROUND_PREFIX) -> {
+                                            val memoryAt = listOf(
+                                                DeskBackground.MEMORY_HEADING,
+                                                DeskBackground.miniAppsHeading(),
+                                                com.shlok.ezer.core.frontdesk.DeskBackground.MEMORY_HEADING,
+                                                com.shlok.ezer.core.frontdesk.DeskBackground.miniAppsHeading(),
+                                            ).map(part.text::indexOf).filter { it >= 0 }.minOrNull() ?: -1
                                             if (memoryAt >= 0) {
                                                 runtime += TokenEstimate.of(part.text.substring(0, memoryAt))
                                                 references += TokenEstimate.of(part.text.substring(memoryAt))

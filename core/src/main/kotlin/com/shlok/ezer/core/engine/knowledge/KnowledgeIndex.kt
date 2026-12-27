@@ -117,7 +117,7 @@ object KnowledgeIndex {
                 val target = byKey["$SITE:$s"]
                 if (target == null) {
                     errors.add("${where(e)}: site $s listed in sites does not exist")
-                } else if (e.name !in target.apps) {
+                } else if (e.kind == APP && e.name !in target.apps) {
                     errors.add("${where(target)}: apps is missing ${e.name} (${where(e)} links to it)")
                 }
             }
@@ -125,7 +125,7 @@ object KnowledgeIndex {
                 val target = byKey["$APP:$a"]
                 if (target == null) {
                     errors.add("${where(e)}: app $a listed in apps does not exist")
-                } else if (e.name !in target.sites) {
+                } else if (e.kind == SITE && e.name !in target.sites) {
                     errors.add("${where(target)}: sites is missing ${e.name} (${where(e)} links to it)")
                 }
             }

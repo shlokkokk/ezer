@@ -78,7 +78,7 @@ class AgentLoopWebKnowledgeTest {
             facts = { ChannelFacts(setOf("com.instagram.android"), emptySet(), true) })
         val texts = m.requests[0].userTexts()
         val line = texts.single { it.startsWith("Available channels: ") }
-        assertEquals("Available channels: Instagram — app: installed (com.instagram.android); web: instagram.com", line)
+        assertEquals("Available channels: Instagram: app: installed (com.instagram.android); web: instagram.com", line)
         val kinds = m.requests[0].map { ContextBuilder.kindOf(it) }
         assertTrue(kinds.indexOf(ContextKind.Channel) in 0 until kinds.indexOf(ContextKind.AppKnowledge))
         val none = run("Search Instagram for camping guides", KnowledgeStore(listOf(insta)), finish)
