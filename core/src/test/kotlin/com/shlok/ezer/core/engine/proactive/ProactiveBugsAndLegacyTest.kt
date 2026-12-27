@@ -264,8 +264,8 @@ class ProactiveBugsAndLegacyTest {
                 ),
             ),
         )
-        assertNull(pool.dueMonth(today, weekReady = { _, _ -> false }, canTry = { true }))
-        assertEquals(DigestPool.monthOfWeek(week), pool.dueMonth(today, weekReady = { _, _ -> true }, canTry = { true }))
+        assertNull(pool.dueMonth(today, weekReady = { _, _ -> true }, canTry = { true }))
+        assertEquals(DigestPool.monthOfWeek(week), pool.dueMonth(today, weekReady = { _, _ -> false }, canTry = { true }))
     }
 
     @Test

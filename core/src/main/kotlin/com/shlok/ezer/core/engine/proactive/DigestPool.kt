@@ -205,7 +205,7 @@ class DigestPool(
     ): Long? {
         val thisWeek = weekOf(today)
         return daysMap.keys.asSequence().map(::weekOf).distinct().sorted().firstOrNull { w ->
-            w < thisWeek && needsSpan(SpanKind.Week, w) && !canTry(w) && (w..w + 6).none { dayReady(it, dayOwed(it)) }
+            w < thisWeek && needsSpan(SpanKind.Week, w) && canTry(w) && (w..w + 6).none { dayReady(it, dayOwed(it)) }
         }
     }
 
@@ -217,7 +217,7 @@ class DigestPool(
         val thisMonth = monthOf(today)
         val known = (daysMap.keys.asSequence() + notesMap.values.asSequence().map { it.day }).map(::weekOf).distinct().toList()
         return weeksMap.keys.asSequence().map(::monthOfWeek).distinct().sorted().firstOrNull { m ->
-            m < thisMonth && needsSpan(SpanKind.Month, m) && !canTry(m) &&
+            m < thisMonth && needsSpan(SpanKind.Month, m) && canTry(m) &&
                 known.none { w -> monthOfWeek(w) == m && weekReady(w, weekOwed(w)) }
         }
     }

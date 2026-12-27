@@ -114,7 +114,7 @@ class TopicPool(
             .sortedByDescending { it.score(nowMs) }
         if (packageName.isNullOrBlank()) return eligible.take(limit)
 
-        val appCap = (limit * 2) / 3
+        val appCap = ((limit.toLong() * 2L) / 3L).toInt()
         val fromApp = eligible.filter { packageName in it.evidence }.take(appCap)
         val picked = LinkedHashMap<String, ObservedTopic>()
         for (t in fromApp) picked[t.id] = t
