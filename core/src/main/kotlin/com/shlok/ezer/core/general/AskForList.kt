@@ -4,7 +4,7 @@ import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.safety.gate.ConfirmationRequest
 import com.shlok.ezer.core.safety.gate.IrrevAction
 import com.shlok.ezer.core.safety.gate.PersonText
-import com.shlok.ezer.core.screen.uistate.confirmTarget
+import com.shlok.ezer.core.engine.screen.session.confirmTarget
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.ArgError
 import com.shlok.ezer.core.tool.Args

@@ -19,7 +19,7 @@ import com.shlok.ezer.core.tool.fail
 import com.shlok.ezer.core.tool.okObj
 import com.shlok.ezer.core.tool.str
 import kotlinx.serialization.json.put
-import com.shlok.ezer.core.screen.uistate.confirmTarget
+import com.shlok.ezer.core.engine.screen.session.confirmTarget
 import com.shlok.ezer.core.engine.screen.session.focus
 import com.shlok.ezer.core.engine.screen.session.lastSnapshot
 import com.shlok.ezer.core.engine.screen.session.session
