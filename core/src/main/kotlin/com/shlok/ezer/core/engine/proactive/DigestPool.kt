@@ -108,14 +108,17 @@ class DigestPool(
         mapOf(kind).values.filter { it.removed }.mapTo(LinkedHashSet()) { it.start }
 
     fun dueDay(today: Long, settled: (Long) -> Boolean): Long? {
-        val candidateDays = notesMap.values.map { it.day }.filter { it < today }.distinct().sortedDescending()
+        val candidateDays = notesMap.values.map { it.day }.filter { it < today }.distinct().sorted()
         for (d in candidateDays) {
-            if (dayRemoved(d)) continue
-            val existing = daysMap[d]
-            if (existing != null && !existing.partial) continue
-            if (settled(d)) return d
+            if (needsDigest(d) && settled(d)) return d
         }
         return null
+    }
+
+    private fun needsDigest(day: Long): Boolean {
+        val d = daysMap[day] ?: return true
+        if (d.removed) return false
+        return d.partial || notesMap.values.any { it.day == day && it.madeAtMs > d.madeAtMs }
     }
 
     fun dayInput(day: Long): List<DigestNote> {
@@ -163,13 +166,13 @@ class DigestPool(
         val totalNotes = notesMap.values.count { it.day == day }
         daysMap[day] = DayDigest(
             day = day,
-            madeAtMs = nowMs,
+            madeAtMs = maxOf(nowMs, given.maxOfOrNull { it.madeAtMs } ?: 0L),
             lines = lines,
             partial = partial,
-            noteCount = totalNotes,
+            noteCount = given.size,
             leftOut = (totalNotes - validGiven.size).coerceAtLeast(0),
-            brief = if (keepBrief) brief else null,
-            briefApps = briefApps,
+            brief = if (keepBrief && lines.size == signals.size && lines.isNotEmpty()) brief else null,
+            briefApps = if (keepBrief && lines.size == signals.size && lines.isNotEmpty()) briefApps else emptyList(),
             removed = false,
         )
     }
@@ -180,27 +183,30 @@ class DigestPool(
     fun span(kind: SpanKind, start: Long): SpanDigest? =
         mapOf(kind)[start]?.takeIf { !it.removed }
 
+    private fun dayOwed(day: Long): Boolean = notesMap.values.any { it.day == day } && needsDigest(day)
+
+    private fun weekOwed(week: Long): Boolean = needsSpan(SpanKind.Week, week) || (week..week + 6).any(::dayOwed)
+
+    private fun needsSpan(kind: SpanKind, start: Long): Boolean {
+        val made = when (kind) {
+            SpanKind.Week -> daysMap.values.filter { !it.removed && !it.partial && weekOf(it.day) == start }.map { it.madeAtMs }
+            SpanKind.Month -> weeksMap.values.filter { !it.removed && !it.partial && monthOfWeek(it.start) == start }.map { it.madeAtMs }
+        }
+        if (made.isEmpty()) return false
+        val d = mapOf(kind)[start] ?: return true
+        if (d.removed) return false
+        return d.partial || made.any { it > d.madeAtMs }
+    }
+
     fun dueWeek(
         today: Long,
         dayReady: (Long, Boolean) -> Boolean,
         canTry: (Long) -> Boolean,
     ): Long? {
-        val currentWeek = weekOf(today)
-        val weeks = daysMap.values
-            .filter { !it.removed && it.day < currentWeek }
-            .map { weekOf(it.day) }
-            .distinct()
-            .sortedDescending()
-        for (w in weeks) {
-            val existing = weeksMap[w]
-            if (existing?.removed == true) continue
-            if (existing != null && !existing.partial) continue
-            if (!canTry(w)) continue
-            val anyDayReady = (w until w + 7).any { d -> dayReady(d, false) || daysMap[d]?.let { !it.removed } == true }
-            val anyPartialDay = (w until w + 7).any { d -> daysMap[d]?.let { !it.removed && it.partial } == true }
-            if (anyDayReady && !anyPartialDay) return w
+        val thisWeek = weekOf(today)
+        return daysMap.keys.asSequence().map(::weekOf).distinct().sorted().firstOrNull { w ->
+            w < thisWeek && needsSpan(SpanKind.Week, w) && !canTry(w) && (w..w + 6).none { dayReady(it, dayOwed(it)) }
         }
-        return null
     }
 
     fun dueMonth(
@@ -208,23 +214,12 @@ class DigestPool(
         weekReady: (Long, Boolean) -> Boolean,
         canTry: (Long) -> Boolean,
     ): Long? {
-        val currentMonth = monthOf(today)
-        val months = weeksMap.values
-            .filter { !it.removed }
-            .map { monthOfWeek(it.start) }
-            .filter { it < currentMonth }
-            .distinct()
-            .sortedDescending()
-        for (m in months) {
-            val existing = monthsMap[m]
-            if (existing?.removed == true) continue
-            if (existing != null && !existing.partial) continue
-            if (!canTry(m)) continue
-            val anyReady = weeksMap.values.any { !it.removed && monthOfWeek(it.start) == m && weekReady(it.start, false) }
-            val anyPartial = weeksMap.values.any { !it.removed && monthOfWeek(it.start) == m && it.partial }
-            if (anyReady && !anyPartial) return m
+        val thisMonth = monthOf(today)
+        val known = (daysMap.keys.asSequence() + notesMap.values.asSequence().map { it.day }).map(::weekOf).distinct().toList()
+        return weeksMap.keys.asSequence().map(::monthOfWeek).distinct().sorted().firstOrNull { m ->
+            m < thisMonth && needsSpan(SpanKind.Month, m) && !canTry(m) &&
+                known.none { w -> monthOfWeek(w) == m && weekReady(w, weekOwed(w)) }
         }
-        return null
     }
 
     fun todayAutoDue(today: Long, nowMs: Long): Boolean {
@@ -307,7 +302,15 @@ class DigestPool(
             } else {
                 emptyList()
             }
-            lines.add(DigestLine(text = sig.text, apps = apps, days = days, weeks = weeks))
+            lines.add(
+                DigestLine(
+                    text = sig.text,
+                    notes = cited.flatMap { it.line.notes }.distinct().filter { it in notesMap },
+                    apps = apps,
+                    days = days,
+                    weeks = weeks,
+                ),
+            )
         }
         val keepBrief = brief != null && given.isNotEmpty()
         val totalLines = when (kind) {
@@ -318,16 +321,20 @@ class DigestPool(
                 .filter { !it.removed && monthOfWeek(it.start) == start && (partial || !it.partial) }
                 .sumOf { it.lines.size }
         }
+        val lowerMadeMax = when (kind) {
+            SpanKind.Week -> daysMap.values.filter { !it.removed && weekOf(it.day) == start }.maxOfOrNull { it.madeAtMs } ?: 0L
+            SpanKind.Month -> weeksMap.values.filter { !it.removed && monthOfWeek(it.start) == start }.maxOfOrNull { it.madeAtMs } ?: 0L
+        }
         val map = mapOf(kind)
         map[start] = SpanDigest(
             start = start,
-            madeAtMs = nowMs,
+            madeAtMs = maxOf(nowMs, lowerMadeMax),
             lines = lines,
             partial = partial,
             inputCount = given.size,
             leftOut = (totalLines - given.size).coerceAtLeast(0),
-            brief = if (keepBrief) brief else null,
-            briefApps = if (keepBrief) allApps.toList() else emptyList(),
+            brief = if (keepBrief && lines.size == signals.size && lines.isNotEmpty()) brief else null,
+            briefApps = if (keepBrief && lines.size == signals.size && lines.isNotEmpty()) allApps.toList() else emptyList(),
             removed = false,
         )
     }
@@ -431,12 +438,31 @@ class DigestPool(
     }
 
     fun delete(id: String): Boolean {
-        if (notesMap.remove(id) == null) return false
+        val removed = notesMap.remove(id) ?: return false
         for ((d, dd) in daysMap.entries.toList()) {
             val nextLines = dd.lines.filter { id !in it.notes }
             if (nextLines.size != dd.lines.size) {
-                daysMap[d] = dd.copy(lines = nextLines, brief = null, briefApps = emptyList())
+                daysMap[d] = dd.copy(lines = nextLines, brief = "", briefApps = emptyList())
             }
+        }
+        for (m in listOf(weeksMap, monthsMap)) {
+            for ((k, s) in m.entries.toList()) {
+                val nextLines = s.lines.filter { id !in it.notes }
+                if (nextLines.size != s.lines.size) {
+                    m[k] = s.copy(lines = nextLines, brief = "", briefApps = emptyList())
+                }
+            }
+        }
+        daysMap[removed.day]?.takeIf { !it.brief.isNullOrEmpty() }?.let {
+            daysMap[removed.day] = it.copy(brief = "", briefApps = emptyList())
+        }
+        val wk = weekOf(removed.day)
+        weeksMap[wk]?.takeIf { !it.brief.isNullOrEmpty() }?.let {
+            weeksMap[wk] = it.copy(brief = "", briefApps = emptyList())
+        }
+        val mo = monthOfWeek(wk)
+        monthsMap[mo]?.takeIf { !it.brief.isNullOrEmpty() }?.let {
+            monthsMap[mo] = it.copy(brief = "", briefApps = emptyList())
         }
         return true
     }
