@@ -27,7 +27,7 @@ data class DeskStep(
 )
 
 data class DeskNeed(
-    val prompt: String,
+    val prompt: String?,
     val options: List<String>? = null,
     val action: ActionKind? = null,
 )

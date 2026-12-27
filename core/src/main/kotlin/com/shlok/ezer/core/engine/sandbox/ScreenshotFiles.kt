@@ -15,7 +15,7 @@ internal class ScreenshotFiles(private val port: SandboxPort, private val worksp
         val workspace = workspaceOf()
         val place = FilePlaces(port, workspace).find(path, forWrite = true)
         if (!place.path.endsWith(".png", ignoreCase = true)) refuse("invalid_arguments", "savePath: must be a new .png file under /workspace")
-        if (png.size > MAX_BYTES) refuse("file_too_large", "The screenshot is over ${MAX_BYTES shr 20} MB and was not saved.")
+        if (png.isEmpty() || png.size > MAX_BYTES) refuse("file_too_large", "The screenshot must be nonempty and at most ${MAX_BYTES shr 20} MB.")
         return port.tree.shared {
             withContext(Dispatchers.IO) {
                 val most = port.workspaceMaxBytes()

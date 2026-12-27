@@ -5,7 +5,7 @@ import com.shlok.ezer.core.sandbox.SandboxPort
 import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.ok
 import com.shlok.ezer.core.workspace.SandboxError
-import com.shlok.ezer.core.workspace.SandboxPaths
+import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
 import java.io.File
 import kotlinx.serialization.json.put
 

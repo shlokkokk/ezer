@@ -4,6 +4,7 @@ import com.shlok.ezer.core.capability.Capability
 import com.shlok.ezer.core.capability.CapabilityKey
 import com.shlok.ezer.core.capability.CapabilityStatus
 import com.shlok.ezer.core.capability.PromptEnv
+import com.shlok.ezer.core.prompt.Prompts
 import com.shlok.ezer.core.tool.AgentTool
 import com.shlok.ezer.core.tool.Args
 import com.shlok.ezer.core.tool.Risk
@@ -67,7 +68,7 @@ internal class ChannelOwnerCapability(
 
 private val channelOwnerToolDef = ToolDef(
     name = ChannelOwnerCapability.SEND_OWNER,
-    description = "Send a message to the owner on a bound messaging channel. Call once at the end only when requested; never repeat on your own.",
+    description = Prompts.tool(ChannelOwnerCapability.SEND_OWNER),
     props = mapOf(
         "text" to str("Message text to send (1 to 4000 characters)."),
         "channel" to str(

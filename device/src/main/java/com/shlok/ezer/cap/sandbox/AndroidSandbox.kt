@@ -12,7 +12,7 @@ import com.shlok.ezer.core.sandbox.CommandResult
 import com.shlok.ezer.core.workspace.GatedFile
 import com.shlok.ezer.core.workspace.WorkspaceFileGate
 import com.shlok.ezer.core.workspace.SandboxError
-import com.shlok.ezer.core.workspace.SandboxPaths
+import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
 import com.shlok.ezer.core.sandbox.SandboxPort
 import com.shlok.ezer.core.sandbox.SandboxProcess
 import com.shlok.ezer.core.sandbox.SandboxShell

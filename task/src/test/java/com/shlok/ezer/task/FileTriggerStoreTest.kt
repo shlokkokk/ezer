@@ -5,14 +5,14 @@ import com.shlok.ezer.core.trigger.PlanDraft
 import com.shlok.ezer.core.trigger.PlanExecutionWindow
 import com.shlok.ezer.core.trigger.PlanRepeat
 import com.shlok.ezer.core.trigger.TriggerDefinition
-import com.shlok.ezer.core.trigger.TriggerEngine
+import com.shlok.ezer.core.engine.trigger.PlanRunner
 import com.shlok.ezer.core.trigger.TriggerSnapshot
 import com.shlok.ezer.core.trigger.TriggerSource
 import com.shlok.ezer.core.trigger.TriggerWindowState
-import com.shlok.ezer.core.trigger.editedTrigger
-import com.shlok.ezer.core.trigger.rescheduledTo
-import com.shlok.ezer.core.trigger.toPlanDraft
-import com.shlok.ezer.core.trigger.upcoming
+import com.shlok.ezer.core.engine.trigger.editedTrigger
+import com.shlok.ezer.core.engine.trigger.rescheduledTo
+import com.shlok.ezer.core.engine.trigger.toPlanDraft
+import com.shlok.ezer.core.engine.trigger.upcoming
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -64,7 +64,7 @@ class FileTriggerStoreTest {
 
             var armed: Long? = null
             val delivered = mutableListOf<Pair<Long, String?>>()
-            val engine = TriggerEngine(reopened, { armed = it }) { trigger, window ->
+            val engine = PlanRunner(reopened, { armed = it }) { trigger, window ->
                 delivered += window.dueAtMs to trigger.reminderText
                 reopened.mark(window.key, TriggerWindowState.Delivered)
             }
@@ -96,7 +96,7 @@ class FileTriggerStoreTest {
             val reopened = FileTriggerStore(file)
             var armed: Long? = null
             val dispatched = mutableListOf<Pair<Long, String>>()
-            val engine = TriggerEngine(reopened, { armed = it }) { trigger, window ->
+            val engine = PlanRunner(reopened, { armed = it }) { trigger, window ->
                 dispatched += window.dueAtMs to trigger.goal
                 reopened.mark(window.key, TriggerWindowState.Delivered)
             }
@@ -125,7 +125,7 @@ class FileTriggerStoreTest {
             var idle = false
             var armed: Long? = null
             val dispatched = mutableListOf<Pair<Long, String>>()
-            fun engine(store: FileTriggerStore) = TriggerEngine(store, { armed = it }, isIdle = { idle }) { trigger, window ->
+            fun engine(store: FileTriggerStore) = PlanRunner(store, { armed = it }, isIdle = { idle }) { trigger, window ->
                 dispatched += window.dueAtMs to trigger.goal
                 store.mark(window.key, TriggerWindowState.Delivered)
             }
@@ -153,7 +153,7 @@ class FileTriggerStoreTest {
         store.upsert(editedTrigger(anytimeTask.copy(whenIdle = true), null, "task", "thread", due - 60_000))
         var idle = false
         val dispatched = mutableListOf<Pair<Long, String>>()
-        fun engine(store: FileTriggerStore) = TriggerEngine(store, {}, isIdle = { idle }) { trigger, window ->
+        fun engine(store: FileTriggerStore) = PlanRunner(store, {}, isIdle = { idle }) { trigger, window ->
             dispatched += window.dueAtMs to trigger.goal
             store.mark(window.key, TriggerWindowState.Delivered)
         }
@@ -205,7 +205,7 @@ class FileTriggerStoreTest {
 
             var armed: Long? = null
             val delivered = mutableListOf<String?>()
-            val engine = TriggerEngine(reopened, { armed = it }) { trigger, window ->
+            val engine = PlanRunner(reopened, { armed = it }) { trigger, window ->
                 delivered += trigger.reminderText
                 reopened.mark(window.key, TriggerWindowState.Delivered)
             }
@@ -245,7 +245,7 @@ class FileTriggerStoreTest {
         store.upsert(original)
         var armed: Long? = null
         val delivered = mutableListOf<Pair<Long, String?>>()
-        fun engine(store: FileTriggerStore) = TriggerEngine(store, { armed = it }) { trigger, window ->
+        fun engine(store: FileTriggerStore) = PlanRunner(store, { armed = it }) { trigger, window ->
             delivered += window.dueAtMs to trigger.reminderText
             store.mark(window.key, TriggerWindowState.Delivered)
             store.retireDeliveredOneShots()
@@ -293,7 +293,7 @@ class FileTriggerStoreTest {
             assertTrue(store.edit(edited, original = opened))
             var armed: Long? = null
             val reopened = FileTriggerStore(file)
-            TriggerEngine(reopened, { armed = it }) { _, _ -> }.rearm(first + 2_000)
+            PlanRunner(reopened, { armed = it }) { _, _ -> }.rearm(first + 2_000)
             assertEquals(newTime, armed)
             assertEquals(minutes.toLong() * 60_000, reopened.get(opened.id)!!.intervalMs)
         }

@@ -25,7 +25,7 @@ import com.shlok.ezer.core.agent.RunProgress
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.sandbox.SandboxStatus
 import com.shlok.ezer.core.run.ManualControl
-import com.shlok.ezer.core.workspace.SandboxPaths
+import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
 import com.shlok.ezer.media.AudioShareExporter
 import com.shlok.ezer.media.ShareableFile
 import com.shlok.ezer.shell.IEzerShell

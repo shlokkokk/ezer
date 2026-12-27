@@ -102,27 +102,20 @@ object ReadOnlySql {
     }
 
     internal fun render(rows: SqlRows, maxRows: Int = 50, maxTokens: Int = 2_000): RenderedRows {
-        if (rows.columns.isEmpty()) return RenderedRows("(no columns)", 0, rows.total, false)
         val header = rows.columns.joinToString(" | ")
-        val sep = rows.columns.joinToString(" | ") { "---" }
-        val lines = mutableListOf(header, sep)
+        val lines = mutableListOf(header)
         var shown = 0
-        var truncated = rows.total > rows.rows.size
-        val limit = minOf(rows.rows.size, maxRows)
-        if (rows.rows.size > maxRows) truncated = true
-
-        for (i in 0 until limit) {
-            val line = rows.rows[i].joinToString(" | ") { cell -> formatCell(cell) }
-            val candidate = (lines + line).joinToString("\n")
-            if (shown > 0 && TokenEstimate.of(candidate) > maxTokens) {
-                truncated = true
-                break
-            }
+        val total = maxOf(rows.total, rows.rows.size)
+        var tokens = TokenEstimate.of(header)
+        for (row in rows.rows.take(maxRows)) {
+            val line = row.joinToString(" | ") { cell -> formatCell(cell) }
+            val cost = TokenEstimate.of("\n" + line)
+            if (tokens + cost > maxTokens) break
             lines += line
+            tokens += cost
             shown++
         }
-        val text = lines.joinToString("\n")
-        return RenderedRows(text, shown, rows.total, truncated)
+        return RenderedRows(lines.joinToString("\n"), shown, total, truncated = shown < total)
     }
 
     private fun formatCell(v: Any?): String {

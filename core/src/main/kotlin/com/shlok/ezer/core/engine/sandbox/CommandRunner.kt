@@ -11,7 +11,7 @@ import com.shlok.ezer.core.tool.ToolExecution
 import com.shlok.ezer.core.tool.fail
 import com.shlok.ezer.core.tool.ok
 import com.shlok.ezer.core.workspace.SandboxError
-import com.shlok.ezer.core.workspace.SandboxPaths
+import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.Dispatchers

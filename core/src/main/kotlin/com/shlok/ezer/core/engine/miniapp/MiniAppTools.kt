@@ -240,7 +240,7 @@ internal object MiniAppQuery : AgentTool {
 internal object MiniAppRun : AgentTool {
     override val capability: String = MINIAPP
     override val verb: Verb = Verb.MiniAppRun
-    override val label: String = "Run mini app action"
+    override val label: String = "Use mini app"
     override val risk: Risk = Risk.Write
     override val offScreen: Boolean = true
     override val logged: Boolean = true
@@ -281,7 +281,7 @@ internal object MiniAppRun : AgentTool {
 internal object MiniAppUndo : AgentTool {
     override val capability: String = MINIAPP
     override val verb: Verb = Verb.MiniAppUndo
-    override val label: String = "Undo mini app batch"
+    override val label: String = "Undo mini app change"
     override val risk: Risk = Risk.Write
     override val offScreen: Boolean = true
     override val logged: Boolean = true

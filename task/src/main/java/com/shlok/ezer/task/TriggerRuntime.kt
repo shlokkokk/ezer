@@ -16,17 +16,17 @@ import com.shlok.ezer.contracts.ConversationOps
 import com.shlok.ezer.core.agent.Turn
 import com.shlok.ezer.core.trigger.Scheduled
 import com.shlok.ezer.core.trigger.TriggerDefinition
-import com.shlok.ezer.core.trigger.TriggerEngine
+import com.shlok.ezer.core.engine.trigger.PlanRunner
 import com.shlok.ezer.core.trigger.ConditionOutcome
 import com.shlok.ezer.core.trigger.TriggerSnapshot
 import com.shlok.ezer.core.trigger.TriggerWindow
 import com.shlok.ezer.core.trigger.TriggerWindowState
-import com.shlok.ezer.core.trigger.rescheduledTo
-import com.shlok.ezer.core.trigger.reopenedIfRanAndMoved
+import com.shlok.ezer.core.engine.trigger.rescheduledTo
+import com.shlok.ezer.core.engine.trigger.reopenedIfRanAndMoved
 import com.shlok.ezer.core.trigger.EditedSchedule
-import com.shlok.ezer.core.trigger.afterCheck
-import com.shlok.ezer.core.trigger.conditionCheckGoal
-import com.shlok.ezer.core.trigger.revertFire
+import com.shlok.ezer.core.engine.trigger.afterCheck
+import com.shlok.ezer.core.engine.trigger.conditionCheckGoal
+import com.shlok.ezer.core.engine.trigger.revertFire
 import com.shlok.ezer.core.run.RunId
 import com.shlok.ezer.core.run.RunPhase
 import com.shlok.ezer.core.run.StoredRun
@@ -272,7 +272,7 @@ object TriggerRuntime {
             trigger.preauthorizedCallNumber, trigger.miniappId, trigger.miniappFeed, trigger.channelPeer)
     }
 
-    private fun engine(context: Context, store: FileTriggerStore) = TriggerEngine(store,
+    private fun engine(context: Context, store: FileTriggerStore) = PlanRunner(store,
         { at -> arm(context, at) }, isIdle = { !(TaskCenterState.of(context).busy.value) }) { trigger, window ->
             if (trigger.reminderText != null) deliverReminder(context, store, trigger, window.key)
             else try { startTrigger(context, trigger, window.key) }

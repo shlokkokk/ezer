@@ -7,7 +7,7 @@ import com.shlok.ezer.core.model.TtsCapabilities
 import com.shlok.ezer.core.model.TtsModel
 import com.shlok.ezer.core.model.VideoJobStage
 import com.shlok.ezer.core.run.RunProvenance
-import com.shlok.ezer.core.workspace.SandboxPaths
+import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
 import com.shlok.ezer.media.AndroidAudioPort
 import com.shlok.ezer.media.AndroidVideoPort
 import com.shlok.ezer.media.ShareFileExporter

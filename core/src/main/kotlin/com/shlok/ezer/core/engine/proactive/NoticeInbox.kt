@@ -23,7 +23,7 @@ class NoticeInbox(
         val day: Long,
         val received: Int,
         val kept: Int,
-        val history: Map<String, List<NoticeLine>>,
+        val history: Map<String, List<NoticeLine>> = emptyMap(),
     )
 
     private val items = LinkedHashMap<String, NoticeRecord>()

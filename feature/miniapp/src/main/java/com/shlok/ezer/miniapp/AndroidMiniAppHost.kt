@@ -14,7 +14,7 @@ import com.shlok.ezer.core.model.ModelRole
 import com.shlok.ezer.core.model.Part
 import com.shlok.ezer.core.model.Role
 import com.shlok.ezer.core.prompt.Prompts
-import com.shlok.ezer.core.workspace.SandboxPaths
+import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
 import com.shlok.ezer.settings.ProviderStore
 import com.shlok.ezer.settings.modelFor
 import com.shlok.ezer.settings.readTimeoutMsFor

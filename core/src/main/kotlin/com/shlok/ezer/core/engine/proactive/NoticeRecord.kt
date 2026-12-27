@@ -30,6 +30,8 @@ data class NoticeRecord(
             messages.joinToString("\n") { m ->
                 if (m.sender.isNotBlank()) "${m.sender}: ${m.text}" else m.text
             }
+        } else if (!sender.isNullOrBlank()) {
+            "$sender: $text"
         } else {
             text
         }

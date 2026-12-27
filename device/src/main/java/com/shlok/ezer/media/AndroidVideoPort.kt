@@ -12,7 +12,7 @@ import com.shlok.ezer.core.media.VideoError
 import com.shlok.ezer.core.media.VideoFrame
 import com.shlok.ezer.core.media.VideoInfo
 import com.shlok.ezer.core.media.VideoPort
-import com.shlok.ezer.core.workspace.SandboxPaths
+import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
 import com.shlok.ezer.core.workspace.GatedFile
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers

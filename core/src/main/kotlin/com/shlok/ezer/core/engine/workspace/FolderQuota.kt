@@ -28,7 +28,7 @@ object FolderQuota {
         return freed
     }
 
-    private fun delete(dir: File): Boolean {
+    fun delete(dir: File): Boolean {
         walk(dir, leaving = { it.toFile().delete() }) { path, _ -> path.toFile().delete() }
         return !exists(dir)
     }

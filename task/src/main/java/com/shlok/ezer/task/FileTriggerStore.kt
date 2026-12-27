@@ -2,16 +2,16 @@ package com.shlok.ezer.task
 
 import com.shlok.ezer.core.trigger.ConditionNotify
 import com.shlok.ezer.core.trigger.ExecutionWindow
-import com.shlok.ezer.core.trigger.MemoryTriggerStore
-import com.shlok.ezer.core.trigger.normalizedCallNumber
+import com.shlok.ezer.core.engine.trigger.PlanBook
+import com.shlok.ezer.core.engine.trigger.normalizedCallNumber
 import com.shlok.ezer.core.trigger.TriggerDefinition
 import com.shlok.ezer.core.trigger.TriggerSnapshot
 import com.shlok.ezer.core.trigger.TriggerSource
 import com.shlok.ezer.core.trigger.TriggerStore
 import com.shlok.ezer.core.trigger.TriggerWindow
 import com.shlok.ezer.core.trigger.TriggerWindowState
-import com.shlok.ezer.core.trigger.normalizedCalendarTimes
-import com.shlok.ezer.core.trigger.isValidExecutionWindow
+import com.shlok.ezer.core.engine.trigger.normalizedCalendarTimes
+import com.shlok.ezer.core.engine.trigger.isValidExecutionWindow
 import com.shlok.ezer.core.workspace.AtomicFiles
 import java.io.File
 import java.security.MessageDigest
@@ -172,7 +172,7 @@ class FileTriggerStore(
     }
 
     private var committed = load()
-    private var memory = MemoryTriggerStore(committed.snapshot)
+    private var memory = PlanBook(committed.snapshot)
 
     @Synchronized override fun upsert(trigger: TriggerDefinition) { memory.upsert(trigger); save() }
     @Synchronized fun edit(trigger: TriggerDefinition, original: TriggerDefinition? = null): Boolean =
@@ -256,7 +256,7 @@ class FileTriggerStore(
             if (committed.primaryHash != hash) writeAtomic(file, bytes)
             committed = next
         } catch (e: Exception) {
-            memory = MemoryTriggerStore(committed.snapshot)
+            memory = PlanBook(committed.snapshot)
             throw e
         }
     }

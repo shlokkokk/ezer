@@ -32,10 +32,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.shlok.ezer.EnglishUi
 import com.shlok.ezer.core.trigger.TriggerDefinition
-import com.shlok.ezer.core.trigger.DEEPSEEK_OFF_PEAK_WINDOWS
+import com.shlok.ezer.core.engine.trigger.DEEPSEEK_OFF_PEAK_WINDOWS
 import com.shlok.ezer.core.trigger.ExecutionWindow
-import com.shlok.ezer.core.trigger.toPlanDraft
-import com.shlok.ezer.core.trigger.newPlanDraft
+import com.shlok.ezer.core.engine.trigger.toPlanDraft
+import com.shlok.ezer.core.engine.trigger.newPlanDraft
 import com.shlok.ezer.i18n.uiLocale
 import kotlin.system.measureTimeMillis
 import com.shlok.ezer.core.trigger.TriggerWindowState

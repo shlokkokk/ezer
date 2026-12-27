@@ -14,7 +14,7 @@ import com.shlok.ezer.core.run.record.RunSink
 import com.shlok.ezer.core.run.record.RunSummary
 import com.shlok.ezer.core.run.trace.TraceStore
 import com.shlok.ezer.core.workspace.AtomicFiles
-import com.shlok.ezer.core.workspace.DirQuota
+import com.shlok.ezer.core.engine.workspace.FolderQuota
 import java.io.ByteArrayOutputStream
 import java.io.Closeable
 import java.io.File
@@ -179,12 +179,12 @@ class RunRecordStore internal constructor(
     
     fun clearScreens() {
         clearSizes(root)
-        runDirs().forEach { DirQuota.delete(File(it, "screens")) }
+        runDirs().forEach { FolderQuota.delete(File(it, "screens")) }
         clearSizes(root)
         externalDir()?.let { external ->
             val ext = File(external, "runs")
             clearSizes(ext)
-            dirsIn(ext).forEach { DirQuota.delete(File(it, "screens")) }
+            dirsIn(ext).forEach { FolderQuota.delete(File(it, "screens")) }
             clearSizes(ext)
         }
     }
@@ -205,16 +205,16 @@ class RunRecordStore internal constructor(
         val cutoff = clock() - keepDays * DAY_MS
         val recent = dirs.takeLast(keep).toSet()
         val (kept, expired) = dirs.partition { it.name in running || it in recent || startedAt(it) >= cutoff }
-        expired.forEach(DirQuota::delete)
+        expired.forEach(FolderQuota::delete)
         val keptNames = kept.mapTo(HashSet()) { it.name }
         val measured = synchronized(state.sizes) {
             state.sizes.keys.retainAll(keptNames)
-            kept.associateWith { d -> if (d.name in running) DirQuota.sizeOf(d) else state.sizes.getOrPut(d.name) { DirQuota.sizeOf(d) } }
+            kept.associateWith { d -> if (d.name in running) FolderQuota.sizeOf(d) else state.sizes.getOrPut(d.name) { FolderQuota.sizeOf(d) } }
         }
         val over = measured.values.sum() - maxBytes
         if (over <= 0) return
         val evictable = kept.filter { it.name !in running }
-        DirQuota.evict(evictable, measured, over)
+        FolderQuota.evict(evictable, measured, over)
         synchronized(state.sizes) { evictable.filterNot(File::exists).forEach { state.sizes.remove(it.name) } }
     }
 

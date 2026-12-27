@@ -1,7 +1,7 @@
 package com.shlok.ezer.cap.web
 
 import com.shlok.ezer.core.workspace.SandboxError
-import com.shlok.ezer.core.workspace.SandboxPaths
+import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
 import com.shlok.ezer.core.workspace.WorkspaceFileGate
 import java.io.File
 import java.util.UUID

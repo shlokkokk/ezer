@@ -7,7 +7,7 @@ import com.shlok.ezer.calls.lastCallAt
 import com.shlok.ezer.chat.ui.BoardFacts
 import com.shlok.ezer.chat.ui.BoardNow
 import com.shlok.ezer.core.trigger.TriggerDefinition
-import com.shlok.ezer.core.trigger.upcoming
+import com.shlok.ezer.core.engine.trigger.upcoming
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.discord.DiscordRuntime
 import com.shlok.ezer.slack.SlackRuntime

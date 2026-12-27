@@ -46,7 +46,6 @@ internal class MiniAppCapability(
 
     override fun onTaskStart(ctx: ToolContext) {
         ctx[KEY] = this
-        remember(port.list())
     }
 
     override fun onTaskEnd(ctx: ToolContext) {

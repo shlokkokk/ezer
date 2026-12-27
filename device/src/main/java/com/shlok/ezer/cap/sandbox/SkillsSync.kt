@@ -4,7 +4,7 @@ import androidx.annotation.VisibleForTesting
 import com.shlok.ezer.core.learn.knowledge.GuideCatalog
 import com.shlok.ezer.core.cap.sandbox.RootfsExtractor
 import com.shlok.ezer.core.workspace.SandboxError
-import com.shlok.ezer.core.workspace.SandboxPaths
+import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

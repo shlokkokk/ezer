@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 data class DeskDocument(
     val name: String,
-    val text: String,
+    val text: String?,
 )
 
 sealed interface DispatchOutcome {

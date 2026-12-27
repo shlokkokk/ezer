@@ -7,7 +7,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
 import com.shlok.ezer.core.workspace.GatedFile
-import com.shlok.ezer.core.workspace.SandboxPaths
+import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
 import com.shlok.ezer.core.workspace.WorkspaceFileGate
 import com.shlok.ezer.core.sandbox.SANDBOX_WORKSPACE_MAX_BYTES
 import kotlinx.coroutines.CancellationException

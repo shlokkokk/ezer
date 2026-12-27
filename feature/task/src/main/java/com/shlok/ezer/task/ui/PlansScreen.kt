@@ -35,9 +35,9 @@ import com.shlok.ezer.core.trigger.TriggerDefinition
 import com.shlok.ezer.core.trigger.TriggerSnapshot
 import com.shlok.ezer.core.trigger.TriggerWindow
 import com.shlok.ezer.core.trigger.TriggerWindowState
-import com.shlok.ezer.core.trigger.canToggle
-import com.shlok.ezer.core.trigger.toCopyPlanDraft
-import com.shlok.ezer.core.trigger.upcoming
+import com.shlok.ezer.core.engine.trigger.canToggle
+import com.shlok.ezer.core.engine.trigger.toCopyPlanDraft
+import com.shlok.ezer.core.engine.trigger.upcoming
 import com.shlok.ezer.task.TriggerRuntime
 import com.shlok.ezer.ui.components.ActionSheet
 import com.shlok.ezer.ui.components.BarIconButton

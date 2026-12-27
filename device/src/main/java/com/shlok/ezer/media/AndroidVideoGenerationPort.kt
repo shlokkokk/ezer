@@ -17,7 +17,7 @@ import com.shlok.ezer.core.model.VideoJobStage
 import com.shlok.ezer.core.model.VideoModel
 import com.shlok.ezer.core.model.VideoModelError
 import com.shlok.ezer.core.model.VideoRequest
-import com.shlok.ezer.core.workspace.SandboxPaths
+import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope

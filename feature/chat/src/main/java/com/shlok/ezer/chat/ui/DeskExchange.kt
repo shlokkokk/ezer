@@ -115,7 +115,7 @@ internal val Exchange.deskVideos: List<com.shlok.ezer.core.agent.GeneratedVideo>
 private fun <T> notInReply(items: List<T>, reply: String?, path: (T) -> String): List<T> {
     if (items.isEmpty() || reply.isNullOrBlank()) return items
     val refs = com.shlok.ezer.ui.MarkdownModel.workspaceRefs(reply)
-        .mapNotNull { com.shlok.ezer.core.workspace.SandboxPaths.normalize(it) }.toSet()
+        .mapNotNull { com.shlok.ezer.core.engine.workspace.WorkspacePaths.normalize(it) }.toSet()
     if (refs.isEmpty()) return items
-    return items.filterNot { (com.shlok.ezer.core.workspace.SandboxPaths.normalize(path(it)) ?: path(it)) in refs }
+    return items.filterNot { (com.shlok.ezer.core.engine.workspace.WorkspacePaths.normalize(path(it)) ?: path(it)) in refs }
 }

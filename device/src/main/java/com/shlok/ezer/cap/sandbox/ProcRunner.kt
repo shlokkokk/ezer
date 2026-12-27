@@ -4,7 +4,7 @@ import com.shlok.ezer.cap.OutputCollector
 import com.shlok.ezer.contracts.EnvNames
 import com.shlok.ezer.core.sandbox.SANDBOX_WORKSPACE_MAX_BYTES
 import com.shlok.ezer.core.engine.net.LocalHosts
-import com.shlok.ezer.core.workspace.SandboxPaths
+import com.shlok.ezer.core.engine.workspace.WorkspacePaths as SandboxPaths
 import java.io.File
 import java.io.InputStream
 import java.nio.file.Files

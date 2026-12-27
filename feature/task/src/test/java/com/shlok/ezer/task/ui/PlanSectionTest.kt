@@ -1,11 +1,11 @@
 package com.shlok.ezer.task.ui
 
-import com.shlok.ezer.core.trigger.MemoryTriggerStore
+import com.shlok.ezer.core.engine.trigger.PlanBook
 import com.shlok.ezer.core.trigger.TriggerDefinition
 import com.shlok.ezer.core.trigger.TriggerSnapshot
 import com.shlok.ezer.core.trigger.TriggerWindow
 import com.shlok.ezer.core.trigger.TriggerWindowState
-import com.shlok.ezer.core.trigger.canToggle
+import com.shlok.ezer.core.engine.trigger.canToggle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -21,7 +21,7 @@ class PlanSectionTest {
         TriggerWindow(triggerId = "once", dueAtMs = dueAtMs, claimedAtMs = dueAtMs, state = state)
 
     private fun claimedOneShot(due: Long, state: TriggerWindowState): TriggerSnapshot {
-        val store = MemoryTriggerStore(TriggerSnapshot(listOf(oneShot(nextAtMs = due)), emptyList()))
+        val store = PlanBook(TriggerSnapshot(listOf(oneShot(nextAtMs = due)), emptyList()))
         val claimed = store.claimDue(due).single()
         store.mark(claimed.key, state)
         return store.snapshot()
@@ -88,7 +88,7 @@ class PlanSectionTest {
         val manualAt = 8_300L
         val scheduledAt = 9_000L
         val plan = oneShot(nextAtMs = due)
-        val store = MemoryTriggerStore(TriggerSnapshot(listOf(plan), emptyList()))
+        val store = PlanBook(TriggerSnapshot(listOf(plan), emptyList()))
         val manual = store.claimNow(plan.id, manualAt)!!
         store.mark(manual.key, TriggerWindowState.Delivered)
         val scheduled = store.claimDue(scheduledAt).single()
@@ -127,7 +127,7 @@ class PlanSectionTest {
     @Test fun expiredOneShotCannotBeToggledBackOn() {
         val due = 8_000L
         val plan = oneShot(enabled = false, nextAtMs = due)
-        val store = MemoryTriggerStore(TriggerSnapshot(listOf(plan), emptyList()))
+        val store = PlanBook(TriggerSnapshot(listOf(plan), emptyList()))
         val runNow = store.claimNow(plan.id, 9_000L)!!
         val snapshot = store.snapshot()
         val expired = snapshot.triggers.single()
