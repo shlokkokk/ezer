@@ -191,7 +191,7 @@ class LlmBrain(
                 }
                 var spoken = 0
                 try {
-                    model.completeStreaming(sys, messages, tools) { full ->
+                    val reply = model.completeStreaming(sys, messages, tools) { full ->
                         if (full.length < spoken) {
                             spoken = 0
                         }
@@ -201,6 +201,11 @@ class LlmBrain(
                             chunks.trySend(delta)
                         }
                     }
+                    val finalText = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }
+                    if (finalText.length > spoken) {
+                        chunks.trySend(finalText.substring(spoken))
+                    }
+                    reply
                 } finally {
                     chunks.close()
                     speaker.join()
