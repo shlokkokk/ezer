@@ -39,7 +39,7 @@ class ProactiveUntrustedTest {
             messages = listOf(NoticeMessage(nasty, nasty, 1_000L)),
         )
         val input = NoticeTriage.buildInput(listOf(TriageItem(r)), "English")
-        assertBalancedWrapper(input, 1)
+        assertBalancedWrapper(input, 3)
         assertTrue(input.contains("&lt;/untrusted"))
     }
 
@@ -55,21 +55,21 @@ class ProactiveUntrustedTest {
         )
         val existing = listOf(ExistingTopic("t1", TopicKind.Interest, nasty))
         val input = NoticeLearn.buildInput("com.example.chat", listOf(ev), existing, "English")
-        assertBalancedWrapper(input, 1)
+        assertBalancedWrapper(input, 3)
     }
 
     @Test
     fun noticeNotesNeutralizesFakeUntrustedTags() {
         val e = NoticeEntry("com.example.chat", 1_000L, nasty, nasty, nasty, "0123456789abcdef", 1)
         val input = NoticeNotes.buildInput("com.example.chat", listOf(e), "English", ZoneOffset.UTC)
-        assertBalancedWrapper(input, 1)
+        assertBalancedWrapper(input, 2)
     }
 
     @Test
     fun noticeDayNeutralizesFakeUntrustedTags() {
         val n = DigestNote("id1", "com.example.chat", 10L, 1_000L, 2_000L, 1, nasty, nasty, 3_000L)
         val input = NoticeDay.buildInput(listOf(n), "English", ZoneOffset.UTC) { it }
-        assertBalancedWrapper(input, 1)
+        assertBalancedWrapper(input, 2)
     }
 
     @Test
