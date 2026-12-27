@@ -1,6 +1,10 @@
 package com.shlok.ezer.core.engine.mcpclient
 
+import com.shlok.ezer.core.cap.mcp.MCP_TOOL_NAME_MAX
 import com.shlok.ezer.core.cap.mcp.assembleMcpTool
+import com.shlok.ezer.core.cap.mcp.mcpSafe
+import com.shlok.ezer.core.cap.mcp.mcpToolName
+import com.shlok.ezer.core.cap.mcp.mcpToolNames
 
 import com.shlok.ezer.core.action.ActionRisk
 import com.shlok.ezer.core.action.ConfirmDecision
@@ -374,7 +378,7 @@ class McpClientTest {
     }
 
     @Test fun audioAndResourceLinkContentGetPlaceholdersLikeImages() {
-        fun only(item: String) = mcpToolResult(Json.parseToJsonElement("""{"content":[$item]}""").jsonObject)
+        fun only(item: String) = ServerSays.toolResult(Json.parseToJsonElement("""{"content":[$item]}""").jsonObject)
         val audio = only("""{"type":"audio","data":"AAAA","mimeType":"audio/wav"}""")
         assertFalse(audio.isError)
         assertEquals("[audio: audio/wav, attachment 1]", audio.text)
@@ -389,7 +393,7 @@ class McpClientTest {
         val png = byteArrayOf(0x89.toByte(), 'P'.code.toByte(), 'N'.code.toByte(), 'G'.code.toByte())
         val b64 = java.util.Base64.getEncoder().encodeToString(png)
         val endpoint = FakeEndpoint().apply {
-            result = mcpToolResult(Json.parseToJsonElement("""{"content":[
+            result = ServerSays.toolResult(Json.parseToJsonElement("""{"content":[
                 {"type":"text","text":"chart"},
                 {"type":"image","data":"$b64","mimeType":"image/png"},
                 {"type":"audio","data":"AAAA","mimeType":"audio/wav"},
@@ -422,7 +426,7 @@ class McpClientTest {
         val png = byteArrayOf(0x89.toByte(), 'P'.code.toByte(), 'N'.code.toByte(), 'G'.code.toByte())
         val b64 = java.util.Base64.getEncoder().encodeToString(png)
         val endpoint = FakeEndpoint().apply {
-            result = mcpToolResult(Json.parseToJsonElement("""{"content":[
+            result = ServerSays.toolResult(Json.parseToJsonElement("""{"content":[
                 {"type":"image","data":"$b64","mimeType":"image/png; charset=binary"}
             ]}""").jsonObject)
         }
@@ -438,7 +442,7 @@ class McpClientTest {
         val jpg = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xE0.toByte())
         val b64 = java.util.Base64.getEncoder().encodeToString(jpg)
         val endpoint = FakeEndpoint().apply {
-            result = mcpToolResult(Json.parseToJsonElement("""{"content":[
+            result = ServerSays.toolResult(Json.parseToJsonElement("""{"content":[
                 {"type":"resource","resource":{"uri":"file:///b.jpg","mimeType":"Image/JPEG; name=b.jpg","blob":"$b64"}},
                 {"type":"resource","resource":{"uri":"file:///b.ogg","mimeType":"audio/ogg; codecs=opus","blob":"AAAA"}}
             ]}""").jsonObject)
@@ -451,18 +455,18 @@ class McpClientTest {
     }
 
     @Test fun resourceAndPromptBinaryBecomeAttachments() {
-        val resource = mcpResourceResult(Json.parseToJsonElement(
+        val resource = ServerSays.resourceResult(Json.parseToJsonElement(
             """{"contents":[{"uri":"file:///a.png","mimeType":"image/png","blob":"AAAA"}]}""").jsonObject)
         assertEquals("[image: image/png, attachment 1]", resource.text)
         assertEquals("image", resource.attachments.single().kind)
-        val prompt = mcpPromptResult(Json.parseToJsonElement(
+        val prompt = ServerSays.promptResult(Json.parseToJsonElement(
             """{"messages":[{"role":"user","content":{"type":"image","data":"AAAA","mimeType":"image/jpeg"}}]}""").jsonObject)
         assertEquals("user: [image: image/jpeg, attachment 1]", prompt.text)
         assertEquals(1, prompt.attachments.size)
     }
 
     @Test fun placeholderOnlyContentStillCarriesStructuredContent() {
-        fun result(items: String) = mcpToolResult(Json.parseToJsonElement(
+        fun result(items: String) = ServerSays.toolResult(Json.parseToJsonElement(
             """{"content":[$items],"structuredContent":{"k":1}}""").jsonObject).text
         assertEquals("[audio: audio/wav, attachment 1]\n{\"k\":1}", result("""{"type":"audio","data":"AAAA","mimeType":"audio/wav"}"""))
         assertEquals("[resource_link: file:///r.txt]\n{\"k\":1}", result("""{"type":"resource_link","uri":"file:///r.txt","name":"r.txt"}"""))
