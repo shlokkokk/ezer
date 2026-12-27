@@ -19,9 +19,9 @@ sealed interface RunExportLookup {
 }
 
 data class RunExportRecord(
-    val taskId: String,
-    val conversationId: String,
-    val runId: String,
+    val taskId: String?,
+    val conversationId: String?,
+    val runId: String?,
     val summary: RunSummary?,
     val events: List<RunEvent>,
 )

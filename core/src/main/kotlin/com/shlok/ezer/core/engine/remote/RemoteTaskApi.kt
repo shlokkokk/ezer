@@ -242,7 +242,7 @@ class RemoteTaskApi(
                     ID_RE.matches(parts[1]) && ID_RE.matches(parts[3]) && SPAN_RE.matches(parts[5]) ->
                     h.body(parts[1], parts[3], parts[5], offset, limit(q, 3000, 3000))
                 else -> throw ApiError(404, "not_found", "No such history endpoint")
-            }
+            } ?: throw ApiError(404, "not_found", "The conversation, run or request is no longer available")
         } catch (e: ApiError) {
             throw e
         } catch (_: NoSuchElementException) {

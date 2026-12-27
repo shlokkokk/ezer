@@ -12,7 +12,9 @@ object RemoteOwnership {
     const val USB = "usb"
     const val NETWORK = "network"
 
-    fun of(token: String?): String = if (token.isNullOrBlank()) UNSCOPED else NETWORK
+    fun of(token: String): String = java.security.MessageDigest.getInstance("SHA-256")
+        .digest(token.toByteArray(Charsets.UTF_8))
+        .joinToString("") { "%02x".format(it.toInt() and 0xff) }
 }
 
 data class RemoteTask(
@@ -45,7 +47,7 @@ sealed interface StartOutcome {
 interface RemoteTasks {
     val fileAccess: RemoteTaskFiles? get() = null
     fun scope(owner: String): RemoteTasks = this
-    fun start(goal: String, conversation: String, requestId: String? = null, attachments: List<String> = emptyList()): StartOutcome
+    fun start(goal: String, conversation: String?, requestId: String? = null, attachments: List<String> = emptyList()): StartOutcome
     fun get(id: String): RemoteTask?
     fun list(limit: Int): List<RemoteTask>
     fun page(limit: Int, before: String? = null): RemoteTaskPage = RemoteTaskPage(list(limit), null)

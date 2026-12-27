@@ -41,9 +41,9 @@ class RemoteTasksAndServicesTest {
         val map = LinkedHashMap<String, RemoteTask>()
         val counter = AtomicInteger(0)
 
-        override fun start(goal: String, conversation: String, requestId: String?, attachments: List<String>): StartOutcome {
+        override fun start(goal: String, conversation: String?, requestId: String?, attachments: List<String>): StartOutcome {
             val id = "task-${counter.incrementAndGet()}"
-            val t = RemoteTask(id, conversation, goal, 1_000L, TaskState.Running(1, "working"))
+            val t = RemoteTask(id, conversation ?: "c1", goal, 1_000L, TaskState.Running(1, "working"))
             map[id] = t
             return StartOutcome.Started(t)
         }

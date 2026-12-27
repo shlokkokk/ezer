@@ -88,7 +88,7 @@ class LoggedRemoteTasks(
     override val fileAccess: RemoteTaskFiles? get() = delegate.fileAccess
     override fun scope(owner: String): RemoteTasks = LoggedRemoteTasks(delegate.scope(owner), log, transport, source)
 
-    override fun start(goal: String, conversation: String, requestId: String?, attachments: List<String>): StartOutcome {
+    override fun start(goal: String, conversation: String?, requestId: String?, attachments: List<String>): StartOutcome {
         val outcome = delegate.start(goal, conversation, requestId, attachments)
         if (outcome is StartOutcome.Started) {
             log.record(transport, source, goal, outcome.task.id)
