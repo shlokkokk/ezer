@@ -115,10 +115,11 @@ class RelayClient(
                 }
                 if (session.lasted(STEADY_MS)) {
                     attempts = 0
+                } else {
+                    attempts = (attempts + 1).coerceAtMost(6)
                 }
                 mutable.value = RelayState.Offline
-                val backoff = minOf(60_000L, 1_000L shl minOf(attempts, 6)) + random.nextInt(0, 500)
-                attempts++
+                val backoff = minOf(60_000L, 1_000L shl attempts) + random.nextInt(0, 500)
                 val delayJob = launch { reconnectDelay(backoff) }
                 val wokeByNet = select<Boolean> {
                     delayJob.onJoin { false }
