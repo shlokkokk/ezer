@@ -55,13 +55,14 @@ object SkillRepair {
         val stop = before.sections.firstOrNull { isStop(it) }
         val keptSections = after.sections.filterNot { isStop(it) }.toMutableList()
         if (stop != null) keptSections.add(stop)
-        return buildString {
+        val joined = buildString {
             if (before.head.isNotEmpty()) append(before.head).append('\n')
             if (after.intro.isNotEmpty()) append(after.intro).append('\n')
             for (sec in keptSections) {
                 append(sec).append('\n')
             }
-        }.trimEnd() + "\n"
+        }.trimEnd()
+        return if (old.endsWith('\n')) "$joined\n" else joined
     }
 
     fun stranger(old: String, new: String, visited: Set<String>): String? {
