@@ -8,8 +8,14 @@ import com.shlok.ezer.core.agent.SystemPrompt
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.cap.mcp.McpCapability
 import com.shlok.ezer.core.cap.mcp.McpConnection
-import com.shlok.ezer.core.cap.phone.PhoneCapability
-import com.shlok.ezer.core.cap.web.WebCapability
+import com.shlok.ezer.core.assembly.LegacyWebPortAdapter
+import com.shlok.ezer.core.engine.phone.PHONE_FAMILY
+import com.shlok.ezer.core.engine.phone.PhoneCapability
+import com.shlok.ezer.core.engine.screen.session.Interfaces
+import com.shlok.ezer.core.engine.screen.tools.ScreenTool
+import com.shlok.ezer.core.engine.web.PagePacing
+import com.shlok.ezer.core.engine.web.WEB_FAMILY
+import com.shlok.ezer.core.engine.web.WebCapability
 import com.shlok.ezer.core.cap.web.WebPort
 import com.shlok.ezer.core.general.GeneralGroup
 import com.shlok.ezer.core.model.ChatModel
@@ -20,7 +26,6 @@ import com.shlok.ezer.core.model.StreamingChatModel
 import com.shlok.ezer.core.model.ToolSpec
 import com.shlok.ezer.core.run.ChildRunHost
 import com.shlok.ezer.core.run.RunSpec
-import com.shlok.ezer.core.screen.uistate.Interfaces
 import com.shlok.ezer.core.screen.uistate.ScreenPort
 import com.shlok.ezer.core.testing.FakeChatModel
 import com.shlok.ezer.core.testing.FakeScript
@@ -56,7 +61,10 @@ internal class EngineStage(val tape: RunTape) {
         screen: ScreenPort = FakeScreen(), web: WebPort? = null, mcp: List<McpConnection> = emptyList(), childHost: ChildRunHost? = null,
         schedule: ((TriggerDefinition) -> Scheduled)? = null, spec: RunSpec? = null, tables: Boolean = false,
     ): ToolDispatcher {
-        val capabilities = listOf(PhoneCapability(screen.through(tape), deepLinks = false), WebCapability(web, null)) + mcp.map { McpCapability(it, "mcp:${it.endpoint.serverId}") }
+        val capabilities = listOf(
+            PhoneCapability(screen.through(tape), deepLinks = false, screenTools = ScreenTool.of(PHONE_FAMILY)),
+            WebCapability(web?.let(::LegacyWebPortAdapter), null, PagePacing.Off, screenTools = ScreenTool.of(WEB_FAMILY)),
+        ) + mcp.map { McpCapability(it, "mcp:${it.endpoint.serverId}") }
         val config = ToolConfig(visionEnabled = false, skills = null, recordFrames = false, vision = null, inlineScreen = tables, adaptiveVision = false,
             memory = null, profile = null, utterances = null, conversationId = "thread", imageOps = null, scheduleTrigger = schedule, childHost = childHost, runSpec = spec)
         return ToolDispatcher(capabilities, (GeneralGroup.tools + capabilities.flatMap { it.tools() }).map { SteadyIds(it).through(tape.tools) },

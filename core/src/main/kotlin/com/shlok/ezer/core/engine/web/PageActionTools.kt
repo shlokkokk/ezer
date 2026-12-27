@@ -12,8 +12,8 @@ import com.shlok.ezer.core.engine.screen.session.action
 import com.shlok.ezer.core.engine.screen.session.lastOrSnapshot
 import com.shlok.ezer.core.engine.screen.tools.refTarget
 import com.shlok.ezer.core.engine.screen.session.session
-import com.shlok.ezer.core.screen.uistate.toPx
-import com.shlok.ezer.core.screen.uistate.withPortRef
+import com.shlok.ezer.core.engine.screen.session.toPx
+import com.shlok.ezer.core.engine.screen.session.withPortRef
 import com.shlok.ezer.core.tool.ArgError
 import com.shlok.ezer.core.tool.Args
 import com.shlok.ezer.core.tool.PAGE_REF_RE

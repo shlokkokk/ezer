@@ -419,6 +419,7 @@ internal class ScreenSession(val surface: Surface, stableRefs: Boolean, private 
     /** Ezer changed the page itself between the probe and the action. */
     suspend fun reprobe() {
         val p = pendingProbe ?: return
+        stale = true
         withTimeoutOrNull(EffectTuning.PROBE_MS) {
             peek()?.let { p.before = it }
             grid()?.let { p.frame = it }
