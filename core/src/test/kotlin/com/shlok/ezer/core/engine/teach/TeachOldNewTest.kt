@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.teach
 
-import com.shlok.ezer.core.learn.skills.PersonalSkill
-import com.shlok.ezer.core.learn.skills.SkillStatus
+import com.shlok.ezer.core.engine.skills.PersonalSkill
+import com.shlok.ezer.core.engine.skills.SkillStatus
 import com.shlok.ezer.core.learn.teach.TeachCodec as OldTeachCodec
 import com.shlok.ezer.core.learn.teach.TeachEdit as OldTeachEdit
 import com.shlok.ezer.core.learn.teach.TeachEventKind as OldTeachEventKind
@@ -78,13 +78,13 @@ class TeachOldNewTest {
                 outcomes = emptyList(),
                 source = skill.source,
             )
-            assertEquals("isDemo@$iter", OldTeachSkill.isDemonstrated(oldSkill), TeachSkill.isDemonstrated(oldSkill))
-            assertEquals("retires@$iter", OldTeachSkill.retiresTrace(oldSkill, id), TeachSkill.retiresTrace(oldSkill, id))
+            assertEquals("isDemo@$iter", OldTeachSkill.isDemonstrated(oldSkill), TeachSkill.isDemonstrated(skill))
+            assertEquals("retires@$iter", OldTeachSkill.retiresTrace(oldSkill, id), TeachSkill.retiresTrace(skill, id))
 
             // 4. TeachPending
             val drafts = mapOf("d$iter" to skill)
             val oldDrafts = mapOf("d$iter" to oldSkill)
-            assertEquals("pending@$iter", OldTeachPending.find(oldDrafts, id), TeachPending.find(oldDrafts, id))
+            assertEquals("pending@$iter", OldTeachPending.find(oldDrafts, id), TeachPending.find(drafts, id))
 
             // 5. TeachRecovery
             val draftId = if (rng.nextBoolean()) "draft-$iter" else null
