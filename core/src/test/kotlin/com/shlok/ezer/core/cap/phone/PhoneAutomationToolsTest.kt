@@ -1,4 +1,6 @@
-package com.shlok.ezer.core.cap.phone
+package com.shlok.ezer.core.engine.phone
+
+import com.shlok.ezer.core.engine.phone.ScreenSearch as PhoneAutomationEngine
 
 import com.shlok.ezer.core.assembly.toolDispatcher
 import com.shlok.ezer.core.model.Part
