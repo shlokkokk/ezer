@@ -116,7 +116,7 @@ class NoticeJournal(
 
     fun around(packageName: String, title: String, fromMs: Long, toMs: Long): List<NoticeEntry> =
         entries.filter {
-            it.packageName == packageName && it.title == title && it.atMs in fromMs until toMs
+            it.packageName == packageName && (title.isEmpty() || it.title == title) && it.atMs in fromMs..toMs
         }.sortedBy { it.atMs }
 
     fun due(

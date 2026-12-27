@@ -287,7 +287,14 @@ class ContactPool(data: ContactPoolData = ContactPoolData()) {
         return true
     }
 
-    fun forget(id: String, strategy: ContactIdStrategy = LearnTuning.CONTACT_ID): Boolean = delete(id, strategy)
+    fun forget(id: String, strategy: ContactIdStrategy = LearnTuning.CONTACT_ID): Boolean {
+        val removed = delete(id, strategy)
+        if (!removed) {
+            addBlocked(id)
+            return true
+        }
+        return true
+    }
 
     fun adoptIdentities(strategy: ContactIdStrategy = LearnTuning.CONTACT_ID): Boolean {
         if (strategy != ContactIdStrategy.Title) return false
