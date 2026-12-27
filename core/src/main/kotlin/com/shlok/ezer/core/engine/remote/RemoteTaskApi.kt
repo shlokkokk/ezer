@@ -185,6 +185,12 @@ class RemoteTaskApi(
                 "export" -> {
                     requireMethod(req, "GET")
                     val q = parseQuery(req.query)
+                    if (q.keys.any { it !in setOf("events", "offset") }) {
+                        throw ApiError(400, "invalid_argument", "Unknown query parameter")
+                    }
+                    if (q["events"] != null && q["events"] != "jsonl") {
+                        throw ApiError(400, "invalid_argument", "Invalid events format")
+                    }
                     val jsonl = q["events"] == "jsonl"
                     val offsetStr = q["offset"]
                     if (offsetStr != null) {
@@ -226,6 +232,9 @@ class RemoteTaskApi(
         val h = history ?: throw ApiError(404, "not_found", "No such history endpoint")
         val parts = rest.split('/')
         val q = parseQuery(req.query)
+        if (q.keys.any { it !in setOf("offset", "limit") }) {
+            throw ApiError(400, "invalid_argument", "Unknown query parameter")
+        }
         val offset = q["offset"]?.let {
             it.toIntOrNull()?.takeIf { v -> v >= 0 } ?: throw ApiError(400, "invalid_argument", "offset must be >= 0")
         } ?: 0
@@ -255,6 +264,9 @@ class RemoteTaskApi(
 
     private fun listTasks(req: HttpRequest): HttpResponse {
         val q = parseQuery(req.query)
+        if (q.keys.any { it !in setOf("limit", "before") }) {
+            throw ApiError(400, "invalid_argument", "Unknown query parameter")
+        }
         val lim = limit(q, RemoteTaskService.DEFAULT_LIST, RemoteTaskService.MAX_LIST)
         val before = q["before"]
         val page = service.page(lim, before)
@@ -380,7 +392,7 @@ class RemoteTaskApi(
         fun fileChunk(c: RemoteFileChunk): JsonObject = buildJsonObject {
             put("offset", c.offset)
             put("size", c.size)
-            c.nextOffset?.let { put("next_offset", it) }
+            put("next_offset", c.nextOffset)
             put("data", Base64.getEncoder().encodeToString(c.bytes))
         }
 

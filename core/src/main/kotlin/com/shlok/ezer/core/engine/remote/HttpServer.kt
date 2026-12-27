@@ -439,8 +439,8 @@ class MiniHttpServer(
                 if (k.equals("cache-control", ignoreCase = true)) hasCache = true
                 sb.append(k).append(": ").append(v).append("\r\n")
             }
-            if (!hasCache) sb.append("Cache-Control: no-store\r\n")
             sb.append("Content-Length: ").append(r.body.size).append("\r\n")
+            if (!hasCache) sb.append("Cache-Control: no-store\r\n")
             if (close) sb.append("Connection: close\r\n")
             sb.append("\r\n")
             output.write(sb.toString().toByteArray(StandardCharsets.ISO_8859_1))

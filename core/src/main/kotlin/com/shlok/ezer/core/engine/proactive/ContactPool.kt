@@ -234,7 +234,7 @@ class ContactPool(data: ContactPoolData = ContactPoolData()) {
             if (!c.userSet && c.retention(nowMs) < LearnTuning.FORGET_BELOW) {
                 it.remove()
                 changed = true
-            } else if (c.topics.any { it !in liveTopics }) {
+            } else if (liveTopics != null && c.topics.any { it !in liveTopics }) {
                 contacts[c.id] = c.copy(topics = c.topics.filter { it in liveTopics })
                 changed = true
             }
