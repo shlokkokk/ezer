@@ -110,24 +110,24 @@ internal object InteractTool : WebTool(
         a.o.keys.firstOrNull { k -> k != "action" && k != "reason" && k !in TAKES.getValue(action) }
             ?.let { k -> throw ArgError(k, "not used by action $action; it takes ${TAKES.getValue(action).joinToString()}") }
         return when (action) {
-            "hover" -> at(ctx, listOf(start(a) ?: throw ArgError("ref", "give ref+snapshotId or x+y"))) { ctx.action(port.hover(it[0])) }
+            "hover" -> at(ctx, listOf(start(a) ?: throw ArgError("ref", "give ref+snapshotId or x+y"))) { ctx.action(port.hover(it[0]), reportsEffect = true) }
             "drag" -> {
                 val from = start(a) ?: throw ArgError("ref", "give ref+snapshotId or x+y for where the drag starts")
                 val steps = a.int("steps", 1, DRAG_STEPS_MAX) ?: DRAG_STEPS_DEFAULT
-                at(ctx, listOf(from, end(a))) { ctx.action(port.drag(it[0], it[1], steps)) }
+                at(ctx, listOf(from, end(a))) { ctx.action(port.drag(it[0], it[1], steps), reportsEffect = true) }
             }
             "select" -> {
                 val ref = a.ref() ?: throw ArgError("ref", "required for action select")
                 val option = a.str("option", max = 200) ?: throw ArgError("option", "required for action select")
-                ctx.withPortRef(ref) { at -> ctx.action(port.selectOption(at!!.first, at.second, option)) }
+                ctx.withPortRef(ref) { at -> ctx.action(port.selectOption(at!!.first, at.second, option), reportsEffect = true) }
             }
-            "key" -> ctx.action(port.pressCombo(combo(a.str("key", max = 60) ?: throw ArgError("key", "required for action key"))))
+            "key" -> ctx.action(port.pressCombo(combo(a.str("key", max = 60) ?: throw ArgError("key", "required for action key"))), reportsEffect = true)
             else -> {
                 val answer = a.str("answer") ?: throw ArgError("answer", "required for action dialog: accept or dismiss")
                 if (answer != "accept" && answer != "dismiss") throw ArgError("answer", "must be accept or dismiss")
                 // An empty text is an answer too.
                 val text = (a.o["text"] as? JsonPrimitive)?.takeIf { it.isString && it.content.isEmpty() }?.content ?: a.str("text", max = 2000)
-                ctx.action(port.answerDialog(answer == "accept", text))
+                ctx.action(port.answerDialog(answer == "accept", text), reportsEffect = true)
             }
         }
     }

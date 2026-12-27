@@ -65,7 +65,9 @@ class SecretText {
             return hit.value.filter(Char::isDigit)
         }
         if (!LearnText.authCode(POSTAL.replace(line, " "))) return null
-        return VerificationCode.find(line) ?: SOME_CODE.find(line)?.value?.let { if (SPLIT.matches(it)) it.filter(Char::isDigit) else it }
+        return VerificationCode.find(line) ?: SOME_CODE.findAll(line).firstOrNull { m ->
+            !PRICE.containsMatchIn(line.substring((m.range.first - 10).coerceAtLeast(0), m.range.first))
+        }?.value?.let { if (SPLIT.matches(it)) it.filter(Char::isDigit) else it }
     }
 
     /** Puts the real values back. */
