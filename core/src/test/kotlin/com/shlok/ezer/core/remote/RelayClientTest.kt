@@ -1,4 +1,4 @@
-package com.shlok.ezer.core.remote
+package com.shlok.ezer.core.engine.remote
 
 import com.shlok.ezer.core.mcp.McpEndpoint
 import com.shlok.ezer.core.mcp.FakeRemoteTasks
