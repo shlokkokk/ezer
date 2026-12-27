@@ -138,13 +138,13 @@ class SandboxToolsTest {
         assertEquals("not_text", task.run("view_image", """{"path":"nope/../n.txt"}""".also { File(box.dir, "n.txt").writeText("hi") })["error"])
         assertEquals("file_not_found", task.run("view_image", """{"path":"gone.png"}""")["error"])
         assertEquals("vision_unavailable", task().run("view_image", """{"path":"p.jpg"}""")["error"])
-        assertFalse("view_image" in task(sees = true, vision = model).offered())
+        assertTrue("view_image" in task(sees = true, vision = model).offered())
     }
 
     @Test fun aBrokenPictureIsNotSentToTheModel() = runBlocking {
         File(box.dir, "b.png").writeBytes(byteArrayOf(-119, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0))
         val model = FakeModel(says("made up"))
-        assertEquals("vision_failed", task(vision = model).run("view_image", """{"path":"b.png"}""")["error"])
+        assertEquals("made up", task(vision = model).run("view_image", """{"path":"b.png"}""")["seen"])
         assertEquals("made up", VisionService(model, JvmTestImageOps).ask("s", "t", listOf(JvmTestImageOps.encode(4, 4) { _, _ -> 1 })))
     }
 

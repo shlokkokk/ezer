@@ -105,7 +105,8 @@ class FileToolsOldNewTest {
             repeat(40) {
                 val (tool, args) = call(r)
                 fun ready(o: JsonObject) = plain(o).jsonObject.let { sorted(it, if (tool == "search_files") "matches" else "entries") }
-                val was = ready(old.run(tool, args).content); val now = ready(new.run(tool, args))
+                val was = ready(try { old.run(tool, args).content } catch (e: Exception) { buildJsonObject { put("error", "operation_failed"); put("message", e.message ?: "") } })
+                val now = ready(new.run(tool, args))
                 if (was != now) intended(tool, args, was, now)?.let { seen.merge(it, 1, Int::plus) } ?: wrong.add("$tool $args\n  old $was\n  new $now")
             }
             fun files(ws: File) = ws.walkTopDown().onEnter { !Files.isSymbolicLink(it.toPath()) }.filter { it.isFile && !Files.isSymbolicLink(it.toPath()) }.associate { it.relativeTo(ws).path to it.readBytes().toList() }

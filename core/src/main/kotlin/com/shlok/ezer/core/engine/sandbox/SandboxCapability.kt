@@ -47,13 +47,18 @@ internal class SandboxCapability(
         if (!env.isOpen(id) || SandboxTools.all.none { it.name in env.offered }) return emptyList()
         val activePort = port?.takeIf { session?.supported == true }
         val text = Prompts.fill(env.gate(Prompts.capability(id)), mapOf("network" to if (activePort?.networkAllowed() == true) NETWORK_ON else NETWORK_OFF))
-        val more = listOfNotNull(SHARED.takeIf { workspaceOf().startsWith(PROJECT) }, PREPARING.takeIf { activePort != null && activePort.status() !is SandboxStatus.Ready })
+        val more = listOfNotNull(SHARED.takeIf { workspaceOf().startsWith(PROJECT) }, PREPARING.takeIf { activePort?.status() !is SandboxStatus.Ready })
         return listOf(text + more.joinToString("") { "\n- $it" })
     }
 
     override val scripts: BundledScripts = object : BundledScripts {
         override fun offered() = session?.supported == true
-        override suspend fun ready() = session?.ready() is SandboxStatus.Ready
+        override suspend fun ready(): Boolean {
+            val p = port ?: return false
+            if (p.status() !is SandboxStatus.Ready) return false
+            p.prepare()
+            return true
+        }
         override fun scripts(skillDir: String) = port?.scriptManifest(skillDir).orEmpty().map { entry ->
             val (runnable, why) = ScriptManifest.effectiveRunnable(entry, port?.networkAllowed() == true)
             ScriptState(entry.file, runnable, why)

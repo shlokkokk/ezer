@@ -140,8 +140,10 @@ internal object ReadFileTool : SandboxTool(readFileDef, Verb.ReadFile, "Read fil
         }
     }
 
-    override fun observations(o: JsonObject, r: ToolExecution, log: EvidenceLog) =
-        r.content.text("content")?.let { output(it, Place.file("$name ${r.content.text("path")}")) }.orEmpty()
+    override fun observations(o: JsonObject, r: ToolExecution, log: EvidenceLog): List<Observation> {
+        val path = r.content.text("path")
+        return if (r.content.isDone() && path != null && path !in log.writtenPaths) r.content.text("content")?.let { output(it, Place.file("$name $path")) }.orEmpty() else emptyList()
+    }
 }
 
 internal object WriteFileTool : SandboxTool(writeFileDef, Verb.WriteFile, "Write file", Risk.Write) {
@@ -163,8 +165,11 @@ internal object WriteFileTool : SandboxTool(writeFileDef, Verb.WriteFile, "Write
     }
 
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext) = o.text("path")
-    override fun observations(o: JsonObject, r: ToolExecution, log: EvidenceLog) =
-        if (!r.content.isDone()) emptyList() else output("$name wrote ${r.content.text("path")} (${r.content.text("bytesWritten")} bytes, file is now ${r.content.text("size")} bytes)")
+    override fun observations(o: JsonObject, r: ToolExecution, log: EvidenceLog): List<Observation> {
+        if (!r.content.isDone()) return emptyList()
+        r.content.text("path")?.let { log.writtenPaths += it }
+        return output("$name wrote ${r.content.text("path")} (${r.content.text("bytesWritten")} bytes, file is now ${r.content.text("size")} bytes)")
+    }
 
     private const val MAX_BYTES = 1 shl 20
 }
@@ -188,8 +193,11 @@ internal object EditFileTool : SandboxTool(editFileDef, Verb.EditFile, "Edit fil
     }
 
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext) = o.text("path")
-    override fun observations(o: JsonObject, r: ToolExecution, log: EvidenceLog) =
-        if (!r.content.isDone()) emptyList() else output("$name changed ${r.content.text("path")} (${r.content.text("replacements")} replacements, file is now ${r.content.text("size")} bytes)")
+    override fun observations(o: JsonObject, r: ToolExecution, log: EvidenceLog): List<Observation> {
+        if (!r.content.isDone()) return emptyList()
+        r.content.text("path")?.let { log.writtenPaths += it }
+        return output("$name changed ${r.content.text("path")} (${r.content.text("replacements")} replacements, file is now ${r.content.text("size")} bytes)")
+    }
 }
 
 internal object ListFilesTool : SandboxTool(listFilesDef, Verb.ListFiles, "List files", Risk.Read) {
@@ -213,6 +221,7 @@ internal object SearchFilesTool : SandboxTool(searchFilesDef, Verb.SearchFiles, 
     }
 
     override fun observations(o: JsonObject, r: ToolExecution, log: EvidenceLog): List<Observation> {
+        if (!r.content.isDone()) return emptyList()
         val hits = (r.content["matches"] as? JsonArray).orEmpty().filterIsInstance<JsonObject>()
         return if (hits.isEmpty()) emptyList() else output(hits.joinToString("\n") { "${it.text("file")}:${it.text("line")}: ${it.text("text")}" }, Place.command("$name \"${o.text("pattern")}\""))
     }
@@ -269,7 +278,7 @@ internal object JobOutputTool : SandboxTool(jobOutputDef, Verb.JobOutput, "Read 
     }
 
     override fun observations(o: JsonObject, r: ToolExecution, log: EvidenceLog) =
-        r.content.text("output")?.ifEmpty { null }?.let { output(it, Place.command("$name ${r.content.text("jobId")}")) }.orEmpty()
+        if (!r.content.isDone()) emptyList() else r.content.text("output")?.ifEmpty { null }?.let { output(it, Place.command("$name ${r.content.text("jobId")}")) }.orEmpty()
 }
 
 internal object JobStopTool : SandboxTool(jobStopDef, Verb.JobStop, "Stop background command", Risk.Write) {
