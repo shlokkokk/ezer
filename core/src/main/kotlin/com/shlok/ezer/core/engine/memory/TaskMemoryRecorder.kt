@@ -96,11 +96,11 @@ object TaskMemoryRecorder {
                 "done" -> "Done"
                 "partial" -> "Partly done"
                 "not_possible" -> "Not done"
-                else -> judged.outcome
+                else -> ""
             }
             if (!text) return word
             val reason = judged.reason.trim()
-            return if (reason.isEmpty()) word else "$word: $reason"
+            return if (word.isEmpty()) reason else if (reason.isEmpty()) word else "$word: $reason"
         }
         val ended = events.filterIsInstance<RunEvent.TaskEnded>().lastOrNull() ?: return ""
         val word = when (ended.outcome) {
@@ -109,11 +109,11 @@ object TaskMemoryRecorder {
             "failed" -> "Failed"
             "cancelled" -> "Cancelled"
             "error" -> "Error"
-            else -> ended.outcome
+            else -> ""
         }
         if (!text) return word
         val reason = ended.answerOrReason.trim()
-        return if (reason.isEmpty()) word else "$word: $reason"
+        return if (word.isEmpty()) reason else if (reason.isEmpty()) word else "$word: $reason"
     }
 
     private fun clip(s: String, max: Int): String =
