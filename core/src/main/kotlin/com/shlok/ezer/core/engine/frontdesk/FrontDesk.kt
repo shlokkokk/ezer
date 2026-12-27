@@ -112,7 +112,9 @@ class FrontDesk(
                 ledger.add(entry)
             }
             val current = tasks.state(entry.taskId)?.value
-            if (current !is TaskState.Terminal) {
+            if (current != null && current is TaskState.Terminal) {
+                updateView(entry.taskId, entry.title, current)
+            } else {
                 follow(entry.taskId, entry.title, reportImmediate = false)
             }
         }
@@ -125,6 +127,7 @@ class FrontDesk(
 
     private fun follow(taskId: String, title: String, reportImmediate: Boolean) {
         val stateFlow = tasks.state(taskId) ?: return
+        updateView(taskId, title, stateFlow.value)
         synchronized(tracked) {
             if (taskId in tracked) return
             val job = scope.launch {

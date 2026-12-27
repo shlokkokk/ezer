@@ -204,7 +204,7 @@ class DeskToolExecutor(
         }
         return if (accepted) {
             buildJsonObject {
-                put("status", "accepted")
+                put("status", "ok")
                 put("task_id", taskId)
             }
         } else {
