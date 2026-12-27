@@ -1,7 +1,7 @@
 package com.shlok.ezer.mcp.ui
 
-import com.shlok.ezer.core.remote.RelayState
-import com.shlok.ezer.core.remote.TailscaleNode
+import com.shlok.ezer.core.engine.remote.RelayState
+import com.shlok.ezer.core.engine.remote.TailscaleNode
 import com.shlok.ezer.mcp.McpServerState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

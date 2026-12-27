@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.mcp
 
-import com.shlok.ezer.core.remote.RemoteHost
-import com.shlok.ezer.core.remote.RemoteEndpoints
+import com.shlok.ezer.core.engine.remote.RemoteHost
+import com.shlok.ezer.core.engine.remote.RemoteEndpoints
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -49,11 +49,11 @@ class McpHostHttpTest {
         val (s1, sent) = post("""{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"ezer_send","arguments":{"text":"tell me the Android version"}}}""")
         assertEquals(200, s1)
         assertTrue(sent, sent.contains("\"conversation\":\"c1\""))
-        assertEquals("desk", (desk.sent.single()[0] as com.shlok.ezer.core.remote.ExternalDesk.Caller).label)
+        assertEquals("desk", (desk.sent.single()[0] as com.shlok.ezer.core.engine.remote.ExternalDesk.Caller).label)
         assertEquals("tell me the Android version", desk.sent.single()[1])
         val (_, read) = post("""{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"ezer_read","arguments":{"conversation":"c1","cursor":"cur1"}}}""")
         assertTrue(read, read.contains("\"cursor\":\"cur2\""))
-        assertEquals(listOf<Any?>("c1", "cur1", com.shlok.ezer.core.remote.ClientHolds.START_MS), desk.reads.single().drop(1))
+        assertEquals(listOf<Any?>("c1", "cur1", com.shlok.ezer.core.engine.remote.ClientHolds.START_MS), desk.reads.single().drop(1))
 
         assertEquals(1, host.activity.value.recentClients)
         assertNotNull(host.activity.value.lastRequestAtMs)

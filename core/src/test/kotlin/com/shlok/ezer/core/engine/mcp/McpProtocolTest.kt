@@ -166,8 +166,8 @@ class McpProtocolTest {
     @Test fun aFailingCounterDoesNotBreakTheConnection() {
         val problems = ArrayList<Throwable>()
         val server = McpServer(onProblem = { problems += it; error("log is full") })
-        val req = com.shlok.ezer.core.remote.HttpRequest("POST", "/mcp", mapOf("content-type" to "application/json"), ping.toByteArray(), java.net.InetAddress.getLoopbackAddress())
-        val r = Answered(server.handle(req, com.shlok.ezer.core.remote.RemoteTaskService(untouchedTasks), com.shlok.ezer.core.remote.PhoneTools(), desk, "1") { error("/data/secret") })
+        val req = com.shlok.ezer.core.engine.remote.HttpRequest("POST", "/mcp", mapOf("content-type" to "application/json"), ping.toByteArray(), java.net.InetAddress.getLoopbackAddress())
+        val r = Answered(server.handle(req, com.shlok.ezer.core.engine.remote.RemoteTaskService(untouchedTasks), com.shlok.ezer.core.engine.remote.PhoneTools(), desk, "1") { error("/data/secret") })
         assertEquals(500 to Protocol.INTERNAL_ERROR, r.status to r.code)
         assertFalse("/data" in r.text)
         assertEquals(1, problems.size)

@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.mcp
 
-import com.shlok.ezer.core.remote.RemoteAccess
+import com.shlok.ezer.core.engine.remote.RemoteAccess
 import kotlinx.serialization.json.Json
-import com.shlok.ezer.core.remote.RemoteTaskApi
+import com.shlok.ezer.core.engine.remote.RemoteTaskApi
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject

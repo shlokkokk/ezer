@@ -1,11 +1,11 @@
 package com.shlok.ezer.core.engine.mcp
 
-import com.shlok.ezer.core.remote.ConnectionWatch
-import com.shlok.ezer.core.remote.ExternalDesk
-import com.shlok.ezer.core.remote.PendingUploads
-import com.shlok.ezer.core.remote.RelayClient
-import com.shlok.ezer.core.remote.RemoteOAuth
-import com.shlok.ezer.core.remote.RemoteTaskError
+import com.shlok.ezer.core.engine.remote.ConnectionWatch
+import com.shlok.ezer.core.engine.remote.ExternalDesk
+import com.shlok.ezer.core.engine.remote.PendingUploads
+import com.shlok.ezer.core.engine.remote.RelayClient
+import com.shlok.ezer.core.engine.remote.RemoteOAuth
+import com.shlok.ezer.core.engine.remote.RemoteTaskError
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject

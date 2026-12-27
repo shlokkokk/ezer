@@ -1,11 +1,11 @@
 package com.shlok.ezer.core.mcp
 
-import com.shlok.ezer.core.remote.ClientHolds
-import com.shlok.ezer.core.remote.ConnectionWatch
-import com.shlok.ezer.core.remote.ExternalDesk
-import com.shlok.ezer.core.remote.HttpRequest
-import com.shlok.ezer.core.remote.HttpResponse
-import com.shlok.ezer.core.remote.RemoteOAuth
+import com.shlok.ezer.core.engine.remote.ClientHolds
+import com.shlok.ezer.core.engine.remote.ConnectionWatch
+import com.shlok.ezer.core.engine.remote.ExternalDesk
+import com.shlok.ezer.core.engine.remote.HttpRequest
+import com.shlok.ezer.core.engine.remote.HttpResponse
+import com.shlok.ezer.core.engine.remote.RemoteOAuth
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
@@ -176,10 +176,10 @@ class McpDeskToolsTest {
     }
 
     @Test fun throughTheDoorTheGrantedClientReachesTheDesk() {
-        val endpoints = com.shlok.ezer.core.remote.RemoteEndpoints(FakeRemoteTasks(), "0.1.test", protocol = McpEndpoint, desk = desk)
+        val endpoints = com.shlok.ezer.core.engine.remote.RemoteEndpoints(FakeRemoteTasks(), "0.1.test", protocol = McpEndpoint, desk = desk)
         val body = """{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"ezer_send","arguments":{"text":"Are you there"}}}"""
         val req = HttpRequest("POST", "/mcp", mapOf("content-type" to "application/json", "accept" to "application/json"), body.toByteArray(),
-            InetAddress.getLoopbackAddress()).ownedBy(com.shlok.ezer.core.remote.RemoteOwnership.NETWORK, RemoteOAuth.ClientRef("abc", "Claude"))
+            InetAddress.getLoopbackAddress()).ownedBy(com.shlok.ezer.core.engine.remote.RemoteOwnership.NETWORK, RemoteOAuth.ClientRef("abc", "Claude"))
         val r = Json.parseToJsonElement(endpoints.handle(req).body.toString(Charsets.UTF_8)).jsonObject["result"]!!.jsonObject
         assertFalse(r["isError"]!!.jsonPrimitive.boolean)
         assertEquals(ExternalDesk.Caller("oauth:abc", "Claude"), desk.sent.single()[0])

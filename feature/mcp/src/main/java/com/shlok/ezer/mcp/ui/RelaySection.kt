@@ -20,8 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
-import com.shlok.ezer.core.remote.RelayGateway
-import com.shlok.ezer.core.remote.RelayState
+import com.shlok.ezer.core.engine.remote.RelayGateway
+import com.shlok.ezer.core.engine.remote.RelayState
 import com.shlok.ezer.mcp.McpRuntime
 import com.shlok.ezer.settings.RelayConfig
 import com.shlok.ezer.settings.TailscaleSettings
@@ -89,7 +89,7 @@ private fun GatewaySection(runtime: McpRuntime, onCopy: (String) -> Unit, onUseT
         onCopyConfig = { change {
             runtime.relaySettings.pairing()?.let { p ->
                 val token = runtime.tokenClients.newToken()
-                runtime.issueToken(token, com.shlok.ezer.core.remote.TokenClients.FROM_CONFIG)
+                runtime.issueToken(token, com.shlok.ezer.core.engine.remote.TokenClients.FROM_CONFIG)
                 val text = McpRuntime.clientConfig(RelayGateway.parse(p.gateway).newBuilder().encodedPath("/mcp").build().toString(), token)
                 withContext(Dispatchers.Main) { onCopy(text) }
             }

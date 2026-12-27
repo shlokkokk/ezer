@@ -9,8 +9,8 @@ import com.shlok.ezer.EzerApp
 import com.shlok.ezer.cap.sandbox.SandboxDirs
 import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.core.agent.AttachmentLines
-import com.shlok.ezer.core.remote.PendingUploads
-import com.shlok.ezer.core.remote.RemoteTask
+import com.shlok.ezer.core.engine.remote.PendingUploads
+import com.shlok.ezer.core.engine.remote.RemoteTask
 import com.shlok.ezer.mcp.McpServerState
 import com.shlok.ezer.ui.MainActivity
 import okhttp3.MediaType.Companion.toMediaType

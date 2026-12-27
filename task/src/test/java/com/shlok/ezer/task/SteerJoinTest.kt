@@ -44,22 +44,22 @@ class SteerJoinTest {
     @Test fun remoteStatusExcludesLocalMessagesAndDistinguishesReceiptConsumptionAndDiscard() {
         val local = SteerNote("local", "phone-only text", SteerState.Joined)
         val remote = SteerNote("remote", "only today", SteerState.Received, remote = true)
-        assertEquals(listOf(com.shlok.ezer.core.remote.RemoteSteer("remote", "received")), remoteSteers(listOf(local, remote)))
+        assertEquals(listOf(com.shlok.ezer.core.engine.remote.RemoteSteer("remote", "received")), remoteSteers(listOf(local, remote)))
         val joined = SteerJoin().joined(listOf(local, remote), "remote")
-        assertEquals(listOf(com.shlok.ezer.core.remote.RemoteSteer("remote", "joined")), remoteSteers(joined))
-        assertEquals(listOf(com.shlok.ezer.core.remote.RemoteSteer("remote", "not_applied")),
+        assertEquals(listOf(com.shlok.ezer.core.engine.remote.RemoteSteer("remote", "joined")), remoteSteers(joined))
+        assertEquals(listOf(com.shlok.ezer.core.engine.remote.RemoteSteer("remote", "not_applied")),
             remoteSteers(listOf(remote.copy(state = SteerState.Cancelled))))
-        assertEquals(listOf(com.shlok.ezer.core.remote.RemoteSteer("remote", "not_applied")),
+        assertEquals(listOf(com.shlok.ezer.core.engine.remote.RemoteSteer("remote", "not_applied")),
             remoteSteers(listOf(local, remote), finished = true))
-        assertEquals(listOf(com.shlok.ezer.core.remote.RemoteSteer("remote", "joined")),
+        assertEquals(listOf(com.shlok.ezer.core.engine.remote.RemoteSteer("remote", "joined")),
             remoteSteers(joined, finished = true))
     }
 
     @Test fun withdrawnMapsToNotAppliedAndLocalWithdrawalsStayHidden() {
         val remote = SteerNote("remote", "only today", SteerState.Withdrawn, remote = true)
         val local = SteerNote("local", "phone-only text", SteerState.Withdrawn)
-        assertEquals(listOf(com.shlok.ezer.core.remote.RemoteSteer("remote", "not_applied")), remoteSteers(listOf(local, remote)))
-        assertEquals(listOf(com.shlok.ezer.core.remote.RemoteSteer("remote", "not_applied")),
+        assertEquals(listOf(com.shlok.ezer.core.engine.remote.RemoteSteer("remote", "not_applied")), remoteSteers(listOf(local, remote)))
+        assertEquals(listOf(com.shlok.ezer.core.engine.remote.RemoteSteer("remote", "not_applied")),
             remoteSteers(listOf(local, remote), finished = true))
     }
 }

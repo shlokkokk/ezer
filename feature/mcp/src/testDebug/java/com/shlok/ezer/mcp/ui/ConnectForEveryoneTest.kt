@@ -1,13 +1,13 @@
 package com.shlok.ezer.mcp.ui
 
-import com.shlok.ezer.core.remote.OAuthClientInfo
-import com.shlok.ezer.core.remote.RelayState
-import com.shlok.ezer.core.remote.RemoteTransport
-import com.shlok.ezer.core.remote.TokenClientInfo
-import com.shlok.ezer.core.remote.TokenClients
-import com.shlok.ezer.core.remote.TokenKind
+import com.shlok.ezer.core.engine.remote.OAuthClientInfo
+import com.shlok.ezer.core.engine.remote.RelayState
+import com.shlok.ezer.core.engine.remote.RemoteTransport
+import com.shlok.ezer.core.engine.remote.TokenClientInfo
+import com.shlok.ezer.core.engine.remote.TokenClients
+import com.shlok.ezer.core.engine.remote.TokenKind
 import com.shlok.ezer.chat.ConversationSummary
-import com.shlok.ezer.core.remote.TailscaleNode
+import com.shlok.ezer.core.engine.remote.TailscaleNode
 import com.shlok.ezer.mcp.McpServerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.v2.createComposeRule

@@ -48,7 +48,7 @@ import com.shlok.ezer.contracts.TaskControl
 import com.shlok.ezer.contracts.TaskMemoryAccess
 import com.shlok.ezer.contracts.TaskVoiceAccess
 import com.shlok.ezer.contracts.WorkspaceFiles
-import com.shlok.ezer.core.remote.RemoteRunningView
+import com.shlok.ezer.core.engine.remote.RemoteRunningView
 import com.shlok.ezer.core.workspace.SandboxTree
 import com.shlok.ezer.device.AndroidDeviceAccess
 import com.shlok.ezer.device.DeviceProfiles

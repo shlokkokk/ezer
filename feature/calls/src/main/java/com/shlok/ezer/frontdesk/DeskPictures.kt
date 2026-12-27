@@ -6,7 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import android.media.ExifInterface
-import com.shlok.ezer.core.remote.ExternalDesk
+import com.shlok.ezer.core.engine.remote.ExternalDesk
 import com.shlok.ezer.strings.S
 import com.shlok.ezer.strings.calls
 import java.io.ByteArrayOutputStream

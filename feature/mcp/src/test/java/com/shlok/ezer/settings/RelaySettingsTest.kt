@@ -1,6 +1,6 @@
 package com.shlok.ezer.settings
 
-import com.shlok.ezer.core.remote.RelayPairing
+import com.shlok.ezer.core.engine.remote.RelayPairing
 import com.shlok.ezer.mcp.McpModes
 import org.junit.Assert.*
 import org.junit.Rule

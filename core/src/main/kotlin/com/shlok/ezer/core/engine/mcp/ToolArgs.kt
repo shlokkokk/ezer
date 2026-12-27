@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.mcp
 
-import com.shlok.ezer.core.remote.RemoteToolError
+import com.shlok.ezer.core.engine.remote.RemoteToolError
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject

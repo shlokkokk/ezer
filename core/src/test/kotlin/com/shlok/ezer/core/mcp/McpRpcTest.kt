@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.mcp
 
-import com.shlok.ezer.core.remote.HttpResponse
-import com.shlok.ezer.core.remote.HttpRequest
+import com.shlok.ezer.core.engine.remote.HttpResponse
+import com.shlok.ezer.core.engine.remote.HttpRequest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
@@ -98,7 +98,7 @@ class McpRpcTest {
     }
 
     @Test fun withoutADeskTheProtocolAnswersWithNoTools() {
-        val endpoints = com.shlok.ezer.core.remote.RemoteEndpoints(FakeRemoteTasks(), "0.1.test", protocol = McpEndpoint)
+        val endpoints = com.shlok.ezer.core.engine.remote.RemoteEndpoints(FakeRemoteTasks(), "0.1.test", protocol = McpEndpoint)
         fun call(body: String) = endpoints.handle(HttpRequest("POST", "/mcp", mapOf("content-type" to "application/json"),
             body.toByteArray(), InetAddress.getLoopbackAddress()))
         val init = call("""{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{}}}""")

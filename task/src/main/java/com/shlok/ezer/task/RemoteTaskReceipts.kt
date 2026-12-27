@@ -8,11 +8,11 @@ import android.database.sqlite.SQLiteOpenHelper
 import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.agent.FailKind
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.remote.RemoteSteer
-import com.shlok.ezer.core.remote.RemoteOwnership
-import com.shlok.ezer.core.remote.RemoteTask
-import com.shlok.ezer.core.remote.RemoteTaskError
-import com.shlok.ezer.core.remote.RemoteTaskPage
+import com.shlok.ezer.core.engine.remote.RemoteSteer
+import com.shlok.ezer.core.engine.remote.RemoteOwnership
+import com.shlok.ezer.core.engine.remote.RemoteTask
+import com.shlok.ezer.core.engine.remote.RemoteTaskError
+import com.shlok.ezer.core.engine.remote.RemoteTaskPage
 import kotlinx.serialization.json.Json
 
 internal class RemoteTaskReceipts(

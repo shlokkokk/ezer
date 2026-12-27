@@ -43,7 +43,7 @@ class McpSettingsTest {
         val token = settings().token()
         val migrated = mutableListOf<String>()
         McpSettings(tmp.root, AesGcmKeyCipher { key }, migrateTaskOwner = { migrated += it })
-        assertEquals(listOf(com.shlok.ezer.core.remote.RemoteOwnership.of(token)), migrated)
+        assertEquals(listOf(com.shlok.ezer.core.engine.remote.RemoteOwnership.of(token)), migrated)
         val empty = tmp.newFolder()
         McpSettings(empty, AesGcmKeyCipher { key }, migrateTaskOwner = { migrated += it })
         assertFalse(empty.resolve("mcp-token.bin").exists())

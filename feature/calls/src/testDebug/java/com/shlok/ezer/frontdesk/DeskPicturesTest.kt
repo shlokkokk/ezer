@@ -3,7 +3,7 @@ package com.shlok.ezer.frontdesk
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import com.shlok.ezer.core.remote.ExternalDesk
+import com.shlok.ezer.core.engine.remote.ExternalDesk
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

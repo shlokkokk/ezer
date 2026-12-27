@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.mcp
 
-import com.shlok.ezer.core.remote.PendingUploads
+import com.shlok.ezer.core.engine.remote.PendingUploads
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder

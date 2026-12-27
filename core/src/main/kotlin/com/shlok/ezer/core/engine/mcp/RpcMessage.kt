@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.mcp
 
-import com.shlok.ezer.core.remote.HttpRequest
+import com.shlok.ezer.core.engine.remote.HttpRequest
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray

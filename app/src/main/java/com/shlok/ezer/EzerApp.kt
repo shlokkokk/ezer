@@ -18,7 +18,7 @@ import com.shlok.ezer.contracts.WorkspaceKey
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.calls.PhoneCallPort
 import com.shlok.ezer.core.proactive.NoticeSource
-import com.shlok.ezer.core.remote.RemoteUploads
+import com.shlok.ezer.core.engine.remote.RemoteUploads
 import com.shlok.ezer.core.screen.user.CapturedScreen
 import com.shlok.ezer.core.self.SelfPort
 import com.shlok.ezer.diag.CrashGuard

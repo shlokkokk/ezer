@@ -1,7 +1,7 @@
 package com.shlok.ezer.core.engine.mcp
 
-import com.shlok.ezer.core.remote.ExternalDesk
-import com.shlok.ezer.core.remote.HttpRequest
+import com.shlok.ezer.core.engine.remote.ExternalDesk
+import com.shlok.ezer.core.engine.remote.HttpRequest
 
 /** Which AI is talking. The keys are saved on the phone with its chats: never change how they are built. */
 internal class ClientNames(private val capacity: Int = 256) {

@@ -1,11 +1,11 @@
 package com.shlok.ezer.chat
 
-import com.shlok.ezer.core.remote.RemoteCompanion
-import com.shlok.ezer.core.remote.RemoteConversation
-import com.shlok.ezer.core.remote.RemoteConversationPage
-import com.shlok.ezer.core.remote.RemoteRunning
-import com.shlok.ezer.core.remote.RemoteText
-import com.shlok.ezer.core.remote.RemoteTurn
+import com.shlok.ezer.core.engine.remote.RemoteCompanion
+import com.shlok.ezer.core.engine.remote.RemoteConversation
+import com.shlok.ezer.core.engine.remote.RemoteConversationPage
+import com.shlok.ezer.core.engine.remote.RemoteRunning
+import com.shlok.ezer.core.engine.remote.RemoteText
+import com.shlok.ezer.core.engine.remote.RemoteTurn
 
 class RemoteConversationReader(
     private val store: ConversationStore,

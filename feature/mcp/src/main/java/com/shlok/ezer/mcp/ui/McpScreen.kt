@@ -27,8 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.shlok.ezer.core.remote.TailscaleNode
-import com.shlok.ezer.core.remote.TokenClients
+import com.shlok.ezer.core.engine.remote.TailscaleNode
+import com.shlok.ezer.core.engine.remote.TokenClients
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.mcp.McpRuntime
 import com.shlok.ezer.mcp.McpServerState

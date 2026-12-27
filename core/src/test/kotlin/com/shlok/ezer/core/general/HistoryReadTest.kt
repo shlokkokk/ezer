@@ -184,7 +184,7 @@ class HistoryReadTest {
             val encoded = RunEvent.encode(event)
             assertFalse(args, secret in encoded)
             assertFalse(args, "Max" in encoded)
-            val exported = com.shlok.ezer.core.remote.RunRecordExport.redact(kotlinx.serialization.json.Json.parseToJsonElement(encoded)).toString()
+            val exported = com.shlok.ezer.core.engine.remote.RunRecordExport.redact(kotlinx.serialization.json.Json.parseToJsonElement(encoded)).toString()
             assertFalse(args, secret in exported)
             val recorded = kotlinx.serialization.json.Json.parseToJsonElement(event.resultJson) as JsonObject
             if (args == "{}") {

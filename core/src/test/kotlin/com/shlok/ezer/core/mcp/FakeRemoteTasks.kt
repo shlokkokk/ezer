@@ -1,10 +1,10 @@
 package com.shlok.ezer.core.mcp
 
 import com.shlok.ezer.core.agent.TaskState
-import com.shlok.ezer.core.remote.RemoteTask
-import com.shlok.ezer.core.remote.RemoteTaskPage
-import com.shlok.ezer.core.remote.RemoteTasks
-import com.shlok.ezer.core.remote.StartOutcome
+import com.shlok.ezer.core.engine.remote.RemoteTask
+import com.shlok.ezer.core.engine.remote.RemoteTaskPage
+import com.shlok.ezer.core.engine.remote.RemoteTasks
+import com.shlok.ezer.core.engine.remote.StartOutcome
 
 class FakeRemoteTasks : RemoteTasks {
     val tasks = LinkedHashMap<String, RemoteTask>()
@@ -39,11 +39,11 @@ class FakeRemoteTasks : RemoteTasks {
         if (owner != null && conversation != null) {
             tasks.keys.toList().forEach { owned(owner, it) }
             if (tasks.values.any { it.conversation == conversation && it.owner != owner })
-                throw com.shlok.ezer.core.remote.RemoteTaskError.General(
-                    com.shlok.ezer.core.remote.RemoteTaskError.Code.NOT_FOUND, "Conversation not found")
+                throw com.shlok.ezer.core.engine.remote.RemoteTaskError.General(
+                    com.shlok.ezer.core.engine.remote.RemoteTaskError.Code.NOT_FOUND, "Conversation not found")
         }
         val n = ++next
-        val t = RemoteTask(requestId ?: "t$n", conversation ?: com.shlok.ezer.core.remote.RemoteTaskService.newConversation(), goal, 1000L * n, null, owner = owner)
+        val t = RemoteTask(requestId ?: "t$n", conversation ?: com.shlok.ezer.core.engine.remote.RemoteTaskService.newConversation(), goal, 1000L * n, null, owner = owner)
         tasks[t.id] = t
         return StartOutcome.Started(t)
     }
@@ -76,7 +76,7 @@ class FakeRemoteTasks : RemoteTasks {
         val task = tasks[id]?.takeIf { it.state is TaskState.Running } ?: return null
         steered += id to text
         val messageId = "s${steered.size}"
-        tasks[id] = task.copy(steers = task.steers + com.shlok.ezer.core.remote.RemoteSteer(messageId, "received"))
+        tasks[id] = task.copy(steers = task.steers + com.shlok.ezer.core.engine.remote.RemoteSteer(messageId, "received"))
         return messageId
     }
 

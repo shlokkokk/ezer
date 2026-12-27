@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.mcp
 
-import com.shlok.ezer.core.remote.ConnectionWatch
+import com.shlok.ezer.core.engine.remote.ConnectionWatch
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope

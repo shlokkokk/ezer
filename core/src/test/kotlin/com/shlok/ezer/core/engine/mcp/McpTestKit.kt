@@ -1,16 +1,16 @@
 package com.shlok.ezer.core.engine.mcp
 
-import com.shlok.ezer.core.remote.ConnectionWatch
-import com.shlok.ezer.core.remote.ExternalDesk
-import com.shlok.ezer.core.remote.HttpRequest
-import com.shlok.ezer.core.remote.HttpResponse
-import com.shlok.ezer.core.remote.PhoneTools
-import com.shlok.ezer.core.remote.ProtocolEndpoint
-import com.shlok.ezer.core.remote.RemoteOAuth
-import com.shlok.ezer.core.remote.RemoteTaskService
-import com.shlok.ezer.core.remote.RemoteTasks
-import com.shlok.ezer.core.remote.RemoteUploads
-import com.shlok.ezer.core.remote.Upload
+import com.shlok.ezer.core.engine.remote.ConnectionWatch
+import com.shlok.ezer.core.engine.remote.ExternalDesk
+import com.shlok.ezer.core.engine.remote.HttpRequest
+import com.shlok.ezer.core.engine.remote.HttpResponse
+import com.shlok.ezer.core.engine.remote.PhoneTools
+import com.shlok.ezer.core.engine.remote.ProtocolEndpoint
+import com.shlok.ezer.core.engine.remote.RemoteOAuth
+import com.shlok.ezer.core.engine.remote.RemoteTaskService
+import com.shlok.ezer.core.engine.remote.RemoteTasks
+import com.shlok.ezer.core.engine.remote.RemoteUploads
+import com.shlok.ezer.core.engine.remote.Upload
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

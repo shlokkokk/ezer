@@ -158,7 +158,7 @@ class SteerEditingDeviceTest {
 
     @Test fun remoteSteersOfferNoWithdrawOrEdit() {
         val started = app.remoteTasks.start("Please check today’s material", conversation)
-        val task = (started as com.shlok.ezer.core.remote.StartOutcome.Started).task
+        val task = (started as com.shlok.ezer.core.engine.remote.StartOutcome.Started).task
         script.awaitCall()
         val id = checkNotNull(app.remoteTasks.steer(task.id, "Request added from the computer"))
         compose.waitUntil(5_000) { vm.ui.value.exchanges.lastOrNull()?.steers?.any { it.id == id && it.state == SteerState.Received } == true }

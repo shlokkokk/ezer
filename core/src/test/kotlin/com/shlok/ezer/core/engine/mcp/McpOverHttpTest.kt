@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.engine.mcp
 
-import com.shlok.ezer.core.remote.ExternalDesk
-import com.shlok.ezer.core.remote.RemoteEndpoints
-import com.shlok.ezer.core.remote.RemoteHost
+import com.shlok.ezer.core.engine.remote.ExternalDesk
+import com.shlok.ezer.core.engine.remote.RemoteEndpoints
+import com.shlok.ezer.core.engine.remote.RemoteHost
 import kotlinx.coroutines.awaitCancellation
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -64,7 +64,7 @@ class McpOverHttpTest {
         const val TOKEN = "0123456789012345678901234567890123456789"
 
         /** The router asks for a scope before it knows which protocol it is. Nothing else may be used. */
-        val scoped = object : com.shlok.ezer.core.remote.RemoteTasks by untouchedTasks {
+        val scoped = object : com.shlok.ezer.core.engine.remote.RemoteTasks by untouchedTasks {
             override fun scope(owner: String) = untouchedTasks
         }
     }

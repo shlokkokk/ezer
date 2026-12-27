@@ -2,8 +2,8 @@ package com.shlok.ezer.core.engine.mcp
 
 import com.shlok.ezer.core.mcp.McpEndpoint
 import com.shlok.ezer.core.mcp.McpUsb
-import com.shlok.ezer.core.remote.ExternalDesk
-import com.shlok.ezer.core.remote.RemoteOAuth
+import com.shlok.ezer.core.engine.remote.ExternalDesk
+import com.shlok.ezer.core.engine.remote.RemoteOAuth
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -20,7 +20,7 @@ class McpOldNewTest {
     private class Outcome(val status: Int, val headers: Map<String, String>, val json: JsonElement?, val desk: List<String>, val callers: List<String>, val seen: List<String?>)
 
 
-    private fun run(server: com.shlok.ezer.core.remote.ProtocolEndpoint, agent: String, steps: List<Step>, oauth: RemoteOAuth.ClientRef?): List<Outcome> {
+    private fun run(server: com.shlok.ezer.core.engine.remote.ProtocolEndpoint, agent: String, steps: List<Step>, oauth: RemoteOAuth.ClientRef?): List<Outcome> {
         val uploads = NotingUploads()
         val desk = NotingDesk(uploads).apply {
             lines = listOf(ExternalDesk.Line("c1", "Shopping", "Desk App", 5, "- one\n- two"), ExternalDesk.Line("c2", "Alarm", null, null, null))

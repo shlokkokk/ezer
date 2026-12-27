@@ -1,7 +1,7 @@
 package com.shlok.ezer.chat
 
 import com.shlok.ezer.core.agent.Turn
-import com.shlok.ezer.core.remote.RemoteCompanion
+import com.shlok.ezer.core.engine.remote.RemoteCompanion
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

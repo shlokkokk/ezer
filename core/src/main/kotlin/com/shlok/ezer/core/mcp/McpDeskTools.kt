@@ -1,11 +1,11 @@
 package com.shlok.ezer.core.mcp
 
-import com.shlok.ezer.core.remote.ConnectionWatch
-import com.shlok.ezer.core.remote.ExternalDesk
-import com.shlok.ezer.core.remote.PendingUploads
-import com.shlok.ezer.core.remote.RemoteOAuth
-import com.shlok.ezer.core.remote.RemoteTaskError
-import com.shlok.ezer.core.remote.RemoteToolError
+import com.shlok.ezer.core.engine.remote.ConnectionWatch
+import com.shlok.ezer.core.engine.remote.ExternalDesk
+import com.shlok.ezer.core.engine.remote.PendingUploads
+import com.shlok.ezer.core.engine.remote.RemoteOAuth
+import com.shlok.ezer.core.engine.remote.RemoteTaskError
+import com.shlok.ezer.core.engine.remote.RemoteToolError
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.selects.select

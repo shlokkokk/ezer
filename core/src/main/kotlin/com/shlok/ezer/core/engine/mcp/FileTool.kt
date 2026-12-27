@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.engine.mcp
 
-import com.shlok.ezer.core.remote.ExternalDesk
-import com.shlok.ezer.core.remote.RemoteToolError
-import com.shlok.ezer.core.remote.RemoteUploads
+import com.shlok.ezer.core.engine.remote.ExternalDesk
+import com.shlok.ezer.core.engine.remote.RemoteToolError
+import com.shlok.ezer.core.engine.remote.RemoteUploads
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonObject

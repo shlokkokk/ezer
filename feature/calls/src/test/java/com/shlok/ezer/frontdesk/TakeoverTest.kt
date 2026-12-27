@@ -1,7 +1,7 @@
 package com.shlok.ezer.frontdesk
 
-import com.shlok.ezer.core.remote.ExternalDesk
-import com.shlok.ezer.core.remote.Handovers
+import com.shlok.ezer.core.engine.remote.ExternalDesk
+import com.shlok.ezer.core.engine.remote.Handovers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay

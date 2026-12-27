@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.mcp
 
-import com.shlok.ezer.core.remote.ExternalDesk
-import com.shlok.ezer.core.remote.RemoteUploads
-import com.shlok.ezer.core.remote.Upload
+import com.shlok.ezer.core.engine.remote.ExternalDesk
+import com.shlok.ezer.core.engine.remote.RemoteUploads
+import com.shlok.ezer.core.engine.remote.Upload
 
 class FakeDesk : ExternalDesk {
     val sent = mutableListOf<List<Any?>>()

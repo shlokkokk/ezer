@@ -12,7 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import com.shlok.ezer.EnglishUi
-import com.shlok.ezer.core.remote.RelayState
+import com.shlok.ezer.core.engine.remote.RelayState
 import com.shlok.ezer.settings.RelayConfig
 import com.shlok.ezer.ui.components.PageScaffold
 import com.shlok.ezer.ui.theme.EzerTheme

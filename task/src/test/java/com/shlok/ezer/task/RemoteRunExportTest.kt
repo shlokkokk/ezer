@@ -3,9 +3,9 @@ package com.shlok.ezer.task
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSummary
-import com.shlok.ezer.core.remote.RemoteTask
-import com.shlok.ezer.core.remote.RunExportLookup
-import com.shlok.ezer.core.remote.RunRecordExport
+import com.shlok.ezer.core.engine.remote.RemoteTask
+import com.shlok.ezer.core.engine.remote.RunExportLookup
+import com.shlok.ezer.core.engine.remote.RunRecordExport
 import com.shlok.ezer.record.RunRecordStore
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonPrimitive

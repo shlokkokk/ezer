@@ -1,14 +1,14 @@
 package com.shlok.ezer.core.engine.mcp
 
-import com.shlok.ezer.core.remote.ExternalDesk
-import com.shlok.ezer.core.remote.HttpRequest
-import com.shlok.ezer.core.remote.HttpResponse
-import com.shlok.ezer.core.remote.PhoneTools
-import com.shlok.ezer.core.remote.ProtocolEndpoint
-import com.shlok.ezer.core.remote.RelayClient
-import com.shlok.ezer.core.remote.RemoteTaskError
-import com.shlok.ezer.core.remote.RemoteTaskService
-import com.shlok.ezer.core.remote.RemoteToolError
+import com.shlok.ezer.core.engine.remote.ExternalDesk
+import com.shlok.ezer.core.engine.remote.HttpRequest
+import com.shlok.ezer.core.engine.remote.HttpResponse
+import com.shlok.ezer.core.engine.remote.PhoneTools
+import com.shlok.ezer.core.engine.remote.ProtocolEndpoint
+import com.shlok.ezer.core.engine.remote.RelayClient
+import com.shlok.ezer.core.engine.remote.RemoteTaskError
+import com.shlok.ezer.core.engine.remote.RemoteTaskService
+import com.shlok.ezer.core.engine.remote.RemoteToolError
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.serialization.json.JsonArray

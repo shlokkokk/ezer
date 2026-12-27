@@ -1,6 +1,6 @@
 package com.shlok.ezer.core.engine.mcp
 
-import com.shlok.ezer.core.remote.ExternalDesk
+import com.shlok.ezer.core.engine.remote.ExternalDesk
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put

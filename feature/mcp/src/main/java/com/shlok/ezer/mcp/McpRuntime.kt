@@ -7,25 +7,25 @@ import android.content.Intent
 import android.util.Log
 import com.shlok.ezer.contracts.ExternalDeskOwner
 import com.shlok.ezer.contracts.MiniAppsAccess
-import com.shlok.ezer.core.remote.RemoteAccess
-import com.shlok.ezer.core.remote.RemoteActivity
-import com.shlok.ezer.core.remote.RemoteHost
-import com.shlok.ezer.core.remote.RemoteEndpoints
-import com.shlok.ezer.core.remote.RemoteTaskLog
-import com.shlok.ezer.core.remote.RelayClient
-import com.shlok.ezer.core.remote.RelayGateway
+import com.shlok.ezer.core.engine.remote.RemoteAccess
+import com.shlok.ezer.core.engine.remote.RemoteActivity
+import com.shlok.ezer.core.engine.remote.RemoteHost
+import com.shlok.ezer.core.engine.remote.RemoteEndpoints
+import com.shlok.ezer.core.engine.remote.RemoteTaskLog
+import com.shlok.ezer.core.engine.remote.RelayClient
+import com.shlok.ezer.core.engine.remote.RelayGateway
 import com.shlok.ezer.core.engine.workspace.FileSaver as AtomicFiles
 import com.shlok.ezer.settings.RelaySettings
 import com.shlok.ezer.settings.TailscaleSettings
-import com.shlok.ezer.core.remote.TailscaleNode
+import com.shlok.ezer.core.engine.remote.TailscaleNode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import com.shlok.ezer.core.mcp.McpUsb
 import com.shlok.ezer.core.device.shell.HelperHandoff
 import com.shlok.ezer.device.AndroidDeviceAccess
-import com.shlok.ezer.core.remote.RemoteTasks
-import com.shlok.ezer.core.remote.RunExportSource
+import com.shlok.ezer.core.engine.remote.RemoteTasks
+import com.shlok.ezer.core.engine.remote.RunExportSource
 import com.shlok.ezer.task.RemoteRunExport
 import com.shlok.ezer.task.RemoteTaskHub
 import com.shlok.ezer.settings.McpSettings
@@ -47,9 +47,9 @@ class McpRuntime(
     private val context: Context, val settings: McpSettings, val usb: McpUsbSettings, private val tasks: RemoteTasks,
     val device: AndroidDeviceAccess,
     val relaySettings: RelaySettings,
-    private val history: com.shlok.ezer.core.remote.RemoteHistory? = null,
+    private val history: com.shlok.ezer.core.engine.remote.RemoteHistory? = null,
     calls: com.shlok.ezer.core.calls.PhoneCallPort? = null,
-    companion: com.shlok.ezer.core.remote.RemoteCompanion? = null,
+    companion: com.shlok.ezer.core.engine.remote.RemoteCompanion? = null,
     oauthStore: com.shlok.ezer.settings.RelayOAuthStore? = null,
     val tailscaleSettings: TailscaleSettings = TailscaleSettings(File(context.filesDir, "settings")),
 ) {
@@ -61,7 +61,7 @@ class McpRuntime(
     
     val taskLog = RemoteTaskLog(File(context.filesDir, RemoteTaskLog.FILE))
     
-    val tokenClients = com.shlok.ezer.core.remote.TokenClients(
+    val tokenClients = com.shlok.ezer.core.engine.remote.TokenClients(
         load = { File(context.filesDir, TOKEN_CLIENTS_FILE).takeIf { it.isFile }?.readText() },
         save = { text -> com.shlok.ezer.core.workspace.AtomicFiles.write(File(context.filesDir, TOKEN_CLIENTS_FILE), text.toByteArray(), durable = false) })
     private val mcpServer = McpServer(onProblem = { EzerLog.w(TAG, "MCP error", it) })
@@ -77,7 +77,7 @@ class McpRuntime(
         protocol = mcpServer,
         desk = ExternalDeskOwner.of(context, tasks.fileAccess?.uploads))
     
-    val oauth = com.shlok.ezer.core.remote.RemoteOAuth(
+    val oauth = com.shlok.ezer.core.engine.remote.RemoteOAuth(
         issuer = { publicBase() },
         resourcePath = mcpServer.path,
         load = { runCatching { oauthStore?.load() }.onFailure { EzerLog.w("McpRuntime", "oauth store unreadable", it) }.getOrNull() },
@@ -285,9 +285,9 @@ class McpRuntime(
     fun removeTokenClient(id: String) {
         val c = tokenClients.clients.value.firstOrNull { it.id == id } ?: return
         when (c.kind) {
-            com.shlok.ezer.core.remote.TokenKind.Shared -> { settings.regenerate(); tokenClients.clearShared(); mcpServer.forget(com.shlok.ezer.core.remote.RemoteOwnership.NETWORK) }
-            com.shlok.ezer.core.remote.TokenKind.Own -> { tokenClients.remove(id); mcpServer.forget(id) }
-            com.shlok.ezer.core.remote.TokenKind.Usb -> Unit
+            com.shlok.ezer.core.engine.remote.TokenKind.Shared -> { settings.regenerate(); tokenClients.clearShared(); mcpServer.forget(com.shlok.ezer.core.engine.remote.RemoteOwnership.NETWORK) }
+            com.shlok.ezer.core.engine.remote.TokenKind.Own -> { tokenClients.remove(id); mcpServer.forget(id) }
+            com.shlok.ezer.core.engine.remote.TokenKind.Usb -> Unit
         }
     }
 

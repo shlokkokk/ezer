@@ -1,8 +1,8 @@
 package com.shlok.ezer.task
 
 import com.shlok.ezer.diag.LogZip
-import com.shlok.ezer.core.remote.RunExportRecord
-import com.shlok.ezer.core.remote.RunRecordExport
+import com.shlok.ezer.core.engine.remote.RunExportRecord
+import com.shlok.ezer.core.engine.remote.RunRecordExport
 import com.shlok.ezer.core.run.record.RunEvent
 import com.shlok.ezer.core.run.record.RunSummary
 import com.shlok.ezer.record.RunRecordStore

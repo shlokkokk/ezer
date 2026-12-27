@@ -1,8 +1,8 @@
 package com.shlok.ezer.core.mcp
 
-import com.shlok.ezer.core.remote.RemoteAccess
-import com.shlok.ezer.core.remote.HttpRequest
-import com.shlok.ezer.core.remote.RemoteOwnership
+import com.shlok.ezer.core.engine.remote.RemoteAccess
+import com.shlok.ezer.core.engine.remote.HttpRequest
+import com.shlok.ezer.core.engine.remote.RemoteOwnership
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

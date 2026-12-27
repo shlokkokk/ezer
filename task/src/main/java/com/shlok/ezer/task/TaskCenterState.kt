@@ -6,7 +6,7 @@ import android.graphics.Bitmap
 import com.shlok.ezer.contracts.SharedFile
 import com.shlok.ezer.core.agent.TaskState
 import com.shlok.ezer.core.run.record.RunEvent
-import com.shlok.ezer.core.remote.RemoteSteer
+import com.shlok.ezer.core.engine.remote.RemoteSteer
 import com.shlok.ezer.takeover.Takeover
 import com.shlok.ezer.core.model.ModelSwitch
 import kotlinx.coroutines.CoroutineScope

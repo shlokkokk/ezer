@@ -19,11 +19,11 @@ import com.shlok.ezer.core.frontdesk.DeskReport
 import com.shlok.ezer.core.frontdesk.DeskSurface
 import com.shlok.ezer.core.frontdesk.DeskTaskView
 import com.shlok.ezer.core.frontdesk.DeskTranscript
-import com.shlok.ezer.core.remote.ClientHolds
-import com.shlok.ezer.core.remote.ExternalDesk
-import com.shlok.ezer.core.remote.Handovers
-import com.shlok.ezer.core.remote.RemoteUploads
-import com.shlok.ezer.core.remote.Upload
+import com.shlok.ezer.core.engine.remote.ClientHolds
+import com.shlok.ezer.core.engine.remote.ExternalDesk
+import com.shlok.ezer.core.engine.remote.Handovers
+import com.shlok.ezer.core.engine.remote.RemoteUploads
+import com.shlok.ezer.core.engine.remote.Upload
 import com.shlok.ezer.diag.EzerLog
 import com.shlok.ezer.chat.DeskLine
 import com.shlok.ezer.chat.DeskTurnSink
