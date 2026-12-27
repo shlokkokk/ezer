@@ -51,15 +51,16 @@ class MemoryExtractor(private val model: ChatModel) {
         val collector = UserUtterances().apply { said.forEach(::add) }
         val shown = related.take(MAX_RELATED)
         val promptInput = buildString {
-            appendLine("User messages:")
+            append("What the user said this time:\n")
             said.forEachIndexed { idx, text ->
-                appendLine("${idx + 1}. $text")
+                if (idx > 0) append('\n')
+                append("${idx + 1}. $text")
             }
             if (shown.isNotEmpty()) {
-                appendLine()
-                appendLine("Related existing memories:")
+                append("\n\nExisting related memories:\n")
                 shown.forEachIndexed { idx, item ->
-                    appendLine("#${idx + 1}. [${item.kind.name}] ${item.content}")
+                    if (idx > 0) append('\n')
+                    append("#${idx + 1} [${item.kind.name}] ${item.content}")
                 }
             }
         }
